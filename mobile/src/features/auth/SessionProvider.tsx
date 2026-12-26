@@ -5,7 +5,7 @@ import { type Services, createServices } from '@/services';
 
 import { type Session, followSession } from './session';
 
-type SessionContextValue = { session: Session; auth: Services['auth']; retry: () => void };
+type SessionContextValue = { session: Session; auth: Services['auth']; store: Services['store']; retry: () => void };
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -22,7 +22,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return following.stop;
   }, [auth, store]);
 
-  const value = useMemo(() => ({ session, auth, retry }), [session, auth, retry]);
+  const value = useMemo(() => ({ session, auth, store, retry }), [session, auth, store, retry]);
   return <SessionContext value={value}>{children}</SessionContext>;
 }
 

@@ -57,3 +57,6 @@ export const pullDay: { name: string; subtitle: string; exercises: Exercise[] } 
     },
   ],
 };
+
+/** The tracker runs on this one workout until it is ported, so only its plan can be started. */
+export const canTrack = (workoutId: string) => workoutId === 'sample-pull';

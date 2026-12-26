@@ -1,0 +1,39 @@
+/** Figures with their units (`app_format.dart`). Weights and distances are stored in kilograms and meters. */
+import { formatNumber, t } from '@/l10n';
+
+export type WeightUnit = 'kilograms' | 'pounds';
+export type DistanceUnit = 'kilometers' | 'miles';
+
+export const poundsPerKilogram = 2.20462;
+const milesPerMeter = 0.000621371;
+
+/** "12 g". No decimals from 10 g up. */
+export const grams = (value: number) => t('unitGrams', { value: formatNumber(value, Math.abs(value) >= 10 ? 0 : 1) });
+
+export const kcal = (value: number) => t('unitKcal', { value: formatNumber(value) });
+
+export function weight(kilograms: number, unit: WeightUnit, digits = 1): string {
+  return unit === 'pounds'
+    ? t('unitPoundsShort', { value: formatNumber(kilograms * poundsPerKilogram, digits) })
+    : t('unitKilogramsShort', { value: formatNumber(kilograms, digits) });
+}
+
+/** "+0.3 kg", "−0.4 kg", "0 kg". Less than 0.05 kg either way has no sign, because it shows as 0. */
+export function signedWeight(kilograms: number, unit: WeightUnit): string {
+  const text = weight(Math.abs(kilograms), unit);
+  if (kilograms > 0.04) return `+${text}`;
+  return kilograms < -0.04 ? `−${text}` : text;
+}
+
+export const distance = (meters: number, unit: DistanceUnit) =>
+  unit === 'miles'
+    ? t('unitMilesShort', { value: formatNumber(meters * milesPerMeter, 1) })
+    : t('unitKilometersShort', { value: formatNumber(meters / 1000, 1) });
+
+/** "4:30", or "1:05:30" from an hour up. */
+export function duration(seconds: number): string {
+  const whole = Math.floor(seconds);
+  const two = (value: number) => `${value}`.padStart(2, '0');
+  const minutes = Math.floor(whole / 60);
+  return minutes >= 60 ? `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(whole % 60)}` : `${minutes}:${two(whole % 60)}`;
+}

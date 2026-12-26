@@ -7,7 +7,7 @@
   "unitGrams": "{value} g",
   "unitKilogramsShort": "{value} kg",
   "calorieProgress": "{eaten} / {target} kcal",
-  "sampleNotBuilt": "Aún no forma parte de esta muestra.",
+  "sampleNotBuilt": "Esta pantalla todavía no se ha pasado a la nueva app.",
   "trackerColumnKg": "Kg",
   "trackerColumnDone": "Listo",
   "trackerWarmupLetter": "C",
@@ -21,5 +21,13 @@
   "trackerRestLabel": "Descanso:",
   "trackerOpensExercise": "Abre este ejercicio",
   "trackerStripCurrent": "{progress}, actual",
-  "trackerResumeNamed": "Reanudar entrenamiento, {name}"
+  "trackerResumeNamed": "Reanudar entrenamiento, {name}",
+  "unitKcal": "{value} kcal",
+  "unitPoundsShort": "{value} lb",
+  "unitKilometersShort": "{value} km",
+  "unitMilesShort": "{value} mi",
+  "unitTonnesShort": "{value} t",
+  "todayProteinGap": "Faltan {amount} de proteína hoy",
+  "notBuiltTitle": "Aún no disponible",
+  "buttonStart": "Empezar"
 }

@@ -4,9 +4,9 @@ import { type Workout, reduce, startWorkout } from '@/features/workout/model';
 
 import { pullDay } from './workout';
 
-export type Scenario = 'today' | 'workout' | 'rest' | 'keypad' | 'minimized' | 'methodInfo' | 'signIn';
+export type Scenario = 'today' | 'workout' | 'rest' | 'keypad' | 'minimized' | 'methodInfo' | 'signIn' | 'checkIn' | 'newAccount';
 
-const scenarios: readonly Scenario[] = ['workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn'];
+const scenarios: readonly Scenario[] = ['workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount'];
 
 /**
  * The state to open in, for screenshots: `xcrun simctl launch <udid> <bundle id> -scenario rest`.
@@ -18,7 +18,7 @@ export function launchScenario(): Scenario {
 }
 
 export function scenarioWorkout(scenario: Scenario, now: number): Workout | undefined {
-  if (scenario === 'today' || scenario === 'methodInfo' || scenario === 'signIn') return undefined;
+  if (!['workout', 'rest', 'keypad', 'minimized'].includes(scenario)) return undefined;
   const fresh = startWorkout(pullDay, now - 11 * 60 * 1000);
   if (scenario === 'workout') return fresh;
   const logged = (['t-bar-row-1', 't-bar-row-2'] as const).reduce(

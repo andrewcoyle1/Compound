@@ -1,38 +1,27 @@
-import { Button, Circle, Divider, HStack, Host, Image, Label, List, Menu, NavigationStack, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement,
-  accessibilityHint,
-  accessibilityLabel,
-  accessibilityValue,
-  buttonStyle,
-  contentShape,
-  controlSize,
-  foregroundStyle,
-  frame,
-  labelStyle,
-  lineLimit,
-  monospacedDigit,
-  navigationTitle,
-  opacity,
-  padding,
-  scrollIndicators,
-  shapes,
-  tint,
-} from '@expo/ui/swift-ui/modifiers';
+  Button, ContentUnavailableView, ContextMenu, HStack, Host, Image, List, Menu, NavigationStack, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack,
+} from '@expo/ui/swift-ui';
+import { accessibilityLabel, buttonStyle, foregroundStyle, labelStyle, navigationTitle, scrollIndicators, tag, tint } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
+import { Fragment } from 'react';
 
-import { Chevron, Chip, Glyph, ListRowButton, PictureDisc, Stat, type SymbolName } from '@/design/components';
+import { Chip, Glyph, ListRowButton, LoadingView, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors, Ink, Spacing, Tinted, Type } from '@/design/tokens';
+import { Colors, Ink, Spacing, Type } from '@/design/tokens';
+import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
 import { useWorkout } from '@/features/workout/WorkoutProvider';
-import { figures } from '@/features/workout/text';
-import { formatNumber, locale, t } from '@/l10n';
-import { sampleDay } from '@/sample/day';
+import { grams } from '@/format';
+import { formatNumber, t } from '@/l10n';
+import type { WorkoutTemplate } from '@/models/training';
+import { notBuilt } from '@/notBuilt';
 import { launchScenario } from '@/sample/scenario';
-import { pullDay } from '@/sample/workout';
-import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
+import { canTrack } from '@/sample/workout';
+import { MethodInfoButton } from '@/science/MethodInfoButton';
 
-import { type ChecklistItem, type ChecklistKind, buildChecklist, socialPulse } from './checklist';
+import type { ChecklistItem, ChecklistKind } from './checklist';
+import { type StarterStep, starterSteps, stepGoalChoices } from './day';
+import { StreakCard } from './StreakCard';
+import { useToday } from './useToday';
 
 const rows: Record<ChecklistKind, { title: string; symbol: SymbolName }> = {
   training: { title: t('todayTrain'), symbol: Symbol.workout },
@@ -41,33 +30,13 @@ const rows: Record<ChecklistKind, { title: string; symbol: SymbolName }> = {
   steps: { title: t('todaySteps'), symbol: Symbol.steps },
 };
 
-/** Screens that are not part of the look review yet. */
-const notBuilt = () => undefined;
-
-/** The user's own day: a checklist to complete, today's workout, the week's streak and who trained. */
+/** The user's own day: a checklist to complete, today's workout, what is waiting, the week's streak and who trained. */
 export function TodayScreen() {
-  const { start } = useWorkout();
-  const openWorkout = () => {
-    start();
-    router.push('/workout');
-  };
-  const items = buildChecklist({ ...sampleDay, training: { kind: 'planned', name: pullDay.name } });
-  const pulse = socialPulse(sampleDay.friendsTrained);
-
   return (
     <Host style={{ flex: 1 }}>
       <NavigationStack modifiers={[tint(Colors.accent)]}>
         <Toolbar modifiers={[navigationTitle(t('tabToday'))]}>
-          <List modifiers={[scrollIndicators('hidden')]}>
-            <DayChecklist items={items} onPress={(kind) => (kind === 'training' ? openWorkout() : notBuilt())} />
-            <TodaysWorkout onStart={openWorkout} />
-            <WeeklyStreak />
-            {pulse ? (
-              <Section>
-                <ListRowButton title={pulse} systemImage={Symbol.friends} onPress={notBuilt} />
-              </Section>
-            ) : null}
-          </List>
+          <TodayContent />
           <Toolbar.Content>
             {/* Trailing first: Expo adds each item to the left of the one before. */}
             <ToolbarItem placement="topBarTrailing">
@@ -90,8 +59,101 @@ export function TodayScreen() {
   );
 }
 
-function DayChecklist({ items, onPress }: { items: ChecklistItem[]; onPress: (kind: ChecklistKind) => void }) {
+function TodayContent() {
+  const today = useToday();
+  const { workout: underWay, start } = useWorkout();
+  const startWorkout = (plan: WorkoutTemplate) => {
+    if (!underWay && !canTrack(plan.workoutId)) return notBuilt();
+    start();
+    router.push('/workout');
+  };
+
+  if (today.status === 'failed') {
+    return (
+      <ContentUnavailableView
+        title={t('todayLoadFailure')}
+        systemImage={Symbol.warning}
+        actions={<Button label={t('tryAgainButton')} onPress={today.retry} modifiers={[buttonStyle('bordered')]} />}
+      />
+    );
+  }
+  const { items, workout, streak } = today;
+  if (!items || !workout || !streak) return <LoadingView />;
+
+  const open = (kind: ChecklistKind) => {
+    if (kind === 'training' && workout.kind === 'planned') return startWorkout(workout.plan);
+    if (kind === 'nutrition') return router.navigate('/nutrition');
+    return notBuilt();
+  };
+  return (
+    <List modifiers={[scrollIndicators('hidden')]}>
+      {today.showsStarter ? <StarterCard remaining={today.starter ?? []} onDismiss={today.dismissStarter} /> : null}
+      <DayChecklist items={items} stepGoal={today.stepGoal} onPress={open} onStepGoalChosen={today.setStepGoal} />
+      {today.checkInWeek ? <CheckInCard onSkip={today.skipCheckIn} /> : null}
+      <TodaysWorkoutCard workout={workout} sessions={today.sessions ?? []} onStart={startWorkout} />
+      {today.proteinGap ? <ProteinGapCard gap={today.proteinGap} /> : null}
+      {today.showsReview ? (
+        <Section>
+          <ListRowButton
+            title={t('weeklyReviewReady')}
+            systemImage={Symbol.weeklyReview}
+            onPress={() => {
+              today.openReview();
+              notBuilt();
+            }}
+          />
+        </Section>
+      ) : null}
+      <StreakCard streak={streak} today={today.today} />
+      {today.pulse ? (
+        <Section>
+          <ListRowButton title={today.pulse} systemImage={Symbol.friends} onPress={() => router.navigate('/social')} />
+        </Section>
+      ) : null}
+    </List>
+  );
+}
+
+const starterRows: Record<StarterStep, { title: string; symbol: SymbolName }> = {
+  firstWorkout: { title: t('todayFirstWorkout'), symbol: Symbol.workout },
+  firstMeal: { title: t('todayFirstMeal'), symbol: Symbol.meal },
+  firstWeighIn: { title: t('todayFirstWeighIn'), symbol: Symbol.scaleWeight },
+  appleHealth: { title: t('healthConnectApple'), symbol: Symbol.steps },
+};
+
+/** A new account's first steps, until they are done or hidden. */
+function StarterCard({ remaining, onDismiss }: { remaining: StarterStep[]; onDismiss: () => void }) {
+  return (
+    <Section
+      header={
+        <HStack>
+          <Text>{t('todayGetStarted', { done: starterSteps.length - remaining.length, total: starterSteps.length })}</Text>
+          <Spacer />
+          <Button label={t('todayStarterHide')} onPress={onDismiss} modifiers={[Type.rowDetail, buttonStyle('borderless')]} />
+        </HStack>
+      }>
+      {remaining.map((step) => (
+        <ListRowButton
+          key={step}
+          title={starterRows[step].title}
+          systemImage={starterRows[step].symbol}
+          onPress={() => (step === 'firstMeal' ? router.navigate('/nutrition') : notBuilt())}
+        />
+      ))}
+    </Section>
+  );
+}
+
+type DayChecklistProps = {
+  items: ChecklistItem[];
+  stepGoal: number | undefined;
+  onPress: (kind: ChecklistKind) => void;
+  onStepGoalChosen: (goal: number) => void;
+};
+
+function DayChecklist({ items, stepGoal, onPress, onStepGoalChosen }: DayChecklistProps) {
   const done = items.filter((item) => item.isDone).length;
+  const stepGoalPicker = stepGoal === undefined ? null : <StepGoalPicker goal={stepGoal} onChosen={onStepGoalChosen} />;
   return (
     <Section
       header={
@@ -111,138 +173,91 @@ function DayChecklist({ items, onPress }: { items: ChecklistItem[]; onPress: (ki
             <Text>{t('todayCalorieBandFooter')}</Text>
             <MethodInfoButton method="habits.adherenceBand" />
           </HStack>
-          <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
-            <Text>{t('todayStepGoalFooter', { goal: formatNumber(sampleDay.steps.goal) })}</Text>
-            <MethodInfoButton method="habits.stepGoal" startsOpen={launchScenario() === 'methodInfo'} />
-          </HStack>
+          {stepGoal === undefined ? null : (
+            <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
+              {/* A menu here as well as under the row's long press, which nothing on the screen points to. */}
+              <Menu
+                label={
+                  <HStack spacing={Spacing.xxs}>
+                    <Text modifiers={[Type.label]}>{t('todayStepGoalFooter', { goal: formatNumber(stepGoal) })}</Text>
+                    <Image systemName={Symbol.choose} modifiers={[Type.caption2]} />
+                  </HStack>
+                }>
+                {stepGoalPicker}
+              </Menu>
+              <MethodInfoButton method="habits.stepGoal" startsOpen={launchScenario() === 'methodInfo'} />
+            </HStack>
+          )}
         </VStack>
       }>
-      {items.map((item) => (
-        <ListRowButton
-          key={item.kind}
-          title={rows[item.kind].title}
-          subtitle={item.detail}
-          systemImage={rows[item.kind].symbol}
-          value={t(item.isDone ? 'todayItemDone' : 'todayItemNotDone')}
-          onPress={() => onPress(item.kind)}
-          accessory={
-            <Image
-              systemName={item.isDone ? Symbol.success : Symbol.notDone}
-              modifiers={[Type.rowTitle, foregroundStyle(item.isDone ? Colors.success : Ink.tertiary)]}
-            />
-          }
-        />
-      ))}
-    </Section>
-  );
-}
-
-function TodaysWorkout({ onStart }: { onStart: () => void }) {
-  const { workout } = useWorkout();
-  return (
-    <Section title={t('programTodaysWorkout')}>
-      <VStack alignment="leading" spacing={Spacing.m}>
-        <Button onPress={onStart} modifiers={[buttonStyle('plain'), accessibilityHint(t('programOpensTodaysWorkout'))]}>
-          <VStack alignment="leading" spacing={Spacing.s} modifiers={[contentShape(shapes.rectangle())]}>
-            <HStack spacing={-Spacing.xl}>
-              {pullDay.exercises.slice(0, 4).map((exercise) => (
-                <PictureDisc key={exercise.id} source={exercise.image} />
-              ))}
-            </HStack>
-            <Divider />
-            <HStack spacing={Spacing.m}>
-              <Glyph name={Symbol.workout} />
-              <VStack alignment="leading" spacing={Spacing.xxs}>
-                <Text modifiers={[Type.sectionTitle, lineLimit(1)]}>{pullDay.name}</Text>
-                <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), lineLimit(1)]}>{pullDay.subtitle}</Text>
-              </VStack>
-              <Spacer />
-              <Chevron />
-            </HStack>
-            <VStack alignment="leading" spacing={Spacing.xxs}>
-              {pullDay.exercises.slice(0, 4).map((exercise) => {
-                const first = exercise.sets.find((set) => !set.isWarmup);
-                return (
-                  <Text key={exercise.id} modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), lineLimit(1)]}>
-                    {[exercise.name, first && figures(first)].filter(Boolean).join(' · ')}
-                  </Text>
-                );
-              })}
-            </VStack>
-          </VStack>
-        </Button>
-        <Button onPress={onStart} modifiers={[buttonStyle('borderedProminent'), controlSize('large')]}>
-          <Label
-            title={t(workout ? 'trackerResume' : 'startWorkout')}
-            systemImage={Symbol.start}
-            modifiers={[foregroundStyle(Colors.onAccent), frame({ maxWidth: Infinity })]}
+      {items.map((item) => {
+        const row = (
+          <ListRowButton
+            title={rows[item.kind].title}
+            subtitle={item.detail}
+            systemImage={rows[item.kind].symbol}
+            value={t(item.isDone ? 'todayItemDone' : 'todayItemNotDone')}
+            onPress={() => onPress(item.kind)}
+            accessory={
+              <Image
+                systemName={item.isDone ? Symbol.success : Symbol.notDone}
+                modifiers={[Type.rowTitle, foregroundStyle(item.isDone ? Colors.success : Ink.tertiary)]}
+              />
+            }
           />
-        </Button>
+        );
+        if (item.kind !== 'steps') return <Fragment key={item.kind}>{row}</Fragment>;
+        return (
+          <ContextMenu key={item.kind}>
+            <ContextMenu.Trigger>{row}</ContextMenu.Trigger>
+            <ContextMenu.Items>{stepGoalPicker}</ContextMenu.Items>
+          </ContextMenu>
+        );
+      })}
+    </Section>
+  );
+}
+
+function StepGoalPicker({ goal, onChosen }: { goal: number; onChosen: (goal: number) => void }) {
+  return (
+    <Picker label={t('todayStepGoal')} selection={goal} onSelectionChange={(choice: number) => choice !== goal && onChosen(choice)}>
+      {[...new Set([...stepGoalChoices, goal])]
+        .sort((a, b) => a - b)
+        .map((choice) => (
+          <Text key={choice} modifiers={[tag(choice)]}>
+            {t('todayStepGoalChoice', { steps: formatNumber(choice) })}
+          </Text>
+        ))}
+    </Picker>
+  );
+}
+
+function CheckInCard({ onSkip }: { onSkip: () => void }) {
+  return (
+    <Section>
+      <VStack alignment="leading" spacing={Spacing.s}>
+        <Text modifiers={[Type.sectionTitle]}>{t('checkInReadyTitle')}</Text>
+        <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{t('checkInReadyMessage')}</Text>
+        <HStack spacing={Spacing.m}>
+          <Button onPress={notBuilt} modifiers={[buttonStyle('borderedProminent')]}>
+            <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{t('buttonStart')}</Text>
+          </Button>
+          <Button label={t('checkInSkipWeek')} onPress={onSkip} modifiers={[buttonStyle('bordered')]} />
+        </HStack>
       </VStack>
     </Section>
   );
 }
 
-/** Monday to Sunday in the user's language. 1 Jan 2024 was a Monday. */
-const weekdays = [1, 2, 3, 4, 5, 6, 7].map((day) => {
-  const date = new Date(2024, 0, day);
-  return { letter: date.toLocaleDateString(locale, { weekday: 'narrow' }), name: date.toLocaleDateString(locale, { weekday: 'long' }) };
-});
-const weeks = (count: number) => t('streakWeeks', { weeks: count });
-
-function WeeklyStreak() {
-  const { streak } = sampleDay;
-  const today = (new Date().getDay() + 6) % 7;
+function ProteinGapCard({ gap }: { gap: number }) {
   return (
-    <Section header={<MethodInfoHeader title={t('streakTitle')} method="habits.weeklyGoal" />}>
-      <VStack alignment="leading" spacing={Spacing.l}>
-        <HStack spacing={Spacing.s}>
-          <Glyph name={Symbol.streak} style={Colors.metric.workouts} />
-          <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[accessibilityElement('combine')]}>
-            <Text modifiers={[Type.display, foregroundStyle(Colors.metric.workouts)]}>{weeks(streak.weeks)}</Text>
-            <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), monospacedDigit()]}>
-              {t('streakThisWeek', { sessions: streak.sessionsThisWeek, goal: streak.goal })}
-            </Text>
-          </VStack>
-          <Spacer />
-          {streak.sessionsThisWeek >= streak.goal ? (
-            <Chip text={t('streakGoalMet')} systemImage={Symbol.success} ink={Colors.metric.workouts} fill={Tinted.workouts} />
-          ) : null}
-        </HStack>
-        <HStack spacing={0}>
-          {weekdays.map(({ letter, name }, day) => {
-            const trained = streak.trainedDays.includes(day);
-            return (
-              <VStack
-                key={day}
-                spacing={Spacing.xs}
-                modifiers={[
-                  frame({ maxWidth: Infinity }),
-                  accessibilityElement('ignore'),
-                  accessibilityLabel(name),
-                  accessibilityValue(t(trained ? 'streakWorkoutLogged' : 'streakNoWorkout')),
-                ]}>
-                <Text modifiers={[day === today ? Type.caption2Strong : Type.caption2, foregroundStyle(day === today ? Ink.primary : Ink.secondary)]}>
-                  {letter}
-                </Text>
-                <Circle
-                  modifiers={[
-                    foregroundStyle(trained ? Colors.metric.workouts : Colors.fill),
-                    opacity(trained ? 1 : day > today ? 0.4 : 0.9),
-                    frame({ width: 10, height: 10 }),
-                  ]}
-                />
-              </VStack>
-            );
-          })}
-        </HStack>
-        <Divider />
-        <HStack modifiers={[padding({ bottom: Spacing.xs })]}>
-          <Stat value={weeks(streak.best)} label={t('streakBest')} />
-          <Spacer />
-          <Stat value={`${streak.totalWorkouts}`} label={t('streakTotalWorkouts')} alignment="trailing" />
-        </HStack>
-      </VStack>
+    <Section>
+      <HStack spacing={Spacing.m}>
+        <Glyph name={Symbol.protein} />
+        <Text modifiers={[Type.rowTitle]}>{t('todayProteinGap', { amount: grams(gap) })}</Text>
+        <Spacer />
+        <Button label={t('nutritionLogMeal')} onPress={notBuilt} modifiers={[buttonStyle('bordered'), accessibilityLabel(t('nutritionLogMeal'))]} />
+      </HStack>
     </Section>
   );
 }

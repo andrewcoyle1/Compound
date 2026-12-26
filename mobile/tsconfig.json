@@ -5,7 +5,7 @@
     "noUncheckedIndexedAccess": true,
     "types": ["jest", "node"],
     "allowImportingTsExtensions": true,
-    "paths": { "@maths": ["../maths/src/index.ts"], "@/*": ["./src/*"], "@assets/*": ["./assets/*"] }
+    "paths": { "@maths": ["../maths/src/index.ts"], "@contracts/*": ["../contracts/*"], "@/*": ["./src/*"], "@assets/*": ["./assets/*"] }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

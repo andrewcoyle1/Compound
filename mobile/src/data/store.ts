@@ -3,8 +3,23 @@ import type { Model, Stored, Value } from '@/models/codec';
 /** In an update, removes the field. */
 export const removed = Symbol('removed');
 
+/** In an update, makes an empty list where there is none and leaves one that is there alone. */
+export const emptyListIfMissing = Symbol('emptyListIfMissing');
+
 export type Stop = () => void;
 export type ReportError = (context: string, error: unknown) => void;
+
+export type StoredDocument = { path: string; data: Stored };
+
+/** The documents in one collection, or in every collection of that name. */
+export type Query = {
+  collection: string;
+  /** Reads `collection` under every parent, as Firestore's collection groups do. */
+  isGroup?: boolean;
+  where?: readonly (readonly [field: string, operator: '==', value: string] | readonly [field: string, operator: 'in', values: readonly string[]])[];
+  newestFirstBy?: string;
+  limit?: number;
+};
 
 /**
  * The documents the app reads and writes: Firestore, or memory in tests and the sample build.
@@ -13,6 +28,8 @@ export type ReportError = (context: string, error: unknown) => void;
 export interface DocumentStore {
   /** Calls `onChange` with the document now and after each change; `undefined` when it isn't there. */
   watch(path: string, onChange: (stored: Stored | undefined) => void, onError: (error: unknown) => void): Stop;
+  /** Calls `onChange` with every matching document now and after each change. */
+  watchAll(query: Query, onChange: (documents: StoredDocument[]) => void, onError: (error: unknown) => void): Stop;
   /** Asks the server, never the cache. */
   existsOnServer(path: string): Promise<boolean>;
   /** Merges into the document, so a field this app doesn't know survives. Done once saved on the device. */
@@ -52,6 +69,15 @@ export function writeLocally(path: string, write: () => Promise<unknown>, report
   });
 }
 
+function decode<M extends Model<any, any>>(path: string, stored: Stored, model: M, report: ReportError): Value<M> | undefined {
+  try {
+    return model.decode(stored);
+  } catch (error) {
+    report(`Could not read ${path}`, error);
+    return undefined;
+  }
+}
+
 /** Watches a document through its model. One that can't be read is reported, and reads as missing. */
 export function watchModel<M extends Model<any, any>>(
   store: DocumentStore,
@@ -61,17 +87,21 @@ export function watchModel<M extends Model<any, any>>(
   onError: (error: unknown) => void,
   report: ReportError = reportError,
 ): Stop {
-  return store.watch(
-    path,
-    (stored) => {
-      let value: Value<M> | undefined;
-      try {
-        value = stored && model.decode(stored);
-      } catch (error) {
-        report(`Could not read ${path}`, error);
-      }
-      onChange(value);
-    },
+  return store.watch(path, (stored) => onChange(stored && decode(path, stored, model, report)), onError);
+}
+
+/** Watches a query through its documents' model. One that can't be read is reported and left out, so it never empties the list. */
+export function watchModels<M extends Model<any, any>>(
+  store: DocumentStore,
+  query: Query,
+  model: M,
+  onChange: (values: Value<M>[]) => void,
+  onError: (error: unknown) => void,
+  report: ReportError = reportError,
+): Stop {
+  return store.watchAll(
+    query,
+    (documents) => onChange(documents.flatMap(({ path, data }) => decode(path, data, model, report) ?? [])),
     onError,
   );
 }

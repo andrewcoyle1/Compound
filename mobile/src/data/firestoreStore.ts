@@ -1,10 +1,10 @@
 import {
-  type Firestore, Timestamp, deleteField, doc, getDocFromServer, onSnapshot, setDoc,
+  type Firestore, Timestamp, arrayUnion, collection, collectionGroup, deleteField, doc, getDocFromServer, limit, onSnapshot, orderBy, query, setDoc, where,
 } from '@react-native-firebase/firestore';
 
 import type { Stored } from '@/models/codec';
 
-import { type DocumentStore, type ReportError, removed, reportError, writeLocally } from './store';
+import { type DocumentStore, type Query, type ReportError, emptyListIfMissing, removed, reportError, writeLocally } from './store';
 
 function convert(value: unknown, change: (value: unknown) => unknown): unknown {
   const changed = change(value);
@@ -20,7 +20,18 @@ export const fromFirestore = (data: Stored) =>
 
 /** Dates go in as they are: Firestore stores one as a Timestamp. */
 export const toFirestore = (stored: Stored) =>
-  Object.fromEntries(Object.entries(stored).map(([key, value]) => [key, value === removed ? deleteField() : value]));
+  Object.fromEntries(
+    Object.entries(stored).map(([key, value]) => [key, value === removed ? deleteField() : value === emptyListIfMissing ? arrayUnion() : value]),
+  );
+
+function toQuery(firestore: Firestore, { collection: name, isGroup, where: filters = [], newestFirstBy, limit: most }: Query) {
+  return query(
+    isGroup ? collectionGroup(firestore, name) : collection(firestore, name),
+    ...filters.map(([field, operator, value]) => where(field, operator, value)),
+    ...(newestFirstBy ? [orderBy(newestFirstBy, 'desc')] : []),
+    ...(most ? [limit(most)] : []),
+  );
+}
 
 export function firestoreStore(firestore: Firestore, report: ReportError = reportError): DocumentStore {
   return {
@@ -30,6 +41,11 @@ export function firestoreStore(firestore: Firestore, report: ReportError = repor
           const data = snapshot.data();
           onChange(data && fromFirestore(data as Stored));
         },
+        error: onError,
+      }),
+    watchAll: (which, onChange, onError) =>
+      onSnapshot(toQuery(firestore, which), {
+        next: (snapshot) => onChange(snapshot.docs.map((document) => ({ path: document.ref.path, data: fromFirestore(document.data() as Stored) }))),
         error: onError,
       }),
     existsOnServer: async (path) => (await getDocFromServer(doc(firestore, path))).exists(),

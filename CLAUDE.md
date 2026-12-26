@@ -83,6 +83,10 @@ app is what ships and gets fixes only.
 - **Firebase:** screens reach it only through `DocumentStore` (`src/data/`) and `Auth`
   (`src/features/auth/`). Without the gitignored `mobile/firebase/GoogleService-Info.plist` the app
   runs on samples. It refuses any project but `compound-development`.
+- **Data:** screens follow it with `useLive(sources.…)` (`src/data/`), and the sample build reads
+  `src/sample/documents.ts` the same way. A new read goes in `sources.ts`.
+- **Parity and repairs:** `docs/specs/react-native/parity.md` lists every screen. Repair Flutter's bugs
+  and bad UX while porting, and list each difference there.
 - **Maths:** imported as `@maths` from [`maths/`](#shared-maths-maths). Method notes and sources
   are in `src/science/`; `MethodInfoButton` is the ⓘ.
 - **Strings:** `t('key')`. After changing the ARB files run `node scripts/mobile-strings.mjs`.

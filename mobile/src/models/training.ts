@@ -304,6 +304,7 @@ export type WorkoutSet = Value<typeof workoutSet>;
 export type WorkoutExercise = Value<typeof workoutExercise>;
 export type WorkoutSession = Value<typeof workoutSession>;
 export type Exercise = Value<typeof exercise>;
+export type WorkoutTemplateExercise = Value<typeof workoutTemplateExercise>;
 export type WorkoutTemplate = Value<typeof workoutTemplate>;
 export type Mesocycle = Value<typeof mesocycle>;
 export type Macrocycle = Value<typeof macrocycle>;

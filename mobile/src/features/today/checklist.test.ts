@@ -3,7 +3,7 @@ import { type Day, buildChecklist, socialPulse } from './checklist';
 const day: Day = {
   training: { kind: 'planned', name: 'Pull Day A' },
   nutrition: { calories: 1420, calorieTarget: 2450, protein: 104, proteinTarget: 165, mealsLogged: 3 },
-  weighIn: { latestKg: 82.4, isToday: true, weekChangeKg: -0.3, goalWeeklyChangeKg: -0.4 },
+  weighIn: { latestKg: 82.4, isToday: true, weekChangeKg: -0.3, goalWeeklyChangeKg: -0.4, unit: 'kilograms' },
   steps: { today: 8421, goal: 8000 },
 };
 const item = (change: Partial<Day>, kind: string) => buildChecklist({ ...day, ...change }).find((row) => row.kind === kind);
@@ -33,7 +33,7 @@ it('ticks a rest day, and leaves out what there is no data for', () => {
   expect(item({ training: { kind: 'restDay' } }, 'training')?.isDone).toBe(true);
   expect(item({ training: { kind: 'nothingPlanned' } }, 'training')).toBeUndefined();
   expect(item({ steps: undefined }, 'steps')).toBeUndefined();
-  expect(item({ weighIn: { isToday: false } }, 'weighIn')?.detail).toBe('No weigh-ins yet');
+  expect(item({ weighIn: { isToday: false, unit: 'kilograms' } }, 'weighIn')?.detail).toBe('No weigh-ins yet');
 });
 
 it('names the friends who trained', () => {

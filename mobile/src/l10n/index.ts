@@ -12,6 +12,12 @@ type OwnArguments = {
   todayDoneOf: { done: number; total: number };
   unitGrams: { value: string };
   unitKilogramsShort: { value: string };
+  unitKcal: { value: string };
+  unitPoundsShort: { value: string };
+  unitKilometersShort: { value: string };
+  unitMilesShort: { value: string };
+  unitTonnesShort: { value: string };
+  todayProteinGap: { amount: string };
   calorieProgress: { eaten: string; target: string };
   trackerRirValue: { value: number };
   trackerSetCompleted: { name: string };

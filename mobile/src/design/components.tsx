@@ -1,4 +1,4 @@
-import { Button, HStack, Image, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { Button, Circle, HStack, Image, ProgressView, RNHostView, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
   accessibilityElement,
   accessibilityHidden,
@@ -24,6 +24,9 @@ import {
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { Image as RNImage, type ColorValue, type ImageSourcePropType } from 'react-native';
 
+import { t } from '@/l10n';
+
+import { exercisePicture } from './exercisePictures';
 import { Colors, ControlSize, IconSize, Ink, Spacing, Tinted, Type } from './tokens';
 import { Symbol } from './symbols';
 
@@ -158,20 +161,41 @@ export function CallToActionButton({ onPress, children, isPrimary = true, isDisa
   );
 }
 
-/** A round picture on the canvas, ringed with the surface so overlapping ones stay apart. */
-export function PictureDisc({ source }: { source: ImageSourcePropType }) {
+/** The first letters of a name's first two words: "Barbell Bench Press" is "BB". */
+export const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((word) => [...word][0] ?? '')
+    .filter((letter) => /^\p{L}$/u.test(letter))
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+/** An exercise's round picture, or its initials, ringed with the surface so overlapping ones stay apart. */
+export function ExerciseDisc({ name, image }: { name: string; image?: string }) {
+  const size = frame({ maxWidth: 100, maxHeight: 100 });
+  const ring = [clipShape('circle'), padding({ all: Spacing.xxs }), background(Colors.surface, shapes.circle()), accessibilityHidden(true)];
+  const picture = exercisePicture(image);
+  if (typeof picture === 'number') {
+    return <BundledImage source={picture} modifiers={[size, background(Colors.canvas, shapes.circle()), ...ring]} />;
+  }
   return (
-    <BundledImage
-      source={source}
-      modifiers={[
-        frame({ maxWidth: 100, maxHeight: 100 }),
-        background(Colors.canvas, shapes.circle()),
-        clipShape('circle'),
-        padding({ all: Spacing.xxs }),
-        background(Colors.surface, shapes.circle()),
-      ]}
-    />
+    <ZStack modifiers={[aspectRatio({ ratio: 1, contentMode: 'fit' }), size, ...ring]}>
+      <Circle modifiers={[foregroundStyle(Colors.canvas)]} />
+      <Text modifiers={[Type.sectionTitle, foregroundStyle(Ink.secondary)]}>{initials(name)}</Text>
+      {/* Expo's own image view fetches a web address on the main thread, which would freeze the screen. */}
+      {picture ? (
+        <RNHostView>
+          <RNImage source={picture} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
+        </RNHostView>
+      ) : null}
+    </ZStack>
   );
+}
+
+/** A wait that fills the screen. */
+export function LoadingView() {
+  return <ProgressView modifiers={[accessibilityLabel(t('launchLoading')), frame({ maxWidth: Infinity, maxHeight: Infinity })]} />;
 }
 
 export { Spacer };

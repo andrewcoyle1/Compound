@@ -1,0 +1,182 @@
+import { Button, ContentUnavailableView, Divider, HStack, Image, Label, Section, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import {
+  accessibilityElement, accessibilityHint, accessibilityLabel, buttonStyle, contentShape, controlSize, foregroundStyle, frame, lineLimit, shapes,
+} from '@expo/ui/swift-ui/modifiers';
+import type { ReactNode } from 'react';
+
+import { useUserData } from '@/data/LiveProvider';
+import { Chevron, ExerciseDisc, Glyph, type SymbolName } from '@/design/components';
+import { Symbol } from '@/design/symbols';
+import { Colors, Ink, Spacing, Type } from '@/design/tokens';
+import { personalRecords, recordText, sessionFigures } from '@/features/workout/stats';
+import { useWorkout } from '@/features/workout/WorkoutProvider';
+import { formatNumber, t } from '@/l10n';
+import type { SetTarget, WorkoutSession, WorkoutTemplate } from '@/models/training';
+import { notBuilt } from '@/notBuilt';
+
+import { microcycleCount } from './schedule';
+import type { Planned, TodaysWorkout } from './todaysWorkout';
+
+type Props = { workout: TodaysWorkout; sessions: readonly WorkoutSession[]; onStart: (plan: WorkoutTemplate) => void };
+
+/** What the program holds for today: a workout to start, a rest day, or what today's workout came to. */
+export function TodaysWorkoutCard({ workout, sessions, onStart }: Props) {
+  return <Section title={t('programTodaysWorkout')}>{content({ workout, sessions, onStart })}</Section>;
+}
+
+function content({ workout, sessions, onStart }: Props) {
+  switch (workout.kind) {
+    case 'planned':
+      return <PlannedWorkout planned={workout} onStart={() => onStart(workout.plan)} />;
+    case 'done':
+      return <DoneWorkout plan={workout.plan} session={workout.session} sessions={sessions} />;
+    case 'rest': {
+      const { next } = workout;
+      return (
+        <VStack alignment="leading" spacing={Spacing.m}>
+          <Footer symbol={Symbol.restDay} title={t('programRestDay')} subtitle={t('programRestDayMessage')} />
+          {next ? (
+            <Button
+              onPress={() => onStart(next.plan)}
+              modifiers={[buttonStyle('bordered'), controlSize('large'), accessibilityHint(t('programStartInsteadHint'))]}>
+              <Label title={t('programStartInstead', { name: next.plan.name })} systemImage={Symbol.start} modifiers={[frame({ maxWidth: Infinity })]} />
+            </Button>
+          ) : null}
+        </VStack>
+      );
+    }
+    case 'macrocycleComplete':
+      return (
+        <ContentUnavailableView
+          title={t('programMacrocycleComplete', { name: workout.name })}
+          systemImage={Symbol.success}
+          description={t('programMacrocycleCompleteMessage')}
+          actions={
+            <>
+              <ProminentButton label={t('programRepeatMacrocycle')} onPress={notBuilt} />
+              <Button label={t('programChooseMesocycle')} onPress={notBuilt} modifiers={[buttonStyle('bordered')]} />
+            </>
+          }
+        />
+      );
+    case 'nothingScheduled':
+    case 'noMesocycle': {
+      const hasMesocycle = workout.kind === 'nothingScheduled';
+      return (
+        <ContentUnavailableView
+          title={t(hasMesocycle ? 'programNothingScheduled' : 'programNoActiveMesocycle')}
+          systemImage={hasMesocycle ? Symbol.rest : Symbol.mesocycle}
+          description={t('programEmptyWorkoutMessage')}
+          actions={
+            <>
+              <ProminentButton label={t('startEmptyWorkout')} onPress={notBuilt} />
+              {hasMesocycle ? null : <Button label={t('programChooseMesocycle')} onPress={notBuilt} modifiers={[buttonStyle('bordered')]} />}
+            </>
+          }
+        />
+      );
+    }
+  }
+}
+
+function ProminentButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Button onPress={onPress} modifiers={[buttonStyle('borderedProminent')]}>
+      <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{label}</Text>
+    </Button>
+  );
+}
+
+/** The glyph, title and subtitle along the foot of each card. */
+function Footer({ symbol, tint = Colors.accent, title, subtitle, trailing }: {
+  symbol: SymbolName;
+  tint?: typeof Colors.accent;
+  title: string;
+  subtitle: string;
+  trailing?: ReactNode;
+}) {
+  return (
+    <HStack spacing={Spacing.m} modifiers={[accessibilityElement('combine')]}>
+      <Glyph name={symbol} style={tint} />
+      <VStack alignment="leading" spacing={Spacing.xxs}>
+        <Text modifiers={[Type.sectionTitle, foregroundStyle(Ink.primary), lineLimit(1)]}>{title}</Text>
+        <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), lineLimit(1)]}>{subtitle}</Text>
+      </VStack>
+      <Spacer />
+      {trailing}
+    </HStack>
+  );
+}
+
+/** "Week 3 of 6 · Day 2 · ~55 min" */
+function plannedSubtitle({ slot, mesocycle, minutes }: Planned) {
+  const day = t('programWeekDay', { week: slot.cycleIndex + 1, weeks: microcycleCount(mesocycle), day: slot.position + 1 });
+  return minutes === undefined ? day : `${day} · ${t('programMinutesEstimate', { minutes })}`;
+}
+
+/** "3 × 8–12", from the plan */
+function targetText(targets: readonly SetTarget[]): string | undefined {
+  const first = targets[0];
+  const low = first?.minReps ?? first?.maxReps;
+  if (low === undefined) return targets.length > 0 ? t('setCount', { count: targets.length }) : undefined;
+  const high = first?.maxReps ?? low;
+  return `${formatNumber(targets.length)} × ${high === low ? formatNumber(low) : `${formatNumber(low)}–${formatNumber(high)}`}`;
+}
+
+function PlannedWorkout({ planned, onStart }: { planned: Planned; onStart: () => void }) {
+  const { workout } = useWorkout();
+  const exercises = planned.plan.exercises.slice(0, 4);
+  const targets = exercises.map(({ exercise, setTargets }) => [exercise.name, targetText(setTargets)].filter(Boolean).join(' · '));
+  return (
+    <VStack alignment="leading" spacing={Spacing.m}>
+      <Button onPress={onStart} modifiers={[buttonStyle('plain'), accessibilityHint(t('programOpensTodaysWorkout'))]}>
+        <VStack alignment="leading" spacing={Spacing.s} modifiers={[contentShape(shapes.rectangle())]}>
+          <HStack spacing={-Spacing.xl}>
+            {exercises.map(({ id, exercise }) => (
+              <ExerciseDisc key={id} name={exercise.name} image={exercise.imageUrl} />
+            ))}
+          </HStack>
+          <Divider />
+          <Footer symbol={Symbol.workout} title={planned.plan.name} subtitle={plannedSubtitle(planned)} trailing={<Chevron />} />
+          <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[accessibilityElement('ignore'), accessibilityLabel(targets.join(', '))]}>
+            {targets.map((target, index) => (
+              <Text key={index} modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), lineLimit(1)]}>
+                {target}
+              </Text>
+            ))}
+          </VStack>
+        </VStack>
+      </Button>
+      <Button onPress={onStart} modifiers={[buttonStyle('borderedProminent'), controlSize('large')]}>
+        <Label
+          title={t(workout ? 'trackerResume' : 'startWorkout')}
+          systemImage={Symbol.start}
+          modifiers={[foregroundStyle(Colors.onAccent), frame({ maxWidth: Infinity })]}
+        />
+      </Button>
+    </VStack>
+  );
+}
+
+/** What today's workout came to, and its first record. */
+function DoneWorkout({ plan, session, sessions }: { plan: WorkoutTemplate; session?: WorkoutSession; sessions: readonly WorkoutSession[] }) {
+  const { profile } = useUserData();
+  if (!session) return <Footer symbol={Symbol.success} tint={Colors.success} title={plan.name} subtitle={t('programCompletedToday')} />;
+  const records = personalRecords(session, sessions);
+  const [first] = records;
+  return (
+    <Button onPress={notBuilt} modifiers={[buttonStyle('plain'), accessibilityHint(t('programOpensTodaysWorkout'))]}>
+      <VStack alignment="leading" spacing={Spacing.xs} modifiers={[contentShape(shapes.rectangle())]}>
+        <Footer symbol={Symbol.success} tint={Colors.success} title={plan.name} subtitle={sessionFigures(session)} trailing={<Chevron />} />
+        {first ? (
+          <HStack spacing={Spacing.s}>
+            <Image systemName={Symbol.personalRecord} modifiers={[Type.rowDetail, foregroundStyle(Colors.personalRecord)]} />
+            <Text modifiers={[Type.rowDetail, lineLimit(1)]}>
+              {[t('programPrCount', { count: records.length }), `${first.exerciseName} ${recordText(first, profile.submittedDistanceUnitPreference ?? 'kilometers')}`].join(' · ')}
+            </Text>
+          </HStack>
+        ) : null}
+      </VStack>
+    </Button>
+  );
+}

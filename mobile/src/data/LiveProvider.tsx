@@ -1,0 +1,47 @@
+import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+
+import type { User } from '@/models/user';
+
+import { type Live, type LiveData, type Source, liveData } from './live';
+import type { DocumentStore } from './store';
+
+type UserData = { uid: string; profile: User; store: DocumentStore; live: LiveData };
+const UserDataContext = createContext<UserData | undefined>(undefined);
+
+/**
+ * The signed-in user's data, for every screen inside. It is given nothing while nobody is signed in,
+ * and then keeps the last user's profile for the moment their screens take to leave.
+ */
+export function LiveProvider({ user, store, children }: { user: { uid: string; profile: User } | undefined; store: DocumentStore; children: ReactNode }) {
+  const [last, setLast] = useState(user);
+  if (user && (user.uid !== last?.uid || user.profile !== last.profile)) setLast(user);
+
+  const uid = user?.uid;
+  // By user as well as store: one user's listeners must not outlive their sign-out.
+  const live = useMemo(() => ({ uid, data: liveData(store) }), [uid, store]);
+  useEffect(() => () => live.data.stop(), [live]);
+
+  const shown = user ?? last;
+  const value = useMemo(() => shown && { uid: shown.uid, profile: shown.profile, store, live: live.data }, [shown?.uid, shown?.profile, store, live]);
+  return <UserDataContext value={value}>{children}</UserDataContext>;
+}
+
+export function useUserData(): UserData {
+  const value = use(UserDataContext);
+  if (!value) throw new Error('useUserData needs a LiveProvider');
+  return value;
+}
+
+/** Follows `source` while the screen is shown, and shows it at once when it has been read before. */
+export function useLive<T>(source: Source<T>): Live<T> {
+  const { live } = useUserData();
+  // The key stands for the source, which screens make anew on each render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const subscribe = useCallback((listener: () => void) => live.subscribe(source, listener), [live, source.key]);
+  return useSyncExternalStore(subscribe, () => live.read(source));
+}
+
+/** The value once read; `undefined` until then, or if it can't be. For what a screen can do without. */
+export function valueOf<T>(live: Live<T>): T | undefined {
+  return live.status === 'ready' ? live.value : undefined;
+}

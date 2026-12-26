@@ -25,14 +25,10 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | Method notes | `mobile/src/science/` holds the 31 methods and 100 sources of `method_info.dart`. Tests check that each has its text in both languages. NICE's guideline is `nice2025`; Dart calls it `niddk2025`, which is another body | The project's rule that every figure cites its source | — |
 | 26 Dec 2026 | Three references | Corrected here and in Flutter. The two Ribeiro warm-up papers showed "title to confirm" to users, and Ebben 2011 named a conference beside the journal version's DOI. The other DOIs match Crossref on title, year and volume | Users read these | — |
 | 26 Dec 2026 | Expo UI patch | `mobile/patches/` adds SwiftUI's fixed spacer after each trailing toolbar item, applied by `patch-package` on install | Without it Today's three buttons share one glass capsule, where the SwiftUI app has three | `@expo/ui` offers `ToolbarSpacer` |
+| 26 Dec 2026 | Live data | `mobile/src/data/live.ts` follows each document or query once for every screen that shows it, until sign-out. Screens read it with `useLive(sources.…)` | It replaces the Dart repositories' streams and the Blocs that joined them. Moving between tabs shows no wait | Listeners cost too much on a large account |
+| 26 Dec 2026 | Device storage | `expo-sqlite`'s key-value store, under Flutter's key names | Replaces `shared_preferences`. It reads at once, so nothing dismissed flashes back. Expo maintains it | — |
+| 26 Dec 2026 | Sample account | `mobile/src/sample/documents.ts` builds six months of one person's logs as Firestore documents | The sample build runs the same code as a real account, and tests can use it | — |
+| 26 Dec 2026 | Repairs (owner) | Bugs and bad UX are repaired here as each screen is ported, and listed in [parity.md](parity.md) | "Spot bugs/ bad ux as you go and repair in the same pass" | — |
 
-## What the sample leaves out
-
-- **Today:** the check-in, protein, weekly review and Get Started cards, the step goal
-  menu, and what the rows other than Train open.
-- **Active workout:** supersets, drop sets, set types, the other tracking modes, Auto targets,
-  units, plates, notes, equipment, reordering, adding exercises, pausing, the notes sheet before
-  finishing and the summary after it.
-- **Everywhere:** iPad's two columns, and layouts for the accessibility text sizes.
-
-These are gaps in the sample, not decisions to drop anything.
+What is not built yet is in [parity.md](parity.md). iPad's two columns and layouts for the
+accessibility text sizes are missing everywhere.

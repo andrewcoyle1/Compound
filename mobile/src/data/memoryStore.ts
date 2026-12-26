@@ -1,25 +1,44 @@
 import type { Stored } from '@/models/codec';
 
-import { type DocumentStore, removed } from './store';
+import { type DocumentStore, type Query, type StoredDocument, emptyListIfMissing, removed } from './store';
+
+/** Whether the document at `path` is in the query's collection and passes its filters. */
+function matches(path: string, data: Stored, { collection, isGroup, where = [] }: Query): boolean {
+  const parent = path.slice(0, path.lastIndexOf('/'));
+  if (isGroup ? parent.split('/').at(-1) !== collection : parent !== collection) return false;
+  return where.every(([field, operator, value]) => (operator === '==' ? data[field] === value : value.some((one) => one === data[field])));
+}
+
+function find(documents: Map<string, Stored>, query: Query): StoredDocument[] {
+  const found = [...documents].filter(([path, data]) => matches(path, data, query)).map(([path, data]) => ({ path, data }));
+  const { newestFirstBy: field, limit } = query;
+  if (field) found.sort((a, b) => (b.data[field] as Date).getTime() - (a.data[field] as Date).getTime());
+  return found.slice(0, limit);
+}
 
 /** Documents held in memory, for tests and the sample build. */
 export function memoryStore(initial: Record<string, Stored> = {}): DocumentStore & { documents: Map<string, Stored> } {
   const documents = new Map(Object.entries(initial));
-  const watchers = new Map<string, Set<() => void>>();
+  const watchers = new Set<{ concerns: (path: string) => boolean; notify: () => void }>();
+  const watching = (concerns: (path: string) => boolean, notify: () => void) => {
+    const watcher = { concerns, notify };
+    watchers.add(watcher);
+    notify();
+    return () => watchers.delete(watcher);
+  };
   return {
     documents,
-    watch(path, onChange) {
-      const notify = () => onChange(documents.get(path));
-      const watching = watchers.get(path) ?? new Set();
-      watchers.set(path, watching.add(notify));
-      notify();
-      return () => watching.delete(notify);
-    },
+    watch: (path, onChange) => watching((changed) => changed === path, () => onChange(documents.get(path))),
+    watchAll: (query, onChange) =>
+      watching((changed) => matches(changed, {}, { ...query, where: [] }), () => onChange(find(documents, query))),
     existsOnServer: async (path) => documents.has(path),
     async merge(path, stored) {
-      const merged = Object.entries({ ...documents.get(path), ...stored }).filter(([, value]) => value !== removed);
+      const current = documents.get(path);
+      const merged = Object.entries({ ...current, ...stored })
+        .filter(([, value]) => value !== removed)
+        .map(([key, value]) => [key, value === emptyListIfMissing ? (current?.[key] ?? []) : value]);
       documents.set(path, Object.fromEntries(merged));
-      watchers.get(path)?.forEach((notify) => notify());
+      watchers.forEach(({ concerns, notify }) => concerns(path) && notify());
     },
   };
 }

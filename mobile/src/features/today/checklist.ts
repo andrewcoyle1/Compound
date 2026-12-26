@@ -2,6 +2,7 @@
  * The day's checklist (`TodayChecklist.swift` at tag `swift-final`,
  * `app/lib/today/logic/today_checklist.dart`): what is done, and the line that says so.
  */
+import { type WeightUnit, grams, signedWeight, weight } from '@/format';
 import { formatNumber as number, t } from '@/l10n';
 
 export type ChecklistKind = 'training' | 'nutrition' | 'weighIn' | 'steps';
@@ -10,22 +11,12 @@ export type ChecklistItem = { kind: ChecklistKind; isDone: boolean; detail: stri
 export type Day = {
   training: { kind: 'planned' | 'done'; name: string } | { kind: 'restDay' } | { kind: 'nothingPlanned' };
   nutrition: { calories: number; calorieTarget?: number; protein: number; proteinTarget?: number; mealsLogged: number };
-  weighIn: { latestKg?: number; isToday: boolean; weekChangeKg?: number; goalWeeklyChangeKg?: number };
+  weighIn: { latestKg?: number; isToday: boolean; weekChangeKg?: number; goalWeeklyChangeKg?: number; unit: WeightUnit };
   steps?: { today: number; goal: number };
 };
 
 /** Calories count as on target within 10% either side: Compound's own choice, not a finding. */
 const calorieTolerance = 0.1;
-
-const grams = (value: number) => t('unitGrams', { value: number(value, Math.abs(value) >= 10 ? 0 : 1) });
-const kilograms = (value: number) => t('unitKilogramsShort', { value: number(value, 1) });
-
-function signedKilograms(value: number): string {
-  const text = kilograms(Math.abs(value));
-  if (value > 0.04) return `+${text}`;
-  if (value < -0.04) return `−${text}`;
-  return text;
-}
 
 export function buildChecklist(day: Day): ChecklistItem[] {
   return [trainingItem(day.training), nutritionItem(day.nutrition), weighInItem(day.weighIn), stepsItem(day.steps)].filter(
@@ -60,11 +51,11 @@ function nutritionItem({ calories, calorieTarget = 0, protein, proteinTarget = 0
   };
 }
 
-function weighInItem({ latestKg, isToday, weekChangeKg, goalWeeklyChangeKg }: Day['weighIn']): ChecklistItem {
+function weighInItem({ latestKg, isToday, weekChangeKg, goalWeeklyChangeKg, unit }: Day['weighIn']): ChecklistItem {
   if (latestKg === undefined) return { kind: 'weighIn', isDone: false, detail: t('todayNoWeighIns') };
-  const parts = [kilograms(latestKg)];
-  if (weekChangeKg !== undefined) parts.push(t('todayWeekChange', { change: signedKilograms(weekChangeKg) }));
-  if (goalWeeklyChangeKg) parts.push(t('todayGoalPace', { change: signedKilograms(goalWeeklyChangeKg) }));
+  const parts = [weight(latestKg, unit)];
+  if (weekChangeKg !== undefined) parts.push(t('todayWeekChange', { change: signedWeight(weekChangeKg, unit) }));
+  if (goalWeeklyChangeKg) parts.push(t('todayGoalPace', { change: signedWeight(goalWeeklyChangeKg, unit) }));
   return { kind: 'weighIn', isDone: isToday, detail: parts.join(' · ') };
 }
 

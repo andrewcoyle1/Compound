@@ -4,6 +4,7 @@ import { memoryStore } from '@/data/memoryStore';
 import type { DocumentStore } from '@/data/store';
 import { type Auth, memoryAuth, sampleUser } from '@/features/auth/auth';
 import { profilePath } from '@/features/auth/session';
+import { sampleDocuments } from '@/sample/documents';
 import { launchScenario } from '@/sample/scenario';
 
 export type Services = { auth: Auth; store: DocumentStore };
@@ -12,10 +13,14 @@ export type Services = { auth: Auth; store: DocumentStore };
 const hasFirebase = Constants.expoConfig?.extra?.['hasFirebase'] === true;
 
 function sampleServices(): Services {
-  const isSignedOut = launchScenario() === 'signIn';
+  const scenario = launchScenario();
   return {
-    auth: memoryAuth(isSignedOut ? undefined : sampleUser),
-    store: memoryStore({ [profilePath(sampleUser.uid)]: { user_id: sampleUser.uid, did_complete_onboarding: true } }),
+    auth: memoryAuth(scenario === 'signIn' ? undefined : sampleUser),
+    store: memoryStore(
+      scenario === 'newAccount'
+        ? { [profilePath(sampleUser.uid)]: { user_id: sampleUser.uid, did_complete_onboarding: true } }
+        : sampleDocuments(new Date(), { checkInIsDue: scenario === 'checkIn' }),
+    ),
   };
 }
 

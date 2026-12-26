@@ -24,11 +24,6 @@ const knownGym = (id: string | undefined, gyms: readonly GymProfile[]) => gyms.f
 /** The gyms to choose from, or none when there is nothing to ask. */
 export const gymsToAsk = (form: WorkoutForm, gyms: readonly GymProfile[]): readonly GymProfile[] => (knownGym(form.gymProfileId, gyms) ? [] : gyms);
 
-/** How many pieces a gym has in use. */
-export function activeEquipment(gym: GymProfile): number {
-  return Object.values(gym).reduce<number>((sum, value) => sum + (Array.isArray(value) ? value.filter((item: { isActive: boolean }) => item.isActive).length : 0), 0);
-}
-
 /** What stops the workout being saved: an exercise whose link isn't a web address. */
 export const badLink = (exercises: Exercises) => exercises.find((exercise) => !isLinkFine(exercise));
 export const isLinkFine = (exercise: WorkoutTemplateExercise) => !exercise.linkUrl?.trim() || planLink(exercise) !== undefined;

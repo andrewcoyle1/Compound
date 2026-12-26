@@ -7,13 +7,16 @@ import catalogue from '@contracts/catalogue/PrebuiltExercises.json';
 import { dayKeyOf } from '@/day';
 import { paths } from '@/data/sources';
 import { sampleUser } from '@/features/auth/auth';
+import { newGym } from '@/features/gyms/gym';
 import type { Model, Stored, Value } from '@/models/codec';
+import { type GymProfile, gymProfile } from '@/models/gym';
 import * as nutrition from '@/models/nutrition';
 import * as training from '@/models/training';
 import * as user from '@/models/user';
 
 const uid = sampleUser.uid;
 const activeMesocycleId = 'sample-mesocycle';
+const gymId = 'sample-gym';
 const earlierMesocycleId = 'sample-earlier-mesocycle';
 
 type Documents = Record<string, Stored>;
@@ -40,6 +43,7 @@ export function sampleDocuments(now: Date, { checkInIsDue = false } = {}): Docum
     ...documents(paths.steps(uid), user.steps, steps(now), ({ id }) => id),
     ...documents(paths.foods(uid), nutrition.food, sampleFoods(now), ({ ingredientId }) => ingredientId),
     ...documents(paths.recipes(uid), nutrition.recipeTemplate, recipes(now), ({ recipeId }) => recipeId),
+    ...documents(paths.gyms(uid), gymProfile, gyms(now), ({ id }) => id),
     [paths.dietPlan(uid)]: nutrition.dietPlan.encode(dietPlan(now)),
     [paths.goal(uid)]: user.weightGoal.encode({
       goalId: uid, userId: uid, objective: 'loseWeight', startingWeightKg: 84, targetWeightKg: 78, weeklyChangeKg: 0.4, createdAt: ago(now, 40, 9), status: 'active',
@@ -49,6 +53,15 @@ export function sampleDocuments(now: Date, { checkInIsDue = false } = {}): Docum
     }),
     ...friends(now),
   };
+}
+
+function gyms(now: Date): GymProfile[] {
+  const named = (id: string, name: string) => {
+    let next = 0;
+    return newGym({ uid, name, now: ago(now, 60, 9), unit: 'kilograms', stackName: 'Kilogram stack', newId: () => (next++ === 0 ? id : `${id}-${next}`) });
+  };
+  const home = named('sample-home-gym', 'Garage');
+  return [named(gymId, 'City Gym'), { ...home, cableMachines: home.cableMachines.map((machine) => ({ ...machine, isActive: false })) }];
 }
 
 function profile(now: Date): user.User {
@@ -66,6 +79,7 @@ function profile(now: Date): user.User {
     submittedWeightKilograms: 84,
     submittedDailyActivityLevel: 'moderate',
     submittedActiveMesocycleId: activeMesocycleId,
+    submittedFavouriteGymProfileId: gymId,
     weeklySessionGoal: 4,
     followingIds: friendNames.map(friendId),
     didCompleteOnboarding: true,

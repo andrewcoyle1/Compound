@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 79 done, 41 partial, 75 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 98 done, 41 partial, 56 to do, 3 dropped.
 
 ## Repairs
 
@@ -111,6 +111,13 @@ Flutter app keeps its behavior.
 | Macrocycle | A deleted mesocycle was hidden but still counted, so moving and removing hit the wrong one | It is left out when the editor opens |
 | Macrocycle | Moving the mesocycles left Start At on whatever took its place | The start stays with its mesocycle |
 | Program | A second copy of a day got the same name as the first | Each copy has a name of its own |
+| Gym profiles | Changes to a gym were saved only on leaving its screen, so closing the app there lost them | They are saved a second after the last one, and when the app goes to the background (`gymEdits`) |
+| Gym profiles | Deleting the favorite gym left the account pointing at it | It is cleared with it |
+| Gym profile | The name was a text field that looked like a title | It is a named field at the top of the list |
+| Gym profile | Selected with nothing switched on showed an empty screen | It says so, and what to do |
+| Gym profile | A machine or range left half edited was put right only on leaving | What is saved can always be used, whatever is half typed (`repairedStack`) |
+| Gym profile | An Add form opened already showing an error | It says what is wrong once something is typed |
+| Gym profile | A range could be added without a name | It needs one |
 
 ## Step 2: read-only screens
 
@@ -226,7 +233,7 @@ Flutter app keeps its behavior.
 | Training | NameMesocycle | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | RenameWorkoutTemplateModel | done | the name step in `features/programs/MesocycleSteps.ios.tsx` |
 | Training | ImportProgram | todo |  |
-| Training | ChooseGymProfile | partial | in `features/workoutEditor/WorkoutEditorSheet.ios.tsx`. Not yet: creating a gym |
+| Training | ChooseGymProfile | done | in `features/workoutEditor/WorkoutEditorSheet.ios.tsx`. A gym is made in Settings |
 | Training | DefineWorkout | done | `features/workoutEditor/ExercisesStep.ios.tsx` |
 | Training | DefineWorkoutWrapper | done | `features/workoutEditor/WorkoutEditorSheet.ios.tsx` |
 | Training | NameWorkout | done | in `WorkoutEditorSheet.ios.tsx` |
@@ -261,25 +268,25 @@ Flutter app keeps its behavior.
 | Profile | TimelineFoodTiles | done | `features/settings/NutritionPages.ios.tsx` |
 | Profile | StrategySettings | done | `features/settings/NutritionPages.ios.tsx` |
 | Profile | ExerciseAssessment | dropped | As in Flutter |
-| Profile | GymProfiles | todo |  |
-| Profile | GymProfile | todo |  |
-| Profile | AddGymMachine | todo |  |
-| Profile | CreateGymProfile | todo |  |
-| Profile | EditBand | todo |  |
-| Profile | AddBand | todo |  |
-| Profile | EditBodyWeight | todo |  |
-| Profile | AddBodyWeight | todo |  |
-| Profile | EditFixedWeightBar | todo |  |
-| Profile | AddFixedWeightBar | todo |  |
-| Profile | EditFreeWeight | todo |  |
-| Profile | AddFreeWeight | todo |  |
-| Profile | EditLoadableAccessory | todo |  |
-| Profile | EditLoadableBar | todo |  |
-| Profile | AddLoadableBar | todo |  |
-| Profile | EditPlateLoadedMachine | todo |  |
-| Profile | EditStackMachine | todo |  |
-| Profile | AddWeightStack | todo |  |
-| Profile | EditWeightRange | todo |  |
+| Profile | GymProfiles | done | `features/gyms/GymProfilesScreen.ios.tsx` |
+| Profile | GymProfile | partial | `features/gyms/GymScreen.ios.tsx`. Not yet: adding its photo, which waits for Firebase Storage |
+| Profile | AddGymMachine | done | `features/gyms/MachineSheets.ios.tsx` |
+| Profile | CreateGymProfile | done | `features/gyms/GymScreen.ios.tsx`. A new gym is named on its own screen |
+| Profile | EditBand | done | `features/gyms/WeightsScreen.ios.tsx` |
+| Profile | AddBand | done | `features/gyms/WeightsScreen.ios.tsx` |
+| Profile | EditBodyWeight | done | `features/gyms/WeightsScreen.ios.tsx` |
+| Profile | AddBodyWeight | done | `features/gyms/WeightsScreen.ios.tsx` |
+| Profile | EditFixedWeightBar | done | `features/gyms/WeightsScreen.ios.tsx` |
+| Profile | AddFixedWeightBar | done | `features/gyms/WeightsScreen.ios.tsx` |
+| Profile | EditFreeWeight | done | `features/gyms/WeightsScreen.ios.tsx` |
+| Profile | AddFreeWeight | done | `features/gyms/WeightsScreen.ios.tsx` |
+| Profile | EditLoadableAccessory | done | `features/gyms/MachineSheets.ios.tsx` |
+| Profile | EditLoadableBar | done | `features/gyms/WeightsScreen.ios.tsx` |
+| Profile | AddLoadableBar | done | `features/gyms/WeightsScreen.ios.tsx` |
+| Profile | EditPlateLoadedMachine | done | `features/gyms/MachineSheets.ios.tsx` |
+| Profile | EditStackMachine | done | `features/gyms/StacksScreen.ios.tsx` |
+| Profile | AddWeightStack | done | `features/gyms/StacksScreen.ios.tsx` |
+| Profile | EditWeightRange | done | `features/gyms/StacksScreen.ios.tsx` |
 | Profile | WorkoutSettings | done | `features/settings/WorkoutPages.ios.tsx` |
 | Profile | RestTimerSettings | done | `features/settings/WorkoutPages.ios.tsx` |
 | Profile | TimerDuration | done | `features/settings/WorkoutPages.ios.tsx` |

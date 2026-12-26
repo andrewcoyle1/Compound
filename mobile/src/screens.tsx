@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 
 import { LogMeasurementSheet, LogWeightSheet } from '@/features/body/LogBodySheet';
+import { GymEquipmentScreen } from '@/features/gyms/GymEquipmentScreen';
+import { GymProfilesScreen } from '@/features/gyms/GymProfilesScreen';
+import { GymScreen } from '@/features/gyms/GymScreen';
 import { WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
 import { WorkoutHistoryScreen } from '@/features/history/WorkoutHistoryScreen';
 import { ExerciseDetailScreen } from '@/features/library/ExerciseDetailScreen';
@@ -72,6 +75,12 @@ function render(route: Route): ReactNode {
       return <ProfileScreen />;
     case 'settings':
       return <SettingsScreen page={route.page} />;
+    case 'gymProfiles':
+      return <GymProfilesScreen />;
+    case 'gym':
+      return <GymScreen gymId={route.gymId} isNew={route.isNew} />;
+    case 'gymEquipment':
+      return <GymEquipmentScreen gymId={route.gymId} list={route.list} itemId={route.itemId} />;
     case 'workoutHistory':
       return <WorkoutHistoryScreen />;
     case 'workoutDetail':

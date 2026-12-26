@@ -1,8 +1,8 @@
-import { Circle, ContentUnavailableView, HStack, Picker, ProgressView, ScrollView, Spacer, Text, VStack, ZStack, useNativeState } from '@expo/ui/swift-ui';
+import { Circle, ContentUnavailableView, HStack, ProgressView, ScrollView, Spacer, Text, VStack, ZStack, useNativeState } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, containerRelativeFrame, fixedSize, foregroundStyle, frame, id, labelsHidden,
-  lineLimit, listRowInsets, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, pickerStyle, scrollIndicators, scrollPosition,
-  scrollTargetBehavior, scrollTargetLayout, tag, tint,
+  accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, containerRelativeFrame, foregroundStyle, frame, id,
+  lineLimit, listRowInsets, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, scrollIndicators, scrollPosition,
+  scrollTargetBehavior, scrollTargetLayout, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
@@ -11,6 +11,7 @@ import { comparedAverages, macroProgress, planDayTarget } from '@maths';
 import { startOfDay } from '@/day';
 import { ChartThumbnail } from '@/design/charts';
 import { Stat } from '@/design/components';
+import { SegmentedChoice } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
 import { ChartSize, Colors, IconSize, Ink, Spacing, Type } from '@/design/tokens';
 import { Ring, TargetGrid } from '@/design/views';
@@ -67,18 +68,6 @@ function PageTitle({ children, method }: { children: string; method?: MethodId }
   );
 }
 
-function Choice<T extends string>({ options, selected, onChange }: { options: Record<T, string>; selected: T; onChange: (option: T) => void }) {
-  return (
-    <Picker selection={selected} onSelectionChange={onChange} modifiers={[pickerStyle('segmented'), labelsHidden(), fixedSize()]}>
-      {(Object.keys(options) as T[]).map((option) => (
-        <Text key={option} modifiers={[tag(option)]}>
-          {options[option]}
-        </Text>
-      ))}
-    </Picker>
-  );
-}
-
 // MARK: - Pages
 
 function TargetsPage({ progress }: PageProps) {
@@ -122,7 +111,7 @@ function NutritionPage({ progress }: PageProps) {
   return (
     <>
       <PageTitle>{t('carouselDailyNutrition')}</PageTitle>
-      <Choice options={names} selected={shows} onChange={setShows} />
+      <SegmentedChoice options={names} selected={shows} onChange={setShows} />
       <HStack>
         <Figure value={figures[other]} label={names[other]} />
         <ZStack modifiers={[frame({ width: ChartSize.gauge, height: ChartSize.gauge }), accessibilityElement('ignore'), accessibilityLabel(names[shows]), accessibilityValue(`${figures[shows]} kcal`)]}>
@@ -181,7 +170,7 @@ function EnergyPage({ progress }: PageProps) {
   return (
     <>
       <PageTitle method="energy-balance">{t('energyBalanceTitle')}</PageTitle>
-      <Choice options={names} selected={against} onChange={setAgainst} />
+      <SegmentedChoice options={names} selected={against} onChange={setAgainst} />
       <VStack alignment="trailing" spacing={Spacing.xs}>
         <ChartThumbnail
           kind="combo"
@@ -224,7 +213,7 @@ function WorkoutsPage({ progress }: PageProps) {
   return (
     <>
       <PageTitle>{t('carouselWeeklyWorkouts')}</PageTitle>
-      {mesocycle ? <Choice options={{ program: t('carouselActiveProgram'), all: t('carouselAllWorkouts') }} selected={shows} onChange={setShows} /> : null}
+      {mesocycle ? <SegmentedChoice options={{ program: t('carouselActiveProgram'), all: t('carouselAllWorkouts') }} selected={shows} onChange={setShows} /> : null}
       <HStack alignment="top" spacing={Spacing.s}>
         {ring('muscles', t('carouselMuscles'), Colors.metric.muscleGroups, ChartSize.ring)}
         {ring('sets', t('statSets'), Colors.metric.workouts, ChartSize.largeRing)}
@@ -271,7 +260,7 @@ function RecordsPage({ progress }: PageProps) {
   return (
     <>
       <PageTitle method={recordMethod[kind]}>{t('carouselRecentRecords')}</PageTitle>
-      <Choice options={{ volume: t('carouselVolume'), reps: t('carouselReps'), oneRepMax: t('carouselOneRepMax') }} selected={kind} onChange={setKind} />
+      <SegmentedChoice options={{ volume: t('carouselVolume'), reps: t('carouselReps'), oneRepMax: t('carouselOneRepMax') }} selected={kind} onChange={setKind} />
       {records.length === 0 ? (
         <ContentUnavailableView title={t('carouselNoRecords')} systemImage={Symbol.personalRecord} description={t('carouselNoRecordsMessage')} />
       ) : (

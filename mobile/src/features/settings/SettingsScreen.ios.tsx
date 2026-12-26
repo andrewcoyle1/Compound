@@ -14,6 +14,7 @@ import { objectiveName } from '@/features/progress/goal';
 import { placeholder } from '@/format';
 import { type MessageKey, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
+import type { Route } from '@/routes';
 import { notBuilt } from '@/notBuilt';
 
 import { AboutPage, LegalPage, MethodsPage } from './InformationPages';
@@ -65,8 +66,10 @@ export function SettingsScreen({ page }: { page?: SettingsPageId }) {
   }
 }
 
+const page = (id: SettingsPageId): Route => ({ screen: 'settings', page: id });
+
 /** A row, and the screen it opens; one without a page isn't ported yet. */
-type Row = { title: MessageKey; symbol: SymbolName; page?: SettingsPageId };
+type Row = { title: MessageKey; symbol: SymbolName; opens?: Route };
 
 const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
   {
@@ -76,8 +79,8 @@ const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
       { title: 'settingsNotificationSettings', symbol: Symbol.notifications },
       { title: 'settingsIntegrations', symbol: Symbol.integrations },
       { title: 'settingsCoachHeader', symbol: Symbol.coach },
-      { title: 'settingsUnits', symbol: Symbol.units, page: 'units' },
-      { title: 'settingsAnalytics', symbol: Symbol.analytics, page: 'analytics' },
+      { title: 'settingsUnits', symbol: Symbol.units, opens: page('units') },
+      { title: 'settingsAnalytics', symbol: Symbol.analytics, opens: page('analytics') },
       { title: 'settingsSiri', symbol: Symbol.siri },
     ],
   },
@@ -85,17 +88,17 @@ const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
     header: 'settingsNutritionHeader',
     rows: [
       { title: 'weightGoalTitle', symbol: Symbol.goal },
-      { title: 'settingsFoodLog', symbol: Symbol.food, page: 'foodLog' },
-      { title: 'settingsExpenditure', symbol: Symbol.expenditure, page: 'expenditure' },
-      { title: 'settingsStrategy', symbol: Symbol.strategy, page: 'strategy' },
+      { title: 'settingsFoodLog', symbol: Symbol.food, opens: page('foodLog') },
+      { title: 'settingsExpenditure', symbol: Symbol.expenditure, opens: page('expenditure') },
+      { title: 'settingsStrategy', symbol: Symbol.strategy, opens: page('strategy') },
       { title: 'settingsNutritionPlan', symbol: Symbol.meal },
     ],
   },
   {
     header: 'settingsTrainingHeader',
     rows: [
-      { title: 'gymProfilesTitle', symbol: Symbol.gym },
-      { title: 'settingsWorkoutSettings', symbol: Symbol.workout, page: 'workout' },
+      { title: 'gymProfilesTitle', symbol: Symbol.gym, opens: { screen: 'gymProfiles' } },
+      { title: 'settingsWorkoutSettings', symbol: Symbol.workout, opens: page('workout') },
     ],
   },
 ];
@@ -104,18 +107,18 @@ function Settings() {
   const { push } = useNavigation();
   const { uid, profile } = useUserData();
   const goal = valueOf(useLive(sources.goal(uid, profile.submittedCurrentGoalId)));
-  const open = (page?: SettingsPageId) => (page ? push({ screen: 'settings', page }) : notBuilt());
+  const open = (route?: Route) => (route ? push(route) : notBuilt());
   return (
     <SettingsPage title={t('settingsTitle')}>
       {sections.map(({ header, rows }) => (
         <Section key={header} title={t(header)}>
-          {rows.map(({ title, symbol, page }) => (
+          {rows.map(({ title, symbol, opens }) => (
             <ListRowButton
               key={title}
               title={t(title)}
               systemImage={symbol}
               detail={title === 'weightGoalTitle' ? t(goal ? objectiveName[goal.objective] : 'profileNotSet') : undefined}
-              onPress={() => open(page)}
+              onPress={() => open(opens)}
             />
           ))}
         </Section>
@@ -126,9 +129,9 @@ function Settings() {
         <ListRowButton title={t('settingsRate')} systemImage={Symbol.rate} onPress={notBuilt} />
       </Section>
       <Section title={t('settingsOtherHeader')}>
-        <ListRowButton title={t('settingsLegal')} systemImage={Symbol.legal} onPress={() => open('legal')} />
-        <ListRowButton title={t('settingsMethodsAndSources')} systemImage={Symbol.knowledgeBase} onPress={() => open('methods')} />
-        <ListRowButton title={t('settingsAbout')} systemImage={Symbol.info} onPress={() => open('about')} />
+        <ListRowButton title={t('settingsLegal')} systemImage={Symbol.legal} onPress={() => open(page('legal'))} />
+        <ListRowButton title={t('settingsMethodsAndSources')} systemImage={Symbol.knowledgeBase} onPress={() => open(page('methods'))} />
+        <ListRowButton title={t('settingsAbout')} systemImage={Symbol.info} onPress={() => open(page('about'))} />
       </Section>
       <Security />
     </SettingsPage>

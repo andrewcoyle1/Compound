@@ -10,11 +10,12 @@ type NumberFieldProps<U extends string> = {
   placeholder?: string;
   /** What is in it when it appears. */
   typed?: string;
+  autoFocus?: boolean;
   onTextChange: (text: string) => void;
 } & ({ unit?: string; units?: undefined; onUnitChange?: undefined } | { unit: U; units: readonly U[]; onUnitChange: (unit: U) => void });
 
 /** A named number in a form, with the unit it is in or a choice of them. */
-export function NumberField<U extends string>({ name, placeholder = '0', typed = '', onTextChange, unit, units, onUnitChange }: NumberFieldProps<U>) {
+export function NumberField<U extends string>({ name, placeholder = '0', typed = '', autoFocus = false, onTextChange, unit, units, onUnitChange }: NumberFieldProps<U>) {
   const text = useNativeState(typed);
   return (
     <HStack spacing={Spacing.s}>
@@ -22,6 +23,7 @@ export function NumberField<U extends string>({ name, placeholder = '0', typed =
       <TextField
         text={text}
         placeholder={placeholder}
+        autoFocus={autoFocus}
         onTextChange={onTextChange}
         modifiers={[keyboardType('decimal-pad'), multilineTextAlignment('trailing'), accessibilityLabel(unit && !units ? `${name}, ${unit}` : name)]}
       />

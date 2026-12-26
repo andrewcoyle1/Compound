@@ -1,6 +1,6 @@
 import { Button, HStack, Image, Picker, Text, Toggle, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityAddTraits, accessibilityHidden, buttonStyle, contentShape, disabled, foregroundStyle, labelsHidden, pickerStyle, shapes, tag,
+  accessibilityAddTraits, accessibilityHidden, buttonStyle, contentShape, disabled, fixedSize, foregroundStyle, labelsHidden, pickerStyle, shapes, tag,
 } from '@expo/ui/swift-ui/modifiers';
 
 import { ListRow, type SymbolName } from './components';
@@ -77,4 +77,17 @@ export function PickerRow<T extends string | number>({ title, systemImage, optio
     </Picker>
   );
   return systemImage ? <ListRow title={title} systemImage={systemImage} accessory={picker} /> : picker;
+}
+
+/** A few options side by side, no wider than they need, such as at a header's trailing edge. */
+export function SegmentedChoice<T extends string>({ options, selected, onChange }: { options: Record<T, string>; selected: T; onChange: (option: T) => void }) {
+  return (
+    <Picker selection={selected} onSelectionChange={onChange} modifiers={[pickerStyle('segmented'), labelsHidden(), fixedSize()]}>
+      {(Object.keys(options) as T[]).map((option) => (
+        <Text key={option} modifiers={[tag(option)]}>
+          {options[option]}
+        </Text>
+      ))}
+    </Picker>
+  );
 }

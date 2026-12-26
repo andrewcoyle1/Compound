@@ -130,7 +130,8 @@ function Swatches({ mesocycle: { icon, colour }, onChange }: { mesocycle: Mesocy
   );
 }
 
-function Swatch({ symbol, color, name, isSelected, onPress }: { symbol: SymbolName; color: string; name: string; isSelected: boolean; onPress: () => void }) {
+/** A symbol in one color, to pick it. */
+export function Swatch({ symbol, color, name, isSelected, onPress }: { symbol: SymbolName; color: string; name: string; isSelected: boolean; onPress: () => void }) {
   const { ink, fill } = mesocycleColor(color);
   const circle = (style: ColorValue, side: number) => <Circle modifiers={[foregroundStyle(style), frame({ width: side, height: side })]} />;
   return (

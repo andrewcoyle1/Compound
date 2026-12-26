@@ -1,3 +1,4 @@
+import type { StackList, WeightList } from '@/features/gyms/gym';
 import type { Site } from '@/features/progress/body';
 import type { Metric } from '@/features/progress/metrics';
 import type { SectionId } from '@/features/progress/sections';
@@ -31,6 +32,9 @@ export type Route =
   | { screen: 'muscleBalance' }
   | { screen: 'profile' }
   | { screen: 'settings'; page?: SettingsPageId }
+  | { screen: 'gymProfiles' }
+  | { screen: 'gym'; gymId: string; isNew?: boolean }
+  | { screen: 'gymEquipment'; gymId: string; list: WeightList | StackList; itemId: string }
   | { screen: 'workoutHistory' }
   | { screen: 'workoutDetail'; sessionId: string; editing?: 'workout' | 'start' | 'duration' };
 

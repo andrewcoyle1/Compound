@@ -21,7 +21,7 @@ const scenarios = [
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
-  'profile', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration',
+  'profile', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
@@ -121,6 +121,14 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
     case 'profile':
     case 'settings':
       return { screen: scenario };
+    case 'gymProfiles':
+      return { screen: 'gymProfiles' };
+    case 'gym':
+      return { screen: 'gym', gymId: 'sample-gym' };
+    case 'plates':
+      return { screen: 'gymEquipment', gymId: 'sample-gym', list: 'freeWeights', itemId: 'weight_plates' };
+    case 'stacks':
+      return { screen: 'gymEquipment', gymId: 'sample-gym', list: 'cableMachines', itemId: 'cable_lat_pulldown_machine' };
     case 'units':
     case 'restTimer':
     case 'timerDuration':

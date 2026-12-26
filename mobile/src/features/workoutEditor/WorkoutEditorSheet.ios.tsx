@@ -16,11 +16,12 @@ import { CallToActionButton, ListRowButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors } from '@/design/tokens';
 import { FootButton, SheetLock } from '@/design/views';
+import { activeEquipment } from '@/features/gyms/gym';
 import { t } from '@/l10n';
 import type { WorkoutTemplate } from '@/models/training';
 import { PathStack, usePath } from '@/navigation';
 
-import { activeEquipment, badLink, formOf, gymsToAsk, hasChanges, saving } from './editor';
+import { badLink, formOf, gymsToAsk, hasChanges, saving } from './editor';
 import { ExercisesStep, type ChangeExercises } from './ExercisesStep';
 import { type ExerciseStep, ExerciseSteps } from './ExerciseSteps';
 

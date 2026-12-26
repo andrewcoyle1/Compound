@@ -46,5 +46,8 @@
   "createFoodPortion": "porción",
   "createFoodBarcodePrompt": "Añadir código de barras",
   "trackerSaveFailedTitle": "No se pudo guardar el entrenamiento",
-  "createExerciseLoadOnBodyweight": "Un ejercicio con peso corporal no puede registrar una carga. Desactiva esta opción, o vuelve atrás y regístralo sin peso."
+  "createExerciseLoadOnBodyweight": "Un ejercicio con peso corporal no puede registrar una carga. Desactiva esta opción, o vuelve atrás y regístralo sin peso.",
+  "gymBaseWeight": "Peso base",
+  "gymNothingSelected": "Nada seleccionado",
+  "gymNothingSelectedMessage": "Activa el equipo que tiene este gimnasio."
 }

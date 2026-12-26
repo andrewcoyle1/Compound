@@ -46,5 +46,8 @@
   "createFoodPortion": "portion",
   "createFoodBarcodePrompt": "Add barcode",
   "trackerSaveFailedTitle": "Unable to Save Workout",
-  "createExerciseLoadOnBodyweight": "A bodyweight exercise cannot track a load. Turn this off, or go back and track it without weight."
+  "createExerciseLoadOnBodyweight": "A bodyweight exercise cannot track a load. Turn this off, or go back and track it without weight.",
+  "gymBaseWeight": "Base weight",
+  "gymNothingSelected": "Nothing Selected",
+  "gymNothingSelectedMessage": "Switch on the equipment this gym has."
 }

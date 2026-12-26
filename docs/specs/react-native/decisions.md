@@ -7,6 +7,7 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | Platform (owner) | Rebuild the client in React Native, replacing Flutter | A better UI | — |
 | 26 Dec 2026 | Look (owner) | Match the SwiftUI app at `swift-final` exactly. On iOS this drops the volt accent and Barlow Condensed of `design-language.md` | The owner prefers how it looks | — |
 | 26 Dec 2026 | Expo version | SDK 58 | SDK 59 is npm's `next` tag, still in beta | SDK 59 is npm's `latest` |
+| 26 Dec 2026 | Xcode | 27.1 or later; CI uses 27.2. `release.yml` still selects 27.0 for the Flutter build | `expo-dev-launcher` uses an API that the iOS 27.0 SDK lacks | The release switches to this app |
 | 26 Dec 2026 | iOS UI | Screens are SwiftUI views through `@expo/ui`, not React Native views styled to look like them | The SwiftUI look comes from the system's own controls | A screen needs something `@expo/ui` cannot draw |
 | 26 Dec 2026 | Navigation bars | Each screen's bar is a SwiftUI `NavigationStack` toolbar; Expo Router owns the tabs and full-screen covers | Large titles, glass buttons and the two-line workout title behave as in the SwiftUI app | Deep pushes inside a tab are built |
 | 26 Dec 2026 | Android | The sample is iOS only. `@expo/ui/swift-ui` does not run on Android, so screens there need their own views over the same rules | The look being judged is iOS's; Android follows the switch | The Android look is chosen |

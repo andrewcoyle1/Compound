@@ -9,7 +9,7 @@ It installs as **Compound RN** (`com.andrewcoyle.compound.rn.dev`), beside the o
 
 ## Run it on your iPhone
 
-You need a Mac with Xcode 27 and Node 22.
+You need a Mac with Xcode 27.1 or later and Node 22. Expo SDK 58 does not compile with Xcode 27.0.
 
 ```bash
 cd mobile

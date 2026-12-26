@@ -92,12 +92,28 @@ export function Chevron() {
   return <Image systemName={Symbol.chevron} modifiers={[Type.rowDetailStrong, foregroundStyle(Ink.tertiary), accessibilityHidden(true)]} />;
 }
 
+type ListRowButtonProps = ListRowProps & {
+  onPress: () => void;
+  value?: string;
+  /** Beside the chevron. */
+  detail?: string;
+  modifiers?: ViewModifier[];
+};
+
 /** A row that acts as one button. */
-export function ListRowButton({ onPress, value, ...row }: ListRowProps & { onPress: () => void; value?: string }) {
+export function ListRowButton({ onPress, value, detail, modifiers = [], ...row }: ListRowButtonProps) {
+  const chevron = detail ? (
+    <HStack spacing={Spacing.s}>
+      <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{detail}</Text>
+      <Chevron />
+    </HStack>
+  ) : (
+    <Chevron />
+  );
   return (
-    <Button onPress={onPress} modifiers={[buttonStyle('plain'), ...(value ? [accessibilityValue(value)] : [])]}>
+    <Button onPress={onPress} modifiers={[buttonStyle('plain'), ...(value ? [accessibilityValue(value)] : []), ...modifiers]}>
       <HStack modifiers={[contentShape(shapes.rectangle())]}>
-        <ListRow {...row} accessory={row.accessory ?? <Chevron />} />
+        <ListRow {...row} accessory={row.accessory ?? chevron} />
       </HStack>
     </Button>
   );

@@ -36,8 +36,8 @@ const config: ExpoConfig = {
     'expo-router',
     ['expo-localization', { supportedLocales: ['en', 'es'] }],
     'expo-apple-authentication',
-    // Firebase and Google ship their iOS libraries through Swift Package Manager, which needs dynamic frameworks.
-    ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+    // QuickCharts needs iOS 18. Firebase and Google ship their iOS libraries through Swift Package Manager, which needs dynamic frameworks.
+    ['expo-build-properties', { ios: { useFrameworks: 'dynamic', deploymentTarget: '18.0' } }],
     ['@react-native-google-signin/google-signin', { iosDependencyManager: 'spm' }],
     // App Check before the app itself: its provider has to be in place when Firebase starts.
     ...(hasFirebase ? ['@react-native-firebase/app', '@react-native-firebase/auth', '@react-native-firebase/app-check'] : []),

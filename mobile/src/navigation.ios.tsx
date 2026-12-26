@@ -4,11 +4,7 @@ import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef, 
 
 import { Colors } from '@/design/tokens';
 
-/** A screen a tab can push, and what it needs to know. */
-export type Route =
-  | { screen: 'weeklyReview'; week: string }
-  | { screen: 'workoutHistory' }
-  | { screen: 'workoutDetail'; sessionId: string };
+import type { Route } from './routes';
 
 type Navigation = { push: (route: Route) => void; pop: () => void };
 

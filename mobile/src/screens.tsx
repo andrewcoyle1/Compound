@@ -2,15 +2,22 @@ import type { ReactNode } from 'react';
 
 import { WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
 import { WorkoutHistoryScreen } from '@/features/history/WorkoutHistoryScreen';
+import { ExerciseDetailScreen } from '@/features/library/ExerciseDetailScreen';
+import { ExercisesScreen } from '@/features/library/ExercisesScreen';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
-import { NavigationTab, type Route } from './navigation';
+import { NavigationTab } from './navigation';
+import type { Route } from './routes';
 
 /** Every screen a tab can push. */
 function render(route: Route): ReactNode {
   switch (route.screen) {
     case 'weeklyReview':
       return <WeeklyReviewScreen week={route.week} />;
+    case 'exercises':
+      return <ExercisesScreen />;
+    case 'exerciseDetail':
+      return <ExerciseDetailScreen exerciseId={route.exerciseId} opensOn={route.opensOn} />;
     case 'workoutHistory':
       return <WorkoutHistoryScreen />;
     case 'workoutDetail':

@@ -95,5 +95,10 @@ export const Symbol = {
   notReady: 'circle.dashed',
   previous: 'chevron.backward',
   next: 'chevron.forward',
+  exerciseType: 'signpost.right',
+  laterality: 'arrowshape.left.arrowshape.right',
+  support: 'chair',
+  rangeOfMotion: 'arrow.up.and.down',
+  stability: 'camera.metering.center.weighted.average',
   weeklyReview: 'chart.bar.doc.horizontal',
 } as const;

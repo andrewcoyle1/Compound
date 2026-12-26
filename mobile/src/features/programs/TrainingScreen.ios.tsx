@@ -17,7 +17,7 @@ export function TrainingScreen() {
           <ListRowButton title={t('programMacrocyclesTitle')} systemImage={Symbol.macrocycle} onPress={notBuilt} />
           <ListRowButton title={t('programMesocyclesTitle')} systemImage={Symbol.library} onPress={notBuilt} />
           <ListRowButton title={t('trainingWorkoutsRow')} systemImage={Symbol.workout} onPress={notBuilt} />
-          <ListRowButton title={t('trainingExercisesRow')} systemImage={Symbol.exercise} onPress={notBuilt} />
+          <ListRowButton title={t('trainingExercisesRow')} systemImage={Symbol.exercise} onPress={() => push({ screen: 'exercises' })} />
           <ListRowButton title={t('workoutHistoryTitle')} systemImage={Symbol.history} onPress={() => push({ screen: 'workoutHistory' })} />
         </Section>
       </List>

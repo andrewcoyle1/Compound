@@ -1,0 +1,10 @@
+/** An exercise's four views. */
+export type ExerciseTab = 'about' | 'history' | 'charts' | 'records';
+
+/** A screen a tab can push, and what it needs to know. */
+export type Route =
+  | { screen: 'weeklyReview'; week: string }
+  | { screen: 'exercises' }
+  | { screen: 'exerciseDetail'; exerciseId: string; opensOn?: ExerciseTab }
+  | { screen: 'workoutHistory' }
+  | { screen: 'workoutDetail'; sessionId: string };

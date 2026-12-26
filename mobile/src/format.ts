@@ -12,6 +12,10 @@ export const grams = (value: number) => t('unitGrams', { value: formatNumber(val
 
 export const kcal = (value: number) => t('unitKcal', { value: formatNumber(value) });
 
+/** A stored weight in the user's unit, for a chart's axis. */
+export const inUnit = (kilograms: number, unit: WeightUnit) => (unit === 'pounds' ? kilograms * poundsPerKilogram : kilograms);
+export const weightSymbol = (unit: WeightUnit) => (unit === 'pounds' ? 'lb' : 'kg');
+
 export function weight(kilograms: number, unit: WeightUnit, digits = 1): string {
   return unit === 'pounds'
     ? t('unitPoundsShort', { value: formatNumber(kilograms * poundsPerKilogram, digits) })
@@ -44,6 +48,9 @@ export const longDateTime = (date: Date) => date.toLocaleString(locale, { dateSt
 /** "Sat, Dec 26, 6:05 PM" */
 export const shortDateTime = (date: Date) =>
   date.toLocaleString(locale, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/** "Dec 26, 2026" */
+export const date = (at: Date) => at.toLocaleDateString(locale, { dateStyle: 'medium' });
 
 /** "Dec 26" */
 export const dayMonth = (date: Date) => date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });

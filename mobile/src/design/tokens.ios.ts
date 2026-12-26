@@ -30,6 +30,7 @@ export const Colors = {
   /** The accent is monochrome: the label color, with its inverse drawn on it. */
   accent: PlatformColor('label'),
   onAccent: dynamic('#FFFFFF', '#000000'),
+  clear: 'transparent',
   canvas: PlatformColor('systemGroupedBackground'),
   surface: PlatformColor('secondarySystemGroupedBackground'),
   fill: PlatformColor('systemFill'),
@@ -46,6 +47,8 @@ export const Colors = {
 /** SwiftUI's `tintedSurface(_:)`: a color at 15%, the one fill for chips, badges and tiles. */
 export const Tinted = {
   accent: wash(system.label, 0.15),
+  /** On a fill of the accent. */
+  onAccent: dynamic('rgba(255,255,255,0.15)', 'rgba(0,0,0,0.15)'),
   secondary: wash(system.gray, 0.09),
   warmup: wash(system.orange, 0.15),
   workouts: wash(system.orange, 0.15),

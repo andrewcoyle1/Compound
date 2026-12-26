@@ -4,14 +4,17 @@ import { weekStartOf } from '@maths';
 
 import { addDays, dayKeyOf, firstWeekday } from '@/day';
 import { type Workout, reduce, startWorkout } from '@/features/workout/model';
-import type { Route } from '@/navigation';
+import type { Route } from '@/routes';
 
 import { pullDay } from './workout';
 
 const scenarios = [
   'today', 'workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'training',
+  'exercises', 'exercise', 'exerciseCharts', 'exerciseRecords',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
+
+const squat = 'system-barbell-squat';
 
 /** The tab a scenario opens on, when it isn't Today. */
 export const scenarioTab = (scenario: Scenario) => (scenario === 'training' ? scenario : undefined);
@@ -25,6 +28,14 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'workoutHistory' };
     case 'workoutDetail':
       return { screen: 'workoutDetail', sessionId: 'sample-session-1' };
+    case 'exercises':
+      return { screen: 'exercises' };
+    case 'exercise':
+      return { screen: 'exerciseDetail', exerciseId: squat };
+    case 'exerciseCharts':
+      return { screen: 'exerciseDetail', exerciseId: squat, opensOn: 'charts' };
+    case 'exerciseRecords':
+      return { screen: 'exerciseDetail', exerciseId: squat, opensOn: 'records' };
     default:
       return undefined;
   }

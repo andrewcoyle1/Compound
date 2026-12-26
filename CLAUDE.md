@@ -283,7 +283,8 @@ The workflows run on pull requests only. `mobile.yml` is described under
 - **`.github/workflows/flutter.yml`** runs on every PR. Its `Flutter changes` job checks whether
   the PR touches `app/`, `contracts/`, `scripts/flutter-ui-check.py`, `scripts/arb-spanish.py`,
   `scripts/data/` or the workflow itself; if not, every other job skips. The jobs: `Flutter app`
-  (the app, through Very Good Workflows' `flutter_package.yml`, coverage reported, not gated), one
+  (the app, through Very Good Workflows' `flutter_package.yml`, coverage reported, not gated; its
+  Bloc lint runs at the version in `pubspec.lock`, not the newest), one
   job per package in `app/packages/` (held at 100%), `UI contract` (`flutter-ui-check.py`) and
   `Spanish strings` (`arb-spanish.py --check`). A reusable-workflow job reports as
   `<job name> / build`, for example `Flutter app / build`. **`Flutter CI`** always runs last and

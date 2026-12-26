@@ -18,7 +18,7 @@ import { sampleWorkout } from './workout';
 const scenarios = [
   'today', 'workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
-  'exercises', 'exercise', 'exerciseCharts', 'exerciseRecords',
+  'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
   'profile', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration',
@@ -72,6 +72,14 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'prebuiltMesocycle', mesocycleId: 'program-push-pull-legs' };
     case 'exercises':
       return { screen: 'exercises' };
+    case 'createExercise':
+      return { screen: 'exercises', isCreating: true };
+    case 'exerciseMuscles':
+      return { screen: 'exercises', isCreating: true, step: 'muscles' };
+    case 'exerciseEquipment':
+      return { screen: 'exercises', isCreating: true, step: 'equipment' };
+    case 'exerciseDetails':
+      return { screen: 'exercises', isCreating: true, step: 'details' };
     case 'exercise':
       return { screen: 'exerciseDetail', exerciseId: squat };
     case 'exerciseCharts':

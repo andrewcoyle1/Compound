@@ -32,3 +32,14 @@ export function equipmentName({ kind, id }: EquipmentRef, gyms: readonly GymProf
 
 /** Whether a gym has this switched on. A machine added twice counts when either is on. */
 export const hasEquipment = (gym: GymProfile, { kind, id }: EquipmentRef) => gym[lists[kind]].some(({ typeId, isActive }) => typeId === id && isActive);
+
+/** Every type of equipment there is to choose, the machines the user added to their gyms included. */
+export function equipmentTypes(gyms: readonly GymProfile[]): (EquipmentRef & { name: string })[] {
+  const types = new Map<string, EquipmentRef & { name: string }>();
+  for (const gym of [catalogueGym(), ...gyms]) {
+    for (const kind of equipmentKinds) {
+      for (const { typeId, name } of gym[lists[kind]]) if (!types.has(`${kind} ${typeId}`)) types.set(`${kind} ${typeId}`, { kind, id: typeId, name });
+    }
+  }
+  return [...types.values()];
+}

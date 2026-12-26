@@ -1,4 +1,4 @@
-import { Button, HStack, Image, Picker, Text, Toggle } from '@expo/ui/swift-ui';
+import { Button, HStack, Image, Picker, Text, Toggle, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityAddTraits, accessibilityHidden, buttonStyle, contentShape, disabled, foregroundStyle, labelsHidden, pickerStyle, shapes, tag,
 } from '@expo/ui/swift-ui/modifiers';
@@ -47,7 +47,7 @@ export function CheckRow({ isSelected, onPress, ...row }: CheckRowProps) {
 type PickerRowProps<T extends string | number> = {
   title: string;
   systemImage?: SymbolName;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: string; /** What it means, under it in the menu. */ about?: string }[];
   selected: T;
   /** `inline` lists the options in a section of their own, which gives the title. */
   style?: 'menu' | 'inline';
@@ -62,11 +62,18 @@ export function PickerRow<T extends string | number>({ title, systemImage, optio
       selection={selected}
       onSelectionChange={(value: T) => value !== selected && onChange(value)}
       modifiers={[pickerStyle(style), ...(systemImage || style === 'inline' ? [labelsHidden()] : [])]}>
-      {options.map(({ value, label }) => (
-        <Text key={value} modifiers={[tag(value)]}>
-          {label}
-        </Text>
-      ))}
+      {options.map(({ value, label, about }) =>
+        about ? (
+          <VStack key={value} alignment="leading" modifiers={[tag(value)]}>
+            <Text>{label}</Text>
+            <Text>{about}</Text>
+          </VStack>
+        ) : (
+          <Text key={value} modifiers={[tag(value)]}>
+            {label}
+          </Text>
+        ),
+      )}
     </Picker>
   );
   return systemImage ? <ListRow title={title} systemImage={systemImage} accessory={picker} /> : picker;

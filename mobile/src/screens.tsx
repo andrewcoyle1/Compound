@@ -33,7 +33,7 @@ function render(route: Route): ReactNode {
     case 'weeklyReview':
       return <WeeklyReviewScreen week={route.week} />;
     case 'exercises':
-      return <ExercisesScreen />;
+      return <ExercisesScreen isCreating={route.isCreating} step={route.step} />;
     case 'exerciseDetail':
       return <ExerciseDetailScreen exerciseId={route.exerciseId} opensOn={route.opensOn} />;
     case 'workouts':

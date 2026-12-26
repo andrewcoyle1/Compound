@@ -120,7 +120,8 @@ function Summary({ done, unit }: HistoryProps) {
 
 const total = (done: readonly Performance[], figure: 'sets' | 'reps' | 'volumeKg') => done.reduce((sum, one) => sum + one[figure], 0);
 
-function About({ exercise }: { exercise: Exercise }) {
+/** What an exercise is, as the sections of a list. */
+export function About({ exercise }: { exercise: Exercise }) {
   const { uid } = useUserData();
   const gyms = valueOf(useLive(sources.gyms(uid))) ?? [];
   const { name, imageUrl, trackableMetrics, type, laterality, isBodyweight, muscleGroups, equipmentVariations, bodyWeightContribution } = exercise;
@@ -201,7 +202,7 @@ const TextRow = ({ title, text }: { title: string; text: string }) => (
 );
 
 /** A rating as five bars. */
-const Rating = ({ rating, label }: { rating: number; label: string }) => (
+export const Rating = ({ rating, label }: { rating: number; label: string }) => (
   <HStack spacing={Spacing.xs} modifiers={[accessibilityElement('ignore'), accessibilityLabel(label), accessibilityValue(t('ratingOutOfFive', { rating }))]}>
     {[1, 2, 3, 4, 5].map((bar) => (
       <Capsule key={bar} modifiers={[frame({ width: Spacing.l, height: Spacing.s }), foregroundStyle(bar <= rating ? Colors.accent : Colors.fill)]} />

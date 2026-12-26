@@ -7,6 +7,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { sources } from '@/data/sources';
 import { ListRowButton, LoadingView } from '@/design/components';
 import { Symbol } from '@/design/symbols';
+import { CreateExerciseSheet, type PushedStep } from '@/features/createExercise/CreateExerciseSheet';
 import { t } from '@/l10n';
 import type { Exercise } from '@/models/training';
 import { useNavigation } from '@/navigation';
@@ -19,12 +20,15 @@ import { isFiltering, matches, noFilters } from './filters';
 const pageSize = 30;
 
 /** Every exercise, the user's own first, to search and filter. */
-export function ExercisesScreen() {
+export function ExercisesScreen({ isCreating: opensCreating = false, step }: { isCreating?: boolean; step?: PushedStep }) {
   const { push } = useNavigation();
+  const [isCreating, setIsCreating] = useState(opensCreating);
   return (
-    <Toolbar modifiers={[navigationTitle(t('trainingExercisesRow')), navigationBarTitleDisplayMode('inline')]}>
-      <ExerciseList onPress={({ id }) => push({ screen: 'exerciseDetail', exerciseId: id })} />
-    </Toolbar>
+    <CreateExerciseSheet isPresented={isCreating} onClose={() => setIsCreating(false)} opensOn={step}>
+      <Toolbar modifiers={[navigationTitle(t('trainingExercisesRow')), navigationBarTitleDisplayMode('inline')]}>
+        <ExerciseList onPress={({ id }) => push({ screen: 'exerciseDetail', exerciseId: id })} onCreate={() => setIsCreating(true)} />
+      </Toolbar>
+    </CreateExerciseSheet>
   );
 }
 
@@ -34,10 +38,12 @@ type ExerciseListProps = {
   accessoryFor?: (exercise: Exercise) => ReactElement;
   /** Exercises to show first, until the list is searched or filtered. */
   first?: { title: string; ids: readonly string[] };
+  /** Offers to make a new one. */
+  onCreate?: () => void;
 };
 
 /** The library as a list to search and filter. */
-export function ExerciseList({ onPress, accessoryFor, first }: ExerciseListProps) {
+export function ExerciseList({ onPress, accessoryFor, first, onCreate }: ExerciseListProps) {
   const { uid } = useUserData();
   const own = useLive(sources.exercises(uid));
   const gyms = valueOf(useLive(sources.gyms(uid))) ?? [];
@@ -78,6 +84,11 @@ export function ExerciseList({ onPress, accessoryFor, first }: ExerciseListProps
         </Section>
       ) : null}
       {first && leading.length > 0 ? <ExerciseSection title={first.title} exercises={leading} {...row} /> : null}
+      {onCreate ? (
+        <Section>
+          <ListRowButton title={t('createExerciseRow')} systemImage={Symbol.add} onPress={onCreate} />
+        </Section>
+      ) : null}
       {mine.length > 0 ? (
         <ExerciseSection key={`mine ${query}`} title={t('exercisesCustomHeader')} exercises={mine} {...row} />
       ) : narrows || accessoryFor ? null : (
@@ -90,7 +101,7 @@ export function ExerciseList({ onPress, accessoryFor, first }: ExerciseListProps
   );
 }
 
-function ExerciseSection({ title, exercises, onPress, accessoryFor }: { title: string; exercises: readonly Exercise[] } & Omit<ExerciseListProps, 'first'>) {
+function ExerciseSection({ title, exercises, onPress, accessoryFor }: { title: string; exercises: readonly Exercise[] } & Pick<ExerciseListProps, 'onPress' | 'accessoryFor'>) {
   const [shown, setShown] = useState(pageSize);
   return (
     <Section title={title}>

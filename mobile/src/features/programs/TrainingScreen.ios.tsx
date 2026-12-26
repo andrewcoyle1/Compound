@@ -10,6 +10,7 @@ import { Chip, ListRowButton, LoadingView } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Tinted } from '@/design/tokens';
 import { CalendarStrip, type DayMarker, TopBar } from '@/design/views';
+import { CreateExerciseSheet } from '@/features/createExercise/CreateExerciseSheet';
 import { finishedWorkouts } from '@/features/history/describe';
 import { exerciseLibrary, findExercises } from '@/features/library/exercises';
 import { findWorkouts, mesocycleDays } from '@/features/library/workouts';
@@ -22,7 +23,6 @@ import * as format from '@/format';
 import { t } from '@/l10n';
 import type { Mesocycle, WorkoutSession } from '@/models/training';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 import { useNow } from '@/useNow';
 
 import { ActiveMesocycle } from './ActiveMesocycle';
@@ -36,35 +36,38 @@ import { usePrograms } from './usePrograms';
 export function TrainingScreen() {
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isCreatingWorkout, setIsCreatingWorkout] = useState(false);
+  const [isCreatingExercise, setIsCreatingExercise] = useState(false);
   const [isCreatingMacrocycle, setIsCreatingMacrocycle] = useState(false);
   const [opened, setOpened] = useState<OpenedMesocycle>();
   const { startEmpty } = useStartWorkout();
   return (
-    <MacrocycleEditorSheet opened={isCreatingMacrocycle ? {} : undefined} onClose={() => setIsCreatingMacrocycle(false)}>
-      <MesocycleEditorSheet opened={opened} onClose={() => setOpened(undefined)}>
-        <WorkoutEditorSheet isPresented={isCreatingWorkout} onClose={() => setIsCreatingWorkout(false)}>
-          <Toolbar modifiers={[navigationTitle(t('tabTraining'))]}>
-            <TrainingContent isCalendarOpen={isCalendarOpen} onCalendarOpenChange={setIsCalendarOpen} onEditMesocycle={(mesocycle) => setOpened({ mesocycle })} />
-            <Toolbar.Content>
-              <ProfileButton />
-              <ToolbarItem placement="topBarTrailing">
-                <Button label={t('calendarShow')} systemImage={Symbol.calendar} onPress={() => setIsCalendarOpen(true)} modifiers={[labelStyle('iconOnly')]} />
-              </ToolbarItem>
-              <ToolbarItem placement="topBarTrailing">
-                <Menu label={t('trainingAddTraining')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
-                  <Button label={t('startEmptyWorkout')} systemImage={Symbol.start} onPress={startEmpty} />
-                  <Divider />
-                  <Button label={t('programNewMacrocycle')} systemImage={Symbol.macrocycle} onPress={() => setIsCreatingMacrocycle(true)} />
-                  <Button label={t('programNewMesocycle')} systemImage={Symbol.mesocycle} onPress={() => setOpened({})} />
-                  <Button label={t('editorNewWorkout')} systemImage={Symbol.workout} onPress={() => setIsCreatingWorkout(true)} />
-                  <Button label={t('createExerciseNew')} systemImage={Symbol.exercise} onPress={notBuilt} />
-                </Menu>
-              </ToolbarItem>
-            </Toolbar.Content>
-          </Toolbar>
-        </WorkoutEditorSheet>
-      </MesocycleEditorSheet>
-    </MacrocycleEditorSheet>
+    <CreateExerciseSheet isPresented={isCreatingExercise} onClose={() => setIsCreatingExercise(false)}>
+      <MacrocycleEditorSheet opened={isCreatingMacrocycle ? {} : undefined} onClose={() => setIsCreatingMacrocycle(false)}>
+        <MesocycleEditorSheet opened={opened} onClose={() => setOpened(undefined)}>
+          <WorkoutEditorSheet isPresented={isCreatingWorkout} onClose={() => setIsCreatingWorkout(false)}>
+            <Toolbar modifiers={[navigationTitle(t('tabTraining'))]}>
+              <TrainingContent isCalendarOpen={isCalendarOpen} onCalendarOpenChange={setIsCalendarOpen} onEditMesocycle={(mesocycle) => setOpened({ mesocycle })} />
+              <Toolbar.Content>
+                <ProfileButton />
+                <ToolbarItem placement="topBarTrailing">
+                  <Button label={t('calendarShow')} systemImage={Symbol.calendar} onPress={() => setIsCalendarOpen(true)} modifiers={[labelStyle('iconOnly')]} />
+                </ToolbarItem>
+                <ToolbarItem placement="topBarTrailing">
+                  <Menu label={t('trainingAddTraining')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
+                    <Button label={t('startEmptyWorkout')} systemImage={Symbol.start} onPress={startEmpty} />
+                    <Divider />
+                    <Button label={t('programNewMacrocycle')} systemImage={Symbol.macrocycle} onPress={() => setIsCreatingMacrocycle(true)} />
+                    <Button label={t('programNewMesocycle')} systemImage={Symbol.mesocycle} onPress={() => setOpened({})} />
+                    <Button label={t('editorNewWorkout')} systemImage={Symbol.workout} onPress={() => setIsCreatingWorkout(true)} />
+                    <Button label={t('createExerciseNew')} systemImage={Symbol.exercise} onPress={() => setIsCreatingExercise(true)} />
+                  </Menu>
+                </ToolbarItem>
+              </Toolbar.Content>
+            </Toolbar>
+          </WorkoutEditorSheet>
+        </MesocycleEditorSheet>
+      </MacrocycleEditorSheet>
+    </CreateExerciseSheet>
   );
 }
 

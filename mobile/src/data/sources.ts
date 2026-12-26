@@ -30,6 +30,8 @@ export const paths = {
   analyticsSettings: (uid: string) => `users/${uid}/analytics_settings/analytics_settings`,
   foodLogSettings: (uid: string) => `users/${uid}/food_log_settings/food_log_settings`,
   workoutSettings: (uid: string) => `users/${uid}/workout_settings/workout_settings`,
+  /** The users' own exercises, all in one collection. */
+  exercises: 'exercise_templates',
   exerciseSettings: (uid: string) => `users/${uid}/exercise_settings`,
   /** What only the user and the functions read. */
   privateSettings: (uid: string) => `users/${uid}/private/settings`,
@@ -69,7 +71,7 @@ export const sources = {
   macrocycles: (uid: string) => querySource({ collection: paths.macrocycles(uid) }, macrocycle),
   dayAnnotations: (uid: string) => querySource({ collection: paths.dayAnnotations(uid) }, nutritionDayAnnotation),
   /** The user's own exercises. The ones that come with the app are in `features/library/exercises.ts`. */
-  exercises: (uid: string) => querySource(mine('exercise_templates', uid), exercise),
+  exercises: (uid: string) => querySource(mine(paths.exercises, uid), exercise),
   dietPlan: (uid: string) => documentSource(paths.dietPlan(uid), dietPlan),
   goal: (uid: string, goalId?: string) => documentSource(paths.goal(uid, goalId), weightGoal),
   analyticsSettings: (uid: string) => documentSource(paths.analyticsSettings(uid), analyticsSettings),

@@ -45,5 +45,6 @@
   "addMealSearchOwnMessage": "Find foods and recipes you've saved.",
   "createFoodPortion": "portion",
   "createFoodBarcodePrompt": "Add barcode",
-  "trackerSaveFailedTitle": "Unable to Save Workout"
+  "trackerSaveFailedTitle": "Unable to Save Workout",
+  "createExerciseLoadOnBodyweight": "A bodyweight exercise cannot track a load. Turn this off, or go back and track it without weight."
 }

@@ -45,5 +45,6 @@
   "addMealSearchOwnMessage": "Busca los alimentos y las recetas que has guardado.",
   "createFoodPortion": "porción",
   "createFoodBarcodePrompt": "Añadir código de barras",
-  "trackerSaveFailedTitle": "No se pudo guardar el entrenamiento"
+  "trackerSaveFailedTitle": "No se pudo guardar el entrenamiento",
+  "createExerciseLoadOnBodyweight": "Un ejercicio con peso corporal no puede registrar una carga. Desactiva esta opción, o vuelve atrás y regístralo sin peso."
 }

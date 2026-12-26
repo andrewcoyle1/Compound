@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 55 done, 42 partial, 98 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 79 done, 41 partial, 75 to do, 3 dropped.
 
 ## Repairs
 
@@ -96,6 +96,9 @@ Flutter app keeps its behavior.
 | Workout | Exercises were added one at a time | Several can be picked at once |
 | Workout editor | A workout could not be made without a gym, and a gym can't always be made from there | It is saved without one, and starting it uses the favorite gym |
 | Workout editor | A typed 0 stayed in the reps field though 1 was saved | The field shows what is saved when it is left |
+| Create exercise | Going back from the last steps and on again cleared the ratings, share of body weight, other names and description | All five steps share one form, which keeps them |
+| Create exercise | A load on a bodyweight exercise was refused two steps after the switch that caused it | The equipment step says so under the switch |
+| Create exercise | The same metric could be picked twice | Each menu leaves out what the other has |
 | Mesocycle editor | Removing a day threw its exercises away at once | It asks first when the day has any |
 | Mesocycle editor | A day the user named "Workout Push A" was renamed when the days changed | Only names the app made are |
 | Mesocycle editor | Workouts kept their letters when the days were put in another order | They are lettered again |
@@ -116,11 +119,11 @@ Flutter app keeps its behavior.
 | TabBar | TabBar | partial | Five native tabs, each with its own stack; Community still says it is not built |
 | Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
 | Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.ios.tsx`. Not yet: Share, Ask Coach and the Strava section |
-| Training | Training | partial | `features/programs/TrainingScreen.ios.tsx`. Not yet: what else its + menu creates |
+| Training | Training | done | `features/programs/TrainingScreen.ios.tsx` |
 | Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: targets worked out from the last workout; they come from the plan |
 | Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
 | Training | ExerciseModelDetail | partial | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records. Not yet: editing, and the exercise's own settings |
-| Training | Exercises | partial | `features/library/ExercisesScreen.ios.tsx`. Not yet: creating an exercise |
+| Training | Exercises | done | `features/library/ExercisesScreen.ios.tsx` |
 | Training | ActiveMesocycle | partial | `features/programs/ActiveMesocycle.ios.tsx`. Not yet: Ask Coach |
 | Training | MesocycleIcon | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | Macrocycles | partial | `features/programs/MacrocyclesScreen.ios.tsx`. Not yet: importing one |
@@ -189,7 +192,7 @@ Flutter app keeps its behavior.
 | Training | WorkoutExerciseEquipmentSheet | todo |  |
 | Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
 | Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the gym, the stopwatch, reordering, exercise settings, the rest-over sound, Live Activity, and the exports to Health and Strava |
-| Training | ExercisesPicker | partial | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx`. Not yet: creating an exercise from it |
+| Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
 | Nutrition | CheckIn | todo |  |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
 | Nutrition | AddMeal | partial | `features/nutrition/MealLoggerScreen.ios.tsx`. "Show all nutrients" lists the ones the day's overview does. Not yet: amino acids and the fats beyond those |
@@ -207,13 +210,13 @@ Flutter app keeps its behavior.
 
 | Area | Screen | Status | React Native (`mobile/src/`) |
 |---|---|---|---|
-| Training | CreateExercise | todo |  |
-| Training | EquipmentPicker | todo |  |
-| Training | ExerciseEquipment | todo |  |
-| Training | ExerciseSave | todo |  |
-| Training | FinalExerciseDetails | todo |  |
-| Training | MuscleGroupPicker | todo |  |
-| Training | ExerciseListBuilder | todo |  |
+| Training | CreateExercise | done | `features/createExercise/CreateExerciseSheet.ios.tsx` |
+| Training | EquipmentPicker | done | `features/createExercise/CreateExerciseSteps.ios.tsx` |
+| Training | ExerciseEquipment | done | `features/createExercise/CreateExerciseSteps.ios.tsx` |
+| Training | ExerciseSave | done | `features/createExercise/CreateExerciseSteps.ios.tsx` |
+| Training | FinalExerciseDetails | done | `features/createExercise/CreateExerciseSteps.ios.tsx` |
+| Training | MuscleGroupPicker | done | `features/createExercise/CreateExerciseSteps.ios.tsx` |
+| Training | ExerciseListBuilder | done | `ExerciseList` in `features/library/ExercisesScreen.ios.tsx` |
 | Training | CreateMesocycle | done | `features/programs/MesocycleEditorSheet.ios.tsx` |
 | Training | EditDayOrder | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | EditDeload | done | `features/programs/MesocycleSteps.ios.tsx` |

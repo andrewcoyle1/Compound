@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Type } from '@/design/tokens';
 import { SheetLock } from '@/design/views';
+import { CreateExerciseSheet } from '@/features/createExercise/CreateExerciseSheet';
 import { ExerciseList } from '@/features/library/ExercisesScreen';
 import { t } from '@/l10n';
 import type { Exercise, WorkoutExercise } from '@/models/training';
@@ -118,9 +119,10 @@ type ExerciseChoiceProps = {
   included?: readonly string[];
 };
 
-/** The library, ticking any number to add at once. */
+/** The library, ticking any number to add at once. A new exercise made from it comes back ticked. */
 export function ExerciseChoice({ title, onPick, onClose, included = [] }: ExerciseChoiceProps) {
   const [chosen, setChosen] = useState<Exercise[]>([]);
+  const [isCreating, setIsCreating] = useState(false);
   const isChosen = ({ id }: Exercise) => chosen.some((one) => one.id === id);
   const toggle = (exercise: Exercise) => {
     if (included.includes(exercise.id)) return;
@@ -131,19 +133,25 @@ export function ExerciseChoice({ title, onPick, onClose, included = [] }: Exerci
     setChosen([]);
   };
   return (
-    <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
-      <ExerciseList onPress={toggle} accessoryFor={(exercise) => <Tick isOn={included.includes(exercise.id) || isChosen(exercise)} />} />
-      <Toolbar.Content>
-        {onClose ? (
-          <ToolbarItem placement="cancellationAction">
-            <Button role="close" onPress={onClose} />
+    <CreateExerciseSheet isPresented={isCreating} onClose={() => setIsCreating(false)} onCreated={(made) => setChosen((current) => [...current, made])}>
+      <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
+        <ExerciseList
+          onPress={toggle}
+          accessoryFor={(exercise) => <Tick isOn={included.includes(exercise.id) || isChosen(exercise)} />}
+          onCreate={() => setIsCreating(true)}
+        />
+        <Toolbar.Content>
+          {onClose ? (
+            <ToolbarItem placement="cancellationAction">
+              <Button role="close" onPress={onClose} />
+            </ToolbarItem>
+          ) : null}
+          <ToolbarItem placement="confirmationAction">
+            <Button label={title} systemImage={Symbol.selected} onPress={add} modifiers={[disabled(chosen.length === 0)]} />
           </ToolbarItem>
-        ) : null}
-        <ToolbarItem placement="confirmationAction">
-          <Button label={title} systemImage={Symbol.selected} onPress={add} modifiers={[disabled(chosen.length === 0)]} />
-        </ToolbarItem>
-      </Toolbar.Content>
-    </Toolbar>
+        </Toolbar.Content>
+      </Toolbar>
+    </CreateExerciseSheet>
   );
 }
 

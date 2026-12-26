@@ -9,7 +9,7 @@ export type ExerciseTab = 'about' | 'history' | 'charts' | 'records';
 /** A screen a tab can push, and what it needs to know. */
 export type Route =
   | { screen: 'weeklyReview'; week: string }
-  | { screen: 'exercises' }
+  | { screen: 'exercises'; isCreating?: boolean; step?: 'muscles' | 'equipment' | 'details' }
   | { screen: 'exerciseDetail'; exerciseId: string; opensOn?: ExerciseTab }
   | { screen: 'workouts'; isCreating?: boolean }
   /** A planned workout. `microcycle`, from 1, is the one it was opened from; `isPreview` is a day that can't be started there. `editing` opens the editor over it. */

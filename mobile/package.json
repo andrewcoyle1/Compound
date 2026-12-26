@@ -52,5 +52,14 @@
     "modulePaths": [
       "<rootDir>/node_modules"
     ]
+  },
+  "expo": {
+    "autolinking": {
+      "ios": {
+        "buildFromSource": [
+          "ExpoUI"
+        ]
+      }
+    }
   }
 }

@@ -33,3 +33,4 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 
 What is not built yet is in [parity.md](parity.md). iPad's two columns and layouts for the
 accessibility text sizes are missing everywhere.
+| 26 Dec 2026 | Expo UI build | `ExpoUI` is compiled from source on iOS (`expo.autolinking` in `mobile/package.json`) | Expo installs a prebuilt binary by default, which silently ignores our patch in `mobile/patches/` | The patch is no longer needed |

@@ -1,6 +1,6 @@
 import { Button, DatePicker, HStack, List, NavigationStack, Picker, Section, Text, Toolbar, ToolbarItem } from '@expo/ui/swift-ui';
 import {
-  datePickerStyle, frame, listRowBackground, listRowInsets, listSectionSpacing, navigationBarTitleDisplayMode, navigationTitle, pickerStyle, tag,
+  datePickerStyle, frame, listSectionSpacing, navigationBarTitleDisplayMode, navigationTitle, pickerStyle, tag,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
@@ -10,9 +10,9 @@ import { valueOf, useLive, useUserData } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
-import { LoadingView } from '@/design/components';
+import { LoadingView, bareRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors, ControlSize } from '@/design/tokens';
+import { ControlSize } from '@/design/tokens';
 import { type Site, siteName } from '@/features/progress/body';
 import { t } from '@/l10n';
 import type { BodyMeasurement } from '@/models/user';
@@ -20,8 +20,6 @@ import type { BodyMeasurement } from '@/models/user';
 import { type Span, type Unit, type Write, latestOf, measurementWrite, metricOf, onDay, openingFigure, siteSpan, units, weighInWrites, weightSpan, wheelsAt, wholes } from './logBody';
 
 const tenths = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-/** A row drawn on the sheet itself, as the SwiftUI app's are. */
-const bareRow = [listRowBackground(Colors.clear), listRowInsets({ top: 0, leading: 0, bottom: 0, trailing: 0 })];
 
 /** Logs a weigh-in, in the user's unit. */
 export function LogWeightSheet({ onClose }: { onClose: () => void }) {

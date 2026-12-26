@@ -30,6 +30,7 @@ export function memoryStore(initial: Record<string, Stored> = {}): DocumentStore
     notify();
     return () => watchers.delete(watcher);
   };
+  const tell = (path: string) => watchers.forEach(({ concerns, notify }) => concerns(path) && notify());
   return {
     documents,
     watch: (path, onChange) => watching((changed) => changed === path, () => onChange(documents.get(path))),
@@ -42,7 +43,10 @@ export function memoryStore(initial: Record<string, Stored> = {}): DocumentStore
         .filter(([, value]) => value !== removed)
         .map(([key, value]) => [key, value === emptyListIfMissing ? (current?.[key] ?? []) : value]);
       documents.set(path, Object.fromEntries(merged));
-      watchers.forEach(({ concerns, notify }) => concerns(path) && notify());
+      tell(path);
+    },
+    async delete(path) {
+      if (documents.delete(path)) tell(path);
     },
   };
 }

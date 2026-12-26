@@ -8,7 +8,7 @@ import { useMemo } from 'react';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
 import { sources } from '@/data/sources';
-import { CallToActionButton, Chip, ExerciseDisc, ListRow, LoadingView } from '@/design/components';
+import { CallToActionButton, Chip, ExerciseDisc, ListRow, LoadingView, bareRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 import { Flow, FootButton } from '@/design/views';
@@ -83,7 +83,6 @@ const Options = ({ isDay }: { isDay: boolean }) => (
   </Menu>
 );
 
-const bare = [listRowBackground(Colors.clear), listRowInsets({ top: 0, leading: 0, bottom: 0, trailing: 0 })];
 
 function Plan({ plan, microcycle, isDeload: isLight }: { plan: WorkoutTemplate; microcycle?: number; isDeload: boolean }) {
   const { uid } = useUserData();
@@ -95,7 +94,7 @@ function Plan({ plan, microcycle, isDeload: isLight }: { plan: WorkoutTemplate; 
     <List modifiers={[scrollIndicators('hidden')]}>
       {description || microcycle ? (
         <Section>
-          <VStack alignment="leading" spacing={Spacing.s} modifiers={bare}>
+          <VStack alignment="leading" spacing={Spacing.s} modifiers={bareRow}>
             {microcycle ? (
               <HStack spacing={Spacing.s}>
                 <Chip text={t('programMicrocycleNumber', { number: microcycle })} ink={Ink.secondary} fill={Tinted.secondary} />
@@ -124,7 +123,7 @@ function TargetMuscles({ exercises }: { exercises: readonly WorkoutTemplateExerc
       {muscles.length === 0 ? (
         <ListRow title={t('workoutNoTargetMuscles')} systemImage={Symbol.muscleGroup} />
       ) : (
-        <ScrollView axes="horizontal" showsIndicators={false} modifiers={bare}>
+        <ScrollView axes="horizontal" showsIndicators={false} modifiers={bareRow}>
           <HStack spacing={Spacing.s}>
             {muscles.map(({ muscle, name, sets, exercises: count }) => (
               <VStack

@@ -10,8 +10,10 @@ import { WorkoutsScreen } from '@/features/library/WorkoutsScreen';
 import { FoodDetailScreen } from '@/features/nutrition/FoodDetailScreen';
 import { FoodsScreen, RecipesScreen } from '@/features/nutrition/FoodLibraryScreens';
 import { MealDetailScreen } from '@/features/nutrition/MealDetailScreen';
+import { MealItemAmountScreen } from '@/features/nutrition/MealItemAmountScreen';
 import { NutritionOverviewScreen } from '@/features/nutrition/NutritionOverviewScreen';
 import { RecipeDetailScreen } from '@/features/nutrition/RecipeDetailScreen';
+import { TimelineActionsSheet } from '@/features/nutrition/TimelineActionsSheet';
 import { MacrocyclesScreen } from '@/features/programs/MacrocyclesScreen';
 import { MesocyclesScreen } from '@/features/programs/MesocyclesScreen';
 import { PrebuiltMesocycleScreen } from '@/features/programs/PrebuiltMesocycleScreen';
@@ -46,6 +48,8 @@ function render(route: Route): ReactNode {
       return <MacrocyclesScreen />;
     case 'mealDetail':
       return <MealDetailScreen mealId={route.mealId} />;
+    case 'mealItemAmount':
+      return <MealItemAmountScreen mealId={route.mealId} itemId={route.itemId} />;
     case 'nutritionOverview':
       return <NutritionOverviewScreen day={route.day} />;
     case 'foods':
@@ -81,6 +85,8 @@ function renderSheet(sheet: Sheet, onClose: () => void): ReactNode {
       return <LogWeightSheet onClose={onClose} />;
     case 'logMeasurement':
       return <LogMeasurementSheet site={sheet.site} onClose={onClose} />;
+    case 'timelineActions':
+      return <TimelineActionsSheet day={sheet.day} onClose={onClose} />;
   }
 }
 

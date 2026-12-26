@@ -270,8 +270,11 @@ function nutrientsIn(name: keyof typeof foods, amount: number): nutrition.Nutrie
 
 const sampleFoods = (now: Date): nutrition.Food[] => (Object.keys(foods) as (keyof typeof foods)[]).map((name) => sampleFood(name, now));
 
+/** The foods with a household measure of their own. */
+const portions: Partial<Record<keyof typeof foods, Partial<nutrition.Food>>> = { 'Rolled Oats': { portionName: 'cup', portionSize: 0.5, servingWeight: 40 } };
+
 const sampleFood = (name: keyof typeof foods, now: Date): nutrition.Food => ({
-  ingredientId: foodId(name), authorId: uid, name, measurementMethod: 'weight', nutrients: nutrientsIn(name, 100), dateCreated: ago(now, 90, 9), dateModified: ago(now, 90, 9),
+  ingredientId: foodId(name), authorId: uid, name, measurementMethod: 'weight', nutrients: nutrientsIn(name, 100), dateCreated: ago(now, 90, 9), dateModified: ago(now, 90, 9), ...portions[name],
 });
 
 function recipes(now: Date): nutrition.RecipeTemplate[] {
@@ -295,7 +298,7 @@ function mealItem(name: keyof typeof foods, amount: number, itemId: string): nut
   };
 }
 
-function meals(now: Date): nutrition.MealLog[] {
+export function meals(now: Date): nutrition.MealLog[] {
   return Array.from({ length: 60 }, (_, daysAgo) => daysAgo)
     .filter((daysAgo) => daysAgo % 9 !== 8) // A day not logged now and then.
     .flatMap((daysAgo) => {

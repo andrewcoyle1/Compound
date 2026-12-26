@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 35 done, 44 partial, 116 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 43 done, 47 partial, 105 to do, 3 dropped.
 
 ## Repairs
 
@@ -55,6 +55,16 @@ Flutter app keeps its behavior.
 | Settings | Each change rewrote the whole document, undoing one just made on another device | Only the changed field is written (`settingsWrite`) |
 | Settings | If the settings could not be read, the defaults showed as if they were the user's, and the next change saved them | It says so, with a Try Again button |
 | Food log | The end hour could be set before the start hour, which emptied the timeline | Each offers only the hours that make sense |
+| Log a measurement | The wheels stopped at figures such as a 120 cm waist, and saved a larger one as 120 | They reach any adult's (`siteSpan`) |
+| Log a weight | Logging an older weigh-in set the profile's weight back to it | The profile keeps the latest (`weighInWrites`) |
+| Log a weight or a measurement | Switching units and back rounded the figure | It is kept as it was until a wheel is turned |
+| Log a measurement | A second reading that day rewrote the whole entry, undoing a change from another device | Only the reading is written (`measurementWrite`) |
+| Log a meal | + logged "2 slices" as 2 g once the food no longer had a slice | It logs the food's portion (`usualAmount`) |
+| Log a meal | Without a diet plan, the plate was shown against a made-up target of 2,000 kcal | No target is shown |
+| Log a meal | A failed Log from an amount left the food on the plate, so trying again added it twice | It goes on the plate only once it is logged |
+| Log a meal | A failed save, which is only ever on the device, said to check the internet connection | It says to try again |
+| Log a meal | Amounts opened with a decimal point in every language | They use the language's own |
+| Timeline Actions | Copy Day and Clear Day could be tapped on an empty day, only to be told so | They are off, and the sheet says why |
 | Timer duration | A stored rest between the wheels' stops, such as 1:40, was cut to 1:30 on saving | The wheel shows the stored value too |
 | Timer duration | Finding an exercise to time meant scrolling through all of them | The list can be searched, and shows pictures |
 | Timer duration | Reset was offered with nothing to reset | It shows once a time has been changed |
@@ -86,18 +96,18 @@ Flutter app keeps its behavior.
 | Training | WeeklyTargets | todo |  |
 | Training | WorkoutTemplateDetail | partial | `features/library/WorkoutPlanScreen.ios.tsx`. Not yet: starting any plan but the sample one, editing, copying, sharing and deleting |
 | Training | Workouts | partial | `features/library/WorkoutsScreen.ios.tsx`. Not yet: creating a workout |
-| Nutrition | Nutrition | partial | `features/nutrition/NutritionScreen.ios.tsx`. Not yet: logging, editing, deleting, Timeline Actions, the coach |
-| Nutrition | MealHourHeader | partial | in `NutritionScreen.ios.tsx`; its button to log a meal waits for the first writes |
+| Nutrition | Nutrition | partial | `features/nutrition/NutritionScreen.ios.tsx`. Not yet: the coach |
+| Nutrition | MealHourHeader | done | in `NutritionScreen.ios.tsx` |
 | Nutrition | Foods | partial | `features/nutrition/FoodLibraryScreens.ios.tsx`. Not yet: creating a food |
-| Nutrition | FoodDetail | partial | `features/nutrition/FoodDetailScreen.ios.tsx`. Not yet: favorites, editing and deleting |
-| Nutrition | MealDetail | partial | `features/nutrition/MealDetailScreen.ios.tsx`. Not yet: editing, deleting and logging again |
+| Nutrition | FoodDetail | partial | `features/nutrition/FoodDetailScreen.ios.tsx`. Not yet: editing and deleting |
+| Nutrition | MealDetail | done | `features/nutrition/MealDetailScreen.ios.tsx`. Its foods are edited and logged again from the timeline, as in Flutter |
 | Nutrition | FoodLibrary | partial | `features/nutrition/FoodLibraryScreens.ios.tsx` |
 | Nutrition | NutritionOverview | partial | `features/nutrition/NutritionOverviewScreen.ios.tsx`. Not yet: the check-in and target proposal cards |
 | Nutrition | Recipes | partial | `features/nutrition/FoodLibraryScreens.ios.tsx`. Not yet: creating a recipe |
-| Nutrition | RecipeDetail | partial | `features/nutrition/RecipeDetailScreen.ios.tsx`. Not yet: favorites, editing, deleting and starting it |
-| Analytics | Analytics | partial | `features/progress/ProgressScreen.ios.tsx`. Not yet: logging a weight or a measurement |
+| Nutrition | RecipeDetail | partial | `features/nutrition/RecipeDetailScreen.ios.tsx`. Not yet: editing, deleting and starting it |
+| Analytics | Analytics | done | `features/progress/ProgressScreen.ios.tsx` |
 | Analytics | BodyMetrics | partial | `features/progress/ProgressSectionScreen.ios.tsx`. Not yet: progress photos |
-| Analytics | ScaleWeight | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: logging and deleting an entry |
+| Analytics | ScaleWeight | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: deleting an entry |
 | Analytics | ExerciseAnalytics | partial | `features/progress/ProgressSectionScreen.ios.tsx` |
 | Analytics | ExerciseDetail | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: an exercise's own weight unit |
 | Analytics | FoodLoggingConsistency | done | `features/progress/MetricScreen.ios.tsx` |
@@ -143,17 +153,17 @@ Flutter app keeps its behavior.
 | Training | WorkoutTracker | partial | `features/workout/`, on one sample workout; nothing is saved |
 | Training | ExercisesPicker | todo |  |
 | Nutrition | CheckIn | todo |  |
-| Nutrition | MealAccessory | todo |  |
-| Nutrition | AddMeal | todo |  |
-| Nutrition | IngredientAmount | todo |  |
-| Nutrition | MealItemAmountView | todo |  |
-| Nutrition | NutritionLibraryPicker | todo |  |
-| Nutrition | FoodItemQuickAdd | todo |  |
-| Nutrition | FoodItemSearch | todo |  |
-| Nutrition | RecipeAmount | todo |  |
-| Nutrition | TimelineActions | todo |  |
-| Analytics | LogMeasurement | todo |  |
-| Analytics | LogWeight | todo |  |
+| Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
+| Nutrition | AddMeal | partial | `features/nutrition/MealLoggerScreen.ios.tsx`. "Show all nutrients" lists the ones the day's overview does. Not yet: amino acids and the fats beyond those |
+| Nutrition | IngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |
+| Nutrition | MealItemAmountView | done | `features/nutrition/MealItemAmountScreen.ios.tsx` |
+| Nutrition | NutritionLibraryPicker | partial | `features/nutrition/AddItemSheet.ios.tsx`. Not yet: Barcode, AI and Describe |
+| Nutrition | FoodItemQuickAdd | done | `features/nutrition/QuickAddForm.ios.tsx` |
+| Nutrition | FoodItemSearch | partial | `features/nutrition/AddItemSheet.ios.tsx`. Not yet: Open Food Facts, which needs the `foodSearch` function |
+| Nutrition | RecipeAmount | done | `features/nutrition/AmountForm.ios.tsx` |
+| Nutrition | TimelineActions | done | `features/nutrition/TimelineActionsSheet.ios.tsx` |
+| Analytics | LogMeasurement | partial | `features/body/LogBodySheet.ios.tsx`. Not yet: saving to Apple Health |
+| Analytics | LogWeight | partial | `features/body/LogBodySheet.ios.tsx`. Not yet: saving to Apple Health |
 
 ## Step 4: everything else
 

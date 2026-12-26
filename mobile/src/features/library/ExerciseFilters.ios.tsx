@@ -4,7 +4,7 @@ import {
   lineLimit, listRowBackground, listRowInsets, listRowSeparator, menuActionDismissBehavior, padding, pickerStyle, shapes, tag,
 } from '@expo/ui/swift-ui/modifiers';
 
-import type { SymbolName } from '@/design/components';
+import { BarChip, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { formatNumber, t } from '@/l10n';
@@ -92,31 +92,6 @@ export function ExerciseFilters({ filters, gyms, onChange }: FiltersProps) {
   );
 }
 
-type FilterChipProps = { title: string; systemImage: SymbolName; isActive: boolean; count?: number };
-
-/** A menu's label: glass, filled with the accent while its filter is on. */
-function FilterChip({ title, systemImage, isActive, count = 0 }: FilterChipProps) {
-  return (
-    <HStack
-      spacing={Spacing.xs}
-      modifiers={[
-        Type.rowTitle,
-        lineLimit(1),
-        foregroundStyle(isActive ? Colors.onAccent : Ink.primary),
-        padding({ horizontal: Spacing.m }),
-        frame({ minHeight: ControlSize.row }),
-        glassEffect({ glass: { variant: 'regular', interactive: true, ...(isActive ? { tint: Colors.accent } : {}) } }),
-        accessibilityElement('combine'),
-      ]}>
-      <Image systemName={systemImage} modifiers={[Type.rowTitle]} />
-      <Text>{title}</Text>
-      {count > 0 ? (
-        <Text modifiers={[Type.label, padding({ horizontal: Spacing.xs }), background(Tinted.onAccent, shapes.capsule()), clipShape('capsule')]}>{formatNumber(count)}</Text>
-      ) : null}
-    </HStack>
-  );
-}
-
 type ChoicesProps<T extends string> = {
   title: string;
   systemImage: SymbolName;
@@ -130,7 +105,7 @@ type ChoicesProps<T extends string> = {
 function Choices<T extends string>({ title, systemImage, options, name, chosen, onChange }: ChoicesProps<T>) {
   return (
     <Menu
-      label={<FilterChip title={title} systemImage={systemImage} isActive={chosen.length > 0} count={chosen.length} />}
+      label={<BarChip title={title} systemImage={systemImage} isActive={chosen.length > 0} count={chosen.length} />}
       modifiers={[menuActionDismissBehavior('disabled'), accessibilityValue(chosen.map(name).join(', '))]}>
       {options.map((option) => (
         <Toggle
@@ -158,7 +133,7 @@ type ChoiceProps<T extends string> = {
 /** One option of a few. */
 function Choice<T extends string>({ title, name, systemImage, isActive, options, selected, onSelect }: ChoiceProps<T>) {
   return (
-    <Menu label={<FilterChip title={title} systemImage={systemImage} isActive={isActive} />}>
+    <Menu label={<BarChip title={title} systemImage={systemImage} isActive={isActive} />}>
       <Picker label={name} selection={selected} onSelectionChange={onSelect} modifiers={[pickerStyle('inline')]}>
         {options.map(({ value, label }) => (
           <Text key={value} modifiers={[tag(value)]}>

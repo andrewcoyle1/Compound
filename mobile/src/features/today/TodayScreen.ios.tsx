@@ -12,6 +12,7 @@ import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
 import { addDays } from '@/day';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
+import { useLogMeal } from '@/features/nutrition/useLogMeal';
 import { grams } from '@/format';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { formatNumber, t } from '@/l10n';
@@ -36,6 +37,7 @@ const rows: Record<ChecklistKind, { title: string; symbol: SymbolName }> = {
 /** The user's own day: a checklist to complete, today's workout, what is waiting, the week's streak and who trained. */
 export function TodayScreen() {
   const { present } = useNavigation();
+  const logMeal = useLogMeal();
   return (
     <Toolbar modifiers={[navigationTitle(t('tabToday'))]}>
       <TodayContent />
@@ -44,7 +46,7 @@ export function TodayScreen() {
         <ProfileButton />
         <ToolbarItem placement="topBarTrailing">
           <Menu label={t('todayLogMenu')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
-            <Button label={t('nutritionLogMeal')} systemImage={Symbol.meal} onPress={notBuilt} />
+            <Button label={t('nutritionLogMeal')} systemImage={Symbol.meal} onPress={() => logMeal(new Date())} />
             <Button label={t('logWeightTitle')} systemImage={Symbol.scaleWeight} onPress={() => present({ sheet: 'logWeight' })} />
             <Button label={t('startEmptyWorkout')} systemImage={Symbol.workout} onPress={notBuilt} />
           </Menu>
@@ -243,13 +245,14 @@ function CheckInCard({ onSkip }: { onSkip: () => void }) {
 }
 
 function ProteinGapCard({ gap }: { gap: number }) {
+  const logMeal = useLogMeal();
   return (
     <Section>
       <HStack spacing={Spacing.m}>
         <Glyph name={Symbol.protein} />
         <Text modifiers={[Type.rowTitle]}>{t('todayProteinGap', { amount: grams(gap) })}</Text>
         <Spacer />
-        <Button label={t('nutritionLogMeal')} onPress={notBuilt} modifiers={[buttonStyle('bordered'), accessibilityLabel(t('nutritionLogMeal'))]} />
+        <Button label={t('nutritionLogMeal')} onPress={() => logMeal(new Date())} modifiers={[buttonStyle('bordered')]} />
       </HStack>
     </Section>
   );

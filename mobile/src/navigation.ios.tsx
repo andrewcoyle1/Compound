@@ -13,6 +13,45 @@ const NavigationContext = createContext<Navigation>({ push: () => undefined, pop
 /** Pushes a screen onto the tab's own stack, or opens a sheet over it. */
 export const useNavigation = () => useContext(NavigationContext);
 
+type Path<T> = { path: string[]; mounted: string[]; setPath: (path: string[]) => void; push: (value: T) => void; pop: () => void };
+
+/** The screens pushed on a stack, each as JSON of what it is given. */
+export function usePath<T>(): Path<T> {
+  const [path, setPath] = useState<string[]>([]);
+  // Outlives the path, so a screen on its way out keeps its content until it is gone.
+  const [mounted, setMounted] = useState<string[]>([]);
+  const latest = useRef(path);
+  latest.current = path;
+  const actions = useMemo(
+    () => ({
+      push(pushed: T) {
+        const value = JSON.stringify(pushed);
+        if (latest.current.at(-1) === value) return;
+        setMounted([...new Set([...latest.current, value])]);
+        // Its content goes first, so the screen slides in with its title.
+        requestAnimationFrame(() => setPath((current) => [...current, value]));
+      },
+      pop: () => setPath((current) => current.slice(0, -1)),
+    }),
+    [],
+  );
+  return { path, mounted, setPath, ...actions };
+}
+
+/** The system's navigation stack over a path. */
+export function PathStack<T>({ path: { path, mounted, setPath }, render, children }: { path: Path<T>; render: (value: T) => ReactNode; children: ReactNode }) {
+  return (
+    <NavigationStack path={path} onPathChange={setPath} modifiers={[tint(Colors.accent)]}>
+      {children}
+      {mounted.map((value) => (
+        <NavigationDestination key={value} value={value}>
+          {render(JSON.parse(value) as T)}
+        </NavigationDestination>
+      ))}
+    </NavigationStack>
+  );
+}
+
 type NavigationTabProps = {
   children: ReactNode;
   render: (route: Route) => ReactNode;
@@ -26,31 +65,22 @@ type NavigationTabProps = {
  * `opens` is a screen to push at once, and `opensSheet` a sheet. `render` and `renderSheet` draw them; they are given by `screens.tsx`, so screens can push one another.
  */
 export function NavigationTab({ children, render, renderSheet, opens, opensSheet }: NavigationTabProps) {
-  const [path, setPath] = useState<string[]>([]);
-  // Outlives the path, so a screen on its way out keeps its content until it is gone.
-  const [mounted, setMounted] = useState<string[]>([]);
+  const path = usePath<Route>();
+  const { push, pop } = path;
   const [isPresented, setIsPresented] = useState(false);
   // Outlives the sheet's closing, so it doesn't empty on its way out.
   const [sheet, setSheet] = useState<Sheet>();
-  const latest = useRef(path);
-  latest.current = path;
 
   const navigation = useMemo<Navigation>(
     () => ({
-      push(route) {
-        const value = JSON.stringify(route);
-        if (latest.current.at(-1) === value) return;
-        setMounted([...new Set([...latest.current, value])]);
-        // Its content goes first, so the screen slides in with its title.
-        requestAnimationFrame(() => setPath((current) => [...current, value]));
-      },
-      pop: () => setPath((current) => current.slice(0, -1)),
+      push,
+      pop,
       present(next) {
         setSheet(next);
         setIsPresented(true);
       },
     }),
-    [],
+    [push, pop],
   );
 
   const opening = useRef({ route: opens, sheet: opensSheet });
@@ -68,14 +98,9 @@ export function NavigationTab({ children, render, renderSheet, opens, opensSheet
           isPresented={isPresented}
           onIsPresentedChange={setIsPresented}
           anchor={
-            <NavigationStack path={path} onPathChange={setPath} modifiers={[tint(Colors.accent)]}>
+            <PathStack path={path} render={render}>
               {children}
-              {mounted.map((value) => (
-                <NavigationDestination key={value} value={value}>
-                  {render(JSON.parse(value) as Route)}
-                </NavigationDestination>
-              ))}
-            </NavigationStack>
+            </PathStack>
           }>
           <Group modifiers={[presentationDetents(['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
             {sheet ? renderSheet(sheet, () => setIsPresented(false)) : null}

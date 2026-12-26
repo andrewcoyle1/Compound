@@ -10,22 +10,34 @@ import { Spacing } from '@/design/tokens';
 import { mealMacros } from '@/features/today/day';
 import * as format from '@/format';
 import { t } from '@/l10n';
-import { notBuilt } from '@/notBuilt';
+import { useNavigation } from '@/navigation';
 
 import { defaultFoodLog, macroOf, macros } from './mealDay';
 import { MealItemLabel } from './MealItemRow';
 import { macroName } from './text';
+import { useMealActions } from './useMealActions';
 
 /** A meal that was logged: what it came to and what was in it. */
 export function MealDetailScreen({ mealId }: { mealId: string }) {
+  const { uid } = useUserData();
+  const { pop } = useNavigation();
+  const { deleteMeal } = useMealActions();
+  const meal = valueOf(useLive(sources.meals(uid)))?.find((one) => one.mealId === mealId);
   return (
     <Toolbar modifiers={[navigationTitle(t('mealDetailTitle')), navigationBarTitleDisplayMode('inline')]}>
       <MealDetail mealId={mealId} />
-      <Toolbar.Content>
-        <ToolbarItem placement="topBarTrailing">
-          <Button label={t('mealDetailDelete')} systemImage={Symbol.delete} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
-        </ToolbarItem>
-      </Toolbar.Content>
+      {meal ? (
+        <Toolbar.Content>
+          <ToolbarItem placement="topBarTrailing">
+            <Button
+              label={t('mealDetailDelete')}
+              systemImage={Symbol.delete}
+              onPress={() => void deleteMeal(meal).then((isDeleted) => isDeleted && pop())}
+              modifiers={[labelStyle('iconOnly')]}
+            />
+          </ToolbarItem>
+        </Toolbar.Content>
+      ) : null}
     </Toolbar>
   );
 }

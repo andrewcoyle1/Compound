@@ -13,7 +13,10 @@ import {
   font,
   foregroundStyle,
   frame,
+  glassEffect,
   lineLimit,
+  listRowBackground,
+  listRowInsets,
   monospacedDigit,
   padding,
   resizable,
@@ -24,7 +27,7 @@ import {
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { Image as RNImage, type ColorValue, type ImageSourcePropType } from 'react-native';
 
-import { t } from '@/l10n';
+import { formatNumber, t } from '@/l10n';
 
 import { exercisePicture } from './exercisePictures';
 import { Colors, ControlSize, IconSize, Ink, Spacing, Tinted, Type } from './tokens';
@@ -83,6 +86,9 @@ export function ListRow({ title, subtitle, systemImage, tint = Colors.accent, pi
   );
 }
 
+/** Modifiers for a list row that draws no card of its own. */
+export const bareRow = [listRowBackground(Colors.clear), listRowInsets({ top: 0, leading: 0, bottom: 0, trailing: 0 })];
+
 /** What a row is set to, or came to, at its trailing edge. */
 export const RowValue = ({ children }: { children: string }) => (
   <Text modifiers={[Type.rowTitle, foregroundStyle(Ink.secondary), monospacedDigit()]}>{children}</Text>
@@ -135,6 +141,31 @@ export function Chip({ text, systemImage, ink = Colors.accent, iconInk = ink, fi
       ]}>
       {systemImage ? <Image systemName={systemImage} modifiers={[Type.labelStrong, foregroundStyle(iconInk)]} /> : null}
       <Text modifiers={[monospacedDigit(), lineLimit(1)]}>{text}</Text>
+    </HStack>
+  );
+}
+
+type BarChipProps = { title: string; systemImage: SymbolName; isActive: boolean; count?: number };
+
+/** A choice in a bar of them, or a menu's label: glass, filled with the accent while it is on. */
+export function BarChip({ title, systemImage, isActive, count = 0 }: BarChipProps) {
+  return (
+    <HStack
+      spacing={Spacing.xs}
+      modifiers={[
+        Type.rowTitle,
+        lineLimit(1),
+        foregroundStyle(isActive ? Colors.onAccent : Ink.primary),
+        padding({ horizontal: Spacing.m }),
+        frame({ minHeight: ControlSize.row }),
+        glassEffect({ glass: { variant: 'regular', interactive: true, ...(isActive ? { tint: Colors.accent } : {}) } }),
+        accessibilityElement('combine'),
+      ]}>
+      <Image systemName={systemImage} modifiers={[Type.rowTitle]} />
+      <Text>{title}</Text>
+      {count > 0 ? (
+        <Text modifiers={[Type.label, padding({ horizontal: Spacing.xs }), background(Tinted.onAccent, shapes.capsule()), clipShape('capsule')]}>{formatNumber(count)}</Text>
+      ) : null}
     </HStack>
   );
 }

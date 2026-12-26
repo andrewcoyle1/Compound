@@ -18,6 +18,7 @@ export type Route =
   | { screen: 'prebuiltMesocycle'; mesocycleId: string }
   | { screen: 'macrocycles' }
   | { screen: 'mealDetail'; mealId: string }
+  | { screen: 'mealItemAmount'; mealId: string; itemId: string }
   | { screen: 'nutritionOverview'; day: string }
   | { screen: 'foods' }
   | { screen: 'foodDetail'; foodId: string }
@@ -33,4 +34,4 @@ export type Route =
   | { screen: 'workoutDetail'; sessionId: string };
 
 /** A half-height sheet any screen can open over its tab. */
-export type Sheet = { sheet: 'logWeight' } | { sheet: 'logMeasurement'; site: Site };
+export type Sheet = { sheet: 'logWeight' } | { sheet: 'logMeasurement'; site: Site } | { sheet: 'timelineActions'; day: string };

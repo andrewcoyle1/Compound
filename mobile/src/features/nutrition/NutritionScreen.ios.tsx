@@ -5,6 +5,7 @@ import {
   accessibilityLabel, background, buttonStyle, foregroundStyle, frame, labelStyle, lineLimit, listRowBackground, listRowInsets, listRowSeparator, listSectionMargins,
   listSectionSpacing, monospacedDigit, navigationTitle, padding, scrollIndicators, searchable, shapes, tint,
 } from '@expo/ui/swift-ui/modifiers';
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 
 import { planDayTarget } from '@maths';
@@ -26,11 +27,15 @@ import { notBuilt } from '@/notBuilt';
 import { useNow } from '@/useNow';
 
 import { findFoods, findRecipes } from './foodLibrary';
+import { timeInHour, timeOnDay } from './logMeal';
 import { MacroHeader } from './MacroHeader';
 import { type CalorieDay, type FoodLog, type TimelineHour, calorieDays, macroOf, macros, mealsOnDay, timelineHours, totalsOf } from './mealDay';
+import { useMealDraft } from './mealDraft';
 import { MealItemRow } from './MealItemRow';
 import { macroName } from './text';
 import { useFoodLog } from './useFoodLog';
+import { useLogMeal } from './useLogMeal';
+import { useMealActions } from './useMealActions';
 
 /** The Nutrition tab: a day's meals by the hour against its targets, and the user's own foods and recipes. */
 export function NutritionScreen() {
@@ -39,10 +44,12 @@ export function NutritionScreen() {
   const [picked, setPicked] = useState<string>();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const today = dayKeyOf(now);
+  const day = picked ?? today;
+  const logMeal = useLogMeal();
   return (
     <Toolbar modifiers={[navigationTitle(t('tabNutrition'))]}>
       <NutritionContent
-        day={picked ?? today}
+        day={day}
         onDayChange={(day) => setPicked(day === today ? undefined : day)}
         isCalendarOpen={isCalendarOpen}
         onCalendarOpenChange={setIsCalendarOpen}
@@ -53,7 +60,7 @@ export function NutritionScreen() {
           <Button label={t('calendarShow')} systemImage={Symbol.calendar} onPress={() => setIsCalendarOpen(true)} modifiers={[labelStyle('iconOnly')]} />
         </ToolbarItem>
         <ToolbarItem placement="topBarTrailing">
-          <Button label={t('nutritionLogMeal')} systemImage={Symbol.add} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
+          <Button label={t('nutritionLogMeal')} systemImage={Symbol.add} onPress={() => logMeal(timeOnDay(day, new Date()))} modifiers={[labelStyle('iconOnly')]} />
         </ToolbarItem>
         <ToolbarItem placement="topBarTrailing">
           <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
@@ -67,7 +74,9 @@ type NutritionContentProps = { day: string; onDayChange: (day: string) => void; 
 
 function NutritionContent({ day, onDayChange, isCalendarOpen, onCalendarOpenChange }: NutritionContentProps) {
   const { uid } = useUserData();
-  const { push } = useNavigation();
+  const { push, present } = useNavigation();
+  const logMeal = useLogMeal();
+  const draft = useMealDraft();
   const logged = useLive(sources.meals(uid));
   const plan = useLive(sources.dietPlan(uid));
   const settings = useFoodLog();
@@ -107,13 +116,27 @@ function NutritionContent({ day, onDayChange, isCalendarOpen, onCalendarOpenChan
             <Section modifiers={[listSectionMargins({ edges: 'vertical', length: 0 })]}>
               <Text modifiers={[Type.sectionTitle, ...bareRow]}>{format.date(startOfDay(day))}</Text>
             </Section>
-            {hours.length === 0 ? <EmptyDay /> : hours.map((hour) => <Hour key={hour.hour.getTime()} {...hour} settings={settings} />)}
+            {draft ? (
+              <Section>
+                <ListRowButton
+                  title={t('mealDraftTitle')}
+                  subtitle={t('mealDraftDetail', { count: draft.items.length, calories: format.kcal(totalsOf([draft]).calories) })}
+                  systemImage={Symbol.meal}
+                  onPress={() => router.push('/meal')}
+                />
+              </Section>
+            ) : null}
+            {hours.length === 0 ? (
+              <EmptyDay onLog={() => logMeal(timeOnDay(day, new Date()))} />
+            ) : (
+              hours.map((hour) => <Hour key={hour.hour.getTime()} {...hour} day={day} settings={settings} />)
+            )}
             <Section title={t('nutritionLibraryHeader')}>
               <ListRowButton title={t('nutritionFoods')} systemImage={Symbol.food} onPress={() => push({ screen: 'foods' })} />
               <ListRowButton title={t('nutritionRecipes')} systemImage={Symbol.recipe} onPress={() => push({ screen: 'recipes' })} />
             </Section>
             <Section>
-              <ListRowButton title={t('nutritionTimelineActions')} systemImage={Symbol.more} onPress={notBuilt} />
+              <ListRowButton title={t('nutritionTimelineActions')} systemImage={Symbol.more} onPress={() => present({ sheet: 'timelineActions', day })} />
               <ListRowButton title={t('nutritionOverviewTitle')} systemImage={Symbol.nutrition} onPress={() => push({ screen: 'nutritionOverview', day })} />
               <ListRowButton title={t('nutritionCustomizeFoodLog')} systemImage={Symbol.settings} onPress={() => push({ screen: 'settings', page: 'foodLog' })} />
             </Section>
@@ -140,20 +163,23 @@ const bareRow = [
 ];
 const timelineSection = [listSectionMargins({ edges: 'vertical', length: 0 }), listSectionSpacing(0)];
 
-function Hour({ hour, meals, settings }: TimelineHour & { settings: FoodLog }) {
+type HourProps = TimelineHour & { day: string; settings: FoodLog };
+
+function Hour({ hour, meals, day, settings }: HourProps) {
   return (
     <>
       <Section modifiers={timelineSection}>
         <HourHeader hour={hour} meals={meals} settings={settings} />
       </Section>
       {meals.map((meal) => (
-        <Meal key={meal.mealId} meal={meal} settings={settings} />
+        <Meal key={meal.mealId} meal={meal} day={day} settings={settings} />
       ))}
     </>
   );
 }
 
 function HourHeader({ hour, meals, settings }: TimelineHour & { settings: FoodLog }) {
+  const logMeal = useLogMeal();
   const totals = totalsOf(meals);
   const time = format.time(hour);
   return (
@@ -166,7 +192,9 @@ function HourHeader({ hour, meals, settings }: TimelineHour & { settings: FoodLo
         {time}
       </Text>
       {settings.showAddFoodsButton ? (
-        <Button onPress={notBuilt} modifiers={[buttonStyle('plain'), accessibilityLabel(t('nutritionLogMealAt', { time }))]}>
+        <Button
+          onPress={() => logMeal(timeInHour(hour, new Date(), settings.autoSetCurrentTime))}
+          modifiers={[buttonStyle('plain'), accessibilityLabel(t('nutritionLogMealAt', { time }))]}>
           <PlusCircle />
         </Button>
       ) : null}
@@ -188,8 +216,9 @@ function PlusCircle() {
 }
 
 /** A meal's foods, in a section of their own so they stay together under one time. */
-function Meal({ meal, settings }: { meal: MealLog; settings: FoodLog }) {
+function Meal({ meal, day, settings }: { meal: MealLog; day: string; settings: FoodLog }) {
   const { push } = useNavigation();
+  const { deleteItem, logAgain } = useMealActions();
   const view = () => push({ screen: 'mealDetail', mealId: meal.mealId });
   return (
     <Section modifiers={timelineSection}>
@@ -197,19 +226,19 @@ function Meal({ meal, settings }: { meal: MealLog; settings: FoodLog }) {
         <SwipeActions key={item.itemId} modifiers={bareRow}>
           <ContextMenu>
             <ContextMenu.Trigger>
-              <MealItemRow item={item} settings={settings} time={index === 0 ? meal.date : undefined} onPress={view} onEdit={notBuilt} />
+              <MealItemRow item={item} settings={settings} time={index === 0 ? meal.date : undefined} onPress={view} onEdit={() => push({ screen: 'mealItemAmount', mealId: meal.mealId, itemId: item.itemId })} />
             </ContextMenu.Trigger>
             <ContextMenu.Items>
               <Button label={t('nutritionViewMeal')} systemImage={Symbol.meal} onPress={view} />
-              <Button label={t('nutritionLogMealAgain')} systemImage={Symbol.logAgain} onPress={notBuilt} />
-              <Button label={t('nutritionDeleteItem')} systemImage={Symbol.delete} role="destructive" onPress={notBuilt} />
+              <Button label={t('nutritionLogMealAgain')} systemImage={Symbol.logAgain} onPress={() => void logAgain(meal, day)} />
+              <Button label={t('nutritionDeleteItem')} systemImage={Symbol.delete} role="destructive" onPress={() => void deleteItem(meal, item)} />
             </ContextMenu.Items>
           </ContextMenu>
           <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
-            <Button label={t('nutritionDeleteItem')} systemImage={Symbol.delete} role="destructive" onPress={notBuilt} />
+            <Button label={t('nutritionDeleteItem')} systemImage={Symbol.delete} role="destructive" onPress={() => void deleteItem(meal, item)} />
           </SwipeActions.Actions>
           <SwipeActions.Actions edge="leading" allowsFullSwipe={false}>
-            <Button label={t('nutritionLogAgain')} systemImage={Symbol.logAgain} onPress={notBuilt} modifiers={[tint(Colors.accent)]} />
+            <Button label={t('nutritionLogAgain')} systemImage={Symbol.logAgain} onPress={() => void logAgain(meal, day)} modifiers={[tint(Colors.accent)]} />
             <Button label={t('nutritionMeal')} systemImage={Symbol.meal} onPress={view} />
           </SwipeActions.Actions>
         </SwipeActions>
@@ -219,14 +248,14 @@ function Meal({ meal, settings }: { meal: MealLog; settings: FoodLog }) {
 }
 
 /** With empty hours hidden there is no + to log at, so the day's one job is here. */
-const EmptyDay = () => (
+const EmptyDay = ({ onLog }: { onLog: () => void }) => (
   <Section>
     <ContentUnavailableView
       title={t('nutritionNothingLoggedTitle')}
       systemImage={Symbol.meal}
       description={t('nutritionNothingLoggedMessage')}
       actions={
-        <Button onPress={notBuilt} modifiers={[buttonStyle('borderedProminent')]}>
+        <Button onPress={onLog} modifiers={[buttonStyle('borderedProminent')]}>
           <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{t('nutritionLogMeal')}</Text>
         </Button>
       }

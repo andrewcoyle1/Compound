@@ -130,11 +130,11 @@ function habitCard(title: string, dates: Date[], progress: Progress): Card {
 }
 
 /** One of today's nutrients against its target, or against what is usual when there is none. */
-function todayCard(title: string, tint: Tint, value: number | undefined, { unit, digits, target, usual }: { unit: string; digits: number; target?: number; usual: number }): Card {
+function todayCard(title: string, tint: Tint, value: number | undefined, { unit, digits, target, usual, subtitle = t('progressToday') }: { unit: string; digits: number; target?: number; usual: number; subtitle?: string }): Card {
   const figure = amount(value ?? 0, unit, digits);
   return {
     title,
-    subtitle: value === undefined ? t('progressNoData') : t('progressToday'),
+    subtitle: value === undefined ? t('progressNoData') : subtitle,
     value: value === undefined ? format.placeholder : formatNumber(value, digits),
     unit,
     tint,
@@ -144,6 +144,10 @@ function todayCard(title: string, tint: Tint, value: number | undefined, { unit,
 }
 
 const usualMacro: Record<Macro, number> = { calories: 2000, protein: 150, fat: 80, carbs: 250 };
+
+/** What one macro of a plate or a day comes to. */
+export const macroCard = (macro: Macro, eaten: number | undefined, target: number | undefined, subtitle?: string): Card =>
+  todayCard(t(macroName[macro]), macro, eaten, { unit: macro === 'calories' ? 'kcal' : 'g', digits: macro === 'calories' ? 0 : 1, target, usual: usualMacro[macro], subtitle });
 
 /** The last week's days with food logged. */
 const loggedInWeek = ({ loggedDays, today }: Progress) => loggedDays().filter(({ day }) => day > addDays(today, -cardReadings));
@@ -224,9 +228,7 @@ export function cardOf(metric: Metric, progress: Progress): Card {
       const { macro } = metric;
       const isLogged = progress.loggedDays().at(-1)?.day === today;
       const target = progress.dietPlan && planDayTarget(progress.dietPlan.days, today);
-      return todayCard(t(macroName[macro]), macro, isLogged ? macroOf(macro, progress.eatenOn(today)) : undefined, {
-        unit: macro === 'calories' ? 'kcal' : 'g', digits: macro === 'calories' ? 0 : 1, target: target ? macroOf(macro, target) : undefined, usual: usualMacro[macro],
-      });
+      return macroCard(macro, isLogged ? macroOf(macro, progress.eatenOn(today)) : undefined, target && macroOf(macro, target));
     }
     case 'nutrient': {
       const { unit, section } = nutrients.get(metric.nutrient)!;

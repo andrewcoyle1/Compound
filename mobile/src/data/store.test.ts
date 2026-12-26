@@ -45,6 +45,15 @@ it('merges, keeping fields it is not given, and removes the ones it is told to',
   expect(seen).toEqual([{ name: 'A', from_a_newer_app: 1, old: true }, { name: 'B', from_a_newer_app: 1 }]);
 });
 
+it('tells watchers when a document is deleted', async () => {
+  const store = memoryStore({ 'users/a/meal_logs/m': { a: 1 } });
+  const seen: number[] = [];
+  store.watchAll({ collection: 'users/a/meal_logs' }, (documents) => seen.push(documents.length), unexpected);
+  await store.delete('users/a/meal_logs/m');
+  await store.delete('users/a/meal_logs/m');
+  expect(seen).toEqual([1, 0]);
+});
+
 it('reports a document it cannot read, and carries on', async () => {
   const path = 'users/a/meal_logs/m';
   const meal = { mealId: 'm', authorId: 'a', dayKey: '2026-12-26', date: new Date(0), items: [] };

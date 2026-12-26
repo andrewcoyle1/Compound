@@ -1,0 +1,271 @@
+import { Button, ContentUnavailableView, HStack, List, Picker, ScrollView, Section, Text, Toolbar, ToolbarItem, VStack, useNativeState } from '@expo/ui/swift-ui';
+import {
+  accessibilityAddTraits, buttonStyle, foregroundStyle, navigationBarTitleDisplayMode, navigationTitle, padding, pickerStyle, scrollDismissesKeyboard,
+  scrollIndicators, searchable, tag,
+} from '@expo/ui/swift-ui/modifiers';
+import * as Haptics from 'expo-haptics';
+import { useDeferredValue, useState } from 'react';
+
+import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { LoadFailure } from '@/data/LoadFailure';
+import { newId } from '@/data/newId';
+import { sources } from '@/data/sources';
+import { BarChip, CallToActionButton, LoadingView, type SymbolName, bareRow } from '@/design/components';
+import { Symbol } from '@/design/symbols';
+import { Colors, Spacing, Type } from '@/design/tokens';
+import { FootButton, TopBar } from '@/design/views';
+import { type MessageKey, t } from '@/l10n';
+import type { MealItem, MealLog } from '@/models/nutrition';
+import { PathStack, usePath } from '@/navigation';
+
+import { AmountForm } from './AmountForm';
+import { findFoods, findRecipes } from './foodLibrary';
+import { FoodPickRow } from './FoodPickRow';
+import type { FoodLog } from './mealDay';
+import { type Pick, addedCount, baseUnit, defaultPortion, favorites, pickId, pickName, pickedItem, recentPicks, servingUnits, usualAmount } from './portions';
+import { QuickAddForm } from './QuickAddForm';
+import { unitName } from './text';
+
+type Mode = 'search' | 'quickAdd' | 'library';
+const modes: { mode: Mode; title: MessageKey; symbol: SymbolName }[] = [
+  { mode: 'search', title: 'addMealModeSearch', symbol: Symbol.search },
+  { mode: 'quickAdd', title: 'addMealModeQuickAdd', symbol: Symbol.calories },
+  { mode: 'library', title: 'addMealModeLibrary', symbol: Symbol.library },
+];
+
+/** The most matches of a kind listed. */
+const mostMatches = 20;
+
+type AddItemSheetProps = {
+  items: readonly MealItem[];
+  settings: FoodLog;
+  onAdd: (item: MealItem) => void;
+  /** Logs the plate, with `item` when one is given. */
+  onLog: (item?: MealItem) => void;
+  onClose: () => void;
+};
+
+/** Finds foods and recipes for the plate, or takes figures typed in. It stays open, so several can be added. */
+export function AddItemSheet(props: AddItemSheetProps) {
+  const { uid } = useUserData();
+  const path = usePath<{ of: Pick['of']; id: string }>();
+  const foods = useLive(sources.foods(uid));
+  const recipes = useLive(sources.recipes(uid));
+  const picks: Pick[] = [
+    ...(valueOf(foods) ?? []).map((food) => ({ of: 'food', food }) as const),
+    ...(valueOf(recipes) ?? []).map((recipe) => ({ of: 'recipe', recipe }) as const),
+  ];
+
+  return (
+    <PathStack
+      path={path}
+      render={({ of, id }) => {
+        const pick = picks.find((one) => one.of === of && pickId(one) === id);
+        if (!pick) return null;
+        return (
+          <PickAmount
+            pick={pick}
+            onAdd={(item) => {
+              added(props.onAdd, item);
+              path.pop();
+            }}
+            onLog={props.onLog}
+          />
+        );
+      }}>
+      <Toolbar modifiers={[navigationTitle(t('addMealPickerTitle')), navigationBarTitleDisplayMode('inline')]}>
+        {foods.status === 'failed' ? (
+          <LoadFailure title={t('foodsLoadFailure')} />
+        ) : foods.status === 'loading' || recipes.status === 'loading' ? (
+          <LoadingView />
+        ) : (
+          <AddModes {...props} picks={picks} onOpen={(pick) => path.push({ of: pick.of, id: pickId(pick) })} />
+        )}
+        <Toolbar.Content>
+          <ToolbarItem placement="cancellationAction">
+            <Button role="close" onPress={props.onClose} />
+          </ToolbarItem>
+        </Toolbar.Content>
+      </Toolbar>
+    </PathStack>
+  );
+}
+
+function added(onAdd: (item: MealItem) => void, item: MealItem) {
+  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+  onAdd(item);
+}
+
+function PickAmount({ pick, onAdd, onLog }: { pick: Pick; onAdd: (item: MealItem) => void; onLog: (item: MealItem) => void }) {
+  return (
+    <AmountForm
+      title={pickName(pick)}
+      opensAt={defaultPortion(pick)}
+      unitName={pick.of === 'food' ? baseUnit(pick.food) : unitName('serving')}
+      units={pick.of === 'food' ? servingUnits(pick.food) : []}
+      itemOf={(amount) => pickedItem(pick, amount, newId())}
+      actions={{ onAdd, onLog }}
+    />
+  );
+}
+
+type AddModesProps = Omit<AddItemSheetProps, 'onClose'> & { picks: readonly Pick[]; onOpen: (pick: Pick) => void };
+
+function AddModes({ picks, items, settings, onAdd, onLog, onOpen }: AddModesProps) {
+  const { uid } = useUserData();
+  const meals = valueOf(useLive(sources.meals(uid))) ?? [];
+  const [mode, setMode] = useState<Mode>('search');
+  /** Counts what quick add has added, so its form starts again after each. */
+  const [quickAdds, setQuickAdds] = useState(0);
+
+  const quickAdd = (pick: Pick) => added(onAdd, pickedItem(pick, usualAmount(pick, meals), newId()));
+  const list: PickListProps = {
+    settings,
+    items,
+    onPress: (pick) => (settings.quickAddEnabled && pick.of === 'food' ? quickAdd(pick) : onOpen(pick)),
+    onQuickAdd: quickAdd,
+  };
+  const content =
+    mode === 'quickAdd' ? (
+      <QuickAddForm
+        key={quickAdds}
+        onAdd={(item) => {
+          added(onAdd, item);
+          setQuickAdds((count) => count + 1);
+        }}
+        onLog={onLog}
+      />
+    ) : mode === 'search' ? (
+      <SearchList {...list} picks={picks} meals={meals} />
+    ) : (
+      <LibraryList {...list} picks={picks} />
+    );
+
+  return (
+    <TopBar
+      bar={
+        <ScrollView axes="horizontal" modifiers={[scrollIndicators('hidden')]}>
+          <HStack spacing={Spacing.s} modifiers={[padding({ horizontal: Spacing.l, bottom: Spacing.s })]}>
+            {modes.map(({ mode: one, title, symbol }) => (
+              <Button key={one} onPress={() => setMode(one)} modifiers={[buttonStyle('plain'), ...(one === mode ? [accessibilityAddTraits(['isSelected'])] : [])]}>
+                <BarChip title={t(title)} systemImage={symbol} isActive={one === mode} />
+              </Button>
+            ))}
+          </HStack>
+        </ScrollView>
+      }>
+      {/* Quick add has its own Log, which takes what is typed with it. */}
+      {mode === 'quickAdd' ? content : <FootButton button={items.length > 0 ? <LogPlate count={items.length} onPress={() => onLog()} /> : undefined}>{content}</FootButton>}
+    </TopBar>
+  );
+}
+
+const LogPlate = ({ count, onPress }: { count: number; onPress: () => void }) => (
+  <CallToActionButton onPress={onPress}>
+    <VStack spacing={0}>
+      <Text modifiers={[Type.rowTitle]}>{t('addMealLog')}</Text>
+      <Text modifiers={[Type.label, foregroundStyle(Colors.onAccent)]}>{t('addMealOnPlate', { count })}</Text>
+    </VStack>
+  </CallToActionButton>
+);
+
+type PickListProps = { settings: FoodLog; items: readonly MealItem[]; onPress: (pick: Pick) => void; onQuickAdd: (pick: Pick) => void };
+
+function PickSection({ title, picks, settings, items, onPress, onQuickAdd }: PickListProps & { title: string; picks: readonly Pick[] }) {
+  if (picks.length === 0) return null;
+  return (
+    <Section title={title}>
+      {picks.map((pick) => (
+        <FoodPickRow
+          key={`${pick.of} ${pickId(pick)}`}
+          pick={pick}
+          settings={settings}
+          added={addedCount(items, pick)}
+          onPress={() => onPress(pick)}
+          onQuickAdd={() => onQuickAdd(pick)}
+        />
+      ))}
+    </Section>
+  );
+}
+
+const NoResults = ({ query }: { query: string }) => (
+  <Section>
+    <ContentUnavailableView title={t('searchNoResults', { query })} systemImage={Symbol.search} description={t('searchNoResultsMessage')} />
+  </Section>
+);
+
+const foodsIn = (picks: readonly Pick[]) => picks.flatMap((pick) => (pick.of === 'food' ? [pick.food] : []));
+const recipesIn = (picks: readonly Pick[]) => picks.flatMap((pick) => (pick.of === 'recipe' ? [pick.recipe] : []));
+const asFoods = (foods: ReturnType<typeof foodsIn>): Pick[] => foods.map((food) => ({ of: 'food', food }));
+const asRecipes = (recipes: ReturnType<typeof recipesIn>): Pick[] => recipes.map((recipe) => ({ of: 'recipe', recipe }));
+
+/** What was eaten lately, and the user's foods and recipes that match a search. */
+function SearchList({ picks, meals, ...list }: PickListProps & { picks: readonly Pick[]; meals: readonly MealLog[] }) {
+  const text = useNativeState('');
+  const [typed, setTyped] = useState('');
+  const query = useDeferredValue(typed.trim());
+  const recent = recentPicks(meals, foodsIn(picks), recipesIn(picks));
+  const foods = query ? asFoods(findFoods(foodsIn(picks), query, list.settings.showBrandedFoods).slice(0, mostMatches)) : [];
+  const recipes = query ? asRecipes(findRecipes(recipesIn(picks), query).slice(0, mostMatches)) : [];
+  return (
+    <List modifiers={[scrollDismissesKeyboard('immediately'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('addMealSearchPrompt'), onChange: setTyped })]}>
+      {query ? (
+        <>
+          <PickSection {...list} title={t('addMealMyFoods')} picks={foods} />
+          <PickSection {...list} title={t('addMealMyRecipes')} picks={recipes} />
+          {foods.length + recipes.length === 0 ? <NoResults query={query} /> : null}
+        </>
+      ) : recent.length > 0 ? (
+        <PickSection {...list} title={t('addMealRecent')} picks={recent} />
+      ) : (
+        <Section>
+          <ContentUnavailableView title={t('addMealSearchEmptyTitle')} systemImage={Symbol.search} description={t('addMealSearchOwnMessage')} />
+        </Section>
+      )}
+    </List>
+  );
+}
+
+type Shelf = 'recipes' | 'foods' | 'favorites';
+const shelves = {
+  recipes: { title: 'addMealLibraryRecipes', filter: 'addMealFilterRecipes', emptyTitle: 'recipesEmptyTitle', emptyMessage: 'recipesEmptyMessage', symbol: Symbol.recipe },
+  foods: { title: 'addMealLibraryFoods', filter: 'addMealFilterFoods', emptyTitle: 'addMealLibraryEmptyTitle', emptyMessage: 'addMealLibraryEmptyMessage', symbol: Symbol.food },
+  favorites: { title: 'addMealLibraryFavorites', filter: 'addMealFilterFavorites', emptyTitle: 'addMealNoFavoritesTitle', emptyMessage: 'addMealNoFavoritesMessage', symbol: Symbol.favorite },
+} as const satisfies Record<Shelf, Record<'title' | 'filter' | 'emptyTitle' | 'emptyMessage', MessageKey> & { symbol: SymbolName }>;
+
+/** Everything the user has saved. */
+function LibraryList({ picks, ...list }: PickListProps & { picks: readonly Pick[] }) {
+  const { favouriteFoodIds, favouriteRecipeIds, showBrandedFoods } = list.settings;
+  const [shelf, setShelf] = useState<Shelf>('foods');
+  const text = useNativeState('');
+  const [typed, setTyped] = useState('');
+  const query = typed.trim();
+  const foods =
+    shelf === 'foods' ? asFoods(findFoods(foodsIn(picks), query, showBrandedFoods)) : shelf === 'favorites' ? favorites(asFoods(foodsIn(picks)), favouriteFoodIds, query) : [];
+  const recipes =
+    shelf === 'recipes' ? asRecipes(findRecipes(recipesIn(picks), query)) : shelf === 'favorites' ? favorites(asRecipes(recipesIn(picks)), favouriteRecipeIds, query) : [];
+  const { filter, emptyTitle, emptyMessage, symbol } = shelves[shelf];
+  return (
+    <List modifiers={[scrollDismissesKeyboard('immediately'), searchable(text, { placement: 'navigationBarDrawer', prompt: t(filter), onChange: setTyped })]}>
+      <Section>
+        <Picker label={t('addMealModeLibrary')} selection={shelf} onSelectionChange={setShelf} modifiers={[pickerStyle('segmented'), ...bareRow]}>
+          {(Object.keys(shelves) as Shelf[]).map((one) => (
+            <Text key={one} modifiers={[tag(one)]}>
+              {t(shelves[one].title)}
+            </Text>
+          ))}
+        </Picker>
+      </Section>
+      <PickSection {...list} title={t('addMealLibraryRecipes')} picks={recipes} />
+      <PickSection {...list} title={t('addMealLibraryFoods')} picks={foods} />
+      {foods.length + recipes.length > 0 ? null : query ? (
+        <NoResults query={query} />
+      ) : (
+        <Section>
+          <ContentUnavailableView title={t(emptyTitle)} systemImage={symbol} description={t(emptyMessage)} />
+        </Section>
+      )}
+    </List>
+  );
+}

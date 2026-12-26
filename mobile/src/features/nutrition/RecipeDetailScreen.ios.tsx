@@ -13,6 +13,7 @@ import * as format from '@/format';
 import { type MessageKey, formatNumber, t } from '@/l10n';
 import type { NutrientKey, RecipeTemplate } from '@/models/nutrition';
 
+import { FavoriteButton } from './FavoriteButton';
 import { ingredientAmount, recipeNutrients, servings, servingsMade } from './foodLibrary';
 import { ingredientUnit } from './text';
 
@@ -32,6 +33,11 @@ export function RecipeDetailScreen({ recipeId }: { recipeId: string }) {
       ) : (
         <ContentUnavailableView title={t('recipeDetailNotFound')} systemImage={Symbol.recipe} />
       )}
+      {recipe ? (
+        <Toolbar.Content>
+          <FavoriteButton list="favouriteRecipeIds" id={recipeId} />
+        </Toolbar.Content>
+      ) : null}
     </Toolbar>
   );
 }

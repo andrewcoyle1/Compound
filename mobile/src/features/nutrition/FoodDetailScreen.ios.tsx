@@ -12,6 +12,7 @@ import * as format from '@/format';
 import { t } from '@/l10n';
 import type { Food } from '@/models/nutrition';
 
+import { FavoriteButton } from './FavoriteButton';
 import { foodNutrients } from './foodNutrients';
 
 /** One of the user's foods, and what is in 100 g of it. */
@@ -30,6 +31,11 @@ export function FoodDetailScreen({ foodId }: { foodId: string }) {
       ) : (
         <ContentUnavailableView title={t('foodDetailMissing')} systemImage={Symbol.food} />
       )}
+      {food ? (
+        <Toolbar.Content>
+          <FavoriteButton list="favouriteFoodIds" id={foodId} />
+        </Toolbar.Content>
+      ) : null}
     </Toolbar>
   );
 }

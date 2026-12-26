@@ -1,7 +1,7 @@
 import type { Macros } from '@maths';
 
 import * as format from '@/format';
-import { type MessageKey, formatNumber, t } from '@/l10n';
+import { type MessageKey, formatNumber, locale, t } from '@/l10n';
 import type { MealItem, RecipeIngredient } from '@/models/nutrition';
 
 import { type Macro, itemMacros } from './mealDay';
@@ -25,9 +25,9 @@ export const macroLine = ({ proteinGrams, fatGrams, carbGrams }: Macros) =>
 export const itemAmount = ({ amount, unit }: MealItem) =>
   unit === 'serving' ? t('recipeDetailServingCount', { servings: formatNumber(amount, 2), count: amount }) : format.nutrient(amount, unit, 2);
 
-export function itemDetail(item: MealItem, shows: { calories: boolean; macros: boolean }): string {
+export function itemDetail(item: MealItem, shows: { calories: boolean; macros: boolean; /** On unless said otherwise. */ amount?: boolean }): string {
   const eaten = itemMacros(item);
-  return [shows.calories && format.kcal(eaten.calories), shows.macros && macroLine(eaten), itemAmount(item)].filter(Boolean).join(' · ');
+  return [shows.calories && format.kcal(eaten.calories), shows.macros && macroLine(eaten), shows.amount !== false && itemAmount(item)].filter(Boolean).join(' · ');
 }
 
 export function ingredientUnit(amount: number, unit: RecipeIngredient['unit']): string {
@@ -35,3 +35,6 @@ export function ingredientUnit(amount: number, unit: RecipeIngredient['unit']): 
   if (unit === 'units') return t('unitPieces', { value, count: amount });
   return unit === 'milliliters' ? t('unitMilliliters', { value }) : t('unitGrams', { value });
 }
+
+/** A unit beside an amount that is being typed. A recipe's is stored in English. */
+export const unitName = (unit: string) => (unit === 'serving' ? t('recipeAmountServings').toLocaleLowerCase(locale) : unit);

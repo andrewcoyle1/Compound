@@ -113,6 +113,8 @@ export const Symbol = {
   invite: 'person.badge.plus',
   help: 'questionmark.circle',
   rate: 'star',
+  favorite: 'heart',
+  isFavorite: 'heart.fill',
   fast: 'hare',
   sum: 'sum',
   propagate: 'arrow.uturn.forward',

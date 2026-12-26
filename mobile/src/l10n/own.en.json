@@ -44,5 +44,6 @@
   "settingsLoadFailure": "Your settings couldn't be loaded.",
   "workoutOpensPlanHint": "Opens what is planned",
   "logMeasurementMetric": "Metric (cm)",
-  "logMeasurementImperial": "Imperial (in)"
+  "logMeasurementImperial": "Imperial (in)",
+  "addMealSearchOwnMessage": "Find foods and recipes you've saved."
 }

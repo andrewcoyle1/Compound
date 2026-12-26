@@ -42,7 +42,7 @@ export const defaultFoodLog: FoodLog = {
   favouriteMeasurements: ['g', 'oz', 'ml', 'cup', 'serving'],
   favouriteFoodIds: [],
   favouriteRecipeIds: [],
-  quickAddEnabled: true,
+  quickAddEnabled: false,
 };
 
 export const totalsOf = (meals: readonly MealLog[]): Macros => sumMacros(meals.map(mealMacros));

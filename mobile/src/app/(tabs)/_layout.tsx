@@ -3,10 +3,11 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { useEffect } from 'react';
 
 import { Colors } from '@/design/tokens';
+import { mealDraft } from '@/features/nutrition/mealDraft';
 import { WorkoutAccessory } from '@/features/workout/WorkoutAccessory';
 import { useWorkout } from '@/features/workout/WorkoutProvider';
 import { t } from '@/l10n';
-import { launchScenario, scenarioTab } from '@/sample/scenario';
+import { launchScenario, scenarioPlate, scenarioTab } from '@/sample/scenario';
 
 /** The five tabs, in the system's own tab bar, with the workout under way above it. */
 export default function TabsLayout() {
@@ -14,6 +15,11 @@ export default function TabsLayout() {
 
   useEffect(() => {
     if (['workout', 'rest', 'keypad'].includes(launchScenario())) router.push('/workout');
+    const plate = scenarioPlate(launchScenario());
+    if (plate) {
+      mealDraft.keep(plate);
+      router.push('/meal');
+    }
     const tab = scenarioTab(launchScenario());
     if (tab) router.navigate(`/${tab}`);
   }, []);

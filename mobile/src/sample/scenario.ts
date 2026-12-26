@@ -3,9 +3,13 @@ import { Settings } from 'react-native';
 import { weekStartOf } from '@maths';
 
 import { addDays, dayKeyOf, firstWeekday } from '@/day';
+import { sampleUser } from '@/features/auth/auth';
+import { emptyMeal } from '@/features/nutrition/logMeal';
 import { type Workout, reduce, startWorkout } from '@/features/workout/model';
+import type { MealLog } from '@/models/nutrition';
 import type { Route, Sheet } from '@/routes';
 
+import { meals } from './documents';
 import { pullDay } from './workout';
 
 const scenarios = [
@@ -15,7 +19,7 @@ const scenarios = [
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
   'profile', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration',
-  'logWeight', 'logMeasurement',
+  'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'logMeal', 'addFood',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -53,6 +57,10 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'exerciseDetail', exerciseId: squat, opensOn: 'records' };
     case 'meal':
       return { screen: 'mealDetail', mealId: `sample-meal-${dayKeyOf(new Date())}-1` };
+    case 'itemAmount': {
+      const mealId = `sample-meal-${dayKeyOf(new Date())}-1`;
+      return { screen: 'mealItemAmount', mealId, itemId: `${mealId}-0` };
+    }
     case 'nutritionOverview':
       return { screen: 'nutritionOverview', day: dayKeyOf(new Date()) };
     case 'foods':
@@ -93,9 +101,18 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
   }
 }
 
+/** The plate a scenario opens the meal logger with. */
+export function scenarioPlate(scenario: Scenario): MealLog | undefined {
+  if (scenario !== 'logMeal' && scenario !== 'addFood') return undefined;
+  const plate = emptyMeal(sampleUser.uid, 'sample-plate', new Date());
+  const [breakfast] = scenario === 'logMeal' ? meals(new Date()) : [];
+  return { ...plate, items: breakfast?.items ?? [] };
+}
+
 /** The sheet a scenario opens over Today. */
 export function scenarioSheet(scenario: Scenario): Sheet | undefined {
   if (scenario === 'logWeight') return { sheet: 'logWeight' };
+  if (scenario === 'timelineActions') return { sheet: 'timelineActions', day: dayKeyOf(new Date()) };
   return scenario === 'logMeasurement' ? { sheet: 'logMeasurement', site: 'waistCircumference' } : undefined;
 }
 

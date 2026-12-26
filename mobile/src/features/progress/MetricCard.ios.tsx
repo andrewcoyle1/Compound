@@ -3,6 +3,7 @@ import {
   accessibilityHidden, background, buttonStyle, clipShape, contentShape, foregroundStyle, frame, layoutPriority, lineLimit, listRowBackground, listRowInsets,
   listRowSeparator, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, shapes,
 } from '@expo/ui/swift-ui/modifiers';
+import type { ReactNode } from 'react';
 
 import { ChartThumbnail, HabitThumbnail, ProgressThumbnail } from '@/design/charts';
 import { Symbol } from '@/design/symbols';
@@ -36,26 +37,37 @@ export function MetricCards({ metrics, progress, empty }: { metrics: readonly Me
   );
 }
 
+/** A card's title, chart and figure. `trailing` is beside the figure, and `room` is kept clear beside the title. */
+export function CardFace({ card, trailing, room = 0 }: { card: Card; trailing?: ReactNode; room?: number }) {
+  return (
+    <VStack alignment="leading" spacing={Spacing.s} modifiers={[frame({ maxWidth: Infinity, minHeight: cardHeight, alignment: 'topLeading' }), ...tile, contentShape(shapes.rectangle())]}>
+      <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[padding({ trailing: room })]}>
+        <Text modifiers={[Type.sectionTitle, lineLimit(1), minimumScaleFactor(0.75)]}>{card.title}</Text>
+        <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), lineLimit(1)]}>{card.subtitle}</Text>
+      </VStack>
+      <CardChart card={card} />
+      <Spacer minLength={0} />
+      <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
+        <Text modifiers={[Type.metricSmall, monospacedDigit(), lineLimit(1), layoutPriority(1)]}>{card.value}</Text>
+        {card.unit ? <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), lineLimit(1)]}>{card.unit}</Text> : null}
+        <Spacer minLength={0} />
+        {trailing}
+      </HStack>
+    </VStack>
+  );
+}
+
 function MetricCard({ metric, card }: { metric: Metric; card: Card }) {
   const { push } = useNavigation();
   return (
     // The ⓘ is beside the card's button, not in it: a button can't hold another.
     <ZStack alignment="topTrailing">
       <Button onPress={() => push({ screen: 'metric', metric })} modifiers={[buttonStyle('plain')]}>
-        <VStack alignment="leading" spacing={Spacing.s} modifiers={[frame({ maxWidth: Infinity, minHeight: cardHeight, alignment: 'topLeading' }), ...tile, contentShape(shapes.rectangle())]}>
-          <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[padding({ trailing: card.method ? Spacing.xl : 0 })]}>
-            <Text modifiers={[Type.sectionTitle, lineLimit(1), minimumScaleFactor(0.75)]}>{card.title}</Text>
-            <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), lineLimit(1)]}>{card.subtitle}</Text>
-          </VStack>
-          <CardChart card={card} />
-          <Spacer minLength={0} />
-          <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
-            <Text modifiers={[Type.metricSmall, monospacedDigit(), lineLimit(1), layoutPriority(1)]}>{card.value}</Text>
-            {card.unit ? <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), lineLimit(1)]}>{card.unit}</Text> : null}
-            <Spacer minLength={0} />
-            <Image systemName={Symbol.chevron} modifiers={[Type.labelStrong, foregroundStyle(Ink.tertiary), accessibilityHidden(true)]} />
-          </HStack>
-        </VStack>
+        <CardFace
+          card={card}
+          room={card.method ? Spacing.xl : 0}
+          trailing={<Image systemName={Symbol.chevron} modifiers={[Type.labelStrong, foregroundStyle(Ink.tertiary), accessibilityHidden(true)]} />}
+        />
       </Button>
       {card.method ? (
         <VStack modifiers={[padding({ all: Spacing.l })]}>

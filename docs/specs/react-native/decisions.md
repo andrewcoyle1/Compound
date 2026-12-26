@@ -24,6 +24,7 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | Training rules | `maths/` also holds what `training_rules` needs from the training models: sets, sides, load kinds and rounding to equipment | The rules cannot be checked against `progression-parity.json` without them | — |
 | 26 Dec 2026 | Method notes | `mobile/src/science/` holds the 31 methods and 100 sources of `method_info.dart`. Tests check that each has its text in both languages. NICE's guideline is `nice2025`; Dart calls it `niddk2025`, which is another body | The project's rule that every figure cites its source | — |
 | 26 Dec 2026 | Three references | Corrected here and in Flutter. The two Ribeiro warm-up papers showed "title to confirm" to users, and Ebben 2011 named a conference beside the journal version's DOI. The other DOIs match Crossref on title, year and volume | Users read these | — |
+| 26 Dec 2026 | Expo UI patch | `mobile/patches/` adds SwiftUI's fixed spacer after each trailing toolbar item, applied by `patch-package` on install | Without it Today's three buttons share one glass capsule, where the SwiftUI app has three | `@expo/ui` offers `ToolbarSpacer` |
 
 ## What the sample leaves out
 

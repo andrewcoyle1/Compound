@@ -1,6 +1,6 @@
 import { Button, HStack, Host, ProgressView, RNHostView, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityAddTraits, accessibilityElement, accessibilityLabel, background, buttonStyle, controlSize, disabled, foregroundStyle, frame, multilineTextAlignment, padding, shapes,
+  accessibilityAddTraits, accessibilityElement, accessibilityLabel, background, buttonStyle, clipped, controlSize, disabled, foregroundStyle, frame, multilineTextAlignment, padding, shapes,
   strokeBorder, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Apple from 'expo-apple-authentication';
@@ -72,7 +72,15 @@ export function SignInScreen() {
               background(GoogleButton.fill, shapes.capsule()),
               strokeBorder({ color: GoogleButton.border, style: { lineWidth: 1 }, shape: 'capsule' }),
             ]}>
-            <BundledImage source={isDark ? require('@assets/google/dark.png') : require('@assets/google/light.png')} modifiers={[frame({ width: ControlSize.thumbnail, height: ControlSize.thumbnail })]} />
+            <BundledImage
+              source={isDark ? require('@assets/google/dark.png') : require('@assets/google/light.png')}
+              modifiers={[
+                frame({ width: GoogleButton.art, height: GoogleButton.art }),
+                frame({ width: GoogleButton.mark, height: GoogleButton.mark }),
+                clipped(),
+                frame({ width: GoogleButton.box, height: GoogleButton.box }),
+              ]}
+            />
             <Text modifiers={[Type.button, foregroundStyle(GoogleButton.ink)]}>{t('signInWithGoogleButton')}</Text>
           </HStack>
         </Button>

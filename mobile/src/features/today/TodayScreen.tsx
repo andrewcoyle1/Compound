@@ -28,6 +28,7 @@ import { useWorkout } from '@/features/workout/WorkoutProvider';
 import { figures } from '@/features/workout/text';
 import { formatNumber, locale, t } from '@/l10n';
 import { sampleDay } from '@/sample/day';
+import { launchScenario } from '@/sample/scenario';
 import { pullDay } from '@/sample/workout';
 import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
 
@@ -68,8 +69,9 @@ export function TodayScreen() {
             ) : null}
           </List>
           <Toolbar.Content>
+            {/* Trailing first: Expo adds each item to the left of the one before. */}
             <ToolbarItem placement="topBarTrailing">
-              <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
+              <Button label={t('profileTitle')} systemImage={Symbol.profile} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
             </ToolbarItem>
             <ToolbarItem placement="topBarTrailing">
               <Menu label={t('todayLogMenu')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
@@ -79,7 +81,7 @@ export function TodayScreen() {
               </Menu>
             </ToolbarItem>
             <ToolbarItem placement="topBarTrailing">
-              <Button label={t('profileTitle')} systemImage={Symbol.profile} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
+              <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
             </ToolbarItem>
           </Toolbar.Content>
         </Toolbar>
@@ -111,7 +113,7 @@ function DayChecklist({ items, onPress }: { items: ChecklistItem[]; onPress: (ki
           </HStack>
           <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
             <Text>{t('todayStepGoalFooter', { goal: formatNumber(sampleDay.steps.goal) })}</Text>
-            <MethodInfoButton method="habits.stepGoal" />
+            <MethodInfoButton method="habits.stepGoal" startsOpen={launchScenario() === 'methodInfo'} />
           </HStack>
         </VStack>
       }>

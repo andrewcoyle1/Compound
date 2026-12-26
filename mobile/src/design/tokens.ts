@@ -58,7 +58,15 @@ export const Ink = {
 /** The sign-in buttons' shared size: a capsule, no wider than this on an iPad. */
 export const SignIn = { height: 56, maxWidth: 408 } as const;
 /** Google's branding fixes these colors; they are not the app's. */
-export const GoogleButton = { fill: dynamic('#FFFFFF', '#131314'), ink: dynamic('#000000', '#FFFFFF'), border: PlatformColor('separator') } as const;
+export const GoogleButton = {
+  fill: dynamic('#FFFFFF', '#131314'),
+  ink: dynamic('#000000', '#FFFFFF'),
+  border: PlatformColor('separator'),
+  /** Google's art has a square border: it is drawn at `art`, cropped to `mark` and given `box` of room. */
+  art: 30,
+  mark: 15,
+  box: 20,
+} as const;
 
 /** The type ramp. Every style is a text style, so it follows Dynamic Type. */
 export const Type = {

@@ -199,7 +199,7 @@ export function RestRow({ rest }: { rest: Rest }) {
           accessibilityLabel(t('trackerRestOverSpoken')),
           ...tableRow,
         ]}>
-        <Image systemName={Symbol.success} modifiers={[foregroundStyle(Colors.success)]} />
+        <Image systemName={Symbol.success} modifiers={[Type.labelStrong, foregroundStyle(Colors.success)]} />
         <Text>{t('trackerRestReady')}</Text>
         <Spacer />
       </HStack>

@@ -106,7 +106,7 @@ export function Chip({ text, systemImage, ink = Colors.accent, fill = Tinted.acc
         background(fill, shapes.capsule()),
         accessibilityElement('combine'),
       ]}>
-      {systemImage ? <Image systemName={systemImage} /> : null}
+      {systemImage ? <Image systemName={systemImage} modifiers={[Type.labelStrong]} /> : null}
       <Text modifiers={[monospacedDigit(), lineLimit(1)]}>{text}</Text>
     </HStack>
   );

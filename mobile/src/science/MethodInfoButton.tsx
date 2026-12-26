@@ -25,8 +25,8 @@ import { type Citation, citationLinkText, citationUrl } from './citations';
 import { type Method, type MethodId, methods } from './methods';
 
 /** The ⓘ beside a calculated figure. It opens how the figure is worked out, its limits and its sources. */
-export function MethodInfoButton({ method }: { method: MethodId }) {
-  const [isPresented, setIsPresented] = useState(false);
+export function MethodInfoButton({ method, startsOpen = false }: { method: MethodId; startsOpen?: boolean }) {
+  const [isPresented, setIsPresented] = useState(startsOpen);
   const info: Method = methods[method];
   return (
     <BottomSheet

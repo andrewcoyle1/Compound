@@ -140,6 +140,31 @@ export function repeating(finished: Macrocycle, { profile, now }: Program): Chan
   ];
 }
 
+/** Saves a macrocycle as it was laid out. When it is followed, so is the mesocycle it is now on. */
+export function savingMacrocycle(laidOut: Macrocycle, { profile }: Pick<Program, 'profile'>): Change[] {
+  const current = currentMesocycleId(laidOut);
+  const isMoved = laidOut.status === 'active' && current !== undefined && current !== profile.submittedActiveMesocycleId;
+  return [saved(laidOut), ...(isMoved ? [follow(profile.userId, current)] : [])];
+}
+
+/** Follows a macrocycle in place of the one until now, from `at`, both counted from 0. */
+export function startingMacrocycle(laidOut: Macrocycle, at: { mesocycle: number; microcycle: number }, program: Program): Change[] {
+  const { now, profile } = program;
+  const followed = laidOut.mesocycleIds[at.mesocycle];
+  if (followed === undefined) return [];
+  return [
+    ...ending(program, laidOut.id),
+    saved({
+      ...laidOut, status: 'active', iteration: laidOut.status === 'notStarted' ? laidOut.iteration : laidOut.iteration + 1, mesocycleIndex: at.mesocycle,
+      mesocycleStartedAt: now, startMicrocycleIndex: at.microcycle > 0 ? at.microcycle : undefined, skips: [], dateModified: now,
+    }),
+    follow(profile.userId, followed),
+  ];
+}
+
+/** Its mesocycles stay. */
+export const deletingMacrocycle = ({ id }: Macrocycle, uid: string): Change[] => [{ path: `${paths.macrocycles(uid)}/${id}` }];
+
 export const deletingMesocycle = ({ id }: Mesocycle, uid: string): Change[] => [{ path: mesocyclePath(uid, id) }];
 
 /** The first name of "Push", "Push (copy)", "Push (copy) (copy)" that no workout has. */

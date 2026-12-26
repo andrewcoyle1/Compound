@@ -102,6 +102,11 @@ Flutter app keeps its behavior.
 | Mesocycle editor | Settings offered Activate for the mesocycle already followed | Activate is on the days, and only when it isn't followed |
 | Program | Skipping a day was not confirmed on the Training tab, though it was on Today | Both ask first |
 | Program | A skip did nothing when the macrocycle followed was on another mesocycle | The mesocycle gets a macrocycle of its own, and the skip counts |
+| Macrocycle | Leaving the editor lost the changes without a word | It is a sheet that asks first |
+| Macrocycle | Reordering one under way brought its skipped workouts back | What was skipped moves with its mesocycle (`laidOut`) |
+| Macrocycle | With the same mesocycle in twice, saving could send the user back to the first | It stays on the one being done |
+| Macrocycle | A deleted mesocycle was hidden but still counted, so moving and removing hit the wrong one | It is left out when the editor opens |
+| Macrocycle | Moving the mesocycles left Start At on whatever took its place | The start stays with its mesocycle |
 | Program | A second copy of a day got the same name as the first | Each copy has a name of its own |
 
 ## Step 2: read-only screens
@@ -118,8 +123,8 @@ Flutter app keeps its behavior.
 | Training | Exercises | partial | `features/library/ExercisesScreen.ios.tsx`. Not yet: creating an exercise |
 | Training | ActiveMesocycle | partial | `features/programs/ActiveMesocycle.ios.tsx`. Not yet: Ask Coach |
 | Training | MesocycleIcon | done | `features/programs/MesocycleSteps.ios.tsx` |
-| Training | Macrocycles | partial | `features/programs/MacrocyclesScreen.ios.tsx`. Not yet: opening, creating and importing one |
-| Training | MacrocycleDetail | todo |  |
+| Training | Macrocycles | partial | `features/programs/MacrocyclesScreen.ios.tsx`. Not yet: importing one |
+| Training | MacrocycleDetail | done | `features/programs/MacrocycleEditorSheet.ios.tsx`, with its rules in `macrocycleDesign.ts` |
 | Training | MesocycleLibrary | partial | `features/programs/MesocyclesScreen.ios.tsx`. Not yet: importing and sharing |
 | Training | InactiveMesocycle | partial | in `MesocyclesScreen.ios.tsx`. Not yet: sharing |
 | Training | MesocycleDisclosureGroup | partial | in `MesocyclesScreen.ios.tsx`. Not yet: sharing |

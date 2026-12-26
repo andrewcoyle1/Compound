@@ -9,11 +9,15 @@ import { newId } from '@/data/newId';
 import { reportError } from '@/data/store';
 import { prebuiltWorkouts } from '@/features/library/prebuilt';
 import { t } from '@/l10n';
-import type { Mesocycle, WorkoutTemplate } from '@/models/training';
+import type { Macrocycle, Mesocycle, WorkoutTemplate } from '@/models/training';
 
+import { type MacrocycleDraft, laidOut, startOf } from './macrocycleDesign';
 import type { Slot } from './schedule';
 import { usePrograms } from './usePrograms';
-import { type Program, activating, deletingMesocycle, freeName, repeating, savingCopy, savingMesocycle, skipping, startingPrebuilt, tickingRest } from './writes';
+import {
+  type Program, activating, deletingMacrocycle, deletingMesocycle, freeName, repeating, savingCopy, savingMacrocycle, savingMesocycle, skipping, startingMacrocycle, startingPrebuilt,
+  tickingRest,
+} from './writes';
 
 /** What can be done to the user's programs. Each says so if it can't be saved on the device, and answers whether it was. */
 export function useProgramActions() {
@@ -43,6 +47,24 @@ export function useProgramActions() {
     startPrebuilt: (mesocycle: Mesocycle) => apply(t('programStartFailed'), (program) => startingPrebuilt(mesocycle, program)),
     save: (mesocycle: Mesocycle) => apply(t('programSaveMesocycleFailed'), (program) => [savingMesocycle(mesocycle, program)]),
     activate: (mesocycle: Mesocycle) => apply(t('programActivateFailed'), (program) => activating(mesocycle, program)),
+    saveMacrocycle: (draft: MacrocycleDraft, opened: Macrocycle | undefined) =>
+      apply(t('programSaveFailed'), (program) => savingMacrocycle(laidOut(draft, opened, program), program)),
+    /** Asks first when another is being followed, or this one starts over. */
+    async startMacrocycle(draft: MacrocycleDraft, opened: Macrocycle | undefined) {
+      if (current?.status === 'active') {
+        const isAgain = current.id === opened?.id;
+        const title = t(isAgain ? 'programRestartNamed' : 'programReplaceNamed', { name: current.name });
+        if (!(await confirmed(title, t('programReplaceMessage'), t(isAgain ? 'programRestartMacrocycle' : 'programStartMacrocycle')))) return false;
+      }
+      return apply(t('programSaveFailed'), (program) => {
+        const { index, microcycle } = startOf(draft, program.mesocycles);
+        return startingMacrocycle(laidOut(draft, opened, program), { mesocycle: index, microcycle }, program);
+      });
+    },
+    async deleteMacrocycle(macrocycle: Macrocycle) {
+      if (!(await confirmed(t('programDeleteNamed', { name: macrocycle.name }), t('programDeleteMacrocycleMessage'), t('programDelete')))) return false;
+      return apply(t('programDeleteFailed'), () => deletingMacrocycle(macrocycle, uid));
+    },
     repeat: () => apply(t('programRepeatFailed'), (program) => (current ? repeating(current, program) : [])),
     async skip(slot: Slot) {
       if (!active || !(await confirmed(t('programSkipNamed', { name: slot.dayPlan.name }), t('programSkipMessage'), t('programSkip')))) return false;

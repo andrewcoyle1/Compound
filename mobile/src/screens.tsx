@@ -45,7 +45,7 @@ function render(route: Route): ReactNode {
     case 'prebuiltMesocycle':
       return <PrebuiltMesocycleScreen mesocycleId={route.mesocycleId} />;
     case 'macrocycles':
-      return <MacrocyclesScreen />;
+      return <MacrocyclesScreen isCreating={route.isCreating} opens={route.opens} />;
     case 'mealDetail':
       return <MealDetailScreen mealId={route.mealId} />;
     case 'mealItemAmount':

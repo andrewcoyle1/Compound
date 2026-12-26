@@ -16,7 +16,7 @@ export type Route =
   | { screen: 'workoutPlan'; workoutId: string; mesocycleId?: string; microcycle?: number; isPreview?: boolean; editing?: { exerciseId?: string } }
   | { screen: 'mesocycles'; isCreating?: boolean }
   | { screen: 'prebuiltMesocycle'; mesocycleId: string }
-  | { screen: 'macrocycles' }
+  | { screen: 'macrocycles'; isCreating?: boolean; opens?: string }
   | { screen: 'mealDetail'; mealId: string }
   | { screen: 'mealItemAmount'; mealId: string; itemId: string }
   | { screen: 'nutritionOverview'; day: string }

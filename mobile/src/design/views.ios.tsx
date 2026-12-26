@@ -1,6 +1,6 @@
 import type { ViewModifier } from '@expo/ui/swift-ui/modifiers';
 import { requireNativeView } from 'expo';
-import { Children, type ComponentType, type ReactNode, isValidElement } from 'react';
+import { Children, type ComponentType, type ReactElement, type ReactNode, isValidElement } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { t } from '@/l10n';
@@ -22,7 +22,8 @@ export type DayMarker = {
 );
 
 type CalendarStripProps = {
-  day: string;
+  /** The day picked. Without one the strip opens on today, and highlights nothing. */
+  day?: string;
   markers: readonly DayMarker[];
   onDayChange: (day: string) => void;
   /** The month calendar. */
@@ -32,7 +33,8 @@ type CalendarStripProps = {
 };
 
 const NativeCalendarStrip: ComponentType<{
-  selectedDay: string;
+  selectedDay?: string;
+  showsSelection: boolean;
   showsStrip: boolean;
   markers: readonly DayMarker[];
   isExpanded: boolean;
@@ -48,6 +50,7 @@ const NativeCalendarStrip: ComponentType<{
 export const CalendarStrip = ({ day, markers, onDayChange, isExpanded, onExpandedChange, showsStrip = true }: CalendarStripProps) => (
   <NativeCalendarStrip
     selectedDay={day}
+    showsSelection={day !== undefined}
     showsStrip={showsStrip}
     markers={markers}
     isExpanded={isExpanded}
@@ -71,6 +74,19 @@ export function TopBar({ bar, children }: { bar: ReactNode; children: ReactNode 
       {bar}
       {children}
     </NativeTopBar>
+  );
+}
+
+const NativeFootButton: ComponentType<{ children: ReactNode }> = requireNativeView('CompoundViews', 'FootButtonView');
+
+/** A screen's one `button`, over the foot of the one view given as `children`. */
+export function FootButton({ button, children }: { button: ReactElement | undefined; children: ReactElement }) {
+  if (!button) return children;
+  return (
+    <NativeFootButton>
+      {button}
+      {children}
+    </NativeFootButton>
   );
 }
 

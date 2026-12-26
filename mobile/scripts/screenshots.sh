@@ -29,7 +29,7 @@ xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --ba
 
 for appearance in dark light; do
   xcrun simctl ui "$udid" appearance "$appearance"
-  for scenario in today workout rest keypad minimized methodInfo signIn checkIn newAccount weeklyReview history workoutDetail training exercises exercise exerciseCharts exerciseRecords nutrition meal nutritionOverview foods food recipe progress nutritionAnalytics expenditure energyBalance weightTrend goalProgress weighInHabit muscle muscleBalance ratio profile settings units foodLogSettings expenditureSettings workoutSettings restTimer timerDuration; do
+  for scenario in today workout rest keypad minimized methodInfo signIn checkIn newAccount weeklyReview history workoutDetail training workouts workoutPlan customWorkout mesocycles prebuiltMesocycle macrocycles exercises exercise exerciseCharts exerciseRecords nutrition meal nutritionOverview foods food recipe progress nutritionAnalytics expenditure energyBalance weightTrend goalProgress weighInHabit muscle muscleBalance ratio profile settings units foodLogSettings expenditureSettings workoutSettings restTimer timerDuration; do
     xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
     sleep 12
     xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance.png"
@@ -37,7 +37,9 @@ for appearance in dark light; do
 done
 
 # A crash leaves a picture of the Home Screen, which would otherwise pass.
-if ! xcrun simctl spawn "$udid" launchctl list | grep -q "$bundle"; then
+# The list is read whole first: `grep -q` closes the pipe on a match, which `pipefail` would count as a failure.
+running=$(xcrun simctl spawn "$udid" launchctl list)
+if [[ $running != *"$bundle"* ]]; then
   echo "The app is no longer running: it crashed." >&2
   find ~/Library/Logs/DiagnosticReports -name 'CompoundRN*' -exec head -c 6000 {} \; >&2 || true
   exit 1

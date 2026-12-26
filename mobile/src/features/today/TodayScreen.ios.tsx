@@ -11,7 +11,7 @@ import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
 import { addDays } from '@/day';
-import { useWorkout } from '@/features/workout/WorkoutProvider';
+import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { grams } from '@/format';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { formatNumber, t } from '@/l10n';
@@ -19,7 +19,6 @@ import type { WorkoutTemplate } from '@/models/training';
 import { useNavigation } from '@/navigation';
 import { notBuilt } from '@/notBuilt';
 import { launchScenario } from '@/sample/scenario';
-import { canTrack } from '@/sample/workout';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 
 import type { ChecklistItem, ChecklistKind } from './checklist';
@@ -59,13 +58,8 @@ export function TodayScreen() {
 
 function TodayContent() {
   const today = useToday();
-  const { workout: underWay, start } = useWorkout();
   const { push } = useNavigation();
-  const startWorkout = (plan: WorkoutTemplate) => {
-    if (!underWay && !canTrack(plan.workoutId)) return notBuilt();
-    start();
-    router.push('/workout');
-  };
+  const startWorkout = useStartWorkout();
 
   if (today.status === 'failed') return <LoadFailure title={t('todayLoadFailure')} />;
   const { items, workout, streak } = today;

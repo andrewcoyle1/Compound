@@ -10,6 +10,12 @@ export type Route =
   | { screen: 'weeklyReview'; week: string }
   | { screen: 'exercises' }
   | { screen: 'exerciseDetail'; exerciseId: string; opensOn?: ExerciseTab }
+  | { screen: 'workouts' }
+  /** A planned workout. `microcycle`, from 1, is the one it was opened from; `isPreview` is a day that can't be started there. */
+  | { screen: 'workoutPlan'; workoutId: string; mesocycleId?: string; microcycle?: number; isPreview?: boolean }
+  | { screen: 'mesocycles' }
+  | { screen: 'prebuiltMesocycle'; mesocycleId: string }
+  | { screen: 'macrocycles' }
   | { screen: 'mealDetail'; mealId: string }
   | { screen: 'nutritionOverview'; day: string }
   | { screen: 'foods' }

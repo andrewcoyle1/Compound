@@ -7,6 +7,7 @@ public class CompoundViewsModule: Module {
 
     ExpoUIView(CalendarStripView.self)
     ExpoUIView(TopBarView.self)
+    ExpoUIView(FootButtonView.self)
     ExpoUIView(FlowView.self)
     ExpoUIView(CardGridView.self)
     ExpoUIView(RingView.self)

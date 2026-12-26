@@ -10,6 +10,7 @@ import { pullDay } from './workout';
 
 const scenarios = [
   'today', 'workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'training',
+  'workouts', 'workoutPlan', 'customWorkout', 'mesocycles', 'prebuiltMesocycle', 'macrocycles',
   'exercises', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
@@ -31,6 +32,16 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'workoutHistory' };
     case 'workoutDetail':
       return { screen: 'workoutDetail', sessionId: 'sample-session-1' };
+    case 'workouts':
+    case 'mesocycles':
+    case 'macrocycles':
+      return { screen: scenario };
+    case 'workoutPlan':
+      return { screen: 'workoutPlan', workoutId: 'sample-legs', mesocycleId: 'sample-mesocycle', microcycle: 6, isPreview: true };
+    case 'customWorkout':
+      return { screen: 'workoutPlan', workoutId: 'sample-quick-push' };
+    case 'prebuiltMesocycle':
+      return { screen: 'prebuiltMesocycle', mesocycleId: 'program-push-pull-legs' };
     case 'exercises':
       return { screen: 'exercises' };
     case 'exercise':

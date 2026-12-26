@@ -11,19 +11,36 @@ struct TopBarView: ExpoSwiftUI.View {
   var body: some View {
     let children = props.children ?? []
     if #available(iOS 26.0, *) {
-      content(children.dropFirst())
-        .safeAreaBar(edge: .top) { content(children.prefix(1)) }
+      views(children.dropFirst())
+        .safeAreaBar(edge: .top) { views(children.prefix(1)) }
     } else {
-      content(children.dropFirst())
-        .safeAreaInset(edge: .top) { content(children.prefix(1)).background(.bar) }
+      views(children.dropFirst())
+        .safeAreaInset(edge: .top) { views(children.prefix(1)).background(.bar) }
     }
   }
+}
 
-  private func content(_ children: ArraySlice<any ExpoSwiftUI.AnyChild>) -> some View {
-    ForEach(Array(children), id: \.childIdentity) { child in
-      let view: any View = child.childView
-      AnyView(view)
-    }
+final class FootButtonProps: UIBaseViewProps {}
+
+/// The first child, a button, floating over the foot of the rest, which can scroll clear of it.
+struct FootButtonView: ExpoSwiftUI.View {
+  @ObservedObject var props: FootButtonProps
+
+  var body: some View {
+    let children = props.children ?? []
+    views(children.dropFirst())
+      .safeAreaInset(edge: .bottom) {
+        views(children.prefix(1))
+          .padding(.horizontal, 16)
+          .padding(.bottom, 8)
+      }
+  }
+}
+
+private func views(_ children: ArraySlice<any ExpoSwiftUI.AnyChild>) -> some View {
+  ForEach(Array(children), id: \.childIdentity) { child in
+    let view: any View = child.childView
+    AnyView(view)
   }
 }
 

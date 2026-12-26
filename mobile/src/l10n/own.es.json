@@ -41,5 +41,6 @@
   "progressWorkoutsUnit": "entrenamientos",
   "progressWeighInsUnit": "pesajes",
   "progressDaysUnit": "días",
-  "settingsLoadFailure": "No se pudieron cargar tus ajustes."
+  "settingsLoadFailure": "No se pudieron cargar tus ajustes.",
+  "workoutOpensPlanHint": "Abre lo planificado"
 }

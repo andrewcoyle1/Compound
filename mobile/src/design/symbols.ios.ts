@@ -20,6 +20,7 @@ export const Symbol = {
   macrocycle: 'square.3.layers.3d',
   history: 'clock.arrow.circlepath',
   library: 'books.vertical',
+  importFile: 'square.and.arrow.down',
   template: 'rectangle.stack',
   cardio: 'figure.run',
   muscleGroup: 'figure.arms.open',

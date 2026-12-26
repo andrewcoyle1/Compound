@@ -4,11 +4,16 @@ import { WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
 import { WorkoutHistoryScreen } from '@/features/history/WorkoutHistoryScreen';
 import { ExerciseDetailScreen } from '@/features/library/ExerciseDetailScreen';
 import { ExercisesScreen } from '@/features/library/ExercisesScreen';
+import { WorkoutPlanScreen } from '@/features/library/WorkoutPlanScreen';
+import { WorkoutsScreen } from '@/features/library/WorkoutsScreen';
 import { FoodDetailScreen } from '@/features/nutrition/FoodDetailScreen';
 import { FoodsScreen, RecipesScreen } from '@/features/nutrition/FoodLibraryScreens';
 import { MealDetailScreen } from '@/features/nutrition/MealDetailScreen';
 import { NutritionOverviewScreen } from '@/features/nutrition/NutritionOverviewScreen';
 import { RecipeDetailScreen } from '@/features/nutrition/RecipeDetailScreen';
+import { MacrocyclesScreen } from '@/features/programs/MacrocyclesScreen';
+import { MesocyclesScreen } from '@/features/programs/MesocyclesScreen';
+import { PrebuiltMesocycleScreen } from '@/features/programs/PrebuiltMesocycleScreen';
 import { MetricDataScreen, MetricScreen } from '@/features/progress/MetricScreen';
 import { MuscleBalanceScreen } from '@/features/progress/MuscleBalanceScreen';
 import { ProgressSectionScreen } from '@/features/progress/ProgressSectionScreen';
@@ -28,6 +33,16 @@ function render(route: Route): ReactNode {
       return <ExercisesScreen />;
     case 'exerciseDetail':
       return <ExerciseDetailScreen exerciseId={route.exerciseId} opensOn={route.opensOn} />;
+    case 'workouts':
+      return <WorkoutsScreen />;
+    case 'workoutPlan':
+      return <WorkoutPlanScreen {...route} />;
+    case 'mesocycles':
+      return <MesocyclesScreen />;
+    case 'prebuiltMesocycle':
+      return <PrebuiltMesocycleScreen mesocycleId={route.mesocycleId} />;
+    case 'macrocycles':
+      return <MacrocyclesScreen />;
     case 'mealDetail':
       return <MealDetailScreen mealId={route.mealId} />;
     case 'nutritionOverview':

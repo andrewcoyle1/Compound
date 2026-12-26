@@ -14,6 +14,7 @@ import * as user from '@/models/user';
 
 const uid = sampleUser.uid;
 const activeMesocycleId = 'sample-mesocycle';
+const earlierMesocycleId = 'sample-earlier-mesocycle';
 
 type Documents = Record<string, Stored>;
 
@@ -27,12 +28,13 @@ function ago(now: Date, days: number, hour: number, minute = 0): Date {
 }
 
 export function sampleDocuments(now: Date, { checkInIsDue = false } = {}): Documents {
-  const { mesocycle, macrocycle } = program(now);
+  const { mesocycles, macrocycles, workout } = program(now);
   return {
     [`users/${uid}`]: user.user.encode(profile(now)),
     ...documents(paths.sessions(uid), training.workoutSession, sessions(now), ({ id }) => id),
-    ...documents(paths.mesocycles(uid), training.mesocycle, [mesocycle], ({ id }) => id),
-    ...documents(paths.macrocycles(uid), training.macrocycle, [macrocycle], ({ id }) => id),
+    ...documents(paths.mesocycles(uid), training.mesocycle, mesocycles, ({ id }) => id),
+    ...documents(paths.macrocycles(uid), training.macrocycle, macrocycles, ({ id }) => id),
+    ...documents(paths.workouts(uid), training.workoutTemplate, [workout], ({ workoutId }) => workoutId),
     ...documents(paths.meals(uid), nutrition.mealLog, meals(now), ({ mealId }) => mealId),
     ...documents(paths.measurements(uid), user.bodyMeasurement, weighIns(now), ({ id }) => id),
     ...documents(paths.steps(uid), user.steps, steps(now), ({ id }) => id),
@@ -165,7 +167,7 @@ function session({ id, name, lifts }: SampleWorkout, now: Date, daysAgo: number,
     authorId: uid,
     name,
     workoutTemplateId: id,
-    mesocycleId: daysAgo <= blockStartedDaysAgo ? activeMesocycleId : 'sample-earlier-mesocycle',
+    mesocycleId: daysAgo <= blockStartedDaysAgo ? activeMesocycleId : earlierMesocycleId,
     dateCreated: start,
     dateModified: endedAt,
     endedAt,
@@ -178,7 +180,7 @@ function session({ id, name, lifts }: SampleWorkout, now: Date, daysAgo: number,
 const setTargets = ({ id, reps }: Lift): training.SetTarget[] =>
   reps.map((_, index) => ({ id: `${id}-${index + 1}`, setNumber: index + 1, minReps: 8, maxReps: 12, rirTarget: 2, setType: 'standard' }));
 
-function program(now: Date): { mesocycle: training.Mesocycle; macrocycle: training.Macrocycle } {
+function program(now: Date): { mesocycles: training.Mesocycle[]; macrocycles: training.Macrocycle[]; workout: training.WorkoutTemplate } {
   const startedAt = ago(now, blockStartedDaysAgo, 8);
   const dates = { dateCreated: startedAt, dateModified: startedAt };
   const plan = ({ id, name, lifts }: SampleWorkout): training.WorkoutTemplate => ({
@@ -191,14 +193,30 @@ function program(now: Date): { mesocycle: training.Mesocycle; macrocycle: traini
       restSeconds: lift.restSeconds, substituteExerciseIds: [], setTargetsByMicrocycle: [],
     })),
   });
+  const workoutTemplates = [plan(push), plan(pull), plan(legs), { workoutId: 'sample-rest', authorId: uid, name: 'Rest', exercises: [], ...dates }];
+  const mesocycle: training.Mesocycle = {
+    id: activeMesocycleId, authorId: uid, name: 'Push Pull Legs', icon: 'dumbbell', colour: '#FF9500', numMicrocycles: 6, deload: 'end', periodisation: false, ...dates,
+    workoutTemplates,
+  };
+  const macrocycle: training.Macrocycle = {
+    id: 'sample-macrocycle', authorId: uid, name: 'Winter Strength', mesocycleIds: [earlierMesocycleId, activeMesocycleId], status: 'active', mesocycleIndex: 1,
+    mesocycleStartedAt: startedAt, skips: [], iteration: 1, ...dates,
+  };
+  const quick = plan(push);
   return {
-    mesocycle: {
-      id: activeMesocycleId, authorId: uid, name: 'Push Pull Legs', icon: 'dumbbell', colour: '#FF9500', numMicrocycles: 6, deload: 'end', periodisation: false, ...dates,
-      workoutTemplates: [plan(push), plan(pull), plan(legs), { workoutId: 'sample-rest', authorId: uid, name: 'Rest', exercises: [], ...dates }],
-    },
-    macrocycle: {
-      id: 'sample-macrocycle', authorId: uid, name: 'Push Pull Legs', mesocycleIds: [activeMesocycleId], status: 'active', mesocycleIndex: 0,
-      mesocycleStartedAt: startedAt, skips: [], iteration: 1, ...dates,
+    mesocycles: [mesocycle, { ...mesocycle, id: earlierMesocycleId, name: 'Base Building', icon: 'flag.pattern.checkered', colour: '#000000', numMicrocycles: 8 }],
+    macrocycles: [macrocycle, { ...macrocycle, id: 'sample-ended-macrocycle', name: 'Summer Cut', mesocycleIds: [earlierMesocycleId], status: 'ended', mesocycleIndex: 0 }],
+    workout: {
+      ...quick,
+      workoutId: 'sample-quick-push',
+      name: 'Quick Push',
+      description: 'For days with half an hour.',
+      exercises: quick.exercises.slice(0, 3).map((one, index) => ({
+        ...one,
+        supersetGroupId: index > 0 ? 'sample-superset' : undefined,
+        notes: index === 0 ? 'Pause for a second at the bottom.' : undefined,
+        setTargets: index === 0 ? one.setTargets.map((target, set) => ({ ...target, minReps: 5 + set, maxReps: 7 + set })) : one.setTargets,
+      })),
     },
   };
 }

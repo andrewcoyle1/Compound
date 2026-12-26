@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 35 done, 35 partial, 125 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 35 done, 44 partial, 116 to do, 3 dropped.
 
 ## Repairs
 
@@ -43,6 +43,12 @@ Flutter app keeps its behavior.
 | Progress | A day with nothing logged pulled the average macros down | Only logged days count |
 | Progress | The habits counted entries, so two weigh-ins in a day were two | They count days |
 | Progress | With no training, the muscle card named muscles anyway | It says there is nothing yet |
+| Training | A mesocycle in the default color, black, had an invisible icon and calendar marks in dark mode | The default color is the accent: black in light mode, white in dark |
+| Training | Searching left out the days of your own mesocycles | They are found with the other workouts |
+| Training | A day in two mesocycles always opened from the first one | It opens from the one you picked it in |
+| Training | A day opened from a deload week didn't say so | It names its microcycle, and marks a deload with its method note |
+| Training | A day in your saved mesocycles, or in a template, listed its exercises but opened nothing | It opens the workout |
+| Training | Every exercise listed each set's reps, even when they were all the same | It lists them only when they differ |
 | Progress | The exercise list held exercises with no estimate to show | Only those with one |
 | Progress | A finished logging break could still hold the expenditure still | Only an open break does (`isPaused`) |
 | Progress | Some calculated cards had no ⓘ | All of them have it |
@@ -62,24 +68,24 @@ Flutter app keeps its behavior.
 | TabBar | TabBar | partial | Five native tabs, each with its own stack; Community still says it is not built |
 | Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
 | Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.ios.tsx`. Not yet: Share, Ask Coach and the Strava section |
-| Training | Training | partial | `features/programs/TrainingScreen.ios.tsx`: the library, of which the exercises and the history open |
-| Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: Skip, Repeat and Choose Mesocycle, which wait for programs; targets come from the plan, not the last workout |
+| Training | Training | partial | `features/programs/TrainingScreen.ios.tsx`. Not yet: what its + menu creates, and an empty workout |
+| Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: Skip and Repeat; targets come from the plan, not the last workout |
 | Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
 | Training | ExerciseModelDetail | partial | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records. Not yet: editing, and the exercise's own settings |
 | Training | Exercises | partial | `features/library/ExercisesScreen.ios.tsx`. Not yet: creating an exercise |
-| Training | ActiveMesocycle | todo |  |
-| Training | MesocycleIcon | todo |  |
-| Training | Macrocycles | todo |  |
+| Training | ActiveMesocycle | partial | `features/programs/ActiveMesocycle.ios.tsx`. Not yet: ticking a rest day, skipping, editing and deleting |
+| Training | MesocycleIcon | partial | `features/programs/MesocycleHeader.ios.tsx` shows the icon and color. Not yet: picking them |
+| Training | Macrocycles | partial | `features/programs/MacrocyclesScreen.ios.tsx`. Not yet: opening, creating and importing one |
 | Training | MacrocycleDetail | todo |  |
-| Training | MesocycleLibrary | todo |  |
-| Training | InactiveMesocycle | todo |  |
-| Training | MesocycleDisclosureGroup | todo |  |
-| Training | PrebuiltMesocycleDetail | todo |  |
+| Training | MesocycleLibrary | partial | `features/programs/MesocyclesScreen.ios.tsx`. Not yet: creating, importing, editing, sharing and deleting |
+| Training | InactiveMesocycle | partial | in `MesocyclesScreen.ios.tsx`; deleting waits for the writes |
+| Training | MesocycleDisclosureGroup | partial | in `MesocyclesScreen.ios.tsx`; editing and sharing wait for the writes |
+| Training | PrebuiltMesocycleDetail | partial | `features/programs/PrebuiltMesocycleScreen.ios.tsx`. Not yet: starting it |
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
 | Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, read only. Not yet: editing, deleting, sharing, Ask Coach, Strava, and other people's workouts |
 | Training | WeeklyTargets | todo |  |
-| Training | WorkoutTemplateDetail | todo |  |
-| Training | Workouts | todo |  |
+| Training | WorkoutTemplateDetail | partial | `features/library/WorkoutPlanScreen.ios.tsx`. Not yet: starting any plan but the sample one, editing, copying, sharing and deleting |
+| Training | Workouts | partial | `features/library/WorkoutsScreen.ios.tsx`. Not yet: creating a workout |
 | Nutrition | Nutrition | partial | `features/nutrition/NutritionScreen.ios.tsx`. Not yet: logging, editing, deleting, Timeline Actions, the coach |
 | Nutrition | MealHourHeader | partial | in `NutritionScreen.ios.tsx`; its button to log a meal waits for the first writes |
 | Nutrition | Foods | partial | `features/nutrition/FoodLibraryScreens.ios.tsx`. Not yet: creating a food |

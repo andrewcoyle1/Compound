@@ -10,10 +10,9 @@ import { Symbol } from '@/design/symbols';
 import { t } from '@/l10n';
 import type { Exercise } from '@/models/training';
 import { useNavigation } from '@/navigation';
-import { search } from '@/search';
 
 import { ExerciseFilters } from './ExerciseFilters';
-import { exerciseLibrary, muscleName } from './exercises';
+import { exerciseLibrary, findExercises } from './exercises';
 import { isFiltering, matches, noFilters } from './filters';
 
 /** Drawn at a time: every row is a picture. */
@@ -43,13 +42,7 @@ function Exercises() {
 
   const found = useMemo(() => {
     const allowed = library.filter((exercise) => matches(filters, exercise, gym));
-    if (!query) return allowed;
-    return search(allowed, query, ({ name, alternateNames, muscleGroups, description }) => [
-      [name],
-      alternateNames,
-      Object.keys(muscleGroups).map((muscle) => muscleName(muscle as keyof typeof muscleGroups)),
-      [description],
-    ]);
+    return query ? findExercises(allowed, query) : allowed;
   }, [library, filters, gym, query]);
 
   if (own.status === 'failed') return <LoadFailure title={t('exercisesLoadFailure')} />;

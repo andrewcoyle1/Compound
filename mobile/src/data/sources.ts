@@ -3,7 +3,7 @@ import {
   type MealLog, checkInRecord, dietPlan, food, foodLogSettings, healthKitMealId, loggingBreak, mealLog, nutritionDayAnnotation, nutritionStrategySettings,
   recipeTemplate,
 } from '@/models/nutrition';
-import { type WorkoutSession, exercise, exerciseSettings, macrocycle, mesocycle, stravaImportedActivity, workoutSession, workoutSettings } from '@/models/training';
+import { type WorkoutSession, exercise, exerciseSettings, macrocycle, mesocycle, stravaImportedActivity, workoutSession, workoutSettings, workoutTemplate } from '@/models/training';
 import { type User, analyticsSettings, bodyMeasurement, steps, user, weightGoal } from '@/models/user';
 
 import { documentSource, nothing, querySource } from './live';
@@ -19,6 +19,7 @@ export const paths = {
   steps: (uid: string) => `users/${uid}/steps`,
   foods: (uid: string) => `users/${uid}/foods`,
   recipes: (uid: string) => `users/${uid}/recipe_templates`,
+  workouts: (uid: string) => `users/${uid}/workout_templates`,
   gyms: (uid: string) => `users/${uid}/gym_profiles`,
   mesocycles: (uid: string) => `users/${uid}/mesocycles`,
   macrocycles: (uid: string) => `users/${uid}/macrocycles`,
@@ -60,6 +61,8 @@ export const sources = {
   foods: (uid: string) => querySource({ collection: paths.foods(uid) }, food),
   recipes: (uid: string) => querySource({ collection: paths.recipes(uid) }, recipeTemplate),
   gyms: (uid: string) => querySource({ collection: paths.gyms(uid) }, gymProfile, (gyms) => gyms.filter(({ deletedAt }) => !deletedAt)),
+  /** The workouts the user has made. A mesocycle keeps its own days. */
+  workouts: (uid: string) => querySource({ collection: paths.workouts(uid) }, workoutTemplate),
   mesocycles: (uid: string) => querySource({ collection: paths.mesocycles(uid) }, mesocycle),
   macrocycles: (uid: string) => querySource({ collection: paths.macrocycles(uid) }, macrocycle),
   dayAnnotations: (uid: string) => querySource({ collection: paths.dayAnnotations(uid) }, nutritionDayAnnotation),

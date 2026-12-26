@@ -2,6 +2,7 @@ import catalogue from '@contracts/catalogue/PrebuiltExercises.json';
 import type { MuscleGroups } from '@maths';
 
 import { t } from '@/l10n';
+import { search } from '@/search';
 import { type Exercise, type Muscle, exercise } from '@/models/training';
 
 let system: Exercise[] | undefined;
@@ -20,3 +21,12 @@ export const muscleTargets = (library: readonly Exercise[]): Record<string, Musc
 
 /** "Upper Back" */
 export const muscleName = (muscle: Muscle): string => t(`muscle${muscle[0]!.toUpperCase()}${muscle.slice(1)}` as `muscle${Capitalize<Muscle>}`);
+
+/** The exercises whose name, other names, muscles or description match, best first. */
+export const findExercises = (exercises: readonly Exercise[], query: string) =>
+  search(exercises, query, ({ name, alternateNames, muscleGroups, description }) => [
+    [name],
+    alternateNames,
+    (Object.keys(muscleGroups) as Muscle[]).map(muscleName),
+    [description],
+  ]);

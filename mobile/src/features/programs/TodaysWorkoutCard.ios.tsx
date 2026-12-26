@@ -21,11 +21,12 @@ import type { Planned, TodaysWorkout } from './todaysWorkout';
 type Props = { workout: TodaysWorkout; sessions: readonly WorkoutSession[]; onStart: (plan: WorkoutTemplate) => void };
 
 /** What the program holds for today: a workout to start, a rest day, or what today's workout came to. */
-export function TodaysWorkoutCard({ workout, sessions, onStart }: Props) {
-  return <Section title={t('programTodaysWorkout')}>{content({ workout, sessions, onStart })}</Section>;
+export function TodaysWorkoutCard(props: Props) {
+  const { push } = useNavigation();
+  return <Section title={t('programTodaysWorkout')}>{content({ ...props, onChoose: () => push({ screen: 'mesocycles' }) })}</Section>;
 }
 
-function content({ workout, sessions, onStart }: Props) {
+function content({ workout, sessions, onStart, onChoose }: Props & { onChoose: () => void }) {
   switch (workout.kind) {
     case 'planned':
       return <PlannedWorkout planned={workout} onStart={() => onStart(workout.plan)} />;
@@ -55,7 +56,7 @@ function content({ workout, sessions, onStart }: Props) {
           actions={
             <>
               <ProminentButton label={t('programRepeatMacrocycle')} onPress={notBuilt} />
-              <Button label={t('programChooseMesocycle')} onPress={notBuilt} modifiers={[buttonStyle('bordered')]} />
+              <Button label={t('programChooseMesocycle')} onPress={onChoose} modifiers={[buttonStyle('bordered')]} />
             </>
           }
         />
@@ -71,7 +72,7 @@ function content({ workout, sessions, onStart }: Props) {
           actions={
             <>
               <ProminentButton label={t('startEmptyWorkout')} onPress={notBuilt} />
-              {hasMesocycle ? null : <Button label={t('programChooseMesocycle')} onPress={notBuilt} modifiers={[buttonStyle('bordered')]} />}
+              {hasMesocycle ? null : <Button label={t('programChooseMesocycle')} onPress={onChoose} modifiers={[buttonStyle('bordered')]} />}
             </>
           }
         />

@@ -1,7 +1,7 @@
 import type { Food, MealLog, RecipeTemplate } from '@/models/nutrition';
 
 import { findFoods, findRecipes, ingredientAmount, recipeNutrients, servingsMade } from './foodLibrary';
-import { calorieDays, defaultFoodLog, mealsOnDay, remaining, timelineHours } from './mealDay';
+import { calorieDays, defaultFoodLog, mealsOnDay, timelineHours } from './mealDay';
 import { contributors, nutrientBreakdown, nutrientTotals } from './nutrients';
 import { ingredientUnit, itemAmount, itemDetail } from './text';
 
@@ -53,11 +53,6 @@ describe('calorieDays', () => {
     expect(calorieDays(logged, undefined)).toEqual([{ day, state: 'logged', fraction: 1 }]);
     expect(calorieDays(logged, plan(0))).toEqual([{ day, state: 'logged', fraction: 1 }]);
   });
-});
-
-it('says how far past a target only when asked to', () => {
-  expect(remaining(120, 100, false)).toBe(0);
-  expect(remaining(120, 100, true)).toBe(-20);
 });
 
 describe('nutrients', () => {

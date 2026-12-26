@@ -5,13 +5,13 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
-import { type Macros, macroProgress } from '@maths';
+import { type Macros, macroProgress, macroRemaining } from '@maths';
 
 import { Symbol } from '@/design/symbols';
 import { Colors, IconSize, Ink, Spacing, Type } from '@/design/tokens';
 import { formatNumber, t } from '@/l10n';
 
-import { type FoodLog, type Macro, macroOf, macros, remaining } from './mealDay';
+import { type FoodLog, type Macro, macroOf, macros } from './mealDay';
 import { macroName } from './text';
 
 type Page = 'consumed' | 'remaining';
@@ -58,7 +58,7 @@ export function MacroHeader({ eaten, target, settings }: MacroHeaderProps) {
 type MacroBarProps = { macro: Macro; eaten: number; target: number; page: Page; showsOverages: boolean };
 
 function MacroBar({ macro, eaten, target, page, showsOverages }: MacroBarProps) {
-  const left = remaining(eaten, target, showsOverages);
+  const left = macroRemaining({ total: eaten, target, showOverages: showsOverages });
   const figure =
     page === 'consumed'
       ? t('nutritionMacroConsumed', { total: formatNumber(eaten), target: formatNumber(target) })

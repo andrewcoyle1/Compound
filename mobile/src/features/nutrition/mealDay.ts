@@ -1,7 +1,7 @@
 /** The Nutrition tab's day (`meal_day.dart`). Differences from the Flutter app are listed in docs/specs/react-native/parity.md. */
 import { type Macros, planDayTarget, sumMacros } from '@maths';
 
-import { dayKeyOf, startOfDay } from '@/day';
+import { startOfDay } from '@/day';
 import { mealMacros } from '@/features/today/day';
 import type { DietPlan, FoodLogSettings, MealItem, MealLog } from '@/models/nutrition';
 
@@ -87,14 +87,9 @@ export function calorieDays(meals: readonly MealLog[], plan: DietPlan | undefine
   });
 }
 
-/** What is left of a target. Past it that is nothing, unless overages are shown. */
-export const remaining = (eaten: number, target: number, showsOverages: boolean) => (showsOverages ? target - eaten : Math.max(target - eaten, 0));
-
 export const itemMacros = (item: MealItem): Macros => ({
   calories: item.nutrients.calories ?? 0,
   proteinGrams: item.nutrients.protein ?? 0,
   carbGrams: item.nutrients.carbs ?? 0,
   fatGrams: item.nutrients.fat_total ?? 0,
 });
-
-export const isToday = (day: string, now: Date) => day === dayKeyOf(now);

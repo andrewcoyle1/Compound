@@ -37,6 +37,8 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | Settings | `mobile/src/features/settings/documents.ts` holds the defaults. A change writes one field, or the whole document when there is none | A document missing a required field can't be read by the older apps | — |
 | 26 Dec 2026 | Meal logger | A full-screen cover (`/meal`) with the food picker as a sheet over it. The meal's time is a row, not a sheet of its own. The plate is kept on the device as JSON under Flutter's key, `draft_meal_log_<uid>`, until it is logged | One tap fewer to change the time. A plate Flutter left is not carried over: the two apps' storage differs | — |
 | 26 Dec 2026 | First writes | Weights, measurements, meals and settings are written through models that pass `contracts/firestore/`. A deleted meal is a deleted document, as in Flutter | The project's rule on writes | — |
+| 26 Dec 2026 | Creating foods and recipes | Each is a sheet over the screen that opened it (`CreateFoodSheet`, `CreateRecipeSheet`), not a route, so the meal logger's own sheet can open one. `SheetLock` in `modules/views/` stops a swipe from closing a form with something in it. The barcode is typed until the scanner is ported | Photos wait for Firebase Storage and an image picker | — |
+| 26 Dec 2026 | Deleting a reading | `DocumentStore.update` removes the one field and never makes a document, so an entry deleted on another device isn't brought back empty | As Flutter's `clearMeasurementFields` | — |
 
 What is not built yet is in [parity.md](parity.md). iPad's two columns and layouts for the
 accessibility text sizes are missing everywhere.

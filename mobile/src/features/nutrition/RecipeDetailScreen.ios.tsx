@@ -1,4 +1,4 @@
-import { ContentUnavailableView, List, Section, Stepper, Text, Toolbar, VStack } from '@expo/ui/swift-ui';
+import { ContentUnavailableView, Link, List, Section, Stepper, Text, Toolbar, VStack } from '@expo/ui/swift-ui';
 import { foregroundStyle, navigationBarTitleDisplayMode, navigationTitle } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
@@ -15,7 +15,7 @@ import type { NutrientKey, RecipeTemplate } from '@/models/nutrition';
 
 import { DeleteRecipe } from './DeleteMenu';
 import { FavoriteButton } from './FavoriteButton';
-import { ingredientAmount, recipeNutrients, servings, servingsMade } from './foodLibrary';
+import { ingredientAmount, recipeNutrients, servings, servingsMade, webLink } from './foodLibrary';
 import { ingredientUnit } from './text';
 
 /** One of the user's recipes, scaled to the servings chosen. */
@@ -54,7 +54,8 @@ const rows: { key: NutrientKey; name: MessageKey }[] = [
 function RecipeDetail({ recipe }: { recipe: RecipeTemplate }) {
   const [count, setCount] = useState(servingsMade(recipe));
   const nutrients = recipeNutrients(recipe, count);
-  const { imageUrl, description, ingredients, preparationSteps, prepTimeMins, cookTimeMins } = recipe;
+  const { imageUrl, description, ingredients, preparationSteps, prepTimeMins, cookTimeMins, sourceUrl } = recipe;
+  const link = webLink(sourceUrl);
   const minutes = (value: number) => `${formatNumber(value)} ${t('recipePreparationMinutes')}`;
   return (
     <List>
@@ -102,6 +103,11 @@ function RecipeDetail({ recipe }: { recipe: RecipeTemplate }) {
         <Section title={t('recipePreparationTiming')}>
           {prepTimeMins ? <ListRow title={t('recipePreparationPrepTime')} accessory={<RowValue>{minutes(prepTimeMins)}</RowValue>} /> : null}
           {cookTimeMins ? <ListRow title={t('recipePreparationCookTime')} accessory={<RowValue>{minutes(cookTimeMins)}</RowValue>} /> : null}
+        </Section>
+      ) : null}
+      {link ? (
+        <Section title={t('recipePreparationLink')}>
+          <Link label={link.label} destination={link.url} />
         </Section>
       ) : null}
       {preparationSteps.length > 0 ? (

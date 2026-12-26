@@ -39,3 +39,10 @@ export function recipeNutrients(recipe: RecipeTemplate, count: number): Nutrient
 /** An ingredient's amount for `count` servings, to one decimal. */
 export const ingredientAmount = (recipe: RecipeTemplate, { amount }: RecipeIngredient, count: number) =>
   Math.round(((amount * count) / servingsMade(recipe)) * 10) / 10;
+
+/** A recipe's link to open and its site to show. One typed without a scheme is a web page's; anything else isn't opened. */
+export function webLink(typed: string | undefined): { url: string; label: string } | undefined {
+  const url = typed?.trim() ?? '';
+  const parts = /^(https?:\/\/)?([^\s/:?#@]+\.[^\s/:?#@]+)([/?#:][^\s]*)?$/i.exec(url);
+  return parts ? { url: parts[1] ? url : `https://${url}`, label: parts[2]!.replace(/^www\./i, '') } : undefined;
+}

@@ -45,5 +45,7 @@
   "workoutOpensPlanHint": "Opens what is planned",
   "logMeasurementMetric": "Metric (cm)",
   "logMeasurementImperial": "Imperial (in)",
-  "addMealSearchOwnMessage": "Find foods and recipes you've saved."
+  "addMealSearchOwnMessage": "Find foods and recipes you've saved.",
+  "createFoodPortion": "portion",
+  "createFoodBarcodePrompt": "Add barcode"
 }

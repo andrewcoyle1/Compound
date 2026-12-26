@@ -53,11 +53,11 @@ function render(route: Route): ReactNode {
     case 'nutritionOverview':
       return <NutritionOverviewScreen day={route.day} />;
     case 'foods':
-      return <FoodsScreen />;
+      return <FoodsScreen isCreating={route.isCreating} />;
     case 'foodDetail':
       return <FoodDetailScreen foodId={route.foodId} />;
     case 'recipes':
-      return <RecipesScreen />;
+      return <RecipesScreen isCreating={route.isCreating} />;
     case 'recipeDetail':
       return <RecipeDetailScreen recipeId={route.recipeId} />;
     case 'progressSection':

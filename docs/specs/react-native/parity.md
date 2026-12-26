@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 43 done, 47 partial, 105 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 51 done, 45 partial, 99 to do, 3 dropped.
 
 ## Repairs
 
@@ -64,6 +64,14 @@ Flutter app keeps its behavior.
 | Log a meal | A failed Log from an amount left the food on the plate, so trying again added it twice | It goes on the plate only once it is logged |
 | Log a meal | A failed save, which is only ever on the device, said to check the internet connection | It says to try again |
 | Log a meal | Amounts opened with a decimal point in every language | They use the language's own |
+| Weight trend | Deleting a row of the trend deleted a weigh-in, which the row never said | Only what was logged can be deleted, from Scale Weight (`loggedField`) |
+| Create a food | The serving's name started as the English "portion" in Spanish | It is translated |
+| Create a food | Create & Add put 100 g on the plate, whatever the serving | It adds the serving just described |
+| Create a recipe | "BBQ ribs" was saved as "Bbq Ribs" | The name is kept as typed |
+| Create a recipe | An ingredient could be counted in "units" of 100 g each, so one egg was 100 g of egg | It is counted in the food's own units and kept in grams or milliliters (`ingredientOf`) |
+| Create a recipe | Adding a food again put its amount back to a portion | It opens the amount it has |
+| Create a recipe | Closing threw away the method and times without asking | It asks when anything was entered |
+| Recipe | A recipe's link was saved but never shown | It opens from the recipe (`webLink`) |
 | Timeline Actions | Copy Day and Clear Day could be tapped on an empty day, only to be told so | They are off, and the sheet says why |
 | Timer duration | A stored rest between the wheels' stops, such as 1:40, was cut to 1:30 on saving | The wheel shows the stored value too |
 | Timer duration | Finding an exercise to time meant scrolling through all of them | The list can be searched, and shows pictures |
@@ -98,16 +106,16 @@ Flutter app keeps its behavior.
 | Training | Workouts | partial | `features/library/WorkoutsScreen.ios.tsx`. Not yet: creating a workout |
 | Nutrition | Nutrition | partial | `features/nutrition/NutritionScreen.ios.tsx`. Not yet: the coach |
 | Nutrition | MealHourHeader | done | in `NutritionScreen.ios.tsx` |
-| Nutrition | Foods | partial | `features/nutrition/FoodLibraryScreens.ios.tsx`. Not yet: creating a food |
-| Nutrition | FoodDetail | partial | `features/nutrition/FoodDetailScreen.ios.tsx`. Not yet: editing and deleting |
+| Nutrition | Foods | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
+| Nutrition | FoodDetail | done | `features/nutrition/FoodDetailScreen.ios.tsx` |
 | Nutrition | MealDetail | done | `features/nutrition/MealDetailScreen.ios.tsx`. Its foods are edited and logged again from the timeline, as in Flutter |
 | Nutrition | FoodLibrary | partial | `features/nutrition/FoodLibraryScreens.ios.tsx` |
 | Nutrition | NutritionOverview | partial | `features/nutrition/NutritionOverviewScreen.ios.tsx`. Not yet: the check-in and target proposal cards |
-| Nutrition | Recipes | partial | `features/nutrition/FoodLibraryScreens.ios.tsx`. Not yet: creating a recipe |
-| Nutrition | RecipeDetail | partial | `features/nutrition/RecipeDetailScreen.ios.tsx`. Not yet: editing, deleting and starting it |
+| Nutrition | Recipes | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
+| Nutrition | RecipeDetail | partial | `features/nutrition/RecipeDetailScreen.ios.tsx`. Not yet: starting it |
 | Analytics | Analytics | done | `features/progress/ProgressScreen.ios.tsx` |
 | Analytics | BodyMetrics | partial | `features/progress/ProgressSectionScreen.ios.tsx`. Not yet: progress photos |
-| Analytics | ScaleWeight | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: deleting an entry |
+| Analytics | ScaleWeight | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | ExerciseAnalytics | partial | `features/progress/ProgressSectionScreen.ios.tsx` |
 | Analytics | ExerciseDetail | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: an exercise's own weight unit |
 | Analytics | FoodLoggingConsistency | done | `features/progress/MetricScreen.ios.tsx` |
@@ -191,17 +199,17 @@ Flutter app keeps its behavior.
 | Training | NameWorkout | todo |  |
 | Training | SetTarget | todo |  |
 | Nutrition | IngredientListBuilder | todo |  |
-| Nutrition | RecipeListBuilder | todo |  |
-| Nutrition | CreateFood | todo |  |
-| Nutrition | FoodDefinition | todo |  |
+| Nutrition | RecipeListBuilder | done | the library in `features/nutrition/AddItemSheet.ios.tsx` |
+| Nutrition | CreateFood | partial | `features/nutrition/CreateFoodSheet.ios.tsx`. Not yet: a photo, and scanning the barcode, which is typed |
+| Nutrition | FoodDefinition | done | `features/nutrition/CreateFoodSheet.ios.tsx` |
 | Nutrition | FoodPackaging | todo |  |
 | Nutrition | PortionDefinition | todo |  |
 | Nutrition | BarcodeScanner | todo |  |
 | Nutrition | FoodPhotoScanner | todo |  |
 | Nutrition | MealDescribe | todo |  |
-| Nutrition | CreateRecipe | todo |  |
-| Nutrition | RecipeIngredientAmount | todo |  |
-| Nutrition | RecipePreparation | todo |  |
+| Nutrition | CreateRecipe | done | `features/nutrition/CreateRecipeSheet.ios.tsx` |
+| Nutrition | RecipeIngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |
+| Nutrition | RecipePreparation | partial | `features/nutrition/CreateRecipeSheet.ios.tsx`. Not yet: a photo |
 | Nutrition | RecipeStart | todo |  |
 | Analytics | ProgressPhotos | todo |  |
 | Profile | AppIcon | todo |  |

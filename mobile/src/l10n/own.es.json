@@ -45,5 +45,7 @@
   "workoutOpensPlanHint": "Abre lo planificado",
   "logMeasurementMetric": "Métrico (cm)",
   "logMeasurementImperial": "Imperial (in)",
-  "addMealSearchOwnMessage": "Busca los alimentos y las recetas que has guardado."
+  "addMealSearchOwnMessage": "Busca los alimentos y las recetas que has guardado.",
+  "createFoodPortion": "porción",
+  "createFoodBarcodePrompt": "Añadir código de barras"
 }

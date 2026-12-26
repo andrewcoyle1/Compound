@@ -19,7 +19,7 @@ const scenarios = [
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
   'profile', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration',
-  'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'logMeal', 'addFood',
+  'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -65,6 +65,10 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'nutritionOverview', day: dayKeyOf(new Date()) };
     case 'foods':
       return { screen: 'foods' };
+    case 'createFood':
+      return { screen: 'foods', isCreating: true };
+    case 'createRecipe':
+      return { screen: 'recipes', isCreating: true };
     case 'food':
       return { screen: 'foodDetail', foodId: 'sample-food-rolled-oats' };
     case 'recipe':

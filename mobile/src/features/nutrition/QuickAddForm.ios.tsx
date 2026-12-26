@@ -1,8 +1,9 @@
-import { HStack, List, Picker, Section, Text, TextField } from '@expo/ui/swift-ui';
-import { accessibilityLabel, frame, keyboardType, labelsHidden, multilineTextAlignment, pickerStyle, scrollDismissesKeyboard, tag } from '@expo/ui/swift-ui/modifiers';
+import { HStack, List, Section, Text, TextField } from '@expo/ui/swift-ui';
+import { scrollDismissesKeyboard } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
 import { CallToActionButton } from '@/design/components';
+import { NumberField } from '@/design/fields';
 import { Spacing } from '@/design/tokens';
 import { FootButton } from '@/design/views';
 import { newId } from '@/data/newId';
@@ -49,7 +50,7 @@ export function QuickAddForm({ onAdd, onLog }: QuickAddFormProps) {
               <MethodInfoButton method="macro-split" />
             </HStack>
           }>
-          <NumberRow
+          <NumberField
             name={t('addMealQuickAddEnergy')}
             onTextChange={(energy) => onChange({ energy })}
             units={['kcal', 'kJ']}
@@ -59,7 +60,7 @@ export function QuickAddForm({ onAdd, onLog }: QuickAddFormProps) {
         </Section>
         <Section title={t('addMealQuickAddMacros')}>
           {macros.map(({ field, name }) => (
-            <NumberRow
+            <NumberField
               key={field}
               name={t(name)}
               onTextChange={(typed) => onChange({ [field]: typed })}
@@ -71,23 +72,5 @@ export function QuickAddForm({ onAdd, onLog }: QuickAddFormProps) {
         </Section>
       </List>
     </FootButton>
-  );
-}
-
-type NumberRowProps<U extends string> = { name: string; onTextChange: (text: string) => void; units: readonly U[]; unit: U; onUnitChange: (unit: U) => void };
-
-function NumberRow<U extends string>({ name, onTextChange, units, unit, onUnitChange }: NumberRowProps<U>) {
-  return (
-    <HStack>
-      <Text modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>{name}</Text>
-      <TextField placeholder="0" onTextChange={onTextChange} modifiers={[keyboardType('decimal-pad'), multilineTextAlignment('trailing'), accessibilityLabel(name)]} />
-      <Picker label={t('addMealUnit')} selection={unit} onSelectionChange={onUnitChange} modifiers={[pickerStyle('menu'), labelsHidden()]}>
-        {units.map((one) => (
-          <Text key={one} modifiers={[tag(one)]}>
-            {one}
-          </Text>
-        ))}
-      </Picker>
-    </HStack>
   );
 }

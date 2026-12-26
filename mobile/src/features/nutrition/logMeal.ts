@@ -44,12 +44,15 @@ export const copiedDay = (meals: readonly MealLog[], day: string, newId: () => s
 /** Far above any portion, so an absurd figure can't take a nutrient to infinity. */
 const mostEntered = 1_000_000;
 
-/** A number typed in either decimal style. Anything that isn't a usable one is 0. */
-export function enteredAmount(text: string): number {
+/** A number typed in either decimal style; `undefined` for a blank or anything that isn't a usable one. */
+export function enteredFigure(text: string): number | undefined {
   const typed = text.trim().replace(',', '.');
-  const value = typed === '' ? 0 : Number(typed);
-  return Number.isFinite(value) && value > 0 ? Math.min(value, mostEntered) : 0;
+  const value = Number(typed);
+  return typed !== '' && Number.isFinite(value) && value >= 0 ? Math.min(value, mostEntered) : undefined;
 }
+
+/** The same with nothing usable as 0. */
+export const enteredAmount = (text: string): number => enteredFigure(text) ?? 0;
 
 /** An amount as its field shows it: the locale's decimal mark and no thousands separators. */
 export const amountText = (value: number) => value.toLocaleString(locale, { maximumFractionDigits: 2, useGrouping: false });
@@ -97,7 +100,7 @@ export type QuickAdd = {
 };
 export const emptyQuickAdd: QuickAdd = { name: '', energy: '', energyUnit: 'kcal', protein: '', carbs: '', fat: '', alcohol: '', macroUnit: 'g' };
 
-const kilojoulesPerKilocalorie = 4.184;
+export const kilojoulesPerKilocalorie = 4.184;
 const gramsPerOunce = 28.349523125;
 
 const gramsOf = (typed: string, { macroUnit }: QuickAdd) => enteredAmount(typed) * (macroUnit === 'oz' ? gramsPerOunce : 1);

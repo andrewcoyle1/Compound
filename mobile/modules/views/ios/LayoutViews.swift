@@ -37,6 +37,19 @@ struct FootButtonView: ExpoSwiftUI.View {
   }
 }
 
+final class SheetLockProps: UIBaseViewProps {
+  @Field var isLocked: Bool = false
+}
+
+/// A sheet's content, which a swipe down can't close while it is locked.
+struct SheetLockView: ExpoSwiftUI.View {
+  @ObservedObject var props: SheetLockProps
+
+  var body: some View {
+    Children().interactiveDismissDisabled(props.isLocked)
+  }
+}
+
 private func views(_ children: ArraySlice<any ExpoSwiftUI.AnyChild>) -> some View {
   ForEach(Array(children), id: \.childIdentity) { child in
     let view: any View = child.childView

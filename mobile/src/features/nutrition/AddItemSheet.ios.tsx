@@ -19,6 +19,8 @@ import type { MealItem, MealLog } from '@/models/nutrition';
 import { PathStack, usePath } from '@/navigation';
 
 import { AmountForm } from './AmountForm';
+import { CreateFoodSheet } from './CreateFoodSheet';
+import { CreateRecipeSheet } from './CreateRecipeSheet';
 import { findFoods, findRecipes } from './foodLibrary';
 import { FoodPickRow } from './FoodPickRow';
 import type { FoodLog } from './mealDay';
@@ -49,6 +51,8 @@ type AddItemSheetProps = {
 export function AddItemSheet(props: AddItemSheetProps) {
   const { uid } = useUserData();
   const path = usePath<{ of: Pick['of']; id: string }>();
+  const [creating, setCreating] = useState<Pick['of']>();
+  const stopCreating = () => setCreating(undefined);
   const foods = useLive(sources.foods(uid));
   const recipes = useLive(sources.recipes(uid));
   const picks: Pick[] = [
@@ -56,7 +60,7 @@ export function AddItemSheet(props: AddItemSheetProps) {
     ...(valueOf(recipes) ?? []).map((recipe) => ({ of: 'recipe', recipe }) as const),
   ];
 
-  return (
+  const stack = (
     <PathStack
       path={path}
       render={({ of, id }) => {
@@ -79,7 +83,7 @@ export function AddItemSheet(props: AddItemSheetProps) {
         ) : foods.status === 'loading' || recipes.status === 'loading' ? (
           <LoadingView />
         ) : (
-          <AddModes {...props} picks={picks} onOpen={(pick) => path.push({ of: pick.of, id: pickId(pick) })} />
+          <AddModes {...props} picks={picks} onOpen={(pick) => path.push({ of: pick.of, id: pickId(pick) })} onCreate={setCreating} />
         )}
         <Toolbar.Content>
           <ToolbarItem placement="cancellationAction">
@@ -88,6 +92,16 @@ export function AddItemSheet(props: AddItemSheetProps) {
         </Toolbar.Content>
       </Toolbar>
     </PathStack>
+  );
+  return (
+    <CreateFoodSheet
+      isPresented={creating === 'food'}
+      onClose={stopCreating}
+      onAdd={(food) => added(props.onAdd, pickedItem({ of: 'food', food }, defaultPortion({ of: 'food', food }), newId()))}>
+      <CreateRecipeSheet isPresented={creating === 'recipe'} onClose={stopCreating}>
+        {stack}
+      </CreateRecipeSheet>
+    </CreateFoodSheet>
   );
 }
 
@@ -109,9 +123,9 @@ function PickAmount({ pick, onAdd, onLog }: { pick: Pick; onAdd: (item: MealItem
   );
 }
 
-type AddModesProps = Omit<AddItemSheetProps, 'onClose'> & { picks: readonly Pick[]; onOpen: (pick: Pick) => void };
+type AddModesProps = Omit<AddItemSheetProps, 'onClose'> & { picks: readonly Pick[]; onOpen: (pick: Pick) => void; onCreate: (of: Pick['of']) => void };
 
-function AddModes({ picks, items, settings, onAdd, onLog, onOpen }: AddModesProps) {
+function AddModes({ picks, items, settings, onAdd, onLog, onOpen, onCreate }: AddModesProps) {
   const { uid } = useUserData();
   const meals = valueOf(useLive(sources.meals(uid))) ?? [];
   const [mode, setMode] = useState<Mode>('search');
@@ -138,7 +152,7 @@ function AddModes({ picks, items, settings, onAdd, onLog, onOpen }: AddModesProp
     ) : mode === 'search' ? (
       <SearchList {...list} picks={picks} meals={meals} />
     ) : (
-      <LibraryList {...list} picks={picks} />
+      <LibraryList {...list} picks={picks} onCreate={onCreate} />
     );
 
   return (
@@ -235,7 +249,7 @@ const shelves = {
 } as const satisfies Record<Shelf, Record<'title' | 'filter' | 'emptyTitle' | 'emptyMessage', MessageKey> & { symbol: SymbolName }>;
 
 /** Everything the user has saved. */
-function LibraryList({ picks, ...list }: PickListProps & { picks: readonly Pick[] }) {
+function LibraryList({ picks, onCreate, ...list }: PickListProps & { picks: readonly Pick[]; onCreate: (of: Pick['of']) => void }) {
   const { favouriteFoodIds, favouriteRecipeIds, showBrandedFoods } = list.settings;
   const [shelf, setShelf] = useState<Shelf>('foods');
   const text = useNativeState('');
@@ -257,6 +271,11 @@ function LibraryList({ picks, ...list }: PickListProps & { picks: readonly Pick[
           ))}
         </Picker>
       </Section>
+      {shelf === 'favorites' || query ? null : (
+        <Section>
+          <Button label={t(shelf === 'foods' ? 'foodsCreate' : 'recipesCreate')} systemImage={Symbol.add} onPress={() => onCreate(shelf === 'foods' ? 'food' : 'recipe')} />
+        </Section>
+      )}
       <PickSection {...list} title={t('addMealLibraryRecipes')} picks={recipes} />
       <PickSection {...list} title={t('addMealLibraryFoods')} picks={foods} />
       {foods.length + recipes.length > 0 ? null : query ? (

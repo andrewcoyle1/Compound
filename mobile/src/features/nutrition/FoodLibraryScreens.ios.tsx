@@ -10,66 +10,73 @@ import { ListRowButton, LoadingView, type SymbolName } from '@/design/components
 import { Symbol } from '@/design/symbols';
 import { t } from '@/l10n';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 
+import { CreateFoodSheet } from './CreateFoodSheet';
+import { CreateRecipeSheet } from './CreateRecipeSheet';
 import { findFoods, findRecipes } from './foodLibrary';
 import { useFoodLog } from './useFoodLog';
 
 /** The foods the user has made. */
-export function FoodsScreen() {
+export function FoodsScreen({ isCreating: opensCreating = false }: { isCreating?: boolean }) {
   const { uid } = useUserData();
   const { push } = useNavigation();
   const settings = useFoodLog();
   const foods = useLive(sources.foods(uid));
+  const [isCreating, setIsCreating] = useState(opensCreating);
   return (
-    <LibraryScreen
-      title={t('foodsTitle')}
-      items={foods}
-      find={(all, query) => findFoods(all, query, settings?.showBrandedFoods)}
-      row={({ ingredientId, name, brandName, description, imageUrl }) => (
-        <ListRowButton
-          key={ingredientId}
-          title={name}
-          subtitle={brandName || description || undefined}
-          picture={settings?.showFoodImageInLogger ? { name, image: imageUrl } : undefined}
-          onPress={() => push({ screen: 'foodDetail', foodId: ingredientId })}
-        />
-      )}
-      searchPrompt={t('foodsFilter')}
-      sectionTitle={t('foodsCustomFoods')}
-      addLabel={t('foodsAdd')}
-      failure={t('foodsLoadFailure')}
-      empty={{ title: t('foodsEmptyTitle'), message: t('foodsEmptyMessage'), create: t('foodsCreate'), symbol: Symbol.food }}
-    />
+    <CreateFoodSheet isPresented={isCreating} onClose={() => setIsCreating(false)}>
+      <LibraryScreen
+        onCreate={() => setIsCreating(true)}
+        title={t('foodsTitle')}
+        items={foods}
+        find={(all, query) => findFoods(all, query, settings?.showBrandedFoods)}
+        row={({ ingredientId, name, brandName, description, imageUrl }) => (
+          <ListRowButton
+            key={ingredientId}
+            title={name}
+            subtitle={brandName || description || undefined}
+            picture={settings?.showFoodImageInLogger ? { name, image: imageUrl } : undefined}
+            onPress={() => push({ screen: 'foodDetail', foodId: ingredientId })}
+          />
+        )}
+        searchPrompt={t('foodsFilter')}
+        sectionTitle={t('foodsCustomFoods')}
+        failure={t('foodsLoadFailure')}
+        empty={{ title: t('foodsEmptyTitle'), message: t('foodsEmptyMessage'), create: t('foodsCreate'), symbol: Symbol.food }}
+      />
+    </CreateFoodSheet>
   );
 }
 
 /** The recipes the user has made. */
-export function RecipesScreen() {
+export function RecipesScreen({ isCreating: opensCreating = false }: { isCreating?: boolean }) {
   const { uid } = useUserData();
   const { push } = useNavigation();
   const settings = useFoodLog();
   const recipes = useLive(sources.recipes(uid));
+  const [isCreating, setIsCreating] = useState(opensCreating);
   return (
-    <LibraryScreen
-      title={t('recipesTitle')}
-      items={recipes}
-      find={findRecipes}
-      row={({ recipeId, name, description, imageUrl }) => (
-        <ListRowButton
-          key={recipeId}
-          title={name}
-          subtitle={description || undefined}
-          picture={settings?.showFoodImageInLogger ? { name, image: imageUrl } : undefined}
-          onPress={() => push({ screen: 'recipeDetail', recipeId })}
-        />
-      )}
-      searchPrompt={t('recipesFilter')}
-      sectionTitle={t('recipesCustom')}
-      addLabel={t('recipesAdd')}
-      failure={t('recipesLoadFailure')}
-      empty={{ title: t('recipesEmptyTitle'), message: t('recipesEmptyMessage'), create: t('recipesCreate'), symbol: Symbol.recipe }}
-    />
+    <CreateRecipeSheet isPresented={isCreating} onClose={() => setIsCreating(false)}>
+      <LibraryScreen
+        onCreate={() => setIsCreating(true)}
+        title={t('recipesTitle')}
+        items={recipes}
+        find={findRecipes}
+        row={({ recipeId, name, description, imageUrl }) => (
+          <ListRowButton
+            key={recipeId}
+            title={name}
+            subtitle={description || undefined}
+            picture={settings?.showFoodImageInLogger ? { name, image: imageUrl } : undefined}
+            onPress={() => push({ screen: 'recipeDetail', recipeId })}
+          />
+        )}
+        searchPrompt={t('recipesFilter')}
+        sectionTitle={t('recipesCustom')}
+        failure={t('recipesLoadFailure')}
+        empty={{ title: t('recipesEmptyTitle'), message: t('recipesEmptyMessage'), create: t('recipesCreate'), symbol: Symbol.recipe }}
+      />
+    </CreateRecipeSheet>
   );
 }
 
@@ -80,25 +87,25 @@ type LibraryScreenProps<T> = {
   row: (item: T) => ReactNode;
   searchPrompt: string;
   sectionTitle: string;
-  addLabel: string;
+  onCreate: () => void;
   failure: string;
   empty: { title: string; message: string; create: string; symbol: SymbolName };
 };
 
-function LibraryScreen<T>({ title, addLabel, ...list }: LibraryScreenProps<T>) {
+function LibraryScreen<T>({ title, onCreate, ...list }: LibraryScreenProps<T>) {
   return (
     <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
-      <LibraryList {...list} />
+      <LibraryList {...list} onCreate={onCreate} />
       <Toolbar.Content>
         <ToolbarItem placement="topBarTrailing">
-          <Button label={addLabel} systemImage={Symbol.add} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
+          <Button label={list.empty.create} systemImage={Symbol.add} onPress={onCreate} modifiers={[labelStyle('iconOnly')]} />
         </ToolbarItem>
       </Toolbar.Content>
     </Toolbar>
   );
 }
 
-function LibraryList<T>({ items, find, row, searchPrompt, sectionTitle, failure, empty }: Omit<LibraryScreenProps<T>, 'title' | 'addLabel'>) {
+function LibraryList<T>({ items, find, row, searchPrompt, sectionTitle, failure, empty, onCreate }: Omit<LibraryScreenProps<T>, 'title'>) {
   const text = useNativeState('');
   const [typed, setTyped] = useState('');
   const query = typed.trim();
@@ -112,7 +119,7 @@ function LibraryList<T>({ items, find, row, searchPrompt, sectionTitle, failure,
         title={empty.title}
         systemImage={empty.symbol}
         description={empty.message}
-        actions={<Button label={empty.create} onPress={notBuilt} modifiers={[buttonStyle('bordered')]} />}
+        actions={<Button label={empty.create} onPress={onCreate} modifiers={[buttonStyle('bordered')]} />}
       />
     );
   }

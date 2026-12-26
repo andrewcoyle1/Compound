@@ -20,9 +20,10 @@ export type Route =
   | { screen: 'mealDetail'; mealId: string }
   | { screen: 'mealItemAmount'; mealId: string; itemId: string }
   | { screen: 'nutritionOverview'; day: string }
-  | { screen: 'foods' }
+  /** The user's foods, or recipes. `isCreating` opens the form for a new one. */
+  | { screen: 'foods'; isCreating?: boolean }
   | { screen: 'foodDetail'; foodId: string }
-  | { screen: 'recipes' }
+  | { screen: 'recipes'; isCreating?: boolean }
   | { screen: 'recipeDetail'; recipeId: string }
   | { screen: 'progressSection'; section: SectionId }
   | { screen: 'metric'; metric: Metric }

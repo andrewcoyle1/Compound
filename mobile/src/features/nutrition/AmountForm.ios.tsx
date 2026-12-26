@@ -30,7 +30,8 @@ type AmountFormProps = {
   units?: readonly ServingUnit[];
   itemOf: (amount: Amount) => MealItem;
   actions:
-    | { /** An item that is there already. */ onSave: (item: MealItem) => void }
+    /** One button, "Save" unless it says otherwise. */
+    | { onSave: (item: MealItem) => void; label?: string }
     | { onAdd: (item: MealItem) => void; onLog: (item: MealItem) => void };
 };
 
@@ -109,7 +110,7 @@ export function AmountForm({ title, opensAt, unitName, units = [], itemOf, actio
       {'onSave' in actions ? (
         <Toolbar.Content>
           <ToolbarItem placement="confirmationAction">
-            <Button label={t('addMealSaveAmount')} systemImage={Symbol.selected} onPress={() => actions.onSave(itemOf(amount))} modifiers={[disabled(isEmpty)]} />
+            <Button label={actions.label ?? t('addMealSaveAmount')} systemImage={Symbol.selected} onPress={() => actions.onSave(itemOf(amount))} modifiers={[disabled(isEmpty)]} />
           </ToolbarItem>
         </Toolbar.Content>
       ) : null}

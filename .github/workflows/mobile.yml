@@ -1,0 +1,82 @@
+name: React Native
+
+# The React Native app in mobile/ (docs/specs/react-native/plan.md). Runs when a pull request
+# changes it. Not a required check yet: `main` still ships the Flutter app.
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: mobile
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  test:
+    name: React Native unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  # Builds the sample app for the iOS simulator and photographs its screens in dark and light, so
+  # a design change can be judged from the pull request. No signing, no secrets.
+  screenshots:
+    name: iOS simulator screenshots
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.app
+          xcodebuild -version
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Generate the Xcode project
+        run: |
+          npx expo prebuild --platform ios --no-install
+          cd ios && pod install
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -workspace ios/CompoundRN.xcworkspace \
+            -scheme CompoundRN \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { grep -E 'error:|BUILD FAILED' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -50; tail -30 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+      - name: Take screenshots
+        run: scripts/screenshots.sh "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/CompoundRN.app" "$RUNNER_TEMP/screenshots"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 30

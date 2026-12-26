@@ -1,0 +1,43 @@
+#!/bin/bash
+# Photographs the sample app's screens on an iOS simulator, in dark and light.
+#
+#   scripts/screenshots.sh <path to CompoundRN.app> <out-dir>
+#
+# Each scenario is a state the app can be launched in (src/sample/scenario.ts).
+set -euo pipefail
+
+app=${1:?usage: $0 <CompoundRN.app> <out-dir>}
+out=${2:?usage: $0 <CompoundRN.app> <out-dir>}
+bundle=com.andrewcoyle.compound.rn.dev
+mkdir -p "$out"
+
+# The newest iOS installed, on a Pro iPhone.
+udid=$(xcrun simctl list devices available --json | python3 -c '
+import json, re, sys
+devices = json.load(sys.stdin)["devices"]
+version = lambda runtime: [int(part) for part in re.findall(r"\d+", runtime)]
+found = [(version(runtime), re.fullmatch(r"iPhone \d+ Pro", d["name"]) is not None, d["name"], d["udid"])
+         for runtime, group in devices.items() if "iOS" in runtime for d in group if d["name"].startswith("iPhone")]
+best = max(found)
+print(best[2], "on iOS", ".".join(map(str, best[0])), file=sys.stderr)
+print(best[3])')
+
+xcrun simctl bootstatus "$udid" -b
+xcrun simctl install "$udid" "$app"
+xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100
+
+for appearance in dark light; do
+  xcrun simctl ui "$udid" appearance "$appearance"
+  for scenario in today workout rest keypad minimized; do
+    xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
+    sleep 6
+    xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance.png"
+  done
+done
+
+# A crash leaves a picture of the Home Screen, which would otherwise pass.
+if ! xcrun simctl spawn "$udid" launchctl list | grep -q "$bundle"; then
+  echo "The app is no longer running: it crashed." >&2
+  find ~/Library/Logs/DiagnosticReports -name 'CompoundRN*' -exec head -c 6000 {} \; >&2 || true
+  exit 1
+fi

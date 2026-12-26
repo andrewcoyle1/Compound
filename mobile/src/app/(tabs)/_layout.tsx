@@ -1,0 +1,47 @@
+import { router } from 'expo-router';
+import { NativeTabs } from 'expo-router/native-tabs';
+import { useEffect } from 'react';
+
+import { Colors } from '@/design/tokens';
+import { WorkoutAccessory } from '@/features/workout/WorkoutAccessory';
+import { useWorkout } from '@/features/workout/WorkoutProvider';
+import { launchScenario } from '@/sample/scenario';
+
+/** The five tabs, in the system's own tab bar, with the workout under way above it. */
+export default function TabsLayout() {
+  const { workout } = useWorkout();
+
+  useEffect(() => {
+    if (['workout', 'rest', 'keypad'].includes(launchScenario())) router.push('/workout');
+  }, []);
+
+  return (
+    <NativeTabs tintColor={Colors.accent} minimizeBehavior="onScrollDown" sidebarAdaptable>
+      {workout ? (
+        <NativeTabs.BottomAccessory>
+          <WorkoutAccessory />
+        </NativeTabs.BottomAccessory>
+      ) : null}
+      <NativeTabs.Trigger name="index">
+        <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="training">
+        <NativeTabs.Trigger.Label>Training</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'dumbbell', selected: 'dumbbell.fill' }} md="fitness_center" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="nutrition">
+        <NativeTabs.Trigger.Label>Nutrition</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'carrot', selected: 'carrot.fill' }} md="nutrition" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="progress">
+        <NativeTabs.Trigger.Label>Progress</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf="chart.line.uptrend.xyaxis" md="trending_up" />
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="social">
+        <NativeTabs.Trigger.Label>Social</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: 'person.2', selected: 'person.2.fill' }} md="group" />
+      </NativeTabs.Trigger>
+    </NativeTabs>
+  );
+}

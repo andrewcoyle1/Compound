@@ -3,7 +3,9 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Compound is a training, nutrition and body-composition app. The app is the **Flutter** app in
-`app/` (iOS and Android); its backend is Firebase, with Cloud Functions in `functions/`. The
+`app/` (iOS and Android); its backend is Firebase, with Cloud Functions in `functions/`. A React
+Native app in `mobile/` is being built to replace it (see
+[React Native app](#react-native-app-mobile)). The
 SwiftUI app it replaced was removed on 20 Oct 2026 and lives on in the archive (see
 [The SwiftUI app (archived)](#the-swiftui-app-archived)).
 
@@ -11,6 +13,7 @@ SwiftUI app it replaced was removed on 20 Oct 2026 and lives on in the archive (
 
 ```
 app/                 # the Flutter app: lib/<feature>/{bloc,view}, packages/, ios/, android/
+mobile/              # the React Native app that will replace app/: src/{app,design,features,sample}
 contracts/           # data shared by app/ and functions/: the Firestore contract, parity
                      #   fixtures and the bundled exercise catalogue (see contracts/README.md)
 functions/           # Firebase Cloud Functions (Node, Genkit/Vertex AI)
@@ -64,6 +67,22 @@ The plan, the milestones and the parity table are in `docs/specs/flutter/`. Buil
   messages (`app/lib/l10n/arb/`), run `python3 scripts/arb-spanish.py`. It copies the Spanish from
   the Swift app's catalog, kept at `scripts/data/Localizable.xcstrings`; translate whatever it
   lists by hand. CI runs `--check`.
+
+## React Native app (`mobile/`)
+
+The replacement for the Flutter app, started 26 Dec 2026. The plan and decisions are in
+`docs/specs/react-native/`; `mobile/README.md` says how to run it. Until the switch the Flutter
+app is what ships and gets fixes only.
+
+- **Stack:** Expo SDK 58 (development builds, not Expo Go), strict TypeScript, Expo Router. iOS
+  screens are real SwiftUI through `@expo/ui/swift-ui`. `mobile/ios` is generated and gitignored.
+- **Look:** the SwiftUI app's at tag `swift-final`, not `design-language.md`. Screens use the
+  tokens and components in `mobile/src/design/` and no raw values.
+- **Behavior:** the Flutter code is the reference. Rules are pure functions beside their feature,
+  with tests; time is always passed in.
+- **Checks:** `npm run typecheck` and `npm test` in `mobile/`. `.github/workflows/mobile.yml` runs
+  them on a PR that touches `mobile/`, builds for the simulator and attaches screenshots. It is
+  not a required check yet.
 
 ## Shared data (`contracts/`)
 
@@ -238,7 +257,8 @@ is only ever deployed by hand. In `functions/`:
 
 ## CI
 
-Both workflows run on pull requests only.
+The workflows run on pull requests only. `mobile.yml` is described under
+[React Native app](#react-native-app-mobile).
 
 - **`.github/workflows/flutter.yml`** runs on every PR. Its `Flutter changes` job checks whether
   the PR touches `app/`, `contracts/`, `scripts/flutter-ui-check.py`, `scripts/arb-spanish.py`,

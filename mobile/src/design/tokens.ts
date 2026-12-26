@@ -1,0 +1,76 @@
+import { DynamicColorIOS, PlatformColor } from 'react-native';
+import { type ShapeStyle, font } from '@expo/ui/swift-ui/modifiers';
+
+/**
+ * The SwiftUI app's design tokens (`Compound/Components/DesignSystem/` at tag `swift-final`):
+ * Spacing, Radius, ControlSize, Palette and Typography. Screens use these and no raw values.
+ */
+
+export const Spacing = { xxs: 2, xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
+export const Radius = { s: 8, m: 12, l: 16, xl: 24 } as const;
+export const ControlSize = { icon: 24, thumbnail: 40, row: 44 } as const;
+/** Symbol sizes: beside body text, a row's leading glyph, a card's glyph, an empty state. */
+export const IconSize = { small: 17, medium: 24, large: 44, hero: 64 } as const;
+
+const dynamic = (light: string, dark: string) => DynamicColorIOS({ light, dark });
+
+/** iOS 26's system colors, where a translucent version is needed as well as the solid one. */
+const system = {
+  orange: ['255,141,40', '255,146,48'],
+  indigo: ['97,85,245', '109,124,255'],
+  gray: ['60,60,67', '235,235,245'],
+  label: ['0,0,0', '255,255,255'],
+} as const;
+const wash = ([light, dark]: readonly [string, string], alpha: number) =>
+  dynamic(`rgba(${light},${alpha})`, `rgba(${dark},${alpha})`);
+
+export const Colors = {
+  /** The accent is monochrome: the label color, with its inverse drawn on it. */
+  accent: PlatformColor('label'),
+  onAccent: dynamic('#FFFFFF', '#000000'),
+  canvas: PlatformColor('systemGroupedBackground'),
+  surface: PlatformColor('secondarySystemGroupedBackground'),
+  fill: PlatformColor('systemFill'),
+  secondaryFill: PlatformColor('secondarySystemFill'),
+  success: PlatformColor('systemGreen'),
+  warning: PlatformColor('systemOrange'),
+  danger: PlatformColor('systemRed'),
+  warmup: PlatformColor('systemOrange'),
+  personalRecord: PlatformColor('systemYellow'),
+  /** The hue of each metric. Data only, never decoration. */
+  metric: { workouts: PlatformColor('systemOrange') },
+} as const;
+
+/** SwiftUI's `tintedSurface(_:)`: a color at 15%, the one fill for chips, badges and tiles. */
+export const Tinted = {
+  accent: wash(system.label, 0.15),
+  secondary: wash(system.gray, 0.09),
+  warmup: wash(system.orange, 0.15),
+  workouts: wash(system.orange, 0.15),
+} as const;
+
+export const Ink = {
+  primary: { type: 'hierarchical', style: 'primary' },
+  secondary: { type: 'hierarchical', style: 'secondary' },
+  tertiary: { type: 'hierarchical', style: 'tertiary' },
+} as const satisfies Record<string, ShapeStyle>;
+
+/** The type ramp. Every style is a text style, so it follows Dynamic Type. */
+export const Type = {
+  display: font({ textStyle: 'largeTitle', design: 'rounded', weight: 'bold' }),
+  metricLarge: font({ textStyle: 'title', design: 'rounded', weight: 'semibold' }),
+  metric: font({ textStyle: 'title3', design: 'rounded', weight: 'semibold' }),
+  metricSmall: font({ textStyle: 'subheadline', design: 'rounded', weight: 'semibold' }),
+  sectionTitle: font({ textStyle: 'headline' }),
+  rowTitle: font({ textStyle: 'body' }),
+  rowTitleStrong: font({ textStyle: 'body', weight: 'semibold' }),
+  rowDetail: font({ textStyle: 'subheadline' }),
+  rowDetailStrong: font({ textStyle: 'subheadline', weight: 'semibold' }),
+  label: font({ textStyle: 'caption' }),
+  labelStrong: font({ textStyle: 'caption', weight: 'semibold' }),
+  caption2: font({ textStyle: 'caption2' }),
+  caption2Strong: font({ textStyle: 'caption2', weight: 'bold' }),
+  doneMark: font({ textStyle: 'title3' }),
+  key: font({ textStyle: 'title2' }),
+  keyStrong: font({ textStyle: 'title2', weight: 'semibold' }),
+} as const;

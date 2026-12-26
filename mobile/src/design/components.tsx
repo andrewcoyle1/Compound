@@ -127,11 +127,13 @@ export function Stat({ value, label, alignment = 'leading' }: { value: string; l
 
 type CallToActionProps = {
   onPress: () => void;
-  children: ReactElement | ReactElement[];
   isPrimary?: boolean;
   isDisabled?: boolean;
-  label?: string;
-};
+} & (
+  | { label: string; children?: undefined }
+  /** `label` is what VoiceOver says when the content alone doesn't. */
+  | { label?: string; children: ReactElement | ReactElement[] }
+);
 
 /** The full-width button at the foot of a screen: prominent glass, or plain glass beside it. */
 export function CallToActionButton({ onPress, children, isPrimary = true, isDisabled = false, label }: CallToActionProps) {
@@ -150,7 +152,7 @@ export function CallToActionButton({ onPress, children, isPrimary = true, isDisa
           padding({ vertical: Spacing.m }),
           frame({ maxWidth: Infinity }),
         ]}>
-        {children}
+        {children ?? <Text modifiers={[Type.rowTitle]}>{label}</Text>}
       </HStack>
     </Button>
   );

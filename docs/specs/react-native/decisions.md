@@ -10,8 +10,14 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | iOS UI | Screens are SwiftUI views through `@expo/ui`, not React Native views styled to look like them | The SwiftUI look comes from the system's own controls | A screen needs something `@expo/ui` cannot draw |
 | 26 Dec 2026 | Navigation bars | Each screen's bar is a SwiftUI `NavigationStack` toolbar; Expo Router owns the tabs and full-screen covers | Large titles, glass buttons and the two-line workout title behave as in the SwiftUI app | Deep pushes inside a tab are built |
 | 26 Dec 2026 | Android | The sample is iOS only. `@expo/ui/swift-ui` does not run on Android, so screens there need their own views over the same rules | The look being judged is iOS's; Android follows the switch | The Android look is chosen |
-| 26 Dec 2026 | Bundle id | The sample is `com.andrewcoyle.compound.rn.dev` | It installs beside the Flutter and SwiftUI builds. The shipping id does not change | The Firebase development app is wired up |
-| 26 Dec 2026 | Strings | The sample's text is in the code, in English | The catalog comes with step 1.2, after the look is agreed | Step 1.2 |
+| 26 Dec 2026 | Bundle id | The sample is `com.andrewcoyle.compound.rn.dev` | It installs beside the Flutter and SwiftUI builds. The shipping id does not change | The app replaces the Flutter one |
+| 26 Dec 2026 | Strings | `scripts/mobile-strings.mjs` copies the Flutter ARB files into `mobile/src/l10n/`; strings only this app has are in `own.{en,es}.json`. A small ICU formatter fills them in | One source until the switch. Hermes has no `Intl.PluralRules`, and the catalogs use few ICU features | Flutter is removed, and the catalogs move here |
+| 26 Dec 2026 | Models | One table of fields per document (`mobile/src/models/`), which both decodes and encodes it. All 55 pass `contracts/firestore/` | One declaration cannot read a field and forget to write it | — |
+| 26 Dec 2026 | Whole numbers | React Native Firebase stores a whole JavaScript number as an integer, where Swift and Dart store a double. Accepted | Firestore's Swift and Dart decoders read either as a double | A client is found that does not |
+| 26 Dec 2026 | Firestore writes | `writeLocally` ports `firestore_writes.dart`: a save is done once Firestore has queued it, and a later refusal goes to the error reporter. The reporter is the console until crash reporting is ported | The project's offline rule | Crash reporting is ported |
+| 26 Dec 2026 | Firebase config | A build without `mobile/firebase/GoogleService-Info.plist` runs on samples and never starts Firebase | CI and the look trial need no config, and none can leak | — |
+| 26 Dec 2026 | Which project | The app stops at launch on any project but `compound-development` | Only debug App Check providers are wired up, and production is not to be touched | The production flavor is built, with App Attest and Play Integrity |
+| 26 Dec 2026 | iOS libraries | Pods link as dynamic frameworks | Firebase's iOS libraries come through Swift Package Manager, which needs it | — |
 
 ## What the sample leaves out
 

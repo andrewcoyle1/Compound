@@ -12,10 +12,11 @@ black and white accent, and rounded system numbers. Judgement calls are in
 
 1. **Foundations.**
    1. `mobile/`, the design tokens, and Today and the active workout on sample data. The owner
-      judges the look on an iPhone. **Nothing below starts until they are happy with it.**
+      judges the look on an iPhone. **No other screen copies it until they are happy with it.**
    2. Strings (English and Spanish carried over from the ARB files), the contract tests against
       `contracts/firestore/`, sign-in, App Check and the Firestore layer, on
-      `compound-development`.
+      `compound-development`. None of this depends on the look, so it goes ahead alongside 1.1
+      (owner, 26 Dec 2026).
 2. **Read-only screens.** Today, history, nutrition and progress, checked against Flutter on the
    same account. Before this, a proposal for one TypeScript copy of the maths shared with
    `functions/`.
@@ -33,4 +34,5 @@ black and white accent, and rounded system numbers. Judgement calls are in
 | Framework | Expo SDK 58, React Native 0.88, development builds, strict TypeScript |
 | iOS screens | SwiftUI through `@expo/ui`: real `List`, `Section`, toolbars, menus and glass |
 | Navigation | Expo Router with native tabs; the bars inside a screen are SwiftUI's |
+| Firebase | React Native Firebase, behind `DocumentStore` and `Auth` interfaces with in-memory versions |
 | Tests | Jest for the rules; simulator screenshots on every pull request |

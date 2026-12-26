@@ -1,4 +1,13 @@
+import { existsSync } from 'node:fs';
+
 import type { ExpoConfig } from 'expo/config';
+
+/**
+ * The Firebase project's config, which is gitignored because the repo is public (README.md). A build
+ * without it, such as CI's, runs on sample data and never starts Firebase.
+ */
+const googleServicesFile = './firebase/GoogleService-Info.plist';
+const hasFirebase = existsSync(googleServicesFile);
 
 /**
  * The sample build has its own bundle id, so it installs beside the Flutter and SwiftUI apps.
@@ -18,9 +27,21 @@ const config: ExpoConfig = {
     supportsTablet: true,
     icon: './assets/AppIcon-dev.icon',
     config: { usesNonExemptEncryption: false },
+    usesAppleSignIn: true,
+    ...(hasFirebase ? { googleServicesFile } : {}),
   },
   android: { package: 'com.andrewcoyle.compound.rn.dev' },
-  plugins: ['expo-router', ['expo-localization', { supportedLocales: ['en', 'es'] }]],
+  extra: { hasFirebase },
+  plugins: [
+    'expo-router',
+    ['expo-localization', { supportedLocales: ['en', 'es'] }],
+    'expo-apple-authentication',
+    // Firebase and Google ship their iOS libraries through Swift Package Manager, which needs dynamic frameworks.
+    ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+    ['@react-native-google-signin/google-signin', { iosDependencyManager: 'spm' }],
+    // App Check before the app itself: its provider has to be in place when Firebase starts.
+    ...(hasFirebase ? ['@react-native-firebase/app', '@react-native-firebase/auth', '@react-native-firebase/app-check'] : []),
+  ],
   experiments: { typedRoutes: true },
 };
 

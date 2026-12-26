@@ -55,8 +55,17 @@ export const Ink = {
   tertiary: { type: 'hierarchical', style: 'tertiary' },
 } as const satisfies Record<string, ShapeStyle>;
 
+/** The sign-in buttons' shared size: a capsule, no wider than this on an iPad. */
+export const SignIn = { height: 56, maxWidth: 408 } as const;
+/** Google's branding fixes these colors; they are not the app's. */
+export const GoogleButton = { fill: dynamic('#FFFFFF', '#131314'), ink: dynamic('#000000', '#FFFFFF'), border: PlatformColor('separator') } as const;
+
 /** The type ramp. Every style is a text style, so it follows Dynamic Type. */
 export const Type = {
+  /** The app's name on the sign-in screen: the one display text that isn't rounded. */
+  wordmark: font({ textStyle: 'largeTitle', weight: 'heavy' }),
+  title: font({ textStyle: 'title2', weight: 'bold' }),
+  button: font({ textStyle: 'title3', weight: 'medium' }),
   display: font({ textStyle: 'largeTitle', design: 'rounded', weight: 'bold' }),
   metricLarge: font({ textStyle: 'title', design: 'rounded', weight: 'semibold' }),
   metric: font({ textStyle: 'title3', design: 'rounded', weight: 'semibold' }),

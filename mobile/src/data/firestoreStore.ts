@@ -1,0 +1,38 @@
+import {
+  type Firestore, Timestamp, deleteField, doc, getDocFromServer, onSnapshot, setDoc,
+} from '@react-native-firebase/firestore';
+
+import type { Stored } from '@/models/codec';
+
+import { type DocumentStore, type ReportError, removed, reportError, writeLocally } from './store';
+
+function convert(value: unknown, change: (value: unknown) => unknown): unknown {
+  const changed = change(value);
+  if (changed !== value) return changed;
+  if (Array.isArray(value)) return value.map((element) => convert(element, change));
+  if (typeof value !== 'object' || value === null || value instanceof Date) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, element]) => [key, convert(element, change)]));
+}
+
+/** Timestamps to dates, to the millisecond, which is the contract's precision. */
+export const fromFirestore = (data: Stored) =>
+  convert(data, (value) => (value instanceof Timestamp ? new Date(Math.round(value.toMillis())) : value)) as Stored;
+
+/** Dates go in as they are: Firestore stores one as a Timestamp. */
+export const toFirestore = (stored: Stored) =>
+  Object.fromEntries(Object.entries(stored).map(([key, value]) => [key, value === removed ? deleteField() : value]));
+
+export function firestoreStore(firestore: Firestore, report: ReportError = reportError): DocumentStore {
+  return {
+    watch: (path, onChange, onError) =>
+      onSnapshot(doc(firestore, path), {
+        next: (snapshot) => {
+          const data = snapshot.data();
+          onChange(data && fromFirestore(data as Stored));
+        },
+        error: onError,
+      }),
+    existsOnServer: async (path) => (await getDocFromServer(doc(firestore, path))).exists(),
+    merge: (path, stored) => writeLocally(path, () => setDoc(doc(firestore, path), toFirestore(stored), { merge: true }), report),
+  };
+}

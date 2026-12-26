@@ -1,8 +1,9 @@
 # Compound in React Native
 
-The app that will replace the Flutter one in `app/`. So far it is a **sample for judging the
-look**: Today and the active workout, on made-up data, with no account, no Firebase and nothing
-saved. The plan and the decisions behind it are in `docs/specs/react-native/`.
+The app that will replace the Flutter one in `app/`. So far it has two **trial screens for judging
+the look**, Today and the active workout, on made-up data. Under them are the foundations: strings,
+the Firestore models, the document store and sign-in. Nothing you log is saved yet. The plan and the
+decisions behind it are in `docs/specs/react-native/`.
 
 It installs as **Compound RN** (`com.andrewcoyle.compound.rn.dev`), beside the other builds.
 
@@ -20,12 +21,30 @@ Choose your iPhone from the list. If signing fails, open `ios/CompoundRN.xcworks
 team under Signing & Capabilities, and run the command again. Leave out
 `--device --configuration Release` for a simulator with live reload.
 
+## Sign in to `compound-development`
+
+Without a Firebase config the app starts signed in to a sample account and never starts Firebase.
+That is what CI builds. To use the development project:
+
+1. In the Firebase console, add an iOS app to **`compound-development`** with the bundle id
+   `com.andrewcoyle.compound.rn.dev`, and download its `GoogleService-Info.plist` to
+   `mobile/firebase/`. It is gitignored, because the repo is public: never commit it.
+2. Run `npx expo prebuild --platform ios --clean`, then build as above. Xcode adds the Sign in
+   with Apple capability to the app id when it signs.
+3. The first launch prints an App Check debug token in the device log. Register it for the new app
+   under App Check in the same project. Never register one in production.
+
+The app refuses to start on any project but `compound-development`.
+
 ## Check a change
 
 ```bash
 npm run typecheck
 npm test
 ```
+
+After changing a string in `app/lib/l10n/arb/`, run `node scripts/mobile-strings.mjs` from the
+repository root.
 
 Each pull request also builds the app on GitHub and attaches screenshots of every state in
 `src/sample/scenario.ts`, dark and light, as the `screenshots` artifact.
@@ -35,6 +54,10 @@ Each pull request also builds the app on GitHub and attaches screenshots of ever
 ```
 src/app/        # routes only (Expo Router): the tabs and the workout
 src/design/     # the SwiftUI app's tokens, symbols and shared components
+src/data/       # the document store: Firestore, or memory for tests and the sample
+src/models/     # every Firestore document's codec, checked against contracts/firestore
+src/l10n/       # the Flutter app's strings (generated) and this app's own
+src/services/   # chooses Firebase or the sample
 src/features/   # one folder per feature: pure rules, their tests, and the screens
 src/sample/     # the made-up data and the launch scenarios
 ```

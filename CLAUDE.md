@@ -78,6 +78,10 @@ app is what ships and gets fixes only.
   screens are real SwiftUI through `@expo/ui/swift-ui`. `mobile/ios` is generated and gitignored.
 - **Look:** the SwiftUI app's at tag `swift-final`, not `design-language.md`. Screens use the
   tokens and components in `mobile/src/design/` and no raw values.
+- **Firebase:** screens reach it only through `DocumentStore` (`src/data/`) and `Auth`
+  (`src/features/auth/`). Without the gitignored `mobile/firebase/GoogleService-Info.plist` the app
+  runs on samples. It refuses any project but `compound-development`.
+- **Strings:** `t('key')`. After changing the ARB files run `node scripts/mobile-strings.mjs`.
 - **Behavior:** the Flutter code is the reference. Rules are pure functions beside their feature,
   with tests; time is always passed in.
 - **Checks:** `npm run typecheck` and `npm test` in `mobile/`. `.github/workflows/mobile.yml` runs

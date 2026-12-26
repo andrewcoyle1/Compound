@@ -7,7 +7,7 @@ import type { WorkoutSession } from '@/models/training';
 import { ratios, siteGroups } from './body';
 import { expenditureOf } from './expenditure';
 import { goalFraction } from './goal';
-import { type Metric, cardOf, detailOf, entriesOf, readingsSummary } from './metrics';
+import { type Metric, cardOf, detailOf, entriesOf, loggedField, readingsSummary } from './metrics';
 import { type ProgressLogs, habit, progressOf, sinceWeekAgo, topMuscles, workoutsThisWeek } from './progress';
 import { recentRecords } from './records';
 import { cardGroups, highlights, sections } from './sections';
@@ -45,6 +45,20 @@ describe('every metric', () => {
       expect(times).toEqual([...times].sort((a, b) => b - a));
     }
   });
+});
+
+it('can delete what was logged, but not what is worked out from it', () => {
+  const progress = sampleProgress();
+  for (const metric of everyMetric(progress)) {
+    const field = loggedField(metric);
+    const ids = entriesOf(metric, progress).map(({ id }) => id);
+    if (!field) continue;
+    const logged = sample.measurements.filter((one) => one[field] !== undefined);
+    expect(ids).toEqual(logged.map(({ id }) => id).reverse());
+  }
+  expect(loggedField({ of: 'scaleWeight' })).toBe('weightKg');
+  expect(loggedField({ of: 'weightTrend' })).toBeUndefined();
+  expect(loggedField({ of: 'ratio', ratio: 'waistToHip' })).toBeUndefined();
 });
 
 describe('cards', () => {

@@ -2,7 +2,7 @@ import { memoryStore } from '@/data/memoryStore';
 import type { Site } from '@/features/progress/body';
 import { type BodyMeasurement, bodyMeasurement } from '@/models/user';
 
-import { type Write, latestOf, measurementWrite, metricOf, onDay, openingFigure, siteSpan, units, weighInWrites, weightSpan, wheelsAt, wholes } from './logBody';
+import { type Write, latestOf, measurementWrite, metricOf, onDay, openingFigure, readingRemoved, siteSpan, units, weighInWrites, weightSpan, wheelsAt, wholes } from './logBody';
 
 const uid = 'me';
 const now = new Date(2026, 11, 26, 18, 5);
@@ -83,4 +83,16 @@ describe('a measurement', () => {
     expect(path).toBe(`users/${uid}/body_measurements/NEW`);
     expect(bodyMeasurement.decode(fields)).toEqual(entry('NEW', now, { waistCircumference: 83.5 }));
   });
+});
+
+it('deletes one reading and leaves the day’s others', async () => {
+  const path = `users/${uid}/body_measurements/a`;
+  const store = memoryStore({ [path]: bodyMeasurement.encode(entry('a', now, { weightKg: 82, waistCircumference: 81 })) });
+  for (const id of ['a', 'gone']) {
+    const write = readingRemoved(uid, id, 'weightKg');
+    await store.update(write.path, write.stored);
+  }
+  // One deleted on another device isn't brought back as an entry no client can read.
+  expect([...store.documents.keys()]).toEqual([path]);
+  expect(bodyMeasurement.decode(store.documents.get(path))).toEqual(entry('a', now, { waistCircumference: 81 }));
 });

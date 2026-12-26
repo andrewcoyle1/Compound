@@ -12,6 +12,7 @@ import * as format from '@/format';
 import { t } from '@/l10n';
 import type { Food } from '@/models/nutrition';
 
+import { DeleteFood } from './DeleteMenu';
 import { FavoriteButton } from './FavoriteButton';
 import { foodNutrients } from './foodNutrients';
 
@@ -33,6 +34,7 @@ export function FoodDetailScreen({ foodId }: { foodId: string }) {
       )}
       {food ? (
         <Toolbar.Content>
+          <DeleteFood food={food} />
           <FavoriteButton list="favouriteFoodIds" id={foodId} />
         </Toolbar.Content>
       ) : null}

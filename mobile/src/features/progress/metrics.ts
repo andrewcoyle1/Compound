@@ -60,7 +60,7 @@ export type Card = {
   method?: MethodId;
 };
 
-export type Entry = { at: Date; text: string };
+export type Entry = { at: Date; text: string; /** The measurement it was read from. */ id?: string };
 export type Detail = {
   title: string;
   unit: string;
@@ -283,7 +283,7 @@ function energyBalanceCard(progress: Progress): Card {
 
 // MARK: - Screens
 
-const newestFirst = (points: readonly Point[], text: (point: Point) => string): Entry[] => points.map((point) => ({ at: point.at, text: text(point) })).reverse();
+const newestFirst = (points: readonly Point[], text: (point: Point) => string): Entry[] => points.map((point) => ({ at: point.at, text: text(point), id: point.id })).reverse();
 
 function line(title: string, tint: Tint, points: Point[], { unit, decimals = 1, empty, method, name = title }: { unit: string; decimals?: number; empty: string; method?: MethodId; name?: string }): Detail {
   const text = ({ value }: Point) => (unit ? amount(value, unit, decimals) : formatNumber(value, decimals));
@@ -516,6 +516,13 @@ export function entriesOf(metric: Metric, progress: Progress): Entry[] {
   if (!goal) return [];
   const since = trend().filter(({ at }) => at >= goal.createdAt);
   return newestFirst(since, ({ value }) => t('goalProgressEntry', { weight: format.weight(value, weightUnit), percent: format.percent(goalFraction(goal, value)) }));
+}
+
+/** The field a metric reads straight from a measurement, so that one of its entries can be deleted. A trend or a ratio is worked out. */
+export function loggedField(metric: Metric): Site | 'weightKg' | 'bodyFatPercentage' | undefined {
+  if (metric.of === 'measurement') return metric.site;
+  if (metric.of === 'bodyFat') return 'bodyFatPercentage';
+  return metric.of === 'scaleWeight' || metric.of === 'weighInHabit' ? 'weightKg' : undefined;
 }
 
 /** What to do about a muscle's weekly sets. */

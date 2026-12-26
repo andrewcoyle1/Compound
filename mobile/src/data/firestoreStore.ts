@@ -1,5 +1,5 @@
 import {
-  type Firestore, Timestamp, arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc, getDocFromServer, limit, onSnapshot, orderBy, query, setDoc, where,
+  type Firestore, Timestamp, arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc, getDocFromServer, limit, onSnapshot, orderBy, query, setDoc, updateDoc, where,
 } from '@react-native-firebase/firestore';
 
 import type { Stored } from '@/models/codec';
@@ -50,6 +50,7 @@ export function firestoreStore(firestore: Firestore, report: ReportError = repor
       }),
     existsOnServer: async (path) => (await getDocFromServer(doc(firestore, path))).exists(),
     merge: (path, stored) => writeLocally(path, () => setDoc(doc(firestore, path), toFirestore(stored), { merge: true }), report),
+    update: (path, stored) => writeLocally(path, () => updateDoc(doc(firestore, path), toFirestore(stored)), report),
     delete: (path) => writeLocally(path, () => deleteDoc(doc(firestore, path)), report),
   };
 }

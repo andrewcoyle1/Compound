@@ -25,7 +25,7 @@ export type ProgressLogs = ExpenditureLogs & {
   mesocycle?: Mesocycle;
 };
 
-export type Point = { at: Date; value: number };
+export type Point = { at: Date; value: number; /** The measurement it was read from. */ id?: string };
 
 /** Worked out once, when first asked for: each screen needs only some of the figures. */
 const once = <T>(work: () => T) => {
@@ -42,7 +42,7 @@ export function progressOf(logs: ProgressLogs, now: Date, firstWeekday: number) 
   const readings = (value: (entry: BodyMeasurement) => number | undefined | null): Point[] =>
     measurements.flatMap((entry) => {
       const reading = value(entry);
-      return reading === undefined || reading === null ? [] : { at: entry.date, value: reading };
+      return reading === undefined || reading === null ? [] : { at: entry.date, value: reading, id: entry.id };
     });
   const weighIns = once(() => readings(({ weightKg }) => weightKg));
   const trend = once(() => {
@@ -74,8 +74,8 @@ export function progressOf(logs: ProgressLogs, now: Date, firstWeekday: number) 
     weightUnit,
     lengthUnit,
     lengthSymbol: lengthUnit === 'inches' ? 'in' : 'cm',
-    inWeightUnit: (points: readonly Point[]) => points.map(({ at, value }) => ({ at, value: format.inUnit(value, weightUnit) })),
-    inLengthUnit: (points: readonly Point[]) => points.map(({ at, value }) => ({ at, value: lengthUnit === 'inches' ? value / centimetersPerInch : value })),
+    inWeightUnit: (points: readonly Point[]) => points.map((point) => ({ ...point, value: format.inUnit(point.value, weightUnit) })),
+    inLengthUnit: (points: readonly Point[]) => points.map((point) => ({ ...point, value: lengthUnit === 'inches' ? point.value / centimetersPerInch : point.value })),
     /** Every measurement that has this reading, oldest first. */
     readings,
     weighIns,

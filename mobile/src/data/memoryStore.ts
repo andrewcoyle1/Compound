@@ -31,7 +31,7 @@ export function memoryStore(initial: Record<string, Stored> = {}): DocumentStore
     return () => watchers.delete(watcher);
   };
   const tell = (path: string) => watchers.forEach(({ concerns, notify }) => concerns(path) && notify());
-  return {
+  const store: DocumentStore & { documents: Map<string, Stored> } = {
     documents,
     watch: (path, onChange) => watching((changed) => changed === path, () => onChange(documents.get(path))),
     watchAll: (query, onChange) =>
@@ -45,8 +45,12 @@ export function memoryStore(initial: Record<string, Stored> = {}): DocumentStore
       documents.set(path, Object.fromEntries(merged));
       tell(path);
     },
+    async update(path, stored) {
+      if (documents.has(path)) await store.merge(path, stored);
+    },
     async delete(path) {
       if (documents.delete(path)) tell(path);
     },
   };
+  return store;
 }

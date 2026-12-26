@@ -1,17 +1,21 @@
-import { Button, ContentUnavailableView, HStack, Image, List, ProgressView, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
+import { Button, ContentUnavailableView, HStack, Image, List, ProgressView, Section, Spacer, SwipeActions, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityElement, foregroundStyle, labelStyle, monospacedDigit, navigationBarTitleDisplayMode, navigationTitle, onAppear, padding, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { type ReactNode, useState } from 'react';
+import { Alert } from 'react-native';
 
 import { type BodyRatioKind, EXPENDITURE, type Gender, type Muscle, bodyRatioBand, expenditureConfidence, isConcern, likelyRange } from '@maths';
 
+import { useUserData } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
+import { reportError } from '@/data/store';
 import { dayKeyOf } from '@/day';
 import { ChartScreen } from '@/design/charts';
 import { Chip, ListRow, ListRowButton, LoadingView, RowValue, Stat, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
+import { readingRemoved } from '@/features/body/logBody';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
@@ -22,7 +26,7 @@ import type { MethodId } from '@/science/methods';
 
 import { seriesOf } from './MetricCard';
 import { objectiveName } from './goal';
-import { type Entry, type Metric, type PlottedMetric, dayName, detailOf, entriesOf, readingsSummary, setsText, volumeSuggestion } from './metrics';
+import { type Entry, type Metric, type PlottedMetric, dayName, detailOf, entriesOf, loggedField, readingsSummary, setsText, volumeSuggestion } from './metrics';
 import { type Progress, goalProgress } from './progress';
 import { useProgress } from './useProgress';
 
@@ -274,21 +278,41 @@ export function MetricDataScreen({ metric }: { metric: Metric }) {
   const { hasFailed, progress } = useProgress();
   return (
     <Toolbar modifiers={[navigationTitle(t('metricAllRecordedData')), navigationBarTitleDisplayMode('inline')]}>
-      {hasFailed ? <LoadFailure title={t('progressLoadFailure')} /> : progress ? <Entries entries={entriesOf(metric, progress)} now={progress.now} /> : <LoadingView />}
+      {hasFailed ? <LoadFailure title={t('progressLoadFailure')} /> : progress ? <Entries entries={entriesOf(metric, progress)} field={loggedField(metric)} now={progress.now} /> : <LoadingView />}
     </Toolbar>
   );
 }
 
 const pageSize = 50;
 
-function Entries({ entries, now }: { entries: readonly Entry[]; now: Date }) {
+function Entries({ entries, field, now }: { entries: readonly Entry[]; field: ReturnType<typeof loggedField>; now: Date }) {
+  const { store, uid } = useUserData();
   const [shown, setShown] = useState(pageSize);
+  /** The row leaves when the data says it has gone. */
+  const remove = async (id: string, of: NonNullable<typeof field>) => {
+    const { path, stored } = readingRemoved(uid, id, of);
+    try {
+      await store.update(path, stored);
+    } catch (error) {
+      reportError('Could not delete a reading', error);
+      Alert.alert(t('metricDeleteFailed'));
+    }
+  };
   return (
     <List>
       <Section>
-        {entries.slice(0, shown).map(({ at, text }, index) => (
-          <ListRow key={`${at.getTime()} ${index}`} title={dayName(dayKeyOf(at), now)} accessory={<RowValue>{text}</RowValue>} />
-        ))}
+        {entries.slice(0, shown).map(({ at, text, id }, index) => {
+          const row = <ListRow key={id ?? `${at.getTime()} ${index}`} title={dayName(dayKeyOf(at), now)} accessory={<RowValue>{text}</RowValue>} />;
+          if (!id || !field) return row;
+          return (
+            <SwipeActions key={id}>
+              {row}
+              <SwipeActions.Actions edge="trailing">
+                <Button label={t('metricDeleteEntry')} systemImage={Symbol.delete} role="destructive" onPress={() => void remove(id, field)} />
+              </SwipeActions.Actions>
+            </SwipeActions>
+          );
+        })}
         {/* The next page is fetched as the end comes into view. */}
         {shown < entries.length ? <Image key={shown} systemName={Symbol.more} modifiers={[foregroundStyle(Ink.tertiary), onAppear(() => setShown((count) => count + pageSize))]} /> : null}
       </Section>

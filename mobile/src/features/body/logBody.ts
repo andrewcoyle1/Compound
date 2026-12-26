@@ -1,5 +1,6 @@
 /** Logging a weigh-in or a tape measurement (`log_weight_bloc.dart`, `log_measurement_bloc.dart`): the wheels, and what is saved. */
 import { paths } from '@/data/sources';
+import { removed } from '@/data/store';
 import { addDays, dayKeyOf, startOfDay } from '@/day';
 import type { Site } from '@/features/progress/body';
 import type { Stored } from '@/models/codec';
@@ -123,3 +124,9 @@ export function measurementWrite(log: Log, site: Site, centimeters: number): Wri
   if (sameDay) return { path: `${paths.measurements(log.uid)}/${sameDay.id}`, stored: { [bodyMeasurement.keys[site]]: centimeters } };
   return { path: `${paths.measurements(log.uid)}/${log.id}`, stored: bodyMeasurement.encode({ ...newEntry(log), [site]: centimeters }) };
 }
+
+/** Takes one reading out of an entry, and leaves the entry's others. For a document that is there. */
+export const readingRemoved = (uid: string, id: string, field: Site | 'weightKg' | 'bodyFatPercentage'): Write => ({
+  path: `${paths.measurements(uid)}/${id}`,
+  stored: { [bodyMeasurement.keys[field]]: removed },
+});

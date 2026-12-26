@@ -271,3 +271,38 @@ export function swapped(old: WorkoutExercise, replacement: Exercise, { gym, unit
   );
   return logged.length === 0 ? [fresh] : [{ ...old, sets: logged, supersetGroupId: undefined }, fresh];
 }
+
+/** Whether sets of the one can be the other's: measured the same way, and on both sides or not alike. */
+export const measuresAlike = (old: WorkoutExercise, replacement: Exercise) =>
+  old.trackingMode === trackingModeOf(replacement) && old.sets.some(({ isWarmup, side }) => !isWarmup && side !== undefined) === isPerSide(replacement);
+
+/**
+ * `old` corrected to `replacement` in a finished workout. Its logged sets stay when `keepsLogged`, with an empty one for each that
+ * was open; with none kept it starts over. Its place, superset and notes stay, and the targets start over.
+ */
+export function swappedInPlace(
+  old: WorkoutExercise,
+  replacement: Exercise,
+  { gym, units, keepsLogged }: { gym?: GymProfile; units: UnitPreference; keepsLogged: boolean },
+  making: Making,
+): WorkoutExercise {
+  const kept = keepsLogged ? old.sets.filter(({ completedAt }) => completedAt) : [];
+  const own = rulesExercise(old).sets;
+  const open = pairedSetCount(own.filter((set) => set.completedAt === null && !set.isWarmup));
+  const count = kept.length === 0 ? defaultSetCount : open;
+  const empty = count > 0 ? emptySets(count, { perSide: isPerSide(replacement) }, making) : [];
+  const isSplit = own.some(({ side }) => side === 'left' || side === 'right');
+  const fresh = kept.length > 0 && isSplit ? storedSets(splittingSides(empty.map(rulesSet), making.newId), empty, making.now) : empty;
+  const { id, index, notes, supersetGroupId, planNotes, planSlotId, restSeconds, linkUrl, substituteExerciseIds } = old;
+  return onEquipment(
+    {
+      ...newExercise(replacement, index, making),
+      id, notes, supersetGroupId, planNotes, planSlotId, restSeconds, linkUrl, substituteExerciseIds,
+      sets: renumbered([...kept, ...fresh]),
+      setTargets: [defaultTarget(making.newId())],
+    },
+    replacement,
+    gym,
+    units,
+  );
+}

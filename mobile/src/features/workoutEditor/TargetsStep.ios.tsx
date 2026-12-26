@@ -27,12 +27,14 @@ type TargetsStepProps = {
   /** Missing until they are read. */
   settings?: WorkoutSettings;
   library: readonly Exercise[];
+  /** In a workout and not a plan, where only its sets are asked for. */
+  isSession?: boolean;
   onChange: ChangeExercise;
   onOpen: (step: { step: 'setPlan'; setId: string } | { step: 'weeks' } | { step: 'substitutes' }) => void;
 };
 
 /** What an exercise asks for: its sets, and how it is done. */
-export function TargetsStep({ exercise, week, settings, library, onChange, onOpen }: TargetsStepProps) {
+export function TargetsStep({ exercise, week, settings, library, isSession = false, onChange, onOpen }: TargetsStepProps) {
   const targets = targetsFrom(exercise, week);
   const change = (update: (all: readonly SetTarget[]) => SetTarget[]) => onChange((current) => withTargets(current, week, update));
   const { name } = exercise.exercise;
@@ -54,7 +56,7 @@ export function TargetsStep({ exercise, week, settings, library, onChange, onOpe
           ))}
           <Button label={t('editorAddSet')} systemImage={Symbol.add} onPress={() => change((all) => addingSet(all, newId))} modifiers={[accessibilityLabel(t('editorAddSetLabel'))]} />
         </Section>
-        {week === undefined ? (
+        {week === undefined && !isSession ? (
           <>
             <Plan exercise={exercise} onChange={onChange} onOpenWeeks={() => onOpen({ step: 'weeks' })} />
             <Substitutions exercise={exercise} library={library} onChange={onChange} onAdd={() => onOpen({ step: 'substitutes' })} />

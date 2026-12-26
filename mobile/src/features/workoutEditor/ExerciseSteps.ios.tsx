@@ -24,10 +24,10 @@ export type ExerciseStep =
   | { step: 'weeks'; id: string }
   | { step: 'substitutes'; id: string };
 
-type ExerciseStepsProps = { at: ExerciseStep; exercises: readonly WorkoutTemplateExercise[]; onChange: ChangeExercises; push: (step: ExerciseStep) => void; pop: () => void };
+type ExerciseStepsProps = { at: ExerciseStep; exercises: readonly WorkoutTemplateExercise[]; /** They are a workout's and not a plan's. */ isSession?: boolean; onChange: ChangeExercises; push: (step: ExerciseStep) => void; pop: () => void };
 
 /** Changes one exercise of a workout, or adds more. Each change is made at once in the workout being edited. */
-export function ExerciseSteps({ at, exercises, onChange, push, pop }: ExerciseStepsProps) {
+export function ExerciseSteps({ at, exercises, isSession, onChange, push, pop }: ExerciseStepsProps) {
   const { uid } = useUserData();
   const own = valueOf(useLive(sources.exercises(uid)));
   const library = useMemo(() => exerciseLibrary(own ?? []), [own]);
@@ -60,6 +60,7 @@ export function ExerciseSteps({ at, exercises, onChange, push, pop }: ExerciseSt
           week={week}
           settings={settings}
           library={library}
+          isSession={isSession}
           onChange={change}
           onOpen={(next) => push(next.step === 'setPlan' ? { ...next, id, week } : { ...next, id })}
         />

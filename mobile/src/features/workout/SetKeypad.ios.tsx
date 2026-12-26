@@ -36,6 +36,8 @@ import type { Work } from './useWorkout';
 
 /** The system keypad's measurements (`SetKeyboardView.swift`). */
 const Keys = { height: 48, spacing: 6, rowSpacing: 7 } as const;
+/** Room at the end of a list for its last row to scroll clear of the keypad. */
+export const keypadRoom = 360;
 const sideColumn = ControlSize.row * 2 + Keys.spacing;
 const keyShape = shapes.roundedRectangle({ cornerRadius: Radius.m, roundedCornerStyle: 'continuous' });
 

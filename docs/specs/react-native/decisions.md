@@ -41,6 +41,7 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | Deleting a reading | `DocumentStore.update` removes the one field and never makes a document, so an entry deleted on another device isn't brought back empty | As Flutter's `clearMeasurementFields` | — |
 | 26 Dec 2026 | Workout under way | `mobile/src/features/workout/model.ts` is one pure reducer over the session. The workout is kept on the device after each change, and a finished one until the server confirms it. A refused one is offered again when no other is under way. `expo-keep-awake` replaces `wakelock_plus` | A workout must survive a restart and a day offline | — |
 | 26 Dec 2026 | Workout editor | One sheet with its own stack (`mobile/src/features/workoutEditor/`), where the SwiftUI app put sheets over sheets. Each change is made at once in the workout being edited, and only its Save writes. `ExercisesStep` and `ExerciseSteps` are shared with a mesocycle's days | One Save, and one thing to discard | — |
+| 26 Dec 2026 | Editing a finished workout | A sheet over the workout (`mobile/src/features/history/EditWorkout.ios.tsx`), where the SwiftUI app edited in place. It runs the tracker's reducer on a copy, and saves only the exercises, notes and times | The app's tab bar would cover the keypad, and `@expo/ui` can't hide the Back button. The other editors are sheets too | — |
 
 What is not built yet is in [parity.md](parity.md). iPad's two columns and layouts for the
 accessibility text sizes are missing everywhere.

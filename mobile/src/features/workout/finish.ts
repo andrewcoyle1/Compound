@@ -45,6 +45,10 @@ function streakChange(streak: ReturnType<typeof streakSettings>, current: Privat
   return [{ path: paths.privateSettings(uid), stored: streak.lastTrainedAt ? stored : { ...stored, [privateUserSettings.keys.lastTrainedAt]: removed } }];
 }
 
+/** The streak once `sessions` are the user's workouts, when that changes it. */
+export const refreshedStreak = (sessions: readonly WorkoutSession[], given: Pick<Finishing, 'profile' | 'now' | 'firstWeekday' | 'privateSettings'>): Change[] =>
+  streakChange(streakSettings(sessions, given), given.privateSettings, given.profile.userId);
+
 /** The rest days that follow the workout are taken for the days after it. One logged today was trained through. */
 function restDayChanges(session: WorkoutSession, mesocycle: Mesocycle, { sessions, now, newId }: Finishing): Change[] {
   const rests = sessions.filter(({ isRestDay, deletedAt }) => isRestDay && !deletedAt);

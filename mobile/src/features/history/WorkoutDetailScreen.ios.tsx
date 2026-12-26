@@ -1,51 +1,123 @@
-import { Button, ContentUnavailableView, DisclosureGroup, HStack, Image, Label, List, Section, Spacer, Text, Toolbar, ToolbarItem } from '@expo/ui/swift-ui';
+import { BottomSheet, Button, ContentUnavailableView, DisclosureGroup, HStack, Image, Group, Label, List, Menu, Section, Spacer, Text, Toolbar, ToolbarItem } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, foregroundStyle, monospacedDigit, navigationBarTitleDisplayMode, navigationTitle, padding, scrollIndicators,
+  accessibilityElement, foregroundStyle, labelStyle, monospacedDigit, navigationBarTitleDisplayMode, navigationTitle, padding, presentationDetents, scrollIndicators, tint,
 } from '@expo/ui/swift-ui/modifiers';
+import { useEffect, useRef, useState } from 'react';
 
+import { confirmed } from '@/confirm';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
 import { sources } from '@/data/sources';
-import { Chip, ListRow, LoadingView, RowValue } from '@/design/components';
+import { Chip, ListRow, ListRowButton, LoadingView, RowValue } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { activeSeconds, personalRecords, recordText, sessionVolumeKg } from '@/features/workout/stats';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import type { WorkoutExercise, WorkoutSession, WorkoutSet } from '@/models/training';
+import { useNavigation } from '@/navigation';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 
 import { exerciseSummary, setKindName, setLabel, setValue } from './describe';
+import { EditWorkout } from './EditWorkout';
+import { DurationSheet, StartTimeSheet } from './TimingSheets';
+import { useSessionActions } from './useSessionActions';
+
+type Editing = 'workout' | 'start' | 'duration';
+
+type DetailProps = {
+  sessionId: string;
+  /** Opens its editor, or the picker of its duration, over it at once. */
+  editing?: Editing;
+  /** For one that opens over the app, as the summary of a workout just finished. */
+  onClose?: () => void;
+};
 
 /** One of the user's workouts: when, how long and how much, its records, and each exercise with its sets. */
-export function WorkoutDetailScreen({ sessionId, onClose }: { sessionId: string; /** For one that opens over the app, as the summary of a workout just finished. */ onClose?: () => void }) {
+export function WorkoutDetailScreen({ sessionId, editing: opensOn, onClose }: DetailProps) {
   const { uid } = useUserData();
+  const { pop } = useNavigation();
   const live = useLive(sources.sessions(uid));
+  const { saveTiming, remove } = useSessionActions();
   const sessions = valueOf(live) ?? [];
-  const session = sessions.find(({ id, deletedAt }) => id === sessionId && !deletedAt);
+  // Kept to show while the screen leaves.
+  const [deleted, setDeleted] = useState<WorkoutSession>();
+  const session = sessions.find(({ id, deletedAt }) => id === sessionId && !deletedAt) ?? deleted;
+
+  const [isPresented, setIsPresented] = useState(false);
+  // Outlives the sheet's closing, so it doesn't empty on its way out.
+  const [editing, setEditing] = useState<Editing>('workout');
+  const edit = (what: Editing) => {
+    setEditing(what);
+    setIsPresented(true);
+  };
+  const close = () => setIsPresented(false);
+  const opening = useRef(opensOn);
+  const isRead = session !== undefined;
+  useEffect(() => {
+    if (!isRead || !opening.current) return;
+    edit(opening.current);
+    opening.current = undefined;
+  }, [isRead]);
+
+  const askToDelete = async () => {
+    if (!session || !(await confirmed(t('sessionDeleteTitle'), t('sessionDeleteMessage'), t('editorDelete')))) return;
+    setDeleted(session);
+    if (await remove(session)) (onClose ?? pop)();
+    else setDeleted(undefined);
+  };
+  const retime = async (changed: WorkoutSession) => {
+    if (await saveTiming(changed)) close();
+  };
+
   return (
-    <Toolbar modifiers={[navigationTitle(session?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
+    <BottomSheet
+      isPresented={isPresented}
+      onIsPresentedChange={setIsPresented}
+      anchor={
+        <Toolbar modifiers={[navigationTitle(session?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
+          {session ? (
+            <Detail session={session} history={sessions} onEdit={edit} />
+          ) : live.status === 'failed' ? (
+            <LoadFailure title={t('workoutSessionLoadFailure')} />
+          ) : live.status === 'loading' ? (
+            <LoadingView />
+          ) : (
+            <ContentUnavailableView title={t('workoutSessionNotFound')} systemImage={Symbol.workout} />
+          )}
+          <Toolbar.Content>
+            {onClose ? (
+              <ToolbarItem placement="cancellationAction">
+                <Button role="close" onPress={onClose} />
+              </ToolbarItem>
+            ) : null}
+            {session ? (
+              <ToolbarItem placement="topBarTrailing">
+                <Menu label={t('programMore')} systemImage={Symbol.more} modifiers={[labelStyle('iconOnly')]}>
+                  <Button label={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={() => edit('workout')} />
+                  <Button label={t('editorDelete')} systemImage={Symbol.delete} role="destructive" onPress={() => void askToDelete()} />
+                </Menu>
+              </ToolbarItem>
+            ) : null}
+          </Toolbar.Content>
+        </Toolbar>
+      }>
       {session ? (
-        <Detail session={session} history={sessions} />
-      ) : live.status === 'failed' ? (
-        <LoadFailure title={t('workoutSessionLoadFailure')} />
-      ) : live.status === 'loading' ? (
-        <LoadingView />
-      ) : (
-        <ContentUnavailableView title={t('workoutSessionNotFound')} systemImage={Symbol.workout} />
-      )}
-      {onClose ? (
-        <Toolbar.Content>
-          <ToolbarItem placement="cancellationAction">
-            <Button role="close" onPress={onClose} />
-          </ToolbarItem>
-        </Toolbar.Content>
+        <Group modifiers={[presentationDetents([editing === 'duration' ? 'medium' : 'large']), tint(Colors.accent)]}>
+          {editing === 'workout' ? (
+            <EditWorkout session={session} onClose={close} />
+          ) : editing === 'start' ? (
+            <StartTimeSheet session={session} onSave={(changed) => void retime(changed)} onClose={close} />
+          ) : (
+            <DurationSheet session={session} onSave={(changed) => void retime(changed)} onClose={close} />
+          )}
+        </Group>
       ) : null}
-    </Toolbar>
+    </BottomSheet>
   );
 }
 
-function Detail({ session, history }: { session: WorkoutSession; history: readonly WorkoutSession[] }) {
+function Detail({ session, history, onEdit }: { session: WorkoutSession; history: readonly WorkoutSession[]; onEdit: (what: Editing) => void }) {
   const { profile } = useUserData();
   const distanceUnit = profile.submittedDistanceUnitPreference ?? 'kilometers';
   const volume = sessionVolumeKg(session);
@@ -65,8 +137,11 @@ function Detail({ session, history }: { session: WorkoutSession; history: readon
             </HStack>
           }
         />
-        <ListRow title={t('workoutStartTime')} subtitle={format.longDateTime(session.dateCreated)} systemImage={Symbol.calendar} />
-        {seconds === undefined ? null : <ListRow title={t('statDuration')} subtitle={format.duration(seconds)} systemImage={Symbol.duration} />}
+        <ListRowButton title={t('workoutStartTime')} subtitle={format.longDateTime(session.dateCreated)} systemImage={Symbol.calendar} onPress={() => onEdit('start')} />
+        {seconds === undefined ? null : (
+          <ListRowButton title={t('statDuration')} subtitle={format.duration(seconds)} systemImage={Symbol.duration} onPress={() => onEdit('duration')} />
+        )}
+        <ListRowButton title={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={() => onEdit('workout')} />
         {notes ? <Label title={notes} systemImage={Symbol.note} modifiers={[Type.rowTitle]} /> : null}
       </Section>
       {records.length > 0 ? (

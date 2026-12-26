@@ -9,7 +9,9 @@ import { Colors, Ink, Type } from '@/design/tokens';
 import { SheetLock } from '@/design/views';
 import { ExerciseList } from '@/features/library/ExercisesScreen';
 import { t } from '@/l10n';
-import type { Exercise } from '@/models/training';
+import type { Exercise, WorkoutExercise } from '@/models/training';
+
+import { usePinnedNotes } from './usePinnedNotes';
 
 export type NoteField = { label: string; initial: string; footer?: string; /** What was written last time, over the field. */ lastTime?: string };
 
@@ -41,6 +43,30 @@ export function NotesSheet({ title, saveLabel, fields, onSave, onClose }: NotesS
         </Toolbar>
       </NavigationStack>
     </SheetLock>
+  );
+}
+
+type ExerciseNotesProps = { exercise: WorkoutExercise; /** What was noted in the workout before. */ lastTime?: string; onSave: (text: string) => void; onClose: () => void };
+
+/** An exercise's note for this workout, and the one kept for it wherever it is done, which is saved at once. */
+export function ExerciseNotesSheet({ exercise: { templateId, name, notes }, lastTime, onSave, onClose }: ExerciseNotesProps) {
+  const { pinnedNotes, pin } = usePinnedNotes();
+  const pinned = pinnedNotes[templateId] ?? '';
+  return (
+    <NotesSheet
+      title={name}
+      saveLabel={t('trackerSave')}
+      fields={[
+        { label: t('trackerSessionNote'), initial: notes ?? '', footer: t('trackerSessionNoteFooter'), lastTime },
+        { label: t('trackerExerciseNote'), initial: pinned, footer: t('trackerExerciseNoteFooter') },
+      ]}
+      onClose={onClose}
+      onSave={([text = '', always = '']) => {
+        onSave(text);
+        if (always.trim() !== pinned.trim()) pin(templateId, always.trim());
+        onClose();
+      }}
+    />
   );
 }
 

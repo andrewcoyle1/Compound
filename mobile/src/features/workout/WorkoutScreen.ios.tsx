@@ -11,29 +11,27 @@ import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
-import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
-import { paths, sources } from '@/data/sources';
-import { removed, reportError } from '@/data/store';
 import { Symbol } from '@/design/symbols';
 import { Colors, Type } from '@/design/tokens';
 import { WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
 import { t } from '@/l10n';
-import { type WorkoutExercise, exerciseSettings } from '@/models/training';
+import type { WorkoutExercise } from '@/models/training';
 import { Tab } from '@/screens';
 
 import { ExerciseCard } from './ExerciseCard';
 import { ExerciseStrip } from './ExerciseStrip';
 import { Foot } from './Foot';
 import { type Tracker, clockStart, hasLoggedSet, insightKey } from './model';
-import { SetKeypad } from './SetKeypad';
+import { SetKeypad, keypadRoom } from './SetKeypad';
 import { workoutDate } from './text';
 import { useFinishWorkout } from './useFinishWorkout';
 import { useStillTraining } from './useStillTraining';
 import { type Work, useInsights, useWorkout } from './useWorkout';
-import { ExercisePicker, NotesSheet } from './WorkoutSheets';
+import { usePinnedNotes } from './usePinnedNotes';
+import { ExerciseNotesSheet, ExercisePicker, NotesSheet } from './WorkoutSheets';
 
-/** Room at the end of the list, so its last row scrolls clear of the button or the keypad. */
-const footRoom = { button: 160, keypad: 360 } as const;
+/** Room at the end of the list for its last row to scroll clear of the button. */
+const buttonRoom = 160;
 const iconOnly = labelStyle('iconOnly');
 
 /** The workout under way, then what it came to once it is finished. */
@@ -99,10 +97,8 @@ type ActiveProps = { work: Work; onFinish: () => Promise<void>; onDiscard: () =>
 function Active({ work, onFinish, onDiscard }: ActiveProps) {
   const { tracker, surroundings, dispatch } = work;
   const { session, keypad } = tracker;
-  const { uid, store } = useUserData();
   const insights = useInsights(session, surroundings);
-  const kept = valueOf(useLive(sources.exerciseSettings(uid))) ?? [];
-  const pinnedNotes = Object.fromEntries(kept.map(({ id, note }) => [id, note]));
+  const { pinnedNotes } = usePinnedNotes();
 
   const [isPresented, setIsPresented] = useState(false);
   // Outlives the sheet's closing, so it doesn't empty on its way out.
@@ -126,16 +122,6 @@ function Active({ work, onFinish, onDiscard }: ActiveProps) {
       { text: t('trackerSaveAnyway'), onPress: () => present({ of: 'finish' }) },
       { text: t('trackerCancel'), style: 'cancel' },
     ]);
-  };
-
-  /** The note the user keeps for an exercise, wherever they do it. */
-  const pinNote = (exerciseId: string, note: string) => {
-    const { keys } = exerciseSettings;
-    const stored = { ...exerciseSettings.encode({ id: exerciseId, authorId: uid, note: note || undefined, restDurationOverride: undefined }), ...(note ? {} : { [keys.note]: removed }) };
-    store.merge(`${paths.exerciseSettings(uid)}/${exerciseId}`, stored).catch((error: unknown) => {
-      reportError('Could not save a note', error);
-      Alert.alert(t('trackerNoteSaveFailed'));
-    });
   };
 
   const sheetContent = (): ReactElement | null => {
@@ -162,25 +148,13 @@ function Active({ work, onFinish, onDiscard }: ActiveProps) {
           />
         );
       case 'notes': {
-        const { id: exerciseId, templateId, name, notes } = sheet.exercise;
-        const pinned = pinnedNotes[templateId] ?? '';
+        const { exercise } = sheet;
         return (
-          <NotesSheet
-            title={name}
-            saveLabel={t('trackerSave')}
-            fields={[
-              {
-                label: t('trackerSessionNote'), initial: notes ?? '', footer: t('trackerSessionNoteFooter'),
-                lastTime: insights.last[insightKey(sheet.exercise, session)]?.notes?.trim(),
-              },
-              { label: t('trackerExerciseNote'), initial: pinned, footer: t('trackerExerciseNoteFooter') },
-            ]}
+          <ExerciseNotesSheet
+            exercise={exercise}
+            lastTime={insights.last[insightKey(exercise, session)]?.notes?.trim()}
+            onSave={(text) => dispatch({ type: 'exerciseNotes', exerciseId: exercise.id, text })}
             onClose={close}
-            onSave={([text = '', always = '']) => {
-              dispatch({ type: 'exerciseNotes', exerciseId, text });
-              if (always.trim() !== pinned.trim()) pinNote(templateId, always.trim());
-              close();
-            }}
           />
         );
       }
@@ -241,7 +215,7 @@ function Active({ work, onFinish, onDiscard }: ActiveProps) {
                       onSwap={(exercise) => present({ of: 'swap', exercise })}
                     />
                     <Section>
-                      <Spacer modifiers={[frame({ height: keypad ? footRoom.keypad : footRoom.button }), listRowBackground('clear'), listRowSeparator('hidden')]} />
+                      <Spacer modifiers={[frame({ height: keypad ? keypadRoom : buttonRoom }), listRowBackground('clear'), listRowSeparator('hidden')]} />
                     </Section>
                   </List>
                 </VStack>

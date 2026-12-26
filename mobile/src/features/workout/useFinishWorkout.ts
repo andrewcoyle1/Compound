@@ -21,6 +21,8 @@ import { type Surroundings, type Tracker, finished } from './model';
 export async function settleFinished(uid: string, tracker: Tracker, store: DocumentStore): Promise<void> {
   const isThere = await store.settled(sessionPath(tracker.session));
   if (!isThere) {
+    // The user deleted it meanwhile.
+    if (!keptWorkout.finished(uid).some(({ session }) => session.id === tracker.session.id)) return;
     if (activeWorkout.read(uid)) return;
     activeWorkout.set(uid, { ...tracker, wasRefused: true });
     Alert.alert(t('trackerSaveFailedTitle'), t('saveFailed'));

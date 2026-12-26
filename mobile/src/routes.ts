@@ -32,7 +32,7 @@ export type Route =
   | { screen: 'profile' }
   | { screen: 'settings'; page?: SettingsPageId }
   | { screen: 'workoutHistory' }
-  | { screen: 'workoutDetail'; sessionId: string };
+  | { screen: 'workoutDetail'; sessionId: string; editing?: 'workout' | 'start' | 'duration' };
 
 /** A half-height sheet any screen can open over its tab. */
 export type Sheet = { sheet: 'logWeight' } | { sheet: 'logMeasurement'; site: Site } | { sheet: 'timelineActions'; day: string };

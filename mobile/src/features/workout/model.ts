@@ -16,7 +16,7 @@ import type { Exercise, SetTarget, WorkoutExercise, WorkoutSession, WorkoutSet, 
 import { lastTimes, suggestionsFor } from './history';
 import { type EntryUnits, type Keypad, type SetField, type Typed, backspaced, fieldsOf, opened, showing, signed, stepped, typed } from './keypad';
 import { type UnitPreference, exerciseStep, isAssisted, machineBaseKg, roundingFor, weightUnitFor, withMachineBase } from './load';
-import { addedExercise, swapped, withAnotherSet } from './plan';
+import { addedExercise, swapped, swappedInPlace, withAnotherSet } from './plan';
 import { activeVariation, occurrenceOf, rulesExercise, rulesSession, rulesSet, rulesSettings, rulesTarget, storedSets } from './rules';
 
 type Filled = Pick<WorkoutSet, 'weightKg' | 'reps'>;
@@ -76,6 +76,11 @@ export type Action =
   | { type: 'workoutNotes'; text: string }
   | { type: 'addExercises'; exercises: readonly Exercise[] }
   | { type: 'swap'; exerciseId: string; replacement: Exercise }
+  /** Corrects which exercise was done: its sets move to `replacement`, or without `keepsLogged` start over. */
+  | { type: 'swapInPlace'; exerciseId: string; replacement: Exercise; keepsLogged: boolean }
+  | { type: 'setTargets'; exerciseId: string; targets: SetTarget[] }
+  | { type: 'pair'; exerciseId: string; partnerId: string }
+  | { type: 'leaveSuperset'; exerciseId: string }
   | { type: 'chooseVariation'; exerciseId: string; variationId: string }
   /** `converts`: the open sets too, onto weights the equipment makes in `unit`. Else only what is shown changes. */
   | { type: 'weightUnit'; exerciseId: string; unit: rules.WeightUnit; converts: boolean }
@@ -358,15 +363,18 @@ const renumbered = (exercises: readonly WorkoutExercise[]) => exercises.map((exe
 const blockOf = ({ exercises }: Pick<WorkoutSession, 'exercises'>, { id, supersetGroupId }: WorkoutExercise) =>
   exercises.filter((other) => other.id === id || (supersetGroupId !== undefined && other.supersetGroupId === supersetGroupId));
 
+/** Splits up a superset with one exercise left in it. */
+function withoutLone(exercises: readonly WorkoutExercise[], group: string | undefined) {
+  if (group === undefined || exercises.filter(({ supersetGroupId }) => supersetGroupId === group).length !== 1) return exercises;
+  return exercises.map((one) => (one.supersetGroupId === group ? { ...one, supersetGroupId: undefined } : one));
+}
+
 function withoutExercise(tracker: Tracker, exerciseId: string, at: At): Tracker {
   const { exercises } = tracker.session;
   const index = exercises.findIndex(({ id }) => id === exerciseId);
-  const group = exercises[index]?.supersetGroupId;
   if (index < 0) return tracker;
   const left = exercises.filter(({ id }) => id !== exerciseId);
-  // A partner left alone is no superset.
-  const isAlone = group !== undefined && left.filter(({ supersetGroupId }) => supersetGroupId === group).length === 1;
-  const next = withExercises(tracker, renumbered(left.map((one) => (isAlone && one.supersetGroupId === group ? { ...one, supersetGroupId: undefined } : one))), at);
+  const next = withExercises(tracker, renumbered(withoutLone(left, exercises[index]!.supersetGroupId)), at);
   const isOpen = currentExercise(tracker)?.id === exerciseId;
   return { ...next, keypad: undefined, cardId: isOpen ? (firstOpen(left.slice(index)) ?? firstOpen(left))?.id : tracker.cardId };
 }
@@ -529,6 +537,29 @@ export function reduce(tracker: Tracker, action: Action, surroundings: Surroundi
       const fresh = swapped(old, action.replacement, { gym, units: unitsFor(action.replacement.id) }, { uid, ...at });
       const next = withExercises(tracker, renumbered(session.exercises.flatMap((exercise) => (exercise === old ? fresh : [exercise]))), at);
       return { ...next, keypad: undefined, pendingEdit: undefined, cardId: fresh.at(-1)!.id };
+    }
+
+    case 'swapInPlace': {
+      const { uid, gym, unitsFor } = surroundings;
+      const { replacement, keepsLogged } = action;
+      return changeExercise(action.exerciseId, (old) => swappedInPlace(old, replacement, { gym, units: unitsFor(replacement.id), keepsLogged }, { uid, ...at }));
+    }
+
+    case 'setTargets':
+      return changeExercise(action.exerciseId, (exercise) => ({ ...exercise, setTargets: action.targets }));
+
+    case 'pair': {
+      const exercise = findExercise(session, action.exerciseId);
+      const partner = findExercise(session, action.partnerId);
+      if (!exercise || !partner || exercise === partner || exercise.supersetGroupId !== undefined) return tracker;
+      const supersetGroupId = partner.supersetGroupId ?? at.newId();
+      return withExercises(tracker, session.exercises.map((one) => (one === exercise || one === partner ? { ...one, supersetGroupId } : one)), at);
+    }
+
+    case 'leaveSuperset': {
+      const group = findExercise(session, action.exerciseId)?.supersetGroupId;
+      if (group === undefined) return tracker;
+      return withExercises(tracker, withoutLone(session.exercises.map((one) => (one.id === action.exerciseId ? { ...one, supersetGroupId: undefined } : one)), group), at);
     }
 
     case 'chooseVariation':

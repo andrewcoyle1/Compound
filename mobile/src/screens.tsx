@@ -75,7 +75,7 @@ function render(route: Route): ReactNode {
     case 'workoutHistory':
       return <WorkoutHistoryScreen />;
     case 'workoutDetail':
-      return <WorkoutDetailScreen sessionId={route.sessionId} />;
+      return <WorkoutDetailScreen sessionId={route.sessionId} editing={route.editing} />;
   }
 }
 

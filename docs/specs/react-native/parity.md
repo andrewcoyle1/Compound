@@ -31,6 +31,13 @@ Flutter app keeps its behavior.
 | Workout detail | A bodyweight set read "0 kg × 12 reps", and a timed exercise "3 sets · 0 kg volume" | "12 reps" and "3 sets" |
 | Today | People the user had blocked took up places among the 30 followed live | They are left out first (`followedIds`) |
 | Exercise | A first-ever session was marked as a new record | A record needs something before it to beat |
+| Edit a finished workout | A set logged while editing was stamped with today | It is stamped when the workout ended (`momentOf`) |
+| Edit a finished workout | Logging a set could change the weights of the sets after it | Nothing but what is touched changes (`whileEditing`) |
+| Edit a finished workout | The Last column was always empty | It shows the workout before, and a tap fills the set from it |
+| Edit a finished workout | Changing the start time or duration also saved every other change made so far | They are changed outside the editor, so only its Save saves its changes |
+| Edit a finished workout | Superset opened a dialog of names | A menu under the chip lists them |
+| Workout start time | It could be set so late that the workout ended in the future | The latest offered ends now (`latestStart`) |
+| Workout duration | One left running past 12 hours opened at 12, and Save cut it short | The wheel goes as high as it took |
 | Exercise | The history was a dead end | Each row opens its workout |
 | Exercise | The top set chart showed 0 kg for a session with no load | That session is left out |
 | Nutrition | Left open overnight, it stayed on the day before | It moves on with the clock, as Today does |
@@ -118,7 +125,7 @@ Flutter app keeps its behavior.
 | Training | MesocycleDisclosureGroup | partial | in `MesocyclesScreen.ios.tsx`. Not yet: sharing |
 | Training | PrebuiltMesocycleDetail | done | `features/programs/PrebuiltMesocycleScreen.ios.tsx` |
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
-| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, read only. Not yet: editing, deleting, sharing, Ask Coach, Strava, and other people's workouts |
+| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, with `EditWorkout.ios.tsx` and `TimingSheets.ios.tsx`. Not yet: equipment and Exercise Settings while editing, sharing, Ask Coach, Strava, and other people's workouts |
 | Training | WeeklyTargets | done | `features/workoutEditor/WeeksStep.ios.tsx` |
 | Training | WorkoutTemplateDetail | partial | `features/library/WorkoutPlanScreen.ios.tsx`. Not yet: sharing |
 | Training | Workouts | done | `features/library/WorkoutsScreen.ios.tsx` |

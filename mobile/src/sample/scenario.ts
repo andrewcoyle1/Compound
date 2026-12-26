@@ -16,7 +16,7 @@ import { meals } from './documents';
 import { sampleWorkout } from './workout';
 
 const scenarios = [
-  'today', 'workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'training',
+  'today', 'workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles',
   'exercises', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
@@ -40,6 +40,12 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'workoutHistory' };
     case 'workoutDetail':
       return { screen: 'workoutDetail', sessionId: 'sample-session-1' };
+    case 'correctWorkout':
+      return { screen: 'workoutDetail', sessionId: 'sample-session-1', editing: 'workout' };
+    case 'startTime':
+      return { screen: 'workoutDetail', sessionId: 'sample-session-1', editing: 'start' };
+    case 'workoutLength':
+      return { screen: 'workoutDetail', sessionId: 'sample-session-1', editing: 'duration' };
     case 'workouts':
     case 'mesocycles':
     case 'macrocycles':

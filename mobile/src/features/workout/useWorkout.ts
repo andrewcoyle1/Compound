@@ -43,30 +43,26 @@ export function useSurroundings(gymProfileId: string | undefined): Surroundings 
   );
 }
 
-export type Work = Omit<ReturnType<typeof useWorkout>, 'tracker'> & { tracker: Tracker };
+export type Work = ReturnType<typeof useTracking> & { tracker: Tracker };
 
-/** The workout under way, and what can be done to it. */
-export function useWorkout() {
-  const { uid } = useUserData();
-  const tracker = useTracker();
-  const surroundings = useSurroundings(tracker?.session.gymProfileId);
-  const latest = useRef(surroundings);
-  latest.current = surroundings;
+/** What can be done to a workout kept by `keep`. A change that must outlive the app being closed the moment after is urgent. */
+export function useTracking(surroundings: Surroundings, keep: { read: () => Tracker | undefined; write: (tracker: Tracker, isUrgent: boolean) => void; now: () => Date }) {
+  const latest = useRef({ surroundings, keep });
+  latest.current = { surroundings, keep };
 
-  const dispatch = useCallback(
-    (action: Action) => {
-      const current = activeWorkout.read(uid);
-      if (!current) return;
-      const next = reduce(current, action, latest.current, { now: new Date(), newId });
-      if (next !== current) activeWorkout.set(uid, next, urgent.has(action.type));
-    },
-    [uid],
-  );
+  const dispatch = useCallback((action: Action) => {
+    const { surroundings, keep } = latest.current;
+    const current = keep.read();
+    if (!current) return;
+    const next = reduce(current, action, surroundings, { now: keep.now(), newId });
+    if (next !== current) keep.write(next, urgent.has(action.type));
+  }, []);
   /** Logs a set, or says what it is missing. */
   const log = useCallback(
     (setId: string) => {
-      const current = activeWorkout.read(uid);
-      const problem = current && problemWith(current, setId, latest.current);
+      const { surroundings, keep } = latest.current;
+      const current = keep.read();
+      const problem = current && problemWith(current, setId, surroundings);
       if (problem) {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         return Alert.alert(t('trackerLogRefusedTitle'), problemText(problem));
@@ -76,14 +72,27 @@ export function useWorkout() {
       const { exercise, set } = found;
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       dispatch({ type: 'log', setId });
-      const { units } = loadingOf(exercise, latest.current);
+      const { units } = loadingOf(exercise, surroundings);
       AccessibilityInfo.announceForAccessibility(
         t('trackerSetLogged', { number: badge(set, exercise), figures: figures(set, exercise.trackingMode, units) ?? '' }),
       );
     },
-    [uid, dispatch],
+    [dispatch],
   );
-  return { tracker, surroundings, dispatch, log };
+  return { surroundings, dispatch, log };
+}
+
+/** The workout under way, and what can be done to it. */
+export function useWorkout() {
+  const { uid } = useUserData();
+  const tracker = useTracker();
+  const surroundings = useSurroundings(tracker?.session.gymProfileId);
+  const tracking = useTracking(surroundings, {
+    read: () => activeWorkout.read(uid),
+    write: (next, isUrgent) => activeWorkout.set(uid, next, isUrgent),
+    now: () => new Date(),
+  });
+  return { tracker, ...tracking };
 }
 
 const noSessions: readonly WorkoutSession[] = [];

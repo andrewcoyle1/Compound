@@ -1,9 +1,9 @@
 # Compound in React Native
 
-The app that will replace the Flutter one in `app/`. So far it has two **trial screens for judging
-the look**, Today and the active workout, on made-up data. Under them are the foundations: strings,
-the Firestore models, the document store and sign-in. Nothing you log is saved yet. The plan and the
-decisions behind it are in `docs/specs/react-native/`.
+The app that will replace the Flutter one in `app/`. The reading screens are in place, and it logs
+workouts, meals, weights and measurements. What each screen still lacks is in
+`docs/specs/react-native/parity.md`; the plan and the decisions are beside it. Without a Firebase
+config it runs on a made-up account, and what you log there is not saved to a server.
 
 It installs as **Compound RN** (`com.andrewcoyle.compound.rn.dev`), beside the other builds.
 

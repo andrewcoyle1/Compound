@@ -313,5 +313,6 @@ export type WorkoutTemplateExercise = Value<typeof workoutTemplateExercise>;
 export type WorkoutTemplate = Value<typeof workoutTemplate>;
 export type Mesocycle = Value<typeof mesocycle>;
 export type Macrocycle = Value<typeof macrocycle>;
+export type ExerciseSettings = Value<typeof exerciseSettings>;
 export type WorkoutSettings = Value<typeof workoutSettings>;
 export type StravaImportedActivity = Value<typeof stravaImportedActivity>;

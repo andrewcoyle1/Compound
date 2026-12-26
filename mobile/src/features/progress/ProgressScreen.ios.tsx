@@ -8,6 +8,7 @@ import { addDays, dayKeyOf, firstWeekday } from '@/day';
 import { ListRowButton, LoadingView } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Type } from '@/design/tokens';
+import { ProfileButton } from '@/features/social/ProfileButton';
 import { t } from '@/l10n';
 import { useNavigation } from '@/navigation';
 import { notBuilt } from '@/notBuilt';
@@ -26,9 +27,7 @@ export function ProgressScreen() {
     <Toolbar modifiers={[navigationTitle(t('tabProgress'))]}>
       <Overview />
       <Toolbar.Content>
-        <ToolbarItem placement="topBarTrailing">
-          <Button label={t('profileTitle')} systemImage={Symbol.profile} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
-        </ToolbarItem>
+        <ProfileButton />
         <ToolbarItem placement="topBarTrailing">
           <Menu label={t('progressLogBodyMetrics')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
             <Button label={t('logWeightTitle')} systemImage={Symbol.scaleWeight} onPress={notBuilt} />
@@ -76,7 +75,7 @@ function Overview() {
             <ListRowButton key={id} title={t(title)} systemImage={symbol} onPress={() => push({ screen: 'progressSection', section: id })} />
           ))}
         <ListRowButton title={t('weeklyReviewTitle')} systemImage={Symbol.weeklyReview} onPress={() => push({ screen: 'weeklyReview', week: lastWeek })} />
-        <ListRowButton title={t('progressCustomizeAnalytics')} systemImage={Symbol.filter} onPress={notBuilt} />
+        <ListRowButton title={t('progressCustomizeAnalytics')} systemImage={Symbol.filter} onPress={() => push({ screen: 'settings', page: 'analytics' })} />
       </Section>
     </List>
   );

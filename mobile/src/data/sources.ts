@@ -3,7 +3,7 @@ import {
   type MealLog, checkInRecord, dietPlan, food, foodLogSettings, healthKitMealId, loggingBreak, mealLog, nutritionDayAnnotation, nutritionStrategySettings,
   recipeTemplate,
 } from '@/models/nutrition';
-import { type WorkoutSession, exercise, macrocycle, mesocycle, workoutSession } from '@/models/training';
+import { type WorkoutSession, exercise, exerciseSettings, macrocycle, mesocycle, stravaImportedActivity, workoutSession, workoutSettings } from '@/models/training';
 import { type User, analyticsSettings, bodyMeasurement, steps, user, weightGoal } from '@/models/user';
 
 import { documentSource, nothing, querySource } from './live';
@@ -28,6 +28,8 @@ export const paths = {
   goal: (uid: string, goalId?: string) => `users/${uid}/goals/${goalId || uid}`,
   analyticsSettings: (uid: string) => `users/${uid}/analytics_settings/analytics_settings`,
   foodLogSettings: (uid: string) => `users/${uid}/food_log_settings/food_log_settings`,
+  workoutSettings: (uid: string) => `users/${uid}/workout_settings/workout_settings`,
+  exerciseSettings: (uid: string) => `users/${uid}/exercise_settings`,
   strategySettings: (uid: string) => `users/${uid}/nutrition_strategy_settings/nutrition_strategy_settings`,
   checkInRecord: (uid: string) => `users/${uid}/check_in_record/check_in_record`,
   loggingBreak: (uid: string) => `users/${uid}/logging_break/logging_break`,
@@ -67,9 +69,19 @@ export const sources = {
   goal: (uid: string, goalId?: string) => documentSource(paths.goal(uid, goalId), weightGoal),
   analyticsSettings: (uid: string) => documentSource(paths.analyticsSettings(uid), analyticsSettings),
   foodLogSettings: (uid: string) => documentSource(paths.foodLogSettings(uid), foodLogSettings),
+  workoutSettings: (uid: string) => documentSource(paths.workoutSettings(uid), workoutSettings),
+  /** The note and rest the user keeps for an exercise, under the exercise's id. */
+  exerciseSettings: (uid: string) => querySource({ collection: paths.exerciseSettings(uid) }, exerciseSettings),
   strategySettings: (uid: string) => documentSource(paths.strategySettings(uid), nutritionStrategySettings),
   checkInRecord: (uid: string) => documentSource(paths.checkInRecord(uid), checkInRecord),
   loggingBreak: (uid: string) => documentSource(paths.loggingBreak(uid), loggingBreak),
+  /** Imported by the backend, and only ever shown to the user themselves. */
+  stravaActivities: (uid: string) => querySource({ collection: `users/${uid}/strava_activities` }, stravaImportedActivity),
+  /** Without anyone the user has blocked. */
+  followers: ({ userId, blockedUserIds = [] }: User) =>
+    querySource({ collection: 'users', where: [[user.keys.followingIds, 'array-contains', userId]], limit: 200 }, user, (people) =>
+      people.filter((person) => !blockedUserIds.includes(person.userId)),
+    ),
   /** The people the user follows. */
   following: (profile: User) => {
     const ids = followedIds(profile);

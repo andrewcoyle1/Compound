@@ -1,0 +1,183 @@
+import { Button, Section, Text } from '@expo/ui/swift-ui';
+import { disabled, foregroundStyle, lineLimit, textSelection } from '@expo/ui/swift-ui/modifiers';
+import { useState } from 'react';
+import { Alert, Linking } from 'react-native';
+
+import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { sources } from '@/data/sources';
+import { reportError } from '@/data/store';
+import { ListRow, ListRowButton, RowValue, type SymbolName } from '@/design/components';
+import { Symbol } from '@/design/symbols';
+import { Ink, Type } from '@/design/tokens';
+import { useSession } from '@/features/auth/SessionProvider';
+import { objectiveName } from '@/features/progress/goal';
+import { placeholder } from '@/format';
+import { type MessageKey, t } from '@/l10n';
+import { useNavigation } from '@/navigation';
+import { notBuilt } from '@/notBuilt';
+
+import { AboutPage, LegalPage, MethodsPage } from './InformationPages';
+import { ExpenditurePage, FoodLogPage, FoodLogTogglesPage, MeasurementsPage, StrategyPage } from './NutritionPages';
+import { SettingsPage } from './SettingsPage';
+import { AnalyticsPage, UnitsPage } from './GeneralPages';
+import { ExerciseTimerPage, RestTimerPage, SmartProgressionPage, TimerDurationPage, WorkoutPage } from './WorkoutPages';
+import type { SettingsPageId } from './pages';
+
+const supportEmail = 'andrewcoyle.1@outlook.com';
+
+/** Settings, or one of the screens under it. */
+export function SettingsScreen({ page }: { page?: SettingsPageId }) {
+  switch (page) {
+    case undefined:
+      return <Settings />;
+    case 'units':
+      return <UnitsPage />;
+    case 'analytics':
+      return <AnalyticsPage />;
+    case 'about':
+      return <AboutPage />;
+    case 'legal':
+      return <LegalPage />;
+    case 'methods':
+      return <MethodsPage />;
+    case 'foodLog':
+      return <FoodLogPage />;
+    case 'timelineTiles':
+    case 'loggerTiles':
+    case 'loggerBanner':
+      return <FoodLogTogglesPage page={page} />;
+    case 'measurements':
+      return <MeasurementsPage />;
+    case 'expenditure':
+      return <ExpenditurePage />;
+    case 'strategy':
+      return <StrategyPage />;
+    case 'workout':
+      return <WorkoutPage />;
+    case 'restTimer':
+      return <RestTimerPage />;
+    case 'timerDuration':
+      return <TimerDurationPage />;
+    case 'exerciseTimer':
+      return <ExerciseTimerPage />;
+    case 'smartProgression':
+      return <SmartProgressionPage />;
+  }
+}
+
+/** A row, and the screen it opens; one without a page isn't ported yet. */
+type Row = { title: MessageKey; symbol: SymbolName; page?: SettingsPageId };
+
+const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
+  {
+    header: 'settingsGeneralHeader',
+    rows: [
+      { title: 'settingsSubscription', symbol: Symbol.subscription },
+      { title: 'settingsNotificationSettings', symbol: Symbol.notifications },
+      { title: 'settingsIntegrations', symbol: Symbol.integrations },
+      { title: 'settingsCoachHeader', symbol: Symbol.coach },
+      { title: 'settingsUnits', symbol: Symbol.units, page: 'units' },
+      { title: 'settingsAnalytics', symbol: Symbol.analytics, page: 'analytics' },
+      { title: 'settingsSiri', symbol: Symbol.siri },
+    ],
+  },
+  {
+    header: 'settingsNutritionHeader',
+    rows: [
+      { title: 'weightGoalTitle', symbol: Symbol.goal },
+      { title: 'settingsFoodLog', symbol: Symbol.food, page: 'foodLog' },
+      { title: 'settingsExpenditure', symbol: Symbol.expenditure, page: 'expenditure' },
+      { title: 'settingsStrategy', symbol: Symbol.strategy, page: 'strategy' },
+      { title: 'settingsNutritionPlan', symbol: Symbol.meal },
+    ],
+  },
+  {
+    header: 'settingsTrainingHeader',
+    rows: [
+      { title: 'gymProfilesTitle', symbol: Symbol.gym },
+      { title: 'settingsWorkoutSettings', symbol: Symbol.workout, page: 'workout' },
+    ],
+  },
+];
+
+function Settings() {
+  const { push } = useNavigation();
+  const { uid, profile } = useUserData();
+  const goal = valueOf(useLive(sources.goal(uid, profile.submittedCurrentGoalId)));
+  const open = (page?: SettingsPageId) => (page ? push({ screen: 'settings', page }) : notBuilt());
+  return (
+    <SettingsPage title={t('settingsTitle')}>
+      {sections.map(({ header, rows }) => (
+        <Section key={header} title={t(header)}>
+          {rows.map(({ title, symbol, page }) => (
+            <ListRowButton
+              key={title}
+              title={t(title)}
+              systemImage={symbol}
+              detail={title === 'weightGoalTitle' ? t(goal ? objectiveName[goal.objective] : 'profileNotSet') : undefined}
+              onPress={() => open(page)}
+            />
+          ))}
+        </Section>
+      ))}
+      <Section title={t('settingsCommunityHeader')}>
+        <ListRowButton title={t('inviteCardTitle')} systemImage={Symbol.invite} onPress={notBuilt} />
+        <ListRowButton title={t('settingsSupport')} systemImage={Symbol.help} onPress={writeToSupport} />
+        <ListRowButton title={t('settingsRate')} systemImage={Symbol.rate} onPress={notBuilt} />
+      </Section>
+      <Section title={t('settingsOtherHeader')}>
+        <ListRowButton title={t('settingsLegal')} systemImage={Symbol.legal} onPress={() => open('legal')} />
+        <ListRowButton title={t('settingsMethodsAndSources')} systemImage={Symbol.knowledgeBase} onPress={() => open('methods')} />
+        <ListRowButton title={t('settingsAbout')} systemImage={Symbol.info} onPress={() => open('about')} />
+      </Section>
+      <Security />
+    </SettingsPage>
+  );
+}
+
+/** Starts an email, or gives the address on a phone with no mail app. */
+const writeToSupport = () =>
+  Linking.openURL(`mailto:${supportEmail}`).catch(() => Alert.alert(t('settingsSupport'), t('settingsSupportMessage', { email: supportEmail })));
+
+function Security() {
+  const { session, auth } = useSession();
+  const { profile } = useUserData();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  if (session.status !== 'ready') return null;
+  const { isAnonymous, providers, email } = session.user;
+  const provider = providers[0];
+  const method = isAnonymous
+    ? t('settingsSignInNotSaved')
+    : provider
+      ? t(provider === 'apple' ? 'settingsSignInApple' : 'settingsSignInGoogle')
+      : placeholder;
+
+  const signOut = () => {
+    setIsSigningOut(true);
+    auth.signOut().catch((error: unknown) => {
+      reportError('Could not sign out', error);
+      setIsSigningOut(false);
+      Alert.alert(t('settingsSignOutFailed'));
+    });
+  };
+  return (
+    <Section title={t('settingsSecurityHeader')}>
+      <ListRow title={t('settingsSignInMethod')} accessory={<RowValue>{method}</RowValue>} />
+      <ListRow
+        title={t('profileEmail')}
+        accessory={
+          <Text modifiers={[Type.rowTitle, foregroundStyle(Ink.secondary), lineLimit(1), textSelection(true)]}>
+            {profile.email ?? email ?? t('settingsEmailNotProvided')}
+          </Text>
+        }
+      />
+      {/* Signing out of an unsaved account would lose it for good, so it is offered saving instead. */}
+      {isAnonymous ? (
+        <Button label={t('settingsSaveAccount')} onPress={notBuilt} />
+      ) : (
+        <Button label={t('signOutButton')} onPress={signOut} modifiers={[disabled(isSigningOut)]} />
+      )}
+      <Button label={t('settingsDeleteAccount')} role="destructive" onPress={notBuilt} />
+    </Section>
+  );
+}

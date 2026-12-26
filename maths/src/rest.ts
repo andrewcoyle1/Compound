@@ -37,8 +37,10 @@ export function baseRestSeconds(settings: WorkoutSettings, context: RestContext,
   return settings.restDurationsByExerciseType[type] ?? defaultRestSeconds(type, reps);
 }
 
+type IntraSetRests = Pick<WorkoutSettings, 'intraSetRestSeconds' | 'intraSetRestMyoSeconds' | 'intraSetRestPauseSeconds' | 'intraSetRestClusterSeconds'>;
+
 /** The breath within a set of `kind`; `null` for a kind that takes none. */
-export function intraSetRestSeconds(kind: SetKind, settings: WorkoutSettings): number | null {
+export function intraSetRestSeconds(kind: SetKind, settings: IntraSetRests): number | null {
   if (kind === 'myo') return settings.intraSetRestMyoSeconds ?? settings.intraSetRestSeconds ?? 15;
   if (kind === 'restPause') return settings.intraSetRestPauseSeconds ?? settings.intraSetRestSeconds ?? 20;
   return kind === 'cluster' ? (settings.intraSetRestClusterSeconds ?? settings.intraSetRestSeconds ?? 15) : null;

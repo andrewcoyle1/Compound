@@ -15,7 +15,7 @@ import {
   textSelection,
   truncationMode,
 } from '@expo/ui/swift-ui/modifiers';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 
 import { Symbol } from '@/design/symbols';
 import { Colors, IconSize, Ink, Spacing, Type } from '@/design/tokens';
@@ -43,12 +43,28 @@ export function MethodInfoButton({ method, startsOpen = false }: { method: Metho
           <Image systemName={Symbol.info} modifiers={[font({ size: IconSize.small }), foregroundStyle(Colors.accent)]} />
         </Button>
       }>
-      <Group modifiers={[presentationDetents(['medium', 'large']), presentationDragIndicator('visible')]}>
+      <MethodInfoDetents>
         <MethodInfoSheet info={info} onClose={() => setIsPresented(false)} />
-      </Group>
+      </MethodInfoDetents>
     </BottomSheet>
   );
 }
+
+/** The same sheet, opened by something else. */
+export function MethodInfo({ method, onClose }: { method: MethodId | undefined; onClose: () => void }) {
+  // Kept while the sheet leaves, so it doesn't empty on its way out.
+  const [shown, setShown] = useState(method);
+  if (method && method !== shown) setShown(method);
+  return (
+    <BottomSheet isPresented={method !== undefined} onIsPresentedChange={(isPresented) => !isPresented && onClose()}>
+      <MethodInfoDetents>{shown ? <MethodInfoSheet info={methods[shown]} onClose={onClose} /> : null}</MethodInfoDetents>
+    </BottomSheet>
+  );
+}
+
+const MethodInfoDetents = ({ children }: { children: ReactNode }) => (
+  <Group modifiers={[presentationDetents(['medium', 'large']), presentationDragIndicator('visible')]}>{children}</Group>
+);
 
 /** A section header with the method's button at its trailing edge. */
 export function MethodInfoHeader({ title, method }: { title: string; method: MethodId }) {

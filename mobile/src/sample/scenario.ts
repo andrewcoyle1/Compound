@@ -13,6 +13,7 @@ const scenarios = [
   'exercises', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
+  'profile', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -62,6 +63,19 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'metric', metric: { of: 'ratio', ratio: 'waistToHeight' } };
     case 'muscleBalance':
       return { screen: 'muscleBalance' };
+    case 'profile':
+    case 'settings':
+      return { screen: scenario };
+    case 'units':
+    case 'restTimer':
+    case 'timerDuration':
+      return { screen: 'settings', page: scenario };
+    case 'foodLogSettings':
+      return { screen: 'settings', page: 'foodLog' };
+    case 'expenditureSettings':
+      return { screen: 'settings', page: 'expenditure' };
+    case 'workoutSettings':
+      return { screen: 'settings', page: 'workout' };
     default:
       return undefined;
   }

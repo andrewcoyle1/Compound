@@ -6,7 +6,11 @@ import { type DocumentStore, type Query, type StoredDocument, emptyListIfMissing
 function matches(path: string, data: Stored, { collection, isGroup, where = [] }: Query): boolean {
   const parent = path.slice(0, path.lastIndexOf('/'));
   if (isGroup ? parent.split('/').at(-1) !== collection : parent !== collection) return false;
-  return where.every(([field, operator, value]) => (operator === '==' ? data[field] === value : value.some((one) => one === data[field])));
+  return where.every(([field, operator, value]) => {
+    const stored = data[field];
+    if (operator === 'in') return value.some((one) => one === stored);
+    return operator === '==' ? stored === value : Array.isArray(stored) && stored.includes(value);
+  });
 }
 
 function find(documents: Map<string, Stored>, query: Query): StoredDocument[] {

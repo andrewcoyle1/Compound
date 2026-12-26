@@ -29,7 +29,7 @@ xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --ba
 
 for appearance in dark light; do
   xcrun simctl ui "$udid" appearance "$appearance"
-  for scenario in today workout rest keypad minimized methodInfo signIn checkIn newAccount weeklyReview history workoutDetail training exercises exercise exerciseCharts exerciseRecords nutrition meal nutritionOverview foods food recipe progress nutritionAnalytics expenditure energyBalance weightTrend goalProgress weighInHabit muscle muscleBalance ratio; do
+  for scenario in today workout rest keypad minimized methodInfo signIn checkIn newAccount weeklyReview history workoutDetail training exercises exercise exerciseCharts exerciseRecords nutrition meal nutritionOverview foods food recipe progress nutritionAnalytics expenditure energyBalance weightTrend goalProgress weighInHabit muscle muscleBalance ratio profile settings units foodLogSettings expenditureSettings workoutSettings restTimer timerDuration; do
     xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
     sleep 12
     xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance.png"

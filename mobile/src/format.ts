@@ -61,6 +61,12 @@ export const dayMonth = (date: Date) => date.toLocaleDateString(locale, { month:
 /** "12%" */
 export const percent = (fraction: number, digits = 0) => `${formatNumber(fraction * 100, digits)}%`;
 
+/** "6 PM", or "18" on a 24-hour clock. */
+export const hourName = (hour: number) => new Date(2026, 0, 4, hour).toLocaleTimeString(locale, { hour: 'numeric' });
+
+/** "Sunday" for 1, as Swift's Calendar counts. */
+export const weekdayName = (weekday: number) => new Date(2026, 0, 3 + weekday).toLocaleDateString(locale, { weekday: 'long' });
+
 /** "6:05 PM", or "18:05" on a 24-hour clock. */
 export const time = (at: Date) => at.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
 

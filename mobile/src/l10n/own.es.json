@@ -41,5 +41,5 @@
   "progressWorkoutsUnit": "entrenamientos",
   "progressWeighInsUnit": "pesajes",
   "progressDaysUnit": "días",
-  "progressLogMenu": "Registrar"
+  "settingsLoadFailure": "No se pudieron cargar tus ajustes."
 }

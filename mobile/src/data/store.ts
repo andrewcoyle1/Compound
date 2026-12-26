@@ -16,7 +16,7 @@ export type Query = {
   collection: string;
   /** Reads `collection` under every parent, as Firestore's collection groups do. */
   isGroup?: boolean;
-  where?: readonly (readonly [field: string, operator: '==', value: string] | readonly [field: string, operator: 'in', values: readonly string[]])[];
+  where?: readonly (readonly [field: string, operator: '==', value: string] | readonly [field: string, operator: 'in', values: readonly string[]] | readonly [field: string, operator: 'array-contains', value: string])[];
   newestFirstBy?: string;
   limit?: number;
 };

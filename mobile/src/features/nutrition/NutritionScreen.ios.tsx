@@ -18,6 +18,7 @@ import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { CalendarStrip, type DayMarker, TopBar } from '@/design/views';
 import * as format from '@/format';
+import { ProfileButton } from '@/features/social/ProfileButton';
 import { formatNumber, t } from '@/l10n';
 import type { MealLog } from '@/models/nutrition';
 import { useNavigation } from '@/navigation';
@@ -47,9 +48,7 @@ export function NutritionScreen() {
         onCalendarOpenChange={setIsCalendarOpen}
       />
       <Toolbar.Content>
-        <ToolbarItem placement="topBarTrailing">
-          <Button label={t('profileTitle')} systemImage={Symbol.profile} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
-        </ToolbarItem>
+        <ProfileButton />
         <ToolbarItem placement="topBarTrailing">
           <Button label={t('calendarShow')} systemImage={Symbol.calendar} onPress={() => setIsCalendarOpen(true)} modifiers={[labelStyle('iconOnly')]} />
         </ToolbarItem>
@@ -116,7 +115,7 @@ function NutritionContent({ day, onDayChange, isCalendarOpen, onCalendarOpenChan
             <Section>
               <ListRowButton title={t('nutritionTimelineActions')} systemImage={Symbol.more} onPress={notBuilt} />
               <ListRowButton title={t('nutritionOverviewTitle')} systemImage={Symbol.nutrition} onPress={() => push({ screen: 'nutritionOverview', day })} />
-              <ListRowButton title={t('nutritionCustomizeFoodLog')} systemImage={Symbol.settings} onPress={notBuilt} />
+              <ListRowButton title={t('nutritionCustomizeFoodLog')} systemImage={Symbol.settings} onPress={() => push({ screen: 'settings', page: 'foodLog' })} />
             </Section>
           </>
         )}

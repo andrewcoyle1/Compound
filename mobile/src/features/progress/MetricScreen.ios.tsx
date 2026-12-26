@@ -20,6 +20,7 @@ import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
 import type { MethodId } from '@/science/methods';
 
 import { seriesOf } from './MetricCard';
+import { objectiveName } from './goal';
 import { type Entry, type Metric, type PlottedMetric, dayName, detailOf, entriesOf, readingsSummary, setsText, volumeSuggestion } from './metrics';
 import { type Progress, goalProgress } from './progress';
 import { useProgress } from './useProgress';
@@ -206,8 +207,6 @@ function VolumeAdvice({ muscle, progress }: { muscle: Muscle; progress: Progress
 }
 
 // MARK: - Goal
-
-const objectiveName = { loseWeight: 'objectiveLoseWeight', maintain: 'objectiveMaintain', gainWeight: 'objectiveGainWeight' } as const;
 
 function GoalScreen({ progress }: { progress: Progress }) {
   const { push } = useNavigation();

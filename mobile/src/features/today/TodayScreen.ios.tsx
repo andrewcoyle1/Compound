@@ -13,6 +13,7 @@ import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
 import { addDays } from '@/day';
 import { useWorkout } from '@/features/workout/WorkoutProvider';
 import { grams } from '@/format';
+import { ProfileButton } from '@/features/social/ProfileButton';
 import { formatNumber, t } from '@/l10n';
 import type { WorkoutTemplate } from '@/models/training';
 import { useNavigation } from '@/navigation';
@@ -40,9 +41,7 @@ export function TodayScreen() {
       <TodayContent />
       <Toolbar.Content>
         {/* Trailing first: Expo adds each item to the left of the one before. */}
-        <ToolbarItem placement="topBarTrailing">
-          <Button label={t('profileTitle')} systemImage={Symbol.profile} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
-        </ToolbarItem>
+        <ProfileButton />
         <ToolbarItem placement="topBarTrailing">
           <Menu label={t('todayLogMenu')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
             <Button label={t('nutritionLogMeal')} systemImage={Symbol.meal} onPress={notBuilt} />

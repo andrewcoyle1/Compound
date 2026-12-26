@@ -12,6 +12,8 @@ import { RecipeDetailScreen } from '@/features/nutrition/RecipeDetailScreen';
 import { MetricDataScreen, MetricScreen } from '@/features/progress/MetricScreen';
 import { MuscleBalanceScreen } from '@/features/progress/MuscleBalanceScreen';
 import { ProgressSectionScreen } from '@/features/progress/ProgressSectionScreen';
+import { SettingsScreen } from '@/features/settings/SettingsScreen';
+import { ProfileScreen } from '@/features/social/ProfileScreen';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
 import { NavigationTab } from './navigation';
@@ -46,6 +48,10 @@ function render(route: Route): ReactNode {
       return <MetricDataScreen metric={route.metric} />;
     case 'muscleBalance':
       return <MuscleBalanceScreen />;
+    case 'profile':
+      return <ProfileScreen />;
+    case 'settings':
+      return <SettingsScreen page={route.page} />;
     case 'workoutHistory':
       return <WorkoutHistoryScreen />;
     case 'workoutDetail':

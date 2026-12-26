@@ -1,5 +1,6 @@
 import type { Metric } from '@/features/progress/metrics';
 import type { SectionId } from '@/features/progress/sections';
+import type { SettingsPageId } from '@/features/settings/pages';
 
 /** An exercise's four views. */
 export type ExerciseTab = 'about' | 'history' | 'charts' | 'records';
@@ -19,5 +20,7 @@ export type Route =
   | { screen: 'metric'; metric: Metric }
   | { screen: 'metricData'; metric: Metric }
   | { screen: 'muscleBalance' }
+  | { screen: 'profile' }
+  | { screen: 'settings'; page?: SettingsPageId }
   | { screen: 'workoutHistory' }
   | { screen: 'workoutDetail'; sessionId: string };

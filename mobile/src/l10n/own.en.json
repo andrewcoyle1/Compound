@@ -41,5 +41,5 @@
   "progressWorkoutsUnit": "workouts",
   "progressWeighInsUnit": "weigh-ins",
   "progressDaysUnit": "days",
-  "progressLogMenu": "Log"
+  "settingsLoadFailure": "Your settings couldn't be loaded."
 }

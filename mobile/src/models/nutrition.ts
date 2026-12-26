@@ -223,6 +223,7 @@ export const nutritionDayAnnotation = model({
 export type MealItem = Value<typeof mealItem>;
 export type MealLog = Value<typeof mealLog>;
 export type Food = Value<typeof food>;
+export type RecipeIngredient = Value<typeof recipeIngredient>;
 export type RecipeTemplate = Value<typeof recipeTemplate>;
 export type DailyMacroTarget = Value<typeof dailyMacroTarget>;
 export type DietPlan = Value<typeof dietPlan>;

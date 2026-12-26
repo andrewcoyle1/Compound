@@ -31,5 +31,11 @@
   "notBuiltTitle": "Not Built Yet",
   "buttonStart": "Start",
   "workoutOpensHint": "Opens the workout",
-  "weeklyReviewSessionsLeft": "{count, plural, =1{1 more session to hit your goal.} other{{count} more sessions to hit your goal.}}"
+  "weeklyReviewSessionsLeft": "{count, plural, =1{1 more session to hit your goal.} other{{count} more sessions to hit your goal.}}",
+  "macroLeft": "{value} left",
+  "caloriesConsumed": "{value} consumed",
+  "unitMilliliters": "{value} ml",
+  "unitPieces": "{value} {count, plural, =1{unit} other{units}}",
+  "foodsLoadFailure": "Your foods couldn't be loaded.",
+  "recipesLoadFailure": "Your recipes couldn't be loaded."
 }

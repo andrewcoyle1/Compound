@@ -4,6 +4,11 @@ import { WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
 import { WorkoutHistoryScreen } from '@/features/history/WorkoutHistoryScreen';
 import { ExerciseDetailScreen } from '@/features/library/ExerciseDetailScreen';
 import { ExercisesScreen } from '@/features/library/ExercisesScreen';
+import { FoodDetailScreen } from '@/features/nutrition/FoodDetailScreen';
+import { FoodsScreen, RecipesScreen } from '@/features/nutrition/FoodLibraryScreens';
+import { MealDetailScreen } from '@/features/nutrition/MealDetailScreen';
+import { NutritionOverviewScreen } from '@/features/nutrition/NutritionOverviewScreen';
+import { RecipeDetailScreen } from '@/features/nutrition/RecipeDetailScreen';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
 import { NavigationTab } from './navigation';
@@ -18,6 +23,18 @@ function render(route: Route): ReactNode {
       return <ExercisesScreen />;
     case 'exerciseDetail':
       return <ExerciseDetailScreen exerciseId={route.exerciseId} opensOn={route.opensOn} />;
+    case 'mealDetail':
+      return <MealDetailScreen mealId={route.mealId} />;
+    case 'nutritionOverview':
+      return <NutritionOverviewScreen day={route.day} />;
+    case 'foods':
+      return <FoodsScreen />;
+    case 'foodDetail':
+      return <FoodDetailScreen foodId={route.foodId} />;
+    case 'recipes':
+      return <RecipesScreen />;
+    case 'recipeDetail':
+      return <RecipeDetailScreen recipeId={route.recipeId} />;
     case 'workoutHistory':
       return <WorkoutHistoryScreen />;
     case 'workoutDetail':

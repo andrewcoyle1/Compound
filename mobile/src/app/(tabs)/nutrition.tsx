@@ -1,6 +1,10 @@
-import { t } from '@/l10n';
-import { NotBuiltScreen } from '@/design/NotBuiltScreen';
+import { NutritionScreen } from '@/features/nutrition/NutritionScreen';
+import { Tab } from '@/screens';
 
 export default function Nutrition() {
-  return <NotBuiltScreen title={t('tabNutrition')} systemImage="carrot" />;
+  return (
+    <Tab>
+      <NutritionScreen />
+    </Tab>
+  );
 }

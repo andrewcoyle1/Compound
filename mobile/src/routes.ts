@@ -6,5 +6,11 @@ export type Route =
   | { screen: 'weeklyReview'; week: string }
   | { screen: 'exercises' }
   | { screen: 'exerciseDetail'; exerciseId: string; opensOn?: ExerciseTab }
+  | { screen: 'mealDetail'; mealId: string }
+  | { screen: 'nutritionOverview'; day: string }
+  | { screen: 'foods' }
+  | { screen: 'foodDetail'; foodId: string }
+  | { screen: 'recipes' }
+  | { screen: 'recipeDetail'; recipeId: string }
   | { screen: 'workoutHistory' }
   | { screen: 'workoutDetail'; sessionId: string };

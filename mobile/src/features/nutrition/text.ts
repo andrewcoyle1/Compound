@@ -1,0 +1,37 @@
+import type { Macros } from '@maths';
+
+import * as format from '@/format';
+import { type MessageKey, formatNumber, t } from '@/l10n';
+import type { MealItem, RecipeIngredient } from '@/models/nutrition';
+
+import { type Macro, itemMacros } from './mealDay';
+
+export const macroName: Record<Macro, MessageKey> = {
+  calories: 'nutritionMacroCalories',
+  fat: 'nutritionMacroFat',
+  protein: 'nutritionMacroProtein',
+  carbs: 'nutritionMacroCarbs',
+};
+
+/** "31 g P · 12 g F · 42 g C" */
+export const macroLine = ({ proteinGrams, fatGrams, carbGrams }: Macros) =>
+  [
+    t('nutritionItemProtein', { grams: format.grams(proteinGrams) }),
+    t('nutritionItemFat', { grams: format.grams(fatGrams) }),
+    t('nutritionItemCarbs', { grams: format.grams(carbGrams) }),
+  ].join(' · ');
+
+/** "150 g". A recipe is logged in servings, which are stored in English. */
+export const itemAmount = ({ amount, unit }: MealItem) =>
+  unit === 'serving' ? t('recipeDetailServingCount', { servings: formatNumber(amount, 2), count: amount }) : format.nutrient(amount, unit, 2);
+
+export function itemDetail(item: MealItem, shows: { calories: boolean; macros: boolean }): string {
+  const eaten = itemMacros(item);
+  return [shows.calories && format.kcal(eaten.calories), shows.macros && macroLine(eaten), itemAmount(item)].filter(Boolean).join(' · ');
+}
+
+export function ingredientUnit(amount: number, unit: RecipeIngredient['unit']): string {
+  const value = formatNumber(amount, 1);
+  if (unit === 'units') return t('unitPieces', { value, count: amount });
+  return unit === 'milliliters' ? t('unitMilliliters', { value }) : t('unitGrams', { value });
+}

@@ -1,0 +1,73 @@
+import ExpoModulesCore
+import ExpoUI
+import SwiftUI
+
+final class TopBarProps: UIBaseViewProps {}
+
+/// The first child pinned above the rest, which scroll under it.
+struct TopBarView: ExpoSwiftUI.View {
+  @ObservedObject var props: TopBarProps
+
+  var body: some View {
+    let children = props.children ?? []
+    if #available(iOS 26.0, *) {
+      content(children.dropFirst())
+        .safeAreaBar(edge: .top) { content(children.prefix(1)) }
+    } else {
+      content(children.dropFirst())
+        .safeAreaInset(edge: .top) { content(children.prefix(1)).background(.bar) }
+    }
+  }
+
+  private func content(_ children: ArraySlice<any ExpoSwiftUI.AnyChild>) -> some View {
+    ForEach(Array(children), id: \.childIdentity) { child in
+      let view: any View = child.childView
+      AnyView(view)
+    }
+  }
+}
+
+final class FlowProps: UIBaseViewProps {
+  @Field var spacing: Double = 8
+}
+
+/// Its children in rows, wrapping like words.
+struct FlowView: ExpoSwiftUI.View {
+  @ObservedObject var props: FlowProps
+
+  var body: some View {
+    FlowLayout(spacing: props.spacing) { Children() }
+  }
+}
+
+private struct FlowLayout: Layout {
+  let spacing: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let frames = frames(in: proposal.width ?? .infinity, subviews)
+    return CGSize(width: frames.map(\.maxX).max() ?? 0, height: frames.map(\.maxY).max() ?? 0)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    for (subview, frame) in zip(subviews, frames(in: bounds.width, subviews)) {
+      subview.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
+    }
+  }
+
+  private func frames(in width: CGFloat, _ subviews: Subviews) -> [CGRect] {
+    var origin = CGPoint.zero
+    var rowHeight: CGFloat = 0
+    return subviews.map { subview in
+      let size = subview.sizeThatFits(ProposedViewSize(width: width.isFinite ? width : nil, height: nil))
+      if origin.x > 0, origin.x + size.width > width {
+        origin = CGPoint(x: 0, y: origin.y + rowHeight + spacing)
+        rowHeight = 0
+      }
+      defer {
+        origin.x += size.width + spacing
+        rowHeight = max(rowHeight, size.height)
+      }
+      return CGRect(origin: origin, size: size)
+    }
+  }
+}

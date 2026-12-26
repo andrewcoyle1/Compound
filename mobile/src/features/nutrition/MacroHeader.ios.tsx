@@ -1,0 +1,78 @@
+import { Circle, HStack, Image, ProgressView, ScrollView, Text, VStack, useNativeState } from '@expo/ui/swift-ui';
+import {
+  accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, containerRelativeFrame, foregroundStyle, frame, id, lineLimit,
+  minimumScaleFactor, monospacedDigit, padding, scrollIndicators, scrollPosition, scrollTargetBehavior, scrollTargetLayout, tint,
+} from '@expo/ui/swift-ui/modifiers';
+import { useState } from 'react';
+
+import { type Macros, macroProgress } from '@maths';
+
+import { Symbol } from '@/design/symbols';
+import { Colors, IconSize, Ink, Spacing, Type } from '@/design/tokens';
+import { formatNumber, t } from '@/l10n';
+
+import { type FoodLog, type Macro, macroOf, macros, remaining } from './mealDay';
+import { macroName } from './text';
+
+type Page = 'consumed' | 'remaining';
+const pages: readonly Page[] = ['consumed', 'remaining'];
+
+type MacroHeaderProps = { eaten: Macros; target: Macros; settings: FoodLog };
+
+/** The day's calories and macros against their targets: what was eaten and, a swipe away, what is left. */
+export function MacroHeader({ eaten, target, settings }: MacroHeaderProps) {
+  const position = useNativeState<string | null>('consumed');
+  const [page, setPage] = useState<string>('consumed');
+  const shows: Record<Macro, boolean> = {
+    calories: settings.showCaloriesRing,
+    fat: settings.showFatRing,
+    protein: settings.showProteinRing,
+    carbs: settings.showCarbsRing,
+  };
+  const shown = macros.filter((macro) => shows[macro]);
+  if (shown.length === 0) return null;
+  return (
+    <VStack spacing={Spacing.xs} modifiers={[padding({ bottom: Spacing.s })]}>
+      <ScrollView
+        axes="horizontal"
+        modifiers={[scrollTargetBehavior('paging'), scrollIndicators('hidden'), scrollPosition(position, { onChange: (at) => at && setPage(at) })]}>
+        <HStack spacing={0} modifiers={[scrollTargetLayout()]}>
+          {pages.map((one) => (
+            <HStack key={one} modifiers={[padding({ horizontal: Spacing.l }), containerRelativeFrame({ axes: 'horizontal' }), id(one)]}>
+              {shown.map((macro) => (
+                <MacroBar key={macro} macro={macro} eaten={macroOf(macro, eaten)} target={macroOf(macro, target)} page={one} showsOverages={settings.showOverages} />
+              ))}
+            </HStack>
+          ))}
+        </HStack>
+      </ScrollView>
+      <HStack spacing={Spacing.xs} modifiers={[accessibilityHidden(true)]}>
+        {pages.map((one) => (
+          <Circle key={one} modifiers={[foregroundStyle(one === page ? Ink.secondary : Ink.quaternary), frame({ width: IconSize.dot, height: IconSize.dot })]} />
+        ))}
+      </HStack>
+    </VStack>
+  );
+}
+
+type MacroBarProps = { macro: Macro; eaten: number; target: number; page: Page; showsOverages: boolean };
+
+function MacroBar({ macro, eaten, target, page, showsOverages }: MacroBarProps) {
+  const left = remaining(eaten, target, showsOverages);
+  const figure =
+    page === 'consumed'
+      ? t('nutritionMacroConsumed', { total: formatNumber(eaten), target: formatNumber(target) })
+      : t('macroLeft', { value: formatNumber(left) });
+  return (
+    <VStack
+      alignment="leading"
+      spacing={Spacing.xxs}
+      modifiers={[frame({ maxWidth: Infinity }), accessibilityElement('ignore'), accessibilityLabel(t(macroName[macro])), accessibilityValue(figure)]}>
+      <HStack spacing={Spacing.xxs} modifiers={[Type.label, lineLimit(1), minimumScaleFactor(0.75)]}>
+        {macro === 'calories' ? <Image systemName={Symbol.calories} /> : <Text modifiers={[Type.labelStrong]}>{[...t(macroName[macro])][0]!}</Text>}
+        <Text modifiers={[monospacedDigit()]}>{figure}</Text>
+      </HStack>
+      <ProgressView value={macroProgress(page === 'consumed' ? eaten : left, target)} modifiers={[tint(Colors.metric[macro])]} />
+    </VStack>
+  );
+}

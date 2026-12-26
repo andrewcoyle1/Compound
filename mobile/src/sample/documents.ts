@@ -36,6 +36,8 @@ export function sampleDocuments(now: Date, { checkInIsDue = false } = {}): Docum
     ...documents(paths.meals(uid), nutrition.mealLog, meals(now), ({ mealId }) => mealId),
     ...documents(paths.measurements(uid), user.bodyMeasurement, weighIns(now), ({ id }) => id),
     ...documents(paths.steps(uid), user.steps, steps(now), ({ id }) => id),
+    ...documents(paths.foods(uid), nutrition.food, sampleFoods(now), ({ ingredientId }) => ingredientId),
+    ...documents(paths.recipes(uid), nutrition.recipeTemplate, recipes(now), ({ recipeId }) => recipeId),
     [paths.dietPlan(uid)]: nutrition.dietPlan.encode(dietPlan(now)),
     [paths.goal(uid)]: user.weightGoal.encode({
       goalId: uid, userId: uid, objective: 'loseWeight', startingWeightKg: 84, targetWeightKg: 78, weeklyChangeKg: 0.4, createdAt: ago(now, 40, 9), status: 'active',
@@ -241,11 +243,37 @@ const menus: [hour: number, plate: Plate][][] = [
   ],
 ];
 
-function mealItem(name: keyof typeof foods, amount: number, itemId: string): nutrition.MealItem {
+const foodId = (name: string) => `sample-food-${name.toLowerCase().replace(/\W+/g, '-')}`;
+
+function nutrientsIn(name: keyof typeof foods, amount: number): nutrition.NutrientMap {
   const [calories, protein, carbs, fat, fiber, sugar, sodium] = foods[name].map((per100) => (per100 * amount) / 100) as [number, number, number, number, number, number, number];
+  return { calories, protein, carbs, fat_total: fat, fiber, sugar, sodium_mg: sodium };
+}
+
+const sampleFoods = (now: Date): nutrition.Food[] => (Object.keys(foods) as (keyof typeof foods)[]).map((name) => sampleFood(name, now));
+
+const sampleFood = (name: keyof typeof foods, now: Date): nutrition.Food => ({
+  ingredientId: foodId(name), authorId: uid, name, measurementMethod: 'weight', nutrients: nutrientsIn(name, 100), dateCreated: ago(now, 90, 9), dateModified: ago(now, 90, 9),
+});
+
+function recipes(now: Date): nutrition.RecipeTemplate[] {
+  const recipe = (name: string, description: string, servingQuantity: number, plate: Plate, preparationSteps: string[], prepTimeMins: number, cookTimeMins: number) => ({
+    recipeId: `sample-recipe-${name.toLowerCase().replace(/\W+/g, '-')}`, authorId: uid, name, description, servingQuantity, preparationSteps, prepTimeMins, cookTimeMins,
+    dateCreated: ago(now, 60, 9), dateModified: ago(now, 60, 9),
+    ingredients: (Object.entries(plate) as [keyof typeof foods, number][]).map(([food, amount]) => ({ ingredient: sampleFood(food, now), amount, unit: 'grams' as const })),
+  });
+  return [
+    recipe('Overnight Oats', 'Breakfast made the night before.', 2, { 'Rolled Oats': 120, 'Greek Yogurt': 300, 'Reduced-Fat Milk': 200, Blueberries: 150 },
+      ['Mix the oats, yogurt and milk.', 'Leave in the fridge overnight.', 'Top with the blueberries.'], 10, 0),
+    recipe('Chicken Rice Bowl', 'Four lunches from one pan.', 4, { 'Chicken Breast': 720, 'Basmati Rice': 800, Broccoli: 500, Avocado: 200 },
+      ['Cook the rice.', 'Fry the chicken for 12 minutes.', 'Steam the broccoli and slice the avocado.'], 15, 25),
+  ];
+}
+
+function mealItem(name: keyof typeof foods, amount: number, itemId: string): nutrition.MealItem {
   return {
-    itemId, sourceType: 'ingredient', sourceId: `sample-food-${name.toLowerCase().replace(/\W+/g, '-')}`, displayName: name, amount, unit: 'g', resolvedGrams: amount,
-    nutrients: { calories, protein, carbs, fat_total: fat, fiber, sugar, sodium_mg: sodium },
+    itemId, sourceType: 'ingredient', sourceId: foodId(name), displayName: name, amount, unit: 'g', resolvedGrams: amount,
+    nutrients: nutrientsIn(name, amount),
   };
 }
 

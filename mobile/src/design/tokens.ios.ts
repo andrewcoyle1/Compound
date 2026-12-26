@@ -6,11 +6,11 @@ import { type ShapeStyle, font } from '@expo/ui/swift-ui/modifiers';
  * Spacing, Radius, ControlSize, Palette and Typography. Screens use these and no raw values.
  */
 
-export const Spacing = { xxs: 2, xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
+export const Spacing = { xxs: 2, xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, /** The column of times beside a day's meals. */ gutter: 64 } as const;
 export const Radius = { s: 8, m: 12, l: 16, xl: 24 } as const;
-export const ControlSize = { icon: 24, thumbnail: 40, row: 44 } as const;
-/** Symbol sizes: beside body text, a row's leading glyph, a card's glyph, an empty state. */
-export const IconSize = { small: 17, medium: 24, large: 44, hero: 64 } as const;
+export const ControlSize = { icon: 24, small: 32, thumbnail: 40, row: 44, hero: 180 } as const;
+/** Symbol sizes: a page's dot, beside body text, a row's leading glyph, a card's glyph, an empty state. */
+export const IconSize = { dot: 5, small: 17, medium: 24, large: 44, hero: 64 } as const;
 
 const dynamic = (light: string, dark: string) => DynamicColorIOS({ light, dark });
 
@@ -41,7 +41,14 @@ export const Colors = {
   warmup: PlatformColor('systemOrange'),
   personalRecord: PlatformColor('systemYellow'),
   /** The hue of each metric. Data only, never decoration. */
-  metric: { workouts: PlatformColor('systemOrange'), exercises: PlatformColor('systemCyan') },
+  metric: {
+    workouts: PlatformColor('systemOrange'),
+    exercises: PlatformColor('systemCyan'),
+    calories: PlatformColor('systemBlue'),
+    protein: 'rgb(230,102,77)',
+    carbs: 'rgb(102,191,128)',
+    fat: 'rgb(242,191,51)',
+  },
 } as const;
 
 /** SwiftUI's `tintedSurface(_:)`: a color at 15%, the one fill for chips, badges and tiles. */
@@ -60,6 +67,7 @@ export const Ink = {
   primary: { type: 'hierarchical', style: 'primary' },
   secondary: { type: 'hierarchical', style: 'secondary' },
   tertiary: { type: 'hierarchical', style: 'tertiary' },
+  quaternary: { type: 'hierarchical', style: 'quaternary' },
 } as const satisfies Record<string, ShapeStyle>;
 
 /** The sign-in buttons' shared size: a capsule, no wider than this on an iPad. */

@@ -1,0 +1,111 @@
+import { ContentUnavailableView, List, Section, Stepper, Text, Toolbar, VStack } from '@expo/ui/swift-ui';
+import { foregroundStyle, navigationBarTitleDisplayMode, navigationTitle } from '@expo/ui/swift-ui/modifiers';
+import { useState } from 'react';
+
+import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { LoadFailure } from '@/data/LoadFailure';
+import { sources } from '@/data/sources';
+import { ListRow, LoadingView, RowValue } from '@/design/components';
+import { HeroPicture } from '@/design/RemotePicture';
+import { Symbol } from '@/design/symbols';
+import { Ink, Spacing, Type } from '@/design/tokens';
+import * as format from '@/format';
+import { type MessageKey, formatNumber, t } from '@/l10n';
+import type { NutrientKey, RecipeTemplate } from '@/models/nutrition';
+
+import { ingredientAmount, recipeNutrients, servings, servingsMade } from './foodLibrary';
+import { ingredientUnit } from './text';
+
+/** One of the user's recipes, scaled to the servings chosen. */
+export function RecipeDetailScreen({ recipeId }: { recipeId: string }) {
+  const { uid } = useUserData();
+  const recipes = useLive(sources.recipes(uid));
+  const recipe = valueOf(recipes)?.find((one) => one.recipeId === recipeId);
+  return (
+    <Toolbar modifiers={[navigationTitle(recipe?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
+      {recipe ? (
+        <RecipeDetail recipe={recipe} />
+      ) : recipes.status === 'failed' ? (
+        <LoadFailure title={t('recipesLoadFailure')} />
+      ) : recipes.status === 'loading' ? (
+        <LoadingView />
+      ) : (
+        <ContentUnavailableView title={t('recipeDetailNotFound')} systemImage={Symbol.recipe} />
+      )}
+    </Toolbar>
+  );
+}
+
+const rows: { key: NutrientKey; name: MessageKey }[] = [
+  { key: 'calories', name: 'recipeDetailCalories' },
+  { key: 'protein', name: 'nutritionMacroProtein' },
+  { key: 'carbs', name: 'nutritionMacroCarbs' },
+  { key: 'fat_total', name: 'nutritionMacroFat' },
+];
+
+function RecipeDetail({ recipe }: { recipe: RecipeTemplate }) {
+  const [count, setCount] = useState(servingsMade(recipe));
+  const nutrients = recipeNutrients(recipe, count);
+  const { imageUrl, description, ingredients, preparationSteps, prepTimeMins, cookTimeMins } = recipe;
+  const minutes = (value: number) => `${formatNumber(value)} ${t('recipePreparationMinutes')}`;
+  return (
+    <List>
+      {imageUrl ? (
+        <Section>
+          <HeroPicture url={imageUrl} />
+        </Section>
+      ) : null}
+      {description ? (
+        <Section>
+          <Text modifiers={[Type.rowDetail]}>{description}</Text>
+        </Section>
+      ) : null}
+      <Section title={t('recipeDetailServings')}>
+        <Stepper
+          label={t('recipeDetailServingCount', { servings: formatNumber(count, 1), count })}
+          value={count}
+          step={servings.step}
+          min={servings.fewest}
+          max={servings.most}
+          onValueChange={setCount}
+        />
+        {rows.map(({ key, name }) => {
+          const value = nutrients[key];
+          return (
+            <ListRow
+              key={key}
+              title={t(name)}
+              accessory={<RowValue>{value === undefined ? format.placeholder : key === 'calories' ? format.kcal(value) : format.grams(value)}</RowValue>}
+            />
+          );
+        })}
+      </Section>
+      <Section title={t('recipeDetailIngredients')}>
+        {ingredients.map((one, index) => (
+          <ListRow
+            key={`${one.ingredient.ingredientId} ${index}`}
+            title={one.ingredient.name}
+            subtitle={one.ingredient.description || undefined}
+            accessory={<RowValue>{ingredientUnit(ingredientAmount(recipe, one, count), one.unit)}</RowValue>}
+          />
+        ))}
+      </Section>
+      {prepTimeMins || cookTimeMins ? (
+        <Section title={t('recipePreparationTiming')}>
+          {prepTimeMins ? <ListRow title={t('recipePreparationPrepTime')} accessory={<RowValue>{minutes(prepTimeMins)}</RowValue>} /> : null}
+          {cookTimeMins ? <ListRow title={t('recipePreparationCookTime')} accessory={<RowValue>{minutes(cookTimeMins)}</RowValue>} /> : null}
+        </Section>
+      ) : null}
+      {preparationSteps.length > 0 ? (
+        <Section title={t('recipePreparationSteps')}>
+          {preparationSteps.map((step, index) => (
+            <VStack key={index} alignment="leading" spacing={Spacing.xxs}>
+              <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('recipePreparationStep', { number: index + 1 })}</Text>
+              <Text>{step}</Text>
+            </VStack>
+          ))}
+        </Section>
+      ) : null}
+    </List>
+  );
+}

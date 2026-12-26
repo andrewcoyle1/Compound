@@ -25,6 +25,10 @@ type OwnArguments = {
   trackerCompleteSet: { name: string };
   trackerStripCurrent: { progress: string };
   trackerResumeNamed: { name: string };
+  macroLeft: { value: string };
+  caloriesConsumed: { value: string };
+  unitMilliliters: { value: string };
+  unitPieces: { value: string; count: number };
 };
 
 type Arguments = FlutterArguments & OwnArguments;

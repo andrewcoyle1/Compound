@@ -10,6 +10,9 @@ const milesPerMeter = 0.000621371;
 /** "12 g". No decimals from 10 g up. */
 export const grams = (value: number) => t('unitGrams', { value: formatNumber(value, Math.abs(value) >= 10 ? 0 : 1) });
 
+/** "3.2 mg". An amount in a unit that is written the same in every language. */
+export const nutrient = (value: number, unit: string, digits = 1) => `${formatNumber(value, digits)}\u00A0${unit}`;
+
 export const kcal = (value: number) => t('unitKcal', { value: formatNumber(value) });
 
 /** A stored weight in the user's unit, for a chart's axis. */
@@ -57,3 +60,9 @@ export const dayMonth = (date: Date) => date.toLocaleDateString(locale, { month:
 
 /** "12%" */
 export const percent = (fraction: number) => `${formatNumber(Math.round(fraction * 100))}%`;
+
+/** "6:05 PM", or "18:05" on a 24-hour clock. */
+export const time = (at: Date) => at.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+
+/** For a figure that isn't known. */
+export const placeholder = '—';

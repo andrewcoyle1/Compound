@@ -140,7 +140,7 @@ export function Chip({ text, systemImage, ink = Colors.accent, iconInk = ink, fi
 }
 
 /** A number over what it counts. */
-export function Stat({ value, label, alignment = 'leading' }: { value: string; label: string; alignment?: 'leading' | 'trailing' }) {
+export function Stat({ value, label, alignment = 'leading' }: { value: string; label: string; alignment?: 'leading' | 'center' | 'trailing' }) {
   return (
     <VStack
       alignment={alignment}

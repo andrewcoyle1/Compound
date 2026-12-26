@@ -1,390 +1,296 @@
 import {
-  Button,
-  Divider,
-  HStack,
-  Host,
-  Image,
-  Label,
-  List,
-  Menu,
-  NavigationStack,
-  ProgressView,
-  ScrollView,
-  Section,
-  Spacer,
-  Text,
-  Toolbar,
-  ToolbarItem,
-  VStack,
-  ZStack,
+  BottomSheet, Button, ContentUnavailableView, HStack, Host, List, Menu, NavigationStack, Section, Spacer, Text, Toolbar, ToolbarItem, VStack, ZStack,
 } from '@expo/ui/swift-ui';
 import {
-  Animation,
-  accessibilityAddTraits,
-  accessibilityElement,
-  accessibilityHint,
-  accessibilityLabel,
-  accessibilityValue,
-  animation,
-  background,
-  buttonStyle,
-  clipShape,
-  contentShape,
-  disabled,
-  fixedSize,
-  foregroundStyle,
-  frame,
-  labelStyle,
-  lineLimit,
-  listRowBackground,
-  listRowSeparator,
-  listSectionMargins,
-  monospacedDigit,
-  multilineTextAlignment,
-  navigationBarTitleDisplayMode,
-  navigationTitle,
-  padding,
-  progressViewStyle,
-  scrollIndicators,
-  shapes,
-  strokeBorder,
-  tint,
+  accessibilityElement, background, buttonStyle, foregroundStyle, frame, labelStyle, lineLimit, listRowBackground, listRowSeparator, monospacedDigit,
+  navigationBarTitleDisplayMode, navigationTitle, scrollIndicators, tint,
 } from '@expo/ui/swift-ui/modifiers';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { router } from 'expo-router';
+import { type ReactElement, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { BundledImage, CallToActionButton, Chip } from '@/design/components';
+import { confirmed } from '@/confirm';
+import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { paths, sources } from '@/data/sources';
+import { removed, reportError } from '@/data/store';
 import { Symbol } from '@/design/symbols';
-import { Colors, ControlSize, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
-
+import { Colors, Type } from '@/design/tokens';
+import { WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
 import { t } from '@/l10n';
-import { MethodInfoButton } from '@/science/MethodInfoButton';
+import { type WorkoutExercise, exerciseSettings } from '@/models/training';
+import { Tab } from '@/screens';
 
-import { type Action, type Exercise, type Workout, correctionTarget, currentExercise, findSet, primarySlot, progress, rirChoices, rirText } from './model';
+import { ExerciseCard } from './ExerciseCard';
+import { ExerciseStrip } from './ExerciseStrip';
+import { Foot } from './Foot';
+import { type Tracker, clockStart, hasLoggedSet, insightKey } from './model';
 import { SetKeypad } from './SetKeypad';
-import { AddSetRow, RestRow, SetRow, SetTableHeadings } from './SetTable';
-import { correctionTitle, slotTitle, workoutDate } from './text';
-import { useLogSet, useWorkout } from './WorkoutProvider';
+import { workoutDate } from './text';
+import { useFinishWorkout } from './useFinishWorkout';
+import { useStillTraining } from './useStillTraining';
+import { type Work, useInsights, useWorkout } from './useWorkout';
+import { ExercisePicker, NotesSheet } from './WorkoutSheets';
 
 /** Room at the end of the list, so its last row scrolls clear of the button or the keypad. */
-const footRoom = { button: 120, keypad: 300 } as const;
+const footRoom = { button: 160, keypad: 360 } as const;
+const iconOnly = labelStyle('iconOnly');
 
-/** The active workout: the strip of exercises, the current one's sets, and one button that does what is next. */
+/** The workout under way, then what it came to once it is finished. */
 export function WorkoutScreen() {
-  const { workout, dispatch, end } = useWorkout();
-  const onLog = useLogSet();
-  const exercise = workout && currentExercise(workout);
-  if (!workout || !exercise) return null;
+  const work = useWorkout();
+  const { tracker, surroundings, dispatch } = work;
+  const { finish, discard } = useFinishWorkout(surroundings);
+  const [finishedId, setFinishedId] = useState<string>();
+  const save = async (endedAt?: Date) => setFinishedId(await finish(endedAt));
 
-  const keypadSet = workout.keypad && findSet(workout, workout.keypad.setId)?.set;
-  const discard = () =>
-    Alert.alert(t('trackerDiscardTitle'), t('trackerDiscardMessage'), [
-      { text: t('trackerCancel'), style: 'cancel' },
-      { text: t('trackerDiscard'), style: 'destructive', onPress: () => leave(end) },
-    ]);
+  useStillTraining(tracker, { onKeepGoing: () => dispatch({ type: 'seen' }), onFinish: (at) => void save(at) });
 
+  const staysAwake = tracker !== undefined && surroundings.settings.keepAlive;
+  useEffect(() => {
+    if (!staysAwake) return;
+    // A screen that can't be kept awake simply sleeps.
+    activateKeepAwakeAsync('workout').catch(() => undefined);
+    return () => void deactivateKeepAwake('workout').catch(() => undefined);
+  }, [staysAwake]);
+
+  if (finishedId) {
+    return (
+      <Tab>
+        <WorkoutDetailScreen sessionId={finishedId} onClose={() => router.back()} />
+      </Tab>
+    );
+  }
   return (
     <Host style={{ flex: 1 }}>
-      <NavigationStack modifiers={[tint(Colors.accent)]}>
-        <Toolbar modifiers={[navigationTitle(workout.name), navigationBarTitleDisplayMode('inline')]}>
-          <ZStack alignment="bottom" modifiers={[background(Colors.canvas, { ignoresSafeAreaEdges: 'all' })]}>
-            <VStack spacing={0}>
-              <ExerciseStrip workout={workout} dispatch={dispatch} />
-              <List modifiers={[scrollIndicators('hidden')]}>
-                <ExerciseCard key={exercise.id} exercise={exercise} workout={workout} dispatch={dispatch} onLog={onLog} />
-                <Section>
-                  <Spacer modifiers={[frame({ height: keypadSet ? footRoom.keypad : footRoom.button }), listRowBackground('clear'), listRowSeparator('hidden')]} />
-                </Section>
-              </List>
-            </VStack>
-            {workout.keypad && keypadSet ? (
-              <SetKeypad keypad={workout.keypad} set={keypadSet} dispatch={dispatch} onLog={onLog} />
-            ) : (
-              <Foot workout={workout} dispatch={dispatch} onLog={onLog} onFinish={() => leave(end)} />
-            )}
-          </ZStack>
-          <Toolbar.Content>
-            <ToolbarItem placement="cancellationAction">
-              <Button systemImage={Symbol.minimize} label={t('trackerMinimize')} onPress={() => router.back()} modifiers={[iconOnly]} />
-            </ToolbarItem>
-            <ToolbarItem placement="principal">
-              <Title workout={workout} />
-            </ToolbarItem>
-            <ToolbarItem placement="topBarTrailing">
-              <Menu label={t('trackerOptions')} systemImage={Symbol.more} modifiers={[iconOnly]}>
-                <Button label={t('trackerFinishTitle')} systemImage={Symbol.selected} onPress={() => leave(end)} />
-                <Divider />
-                <Button label={t('trackerDiscard')} systemImage={Symbol.delete} role="destructive" onPress={discard} />
-              </Menu>
-            </ToolbarItem>
-          </Toolbar.Content>
-        </Toolbar>
-      </NavigationStack>
+      {tracker ? (
+        <Active
+          work={{ ...work, tracker }}
+          onFinish={save}
+          onDiscard={() => {
+            router.back();
+            discard();
+          }}
+        />
+      ) : (
+        <NavigationStack modifiers={[tint(Colors.accent)]}>
+          <Toolbar>
+            <ContentUnavailableView title={t('trackerNoWorkoutTitle')} systemImage={Symbol.workout} description={t('trackerNoWorkoutMessage')} />
+            <Toolbar.Content>
+              <Minimize />
+            </Toolbar.Content>
+          </Toolbar>
+        </NavigationStack>
+      )}
     </Host>
   );
 }
 
-const iconOnly = labelStyle('iconOnly');
+const Minimize = () => (
+  <ToolbarItem placement="cancellationAction">
+    <Button systemImage={Symbol.minimize} label={t('trackerMinimize')} onPress={() => router.back()} modifiers={[iconOnly]} />
+  </ToolbarItem>
+);
 
-function leave(end: () => void) {
-  router.back();
-  end();
-}
+type SheetKind = { of: 'add' } | { of: 'swap'; exercise: WorkoutExercise } | { of: 'notes'; exercise: WorkoutExercise } | { of: 'workoutNotes' } | { of: 'finish' };
 
-/** The workout's name over its date and running clock. */
-function Title({ workout }: { workout: Workout }) {
-  return (
-    <VStack spacing={0} modifiers={[accessibilityElement('combine')]}>
-      <Text modifiers={[Type.rowTitleStrong, lineLimit(1)]}>{workout.name}</Text>
-      <HStack spacing={0} modifiers={[Type.label, monospacedDigit()]}>
-        <Text>{`${workoutDate(workout.startedAt)} · `}</Text>
-        <Text date={new Date(workout.startedAt)} dateStyle="timer" />
-      </HStack>
-    </VStack>
-  );
-}
+type ActiveProps = { work: Work; onFinish: () => Promise<void>; onDiscard: () => void };
 
-// The strip
+function Active({ work, onFinish, onDiscard }: ActiveProps) {
+  const { tracker, surroundings, dispatch } = work;
+  const { session, keypad } = tracker;
+  const { uid, store } = useUserData();
+  const insights = useInsights(session, surroundings);
+  const kept = valueOf(useLive(sources.exerciseSettings(uid))) ?? [];
+  const pinnedNotes = Object.fromEntries(kept.map(({ id, note }) => [id, note]));
 
-/** The workout as a row of thumbnails, each underlined with its progress. A tap opens that exercise. */
-function ExerciseStrip({ workout, dispatch }: { workout: Workout; dispatch: (action: Action) => void }) {
-  return (
-    <ScrollView axes="horizontal" showsIndicators={false} modifiers={[fixedSize({ horizontal: false, vertical: true })]}>
-      <HStack spacing={Spacing.s} modifiers={[padding({ horizontal: Spacing.l, bottom: Spacing.xs })]}>
-        {workout.exercises.map((exercise) => (
-          <StripItem
-            key={exercise.id}
-            exercise={exercise}
-            isCurrent={exercise.id === workout.currentExerciseId}
-            onPress={() => dispatch({ type: 'selectExercise', exerciseId: exercise.id })}
+  const [isPresented, setIsPresented] = useState(false);
+  // Outlives the sheet's closing, so it doesn't empty on its way out.
+  const [sheet, setSheet] = useState<SheetKind>();
+  const present = (next: SheetKind) => {
+    dispatch({ type: 'closeKeypad' });
+    setSheet(next);
+    setIsPresented(true);
+  };
+  const close = () => setIsPresented(false);
+  /** Run once the sheet has gone: the screen under it must not change while it leaves. */
+  const afterClose = useRef<() => void>(undefined);
+
+  const discard = async () => {
+    if (await confirmed(t('trackerDiscardTitle'), t('trackerDiscardMessage'), t('trackerDiscardConfirm'))) onDiscard();
+  };
+  const askToFinish = () => {
+    if (hasLoggedSet(tracker)) return present({ of: 'finish' });
+    Alert.alert(t('trackerNoSetsTitle'), undefined, [
+      { text: t('trackerDiscard'), style: 'destructive', onPress: onDiscard },
+      { text: t('trackerSaveAnyway'), onPress: () => present({ of: 'finish' }) },
+      { text: t('trackerCancel'), style: 'cancel' },
+    ]);
+  };
+
+  /** The note the user keeps for an exercise, wherever they do it. */
+  const pinNote = (exerciseId: string, note: string) => {
+    const { keys } = exerciseSettings;
+    const stored = { ...exerciseSettings.encode({ id: exerciseId, authorId: uid, note: note || undefined, restDurationOverride: undefined }), ...(note ? {} : { [keys.note]: removed }) };
+    store.merge(`${paths.exerciseSettings(uid)}/${exerciseId}`, stored).catch((error: unknown) => {
+      reportError('Could not save a note', error);
+      Alert.alert(t('trackerNoteSaveFailed'));
+    });
+  };
+
+  const sheetContent = (): ReactElement | null => {
+    switch (sheet?.of) {
+      case 'add':
+        return (
+          <ExercisePicker
+            onClose={close}
+            onPick={(exercises) => {
+              dispatch({ type: 'addExercises', exercises });
+              close();
+            }}
           />
-        ))}
-      </HStack>
-    </ScrollView>
-  );
-}
-
-function StripItem({ exercise, isCurrent, onPress }: { exercise: Exercise; isCurrent: boolean; onPress: () => void }) {
-  const { done, total, fraction } = progress(exercise);
-  const progressText = t('trackerStripProgress', { done, total });
-  return (
-    <Button
-      onPress={onPress}
-      modifiers={[
-        buttonStyle('plain'),
-        accessibilityLabel(exercise.name),
-        accessibilityValue(isCurrent ? t('trackerStripCurrent', { progress: progressText }) : progressText),
-        accessibilityHint(t('trackerOpensExercise')),
-        ...(isCurrent ? [accessibilityAddTraits(['isSelected'])] : []),
-      ]}>
-      <VStack spacing={Spacing.xs} modifiers={[padding({ vertical: Spacing.xs }), frame({ minWidth: ControlSize.row, minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
-        <BundledImage
-          source={exercise.image}
-          modifiers={[
-            frame({ width: ControlSize.thumbnail, height: ControlSize.thumbnail }),
-            background(Colors.surface),
-            clipShape('roundedRectangle', Radius.s),
-            // Ringed as well as tinted, so the current exercise is not marked by color alone.
-            ...(isCurrent
-              ? [strokeBorder({ color: Colors.accent, style: { lineWidth: 2 }, shape: 'roundedRectangle', cornerRadius: Radius.s })]
-              : []),
-          ]}
-        />
-        <ProgressView
-          value={fraction}
-          modifiers={[
-            progressViewStyle('linear'),
-            tint(total > 0 && done === total ? Colors.success : isCurrent ? Colors.accent : 'secondary'),
-            frame({ width: ControlSize.thumbnail }),
-          ]}
-        />
-      </VStack>
-    </Button>
-  );
-}
-
-// The card
-
-type CardProps = { exercise: Exercise; workout: Workout; dispatch: (action: Action) => void; onLog: (setId: string) => void };
-
-function ExerciseCard({ exercise, workout, dispatch, onLog }: CardProps) {
-  return (
-    <Section
-      header={
-        <HStack spacing={Spacing.s}>
-          <Text modifiers={[Type.sectionTitle, foregroundStyle(Ink.primary), accessibilityAddTraits(['isHeader'])]}>{exercise.name}</Text>
-          <Spacer />
-          <Menu
-            label={
-              <Image systemName={Symbol.more} modifiers={[Type.sectionTitle, frame({ width: ControlSize.row, height: ControlSize.row }), contentShape(shapes.rectangle())]} />
-            }
-            modifiers={[buttonStyle('plain'), accessibilityLabel(t('trackerExerciseOptions'))]}>
-            <Button label={t('trackerAddSet')} systemImage={Symbol.add} onPress={() => dispatch({ type: 'addSet' })} />
-          </Menu>
-        </HStack>
+        );
+      case 'swap':
+        return (
+          <ExercisePicker
+            alternatives={sheet.exercise.substituteExerciseIds ?? []}
+            onClose={close}
+            onPick={([replacement]) => {
+              if (replacement) dispatch({ type: 'swap', exerciseId: sheet.exercise.id, replacement });
+              close();
+            }}
+          />
+        );
+      case 'notes': {
+        const { id: exerciseId, templateId, name, notes } = sheet.exercise;
+        const pinned = pinnedNotes[templateId] ?? '';
+        return (
+          <NotesSheet
+            title={name}
+            saveLabel={t('trackerSave')}
+            fields={[
+              {
+                label: t('trackerSessionNote'), initial: notes ?? '', footer: t('trackerSessionNoteFooter'),
+                lastTime: insights.last[insightKey(sheet.exercise, session)]?.notes?.trim(),
+              },
+              { label: t('trackerExerciseNote'), initial: pinned, footer: t('trackerExerciseNoteFooter') },
+            ]}
+            onClose={close}
+            onSave={([text = '', always = '']) => {
+              dispatch({ type: 'exerciseNotes', exerciseId, text });
+              if (always.trim() !== pinned.trim()) pinNote(templateId, always.trim());
+              close();
+            }}
+          />
+        );
       }
-      modifiers={[listSectionMargins({ edges: 'top', length: Spacing.s }), animation(Animation.smooth(), exercise.sets.length)]}>
-      {exercise.progressionNote ? <ProgressionNote text={exercise.progressionNote} onDismiss={() => dispatch({ type: 'dismissNote' })} /> : null}
-      <SetTableHeadings />
-      {exercise.sets.flatMap((set) => [
-        <SetRow key={set.id} exercise={exercise} set={set} keypad={workout.keypad} dispatch={dispatch} onLog={onLog} />,
-        ...(workout.rest?.setId === set.id ? [<RestRow key={`${set.id}-rest`} rest={workout.rest} />] : []),
-      ])}
-      <AddSetRow onPress={() => dispatch({ type: 'addSet' })} />
-    </Section>
-  );
-}
-
-/** Why today's numbers changed, until it is tapped away. */
-function ProgressionNote({ text, onDismiss }: { text: string; onDismiss: () => void }) {
-  return (
-    <VStack
-      spacing={Spacing.xs}
-      modifiers={[
-        listRowSeparator('hidden'),
-        padding({ all: Spacing.m }),
-        frame({ maxWidth: Infinity }),
-        background(Tinted.accent, shapes.roundedRectangle({ cornerRadius: Radius.m, roundedCornerStyle: 'continuous' })),
-      ]}>
-      <HStack spacing={Spacing.xs}>
-        <Label title={t('workoutSettingsSmartProgression')} systemImage={Symbol.smartProgression} modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary)]} />
-        <MethodInfoButton method="training.smartProgression" />
-      </HStack>
-      <Button
-        onPress={onDismiss}
-        modifiers={[
-          buttonStyle('plain'),
-          accessibilityElement('ignore'),
-          accessibilityLabel(t('trackerProgressionNoteLabel', { text })),
-          accessibilityHint(t('trackerDismissesNote')),
-          accessibilityAddTraits(['isButton']),
-        ]}>
-        <VStack spacing={Spacing.xs} modifiers={[frame({ maxWidth: Infinity }), contentShape(shapes.rectangle())]}>
-          <Text modifiers={[Type.rowTitle, multilineTextAlignment('center'), fixedSize({ horizontal: false, vertical: true })]}>{text}</Text>
-          <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('trackerTapToDismiss')}</Text>
-        </VStack>
-      </Button>
-    </VStack>
-  );
-}
-
-// The foot
-
-type FootProps = { workout: Workout; dispatch: (action: Action) => void; onLog: (setId: string) => void; onFinish: () => void };
-
-/** One button for whatever comes next, with +15s beside it and the last set to correct above it while resting. */
-function Foot({ workout, dispatch, onLog, onFinish }: FootProps) {
-  const slot = primarySlot(workout);
-  const press = () => {
-    switch (slot.kind) {
-      case 'log':
-        return onLog(slot.setId);
-      case 'skipRest':
-        return dispatch({ type: 'skipRest' });
-      case 'next':
-        return dispatch({ type: 'selectExercise', exerciseId: slot.exerciseId });
-      case 'finish':
-        return onFinish();
+      case 'workoutNotes':
+      case 'finish': {
+        const isFinishing = sheet.of === 'finish';
+        return (
+          <NotesSheet
+            title={t(isFinishing ? 'trackerFinishTitle' : 'trackerWorkoutNotesTitle')}
+            saveLabel={t(isFinishing ? 'trackerFinish' : 'trackerSave')}
+            fields={[{ label: t('trackerNotes'), initial: session.notes ?? '' }]}
+            onClose={close}
+            onSave={([text = '']) => {
+              dispatch({ type: 'workoutNotes', text });
+              if (isFinishing) afterClose.current = () => void onFinish();
+              close();
+            }}
+          />
+        );
+      }
+      default:
+        return null;
     }
   };
-  const title = slotTitle(workout, slot);
 
   return (
-    <VStack
-      spacing={Spacing.s}
-      modifiers={[padding({ horizontal: Spacing.l, bottom: Spacing.s }), animation(Animation.smooth(), slot.kind === 'skipRest')]}>
-      <CorrectionBar workout={workout} dispatch={dispatch} />
-      <HStack spacing={Spacing.s}>
-        <CallToActionButton onPress={press} label={title}>
-          {slot.kind === 'skipRest'
-            ? [
-                <Text key="title">{title}</Text>,
-                <Text
-                  key="clock"
-                  timerInterval={{ lower: new Date(workout.rest?.startedAt ?? slot.endsAt), upper: new Date(slot.endsAt) }}
-                  countsDown
-                  modifiers={[monospacedDigit(), frame({ maxWidth: 48 })]}
-                />,
-              ]
-            : [
-                <Text key="title" modifiers={[lineLimit(2), multilineTextAlignment('center')]}>
-                  {title}
-                </Text>,
-              ]}
-        </CallToActionButton>
-        {slot.kind === 'skipRest' ? (
-          <CallToActionButton isPrimary={false} label={t('trackerAddRestSpoken')} onPress={() => dispatch({ type: 'addRest', seconds: 15 })}>
-            <Text>{t('trackerAddRestShort')}</Text>
-          </CallToActionButton>
-        ) : null}
-      </HStack>
-    </VStack>
+    <BottomSheet
+      isPresented={isPresented}
+      onIsPresentedChange={setIsPresented}
+      onDismiss={() => {
+        afterClose.current?.();
+        afterClose.current = undefined;
+      }}
+      anchor={
+        <NavigationStack modifiers={[tint(Colors.accent)]}>
+          <Toolbar modifiers={[navigationTitle(session.name), navigationBarTitleDisplayMode('inline')]}>
+            {session.exercises.length === 0 ? (
+              <ContentUnavailableView
+                title={t('trackerNoExercisesTitle')}
+                systemImage={Symbol.exercise}
+                description={t('trackerNoExercisesMessage')}
+                actions={
+                  <Button onPress={() => present({ of: 'add' })} modifiers={[buttonStyle('borderedProminent')]}>
+                    <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{t('trackerAddExercise')}</Text>
+                  </Button>
+                }
+              />
+            ) : (
+              <ZStack alignment="bottom" modifiers={[background(Colors.canvas, { ignoresSafeAreaEdges: 'all' })]}>
+                <VStack spacing={0}>
+                  <ExerciseStrip work={work} onAdd={() => present({ of: 'add' })} />
+                  <List modifiers={[scrollIndicators('hidden')]}>
+                    <ExerciseCard
+                      work={work}
+                      insights={insights}
+                      pinnedNotes={pinnedNotes}
+                      onNotes={(exercise) => present({ of: 'notes', exercise })}
+                      onSwap={(exercise) => present({ of: 'swap', exercise })}
+                    />
+                    <Section>
+                      <Spacer modifiers={[frame({ height: keypad ? footRoom.keypad : footRoom.button }), listRowBackground('clear'), listRowSeparator('hidden')]} />
+                    </Section>
+                  </List>
+                </VStack>
+                {keypad ? <SetKeypad work={work} /> : <Foot work={work} onFinish={askToFinish} />}
+              </ZStack>
+            )}
+            <Toolbar.Content>
+              <Minimize />
+              <ToolbarItem placement="principal">
+                <Title tracker={tracker} />
+              </ToolbarItem>
+              <ToolbarItem placement="topBarTrailing">
+                <Menu label={t('trackerOptions')} systemImage={Symbol.more} modifiers={[iconOnly]}>
+                  <Section>
+                    <Button
+                      label={t(tracker.pausedAt === undefined ? 'trackerPause' : 'trackerResume')}
+                      systemImage={tracker.pausedAt === undefined ? Symbol.pause : Symbol.start}
+                      onPress={() => dispatch({ type: 'togglePause' })}
+                    />
+                    <Button label={t('trackerFinishMenu')} systemImage={Symbol.selected} onPress={askToFinish} />
+                  </Section>
+                  <Section>
+                    <Button label={t('trackerAddExercise')} systemImage={Symbol.add} onPress={() => present({ of: 'add' })} />
+                    <Button label={t('trackerNotesMenu')} systemImage={Symbol.note} onPress={() => present({ of: 'workoutNotes' })} />
+                  </Section>
+                  <Section>
+                    <Button label={t('trackerDiscard')} systemImage={Symbol.delete} role="destructive" onPress={() => void discard()} />
+                  </Section>
+                </Menu>
+              </ToolbarItem>
+            </Toolbar.Content>
+          </Toolbar>
+        </NavigationStack>
+      }>
+      {sheetContent()}
+    </BottomSheet>
   );
 }
 
-function CorrectionBar({ workout, dispatch }: { workout: Workout; dispatch: (action: Action) => void }) {
-  const target = correctionTarget(workout);
-  if (!target) return null;
-  const { exercise, set } = target;
+/** The workout's name over its date and running clock, which stops while it is paused. */
+function Title({ tracker }: { tracker: Tracker }) {
+  const { session, pausedAt } = tracker;
   return (
-    <VStack
-      alignment="leading"
-      spacing={Spacing.xxs}
-      modifiers={[
-        padding({ horizontal: Spacing.m, vertical: Spacing.xs }),
-        background(Colors.surface, shapes.roundedRectangle({ cornerRadius: Radius.xl, roundedCornerStyle: 'continuous' })),
-      ]}>
-      <HStack spacing={Spacing.s}>
-        <Image systemName={Symbol.success} modifiers={[Type.labelStrong, foregroundStyle(Colors.success)]} />
-        <Text modifiers={[Type.labelStrong, monospacedDigit(), lineLimit(2), frame({ maxWidth: Infinity, alignment: 'leading' })]}>
-          {correctionTitle(exercise, set)}
-        </Text>
-        <RepsButton systemImage={Symbol.decrease} label={t('trackerRemoveRep')} isDisabled={(set.reps ?? 0) <= 1} onPress={() => dispatch({ type: 'correctReps', setId: set.id, delta: -1 })} />
-        <RepsButton systemImage={Symbol.add} label={t('trackerAddRep')} onPress={() => dispatch({ type: 'correctReps', setId: set.id, delta: 1 })} />
-        <Button onPress={() => dispatch({ type: 'unlog', setId: set.id })} modifiers={[buttonStyle('borderless')]}>
-          <Text modifiers={[Type.labelStrong, frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>{t('trackerUndo')}</Text>
-        </Button>
-      </HStack>
-      <HStack spacing={Spacing.m}>
-        <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('trackerRirTitle')}</Text>
-        <ScrollView axes="horizontal" showsIndicators={false} modifiers={[fixedSize({ horizontal: false, vertical: true })]}>
-          <HStack spacing={Spacing.s}>
-            {rirChoices.map((rir) => {
-              const isSelected = set.rir === rir;
-              return (
-                <Button
-                  key={rir}
-                  onPress={() => dispatch({ type: 'toggleRir', setId: set.id, rir })}
-                  modifiers={[
-                    buttonStyle('borderless'),
-                    accessibilityLabel(t('trackerRirChip', { value: rirText(rir) })),
-                    ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : []),
-                  ]}>
-                  <HStack modifiers={[frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
-                    <Chip text={rirText(rir)} ink={isSelected ? Colors.onAccent : Colors.accent} fill={isSelected ? Colors.accent : Tinted.accent} />
-                  </HStack>
-                </Button>
-              );
-            })}
-          </HStack>
-        </ScrollView>
+    <VStack spacing={0} modifiers={[accessibilityElement('combine')]}>
+      <Text modifiers={[Type.rowTitleStrong, lineLimit(1)]}>{session.name}</Text>
+      <HStack spacing={0} modifiers={[Type.label, monospacedDigit()]}>
+        <Text>{`${workoutDate(session.dateCreated)} · `}</Text>
+        {pausedAt === undefined ? <Text date={clockStart(tracker)} dateStyle="timer" /> : <Text>{t('trackerPaused')}</Text>}
       </HStack>
     </VStack>
-  );
-}
-
-function RepsButton({ systemImage, label, isDisabled = false, onPress }: { systemImage: 'plus' | 'minus'; label: string; isDisabled?: boolean; onPress: () => void }) {
-  return (
-    <Button onPress={onPress} modifiers={[buttonStyle('borderless'), disabled(isDisabled), accessibilityLabel(label)]}>
-      <Image
-        systemName={systemImage}
-        modifiers={[
-          Type.labelStrong,
-          frame({ width: ControlSize.row, height: ControlSize.row }),
-          background(Colors.secondaryFill, shapes.roundedRectangle({ cornerRadius: Radius.s, roundedCornerStyle: 'continuous' })),
-          contentShape(shapes.rectangle()),
-        ]}
-      />
-    </Button>
   );
 }

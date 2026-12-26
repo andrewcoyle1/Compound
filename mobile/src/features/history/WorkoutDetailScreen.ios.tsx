@@ -1,4 +1,4 @@
-import { ContentUnavailableView, DisclosureGroup, HStack, Image, Label, List, Section, Spacer, Text, Toolbar } from '@expo/ui/swift-ui';
+import { Button, ContentUnavailableView, DisclosureGroup, HStack, Image, Label, List, Section, Spacer, Text, Toolbar, ToolbarItem } from '@expo/ui/swift-ui';
 import {
   accessibilityElement, foregroundStyle, monospacedDigit, navigationBarTitleDisplayMode, navigationTitle, padding, scrollIndicators,
 } from '@expo/ui/swift-ui/modifiers';
@@ -10,7 +10,6 @@ import { Chip, ListRow, LoadingView, RowValue } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { activeSeconds, personalRecords, recordText, sessionVolumeKg } from '@/features/workout/stats';
-import { placeholder } from '@/features/workout/text';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import type { WorkoutExercise, WorkoutSession, WorkoutSet } from '@/models/training';
@@ -19,7 +18,7 @@ import { MethodInfoButton } from '@/science/MethodInfoButton';
 import { exerciseSummary, setKindName, setLabel, setValue } from './describe';
 
 /** One of the user's workouts: when, how long and how much, its records, and each exercise with its sets. */
-export function WorkoutDetailScreen({ sessionId }: { sessionId: string }) {
+export function WorkoutDetailScreen({ sessionId, onClose }: { sessionId: string; /** For one that opens over the app, as the summary of a workout just finished. */ onClose?: () => void }) {
   const { uid } = useUserData();
   const live = useLive(sources.sessions(uid));
   const sessions = valueOf(live) ?? [];
@@ -35,6 +34,13 @@ export function WorkoutDetailScreen({ sessionId }: { sessionId: string }) {
       ) : (
         <ContentUnavailableView title={t('workoutSessionNotFound')} systemImage={Symbol.workout} />
       )}
+      {onClose ? (
+        <Toolbar.Content>
+          <ToolbarItem placement="cancellationAction">
+            <Button role="close" onPress={onClose} />
+          </ToolbarItem>
+        </Toolbar.Content>
+      ) : null}
     </Toolbar>
   );
 }
@@ -54,7 +60,7 @@ function Detail({ session, history }: { session: WorkoutSession; history: readon
           systemImage={Symbol.volume}
           accessory={
             <HStack spacing={Spacing.s}>
-              <RowValue>{volume > 0 ? format.weight(volume, profile.submittedWeightUnitPreference ?? 'kilograms') : placeholder}</RowValue>
+              <RowValue>{volume > 0 ? format.weight(volume, profile.submittedWeightUnitPreference ?? 'kilograms') : format.placeholder}</RowValue>
               <MethodInfoButton method="training.tonnage" />
             </HStack>
           }
@@ -104,7 +110,7 @@ function SetRow({ set, exercise, distanceUnit }: { set: WorkoutSet; exercise: Wo
     <HStack spacing={Spacing.m} modifiers={[Type.rowDetail, accessibilityElement('combine'), padding({ leading: set.parentSetId ? Spacing.s : 0 })]}>
       {label ? <Text modifiers={[foregroundStyle(Ink.secondary)]}>{label}</Text> : null}
       {set.parentSetId ? <Image systemName={Symbol.subSet} modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]} /> : null}
-      <Text modifiers={[monospacedDigit()]}>{setValue(set, exercise, distanceUnit) ?? placeholder}</Text>
+      <Text modifiers={[monospacedDigit()]}>{setValue(set, exercise, distanceUnit) ?? format.placeholder}</Text>
       <Spacer />
       {set.rpe === undefined ? null : (
         <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('setRpe', { value: formatNumber(set.rpe, 1) })}</Text>

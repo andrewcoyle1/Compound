@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 51 done, 45 partial, 99 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 54 done, 43 partial, 98 to do, 3 dropped.
 
 ## Repairs
 
@@ -78,6 +78,15 @@ Flutter app keeps its behavior.
 | Timer duration | Reset was offered with nothing to reset | It shows once a time has been changed |
 | Settings | Support gave an address to copy | It starts an email, and gives the address only where there is no mail app |
 | Profile | The streak was the one saved with the last workout, however long ago | It is worked out now, so a broken streak is gone |
+| Workout | Logging a set left the earlier rest running beside the new one | It ends the earlier rest |
+| Workout | +15 s started the countdown bar again from full | It moves the end, and the bar carries on |
+| Workout | A deleted set or exercise was gone | An Undo bar brings back the last one |
+| Workout | The Log button gave a distance in meters whatever the unit | It uses the unit on the card |
+| Workout | Tapping Log on a set with something missing did nothing | It says what is missing |
+| Workout | A superset of a lift and a run shared one set of column names | Each field shows its own unit |
+| Workout | Finishing a second workout offline could replace the first | Each is kept on the device until the server has it |
+| Workout | Swiping the notes away lost what was typed | The sheet stays until Save or Cancel |
+| Workout | Exercises were added one at a time | Several can be picked at once |
 
 ## Step 2: read-only screens
 
@@ -86,7 +95,7 @@ Flutter app keeps its behavior.
 | TabBar | TabBar | partial | Five native tabs, each with its own stack; Community still says it is not built |
 | Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
 | Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.ios.tsx`. Not yet: Share, Ask Coach and the Strava section |
-| Training | Training | partial | `features/programs/TrainingScreen.ios.tsx`. Not yet: what its + menu creates, and an empty workout |
+| Training | Training | partial | `features/programs/TrainingScreen.ios.tsx`. Not yet: what else its + menu creates |
 | Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: Skip and Repeat; targets come from the plan, not the last workout |
 | Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
 | Training | ExerciseModelDetail | partial | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records. Not yet: editing, and the exercise's own settings |
@@ -102,7 +111,7 @@ Flutter app keeps its behavior.
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
 | Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, read only. Not yet: editing, deleting, sharing, Ask Coach, Strava, and other people's workouts |
 | Training | WeeklyTargets | todo |  |
-| Training | WorkoutTemplateDetail | partial | `features/library/WorkoutPlanScreen.ios.tsx`. Not yet: starting any plan but the sample one, editing, copying, sharing and deleting |
+| Training | WorkoutTemplateDetail | partial | `features/library/WorkoutPlanScreen.ios.tsx`. Not yet: editing, copying, sharing and deleting |
 | Training | Workouts | partial | `features/library/WorkoutsScreen.ios.tsx`. Not yet: creating a workout |
 | Nutrition | Nutrition | partial | `features/nutrition/NutritionScreen.ios.tsx`. Not yet: the coach |
 | Nutrition | MealHourHeader | done | in `NutritionScreen.ios.tsx` |
@@ -149,16 +158,16 @@ Flutter app keeps its behavior.
 
 | Area | Screen | Status | React Native (`mobile/src/`) |
 |---|---|---|---|
-| Training | TrainingAccessory | partial | `features/workout/WorkoutAccessory.ios.tsx`, over the tab bar |
-| Training | ExerciseTracker | partial | as WorkoutTracker |
+| Training | TrainingAccessory | done | `features/workout/WorkoutAccessory.ios.tsx`, over the tab bar |
+| Training | ExerciseTracker | partial | `features/workout/ExerciseCard.ios.tsx`. Not yet: session targets, equipment and reordering |
 | Training | ExerciseSettings | todo |  |
-| Training | SetTrackerRow | partial | as WorkoutTracker |
+| Training | SetTrackerRow | done | `features/workout/SetTable.ios.tsx` |
 | Training | PlateCalculator | todo |  |
-| Training | SetKeyboard | partial | as WorkoutTracker |
+| Training | SetKeyboard | partial | `features/workout/SetKeypad.ios.tsx`. Not yet: the plate calculator and the machine's stack |
 | Training | SwapExercisePicker | todo |  |
 | Training | WorkoutExerciseEquipmentSheet | todo |  |
-| Training | WorkoutNotes | todo |  |
-| Training | WorkoutTracker | partial | `features/workout/`, on one sample workout; nothing is saved |
+| Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
+| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the gym, the stopwatch, reordering, exercise settings, the rest-over sound, Live Activity, and the exports to Health and Strava |
 | Training | ExercisesPicker | todo |  |
 | Nutrition | CheckIn | todo |  |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |

@@ -8,12 +8,9 @@
   "unitKilogramsShort": "{value} kg",
   "calorieProgress": "{eaten} / {target} kcal",
   "sampleNotBuilt": "Esta pantalla todavía no se ha pasado a la nueva app.",
-  "trackerColumnKg": "Kg",
   "trackerColumnDone": "Listo",
-  "trackerWarmupLetter": "C",
   "trackerRirValue": "RIR {value}",
   "trackerSetOptions": "Opciones de la serie",
-  "trackerFieldWeightKg": "Peso, kilogramos",
   "trackerFieldEmpty": "Vacío",
   "trackerSetCompleted": "{name} completada",
   "trackerCompleteSet": "Completar {name}",
@@ -47,5 +44,6 @@
   "logMeasurementImperial": "Imperial (in)",
   "addMealSearchOwnMessage": "Busca los alimentos y las recetas que has guardado.",
   "createFoodPortion": "porción",
-  "createFoodBarcodePrompt": "Añadir código de barras"
+  "createFoodBarcodePrompt": "Añadir código de barras",
+  "trackerSaveFailedTitle": "No se pudo guardar el entrenamiento"
 }

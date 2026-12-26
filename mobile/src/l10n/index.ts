@@ -20,7 +20,7 @@ type OwnArguments = {
   todayProteinGap: { amount: string };
   calorieProgress: { eaten: string; target: string };
   weeklyReviewSessionsLeft: { count: number };
-  trackerRirValue: { value: number };
+  trackerRirValue: { value: string };
   trackerSetCompleted: { name: string };
   trackerCompleteSet: { name: string };
   trackerStripCurrent: { progress: string };

@@ -37,6 +37,7 @@ export function memoryStore(initial: Record<string, Stored> = {}): DocumentStore
     watchAll: (query, onChange) =>
       watching((changed) => matches(changed, {}, { ...query, where: [] }), () => onChange(find(documents, query))),
     existsOnServer: async (path) => documents.has(path),
+    settled: async (path) => documents.has(path),
     async merge(path, stored) {
       const current = documents.get(path);
       const merged = Object.entries({ ...current, ...stored })

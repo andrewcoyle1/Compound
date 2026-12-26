@@ -16,6 +16,7 @@ import { findWorkouts, mesocycleDays } from '@/features/library/workouts';
 import { WorkoutButton } from '@/features/library/WorkoutsScreen';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { personalRecords, sessionFigures } from '@/features/workout/stats';
+import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import * as format from '@/format';
 import { t } from '@/l10n';
 import type { WorkoutSession } from '@/models/training';
@@ -31,6 +32,7 @@ import { usePrograms } from './usePrograms';
 /** The Training tab: the mesocycle being followed, and everything the user has built or done. */
 export function TrainingScreen() {
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const { startEmpty } = useStartWorkout();
   return (
     <Toolbar modifiers={[navigationTitle(t('tabTraining'))]}>
       <TrainingContent isCalendarOpen={isCalendarOpen} onCalendarOpenChange={setIsCalendarOpen} />
@@ -41,7 +43,7 @@ export function TrainingScreen() {
         </ToolbarItem>
         <ToolbarItem placement="topBarTrailing">
           <Menu label={t('trainingAddTraining')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
-            <Button label={t('startEmptyWorkout')} systemImage={Symbol.start} onPress={notBuilt} />
+            <Button label={t('startEmptyWorkout')} systemImage={Symbol.start} onPress={startEmpty} />
             <Divider />
             <Button label={t('programNewMacrocycle')} systemImage={Symbol.macrocycle} onPress={notBuilt} />
             <Button label={t('programNewMesocycle')} systemImage={Symbol.mesocycle} onPress={notBuilt} />

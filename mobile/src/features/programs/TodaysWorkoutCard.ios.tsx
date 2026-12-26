@@ -9,7 +9,7 @@ import { Chevron, ExerciseDisc, Glyph, type SymbolName } from '@/design/componen
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { personalRecords, recordText, sessionFigures } from '@/features/workout/stats';
-import { useWorkout } from '@/features/workout/WorkoutProvider';
+import { programDay, useStartWorkout } from '@/features/workout/useStartWorkout';
 import { formatNumber, t } from '@/l10n';
 import type { SetTarget, WorkoutSession, WorkoutTemplate } from '@/models/training';
 import { useNavigation } from '@/navigation';
@@ -18,18 +18,22 @@ import { notBuilt } from '@/notBuilt';
 import { microcycleCount } from './schedule';
 import type { Planned, TodaysWorkout } from './todaysWorkout';
 
-type Props = { workout: TodaysWorkout; sessions: readonly WorkoutSession[]; onStart: (plan: WorkoutTemplate) => void };
+type Props = { workout: TodaysWorkout; sessions: readonly WorkoutSession[] };
 
 /** What the program holds for today: a workout to start, a rest day, or what today's workout came to. */
 export function TodaysWorkoutCard(props: Props) {
   const { push } = useNavigation();
-  return <Section title={t('programTodaysWorkout')}>{content({ ...props, onChoose: () => push({ screen: 'mesocycles' }) })}</Section>;
+  const { startPlan, startEmpty } = useStartWorkout();
+  const actions = { onStart: (planned: Planned) => startPlan(planned.plan, programDay(planned)), onStartEmpty: startEmpty, onChoose: () => push({ screen: 'mesocycles' }) };
+  return <Section title={t('programTodaysWorkout')}>{content({ ...props, ...actions })}</Section>;
 }
 
-function content({ workout, sessions, onStart, onChoose }: Props & { onChoose: () => void }) {
+type Actions = { onStart: (planned: Planned) => void; onStartEmpty: () => void; onChoose: () => void };
+
+function content({ workout, sessions, onStart, onStartEmpty, onChoose }: Props & Actions) {
   switch (workout.kind) {
     case 'planned':
-      return <PlannedWorkout planned={workout} onStart={() => onStart(workout.plan)} />;
+      return <PlannedWorkout planned={workout} onStart={() => onStart(workout)} />;
     case 'done':
       return <DoneWorkout plan={workout.plan} session={workout.session} sessions={sessions} />;
     case 'rest': {
@@ -39,7 +43,7 @@ function content({ workout, sessions, onStart, onChoose }: Props & { onChoose: (
           <Footer symbol={Symbol.restDay} title={t('programRestDay')} subtitle={t('programRestDayMessage')} />
           {next ? (
             <Button
-              onPress={() => onStart(next.plan)}
+              onPress={() => onStart(next)}
               modifiers={[buttonStyle('bordered'), controlSize('large'), accessibilityHint(t('programStartInsteadHint'))]}>
               <Label title={t('programStartInstead', { name: next.plan.name })} systemImage={Symbol.start} modifiers={[frame({ maxWidth: Infinity })]} />
             </Button>
@@ -71,7 +75,7 @@ function content({ workout, sessions, onStart, onChoose }: Props & { onChoose: (
           description={t('programEmptyWorkoutMessage')}
           actions={
             <>
-              <ProminentButton label={t('startEmptyWorkout')} onPress={notBuilt} />
+              <ProminentButton label={t('startEmptyWorkout')} onPress={onStartEmpty} />
               {hasMesocycle ? null : <Button label={t('programChooseMesocycle')} onPress={onChoose} modifiers={[buttonStyle('bordered')]} />}
             </>
           }
@@ -126,7 +130,7 @@ function targetText(targets: readonly SetTarget[]): string | undefined {
 }
 
 function PlannedWorkout({ planned, onStart }: { planned: Planned; onStart: () => void }) {
-  const { workout } = useWorkout();
+  const { isUnderWay } = useStartWorkout();
   const exercises = planned.plan.exercises.slice(0, 4);
   const targets = exercises.map(({ exercise, setTargets }) => [exercise.name, targetText(setTargets)].filter(Boolean).join(' · '));
   return (
@@ -151,7 +155,7 @@ function PlannedWorkout({ planned, onStart }: { planned: Planned; onStart: () =>
       </Button>
       <Button onPress={onStart} modifiers={[buttonStyle('borderedProminent'), controlSize('large')]}>
         <Label
-          title={t(workout ? 'trackerResume' : 'startWorkout')}
+          title={t(isUnderWay(planned.plan) ? 'trackerResume' : 'startWorkout')}
           systemImage={Symbol.start}
           modifiers={[foregroundStyle(Colors.onAccent), frame({ maxWidth: Infinity })]}
         />

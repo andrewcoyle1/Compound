@@ -1,0 +1,98 @@
+import * as Haptics from 'expo-haptics';
+import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
+import { AccessibilityInfo, Alert } from 'react-native';
+
+import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { newId } from '@/data/newId';
+import { sources } from '@/data/sources';
+import { exerciseLibrary } from '@/features/library/exercises';
+import { workout as workoutSettings } from '@/features/settings/documents';
+import { t } from '@/l10n';
+import type { WorkoutSession } from '@/models/training';
+
+import { activeWorkout, chosenUnits, useTracker } from './activeWorkout';
+import { defaultUnits } from './load';
+import { type Action, type Insights, type Surroundings, type Tracker, findSet, insightsFor, loadingOf, problemWith, reduce } from './model';
+import { gymFor } from './plan';
+import { badge, figures, problemText } from './text';
+
+/** These must outlive the app being closed the moment after. */
+const urgent: ReadonlySet<Action['type']> = new Set(['log', 'unlog', 'deleteSet', 'undo', 'skipRest', 'restEnded', 'togglePause', 'addExercises', 'swap', 'deleteExercise']);
+
+/** What the workout under way is worked with: the user's settings, exercises, units and rests, and the gym it is in. */
+export function useSurroundings(gymProfileId: string | undefined): Surroundings {
+  const { uid, profile } = useUserData();
+  const settings = valueOf(useLive(sources.workoutSettings(uid)));
+  const own = valueOf(useLive(sources.exercises(uid)));
+  const gyms = valueOf(useLive(sources.gyms(uid)));
+  const kept = valueOf(useLive(sources.exerciseSettings(uid)));
+  const unitsVersion = useSyncExternalStore(chosenUnits.subscribe, chosenUnits.version);
+  const library = useMemo(() => new Map(exerciseLibrary(own ?? []).map((exercise) => [exercise.id, exercise])), [own]);
+  return useMemo(
+    () => ({
+      uid,
+      settings: settings ?? { ...workoutSettings.defaults, authorId: uid },
+      library,
+      gym: gyms && gymFor({ gymProfileId }, { gyms, favoriteGymId: profile.submittedFavouriteGymProfileId }),
+      unitsFor: (exerciseId) => chosenUnits.of(uid, exerciseId, defaultUnits(profile)),
+      restOverrides: Object.fromEntries((kept ?? []).map(({ id, restDurationOverride }) => [id, restDurationOverride])),
+    }),
+    // A unit chosen changes what `unitsFor` answers.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [uid, profile, settings, library, gyms, gymProfileId, kept, unitsVersion],
+  );
+}
+
+export type Work = Omit<ReturnType<typeof useWorkout>, 'tracker'> & { tracker: Tracker };
+
+/** The workout under way, and what can be done to it. */
+export function useWorkout() {
+  const { uid } = useUserData();
+  const tracker = useTracker();
+  const surroundings = useSurroundings(tracker?.session.gymProfileId);
+  const latest = useRef(surroundings);
+  latest.current = surroundings;
+
+  const dispatch = useCallback(
+    (action: Action) => {
+      const current = activeWorkout.read(uid);
+      if (!current) return;
+      const next = reduce(current, action, latest.current, { now: new Date(), newId });
+      if (next !== current) activeWorkout.set(uid, next, urgent.has(action.type));
+    },
+    [uid],
+  );
+  /** Logs a set, or says what it is missing. */
+  const log = useCallback(
+    (setId: string) => {
+      const current = activeWorkout.read(uid);
+      const problem = current && problemWith(current, setId, latest.current);
+      if (problem) {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        return Alert.alert(t('trackerLogRefusedTitle'), problemText(problem));
+      }
+      const found = current && findSet(current.session, setId);
+      if (!found) return;
+      const { exercise, set } = found;
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      dispatch({ type: 'log', setId });
+      const { units } = loadingOf(exercise, latest.current);
+      AccessibilityInfo.announceForAccessibility(
+        t('trackerSetLogged', { number: badge(set, exercise), figures: figures(set, exercise.trackingMode, units) ?? '' }),
+      );
+    },
+    [uid, dispatch],
+  );
+  return { tracker, surroundings, dispatch, log };
+}
+
+const noSessions: readonly WorkoutSession[] = [];
+
+/** Last time and today's suggestions for each exercise. They change with the exercises and not with their sets. */
+export function useInsights(session: WorkoutSession, surroundings: Surroundings): Insights {
+  const sessions = valueOf(useLive(sources.sessions(surroundings.uid))) ?? noSessions;
+  const exercises = session.exercises.map(({ id, templateId, chosenVariationId, weightUnit }) => [id, templateId, chosenVariationId, weightUnit].join()).join('|');
+  // `exercises` stands for the session, which is new with every key typed.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => insightsFor(session, sessions, surroundings), [session.id, exercises, sessions, surroundings]);
+}

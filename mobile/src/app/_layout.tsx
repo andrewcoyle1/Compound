@@ -1,24 +1,18 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import { useState } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { LiveProvider } from '@/data/LiveProvider';
 import { SessionProvider, useSession } from '@/features/auth/SessionProvider';
-import { WorkoutProvider } from '@/features/workout/WorkoutProvider';
-import { launchScenario, scenarioWorkout } from '@/sample/scenario';
 
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
   const isDark = useColorScheme() === 'dark';
-  const [initial] = useState(() => scenarioWorkout(launchScenario(), Date.now()));
   return (
     <ThemeProvider value={isDark ? DarkTheme : DefaultTheme}>
-      <WorkoutProvider initial={initial}>
-        <SessionProvider>
-          <Screens />
-        </SessionProvider>
-      </WorkoutProvider>
+      <SessionProvider>
+        <Screens />
+      </SessionProvider>
     </ThemeProvider>
   );
 }

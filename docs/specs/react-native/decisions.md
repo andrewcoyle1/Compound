@@ -39,6 +39,7 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | First writes | Weights, measurements, meals and settings are written through models that pass `contracts/firestore/`. A deleted meal is a deleted document, as in Flutter | The project's rule on writes | — |
 | 26 Dec 2026 | Creating foods and recipes | Each is a sheet over the screen that opened it (`CreateFoodSheet`, `CreateRecipeSheet`), not a route, so the meal logger's own sheet can open one. `SheetLock` in `modules/views/` stops a swipe from closing a form with something in it. The barcode is typed until the scanner is ported | Photos wait for Firebase Storage and an image picker | — |
 | 26 Dec 2026 | Deleting a reading | `DocumentStore.update` removes the one field and never makes a document, so an entry deleted on another device isn't brought back empty | As Flutter's `clearMeasurementFields` | — |
+| 26 Dec 2026 | Workout under way | `mobile/src/features/workout/model.ts` is one pure reducer over the session. The workout is kept on the device after each change, and a finished one until the server confirms it. A refused one is offered again when no other is under way. `expo-keep-awake` replaces `wakelock_plus` | A workout must survive a restart and a day offline | — |
 
 What is not built yet is in [parity.md](parity.md). iPad's two columns and layouts for the
 accessibility text sizes are missing everywhere.

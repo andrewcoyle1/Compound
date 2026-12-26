@@ -49,6 +49,17 @@ export function firestoreStore(firestore: Firestore, report: ReportError = repor
         error: onError,
       }),
     existsOnServer: async (path) => (await getDocFromServer(doc(firestore, path))).exists(),
+    settled: (path) =>
+      new Promise((resolve, reject) => {
+        const stop = onSnapshot(doc(firestore, path), { includeMetadataChanges: true }, {
+          next: (snapshot) => {
+            if (snapshot.metadata.hasPendingWrites || snapshot.metadata.fromCache) return;
+            stop();
+            resolve(snapshot.exists());
+          },
+          error: reject,
+        });
+      }),
     merge: (path, stored) => writeLocally(path, () => setDoc(doc(firestore, path), toFirestore(stored), { merge: true }), report),
     update: (path, stored) => writeLocally(path, () => updateDoc(doc(firestore, path), toFirestore(stored)), report),
     delete: (path) => writeLocally(path, () => deleteDoc(doc(firestore, path)), report),

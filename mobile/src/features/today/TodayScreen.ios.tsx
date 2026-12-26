@@ -11,7 +11,7 @@ import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
 import { addDays } from '@/day';
-import { useStartWorkout } from '@/features/workout/useStartWorkout';
+import { programDay, useStartWorkout } from '@/features/workout/useStartWorkout';
 import { useLogMeal } from '@/features/nutrition/useLogMeal';
 import { grams } from '@/format';
 import { ProfileButton } from '@/features/social/ProfileButton';
@@ -38,6 +38,7 @@ const rows: Record<ChecklistKind, { title: string; symbol: SymbolName }> = {
 export function TodayScreen() {
   const { present } = useNavigation();
   const logMeal = useLogMeal();
+  const { startEmpty } = useStartWorkout();
   return (
     <Toolbar modifiers={[navigationTitle(t('tabToday'))]}>
       <TodayContent />
@@ -48,7 +49,7 @@ export function TodayScreen() {
           <Menu label={t('todayLogMenu')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
             <Button label={t('nutritionLogMeal')} systemImage={Symbol.meal} onPress={() => logMeal(new Date())} />
             <Button label={t('logWeightTitle')} systemImage={Symbol.scaleWeight} onPress={() => present({ sheet: 'logWeight' })} />
-            <Button label={t('startEmptyWorkout')} systemImage={Symbol.workout} onPress={notBuilt} />
+            <Button label={t('startEmptyWorkout')} systemImage={Symbol.workout} onPress={startEmpty} />
           </Menu>
         </ToolbarItem>
         <ToolbarItem placement="topBarTrailing">
@@ -62,14 +63,14 @@ export function TodayScreen() {
 function TodayContent() {
   const today = useToday();
   const { push, present } = useNavigation();
-  const startWorkout = useStartWorkout();
+  const { startPlan } = useStartWorkout();
 
   if (today.status === 'failed') return <LoadFailure title={t('todayLoadFailure')} />;
   const { items, workout, streak } = today;
   if (!items || !workout || !streak) return <LoadingView />;
 
   const open = (kind: ChecklistKind) => {
-    if (kind === 'training' && workout.kind === 'planned') return startWorkout(workout.plan);
+    if (kind === 'training' && workout.kind === 'planned') return startPlan(workout.plan, programDay(workout));
     if (kind === 'training' && workout.kind === 'done' && workout.session) return push({ screen: 'workoutDetail', sessionId: workout.session.id });
     if (kind === 'weighIn') return present({ sheet: 'logWeight' });
     if (kind === 'nutrition') return router.navigate('/nutrition');
@@ -80,7 +81,7 @@ function TodayContent() {
       {today.showsStarter ? <StarterCard remaining={today.starter ?? []} onDismiss={today.dismissStarter} /> : null}
       <DayChecklist items={items} stepGoal={today.stepGoal} onPress={open} onStepGoalChosen={today.setStepGoal} />
       {today.checkInWeek ? <CheckInCard onSkip={today.skipCheckIn} /> : null}
-      <TodaysWorkoutCard workout={workout} sessions={today.sessions ?? []} onStart={startWorkout} />
+      <TodaysWorkoutCard workout={workout} sessions={today.sessions ?? []} />
       {today.proteinGap ? <ProteinGapCard gap={today.proteinGap} /> : null}
       {today.showsReview ? (
         <Section>
@@ -246,6 +247,7 @@ function CheckInCard({ onSkip }: { onSkip: () => void }) {
 
 function ProteinGapCard({ gap }: { gap: number }) {
   const logMeal = useLogMeal();
+  const { startEmpty } = useStartWorkout();
   return (
     <Section>
       <HStack spacing={Spacing.m}>

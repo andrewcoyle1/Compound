@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Settings } from 'react-native';
 
 import { weekStartOf } from '@maths';
@@ -5,12 +6,14 @@ import { weekStartOf } from '@maths';
 import { addDays, dayKeyOf, firstWeekday } from '@/day';
 import { sampleUser } from '@/features/auth/auth';
 import { emptyMeal } from '@/features/nutrition/logMeal';
-import { type Workout, reduce, startWorkout } from '@/features/workout/model';
+import { activeWorkout } from '@/features/workout/activeWorkout';
+import { type Action, type Tracker, reduce } from '@/features/workout/model';
+import { mealDraft } from '@/features/nutrition/mealDraft';
 import type { MealLog } from '@/models/nutrition';
 import type { Route, Sheet } from '@/routes';
 
 import { meals } from './documents';
-import { pullDay } from './workout';
+import { sampleWorkout } from './workout';
 
 const scenarios = [
   'today', 'workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'training',
@@ -106,7 +109,7 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
 }
 
 /** The plate a scenario opens the meal logger with. */
-export function scenarioPlate(scenario: Scenario): MealLog | undefined {
+function scenarioPlate(scenario: Scenario): MealLog | undefined {
   if (scenario !== 'logMeal' && scenario !== 'addFood') return undefined;
   const plate = emptyMeal(sampleUser.uid, 'sample-plate', new Date());
   const [breakfast] = scenario === 'logMeal' ? meals(new Date()) : [];
@@ -129,16 +132,32 @@ export function launchScenario(): Scenario {
   return scenarios.find((scenario) => scenario === name) ?? 'today';
 }
 
-export function scenarioWorkout(scenario: Scenario, now: number): Workout | undefined {
+/** The workout a scenario has under way: the sample pull day begun 11 minutes ago, its first two sets logged but for `workout`. */
+function scenarioWorkout(scenario: Scenario, now: number): Tracker | undefined {
   if (!['workout', 'rest', 'keypad', 'minimized'].includes(scenario)) return undefined;
-  const fresh = startWorkout(pullDay, now - 11 * 60 * 1000);
-  if (scenario === 'workout') return fresh;
-  const logged = (['t-bar-row-1', 't-bar-row-2'] as const).reduce(
-    (workout, setId) => reduce(workout, { type: 'log', setId, now: now - 30 * 1000 }),
-    reduce(fresh, { type: 'dismissNote' }),
-  );
-  if (scenario === 'keypad') {
-    return reduce(reduce(logged, { type: 'skipRest' }), { type: 'openKeypad', setId: 't-bar-row-3', field: 'weight' });
-  }
-  return logged;
+  const { tracker, surroundings, at } = sampleWorkout(new Date(now - 11 * 60 * 1000));
+  if (scenario === 'workout') return tracker;
+  const [first] = tracker.session.exercises;
+  const [warmUp, set, next] = first?.sets ?? [];
+  if (!first || !warmUp || !set || !next) return tracker;
+  const actions: Action[] = [
+    { type: 'dismissNote', exerciseId: first.id },
+    { type: 'log', setId: warmUp.id },
+    { type: 'log', setId: set.id },
+    ...(scenario === 'keypad' ? ([{ type: 'skipRest' }, { type: 'openKeypad', setId: next.id, field: 'weight' }] as const) : []),
+  ];
+  return actions.reduce((current, action) => reduce(current, action, surroundings, { ...at, now: new Date(now - 30 * 1000) }), tracker);
+}
+
+/** What a scenario leaves on the device, and the screen it opens over the tabs. Screenshots launch one after another, so each starts from nothing. */
+export function openScenario(scenario: Scenario) {
+  if (Settings.get('scenario') === undefined) return;
+  const plate = scenarioPlate(scenario);
+  if (plate) mealDraft.keep(plate);
+  else mealDraft.clear(sampleUser.uid);
+  activeWorkout.set(sampleUser.uid, scenarioWorkout(scenario, Date.now()));
+
+  const over = plate ? '/meal' : ['workout', 'rest', 'keypad'].includes(scenario) ? '/workout' : undefined;
+  // Pushed while the tabs are still being put up, it can be dropped.
+  if (over) setTimeout(() => router.push(over), 500);
 }

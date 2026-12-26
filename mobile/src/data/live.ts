@@ -100,3 +100,18 @@ export function liveData(store: DocumentStore, report: ReportError = reportError
     },
   };
 }
+
+/** `source` once it is read, for something done at a tap. Rejects when it can't be. */
+export const whenRead = <T>(live: LiveData, source: Source<T>): Promise<T> =>
+  new Promise((resolve, reject) => {
+    let stop: Stop | undefined;
+    const settle = () => {
+      const current = live.read(source);
+      if (current.status === 'loading') return;
+      stop?.();
+      if (current.status === 'ready') resolve(current.value);
+      else reject(new Error(`Could not read ${source.key}`));
+    };
+    stop = live.subscribe(source, settle);
+    settle();
+  });

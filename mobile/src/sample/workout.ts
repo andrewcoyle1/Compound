@@ -1,62 +1,35 @@
-import type { Exercise, WorkoutSet } from '@/features/workout/model';
+import { paths } from '@/data/sources';
+import { sampleUser } from '@/features/auth/auth';
+import { exerciseLibrary } from '@/features/library/exercises';
+import { workout as workoutSettings } from '@/features/settings/documents';
+import { defaultUnits } from '@/features/workout/load';
+import { type At, type Surroundings, type Tracker, begun } from '@/features/workout/model';
+import { type Planning, plannedSession } from '@/features/workout/plan';
+import type { Model } from '@/models/codec';
+import * as training from '@/models/training';
+import { user } from '@/models/user';
 
-/** Sample data for the look review: no account, no Firebase, nothing saved. */
+import { sampleDocuments } from './documents';
 
-type Row = [weightKg: number, reps: number, last?: [number, number, number?]];
+const { uid } = sampleUser;
 
-const sets = (id: string, warmups: Row[], working: Row[]): WorkoutSet[] =>
-  [...warmups.map((row) => ({ row, isWarmup: true })), ...working.map((row) => ({ row, isWarmup: false }))].map(
-    ({ row: [weightKg, reps, last], isWarmup }, index) => ({
-      id: `${id}-${index + 1}`,
-      isWarmup,
-      weightKg,
-      reps,
-      last: last ? { weightKg: last[0], reps: last[1], rir: last[2] } : undefined,
-    }),
-  );
+/** What the sample user trains with, and today's pull day started at `now`, for tests and the tracker's scenarios. */
+export function sampleWorkout(now: Date, settings: Partial<training.WorkoutSettings> = {}): { tracker: Tracker; surroundings: Surroundings; planning: Planning; at: At } {
+  const documents = sampleDocuments(now);
+  const read = <T>(collection: string, model: Model<any, T>) =>
+    Object.entries(documents).flatMap(([path, stored]) => (path.slice(0, path.lastIndexOf('/')) === collection ? [model.decode(stored)] : []));
+  const plan = read(paths.mesocycles(uid), training.mesocycle)[0]?.workoutTemplates.find(({ workoutId }) => workoutId === 'sample-pull');
+  if (!plan) throw new Error('The sample mesocycle has no pull day');
 
-export const pullDay: { name: string; subtitle: string; exercises: Exercise[] } = {
-  name: 'Pull Day A',
-  subtitle: 'Week 3 of 6 · ~55 min',
-  exercises: [
-    {
-      id: 't-bar-row',
-      name: 'T-Bar Row',
-      image: require('@assets/exercises/TBarRow.webp'),
-      restSeconds: 150,
-      progressionNote: '+2.5 kg today. You hit 10 reps on every working set last time.',
-      sets: sets('t-bar-row', [[30, 10]], [[62.5, 8, [60, 10, 1]], [62.5, 8, [60, 10, 1]], [62.5, 8, [60, 10, 0]]]),
-    },
-    {
-      id: 'lat-pulldown',
-      name: 'Wide Grip Cable Lat Pulldown',
-      image: require('@assets/exercises/WideGripCableLatPulldown.webp'),
-      restSeconds: 120,
-      sets: sets('lat-pulldown', [], [[65, 11, [65, 10, 2]], [65, 11, [65, 10, 1]], [65, 11, [65, 9, 0]]]),
-    },
-    {
-      id: 'seated-row',
-      name: 'Seated Row',
-      image: require('@assets/exercises/SeatedRow.webp'),
-      restSeconds: 120,
-      sets: sets('seated-row', [], [[70, 10, [70, 9, 2]], [70, 10, [70, 9, 1]], [70, 10, [70, 9, 1]]]),
-    },
-    {
-      id: 'preacher-curl',
-      name: 'EZ Barbell Preacher Curl',
-      image: require('@assets/exercises/EZBarbell_PreacherCurl.webp'),
-      restSeconds: 90,
-      sets: sets('preacher-curl', [], [[27.5, 12, [27.5, 11, 1]], [27.5, 12, [27.5, 11, 1]], [27.5, 12, [27.5, 10, 0]]]),
-    },
-    {
-      id: 'hammer-curl',
-      name: 'Cable Rope Hammer Curl',
-      image: require('@assets/exercises/CableRopeHammerCurl.webp'),
-      restSeconds: 90,
-      sets: sets('hammer-curl', [], [[22.5, 12, [20, 14, 2]], [22.5, 12, [20, 13, 1]]]),
-    },
-  ],
-};
-
-/** The tracker runs on this one workout until it is ported, so only its plan can be started. */
-export const canTrack = (workoutId: string) => workoutId === 'sample-pull';
+  const library = exerciseLibrary([]);
+  const units = defaultUnits(user.decode(documents[`users/${uid}`]!));
+  const planning: Planning = {
+    library, sessions: read(paths.sessions(uid), training.workoutSession), gyms: [], unitsFor: () => units,
+    settings: { ...workoutSettings.defaults, authorId: uid, ...settings },
+  };
+  let made = 0;
+  const at: At = { now, newId: () => `sample-new-${++made}` };
+  const surroundings: Surroundings = { uid, settings: planning.settings, library: new Map(library.map((one) => [one.id, one])), unitsFor: planning.unitsFor, restOverrides: {} };
+  const session = plannedSession(plan, planning, { uid, ...at }, { mesocycleId: 'sample-mesocycle', microcycle: 3, isDeload: false });
+  return { tracker: begun(session, surroundings), surroundings, planning, at };
+}

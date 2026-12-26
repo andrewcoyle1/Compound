@@ -32,6 +32,8 @@ export interface DocumentStore {
   watchAll(query: Query, onChange: (documents: StoredDocument[]) => void, onError: (error: unknown) => void): Stop;
   /** Asks the server, never the cache. */
   existsOnServer(path: string): Promise<boolean>;
+  /** Once nothing is waiting to be sent for it, whether the server has the document. A write it refused is gone by then. */
+  settled(path: string): Promise<boolean>;
   /** Merges into the document, so a field this app doesn't know survives. Done once saved on the device. */
   merge(path: string, stored: Stored): Promise<void>;
   /** Changes a document that is there, and never makes one. Done once saved on the device. */

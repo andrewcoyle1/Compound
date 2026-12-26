@@ -247,6 +247,26 @@ export function ExerciseDisc({ name, image, size: side = 100 }: { name: string; 
   return (
     <ZStack modifiers={[aspectRatio({ ratio: 1, contentMode: 'fit' }), size, ...ring]}>
       <Circle modifiers={[foregroundStyle(Colors.canvas)]} />
+      <InitialsOrPicture name={name} picture={picture} />
+    </ZStack>
+  );
+}
+
+/** An exercise's square picture, or its initials. */
+export function ExercisePicture({ name, image, side }: { name: string; image?: string; side: number }) {
+  const size = frame({ width: side, height: side });
+  const picture = exercisePicture(image);
+  if (typeof picture === 'number') return <BundledImage source={picture} modifiers={[size]} />;
+  return (
+    <ZStack modifiers={[size, accessibilityHidden(true)]}>
+      <InitialsOrPicture name={name} picture={picture} />
+    </ZStack>
+  );
+}
+
+function InitialsOrPicture({ name, picture }: { name: string; picture?: ImageSourcePropType }) {
+  return (
+    <>
       <Text modifiers={[Type.sectionTitle, foregroundStyle(Ink.secondary)]}>{initials(name)}</Text>
       {/* Expo's own image view fetches a web address on the main thread, which would freeze the screen. */}
       {picture ? (
@@ -254,7 +274,7 @@ export function ExerciseDisc({ name, image, size: side = 100 }: { name: string; 
           <RNImage source={picture} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         </RNHostView>
       ) : null}
-    </ZStack>
+    </>
   );
 }
 

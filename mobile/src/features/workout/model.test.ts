@@ -1,142 +1,262 @@
-import { type Action, type Exercise, type Workout, correctionTarget, findSet, primarySlot, progress, reduce, startWorkout, workingSetNumber } from './model';
-import { correctionTitle, duration, figures, slotTitle } from './text';
+import { sampleWorkout } from '@/sample/workout';
+import type { WorkoutSettings } from '@/models/training';
 
-const exercise = (id: string): Exercise => ({
-  id,
-  name: id,
-  image: 0,
-  restSeconds: 120,
-  progressionNote: 'Up today',
-  sets: [
-    { id: `${id}-1`, isWarmup: true, weightKg: 30, reps: 10 },
-    { id: `${id}-2`, isWarmup: false, weightKg: 60, reps: 8, last: { weightKg: 57.5, reps: 10, rir: 1 } },
-    { id: `${id}-3`, isWarmup: false, weightKg: 60, reps: 8 },
-  ],
-});
+import { fieldsOf } from './keypad';
+import {
+  type Action, type Tracker, canDoLater, correctionTarget, currentExercise, finished, insightsFor, problemWith, progress, reduce, restPlace, slotAt, stillTraining,
+} from './model';
 
-const fresh = () => startWorkout({ name: 'Pull', exercises: [exercise('row'), exercise('curl')] }, 0);
-const run = (workout: Workout, ...actions: Action[]) => actions.reduce(reduce, workout);
-const set = (workout: Workout, id: string) => findSet(workout, id)?.set;
-const log = (setId: string, now = 1000): Action => ({ type: 'log', setId, now });
+const start = new Date(2026, 11, 26, 18);
+const second = 1000;
+
+/** Today's pull day, with a clock that moves as it is told to. */
+function workout(settings: Partial<WorkoutSettings> = {}) {
+  const { tracker, surroundings, planning, at } = sampleWorkout(start, settings);
+  const later = (seconds: number) => ({ ...at, now: new Date(start.getTime() + seconds * second) });
+  return {
+    fresh: tracker, surroundings, planning, later,
+    run: (from: Tracker, seconds: number, ...actions: Action[]) => actions.reduce((next, action) => reduce(next, action, surroundings, later(seconds)), from),
+  };
+}
+const sets = (tracker: Tracker, exercise = 0) => tracker.session.exercises[exercise]!.sets;
+const figures = (tracker: Tracker, exercise = 0) => sets(tracker, exercise).map(({ weightKg, reps }) => `${weightKg ?? ''}×${reps ?? ''}`);
+const id = (tracker: Tracker, set: number, exercise = 0) => sets(tracker, exercise)[set]!.id;
+const log = (tracker: Tracker, set: number, exercise = 0): Action => ({ type: 'log', setId: id(tracker, set, exercise) });
+const logAll = (tracker: Tracker, exercise = 0): Action[] => sets(tracker, exercise).map(({ id: setId }) => ({ type: 'log', setId }));
 const type = (keys: string): Action[] => [...keys].map((key) => ({ type: 'key', key }));
+const at = (seconds: number) => start.getTime() + seconds * second;
 
-describe('the one button', () => {
-  it('logs the first open set, warm-ups first', () => {
-    expect(primarySlot(fresh())).toEqual({ kind: 'log', setId: 'row-1' });
-    expect(slotTitle(fresh(), primarySlot(fresh()))).toBe('Log warm-up · 30 kg × 10');
+describe('a workout from its plan', () => {
+  it('opens on the first exercise, filled in from last time and warmed up', () => {
+    const { fresh } = workout();
+    expect(currentExercise(fresh)?.name).toBe('T-Bar Row');
+    expect(figures(fresh)).toEqual(['36×5', '60×11', '60×11', '60×11']);
+    expect(fresh.session).toMatchObject({ name: 'Pull Day A', workoutTemplateId: 'sample-pull', mesocycleId: 'sample-mesocycle' });
   });
 
-  it('skips the rest while one runs, then names the next working set', () => {
-    const resting = run(fresh(), log('row-1'));
-    expect(primarySlot(resting)).toEqual({ kind: 'skipRest', endsAt: 61_000 });
-    const over = run(resting, { type: 'restEnded', now: 61_000 });
-    expect(slotTitle(over, primarySlot(over))).toBe('Log set 1 · 60 kg × 8');
-  });
-
-  it('moves to the next unfinished exercise, back to a skipped one, then finishes', () => {
-    const done = (id: string) => [log(`${id}-1`), log(`${id}-2`), log(`${id}-3`), { type: 'skipRest' } as const];
-    const first = run(fresh(), ...done('row'));
-    expect(slotTitle(first, primarySlot(first))).toBe('Next: curl');
-    const second = run(fresh(), { type: 'selectExercise', exerciseId: 'curl' }, ...done('curl'));
-    expect(primarySlot(second)).toEqual({ kind: 'next', exerciseId: 'row' });
-    expect(primarySlot(run(first, { type: 'selectExercise', exerciseId: 'curl' }, ...done('curl')))).toEqual({ kind: 'finish' });
+  it('has no warm-ups when the user turned them off', () => {
+    const { fresh } = workout({ addSmartWarmUps: false });
+    expect(sets(fresh).map(({ isWarmup, index }) => [isWarmup, index])).toEqual([[false, 1], [false, 2], [false, 3]]);
   });
 });
 
 describe('logging', () => {
-  it('starts the rest the set calls for: the exercise’s, or a minute after a warm-up', () => {
-    expect(run(fresh(), log('row-1')).rest?.endsAt).toBe(61_000);
-    expect(run(fresh(), log('row-2')).rest?.endsAt).toBe(121_000);
+  it('stamps the set and rests as long as the plan asks', () => {
+    const { fresh, run } = workout();
+    const logged = run(fresh, 60, log(fresh, 0), log(fresh, 1));
+    expect(sets(logged)[1]).toMatchObject({ completedAt: new Date(at(60)), weightUnit: 'kilograms' });
+    expect(logged.restEndsAt).toBe(at(60 + 150));
+    expect(slotAt(logged, at(61))).toEqual({ type: 'skipRest' });
+    expect(slotAt(logged, at(211))).toMatchObject({ type: 'log', setId: id(fresh, 2) });
   });
 
-  it('refuses a set without reps, and one already logged', () => {
-    const empty = run(fresh(), { type: 'openKeypad', setId: 'row-1', field: 'reps' }, { type: 'backspace' });
-    expect(run(empty, log('row-1'))).toBe(empty);
-    const logged = run(fresh(), log('row-1'));
-    expect(run(logged, log('row-1', 5000))).toBe(logged);
+  it('has the set just logged to correct while its rest runs, but not a warm-up', () => {
+    const { fresh, run } = workout();
+    const warm = run(fresh, 0, log(fresh, 0));
+    expect(correctionTarget(warm, at(1))).toBeUndefined();
+    const logged = run(warm, 60, log(fresh, 1));
+    expect(correctionTarget(logged, at(61))?.set.id).toBe(id(fresh, 1));
+    expect(correctionTarget(logged, at(300))).toBeUndefined();
   });
 
-  it('undoes the log and the rest it started', () => {
-    const undone = run(fresh(), log('row-2'), { type: 'unlog', setId: 'row-2' });
-    expect(undone.rest).toBeUndefined();
-    expect(set(undone, 'row-2')?.completedAt).toBeUndefined();
+  it('refuses a set without reps', () => {
+    const { fresh, run, surroundings } = workout();
+    const empty = run(fresh, 0, { type: 'openKeypad', setId: id(fresh, 1), field: 'reps' }, { type: 'backspace' });
+    expect(problemWith(empty, id(fresh, 1), surroundings)).toBe('noReps');
+    expect(run(empty, 1, log(fresh, 1))).toBe(empty);
   });
 
-  it('offers the last set for correction only while its rest runs', () => {
-    const resting = run(fresh(), log('row-2'), { type: 'correctReps', setId: 'row-2', delta: 1 });
-    const target = correctionTarget(resting);
-    expect(target && correctionTitle(target.exercise, target.set)).toBe('row · Set 1 · 60 kg × 9');
-    expect(correctionTarget(run(resting, { type: 'skipRest' }))).toBeUndefined();
+  it('calls the rest off when the set it followed is un-logged or deleted', () => {
+    const { fresh, run } = workout();
+    const logged = run(fresh, 0, log(fresh, 1));
+    expect(run(logged, 5, { type: 'unlog', setId: id(fresh, 1) })).toMatchObject({ restEndsAt: undefined, restStartedAt: undefined });
+    expect(run(logged, 5, { type: 'deleteSet', setId: id(fresh, 1) }).restEndsAt).toBeUndefined();
+    expect(run(logged, 5, { type: 'deleteSet', setId: id(fresh, 3) }).restEndsAt).toBe(logged.restEndsAt);
   });
 
-  it('never corrects below one rep, and a second tap clears the reps in reserve', () => {
-    expect(set(run(fresh(), { type: 'correctReps', setId: 'row-2', delta: -20 }), 'row-2')?.reps).toBe(1);
-    const rir: Action = { type: 'toggleRir', setId: 'row-2', rir: 2 };
-    expect(set(run(fresh(), rir), 'row-2')?.rir).toBe(2);
-    expect(set(run(fresh(), rir, rir), 'row-2')?.rir).toBeUndefined();
+  it('starts no rest when the timers are off', () => {
+    const { fresh, run } = workout({ useRestTimers: false });
+    expect(run(fresh, 0, log(fresh, 1)).restEndsAt).toBeUndefined();
   });
 
-  it('extends a running rest, and ends it only once its time is up', () => {
-    const resting = run(fresh(), log('row-1'), { type: 'addRest', seconds: 15 });
-    expect(resting.rest?.endsAt).toBe(76_000);
-    expect(run(resting, { type: 'restEnded', now: 61_000 })).toBe(resting);
-  });
-});
-
-describe('the keypad', () => {
-  const open = (field: 'weight' | 'reps', setId = 'row-2') => run(fresh(), { type: 'openKeypad', setId, field });
-
-  it('replaces the number on the first key, then appends', () => {
-    expect(set(run(open('weight'), ...type('62.5')), 'row-2')?.weightKg).toBe(62.5);
+  it('goes on to the next exercise once the rest after the last set ends', () => {
+    const { fresh, run } = workout();
+    const done = run(fresh, 0, ...logAll(fresh));
+    expect(currentExercise(done)?.name).toBe('T-Bar Row');
+    expect(currentExercise(run(done, 200, { type: 'restEnded' }))?.name).toBe('Wide Grip Cable Lat Pulldown');
+    expect(currentExercise(run(done, 5, { type: 'skipRest' }))?.name).toBe('Wide Grip Cable Lat Pulldown');
   });
 
-  it('refuses a second point, a third decimal and a fourth digit of reps', () => {
-    expect(run(open('weight'), ...type('1..255')).keypad?.text).toBe('1.25');
-    expect(run(open('reps'), ...type('1234')).keypad?.text).toBe('123');
-  });
-
-  it('steps to the next multiple of 2.5 either way, and not below zero', () => {
-    const at61 = run(open('weight'), ...type('61'));
-    expect(run(at61, { type: 'step', direction: 1 }).keypad?.text).toBe('62.5');
-    expect(run(at61, { type: 'step', direction: -1 }).keypad?.text).toBe('60');
-    expect(run(open('weight'), ...type('0'), { type: 'step', direction: -1 }).keypad?.text).toBe('0');
-  });
-
-  it('goes from weight to reps, and closes when the set is logged', () => {
-    const reps = run(open('weight'), { type: 'nextField' });
-    expect(reps.keypad).toMatchObject({ field: 'reps', text: '8' });
-    expect(run(reps, log('row-2')).keypad).toBeUndefined();
-  });
-
-  it('keeps a logged set’s reps while the field is empty', () => {
-    const cleared = run(fresh(), log('row-2'), { type: 'openKeypad', setId: 'row-2', field: 'reps' }, { type: 'backspace' });
-    expect(cleared.keypad?.text).toBe('');
-    expect(set(cleared, 'row-2')?.reps).toBe(8);
+  it('offers to finish once nothing is left', () => {
+    const { fresh, run } = workout();
+    const done = run(fresh, 0, ...fresh.session.exercises.flatMap((_, exercise) => logAll(fresh, exercise)));
+    expect(slotAt(done, at(1))).toEqual({ type: 'finish' });
+    expect(progress(done.session.exercises)).toEqual({ done: 14, total: 14 });
   });
 });
 
-describe('the sets', () => {
-  it('numbers and counts working sets without the warm-ups', () => {
-    expect(workingSetNumber(exercise('row'), 'row-3')).toBe(2);
-    const row = run(fresh(), log('row-1'), log('row-2')).exercises[0];
-    expect(row && progress(row)).toEqual({ done: 1, total: 2, fraction: 0.5 });
+describe('the rest', () => {
+  it('takes 15 seconds more, and keeps its row once it has run out', () => {
+    const { fresh, run } = workout();
+    const logged = run(run(fresh, -60, log(fresh, 0)), 0, log(fresh, 1));
+    const longer = run(logged, 10, { type: 'addRest' });
+    expect(longer.restEndsAt).toBe(at(165));
+    const over = run(longer, 165, { type: 'restEnded' });
+    expect(over).toMatchObject({ restEndsAt: undefined, restStartedAt: at(0) });
+    expect(restPlace(over, over.session.exercises[0]!)).toEqual({ belowSetId: id(fresh, 1) });
+    expect(run(longer, 100, { type: 'restEnded' })).toBe(longer);
   });
 
-  it('adds a set like the last one, under an id no set has', () => {
-    const added = run(fresh(), { type: 'deleteSet', setId: 'row-2' }, { type: 'addSet' });
-    expect(added.exercises[0]?.sets.map((item) => item.id)).toEqual(['row-1', 'row-3', 'row-4']);
-    expect(set(added, 'row-4')).toMatchObject({ weightKg: 60, reps: 8, isWarmup: false });
-  });
-
-  it('fills an open set from last time, and leaves a logged one', () => {
-    const fill: Action = { type: 'fillFromLast', setId: 'row-2' };
-    expect(set(run(fresh(), fill), 'row-2')).toMatchObject({ weightKg: 57.5, reps: 10 });
-    expect(set(run(fresh(), log('row-2'), fill), 'row-2')).toMatchObject({ weightKg: 60, reps: 8 });
+  it('is as long as the user set on the row', () => {
+    const { fresh, run } = workout();
+    expect(run(fresh, 0, { type: 'customRest', setId: id(fresh, 1), seconds: 45 }, log(fresh, 1)).restEndsAt).toBe(at(45));
   });
 });
 
-it('writes figures and times', () => {
-  expect(figures({ reps: 1 })).toBe('1 rep');
-  expect(figures({ weightKg: 1002.5, reps: 3 })).toBe('1,002.5 kg × 3');
-  expect(duration(150)).toBe('2:30');
+describe('typing', () => {
+  it('replaces the value with the first key, and carries it onto the sets that held the same once done', () => {
+    const { fresh, run } = workout();
+    const typed = run(fresh, 0, { type: 'openKeypad', setId: id(fresh, 1), field: 'weight' }, ...type('62.5'));
+    expect(figures(typed)).toEqual(['36×5', '62.5×11', '60×11', '60×11']);
+    expect(figures(run(typed, 1, { type: 'closeKeypad' }))).toEqual(['36×5', '62.5×11', '62.5×11', '62.5×11']);
+  });
+
+  it('leaves the other sets alone when Propagate Changes is off', () => {
+    const { fresh, run } = workout({ propagateChanges: false });
+    expect(figures(run(fresh, 0, { type: 'openKeypad', setId: id(fresh, 1), field: 'weight' }, ...type('65'), { type: 'closeKeypad' }))).toEqual(['36×5', '65×11', '60×11', '60×11']);
+  });
+
+  it('steps the weight, and goes from weight to reps', () => {
+    const { fresh, run } = workout();
+    const opened = run(fresh, 0, { type: 'openKeypad', setId: id(fresh, 1), field: 'weight' }, { type: 'step', direction: 1 });
+    expect(opened.keypad).toMatchObject({ field: 'weight', text: '62.5' });
+    expect(run(opened, 0, { type: 'nextField', setId: id(fresh, 1) }).keypad).toMatchObject({ field: 'reps', text: '11' });
+  });
+
+  it('keeps the reps of a logged set when they are cleared', () => {
+    const { fresh, run } = workout();
+    const cleared = run(fresh, 0, log(fresh, 1), { type: 'openKeypad', setId: id(fresh, 1), field: 'reps' }, { type: 'backspace' });
+    expect(sets(cleared)[1]?.reps).toBe(11);
+  });
+
+  it('has the fields each kind of exercise is logged with', () => {
+    const { fresh } = workout();
+    expect((['weightReps', 'repsOnly', 'timeOnly', 'distanceTime'] as const).map((mode) => fieldsOf(sets(fresh)[1]!, mode))).toEqual([
+      ['weight', 'reps'], ['reps'], ['duration'], ['distance', 'duration'],
+    ]);
+  });
+});
+
+describe('correcting', () => {
+  it('never takes reps below one, and takes a run of taps back at once', () => {
+    const { fresh, run } = workout();
+    const logged = run(fresh, 0, log(fresh, 1));
+    const tap: Action = { type: 'correctReps', setId: id(fresh, 1), delta: -4 };
+    const corrected = run(logged, 1, tap, tap, tap, tap);
+    expect(sets(corrected)[1]?.reps).toBe(1);
+    expect(sets(run(corrected, 2, { type: 'undo' }))[1]).toMatchObject({ reps: 11, completedAt: new Date(at(0)) });
+  });
+
+  it('keeps reps in reserve as RPE, and clears the one already chosen', () => {
+    const { fresh, run } = workout();
+    const rir: Action = { type: 'toggleRir', setId: id(fresh, 1), rir: 1 };
+    const chosen = run(fresh, 0, log(fresh, 1), rir);
+    expect(sets(chosen)[1]?.rpe).toBe(9);
+    expect(sets(run(chosen, 1, rir))[1]?.rpe).toBeUndefined();
+  });
+
+  it('puts a deleted set back', () => {
+    const { fresh, run } = workout();
+    const deleted = run(fresh, 0, { type: 'deleteSet', setId: id(fresh, 2) });
+    expect(sets(deleted)).toHaveLength(3);
+    expect(sets(run(deleted, 1, { type: 'undo' }))).toEqual(sets(fresh));
+  });
+});
+
+describe('progression as the workout goes', () => {
+  it('lightens the sets still to come after a set well short, unless they were changed', () => {
+    const { fresh, run } = workout({ smartProgressionApplyInSession: true, propagateChanges: false });
+    const short = run(fresh, 0, { type: 'openKeypad', setId: id(fresh, 3), field: 'weight' }, ...type('50'), { type: 'closeKeypad' });
+    const logged = run(short, 1, { type: 'openKeypad', setId: id(fresh, 1), field: 'reps' }, ...type('5'), log(fresh, 1));
+    expect(figures(logged)).toEqual(['36×5', '60×5', '57×8', '50×11']);
+  });
+
+  it('knows last time and what is suggested', () => {
+    const { fresh, planning, surroundings } = workout();
+    const { last, suggestions } = insightsFor(fresh.session, planning.sessions, surroundings);
+    expect(last['system-t-bar-row#0']?.sets.filter(({ isWarmup }) => !isWarmup).map(({ reps }) => reps)).toEqual([10, 10, 10]);
+    expect(suggestions['system-t-bar-row#0']?.rationale).toBe('addReps');
+  });
+});
+
+describe('kinds of set', () => {
+  it('gives a drop set its first drop, 20% lighter, and deletes them together', () => {
+    const { fresh, run } = workout();
+    const dropped = run(fresh, 0, { type: 'setType', setId: id(fresh, 1), choice: 'drop' });
+    expect(sets(dropped)[2]).toMatchObject({ kind: 'drop', parentSetId: id(fresh, 1), weightKg: 47.5 });
+    expect(sets(run(dropped, 1, { type: 'deleteSet', setId: id(fresh, 1) }))).toHaveLength(3);
+  });
+
+  it('adds a set like the last one', () => {
+    const { fresh, run } = workout();
+    const more = run(fresh, 0, { type: 'addSet', exerciseIds: [fresh.session.exercises[0]!.id] });
+    expect(sets(more).at(-1)).toMatchObject({ index: 5, weightKg: 60, reps: 11, completedAt: undefined });
+  });
+});
+
+describe('the exercises', () => {
+  it('puts one off to the end and opens the next', () => {
+    const { fresh, run } = workout();
+    const [first] = fresh.session.exercises;
+    expect(canDoLater(fresh, first!)).toBe(true);
+    const later = run(fresh, 0, { type: 'doLater', exerciseId: first!.id });
+    expect(later.session.exercises.at(-1)).toMatchObject({ id: first!.id, index: 5 });
+    expect(currentExercise(later)?.name).toBe('Wide Grip Cable Lat Pulldown');
+  });
+
+  it('opens the next when the open one is deleted', () => {
+    const { fresh, run } = workout();
+    const less = run(fresh, 0, { type: 'deleteExercise', exerciseId: fresh.session.exercises[0]!.id });
+    expect(less.session.exercises.map(({ index }) => index)).toEqual([1, 2, 3, 4]);
+    expect(currentExercise(less)?.name).toBe('Wide Grip Cable Lat Pulldown');
+  });
+
+  it('keeps what was logged when one is swapped, and goes on with the rest', () => {
+    const { fresh, run, surroundings } = workout();
+    const replacement = surroundings.library.get('system-seated-row')!;
+    const swapped = run(fresh, 0, log(fresh, 0), log(fresh, 1), { type: 'swap', exerciseId: fresh.session.exercises[0]!.id, replacement });
+    const [old, fresh2] = swapped.session.exercises;
+    expect(old?.sets).toHaveLength(2);
+    expect(fresh2).toMatchObject({ name: 'Seated Row', index: 2 });
+    expect(fresh2?.sets).toHaveLength(2);
+    expect(currentExercise(swapped)?.id).toBe(fresh2?.id);
+  });
+
+  it('adds one with a set, and puts open weights on the pound when the unit changes', () => {
+    const { fresh, run, surroundings } = workout();
+    const added = run(fresh, 0, { type: 'addExercises', exercises: [surroundings.library.get('system-barbell-squat')!] });
+    expect(added.session.exercises.at(-1)).toMatchObject({ name: 'Barbell Squat', index: 6, sets: [{ index: 1 }] });
+    const pounds = run(fresh, 0, { type: 'weightUnit', exerciseId: fresh.session.exercises[0]!.id, unit: 'pounds', converts: true });
+    expect(sets(pounds)[1]!.weightKg! * 2.20462).toBeCloseTo(132, 5);
+  });
+});
+
+describe('finishing', () => {
+  it('keeps only what was logged, and leaves paused time out of the clock', () => {
+    const { fresh, run, later, surroundings } = workout();
+    const paused = run(run(run(fresh, 0, log(fresh, 0), log(fresh, 1)), 100, { type: 'togglePause' }), 400, { type: 'togglePause' });
+    const session = finished(paused, surroundings, later(1000));
+    expect(session).toMatchObject({ endedAt: new Date(at(1000)), pausedSeconds: 300 });
+    expect(session.exercises.map((exercise) => exercise.sets.length)).toEqual([2, 0, 0, 0, 0]);
+  });
+
+  it('asks after an hour with nothing logged, once', () => {
+    const { fresh, run } = workout();
+    const logged = run(fresh, 0, log(fresh, 1));
+    expect(stillTraining(fresh, at(9999))).toBeUndefined();
+    expect(stillTraining(logged, at(3500))).toBeUndefined();
+    expect(stillTraining(logged, at(3601))).toEqual(new Date(at(0)));
+    expect(stillTraining(run(logged, 3601, { type: 'seen' }), at(3700))).toBeUndefined();
+  });
+
 });

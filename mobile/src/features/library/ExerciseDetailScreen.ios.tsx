@@ -12,7 +12,6 @@ import { SeriesChart } from '@/design/charts';
 import { Chip, ExerciseDisc, ListRow, ListRowButton, LoadingView, RowValue, Stat } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, IconSize, Ink, Spacing, Tinted, Type } from '@/design/tokens';
-import { placeholder } from '@/features/workout/text';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import type { Exercise, Muscle } from '@/models/training';
@@ -302,7 +301,7 @@ function Records({ done, unit }: HistoryProps) {
           <Spacer />
           <Stat value={formatNumber(total(done, 'reps'))} label={t('exerciseTotalReps')} />
           <Spacer />
-          <Stat value={volume > 0 ? format.weight(volume, unit, 0) : placeholder} label={t('exerciseTotalVolume')} />
+          <Stat value={volume > 0 ? format.weight(volume, unit, 0) : format.placeholder} label={t('exerciseTotalVolume')} />
         </HStack>
       </Section>
     </>

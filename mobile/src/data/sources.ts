@@ -4,7 +4,7 @@ import {
   recipeTemplate,
 } from '@/models/nutrition';
 import { type WorkoutSession, exercise, exerciseSettings, macrocycle, mesocycle, stravaImportedActivity, workoutSession, workoutSettings, workoutTemplate } from '@/models/training';
-import { type User, analyticsSettings, bodyMeasurement, steps, user, weightGoal } from '@/models/user';
+import { type User, analyticsSettings, bodyMeasurement, privateUserSettings, steps, user, weightGoal } from '@/models/user';
 
 import { documentSource, nothing, querySource } from './live';
 
@@ -31,6 +31,8 @@ export const paths = {
   foodLogSettings: (uid: string) => `users/${uid}/food_log_settings/food_log_settings`,
   workoutSettings: (uid: string) => `users/${uid}/workout_settings/workout_settings`,
   exerciseSettings: (uid: string) => `users/${uid}/exercise_settings`,
+  /** What only the user and the functions read. */
+  privateSettings: (uid: string) => `users/${uid}/private/settings`,
   strategySettings: (uid: string) => `users/${uid}/nutrition_strategy_settings/nutrition_strategy_settings`,
   checkInRecord: (uid: string) => `users/${uid}/check_in_record/check_in_record`,
   loggingBreak: (uid: string) => `users/${uid}/logging_break/logging_break`,
@@ -75,6 +77,7 @@ export const sources = {
   workoutSettings: (uid: string) => documentSource(paths.workoutSettings(uid), workoutSettings),
   /** The note and rest the user keeps for an exercise, under the exercise's id. */
   exerciseSettings: (uid: string) => querySource({ collection: paths.exerciseSettings(uid) }, exerciseSettings),
+  privateSettings: (uid: string) => documentSource(paths.privateSettings(uid), privateUserSettings),
   strategySettings: (uid: string) => documentSource(paths.strategySettings(uid), nutritionStrategySettings),
   checkInRecord: (uid: string) => documentSource(paths.checkInRecord(uid), checkInRecord),
   loggingBreak: (uid: string) => documentSource(paths.loggingBreak(uid), loggingBreak),

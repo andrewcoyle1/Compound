@@ -1,0 +1,68 @@
+import * as Haptics from 'expo-haptics';
+import { Alert } from 'react-native';
+
+import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { newId } from '@/data/newId';
+import { sources } from '@/data/sources';
+import { type DocumentStore, reportError } from '@/data/store';
+import { firstWeekday } from '@/day';
+import { t } from '@/l10n';
+
+import { activeWorkout } from './activeWorkout';
+import { finishing, savedWorkout, sessionPath } from './finish';
+import { keptWorkout } from './keptWorkout';
+import { type Surroundings, type Tracker, finished } from './model';
+
+/**
+ * Keeps a finished workout on the device until the server has it. One it refused is offered again as the
+ * workout under way, unless another is by then; it then waits for the next launch.
+ */
+export async function settleFinished(uid: string, tracker: Tracker, store: DocumentStore): Promise<void> {
+  const isThere = await store.settled(sessionPath(tracker.session));
+  if (!isThere) {
+    if (activeWorkout.read(uid)) return;
+    activeWorkout.set(uid, { ...tracker, wasRefused: true });
+    Alert.alert(t('trackerSaveFailedTitle'), t('saveFailed'));
+  }
+  keptWorkout.removeFinished(uid, tracker.session.id);
+}
+
+/** Ends the workout under way: `finish` saves what was logged and answers its id, or nothing when it couldn't be. */
+export function useFinishWorkout(surroundings: Surroundings) {
+  const { uid, profile, store } = useUserData();
+  const sessions = useLive(sources.sessions(uid));
+  const mesocycles = useLive(sources.mesocycles(uid));
+  const macrocycles = useLive(sources.macrocycles(uid));
+  const privateSettings = useLive(sources.privateSettings(uid));
+
+  const finish = async (endedAt?: Date): Promise<string | undefined> => {
+    const tracker = activeWorkout.read(uid);
+    if (!tracker) return undefined;
+    const now = new Date();
+    const session = finished(tracker, surroundings, { now, newId }, endedAt);
+    // Without all of them read, the streak and the program would be worked out from nothing.
+    const isRead = statusOf(sessions, mesocycles, macrocycles, privateSettings) === 'ready';
+    const changes = isRead
+      ? finishing(session, {
+          profile, now, newId, firstWeekday: firstWeekday(), sessions: valueOf(sessions) ?? [], mesocycles: valueOf(mesocycles) ?? [],
+          macrocycles: valueOf(macrocycles) ?? [], privateSettings: valueOf(privateSettings),
+        })
+      : [savedWorkout(session)];
+
+    keptWorkout.addFinished(uid, tracker);
+    activeWorkout.set(uid, undefined);
+    try {
+      await Promise.all(changes.map(({ path, stored }) => (stored ? store.merge(path, stored) : store.delete(path))));
+    } catch (error) {
+      reportError('Could not save a workout', error);
+      activeWorkout.set(uid, tracker);
+      keptWorkout.removeFinished(uid, tracker.session.id);
+      Alert.alert(t('trackerSaveFailedTitle'), t('saveFailed'));
+      return undefined;
+    }
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    settleFinished(uid, tracker, store).catch((error: unknown) => reportError('Could not follow a finished workout', error));
+    return session.id;
+  };
+  return { finish, discard: () => activeWorkout.set(uid, undefined) };
+}

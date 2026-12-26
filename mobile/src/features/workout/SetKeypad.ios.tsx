@@ -1,6 +1,7 @@
 import { Button, Grid, HStack, Image, ScrollView, Text, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityAddTraits,
+  accessibilityHint,
   accessibilityLabel,
   background,
   buttonStyle,
@@ -16,26 +17,43 @@ import {
   padding,
   shapes,
 } from '@expo/ui/swift-ui/modifiers';
+import type { ReactNode } from 'react';
+
+import { exactRirChoice, rirText, setRound } from '@maths';
 
 import type { SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Type } from '@/design/tokens';
 
-import { t } from '@/l10n';
+import { formatNumber, t } from '@/l10n';
+import type { WorkoutExercise, WorkoutSet } from '@/models/training';
 
-import { type Action, type Keypad, type WorkoutSet, rirChoices, rirText } from './model';
+import { fieldsOf } from './keypad';
+import { findSet, loadingOf, rirChoices } from './model';
+import { rulesExercise, rulesSet } from './rules';
+import { decimalKey, fieldName } from './text';
+import type { Work } from './useWorkout';
 
 /** The system keypad's measurements (`SetKeyboardView.swift`). */
 const Keys = { height: 48, spacing: 6, rowSpacing: 7 } as const;
 const sideColumn = ControlSize.row * 2 + Keys.spacing;
 const keyShape = shapes.roundedRectangle({ cornerRadius: Radius.m, roundedCornerStyle: 'continuous' });
 
-type SetKeypadProps = { keypad: Keypad; set: WorkoutSet; dispatch: (action: Action) => void; onLog: (setId: string) => void };
+/** The keypad docked at the foot of the workout. Every key changes the set as it is pressed; Next goes along its row, and ✓ logs it. */
+export function SetKeypad({ work }: { work: Work }) {
+  const { tracker, surroundings, dispatch, log } = work;
+  const { keypad } = tracker;
+  const found = keypad && findSet(tracker.session, keypad.setId);
+  if (!found) return null;
 
-export function SetKeypad({ keypad, set, dispatch, onLog }: SetKeypadProps) {
-  const isWeight = keypad.field === 'weight';
+  const { exercise, set } = found;
+  const { units, step } = loadingOf(exercise, surroundings);
+  const { field } = keypad;
+  const isWeight = field === 'weight';
+  const fields = fieldsOf(set, exercise.trackingMode);
+  const next = fields[fields.indexOf(field) + 1];
   const digit = (key: string) => <Key text={key} label={key} isKey onPress={() => dispatch({ type: 'key', key })} />;
-  const finish = () => (set.completedAt === undefined ? onLog(set.id) : dispatch({ type: 'closeKeypad' }));
+  const finish = () => (set.completedAt === undefined ? log(set.id) : dispatch({ type: 'closeKeypad' }));
 
   return (
     <VStack
@@ -47,7 +65,14 @@ export function SetKeypad({ keypad, set, dispatch, onLog }: SetKeypadProps) {
         padding({ horizontal: Spacing.xs }),
         ignoreSafeArea(),
       ]}>
-      {isWeight ? null : <RepsAccessories set={set} dispatch={dispatch} />}
+      {isWeight && step.bands.length > 0 ? (
+        <Chips title={t('keypadBands')}>
+          {step.bands.map((name) => (
+            <KeyChip key={name} title={name} isSelected={set.bands?.includes(name)} onPress={() => dispatch({ type: 'band', name })} />
+          ))}
+        </Chips>
+      ) : null}
+      {field === 'reps' ? <RepsChips work={work} exercise={exercise} set={set} /> : null}
       <Grid horizontalSpacing={Keys.spacing} verticalSpacing={Keys.rowSpacing}>
         <Grid.Row>
           {digit('1')}
@@ -59,7 +84,11 @@ export function SetKeypad({ keypad, set, dispatch, onLog }: SetKeypadProps) {
           {digit('4')}
           {digit('5')}
           {digit('6')}
-          <BlankKey width={sideColumn} />
+          {isWeight && units.isAssisted ? (
+            <Key text="±" label={t('keypadChangeSign')} hint={t('keypadChangeSignHint')} width={sideColumn} onPress={() => dispatch({ type: 'sign' })} />
+          ) : (
+            <BlankKey width={sideColumn} />
+          )}
         </Grid.Row>
         <Grid.Row>
           {digit('7')}
@@ -75,11 +104,21 @@ export function SetKeypad({ keypad, set, dispatch, onLog }: SetKeypadProps) {
           )}
         </Grid.Row>
         <Grid.Row>
-          {isWeight ? <Key text="." label={t('keypadDecimal')} isKey isPlain onPress={() => dispatch({ type: 'key', key: '.' })} /> : <BlankKey />}
+          {isWeight || field === 'distance' ? (
+            <Key text={decimalKey} label={t('keypadDecimal')} isKey isPlain onPress={() => dispatch({ type: 'key', key: '.' })} />
+          ) : (
+            <BlankKey />
+          )}
           {digit('0')}
           <Key symbol={Symbol.deleteBackward} label={t('keypadDelete')} isKey isPlain onPress={() => dispatch({ type: 'backspace' })} />
-          {isWeight ? (
-            <Key symbol={Symbol.nextField} label={t('keypadNext', { field: t('keypadFieldReps') })} isProminent width={sideColumn} onPress={() => dispatch({ type: 'nextField' })} />
+          {next ? (
+            <Key
+              symbol={Symbol.nextField}
+              label={t('keypadNext', { field: fieldName(next) })}
+              isProminent
+              width={sideColumn}
+              onPress={() => dispatch({ type: 'nextField', setId: set.id })}
+            />
           ) : (
             <Key symbol={Symbol.selected} label={t(set.completedAt === undefined ? 'keypadLogSet' : 'keypadDone')} isProminent width={sideColumn} onPress={finish} />
           )}
@@ -89,47 +128,77 @@ export function SetKeypad({ keypad, set, dispatch, onLog }: SetKeypadProps) {
   );
 }
 
-function RepsAccessories({ set, dispatch }: { set: WorkoutSet; dispatch: (action: Action) => void }) {
+/** Reps worth a single tap, the last set's and the target's, and how many were left in reserve. */
+function RepsChips({ work: { surroundings, dispatch }, exercise, set }: { work: Work; exercise: WorkoutExercise; set: WorkoutSet }) {
+  const { setTargets, sets } = exercise;
+  const number = setRound(rulesSet(set), rulesExercise(exercise));
+  const target = set.isWarmup ? undefined : setTargets[Math.min(Math.max(number - 1, 0), setTargets.length - 1)];
+  const lastReps = sets.findLast((one) => one.completedAt && !one.isWarmup && one.id !== set.id)?.reps;
+  const choices = [
+    lastReps === undefined ? undefined : { title: t('keypadLastSetChip', { reps: formatNumber(lastReps) }), reps: lastReps },
+    target?.minReps === undefined ? undefined : { title: t('keypadMinChip', { reps: formatNumber(target.minReps) }), reps: target.minReps },
+    target?.maxReps === undefined ? undefined : { title: t('keypadMaxChip', { reps: formatNumber(target.maxReps) }), reps: target.maxReps },
+  ].filter((choice) => choice !== undefined);
+  const chosen = exactRirChoice(set.rpe ?? null);
   return (
-    <ScrollView axes="horizontal" showsIndicators={false}>
-      <HStack spacing={Keys.spacing}>
-        <Text modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary), padding({ horizontal: Spacing.xs }), accessibilityLabel(t('trackerRirTitle'))]}>
-          {t('trackerRirShort')}
-        </Text>
-        {rirChoices.map((rir) => {
-          const isSelected = set.rir === rir;
-          return (
-            <Button
+    <>
+      {choices.length > 0 ? (
+        <Chips>
+          {choices.map(({ title, reps }) => (
+            <KeyChip key={title} title={title} onPress={() => dispatch({ type: 'reps', reps })} />
+          ))}
+        </Chips>
+      ) : null}
+      {surroundings.settings.rirTracking || target?.rirTarget !== undefined ? (
+        <Chips title={t('trackerRirShort')} spokenTitle={t('trackerRirTitle')}>
+          {rirChoices.map((rir) => (
+            <KeyChip
               key={rir}
+              title={rirText(rir)}
+              label={t('trackerRirChip', { value: rirText(rir) })}
+              isSelected={chosen === rir}
               onPress={() => dispatch({ type: 'toggleRir', setId: set.id, rir })}
-              modifiers={[
-                buttonStyle('plain'),
-                accessibilityLabel(t('trackerRirChip', { value: rirText(rir) })),
-                ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : []),
-              ]}>
-              <Text
-                modifiers={[
-                  isSelected ? Type.rowDetailStrong : Type.rowDetail,
-                  monospacedDigit(),
-                  foregroundStyle(isSelected ? Colors.onAccent : Ink.primary),
-                  padding({ horizontal: Spacing.m }),
-                  frame({ minHeight: ControlSize.row }),
-                  background(isSelected ? Colors.accent : Colors.surface, keyShape),
-                ]}>
-                {rirText(rir)}
-              </Text>
-            </Button>
-          );
-        })}
-      </HStack>
-    </ScrollView>
+            />
+          ))}
+        </Chips>
+      ) : null}
+    </>
   );
 }
+
+const Chips = ({ title, spokenTitle = title, children }: { title?: string; spokenTitle?: string; children: ReactNode }) => (
+  <ScrollView axes="horizontal" showsIndicators={false}>
+    <HStack spacing={Keys.spacing}>
+      {title ? (
+        <Text modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary), padding({ horizontal: Spacing.xs }), accessibilityLabel(spokenTitle ?? title)]}>{title}</Text>
+      ) : null}
+      {children}
+    </HStack>
+  </ScrollView>
+);
+
+/** A chip over the keys, drawn as one. */
+const KeyChip = ({ title, label = title, isSelected = false, onPress }: { title: string; label?: string; isSelected?: boolean; onPress: () => void }) => (
+  <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel(label), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
+    <Text
+      modifiers={[
+        isSelected ? Type.rowDetailStrong : Type.rowDetail,
+        monospacedDigit(),
+        foregroundStyle(isSelected ? Colors.onAccent : Ink.primary),
+        padding({ horizontal: Spacing.m }),
+        frame({ minHeight: ControlSize.row }),
+        background(isSelected ? Colors.accent : Colors.surface, keyShape),
+      ]}>
+      {title}
+    </Text>
+  </Button>
+);
 
 type KeyProps = {
   text?: string;
   symbol?: SymbolName;
   label: string;
+  hint?: string;
   width?: number;
   isKey?: boolean;
   isPlain?: boolean;
@@ -137,7 +206,7 @@ type KeyProps = {
   onPress: () => void;
 };
 
-function Key({ text, symbol, label, width, isKey = false, isPlain = false, isProminent = false, onPress }: KeyProps) {
+function Key({ text, symbol, label, hint, width, isKey = false, isPlain = false, isProminent = false, onPress }: KeyProps) {
   const face = [
     isProminent ? Type.keyStrong : Type.key,
     foregroundStyle(isProminent ? Colors.onAccent : Ink.primary),
@@ -151,6 +220,7 @@ function Key({ text, symbol, label, width, isKey = false, isPlain = false, isPro
       modifiers={[
         buttonStyle('plain'),
         accessibilityLabel(label),
+        ...(hint ? [accessibilityHint(hint)] : []),
         ...(isKey ? [accessibilityAddTraits(['isKeyboardKey'])] : []),
         ...(width ? [frame({ width })] : []),
       ]}>

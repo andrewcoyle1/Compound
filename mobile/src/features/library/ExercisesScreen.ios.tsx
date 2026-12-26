@@ -1,6 +1,6 @@
 import { ContentUnavailableView, List, Section, Toolbar, useNativeState } from '@expo/ui/swift-ui';
 import { navigationBarTitleDisplayMode, navigationTitle, onAppear, scrollIndicators, searchable } from '@expo/ui/swift-ui/modifiers';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { type ReactElement, useDeferredValue, useMemo, useState } from 'react';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
@@ -20,14 +20,24 @@ const pageSize = 30;
 
 /** Every exercise, the user's own first, to search and filter. */
 export function ExercisesScreen() {
+  const { push } = useNavigation();
   return (
     <Toolbar modifiers={[navigationTitle(t('trainingExercisesRow')), navigationBarTitleDisplayMode('inline')]}>
-      <Exercises />
+      <ExerciseList onPress={({ id }) => push({ screen: 'exerciseDetail', exerciseId: id })} />
     </Toolbar>
   );
 }
 
-function Exercises() {
+type ExerciseListProps = {
+  onPress: (exercise: Exercise) => void;
+  /** What a row ends with, in place of the chevron of one that opens. */
+  accessoryFor?: (exercise: Exercise) => ReactElement;
+  /** Exercises to show first, until the list is searched or filtered. */
+  first?: { title: string; ids: readonly string[] };
+};
+
+/** The library as a list to search and filter. */
+export function ExerciseList({ onPress, accessoryFor, first }: ExerciseListProps) {
   const { uid } = useUserData();
   const own = useLive(sources.exercises(uid));
   const gyms = valueOf(useLive(sources.gyms(uid))) ?? [];
@@ -51,6 +61,8 @@ function Exercises() {
   const mine = found.filter(({ isSystemExercise }) => !isSystemExercise);
   const official = found.filter(({ isSystemExercise }) => isSystemExercise);
   const narrows = query !== '' || isFiltering(filters);
+  const leading = narrows ? [] : (first?.ids ?? []).flatMap((id) => library.find((exercise) => exercise.id === id) ?? []);
+  const row = { onPress, accessoryFor };
   return (
     <List modifiers={[scrollIndicators('hidden'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('exercisesSearchHint'), onChange: setTyped })]}>
       <Section>
@@ -65,30 +77,31 @@ function Exercises() {
           )}
         </Section>
       ) : null}
+      {first && leading.length > 0 ? <ExerciseSection title={first.title} exercises={leading} {...row} /> : null}
       {mine.length > 0 ? (
-        <ExerciseSection key={`mine ${query}`} title={t('exercisesCustomHeader')} exercises={mine} />
-      ) : narrows ? null : (
+        <ExerciseSection key={`mine ${query}`} title={t('exercisesCustomHeader')} exercises={mine} {...row} />
+      ) : narrows || accessoryFor ? null : (
         <Section title={t('exercisesCustomHeader')}>
           <ContentUnavailableView title={t('exercisesNoCustomTitle')} systemImage={Symbol.exercise} description={t('exercisesNoCustomMessage')} />
         </Section>
       )}
-      {official.length > 0 ? <ExerciseSection key={`official ${query}`} title={t('exercisesOfficialHeader')} exercises={official} /> : null}
+      {official.length > 0 ? <ExerciseSection key={`official ${query}`} title={t('exercisesOfficialHeader')} exercises={official} {...row} /> : null}
     </List>
   );
 }
 
-function ExerciseSection({ title, exercises }: { title: string; exercises: readonly Exercise[] }) {
-  const { push } = useNavigation();
+function ExerciseSection({ title, exercises, onPress, accessoryFor }: { title: string; exercises: readonly Exercise[] } & Omit<ExerciseListProps, 'first'>) {
   const [shown, setShown] = useState(pageSize);
   return (
     <Section title={title}>
-      {exercises.slice(0, shown).map(({ id, name, description, imageUrl }, index) => (
+      {exercises.slice(0, shown).map((exercise, index) => (
         <ListRowButton
-          key={id}
-          title={name}
-          subtitle={description || undefined}
-          picture={{ name, image: imageUrl }}
-          onPress={() => push({ screen: 'exerciseDetail', exerciseId: id })}
+          key={exercise.id}
+          title={exercise.name}
+          subtitle={exercise.description || undefined}
+          picture={{ name: exercise.name, image: exercise.imageUrl }}
+          accessory={accessoryFor?.(exercise)}
+          onPress={() => onPress(exercise)}
           modifiers={index === shown - 1 ? [onAppear(() => setShown((count) => count + pageSize))] : []}
         />
       ))}

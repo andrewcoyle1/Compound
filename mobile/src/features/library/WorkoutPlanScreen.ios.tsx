@@ -14,7 +14,6 @@ import { Colors, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 import { Flow, FootButton } from '@/design/views';
 import { isDeload } from '@/features/programs/schedule';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
-import { useWorkout } from '@/features/workout/WorkoutProvider';
 import { formatNumber, t } from '@/l10n';
 import type { Exercise, SetTarget, WorkoutTemplate, WorkoutTemplateExercise } from '@/models/training';
 import { useNavigation } from '@/navigation';
@@ -33,17 +32,17 @@ export function WorkoutPlanScreen({ workoutId, mesocycleId, microcycle, isPrevie
   const { uid } = useUserData();
   const own = useLive(sources.workouts(uid));
   const cycles = useLive(sources.mesocycles(uid));
-  const start = useStartWorkout();
-  const { workout: underWay } = useWorkout();
+  const { startPlan, isUnderWay } = useStartWorkout();
   const found = findPlan({ workouts: valueOf(own) ?? [], mesocycles: valueOf(cycles) ?? [] }, workoutId, mesocycleId);
   const plan = found && { ...found.plan, exercises: found.plan.exercises.map((exercise) => ({ ...exercise, setTargets: targetsIn(exercise, microcycle) })) };
+  const day = mesocycleId && found?.mesocycle ? { mesocycleId, microcycle, isDeload: microcycle !== undefined && isDeload(microcycle, found.mesocycle) } : undefined;
   const status = statusOf(own, cycles);
   const canStart = plan !== undefined && !isPreview && plan.exercises.length > 0;
   return (
     <Toolbar modifiers={[navigationTitle(plan?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
       {plan ? (
-        <FootButton button={canStart ? <CallToActionButton label={t(underWay ? 'trackerResume' : 'startWorkout')} onPress={() => start(plan)} /> : undefined}>
-          <Plan plan={plan} microcycle={microcycle} isDeload={!!microcycle && !!found.mesocycle && isDeload(microcycle, found.mesocycle)} />
+        <FootButton button={canStart ? <CallToActionButton label={t(isUnderWay(plan) ? 'trackerResume' : 'startWorkout')} onPress={() => startPlan(plan, day)} /> : undefined}>
+          <Plan plan={plan} microcycle={microcycle} isDeload={day?.isDeload ?? false} />
         </FootButton>
       ) : status === 'loading' ? (
         <LoadingView />

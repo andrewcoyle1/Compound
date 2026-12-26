@@ -21,6 +21,8 @@ import type { SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Type } from '@/design/tokens';
 
+import { t } from '@/l10n';
+
 import { type Action, type Keypad, type WorkoutSet, rirChoices, rirText } from './model';
 
 /** The system keypad's measurements (`SetKeyboardView.swift`). */
@@ -51,7 +53,7 @@ export function SetKeypad({ keypad, set, dispatch, onLog }: SetKeypadProps) {
           {digit('1')}
           {digit('2')}
           {digit('3')}
-          <Key symbol={Symbol.hideKeyboard} label="Hide Keyboard" width={sideColumn} onPress={() => dispatch({ type: 'closeKeypad' })} />
+          <Key symbol={Symbol.hideKeyboard} label={t('keypadHide')} width={sideColumn} onPress={() => dispatch({ type: 'closeKeypad' })} />
         </Grid.Row>
         <Grid.Row>
           {digit('4')}
@@ -65,21 +67,21 @@ export function SetKeypad({ keypad, set, dispatch, onLog }: SetKeypadProps) {
           {digit('9')}
           {isWeight ? (
             <HStack spacing={Keys.spacing} modifiers={[frame({ width: sideColumn })]}>
-              <Key symbol={Symbol.decrease} label="Decrease weight" onPress={() => dispatch({ type: 'step', direction: -1 })} />
-              <Key symbol={Symbol.add} label="Increase weight" onPress={() => dispatch({ type: 'step', direction: 1 })} />
+              <Key symbol={Symbol.decrease} label={t('keypadDecrease')} onPress={() => dispatch({ type: 'step', direction: -1 })} />
+              <Key symbol={Symbol.add} label={t('keypadIncrease')} onPress={() => dispatch({ type: 'step', direction: 1 })} />
             </HStack>
           ) : (
             <BlankKey width={sideColumn} />
           )}
         </Grid.Row>
         <Grid.Row>
-          {isWeight ? <Key text="." label="Decimal point" isKey isPlain onPress={() => dispatch({ type: 'key', key: '.' })} /> : <BlankKey />}
+          {isWeight ? <Key text="." label={t('keypadDecimal')} isKey isPlain onPress={() => dispatch({ type: 'key', key: '.' })} /> : <BlankKey />}
           {digit('0')}
-          <Key symbol={Symbol.deleteBackward} label="Delete" isKey isPlain onPress={() => dispatch({ type: 'backspace' })} />
+          <Key symbol={Symbol.deleteBackward} label={t('keypadDelete')} isKey isPlain onPress={() => dispatch({ type: 'backspace' })} />
           {isWeight ? (
-            <Key symbol={Symbol.nextField} label="Next, reps" isProminent width={sideColumn} onPress={() => dispatch({ type: 'nextField' })} />
+            <Key symbol={Symbol.nextField} label={t('keypadNext', { field: t('keypadFieldReps') })} isProminent width={sideColumn} onPress={() => dispatch({ type: 'nextField' })} />
           ) : (
-            <Key symbol={Symbol.selected} label={set.completedAt === undefined ? 'Log Set' : 'Done'} isProminent width={sideColumn} onPress={finish} />
+            <Key symbol={Symbol.selected} label={t(set.completedAt === undefined ? 'keypadLogSet' : 'keypadDone')} isProminent width={sideColumn} onPress={finish} />
           )}
         </Grid.Row>
       </Grid>
@@ -91,8 +93,8 @@ function RepsAccessories({ set, dispatch }: { set: WorkoutSet; dispatch: (action
   return (
     <ScrollView axes="horizontal" showsIndicators={false}>
       <HStack spacing={Keys.spacing}>
-        <Text modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary), padding({ horizontal: Spacing.xs }), accessibilityLabel('Reps in reserve')]}>
-          RIR
+        <Text modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary), padding({ horizontal: Spacing.xs }), accessibilityLabel(t('trackerRirTitle'))]}>
+          {t('trackerRirShort')}
         </Text>
         {rirChoices.map((rir) => {
           const isSelected = set.rir === rir;
@@ -102,7 +104,7 @@ function RepsAccessories({ set, dispatch }: { set: WorkoutSet; dispatch: (action
               onPress={() => dispatch({ type: 'toggleRir', setId: set.id, rir })}
               modifiers={[
                 buttonStyle('plain'),
-                accessibilityLabel(`${rirText(rir)} reps in reserve`),
+                accessibilityLabel(t('trackerRirChip', { value: rirText(rir) })),
                 ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : []),
               ]}>
               <Text

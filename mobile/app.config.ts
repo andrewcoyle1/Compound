@@ -20,7 +20,7 @@ const config: ExpoConfig = {
     config: { usesNonExemptEncryption: false },
   },
   android: { package: 'com.andrewcoyle.compound.rn.dev' },
-  plugins: ['expo-router'],
+  plugins: ['expo-router', ['expo-localization', { supportedLocales: ['en', 'es'] }]],
   experiments: { typedRoutes: true },
 };
 

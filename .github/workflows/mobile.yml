@@ -6,6 +6,9 @@ on:
   pull_request:
     paths:
       - "mobile/**"
+      - "contracts/firestore/**"
+      - "app/lib/l10n/arb/**"
+      - "scripts/mobile-strings.mjs"
       - ".github/workflows/mobile.yml"
 
 permissions:

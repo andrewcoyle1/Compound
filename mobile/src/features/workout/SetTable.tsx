@@ -25,6 +25,8 @@ import { Chip } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 
+import { t } from '@/l10n';
+
 import { type Action, type Exercise, type Field, type Keypad, type Rest, type WorkoutSet, fieldText, isReady, workingSetNumber } from './model';
 import { duration, figures, placeholder, setName } from './text';
 
@@ -38,18 +40,18 @@ const tableRow = [listRowSeparator('hidden'), listRowInsets({ top: 0, bottom: 0,
 export function SetTableHeadings() {
   return (
     <HStack alignment="center" modifiers={[Type.caption2, foregroundStyle(Ink.secondary), ...tableRow]}>
-      <Text modifiers={[frame({ width: Column.set })]}>Set</Text>
+      <Text modifiers={[frame({ width: Column.set })]}>{t('trackerColumnSet')}</Text>
       <Spacer />
       <HStack modifiers={[frame({ width: Column.last, height: ControlSize.row })]}>
-        <Chip text="Last" systemImage={Symbol.history} ink={Ink.secondary} fill={Tinted.secondary} />
+        <Chip text={t('trackerColumnLast')} systemImage={Symbol.history} ink={Ink.secondary} fill={Tinted.secondary} />
       </HStack>
       <Spacer />
       <HStack spacing={Spacing.s}>
-        <Text modifiers={[frame({ width: Column.weight })]}>Kg</Text>
-        <Text modifiers={[frame({ width: Column.reps })]}>Reps</Text>
+        <Text modifiers={[frame({ width: Column.weight })]}>{t('trackerColumnKg')}</Text>
+        <Text modifiers={[frame({ width: Column.reps })]}>{t('trackerColumnReps')}</Text>
       </HStack>
       <Spacer />
-      <Text modifiers={[frame({ width: Column.done })]}>Done</Text>
+      <Text modifiers={[frame({ width: Column.done })]}>{t('trackerColumnDone')}</Text>
     </HStack>
   );
 }
@@ -73,16 +75,16 @@ export function SetRow({ exercise, set, keypad, dispatch, onLog }: SetRowProps) 
       <HStack modifiers={[padding({ vertical: Spacing.xs }), accessibilityElement('contain'), accessibilityLabel(name)]}>
         <Menu
           label={<SetCircle exercise={exercise} set={set} isMuted={isDone} />}
-          modifiers={[buttonStyle('plain'), accessibilityLabel(name), accessibilityHint('Set options')]}>
-          <Button label="Delete Set" systemImage={Symbol.delete} role="destructive" onPress={remove} />
+          modifiers={[buttonStyle('plain'), accessibilityLabel(name), accessibilityHint(t('trackerSetOptions'))]}>
+          <Button label={t('trackerDeleteSet')} systemImage={Symbol.delete} role="destructive" onPress={remove} />
         </Menu>
         <Spacer />
         <Button
           onPress={() => dispatch({ type: 'fillFromLast', setId: set.id })}
-          modifiers={[buttonStyle('plain'), disabled(isDone || !set.last), accessibilityHint('Fills this set')]}>
+          modifiers={[buttonStyle('plain'), disabled(isDone || !set.last), accessibilityHint(t('trackerFillsSet'))]}>
           <VStack spacing={0} modifiers={[frame({ width: Column.last, height: ControlSize.row }), contentShape(shapes.rectangle()), foregroundStyle(Ink.secondary)]}>
             <Text modifiers={[Type.label, monospacedDigit()]}>{lastText ?? placeholder}</Text>
-            {set.last?.rir === undefined ? null : <Text modifiers={[Type.caption2]}>{`RIR ${set.last.rir}`}</Text>}
+            {set.last?.rir === undefined ? null : <Text modifiers={[Type.caption2]}>{t('trackerRirValue', { value: set.last.rir })}</Text>}
           </VStack>
         </Button>
         <Spacer />
@@ -103,7 +105,7 @@ export function SetRow({ exercise, set, keypad, dispatch, onLog }: SetRowProps) 
         <DoneButton set={set} name={name} onPress={() => (isDone ? dispatch({ type: 'unlog', setId: set.id }) : onLog(set.id))} />
       </HStack>
       <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
-        <Button label="Delete Set" systemImage={Symbol.delete} role="destructive" onPress={remove} />
+        <Button label={t('trackerDeleteSet')} systemImage={Symbol.delete} role="destructive" onPress={remove} />
       </SwipeActions.Actions>
     </SwipeActions>
   );
@@ -119,7 +121,7 @@ function SetCircle({ exercise, set, isMuted }: { exercise: Exercise; set: Workou
           frame({ width: circleSide, height: circleSide }),
           background(set.isWarmup ? Tinted.warmup : Tinted.secondary, shapes.circle()),
         ]}>
-        {set.isWarmup ? 'W' : `${workingSetNumber(exercise, set.id)}`}
+        {set.isWarmup ? t('trackerWarmupLetter') : `${workingSetNumber(exercise, set.id)}`}
       </Text>
     </HStack>
   );
@@ -136,8 +138,8 @@ function SetField({ field, set, name, isMuted, keypad, onPress }: SetFieldProps)
       onPress={onPress}
       modifiers={[
         buttonStyle('plain'),
-        accessibilityLabel(`${name}, ${field === 'weight' ? 'Weight, kilograms' : 'Reps'}`),
-        accessibilityValue(text || 'Empty'),
+        accessibilityLabel(`${name}, ${t(field === 'weight' ? 'trackerFieldWeightKg' : 'metricReps')}`),
+        accessibilityValue(text || t('trackerFieldEmpty')),
         ...(keypad ? [accessibilityAddTraits(['isSelected'])] : []),
       ]}>
       <Text
@@ -169,7 +171,7 @@ function DoneButton({ set, name, onPress }: { set: WorkoutSet; name: string; onP
       modifiers={[
         buttonStyle('plain'),
         disabled(!isDone && !ready),
-        accessibilityLabel(isDone ? `${name} completed` : `Complete ${name}`),
+        accessibilityLabel(isDone ? t('trackerSetCompleted', { name }) : t('trackerCompleteSet', { name })),
       ]}>
       <Image
         systemName={isDone ? Symbol.success : ready ? Symbol.notDone : Symbol.notReady}
@@ -194,11 +196,11 @@ export function RestRow({ rest }: { rest: Rest }) {
           Type.labelStrong,
           padding({ horizontal: Spacing.l, vertical: Spacing.xs }),
           accessibilityElement('ignore'),
-          accessibilityLabel('Rest over, ready for the next set'),
+          accessibilityLabel(t('trackerRestOverSpoken')),
           ...tableRow,
         ]}>
         <Image systemName={Symbol.success} modifiers={[foregroundStyle(Colors.success)]} />
-        <Text>Ready</Text>
+        <Text>{t('trackerRestReady')}</Text>
         <Spacer />
       </HStack>
     );
@@ -212,7 +214,7 @@ export function RestRow({ rest }: { rest: Rest }) {
         <Text>{''}</Text>
       </ProgressView>
       <HStack spacing={0} modifiers={[Type.labelStrong, monospacedDigit()]}>
-        <Text>{'Rest: '}</Text>
+        <Text>{`${t('trackerRestLabel')} `}</Text>
         <Text timerInterval={interval} countsDown />
         <Text>{`/${duration((rest.endsAt - rest.startedAt) / 1000)}`}</Text>
       </HStack>
@@ -222,7 +224,7 @@ export function RestRow({ rest }: { rest: Rest }) {
 
 export function AddSetRow({ onPress }: { onPress: () => void }) {
   return (
-    <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel('Add Set'), ...tableRow]}>
+    <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel(t('trackerAddSet')), ...tableRow]}>
       <HStack modifiers={[padding({ vertical: Spacing.xs, bottom: Spacing.s })]}>
         <HStack modifiers={[frame({ width: Column.set, height: ControlSize.row }), contentShape(shapes.circle())]}>
           <Image

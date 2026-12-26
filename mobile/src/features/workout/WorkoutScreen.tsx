@@ -57,6 +57,8 @@ import { BundledImage, CallToActionButton, Chip } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 
+import { t } from '@/l10n';
+
 import { type Action, type Exercise, type Workout, correctionTarget, currentExercise, findSet, primarySlot, progress, rirChoices, rirText } from './model';
 import { SetKeypad } from './SetKeypad';
 import { AddSetRow, RestRow, SetRow, SetTableHeadings } from './SetTable';
@@ -75,9 +77,9 @@ export function WorkoutScreen() {
 
   const keypadSet = workout.keypad && findSet(workout, workout.keypad.setId)?.set;
   const discard = () =>
-    Alert.alert('Discard Workout?', 'The sets you logged will be lost.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Discard Workout', style: 'destructive', onPress: () => leave(end) },
+    Alert.alert(t('trackerDiscardTitle'), t('trackerDiscardMessage'), [
+      { text: t('trackerCancel'), style: 'cancel' },
+      { text: t('trackerDiscard'), style: 'destructive', onPress: () => leave(end) },
     ]);
 
   return (
@@ -102,16 +104,16 @@ export function WorkoutScreen() {
           </ZStack>
           <Toolbar.Content>
             <ToolbarItem placement="cancellationAction">
-              <Button systemImage={Symbol.minimize} label="Minimize workout" onPress={() => router.back()} modifiers={[iconOnly]} />
+              <Button systemImage={Symbol.minimize} label={t('trackerMinimize')} onPress={() => router.back()} modifiers={[iconOnly]} />
             </ToolbarItem>
             <ToolbarItem placement="principal">
               <Title workout={workout} />
             </ToolbarItem>
             <ToolbarItem placement="topBarTrailing">
-              <Menu label="Workout options" systemImage={Symbol.more} modifiers={[iconOnly]}>
-                <Button label="Finish Workout" systemImage={Symbol.selected} onPress={() => leave(end)} />
+              <Menu label={t('trackerOptions')} systemImage={Symbol.more} modifiers={[iconOnly]}>
+                <Button label={t('trackerFinishTitle')} systemImage={Symbol.selected} onPress={() => leave(end)} />
                 <Divider />
-                <Button label="Discard Workout" systemImage={Symbol.delete} role="destructive" onPress={discard} />
+                <Button label={t('trackerDiscard')} systemImage={Symbol.delete} role="destructive" onPress={discard} />
               </Menu>
             </ToolbarItem>
           </Toolbar.Content>
@@ -163,14 +165,15 @@ function ExerciseStrip({ workout, dispatch }: { workout: Workout; dispatch: (act
 
 function StripItem({ exercise, isCurrent, onPress }: { exercise: Exercise; isCurrent: boolean; onPress: () => void }) {
   const { done, total, fraction } = progress(exercise);
+  const progressText = t('trackerStripProgress', { done, total });
   return (
     <Button
       onPress={onPress}
       modifiers={[
         buttonStyle('plain'),
         accessibilityLabel(exercise.name),
-        accessibilityValue(`${done} of ${total} sets${isCurrent ? ', current' : ''}`),
-        accessibilityHint('Opens this exercise'),
+        accessibilityValue(isCurrent ? t('trackerStripCurrent', { progress: progressText }) : progressText),
+        accessibilityHint(t('trackerOpensExercise')),
         ...(isCurrent ? [accessibilityAddTraits(['isSelected'])] : []),
       ]}>
       <VStack spacing={Spacing.xs} modifiers={[padding({ vertical: Spacing.xs }), frame({ minWidth: ControlSize.row, minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
@@ -214,8 +217,8 @@ function ExerciseCard({ exercise, workout, dispatch, onLog }: CardProps) {
             label={
               <Image systemName={Symbol.more} modifiers={[Type.sectionTitle, frame({ width: ControlSize.row, height: ControlSize.row }), contentShape(shapes.rectangle())]} />
             }
-            modifiers={[buttonStyle('plain'), accessibilityLabel('Exercise options')]}>
-            <Button label="Add Set" systemImage={Symbol.add} onPress={() => dispatch({ type: 'addSet' })} />
+            modifiers={[buttonStyle('plain'), accessibilityLabel(t('trackerExerciseOptions'))]}>
+            <Button label={t('trackerAddSet')} systemImage={Symbol.add} onPress={() => dispatch({ type: 'addSet' })} />
           </Menu>
         </HStack>
       }
@@ -240,8 +243,8 @@ function ProgressionNote({ text, onDismiss }: { text: string; onDismiss: () => v
         buttonStyle('plain'),
         listRowSeparator('hidden'),
         accessibilityElement('ignore'),
-        accessibilityLabel(`Smart Progression. ${text}`),
-        accessibilityHint('Dismisses the note'),
+        accessibilityLabel(t('trackerProgressionNoteLabel', { text })),
+        accessibilityHint(t('trackerDismissesNote')),
         accessibilityAddTraits(['isButton']),
       ]}>
       <VStack
@@ -252,9 +255,9 @@ function ProgressionNote({ text, onDismiss }: { text: string; onDismiss: () => v
           background(Tinted.accent, shapes.roundedRectangle({ cornerRadius: Radius.m, roundedCornerStyle: 'continuous' })),
           contentShape(shapes.rectangle()),
         ]}>
-        <Label title="Smart Progression" systemImage={Symbol.smartProgression} modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary)]} />
+        <Label title={t('workoutSettingsSmartProgression')} systemImage={Symbol.smartProgression} modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary)]} />
         <Text modifiers={[Type.rowTitle, multilineTextAlignment('center'), fixedSize({ horizontal: false, vertical: true })]}>{text}</Text>
-        <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>Tap to dismiss</Text>
+        <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('trackerTapToDismiss')}</Text>
       </VStack>
     </Button>
   );
@@ -305,8 +308,8 @@ function Foot({ workout, dispatch, onLog, onFinish }: FootProps) {
               ]}
         </CallToActionButton>
         {slot.kind === 'skipRest' ? (
-          <CallToActionButton isPrimary={false} label="Add 15 seconds" onPress={() => dispatch({ type: 'addRest', seconds: 15 })}>
-            <Text>+15s</Text>
+          <CallToActionButton isPrimary={false} label={t('trackerAddRestSpoken')} onPress={() => dispatch({ type: 'addRest', seconds: 15 })}>
+            <Text>{t('trackerAddRestShort')}</Text>
           </CallToActionButton>
         ) : null}
       </HStack>
@@ -331,14 +334,14 @@ function CorrectionBar({ workout, dispatch }: { workout: Workout; dispatch: (act
         <Text modifiers={[Type.labelStrong, monospacedDigit(), lineLimit(2), frame({ maxWidth: Infinity, alignment: 'leading' })]}>
           {correctionTitle(exercise, set)}
         </Text>
-        <RepsButton systemImage={Symbol.decrease} label="Remove a rep" isDisabled={(set.reps ?? 0) <= 1} onPress={() => dispatch({ type: 'correctReps', setId: set.id, delta: -1 })} />
-        <RepsButton systemImage={Symbol.add} label="Add a rep" onPress={() => dispatch({ type: 'correctReps', setId: set.id, delta: 1 })} />
+        <RepsButton systemImage={Symbol.decrease} label={t('trackerRemoveRep')} isDisabled={(set.reps ?? 0) <= 1} onPress={() => dispatch({ type: 'correctReps', setId: set.id, delta: -1 })} />
+        <RepsButton systemImage={Symbol.add} label={t('trackerAddRep')} onPress={() => dispatch({ type: 'correctReps', setId: set.id, delta: 1 })} />
         <Button onPress={() => dispatch({ type: 'unlog', setId: set.id })} modifiers={[buttonStyle('borderless')]}>
-          <Text modifiers={[Type.labelStrong, frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>Undo</Text>
+          <Text modifiers={[Type.labelStrong, frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>{t('trackerUndo')}</Text>
         </Button>
       </HStack>
       <HStack spacing={Spacing.m}>
-        <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>Reps in reserve</Text>
+        <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('trackerRirTitle')}</Text>
         <ScrollView axes="horizontal" showsIndicators={false} modifiers={[fixedSize({ horizontal: false, vertical: true })]}>
           <HStack spacing={Spacing.s}>
             {rirChoices.map((rir) => {
@@ -349,7 +352,7 @@ function CorrectionBar({ workout, dispatch }: { workout: Workout; dispatch: (act
                   onPress={() => dispatch({ type: 'toggleRir', setId: set.id, rir })}
                   modifiers={[
                     buttonStyle('borderless'),
-                    accessibilityLabel(`${rirText(rir)} reps in reserve`),
+                    accessibilityLabel(t('trackerRirChip', { value: rirText(rir) })),
                     ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : []),
                   ]}>
                   <HStack modifiers={[frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>

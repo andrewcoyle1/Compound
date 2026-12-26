@@ -26,16 +26,17 @@ import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { useWorkout } from '@/features/workout/WorkoutProvider';
 import { figures } from '@/features/workout/text';
+import { locale, t } from '@/l10n';
 import { sampleDay } from '@/sample/day';
 import { pullDay } from '@/sample/workout';
 
 import { type ChecklistItem, type ChecklistKind, buildChecklist, socialPulse } from './checklist';
 
 const rows: Record<ChecklistKind, { title: string; symbol: SymbolName }> = {
-  training: { title: 'Train', symbol: Symbol.workout },
-  nutrition: { title: 'Eat to Target', symbol: Symbol.meal },
-  weighIn: { title: 'Weigh In', symbol: Symbol.scaleWeight },
-  steps: { title: 'Steps', symbol: Symbol.steps },
+  training: { title: t('todayTrain'), symbol: Symbol.workout },
+  nutrition: { title: t('todayEatToTarget'), symbol: Symbol.meal },
+  weighIn: { title: t('todayWeighIn'), symbol: Symbol.scaleWeight },
+  steps: { title: t('todaySteps'), symbol: Symbol.steps },
 };
 
 /** Screens that are not part of the look review yet. */
@@ -54,7 +55,7 @@ export function TodayScreen() {
   return (
     <Host style={{ flex: 1 }}>
       <NavigationStack modifiers={[tint(Colors.accent)]}>
-        <Toolbar modifiers={[navigationTitle('Today')]}>
+        <Toolbar modifiers={[navigationTitle(t('tabToday'))]}>
           <List modifiers={[scrollIndicators('hidden')]}>
             <DayChecklist items={items} onPress={(kind) => (kind === 'training' ? openWorkout() : notBuilt())} />
             <TodaysWorkout onStart={openWorkout} />
@@ -67,17 +68,17 @@ export function TodayScreen() {
           </List>
           <Toolbar.Content>
             <ToolbarItem placement="topBarTrailing">
-              <Button label="Ask Coach" systemImage={Symbol.coach} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
+              <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
             </ToolbarItem>
             <ToolbarItem placement="topBarTrailing">
-              <Menu label="Log" systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
-                <Button label="Log Meal" systemImage={Symbol.meal} onPress={notBuilt} />
-                <Button label="Log Weight" systemImage={Symbol.scaleWeight} onPress={notBuilt} />
-                <Button label="Start Empty Workout" systemImage={Symbol.workout} onPress={notBuilt} />
+              <Menu label={t('todayLogMenu')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
+                <Button label={t('nutritionLogMeal')} systemImage={Symbol.meal} onPress={notBuilt} />
+                <Button label={t('logWeightTitle')} systemImage={Symbol.scaleWeight} onPress={notBuilt} />
+                <Button label={t('startEmptyWorkout')} systemImage={Symbol.workout} onPress={notBuilt} />
               </Menu>
             </ToolbarItem>
             <ToolbarItem placement="topBarTrailing">
-              <Button label="Profile" systemImage={Symbol.profile} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
+              <Button label={t('profileTitle')} systemImage={Symbol.profile} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
             </ToolbarItem>
           </Toolbar.Content>
         </Toolbar>
@@ -92,23 +93,23 @@ function DayChecklist({ items, onPress }: { items: ChecklistItem[]; onPress: (ki
     <Section
       header={
         <HStack>
-          <Text>Your Day</Text>
+          <Text>{t('todayYourDay')}</Text>
           <Spacer />
           {done === items.length ? (
-            <Chip text="Day Complete" systemImage={Symbol.success} ink={Colors.success} />
+            <Chip text={t('todayDayComplete')} systemImage={Symbol.success} ink={Colors.success} />
           ) : (
-            <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{`${done} of ${items.length} done`}</Text>
+            <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('todayDoneOf', { done, total: items.length })}</Text>
           )}
         </HStack>
       }
-      footer={<Text>Calories count as on target within 10% either side.</Text>}>
+      footer={<Text>{t('todayCalorieBandFooter')}</Text>}>
       {items.map((item) => (
         <ListRowButton
           key={item.kind}
           title={rows[item.kind].title}
           subtitle={item.detail}
           systemImage={rows[item.kind].symbol}
-          value={item.isDone ? 'Done' : 'Not done'}
+          value={t(item.isDone ? 'todayItemDone' : 'todayItemNotDone')}
           onPress={() => onPress(item.kind)}
           accessory={
             <Image
@@ -125,9 +126,9 @@ function DayChecklist({ items, onPress }: { items: ChecklistItem[]; onPress: (ki
 function TodaysWorkout({ onStart }: { onStart: () => void }) {
   const { workout } = useWorkout();
   return (
-    <Section title="Today's Workout">
+    <Section title={t('programTodaysWorkout')}>
       <VStack alignment="leading" spacing={Spacing.m}>
-        <Button onPress={onStart} modifiers={[buttonStyle('plain'), accessibilityHint("Opens today's workout")]}>
+        <Button onPress={onStart} modifiers={[buttonStyle('plain'), accessibilityHint(t('programOpensTodaysWorkout'))]}>
           <VStack alignment="leading" spacing={Spacing.s} modifiers={[contentShape(shapes.rectangle())]}>
             <HStack spacing={-Spacing.xl}>
               {pullDay.exercises.slice(0, 4).map((exercise) => (
@@ -158,7 +159,7 @@ function TodaysWorkout({ onStart }: { onStart: () => void }) {
         </Button>
         <Button onPress={onStart} modifiers={[buttonStyle('borderedProminent'), controlSize('large')]}>
           <Label
-            title={workout ? 'Resume Workout' : 'Start Workout'}
+            title={t(workout ? 'trackerResume' : 'startWorkout')}
             systemImage={Symbol.start}
             modifiers={[foregroundStyle(Colors.onAccent), frame({ maxWidth: Infinity })]}
           />
@@ -168,31 +169,34 @@ function TodaysWorkout({ onStart }: { onStart: () => void }) {
   );
 }
 
-const weekdays = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const;
-const weekdayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
-const weeks = (count: number) => `${count} ${count === 1 ? 'week' : 'weeks'}`;
+/** Monday to Sunday in the user's language. 1 Jan 2024 was a Monday. */
+const weekdays = [1, 2, 3, 4, 5, 6, 7].map((day) => {
+  const date = new Date(2024, 0, day);
+  return { letter: date.toLocaleDateString(locale, { weekday: 'narrow' }), name: date.toLocaleDateString(locale, { weekday: 'long' }) };
+});
+const weeks = (count: number) => t('streakWeeks', { weeks: count });
 
 function WeeklyStreak() {
   const { streak } = sampleDay;
   const today = (new Date().getDay() + 6) % 7;
   return (
-    <Section title="Weekly Streak">
+    <Section title={t('streakTitle')}>
       <VStack alignment="leading" spacing={Spacing.l}>
         <HStack spacing={Spacing.s}>
           <Glyph name={Symbol.streak} style={Colors.metric.workouts} />
           <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[accessibilityElement('combine')]}>
             <Text modifiers={[Type.display, foregroundStyle(Colors.metric.workouts)]}>{weeks(streak.weeks)}</Text>
             <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), monospacedDigit()]}>
-              {`${streak.sessionsThisWeek} of ${streak.goal} this week`}
+              {t('streakThisWeek', { sessions: streak.sessionsThisWeek, goal: streak.goal })}
             </Text>
           </VStack>
           <Spacer />
           {streak.sessionsThisWeek >= streak.goal ? (
-            <Chip text="Goal Met" systemImage={Symbol.success} ink={Colors.metric.workouts} fill={Tinted.workouts} />
+            <Chip text={t('streakGoalMet')} systemImage={Symbol.success} ink={Colors.metric.workouts} fill={Tinted.workouts} />
           ) : null}
         </HStack>
         <HStack spacing={0}>
-          {weekdays.map((letter, day) => {
+          {weekdays.map(({ letter, name }, day) => {
             const trained = streak.trainedDays.includes(day);
             return (
               <VStack
@@ -201,8 +205,8 @@ function WeeklyStreak() {
                 modifiers={[
                   frame({ maxWidth: Infinity }),
                   accessibilityElement('ignore'),
-                  accessibilityLabel(weekdayNames[day] ?? letter),
-                  accessibilityValue(trained ? 'Workout logged' : 'No workout'),
+                  accessibilityLabel(name),
+                  accessibilityValue(t(trained ? 'streakWorkoutLogged' : 'streakNoWorkout')),
                 ]}>
                 <Text modifiers={[day === today ? Type.caption2Strong : Type.caption2, foregroundStyle(day === today ? Ink.primary : Ink.secondary)]}>
                   {letter}
@@ -220,9 +224,9 @@ function WeeklyStreak() {
         </HStack>
         <Divider />
         <HStack modifiers={[padding({ bottom: Spacing.xs })]}>
-          <Stat value={weeks(streak.best)} label="Best streak" />
+          <Stat value={weeks(streak.best)} label={t('streakBest')} />
           <Spacer />
-          <Stat value={`${streak.totalWorkouts}`} label="Total workouts" alignment="trailing" />
+          <Stat value={`${streak.totalWorkouts}`} label={t('streakTotalWorkouts')} alignment="trailing" />
         </HStack>
       </VStack>
     </Section>

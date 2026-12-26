@@ -45,3 +45,7 @@ export function useLive<T>(source: Source<T>): Live<T> {
 export function valueOf<T>(live: Live<T>): T | undefined {
   return live.status === 'ready' ? live.value : undefined;
 }
+
+/** Where a screen stands that can't do without any of these. */
+export const statusOf = (...needed: Live<unknown>[]): Live<unknown>['status'] =>
+  (['failed', 'loading'] as const).find((status) => needed.some((live) => live.status === status)) ?? 'ready';

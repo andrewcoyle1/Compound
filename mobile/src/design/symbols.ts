@@ -93,5 +93,7 @@ export const Symbol = {
   chevron: 'chevron.forward',
   notDone: 'circle',
   notReady: 'circle.dashed',
+  previous: 'chevron.backward',
+  next: 'chevron.forward',
   weeklyReview: 'chart.bar.doc.horizontal',
 } as const;

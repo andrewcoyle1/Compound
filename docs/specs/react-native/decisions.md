@@ -9,7 +9,7 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | Expo version | SDK 58 | SDK 59 is npm's `next` tag, still in beta | SDK 59 is npm's `latest` |
 | 26 Dec 2026 | Xcode | 27.1 or later; CI uses 27.2. `release.yml` still selects 27.0 for the Flutter build | `expo-dev-launcher` uses an API that the iOS 27.0 SDK lacks | The release switches to this app |
 | 26 Dec 2026 | iOS UI | Screens are SwiftUI views through `@expo/ui`, not React Native views styled to look like them | The SwiftUI look comes from the system's own controls | A screen needs something `@expo/ui` cannot draw |
-| 26 Dec 2026 | Navigation bars | Each screen's bar is a SwiftUI `NavigationStack` toolbar; Expo Router owns the tabs and full-screen covers | Large titles, glass buttons and the two-line workout title behave as in the SwiftUI app | Deep pushes inside a tab are built |
+| 26 Dec 2026 | Navigation bars | Each screen's bar is a SwiftUI `NavigationStack` toolbar; Expo Router owns the tabs and full-screen covers | Large titles, glass buttons and the two-line workout title behave as in the SwiftUI app | — |
 | 26 Dec 2026 | Android | The sample is iOS only. `@expo/ui/swift-ui` does not run on Android, so screens there need their own views over the same rules | The look being judged is iOS's; Android follows the switch | The Android look is chosen |
 | 26 Dec 2026 | Bundle id | The sample is `com.andrewcoyle.compound.rn.dev` | It installs beside the Flutter and SwiftUI builds. The shipping id does not change | The app replaces the Flutter one |
 | 26 Dec 2026 | Strings | `scripts/mobile-strings.mjs` copies the Flutter ARB files into `mobile/src/l10n/`; strings only this app has are in `own.{en,es}.json`. A small ICU formatter fills them in | One source until the switch. Hermes has no `Intl.PluralRules`, and the catalogs use few ICU features | Flutter is removed, and the catalogs move here |
@@ -29,6 +29,7 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | Device storage | `expo-sqlite`'s key-value store, under Flutter's key names | Replaces `shared_preferences`. It reads at once, so nothing dismissed flashes back. Expo maintains it | — |
 | 26 Dec 2026 | Sample account | `mobile/src/sample/documents.ts` builds six months of one person's logs as Firestore documents | The sample build runs the same code as a real account, and tests can use it | — |
 | 26 Dec 2026 | Repairs (owner) | Bugs and bad UX are repaired here as each screen is ported, and listed in [parity.md](parity.md) | "Spot bugs/ bad ux as you go and repair in the same pass" | — |
+| 26 Dec 2026 | Pushed screens | Each tab has one SwiftUI `NavigationStack`, driven by `mobile/src/navigation.tsx`. A screen is pushed as `push({ screen: 'workoutDetail', sessionId })` | The system's own Back button, swipe and title animation. Expo Router would put a second bar over SwiftUI's | A link must open a pushed screen |
 
 What is not built yet is in [parity.md](parity.md). iPad's two columns and layouts for the
 accessibility text sizes are missing everywhere.

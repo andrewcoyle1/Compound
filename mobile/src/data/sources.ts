@@ -1,7 +1,7 @@
 import {
   type MealLog, checkInRecord, dietPlan, foodLogSettings, healthKitMealId, loggingBreak, mealLog, nutritionDayAnnotation, nutritionStrategySettings,
 } from '@/models/nutrition';
-import { type WorkoutSession, macrocycle, mesocycle, workoutSession } from '@/models/training';
+import { type WorkoutSession, exercise, macrocycle, mesocycle, workoutSession } from '@/models/training';
 import { type User, analyticsSettings, bodyMeasurement, steps, user, weightGoal } from '@/models/user';
 
 import { documentSource, nothing, querySource } from './live';
@@ -53,6 +53,8 @@ export const sources = {
   mesocycles: (uid: string) => querySource({ collection: paths.mesocycles(uid) }, mesocycle),
   macrocycles: (uid: string) => querySource({ collection: paths.macrocycles(uid) }, macrocycle),
   dayAnnotations: (uid: string) => querySource({ collection: paths.dayAnnotations(uid) }, nutritionDayAnnotation),
+  /** The user's own exercises. The ones that come with the app are in `features/library/exercises.ts`. */
+  exercises: (uid: string) => querySource(mine('exercise_templates', uid), exercise),
   dietPlan: (uid: string) => documentSource(paths.dietPlan(uid), dietPlan),
   goal: (uid: string, goalId?: string) => documentSource(paths.goal(uid, goalId), weightGoal),
   analyticsSettings: (uid: string) => documentSource(paths.analyticsSettings(uid), analyticsSettings),

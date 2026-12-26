@@ -6,7 +6,7 @@ import { Colors } from '@/design/tokens';
 import { WorkoutAccessory } from '@/features/workout/WorkoutAccessory';
 import { useWorkout } from '@/features/workout/WorkoutProvider';
 import { t } from '@/l10n';
-import { launchScenario } from '@/sample/scenario';
+import { launchScenario, scenarioTab } from '@/sample/scenario';
 
 /** The five tabs, in the system's own tab bar, with the workout under way above it. */
 export default function TabsLayout() {
@@ -14,6 +14,8 @@ export default function TabsLayout() {
 
   useEffect(() => {
     if (['workout', 'rest', 'keypad'].includes(launchScenario())) router.push('/workout');
+    const tab = scenarioTab(launchScenario());
+    if (tab) router.navigate(`/${tab}`);
   }, []);
 
   return (

@@ -29,5 +29,7 @@
   "unitTonnesShort": "{value} t",
   "todayProteinGap": "Faltan {amount} de proteína hoy",
   "notBuiltTitle": "Aún no disponible",
-  "buttonStart": "Empezar"
+  "buttonStart": "Empezar",
+  "workoutOpensHint": "Abre el entrenamiento",
+  "weeklyReviewSessionsLeft": "{count, plural, =1{1 sesión más para cumplir tu objetivo.} other{{count} sesiones más para cumplir tu objetivo.}}"
 }

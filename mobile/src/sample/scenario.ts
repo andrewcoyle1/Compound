@@ -1,12 +1,34 @@
 import { Settings } from 'react-native';
 
+import { weekStartOf } from '@maths';
+
+import { addDays, dayKeyOf, firstWeekday } from '@/day';
 import { type Workout, reduce, startWorkout } from '@/features/workout/model';
+import type { Route } from '@/navigation';
 
 import { pullDay } from './workout';
 
-export type Scenario = 'today' | 'workout' | 'rest' | 'keypad' | 'minimized' | 'methodInfo' | 'signIn' | 'checkIn' | 'newAccount';
+const scenarios = [
+  'today', 'workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'training',
+] as const;
+export type Scenario = (typeof scenarios)[number];
 
-const scenarios: readonly Scenario[] = ['workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount'];
+/** The tab a scenario opens on, when it isn't Today. */
+export const scenarioTab = (scenario: Scenario) => (scenario === 'training' ? scenario : undefined);
+
+/** The screen a scenario opens on top of Today. */
+export function scenarioRoute(scenario: Scenario): Route | undefined {
+  switch (scenario) {
+    case 'weeklyReview':
+      return { screen: 'weeklyReview', week: addDays(weekStartOf(dayKeyOf(new Date()), firstWeekday()), -7) };
+    case 'history':
+      return { screen: 'workoutHistory' };
+    case 'workoutDetail':
+      return { screen: 'workoutDetail', sessionId: 'sample-session-1' };
+    default:
+      return undefined;
+  }
+}
 
 /**
  * The state to open in, for screenshots: `xcrun simctl launch <udid> <bundle id> -scenario rest`.

@@ -32,7 +32,7 @@ export function activeSeconds({ dateCreated, endedAt, pausedSeconds = 0 }: Worko
   return endedAt && Math.max(0, (endedAt.getTime() - dateCreated.getTime()) / 1000 - pausedSeconds);
 }
 
-const asWeightUnit = (unit: string | undefined): WeightUnit | undefined => (unit === 'pounds' || unit === 'kilograms' ? unit : undefined);
+export const asWeightUnit = (unit: string | undefined): WeightUnit | undefined => (unit === 'pounds' || unit === 'kilograms' ? unit : undefined);
 
 /** The unit most of the logged sets were entered in. */
 export function sessionWeightUnit({ exercises }: WorkoutSession): WeightUnit {

@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 0 done, 11 partial, 184 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 1 done, 15 partial, 179 to do, 3 dropped.
 
 ## Repairs
 
@@ -22,16 +22,23 @@ Flutter app keeps its behavior.
 | Today | The workout card said "No Active Mesocycle" for a moment before the programs arrived | The screen waits for everything the day needs |
 | Today | The step goal could only be changed by a long press that nothing pointed to | The line under the list is a menu as well |
 | Today | A week of only rest days or deleted workouts counted as ready to review | It needs a finished workout or a meal (`hasWeekToReview`) |
+| Weekly review | "Your weekly review is ready" opened the week under way, except on its first day | It opens the week that is ready |
+| Weekly review | Midweek it said "2 more sessions would have hit your goal" | Until the week is over it says "2 more sessions to hit your goal" (`takeaway`) |
+| Weekly review | A meal logged for a day counted toward the day it was saved, if that was in another week | It counts toward the day it was logged for |
+| Workout history | Deleted workouts still showed | They don't (`finishedWorkouts`) |
+| Workout history | Every workout was built at once | Fifteen at a time as the list is scrolled |
+| Workout detail | A set that was planned but never done looked like one that was | Only finished sets are listed, as the set count already did |
+| Workout detail | A bodyweight set read "0 kg × 12 reps", and a timed exercise "3 sets · 0 kg volume" | "12 reps" and "3 sets" |
 | Today | People the user had blocked took up places among the 30 followed live | They are left out first (`followedIds`) |
 
 ## Step 2: read-only screens
 
 | Area | Screen | Status | React Native (`mobile/src/`) |
 |---|---|---|---|
-| TabBar | TabBar | partial | Five native tabs; four still say they are not built |
+| TabBar | TabBar | partial | Five native tabs, each with its own stack; three still say they are not built |
 | Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
-| Today | WeeklyReview | todo |  |
-| Training | Training | todo |  |
+| Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.tsx`. Not yet: Share, Ask Coach and the Strava section |
+| Training | Training | partial | `features/programs/TrainingScreen.tsx`: the library, of which only the history opens |
 | Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.tsx`. Not yet: Skip, Repeat and Choose Mesocycle, which wait for programs; targets come from the plan, not the last workout |
 | Training | WorkoutStreak | partial | `features/today/StreakCard.tsx`, on Today |
 | Training | ExerciseModelDetail | todo |  |
@@ -44,8 +51,8 @@ Flutter app keeps its behavior.
 | Training | InactiveMesocycle | todo |  |
 | Training | MesocycleDisclosureGroup | todo |  |
 | Training | PrebuiltMesocycleDetail | todo |  |
-| Training | WorkoutHistory | todo |  |
-| Training | WorkoutSessionDetail | todo |  |
+| Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.tsx` |
+| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.tsx`, read only. Not yet: editing, deleting, sharing, Ask Coach, Strava, and other people's workouts |
 | Training | WeeklyTargets | todo |  |
 | Training | WorkoutTemplateDetail | todo |  |
 | Training | Workouts | todo |  |
@@ -226,7 +233,7 @@ Flutter app keeps its behavior.
 | Social | WeeklyGoal | todo |  |
 | Social | SocialProfile | todo |  |
 | Social | FollowersList | todo |  |
-| Social | WorkoutSessionRow | todo |  |
+| Social | WorkoutSessionRow | partial | `features/history/WorkoutSummary.tsx`. Not yet: the author, likes, comments and the menu |
 | Social | Comments | todo |  |
 | Sharing | ShareToFollower | todo |  |
 | Sharing | SharedItem | todo |  |

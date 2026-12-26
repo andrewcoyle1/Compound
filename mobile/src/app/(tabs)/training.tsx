@@ -1,6 +1,10 @@
-import { t } from '@/l10n';
-import { NotBuiltScreen } from '@/design/NotBuiltScreen';
+import { TrainingScreen } from '@/features/programs/TrainingScreen';
+import { Tab } from '@/screens';
 
 export default function Training() {
-  return <NotBuiltScreen title={t('tabTraining')} systemImage="dumbbell" />;
+  return (
+    <Tab>
+      <TrainingScreen />
+    </Tab>
+  );
 }

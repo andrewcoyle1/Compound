@@ -52,11 +52,13 @@ type ListRowProps = {
   subtitle?: string;
   systemImage?: SymbolName;
   tint?: ColorValue;
+  /** An exercise's picture in place of the symbol. */
+  picture?: { name: string; image?: string };
   accessory?: ReactNode;
 };
 
 /** The standard list row: a leading symbol, a title over a detail, and something trailing. */
-export function ListRow({ title, subtitle, systemImage, tint = Colors.accent, accessory }: ListRowProps) {
+export function ListRow({ title, subtitle, systemImage, tint = Colors.accent, picture, accessory }: ListRowProps) {
   return (
     <HStack spacing={Spacing.m}>
       {systemImage ? (
@@ -71,6 +73,7 @@ export function ListRow({ title, subtitle, systemImage, tint = Colors.accent, ac
           ]}
         />
       ) : null}
+      {picture ? <ExerciseDisc {...picture} size={ControlSize.thumbnail} /> : null}
       <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
         <Text modifiers={[Type.rowTitle, foregroundStyle(Ink.primary)]}>{title}</Text>
         {subtitle ? <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), lineLimit(2)]}>{subtitle}</Text> : null}
@@ -79,6 +82,11 @@ export function ListRow({ title, subtitle, systemImage, tint = Colors.accent, ac
     </HStack>
   );
 }
+
+/** What a row is set to, or came to, at its trailing edge. */
+export const RowValue = ({ children }: { children: string }) => (
+  <Text modifiers={[Type.rowTitle, foregroundStyle(Ink.secondary), monospacedDigit()]}>{children}</Text>
+);
 
 export function Chevron() {
   return <Image systemName={Symbol.chevron} modifiers={[Type.rowDetailStrong, foregroundStyle(Ink.tertiary), accessibilityHidden(true)]} />;
@@ -95,10 +103,10 @@ export function ListRowButton({ onPress, value, ...row }: ListRowProps & { onPre
   );
 }
 
-type ChipProps = { text: string; systemImage?: SymbolName; ink?: ShapeStyle; fill?: ColorValue };
+type ChipProps = { text: string; systemImage?: SymbolName; ink?: ShapeStyle; iconInk?: ShapeStyle; fill?: ColorValue };
 
 /** A small tinted capsule: a state, a kind or a filter. */
-export function Chip({ text, systemImage, ink = Colors.accent, fill = Tinted.accent }: ChipProps) {
+export function Chip({ text, systemImage, ink = Colors.accent, iconInk = ink, fill = Tinted.accent }: ChipProps) {
   return (
     <HStack
       spacing={Spacing.xs}
@@ -109,7 +117,7 @@ export function Chip({ text, systemImage, ink = Colors.accent, fill = Tinted.acc
         background(fill, shapes.capsule()),
         accessibilityElement('combine'),
       ]}>
-      {systemImage ? <Image systemName={systemImage} modifiers={[Type.labelStrong]} /> : null}
+      {systemImage ? <Image systemName={systemImage} modifiers={[Type.labelStrong, foregroundStyle(iconInk)]} /> : null}
       <Text modifiers={[monospacedDigit(), lineLimit(1)]}>{text}</Text>
     </HStack>
   );
@@ -172,8 +180,8 @@ export const initials = (name: string) =>
     .toUpperCase();
 
 /** An exercise's round picture, or its initials, ringed with the surface so overlapping ones stay apart. */
-export function ExerciseDisc({ name, image }: { name: string; image?: string }) {
-  const size = frame({ maxWidth: 100, maxHeight: 100 });
+export function ExerciseDisc({ name, image, size: side = 100 }: { name: string; image?: string; size?: number }) {
+  const size = frame({ maxWidth: side, maxHeight: side });
   const ring = [clipShape('circle'), padding({ all: Spacing.xxs }), background(Colors.surface, shapes.circle()), accessibilityHidden(true)];
   const picture = exercisePicture(image);
   if (typeof picture === 'number') {

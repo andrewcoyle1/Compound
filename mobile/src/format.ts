@@ -1,5 +1,5 @@
 /** Figures with their units (`app_format.dart`). Weights and distances are stored in kilograms and meters. */
-import { formatNumber, t } from '@/l10n';
+import { formatNumber, locale, t } from '@/l10n';
 
 export type WeightUnit = 'kilograms' | 'pounds';
 export type DistanceUnit = 'kilometers' | 'miles';
@@ -37,3 +37,16 @@ export function duration(seconds: number): string {
   const minutes = Math.floor(whole / 60);
   return minutes >= 60 ? `${Math.floor(minutes / 60)}:${two(minutes % 60)}:${two(whole % 60)}` : `${minutes}:${two(whole % 60)}`;
 }
+
+/** "December 26, 2026 at 6:05 PM" */
+export const longDateTime = (date: Date) => date.toLocaleString(locale, { dateStyle: 'long', timeStyle: 'short' });
+
+/** "Sat, Dec 26, 6:05 PM" */
+export const shortDateTime = (date: Date) =>
+  date.toLocaleString(locale, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/** "Dec 26" */
+export const dayMonth = (date: Date) => date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+
+/** "12%" */
+export const percent = (fraction: number) => `${formatNumber(Math.round(fraction * 100))}%`;

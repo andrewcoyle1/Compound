@@ -18,6 +18,8 @@ const dynamic = (light: string, dark: string) => DynamicColorIOS({ light, dark }
 const system = {
   orange: ['255,141,40', '255,146,48'],
   indigo: ['97,85,245', '109,124,255'],
+  yellow: ['255,204,0', '255,214,0'],
+  cyan: ['0,192,232', '60,211,254'],
   gray: ['60,60,67', '235,235,245'],
   label: ['0,0,0', '255,255,255'],
 } as const;
@@ -38,7 +40,7 @@ export const Colors = {
   warmup: PlatformColor('systemOrange'),
   personalRecord: PlatformColor('systemYellow'),
   /** The hue of each metric. Data only, never decoration. */
-  metric: { workouts: PlatformColor('systemOrange') },
+  metric: { workouts: PlatformColor('systemOrange'), exercises: PlatformColor('systemCyan') },
 } as const;
 
 /** SwiftUI's `tintedSurface(_:)`: a color at 15%, the one fill for chips, badges and tiles. */
@@ -47,6 +49,8 @@ export const Tinted = {
   secondary: wash(system.gray, 0.09),
   warmup: wash(system.orange, 0.15),
   workouts: wash(system.orange, 0.15),
+  exercises: wash(system.cyan, 0.15),
+  personalRecord: wash(system.yellow, 0.15),
 } as const;
 
 export const Ink = {

@@ -12,6 +12,7 @@ import { personalRecords, recordText, sessionFigures } from '@/features/workout/
 import { useWorkout } from '@/features/workout/WorkoutProvider';
 import { formatNumber, t } from '@/l10n';
 import type { SetTarget, WorkoutSession, WorkoutTemplate } from '@/models/training';
+import { useNavigation } from '@/navigation';
 import { notBuilt } from '@/notBuilt';
 
 import { microcycleCount } from './schedule';
@@ -161,11 +162,14 @@ function PlannedWorkout({ planned, onStart }: { planned: Planned; onStart: () =>
 /** What today's workout came to, and its first record. */
 function DoneWorkout({ plan, session, sessions }: { plan: WorkoutTemplate; session?: WorkoutSession; sessions: readonly WorkoutSession[] }) {
   const { profile } = useUserData();
+  const { push } = useNavigation();
   if (!session) return <Footer symbol={Symbol.success} tint={Colors.success} title={plan.name} subtitle={t('programCompletedToday')} />;
   const records = personalRecords(session, sessions);
   const [first] = records;
   return (
-    <Button onPress={notBuilt} modifiers={[buttonStyle('plain'), accessibilityHint(t('programOpensTodaysWorkout'))]}>
+    <Button
+      onPress={() => push({ screen: 'workoutDetail', sessionId: session.id })}
+      modifiers={[buttonStyle('plain'), accessibilityHint(t('programOpensTodaysWorkout'))]}>
       <VStack alignment="leading" spacing={Spacing.xs} modifiers={[contentShape(shapes.rectangle())]}>
         <Footer symbol={Symbol.success} tint={Colors.success} title={plan.name} subtitle={sessionFigures(session)} trailing={<Chevron />} />
         {first ? (

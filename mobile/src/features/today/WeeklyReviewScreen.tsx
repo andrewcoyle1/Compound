@@ -1,0 +1,175 @@
+import { Button, HStack, LabeledContent, List, Section, Spacer, Text, Toolbar, VStack } from '@expo/ui/swift-ui';
+import {
+  accessibilityLabel, disabled, foregroundStyle, frame, labelStyle, navigationBarTitleDisplayMode, navigationTitle,
+} from '@expo/ui/swift-ui/modifiers';
+import { useMemo, useState } from 'react';
+
+import { weekStartOf } from '@maths';
+
+import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { LoadFailure } from '@/data/LoadFailure';
+import { sources } from '@/data/sources';
+import { addDays, dayKeyOf, firstWeekday, startOfDay } from '@/day';
+import { ListRow, LoadingView, RowValue } from '@/design/components';
+import { Symbol } from '@/design/symbols';
+import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
+import { muscleName } from '@/features/library/exercises';
+import { recordText } from '@/features/workout/stats';
+import * as format from '@/format';
+import { formatNumber, t } from '@/l10n';
+import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
+import { useNow } from '@/useNow';
+
+import { type WeeklyReview, takeaway, weeklyReview } from './weeklyReview';
+
+/** The user's own week: sessions against the goal, volume, sets per muscle, records, weight and eating. */
+export function WeeklyReviewScreen({ week }: { week: string }) {
+  return (
+    <Toolbar modifiers={[navigationTitle(t('weeklyReviewTitle')), navigationBarTitleDisplayMode('inline')]}>
+      <Review openingWeek={week} />
+    </Toolbar>
+  );
+}
+
+function Review({ openingWeek }: { openingWeek: string }) {
+  const { uid, profile } = useUserData();
+  const now = useNow();
+  const [weekStart, setWeekStart] = useState(openingWeek);
+  const sessions = useLive(sources.sessions(uid));
+  const meals = useLive(sources.meals(uid));
+  const measurements = useLive(sources.measurements(uid));
+  // Without these there is no adherence to show, and only the app's own exercises have muscles.
+  const dietPlan = useLive(sources.dietPlan(uid));
+  const exercises = useLive(sources.exercises(uid));
+
+  const status = statusOf(sessions, meals, measurements);
+  const today = dayKeyOf(now);
+  const review = useMemo(
+    () =>
+      status === 'ready'
+        ? weeklyReview(
+            {
+              uid, profile, sessions: valueOf(sessions) ?? [], meals: valueOf(meals) ?? [], measurements: valueOf(measurements) ?? [], dietPlan: valueOf(dietPlan),
+              exercises: valueOf(exercises) ?? [],
+            },
+            weekStart,
+            now,
+          )
+        : undefined,
+    // The day stands for `now`: nothing here changes within it that isn't in the logs.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [status, uid, profile, sessions, meals, measurements, dietPlan, exercises, weekStart, today],
+  );
+
+  if (status === 'failed') return <LoadFailure title={t('trainingAnalyticsLoadFailure')} />;
+  if (!review) return <LoadingView />;
+  const isThisWeek = weekStart >= weekStartOf(today, firstWeekday());
+  return (
+    <List>
+      <Section header={<WeekHeader review={review} isThisWeek={isThisWeek} onChange={(days) => setWeekStart(addDays(weekStart, days))} />}>
+        <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
+          <Text modifiers={[Type.sectionTitle]}>{takeaway(review, !isThisWeek)}</Text>
+          <Spacer />
+          <MethodInfoButton method="habits.weeklyGoal" />
+        </HStack>
+      </Section>
+      <Training review={review} />
+      <Body review={review} />
+    </List>
+  );
+}
+
+function WeekHeader({ review, isThisWeek, onChange }: { review: WeeklyReview; isThisWeek: boolean; onChange: (days: number) => void }) {
+  const tapTarget = frame({ minWidth: ControlSize.row, minHeight: ControlSize.row });
+  return (
+    <HStack>
+      <Button label={t('weeklyReviewPreviousWeek')} systemImage={Symbol.previous} onPress={() => onChange(-7)} modifiers={[labelStyle('iconOnly'), tapTarget]} />
+      <Spacer />
+      <Text modifiers={[Type.rowDetailStrong]}>{`${format.dayMonth(startOfDay(review.weekStart))} – ${format.dayMonth(startOfDay(review.lastDay))}`}</Text>
+      <Spacer />
+      <Button
+        label={t('weeklyReviewNextWeek')}
+        systemImage={Symbol.next}
+        onPress={() => onChange(7)}
+        modifiers={[labelStyle('iconOnly'), tapTarget, disabled(isThisWeek)]}
+      />
+    </HStack>
+  );
+}
+
+function Training({ review }: { review: WeeklyReview }) {
+  const { profile } = useUserData();
+  const { volumeChange, averageRpe } = review;
+  return (
+    <>
+      <Section title={t('tabTraining')}>
+        <LabeledContent label={t('weeklyReviewSessions')}>
+          <Text>{t('weeklyReviewOfGoal', { sessions: review.sessionCount, goal: review.goal })}</Text>
+        </LabeledContent>
+        <LabeledContent label={t('statVolume')}>
+          <VStack alignment="trailing">
+            <Text>{format.weight(review.volumeKg, review.volumeUnit, 0)}</Text>
+            {volumeChange === undefined ? null : (
+              <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>
+                {t('weeklyReviewVolumeChange', { change: `${volumeChange > 0 ? '+' : volumeChange < 0 ? '−' : ''}${format.percent(Math.abs(volumeChange))}` })}
+              </Text>
+            )}
+          </VStack>
+        </LabeledContent>
+        {averageRpe === undefined ? null : (
+          <LabeledContent label={t('weeklyReviewAverageRpe')}>
+            <Text>{formatNumber(averageRpe, 1)}</Text>
+          </LabeledContent>
+        )}
+      </Section>
+      {review.setsPerMuscle.length > 0 ? (
+        <Section header={<MethodInfoHeader title={t('weeklyReviewSetsPerMuscle')} method="volume.hardSets" />}>
+          {review.setsPerMuscle.map(({ muscle, sets }) => (
+            <LabeledContent key={muscle} label={muscleName(muscle)}>
+              <Text>{formatNumber(sets, 1)}</Text>
+            </LabeledContent>
+          ))}
+        </Section>
+      ) : null}
+      {review.personalRecords.length > 0 ? (
+        <Section title={t('weeklyReviewPersonalRecords')}>
+          {review.personalRecords.map((record) => (
+            <ListRow
+              key={record.exerciseName}
+              title={record.exerciseName}
+              systemImage={Symbol.personalRecord}
+              tint={Colors.personalRecord}
+              accessory={<RowValue>{recordText(record, profile.submittedDistanceUnitPreference ?? 'kilometers')}</RowValue>}
+            />
+          ))}
+        </Section>
+      ) : null}
+    </>
+  );
+}
+
+function Body({ review: { trendKg, trendChangeKg, nutrition } }: { review: WeeklyReview }) {
+  const unit = useUserData().profile.submittedWeightUnitPreference ?? 'kilograms';
+  if (trendKg === undefined && !nutrition) return null;
+  const title = t('weeklyReviewBodyAndNutrition');
+  const change = trendChangeKg === undefined ? '' : ` (${format.signedWeight(trendChangeKg, unit)})`;
+  return (
+    <Section header={nutrition ? <MethodInfoHeader title={title} method="habits.adherenceBand" /> : <Text>{title}</Text>}>
+      {trendKg === undefined ? null : (
+        <LabeledContent label={t('weightTrendSeries')}>
+          <HStack spacing={Spacing.xs}>
+            <Text>{`${format.weight(trendKg, unit)}${change}`}</Text>
+            <MethodInfoButton method="weight-trend" />
+          </HStack>
+        </LabeledContent>
+      )}
+      {nutrition ? (
+        <LabeledContent label={t('weeklyReviewCalories')}>
+          <Text modifiers={[accessibilityLabel(t('weeklyReviewDaysOnTarget', { onTarget: nutrition.daysOnTarget, logged: nutrition.daysLogged }))]}>
+            {t('weeklyReviewDaysOnTarget', { onTarget: nutrition.daysOnTarget, logged: nutrition.daysLogged })}
+          </Text>
+        </LabeledContent>
+      ) : null}
+    </Section>
+  );
+}

@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 import { weekStartOf } from '@maths';
 
 import { deviceStore } from '@/data/deviceStore';
-import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { paths, sources } from '@/data/sources';
 import { reportError, emptyListIfMissing } from '@/data/store';
 import { dayKeyOf, firstWeekday } from '@/day';
@@ -40,7 +40,7 @@ function useKept(key: string): [string | undefined, (value: string) => void] {
 
 /** Everything the Today screen shows, followed live. */
 export function useToday() {
-  const { uid, profile, store, live } = useUserData();
+  const { uid, profile, store } = useUserData();
   const now = useNow();
   const sessions = useLive(sources.sessions(uid));
   const meals = useLive(sources.meals(uid));
@@ -64,7 +64,7 @@ export function useToday() {
   // What the day can't be shown without. The rest are extras: without one, its part is left out.
   const needed = [sessions, meals, measurements, mesocycles, macrocycles];
   const extras = [dietPlan, steps, goal, analytics, strategy, record, pause];
-  const hasFailed = needed.some(({ status }) => status === 'failed');
+  const hasFailed = statusOf(...needed) === 'failed';
   // Waits for the extras too, so no item is ticked, or offered, only because something is on its way.
   const isLoading = [...needed, ...extras].some(({ status }) => status === 'loading');
 
@@ -134,7 +134,6 @@ export function useToday() {
     pulse,
     showsReview: shown?.hasReview === true && reviewedWeek !== shown.thisWeek,
     showsStarter: (shown?.starter.length ?? 0) > 0 && starterDismissed !== 'true',
-    retry: () => live.retry(),
     openReview: () => shown && setReviewedWeek(shown.thisWeek),
     dismissStarter: () => setStarterDismissed('true'),
     setStepGoal: (choice: number) => {

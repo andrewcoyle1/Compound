@@ -1,18 +1,21 @@
 import {
-  Button, ContentUnavailableView, ContextMenu, HStack, Host, Image, List, Menu, NavigationStack, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack,
+  Button, ContextMenu, HStack, Image, List, Menu, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack,
 } from '@expo/ui/swift-ui';
-import { accessibilityLabel, buttonStyle, foregroundStyle, labelStyle, navigationTitle, scrollIndicators, tag, tint } from '@expo/ui/swift-ui/modifiers';
+import { accessibilityLabel, buttonStyle, foregroundStyle, labelStyle, navigationTitle, scrollIndicators, tag } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { Fragment } from 'react';
 
 import { Chip, Glyph, ListRowButton, LoadingView, type SymbolName } from '@/design/components';
+import { LoadFailure } from '@/data/LoadFailure';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
+import { addDays } from '@/day';
 import { useWorkout } from '@/features/workout/WorkoutProvider';
 import { grams } from '@/format';
 import { formatNumber, t } from '@/l10n';
 import type { WorkoutTemplate } from '@/models/training';
+import { useNavigation } from '@/navigation';
 import { notBuilt } from '@/notBuilt';
 import { launchScenario } from '@/sample/scenario';
 import { canTrack } from '@/sample/workout';
@@ -33,55 +36,45 @@ const rows: Record<ChecklistKind, { title: string; symbol: SymbolName }> = {
 /** The user's own day: a checklist to complete, today's workout, what is waiting, the week's streak and who trained. */
 export function TodayScreen() {
   return (
-    <Host style={{ flex: 1 }}>
-      <NavigationStack modifiers={[tint(Colors.accent)]}>
-        <Toolbar modifiers={[navigationTitle(t('tabToday'))]}>
-          <TodayContent />
-          <Toolbar.Content>
-            {/* Trailing first: Expo adds each item to the left of the one before. */}
-            <ToolbarItem placement="topBarTrailing">
-              <Button label={t('profileTitle')} systemImage={Symbol.profile} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
-            </ToolbarItem>
-            <ToolbarItem placement="topBarTrailing">
-              <Menu label={t('todayLogMenu')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
-                <Button label={t('nutritionLogMeal')} systemImage={Symbol.meal} onPress={notBuilt} />
-                <Button label={t('logWeightTitle')} systemImage={Symbol.scaleWeight} onPress={notBuilt} />
-                <Button label={t('startEmptyWorkout')} systemImage={Symbol.workout} onPress={notBuilt} />
-              </Menu>
-            </ToolbarItem>
-            <ToolbarItem placement="topBarTrailing">
-              <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
-            </ToolbarItem>
-          </Toolbar.Content>
-        </Toolbar>
-      </NavigationStack>
-    </Host>
+    <Toolbar modifiers={[navigationTitle(t('tabToday'))]}>
+      <TodayContent />
+      <Toolbar.Content>
+        {/* Trailing first: Expo adds each item to the left of the one before. */}
+        <ToolbarItem placement="topBarTrailing">
+          <Button label={t('profileTitle')} systemImage={Symbol.profile} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
+        </ToolbarItem>
+        <ToolbarItem placement="topBarTrailing">
+          <Menu label={t('todayLogMenu')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
+            <Button label={t('nutritionLogMeal')} systemImage={Symbol.meal} onPress={notBuilt} />
+            <Button label={t('logWeightTitle')} systemImage={Symbol.scaleWeight} onPress={notBuilt} />
+            <Button label={t('startEmptyWorkout')} systemImage={Symbol.workout} onPress={notBuilt} />
+          </Menu>
+        </ToolbarItem>
+        <ToolbarItem placement="topBarTrailing">
+          <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
+        </ToolbarItem>
+      </Toolbar.Content>
+    </Toolbar>
   );
 }
 
 function TodayContent() {
   const today = useToday();
   const { workout: underWay, start } = useWorkout();
+  const { push } = useNavigation();
   const startWorkout = (plan: WorkoutTemplate) => {
     if (!underWay && !canTrack(plan.workoutId)) return notBuilt();
     start();
     router.push('/workout');
   };
 
-  if (today.status === 'failed') {
-    return (
-      <ContentUnavailableView
-        title={t('todayLoadFailure')}
-        systemImage={Symbol.warning}
-        actions={<Button label={t('tryAgainButton')} onPress={today.retry} modifiers={[buttonStyle('bordered')]} />}
-      />
-    );
-  }
+  if (today.status === 'failed') return <LoadFailure title={t('todayLoadFailure')} />;
   const { items, workout, streak } = today;
   if (!items || !workout || !streak) return <LoadingView />;
 
   const open = (kind: ChecklistKind) => {
     if (kind === 'training' && workout.kind === 'planned') return startWorkout(workout.plan);
+    if (kind === 'training' && workout.kind === 'done' && workout.session) return push({ screen: 'workoutDetail', sessionId: workout.session.id });
     if (kind === 'nutrition') return router.navigate('/nutrition');
     return notBuilt();
   };
@@ -99,7 +92,7 @@ function TodayContent() {
             systemImage={Symbol.weeklyReview}
             onPress={() => {
               today.openReview();
-              notBuilt();
+              push({ screen: 'weeklyReview', week: addDays(today.thisWeek!, -7) });
             }}
           />
         </Section>

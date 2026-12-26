@@ -17,7 +17,7 @@ import { type Exercise, exercise as model } from '@/models/training';
 import { PathStack, usePath } from '@/navigation';
 
 import { DetailsStep, EquipmentPicker, EquipmentStep, MusclesStep, NameStep, ReviewStep } from './CreateExerciseSteps';
-import { type EquipmentPart, type ExerciseFormStep, createdExercise, emptyExercise, hasExerciseChanges, isStepDone, togglingEquipment } from './exerciseForm';
+import { type EquipmentPart, type ExerciseFormStep, copiedExercise, createdExercise, emptyExercise, hasExerciseChanges, isStepDone, togglingEquipment } from './exerciseForm';
 
 export type PushedStep = Exclude<ExerciseFormStep, 'name'>;
 
@@ -25,6 +25,8 @@ type CreateExerciseProps = {
   onClose: () => void;
   /** Given the new exercise, before it closes. */
   onCreated?: (exercise: Exercise) => void;
+  /** An exercise to start from a copy of. */
+  copyOf?: Exercise;
   /** A step to open at instead of the first, for a picture of it. */
   opensOn?: PushedStep;
 };
@@ -51,9 +53,11 @@ const titles = {
 type Pushed = { step: PushedStep } | { step: 'pick'; variationId: string; part: EquipmentPart };
 
 /** Five steps over one form, so going back and on again loses nothing. */
-function CreateExercise({ onClose, onCreated, opensOn }: CreateExerciseProps) {
+function CreateExercise({ onClose, onCreated, copyOf, opensOn }: CreateExerciseProps) {
   const { uid, store } = useUserData();
-  const [form, setForm] = useState(() => emptyExercise(newId()));
+  const [opened] = useState(() => (copyOf ? copiedExercise(copyOf, t('exerciseCopyName', { name: copyOf.name }), newId()) : emptyExercise(newId())));
+  const [form, setForm] = useState(opened);
+  const isChanged = hasExerciseChanges(form, opened);
   const path = usePath<Pushed>();
   const isSaving = useRef(false);
   const { push } = path;
@@ -62,7 +66,7 @@ function CreateExercise({ onClose, onCreated, opensOn }: CreateExerciseProps) {
   }, [opensOn, push]);
 
   const close = async () => {
-    if (!hasExerciseChanges(form) || (await confirmed(t('discardChangesTitle'), undefined, t('discardChangesButton')))) onClose();
+    if (!isChanged || (await confirmed(t('discardChangesTitle'), undefined, t('discardChangesButton')))) onClose();
   };
 
   const create = async () => {
@@ -132,7 +136,7 @@ function CreateExercise({ onClose, onCreated, opensOn }: CreateExerciseProps) {
   };
 
   return (
-    <SheetLock isLocked={hasExerciseChanges(form)}>
+    <SheetLock isLocked={isChanged}>
       <PathStack path={path} render={render}>
         <StepScreen
           step="name"

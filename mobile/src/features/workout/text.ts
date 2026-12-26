@@ -1,17 +1,20 @@
 /** The tracker's words (`tracker_text.dart`), from the decisions `@maths` makes. */
 import {
-  type ProgressionReason, type SetProblem, type SetTypeChoice, isSubSet, setNumberLabel, subSetKind, subSetsOf, subSetsRemovedByDeleting, workingSetNumber,
+  type PlateLoading, type ProgressionReason, type SetProblem, type SetTypeChoice, type WeightStep, isSubSet, pinBreakdown, plateCounts, setNumberLabel, subSetKind, subSetsOf, subSetsRemovedByDeleting, workingSetNumber,
 } from '@maths';
 import type * as rules from '@maths';
 
+import { equipmentName, hasEquipment } from '@/features/library/equipment';
 import * as format from '@/format';
 import { formatNumber, locale, t } from '@/l10n';
-import type { WorkoutExercise, WorkoutSet } from '@/models/training';
+import type { GymProfile } from '@/models/gym';
+import type { EquipmentRef, WorkoutExercise, WorkoutSet } from '@/models/training';
 
 import { type DistanceEntry, type EntryUnits, type SetField, clockOf, valueText } from './keypad';
 import { rulesExercise, rulesSet } from './rules';
 import { loadKg } from './stats';
 
+type Variation = WorkoutExercise['equipmentVariations'][number];
 type Units = Pick<EntryUnits, 'weight' | 'distance'>;
 
 const milesPerMeter = 0.000621371;
@@ -134,6 +137,51 @@ export const decimalKey = decimalSeparator;
 
 export const fieldName = (field: SetField) =>
   t(({ weight: 'keypadFieldWeight', reps: 'keypadFieldReps', distance: 'keypadFieldDistance', duration: 'keypadFieldTime' } as const)[field]);
+
+// Loading
+
+/** "1 × 25 · 2 × 10" */
+export const platesText = (loading: PlateLoading) => plateCounts(loading).map(({ weight, count }) => `${formatNumber(count)} × ${formatNumber(weight, 2)}`).join(' · ');
+
+/** "25 kg on each side + 20 kg bar = 70 kg", or "Empty bar = 20 kg". */
+export function loadingSum({ perSide, base, sleeves }: PlateLoading, unit: rules.WeightUnit): string {
+  const plates = perSide.reduce((sum, weight) => sum + weight, 0);
+  const total = format.amountIn(base + plates * sleeves, unit);
+  if (perSide.length === 0) return t('plateEquationEmpty', { total });
+  return t(sleeves === 1 ? 'plateEquationSingle' : 'plateEquationBar', { plates: format.amountIn(plates, unit), base: format.amountIn(base, unit), total });
+}
+
+/** "Not loadable: 67.5 or 72.5 kg", the nearest either side. */
+export function notLoadableText(nearest: readonly number[], unit: rules.WeightUnit): string {
+  const [first, second] = nearest.map((value) => formatNumber(value, 2));
+  if (first === undefined) return t('plateNotLoadablePlates');
+  return t('plateNotLoadableOptions', { weights: second === undefined ? first : t('plateOr', { first, second }), unit: format.weightSymbol(unit) });
+}
+
+const madeId = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+/** What a variation is loaded with and braced by, and whether `gym` lacks any of it. */
+export function variationText({ resistanceEquipment, supportEquipment }: Variation, { gyms, gym }: { gyms: readonly GymProfile[]; gym?: GymProfile }): string | undefined {
+  // A machine the user made and then deleted has only an id to go by.
+  const name = (ref: EquipmentRef) => equipmentName(ref, gyms) ?? (madeId.test(ref.id) ? t('removedEquipment') : ref.id);
+  const names = (refs: readonly EquipmentRef[]) => refs.map(name).join(', ');
+  const lines = [
+    resistanceEquipment.length > 0 && t('equipmentResistance', { names: names(resistanceEquipment) }),
+    supportEquipment.length > 0 && t('equipmentSupport', { names: names(supportEquipment) }),
+    gym && ![...resistanceEquipment, ...supportEquipment].every((ref) => hasEquipment(gym, ref)) && t('equipmentNotInGym'),
+  ].filter(Boolean);
+  return lines.join('\n') || undefined;
+}
+
+/** "Pin 14 + 2 kg" on a stack with add-ons. */
+export function stackText({ stack }: WeightStep, total: number | undefined, weightUnit: rules.WeightUnit): string | undefined {
+  const made = stack && total !== undefined ? pinBreakdown(stack, total) : null;
+  if (!made) return undefined;
+  const unit = format.weightSymbol(weightUnit);
+  const pin = formatNumber(made.pin, 2);
+  if (made.addOns.length === 0) return t('stackPin', { pin, unit });
+  return t('stackPinAddOns', { pin, addOns: made.addOns.map((weight) => formatNumber(weight, 2)).join(' + '), unit });
+}
 
 // The progression note
 

@@ -223,6 +223,13 @@ export function equipmentUnit(refs: Refs, gym: GymProfile | undefined): WeightUn
 
 // What a session chooses
 
+/** The ways an exercise can be loaded. An old session has none of its own, and takes the library's. */
+export function variationsOf({ equipmentVariations, templateId, name }: WorkoutExercise, library: ReadonlyMap<string, Exercise>): WorkoutExercise['equipmentVariations'] {
+  if (equipmentVariations.length > 0) return equipmentVariations;
+  const named = () => [...library.values()].find((exercise) => exercise.name.toLowerCase() === name.toLowerCase());
+  return (library.get(templateId) ?? named())?.equipmentVariations ?? [];
+}
+
 /** The equipment an exercise starts on: last time's when that was in this gym and can still be done, else the first this gym can do, else the first. */
 export function chooseVariation({ equipmentVariations }: Exercise, { gym, last, lastGymId }: { gym?: GymProfile; last?: WorkoutExercise; lastGymId?: string }): string | undefined {
   const canDo = ({ resistanceEquipment, supportEquipment }: Exercise['equipmentVariations'][number]) =>

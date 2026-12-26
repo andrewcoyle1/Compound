@@ -5,8 +5,8 @@
 import {
   type ProgressionSuggestion, type SetProblem, type SetTypeChoice, type SlotAction, type SubSetKind, type SuggestedSet, RIR_CHOICES, addingSubSet, adjustRemaining,
   changingSetType, dropWeightKg, exactRirChoice, fillingFromPrevious, focusAfterLogging, focusWhenRestEnds, fullyCompletedSetCount, historyKeyFor, idsRemovedByDeleting,
-  joiningSides, latestCompletedSet, logSet, pairedSetCount, primaryAction, propagatingEdit, restAnchor, roundedDeloadWeight, rpeFromRir, setProblem, slotAction,
-  splittingSides, stampingSet,
+  joiningSides, latestCompletedSet, logSet, movingBlock, pairedSetCount, primaryAction, propagatingEdit, restAnchor, roundedDeloadWeight, rpeFromRir, setProblem, slotAction,
+  splittingSides, stampingSet, weightToKg,
 } from '@maths';
 import type * as rules from '@maths';
 
@@ -15,7 +15,7 @@ import type { Exercise, SetTarget, WorkoutExercise, WorkoutSession, WorkoutSet, 
 
 import { lastTimes, suggestionsFor } from './history';
 import { type EntryUnits, type Keypad, type SetField, type Typed, backspaced, fieldsOf, opened, showing, signed, stepped, typed } from './keypad';
-import { type UnitPreference, exerciseStep, isAssisted, machineBaseKg, roundingFor, weightUnitFor, withMachineBase } from './load';
+import { type UnitPreference, exerciseStep, isAssisted, machineBaseKg, roundingFor, variationsOf, weightUnitFor, withMachineBase } from './load';
 import { addedExercise, swapped, swappedInPlace, withAnotherSet } from './plan';
 import { activeVariation, occurrenceOf, rulesExercise, rulesSession, rulesSet, rulesSettings, rulesTarget, storedSets } from './rules';
 
@@ -71,7 +71,9 @@ export type Action =
   | { type: 'correctReps'; setId: string; delta: number }
   | { type: 'toggleRir'; setId: string; rir: number }
   | { type: 'addSet'; exerciseIds: readonly string[] }
-  | { type: 'toggleSides' | 'deleteExercise' | 'doLater' | 'dismissNote'; exerciseId: string }
+  | { type: 'toggleSides' | 'deleteExercise' | 'doLater' | 'doNext' | 'dismissNote'; exerciseId: string }
+  /** A superset moves as one, named by its first exercise. `index` is among such blocks. */
+  | { type: 'moveBlock'; blockId: string; index: number }
   | { type: 'exerciseNotes'; exerciseId: string; text: string }
   | { type: 'workoutNotes'; text: string }
   | { type: 'addExercises'; exercises: readonly Exercise[] }
@@ -82,6 +84,8 @@ export type Action =
   | { type: 'pair'; exerciseId: string; partnerId: string }
   | { type: 'leaveSuperset'; exerciseId: string }
   | { type: 'chooseVariation'; exerciseId: string; variationId: string }
+  /** Its equipment changed in the gym. */
+  | { type: 'refit'; exerciseId: string }
   /** `converts`: the open sets too, onto weights the equipment makes in `unit`. Else only what is shown changes. */
   | { type: 'weightUnit'; exerciseId: string; unit: rules.WeightUnit; converts: boolean }
   | { type: 'openKeypad'; setId: string; field: SetField }
@@ -89,6 +93,8 @@ export type Action =
   | { type: 'step'; direction: 1 | -1 }
   | { type: 'band'; name: string }
   | { type: 'reps'; reps: number }
+  /** In the unit the set is typed in, a machine's own weight included. */
+  | { type: 'weight'; value: number }
   | { type: 'closeKeypad' | 'backspace' | 'sign' | 'skipRest' | 'addRest' | 'restEnded' | 'togglePause' | 'seen' | 'undo' };
 
 /** What the rest's +15s adds. */
@@ -388,6 +394,10 @@ function postponed(tracker: Tracker, exercise: WorkoutExercise, at: At): Tracker
   return { ...next, cardId: isOpen ? (firstOpen(others)?.id ?? tracker.cardId) : tracker.cardId };
 }
 
+/** An exercise on its equipment as the gym now has it, in that equipment's unit unless the user chose one. */
+const refittedToGym = (exercise: WorkoutExercise, surroundings: Surroundings) =>
+  refitted(exercise, weightUnitFor(surroundings.unitsFor(exercise.templateId), activeVariation(exercise)?.resistanceEquipment, surroundings.gym), surroundings);
+
 /** An exercise in `unit`, its open sets on weights the equipment makes. Logged sets keep what was lifted. */
 function refitted(exercise: WorkoutExercise, unit: rules.WeightUnit, { library, gym }: Surroundings): WorkoutExercise {
   const refs = activeVariation(exercise)?.resistanceEquipment;
@@ -509,6 +519,22 @@ export function reduce(tracker: Tracker, action: Action, surroundings: Surroundi
       return exercise && canDoLater(tracker, exercise) ? { ...postponed(tracker, exercise, at), keypad: undefined } : tracker;
     }
 
+    case 'doNext': {
+      const exercise = findExercise(session, action.exerciseId);
+      const card = currentExercise(tracker);
+      if (!exercise || !card || blockOf(session, exercise).includes(card)) return tracker;
+      const moving = blockOf(session, exercise);
+      const others = session.exercises.filter((other) => !moving.includes(other));
+      const after = others.findLastIndex((other) => blockOf(session, card).includes(other)) + 1;
+      return { ...withExercises(tracker, renumbered([...others.slice(0, after), ...moving, ...others.slice(after)]), at), cardId: card.id };
+    }
+
+    case 'moveBlock': {
+      const moved = movingBlock(action.blockId, action.index, rulesSession(session).exercises).map(({ id }) => findExercise(session, id)!);
+      const isSame = moved.every((exercise, i) => exercise === session.exercises[i]);
+      return isSame ? tracker : { ...withExercises(tracker, renumbered(moved), at), cardId: currentExercise(tracker)?.id };
+    }
+
     case 'dismissNote': {
       const templateId = findExercise(session, action.exerciseId)?.templateId;
       return templateId ? { ...tracker, acknowledged: [...tracker.acknowledged, templateId] } : tracker;
@@ -563,11 +589,12 @@ export function reduce(tracker: Tracker, action: Action, surroundings: Surroundi
     }
 
     case 'chooseVariation':
-      return changeExercise(action.exerciseId, (exercise) => {
-        const chosen = { ...exercise, chosenVariationId: action.variationId };
-        const { gym, unitsFor } = surroundings;
-        return refitted(chosen, weightUnitFor(unitsFor(exercise.templateId), activeVariation(chosen)?.resistanceEquipment, gym), surroundings);
-      });
+      return changeExercise(action.exerciseId, (exercise) =>
+        refittedToGym({ ...exercise, equipmentVariations: variationsOf(exercise, surroundings.library), chosenVariationId: action.variationId }, surroundings),
+      );
+
+    case 'refit':
+      return changeExercise(action.exerciseId, (exercise) => refittedToGym(exercise, surroundings));
 
     case 'weightUnit':
       return changeExercise(action.exerciseId, (exercise) => (action.converts ? refitted(exercise, action.unit, surroundings) : { ...exercise, weightUnit: action.unit }));
@@ -598,6 +625,8 @@ export function reduce(tracker: Tracker, action: Action, surroundings: Surroundi
       return keyed(tracker, surroundings, at, (keypad, set, { units, step }) => stepped(keypad, action.direction, set, units, step));
     case 'reps':
       return keyed(tracker, surroundings, at, (keypad, set, { units }) => showing(keypad, { ...set, reps: action.reps }, units));
+    case 'weight':
+      return keyed(tracker, surroundings, at, (keypad, set, { units }) => showing(keypad, { ...set, weightKg: weightToKg(action.value, units.weight) }, units));
     case 'band':
       return keyed(tracker, surroundings, at, (keypad, set) => {
         const { bands = [] } = set;

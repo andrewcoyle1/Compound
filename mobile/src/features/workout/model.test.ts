@@ -260,3 +260,27 @@ describe('finishing', () => {
   });
 
 });
+
+describe('the order of the exercises', () => {
+  const order = (tracker: Tracker) => tracker.session.exercises.map(({ name, index }) => `${index} ${name}`);
+  const names = workout().fresh.session.exercises.map(({ name }) => name);
+  const numbered = (...from: number[]) => from.map((position, i) => `${i + 1} ${names[position]}`);
+
+  it('has one put straight after the exercise that is open', () => {
+    const { fresh, run } = workout();
+    const next = run(fresh, 0, { type: 'doNext', exerciseId: fresh.session.exercises[3]!.id });
+    expect(order(next)).toEqual(numbered(0, 3, 1, 2, 4));
+    expect(currentExercise(next)?.name).toBe(names[0]);
+    expect(run(fresh, 0, { type: 'doNext', exerciseId: fresh.session.exercises[0]!.id })).toBe(fresh);
+  });
+
+  it('moves a superset as one, and leaves the open exercise open', () => {
+    const { fresh, run } = workout();
+    const [first, second] = fresh.session.exercises;
+    const paired = run(fresh, 0, { type: 'pair', exerciseId: second!.id, partnerId: first!.id });
+    const moved = run(paired, 0, { type: 'moveBlock', blockId: first!.id, index: 1 });
+    expect(order(moved)).toEqual(numbered(2, 0, 1, 3, 4));
+    expect(currentExercise(moved)?.name).toBe(names[0]);
+    expect(run(paired, 0, { type: 'moveBlock', blockId: first!.id, index: 0 })).toBe(paired);
+  });
+});

@@ -25,7 +25,7 @@ export function ToggleRow({ isOn, onChange, isDisabled = false, ...row }: Toggle
   );
 }
 
-type CheckRowProps = { title: string; subtitle?: string; isSelected: boolean; onPress: () => void };
+type CheckRowProps = { title: string; subtitle?: string; subtitleLines?: number; isSelected: boolean; onPress: () => void };
 
 /** One option in a list of choices: the whole row picks it. */
 export function CheckRow({ isSelected, onPress, ...row }: CheckRowProps) {

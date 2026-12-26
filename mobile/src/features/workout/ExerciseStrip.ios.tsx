@@ -1,4 +1,4 @@
-import { Button, HStack, Image, ProgressView, ScrollView, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { Button, ContextMenu, HStack, Image, ProgressView, ScrollView, Section, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
   accessibilityAddTraits, accessibilityHint, accessibilityLabel, accessibilityValue, background, buttonStyle, clipShape, contentShape, fixedSize, foregroundStyle, frame,
   padding, progressViewStyle, shapes, strokeBorder, tint,
@@ -11,19 +11,41 @@ import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 import { t } from '@/l10n';
 
-import { currentExercise } from './model';
+import { canDoLater, currentExercise } from './model';
 import { rulesSession } from './rules';
 import type { Work } from './useWorkout';
 
 /** The workout as a row of thumbnails, a superset as one, each underlined with its progress. A tap opens it, and + adds an exercise. */
+/** A long press moves one. */
 export function ExerciseStrip({ work: { tracker, dispatch }, onAdd }: { work: Work; onAdd: () => void }) {
   const items = stripItems(rulesSession(tracker.session).exercises, currentExercise(tracker)?.id ?? null);
   return (
     <ScrollView axes="horizontal" showsIndicators={false} modifiers={[fixedSize({ horizontal: false, vertical: true })]}>
       <HStack alignment="top" spacing={Spacing.s} modifiers={[padding({ horizontal: Spacing.l, bottom: Spacing.xs })]}>
-        {items.map((item) => (
-          <Item key={item.id} item={item} onPress={() => dispatch({ type: 'openExercise', exerciseId: item.id })} />
-        ))}
+        {items.map((item, index) => {
+          const { id, isCurrent, isComplete } = item;
+          const exercise = tracker.session.exercises.find((one) => one.id === id);
+          const move = (to: number) => dispatch({ type: 'moveBlock', blockId: id, index: to });
+          const tile = <Item key={id} item={item} onPress={() => dispatch({ type: 'openExercise', exerciseId: id })} />;
+          if (items.length < 2) return tile;
+          return (
+            <ContextMenu key={id}>
+              <ContextMenu.Trigger>{tile}</ContextMenu.Trigger>
+              <ContextMenu.Items>
+                {!isCurrent && !isComplete ? (
+                  <Section>
+                    <Button label={t('trackerDoNext')} systemImage={Symbol.doNext} onPress={() => dispatch({ type: 'doNext', exerciseId: id })} />
+                    {exercise && canDoLater(tracker, exercise) ? (
+                      <Button label={t('trackerDoLater')} systemImage={Symbol.doLater} onPress={() => dispatch({ type: 'doLater', exerciseId: id })} />
+                    ) : null}
+                  </Section>
+                ) : null}
+                {index > 0 ? <Button label={t('trackerMoveEarlier')} systemImage={Symbol.moveEarlier} onPress={() => move(index - 1)} /> : null}
+                {index < items.length - 1 ? <Button label={t('trackerMoveLater')} systemImage={Symbol.moveLater} onPress={() => move(index + 1)} /> : null}
+              </ContextMenu.Items>
+            </ContextMenu>
+          );
+        })}
         <Button onPress={onAdd} modifiers={[buttonStyle('plain'), accessibilityLabel(t('trackerAddExercise'))]}>
           <Image
             systemName={Symbol.add}

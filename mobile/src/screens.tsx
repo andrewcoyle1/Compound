@@ -27,7 +27,7 @@ import { SettingsScreen } from '@/features/settings/SettingsScreen';
 import { ProfileScreen } from '@/features/social/ProfileScreen';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
-import { NavigationTab } from './navigation';
+import { CloseBar, NavigationScreens, NavigationTab } from './navigation';
 import type { Route, Sheet } from './routes';
 
 /** Every screen a tab can push. */
@@ -78,7 +78,7 @@ function render(route: Route): ReactNode {
     case 'gymProfiles':
       return <GymProfilesScreen />;
     case 'gym':
-      return <GymScreen gymId={route.gymId} isNew={route.isNew} />;
+      return <GymScreen {...route} />;
     case 'gymEquipment':
       return <GymEquipmentScreen gymId={route.gymId} list={route.list} itemId={route.itemId} />;
     case 'workoutHistory':
@@ -104,4 +104,18 @@ export const Tab = ({ children, opens, opensSheet }: { children: ReactNode; open
   <NavigationTab render={render} renderSheet={renderSheet} opens={opens} opensSheet={opensSheet}>
     {children}
   </NavigationTab>
+);
+
+/** A sheet whose screens can push any other. */
+export const SheetScreens = ({ children }: { children: ReactNode }) => (
+  <NavigationScreens render={render} renderSheet={renderSheet}>
+    {children}
+  </NavigationScreens>
+);
+
+/** Any screen in a sheet of its own. */
+export const ScreenSheet = ({ route, onClose }: { route: Route; onClose: () => void }) => (
+  <SheetScreens>
+    <CloseBar onClose={onClose}>{render(route)}</CloseBar>
+  </SheetScreens>
 );

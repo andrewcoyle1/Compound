@@ -5,6 +5,7 @@ import { AccessibilityInfo, Alert } from 'react-native';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
+import { useWithEdits } from '@/features/gyms/useGyms';
 import { exerciseLibrary } from '@/features/library/exercises';
 import { workout as workoutSettings } from '@/features/settings/documents';
 import { t } from '@/l10n';
@@ -27,19 +28,20 @@ export function useSurroundings(gymProfileId: string | undefined): Surroundings 
   const gyms = valueOf(useLive(sources.gyms(uid)));
   const kept = valueOf(useLive(sources.exerciseSettings(uid)));
   const unitsVersion = useSyncExternalStore(chosenUnits.subscribe, chosenUnits.version);
+  const gym = useWithEdits(gyms && gymFor({ gymProfileId }, { gyms, favoriteGymId: profile.submittedFavouriteGymProfileId }));
   const library = useMemo(() => new Map(exerciseLibrary(own ?? []).map((exercise) => [exercise.id, exercise])), [own]);
   return useMemo(
     () => ({
       uid,
       settings: settings ?? { ...workoutSettings.defaults, authorId: uid },
       library,
-      gym: gyms && gymFor({ gymProfileId }, { gyms, favoriteGymId: profile.submittedFavouriteGymProfileId }),
+      gym,
       unitsFor: (exerciseId) => chosenUnits.of(uid, exerciseId, defaultUnits(profile)),
       restOverrides: Object.fromEntries((kept ?? []).map(({ id, restDurationOverride }) => [id, restDurationOverride])),
     }),
     // A unit chosen changes what `unitsFor` answers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [uid, profile, settings, library, gyms, gymProfileId, kept, unitsVersion],
+    [uid, profile, settings, library, gym, kept, unitsVersion],
   );
 }
 

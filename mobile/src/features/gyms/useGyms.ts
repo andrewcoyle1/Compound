@@ -39,6 +39,12 @@ function useEdits(): GymEdits {
   return editsFor(live, store);
 }
 
+/** A stored gym with what was just changed in it and is still being saved. */
+export function useWithEdits(gym: GymProfile | undefined): GymProfile | undefined {
+  const edits = useEdits();
+  return useSyncExternalStore(edits.subscribe, () => (gym ? edits.read(gym.id) : undefined)) ?? gym;
+}
+
 export type ChangeGym = (change: (gym: GymProfile) => GymProfile) => void;
 
 /** A gym as it is being edited; no `gym` until it is read, or once it is deleted. */

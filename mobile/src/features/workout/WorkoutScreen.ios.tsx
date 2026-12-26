@@ -15,14 +15,21 @@ import { Symbol } from '@/design/symbols';
 import { Colors, Type } from '@/design/tokens';
 import { WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
 import { t } from '@/l10n';
+import type { GymProfile } from '@/models/gym';
 import type { WorkoutExercise } from '@/models/training';
-import { Tab } from '@/screens';
+import type { Route } from '@/routes';
+import { ScreenSheet, Tab } from '@/screens';
 
-import { ExerciseCard } from './ExerciseCard';
+import { EquipmentSheet } from './EquipmentSheet';
+import { ExerciseCard, type ExerciseSheet } from './ExerciseCard';
+import { ExerciseSettingsSheet } from './ExerciseSettingsSheet';
 import { ExerciseStrip } from './ExerciseStrip';
 import { Foot } from './Foot';
-import { type Tracker, clockStart, hasLoggedSet, insightKey } from './model';
+import { type Tracker, clockStart, currentExercise, findSet, hasLoggedSet, insightKey } from './model';
+import { PlateCalculator } from './PlateCalculator';
+import { type PlateSetup, plateSetup } from './plates';
 import { SetKeypad, keypadRoom } from './SetKeypad';
+import { TargetsSheet } from './TargetsSheet';
 import { workoutDate } from './text';
 import { useFinishWorkout } from './useFinishWorkout';
 import { useStillTraining } from './useStillTraining';
@@ -34,8 +41,11 @@ import { ExerciseNotesSheet, ExercisePicker, NotesSheet } from './WorkoutSheets'
 const buttonRoom = 160;
 const iconOnly = labelStyle('iconOnly');
 
+/** A sheet to open at once, for a picture of it. */
+export type OpeningSheet = 'plates' | 'equipment' | 'settings';
+
 /** The workout under way, then what it came to once it is finished. */
-export function WorkoutScreen() {
+export function WorkoutScreen({ opens }: { opens?: OpeningSheet }) {
   const work = useWorkout();
   const { tracker, surroundings, dispatch } = work;
   const { finish, discard } = useFinishWorkout(surroundings);
@@ -64,6 +74,7 @@ export function WorkoutScreen() {
       {tracker ? (
         <Active
           work={{ ...work, tracker }}
+          opens={opens}
           onFinish={save}
           onDiscard={() => {
             router.back();
@@ -90,11 +101,11 @@ const Minimize = () => (
   </ToolbarItem>
 );
 
-type SheetKind = { of: 'add' } | { of: 'swap'; exercise: WorkoutExercise } | { of: 'notes'; exercise: WorkoutExercise } | { of: 'workoutNotes' } | { of: 'finish' };
+type SheetKind = { of: 'add' | 'workoutNotes' | 'finish' } | { of: ExerciseSheet; exercise: WorkoutExercise } | { of: 'plates'; setup: PlateSetup; gym: GymProfile } | { of: 'screen'; route: Route };
 
-type ActiveProps = { work: Work; onFinish: () => Promise<void>; onDiscard: () => void };
+type ActiveProps = { work: Work; opens?: OpeningSheet; onFinish: () => Promise<void>; onDiscard: () => void };
 
-function Active({ work, onFinish, onDiscard }: ActiveProps) {
+function Active({ work, opens, onFinish, onDiscard }: ActiveProps) {
   const { tracker, surroundings, dispatch } = work;
   const { session, keypad } = tracker;
   const insights = useInsights(session, surroundings);
@@ -111,6 +122,26 @@ function Active({ work, onFinish, onDiscard }: ActiveProps) {
   const close = () => setIsPresented(false);
   /** Run once the sheet has gone: the screen under it must not change while it leaves. */
   const afterClose = useRef<() => void>(undefined);
+
+  /** Over the keypad, which is there again once it closes. */
+  const openPlates = (setup: PlateSetup) => {
+    if (!surroundings.gym) return;
+    setSheet({ of: 'plates', setup, gym: surroundings.gym });
+    setIsPresented(true);
+  };
+
+  const opening = useRef(opens);
+  useEffect(() => {
+    const exercise = currentExercise(tracker);
+    // The equipment is the gym's, which is read a moment later.
+    if (!opening.current || !surroundings.gym || !exercise) return;
+    if (opening.current === 'plates') {
+      const typed = findSet(session, keypad?.setId);
+      const setup = typed && plateSetup(typed.exercise, typed.set, surroundings);
+      if (setup) openPlates(setup);
+    } else present({ of: opening.current, exercise });
+    opening.current = undefined;
+  });
 
   const discard = async () => {
     if (await confirmed(t('trackerDiscardTitle'), t('trackerDiscardMessage'), t('trackerDiscardConfirm'))) onDiscard();
@@ -158,6 +189,29 @@ function Active({ work, onFinish, onDiscard }: ActiveProps) {
           />
         );
       }
+      case 'equipment':
+        return (
+          <EquipmentSheet
+            work={work}
+            exercise={sheet.exercise}
+            onGymEdited={() => {
+              afterClose.current = () => dispatch({ type: 'refit', exerciseId: sheet.exercise.id });
+            }}
+            onClose={close}
+          />
+        );
+      case 'settings':
+      case 'targets': {
+        const { of, exercise } = sheet;
+        const own = surroundings.library.get(exercise.templateId);
+        if (!own) return null;
+        if (of === 'settings') return <ExerciseSettingsSheet work={work} exercise={exercise} own={own} onClose={close} />;
+        return <TargetsSheet exercise={exercise} own={own} onSave={(targets) => dispatch({ type: 'setTargets', exerciseId: exercise.id, targets })} onClose={close} />;
+      }
+      case 'screen':
+        return <ScreenSheet route={sheet.route} onClose={close} />;
+      case 'plates':
+        return <PlateCalculator setup={sheet.setup} gym={sheet.gym} onClose={close} />;
       case 'workoutNotes':
       case 'finish': {
         const isFinishing = sheet.of === 'finish';
@@ -211,15 +265,14 @@ function Active({ work, onFinish, onDiscard }: ActiveProps) {
                       work={work}
                       insights={insights}
                       pinnedNotes={pinnedNotes}
-                      onNotes={(exercise) => present({ of: 'notes', exercise })}
-                      onSwap={(exercise) => present({ of: 'swap', exercise })}
+                      onOpen={(of, exercise) => present({ of, exercise })}
                     />
                     <Section>
                       <Spacer modifiers={[frame({ height: keypad ? keypadRoom : buttonRoom }), listRowBackground('clear'), listRowSeparator('hidden')]} />
                     </Section>
                   </List>
                 </VStack>
-                {keypad ? <SetKeypad work={work} /> : <Foot work={work} onFinish={askToFinish} />}
+                {keypad ? <SetKeypad work={work} onPlates={openPlates} /> : <Foot work={work} onFinish={askToFinish} />}
               </ZStack>
             )}
             <Toolbar.Content>
@@ -240,6 +293,20 @@ function Active({ work, onFinish, onDiscard }: ActiveProps) {
                   <Section>
                     <Button label={t('trackerAddExercise')} systemImage={Symbol.add} onPress={() => present({ of: 'add' })} />
                     <Button label={t('trackerNotesMenu')} systemImage={Symbol.note} onPress={() => present({ of: 'workoutNotes' })} />
+                  </Section>
+                  <Section>
+                    <Button
+                      label={t('settingsWorkoutSettings')}
+                      systemImage={Symbol.settings}
+                      onPress={() => present({ of: 'screen', route: { screen: 'settings', page: 'workout' } })}
+                    />
+                    {surroundings.gym ? (
+                      <Button
+                        label={t('gymSettingsMenu')}
+                        systemImage={Symbol.gym}
+                        onPress={() => surroundings.gym && present({ of: 'screen', route: { screen: 'gym', gymId: surroundings.gym.id } })}
+                      />
+                    ) : null}
                   </Section>
                   <Section>
                     <Button label={t('trackerDiscard')} systemImage={Symbol.delete} role="destructive" onPress={() => void discard()} />

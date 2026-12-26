@@ -15,24 +15,26 @@ import { t } from '@/l10n';
 import type { WorkoutExercise } from '@/models/training';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 
-import { isPerSide } from './load';
+import { isPerSide, variationsOf } from './load';
 import { type Insights, canDoLater, currentExercise, insightKey, loadingOf, restPlace, slotAt } from './model';
 import { rulesExercise, rulesSession } from './rules';
 import { AddSetRow, RestRow, SetRow, SetTableHeadings, UnitMenu } from './SetTable';
 import { planSummary, reasonText } from './text';
 import type { Work } from './useWorkout';
 
+export type ExerciseSheet = 'notes' | 'swap' | 'targets' | 'equipment' | 'settings';
+
 type CardProps = {
   work: Work;
   insights: Insights;
   /** The note the user keeps for each exercise, by its id in the library. */
   pinnedNotes: Readonly<Record<string, string | undefined>>;
-  onNotes: (exercise: WorkoutExercise) => void;
-  onSwap: (exercise: WorkoutExercise) => void;
+  /** Opens one of an exercise's sheets. */
+  onOpen: (sheet: ExerciseSheet, exercise: WorkoutExercise) => void;
 };
 
 /** The exercise that is open, or its whole superset with the members' sets in rounds. */
-export function ExerciseCard({ work, insights, pinnedNotes, onNotes, onSwap }: CardProps) {
+export function ExerciseCard({ work, insights, pinnedNotes, onOpen }: CardProps) {
   const { tracker, surroundings, dispatch } = work;
   const { session } = tracker;
   const current = currentExercise(tracker);
@@ -76,8 +78,7 @@ export function ExerciseCard({ work, insights, pinnedNotes, onNotes, onSwap }: C
               // A superset is put off as one, from its first member.
               canWait={index === 0 && canDoLater(tracker, exercise)}
               hasOwnUnits={isMixed}
-              onNotes={() => onNotes(exercise)}
-              onSwap={() => onSwap(exercise)}
+              onOpen={(sheet) => onOpen(sheet, exercise)}
             />
           ))}
         </VStack>
@@ -126,12 +127,11 @@ type HeaderProps = {
   canWait: boolean;
   /** Its unit isn't in the table's headings, so its menu has it. */
   hasOwnUnits: boolean;
-  onNotes: () => void;
-  onSwap: () => void;
+  onOpen: (sheet: ExerciseSheet) => void;
 };
 
 /** An exercise's name, targets and notes, with what can be done to it. */
-function Header({ work, exercise, title, pinnedNote, canWait, hasOwnUnits, onNotes, onSwap }: HeaderProps) {
+function Header({ work, exercise, title, pinnedNote, canWait, hasOwnUnits, onOpen }: HeaderProps) {
   const { surroundings, dispatch } = work;
   const { id: exerciseId, setTargets, planNotes, notes, trackingMode } = exercise;
   const { own, units } = loadingOf(exercise, surroundings);
@@ -159,7 +159,7 @@ function Header({ work, exercise, title, pinnedNote, canWait, hasOwnUnits, onNot
         label={<Image systemName={Symbol.more} modifiers={[Type.sectionTitle, frame({ width: ControlSize.row, height: ControlSize.row }), contentShape(shapes.rectangle())]} />}
         modifiers={[buttonStyle('plain'), accessibilityLabel(`${t('trackerExerciseOptions')}, ${exercise.name}`)]}>
         <Section>
-          <Button label={t('trackerNotes')} systemImage={Symbol.note} onPress={onNotes} />
+          <Button label={t('trackerNotes')} systemImage={Symbol.note} onPress={() => onOpen('notes')} />
           {canWait ? <Button label={t('trackerDoLater')} systemImage={Symbol.doLater} onPress={() => dispatch({ type: 'doLater', exerciseId })} /> : null}
         </Section>
         <Section>
@@ -176,7 +176,12 @@ function Header({ work, exercise, title, pinnedNote, canWait, hasOwnUnits, onNot
               <Label title={t(unitField === 'weight' ? 'trackerChangeWeightUnit' : 'trackerChangeDistanceUnit')} systemImage={Symbol.units} />
             </UnitMenu>
           ) : null}
-          <Button label={t('trackerSwap')} systemImage={Symbol.swap} onPress={onSwap} />
+          {variationsOf(exercise, surroundings.library).length > 0 ? (
+            <Button label={t('trackerEquipment')} systemImage={Symbol.equipment} onPress={() => onOpen('equipment')} />
+          ) : null}
+          {own ? <Button label={t('trackerTargets')} systemImage={Symbol.goal} onPress={() => onOpen('targets')} /> : null}
+          <Button label={t('trackerSwap')} systemImage={Symbol.swap} onPress={() => onOpen('swap')} />
+          {own ? <Button label={t('trackerExerciseSettings')} systemImage={Symbol.settings} onPress={() => onOpen('settings')} /> : null}
         </Section>
         <Section>
           <Button label={t('trackerDeleteExercise')} systemImage={Symbol.delete} role="destructive" onPress={() => void remove()} />

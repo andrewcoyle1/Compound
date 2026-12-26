@@ -1,34 +1,32 @@
-import { BottomSheet, Button, Group, HStack, List, NavigationStack, Picker, Section, Stepper, SwipeActions, Text, Toolbar, ToolbarItem, useNativeState } from '@expo/ui/swift-ui';
-import {
-  accessibilityLabel, disabled, navigationBarTitleDisplayMode, navigationTitle, padding, pickerStyle, presentationDetents, searchable, tag,
-} from '@expo/ui/swift-ui/modifiers';
-import { type ReactElement, useDeferredValue, useMemo, useState } from 'react';
+import { Button, List, Section, Stepper, SwipeActions, Text, Toolbar, useNativeState } from '@expo/ui/swift-ui';
+import { accessibilityLabel, disabled, navigationBarTitleDisplayMode, navigationTitle, searchable } from '@expo/ui/swift-ui/modifiers';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { LoadFailure } from '@/data/LoadFailure';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
-import { paths, sources } from '@/data/sources';
-import { removed } from '@/data/store';
+import { sources } from '@/data/sources';
 import { ListRow, ListRowButton, LoadingView, RowValue, type SymbolName } from '@/design/components';
 import { CheckRow, PickerRow, ToggleRow } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
-import { Spacing } from '@/design/tokens';
 import { exerciseLibrary } from '@/features/library/exercises';
 import { exerciseTypeName } from '@/features/library/names';
 import { duration, percent } from '@/format';
 import { type MessageKey, t } from '@/l10n';
-import { type WorkoutSettings, exerciseSettings, exerciseType, initialLogFill, progressionAdjustmentMode } from '@/models/training';
+import { type WorkoutSettings, exerciseType, initialLogFill, progressionAdjustmentMode } from '@/models/training';
 import { useNavigation } from '@/navigation';
 import { MethodInfoHeader } from '@/science/MethodInfoButton';
 import { search } from '@/search';
 
+import { DurationSheet, type Editing } from './DurationSheet';
 import { DocumentPage } from './SettingsPage';
 import { workout } from './documents';
 import {
   addsWeightAtCeiling, amrapCeiling, amrapTargets, exerciseTimers, including, intraSetRest, intraSetRests, restFor, restScalingOptions, restScalings,
   supersetRests,
 } from './rules';
-import { saveFailed, useSettings } from './useSettings';
+import { useSaveExerciseTimer } from './useSaveExerciseTimer';
+import { useSettings } from './useSettings';
 
 type Change = (change: Partial<WorkoutSettings>) => void;
 type Flag = { [K in keyof WorkoutSettings]-?: NonNullable<WorkoutSettings[K]> extends boolean ? K : never }[keyof WorkoutSettings];
@@ -271,8 +269,6 @@ export const SmartProgressionPage = () => (
   </DocumentPage>
 );
 
-type Editing = { title: string; seconds: number; save: (seconds: number) => void };
-
 export function TimerDurationPage() {
   const { push } = useNavigation();
   const { uid } = useUserData();
@@ -332,16 +328,6 @@ export function TimerDurationPage() {
   );
 }
 
-/** Saves an exercise's own rest. None removes it and keeps the exercise's note. */
-function useSaveExerciseTimer() {
-  const { uid, store } = useUserData();
-  const { keys } = exerciseSettings;
-  return (id: string, seconds: number) => {
-    const fields = { [keys.id]: id, [keys.authorId]: uid, [keys.restDurationOverride]: seconds > 0 ? seconds : removed };
-    store.merge(`${paths.exerciseSettings(uid)}/${id}`, fields).catch(saveFailed);
-  };
-}
-
 /** Drawn at a time. */
 const pageSize = 50;
 
@@ -397,57 +383,5 @@ export function ExerciseTimerPage() {
         </List>
       )}
     </Toolbar>
-  );
-}
-
-/** The wheels that set a rest. Nothing is saved until the user confirms. */
-/** Hangs from `children`, because in a list a sheet with nothing to hang from is an empty row. */
-function DurationSheet({ editing, onClose, children }: { editing?: Editing; onClose: () => void; children?: ReactElement }) {
-  // Kept while the sheet leaves, so it doesn't empty on its way out.
-  const [shown, setShown] = useState(editing);
-  if (editing && editing !== shown) setShown(editing);
-  return (
-    <BottomSheet isPresented={editing !== undefined} anchor={children} onIsPresentedChange={(isPresented) => !isPresented && onClose()}>
-      <Group modifiers={[presentationDetents([{ height: 320 }])]}>{shown ? <DurationWheels key={shown.title} {...shown} onClose={onClose} /> : null}</Group>
-    </BottomSheet>
-  );
-}
-
-function DurationWheels({ title, seconds: initial, save, onClose }: Editing & { onClose: () => void }) {
-  const [minutes, setMinutes] = useState(Math.floor(initial / 60));
-  const [seconds, setSeconds] = useState(initial % 60);
-  const wheel = (label: string, values: number[], selected: number, name: (value: number) => string, onChange: (value: number) => void) => (
-    <Picker label={label} selection={selected} onSelectionChange={onChange} modifiers={[pickerStyle('wheel')]}>
-      {values.map((value) => (
-        <Text key={value} modifiers={[tag(value)]}>
-          {name(value)}
-        </Text>
-      ))}
-    </Picker>
-  );
-  return (
-    <NavigationStack>
-      <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
-        <HStack modifiers={[padding({ horizontal: Spacing.l })]}>
-          {wheel(t('timerDurationMinutes'), including([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], Math.floor(initial / 60)), minutes, (value) => t('timerDurationMinutesValue', { minutes: value }), setMinutes)}
-          {wheel(t('timerDurationSeconds'), including([0, 15, 30, 45], initial % 60), seconds, (value) => t('timerDurationSecondsValue', { seconds: value }), setSeconds)}
-        </HStack>
-        <Toolbar.Content>
-          <ToolbarItem placement="cancellationAction">
-            <Button role="close" onPress={onClose} />
-          </ToolbarItem>
-          <ToolbarItem placement="confirmationAction">
-            <Button
-              label={t('timerDurationSave')}
-              systemImage={Symbol.selected}
-              onPress={() => {
-                onClose();
-                save(minutes * 60 + seconds);
-              }}
-            />
-          </ToolbarItem>
-        </Toolbar.Content>
-      </Toolbar>
-    </NavigationStack>
   );
 }

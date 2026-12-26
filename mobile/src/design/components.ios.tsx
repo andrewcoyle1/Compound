@@ -1,5 +1,6 @@
 import { Button, Circle, HStack, Image, ProgressView, RNHostView, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
+  accessibilityAddTraits,
   accessibilityElement,
   accessibilityHidden,
   accessibilityLabel,
@@ -154,6 +155,15 @@ export function Chip({ text, systemImage, ink = Colors.accent, iconInk = ink, fi
     </HStack>
   );
 }
+
+/** One of a few choices, or a thing switched on: filled with the accent while it is. */
+export const ChoiceChip = ({ text, isOn, onPress }: { text: string; isOn: boolean; onPress: () => void }) => (
+  <Button onPress={onPress} modifiers={[buttonStyle('plain'), ...(isOn ? [accessibilityAddTraits(['isSelected'])] : [])]}>
+    <HStack modifiers={[frame({ minWidth: ControlSize.row, minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
+      <Chip text={text} ink={isOn ? Colors.onAccent : Ink.primary} fill={isOn ? Colors.accent : Tinted.secondary} />
+    </HStack>
+  </Button>
+);
 
 type BarChipProps = { title: string; systemImage: SymbolName; isActive: boolean; count?: number };
 

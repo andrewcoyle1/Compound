@@ -30,11 +30,28 @@ export const emptyExercise = (variationId: string): ExerciseForm => ({
   name: '', muscleGroups: {}, isBodyweight: false, variations: [emptyVariation(variationId)], rangeOfMotion: 0, stability: 0, alternateNames: '', description: '',
 });
 
+/** Another exercise to change, all of it filled in. */
+export const copiedExercise = (from: Exercise, name: string, variationId: string): ExerciseForm => ({
+  name,
+  metricA: from.trackableMetrics[0] ?? 'reps',
+  metricB: from.trackableMetrics[1],
+  type: from.type,
+  laterality: from.laterality,
+  muscleGroups: from.muscleGroups,
+  isBodyweight: from.isBodyweight,
+  variations:
+    from.equipmentVariations.length > 0
+      ? from.equipmentVariations.map(({ id, resistanceEquipment, supportEquipment }) => ({ id, resistance: resistanceEquipment, support: supportEquipment }))
+      : [emptyVariation(variationId)],
+  rangeOfMotion: from.rangeOfMotion,
+  stability: from.stability,
+  contribution: String(from.bodyWeightContribution),
+  alternateNames: from.alternateNames.join(', '),
+  description: from.description ?? '',
+});
+
 /** Whether closing would lose anything. */
-export const hasExerciseChanges = (form: ExerciseForm) => {
-  const [first, ...others] = form.variations;
-  return others.length > 0 || JSON.stringify(form) !== JSON.stringify(emptyExercise(first!.id));
-};
+export const hasExerciseChanges = (form: ExerciseForm, opened: ExerciseForm) => JSON.stringify(form) !== JSON.stringify(opened);
 
 /** The upper body's muscles, then the lower's. */
 export const upperMuscles: Muscle[] = [

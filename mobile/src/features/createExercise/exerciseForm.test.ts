@@ -1,7 +1,7 @@
 import { type Exercise, exercise as model, muscle } from '@/models/training';
 
 import {
-  type ExerciseForm, addingVariation, contributionOf, contributionText, createdExercise, deletingVariation, emptyExercise, hasExerciseChanges, isStepDone, lowerMuscles,
+  type ExerciseForm, addingVariation, contributionOf, contributionText, copiedExercise, createdExercise, deletingVariation, emptyExercise, hasExerciseChanges, isStepDone, lowerMuscles,
   metricsOf, tapped, targetCount, togglingEquipment, tracksLoadOnBodyweight, upperMuscles,
 } from './exerciseForm';
 
@@ -13,10 +13,17 @@ const press: ExerciseForm = { ...empty, name: ' Floor Press ', metricA: 'reps', 
 
 describe('the form for an exercise', () => {
   it('knows when closing it would lose something', () => {
-    expect(hasExerciseChanges(empty)).toBe(false);
-    expect(hasExerciseChanges({ ...empty, name: 'P' })).toBe(true);
-    expect(hasExerciseChanges(addingVariation(empty, 'two'))).toBe(true);
-    expect(hasExerciseChanges({ ...empty, metricA: undefined })).toBe(false);
+    expect(hasExerciseChanges(empty, empty)).toBe(false);
+    expect(hasExerciseChanges({ ...empty, name: 'P' }, empty)).toBe(true);
+    expect(hasExerciseChanges(addingVariation(empty, 'two'), empty)).toBe(true);
+    expect(hasExerciseChanges({ ...empty, metricA: undefined }, empty)).toBe(false);
+  });
+
+  it('starts from a copy of another, which makes the same exercise', () => {
+    const first = createdExercise({ ...press, type: 'compoundUpper', muscleGroups: { chest: 'primary' }, alternateNames: 'Press, Floor' }, made)!;
+    const copy = copiedExercise(first, 'Floor Press (Copy)', 'unused');
+    expect(createdExercise(copy, { ...made, id: 'copy' })).toEqual({ ...first, id: 'copy', name: 'Floor Press (Copy)' });
+    expect(copiedExercise({ ...first, equipmentVariations: [] }, 'Copy', 'fresh').variations).toEqual([{ id: 'fresh', resistance: [], support: [] }]);
   });
 
   it('needs a name and a metric, either one', () => {

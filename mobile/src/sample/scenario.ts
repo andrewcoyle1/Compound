@@ -16,7 +16,7 @@ import { meals } from './documents';
 import { sampleWorkout } from './workout';
 
 const scenarios = [
-  'today', 'workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
+  'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
@@ -168,9 +168,12 @@ export function launchScenario(): Scenario {
   return scenarios.find((scenario) => scenario === name) ?? 'today';
 }
 
+/** The sheet a scenario opens over the workout. */
+const workoutSheets: Partial<Record<Scenario, 'plates' | 'equipment' | 'settings'>> = { plateCalculator: 'plates', exerciseEquipmentSheet: 'equipment', exerciseSettings: 'settings' };
+
 /** The workout a scenario has under way: the sample pull day begun 11 minutes ago, its first two sets logged but for `workout`. */
 function scenarioWorkout(scenario: Scenario, now: number): Tracker | undefined {
-  if (!['workout', 'rest', 'keypad', 'minimized'].includes(scenario)) return undefined;
+  if (!['workout', 'rest', 'keypad', 'minimized'].includes(scenario) && !workoutSheets[scenario]) return undefined;
   const { tracker, surroundings, at } = sampleWorkout(new Date(now - 11 * 60 * 1000));
   if (scenario === 'workout') return tracker;
   const [first] = tracker.session.exercises;
@@ -180,7 +183,7 @@ function scenarioWorkout(scenario: Scenario, now: number): Tracker | undefined {
     { type: 'dismissNote', exerciseId: first.id },
     { type: 'log', setId: warmUp.id },
     { type: 'log', setId: set.id },
-    ...(scenario === 'keypad' ? ([{ type: 'skipRest' }, { type: 'openKeypad', setId: next.id, field: 'weight' }] as const) : []),
+    ...(scenario === 'keypad' || scenario === 'plateCalculator' ? ([{ type: 'skipRest' }, { type: 'openKeypad', setId: next.id, field: 'weight' }] as const) : []),
   ];
   return actions.reduce((current, action) => reduce(current, action, surroundings, { ...at, now: new Date(now - 30 * 1000) }), tracker);
 }
@@ -193,7 +196,8 @@ export function openScenario(scenario: Scenario) {
   else mealDraft.clear(sampleUser.uid);
   activeWorkout.set(sampleUser.uid, scenarioWorkout(scenario, Date.now()));
 
-  const over = plate ? '/meal' : ['workout', 'rest', 'keypad'].includes(scenario) ? '/workout' : undefined;
+  const opens = workoutSheets[scenario];
+  const over = plate ? '/meal' : opens ? `/workout?opens=${opens}` as const : ['workout', 'rest', 'keypad'].includes(scenario) ? '/workout' : undefined;
   // Pushed while the tabs are still being put up, it can be dropped.
   if (over) setTimeout(() => router.push(over), 500);
 }

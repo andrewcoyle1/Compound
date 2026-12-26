@@ -59,6 +59,10 @@ describe('the equipment list', () => {
     expect(ids({ selectedOnly: true })).toEqual(['d']);
     expect(ids({ query: 'kettle', selectedOnly: true })).toEqual([]);
   });
+  test('narrows to the equipment an exercise needs', () => {
+    const only = [{ kind: 'freeWeight' as const, id: second!.typeId }, { kind: 'bands' as const, id: first!.typeId }];
+    expect(ids({ only })).toEqual(['d']);
+  });
   test('a switch changes its own item, and one that is gone changes nothing', () => {
     expect(settingActive(two, 'freeWeights', 'k', true).freeWeights.map(({ isActive }) => isActive)).toEqual([true, true]);
     expect(settingActive(two, 'freeWeights', 'gone', true)).toEqual(two);

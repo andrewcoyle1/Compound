@@ -1,1 +1,8 @@
-export { WorkoutScreen as default } from '@/features/workout/WorkoutScreen';
+import { useLocalSearchParams } from 'expo-router';
+
+import { type OpeningSheet, WorkoutScreen } from '@/features/workout/WorkoutScreen';
+
+export default function Workout() {
+  const { opens } = useLocalSearchParams<{ opens?: OpeningSheet }>();
+  return <WorkoutScreen opens={opens} />;
+}

@@ -1,4 +1,4 @@
-import { BottomSheet, Group, Host, NavigationDestination, NavigationStack } from '@expo/ui/swift-ui';
+import { BottomSheet, Button, Group, Host, NavigationDestination, NavigationStack, Toolbar, ToolbarItem } from '@expo/ui/swift-ui';
 import { presentationDetents, presentationDragIndicator, tint } from '@expo/ui/swift-ui/modifiers';
 import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -65,7 +65,14 @@ type NavigationTabProps = {
  * A tab: its first screen, with the system's navigation bar, Back button and swipe for those pushed on it.
  * `opens` is a screen to push at once, and `opensSheet` a sheet. `render` and `renderSheet` draw them; they are given by `screens.tsx`, so screens can push one another.
  */
-export function NavigationTab({ children, render, renderSheet, opens, opensSheet }: NavigationTabProps) {
+export const NavigationTab = (props: NavigationTabProps) => (
+  <Host style={{ flex: 1 }}>
+    <NavigationScreens {...props} />
+  </Host>
+);
+
+/** The same inside a sheet, which is in a host already. */
+export function NavigationScreens({ children, render, renderSheet, opens, opensSheet }: NavigationTabProps) {
   const path = usePath<Route>();
   const { push, pop } = path;
   const [isPresented, setIsPresented] = useState(false);
@@ -94,20 +101,30 @@ export function NavigationTab({ children, render, renderSheet, opens, opensSheet
 
   return (
     <NavigationContext value={navigation}>
-      <Host style={{ flex: 1 }}>
-        <BottomSheet
-          isPresented={isPresented}
-          onIsPresentedChange={setIsPresented}
-          anchor={
-            <PathStack path={path} render={render}>
-              {children}
-            </PathStack>
-          }>
-          <Group modifiers={[presentationDetents(['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
-            {sheet ? renderSheet(sheet, () => setIsPresented(false)) : null}
-          </Group>
-        </BottomSheet>
-      </Host>
+      <BottomSheet
+        isPresented={isPresented}
+        onIsPresentedChange={setIsPresented}
+        anchor={
+          <PathStack path={path} render={render}>
+            {children}
+          </PathStack>
+        }>
+        <Group modifiers={[presentationDetents(['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
+          {sheet ? renderSheet(sheet, () => setIsPresented(false)) : null}
+        </Group>
+      </BottomSheet>
     </NavigationContext>
   );
 }
+
+/** A Close button on the first screen of a sheet. */
+export const CloseBar = ({ onClose, children }: { onClose: () => void; children: ReactNode }) => (
+  <Toolbar>
+    {children}
+    <Toolbar.Content>
+      <ToolbarItem placement="cancellationAction">
+        <Button role="close" onPress={onClose} />
+      </ToolbarItem>
+    </Toolbar.Content>
+  </Toolbar>
+);

@@ -6,7 +6,7 @@ import {
   scrollIndicators, searchable, shapes, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
-import { memo, useDeferredValue, useRef, useState } from 'react';
+import { type ReactElement, memo, useDeferredValue, useRef, useState } from 'react';
 
 import { confirmed } from '@/confirm';
 import { newId } from '@/data/newId';
@@ -18,6 +18,7 @@ import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { t } from '@/l10n';
 import type { GymProfile } from '@/models/gym';
+import type { EquipmentRef } from '@/models/training';
 import { useNavigation } from '@/navigation';
 
 import { type GymItem, type GymList, type MachineList, addingMachine, deletingMachine, duplicatingMachine, gymLists, isCustom, isMachineList, isStackList, isWeightList, settingActive, visibleItems } from './gym';
@@ -28,8 +29,10 @@ import { type ChangeGym, useGymEditor } from './useGyms';
 
 type Opened = { sheet: 'addMachine' } | { sheet: 'plateLoaded' | 'accessory'; id: string };
 
+type GymScreenProps = { gymId: string; isNew?: boolean; /** Only this equipment, under a title of its own. */ only?: { title: string; equipment: readonly EquipmentRef[] } };
+
 /** A gym's name, and what it has. Every change is kept as it is made. */
-export function GymScreen({ gymId, isNew = false }: { gymId: string; isNew?: boolean }) {
+export function GymScreen({ gymId, isNew = false, only }: GymScreenProps) {
   const { gym, isLoading, change } = useGymEditor(gymId);
   const { push } = useNavigation();
   const [isPresented, setIsPresented] = useState(false);
@@ -84,13 +87,21 @@ export function GymScreen({ gymId, isNew = false }: { gymId: string; isNew?: boo
         afterClose.current = undefined;
       }}
       anchor={
-        <Toolbar modifiers={[navigationTitle(gym.name.trim() || t('onboardingUntitledGym')), navigationBarTitleDisplayMode('inline')]}>
-          <Equipment gym={gym} isNew={isNew} change={change} onEdit={edit} />
-          <Toolbar.Content>
-            <ToolbarItem placement="topBarTrailing">
-              <Button label={t('gymAddMachine')} systemImage={Symbol.add} onPress={() => present({ sheet: 'addMachine' })} modifiers={[labelStyle('iconOnly')]} />
-            </ToolbarItem>
-          </Toolbar.Content>
+        <Toolbar modifiers={[navigationTitle(only?.title ?? (gym.name.trim() || t('onboardingUntitledGym'))), navigationBarTitleDisplayMode('inline')]}>
+          {only ? (
+            <List>
+              <EquipmentSections gym={gym} only={only.equipment} empty={<ContentUnavailableView title={t('equipmentNotInGym')} systemImage={Symbol.equipment} />} change={change} onEdit={edit} />
+            </List>
+          ) : (
+            <Equipment gym={gym} isNew={isNew} change={change} onEdit={edit} />
+          )}
+          {only ? null : (
+            <Toolbar.Content>
+              <ToolbarItem placement="topBarTrailing">
+                <Button label={t('gymAddMachine')} systemImage={Symbol.add} onPress={() => present({ sheet: 'addMachine' })} modifiers={[labelStyle('iconOnly')]} />
+              </ToolbarItem>
+            </Toolbar.Content>
+          )}
         </Toolbar>
       }>
       {sheet()}
@@ -98,17 +109,13 @@ export function GymScreen({ gymId, isNew = false }: { gymId: string; isNew?: boo
   );
 }
 
-type EquipmentProps = { gym: GymProfile; isNew: boolean; change: ChangeGym; onEdit: (list: GymList, id: string) => void };
+type EquipmentProps = { gym: GymProfile; change: ChangeGym; onEdit: (list: GymList, id: string) => void };
 
-function Equipment({ gym, isNew, change, onEdit }: EquipmentProps) {
+function Equipment({ gym, isNew, change, onEdit }: EquipmentProps & { isNew: boolean }) {
   const text = useNativeState('');
   const [typed, setTyped] = useState('');
   const query = useDeferredValue(typed.trim());
   const [filter, setFilter] = useState<'all' | 'selected'>('all');
-  const sections = gymLists.flatMap((list) => {
-    const items = visibleItems(gym, list, { query, selectedOnly: filter === 'selected' });
-    return items.length > 0 ? [{ list, items }] : [];
-  });
   return (
     <List
       modifiers={[
@@ -134,23 +141,37 @@ function Equipment({ gym, isNew, change, onEdit }: EquipmentProps) {
             <SegmentedChoice options={{ all: t('gymFilterAll'), selected: t('gymFilterSelected') }} selected={filter} onChange={setFilter} />
           </HStack>
         }>
-        {sections.length === 0 ? (
+        {null}
+      </Section>
+      <EquipmentSections
+        gym={gym}
+        query={query}
+        selectedOnly={filter === 'selected'}
+        empty={
           query ? (
             <ContentUnavailableView title={t('searchNoResults', { query })} systemImage={Symbol.search} description={t('searchNoResultsMessage')} />
           ) : (
             <ContentUnavailableView title={t('gymNothingSelected')} systemImage={Symbol.equipment} description={t('gymNothingSelectedMessage')} />
           )
-        ) : null}
-      </Section>
-      {sections.map(({ list, items }) => (
-        <Section key={list} title={t(sectionNames[list])}>
-          {items.map((item) => (
-            <EquipmentRow key={item.id} list={list} item={item} detail={itemDetail(gym, list, item.id)} change={change} onEdit={onEdit} />
-          ))}
-        </Section>
-      ))}
+        }
+        change={change}
+        onEdit={onEdit}
+      />
     </List>
   );
+}
+
+/** The gym's equipment by kind, or `empty` when there is none to show. */
+function EquipmentSections({ gym, change, onEdit, empty, ...shown }: EquipmentProps & NonNullable<Parameters<typeof visibleItems>[2]> & { empty: ReactElement }) {
+  const sections = gymLists.map((list) => ({ list, items: visibleItems(gym, list, shown) })).filter(({ items }) => items.length > 0);
+  if (sections.length === 0) return <Section>{empty}</Section>;
+  return sections.map(({ list, items }) => (
+    <Section key={list} title={t(sectionNames[list])}>
+      {items.map((item) => (
+        <EquipmentRow key={item.id} list={list} item={item} detail={itemDetail(gym, list, item.id)} change={change} onEdit={onEdit} />
+      ))}
+    </Section>
+  ));
 }
 
 type EquipmentRowProps = { list: GymList; item: GymItem; detail?: string; change: ChangeGym; onEdit: (list: GymList, id: string) => void };

@@ -3,6 +3,7 @@ import type { Site } from '@/features/progress/body';
 import type { Metric } from '@/features/progress/metrics';
 import type { SectionId } from '@/features/progress/sections';
 import type { SettingsPageId } from '@/features/settings/pages';
+import type { EquipmentRef } from '@/models/training';
 
 /** An exercise's four views. */
 export type ExerciseTab = 'about' | 'history' | 'charts' | 'records';
@@ -33,7 +34,8 @@ export type Route =
   | { screen: 'profile' }
   | { screen: 'settings'; page?: SettingsPageId }
   | { screen: 'gymProfiles' }
-  | { screen: 'gym'; gymId: string; isNew?: boolean }
+  /** `only` is the equipment to show, with a title for it: an exercise's, from a workout. */
+  | { screen: 'gym'; gymId: string; isNew?: boolean; only?: { title: string; equipment: EquipmentRef[] } }
   | { screen: 'gymEquipment'; gymId: string; list: WeightList | StackList; itemId: string }
   | { screen: 'workoutHistory' }
   | { screen: 'workoutDetail'; sessionId: string; editing?: 'workout' | 'start' | 'duration' };

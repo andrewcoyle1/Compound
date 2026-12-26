@@ -1,5 +1,7 @@
+import { equipmentLists } from '@/features/library/equipment';
 import { poundsPerKilogram, type WeightUnit } from '@/format';
 import { type GymProfile, gymProfile } from '@/models/gym';
+import type { EquipmentRef } from '@/models/training';
 import { search } from '@/search';
 
 /** The gym editors' rules (`gym_editor_rules.dart`, `gym_defaults.dart`). Every change gives a new gym. */
@@ -58,10 +60,13 @@ const byText = (a: string, b: string) => {
   return first < second ? -1 : first > second ? 1 : 0;
 };
 
+type Shown = { query?: string; selectedOnly?: boolean; /** These types alone. */ only?: readonly EquipmentRef[] };
+
 /** A list's items by name, or by how well they match a search. */
-export function visibleItems(gym: GymProfile, list: GymList, { query = '', selectedOnly = false }: { query?: string; selectedOnly?: boolean } = {}): GymItem[] {
+export function visibleItems(gym: GymProfile, list: GymList, { query = '', selectedOnly = false, only }: Shown = {}): GymItem[] {
   const items = itemsOf(gym, list)
     .filter((item) => !selectedOnly || item.isActive)
+    .filter(({ typeId }) => !only || only.some(({ kind, id }) => equipmentLists[kind] === list && id === typeId))
     .sort((a, b) => byText(a.name, b.name));
   return query.trim() ? search(items, query, (item) => [[item.name]]) : items;
 }

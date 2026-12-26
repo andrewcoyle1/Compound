@@ -19,11 +19,10 @@ export const kcal = (value: number) => t('unitKcal', { value: formatNumber(value
 export const inUnit = (kilograms: number, unit: WeightUnit) => (unit === 'pounds' ? kilograms * poundsPerKilogram : kilograms);
 export const weightSymbol = (unit: WeightUnit) => (unit === 'pounds' ? 'lb' : 'kg');
 
-export function weight(kilograms: number, unit: WeightUnit, digits = 1): string {
-  return unit === 'pounds'
-    ? t('unitPoundsShort', { value: formatNumber(kilograms * poundsPerKilogram, digits) })
-    : t('unitKilogramsShort', { value: formatNumber(kilograms, digits) });
-}
+/** "25 kg", from a figure already in the unit. */
+export const amountIn = (value: number, unit: WeightUnit, digits = 2) => t(unit === 'pounds' ? 'unitPoundsShort' : 'unitKilogramsShort', { value: formatNumber(value, digits) });
+
+export const weight = (kilograms: number, unit: WeightUnit, digits = 1): string => amountIn(inUnit(kilograms, unit), unit, digits);
 
 /** "+0.3 kg", "−0.4 kg", "0 kg". Less than 0.05 kg either way has no sign, because it shows as 0. */
 export function signedWeight(kilograms: number, unit: WeightUnit): string {

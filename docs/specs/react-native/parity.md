@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 98 done, 41 partial, 56 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 105 done, 38 partial, 52 to do, 3 dropped.
 
 ## Repairs
 
@@ -94,6 +94,13 @@ Flutter app keeps its behavior.
 | Workout | Finishing a second workout offline could replace the first | Each is kept on the device until the server has it |
 | Workout | Swiping the notes away lost what was typed | The sheet stays until Save or Cancel |
 | Workout | Exercises were added one at a time | Several can be picked at once |
+| Plate calculator | A bar in a landmine was worked out with plates on both ends, though the keypad behind it loaded one | It loads one end, as the keypad does (`plateSetup`) |
+| Plate calculator | A swipe lost the bar and plates chosen | The sheet stays until Done or Close once something is changed |
+| Workout equipment | Choosing a variation did nothing for a workout saved without any | It takes the library's variations with the one chosen (`variationsOf`) |
+| Exercise settings | The unit chosen there did not reach the workout it was opened from | It does, and asks whether to convert the weights, as the table's own unit menu does |
+| Exercise settings | The default rest shown was the general one, though the rest that ran was the exercise type's | It shows the rest that runs |
+| Exercise settings | The rest picker opened at 0:00 | It opens at the rest in use, and a swipe removes one of the exercise's own |
+| Exercise settings | A weight unit was offered for a run, and a distance unit for a bench press | Only the unit the exercise uses is |
 | Workout editor | A workout could not be made without a gym, and a gym can't always be made from there | It is saved without one, and starting it uses the favorite gym |
 | Workout editor | A typed 0 stayed in the reps field though 1 was saved | The field shows what is saved when it is left |
 | Create exercise | Going back from the last steps and on again cleared the ratings, share of body weight, other names and description | All five steps share one form, which keeps them |
@@ -190,15 +197,15 @@ Flutter app keeps its behavior.
 | Area | Screen | Status | React Native (`mobile/src/`) |
 |---|---|---|---|
 | Training | TrainingAccessory | done | `features/workout/WorkoutAccessory.ios.tsx`, over the tab bar |
-| Training | ExerciseTracker | partial | `features/workout/ExerciseCard.ios.tsx`. Not yet: session targets, equipment and reordering |
-| Training | ExerciseSettings | todo |  |
+| Training | ExerciseTracker | done | `features/workout/ExerciseCard.ios.tsx` and `ExerciseStrip.ios.tsx`, whose long press reorders |
+| Training | ExerciseSettings | done | `features/workout/ExerciseSettingsSheet.ios.tsx` |
 | Training | SetTrackerRow | done | `features/workout/SetTable.ios.tsx` |
-| Training | PlateCalculator | todo |  |
-| Training | SetKeyboard | partial | `features/workout/SetKeypad.ios.tsx`. Not yet: the plate calculator and the machine's stack |
-| Training | SwapExercisePicker | todo |  |
-| Training | WorkoutExerciseEquipmentSheet | todo |  |
+| Training | PlateCalculator | done | `features/workout/PlateCalculator.ios.tsx`; the plates over the keypad are `PlateLoading.ios.tsx` |
+| Training | SetKeyboard | done | `features/workout/SetKeypad.ios.tsx` |
+| Training | SwapExercisePicker | done | `ExercisePicker` in `features/workout/WorkoutSheets.ios.tsx` |
+| Training | WorkoutExerciseEquipmentSheet | done | `features/workout/EquipmentSheet.ios.tsx` |
 | Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
-| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the gym, the stopwatch, reordering, exercise settings, the rest-over sound, Live Activity, and the exports to Health and Strava |
+| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch, the rest-over sound, Live Activity, and the exports to Health and Strava |
 | Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
 | Nutrition | CheckIn | todo |  |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
@@ -237,7 +244,7 @@ Flutter app keeps its behavior.
 | Training | DefineWorkout | done | `features/workoutEditor/ExercisesStep.ios.tsx` |
 | Training | DefineWorkoutWrapper | done | `features/workoutEditor/WorkoutEditorSheet.ios.tsx` |
 | Training | NameWorkout | done | in `WorkoutEditorSheet.ios.tsx` |
-| Training | SetTarget | partial | `features/workoutEditor/TargetsStep.ios.tsx` and `SetPlanStep.ios.tsx`. Not yet: a logged workout's targets, from the tracker |
+| Training | SetTarget | done | `features/workoutEditor/TargetsStep.ios.tsx` and `SetPlanStep.ios.tsx`; in a workout, `features/workout/TargetsSheet.ios.tsx` |
 | Nutrition | IngredientListBuilder | todo |  |
 | Nutrition | RecipeListBuilder | done | the library in `features/nutrition/AddItemSheet.ios.tsx` |
 | Nutrition | CreateFood | partial | `features/nutrition/CreateFoodSheet.ios.tsx`. Not yet: a photo, and scanning the barcode, which is typed |

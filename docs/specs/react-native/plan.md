@@ -18,8 +18,8 @@ black and white accent, and rounded system numbers. Judgement calls are in
       `compound-development`. None of this depends on the look, so it goes ahead alongside 1.1
       (owner, 26 Dec 2026).
 2. **Read-only screens.** Today, history, nutrition and progress, checked against Flutter on the
-   same account. Before this, a proposal for one TypeScript copy of the maths shared with
-   `functions/`.
+   same account. Before this, the owner's answer on
+   [one TypeScript copy of the maths](shared-maths.md) shared with `functions/`.
 3. **First writes.** Workouts, food and weigh-ins, working offline. No collection is written until
    its model passes the contract tests.
 4. **Everything else, then the switch.** The remaining features by a parity table built from

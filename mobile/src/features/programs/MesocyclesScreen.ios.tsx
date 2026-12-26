@@ -1,6 +1,6 @@
 import { Button, ContentUnavailableView, ContextMenu, DisclosureGroup, HStack, List, Menu, Section, Spacer, SwipeActions, Text, Toolbar, ToolbarItem } from '@expo/ui/swift-ui';
 import {
-  buttonStyle, contentShape, foregroundStyle, labelStyle, listRowInsets, navigationBarTitleDisplayMode, navigationTitle, scrollIndicators, shapes,
+  buttonStyle, contentShape, foregroundStyle, labelStyle, navigationBarTitleDisplayMode, navigationTitle, scrollIndicators, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 
 import { useLive, useUserData } from '@/data/LiveProvider';
@@ -11,7 +11,7 @@ import { Symbol } from '@/design/symbols';
 import { Colors } from '@/design/tokens';
 import { prebuiltMesocycles } from '@/features/library/prebuilt';
 import { WorkoutButton } from '@/features/library/WorkoutsScreen';
-import { WorkoutPlanRow } from '@/features/library/WorkoutPlanRow';
+import { WorkoutPlanRow, dayInsets } from '@/features/library/WorkoutPlanRow';
 import { byName } from '@/features/library/workouts';
 import { t } from '@/l10n';
 import type { Mesocycle } from '@/models/training';
@@ -120,7 +120,7 @@ function OwnMesocycle({ mesocycle, canDelete = false }: { mesocycle: Mesocycle; 
         )}
       </DisclosureGroup.Label>
       {mesocycle.workoutTemplates.map((day, index) => (
-        <HStack key={`${index} ${day.workoutId}`} modifiers={[listRowInsets({ leading: 0 })]}>
+        <HStack key={`${index} ${day.workoutId}`} modifiers={[dayInsets]}>
           {isRest(day) ? <WorkoutPlanRow plan={day} /> : <WorkoutButton plan={day} mesocycleId={mesocycle.id} />}
         </HStack>
       ))}

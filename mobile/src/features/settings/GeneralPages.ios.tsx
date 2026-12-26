@@ -20,7 +20,7 @@ export function UnitsPage() {
   };
   return (
     <SettingsPage title={t('settingsUnits')}>
-      <Section>
+      <Section title={t('profileWeightUnits')}>
         <PickerRow
           style="inline"
           title={t('profileWeightUnits')}
@@ -29,7 +29,7 @@ export function UnitsPage() {
           onChange={(unit) => change('submittedWeightUnitPreference', unit)}
         />
       </Section>
-      <Section footer={<Text>{t('unitsHeightFooter')}</Text>}>
+      <Section title={t('profileHeightUnits')} footer={<Text>{t('unitsHeightFooter')}</Text>}>
         <PickerRow
           style="inline"
           title={t('profileHeightUnits')}
@@ -38,7 +38,7 @@ export function UnitsPage() {
           onChange={(unit) => change('submittedLengthUnitPreference', unit)}
         />
       </Section>
-      <Section>
+      <Section title={t('profileDistanceUnits')}>
         <PickerRow
           style="inline"
           title={t('profileDistanceUnits')}

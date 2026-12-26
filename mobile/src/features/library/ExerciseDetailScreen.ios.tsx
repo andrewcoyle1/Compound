@@ -98,16 +98,15 @@ type HistoryProps = { done: readonly Performance[]; unit: format.WeightUnit };
 
 /**
  * The best estimate, or the reps where nothing was lifted, and when it was last done.
- * A section's header, because a row without insets loses its first letter to the section's round corner.
+ * A section's header with the system's insets: without them the round corner cuts off its first letter.
  */
 function Summary({ done, unit }: HistoryProps) {
   const [latest] = done;
-  const row = [listRowInsets({ top: 0, leading: 0, bottom: Spacing.m, trailing: 0 })];
-  if (!latest) return <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), ...row]}>{t('exerciseNoHistory')}</Text>;
+  if (!latest) return <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{t('exerciseNoHistory')}</Text>;
   const best = Math.max(...done.map(({ oneRepMaxKg }) => oneRepMaxKg));
   const isNew = done.length > 1 && best > 0 && oneRepMaxRecords(done)[0] === latest;
   return (
-    <VStack alignment="leading" spacing={Spacing.xs} modifiers={row}>
+    <VStack alignment="leading" spacing={Spacing.xs}>
       <HStack spacing={Spacing.s}>
         <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{best > 0 ? t('exerciseEstimatedOneRepMax') : t('exerciseTotalReps')}</Text>
         {best > 0 ? <MethodInfoButton method="training.e1rm" /> : null}

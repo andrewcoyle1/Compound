@@ -53,6 +53,8 @@ export function BundledImage({ source, modifiers = [] }: { source: ImageSourcePr
 type ListRowProps = {
   title: string;
   subtitle?: string;
+  /** Lines of the subtitle before it is cut off. */
+  subtitleLines?: number;
   systemImage?: SymbolName;
   tint?: ColorValue;
   /** An exercise's picture in place of the symbol. */
@@ -61,7 +63,7 @@ type ListRowProps = {
 };
 
 /** The standard list row: a leading symbol, a title over a detail, and something trailing. */
-export function ListRow({ title, subtitle, systemImage, tint = Colors.accent, picture, accessory }: ListRowProps) {
+export function ListRow({ title, subtitle, subtitleLines = 2, systemImage, tint = Colors.accent, picture, accessory }: ListRowProps) {
   return (
     <HStack spacing={Spacing.m}>
       {systemImage ? (
@@ -79,12 +81,20 @@ export function ListRow({ title, subtitle, systemImage, tint = Colors.accent, pi
       {picture ? <ExerciseDisc {...picture} size={ControlSize.thumbnail} /> : null}
       <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
         <Text modifiers={[Type.rowTitle, foregroundStyle(Ink.primary)]}>{title}</Text>
-        {subtitle ? <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), lineLimit(2)]}>{subtitle}</Text> : null}
+        {subtitle ? <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), lineLimit(subtitleLines)]}>{subtitle}</Text> : null}
       </VStack>
       {accessory}
     </HStack>
   );
 }
+
+/** A symbol and a line of text. A `Label` in a list sets them as far apart as a row's. */
+export const IconLine = ({ title, systemImage, modifiers = [] }: { title: string; systemImage: SymbolName; modifiers?: ViewModifier[] }) => (
+  <HStack spacing={Spacing.xs} modifiers={modifiers}>
+    <Image systemName={systemImage} modifiers={[accessibilityHidden(true)]} />
+    <Text>{title}</Text>
+  </HStack>
+);
 
 /** Modifiers for a list row that draws no card of its own. */
 export const bareRow = [listRowBackground(Colors.clear), listRowInsets({ top: 0, leading: 0, bottom: 0, trailing: 0 })];

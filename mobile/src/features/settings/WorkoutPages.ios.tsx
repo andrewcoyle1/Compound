@@ -2,7 +2,7 @@ import { BottomSheet, Button, Group, HStack, List, NavigationStack, Picker, Sect
 import {
   accessibilityLabel, disabled, navigationBarTitleDisplayMode, navigationTitle, padding, pickerStyle, presentationDetents, searchable, tag,
 } from '@expo/ui/swift-ui/modifiers';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { type ReactElement, useDeferredValue, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { LoadFailure } from '@/data/LoadFailure';
@@ -316,13 +316,14 @@ export function TimerDurationPage() {
                   </SwipeActions.Actions>
                 </SwipeActions>
               ))}
-              <ListRowButton
-                title={t('timerDurationAddExercise')}
-                subtitle={t('timerDurationAddExerciseSubtitle')}
-                systemImage={Symbol.add}
-                onPress={() => push({ screen: 'settings', page: 'exerciseTimer' })}
-              />
-              <DurationSheet editing={editing} onClose={() => setEditing(undefined)} />
+              <DurationSheet editing={editing} onClose={() => setEditing(undefined)}>
+                <ListRowButton
+                  title={t('timerDurationAddExercise')}
+                  subtitle={t('timerDurationAddExerciseSubtitle')}
+                  systemImage={Symbol.add}
+                  onPress={() => push({ screen: 'settings', page: 'exerciseTimer' })}
+                />
+              </DurationSheet>
             </Section>
           </>
         );
@@ -400,12 +401,13 @@ export function ExerciseTimerPage() {
 }
 
 /** The wheels that set a rest. Nothing is saved until the user confirms. */
-function DurationSheet({ editing, onClose }: { editing?: Editing; onClose: () => void }) {
+/** Hangs from `children`, because in a list a sheet with nothing to hang from is an empty row. */
+function DurationSheet({ editing, onClose, children }: { editing?: Editing; onClose: () => void; children?: ReactElement }) {
   // Kept while the sheet leaves, so it doesn't empty on its way out.
   const [shown, setShown] = useState(editing);
   if (editing && editing !== shown) setShown(editing);
   return (
-    <BottomSheet isPresented={editing !== undefined} onIsPresentedChange={(isPresented) => !isPresented && onClose()}>
+    <BottomSheet isPresented={editing !== undefined} anchor={children} onIsPresentedChange={(isPresented) => !isPresented && onClose()}>
       <Group modifiers={[presentationDetents([{ height: 320 }])]}>{shown ? <DurationWheels key={shown.title} {...shown} onClose={onClose} /> : null}</Group>
     </BottomSheet>
   );

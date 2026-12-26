@@ -1,4 +1,4 @@
-import { Button, ContentUnavailableView, Divider, HStack, Label, Link, List, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
+import { Button, ContentUnavailableView, Divider, HStack, Link, List, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityHint, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, labelsHidden, listRowBackground, listRowInsets, navigationBarTitleDisplayMode,
   navigationTitle, onAppear, pickerStyle, scrollIndicators, shapes, tag,
@@ -12,7 +12,7 @@ import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { sources } from '@/data/sources';
 import { firstWeekday } from '@/day';
 import { SeriesChart } from '@/design/charts';
-import { LoadingView, Stat } from '@/design/components';
+import { IconLine, LoadingView, Stat } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { WorkoutSummary } from '@/features/history/WorkoutSummary';
@@ -117,11 +117,11 @@ function Header({ finished, now }: { finished: number; now: Date }) {
           {name ? <Text modifiers={[Type.pageTitle]}>{name}</Text> : null}
           <Text modifiers={detail}>{t('socialWorkoutCount', { count: finished })}</Text>
           {streak > 1 ? (
-            <Label title={t('highlightStreak', { weeks: streak })} systemImage={Symbol.streak} modifiers={[Type.labelStrong, foregroundStyle(Colors.metric.workouts)]} />
+            <IconLine title={t('highlightStreak', { weeks: streak })} systemImage={Symbol.streak} modifiers={[Type.labelStrong, foregroundStyle(Colors.metric.workouts)]} />
           ) : null}
           {mesocycle ? <Text modifiers={detail}>{t('profileFollowingMesocycle', { name: mesocycle.name })}</Text> : null}
           <Button onPress={notBuilt} modifiers={[Type.labelStrong, buttonStyle('borderless'), accessibilityHint(t('socialChangeGoalHint'))]}>
-            <Label
+            <IconLine
               title={profile.weeklySessionGoal === undefined ? t('socialSetWeeklyGoal') : t('socialGoalText', { count: weeklySessionGoal(profile.weeklySessionGoal) })}
               systemImage={Symbol.goal}
             />

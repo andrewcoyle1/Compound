@@ -1,13 +1,13 @@
 import { Button, ContextMenu, DisclosureGroup, HStack, Image, Label, Menu, Picker, Section, Spacer, SwipeActions, Text } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityHidden, accessibilityHint, accessibilityLabel, accessibilityValue, buttonStyle, contentShape, foregroundStyle, listRowInsets,
+  accessibilityElement, accessibilityHidden, accessibilityHint, accessibilityLabel, accessibilityValue, buttonStyle, contentShape, fixedSize, foregroundStyle, lineLimit,
   monospacedDigit, shapes, tag,
 } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
-import { WorkoutPlanRow } from '@/features/library/WorkoutPlanRow';
+import { WorkoutPlanRow, dayInsets } from '@/features/library/WorkoutPlanRow';
 import { t } from '@/l10n';
 import type { Macrocycle, Mesocycle, WorkoutSession } from '@/models/training';
 import { useNavigation } from '@/navigation';
@@ -79,7 +79,7 @@ const MicrocycleMenu = ({ cycle, title, onChange }: { cycle: Microcycle; title: 
   <Menu
     label={
       <HStack spacing={Spacing.xxs} modifiers={[foregroundStyle(Ink.secondary)]}>
-        <Text modifiers={[monospacedDigit()]}>{title}</Text>
+        <Text modifiers={[monospacedDigit(), lineLimit(1), fixedSize()]}>{title}</Text>
         <Image systemName={Symbol.choose} modifiers={[Type.label]} />
       </HStack>
     }
@@ -128,7 +128,7 @@ function DayRow({ day, cycle, mesocycle }: { day: MicrocycleDay; cycle: Microcyc
     </HStack>
   );
   // A rest day that can't be ticked opens nothing, so it is no button.
-  if (isRest && !canTickRest) return <HStack modifiers={[listRowInsets({ leading: 0 })]}>{row}</HStack>;
+  if (isRest && !canTickRest) return <HStack modifiers={[dayInsets]}>{row}</HStack>;
 
   const press = () => {
     if (isRest) return notBuilt();
@@ -146,9 +146,9 @@ function DayRow({ day, cycle, mesocycle }: { day: MicrocycleDay; cycle: Microcyc
       {row}
     </Button>
   );
-  if (!canSkip) return <HStack modifiers={[listRowInsets({ leading: 0 })]}>{button}</HStack>;
+  if (!canSkip) return <HStack modifiers={[dayInsets]}>{button}</HStack>;
   return (
-    <SwipeActions modifiers={[listRowInsets({ leading: 0 })]}>
+    <SwipeActions modifiers={[dayInsets]}>
       <ContextMenu>
         <ContextMenu.Trigger>{button}</ContextMenu.Trigger>
         <ContextMenu.Items>

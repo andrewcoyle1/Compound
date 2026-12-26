@@ -6,10 +6,25 @@ import SwiftUI
 /// One of QuickCharts' scrolling charts.
 struct SeriesChart: View {
   let chart: ChartRecord
+  /// Zero until it is laid out. A chart keeps its scroll offset in points when it is resized, which
+  /// scrolls it to dates without readings, so it is made at its width and made again at a new one.
+  @State private var width: CGFloat = 0
 
   var body: some View {
-    let data = chart.series.map(\.timeSeries)
     Group {
+      if width > 0 {
+        plot.id("\(chart.identity)|\(width)")
+      } else {
+        Color.clear.frame(height: chart.height)
+      }
+    }
+    .frame(maxWidth: .infinity)
+    .onGeometryChange(for: CGFloat.self) { $0.size.width.rounded() } action: { width = $0 }
+  }
+
+  private var plot: some View {
+    let data = chart.series.map(\.timeSeries)
+    return Group {
       switch chart.kind {
       case .line:
         LineChart(data: data, configuration: chart.configuration)
@@ -24,7 +39,6 @@ struct SeriesChart: View {
           .padding(.vertical)
       }
     }
-    .id(chart.identity)
   }
 }
 

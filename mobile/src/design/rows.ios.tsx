@@ -1,6 +1,6 @@
-import { Button, HStack, Image, Label, Picker, Text, Toggle } from '@expo/ui/swift-ui';
+import { Button, HStack, Image, Picker, Text, Toggle } from '@expo/ui/swift-ui';
 import {
-  accessibilityAddTraits, accessibilityHidden, buttonStyle, contentShape, disabled, foregroundStyle, pickerStyle, shapes, tag,
+  accessibilityAddTraits, accessibilityHidden, buttonStyle, contentShape, disabled, foregroundStyle, labelsHidden, pickerStyle, shapes, tag,
 } from '@expo/ui/swift-ui/modifiers';
 
 import { ListRow, type SymbolName } from './components';
@@ -20,7 +20,7 @@ type ToggleRowProps = {
 export function ToggleRow({ isOn, onChange, isDisabled = false, ...row }: ToggleRowProps) {
   return (
     <Toggle isOn={isOn} onIsOnChange={onChange} modifiers={[disabled(isDisabled)]}>
-      <ListRow {...row} />
+      <ListRow {...row} subtitleLines={5} />
     </Toggle>
   );
 }
@@ -49,19 +49,19 @@ type PickerRowProps<T extends string | number> = {
   systemImage?: SymbolName;
   options: readonly { value: T; label: string }[];
   selected: T;
-  /** `inline` lists the options under the title in a section of their own. */
+  /** `inline` lists the options in a section of their own, which gives the title. */
   style?: 'menu' | 'inline';
   onChange: (value: T) => void;
 };
 
 /** A row that picks one of a few options. */
 export function PickerRow<T extends string | number>({ title, systemImage, options, selected, style = 'menu', onChange }: PickerRowProps<T>) {
-  return (
+  const picker = (
     <Picker
-      label={systemImage ? <Label title={title} systemImage={systemImage} /> : title}
+      label={title}
       selection={selected}
       onSelectionChange={(value: T) => value !== selected && onChange(value)}
-      modifiers={[pickerStyle(style)]}>
+      modifiers={[pickerStyle(style), ...(systemImage || style === 'inline' ? [labelsHidden()] : [])]}>
       {options.map(({ value, label }) => (
         <Text key={value} modifiers={[tag(value)]}>
           {label}
@@ -69,4 +69,5 @@ export function PickerRow<T extends string | number>({ title, systemImage, optio
       ))}
     </Picker>
   );
+  return systemImage ? <ListRow title={title} systemImage={systemImage} accessory={picker} /> : picker;
 }

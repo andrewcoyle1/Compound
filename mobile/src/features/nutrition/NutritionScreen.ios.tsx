@@ -2,7 +2,7 @@ import {
   Button, ContentUnavailableView, ContextMenu, HStack, Image, List, Section, Spacer, SwipeActions, Text, Toolbar, ToolbarItem, VStack, useNativeState,
 } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, background, buttonStyle, foregroundStyle, frame, labelStyle, lineLimit, listRowBackground, listRowInsets, listRowSeparator, listSectionMargins,
+  accessibilityLabel, background, buttonStyle, fixedSize, foregroundStyle, frame, labelStyle, lineLimit, listRowBackground, listRowInsets, listRowSeparator, listSectionMargins,
   listSectionSpacing, monospacedDigit, navigationTitle, padding, scrollIndicators, searchable, shapes, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
@@ -186,7 +186,7 @@ function HourHeader({ hour, meals, settings }: TimelineHour & { settings: FoodLo
     <HStack spacing={Spacing.s} modifiers={bareRow}>
       <Text
         modifiers={[
-          Type.labelStrong, monospacedDigit(), lineLimit(1), foregroundStyle(Ink.secondary), padding({ horizontal: Spacing.s }),
+          Type.labelStrong, monospacedDigit(), lineLimit(1), fixedSize(), foregroundStyle(Ink.secondary), padding({ horizontal: Spacing.s }),
           frame({ minWidth: Spacing.gutter, minHeight: ControlSize.small }), background(Tinted.secondary, shapes.capsule()),
         ]}>
         {time}
@@ -199,9 +199,13 @@ function HourHeader({ hour, meals, settings }: TimelineHour & { settings: FoodLo
         </Button>
       ) : null}
       <Spacer />
-      {meals.length > 0 && settings.showHourlyMacroTotals
-        ? macros.map((macro) => <Stat key={macro} value={formatNumber(macroOf(macro, totals))} label={t(macroName[macro])} alignment="center" />)
-        : null}
+      {meals.length > 0 && settings.showHourlyMacroTotals ? (
+        <HStack spacing={Spacing.s} modifiers={[fixedSize()]}>
+          {macros.map((macro) => (
+            <Stat key={macro} value={formatNumber(macroOf(macro, totals))} label={t(macroName[macro])} alignment="center" />
+          ))}
+        </HStack>
+      ) : null}
     </HStack>
   );
 }

@@ -16,6 +16,7 @@ import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
 import { notBuilt } from '@/notBuilt';
+import type { Sheet } from '@/routes';
 import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
 import type { MethodId } from '@/science/methods';
 
@@ -25,19 +26,23 @@ import { type Entry, type Metric, type PlottedMetric, dayName, detailOf, entries
 import { type Progress, goalProgress } from './progress';
 import { useProgress } from './useProgress';
 
-/** Whether the user adds to a metric by hand, and what the button is called. */
-function logTitle(metric: Metric): string | undefined {
+type Logger = { title: string; opens: Sheet };
+
+const weightLogger = (): Logger => ({ title: t('logWeightTitle'), opens: { sheet: 'logWeight' } });
+
+/** What the user adds to a metric by hand, if anything. */
+function loggerOf(metric: Metric): Logger | undefined {
   switch (metric.of) {
     case 'weightTrend':
     case 'scaleWeight':
     case 'weighInHabit':
     case 'goalProgress':
     case 'bodyFat':
-      return t('logWeightTitle');
+      return weightLogger();
     case 'measurement':
-      return t('progressLogMeasurement');
+      return { title: t('progressLogMeasurement'), opens: { sheet: 'logMeasurement', site: metric.site } };
     case 'ratio':
-      return t('bodyRatioLogWaist');
+      return { title: t('bodyRatioLogWaist'), opens: { sheet: 'logMeasurement', site: 'waistCircumference' } };
     default:
       return undefined;
   }
@@ -52,14 +57,15 @@ export function MetricScreen({ metric }: { metric: Metric }) {
 }
 
 /** The screen's title, with how its figure is worked out and the way to add to it. */
-function MetricToolbar({ title, method, log, children }: { title: string; method?: MethodId; log?: string; children: ReactNode }) {
+function MetricToolbar({ title, method, log, children }: { title: string; method?: MethodId; log?: Logger; children: ReactNode }) {
+  const { present } = useNavigation();
   return (
     <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
       {children}
       <Toolbar.Content>
         {log ? (
           <ToolbarItem placement="topBarTrailing">
-            <Button label={log} systemImage={Symbol.add} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
+            <Button label={log.title} systemImage={Symbol.add} onPress={() => present(log.opens)} modifiers={[labelStyle('iconOnly')]} />
           </ToolbarItem>
         ) : null}
         {method ? (
@@ -75,7 +81,7 @@ function MetricToolbar({ title, method, log, children }: { title: string; method
 function Plotted({ metric, progress }: { metric: PlottedMetric; progress: Progress }) {
   const { push } = useNavigation();
   const detail = detailOf(metric, progress);
-  const log = logTitle(metric);
+  const log = loggerOf(metric);
   if (detail.entries.length === 0) {
     return (
       <MetricToolbar title={detail.title} method={detail.method} log={log}>
@@ -226,7 +232,7 @@ function GoalScreen({ progress }: { progress: Progress }) {
   }
   const { goal, trendKg, fraction = 0 } = state;
   return (
-    <MetricToolbar title={t('progressGoalProgress')} method="goal-progress" log={t('logWeightTitle')}>
+    <MetricToolbar title={t('progressGoalProgress')} method="goal-progress" log={weightLogger()}>
       <List>
         <Section>
           <VStack alignment="leading" spacing={Spacing.m} modifiers={[padding({ vertical: Spacing.s })]}>

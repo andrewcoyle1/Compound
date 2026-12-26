@@ -35,6 +35,7 @@ const rows: Record<ChecklistKind, { title: string; symbol: SymbolName }> = {
 
 /** The user's own day: a checklist to complete, today's workout, what is waiting, the week's streak and who trained. */
 export function TodayScreen() {
+  const { present } = useNavigation();
   return (
     <Toolbar modifiers={[navigationTitle(t('tabToday'))]}>
       <TodayContent />
@@ -44,7 +45,7 @@ export function TodayScreen() {
         <ToolbarItem placement="topBarTrailing">
           <Menu label={t('todayLogMenu')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
             <Button label={t('nutritionLogMeal')} systemImage={Symbol.meal} onPress={notBuilt} />
-            <Button label={t('logWeightTitle')} systemImage={Symbol.scaleWeight} onPress={notBuilt} />
+            <Button label={t('logWeightTitle')} systemImage={Symbol.scaleWeight} onPress={() => present({ sheet: 'logWeight' })} />
             <Button label={t('startEmptyWorkout')} systemImage={Symbol.workout} onPress={notBuilt} />
           </Menu>
         </ToolbarItem>
@@ -58,7 +59,7 @@ export function TodayScreen() {
 
 function TodayContent() {
   const today = useToday();
-  const { push } = useNavigation();
+  const { push, present } = useNavigation();
   const startWorkout = useStartWorkout();
 
   if (today.status === 'failed') return <LoadFailure title={t('todayLoadFailure')} />;
@@ -68,6 +69,7 @@ function TodayContent() {
   const open = (kind: ChecklistKind) => {
     if (kind === 'training' && workout.kind === 'planned') return startWorkout(workout.plan);
     if (kind === 'training' && workout.kind === 'done' && workout.session) return push({ screen: 'workoutDetail', sessionId: workout.session.id });
+    if (kind === 'weighIn') return present({ sheet: 'logWeight' });
     if (kind === 'nutrition') return router.navigate('/nutrition');
     return notBuilt();
   };
@@ -109,6 +111,11 @@ const starterRows: Record<StarterStep, { title: string; symbol: SymbolName }> = 
 
 /** A new account's first steps, until they are done or hidden. */
 function StarterCard({ remaining, onDismiss }: { remaining: StarterStep[]; onDismiss: () => void }) {
+  const { present } = useNavigation();
+  const open = (step: StarterStep) => {
+    if (step === 'firstMeal') return router.navigate('/nutrition');
+    return step === 'firstWeighIn' ? present({ sheet: 'logWeight' }) : notBuilt();
+  };
   return (
     <Section
       header={
@@ -123,7 +130,7 @@ function StarterCard({ remaining, onDismiss }: { remaining: StarterStep[]; onDis
           key={step}
           title={starterRows[step].title}
           systemImage={starterRows[step].symbol}
-          onPress={() => (step === 'firstMeal' ? router.navigate('/nutrition') : notBuilt())}
+          onPress={() => open(step)}
         />
       ))}
     </Section>

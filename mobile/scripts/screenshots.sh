@@ -29,7 +29,10 @@ xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --ba
 
 for appearance in dark light; do
   xcrun simctl ui "$udid" appearance "$appearance"
-  for scenario in today workout rest keypad minimized methodInfo signIn checkIn newAccount weeklyReview history workoutDetail training workouts workoutPlan customWorkout mesocycles prebuiltMesocycle macrocycles exercises exercise exerciseCharts exerciseRecords nutrition meal nutritionOverview foods food recipe progress nutritionAnalytics expenditure energyBalance weightTrend goalProgress weighInHabit muscle muscleBalance ratio profile settings units foodLogSettings expenditureSettings workoutSettings restTimer timerDuration; do
+  # The first launch after installing or a change of appearance is slow, and would be photographed blank.
+  xcrun simctl launch --terminate-running-process "$udid" "$bundle"
+  sleep 30
+  for scenario in today workout rest keypad minimized methodInfo signIn checkIn newAccount weeklyReview history workoutDetail training workouts workoutPlan customWorkout mesocycles prebuiltMesocycle macrocycles exercises exercise exerciseCharts exerciseRecords nutrition meal nutritionOverview foods food recipe progress nutritionAnalytics expenditure energyBalance weightTrend goalProgress weighInHabit muscle muscleBalance ratio profile settings units foodLogSettings expenditureSettings workoutSettings restTimer timerDuration logWeight logMeasurement; do
     xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
     sleep 12
     xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance.png"

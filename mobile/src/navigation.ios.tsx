@@ -1,26 +1,37 @@
-import { Host, NavigationDestination, NavigationStack } from '@expo/ui/swift-ui';
-import { tint } from '@expo/ui/swift-ui/modifiers';
+import { BottomSheet, Group, Host, NavigationDestination, NavigationStack } from '@expo/ui/swift-ui';
+import { presentationDetents, presentationDragIndicator, tint } from '@expo/ui/swift-ui/modifiers';
 import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Colors } from '@/design/tokens';
 
-import type { Route } from './routes';
+import type { Route, Sheet } from './routes';
 
-type Navigation = { push: (route: Route) => void; pop: () => void };
+type Navigation = { push: (route: Route) => void; pop: () => void; present: (sheet: Sheet) => void };
 
-const NavigationContext = createContext<Navigation>({ push: () => undefined, pop: () => undefined });
+const NavigationContext = createContext<Navigation>({ push: () => undefined, pop: () => undefined, present: () => undefined });
 
-/** Pushes a screen onto the tab's own stack. */
+/** Pushes a screen onto the tab's own stack, or opens a sheet over it. */
 export const useNavigation = () => useContext(NavigationContext);
+
+type NavigationTabProps = {
+  children: ReactNode;
+  render: (route: Route) => ReactNode;
+  renderSheet: (sheet: Sheet, onClose: () => void) => ReactNode;
+  opens?: Route;
+  opensSheet?: Sheet;
+};
 
 /**
  * A tab: its first screen, with the system's navigation bar, Back button and swipe for those pushed on it.
- * `opens` is a screen to push at once. `render` draws a pushed screen; it is given by `screens.tsx`, so screens can push one another.
+ * `opens` is a screen to push at once, and `opensSheet` a sheet. `render` and `renderSheet` draw them; they are given by `screens.tsx`, so screens can push one another.
  */
-export function NavigationTab({ children, render, opens }: { children: ReactNode; render: (route: Route) => ReactNode; opens?: Route }) {
+export function NavigationTab({ children, render, renderSheet, opens, opensSheet }: NavigationTabProps) {
   const [path, setPath] = useState<string[]>([]);
   // Outlives the path, so a screen on its way out keeps its content until it is gone.
   const [mounted, setMounted] = useState<string[]>([]);
+  const [isPresented, setIsPresented] = useState(false);
+  // Outlives the sheet's closing, so it doesn't empty on its way out.
+  const [sheet, setSheet] = useState<Sheet>();
   const latest = useRef(path);
   latest.current = path;
 
@@ -34,27 +45,42 @@ export function NavigationTab({ children, render, opens }: { children: ReactNode
         requestAnimationFrame(() => setPath((current) => [...current, value]));
       },
       pop: () => setPath((current) => current.slice(0, -1)),
+      present(next) {
+        setSheet(next);
+        setIsPresented(true);
+      },
     }),
     [],
   );
 
-  const opening = useRef(opens);
+  const opening = useRef({ route: opens, sheet: opensSheet });
   useEffect(() => {
-    if (opening.current) navigation.push(opening.current);
-    opening.current = undefined;
+    const { route, sheet: first } = opening.current;
+    if (route) navigation.push(route);
+    if (first) navigation.present(first);
+    opening.current = { route: undefined, sheet: undefined };
   }, [navigation]);
 
   return (
     <NavigationContext value={navigation}>
       <Host style={{ flex: 1 }}>
-        <NavigationStack path={path} onPathChange={setPath} modifiers={[tint(Colors.accent)]}>
-          {children}
-          {mounted.map((value) => (
-            <NavigationDestination key={value} value={value}>
-              {render(JSON.parse(value) as Route)}
-            </NavigationDestination>
-          ))}
-        </NavigationStack>
+        <BottomSheet
+          isPresented={isPresented}
+          onIsPresentedChange={setIsPresented}
+          anchor={
+            <NavigationStack path={path} onPathChange={setPath} modifiers={[tint(Colors.accent)]}>
+              {children}
+              {mounted.map((value) => (
+                <NavigationDestination key={value} value={value}>
+                  {render(JSON.parse(value) as Route)}
+                </NavigationDestination>
+              ))}
+            </NavigationStack>
+          }>
+          <Group modifiers={[presentationDetents(['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
+            {sheet ? renderSheet(sheet, () => setIsPresented(false)) : null}
+          </Group>
+        </BottomSheet>
       </Host>
     </NavigationContext>
   );

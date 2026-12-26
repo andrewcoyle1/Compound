@@ -42,5 +42,7 @@
   "progressWeighInsUnit": "weigh-ins",
   "progressDaysUnit": "days",
   "settingsLoadFailure": "Your settings couldn't be loaded.",
-  "workoutOpensPlanHint": "Opens what is planned"
+  "workoutOpensPlanHint": "Opens what is planned",
+  "logMeasurementMetric": "Metric (cm)",
+  "logMeasurementImperial": "Imperial (in)"
 }

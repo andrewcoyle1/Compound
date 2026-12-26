@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+import { LogMeasurementSheet, LogWeightSheet } from '@/features/body/LogBodySheet';
 import { WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
 import { WorkoutHistoryScreen } from '@/features/history/WorkoutHistoryScreen';
 import { ExerciseDetailScreen } from '@/features/library/ExerciseDetailScreen';
@@ -22,7 +23,7 @@ import { ProfileScreen } from '@/features/social/ProfileScreen';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
 import { NavigationTab } from './navigation';
-import type { Route } from './routes';
+import type { Route, Sheet } from './routes';
 
 /** Every screen a tab can push. */
 function render(route: Route): ReactNode {
@@ -74,9 +75,18 @@ function render(route: Route): ReactNode {
   }
 }
 
+function renderSheet(sheet: Sheet, onClose: () => void): ReactNode {
+  switch (sheet.sheet) {
+    case 'logWeight':
+      return <LogWeightSheet onClose={onClose} />;
+    case 'logMeasurement':
+      return <LogMeasurementSheet site={sheet.site} onClose={onClose} />;
+  }
+}
+
 /** A tab whose screens can push any other. */
-export const Tab = ({ children, opens }: { children: ReactNode; opens?: Route }) => (
-  <NavigationTab render={render} opens={opens}>
+export const Tab = ({ children, opens, opensSheet }: { children: ReactNode; opens?: Route; opensSheet?: Sheet }) => (
+  <NavigationTab render={render} renderSheet={renderSheet} opens={opens} opensSheet={opensSheet}>
     {children}
   </NavigationTab>
 );

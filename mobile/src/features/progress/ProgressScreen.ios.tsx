@@ -11,7 +11,6 @@ import { Colors, Type } from '@/design/tokens';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { t } from '@/l10n';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 import type { MethodId } from '@/science/methods';
 
@@ -23,6 +22,7 @@ import { useProgress } from './useProgress';
 
 /** The Progress tab: the week at a glance, then a section of cards for each thing the app follows. */
 export function ProgressScreen() {
+  const { present } = useNavigation();
   return (
     <Toolbar modifiers={[navigationTitle(t('tabProgress'))]}>
       <Overview />
@@ -30,12 +30,12 @@ export function ProgressScreen() {
         <ProfileButton />
         <ToolbarItem placement="topBarTrailing">
           <Menu label={t('progressLogBodyMetrics')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
-            <Button label={t('logWeightTitle')} systemImage={Symbol.scaleWeight} onPress={notBuilt} />
+            <Button label={t('logWeightTitle')} systemImage={Symbol.scaleWeight} onPress={() => present({ sheet: 'logWeight' })} />
             <Menu label={t('progressLogMeasurement')} systemImage={Symbol.measurement}>
               {siteGroups.map(({ title, sites }) => (
                 <Section key={title} title={t(title)}>
                   {sites.map((site) => (
-                    <Button key={site} label={t(siteName[site])} onPress={notBuilt} />
+                    <Button key={site} label={t(siteName[site])} onPress={() => present({ sheet: 'logMeasurement', site })} />
                   ))}
                 </Section>
               ))}

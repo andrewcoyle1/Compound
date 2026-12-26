@@ -4,7 +4,7 @@ import { weekStartOf } from '@maths';
 
 import { addDays, dayKeyOf, firstWeekday } from '@/day';
 import { type Workout, reduce, startWorkout } from '@/features/workout/model';
-import type { Route } from '@/routes';
+import type { Route, Sheet } from '@/routes';
 
 import { pullDay } from './workout';
 
@@ -15,6 +15,7 @@ const scenarios = [
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
   'profile', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration',
+  'logWeight', 'logMeasurement',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -90,6 +91,12 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
     default:
       return undefined;
   }
+}
+
+/** The sheet a scenario opens over Today. */
+export function scenarioSheet(scenario: Scenario): Sheet | undefined {
+  if (scenario === 'logWeight') return { sheet: 'logWeight' };
+  return scenario === 'logMeasurement' ? { sheet: 'logMeasurement', site: 'waistCircumference' } : undefined;
 }
 
 /**

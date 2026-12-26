@@ -1,7 +1,7 @@
 import { Capsule, ContentUnavailableView, HStack, Image, List, Picker, ScrollView, Section, Spacer, Text, Toolbar, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityElement, accessibilityLabel, accessibilityValue, font, foregroundStyle, frame, labelsHidden, listRowBackground, listRowInsets,
-  listRowSeparator, monospacedDigit, navigationBarTitleDisplayMode, navigationTitle, padding, pickerStyle, scrollIndicators, tag,
+  monospacedDigit, navigationBarTitleDisplayMode, navigationTitle, padding, pickerStyle, scrollIndicators, tag,
 } from '@expo/ui/swift-ui/modifiers';
 import { useMemo, useState } from 'react';
 
@@ -57,8 +57,7 @@ function Detail({ exercise, opensOn }: { exercise: Exercise; opensOn: ExerciseTa
   const unit = profile.submittedWeightUnitPreference ?? 'kilograms';
   return (
     <List modifiers={[scrollIndicators('hidden')]}>
-      <Section>
-        {done ? <Summary done={done} unit={unit} /> : null}
+      <Section header={done ? <Summary done={done} unit={unit} /> : undefined}>
         <Picker
           selection={tab}
           onSelectionChange={setTab}
@@ -97,10 +96,13 @@ function Detail({ exercise, opensOn }: { exercise: Exercise; opensOn: ExerciseTa
 
 type HistoryProps = { done: readonly Performance[]; unit: format.WeightUnit };
 
-/** The best estimate, or the reps where nothing was lifted, and when it was last done. */
+/**
+ * The best estimate, or the reps where nothing was lifted, and when it was last done.
+ * A section's header, because a row without insets loses its first letter to the section's round corner.
+ */
 function Summary({ done, unit }: HistoryProps) {
   const [latest] = done;
-  const row = [listRowInsets({ top: 0, leading: 0, bottom: Spacing.m, trailing: 0 }), listRowBackground(Colors.clear), listRowSeparator('hidden')];
+  const row = [listRowInsets({ top: 0, leading: 0, bottom: Spacing.m, trailing: 0 })];
   if (!latest) return <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), ...row]}>{t('exerciseNoHistory')}</Text>;
   const best = Math.max(...done.map(({ oneRepMaxKg }) => oneRepMaxKg));
   const isNew = done.length > 1 && best > 0 && oneRepMaxRecords(done)[0] === latest;
@@ -112,7 +114,7 @@ function Summary({ done, unit }: HistoryProps) {
         <Spacer />
         {isNew ? <Chip text={t('exerciseNewRecord')} systemImage={Symbol.personalRecord} iconInk={Colors.personalRecord} fill={Tinted.personalRecord} /> : null}
       </HStack>
-      <Text modifiers={[Type.display, monospacedDigit()]}>{best > 0 ? format.weight(best, unit) : formatNumber(total(done, 'reps'))}</Text>
+      <Text modifiers={[Type.display, foregroundStyle(Ink.primary), monospacedDigit()]}>{best > 0 ? format.weight(best, unit) : formatNumber(total(done, 'reps'))}</Text>
       <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('exercisePerformed', { count: done.length, date: format.date(latest.date) })}</Text>
     </VStack>
   );

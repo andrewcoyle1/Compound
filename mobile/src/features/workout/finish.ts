@@ -2,18 +2,15 @@
 import { weekStartOf, weeklySessionGoal, weeklyStreak } from '@maths';
 
 import { addDays, dayKeyOf, isSameDay, startOfDay } from '@/day';
+import type { Change } from '@/data/changes';
 import { paths } from '@/data/sources';
 import { removed } from '@/data/store';
-import { profilePath } from '@/features/auth/session';
-import { isRest, progress, runFor, runningMacrocycle } from '@/features/programs/schedule';
-import type { Stored } from '@/models/codec';
-import { type Macrocycle, type Mesocycle, type WorkoutSession, macrocycle, workoutSession } from '@/models/training';
-import { type PrivateUserSettings, type User, privateUserSettings, user } from '@/models/user';
+import { isRest, runningMacrocycle } from '@/features/programs/schedule';
+import { advancing, restSession } from '@/features/programs/writes';
+import { type Macrocycle, type Mesocycle, type WorkoutSession, workoutSession } from '@/models/training';
+import { type PrivateUserSettings, type User, privateUserSettings } from '@/models/user';
 
 import { isFinishedWorkout } from './stats';
-
-/** A document to merge into, or without `stored` to delete. */
-export type Change = { path: string; stored?: Stored };
 
 export type Finishing = {
   profile: User;
@@ -61,28 +58,9 @@ function restDayChanges(session: WorkoutSession, mesocycle: Mesocycle, { session
   const taken = after.slice(0, next < 0 ? undefined : next).flatMap((plan, offset): Change[] => {
     const day = startOfDay(addDays(dayKeyOf(now), offset + 1));
     if (rests.some((rest) => rest.workoutTemplateId === plan.workoutId && isSameDay(rest.dateCreated, day))) return [];
-    return [
-      savedWorkout({
-        id: newId(), authorId: session.authorId, name: plan.name, workoutTemplateId: plan.workoutId, mesocycleId: mesocycle.id, dateCreated: day, dateModified: now,
-        endedAt: day, exercises: [], isRestDay: true, likedByUserIds: [],
-      }),
-    ];
+    return [restSession(plan, mesocycle.id, { id: newId(), uid: session.authorId, day, now })];
   });
   return [...trainedThrough, ...taken];
-}
-
-/** Moves the macrocycle on once its mesocycle has no workout left, and the profile with it. */
-function programChanges(sessions: readonly WorkoutSession[], mesocycle: Mesocycle, { macrocycles, now, profile }: Finishing): Change[] {
-  const running = runningMacrocycle(macrocycles);
-  if (running?.status !== 'active' || progress(runFor(mesocycle, running, sessions), sessions, now).next) return [];
-  const path = `${paths.macrocycles(running.authorId)}/${running.id}`;
-  const nextId = running.mesocycleIds[running.mesocycleIndex + 1];
-  if (nextId === undefined) return [{ path, stored: macrocycle.encode({ ...running, status: 'completed', dateModified: now }) }];
-  const advanced = { ...running, mesocycleIndex: running.mesocycleIndex + 1, mesocycleStartedAt: now, startMicrocycleIndex: undefined, dateModified: now };
-  return [
-    { path, stored: { ...macrocycle.encode(advanced), [macrocycle.keys.startMicrocycleIndex]: removed } },
-    { path: profilePath(profile.userId), stored: { [user.keys.submittedActiveMesocycleId]: nextId } },
-  ];
 }
 
 /** Everything a finished workout writes, the workout itself first. */
@@ -92,10 +70,11 @@ export function finishing(finished: WorkoutSession, given: Finishing): Change[] 
   const streak = streakSettings([...others, finished], given);
   const session = { ...finished, weekStreakCount: streak.weekStreak };
   const active = mesocycles.find(({ id }) => id === profile.submittedActiveMesocycleId);
+  const running = runningMacrocycle(given.macrocycles);
   return [
     savedWorkout(session),
     ...streakChange(streak, privateSettings, profile.userId),
     ...(active && active.id === session.mesocycleId && session.workoutTemplateId ? restDayChanges(session, active, given) : []),
-    ...(active ? programChanges([...others, session], active, given) : []),
+    ...(active && running ? advancing(running, active, { ...given, sessions: [...others, session] }) : []),
   ];
 }

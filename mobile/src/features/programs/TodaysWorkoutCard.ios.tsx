@@ -8,15 +8,16 @@ import { useUserData } from '@/data/LiveProvider';
 import { Chevron, ExerciseDisc, Glyph, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
+import { targetsIn } from '@/features/library/workouts';
 import { personalRecords, recordText, sessionFigures } from '@/features/workout/stats';
 import { programDay, useStartWorkout } from '@/features/workout/useStartWorkout';
 import { formatNumber, t } from '@/l10n';
 import type { SetTarget, WorkoutSession, WorkoutTemplate } from '@/models/training';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 
-import { microcycleCount } from './schedule';
+import { type Slot, microcycleCount } from './schedule';
 import type { Planned, TodaysWorkout } from './todaysWorkout';
+import { useProgramActions } from './useProgramActions';
 
 type Props = { workout: TodaysWorkout; sessions: readonly WorkoutSession[] };
 
@@ -24,16 +25,29 @@ type Props = { workout: TodaysWorkout; sessions: readonly WorkoutSession[] };
 export function TodaysWorkoutCard(props: Props) {
   const { push } = useNavigation();
   const { startPlan, startEmpty } = useStartWorkout();
-  const actions = { onStart: (planned: Planned) => startPlan(planned.plan, programDay(planned)), onStartEmpty: startEmpty, onChoose: () => push({ screen: 'mesocycles' }) };
+  const { skip, repeat } = useProgramActions();
+  const actions: Actions = {
+    onStart: (planned: Planned) => startPlan(planned.plan, programDay(planned)), onStartEmpty: startEmpty,
+    onChoose: () => push({ screen: 'mesocycles' }),
+    onSkip: (slot: Slot) => void skip(slot), onRepeat: () => void repeat(),
+    onOpen: ({ plan, mesocycle, slot }: Planned) => push({ screen: 'workoutPlan', workoutId: plan.workoutId, mesocycleId: mesocycle.id, microcycle: slot.cycleIndex + 1 }),
+  };
   return <Section title={t('programTodaysWorkout')}>{content({ ...props, ...actions })}</Section>;
 }
 
-type Actions = { onStart: (planned: Planned) => void; onStartEmpty: () => void; onChoose: () => void };
+type Actions = {
+  onStart: (planned: Planned) => void;
+  onOpen: (planned: Planned) => void;
+  onSkip: (slot: Slot) => void;
+  onStartEmpty: () => void;
+  onChoose: () => void;
+  onRepeat: () => void;
+};
 
-function content({ workout, sessions, onStart, onStartEmpty, onChoose }: Props & Actions) {
+function content({ workout, sessions, onStart, onOpen, onSkip, onStartEmpty, onChoose, onRepeat }: Props & Actions) {
   switch (workout.kind) {
     case 'planned':
-      return <PlannedWorkout planned={workout} onStart={() => onStart(workout)} />;
+      return <PlannedWorkout planned={workout} onStart={() => onStart(workout)} onOpen={() => onOpen(workout)} onSkip={() => onSkip(workout.slot)} />;
     case 'done':
       return <DoneWorkout plan={workout.plan} session={workout.session} sessions={sessions} />;
     case 'rest': {
@@ -59,7 +73,7 @@ function content({ workout, sessions, onStart, onStartEmpty, onChoose }: Props &
           description={t('programMacrocycleCompleteMessage')}
           actions={
             <>
-              <ProminentButton label={t('programRepeatMacrocycle')} onPress={notBuilt} />
+              <ProminentButton label={t('programRepeatMacrocycle')} onPress={onRepeat} />
               <Button label={t('programChooseMesocycle')} onPress={onChoose} modifiers={[buttonStyle('bordered')]} />
             </>
           }
@@ -129,13 +143,13 @@ function targetText(targets: readonly SetTarget[]): string | undefined {
   return `${formatNumber(targets.length)} × ${high === low ? formatNumber(low) : `${formatNumber(low)}–${formatNumber(high)}`}`;
 }
 
-function PlannedWorkout({ planned, onStart }: { planned: Planned; onStart: () => void }) {
+function PlannedWorkout({ planned, onStart, onOpen, onSkip }: { planned: Planned; onStart: () => void; onOpen: () => void; onSkip: () => void }) {
   const { isUnderWay } = useStartWorkout();
   const exercises = planned.plan.exercises.slice(0, 4);
-  const targets = exercises.map(({ exercise, setTargets }) => [exercise.name, targetText(setTargets)].filter(Boolean).join(' · '));
+  const targets = exercises.map((planning) => [planning.exercise.name, targetText(targetsIn(planning, planned.slot.cycleIndex + 1))].filter(Boolean).join(' · '));
   return (
     <VStack alignment="leading" spacing={Spacing.m}>
-      <Button onPress={onStart} modifiers={[buttonStyle('plain'), accessibilityHint(t('programOpensTodaysWorkout'))]}>
+      <Button onPress={onOpen} modifiers={[buttonStyle('plain'), accessibilityHint(t('programOpensTodaysWorkout'))]}>
         <VStack alignment="leading" spacing={Spacing.s} modifiers={[contentShape(shapes.rectangle())]}>
           <HStack spacing={-Spacing.xl}>
             {exercises.map(({ id, exercise }) => (
@@ -153,13 +167,16 @@ function PlannedWorkout({ planned, onStart }: { planned: Planned; onStart: () =>
           </VStack>
         </VStack>
       </Button>
-      <Button onPress={onStart} modifiers={[buttonStyle('borderedProminent'), controlSize('large')]}>
-        <Label
-          title={t(isUnderWay(planned.plan) ? 'trackerResume' : 'startWorkout')}
-          systemImage={Symbol.start}
-          modifiers={[foregroundStyle(Colors.onAccent), frame({ maxWidth: Infinity })]}
-        />
-      </Button>
+      <HStack spacing={Spacing.m}>
+        <Button onPress={onStart} modifiers={[buttonStyle('borderedProminent'), controlSize('large')]}>
+          <Label
+            title={t(isUnderWay(planned.plan) ? 'trackerResume' : 'startWorkout')}
+            systemImage={Symbol.start}
+            modifiers={[foregroundStyle(Colors.onAccent), frame({ maxWidth: Infinity })]}
+          />
+        </Button>
+        <Button label={t('programSkipWorkout')} systemImage={Symbol.skip} onPress={onSkip} modifiers={[Type.label, buttonStyle('borderless'), accessibilityHint(t('programSkipHint'))]} />
+      </HStack>
     </VStack>
   );
 }

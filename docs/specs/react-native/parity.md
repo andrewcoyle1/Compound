@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 54 done, 43 partial, 98 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 55 done, 42 partial, 98 to do, 3 dropped.
 
 ## Repairs
 
@@ -87,6 +87,9 @@ Flutter app keeps its behavior.
 | Workout | Finishing a second workout offline could replace the first | Each is kept on the device until the server has it |
 | Workout | Swiping the notes away lost what was typed | The sheet stays until Save or Cancel |
 | Workout | Exercises were added one at a time | Several can be picked at once |
+| Program | Skipping a day was not confirmed on the Training tab, though it was on Today | Both ask first |
+| Program | A skip did nothing when the macrocycle followed was on another mesocycle | The mesocycle gets a macrocycle of its own, and the skip counts |
+| Program | A second copy of a day got the same name as the first | Each copy has a name of its own |
 
 ## Step 2: read-only screens
 
@@ -96,22 +99,22 @@ Flutter app keeps its behavior.
 | Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
 | Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.ios.tsx`. Not yet: Share, Ask Coach and the Strava section |
 | Training | Training | partial | `features/programs/TrainingScreen.ios.tsx`. Not yet: what else its + menu creates |
-| Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: Skip and Repeat; targets come from the plan, not the last workout |
+| Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: targets worked out from the last workout; they come from the plan |
 | Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
 | Training | ExerciseModelDetail | partial | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records. Not yet: editing, and the exercise's own settings |
 | Training | Exercises | partial | `features/library/ExercisesScreen.ios.tsx`. Not yet: creating an exercise |
-| Training | ActiveMesocycle | partial | `features/programs/ActiveMesocycle.ios.tsx`. Not yet: ticking a rest day, skipping, editing and deleting |
+| Training | ActiveMesocycle | partial | `features/programs/ActiveMesocycle.ios.tsx`. Not yet: editing, and Ask Coach |
 | Training | MesocycleIcon | partial | `features/programs/MesocycleHeader.ios.tsx` shows the icon and color. Not yet: picking them |
 | Training | Macrocycles | partial | `features/programs/MacrocyclesScreen.ios.tsx`. Not yet: opening, creating and importing one |
 | Training | MacrocycleDetail | todo |  |
-| Training | MesocycleLibrary | partial | `features/programs/MesocyclesScreen.ios.tsx`. Not yet: creating, importing, editing, sharing and deleting |
-| Training | InactiveMesocycle | partial | in `MesocyclesScreen.ios.tsx`; deleting waits for the writes |
+| Training | MesocycleLibrary | partial | `features/programs/MesocyclesScreen.ios.tsx`. Not yet: creating, importing, editing and sharing |
+| Training | InactiveMesocycle | partial | in `MesocyclesScreen.ios.tsx`. Not yet: editing and sharing |
 | Training | MesocycleDisclosureGroup | partial | in `MesocyclesScreen.ios.tsx`; editing and sharing wait for the writes |
-| Training | PrebuiltMesocycleDetail | partial | `features/programs/PrebuiltMesocycleScreen.ios.tsx`. Not yet: starting it |
+| Training | PrebuiltMesocycleDetail | done | `features/programs/PrebuiltMesocycleScreen.ios.tsx` |
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
 | Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, read only. Not yet: editing, deleting, sharing, Ask Coach, Strava, and other people's workouts |
 | Training | WeeklyTargets | todo |  |
-| Training | WorkoutTemplateDetail | partial | `features/library/WorkoutPlanScreen.ios.tsx`. Not yet: editing, copying, sharing and deleting |
+| Training | WorkoutTemplateDetail | partial | `features/library/WorkoutPlanScreen.ios.tsx`. Not yet: editing and sharing |
 | Training | Workouts | partial | `features/library/WorkoutsScreen.ios.tsx`. Not yet: creating a workout |
 | Nutrition | Nutrition | partial | `features/nutrition/NutritionScreen.ios.tsx`. Not yet: the coach |
 | Nutrition | MealHourHeader | done | in `NutritionScreen.ios.tsx` |

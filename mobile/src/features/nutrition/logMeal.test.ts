@@ -1,9 +1,10 @@
 import { memoryDeviceStore } from '@/data/deviceStore';
+import { type Change, applyChanges } from '@/data/changes';
 import { memoryStore } from '@/data/memoryStore';
 import { type Food, type MealItem, type MealLog, type RecipeTemplate, mealLog } from '@/models/nutrition';
 
 import {
-  type Change, amountText, copiedDay, decodeDraft, emptyMeal, emptyQuickAdd, enteredAmount, inUnit, itemChanged, itemDeleted, macroEnergy, mealSaved, movedTo, quickAddItem,
+  amountText, copiedDay, decodeDraft, emptyMeal, emptyQuickAdd, enteredAmount, inUnit, itemChanged, itemDeleted, macroEnergy, mealSaved, movedTo, quickAddItem,
   timeInHour, timeOnDay, totalsInScope, withAmount,
 } from './logMeal';
 import { mealDrafts } from './mealDraft';
@@ -164,7 +165,7 @@ describe('quick add', () => {
 describe('what is saved', () => {
   const [first, second] = [pickedItem(bread, { value: 50 }, 'a'), pickedItem(soup, { value: 1 }, 'b')];
   const logged = meal('2026-12-26T08:00:00', [first!, second!]);
-  const apply = async (store: ReturnType<typeof memoryStore>, { path, stored }: Change) => (stored ? store.merge(path, stored) : store.delete(path));
+  const apply = (store: ReturnType<typeof memoryStore>, change: Change) => applyChanges(store, [change]);
   const read = (store: ReturnType<typeof memoryStore>) => [...store.documents.values()].map((stored) => mealLog.decode(stored));
 
   it('changes and deletes foods, and the meal with its last one', async () => {

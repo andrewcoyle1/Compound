@@ -17,6 +17,7 @@ import { MethodInfoButton } from '@/science/MethodInfoButton';
 import { MesocycleHeader } from './MesocycleHeader';
 import { type Microcycle, type MicrocycleDay, microcycle } from './microcycle';
 import { runFor, slotId } from './schedule';
+import { useProgramActions } from './useProgramActions';
 
 type Props = { mesocycle: Mesocycle; macrocycle?: Macrocycle; sessions: readonly WorkoutSession[]; now: Date };
 
@@ -24,6 +25,7 @@ type Props = { mesocycle: Mesocycle; macrocycle?: Macrocycle; sessions: readonly
 export function ActiveMesocycle({ mesocycle, macrocycle, sessions, now }: Props) {
   const [viewed, setViewed] = useState<number>();
   const [isExpanded, setIsExpanded] = useState(true);
+  const { deleteMesocycle } = useProgramActions();
   if (mesocycle.workoutTemplates.length === 0) {
     return (
       <Section title={t('programActiveMesocycle')}>
@@ -56,7 +58,7 @@ export function ActiveMesocycle({ mesocycle, macrocycle, sessions, now }: Props)
             <ContextMenu.Items>
               <Button label={t('programInfo')} systemImage={Symbol.info} onPress={notBuilt} />
               <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} />
-              <Button label={t('programDeleteMesocycle')} systemImage={Symbol.delete} role="destructive" onPress={notBuilt} />
+              <Button label={t('programDeleteMesocycle')} systemImage={Symbol.delete} role="destructive" onPress={() => void deleteMesocycle(mesocycle)} />
             </ContextMenu.Items>
           </ContextMenu>
         </DisclosureGroup.Label>
@@ -109,6 +111,7 @@ function spokenState({ slot }: MicrocycleDay, { timing }: Microcycle): string {
 
 function DayRow({ day, cycle, mesocycle }: { day: MicrocycleDay; cycle: Microcycle; mesocycle: Mesocycle }) {
   const { push } = useNavigation();
+  const { skip, tickRest } = useProgramActions();
   const { slot, isRest, isToday, canTickRest, canSkip } = day;
   const isDone = slot.status === 'done';
   const row = (
@@ -131,7 +134,7 @@ function DayRow({ day, cycle, mesocycle }: { day: MicrocycleDay; cycle: Microcyc
   if (isRest && !canTickRest) return <HStack modifiers={[dayInsets]}>{row}</HStack>;
 
   const press = () => {
-    if (isRest) return notBuilt();
+    if (isRest) return void tickRest(slot, mesocycle.id);
     if (slot.completedSessionId) return push({ screen: 'workoutDetail', sessionId: slot.completedSessionId });
     push({
       screen: 'workoutPlan',
@@ -152,11 +155,11 @@ function DayRow({ day, cycle, mesocycle }: { day: MicrocycleDay; cycle: Microcyc
       <ContextMenu>
         <ContextMenu.Trigger>{button}</ContextMenu.Trigger>
         <ContextMenu.Items>
-          <Button label={t('programSkip')} systemImage={Symbol.skip} onPress={notBuilt} />
+          <Button label={t('programSkip')} systemImage={Symbol.skip} onPress={() => void skip(slot)} />
         </ContextMenu.Items>
       </ContextMenu>
       <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
-        <Button label={t('programSkip')} systemImage={Symbol.skip} onPress={notBuilt} />
+        <Button label={t('programSkip')} systemImage={Symbol.skip} onPress={() => void skip(slot)} />
       </SwipeActions.Actions>
     </SwipeActions>
   );

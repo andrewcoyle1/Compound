@@ -20,6 +20,7 @@ import { notBuilt } from '@/notBuilt';
 
 import { MesocycleHeader } from './MesocycleHeader';
 import { isRest } from './schedule';
+import { useProgramActions } from './useProgramActions';
 
 /** The user's mesocycles, and the ones that come with the app. */
 export function MesocyclesScreen() {
@@ -92,7 +93,8 @@ function Mesocycles() {
 
 /** One of the user's, opening on its days. */
 function OwnMesocycle({ mesocycle, canDelete = false }: { mesocycle: Mesocycle; canDelete?: boolean }) {
-  const remove = <Button label={t('programDeleteMesocycle')} systemImage={Symbol.delete} role="destructive" onPress={notBuilt} />;
+  const { deleteMesocycle } = useProgramActions();
+  const remove = <Button label={t('programDeleteMesocycle')} systemImage={Symbol.delete} role="destructive" onPress={() => void deleteMesocycle(mesocycle)} />;
   const header = (
     <ContextMenu>
       <ContextMenu.Trigger>

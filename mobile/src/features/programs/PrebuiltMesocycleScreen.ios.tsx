@@ -9,20 +9,26 @@ import { prebuiltMesocycles } from '@/features/library/prebuilt';
 import { WorkoutButton } from '@/features/library/WorkoutsScreen';
 import { formatNumber, t } from '@/l10n';
 import type { Mesocycle } from '@/models/training';
-import { notBuilt } from '@/notBuilt';
+import { useNavigation } from '@/navigation';
 
 import { MesocycleHeader, workoutCount } from './MesocycleHeader';
 import { isRest } from './schedule';
+import { useProgramActions } from './useProgramActions';
 
 const deloadNames = { none: 'none', start: 'programDeloadFirst', end: 'programDeloadLast' } as const satisfies Record<Mesocycle['deload'], string>;
 
 /** A mesocycle that comes with the app: how it runs and its days, before starting it. */
 export function PrebuiltMesocycleScreen({ mesocycleId }: { mesocycleId: string }) {
   const mesocycle = prebuiltMesocycles().find(({ id }) => id === mesocycleId);
+  const { pop } = useNavigation();
+  const { startPrebuilt } = useProgramActions();
+  const start = async (chosen: Mesocycle) => {
+    if (await startPrebuilt(chosen)) pop();
+  };
   return (
     <Toolbar modifiers={[navigationTitle(mesocycle?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
       {mesocycle ? (
-        <FootButton button={<CallToActionButton label={t('programStartMesocycle')} onPress={notBuilt} />}>
+        <FootButton button={<CallToActionButton label={t('programStartMesocycle')} onPress={() => void start(mesocycle)} />}>
           <Overview mesocycle={mesocycle} />
         </FootButton>
       ) : (

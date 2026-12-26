@@ -1,6 +1,7 @@
 /** Logging a meal and changing one that was logged (`meal_logging.dart`, `nutrition_day_bloc.dart`, `timeline_day_cubit.dart`). */
 import type { Macros } from '@maths';
 
+import type { Change } from '@/data/changes';
 import { paths } from '@/data/sources';
 import { dayKeyOf, startOfDay } from '@/day';
 import { locale } from '@/l10n';
@@ -130,9 +131,6 @@ export function quickAddItem(form: QuickAdd, newId: () => string): MealItem | un
 }
 
 // What is saved
-
-/** A document to write, or without `stored` to delete. */
-export type Change = { path: string; stored?: Stored };
 
 const pathOf = (meal: MealLog) => `${paths.meals(meal.authorId)}/${meal.mealId}`;
 export const mealSaved = (meal: MealLog): Change => ({ path: pathOf(meal), stored: mealLog.encode(meal) });

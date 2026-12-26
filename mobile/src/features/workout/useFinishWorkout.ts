@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Alert } from 'react-native';
 
+import { applyChanges } from '@/data/changes';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
@@ -52,7 +53,7 @@ export function useFinishWorkout(surroundings: Surroundings) {
     keptWorkout.addFinished(uid, tracker);
     activeWorkout.set(uid, undefined);
     try {
-      await Promise.all(changes.map(({ path, stored }) => (stored ? store.merge(path, stored) : store.delete(path))));
+      await applyChanges(store, changes);
     } catch (error) {
       reportError('Could not save a workout', error);
       activeWorkout.set(uid, tracker);

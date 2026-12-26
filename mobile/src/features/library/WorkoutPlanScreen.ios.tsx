@@ -4,15 +4,19 @@ import {
   navigationBarTitleDisplayMode, navigationTitle, padding, scrollIndicators, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import { useMemo } from 'react';
+import { Alert } from 'react-native';
 
+import { confirmed } from '@/confirm';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
-import { sources } from '@/data/sources';
+import { paths, sources } from '@/data/sources';
+import { reportError } from '@/data/store';
 import { CallToActionButton, Chip, ExerciseDisc, ListRow, LoadingView, bareRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 import { Flow, FootButton } from '@/design/views';
 import { isDeload } from '@/features/programs/schedule';
+import { useProgramActions } from '@/features/programs/useProgramActions';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { formatNumber, t } from '@/l10n';
 import type { Exercise, SetTarget, WorkoutTemplate, WorkoutTemplateExercise } from '@/models/training';
@@ -41,7 +45,7 @@ export function WorkoutPlanScreen({ workoutId, mesocycleId, microcycle, isPrevie
   return (
     <Toolbar modifiers={[navigationTitle(plan?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
       {plan ? (
-        <FootButton button={canStart ? <CallToActionButton label={t(isUnderWay(plan) ? 'trackerResume' : 'startWorkout')} onPress={() => startPlan(plan, day)} /> : undefined}>
+        <FootButton button={canStart ? <CallToActionButton label={t(isUnderWay(plan) ? 'trackerResume' : 'startWorkout')} onPress={() => startPlan(found.plan, day)} /> : undefined}>
           <Plan plan={plan} microcycle={microcycle} isDeload={day?.isDeload ?? false} />
         </FootButton>
       ) : status === 'loading' ? (
@@ -54,7 +58,7 @@ export function WorkoutPlanScreen({ workoutId, mesocycleId, microcycle, isPrevie
       <Toolbar.Content>
         {plan?.authorId === uid ? (
           <ToolbarItem placement="topBarTrailing">
-            <Options isDay={found?.mesocycle !== undefined} />
+            <Options plan={found!.plan} isDay={found?.mesocycle !== undefined} own={valueOf(own) ?? []} />
           </ToolbarItem>
         ) : null}
       </Toolbar.Content>
@@ -63,25 +67,39 @@ export function WorkoutPlanScreen({ workoutId, mesocycleId, microcycle, isPrevie
 }
 
 /** A day lives in its mesocycle: it is changed there, and kept apart only as a copy. */
-const Options = ({ isDay }: { isDay: boolean }) => (
-  <Menu label={t('editorWorkoutOptions')} systemImage={Symbol.more} modifiers={[labelStyle('iconOnly')]}>
-    {isDay ? (
-      <>
-        <Button label={t('programEditMesocycle')} systemImage={Symbol.edit} onPress={notBuilt} />
-        <Button label={t('programSaveCopy')} systemImage={Symbol.add} onPress={notBuilt} />
-        <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
-      </>
-    ) : (
-      <>
-        <Button label={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={notBuilt} />
-        <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
-        <Divider />
-        <Button label={t('editorDeleteWorkout')} systemImage={Symbol.delete} role="destructive" onPress={notBuilt} />
-      </>
-    )}
-  </Menu>
-);
-
+function Options({ plan, isDay, own }: { plan: WorkoutTemplate; isDay: boolean; own: readonly WorkoutTemplate[] }) {
+  const { uid, store } = useUserData();
+  const { pop } = useNavigation();
+  const { saveCopy } = useProgramActions();
+  const remove = async () => {
+    if (!(await confirmed(t('editorDeleteWorkout'), t('editorDeleteMessage', { name: plan.name }), t('editorDelete')))) return;
+    try {
+      await store.delete(`${paths.workouts(uid)}/${plan.workoutId}`);
+      pop();
+    } catch (error) {
+      reportError('Could not delete a workout', error);
+      Alert.alert(t('editorDeleteFailed'), t('editorTryAgain'));
+    }
+  };
+  return (
+    <Menu label={t('editorWorkoutOptions')} systemImage={Symbol.more} modifiers={[labelStyle('iconOnly')]}>
+      {isDay ? (
+        <>
+          <Button label={t('programEditMesocycle')} systemImage={Symbol.edit} onPress={notBuilt} />
+          <Button label={t('programSaveCopy')} systemImage={Symbol.add} onPress={() => void saveCopy(plan, own)} />
+          <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
+        </>
+      ) : (
+        <>
+          <Button label={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={notBuilt} />
+          <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
+          <Divider />
+          <Button label={t('editorDeleteWorkout')} systemImage={Symbol.delete} role="destructive" onPress={() => void remove()} />
+        </>
+      )}
+    </Menu>
+  );
+}
 
 function Plan({ plan, microcycle, isDeload: isLight }: { plan: WorkoutTemplate; microcycle?: number; isDeload: boolean }) {
   const { uid } = useUserData();

@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
+import { type Change, applyChanges } from '@/data/changes';
 import { useUserData } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
 import { reportError } from '@/data/store';
@@ -9,7 +10,7 @@ import { dayKeyOf } from '@/day';
 import { t } from '@/l10n';
 import type { MealItem, MealLog } from '@/models/nutrition';
 
-import { type Change, copied, copiedDay, itemChanged, itemDeleted, mealDeleted, mealSaved } from './logMeal';
+import { copied, copiedDay, itemChanged, itemDeleted, mealDeleted, mealSaved } from './logMeal';
 
 /** What can be done to logged meals. Each says so if it can't be saved on the device, and answers whether it was. */
 export function useMealActions() {
@@ -17,7 +18,7 @@ export function useMealActions() {
 
   const apply = async (changes: Change[], failure: string): Promise<boolean> => {
     try {
-      await Promise.all(changes.map(({ path, stored }) => (stored ? store.merge(path, stored) : store.delete(path))));
+      await applyChanges(store, changes);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       return true;
     } catch (error) {

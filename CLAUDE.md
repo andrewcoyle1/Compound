@@ -16,6 +16,8 @@ app/                 # the Flutter app: lib/<feature>/{bloc,view}, packages/, io
 mobile/              # the React Native app that will replace app/: src/{app,design,features,sample}
 contracts/           # data shared by app/ and functions/: the Firestore contract, parity
                      #   fixtures and the bundled exercise catalogue (see contracts/README.md)
+maths/               # the calculations in TypeScript: used by mobile/, and generates
+                     #   functions/coach-maths.js
 functions/           # Firebase Cloud Functions (Node, Genkit/Vertex AI)
 hosting/             # Firebase Hosting public folder
 scripts/             # flutter-ui-check.py, arb-spanish.py (+ data/), coach-parity-expected.mjs,
@@ -81,12 +83,25 @@ app is what ships and gets fixes only.
 - **Firebase:** screens reach it only through `DocumentStore` (`src/data/`) and `Auth`
   (`src/features/auth/`). Without the gitignored `mobile/firebase/GoogleService-Info.plist` the app
   runs on samples. It refuses any project but `compound-development`.
+- **Maths:** imported as `@maths` from [`maths/`](#shared-maths-maths). Method notes and sources
+  are in `src/science/`; `MethodInfoButton` is the ⓘ.
 - **Strings:** `t('key')`. After changing the ARB files run `node scripts/mobile-strings.mjs`.
 - **Behavior:** the Flutter code is the reference. Rules are pure functions beside their feature,
   with tests; time is always passed in.
 - **Checks:** `npm run typecheck` and `npm test` in `mobile/`. `.github/workflows/mobile.yml` runs
   them on a PR that touches `mobile/`, builds for the simulator and attaches screenshots. It is
   not a required check yet.
+
+## Shared maths (`maths/`)
+
+The TypeScript copy of `compound_maths` and `training_rules`, with no dependencies
+(`docs/specs/react-native/shared-maths.md`). Time and time zones are always passed in.
+
+- `functions/coach-maths.js` is **generated** from `maths/src/coach.ts`. Never edit it: change the
+  TypeScript, then run `npm run build` in `maths/`. CI fails when it is out of date.
+- `npm test` there runs the `coach`, `nutrition` and `progression` parity fixtures and holds the
+  code to 100% of lines and functions.
+- Until Flutter is removed, a change to a calculation is made in both `maths/` and the Dart.
 
 ## Shared data (`contracts/`)
 
@@ -123,7 +138,8 @@ published source and says so. The research behind each choice, with the full ref
   wherever it is shown.
 
 The maths live in `app/packages/compound_maths` (energy, nutrition, volume) and
-`app/packages/training_rules` (progression, tracker); each README maps them to their specs:
+`app/packages/training_rules` (progression, tracker), whose READMEs map them to their specs, and
+in `maths/` for the React Native app and the functions:
 
 | Area | Method | Spec |
 |---|---|---|
@@ -224,7 +240,7 @@ nothing:
 The model reads data only through the ten tools in `functions/coach.js`, one allowed area each;
 there is no tool for Strava, progress photos or anything social, and tests enforce that. The
 app's expenditure engine, formula TDEE, weight trend, estimated 1RM and weekly muscle sets are
-copied in `functions/coach-maths.js`. `contracts/fixtures/coach-parity.json` is checked by both
+in `functions/coach-maths.js`, generated from `maths/`. `contracts/fixtures/coach-parity.json` is checked by both
 `coach-maths.test.js` and `compound_maths`' `test/parity_test.dart`, so changing either copy
 without the other fails a test. After changing the maths in both, rewrite its expected values with
 `node scripts/coach-parity-expected.mjs`. Run `node scripts/coach-eval.js` from `functions/`
@@ -274,7 +290,8 @@ The workflows run on pull requests only. `mobile.yml` is described under
   fails only if a job that ran failed or was cancelled; it is the check `main` requires. A new
   job must go in its `needs:` list and get the same `needs: changes` / `if:` pair as the others.
 - **`.github/workflows/ci.yml`** runs `Cloud Functions unit tests` (`npm ci && npm test` in
-  `functions/`, Node 22, Ubuntu) on every PR.
+  `functions/`, Node 22, Ubuntu) on every PR, and `Shared maths` (type-check, tests, and that the
+  functions' copy is up to date), which is not a required check yet.
 
 Every action in the workflows is pinned to a commit SHA, with its tag in a trailing comment, and
 the release pins `firebase-tools` to an exact version: the release runs them with prod

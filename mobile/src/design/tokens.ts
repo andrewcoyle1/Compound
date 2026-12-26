@@ -74,6 +74,7 @@ export const Type = {
   rowTitle: font({ textStyle: 'body' }),
   rowTitleStrong: font({ textStyle: 'body', weight: 'semibold' }),
   rowDetail: font({ textStyle: 'subheadline' }),
+  formula: font({ textStyle: 'subheadline', design: 'monospaced' }),
   rowDetailStrong: font({ textStyle: 'subheadline', weight: 'semibold' }),
   label: font({ textStyle: 'caption' }),
   labelStrong: font({ textStyle: 'caption', weight: 'semibold' }),

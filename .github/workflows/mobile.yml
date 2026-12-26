@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - "mobile/**"
+      - "maths/**"
       - "contracts/firestore/**"
       - "app/lib/l10n/arb/**"
       - "scripts/mobile-strings.mjs"

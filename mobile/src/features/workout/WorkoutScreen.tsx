@@ -58,6 +58,7 @@ import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 
 import { t } from '@/l10n';
+import { MethodInfoButton } from '@/science/MethodInfoButton';
 
 import { type Action, type Exercise, type Workout, correctionTarget, currentExercise, findSet, primarySlot, progress, rirChoices, rirText } from './model';
 import { SetKeypad } from './SetKeypad';
@@ -237,29 +238,33 @@ function ExerciseCard({ exercise, workout, dispatch, onLog }: CardProps) {
 /** Why today's numbers changed, until it is tapped away. */
 function ProgressionNote({ text, onDismiss }: { text: string; onDismiss: () => void }) {
   return (
-    <Button
-      onPress={onDismiss}
+    <VStack
+      spacing={Spacing.xs}
       modifiers={[
-        buttonStyle('plain'),
         listRowSeparator('hidden'),
-        accessibilityElement('ignore'),
-        accessibilityLabel(t('trackerProgressionNoteLabel', { text })),
-        accessibilityHint(t('trackerDismissesNote')),
-        accessibilityAddTraits(['isButton']),
+        padding({ all: Spacing.m }),
+        frame({ maxWidth: Infinity }),
+        background(Tinted.accent, shapes.roundedRectangle({ cornerRadius: Radius.m, roundedCornerStyle: 'continuous' })),
       ]}>
-      <VStack
-        spacing={Spacing.xs}
-        modifiers={[
-          padding({ all: Spacing.m }),
-          frame({ maxWidth: Infinity }),
-          background(Tinted.accent, shapes.roundedRectangle({ cornerRadius: Radius.m, roundedCornerStyle: 'continuous' })),
-          contentShape(shapes.rectangle()),
-        ]}>
+      <HStack spacing={Spacing.xs}>
         <Label title={t('workoutSettingsSmartProgression')} systemImage={Symbol.smartProgression} modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary)]} />
-        <Text modifiers={[Type.rowTitle, multilineTextAlignment('center'), fixedSize({ horizontal: false, vertical: true })]}>{text}</Text>
-        <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('trackerTapToDismiss')}</Text>
-      </VStack>
-    </Button>
+        <MethodInfoButton method="training.smartProgression" />
+      </HStack>
+      <Button
+        onPress={onDismiss}
+        modifiers={[
+          buttonStyle('plain'),
+          accessibilityElement('ignore'),
+          accessibilityLabel(t('trackerProgressionNoteLabel', { text })),
+          accessibilityHint(t('trackerDismissesNote')),
+          accessibilityAddTraits(['isButton']),
+        ]}>
+        <VStack spacing={Spacing.xs} modifiers={[frame({ maxWidth: Infinity }), contentShape(shapes.rectangle())]}>
+          <Text modifiers={[Type.rowTitle, multilineTextAlignment('center'), fixedSize({ horizontal: false, vertical: true })]}>{text}</Text>
+          <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('trackerTapToDismiss')}</Text>
+        </VStack>
+      </Button>
+    </VStack>
   );
 }
 

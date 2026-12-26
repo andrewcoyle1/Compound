@@ -26,9 +26,10 @@ import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { useWorkout } from '@/features/workout/WorkoutProvider';
 import { figures } from '@/features/workout/text';
-import { locale, t } from '@/l10n';
+import { formatNumber, locale, t } from '@/l10n';
 import { sampleDay } from '@/sample/day';
 import { pullDay } from '@/sample/workout';
+import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
 
 import { type ChecklistItem, type ChecklistKind, buildChecklist, socialPulse } from './checklist';
 
@@ -102,7 +103,18 @@ function DayChecklist({ items, onPress }: { items: ChecklistItem[]; onPress: (ki
           )}
         </HStack>
       }
-      footer={<Text>{t('todayCalorieBandFooter')}</Text>}>
+      footer={
+        <VStack alignment="leading" spacing={Spacing.xxs}>
+          <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
+            <Text>{t('todayCalorieBandFooter')}</Text>
+            <MethodInfoButton method="habits.adherenceBand" />
+          </HStack>
+          <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
+            <Text>{t('todayStepGoalFooter', { goal: formatNumber(sampleDay.steps.goal) })}</Text>
+            <MethodInfoButton method="habits.stepGoal" />
+          </HStack>
+        </VStack>
+      }>
       {items.map((item) => (
         <ListRowButton
           key={item.kind}
@@ -180,7 +192,7 @@ function WeeklyStreak() {
   const { streak } = sampleDay;
   const today = (new Date().getDay() + 6) % 7;
   return (
-    <Section title={t('streakTitle')}>
+    <Section header={<MethodInfoHeader title={t('streakTitle')} method="habits.weeklyGoal" />}>
       <VStack alignment="leading" spacing={Spacing.l}>
         <HStack spacing={Spacing.s}>
           <Glyph name={Symbol.streak} style={Colors.metric.workouts} />

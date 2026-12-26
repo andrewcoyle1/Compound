@@ -1,8 +1,9 @@
 # compound_maths
 
 Pure Dart port of the figures the Compound app computes for the user, from the Swift app (archived
-at the `swift-final` tag). `functions/coach-maths.js` is the server's copy, and both are checked
-against `contracts/fixtures/coach-parity.json`.
+at the `swift-final` tag). `maths/` at the repository root is the TypeScript copy, which
+`functions/coach-maths.js` is generated from. Both are checked against the parity fixtures in
+`contracts/fixtures/`.
 
 | Dart | Swift |
 |---|---|

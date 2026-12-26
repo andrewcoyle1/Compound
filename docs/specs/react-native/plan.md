@@ -18,7 +18,7 @@ black and white accent, and rounded system numbers. Judgement calls are in
       `compound-development`. None of this depends on the look, so it goes ahead alongside 1.1
       (owner, 26 Dec 2026).
 2. **Read-only screens.** Today, history, nutrition and progress, checked against Flutter on the
-   same account. Before this, the owner's answer on
+   same account. Their figures come from the
    [one TypeScript copy of the maths](shared-maths.md) shared with `functions/`.
 3. **First writes.** Workouts, food and weigh-ins, working offline. No collection is written until
    its model passes the contract tests.
@@ -35,4 +35,5 @@ black and white accent, and rounded system numbers. Judgement calls are in
 | iOS screens | SwiftUI through `@expo/ui`: real `List`, `Section`, toolbars, menus and glass |
 | Navigation | Expo Router with native tabs; the bars inside a screen are SwiftUI's |
 | Firebase | React Native Firebase, behind `DocumentStore` and `Auth` interfaces with in-memory versions |
+| Maths | `maths/` at the repository root, shared with `functions/` |
 | Tests | Jest for the rules; simulator screenshots on every pull request |

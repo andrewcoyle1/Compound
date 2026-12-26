@@ -19,11 +19,16 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | Firebase config | A build without `mobile/firebase/GoogleService-Info.plist` runs on samples and never starts Firebase | CI and the look trial need no config, and none can leak | — |
 | 26 Dec 2026 | Which project | The app stops at launch on any project but `compound-development` | Only debug App Check providers are wired up, and production is not to be touched | The production flavor is built, with App Attest and Play Integrity |
 | 26 Dec 2026 | iOS libraries | Pods link as dynamic frameworks | Firebase's iOS libraries come through Swift Package Manager, which needs it | — |
+| 26 Dec 2026 | Maths (owner) | One TypeScript copy in `maths/`, shared with the functions through a generated `functions/coach-maths.js` ([shared-maths.md](shared-maths.md)) | A third separate port would be one more to keep in step | Flutter is removed, and the Dart copy with it |
+| 26 Dec 2026 | Maths tooling | esbuild writes the functions' file, and the tests run the TypeScript directly in Node 22 | One small build dependency. Neither the app nor the functions ship it | — |
+| 26 Dec 2026 | Training rules | `maths/` also holds what `training_rules` needs from the training models: sets, sides, load kinds and rounding to equipment | The rules cannot be checked against `progression-parity.json` without them | — |
+| 26 Dec 2026 | Method notes | `mobile/src/science/` holds the 31 methods and 100 sources of `method_info.dart`. Tests check that each has its text in both languages. NICE's guideline is `nice2025`; Dart calls it `niddk2025`, which is another body | The project's rule that every figure cites its source | — |
+| 26 Dec 2026 | Three references | Corrected here and in Flutter. The two Ribeiro warm-up papers showed "title to confirm" to users, and Ebben 2011 named a conference beside the journal version's DOI. The other DOIs match Crossref on title, year and volume | Users read these | — |
 
 ## What the sample leaves out
 
-- **Today:** the check-in, protein, weekly review and Get Started cards, the ⓘ buttons, the step
-  goal menu, and what the rows other than Train open.
+- **Today:** the check-in, protein, weekly review and Get Started cards, the step goal
+  menu, and what the rows other than Train open.
 - **Active workout:** supersets, drop sets, set types, the other tracking modes, Auto targets,
   units, plates, notes, equipment, reordering, adding exercises, pausing, the notes sheet before
   finishing and the summary after it.

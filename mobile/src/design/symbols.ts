@@ -6,6 +6,7 @@ export const Symbol = {
   steps: 'figure.walk',
   streak: 'calendar.badge.checkmark',
   friends: 'person.2',
+  info: 'info.circle',
   coach: 'sparkles',
   profile: 'person.crop.circle',
   equipment: 'dumbbell',

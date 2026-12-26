@@ -45,6 +45,9 @@
   },
   "private": true,
   "jest": {
-    "preset": "jest-expo/ios"
+    "preset": "jest-expo/ios",
+    "modulePaths": [
+      "<rootDir>/node_modules"
+    ]
   }
 }

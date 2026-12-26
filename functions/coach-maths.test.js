@@ -1,4 +1,4 @@
-// The JS port against the fixture the Swift app recorded; compound_maths' parity test checks the Dart side.
+// The functions' copy (generated from maths/) against the fixture the Swift app recorded; compound_maths' parity test checks the Dart side.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

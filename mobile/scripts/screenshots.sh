@@ -11,16 +11,17 @@ out=${2:?usage: $0 <CompoundRN.app> <out-dir>}
 bundle=com.andrewcoyle.compound.rn.dev
 mkdir -p "$out"
 
-# The newest iOS installed, on a Pro iPhone.
+# A Pro iPhone on the newest iOS that has one. The iPhone Duo has two displays, and a newer iOS than
+# the others may offer nothing else.
 udid=$(xcrun simctl list devices available --json | python3 -c '
 import json, re, sys
 devices = json.load(sys.stdin)["devices"]
 version = lambda runtime: [int(part) for part in re.findall(r"\d+", runtime)]
-found = [(version(runtime), re.fullmatch(r"iPhone \d+ Pro", d["name"]) is not None, d["name"], d["udid"])
+found = [(re.fullmatch(r"iPhone \d+ Pro", d["name"]) is not None, "Duo" not in d["name"], version(runtime), d["name"], d["udid"])
          for runtime, group in devices.items() if "iOS" in runtime for d in group if d["name"].startswith("iPhone")]
 best = max(found)
-print(best[2], "on iOS", ".".join(map(str, best[0])), file=sys.stderr)
-print(best[3])')
+print(best[3], "on iOS", ".".join(map(str, best[2])), file=sys.stderr)
+print(best[4])')
 
 xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$app"

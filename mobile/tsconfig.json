@@ -4,7 +4,8 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "types": ["jest", "node"],
-    "paths": { "@/*": ["./src/*"], "@assets/*": ["./assets/*"] }
+    "allowImportingTsExtensions": true,
+    "paths": { "@maths": ["../maths/src/index.ts"], "@/*": ["./src/*"], "@assets/*": ["./assets/*"] }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }

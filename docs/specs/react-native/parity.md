@@ -87,6 +87,9 @@ Flutter app keeps its behavior.
 | Workout | Finishing a second workout offline could replace the first | Each is kept on the device until the server has it |
 | Workout | Swiping the notes away lost what was typed | The sheet stays until Save or Cancel |
 | Workout | Exercises were added one at a time | Several can be picked at once |
+| Workout editor | A workout could not be made without a gym, and a gym can't always be made from there | It is saved without one, and starting it uses the favorite gym |
+| Workout editor | A typed 0 stayed in the reps field though 1 was saved | The field shows what is saved when it is left |
+| Workout editor | Saving with a bad link said only that saving failed | It names the exercise and what the link needs |
 | Program | Skipping a day was not confirmed on the Training tab, though it was on Today | Both ask first |
 | Program | A skip did nothing when the macrocycle followed was on another mesocycle | The mesocycle gets a macrocycle of its own, and the skip counts |
 | Program | A second copy of a day got the same name as the first | Each copy has a name of its own |
@@ -113,9 +116,9 @@ Flutter app keeps its behavior.
 | Training | PrebuiltMesocycleDetail | done | `features/programs/PrebuiltMesocycleScreen.ios.tsx` |
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
 | Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, read only. Not yet: editing, deleting, sharing, Ask Coach, Strava, and other people's workouts |
-| Training | WeeklyTargets | todo |  |
-| Training | WorkoutTemplateDetail | partial | `features/library/WorkoutPlanScreen.ios.tsx`. Not yet: editing and sharing |
-| Training | Workouts | partial | `features/library/WorkoutsScreen.ios.tsx`. Not yet: creating a workout |
+| Training | WeeklyTargets | done | `features/workoutEditor/WeeksStep.ios.tsx` |
+| Training | WorkoutTemplateDetail | partial | `features/library/WorkoutPlanScreen.ios.tsx`. Not yet: sharing |
+| Training | Workouts | done | `features/library/WorkoutsScreen.ios.tsx` |
 | Nutrition | Nutrition | partial | `features/nutrition/NutritionScreen.ios.tsx`. Not yet: the coach |
 | Nutrition | MealHourHeader | done | in `NutritionScreen.ios.tsx` |
 | Nutrition | Foods | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
@@ -171,7 +174,7 @@ Flutter app keeps its behavior.
 | Training | WorkoutExerciseEquipmentSheet | todo |  |
 | Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
 | Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the gym, the stopwatch, reordering, exercise settings, the rest-over sound, Live Activity, and the exports to Health and Strava |
-| Training | ExercisesPicker | todo |  |
+| Training | ExercisesPicker | partial | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx`. Not yet: creating an exercise from it |
 | Nutrition | CheckIn | todo |  |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
 | Nutrition | AddMeal | partial | `features/nutrition/MealLoggerScreen.ios.tsx`. "Show all nutrients" lists the ones the day's overview does. Not yet: amino acids and the fats beyond those |
@@ -203,13 +206,13 @@ Flutter app keeps its behavior.
 | Training | MesocycleDesign | todo |  |
 | Training | MesocycleSettings | todo |  |
 | Training | NameMesocycle | todo |  |
-| Training | RenameWorkoutTemplateModel | todo |  |
+| Training | RenameWorkoutTemplateModel | done | the name step of `WorkoutEditorSheet.ios.tsx` |
 | Training | ImportProgram | todo |  |
-| Training | ChooseGymProfile | todo |  |
-| Training | DefineWorkout | todo |  |
-| Training | DefineWorkoutWrapper | todo |  |
-| Training | NameWorkout | todo |  |
-| Training | SetTarget | todo |  |
+| Training | ChooseGymProfile | partial | in `features/workoutEditor/WorkoutEditorSheet.ios.tsx`. Not yet: creating a gym |
+| Training | DefineWorkout | done | `features/workoutEditor/ExercisesStep.ios.tsx` |
+| Training | DefineWorkoutWrapper | done | `features/workoutEditor/WorkoutEditorSheet.ios.tsx` |
+| Training | NameWorkout | done | in `WorkoutEditorSheet.ios.tsx` |
+| Training | SetTarget | partial | `features/workoutEditor/TargetsStep.ios.tsx` and `SetPlanStep.ios.tsx`. Not yet: a logged workout's targets, from the tracker |
 | Nutrition | IngredientListBuilder | todo |  |
 | Nutrition | RecipeListBuilder | done | the library in `features/nutrition/AddItemSheet.ios.tsx` |
 | Nutrition | CreateFood | partial | `features/nutrition/CreateFoodSheet.ios.tsx`. Not yet: a photo, and scanning the barcode, which is typed |

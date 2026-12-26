@@ -13,7 +13,7 @@ const NavigationContext = createContext<Navigation>({ push: () => undefined, pop
 /** Pushes a screen onto the tab's own stack, or opens a sheet over it. */
 export const useNavigation = () => useContext(NavigationContext);
 
-type Path<T> = { path: string[]; mounted: string[]; setPath: (path: string[]) => void; push: (value: T) => void; pop: () => void };
+type Path<T> = { path: string[]; mounted: string[]; setPath: (path: string[]) => void; push: (...values: T[]) => void; pop: () => void };
 
 /** The screens pushed on a stack, each as JSON of what it is given. */
 export function usePath<T>(): Path<T> {
@@ -24,12 +24,13 @@ export function usePath<T>(): Path<T> {
   latest.current = path;
   const actions = useMemo(
     () => ({
-      push(pushed: T) {
-        const value = JSON.stringify(pushed);
-        if (latest.current.at(-1) === value) return;
-        setMounted([...new Set([...latest.current, value])]);
+      /** Several at once slide in as the last, over the others. */
+      push(...pushed: T[]) {
+        const values = pushed.map((value) => JSON.stringify(value));
+        if (latest.current.at(-1) === values.at(-1)) return;
+        setMounted([...new Set([...latest.current, ...values])]);
         // Its content goes first, so the screen slides in with its title.
-        requestAnimationFrame(() => setPath((current) => [...current, value]));
+        requestAnimationFrame(() => setPath((current) => [...current, ...values]));
       },
       pop: () => setPath((current) => current.slice(0, -1)),
     }),
@@ -73,7 +74,7 @@ export function NavigationTab({ children, render, renderSheet, opens, opensSheet
 
   const navigation = useMemo<Navigation>(
     () => ({
-      push,
+      push: (route) => push(route),
       pop,
       present(next) {
         setSheet(next);

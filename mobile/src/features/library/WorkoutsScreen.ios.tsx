@@ -11,26 +11,29 @@ import { Chevron, LoadingView } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Ink } from '@/design/tokens';
 import { mesocycleSymbol } from '@/features/programs/MesocycleHeader';
+import { WorkoutEditorSheet } from '@/features/workoutEditor/WorkoutEditorSheet';
 import { formatNumber, t } from '@/l10n';
 import type { WorkoutTemplate } from '@/models/training';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 
 import { prebuiltWorkouts } from './prebuilt';
 import { WorkoutPlanRow } from './WorkoutPlanRow';
 import { byName, findWorkouts, mesocycleDays } from './workouts';
 
 /** Every planned workout: the user's own, the days of their mesocycles, and the ones that come with the app. */
-export function WorkoutsScreen() {
+export function WorkoutsScreen({ isCreating: opensCreating = false }: { isCreating?: boolean }) {
+  const [isCreating, setIsCreating] = useState(opensCreating);
   return (
-    <Toolbar modifiers={[navigationTitle(t('trainingWorkoutsRow')), navigationBarTitleDisplayMode('inline')]}>
-      <Workouts />
-      <Toolbar.Content>
-        <ToolbarItem placement="topBarTrailing">
-          <Button label={t('editorNewWorkout')} systemImage={Symbol.add} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
-        </ToolbarItem>
-      </Toolbar.Content>
-    </Toolbar>
+    <WorkoutEditorSheet isPresented={isCreating} onClose={() => setIsCreating(false)}>
+      <Toolbar modifiers={[navigationTitle(t('trainingWorkoutsRow')), navigationBarTitleDisplayMode('inline')]}>
+        <Workouts />
+        <Toolbar.Content>
+          <ToolbarItem placement="topBarTrailing">
+            <Button label={t('editorNewWorkout')} systemImage={Symbol.add} onPress={() => setIsCreating(true)} modifiers={[labelStyle('iconOnly')]} />
+          </ToolbarItem>
+        </Toolbar.Content>
+      </Toolbar>
+    </WorkoutEditorSheet>
   );
 }
 

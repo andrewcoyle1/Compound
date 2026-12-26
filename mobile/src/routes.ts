@@ -11,9 +11,9 @@ export type Route =
   | { screen: 'weeklyReview'; week: string }
   | { screen: 'exercises' }
   | { screen: 'exerciseDetail'; exerciseId: string; opensOn?: ExerciseTab }
-  | { screen: 'workouts' }
-  /** A planned workout. `microcycle`, from 1, is the one it was opened from; `isPreview` is a day that can't be started there. */
-  | { screen: 'workoutPlan'; workoutId: string; mesocycleId?: string; microcycle?: number; isPreview?: boolean }
+  | { screen: 'workouts'; isCreating?: boolean }
+  /** A planned workout. `microcycle`, from 1, is the one it was opened from; `isPreview` is a day that can't be started there. `editing` opens the editor over it. */
+  | { screen: 'workoutPlan'; workoutId: string; mesocycleId?: string; microcycle?: number; isPreview?: boolean; editing?: { exerciseId?: string } }
   | { screen: 'mesocycles' }
   | { screen: 'prebuiltMesocycle'; mesocycleId: string }
   | { screen: 'macrocycles' }

@@ -58,30 +58,66 @@ type PickerProps = {
 
 /** The library, to add exercises to the workout or swap one. */
 export function ExercisePicker({ onPick, onClose, alternatives }: PickerProps) {
-  const [chosen, setChosen] = useState<Exercise[]>([]);
-  const isSwap = alternatives !== undefined;
-  const isChosen = ({ id }: Exercise) => chosen.some((one) => one.id === id);
-  const toggle = (exercise: Exercise) => setChosen((current) => (isChosen(exercise) ? current.filter(({ id }) => id !== exercise.id) : [...current, exercise]));
+  if (!alternatives) {
+    return (
+      <NavigationStack modifiers={[tint(Colors.accent)]}>
+        <ExerciseChoice title={t('trackerAddExercise')} onPick={onPick} onClose={onClose} />
+      </NavigationStack>
+    );
+  }
   return (
     <NavigationStack modifiers={[tint(Colors.accent)]}>
-      <Toolbar modifiers={[navigationTitle(t(isSwap ? 'swapExerciseTitle' : 'trackerAddExercise')), navigationBarTitleDisplayMode('inline')]}>
+      <Toolbar modifiers={[navigationTitle(t('swapExerciseTitle')), navigationBarTitleDisplayMode('inline')]}>
         <ExerciseList
-          onPress={(exercise) => (isSwap ? onPick([exercise]) : toggle(exercise))}
-          first={isSwap ? { title: t('swapPlannedAlternatives'), ids: alternatives } : undefined}
-          accessoryFor={(exercise) => (isSwap ? <Text>{''}</Text> : <Tick isOn={isChosen(exercise)} />)}
+          onPress={(exercise) => onPick([exercise])}
+          first={{ title: t('swapPlannedAlternatives'), ids: alternatives }}
+          accessoryFor={() => <Text>{''}</Text>}
         />
         <Toolbar.Content>
           <ToolbarItem placement="cancellationAction">
             <Button role="close" onPress={onClose} />
           </ToolbarItem>
-          {isSwap ? null : (
-            <ToolbarItem placement="confirmationAction">
-              <Button label={t('trackerAddExercise')} systemImage={Symbol.selected} onPress={() => onPick(chosen)} modifiers={[disabled(chosen.length === 0)]} />
-            </ToolbarItem>
-          )}
         </Toolbar.Content>
       </Toolbar>
     </NavigationStack>
+  );
+}
+
+type ExerciseChoiceProps = {
+  title: string;
+  onPick: (exercises: Exercise[]) => void;
+  /** Missing on a screen that has a Back button. */
+  onClose?: () => void;
+  /** Ones already there, which stay ticked. */
+  included?: readonly string[];
+};
+
+/** The library, ticking any number to add at once. */
+export function ExerciseChoice({ title, onPick, onClose, included = [] }: ExerciseChoiceProps) {
+  const [chosen, setChosen] = useState<Exercise[]>([]);
+  const isChosen = ({ id }: Exercise) => chosen.some((one) => one.id === id);
+  const toggle = (exercise: Exercise) => {
+    if (included.includes(exercise.id)) return;
+    setChosen((current) => (isChosen(exercise) ? current.filter(({ id }) => id !== exercise.id) : [...current, exercise]));
+  };
+  const add = () => {
+    onPick(chosen);
+    setChosen([]);
+  };
+  return (
+    <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
+      <ExerciseList onPress={toggle} accessoryFor={(exercise) => <Tick isOn={included.includes(exercise.id) || isChosen(exercise)} />} />
+      <Toolbar.Content>
+        {onClose ? (
+          <ToolbarItem placement="cancellationAction">
+            <Button role="close" onPress={onClose} />
+          </ToolbarItem>
+        ) : null}
+        <ToolbarItem placement="confirmationAction">
+          <Button label={title} systemImage={Symbol.selected} onPress={add} modifiers={[disabled(chosen.length === 0)]} />
+        </ToolbarItem>
+      </Toolbar.Content>
+    </Toolbar>
   );
 }
 

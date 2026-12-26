@@ -3,7 +3,7 @@ import {
   accessibilityElement, accessibilityLabel, background, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, listRowBackground, listRowInsets, monospacedDigit,
   navigationBarTitleDisplayMode, navigationTitle, padding, scrollIndicators, shapes,
 } from '@expo/ui/swift-ui/modifiers';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
@@ -18,6 +18,7 @@ import { Flow, FootButton } from '@/design/views';
 import { isDeload } from '@/features/programs/schedule';
 import { useProgramActions } from '@/features/programs/useProgramActions';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
+import { WorkoutEditorSheet } from '@/features/workoutEditor/WorkoutEditorSheet';
 import { formatNumber, t } from '@/l10n';
 import type { Exercise, SetTarget, WorkoutTemplate, WorkoutTemplateExercise } from '@/models/training';
 import { useNavigation } from '@/navigation';
@@ -32,42 +33,45 @@ import { alternativeNames, findPlan, muscleTags, planLink, plannedMuscles, plann
 type Props = Omit<Extract<Route, { screen: 'workoutPlan' }>, 'screen'>;
 
 /** A planned workout: the muscles it trains and what each exercise asks for. */
-export function WorkoutPlanScreen({ workoutId, mesocycleId, microcycle, isPreview = false }: Props) {
+export function WorkoutPlanScreen({ workoutId, mesocycleId, microcycle, isPreview = false, editing }: Props) {
   const { uid } = useUserData();
   const own = useLive(sources.workouts(uid));
   const cycles = useLive(sources.mesocycles(uid));
   const { startPlan, isUnderWay } = useStartWorkout();
+  const [isEditing, setIsEditing] = useState(editing !== undefined);
   const found = findPlan({ workouts: valueOf(own) ?? [], mesocycles: valueOf(cycles) ?? [] }, workoutId, mesocycleId);
   const plan = found && { ...found.plan, exercises: found.plan.exercises.map((exercise) => ({ ...exercise, setTargets: targetsIn(exercise, microcycle) })) };
   const day = mesocycleId && found?.mesocycle ? { mesocycleId, microcycle, isDeload: microcycle !== undefined && isDeload(microcycle, found.mesocycle) } : undefined;
   const status = statusOf(own, cycles);
   const canStart = plan !== undefined && !isPreview && plan.exercises.length > 0;
   return (
-    <Toolbar modifiers={[navigationTitle(plan?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
-      {plan ? (
-        <FootButton button={canStart ? <CallToActionButton label={t(isUnderWay(plan) ? 'trackerResume' : 'startWorkout')} onPress={() => startPlan(found.plan, day)} /> : undefined}>
-          <Plan plan={plan} microcycle={microcycle} isDeload={day?.isDeload ?? false} />
-        </FootButton>
-      ) : status === 'loading' ? (
-        <LoadingView />
-      ) : status === 'failed' ? (
-        <LoadFailure title={t('workoutsLoadFailure')} />
-      ) : (
-        <ContentUnavailableView title={t('workoutNotFound')} systemImage={Symbol.workout} />
-      )}
-      <Toolbar.Content>
-        {plan?.authorId === uid ? (
-          <ToolbarItem placement="topBarTrailing">
-            <Options plan={found!.plan} isDay={found?.mesocycle !== undefined} own={valueOf(own) ?? []} />
-          </ToolbarItem>
-        ) : null}
-      </Toolbar.Content>
-    </Toolbar>
+    <WorkoutEditorSheet isPresented={isEditing && found !== undefined} plan={found?.plan} opensOn={editing} onClose={() => setIsEditing(false)}>
+      <Toolbar modifiers={[navigationTitle(plan?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
+        {plan ? (
+          <FootButton button={canStart ? <CallToActionButton label={t(isUnderWay(plan) ? 'trackerResume' : 'startWorkout')} onPress={() => startPlan(found.plan, day)} /> : undefined}>
+            <Plan plan={plan} microcycle={microcycle} isDeload={day?.isDeload ?? false} />
+          </FootButton>
+        ) : status === 'loading' ? (
+          <LoadingView />
+        ) : status === 'failed' ? (
+          <LoadFailure title={t('workoutsLoadFailure')} />
+        ) : (
+          <ContentUnavailableView title={t('workoutNotFound')} systemImage={Symbol.workout} />
+        )}
+        <Toolbar.Content>
+          {plan?.authorId === uid ? (
+            <ToolbarItem placement="topBarTrailing">
+              <Options plan={found!.plan} isDay={found?.mesocycle !== undefined} own={valueOf(own) ?? []} onEdit={() => setIsEditing(true)} />
+            </ToolbarItem>
+          ) : null}
+        </Toolbar.Content>
+      </Toolbar>
+    </WorkoutEditorSheet>
   );
 }
 
 /** A day lives in its mesocycle: it is changed there, and kept apart only as a copy. */
-function Options({ plan, isDay, own }: { plan: WorkoutTemplate; isDay: boolean; own: readonly WorkoutTemplate[] }) {
+function Options({ plan, isDay, own, onEdit }: { plan: WorkoutTemplate; isDay: boolean; own: readonly WorkoutTemplate[]; onEdit: () => void }) {
   const { uid, store } = useUserData();
   const { pop } = useNavigation();
   const { saveCopy } = useProgramActions();
@@ -91,7 +95,7 @@ function Options({ plan, isDay, own }: { plan: WorkoutTemplate; isDay: boolean; 
         </>
       ) : (
         <>
-          <Button label={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={notBuilt} />
+          <Button label={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={onEdit} />
           <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
           <Divider />
           <Button label={t('editorDeleteWorkout')} systemImage={Symbol.delete} role="destructive" onPress={() => void remove()} />
@@ -133,7 +137,8 @@ function Plan({ plan, microcycle, isDeload: isLight }: { plan: WorkoutTemplate; 
   );
 }
 
-function TargetMuscles({ exercises }: { exercises: readonly WorkoutTemplateExercise[] }) {
+/** The sets planned for each muscle. */
+export function TargetMuscles({ exercises }: { exercises: readonly WorkoutTemplateExercise[] }) {
   const muscles = plannedMuscles(exercises);
   return (
     <Section header={<MethodInfoHeader title={t('exerciseTargetMusclesHeader')} method="volume.plannedSets" />}>

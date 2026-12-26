@@ -37,7 +37,7 @@ function render(route: Route): ReactNode {
     case 'exerciseDetail':
       return <ExerciseDetailScreen exerciseId={route.exerciseId} opensOn={route.opensOn} />;
     case 'workouts':
-      return <WorkoutsScreen />;
+      return <WorkoutsScreen isCreating={route.isCreating} />;
     case 'workoutPlan':
       return <WorkoutPlanScreen {...route} />;
     case 'mesocycles':

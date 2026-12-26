@@ -31,10 +31,15 @@ export const previousWorkoutReference = oneOf(['anyExercise', 'anyWorkout', 'wor
 export const initialLogFill = oneOf(['smartProgression', 'previousValues', 'empty']);
 export const progressionAdjustmentMode = oneOf(['weightFirst', 'repsFirst']);
 
+export type EquipmentKind = Value<typeof equipmentKind>;
+export type ExerciseType = Value<typeof exerciseType>;
+export type Laterality = Value<typeof laterality>;
+export type TrackableMetric = Value<typeof trackableExerciseMetric>;
 export type Muscle = Value<typeof muscle>;
 export type MuscleTargetType = Value<typeof muscleTargetType>;
 
 export const equipmentRef = model({ kind: equipmentKind, id: string });
+export type EquipmentRef = Value<typeof equipmentRef>;
 
 export const equipmentVariation = model({
   id: string,

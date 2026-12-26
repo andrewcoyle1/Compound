@@ -1,3 +1,4 @@
+import { gymProfile } from '@/models/gym';
 import {
   type MealLog, checkInRecord, dietPlan, foodLogSettings, healthKitMealId, loggingBreak, mealLog, nutritionDayAnnotation, nutritionStrategySettings,
 } from '@/models/nutrition';
@@ -15,6 +16,7 @@ export const paths = {
   meals: (uid: string) => `users/${uid}/meal_logs`,
   measurements: (uid: string) => `users/${uid}/body_measurements`,
   steps: (uid: string) => `users/${uid}/steps`,
+  gyms: (uid: string) => `users/${uid}/gym_profiles`,
   mesocycles: (uid: string) => `users/${uid}/mesocycles`,
   macrocycles: (uid: string) => `users/${uid}/macrocycles`,
   dayAnnotations: (uid: string) => `users/${uid}/nutrition_day_annotations`,
@@ -50,6 +52,7 @@ export const sources = {
   /** Oldest first, without deleted ones. */
   measurements: (uid: string) => querySource(mine(paths.measurements(uid), uid), bodyMeasurement, liveOldestFirst),
   steps: (uid: string) => querySource(mine(paths.steps(uid), uid), steps, liveOldestFirst),
+  gyms: (uid: string) => querySource({ collection: paths.gyms(uid) }, gymProfile, (gyms) => gyms.filter(({ deletedAt }) => !deletedAt)),
   mesocycles: (uid: string) => querySource({ collection: paths.mesocycles(uid) }, mesocycle),
   macrocycles: (uid: string) => querySource({ collection: paths.macrocycles(uid) }, macrocycle),
   dayAnnotations: (uid: string) => querySource({ collection: paths.dayAnnotations(uid) }, nutritionDayAnnotation),

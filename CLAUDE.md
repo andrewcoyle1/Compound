@@ -80,6 +80,9 @@ app is what ships and gets fixes only.
   screens are real SwiftUI through `@expo/ui/swift-ui`. `mobile/ios` is generated and gitignored.
 - **Look:** the SwiftUI app's at tag `swift-final`, not `design-language.md`. Screens use the
   tokens and components in `mobile/src/design/` and no raw values.
+- **Platforms:** the SwiftUI look is iOS only; Android uses native Material 3 controls. Views are
+  `X.ios.tsx` and `X.android.tsx` (`@expo/ui/jetpack-compose`); hooks, rules and data are shared
+  files with no view code. `src/platforms.test.ts` checks it. Android's views are not written yet.
 - **Firebase:** screens reach it only through `DocumentStore` (`src/data/`) and `Auth`
   (`src/features/auth/`). Without the gitignored `mobile/firebase/GoogleService-Info.plist` the app
   runs on samples. It refuses any project but `compound-development`.

@@ -51,10 +51,14 @@ Each pull request also builds the app on GitHub and attaches screenshots of ever
 
 ## Layout
 
+A file ending in `.ios.tsx` is a SwiftUI view. Android gets its own `.android.tsx` with Material
+controls, over the same hooks and rules; those are not written yet, so the app builds for iOS only.
+
 ```
 src/app/        # routes only (Expo Router): the tabs and the workout
+src/screens.tsx # the screens a tab can push (`navigation.ios.tsx` is the stack)
 src/design/     # the SwiftUI app's tokens, symbols and shared components
-src/data/       # the document store: Firestore, or memory for tests and the sample
+src/data/       # the document store (Firestore, or memory for tests and the sample) and live reads
 src/models/     # every Firestore document's codec, checked against contracts/firestore
 src/l10n/       # the Flutter app's strings (generated) and this app's own
 src/science/    # how each figure is worked out, with its sources

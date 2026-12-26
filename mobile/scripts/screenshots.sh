@@ -1,13 +1,14 @@
 #!/bin/bash
-# Photographs the sample app's screens on an iOS simulator, in dark and light.
+# Photographs the sample app's screens on an iOS simulator, in dark or light.
 #
-#   scripts/screenshots.sh <path to CompoundRN.app> <out-dir>
+#   scripts/screenshots.sh <path to CompoundRN.app> <out-dir> <dark|light>
 #
 # Each scenario is a state the app can be launched in (src/sample/scenario.ts).
 set -euo pipefail
 
-app=${1:?usage: $0 <CompoundRN.app> <out-dir>}
-out=${2:?usage: $0 <CompoundRN.app> <out-dir>}
+app=${1:?usage: $0 <CompoundRN.app> <out-dir> <dark|light>}
+out=${2:?usage: $0 <CompoundRN.app> <out-dir> <dark|light>}
+appearance=${3:?usage: $0 <CompoundRN.app> <out-dir> <dark|light>}
 bundle=com.andrewcoyle.compound.rn.dev
 mkdir -p "$out"
 
@@ -27,20 +28,18 @@ xcrun simctl bootstatus "$udid" -b
 xcrun simctl install "$udid" "$app"
 xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged --batteryLevel 100
 
-for appearance in dark light; do
-  xcrun simctl ui "$udid" appearance "$appearance"
-  # The first launch after installing or a change of appearance is slow, and would be photographed blank.
-  xcrun simctl launch --terminate-running-process "$udid" "$bundle"
-  sleep 30
-  for scenario in today workout rest keypad minimized methodInfo signIn checkIn newAccount weeklyReview history workoutDetail correctWorkout startTime workoutLength training workouts workoutPlan customWorkout createWorkout editWorkout editTargets mesocycles createMesocycle editMesocycle prebuiltMesocycle macrocycles createMacrocycle editMacrocycle exercises exercise exerciseCharts exerciseRecords nutrition meal nutritionOverview foods food recipe progress nutritionAnalytics expenditure energyBalance weightTrend goalProgress weighInHabit muscle muscleBalance ratio profile settings units foodLogSettings expenditureSettings workoutSettings restTimer timerDuration logWeight logMeasurement timelineActions itemAmount createFood createRecipe logMeal addFood; do
-    xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
-    sleep 12
-    # A busy machine can still be starting the app. A picture this small is blank.
-    for _ in 1 2 3; do
-      xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance.png"
-      (($(stat -f %z "$out/$scenario-$appearance.png") > 90000)) && break
-      sleep 8
-    done
+xcrun simctl ui "$udid" appearance "$appearance"
+# The first launch after installing or a change of appearance is slow, and would be photographed blank.
+xcrun simctl launch --terminate-running-process "$udid" "$bundle"
+sleep 30
+for scenario in today workout rest keypad minimized methodInfo signIn checkIn newAccount weeklyReview history workoutDetail correctWorkout startTime workoutLength training workouts workoutPlan customWorkout createWorkout editWorkout editTargets mesocycles createMesocycle editMesocycle prebuiltMesocycle macrocycles createMacrocycle editMacrocycle exercises exercise exerciseCharts exerciseRecords nutrition meal nutritionOverview foods food recipe progress nutritionAnalytics expenditure energyBalance weightTrend goalProgress weighInHabit muscle muscleBalance ratio profile settings units foodLogSettings expenditureSettings workoutSettings restTimer timerDuration logWeight logMeasurement timelineActions itemAmount createFood createRecipe logMeal addFood; do
+  xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
+  sleep 12
+  # A busy machine can still be starting the app. A picture this small is blank.
+  for _ in 1 2 3; do
+    xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance.png"
+    (($(stat -f %z "$out/$scenario-$appearance.png") > 90000)) && break
+    sleep 8
   done
 done
 

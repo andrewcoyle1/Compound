@@ -7,7 +7,7 @@ import type { MealItem, RecipeIngredient } from '@/models/nutrition';
 import { type Macro, itemMacros } from './mealDay';
 
 export const macroName: Record<Macro, MessageKey> = {
-  calories: 'nutritionMacroCalories',
+  calories: 'nutritionOverviewCalories',
   fat: 'nutritionMacroFat',
   protein: 'nutritionMacroProtein',
   carbs: 'nutritionMacroCarbs',

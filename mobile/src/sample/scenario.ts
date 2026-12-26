@@ -12,13 +12,14 @@ const scenarios = [
   'today', 'workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'training',
   'exercises', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
+  'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
 const squat = 'system-barbell-squat';
 
 /** The tab a scenario opens on, when it isn't Today. */
-export const scenarioTab = (scenario: Scenario) => (scenario === 'training' || scenario === 'nutrition' ? scenario : undefined);
+export const scenarioTab = (scenario: Scenario) => (scenario === 'training' || scenario === 'nutrition' || scenario === 'progress' ? scenario : undefined);
 
 /** The screen a scenario opens on top of Today. */
 export function scenarioRoute(scenario: Scenario): Route | undefined {
@@ -47,6 +48,20 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'foodDetail', foodId: 'sample-food-rolled-oats' };
     case 'recipe':
       return { screen: 'recipeDetail', recipeId: 'sample-recipe-overnight-oats' };
+    case 'nutritionAnalytics':
+      return { screen: 'progressSection', section: 'nutrition' };
+    case 'expenditure':
+    case 'energyBalance':
+    case 'weightTrend':
+    case 'goalProgress':
+    case 'weighInHabit':
+      return { screen: 'metric', metric: { of: scenario } };
+    case 'muscle':
+      return { screen: 'metric', metric: { of: 'muscle', muscle: 'quads' } };
+    case 'ratio':
+      return { screen: 'metric', metric: { of: 'ratio', ratio: 'waistToHeight' } };
+    case 'muscleBalance':
+      return { screen: 'muscleBalance' };
     default:
       return undefined;
   }

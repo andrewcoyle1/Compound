@@ -78,3 +78,61 @@ const NativeFlow: ComponentType<{ spacing: number; children: ReactNode; modifier
 
 /** Its children in rows, wrapping like words. */
 export const Flow = NativeFlow;
+
+const NativeCardGrid: ComponentType<{ children: ReactNode; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'CardGridView');
+
+/** Cards two across, and more as the screen widens; one across at the largest text sizes. */
+export const CardGrid = NativeCardGrid;
+
+type RingProps = {
+  /** Where the filled part starts and ends, 0 to 1. */
+  from?: number;
+  to: number;
+  /** How much of a circle it is. Less than 1 leaves a gap at the foot, as on a gauge. */
+  sweep?: number;
+  color: ColorValue;
+  lineWidth?: number;
+  modifiers?: ViewModifier[];
+};
+
+/** A ring over its track. */
+export const Ring: ComponentType<RingProps> = requireNativeView('CompoundViews', 'RingView');
+
+export type TargetRow = {
+  symbol: string;
+  color: ColorValue;
+  /** Seven of each, from the week's first day. */
+  eaten: number[];
+  targets: number[];
+  /** Said by VoiceOver for each day. */
+  dayLabels: string[];
+  dayValues: string[];
+  /** The figures at the row's end, and what VoiceOver says for them. */
+  amount: string;
+  target: string;
+  summaryLabel: string;
+  summaryValue: string;
+};
+type TargetGridProps = { rows: TargetRow[]; /** Their letters. */ days: string[]; today: number; selectedDay?: number; onDayPress: (day: number) => void };
+
+const NativeTargetGrid: ComponentType<{
+  rows: TargetRow[];
+  days: string[];
+  today: number;
+  selectedDay?: number;
+  weekLabel: string;
+  showsDayHint: string;
+  showsWeekHint: string;
+  onDayPressed: (event: { nativeEvent: { day: number } }) => void;
+}> = requireNativeView('CompoundViews', 'TargetGridView');
+
+/** A week's eating against its targets, a column a day. */
+export const TargetGrid = ({ onDayPress, ...props }: TargetGridProps) => (
+  <NativeTargetGrid
+    {...props}
+    weekLabel={t('targetChartWeek')}
+    showsDayHint={t('targetChartShowsDay')}
+    showsWeekHint={t('targetChartShowsWeek')}
+    onDayPressed={({ nativeEvent }) => onDayPress(nativeEvent.day)}
+  />
+);

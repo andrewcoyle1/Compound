@@ -9,6 +9,10 @@ import { type ShapeStyle, font } from '@expo/ui/swift-ui/modifiers';
 export const Spacing = { xxs: 2, xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, /** The column of times beside a day's meals. */ gutter: 64 } as const;
 export const Radius = { s: 8, m: 12, l: 16, xl: 24 } as const;
 export const ControlSize = { icon: 24, small: 32, thumbnail: 40, row: 44, hero: 180 } as const;
+/** A card's chart, a carousel's, and a ring's stroke and widths. */
+export const ChartSize = { card: 36, trend: 72, wide: 150, stroke: 12, ring: 92, largeRing: 136, gauge: 170 } as const;
+/** The least a card on the Progress tab is tall, so a row of them lines up. */
+export const cardHeight = 120;
 /** Symbol sizes: a page's dot, beside body text, a row's leading glyph, a card's glyph, an empty state. */
 export const IconSize = { dot: 5, small: 17, medium: 24, large: 44, hero: 64 } as const;
 
@@ -48,6 +52,18 @@ export const Colors = {
     protein: 'rgb(230,102,77)',
     carbs: 'rgb(102,191,128)',
     fat: 'rgb(242,191,51)',
+    nutrition: PlatformColor('systemBrown'),
+    muscleGroups: PlatformColor('systemIndigo'),
+    expenditure: PlatformColor('systemPink'),
+    scaleWeight: PlatformColor('systemPurple'),
+    bodyFat: PlatformColor('systemTeal'),
+    measurements: PlatformColor('systemBrown'),
+    goalProgress: PlatformColor('label'),
+    steps: PlatformColor('systemMint'),
+    habits: 'rgb(204,77,191)',
+    vitamins: 'rgb(140,89,179)',
+    minerals: 'rgb(242,128,166)',
+    otherNutrients: 'rgb(140,199,242)',
   },
 } as const;
 
@@ -93,6 +109,7 @@ export const Type = {
   metricLarge: font({ textStyle: 'title', design: 'rounded', weight: 'semibold' }),
   metric: font({ textStyle: 'title3', design: 'rounded', weight: 'semibold' }),
   metricSmall: font({ textStyle: 'subheadline', design: 'rounded', weight: 'semibold' }),
+  pageTitle: font({ textStyle: 'title3', weight: 'semibold' }),
   sectionTitle: font({ textStyle: 'headline' }),
   rowTitle: font({ textStyle: 'body' }),
   rowTitleStrong: font({ textStyle: 'body', weight: 'semibold' }),

@@ -1,6 +1,10 @@
-import { t } from '@/l10n';
-import { NotBuiltScreen } from '@/design/NotBuiltScreen';
+import { ProgressScreen } from '@/features/progress/ProgressScreen';
+import { Tab } from '@/screens';
 
 export default function Progress() {
-  return <NotBuiltScreen title={t('tabProgress')} systemImage="chart.line.uptrend.xyaxis" />;
+  return (
+    <Tab>
+      <ProgressScreen />
+    </Tab>
+  );
 }

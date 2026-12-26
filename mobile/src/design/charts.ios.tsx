@@ -18,7 +18,7 @@ export type Series = {
 };
 type ChartProps = {
   title: string;
-  kind?: 'line' | 'bar' | 'stackedBar' | 'combo';
+  kind?: 'line' | 'bar' | 'stackedBar' | 'combo' | 'contribution';
   series: readonly Series[];
   /** Readings are a day's total, added up and summed up as a daily average, not averaged. */
   isTotal?: boolean;
@@ -61,3 +61,19 @@ export const ChartThumbnail = ({ kind = 'line', series, label, value, ...rest }:
     modifiers={[accessibilityElement('ignore'), accessibilityLabel(label), accessibilityValue(value)]}
   />
 );
+
+type LabelledProps = { height?: number; color: ColorValue; label: string; value: string };
+const spoken = (label: string, value: string) => [accessibilityElement('ignore'), accessibilityLabel(label), accessibilityValue(value)];
+
+const NativeProgress: ComponentType<{ value: number; target?: number; maximum: number; color: ColorValue; height?: number; modifiers?: ViewModifier[] }> =
+  requireNativeView('CompoundCharts', 'ProgressThumbnailView');
+
+/** One value on its way to a target. */
+export const ProgressThumbnail = ({ amount, label, value, ...rest }: LabelledProps & { amount: number; target?: number; maximum: number }) => (
+  <NativeProgress {...rest} value={amount} modifiers={spoken(label, value)} />
+);
+
+const NativeHabit: ComponentType<{ days: readonly boolean[]; color: ColorValue; height?: number; modifiers?: ViewModifier[] }> = requireNativeView('CompoundCharts', 'HabitThumbnailView');
+
+/** The last thirty days, oldest first: a square for each, filled when it was done. */
+export const HabitThumbnail = ({ label, value, ...rest }: LabelledProps & { days: readonly boolean[] }) => <NativeHabit {...rest} modifiers={spoken(label, value)} />;

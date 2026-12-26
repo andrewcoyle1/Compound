@@ -100,5 +100,8 @@ export const Symbol = {
   support: 'chair',
   rangeOfMotion: 'arrow.up.and.down',
   stability: 'camera.metering.center.weighted.average',
+  increase: 'arrow.up',
+  reduce: 'arrow.down',
+  steady: 'equal',
   weeklyReview: 'chart.bar.doc.horizontal',
 } as const;

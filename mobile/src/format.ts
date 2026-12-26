@@ -59,7 +59,7 @@ export const date = (at: Date) => at.toLocaleDateString(locale, { dateStyle: 'me
 export const dayMonth = (date: Date) => date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 
 /** "12%" */
-export const percent = (fraction: number) => `${formatNumber(Math.round(fraction * 100))}%`;
+export const percent = (fraction: number, digits = 0) => `${formatNumber(fraction * 100, digits)}%`;
 
 /** "6:05 PM", or "18:05" on a 24-hour clock. */
 export const time = (at: Date) => at.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });

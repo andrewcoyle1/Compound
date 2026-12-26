@@ -8,5 +8,7 @@ public class CompoundChartsModule: Module {
     ExpoUIView(SeriesChartView.self)
     ExpoUIView(ChartScreenView.self)
     ExpoUIView(ThumbnailView.self)
+    ExpoUIView(ProgressThumbnailView.self)
+    ExpoUIView(HabitThumbnailView.self)
   }
 }

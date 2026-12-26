@@ -9,6 +9,9 @@ import { FoodsScreen, RecipesScreen } from '@/features/nutrition/FoodLibraryScre
 import { MealDetailScreen } from '@/features/nutrition/MealDetailScreen';
 import { NutritionOverviewScreen } from '@/features/nutrition/NutritionOverviewScreen';
 import { RecipeDetailScreen } from '@/features/nutrition/RecipeDetailScreen';
+import { MetricDataScreen, MetricScreen } from '@/features/progress/MetricScreen';
+import { MuscleBalanceScreen } from '@/features/progress/MuscleBalanceScreen';
+import { ProgressSectionScreen } from '@/features/progress/ProgressSectionScreen';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
 import { NavigationTab } from './navigation';
@@ -35,6 +38,14 @@ function render(route: Route): ReactNode {
       return <RecipesScreen />;
     case 'recipeDetail':
       return <RecipeDetailScreen recipeId={route.recipeId} />;
+    case 'progressSection':
+      return <ProgressSectionScreen section={route.section} />;
+    case 'metric':
+      return <MetricScreen metric={route.metric} />;
+    case 'metricData':
+      return <MetricDataScreen metric={route.metric} />;
+    case 'muscleBalance':
+      return <MuscleBalanceScreen />;
     case 'workoutHistory':
       return <WorkoutHistoryScreen />;
     case 'workoutDetail':

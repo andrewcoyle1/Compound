@@ -37,5 +37,9 @@
   "unitMilliliters": "{value} ml",
   "unitPieces": "{value} {count, plural, =1{unit} other{units}}",
   "foodsLoadFailure": "Your foods couldn't be loaded.",
-  "recipesLoadFailure": "Your recipes couldn't be loaded."
+  "recipesLoadFailure": "Your recipes couldn't be loaded.",
+  "progressWorkoutsUnit": "workouts",
+  "progressWeighInsUnit": "weigh-ins",
+  "progressDaysUnit": "days",
+  "progressLogMenu": "Log"
 }

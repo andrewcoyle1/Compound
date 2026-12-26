@@ -37,5 +37,9 @@
   "unitMilliliters": "{value} ml",
   "unitPieces": "{value} {count, plural, =1{unidad} other{unidades}}",
   "foodsLoadFailure": "No se han podido cargar tus alimentos.",
-  "recipesLoadFailure": "No se han podido cargar tus recetas."
+  "recipesLoadFailure": "No se han podido cargar tus recetas.",
+  "progressWorkoutsUnit": "entrenamientos",
+  "progressWeighInsUnit": "pesajes",
+  "progressDaysUnit": "días",
+  "progressLogMenu": "Registrar"
 }

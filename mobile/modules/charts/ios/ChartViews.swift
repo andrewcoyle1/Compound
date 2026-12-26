@@ -19,6 +19,9 @@ struct SeriesChart: View {
         StackedBarChart(data: data, configuration: chart.configuration)
       case .combo:
         ComboChart(data: data, lineSeries: Set(chart.series.filter(\.isLine).map(\.name)), configuration: chart.configuration)
+      case .contribution:
+        ContributionChart(data: data, configuration: chart.configuration)
+          .padding(.vertical)
       }
     }
     .id(chart.identity)
@@ -121,5 +124,41 @@ struct ThumbnailView: ExpoSwiftUI.View {
     case .bars: .bars
     case .combo: .combo(lineSeries: Set(props.series.filter(\.isLine).map(\.name)))
     }
+  }
+}
+
+final class ProgressThumbnailProps: UIBaseViewProps {
+  @Field var value: Double = 0
+  @Field var target: Double?
+  @Field var maximum: Double = 1
+  @Field var color: Color = .accentColor
+  @Field var height: Double = 36
+}
+
+/// One value on its way to a target.
+struct ProgressThumbnailView: ExpoSwiftUI.View {
+  @ObservedObject var props: ProgressThumbnailProps
+
+  var body: some View {
+    ProgressThumbnail(value: props.value, target: props.target, maxValue: props.maximum, color: props.color, height: props.height)
+  }
+}
+
+final class HabitThumbnailProps: UIBaseViewProps {
+  /// Whether it was done, a day at a time, ending today.
+  @Field var days: [Bool] = []
+  @Field var color: Color = .accentColor
+}
+
+/// The last thirty days as squares.
+struct HabitThumbnailView: ExpoSwiftUI.View {
+  @ObservedObject var props: HabitThumbnailProps
+
+  var body: some View {
+    ContributionGridView(
+      grid: ContributionGrid(values: props.days.map { $0 ? 1 : 0 }, layout: .packed(rows: 3, columns: 10)),
+      color: props.color,
+      style: .card()
+    )
   }
 }

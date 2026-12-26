@@ -37,6 +37,8 @@ enum SeriesChartKind: String, Enumerable {
   case bar
   case stackedBar
   case combo
+  /// A square a day, a week to a column.
+  case contribution
 }
 
 struct ChartRecord: Record {

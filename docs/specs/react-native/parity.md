@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 1 done, 15 partial, 179 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 35 done, 35 partial, 125 to do, 3 dropped.
 
 ## Repairs
 
@@ -30,19 +30,43 @@ Flutter app keeps its behavior.
 | Workout detail | A set that was planned but never done looked like one that was | Only finished sets are listed, as the set count already did |
 | Workout detail | A bodyweight set read "0 kg × 12 reps", and a timed exercise "3 sets · 0 kg volume" | "12 reps" and "3 sets" |
 | Today | People the user had blocked took up places among the 30 followed live | They are left out first (`followedIds`) |
+| Exercise | A first-ever session was marked as a new record | A record needs something before it to beat |
+| Exercise | The history was a dead end | Each row opens its workout |
+| Exercise | The top set chart showed 0 kg for a session with no load | That session is left out |
+| Nutrition | Left open overnight, it stayed on the day before | It moves on with the clock, as Today does |
+| Nutrition | With the week strip hidden, the calendar button did nothing | It opens the month |
+| Nutrition | An hour's totals were cut down to whole numbers | They are rounded, so the hours add up to the day |
+| Nutrition | "units" and "serving" were always in English | They are translated |
+| Recipe | Its preparation times and steps were not shown | They are |
+| Food | Every nutrient was listed, recorded or not | Only those recorded, and always the macros. The brand is shown |
+| Nutrition overview | The switch for top contributors showed on a day with no food | It shows once there is food |
+| Progress | A day with nothing logged pulled the average macros down | Only logged days count |
+| Progress | The habits counted entries, so two weigh-ins in a day were two | They count days |
+| Progress | With no training, the muscle card named muscles anyway | It says there is nothing yet |
+| Progress | The exercise list held exercises with no estimate to show | Only those with one |
+| Progress | A finished logging break could still hold the expenditure still | Only an open break does (`isPaused`) |
+| Progress | Some calculated cards had no ⓘ | All of them have it |
+| Settings | Each change rewrote the whole document, undoing one just made on another device | Only the changed field is written (`settingsWrite`) |
+| Settings | If the settings could not be read, the defaults showed as if they were the user's, and the next change saved them | It says so, with a Try Again button |
+| Food log | The end hour could be set before the start hour, which emptied the timeline | Each offers only the hours that make sense |
+| Timer duration | A stored rest between the wheels' stops, such as 1:40, was cut to 1:30 on saving | The wheel shows the stored value too |
+| Timer duration | Finding an exercise to time meant scrolling through all of them | The list can be searched, and shows pictures |
+| Timer duration | Reset was offered with nothing to reset | It shows once a time has been changed |
+| Settings | Support gave an address to copy | It starts an email, and gives the address only where there is no mail app |
+| Profile | The streak was the one saved with the last workout, however long ago | It is worked out now, so a broken streak is gone |
 
 ## Step 2: read-only screens
 
 | Area | Screen | Status | React Native (`mobile/src/`) |
 |---|---|---|---|
-| TabBar | TabBar | partial | Five native tabs, each with its own stack; three still say they are not built |
+| TabBar | TabBar | partial | Five native tabs, each with its own stack; Community still says it is not built |
 | Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
-| Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.tsx`. Not yet: Share, Ask Coach and the Strava section |
-| Training | Training | partial | `features/programs/TrainingScreen.tsx`: the library, of which only the history opens |
-| Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.tsx`. Not yet: Skip, Repeat and Choose Mesocycle, which wait for programs; targets come from the plan, not the last workout |
-| Training | WorkoutStreak | partial | `features/today/StreakCard.tsx`, on Today |
-| Training | ExerciseModelDetail | todo |  |
-| Training | Exercises | todo |  |
+| Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.ios.tsx`. Not yet: Share, Ask Coach and the Strava section |
+| Training | Training | partial | `features/programs/TrainingScreen.ios.tsx`: the library, of which the exercises and the history open |
+| Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: Skip, Repeat and Choose Mesocycle, which wait for programs; targets come from the plan, not the last workout |
+| Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
+| Training | ExerciseModelDetail | partial | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records. Not yet: editing, and the exercise's own settings |
+| Training | Exercises | partial | `features/library/ExercisesScreen.ios.tsx`. Not yet: creating an exercise |
 | Training | ActiveMesocycle | todo |  |
 | Training | MesocycleIcon | todo |  |
 | Training | Macrocycles | todo |  |
@@ -51,57 +75,57 @@ Flutter app keeps its behavior.
 | Training | InactiveMesocycle | todo |  |
 | Training | MesocycleDisclosureGroup | todo |  |
 | Training | PrebuiltMesocycleDetail | todo |  |
-| Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.tsx` |
-| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.tsx`, read only. Not yet: editing, deleting, sharing, Ask Coach, Strava, and other people's workouts |
+| Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
+| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, read only. Not yet: editing, deleting, sharing, Ask Coach, Strava, and other people's workouts |
 | Training | WeeklyTargets | todo |  |
 | Training | WorkoutTemplateDetail | todo |  |
 | Training | Workouts | todo |  |
-| Nutrition | Nutrition | todo |  |
-| Nutrition | MealHourHeader | todo |  |
-| Nutrition | Foods | todo |  |
-| Nutrition | FoodDetail | todo |  |
-| Nutrition | MealDetail | todo |  |
-| Nutrition | FoodLibrary | todo |  |
-| Nutrition | NutritionOverview | todo |  |
-| Nutrition | Recipes | todo |  |
-| Nutrition | RecipeDetail | todo |  |
-| Analytics | Analytics | todo |  |
-| Analytics | BodyMetrics | todo |  |
-| Analytics | ScaleWeight | todo |  |
-| Analytics | ExerciseAnalytics | todo |  |
-| Analytics | ExerciseDetail | todo |  |
-| Analytics | FoodLoggingConsistency | todo |  |
-| Analytics | Habits | todo |  |
-| Analytics | InsightsAndAnalytics | todo |  |
-| Analytics | EnergyBalance | todo |  |
-| Analytics | ExpenditureDetail | todo |  |
-| Analytics | GoalProgress | todo |  |
-| Analytics | MuscleGroupDetail | todo |  |
-| Analytics | Steps | todo |  |
-| Analytics | WeightTrend | todo |  |
-| Analytics | Workout | todo |  |
-| Analytics | MuscleBalance | todo |  |
-| Analytics | MuscleGroups | todo |  |
-| Analytics | NutritionAnalytics | todo |  |
-| Analytics | NutritionMetricDetail | todo |  |
-| Analytics | NutritionTargetChart | todo |  |
-| Analytics | ProgressCarousel | todo |  |
-| Analytics | WeighInConsistency | todo |  |
-| Analytics | WorkoutConsistency | todo |  |
-| Profile | Settings | todo |  |
-| Profile | About | todo |  |
+| Nutrition | Nutrition | partial | `features/nutrition/NutritionScreen.ios.tsx`. Not yet: logging, editing, deleting, Timeline Actions, the coach |
+| Nutrition | MealHourHeader | partial | in `NutritionScreen.ios.tsx`; its button to log a meal waits for the first writes |
+| Nutrition | Foods | partial | `features/nutrition/FoodLibraryScreens.ios.tsx`. Not yet: creating a food |
+| Nutrition | FoodDetail | partial | `features/nutrition/FoodDetailScreen.ios.tsx`. Not yet: favorites, editing and deleting |
+| Nutrition | MealDetail | partial | `features/nutrition/MealDetailScreen.ios.tsx`. Not yet: editing, deleting and logging again |
+| Nutrition | FoodLibrary | partial | `features/nutrition/FoodLibraryScreens.ios.tsx` |
+| Nutrition | NutritionOverview | partial | `features/nutrition/NutritionOverviewScreen.ios.tsx`. Not yet: the check-in and target proposal cards |
+| Nutrition | Recipes | partial | `features/nutrition/FoodLibraryScreens.ios.tsx`. Not yet: creating a recipe |
+| Nutrition | RecipeDetail | partial | `features/nutrition/RecipeDetailScreen.ios.tsx`. Not yet: favorites, editing, deleting and starting it |
+| Analytics | Analytics | partial | `features/progress/ProgressScreen.ios.tsx`. Not yet: logging a weight or a measurement |
+| Analytics | BodyMetrics | partial | `features/progress/ProgressSectionScreen.ios.tsx`. Not yet: progress photos |
+| Analytics | ScaleWeight | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: logging and deleting an entry |
+| Analytics | ExerciseAnalytics | partial | `features/progress/ProgressSectionScreen.ios.tsx` |
+| Analytics | ExerciseDetail | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: an exercise's own weight unit |
+| Analytics | FoodLoggingConsistency | done | `features/progress/MetricScreen.ios.tsx` |
+| Analytics | Habits | done | `features/progress/ProgressSectionScreen.ios.tsx` |
+| Analytics | InsightsAndAnalytics | done | `features/progress/ProgressSectionScreen.ios.tsx` |
+| Analytics | EnergyBalance | done | `features/progress/MetricScreen.ios.tsx` |
+| Analytics | ExpenditureDetail | done | `features/progress/MetricScreen.ios.tsx` |
+| Analytics | GoalProgress | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: setting or changing the goal |
+| Analytics | MuscleGroupDetail | done | `features/progress/MetricScreen.ios.tsx` |
+| Analytics | Steps | done | `features/progress/MetricScreen.ios.tsx` |
+| Analytics | WeightTrend | done | `features/progress/MetricScreen.ios.tsx` |
+| Analytics | Workout | done | `features/progress/MetricScreen.ios.tsx` |
+| Analytics | MuscleBalance | done | `features/progress/MuscleBalanceScreen.ios.tsx` |
+| Analytics | MuscleGroups | done | `features/progress/ProgressSectionScreen.ios.tsx` |
+| Analytics | NutritionAnalytics | done | `features/progress/ProgressSectionScreen.ios.tsx` |
+| Analytics | NutritionMetricDetail | done | `features/progress/MetricScreen.ios.tsx` |
+| Analytics | NutritionTargetChart | done | `features/progress/ProgressCarousel.ios.tsx` |
+| Analytics | ProgressCarousel | done | `features/progress/ProgressCarousel.ios.tsx` |
+| Analytics | WeighInConsistency | done | `features/progress/MetricScreen.ios.tsx` |
+| Analytics | WorkoutConsistency | done | `features/progress/MetricScreen.ios.tsx` |
+| Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: the screens its other rows open, inviting, rating, and saving or deleting an account |
+| Profile | About | partial | `features/settings/InformationPages.ios.tsx`; its licenses are not listed yet |
 | Profile | Licences | todo |  |
-| Profile | Legal | todo |  |
-| Profile | MethodsAndSources | todo |  |
-| Components | CalendarHeader | todo |  |
-| Components | Calendar | todo |  |
+| Profile | Legal | done | `features/settings/InformationPages.ios.tsx` |
+| Profile | MethodsAndSources | done | `features/settings/InformationPages.ios.tsx` |
+| Components | CalendarHeader | done | as Calendar |
+| Components | Calendar | done | `CalendarStrip` in `design/views.ios.tsx`, the SwiftUI app's own |
 | Components | AuthorHeader | todo |  |
 
 ## Step 3: first writes
 
 | Area | Screen | Status | React Native (`mobile/src/`) |
 |---|---|---|---|
-| Training | TrainingAccessory | partial | `features/workout/WorkoutAccessory.tsx`, over the tab bar |
+| Training | TrainingAccessory | partial | `features/workout/WorkoutAccessory.ios.tsx`, over the tab bar |
 | Training | ExerciseTracker | partial | as WorkoutTracker |
 | Training | ExerciseSettings | todo |  |
 | Training | SetTrackerRow | partial | as WorkoutTracker |
@@ -168,17 +192,17 @@ Flutter app keeps its behavior.
 | Profile | EditProfile | todo |  |
 | Profile | DeleteAccount | todo |  |
 | Profile | EditUsername | todo |  |
-| Profile | CustomiseAnalytics | todo |  |
+| Profile | CustomiseAnalytics | done | `features/settings/GeneralPages.ios.tsx` |
 | Profile | Integrations | todo |  |
 | Profile | Siri | todo |  |
-| Profile | Units | todo |  |
-| Profile | ExpenditureSettings | todo |  |
-| Profile | FoodLogSettings | todo |  |
-| Profile | FavouriteMeasurements | todo |  |
-| Profile | LoggerBanner | todo |  |
-| Profile | LoggerFoodTiles | todo |  |
-| Profile | TimelineFoodTiles | todo |  |
-| Profile | StrategySettings | todo |  |
+| Profile | Units | done | `features/settings/GeneralPages.ios.tsx` |
+| Profile | ExpenditureSettings | done | `features/settings/NutritionPages.ios.tsx` |
+| Profile | FoodLogSettings | done | `features/settings/NutritionPages.ios.tsx` |
+| Profile | FavouriteMeasurements | done | `features/settings/NutritionPages.ios.tsx` |
+| Profile | LoggerBanner | done | `features/settings/NutritionPages.ios.tsx` |
+| Profile | LoggerFoodTiles | done | `features/settings/NutritionPages.ios.tsx` |
+| Profile | TimelineFoodTiles | done | `features/settings/NutritionPages.ios.tsx` |
+| Profile | StrategySettings | done | `features/settings/NutritionPages.ios.tsx` |
 | Profile | ExerciseAssessment | dropped | As in Flutter |
 | Profile | GymProfiles | todo |  |
 | Profile | GymProfile | todo |  |
@@ -199,14 +223,14 @@ Flutter app keeps its behavior.
 | Profile | EditStackMachine | todo |  |
 | Profile | AddWeightStack | todo |  |
 | Profile | EditWeightRange | todo |  |
-| Profile | WorkoutSettings | todo |  |
-| Profile | RestTimerSettings | todo |  |
-| Profile | TimerDuration | todo |  |
-| Profile | SmartProgressionSettings | todo |  |
+| Profile | WorkoutSettings | done | `features/settings/WorkoutPages.ios.tsx` |
+| Profile | RestTimerSettings | done | `features/settings/WorkoutPages.ios.tsx` |
+| Profile | TimerDuration | done | `features/settings/WorkoutPages.ios.tsx` |
+| Profile | SmartProgressionSettings | done | `features/settings/WorkoutPages.ios.tsx` |
 | Profile | Tutorials | dropped | As in Flutter |
 | AppView | App | partial | Sign-in and the profile gate (`features/auth/SessionProvider.tsx`) |
 | Onboarding | Welcome | todo |  |
-| Onboarding | Auth | partial | `features/auth/SignInScreen.tsx`: Apple and Google. Not tried against a real project |
+| Onboarding | Auth | partial | `features/auth/SignInScreen.ios.tsx`: Apple and Google. Not tried against a real project |
 | Onboarding | Subscription | todo |  |
 | Onboarding | NamePhoto | todo |  |
 | Onboarding | Gender | todo |  |
@@ -231,9 +255,9 @@ Flutter app keeps its behavior.
 | Paywalls | Paywall | todo |  |
 | Social | Social | todo |  |
 | Social | WeeklyGoal | todo |  |
-| Social | SocialProfile | todo |  |
+| Social | SocialProfile | partial | `features/social/ProfileScreen.ios.tsx`: the user's own. Not yet: other people's, the lists of followers, sharing, editing and the weekly goal |
 | Social | FollowersList | todo |  |
-| Social | WorkoutSessionRow | partial | `features/history/WorkoutSummary.tsx`. Not yet: the author, likes, comments and the menu |
+| Social | WorkoutSessionRow | partial | `features/history/WorkoutSummary.ios.tsx`. Not yet: the author, likes, comments and the menu |
 | Social | Comments | todo |  |
 | Sharing | ShareToFollower | todo |  |
 | Sharing | SharedItem | todo |  |
@@ -272,4 +296,4 @@ Flutter app keeps its behavior.
 | Spanish localisation, 100% | done | `l10n/`; a test compares the two languages |
 | iPad and wide layouts | todo |  |
 | Mac (Catalyst) | dropped | Dropped by the owner, 16 Oct 2026 |
-| Methods & Sources (citations) | partial | All 31 in `science/`; the Methods & Sources screen is not built |
+| Methods & Sources (citations) | done | `science/`, and the ⓘ beside every figure |

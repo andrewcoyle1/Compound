@@ -14,7 +14,7 @@ export type Route =
   | { screen: 'workouts'; isCreating?: boolean }
   /** A planned workout. `microcycle`, from 1, is the one it was opened from; `isPreview` is a day that can't be started there. `editing` opens the editor over it. */
   | { screen: 'workoutPlan'; workoutId: string; mesocycleId?: string; microcycle?: number; isPreview?: boolean; editing?: { exerciseId?: string } }
-  | { screen: 'mesocycles' }
+  | { screen: 'mesocycles'; isCreating?: boolean }
   | { screen: 'prebuiltMesocycle'; mesocycleId: string }
   | { screen: 'macrocycles' }
   | { screen: 'mealDetail'; mealId: string }

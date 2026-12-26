@@ -4,7 +4,6 @@ import type { ComponentProps } from 'react';
 
 import { EXPENDITURE, likelyRange } from '@maths';
 
-import { useUserData } from '@/data/LiveProvider';
 import { dayKeyOf, startOfDay } from '@/day';
 import { ListRowButton } from '@/design/components';
 import { CheckRow, PickerRow, ToggleRow } from '@/design/rows';

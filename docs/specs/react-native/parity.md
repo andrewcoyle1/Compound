@@ -89,7 +89,10 @@ Flutter app keeps its behavior.
 | Workout | Exercises were added one at a time | Several can be picked at once |
 | Workout editor | A workout could not be made without a gym, and a gym can't always be made from there | It is saved without one, and starting it uses the favorite gym |
 | Workout editor | A typed 0 stayed in the reps field though 1 was saved | The field shows what is saved when it is left |
-| Workout editor | Saving with a bad link said only that saving failed | It names the exercise and what the link needs |
+| Mesocycle editor | Removing a day threw its exercises away at once | It asks first when the day has any |
+| Mesocycle editor | A day the user named "Workout Push A" was renamed when the days changed | Only names the app made are |
+| Mesocycle editor | Workouts kept their letters when the days were put in another order | They are lettered again |
+| Mesocycle editor | Settings offered Activate for the mesocycle already followed | Activate is on the days, and only when it isn't followed |
 | Program | Skipping a day was not confirmed on the Training tab, though it was on Today | Both ask first |
 | Program | A skip did nothing when the macrocycle followed was on another mesocycle | The mesocycle gets a macrocycle of its own, and the skip counts |
 | Program | A second copy of a day got the same name as the first | Each copy has a name of its own |
@@ -106,13 +109,13 @@ Flutter app keeps its behavior.
 | Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
 | Training | ExerciseModelDetail | partial | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records. Not yet: editing, and the exercise's own settings |
 | Training | Exercises | partial | `features/library/ExercisesScreen.ios.tsx`. Not yet: creating an exercise |
-| Training | ActiveMesocycle | partial | `features/programs/ActiveMesocycle.ios.tsx`. Not yet: editing, and Ask Coach |
-| Training | MesocycleIcon | partial | `features/programs/MesocycleHeader.ios.tsx` shows the icon and color. Not yet: picking them |
+| Training | ActiveMesocycle | partial | `features/programs/ActiveMesocycle.ios.tsx`. Not yet: Ask Coach |
+| Training | MesocycleIcon | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | Macrocycles | partial | `features/programs/MacrocyclesScreen.ios.tsx`. Not yet: opening, creating and importing one |
 | Training | MacrocycleDetail | todo |  |
-| Training | MesocycleLibrary | partial | `features/programs/MesocyclesScreen.ios.tsx`. Not yet: creating, importing, editing and sharing |
-| Training | InactiveMesocycle | partial | in `MesocyclesScreen.ios.tsx`. Not yet: editing and sharing |
-| Training | MesocycleDisclosureGroup | partial | in `MesocyclesScreen.ios.tsx`; editing and sharing wait for the writes |
+| Training | MesocycleLibrary | partial | `features/programs/MesocyclesScreen.ios.tsx`. Not yet: importing and sharing |
+| Training | InactiveMesocycle | partial | in `MesocyclesScreen.ios.tsx`. Not yet: sharing |
+| Training | MesocycleDisclosureGroup | partial | in `MesocyclesScreen.ios.tsx`. Not yet: sharing |
 | Training | PrebuiltMesocycleDetail | done | `features/programs/PrebuiltMesocycleScreen.ios.tsx` |
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
 | Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, read only. Not yet: editing, deleting, sharing, Ask Coach, Strava, and other people's workouts |
@@ -199,14 +202,14 @@ Flutter app keeps its behavior.
 | Training | FinalExerciseDetails | todo |  |
 | Training | MuscleGroupPicker | todo |  |
 | Training | ExerciseListBuilder | todo |  |
-| Training | CreateMesocycle | todo |  |
-| Training | EditDayOrder | todo |  |
-| Training | EditDeload | todo |  |
-| Training | EditMesocycleColourIcon | todo |  |
-| Training | MesocycleDesign | todo |  |
-| Training | MesocycleSettings | todo |  |
-| Training | NameMesocycle | todo |  |
-| Training | RenameWorkoutTemplateModel | done | the name step of `WorkoutEditorSheet.ios.tsx` |
+| Training | CreateMesocycle | done | `features/programs/MesocycleEditorSheet.ios.tsx` |
+| Training | EditDayOrder | done | `features/programs/MesocycleSteps.ios.tsx` |
+| Training | EditDeload | done | `features/programs/MesocycleSteps.ios.tsx` |
+| Training | EditMesocycleColourIcon | done | `features/programs/MesocycleSteps.ios.tsx` |
+| Training | MesocycleDesign | partial | `features/programs/MesocycleEditorSheet.ios.tsx`. Not yet: sharing |
+| Training | MesocycleSettings | done | `features/programs/MesocycleSteps.ios.tsx` |
+| Training | NameMesocycle | done | `features/programs/MesocycleSteps.ios.tsx` |
+| Training | RenameWorkoutTemplateModel | done | the name step in `features/programs/MesocycleSteps.ios.tsx` |
 | Training | ImportProgram | todo |  |
 | Training | ChooseGymProfile | partial | in `features/workoutEditor/WorkoutEditorSheet.ios.tsx`. Not yet: creating a gym |
 | Training | DefineWorkout | done | `features/workoutEditor/ExercisesStep.ios.tsx` |

@@ -1,7 +1,7 @@
 import {
   Button, ContextMenu, HStack, Image, List, Menu, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack,
 } from '@expo/ui/swift-ui';
-import { accessibilityLabel, buttonStyle, foregroundStyle, labelStyle, navigationTitle, scrollIndicators, tag } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, foregroundStyle, labelStyle, navigationTitle, scrollIndicators, tag } from '@expo/ui/swift-ui/modifiers';
 import { router } from 'expo-router';
 import { Fragment } from 'react';
 
@@ -16,7 +16,6 @@ import { useLogMeal } from '@/features/nutrition/useLogMeal';
 import { grams } from '@/format';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { formatNumber, t } from '@/l10n';
-import type { WorkoutTemplate } from '@/models/training';
 import { useNavigation } from '@/navigation';
 import { notBuilt } from '@/notBuilt';
 import { launchScenario } from '@/sample/scenario';
@@ -247,7 +246,6 @@ function CheckInCard({ onSkip }: { onSkip: () => void }) {
 
 function ProteinGapCard({ gap }: { gap: number }) {
   const logMeal = useLogMeal();
-  const { startEmpty } = useStartWorkout();
   return (
     <Section>
       <HStack spacing={Spacing.m}>

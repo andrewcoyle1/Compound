@@ -4,7 +4,7 @@ import {
   lineLimit, listRowInsets, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, pickerStyle, scrollIndicators, scrollPosition,
   scrollTargetBehavior, scrollTargetLayout, tag, tint,
 } from '@expo/ui/swift-ui/modifiers';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 
 import { comparedAverages, macroProgress, planDayTarget } from '@maths';
 

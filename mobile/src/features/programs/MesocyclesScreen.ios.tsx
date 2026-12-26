@@ -3,6 +3,8 @@ import {
   buttonStyle, contentShape, foregroundStyle, labelStyle, navigationBarTitleDisplayMode, navigationTitle, scrollIndicators, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 
+import { useState } from 'react';
+
 import { useLive, useUserData } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
 import { sources } from '@/data/sources';
@@ -18,28 +20,32 @@ import type { Mesocycle } from '@/models/training';
 import { useNavigation } from '@/navigation';
 import { notBuilt } from '@/notBuilt';
 
+import { MesocycleEditorSheet, type OpenedMesocycle } from './MesocycleEditorSheet';
 import { MesocycleHeader } from './MesocycleHeader';
 import { isRest } from './schedule';
 import { useProgramActions } from './useProgramActions';
 
 /** The user's mesocycles, and the ones that come with the app. */
-export function MesocyclesScreen() {
+export function MesocyclesScreen({ isCreating = false }: { isCreating?: boolean }) {
+  const [opened, setOpened] = useState<OpenedMesocycle | undefined>(isCreating ? {} : undefined);
   return (
-    <Toolbar modifiers={[navigationTitle(t('programMesocyclesTitle')), navigationBarTitleDisplayMode('inline')]}>
-      <Mesocycles />
-      <Toolbar.Content>
-        <ToolbarItem placement="topBarTrailing">
-          <Menu label={t('programAddMesocycle')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
-            <Button label={t('programCreateMesocycle')} systemImage={Symbol.mesocycle} onPress={notBuilt} />
-            <Button label={t('programImportProgramEllipsis')} systemImage={Symbol.importFile} onPress={notBuilt} />
-          </Menu>
-        </ToolbarItem>
-      </Toolbar.Content>
-    </Toolbar>
+    <MesocycleEditorSheet opened={opened} onClose={() => setOpened(undefined)}>
+      <Toolbar modifiers={[navigationTitle(t('programMesocyclesTitle')), navigationBarTitleDisplayMode('inline')]}>
+        <Mesocycles onOpen={setOpened} />
+        <Toolbar.Content>
+          <ToolbarItem placement="topBarTrailing">
+            <Menu label={t('programAddMesocycle')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
+              <Button label={t('programCreateMesocycle')} systemImage={Symbol.mesocycle} onPress={() => setOpened({})} />
+              <Button label={t('programImportProgramEllipsis')} systemImage={Symbol.importFile} onPress={notBuilt} />
+            </Menu>
+          </ToolbarItem>
+        </Toolbar.Content>
+      </Toolbar>
+    </MesocycleEditorSheet>
   );
 }
 
-function Mesocycles() {
+function Mesocycles({ onOpen }: { onOpen: (opened: OpenedMesocycle) => void }) {
   const { uid, profile } = useUserData();
   const { push } = useNavigation();
   const live = useLive(sources.mesocycles(uid));
@@ -52,13 +58,13 @@ function Mesocycles() {
     <List modifiers={[scrollIndicators('hidden')]}>
       {active ? (
         <Section title={t('programActiveMesocycle')}>
-          <OwnMesocycle mesocycle={active} />
+          <OwnMesocycle mesocycle={active} onEdit={() => onOpen({ mesocycle: active })} />
         </Section>
       ) : null}
       {saved.length > 0 ? (
         <Section title={t('programSavedMesocycles')} footer={<Text>{t('programSavedMesocyclesFooter')}</Text>}>
           {saved.map((mesocycle) => (
-            <OwnMesocycle key={mesocycle.id} mesocycle={mesocycle} canDelete />
+            <OwnMesocycle key={mesocycle.id} mesocycle={mesocycle} onEdit={() => onOpen({ mesocycle })} canDelete />
           ))}
         </Section>
       ) : null}
@@ -69,7 +75,7 @@ function Mesocycles() {
             systemImage={Symbol.mesocycle}
             description={t('programNoMesocyclesMessage')}
             actions={
-              <Button onPress={notBuilt} modifiers={[buttonStyle('borderedProminent')]}>
+              <Button onPress={() => onOpen({})} modifiers={[buttonStyle('borderedProminent')]}>
                 <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{t('programCreateMesocycle')}</Text>
               </Button>
             }
@@ -92,7 +98,7 @@ function Mesocycles() {
 }
 
 /** One of the user's, opening on its days. */
-function OwnMesocycle({ mesocycle, canDelete = false }: { mesocycle: Mesocycle; canDelete?: boolean }) {
+function OwnMesocycle({ mesocycle, onEdit, canDelete = false }: { mesocycle: Mesocycle; onEdit: () => void; canDelete?: boolean }) {
   const { deleteMesocycle } = useProgramActions();
   const remove = <Button label={t('programDeleteMesocycle')} systemImage={Symbol.delete} role="destructive" onPress={() => void deleteMesocycle(mesocycle)} />;
   const header = (
@@ -101,7 +107,7 @@ function OwnMesocycle({ mesocycle, canDelete = false }: { mesocycle: Mesocycle; 
         <MesocycleHeader mesocycle={mesocycle} />
       </ContextMenu.Trigger>
       <ContextMenu.Items>
-        <Button label={t('programEditMesocycle')} systemImage={Symbol.edit} onPress={notBuilt} />
+        <Button label={t('programEditMesocycle')} systemImage={Symbol.edit} onPress={onEdit} />
         <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
         {canDelete ? remove : null}
       </ContextMenu.Items>

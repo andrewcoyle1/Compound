@@ -3,6 +3,7 @@ import type { Change } from '@/data/changes';
 import { paths } from '@/data/sources';
 import { removed } from '@/data/store';
 import { profilePath } from '@/features/auth/session';
+import { tidied } from '@/features/workoutEditor/editor';
 import { type Macrocycle, type Mesocycle, type WorkoutSession, type WorkoutTemplate, macrocycle, mesocycle, workoutSession, workoutTemplate } from '@/models/training';
 import { type User, user } from '@/models/user';
 
@@ -59,6 +60,26 @@ export function startingPrebuilt(prebuilt: Mesocycle, program: Program): Change[
   const { userId } = program.profile;
   const copy = copyOf(prebuilt, program);
   return [{ path: mesocyclePath(userId, copy.id), stored: mesocycle.encode(copy) }, ...ending(program), saved(macrocycleOf(copy, program)), follow(userId, copy.id)];
+}
+
+/** The mesocycle as it was laid out. Its days are replaced whole. */
+export const savingMesocycle = (laidOut: Mesocycle, { now }: Pick<Program, 'now'>): Change => ({
+  path: mesocyclePath(laidOut.authorId, laidOut.id),
+  stored: mesocycle.encode({
+    ...laidOut,
+    name: laidOut.name.trim(),
+    workoutTemplates: laidOut.workoutTemplates.map((day) => ({ ...day, exercises: day.exercises.map(tidied) })),
+    dateModified: now,
+  }),
+});
+
+/** Saves a mesocycle and follows it. The one already under way keeps its progress. */
+export function activating(laidOut: Mesocycle, program: Program): Change[] {
+  const { userId } = program.profile;
+  const running = runningMacrocycle(program.macrocycles);
+  const isUnderWay = running?.status === 'active' && currentMesocycleId(running) === laidOut.id;
+  const start = isUnderWay ? [] : [...ending(program), saved(macrocycleOf({ ...laidOut, name: laidOut.name.trim() }, program))];
+  return [savingMesocycle(laidOut, program), ...start, follow(userId, laidOut.id)];
 }
 
 /** Moves `running` on once its mesocycle has no workout left, and the profile with it. */

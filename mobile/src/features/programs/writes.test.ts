@@ -6,7 +6,7 @@ import { type Macrocycle, type Mesocycle, type WorkoutSession, type WorkoutTempl
 import type { User } from '@/models/user';
 
 import { type Slot, progress, runFor } from './schedule';
-import { type Program, deletingMesocycle, freeName, repeating, savingCopy, skipping, startingPrebuilt, tickingRest } from './writes';
+import { type Program, activating, deletingMesocycle, freeName, repeating, savingCopy, skipping, startingPrebuilt, tickingRest } from './writes';
 
 const uid = 'me';
 const now = new Date(2026, 11, 26, 19);
@@ -119,4 +119,25 @@ it('copies a day under a name no workout has', () => {
   expect(savingCopy(plan('push'), 'Push', { uid, now, newId: () => 'copy' })).toMatchObject([
     { path: 'users/me/workout_templates/copy', stored: { workout_id: 'copy', name: 'Push', author_id: uid, date_created: now } },
   ]);
+});
+
+describe('activating a mesocycle', () => {
+  const stored = async (over: Partial<Program>, laidOut = block) => {
+    const store = memoryStore();
+    await applyChanges(store, activating(laidOut, program(over)));
+    return store.documents;
+  };
+
+  test('saves it, ends the macrocycle followed and starts one of its own', async () => {
+    const documents = await stored({}, { ...block, id: 'other', name: ' Other ' });
+    expect(mesocycleModel.decode(documents.get('users/me/mesocycles/other')!)).toMatchObject({ name: 'Other', dateModified: now });
+    expect(macrocycleModel.decode(documents.get('users/me/macrocycles/macro')!).status).toBe('ended');
+    expect(macrocycleModel.decode(documents.get('users/me/macrocycles/new-1')!)).toMatchObject({ name: 'Other', mesocycleIds: ['other'], status: 'active', mesocycleStartedAt: now });
+    expect([...documents.values()]).toContainEqual({ submitted_active_mesocycle_id: 'other' });
+  });
+
+  test('keeps the progress of the one under way', async () => {
+    const documents = await stored({});
+    expect([...documents.keys()].some((path) => path.includes('macrocycles'))).toBe(false);
+  });
 });

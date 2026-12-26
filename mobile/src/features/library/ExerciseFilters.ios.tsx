@@ -1,13 +1,13 @@
 import { Button, HStack, Image, Menu, Picker, ScrollView, Text, Toggle } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityLabel, accessibilityValue, background, buttonStyle, clipShape, foregroundStyle, frame, glassEffect,
-  lineLimit, listRowBackground, listRowInsets, listRowSeparator, menuActionDismissBehavior, padding, pickerStyle, shapes, tag,
+  accessibilityLabel, accessibilityValue, buttonStyle, frame, glassEffect,
+  listRowBackground, listRowInsets, listRowSeparator, menuActionDismissBehavior, padding, pickerStyle, tag,
 } from '@expo/ui/swift-ui/modifiers';
 
 import { BarChip, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors, ControlSize, Ink, Spacing, Tinted, Type } from '@/design/tokens';
-import { formatNumber, t } from '@/l10n';
+import { Colors, ControlSize, Spacing } from '@/design/tokens';
+import { t } from '@/l10n';
 import type { GymProfile } from '@/models/gym';
 import type { EquipmentKind, ExerciseType, Laterality } from '@/models/training';
 

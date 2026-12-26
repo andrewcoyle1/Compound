@@ -1,4 +1,4 @@
-import { Button, ContextMenu, DisclosureGroup, HStack, Image, Label, Menu, Picker, Section, Spacer, SwipeActions, Text } from '@expo/ui/swift-ui';
+import { Button, ContextMenu, DisclosureGroup, HStack, Image, Menu, Picker, Section, Spacer, SwipeActions, Text } from '@expo/ui/swift-ui';
 import {
   accessibilityElement, accessibilityHidden, accessibilityHint, accessibilityLabel, accessibilityValue, buttonStyle, contentShape, fixedSize, foregroundStyle, lineLimit,
   monospacedDigit, shapes, tag,
@@ -19,10 +19,10 @@ import { type Microcycle, type MicrocycleDay, microcycle } from './microcycle';
 import { runFor, slotId } from './schedule';
 import { useProgramActions } from './useProgramActions';
 
-type Props = { mesocycle: Mesocycle; macrocycle?: Macrocycle; sessions: readonly WorkoutSession[]; now: Date };
+type Props = { mesocycle: Mesocycle; macrocycle?: Macrocycle; sessions: readonly WorkoutSession[]; now: Date; onEdit: () => void };
 
 /** The mesocycle being followed, a microcycle at a time: each day opens, and any microcycle can be looked at. */
-export function ActiveMesocycle({ mesocycle, macrocycle, sessions, now }: Props) {
+export function ActiveMesocycle({ mesocycle, macrocycle, sessions, now, onEdit }: Props) {
   const [viewed, setViewed] = useState<number>();
   const [isExpanded, setIsExpanded] = useState(true);
   const { deleteMesocycle } = useProgramActions();
@@ -56,7 +56,7 @@ export function ActiveMesocycle({ mesocycle, macrocycle, sessions, now }: Props)
               <MesocycleHeader mesocycle={mesocycle} isDeload={shown.isDeload} phase={shown.phase} />
             </ContextMenu.Trigger>
             <ContextMenu.Items>
-              <Button label={t('programInfo')} systemImage={Symbol.info} onPress={notBuilt} />
+              <Button label={t('programInfo')} systemImage={Symbol.info} onPress={onEdit} />
               <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} />
               <Button label={t('programDeleteMesocycle')} systemImage={Symbol.delete} role="destructive" onPress={() => void deleteMesocycle(mesocycle)} />
             </ContextMenu.Items>

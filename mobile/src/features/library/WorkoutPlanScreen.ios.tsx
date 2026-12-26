@@ -1,6 +1,6 @@
-import { Button, ContentUnavailableView, Divider, HStack, Label, Link, List, Menu, ScrollView, Section, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
+import { Button, ContentUnavailableView, Divider, HStack, Label, Link, List, Menu, Section, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityLabel, background, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, listRowBackground, listRowInsets, monospacedDigit,
+  accessibilityElement, accessibilityLabel, background, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, monospacedDigit,
   navigationBarTitleDisplayMode, navigationTitle, padding, scrollIndicators, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import { useMemo, useState } from 'react';
@@ -11,11 +11,12 @@ import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
 import { paths, sources } from '@/data/sources';
 import { reportError } from '@/data/store';
-import { CallToActionButton, Chip, ExerciseDisc, ListRow, LoadingView, bareRow } from '@/design/components';
+import { CallToActionButton, Chip, ExerciseDisc, LoadingView, bareRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
+import { Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { Flow, FootButton } from '@/design/views';
 import { isDeload } from '@/features/programs/schedule';
+import { MesocycleEditorSheet } from '@/features/programs/MesocycleEditorSheet';
 import { useProgramActions } from '@/features/programs/useProgramActions';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { WorkoutEditorSheet } from '@/features/workoutEditor/WorkoutEditorSheet';
@@ -24,11 +25,12 @@ import type { Exercise, SetTarget, WorkoutTemplate, WorkoutTemplateExercise } fr
 import { useNavigation } from '@/navigation';
 import { notBuilt } from '@/notBuilt';
 import type { Route } from '@/routes';
-import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
+import { MethodInfoButton } from '@/science/MethodInfoButton';
 
 import { exerciseLibrary } from './exercises';
+import { TargetMuscles } from './TargetMuscles';
 import { MuscleChips } from './WorkoutPlanRow';
-import { alternativeNames, findPlan, muscleTags, planLink, plannedMuscles, plannedSetsText, repsText, setupText, supersetLetters, targetsIn, targetsText } from './workouts';
+import { alternativeNames, findPlan, muscleTags, planLink, repsText, setupText, supersetLetters, targetsIn, targetsText } from './workouts';
 
 type Props = Omit<Extract<Route, { screen: 'workoutPlan' }>, 'screen'>;
 
@@ -45,28 +47,32 @@ export function WorkoutPlanScreen({ workoutId, mesocycleId, microcycle, isPrevie
   const status = statusOf(own, cycles);
   const canStart = plan !== undefined && !isPreview && plan.exercises.length > 0;
   return (
-    <WorkoutEditorSheet isPresented={isEditing && found !== undefined} plan={found?.plan} opensOn={editing} onClose={() => setIsEditing(false)}>
-      <Toolbar modifiers={[navigationTitle(plan?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
-        {plan ? (
-          <FootButton button={canStart ? <CallToActionButton label={t(isUnderWay(plan) ? 'trackerResume' : 'startWorkout')} onPress={() => startPlan(found.plan, day)} /> : undefined}>
-            <Plan plan={plan} microcycle={microcycle} isDeload={day?.isDeload ?? false} />
-          </FootButton>
-        ) : status === 'loading' ? (
-          <LoadingView />
-        ) : status === 'failed' ? (
-          <LoadFailure title={t('workoutsLoadFailure')} />
-        ) : (
-          <ContentUnavailableView title={t('workoutNotFound')} systemImage={Symbol.workout} />
-        )}
-        <Toolbar.Content>
-          {plan?.authorId === uid ? (
-            <ToolbarItem placement="topBarTrailing">
-              <Options plan={found!.plan} isDay={found?.mesocycle !== undefined} own={valueOf(own) ?? []} onEdit={() => setIsEditing(true)} />
-            </ToolbarItem>
-          ) : null}
-        </Toolbar.Content>
-      </Toolbar>
-    </WorkoutEditorSheet>
+    <MesocycleEditorSheet
+      opened={isEditing && found?.mesocycle ? { mesocycle: found.mesocycle, dayId: workoutId } : undefined}
+      onClose={() => setIsEditing(false)}>
+      <WorkoutEditorSheet isPresented={isEditing && found !== undefined && !found.mesocycle} plan={found?.plan} opensOn={editing} onClose={() => setIsEditing(false)}>
+        <Toolbar modifiers={[navigationTitle(plan?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
+          {plan ? (
+            <FootButton button={canStart ? <CallToActionButton label={t(isUnderWay(plan) ? 'trackerResume' : 'startWorkout')} onPress={() => startPlan(found.plan, day)} /> : undefined}>
+              <Plan plan={plan} microcycle={microcycle} isDeload={day?.isDeload ?? false} />
+            </FootButton>
+          ) : status === 'loading' ? (
+            <LoadingView />
+          ) : status === 'failed' ? (
+            <LoadFailure title={t('workoutsLoadFailure')} />
+          ) : (
+            <ContentUnavailableView title={t('workoutNotFound')} systemImage={Symbol.workout} />
+          )}
+          <Toolbar.Content>
+            {plan?.authorId === uid ? (
+              <ToolbarItem placement="topBarTrailing">
+                <Options plan={found!.plan} isDay={found?.mesocycle !== undefined} own={valueOf(own) ?? []} onEdit={() => setIsEditing(true)} />
+              </ToolbarItem>
+            ) : null}
+          </Toolbar.Content>
+        </Toolbar>
+      </WorkoutEditorSheet>
+    </MesocycleEditorSheet>
   );
 }
 
@@ -89,7 +95,7 @@ function Options({ plan, isDay, own, onEdit }: { plan: WorkoutTemplate; isDay: b
     <Menu label={t('editorWorkoutOptions')} systemImage={Symbol.more} modifiers={[labelStyle('iconOnly')]}>
       {isDay ? (
         <>
-          <Button label={t('programEditMesocycle')} systemImage={Symbol.edit} onPress={notBuilt} />
+          <Button label={t('programEditMesocycle')} systemImage={Symbol.edit} onPress={onEdit} />
           <Button label={t('programSaveCopy')} systemImage={Symbol.add} onPress={() => void saveCopy(plan, own)} />
           <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
         </>
@@ -134,38 +140,6 @@ function Plan({ plan, microcycle, isDeload: isLight }: { plan: WorkoutTemplate; 
         ))}
       </Section>
     </List>
-  );
-}
-
-/** The sets planned for each muscle. */
-export function TargetMuscles({ exercises }: { exercises: readonly WorkoutTemplateExercise[] }) {
-  const muscles = plannedMuscles(exercises);
-  return (
-    <Section header={<MethodInfoHeader title={t('exerciseTargetMusclesHeader')} method="volume.plannedSets" />}>
-      {muscles.length === 0 ? (
-        <ListRow title={t('workoutNoTargetMuscles')} systemImage={Symbol.muscleGroup} />
-      ) : (
-        <ScrollView axes="horizontal" showsIndicators={false} modifiers={bareRow}>
-          <HStack spacing={Spacing.s}>
-            {muscles.map(({ muscle, name, sets, exercises: count }) => (
-              <VStack
-                key={muscle}
-                alignment="leading"
-                spacing={Spacing.xxs}
-                modifiers={[
-                  padding({ all: Spacing.m }),
-                  background(Colors.surface, shapes.roundedRectangle({ cornerRadius: Radius.m, roundedCornerStyle: 'continuous' })),
-                  accessibilityElement('combine'),
-                ]}>
-                <Text modifiers={[Type.rowDetailStrong]}>{name}</Text>
-                <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('targetSetsValue', { sets: plannedSetsText(sets) })}</Text>
-                <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('exerciseCount', { count })}</Text>
-              </VStack>
-            ))}
-          </HStack>
-        </ScrollView>
-      )}
-    </Section>
   );
 }
 

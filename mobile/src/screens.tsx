@@ -41,7 +41,7 @@ function render(route: Route): ReactNode {
     case 'workoutPlan':
       return <WorkoutPlanScreen {...route} />;
     case 'mesocycles':
-      return <MesocyclesScreen />;
+      return <MesocyclesScreen isCreating={route.isCreating} />;
     case 'prebuiltMesocycle':
       return <PrebuiltMesocycleScreen mesocycleId={route.mesocycleId} />;
     case 'macrocycles':

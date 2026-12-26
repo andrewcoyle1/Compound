@@ -17,7 +17,7 @@ import { sampleWorkout } from './workout';
 
 const scenarios = [
   'today', 'workout', 'rest', 'keypad', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'training',
-  'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'prebuiltMesocycle', 'macrocycles',
+  'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles',
   'exercises', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
@@ -54,6 +54,10 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'workoutPlan', workoutId: 'sample-quick-push', editing: {} };
     case 'editTargets':
       return { screen: 'workoutPlan', workoutId: 'sample-quick-push', editing: { exerciseId: 'sample-push-system-barbell-bench-press' } };
+    case 'createMesocycle':
+      return { screen: 'mesocycles', isCreating: true };
+    case 'editMesocycle':
+      return { screen: 'workoutPlan', workoutId: 'sample-legs', mesocycleId: 'sample-mesocycle', editing: {} };
     case 'prebuiltMesocycle':
       return { screen: 'prebuiltMesocycle', mesocycleId: 'program-push-pull-legs' };
     case 'exercises':

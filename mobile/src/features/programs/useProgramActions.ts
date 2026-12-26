@@ -13,7 +13,7 @@ import type { Mesocycle, WorkoutTemplate } from '@/models/training';
 
 import type { Slot } from './schedule';
 import { usePrograms } from './usePrograms';
-import { type Program, deletingMesocycle, freeName, repeating, savingCopy, skipping, startingPrebuilt, tickingRest } from './writes';
+import { type Program, activating, deletingMesocycle, freeName, repeating, savingCopy, savingMesocycle, skipping, startingPrebuilt, tickingRest } from './writes';
 
 /** What can be done to the user's programs. Each says so if it can't be saved on the device, and answers whether it was. */
 export function useProgramActions() {
@@ -41,6 +41,8 @@ export function useProgramActions() {
 
   return {
     startPrebuilt: (mesocycle: Mesocycle) => apply(t('programStartFailed'), (program) => startingPrebuilt(mesocycle, program)),
+    save: (mesocycle: Mesocycle) => apply(t('programSaveMesocycleFailed'), (program) => [savingMesocycle(mesocycle, program)]),
+    activate: (mesocycle: Mesocycle) => apply(t('programActivateFailed'), (program) => activating(mesocycle, program)),
     repeat: () => apply(t('programRepeatFailed'), (program) => (current ? repeating(current, program) : [])),
     async skip(slot: Slot) {
       if (!active || !(await confirmed(t('programSkipNamed', { name: slot.dayPlan.name }), t('programSkipMessage'), t('programSkip')))) return false;

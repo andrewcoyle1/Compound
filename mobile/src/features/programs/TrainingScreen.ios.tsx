@@ -20,12 +20,13 @@ import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { WorkoutEditorSheet } from '@/features/workoutEditor/WorkoutEditorSheet';
 import * as format from '@/format';
 import { t } from '@/l10n';
-import type { WorkoutSession } from '@/models/training';
+import type { Mesocycle, WorkoutSession } from '@/models/training';
 import { useNavigation } from '@/navigation';
 import { notBuilt } from '@/notBuilt';
 import { useNow } from '@/useNow';
 
 import { ActiveMesocycle } from './ActiveMesocycle';
+import { MesocycleEditorSheet, type OpenedMesocycle } from './MesocycleEditorSheet';
 import { mesocycleColor } from './MesocycleHeader';
 import { workoutDays, workoutsOn } from './trainingCalendar';
 import { usePrograms } from './usePrograms';
@@ -34,33 +35,38 @@ import { usePrograms } from './usePrograms';
 export function TrainingScreen() {
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
   const [isCreatingWorkout, setIsCreatingWorkout] = useState(false);
+  const [opened, setOpened] = useState<OpenedMesocycle>();
   const { startEmpty } = useStartWorkout();
   return (
-    <WorkoutEditorSheet isPresented={isCreatingWorkout} onClose={() => setIsCreatingWorkout(false)}>
-      <Toolbar modifiers={[navigationTitle(t('tabTraining'))]}>
-        <TrainingContent isCalendarOpen={isCalendarOpen} onCalendarOpenChange={setIsCalendarOpen} />
-        <Toolbar.Content>
-          <ProfileButton />
-          <ToolbarItem placement="topBarTrailing">
-            <Button label={t('calendarShow')} systemImage={Symbol.calendar} onPress={() => setIsCalendarOpen(true)} modifiers={[labelStyle('iconOnly')]} />
-          </ToolbarItem>
-          <ToolbarItem placement="topBarTrailing">
-            <Menu label={t('trainingAddTraining')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
-              <Button label={t('startEmptyWorkout')} systemImage={Symbol.start} onPress={startEmpty} />
-              <Divider />
-              <Button label={t('programNewMacrocycle')} systemImage={Symbol.macrocycle} onPress={notBuilt} />
-              <Button label={t('programNewMesocycle')} systemImage={Symbol.mesocycle} onPress={notBuilt} />
-              <Button label={t('editorNewWorkout')} systemImage={Symbol.workout} onPress={() => setIsCreatingWorkout(true)} />
-              <Button label={t('createExerciseNew')} systemImage={Symbol.exercise} onPress={notBuilt} />
-            </Menu>
-          </ToolbarItem>
-        </Toolbar.Content>
-      </Toolbar>
-    </WorkoutEditorSheet>
+    <MesocycleEditorSheet opened={opened} onClose={() => setOpened(undefined)}>
+      <WorkoutEditorSheet isPresented={isCreatingWorkout} onClose={() => setIsCreatingWorkout(false)}>
+        <Toolbar modifiers={[navigationTitle(t('tabTraining'))]}>
+          <TrainingContent isCalendarOpen={isCalendarOpen} onCalendarOpenChange={setIsCalendarOpen} onEditMesocycle={(mesocycle) => setOpened({ mesocycle })} />
+          <Toolbar.Content>
+            <ProfileButton />
+            <ToolbarItem placement="topBarTrailing">
+              <Button label={t('calendarShow')} systemImage={Symbol.calendar} onPress={() => setIsCalendarOpen(true)} modifiers={[labelStyle('iconOnly')]} />
+            </ToolbarItem>
+            <ToolbarItem placement="topBarTrailing">
+              <Menu label={t('trainingAddTraining')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
+                <Button label={t('startEmptyWorkout')} systemImage={Symbol.start} onPress={startEmpty} />
+                <Divider />
+                <Button label={t('programNewMacrocycle')} systemImage={Symbol.macrocycle} onPress={notBuilt} />
+                <Button label={t('programNewMesocycle')} systemImage={Symbol.mesocycle} onPress={() => setOpened({})} />
+                <Button label={t('editorNewWorkout')} systemImage={Symbol.workout} onPress={() => setIsCreatingWorkout(true)} />
+                <Button label={t('createExerciseNew')} systemImage={Symbol.exercise} onPress={notBuilt} />
+              </Menu>
+            </ToolbarItem>
+          </Toolbar.Content>
+        </Toolbar>
+      </WorkoutEditorSheet>
+    </MesocycleEditorSheet>
   );
 }
 
-function TrainingContent({ isCalendarOpen, onCalendarOpenChange }: { isCalendarOpen: boolean; onCalendarOpenChange: (isOpen: boolean) => void }) {
+type TrainingContentProps = { isCalendarOpen: boolean; onCalendarOpenChange: (isOpen: boolean) => void; onEditMesocycle: (mesocycle: Mesocycle) => void };
+
+function TrainingContent({ isCalendarOpen, onCalendarOpenChange, onEditMesocycle }: TrainingContentProps) {
   const { push } = useNavigation();
   const { sessions, mesocycles } = usePrograms();
   const text = useNativeState('');
@@ -85,7 +91,7 @@ function TrainingContent({ isCalendarOpen, onCalendarOpenChange }: { isCalendarO
   return (
     <TopBar bar={<CalendarStrip markers={markers} onDayChange={openDay} isExpanded={isCalendarOpen} onExpandedChange={onCalendarOpenChange} />}>
       <List modifiers={[scrollIndicators('hidden'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('trainingSearchHint'), onChange: setTyped })]}>
-        {query ? <SearchResults query={query} /> : <Library />}
+        {query ? <SearchResults query={query} /> : <Library onEditMesocycle={onEditMesocycle} />}
       </List>
     </TopBar>
   );
@@ -97,11 +103,11 @@ const markerOf = ({ day, colors }: { day: string; colors: (string | undefined)[]
   spoken: t('workoutsCount', { count: colors.length }),
 });
 
-function Library() {
+function Library({ onEditMesocycle }: Pick<TrainingContentProps, 'onEditMesocycle'>) {
   const { push } = useNavigation();
   return (
     <>
-      <Following />
+      <Following onEditMesocycle={onEditMesocycle} />
       <LastWorkout />
       <Section title={t('trainingLibraryHeader')}>
         <ListRowButton title={t('programMacrocyclesTitle')} systemImage={Symbol.macrocycle} onPress={() => push({ screen: 'macrocycles' })} />
@@ -115,11 +121,15 @@ function Library() {
 }
 
 /** The mesocycle being followed, or a way to pick one. */
-function Following() {
+function Following({ onEditMesocycle }: Pick<TrainingContentProps, 'onEditMesocycle'>) {
   const { push } = useNavigation();
   const now = useNow();
   const { status, active, current, sessions } = usePrograms();
-  if (active && status === 'ready') return <ActiveMesocycle key={active.id} mesocycle={active} macrocycle={current} sessions={sessions} now={now} />;
+  if (active && status === 'ready') {
+    return (
+      <ActiveMesocycle key={active.id} mesocycle={active} macrocycle={current} sessions={sessions} now={now} onEdit={() => onEditMesocycle(active)} />
+    );
+  }
   return (
     <Section>
       {status === 'loading' ? (

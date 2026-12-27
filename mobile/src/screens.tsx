@@ -29,6 +29,9 @@ import { MetricDataScreen, MetricScreen } from '@/features/progress/MetricScreen
 import { MuscleBalanceScreen } from '@/features/progress/MuscleBalanceScreen';
 import { ProgressSectionScreen } from '@/features/progress/ProgressSectionScreen';
 import { SettingsScreen } from '@/features/settings/SettingsScreen';
+import { ChallengeScreen } from '@/features/challenges/ChallengeScreen';
+import { NewChallengeSheet } from '@/features/challenges/NewChallengeSheet';
+import { NotificationsScreen } from '@/features/notifications/NotificationsScreen';
 import { CommentsScreen } from '@/features/social/CommentsScreen';
 import { PeopleScreen } from '@/features/social/PeopleScreen';
 import { PersonScreen } from '@/features/social/PersonScreen';
@@ -86,6 +89,10 @@ function render(route: Route): ReactNode {
       return <PersonScreen userId={route.userId} />;
     case 'people':
       return <PeopleScreen list={route.list} userId={route.userId} />;
+    case 'notifications':
+      return <NotificationsScreen />;
+    case 'challenge':
+      return <ChallengeScreen challengeId={route.challengeId} />;
     case 'comments':
       return <CommentsScreen sessionId={route.sessionId} authorId={route.authorId} />;
     case 'settings':
@@ -121,6 +128,8 @@ function renderSheet(sheet: Sheet, onClose: () => void): ReactNode {
       return <EditProfileSheet opensOn={sheet.opensOn} onClose={onClose} />;
     case 'weeklyGoal':
       return <WeeklyGoalSheet onClose={onClose} />;
+    case 'newChallenge':
+      return <NewChallengeSheet onClose={onClose} />;
     case 'report':
       return <ReportSheet {...sheet} onClose={onClose} />;
   }

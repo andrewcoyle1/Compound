@@ -99,6 +99,13 @@ function decode<M extends Model<any, any>>(path: string, stored: Stored, model: 
   }
 }
 
+/** Each readable document through its model, with its id. One that can't be read is reported and left out. */
+export const decodeEach = <M extends Model<any, any>, T>(documents: readonly StoredDocument[], model: M, make: (value: Value<M>, id: string) => T, report: ReportError): T[] =>
+  documents.flatMap(({ path, data }) => {
+    const value = decode(path, data, model, report);
+    return value === undefined ? [] : [make(value, path.split('/').at(-1)!)];
+  });
+
 /** Watches a document through its model. One that can't be read is reported, and reads as missing. */
 export function watchModel<M extends Model<any, any>>(
   store: DocumentStore,

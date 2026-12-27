@@ -13,7 +13,7 @@ import { mealDraft } from '@/features/nutrition/mealDraft';
 import type { MealLog } from '@/models/nutrition';
 import type { Route, Sheet } from '@/routes';
 
-import { friendId, meals } from './documents';
+import { challengeId, friendId, meals } from './documents';
 import { sampleWorkout } from './workout';
 
 const scenarios = [
@@ -22,7 +22,7 @@ const scenarios = [
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
-  'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
+  'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
@@ -129,6 +129,10 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'people', list: 'followers', userId: sampleUser.uid };
     case 'comments':
       return { screen: 'comments', sessionId: `${friendId('Bob')}-1`, authorId: friendId('Bob') };
+    case 'notifications':
+      return { screen: 'notifications' };
+    case 'challenge':
+      return { screen: 'challenge', challengeId };
     case 'friendWorkout':
       return { screen: 'workoutDetail', sessionId: `${friendId('Bob')}-1`, authorId: friendId('Bob') };
     case 'deleteAccount':
@@ -192,6 +196,7 @@ export function scenarioSheet(scenario: Scenario): Sheet | undefined {
   if (scenario === 'dietPlan' || scenario === 'dietPlanReview') return { sheet: 'dietPlan', opensOnPlan: scenario === 'dietPlanReview' };
   if (scenario === 'editProfile' || scenario === 'username') return { sheet: 'editProfile', opensOn: scenario === 'username' ? 'username' : undefined };
   if (scenario === 'report') return { sheet: 'report', type: 'user', id: friendId('Bob'), authorId: friendId('Bob') };
+  if (scenario === 'newChallenge') return { sheet: 'newChallenge' };
   if (scenario === 'weeklyGoal') return { sheet: 'weeklyGoal' };
   if (scenario === 'timelineActions') return { sheet: 'timelineActions', day: dayKeyOf(new Date()) };
   return scenario === 'logMeasurement' ? { sheet: 'logMeasurement', site: 'waistCircumference' } : undefined;

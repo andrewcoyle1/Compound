@@ -56,6 +56,8 @@ export const Symbol = {
   calendar: 'calendar',
   settings: 'gearshape',
   notifications: 'bell',
+  challenge: 'flag.checkered',
+  leave: 'rectangle.portrait.and.arrow.right',
   profile: 'person.crop.circle',
   friends: 'person.2',
   roadmap: 'map',

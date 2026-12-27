@@ -1,8 +1,8 @@
 import {
-  Button, ContentUnavailableView, DisclosureGroup, Group, HStack, Image, List, Section, Spacer, Text, Toolbar, useNativeState,
+  Button, ContentUnavailableView, DisclosureGroup, Group, HStack, Image, List, Section, Spacer, Text, Toolbar, ToolbarItem, useNativeState,
 } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityHint, accessibilityLabel, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, lineLimit, monospacedDigit, navigationTitle, scrollIndicators,
+  accessibilityElement, accessibilityHint, accessibilityLabel, badge, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, lineLimit, monospacedDigit, navigationTitle, scrollIndicators,
   searchable, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
@@ -17,6 +17,8 @@ import { Glyph, ListRow, LoadingView, type SymbolName, bareRow } from '@/design/
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { SearchFocus, TopBar } from '@/design/views';
+import { Challenges } from '@/features/challenges/Challenges';
+import { useInbox } from '@/features/notifications/useInbox';
 import { formatNumber, t } from '@/l10n';
 import type { WorkoutSession } from '@/models/training';
 import type { User } from '@/models/user';
@@ -35,6 +37,22 @@ import { isSearching } from './people';
 import { profilePicture } from './profile';
 import { useFollowing, usePeopleSearch, useSocialSave, useSuggestions } from './usePeople';
 import { nudge } from './writes';
+
+/** Opens the notifications, with how many wait. */
+function Bell() {
+  const { push } = useNavigation();
+  const { bell } = useInbox();
+  return (
+    <ToolbarItem placement="topBarTrailing">
+      <Button
+        label={t('socialNotificationsButton')}
+        systemImage={Symbol.notifications}
+        onPress={() => push({ screen: 'notifications' })}
+        modifiers={[labelStyle('iconOnly'), badge(bell > 0 ? formatNumber(bell) : undefined)]}
+      />
+    </ToolbarItem>
+  );
+}
 
 /** How many workouts of the feed are drawn at a time. */
 const pageSize = 10;
@@ -57,6 +75,7 @@ export function SocialScreen() {
       </TopBar>
       <Toolbar.Content>
         <ProfileButton />
+        <Bell />
       </Toolbar.Content>
     </Toolbar>
   );
@@ -110,7 +129,7 @@ function Dashboard({ circle, onFindPeople }: { circle: Circle; onFindPeople: () 
   const [hidesUsername, hideUsername] = useKept('hasDismissedUsernameBanner');
   const [hiddenWeek, hideWeek] = useKept('circleWeeklySummaryDismissedWeekId');
   const [shown, setShown] = useState(pageSize);
-  const { feed: entries, standings: table, lastWeek: summary, theirs, today, social } = circle;
+  const { members, feed: entries, standings: table, lastWeek: summary, theirs, today, social } = circle;
   const isLoading = theirs.status === 'loading';
   const suggestions = useSuggestions(!isLoading && entries.length === 0).filter(({ userId }) => social.stateOf(userId) !== 'following');
   const histories = useMemo(() => byAuthor(entries.map(({ session }) => session)), [entries]);
@@ -127,6 +146,7 @@ function Dashboard({ circle, onFindPeople }: { circle: Circle; onFindPeople: () 
         </Section>
       ) : null}
       {table.length > 0 ? <Leaderboard table={table} /> : null}
+      {members.length > 0 ? <Challenges following={social.following} /> : null}
       {entries.slice(0, shown).map(({ session, author }, index) => (
         <FeedCard
           key={`${author.userId}/${session.id}`}

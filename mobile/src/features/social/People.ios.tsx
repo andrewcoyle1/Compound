@@ -1,7 +1,8 @@
-import { Button, HStack, Text, VStack } from '@expo/ui/swift-ui';
-import { accessibilityElement, accessibilityHint, buttonStyle, contentShape, fixedSize, foregroundStyle, frame, lineLimit, shapes } from '@expo/ui/swift-ui/modifiers';
+import { Button, HStack, Image, Text, VStack } from '@expo/ui/swift-ui';
+import { accessibilityAddTraits, accessibilityElement, accessibilityHidden, accessibilityHint, buttonStyle, contentShape, fixedSize, foregroundStyle, frame, lineLimit, shapes } from '@expo/ui/swift-ui/modifiers';
 import type { ReactNode } from 'react';
 
+import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { t } from '@/l10n';
 import type { User } from '@/models/user';
@@ -51,6 +52,17 @@ export function PersonRow({ person, detail, accessory }: { person: User; detail?
     </HStack>
   );
 }
+
+/** A person in a list of whom to choose from: the whole row ticks them. */
+export const PersonCheckRow = ({ person, isSelected, onPress }: { person: User; isSelected: boolean; onPress: () => void }) => (
+  <Button onPress={onPress} modifiers={[buttonStyle('plain'), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
+    <HStack spacing={Spacing.m} modifiers={[frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
+      <Avatar url={profilePicture(person)} size={ControlSize.thumbnail} />
+      <Text modifiers={[Type.rowTitle, frame({ maxWidth: Infinity, alignment: 'leading' })]}>{fullName(person) ?? person.displayName ?? t('socialUnknown')}</Text>
+      <Image systemName={isSelected ? Symbol.success : Symbol.notDone} modifiers={[Type.rowTitle, foregroundStyle(isSelected ? Colors.accent : Ink.tertiary), accessibilityHidden(true)]} />
+    </HStack>
+  </Button>
+);
 
 /** A person with the button to follow them, but for the user themselves. */
 export function FollowRow({ person, social: { stateOf, pressFollow } }: { person: User; social: Pick<ReturnType<typeof useFollowing>, 'stateOf' | 'pressFollow'> }) {

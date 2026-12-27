@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 127 done, 42 partial, 25 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 129 done, 43 partial, 22 to do, 4 dropped.
 
 ## Repairs
 
@@ -148,13 +148,17 @@ Flutter app keeps its behavior.
 | Delete account | An account with no sign-in was deleted at one tap | It asks first |
 | Onboarding | The bar at the top stood still through the eight questions about you | It moves with every question (`questionsBefore`) |
 | Social | Only the first 30 people followed had their workouts and faces shown | Everyone followed is, in groups of 30 (`joinedSource`) |
-| Search for people | A surname found nobody | It searches first names, last names and usernames |
+| Search for people | Typing a first and last name found nobody | The first name is looked up, and the rest narrows it (`rankPeople`) |
 | Someone's profile | Unfollowing a private account happened at once, though following again needs their approval | It asks first |
 | Someone's profile | Blocking someone left a request to follow them waiting | The request goes with it |
 | Someone's profile | Their streak was the one saved with their last workout, however long ago | It shows only while it can still be going (`currentStreak`) |
 | Follow and block | The whole list was written back, undoing a change made on another device | Only the one person is added or taken away |
 | Comments | Mentioning @dan also marked @dana | A name counts only when it ends there |
 | Comments | New comments appeared only on opening the screen again | They come in while it is open |
+| Notifications | Opening them took away the marks of what was new before it could be seen | The marks stay until the screen closes |
+| Notifications | Load more failed with a message, and the list was read again by hand | The list follows what is new, and the button tries again |
+| Challenge | Two members level on workouts had different places, and members had a place before training | A tie shares its place, as in the circle, and a place comes with the first workout |
+| New challenge | With no one to invite, the whole form was there and could never be sent | It says who can be invited, and nothing else |
 | Onboarding | The questions opened blank for an account that had already answered some | They open on what the profile holds (`openingAnswers`) |
 | Onboarding | Someone signed in to the wrong account had to finish setting it up before leaving | The first question has Sign Out |
 | Onboarding | The gym was named on one screen and set up on the next | It is one screen, as on Profile |
@@ -358,7 +362,7 @@ Flutter app keeps its behavior.
 | Onboarding | DietPlan | done | `features/nutrition/DietPlanSheet.ios.tsx` |
 | Onboarding | OnboardingCompleted | dropped | As in Flutter |
 | Paywalls | Paywall | todo |  |
-| Social | Social | partial | `features/social/SocialScreen.ios.tsx`, on the rules in `circle.ts` and `people.ts`. Not yet: the notifications bell, challenges and invites |
+| Social | Social | partial | `features/social/SocialScreen.ios.tsx`, on the rules in `circle.ts` and `people.ts`. Not yet: invites |
 | Social | WeeklyGoal | done | `features/account/WeeklyGoalSheet.ios.tsx` |
 | Social | SocialProfile | partial | `features/social/ProfileScreen.ios.tsx` for the user's own and `PersonScreen.ios.tsx` for anyone else's. Not yet: sharing it |
 | Social | FollowersList | partial | `features/social/PeopleScreen.ios.tsx`. Not yet: removing a follower, which needs a callable |
@@ -366,10 +370,10 @@ Flutter app keeps its behavior.
 | Social | Comments | done | `features/social/CommentsScreen.ios.tsx`, on the rules in `thread.ts` |
 | Sharing | ShareToFollower | todo |  |
 | Sharing | SharedItem | todo |  |
-| Challenges | ChallengeDetail | todo |  |
-| Challenges | CreateChallenge | todo |  |
+| Challenges | ChallengeDetail | done | `features/challenges/ChallengeScreen.ios.tsx` |
+| Challenges | CreateChallenge | done | `features/challenges/NewChallengeSheet.ios.tsx` |
 | Coach | Coach | todo |  |
-| Notifications | Notifications | todo |  |
+| Notifications | Notifications | partial | `features/notifications/NotificationsScreen.ios.tsx`, on the rules in `inbox.ts`. Not yet: opening something shared, and the banner over the app |
 | Notifications | NotificationSettings | todo |  |
 | DevSettings | DevSettings | todo |  |
 

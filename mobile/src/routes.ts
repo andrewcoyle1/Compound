@@ -37,6 +37,8 @@ export type Route =
   | { screen: 'person'; userId: string }
   /** `mutual` is whom the user and this person both follow. */
   | { screen: 'people'; list: 'followers' | 'following' | 'mutual'; userId: string }
+  | { screen: 'notifications' }
+  | { screen: 'challenge'; challengeId: string }
   | { screen: 'comments'; sessionId: string; authorId: string }
   | { screen: 'settings'; page?: SettingsPageId }
   | { screen: 'gymProfiles' }
@@ -58,4 +60,5 @@ export type Sheet =
   | { sheet: 'dietPlan'; opensOnPlan?: boolean }
   | { sheet: 'editProfile'; opensOn?: 'username' }
   | { sheet: 'weeklyGoal' }
+  | { sheet: 'newChallenge' }
   | { sheet: 'report'; type: Report['targetType']; id: string; authorId: string };

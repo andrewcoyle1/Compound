@@ -4,10 +4,11 @@ import {
   recipeTemplate,
 } from '@/models/nutrition';
 import { type WorkoutSession, exercise, exerciseSettings, macrocycle, mesocycle, stravaImportedActivity, workoutSession, workoutSettings, workoutTemplate } from '@/models/training';
-import { sessionComment } from '@/models/social';
+import { type ActivityNotification, activityNotification, challenge, challengeProgress, followRequest, sessionComment } from '@/models/social';
 import { type User, analyticsSettings, bodyMeasurement, privateUserSettings, steps, user, weightGoal } from '@/models/user';
 
 import { type Source, documentSource, joinedSource, nothing, querySource } from './live';
+import { decodeEach } from './store';
 
 /**
  * Where each thing the user keeps is stored, and how a screen follows it
@@ -38,7 +39,9 @@ export const paths = {
   comments: 'workout_session_comments',
   reports: 'reports',
   notifications: (uid: string) => `users/${uid}/notifications`,
+  followRequests: (uid: string) => `users/${uid}/follow_requests`,
   followRequest: (targetId: string, requesterId: string) => `users/${targetId}/follow_requests/${requesterId}`,
+  challenge: (id: string) => `challenges/${id}`,
   /** What only the user and the functions read. */
   privateSettings: (uid: string) => `users/${uid}/private/settings`,
   strategySettings: (uid: string) => `users/${uid}/nutrition_strategy_settings/nutrition_strategy_settings`,
@@ -115,6 +118,25 @@ export const sources = {
   /** A workout's comments, without deleted ones. */
   comments: (sessionId: string) =>
     querySource({ collection: paths.comments, where: [['session_id', '==', sessionId]] }, sessionComment, (comments) => comments.filter(({ deletedAt }) => !deletedAt)),
+  /** The newest `limit` notifications. */
+  notifications: (uid: string, limit = notificationPage): Source<ReceivedNotification[]> => ({
+    key: `${paths.notifications(uid)}:${limit}`,
+    watch: (store, onChange, onError, report) =>
+      store.watchAll(
+        { collection: paths.notifications(uid), newestFirstBy: activityNotification.keys.dateCreated, limit },
+        (documents) => onChange(decodeEach(documents, activityNotification, (notification, id) => ({ id, ...notification }), report)),
+        onError,
+      ),
+  }),
+  /** The requests to follow the user that wait on their answer, without anyone they have blocked. */
+  followRequests: ({ userId, blockedUserIds = [] }: User) =>
+    querySource({ collection: paths.followRequests(userId), where: [['status', '==', 'pending']] }, followRequest, (requests) =>
+      requests.filter(({ requesterId }) => !blockedUserIds.includes(requesterId)),
+    ),
+  challenges: (uid: string) => querySource({ collection: 'challenges', where: [[challenge.keys.memberIds, 'array-contains', uid]] }, challenge),
+  challenge: (id: string) => documentSource(paths.challenge(id), challenge),
+  /** How many workouts each member of these challenges has done in them. */
+  challengeProgress: (ids: readonly string[]): Source<MemberProgress[]> => (ids.length > 0 ? joinedSource(ids.map(progressOf)) : nothing<MemberProgress>('challengeProgress')),
   /** The requests to follow a private profile that `uid` has sent and that wait on an answer. */
   sentFollowRequests: (uid: string): Source<string[]> => ({
     key: `sentFollowRequests:${uid}`,
@@ -127,6 +149,44 @@ export const sources = {
       ),
   }),
 };
+
+export const notificationPage = 50;
+
+/** A notification's id is its document's, which isn't stored in it. */
+export type ReceivedNotification = ActivityNotification & { id: string };
+export type MemberProgress = { challengeId: string; memberId: string; sessions: number };
+
+/** How long to wait before asking again for a challenge's progress, in milliseconds. */
+const progressRetries = [2_000, 5_000, 15_000];
+
+/**
+ * One challenge's progress. The server refuses it until it has the challenge itself, which one just made may
+ * not have reached, so a refusal is asked again; until then nobody has done anything.
+ */
+const progressOf = (challengeId: string): Source<MemberProgress[]> => ({
+  key: `challengeProgress:${challengeId}`,
+  watch(store, onChange, _onError, report) {
+    let stop = () => {};
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const follow = (attempt: number) => {
+      stop = store.watchAll(
+        { collection: `${paths.challenge(challengeId)}/progress` },
+        (documents) => onChange(decodeEach(documents, challengeProgress, ({ sessions }, memberId) => ({ challengeId, memberId, sessions }), report)),
+        (error) => {
+          onChange([]);
+          const wait = progressRetries[attempt];
+          if (wait === undefined) report(`Could not follow the progress of ${challengeId}`, error);
+          else timer = setTimeout(() => follow(attempt + 1), wait);
+        },
+      );
+    };
+    follow(0);
+    return () => {
+      clearTimeout(timer);
+      stop();
+    };
+  },
+});
 
 /** Whom the user follows, without anyone they have blocked. */
 const followedIds = ({ followingIds = [], blockedUserIds = [] }: User) => [...new Set(followingIds)].filter((id) => !blockedUserIds.includes(id));

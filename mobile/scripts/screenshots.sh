@@ -44,9 +44,9 @@ elif [[ -n $part ]]; then
 fi
 for scenario in $scenarios; do
   xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
-  # The banner is up for four seconds, and when it comes depends on how fast the app starts.
+  # The banner comes ten seconds in and is up for four.
   if [[ $scenario == activityBanner ]]; then
-    for second in 1 2 3 4 5 6; do
+    for second in {1..12}; do
       sleep 1
       xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance-$second.png"
     done

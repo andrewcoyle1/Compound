@@ -56,7 +56,7 @@ export function onboardingDocuments(now: Date, step: OnboardingStep): Documents 
   };
 }
 
-export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = true, hasNews = false } = {}): Documents {
+export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = true } = {}): Documents {
   const { mesocycles, macrocycles, workout } = program(now);
   return {
     [`users/${uid}`]: user.user.encode(profile(now)),
@@ -82,10 +82,13 @@ export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = tr
     [paths.privateSettings(uid)]: user.privateUserSettings.encode({ pushMealReminders: true, socialPushStreakReminder: true, coachConsent: hasCoach, coachConsentAt: hasCoach ? ago(now, 7, 9) : undefined }),
     ...(hasCoach ? documents(paths.coachChats(uid), coachChat, [sampleChat(now)], ({ id }) => id) : {}),
     ...friends(now),
-    // Still to come, so it arrives as the app opens.
-    ...(hasNews ? { [`${paths.notifications(uid)}/sample-news`]: activityNotification.encode({ type: 'like', actorId: friendId('Bob'), actorName: 'Bob', sessionId: 'sample-session-1', sessionAuthorId: uid, dateCreated: new Date(now.getTime() + 60_000), isRead: false, isReply: false }) } : {}),
   };
 }
+
+/** A friend's like, for the banner that says what just happened. */
+export const newsPath = `${paths.notifications(uid)}/sample-news`;
+export const news = (now: Date): Stored =>
+  activityNotification.encode({ type: 'like', actorId: friendId('Bob'), actorName: 'Bob', sessionId: 'sample-session-1', sessionAuthorId: uid, dateCreated: now, isRead: false, isReply: false });
 
 function gyms(now: Date): GymProfile[] {
   const named = (id: string, name: string) => {

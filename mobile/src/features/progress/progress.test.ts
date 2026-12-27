@@ -47,6 +47,16 @@ describe('every metric', () => {
   });
 });
 
+it('shows an exercise in the unit chosen for it, and the rest in the user’s', () => {
+  const all = everyMetric(sampleProgress()).filter((metric) => metric.of === 'oneRepMax');
+  const [chosen, other] = [all[0]!, all.find(({ exerciseId }) => exerciseId !== all[0]!.exerciseId)!];
+  const usual = sampleProgress();
+  const progress = sampleProgress({ unitOf: (id) => (id === chosen.exerciseId ? 'pounds' : 'kilograms') });
+  expect([cardOf(chosen, progress).unit, detailOf(chosen, progress).unit]).toEqual(['lb', 'lb']);
+  expect(Number(cardOf(chosen, progress).value)).toBeCloseTo(Number(cardOf(chosen, usual).value) * 2.2046, 0);
+  expect(cardOf(other, progress)).toEqual(cardOf(other, usual));
+});
+
 it('can delete what was logged, but not what is worked out from it', () => {
   const progress = sampleProgress();
   for (const metric of everyMetric(progress)) {

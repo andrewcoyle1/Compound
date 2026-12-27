@@ -11,7 +11,7 @@ import { confirmed } from '@/confirm';
 import { ExerciseDisc, IconLine, Spacer } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
-import { isPerSide } from '@/features/workout/load';
+import { isPerSide, variationsOf } from '@/features/workout/load';
 import { rulesExercise } from '@/features/workout/rules';
 import { AddSetRow, SetRow, SetTableHeadings } from '@/features/workout/SetTable';
 import type { Work } from '@/features/workout/useWorkout';
@@ -30,10 +30,12 @@ type ExerciseEditorProps = {
   onNotes: () => void;
   onTargets: () => void;
   onSwap: () => void;
+  onEquipment: () => void;
+  onSettings: () => void;
 };
 
 /** An exercise of a finished workout: a row that opens onto its sets, with what can be done to it over them. */
-export function ExerciseEditor({ work, exercise, last, letter, pinnedNote, onNotes, onTargets, onSwap }: ExerciseEditorProps) {
+export function ExerciseEditor({ work, exercise, last, letter, pinnedNote, onNotes, ...opening }: ExerciseEditorProps) {
   const [isExpanded, setIsExpanded] = useState(true);
   const isFolded = ({ isWarmup, completedAt }: WorkoutSet) => isWarmup && completedAt !== undefined;
   const warmUps = exercise.sets.filter(isFolded);
@@ -43,7 +45,7 @@ export function ExerciseEditor({ work, exercise, last, letter, pinnedNote, onNot
       <DisclosureGroup.Label>
         <Header exercise={exercise} letter={letter} pinnedNote={pinnedNote} onNotes={onNotes} />
       </DisclosureGroup.Label>
-      <Actions work={work} exercise={exercise} onTargets={onTargets} onSwap={onSwap} />
+      <Actions work={work} exercise={exercise} {...opening} />
       <SetTableHeadings work={work} members={[exercise]} isMixed={false} />
       {warmUps.length > 0 ? (
         <DisclosureGroup>
@@ -95,8 +97,10 @@ function Header({ exercise, letter, pinnedNote, onNotes }: HeaderProps) {
   );
 }
 
+type ActionsProps = Pick<ExerciseEditorProps, 'work' | 'exercise' | 'onTargets' | 'onSwap' | 'onEquipment' | 'onSettings'>;
+
 /** What can be done to the exercise, as a row of chips. */
-function Actions({ work: { tracker, surroundings, dispatch }, exercise, onTargets, onSwap }: Pick<ExerciseEditorProps, 'work' | 'exercise' | 'onTargets' | 'onSwap'>) {
+function Actions({ work: { tracker, surroundings, dispatch }, exercise, onTargets, onSwap, onEquipment, onSettings }: ActionsProps) {
   const { id: exerciseId, templateId, name, supersetGroupId, sets } = exercise;
   const own = surroundings.library.get(templateId);
   const others = tracker.session.exercises.filter(({ id }) => id !== exerciseId);
@@ -118,6 +122,7 @@ function Actions({ work: { tracker, surroundings, dispatch }, exercise, onTarget
             modifiers={[accessibilityHint(t('trackerSplitSidesHint'))]}
           />
         ) : null}
+        {variationsOf(exercise, surroundings.library).length > 0 ? <Button label={t('trackerEquipment')} systemImage={Symbol.equipment} onPress={onEquipment} /> : null}
         {own ? <Button label={t('trackerTargets')} systemImage={Symbol.goal} onPress={onTargets} /> : null}
         <Button label={t('trackerSwap')} systemImage={Symbol.swap} onPress={onSwap} />
         {partners.length > 0 ? (
@@ -135,6 +140,7 @@ function Actions({ work: { tracker, surroundings, dispatch }, exercise, onTarget
             </Section>
           </Menu>
         )}
+        {own ? <Button label={t('trackerExerciseSettings')} systemImage={Symbol.settings} onPress={onSettings} /> : null}
         <Button label={t('trackerDeleteExercise')} systemImage={Symbol.delete} role="destructive" onPress={() => void remove()} />
       </HStack>
     </ScrollView>

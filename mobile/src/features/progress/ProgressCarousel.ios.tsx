@@ -273,7 +273,7 @@ function RecordsPage({ progress }: PageProps) {
       ) : (
         <VStack spacing={Spacing.s}>
           {records.map(({ templateId, name, value }) => {
-            const figure = kind === 'reps' ? t('repCount', { count: value }) : format.weight(value, progress.weightUnit);
+            const figure = kind === 'reps' ? t('repCount', { count: value }) : format.weight(value, progress.unitOf(templateId));
             return (
               <VStack key={templateId} spacing={Spacing.xxs} modifiers={[accessibilityElement('ignore'), accessibilityLabel(name), accessibilityValue(figure)]}>
                 <HStack modifiers={[Type.rowDetail, lineLimit(1)]}>

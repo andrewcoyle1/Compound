@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 176 done, 15 partial, 7 dropped.
+As of 27 Dec 2026, of 198 screens: 179 done, 12 partial, 7 dropped.
 
 ## Repairs
 
@@ -201,6 +201,7 @@ Flutter app keeps its behavior.
 | Subscription | Offline when it asked the store about the user, it didn't ask again until the next sign-in | It asks on coming back to the front (`useSubscription`) |
 | Paywall | A second tap on Subscribe asked the store twice | One at a time (`usePlans`) |
 | Coach | With the coach switched off, nothing led to the saved chats, or to withdrawing permission | Settings keeps the way in |
+| Exercise detail | An exercise done in its own unit was shown in the user's usual one | It keeps its own (`useWeightUnits`) |
 | Live Activity | Swiped away, it came back at the next set | It stays away until the next workout (`WorkoutActivityHost`) |
 | Live Activity | An exercise with a picture of the user's own showed a blank | It shows the symbol: the extension has only the bundled pictures (`bundledPicture`) |
 | Live Activity | After Finish on it, the app reopened on an empty tracker | It opens on the finished workout |
@@ -215,7 +216,7 @@ Flutter app keeps its behavior.
 | Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
 | Today | WeeklyReview | done | `features/today/WeeklyReviewScreen.ios.tsx`, shared as a picture by `sharing/shareCard.ts` |
 | Training | Training | done | `features/programs/TrainingScreen.ios.tsx` |
-| Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: targets worked out from the last workout; they come from the plan |
+| Training | TodaysWorkoutCard | done | `features/programs/TodaysWorkoutCard.ios.tsx`, its targets what the tracker would fill in (`useStartingFigures.ts`) |
 | Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
 | Training | ExerciseModelDetail | partial | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records. Not yet: editing, and the exercise's own settings |
 | Training | Exercises | done | `features/library/ExercisesScreen.ios.tsx` |
@@ -228,7 +229,7 @@ Flutter app keeps its behavior.
 | Training | MesocycleDisclosureGroup | done | in `MesocyclesScreen.ios.tsx` |
 | Training | PrebuiltMesocycleDetail | done | `features/programs/PrebuiltMesocycleScreen.ios.tsx` |
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
-| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, with `EditWorkout.ios.tsx` and `TimingSheets.ios.tsx`. Shared by `sharing/ShareWorkout.ios.tsx`. Not yet: equipment and Exercise Settings while editing |
+| Training | WorkoutSessionDetail | done | `features/history/WorkoutDetailScreen.ios.tsx`, with `EditWorkout.ios.tsx` and `TimingSheets.ios.tsx`. Shared by `sharing/ShareWorkout.ios.tsx` |
 | Training | WeeklyTargets | done | `features/workoutEditor/WeeksStep.ios.tsx` |
 | Training | WorkoutTemplateDetail | done | `features/library/WorkoutPlanScreen.ios.tsx` |
 | Training | Workouts | done | `features/library/WorkoutsScreen.ios.tsx` |
@@ -245,7 +246,7 @@ Flutter app keeps its behavior.
 | Analytics | BodyMetrics | done | `features/progress/ProgressSectionScreen.ios.tsx` |
 | Analytics | ScaleWeight | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | ExerciseAnalytics | partial | `features/progress/ProgressSectionScreen.ios.tsx` |
-| Analytics | ExerciseDetail | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: an exercise's own weight unit |
+| Analytics | ExerciseDetail | done | `features/progress/MetricScreen.ios.tsx`, an exercise in its own unit |
 | Analytics | FoodLoggingConsistency | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | Habits | done | `features/progress/ProgressSectionScreen.ios.tsx` |
 | Analytics | InsightsAndAnalytics | done | `features/progress/ProgressSectionScreen.ios.tsx` |

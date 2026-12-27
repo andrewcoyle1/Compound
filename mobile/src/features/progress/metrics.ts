@@ -240,9 +240,10 @@ export function cardOf(metric: Metric, progress: Progress): Card {
       return setsCard(muscleName(metric.muscle), 'muscleGroups', t('progressLast7Days'), setsInLastWeek(metric.muscle, progress));
     }
     case 'oneRepMax': {
+      const unit = progress.unitOf(metric.exerciseId);
       const points = (recentBestSets(progress.forMaths()).get(metric.exerciseId)?.points ?? []).map(({ at, value }) => ({ at: new Date(at), value })).reverse();
-      const card = trendCard(exerciseName(metric.exerciseId, progress), 'exercises', progress.inWeightUnit(points), { unit: weight, subtitle: t('progressLast7Workouts') });
-      return points.length === 0 ? card : { ...card, value: formatNumber(format.inUnit(Math.max(...points.map(({ value }) => value)), progress.weightUnit), 1) };
+      const card = trendCard(exerciseName(metric.exerciseId, progress), 'exercises', progress.inWeightUnit(points, unit), { unit: format.weightSymbol(unit), subtitle: t('progressLast7Workouts') });
+      return points.length === 0 ? card : { ...card, value: formatNumber(format.inUnit(Math.max(...points.map(({ value }) => value)), unit), 1) };
     }
   }
 }
@@ -430,8 +431,9 @@ export function detailOf(metric: PlottedMetric, progress: Progress): Detail {
     }
     case 'oneRepMax': {
       const name = exerciseName(metric.exerciseId, progress);
-      const points = progress.inWeightUnit(oneRepMaxDays(metric.exerciseId, progress));
-      return line(name, 'exercises', points, { unit: weight, empty: t('oneRepMaxEmpty', { exercise: name }), method: 'training.e1rm', name: t('oneRepMaxSeries') });
+      const unit = progress.unitOf(metric.exerciseId);
+      const points = progress.inWeightUnit(oneRepMaxDays(metric.exerciseId, progress), unit);
+      return line(name, 'exercises', points, { unit: format.weightSymbol(unit), empty: t('oneRepMaxEmpty', { exercise: name }), method: 'training.e1rm', name: t('oneRepMaxSeries') });
     }
   }
 }

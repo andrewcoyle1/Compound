@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { sources } from '@/data/sources';
 import { dayKeyOf, firstWeekday } from '@/day';
+import { useWeightUnits } from '@/features/workout/activeWorkout';
 import { useNow } from '@/useNow';
 
 import { progressOf } from './progress';
@@ -23,6 +24,8 @@ export function useProgress() {
   const annotations = useLive(sources.dayAnnotations(uid));
   const pause = useLive(sources.loggingBreak(uid));
   const settings = useLive(sources.analyticsSettings(uid));
+
+  const unitOf = useWeightUnits();
 
   // What the tab can't be shown without. Without one of the others, its part is left out.
   const hasFailed = statusOf(sessions, meals, measurements) === 'failed';
@@ -49,13 +52,14 @@ export function useProgress() {
         strategy: valueOf(strategy),
         annotations: valueOf(annotations) ?? [],
         pause: valueOf(pause),
+        unitOf,
       },
       now,
       firstWeekday(),
     );
     // `hour` stands for `now`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasFailed, isLoading, uid, profile, sessions, meals, measurements, steps, dietPlan, goal, exercises, mesocycles, strategy, annotations, pause, hour]);
+  }, [hasFailed, isLoading, uid, profile, sessions, meals, measurements, steps, dietPlan, goal, exercises, mesocycles, strategy, annotations, pause, unitOf, hour]);
 
   return { hasFailed, progress, settings: valueOf(settings) };
 }

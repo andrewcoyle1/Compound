@@ -23,6 +23,8 @@ export type ProgressLogs = ExpenditureLogs & {
   /** The user's own exercises. */
   exercises: readonly Exercise[];
   mesocycle?: Mesocycle;
+  /** The unit an exercise's weights are in. */
+  unitOf?: (exerciseId: string) => format.WeightUnit;
 };
 
 export type Point = { at: Date; value: number; /** The measurement it was read from. */ id?: string };
@@ -74,7 +76,8 @@ export function progressOf(logs: ProgressLogs, now: Date, firstWeekday: number) 
     weightUnit,
     lengthUnit,
     lengthSymbol: lengthUnit === 'inches' ? 'in' : 'cm',
-    inWeightUnit: (points: readonly Point[]) => points.map((point) => ({ ...point, value: format.inUnit(point.value, weightUnit) })),
+    unitOf: logs.unitOf ?? (() => weightUnit),
+    inWeightUnit: (points: readonly Point[], unit = weightUnit) => points.map((point) => ({ ...point, value: format.inUnit(point.value, unit) })),
     inLengthUnit: (points: readonly Point[]) => points.map((point) => ({ ...point, value: lengthUnit === 'inches' ? point.value / centimetersPerInch : point.value })),
     /** Every measurement that has this reading, oldest first. */
     readings,

@@ -1,10 +1,10 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 
 import { type DeviceStore, deviceStore } from '@/data/deviceStore';
 import { useUserData } from '@/data/LiveProvider';
 
 import { type KeptWorkouts, keepUnitPreference, keptWorkout, unitPreference } from './keptWorkout';
-import type { UnitPreference } from './load';
+import { type UnitPreference, defaultUnits } from './load';
 import type { Tracker } from './model';
 
 /** How long a change waits to be kept, so typing a weight isn't a write a key. */
@@ -71,3 +71,12 @@ export function exerciseUnits(store: DeviceStore) {
   };
 }
 export const chosenUnits = exerciseUnits(deviceStore);
+
+/** The unit each exercise's weights are in: the one chosen for it, else the user's. */
+export function useWeightUnits(): (exerciseId: string) => UnitPreference['weightUnit'] {
+  const { uid, profile } = useUserData();
+  const version = useSyncExternalStore(chosenUnits.subscribe, chosenUnits.version);
+  // `version` stands for what is kept.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => (exerciseId) => chosenUnits.of(uid, exerciseId, defaultUnits(profile)).weightUnit, [uid, profile, version]);
+}

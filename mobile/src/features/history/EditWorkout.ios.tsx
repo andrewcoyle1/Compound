@@ -11,6 +11,8 @@ import { confirmed } from '@/confirm';
 import { Symbol } from '@/design/symbols';
 import { Colors } from '@/design/tokens';
 import { SheetLock } from '@/design/views';
+import { EquipmentSheet } from '@/features/workout/EquipmentSheet';
+import { ExerciseSettingsSheet } from '@/features/workout/ExerciseSettingsSheet';
 import { measuresAlike } from '@/features/workout/plan';
 import { rulesSession } from '@/features/workout/rules';
 import { SetKeypad, keypadRoom } from '@/features/workout/SetKeypad';
@@ -26,7 +28,7 @@ import { asPlanned } from './edit';
 import { ExerciseEditor } from './ExerciseEditor';
 import { useSessionEdit } from './useSessionEdit';
 
-type SheetKind = { of: 'add' } | { of: 'swap' | 'notes'; exercise: WorkoutExercise };
+type SheetKind = { of: 'add' } | { of: 'swap' | 'notes' | 'equipment' | 'settings'; exercise: WorkoutExercise };
 
 /** A finished workout, to correct: its notes, exercises and sets. */
 export function EditWorkout({ session, onClose }: { session: WorkoutSession; onClose: () => void }) {
@@ -111,6 +113,15 @@ export function EditWorkout({ session, onClose }: { session: WorkoutSession; onC
           />
         );
       }
+      case 'equipment': {
+        const { exercise } = sheet;
+        const refit = () => dispatch({ type: 'refit', exerciseId: exercise.id });
+        return <EquipmentSheet work={work} exercise={exercise} onGymEdited={() => void (afterClose.current = refit)} onClose={dismiss} />;
+      }
+      case 'settings': {
+        const own = surroundings.library.get(sheet.exercise.templateId);
+        return own ? <ExerciseSettingsSheet work={work} exercise={sheet.exercise} own={own} onClose={dismiss} /> : null;
+      }
       default:
         return null;
     }
@@ -167,6 +178,8 @@ export function EditWorkout({ session, onClose }: { session: WorkoutSession; onC
                           path.push({ step: 'targets', id: exercise.id });
                         }}
                         onSwap={() => present({ of: 'swap', exercise })}
+                        onEquipment={() => present({ of: 'equipment', exercise })}
+                        onSettings={() => present({ of: 'settings', exercise })}
                       />
                     ))}
                   </Section>

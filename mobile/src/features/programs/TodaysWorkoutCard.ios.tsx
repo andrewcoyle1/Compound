@@ -18,6 +18,7 @@ import { useNavigation } from '@/navigation';
 import { type Slot, microcycleCount } from './schedule';
 import type { Planned, TodaysWorkout } from './todaysWorkout';
 import { useProgramActions } from './useProgramActions';
+import { useStartingFigures } from './useStartingFigures';
 
 type Props = { workout: TodaysWorkout; sessions: readonly WorkoutSession[] };
 
@@ -47,7 +48,7 @@ type Actions = {
 function content({ workout, sessions, onStart, onOpen, onSkip, onStartEmpty, onChoose, onRepeat }: Props & Actions) {
   switch (workout.kind) {
     case 'planned':
-      return <PlannedWorkout planned={workout} onStart={() => onStart(workout)} onOpen={() => onOpen(workout)} onSkip={() => onSkip(workout.slot)} />;
+      return <PlannedWorkout planned={workout} sessions={sessions} onStart={() => onStart(workout)} onOpen={() => onOpen(workout)} onSkip={() => onSkip(workout.slot)} />;
     case 'done':
       return <DoneWorkout plan={workout.plan} session={workout.session} sessions={sessions} />;
     case 'rest': {
@@ -143,10 +144,18 @@ function targetText(targets: readonly SetTarget[]): string | undefined {
   return `${formatNumber(targets.length)} × ${high === low ? formatNumber(low) : `${formatNumber(low)}–${formatNumber(high)}`}`;
 }
 
-function PlannedWorkout({ planned, onStart, onOpen, onSkip }: { planned: Planned; onStart: () => void; onOpen: () => void; onSkip: () => void }) {
+type PlannedWorkoutProps = { planned: Planned; sessions: readonly WorkoutSession[]; onStart: () => void; onOpen: () => void; onSkip: () => void };
+
+/** How many of its exercises the card has room for. */
+const shown = 4;
+
+function PlannedWorkout({ planned, sessions, onStart, onOpen, onSkip }: PlannedWorkoutProps) {
   const { isUnderWay } = useStartWorkout();
-  const exercises = planned.plan.exercises.slice(0, 4);
-  const targets = exercises.map((planning) => [planning.exercise.name, targetText(targetsIn(planning, planned.slot.cycleIndex + 1))].filter(Boolean).join(' · '));
+  const exercises = planned.plan.exercises.slice(0, shown);
+  const starting = useStartingFigures(planned, sessions, shown);
+  const targets = exercises.map((planning, index) =>
+    [planning.exercise.name, starting[index] ?? targetText(targetsIn(planning, planned.slot.cycleIndex + 1))].filter(Boolean).join(' · '),
+  );
   return (
     <VStack alignment="leading" spacing={Spacing.m}>
       <Button onPress={onOpen} modifiers={[buttonStyle('plain'), accessibilityHint(t('programOpensTodaysWorkout'))]}>

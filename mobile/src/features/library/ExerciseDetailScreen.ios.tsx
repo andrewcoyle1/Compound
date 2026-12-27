@@ -18,6 +18,7 @@ import type { Exercise, Muscle } from '@/models/training';
 import { useNavigation } from '@/navigation';
 import type { ExerciseTab } from '@/routes';
 import { AskCoachItem } from '@/features/coach/AskCoach';
+import { useWeightUnits } from '@/features/workout/activeWorkout';
 import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
 
 import { equipmentName } from './equipment';
@@ -54,12 +55,12 @@ export function ExerciseDetailScreen({ exerciseId, opensOn = 'about' }: { exerci
 }
 
 function Detail({ exercise, opensOn }: { exercise: Exercise; opensOn: ExerciseTab }) {
-  const { uid, profile } = useUserData();
+  const { uid } = useUserData();
   const [tab, setTab] = useState(opensOn);
   const live = useLive(sources.sessions(uid));
   const sessions = valueOf(live);
   const done = useMemo(() => sessions && performances(sessions, exercise.id), [sessions, exercise.id]);
-  const unit = profile.submittedWeightUnitPreference ?? 'kilograms';
+  const unit = useWeightUnits()(exercise.id);
   return (
     <List modifiers={[scrollIndicators('hidden')]}>
       <Section header={done ? <Summary done={done} unit={unit} /> : undefined}>

@@ -46,3 +46,30 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 
 What is not built yet is in [parity.md](parity.md). iPad's two columns and layouts for the
 accessibility text sizes are missing everywhere.
+| 27 Dec 2026 | Purchases library | `react-native-purchases` 11, not 12 | Version 12 installs only through Swift Package Manager, which needs every other library off CocoaPods | The rest of the libraries have left CocoaPods |
+| 27 Dec 2026 | Outside the app | The Live Activity and widgets are the SwiftUI app's own extension, added by `@bacons/apple-targets`. `mobile/modules/companion/` carries what they, Siri and the icon's quick actions ask to JavaScript | The native code stays native, and one path answers all of them | — |
+| 27 Dec 2026 | Analytics | Events keep the older apps' names, and go to Firebase and Mixpanel. No advertising id is read | The figures carry on across the switch, and Apple's tracking prompt isn't needed | — |
+| 27 Dec 2026 | A/B tests | Not wired up. Everyone gets the paywall of Compound's own | Remote Config's tests are set in production, which this app can't reach | The switch |
+| 27 Dec 2026 | iPad | The system's sidebar, content no wider than 700 points, and Today in two columns | What the SwiftUI app does | — |
+| 27 Dec 2026 | Screens left out | RecipeStart, FoodPackaging and DevSettings. The reasons are in [parity.md](parity.md) | The first repeats what its page shows, nothing opens the second, and the sample build does the third's work | The owner misses one |
+
+## Libraries
+
+What each replaces from the Flutter app. None is a paid service it didn't already use.
+
+| Library | Replaces |
+|---|---|
+| `@react-native-firebase/*` | The FlutterFire packages of the same names |
+| `react-native-purchases` | `purchases_flutter` |
+| `mixpanel-react-native` | `mixpanel_flutter` |
+| `@react-native-google-signin/google-signin`, `expo-apple-authentication` | `google_sign_in`, and Firebase's own Sign in with Apple |
+| `@kingstinct/react-native-healthkit`, with `react-native-nitro-modules` | `health`, on iOS |
+| `expo-notifications` | `flutter_local_notifications` |
+| `expo-store-review` | `in_app_review` |
+| `expo-web-browser` | `flutter_web_auth_2` |
+| `expo-image-picker`, `expo-image-manipulator` | `image_picker`, `flutter_image_compress` |
+| `expo-file-system`, `fflate`, `@xmldom/xmldom` | `file_selector`, `archive`, `xml` |
+| `expo-network` | `connectivity_plus` |
+| `expo-sqlite` | `shared_preferences` |
+| `@bacons/apple-targets`, `mobile/modules/companion/` | The hand-made extension target, `home_widget`, `quick_actions` and the Live Activity's channel |
+| The system's scanner and text reader, in `mobile/modules/views/` | `mobile_scanner` and the label reader |

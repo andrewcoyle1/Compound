@@ -230,7 +230,7 @@ private struct TargetCell: View {
   private static let overBy = 1.1
 
   private static let width: CGFloat = 10
-  private static let height: CGFloat = 48
+  private static let height: CGFloat = 36
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private func length(_ amount: Double) -> CGFloat { Self.height * min(max(amount / maximum, 0), 1) }

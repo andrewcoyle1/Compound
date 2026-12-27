@@ -31,13 +31,13 @@ export function MacroHeader({ eaten, target, settings }: MacroHeaderProps) {
   const shown = macros.filter((macro) => shows[macro]);
   if (shown.length === 0) return null;
   return (
-    <VStack spacing={Spacing.xs} modifiers={[padding({ bottom: Spacing.s })]}>
+    <VStack spacing={Spacing.m} modifiers={[padding({ bottom: Spacing.s })]}>
       <ScrollView
         axes="horizontal"
         modifiers={[scrollTargetBehavior('paging'), scrollIndicators('hidden'), scrollPosition(position, { onChange: (at) => at && setPage(at) })]}>
         <HStack spacing={0} modifiers={[scrollTargetLayout()]}>
           {pages.map((one) => (
-            <HStack key={one} modifiers={[padding({ horizontal: Spacing.l }), containerRelativeFrame({ axes: 'horizontal' }), id(one)]}>
+            <HStack key={one} spacing={Spacing.m} modifiers={[padding({ horizontal: Spacing.l }), containerRelativeFrame({ axes: 'horizontal' }), id(one)]}>
               {shown.map((macro) => (
                 <MacroBar key={macro} macro={macro} eaten={macroOf(macro, eaten)} target={macroOf(macro, target)} page={one} showsOverages={settings.showOverages} />
               ))}
@@ -65,7 +65,7 @@ function MacroBar({ macro, eaten, target, page, showsOverages }: MacroBarProps) 
   return (
     <VStack
       alignment="leading"
-      spacing={Spacing.xxs}
+      spacing={Spacing.xs}
       modifiers={[frame({ maxWidth: Infinity }), accessibilityElement('ignore'), accessibilityLabel(t(macroName[macro])), accessibilityValue(figure)]}>
       <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), lineLimit(1), minimumScaleFactor(0.75)]}>{t(macroName[macro])}</Text>
       <HStack alignment="firstTextBaseline" spacing={Spacing.xxs} modifiers={[monospacedDigit(), lineLimit(1), minimumScaleFactor(0.75)]}>

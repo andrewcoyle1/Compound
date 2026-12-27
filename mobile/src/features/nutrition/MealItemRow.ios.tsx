@@ -74,7 +74,7 @@ export function MealItemLabel({ item, settings }: { item: MealItem; settings: Fo
       {settings.showFoodImageInTimeline ? <Glyph name={Symbol.meal} size={IconSize.small} style={Ink.secondary} /> : null}
       <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
         <HStack alignment="firstTextBaseline" spacing={Spacing.s}>
-          <Text modifiers={[Type.rowTitle, lineLimit(1), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{item.displayName}</Text>
+          <Text modifiers={[Type.rowTitle, lineLimit(2), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{item.displayName}</Text>
           {shows && settings.showCaloriesInTimeline ? (
             <Text modifiers={[Type.metricSmall, monospacedDigit(), fixedSize()]}>{format.kcal(itemMacros(item).calories)}</Text>
           ) : null}

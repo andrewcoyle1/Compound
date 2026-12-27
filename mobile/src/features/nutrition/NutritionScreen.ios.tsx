@@ -2,7 +2,7 @@ import {
   Button, ContentUnavailableView, ContextMenu, HStack, Image, List, Section, Spacer, SwipeActions, Text, Toolbar, ToolbarItem, VStack, useNativeState,
 } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, background, buttonStyle, fixedSize, foregroundStyle, frame, labelStyle, lineLimit, listRowBackground, listRowInsets, listRowSeparator, listSectionMargins,
+  accessibilityLabel, background, buttonStyle, fixedSize, foregroundStyle, frame, headerProminence, labelStyle, lineLimit, listRowBackground, listRowInsets, listRowSeparator, listSectionMargins,
   listSectionSpacing, monospacedDigit, navigationTitle, padding, scrollIndicators, searchable, shapes, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { router, useIsFocused } from 'expo-router';
@@ -111,7 +111,7 @@ function NutritionContent({ day, onDayChange, isCalendarOpen, onCalendarOpenChan
           {target ? <MacroHeader eaten={totalsOf(mealsOnDay(meals, day))} target={target} settings={settings} /> : null}
         </VStack>
       }>
-      <List modifiers={[scrollIndicators('hidden'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('nutritionSearchPrompt'), onChange: setQuery })]}>
+      <List modifiers={[scrollIndicators('hidden'), headerProminence('increased'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('nutritionSearchPrompt'), onChange: setQuery })]}>
         {query.trim() ? (
           <SearchResults query={query.trim()} showsBranded={settings.showBrandedFoods} />
         ) : (
@@ -164,6 +164,12 @@ const bareRow = [
   listRowBackground(Colors.clear),
   listRowSeparator('hidden'),
   listRowInsets({ top: Spacing.xs, leading: 0, bottom: Spacing.xs, trailing: 0 }),
+];
+/** A food's row meets the next, so a meal is one card. */
+const mealRow = (isFirst: boolean, isLast: boolean) => [
+  listRowBackground(Colors.clear),
+  listRowSeparator('hidden'),
+  listRowInsets({ top: isFirst ? Spacing.xs : 0, leading: 0, bottom: isLast ? Spacing.xs : 0, trailing: 0 }),
 ];
 const timelineSection = [listSectionMargins({ edges: 'vertical', length: 0 }), listSectionSpacing(0)];
 
@@ -231,10 +237,10 @@ function Meal({ meal, day, settings }: { meal: MealLog; day: string; settings: F
   return (
     <Section modifiers={timelineSection}>
       {meal.items.map((item, index) => (
-        <SwipeActions key={item.itemId} modifiers={bareRow}>
+        <SwipeActions key={item.itemId} modifiers={mealRow(index === 0, index === meal.items.length - 1)}>
           <ContextMenu>
             <ContextMenu.Trigger>
-              <MealItemRow item={item} settings={settings} time={index === 0 ? meal.date : undefined} onPress={view} onEdit={() => push({ screen: 'mealItemAmount', mealId: meal.mealId, itemId: item.itemId })} />
+              <MealItemRow item={item} settings={settings} isFirst={index === 0} isLast={index === meal.items.length - 1} time={index === 0 ? meal.date : undefined} onPress={view} onEdit={() => push({ screen: 'mealItemAmount', mealId: meal.mealId, itemId: item.itemId })} />
             </ContextMenu.Trigger>
             <ContextMenu.Items>
               <Button label={t('nutritionViewMeal')} systemImage={Symbol.meal} onPress={view} />

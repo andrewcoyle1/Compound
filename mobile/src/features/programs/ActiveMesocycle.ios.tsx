@@ -122,11 +122,11 @@ function DayRow({ day, cycle, mesocycle }: { day: MicrocycleDay; cycle: Microcyc
         accessibilityValue(spokenState(day, cycle)),
         ...(canTickRest ? [accessibilityHint(t(isDone ? 'programRestUntickHint' : 'programRestTickHint'))] : []),
       ]}>
-      <WorkoutPlanRow plan={slot.dayPlan} badge={isToday ? t('calendarToday') : slot.status === 'beforeStart' ? t('programNotTracked') : undefined} />
+      <WorkoutPlanRow plan={slot.dayPlan} isCurrent={isToday} badge={isToday ? t('calendarToday') : slot.status === 'beforeStart' ? t('programNotTracked') : undefined} />
       <Spacer />
       <Image
         systemName={isDone ? Symbol.success : slot.status === 'skipped' ? Symbol.skip : Symbol.notDone}
-        modifiers={[Type.rowTitle, foregroundStyle(isDone ? Colors.accent : Ink.tertiary), accessibilityHidden(true)]}
+        modifiers={[Type.doneMark, foregroundStyle(isDone ? Colors.success : Ink.tertiary), accessibilityHidden(true)]}
       />
     </HStack>
   );

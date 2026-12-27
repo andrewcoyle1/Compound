@@ -1,6 +1,6 @@
 import { BottomSheet, Button, HStack, List, Section, Spacer, Text, TextField, Toolbar, ToolbarItem, ZStack, useNativeState } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, background, buttonBorderShape, buttonStyle, disabled, frame, labelStyle, lineLimit, listRowBackground, listRowSeparator,
+  accessibilityLabel, background, buttonBorderShape, disabled, frame, labelStyle, lineLimit, listRowBackground, listRowSeparator,
   navigationBarTitleDisplayMode, navigationTitle, scrollDismissesKeyboard, scrollIndicators,
 } from '@expo/ui/swift-ui/modifiers';
 import { useMemo, useRef, useState } from 'react';
@@ -8,6 +8,7 @@ import { useMemo, useRef, useState } from 'react';
 import { supersetLetters } from '@maths';
 
 import { confirmed } from '@/confirm';
+import { QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors } from '@/design/tokens';
 import { SheetLock } from '@/design/views';
@@ -156,11 +157,11 @@ export function EditWorkout({ session, onClose }: { session: WorkoutSession; onC
                       <HStack>
                         <Text>{t('exerciseDetailsHeader')}</Text>
                         <Spacer />
-                        <Button
+                        <QuietButton
                           label={t('editorAddExercise')}
                           systemImage={Symbol.add}
                           onPress={() => present({ of: 'add' })}
-                          modifiers={[labelStyle('iconOnly'), buttonStyle('bordered'), buttonBorderShape('circle')]}
+                          modifiers={[labelStyle('iconOnly'), buttonBorderShape('circle')]}
                         />
                       </HStack>
                     }>

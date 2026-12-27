@@ -1,4 +1,4 @@
-import { Circle, HStack, Image, ProgressView, ScrollView, Text, VStack, useNativeState } from '@expo/ui/swift-ui';
+import { Circle, HStack, ProgressView, ScrollView, Text, VStack, useNativeState } from '@expo/ui/swift-ui';
 import {
   accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, containerRelativeFrame, foregroundStyle, frame, id, lineLimit,
   minimumScaleFactor, monospacedDigit, padding, scrollIndicators, scrollPosition, scrollTargetBehavior, scrollTargetLayout, tint,
@@ -7,7 +7,6 @@ import { useState } from 'react';
 
 import { type Macros, macroProgress, macroRemaining } from '@maths';
 
-import { Symbol } from '@/design/symbols';
 import { Colors, IconSize, Ink, Spacing, Type } from '@/design/tokens';
 import { formatNumber, t } from '@/l10n';
 
@@ -59,20 +58,21 @@ type MacroBarProps = { macro: Macro; eaten: number; target: number; page: Page; 
 
 function MacroBar({ macro, eaten, target, page, showsOverages }: MacroBarProps) {
   const left = macroRemaining({ total: eaten, target, showOverages: showsOverages });
-  const figure =
-    page === 'consumed'
-      ? t('nutritionMacroConsumed', { total: formatNumber(eaten), target: formatNumber(target) })
-      : t('macroLeft', { value: formatNumber(left) });
+  const isConsumed = page === 'consumed';
+  const figure = isConsumed
+    ? t('nutritionMacroConsumed', { total: formatNumber(eaten), target: formatNumber(target) })
+    : t('macroLeft', { value: formatNumber(left) });
   return (
     <VStack
       alignment="leading"
       spacing={Spacing.xxs}
       modifiers={[frame({ maxWidth: Infinity }), accessibilityElement('ignore'), accessibilityLabel(t(macroName[macro])), accessibilityValue(figure)]}>
-      <HStack spacing={Spacing.xxs} modifiers={[Type.label, lineLimit(1), minimumScaleFactor(0.75)]}>
-        {macro === 'calories' ? <Image systemName={Symbol.calories} /> : <Text modifiers={[Type.labelStrong]}>{[...t(macroName[macro])][0]!}</Text>}
-        <Text modifiers={[monospacedDigit()]}>{figure}</Text>
+      <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), lineLimit(1), minimumScaleFactor(0.75)]}>{t(macroName[macro])}</Text>
+      <HStack alignment="firstTextBaseline" spacing={Spacing.xxs} modifiers={[monospacedDigit(), lineLimit(1), minimumScaleFactor(0.75)]}>
+        <Text modifiers={[Type.metricSmall, foregroundStyle(Ink.primary)]}>{isConsumed ? formatNumber(eaten) : figure}</Text>
+        {isConsumed ? <Text modifiers={[Type.metricOf, foregroundStyle(Ink.secondary)]}>{`/${formatNumber(target)}`}</Text> : null}
       </HStack>
-      <ProgressView value={macroProgress(page === 'consumed' ? eaten : left, target)} modifiers={[tint(Colors.metric[macro])]} />
+      <ProgressView value={macroProgress(isConsumed ? eaten : left, target)} modifiers={[tint(Colors.metric[macro])]} />
     </VStack>
   );
 }

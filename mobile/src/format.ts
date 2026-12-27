@@ -88,3 +88,6 @@ export function timeAgo(at: Date, now: Date): string {
   if (days < 365) return t('relativeMonthsAgo', { count: Math.floor(days / 30) });
   return t('relativeYearsAgo', { count: Math.floor(days / 365) });
 }
+
+/** Figures on a line that can break only after a dot, so each stays with its unit. */
+export const unbroken = (figures: readonly string[]) => figures.map((figure) => figure.replaceAll(' ', '\u00a0')).join('\u00a0· ');

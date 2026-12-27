@@ -1,10 +1,10 @@
-import { Circle, Divider, HStack, Section, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { Circle, Divider, HStack, Image, Section, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import { accessibilityElement, accessibilityLabel, accessibilityValue, foregroundStyle, frame, monospacedDigit, opacity, padding } from '@expo/ui/swift-ui/modifiers';
 
 import { startOfDay } from '@/day';
 import { Chip, Glyph, Stat } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors, Ink, Spacing, Tinted, Type } from '@/design/tokens';
+import { Colors, ControlSize, Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { formatNumber, locale, t } from '@/l10n';
 import { MethodInfoHeader } from '@/science/MethodInfoButton';
 
@@ -63,13 +63,10 @@ function Weekday({ dayKey, isTrained, today }: { dayKey: string; isTrained: bool
       <Text modifiers={[isToday ? Type.caption2Strong : Type.caption2, foregroundStyle(isToday ? Ink.primary : Ink.secondary)]}>
         {date.toLocaleDateString(locale, { weekday: 'narrow' })}
       </Text>
-      <Circle
-        modifiers={[
-          foregroundStyle(isTrained ? Colors.metric.workouts : Colors.fill),
-          opacity(isTrained ? 1 : dayKey > today ? 0.4 : 0.9),
-          frame({ width: 10, height: 10 }),
-        ]}
-      />
+      <ZStack modifiers={[frame({ width: ControlSize.day, height: ControlSize.day }), opacity(dayKey > today ? 0.5 : 1)]}>
+        <Circle modifiers={[foregroundStyle(isTrained ? Colors.metric.workouts : Colors.secondaryFill)]} />
+        {isTrained ? <Image systemName={Symbol.selected} modifiers={[Type.labelStrong, foregroundStyle(Colors.onPhoto)]} /> : null}
+      </ZStack>
     </VStack>
   );
 }

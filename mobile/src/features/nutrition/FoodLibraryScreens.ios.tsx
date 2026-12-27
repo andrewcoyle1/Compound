@@ -1,12 +1,12 @@
 import { Button, ContentUnavailableView, List, Section, Toolbar, ToolbarItem, useNativeState } from '@expo/ui/swift-ui';
-import { buttonStyle, labelStyle, navigationBarTitleDisplayMode, navigationTitle, scrollIndicators, searchable } from '@expo/ui/swift-ui/modifiers';
+import { labelStyle, navigationBarTitleDisplayMode, navigationTitle, scrollIndicators, searchable } from '@expo/ui/swift-ui/modifiers';
 import { type ReactNode, useState } from 'react';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
 import type { Live } from '@/data/live';
 import { sources } from '@/data/sources';
-import { ListRowButton, LoadingView, type SymbolName } from '@/design/components';
+import { ListRowButton, LoadingView, type SymbolName, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { t } from '@/l10n';
 import { useNavigation } from '@/navigation';
@@ -119,7 +119,7 @@ function LibraryList<T>({ items, find, row, searchPrompt, sectionTitle, failure,
         title={empty.title}
         systemImage={empty.symbol}
         description={empty.message}
-        actions={<Button label={empty.create} onPress={onCreate} modifiers={[buttonStyle('bordered')]} />}
+        actions={<QuietButton label={empty.create} onPress={onCreate} />}
       />
     );
   }

@@ -3,6 +3,7 @@ import { buttonStyle, foregroundStyle } from '@expo/ui/swift-ui/modifiers';
 
 import type { TargetProposal } from '@maths';
 
+import { QuietButton } from '@/design/components';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { t } from '@/l10n';
 import { useNavigation } from '@/navigation';
@@ -24,7 +25,7 @@ function Decision({ title, message, action, other }: DecisionProps) {
         <Button onPress={action.onPress} modifiers={[buttonStyle('borderedProminent')]}>
           <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{action.label}</Text>
         </Button>
-        {other ? <Button label={other.label} onPress={other.onPress} modifiers={[buttonStyle('bordered')]} /> : null}
+        {other ? <QuietButton label={other.label} onPress={other.onPress} /> : null}
       </HStack>
     </VStack>
   );

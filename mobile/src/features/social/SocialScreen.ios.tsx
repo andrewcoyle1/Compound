@@ -2,7 +2,7 @@ import {
   Button, ContentUnavailableView, DisclosureGroup, Group, HStack, Image, List, Menu, Section, Spacer, Text, Toolbar, ToolbarItem, useNativeState,
 } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityHint, accessibilityLabel, badge, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, lineLimit, monospacedDigit, navigationTitle, scrollIndicators,
+  accessibilityElement, accessibilityHint, accessibilityLabel, badge, buttonStyle, contentShape, foregroundStyle, frame, headerProminence, labelStyle, lineLimit, monospacedDigit, navigationTitle, scrollIndicators,
   searchable, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
@@ -13,7 +13,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { sources } from '@/data/sources';
 import { useKept } from '@/data/useKept';
 import { dayKeyOf, firstWeekday } from '@/day';
-import { Glyph, ListRow, LoadingView, type SymbolName, bareRow } from '@/design/components';
+import { Glyph, ListRow, LoadingView, type SymbolName, bareRow, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, IconSize, Ink, Spacing, Type } from '@/design/tokens';
 import { SearchFocus, TopBar } from '@/design/views';
@@ -34,7 +34,7 @@ import { ProfileButton } from './ProfileButton';
 import { NextPage } from './ProfileParts';
 import { type Member, type Standing, circleMembers, commonName, feed, hasTrainedEnoughToInvite, keepNudges, lastWeek, nudgedToday, standings } from './circle';
 import { isSearching } from './people';
-import { profilePicture } from './profile';
+import { fullName, profilePicture } from './profile';
 import { useFollowing, usePeopleSearch, useSocialSave, useSuggestions } from './usePeople';
 import { useShareInvite } from './useInvite';
 import { nudge } from './writes';
@@ -83,7 +83,7 @@ export function SocialScreen() {
     <Toolbar modifiers={[navigationTitle(t('tabSocial'))]}>
       <TopBar bar={<Group>{query ? null : <Faces circle={circle} />}</Group>}>
         <SearchFocus requests={requests}>
-          <List modifiers={[scrollIndicators('hidden'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('socialSearchPrompt'), onChange: setTyped })]}>
+          <List modifiers={[scrollIndicators('hidden'), headerProminence('increased'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('socialSearchPrompt'), onChange: setTyped })]}>
             {query ? <Results query={query} social={circle.social} /> : <Dashboard circle={circle} onFindPeople={() => setRequests((count) => count + 1)} />}
           </List>
         </SearchFocus>
@@ -250,7 +250,7 @@ function Leaderboard({ table }: { table: readonly Standing[] }) {
       <DisclosureGroup isExpanded={isOpen} onIsExpandedChange={setIsOpen}>
         <DisclosureGroup.Label>
           <HStack modifiers={[accessibilityElement('combine')]}>
-            <Text modifiers={[Type.rowTitle, foregroundStyle(Ink.primary)]}>{t('socialThisWeek')}</Text>
+            <Text modifiers={[Type.sectionTitle, foregroundStyle(Ink.primary)]}>{t('socialThisWeek')}</Text>
             <Spacer />
             {place ? <Text modifiers={[Type.rowDetailStrong, monospacedDigit(), foregroundStyle(Ink.secondary)]}>{t('socialRankValue', { rank: place })}</Text> : null}
           </HStack>
@@ -275,7 +275,7 @@ function StandingRow({ row: { user, sessions, goal, place } }: { row: Standing }
       ]}>
       <HStack spacing={Spacing.m} modifiers={[frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
         <Text modifiers={[...figure, frame({ minWidth: Spacing.xl })]}>{place ? formatNumber(place) : ' '}</Text>
-        <Avatar url={profilePicture(user)} size={ControlSize.thumbnail} />
+        <Avatar url={profilePicture(user)} name={fullName(user) ?? user.displayName} size={ControlSize.thumbnail} />
         <Text modifiers={[Type.rowTitle, lineLimit(1)]}>{name}</Text>
         {place === 1 ? <Glyph name={Symbol.leader} size={IconSize.small} style={Colors.metric.workouts} /> : null}
         <Spacer />
@@ -318,7 +318,7 @@ function Results({ query, social }: { query: string; social: Social }) {
         <ContentUnavailableView
           title={t('searchNoResults', { query })}
           systemImage={Symbol.search}
-          actions={<Button label={t('inviteFriendRow')} onPress={() => void shareInvite()} modifiers={[buttonStyle('bordered')]} />}
+          actions={<QuietButton label={t('inviteFriendRow')} onPress={() => void shareInvite()} />}
         />
       )}
     </>

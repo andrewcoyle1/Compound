@@ -1,4 +1,4 @@
-import { Button, Circle, HStack, Image, ProgressView, RNHostView, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { Button, Circle, HStack, Image, Label, ProgressView, RNHostView, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
   accessibilityAddTraits,
   accessibilityElement,
@@ -22,6 +22,7 @@ import {
   padding,
   resizable,
   shapes,
+  tint,
   type ShapeStyle,
   type ViewModifier,
 } from '@expo/ui/swift-ui/modifiers';
@@ -64,7 +65,7 @@ type ListRowProps = {
 };
 
 /** The standard list row: a leading symbol, a title over a detail, and something trailing. */
-export function ListRow({ title, subtitle, subtitleLines = 2, systemImage, tint = Colors.accent, picture, accessory }: ListRowProps) {
+export function ListRow({ title, subtitle, subtitleLines = 2, systemImage, tint: ink = Colors.accent, picture, accessory }: ListRowProps) {
   return (
     <HStack spacing={Spacing.m}>
       {systemImage ? (
@@ -73,7 +74,7 @@ export function ListRow({ title, subtitle, subtitleLines = 2, systemImage, tint 
           modifiers={[
             resizable(),
             aspectRatio({ contentMode: 'fit' }),
-            foregroundStyle(tint),
+            foregroundStyle(ink),
             frame({ width: ControlSize.icon, height: ControlSize.icon }),
             accessibilityHidden(true),
           ]}
@@ -227,15 +228,28 @@ export function CallToActionButton({ onPress, children, isPrimary = true, isDisa
       <HStack
         spacing={Spacing.s}
         modifiers={[
+          Type.rowTitleStrong,
           foregroundStyle(isPrimary ? Colors.onAccent : Colors.accent),
           padding({ vertical: Spacing.m }),
           frame({ maxWidth: Infinity }),
         ]}>
-        {children ?? <Text modifiers={[Type.rowTitle]}>{label}</Text>}
+        {children ?? <Text modifiers={[Type.rowTitleStrong]}>{label}</Text>}
       </HStack>
     </Button>
   );
 }
+
+/** For a bordered button that isn't the main one. Its label sets its own ink, or it would take the faint tint. */
+export const bordered = [buttonStyle('bordered'), tint(Colors.quiet)];
+
+type QuietButtonProps = { label: string; systemImage?: SymbolName; role?: 'destructive'; onPress: () => void; modifiers?: ViewModifier[] };
+
+/** A button that isn't the main one: the system's bordered button, faintly filled, with a label in full ink. */
+export const QuietButton = ({ label, systemImage, role, onPress, modifiers = [] }: QuietButtonProps) => (
+  <Button role={role} onPress={onPress} modifiers={[...bordered, ...modifiers]}>
+    <Label title={label} systemImage={systemImage} modifiers={[foregroundStyle(role ? Colors.danger : Ink.primary)]} />
+  </Button>
+);
 
 /** The first letters of a name's first two words: "Barbell Bench Press" is "BB". */
 export const initials = (name: string) =>

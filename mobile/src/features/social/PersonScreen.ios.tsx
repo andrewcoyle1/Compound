@@ -103,7 +103,7 @@ function Header({ person, isBlocked, isPrivate, finished, social, now }: HeaderP
   return (
     <VStack alignment="leading" spacing={Spacing.l}>
       <HStack spacing={Spacing.l}>
-        <Avatar url={profilePicture(person)} size={ControlSize.portrait} />
+        <Avatar url={profilePicture(person)} name={fullName(person) ?? person.displayName} size={ControlSize.portrait} />
         <VStack alignment="leading" spacing={Spacing.xs} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
           <Text modifiers={[Type.pageTitle]}>{fullName(person) ?? person.displayName ?? t('socialUnknown')}</Text>
           {person.followingIds?.includes(profile.userId) ? <Text modifiers={detail}>{t('socialFollowsYou')}</Text> : null}

@@ -1,6 +1,6 @@
 import { BottomSheet, Button, ContentUnavailableView, DisclosureGroup, Group, HStack, Label, List, Section, Text, TextField, Toolbar, ToolbarItem, VStack, ZStack, useNativeState } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, autocorrectionDisabled, buttonStyle, foregroundStyle, frame, keyboardType, multilineTextAlignment, navigationBarTitleDisplayMode, navigationTitle, presentationDetents,
+  accessibilityLabel, autocorrectionDisabled, foregroundStyle, frame, keyboardType, multilineTextAlignment, navigationBarTitleDisplayMode, navigationTitle, presentationDetents,
   scrollDismissesKeyboard, textInputAutocapitalization, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
@@ -13,7 +13,7 @@ import { track } from '@/data/analytics';
 import { newId } from '@/data/newId';
 import { paths } from '@/data/sources';
 import { reportError } from '@/data/store';
-import { CallToActionButton } from '@/design/components';
+import { CallToActionButton, QuietButton } from '@/design/components';
 import { NumberField, RequiredHeader } from '@/design/fields';
 import { PhotoSection } from '@/design/PhotoSection';
 import { Symbol } from '@/design/symbols';
@@ -181,7 +181,7 @@ function ScanBarcode({ onClose, onScan }: { onClose: () => void; onScan: (code: 
           <ContentUnavailableView
             title={t(camera === 'denied' ? 'aiScanCameraOffTitle' : 'aiScanCameraUnavailableTitle')}
             systemImage={Symbol.barcode}
-            actions={camera === 'denied' ? <Button label={t('labelOpenSettings')} onPress={() => void Linking.openSettings()} modifiers={[buttonStyle('bordered')]} /> : undefined}
+            actions={camera === 'denied' ? <QuietButton label={t('labelOpenSettings')} onPress={() => void Linking.openSettings()} /> : undefined}
           />
         ) : null}
       </ZStack>

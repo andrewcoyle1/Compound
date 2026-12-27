@@ -23,7 +23,7 @@ import type { ReactNode } from 'react';
 
 import { type PlateLoading as Loading, exactRirChoice, plateLoading, rirText, setRound } from '@maths';
 
-import { IconLine, type SymbolName } from '@/design/components';
+import { IconLine, type SymbolName, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Type } from '@/design/tokens';
 
@@ -175,11 +175,11 @@ function Plates({ work: { surroundings, dispatch }, exercise, set, loading, onPl
         // As the set shows it: a machine's own weight can be left out.
         const shown = value - (setup?.machineBase ?? 0);
         return (
-          <Button
+          <QuietButton
             key={value}
             label={amountIn(shown, unit)}
             onPress={() => dispatch({ type: 'weight', value })}
-            modifiers={[buttonStyle('bordered'), Type.rowDetail, monospacedDigit(), accessibilityLabel(t('keypadUseWeight', { weight: formatNumber(shown, 2), unit: weightSymbol(unit) }))]}
+            modifiers={[Type.rowDetail, monospacedDigit(), accessibilityLabel(t('keypadUseWeight', { weight: formatNumber(shown, 2), unit: weightSymbol(unit) }))]}
           />
         );
       })}

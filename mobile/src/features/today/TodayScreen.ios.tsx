@@ -1,15 +1,16 @@
 import {
   Button, ContextMenu, HStack, Image, Menu, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack,
 } from '@expo/ui/swift-ui';
-import { buttonStyle, foregroundStyle, labelStyle, navigationTitle, tag } from '@expo/ui/swift-ui/modifiers';
+import { accessibilityHidden, buttonStyle, foregroundStyle, frame, labelStyle, navigationTitle, tag } from '@expo/ui/swift-ui/modifiers';
 import { router, useIsFocused } from 'expo-router';
 import { Fragment } from 'react';
+import type { ColorValue } from 'react-native';
 
-import { Chip, Glyph, ListRowButton, LoadingView, type SymbolName } from '@/design/components';
+import { Chip, Glyph, ListRowButton, LoadingView, type SymbolName, QuietButton } from '@/design/components';
 import { LoadFailure } from '@/data/LoadFailure';
 import { Symbol } from '@/design/symbols';
-import { Colors, Ink, Spacing, Type } from '@/design/tokens';
-import { Dashboard } from '@/design/views';
+import { ChartSize, Colors, Ink, Spacing, Type } from '@/design/tokens';
+import { Dashboard, Ring } from '@/design/views';
 import { CheckInCard, LoggingBreakCard } from '@/features/checkIn/Cards';
 import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
 import { addDays } from '@/day';
@@ -70,6 +71,9 @@ function TodayContent() {
   if (today.status === 'failed') return <LoadFailure title={t('todayLoadFailure')} />;
   const { items, workout, streak } = today;
   if (!items || !workout || !streak) return <LoadingView />;
+  // A day with a program opens on what it asks for. Without one, the card only offers to start something.
+  const hasPlan = workout.kind === 'planned' || workout.kind === 'done' || workout.kind === 'rest';
+  const workoutCard = <TodaysWorkoutCard workout={workout} sessions={today.sessions ?? []} />;
 
   const open = (kind: ChecklistKind) => {
     if (kind === 'training' && workout.kind === 'planned') return startPlan(workout.plan, programDay(workout));
@@ -81,10 +85,11 @@ function TodayContent() {
   return (
     <Dashboard>
       {today.showsStarter ? <StarterCard remaining={today.starter} total={today.starterCount} onDismiss={today.dismissStarter} /> : null}
+      {hasPlan ? workoutCard : null}
       <DayChecklist items={items} stepGoal={today.stepGoal} onPress={open} onStepGoalChosen={today.setStepGoal} />
       {today.checkInWeek ? <CheckInCard week={today.checkInWeek} /> : null}
       {today.isOnBreak ? <LoggingBreakCard /> : null}
-      <TodaysWorkoutCard workout={workout} sessions={today.sessions ?? []} />
+      {hasPlan ? null : workoutCard}
       {today.proteinGap ? <ProteinGapCard gap={today.proteinGap} /> : null}
       {today.showsReview ? (
         <Section>
@@ -200,12 +205,7 @@ function DayChecklist({ items, stepGoal, onPress, onStepGoalChosen }: DayCheckli
             systemImage={rows[item.kind].symbol}
             value={t(item.isDone ? 'todayItemDone' : 'todayItemNotDone')}
             onPress={() => onPress(item.kind)}
-            accessory={
-              <Image
-                systemName={item.isDone ? Symbol.success : Symbol.notDone}
-                modifiers={[Type.rowTitle, foregroundStyle(item.isDone ? Colors.success : Ink.tertiary)]}
-              />
-            }
+            accessory={<Mark item={item} />}
           />
         );
         if (item.kind !== 'steps') return <Fragment key={item.kind}>{row}</Fragment>;
@@ -218,6 +218,18 @@ function DayChecklist({ items, stepGoal, onPress, onStepGoalChosen }: DayCheckli
       })}
     </Section>
   );
+}
+
+const ringColors: Partial<Record<ChecklistKind, ColorValue>> = { nutrition: Colors.metric.calories, steps: Colors.metric.steps };
+
+/** A check once it is done, and until then how far along it is. */
+function Mark({ item: { kind, isDone, fraction } }: { item: ChecklistItem }) {
+  const size = frame({ width: ChartSize.rowRing, height: ChartSize.rowRing });
+  const color = ringColors[kind];
+  if (!isDone && fraction !== undefined && color) {
+    return <Ring to={fraction} color={color} lineWidth={ChartSize.rowStroke} modifiers={[size, accessibilityHidden(true)]} />;
+  }
+  return <Image systemName={isDone ? Symbol.success : Symbol.notDone} modifiers={[Type.doneMark, foregroundStyle(isDone ? Colors.success : Ink.tertiary)]} />;
 }
 
 function StepGoalPicker({ goal, onChosen }: { goal: number; onChosen: (goal: number) => void }) {
@@ -242,7 +254,7 @@ function ProteinGapCard({ gap }: { gap: number }) {
         <Glyph name={Symbol.protein} />
         <Text modifiers={[Type.rowTitle]}>{t('todayProteinGap', { amount: grams(gap) })}</Text>
         <Spacer />
-        <Button label={t('nutritionLogMeal')} onPress={() => logMeal(new Date())} modifiers={[buttonStyle('bordered')]} />
+        <QuietButton label={t('nutritionLogMeal')} onPress={() => logMeal(new Date())} />
       </HStack>
     </Section>
   );

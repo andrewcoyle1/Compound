@@ -163,6 +163,7 @@ struct DashboardView: ExpoSwiftUI.View {
         .background(Color(uiColor: .systemGroupedBackground))
       } else {
         List { Children() }
+          .headerProminence(.increased)
       }
     }
     .scrollIndicators(.hidden)
@@ -188,8 +189,8 @@ struct DashboardView: ExpoSwiftUI.View {
     VStack(alignment: .leading, spacing: 8) {
       if !section.header.isEmpty {
         section.header
-          .font(.headline)
-          .foregroundStyle(.secondary)
+          .font(.title3.bold())
+          .foregroundStyle(.primary)
           .padding(.horizontal)
       }
       VStack(alignment: .leading, spacing: 12) {

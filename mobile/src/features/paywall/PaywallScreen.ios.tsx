@@ -1,11 +1,11 @@
 import { Button, ContentUnavailableView, Divider, HStack, Image, List, Menu, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityAddTraits, accessibilityElement, accessibilityHidden, background, buttonStyle, font, foregroundStyle, frame, labelStyle, listRowSeparator, multilineTextAlignment,
+  accessibilityAddTraits, accessibilityElement, accessibilityHidden, background, buttonStyle, disabled, font, foregroundStyle, frame, labelStyle, listRowSeparator, multilineTextAlignment,
   navigationBarTitleDisplayMode, navigationTitle, padding, shapes, strokeBorder,
 } from '@expo/ui/swift-ui/modifiers';
 
 import type { Plan } from '@/data/purchases';
-import { CallToActionButton, IconLine, LoadingView, bareRow } from '@/design/components';
+import { CallToActionButton, IconLine, LoadingView, bareRow, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, IconSize, Ink, Radius, Spacing, Type } from '@/design/tokens';
 import { FootButton } from '@/design/views';
@@ -35,7 +35,7 @@ export function PaywallScreen({ isOnboarding = false }: { isOnboarding?: boolean
           title={t('paywallLoadFailedTitle')}
           systemImage={Symbol.error}
           description={t(plans === 'failed' ? 'paywallLoadFailedMessage' : 'paywallNoProducts')}
-          actions={<Button label={t('tryAgainButton')} onPress={load} modifiers={[buttonStyle('bordered')]} />}
+          actions={<QuietButton label={t('tryAgainButton')} onPress={load} />}
         />
       ) : (
         <FootButton
@@ -45,8 +45,8 @@ export function PaywallScreen({ isOnboarding = false }: { isOnboarding?: boolean
               {isPending ? <IconLine title={t('paywallPending')} systemImage={Symbol.info} modifiers={[Type.rowDetail]} /> : null}
               <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), multilineTextAlignment('center')]}>{t('paywallRenews', { price: priceOf(selected) })}</Text>
               <CallToActionButton label={t('paywallSubscribe')} isDisabled={isBusy} onPress={subscribe} />
-              <CallToActionButton isPrimary={false} label={t('paywallRestore')} isDisabled={isBusy} onPress={restore} />
               <HStack spacing={Spacing.l} modifiers={[Type.label]}>
+                <Button label={t('paywallRestore')} onPress={restore} modifiers={[buttonStyle('borderless'), disabled(isBusy)]} />
                 <Button label={t('legalTermsOfService')} onPress={openLegal} modifiers={[buttonStyle('borderless')]} />
                 <Button label={t('legalPrivacyPolicy')} onPress={openLegal} modifiers={[buttonStyle('borderless')]} />
               </HStack>
@@ -62,7 +62,7 @@ export function PaywallScreen({ isOnboarding = false }: { isOnboarding?: boolean
             <Section>
               <VStack spacing={Spacing.m} modifiers={[...bareRow, listRowSeparator('hidden')]}>
                 {plans.map((plan) => (
-                  <PlanCard key={plan.id} plan={plan} isSelected={plan.id === selected.id} onPress={() => select(plan)} />
+                  <PlanCard key={plan.id} plan={plan} showsAbout={plans.length === 1 || plans.some(({ about }) => about !== plan.about)} isSelected={plan.id === selected.id} onPress={() => select(plan)} />
                 ))}
               </VStack>
             </Section>
@@ -86,7 +86,7 @@ export function PaywallScreen({ isOnboarding = false }: { isOnboarding?: boolean
 const card = shapes.roundedRectangle({ cornerRadius: Radius.xl });
 const outline = strokeBorder({ content: Colors.accent, style: { lineWidth: Spacing.xxs }, shape: 'roundedRectangle', cornerRadius: Radius.xl });
 
-function PlanCard({ plan, isSelected, onPress }: { plan: Plan; isSelected: boolean; onPress: () => void }) {
+function PlanCard({ plan, showsAbout, isSelected, onPress }: { plan: Plan; /** Left out when every plan says the same: it would tell them apart by nothing. */ showsAbout: boolean; isSelected: boolean; onPress: () => void }) {
   return (
     <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityElement('combine'), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
       <VStack alignment="leading" spacing={Spacing.s} modifiers={[padding({ all: Spacing.l }), background(Colors.surface, card), ...(isSelected ? [outline] : [])]}>
@@ -101,7 +101,7 @@ function PlanCard({ plan, isSelected, onPress }: { plan: Plan; isSelected: boole
             modifiers={[font({ size: IconSize.small }), foregroundStyle(isSelected ? Colors.accent : Ink.tertiary), accessibilityHidden(true)]}
           />
         </HStack>
-        {plan.about ? (
+        {showsAbout && plan.about ? (
           <>
             <Divider />
             <Text modifiers={[Type.rowTitle, foregroundStyle(Ink.secondary), multilineTextAlignment('leading')]}>{plan.about}</Text>

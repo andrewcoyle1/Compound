@@ -9,7 +9,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { useUserData, useWhileShown, valueOf } from '@/data/LiveProvider';
 import { nothing } from '@/data/live';
 import { type ReceivedNotification, notificationPage, sources } from '@/data/sources';
-import { LoadingView } from '@/design/components';
+import { bordered, LoadingView } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { Avatar } from '@/features/social/Avatar';
@@ -104,7 +104,7 @@ function RequestRow({ request: { requesterId, requesterName, requesterImageUrl }
     <VStack alignment="leading" spacing={Spacing.s}>
       <Button onPress={() => push({ screen: 'person', userId: requesterId })} modifiers={[buttonStyle('plain')]}>
         <HStack spacing={Spacing.m} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' }), contentShape(shapes.rectangle()), accessibilityElement('combine')]}>
-          <Avatar url={requesterImageUrl} size={ControlSize.thumbnail} />
+          <Avatar url={requesterImageUrl} name={requesterName} size={ControlSize.thumbnail} />
           <VStack alignment="leading" spacing={Spacing.xxs}>
             <Text modifiers={[Type.rowTitle]}>{requesterName}</Text>
             <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('inboxWantsToFollow')}</Text>
@@ -120,8 +120,8 @@ function RequestRow({ request: { requesterId, requesterName, requesterImageUrl }
 }
 
 const Answer = ({ title, isPrimary, onPress }: { title: string; isPrimary?: boolean; onPress: () => void }) => (
-  <Button onPress={onPress} modifiers={[buttonStyle(isPrimary ? 'borderedProminent' : 'bordered'), controlSize('regular')]}>
-    <Text modifiers={[Type.rowDetailStrong, frame({ maxWidth: Infinity }), ...(isPrimary ? [foregroundStyle(Colors.onAccent)] : [])]}>{title}</Text>
+  <Button onPress={onPress} modifiers={[...(isPrimary ? [buttonStyle('borderedProminent')] : bordered), controlSize('regular')]}>
+    <Text modifiers={[Type.rowDetailStrong, frame({ maxWidth: Infinity }), foregroundStyle(isPrimary ? Colors.onAccent : Ink.primary)]}>{title}</Text>
   </Button>
 );
 
@@ -158,7 +158,7 @@ function GroupRow({ group, isUnread, onOpened, follower, social }: GroupRowProps
       <HStack spacing={Spacing.m}>
         <Button onPress={open} modifiers={[buttonStyle('plain'), ...(isUnread ? [accessibilityValue(t('inboxUnread'))] : [])]}>
           <HStack spacing={Spacing.m} modifiers={[frame({ maxWidth: Infinity, minHeight: ControlSize.row, alignment: 'leading' }), contentShape(shapes.rectangle()), accessibilityElement('combine')]}>
-            <Faces urls={actorsOf(group).slice(0, 3).map(({ actorImageUrl }) => actorImageUrl)} />
+            <Faces people={actorsOf(group).slice(0, 3)} />
             <VStack alignment="leading" spacing={Spacing.xxs}>
               <Text modifiers={[isUnread ? Type.rowDetailStrong : Type.rowDetail]}>{groupTitle(group)}</Text>
               <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{timeAgo(newest.dateCreated, now)}</Text>
@@ -175,11 +175,11 @@ function GroupRow({ group, isUnread, onOpened, follower, social }: GroupRowProps
 }
 
 /** Up to three overlapping, the latest on top. The title names them. */
-const Faces = ({ urls }: { urls: readonly (string | undefined)[] }) => (
+const Faces = ({ people }: { people: readonly { actorName: string; actorImageUrl?: string }[] }) => (
   <HStack spacing={-Spacing.l}>
-    {urls.map((url, index) => (
+    {people.map(({ actorName, actorImageUrl }, index) => (
       <HStack key={index} modifiers={[zIndex(-index)]}>
-        <Avatar url={url} size={ControlSize.thumbnail} />
+        <Avatar url={actorImageUrl} name={actorName} size={ControlSize.thumbnail} />
       </HStack>
     ))}
   </HStack>

@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { checkInWeekStart } from '@maths';
 
 import { dayKeyOf, startOfDay } from '@/day';
+import { QuietButton } from '@/design/components';
 import { ChartThumbnail, ProgressThumbnail } from '@/design/charts';
 import { Symbol } from '@/design/symbols';
 import { ChartSize, Colors, Ink, Radius, Spacing, Type } from '@/design/tokens';
@@ -155,7 +156,7 @@ function Actions({ actions }: Of<'actions'>) {
   return (
     <Flow spacing={Spacing.s}>
       {actions.map((action, index) => (
-        <Button key={index} label={actionTitle(action)} onPress={() => open(action)} modifiers={[buttonStyle('bordered'), buttonBorderShape('capsule')]} />
+        <QuietButton key={index} label={actionTitle(action)} onPress={() => open(action)} modifiers={[buttonBorderShape('capsule')]} />
       ))}
     </Flow>
   );

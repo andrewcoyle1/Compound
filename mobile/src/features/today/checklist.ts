@@ -2,11 +2,11 @@
  * The day's checklist (`TodayChecklist.swift` at tag `swift-final`,
  * `app/lib/today/logic/today_checklist.dart`): what is done, and the line that says so.
  */
-import { type WeightUnit, grams, signedWeight, weight } from '@/format';
+import { type WeightUnit, grams, signedWeight, unbroken, weight } from '@/format';
 import { formatNumber as number, t } from '@/l10n';
 
 export type ChecklistKind = 'training' | 'nutrition' | 'weighIn' | 'steps';
-export type ChecklistItem = { kind: ChecklistKind; isDone: boolean; detail: string };
+export type ChecklistItem = { kind: ChecklistKind; isDone: boolean; detail: string; /** How far along it is, 0 to 1, where that can be told. */ fraction?: number };
 
 export type Day = {
   training: { kind: 'planned' | 'done'; name: string } | { kind: 'restDay' } | { kind: 'nothingPlanned' };
@@ -47,7 +47,8 @@ function nutritionItem({ calories, calorieTarget = 0, protein, proteinTarget = 0
   return {
     kind: 'nutrition',
     isDone: isOnTarget && hasProtein,
-    detail: proteinTarget > 0 ? `${calorieText} · ${t('todayProteinOfTarget', { eaten: grams(protein), target: grams(proteinTarget) })}` : calorieText,
+    detail: proteinTarget > 0 ? unbroken([calorieText, t('todayProteinOfTarget', { eaten: number(protein), target: grams(proteinTarget) })]) : calorieText,
+    fraction: Math.min(1, calories / calorieTarget),
   };
 }
 
@@ -56,12 +57,12 @@ function weighInItem({ latestKg, isToday, weekChangeKg, goalWeeklyChangeKg, unit
   const parts = [weight(latestKg, unit)];
   if (weekChangeKg !== undefined) parts.push(t('todayWeekChange', { change: signedWeight(weekChangeKg, unit) }));
   if (goalWeeklyChangeKg) parts.push(t('todayGoalPace', { change: signedWeight(goalWeeklyChangeKg, unit) }));
-  return { kind: 'weighIn', isDone: isToday, detail: parts.join(' · ') };
+  return { kind: 'weighIn', isDone: isToday, detail: unbroken(parts) };
 }
 
 function stepsItem(steps: Day['steps']): ChecklistItem | undefined {
   if (!steps) return undefined;
-  return { kind: 'steps', isDone: steps.today >= steps.goal, detail: t('todayStepsOfGoal', { today: number(steps.today), goal: number(steps.goal) }) };
+  return { kind: 'steps', isDone: steps.today >= steps.goal, fraction: steps.goal > 0 ? Math.min(1, steps.today / steps.goal) : 0, detail: t('todayStepsOfGoal', { today: number(steps.today), goal: number(steps.goal) }) };
 }
 
 /** "Alice, Bob and 1 other trained today" */

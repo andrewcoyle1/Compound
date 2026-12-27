@@ -65,5 +65,6 @@
   "importNearest": "Coincidencias más cercanas",
   "licencesTitle": "Licencias",
   "coachIntroduction": "Pregunta sobre tu entrenamiento, tu alimentación y tu progreso. Las respuestas salen de lo que has registrado.",
-  "coachChatsLoadFailed": "No se han podido cargar tus chats."
+  "coachChatsLoadFailed": "No se han podido cargar tus chats.",
+  "todayMoreExercises": "{count, plural, =1{+1 ejercicio más} other{+{count} ejercicios más}}"
 }

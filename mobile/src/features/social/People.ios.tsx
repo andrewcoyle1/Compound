@@ -3,6 +3,7 @@ import { accessibilityAddTraits, accessibilityElement, accessibilityHidden, acce
 import type { ReactNode } from 'react';
 
 import { Symbol } from '@/design/symbols';
+import { bordered } from '@/design/components';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { t } from '@/l10n';
 import type { User } from '@/models/user';
@@ -27,7 +28,7 @@ const titles = { follow: 'socialFollow', following: 'socialFollowing', requested
 export const FollowButton = ({ state, onPress }: { state: FollowState; onPress: () => void }) => (
   <Button
     onPress={onPress}
-    modifiers={[buttonStyle(state === 'follow' ? 'borderedProminent' : 'bordered'), fixedSize({ horizontal: true }), ...(state === 'requested' ? [accessibilityHint(t('socialCancelRequestHint'))] : [])]}>
+    modifiers={[...(state === 'follow' ? [buttonStyle('borderedProminent')] : bordered), fixedSize({ horizontal: true }), ...(state === 'requested' ? [accessibilityHint(t('socialCancelRequestHint'))] : [])]}>
     <Text modifiers={[Type.rowDetailStrong, foregroundStyle(state === 'follow' ? Colors.onAccent : Colors.accent)]}>{t(titles[state])}</Text>
   </Button>
 );
@@ -41,7 +42,7 @@ export function PersonRow({ person, detail, accessory }: { person: User; detail?
     <HStack spacing={Spacing.m}>
       <Button onPress={() => open(person.userId)} modifiers={[buttonStyle('plain'), accessibilityHint(t('socialOpensProfile'))]}>
         <HStack spacing={Spacing.m} modifiers={[frame({ maxWidth: Infinity, minHeight: ControlSize.row, alignment: 'leading' }), contentShape(shapes.rectangle()), accessibilityElement('combine')]}>
-          <Avatar url={profilePicture(person)} size={ControlSize.row} />
+          <Avatar url={profilePicture(person)} name={fullName(person) ?? person.displayName} size={ControlSize.row} />
           <VStack alignment="leading" spacing={Spacing.xxs}>
             <Text modifiers={[Type.rowTitle, lineLimit(1)]}>{fullName(person) ?? firstName(person) ?? person.displayName ?? t('socialUnknown')}</Text>
             {under ? <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), lineLimit(1)]}>{under}</Text> : null}
@@ -57,7 +58,7 @@ export function PersonRow({ person, detail, accessory }: { person: User; detail?
 export const PersonCheckRow = ({ person, isSelected, onPress }: { person: User; isSelected: boolean; onPress: () => void }) => (
   <Button onPress={onPress} modifiers={[buttonStyle('plain'), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
     <HStack spacing={Spacing.m} modifiers={[frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
-      <Avatar url={profilePicture(person)} size={ControlSize.thumbnail} />
+      <Avatar url={profilePicture(person)} name={fullName(person) ?? person.displayName} size={ControlSize.thumbnail} />
       <Text modifiers={[Type.rowTitle, frame({ maxWidth: Infinity, alignment: 'leading' })]}>{fullName(person) ?? person.displayName ?? t('socialUnknown')}</Text>
       <Image systemName={isSelected ? Symbol.success : Symbol.notDone} modifiers={[Type.rowTitle, foregroundStyle(isSelected ? Colors.accent : Ink.tertiary), accessibilityHidden(true)]} />
     </HStack>

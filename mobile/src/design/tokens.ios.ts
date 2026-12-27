@@ -10,15 +10,15 @@ export const Spacing = { xxs: 2, xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, /**
 /** The widest a screen's content grows. */
 export const ContentWidth = { readable: 700, dashboard: 1100 } as const;
 export const Radius = { s: 8, m: 12, l: 16, xl: 24 } as const;
-export const ControlSize = { icon: 24, small: 32, thumbnail: 40, row: 44, portrait: 80, /** A face in the circle, and the room it and its name are given. */ face: 52, faceCell: 76, /** About five rows. */ wheel: 150, hero: 180 } as const;
+export const ControlSize = { icon: 24, /** A day of the week's streak. */ day: 28, small: 32, thumbnail: 40, row: 44, /** An exercise in the workout's strip. */ strip: 52, portrait: 80, /** A face in the circle, and the room it and its name are given. */ face: 52, faceCell: 76, /** About five rows. */ wheel: 150, hero: 180 } as const;
 /** A card's chart, a carousel's, and a ring's stroke and widths. */
-export const ChartSize = { card: 36, trend: 72, wide: 150, stroke: 12, ring: 92, largeRing: 136, gauge: 170 } as const;
+export const ChartSize = { card: 36, trend: 72, wide: 150, stroke: 12, ring: 92, largeRing: 136, gauge: 170, /** A row's own ring, in place of its check. */ rowRing: 22, rowStroke: 3 } as const;
 /** A progress photo's shape, the least it is wide in a grid, the line around a picked one and the one that wipes between two, and the most two are given to be compared in. */
 export const PhotoSize = { ratio: 3 / 4, narrowest: 104, picked: 3, divider: 2, widest: 560 } as const;
 /** The least a card on the Progress tab is tall, so a row of them lines up. */
 export const cardHeight = 120;
-/** Symbol sizes: a page's dot, beside body text, a row's leading glyph, a card's glyph, an empty state. */
-export const IconSize = { dot: 5, small: 17, medium: 24, large: 44, hero: 64 } as const;
+/** Symbol sizes: a page's dot, an ⓘ, beside body text, a row's leading glyph, a card's glyph, an empty state. */
+export const IconSize = { dot: 5, info: 15, small: 17, medium: 24, large: 44, hero: 64 } as const;
 
 const dynamic = (light: string, dark: string) => DynamicColorIOS({ light, dark });
 
@@ -31,8 +31,8 @@ const system = {
   gray: ['60,60,67', '235,235,245'],
   label: ['0,0,0', '255,255,255'],
 } as const;
-const wash = ([light, dark]: readonly [string, string], alpha: number) =>
-  dynamic(`rgba(${light},${alpha})`, `rgba(${dark},${alpha})`);
+const wash = ([light, dark]: readonly [string, string], alpha: number, darkAlpha = alpha) =>
+  dynamic(`rgba(${light},${alpha})`, `rgba(${dark},${darkAlpha})`);
 
 export const Colors = {
   /** The accent is monochrome: the label color, with its inverse drawn on it. */
@@ -43,8 +43,12 @@ export const Colors = {
   onPhoto: 'white',
   canvas: PlatformColor('systemGroupedBackground'),
   surface: PlatformColor('secondarySystemGroupedBackground'),
+  /** A list's row that is up next. Solid, as a row's background replaces its card's. */
+  current: dynamic('#F2F2F5', '#2E2E31'),
   fill: PlatformColor('systemFill'),
   secondaryFill: PlatformColor('secondarySystemFill'),
+  /** A bordered button's tint, which fills it faintly. In the accent it would look disabled. */
+  quiet: PlatformColor('systemGray'),
   success: PlatformColor('systemGreen'),
   warning: PlatformColor('systemOrange'),
   danger: PlatformColor('systemRed'),
@@ -73,9 +77,9 @@ export const Colors = {
   },
 } as const;
 
-/** SwiftUI's `tintedSurface(_:)`: a color at 15%, the one fill for chips, badges and tiles. */
+/** SwiftUI's `tintedSurface(_:)`: a color at 15%, the one fill for chips, badges and tiles. Black at 15% on white looks disabled, so the accent is fainter in the light. */
 export const Tinted = {
-  accent: wash(system.label, 0.15),
+  accent: wash(system.label, 0.07, 0.15),
   /** On a fill of the accent. */
   onAccent: dynamic('rgba(255,255,255,0.15)', 'rgba(0,0,0,0.15)'),
   secondary: wash(system.gray, 0.09),
@@ -94,7 +98,7 @@ export const Ink = {
 } as const;
 
 /** The sign-in buttons' shared size: a capsule, no wider than this on an iPad. */
-export const SignIn = { height: 56, maxWidth: 408 } as const;
+export const SignIn = { height: 56, maxWidth: 408, /** The app's icon above its name. */ mark: 88 } as const;
 /** Google's branding fixes these colors; they are not the app's. */
 export const GoogleButton = {
   fill: dynamic('#FFFFFF', '#131314'),
@@ -116,7 +120,11 @@ export const Type = {
   metricLarge: font({ textStyle: 'title', design: 'rounded', weight: 'semibold' }),
   metric: font({ textStyle: 'title3', design: 'rounded', weight: 'semibold' }),
   metricSmall: font({ textStyle: 'subheadline', design: 'rounded', weight: 'semibold' }),
+  /** What a figure is out of, beside it. */
+  metricOf: font({ textStyle: 'caption', design: 'rounded', weight: 'medium' }),
   pageTitle: font({ textStyle: 'title3', weight: 'semibold' }),
+  /** A section of a tab's own screen, as `headerProminence` sets a plain title. */
+  tabSection: font({ textStyle: 'title3', weight: 'bold' }),
   sectionTitle: font({ textStyle: 'headline' }),
   rowTitle: font({ textStyle: 'body' }),
   rowTitleStrong: font({ textStyle: 'body', weight: 'semibold' }),

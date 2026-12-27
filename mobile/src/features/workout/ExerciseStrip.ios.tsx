@@ -51,7 +51,7 @@ export function ExerciseStrip({ work: { tracker, dispatch }, onAdd }: { work: Wo
             systemName={Symbol.add}
             modifiers={[
               Type.rowDetailStrong,
-              frame({ width: ControlSize.thumbnail, height: ControlSize.thumbnail }),
+              frame({ width: ControlSize.strip, height: ControlSize.strip }),
               background(Tinted.secondary, shapes.roundedRectangle({ cornerRadius: Radius.s, roundedCornerStyle: 'continuous' })),
               padding({ vertical: Spacing.xs }),
               frame({ minWidth: ControlSize.row, minHeight: ControlSize.row }),
@@ -67,7 +67,7 @@ export function ExerciseStrip({ work: { tracker, dispatch }, onAdd }: { work: Wo
 function Item({ item: { names, imageNames, supersetLetter, doneSets, totalSets, isComplete, isCurrent }, onPress }: { item: StripItem; onPress: () => void }) {
   const progress = t('trackerStripProgress', { done: doneSets, total: totalSets });
   const name = names.join(', ');
-  const width = ControlSize.thumbnail * names.length;
+  const width = ControlSize.strip * names.length;
   return (
     <Button
       onPress={onPress}
@@ -89,7 +89,7 @@ function Item({ item: { names, imageNames, supersetLetter, doneSets, totalSets, 
               ...(isCurrent ? [strokeBorder({ color: Colors.accent, style: { lineWidth: 2 }, shape: 'roundedRectangle', cornerRadius: Radius.s })] : []),
             ]}>
             {names.map((one, index) => (
-              <ExercisePicture key={index} name={one} image={imageNames[index] ?? undefined} side={ControlSize.thumbnail} />
+              <ExercisePicture key={index} name={one} image={imageNames[index] ?? undefined} side={ControlSize.strip} />
             ))}
           </HStack>
           {supersetLetter ? (

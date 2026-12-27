@@ -2,7 +2,7 @@ import { Button, HStack, Image, ProgressView, Section, Spacer, Text } from '@exp
 import { accessibilityLabel, buttonBorderShape, buttonStyle, contentShape, foregroundStyle, shapes } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
-import { IconLine, ListRow } from '@/design/components';
+import { bordered, IconLine, ListRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { t } from '@/l10n';
@@ -47,8 +47,8 @@ export function EstimateSection({ estimates, onOpen, onAddAll }: EstimateActions
               <ListRow title={estimate.name} subtitle={estimateDetail(estimate)} />
             </HStack>
           </Button>
-          <Button onPress={() => onOpen(estimate)} modifiers={[buttonStyle('bordered'), buttonBorderShape('circle'), accessibilityLabel(t('aiEstimateAdd', { name: estimate.name }))]}>
-            <Image systemName={Symbol.add} modifiers={[Type.rowTitle]} />
+          <Button onPress={() => onOpen(estimate)} modifiers={[...bordered, buttonBorderShape('circle'), accessibilityLabel(t('aiEstimateAdd', { name: estimate.name }))]}>
+            <Image systemName={Symbol.add} modifiers={[Type.rowTitle, foregroundStyle(Ink.primary)]} />
           </Button>
         </HStack>
       ))}

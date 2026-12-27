@@ -1,5 +1,5 @@
 import { Button, HStack, List, Menu, Section, Spacer, Text, Toolbar, ToolbarItem } from '@expo/ui/swift-ui';
-import { foregroundStyle, labelStyle, listSectionMargins, listSectionSpacing, navigationTitle, scrollIndicators } from '@expo/ui/swift-ui/modifiers';
+import { foregroundStyle, headerProminence, labelStyle, listSectionSpacing, navigationTitle, scrollIndicators } from '@expo/ui/swift-ui/modifiers';
 
 import { weekStartOf } from '@maths';
 
@@ -7,7 +7,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { addDays, dayKeyOf, firstWeekday } from '@/day';
 import { ListRowButton, LoadingView } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors, Type } from '@/design/tokens';
+import { Colors, Ink, Type } from '@/design/tokens';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { t } from '@/l10n';
 import { useNavigation } from '@/navigation';
@@ -55,8 +55,8 @@ function Overview() {
   const shown = sections.filter(({ id }) => !isHidden(id, settings));
   const lastWeek = addDays(weekStartOf(dayKeyOf(progress.now), firstWeekday()), -7);
   return (
-    <List modifiers={[scrollIndicators('hidden'), listSectionSpacing('compact')]}>
-      <Section modifiers={[listSectionMargins({ edges: 'horizontal', length: 0 })]}>
+    <List modifiers={[scrollIndicators('hidden'), headerProminence('increased'), listSectionSpacing('compact')]}>
+      <Section>
         <ProgressCarousel progress={progress} />
       </Section>
       {shown.map(({ id, title, method }) => (
@@ -85,10 +85,10 @@ function Overview() {
 export function CardsHeader({ title, method, onSeeAll }: { title: string; method?: MethodId; onSeeAll?: () => void }) {
   return (
     <HStack>
-      <Text modifiers={[Type.sectionTitle, foregroundStyle(Colors.accent)]}>{title}</Text>
+      <Text modifiers={[Type.tabSection, foregroundStyle(Colors.accent)]}>{title}</Text>
       {method ? <MethodInfoButton method={method} /> : null}
       <Spacer />
-      {onSeeAll ? <Button label={t('seeAll')} onPress={onSeeAll} modifiers={[Type.rowDetail]} /> : null}
+      {onSeeAll ? <Button label={t('seeAll')} onPress={onSeeAll} modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]} /> : null}
     </HStack>
   );
 }

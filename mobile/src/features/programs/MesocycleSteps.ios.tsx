@@ -8,7 +8,7 @@ import {
 import { type ReactElement, type ReactNode, useRef } from 'react';
 import type { ColorValue } from 'react-native';
 
-import { CallToActionButton, ListRow, ListRowButton, type SymbolName, bareRow } from '@/design/components';
+import { CallToActionButton, ListRow, ListRowButton, type SymbolName, bareRow, QuietButton } from '@/design/components';
 import { CheckRow, ToggleRow } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Spacing, Type } from '@/design/tokens';
@@ -231,15 +231,15 @@ export function DayBar({ mesocycle: { workoutTemplates: days }, selected, onSele
                 <Text modifiers={[Type.rowTitleStrong, foregroundStyle(Colors.onAccent)]}>{name}</Text>
               </Button>
             ) : (
-              <Button key={workoutId} label={name} onPress={() => onSelect(workoutId)} modifiers={[buttonStyle('bordered')]} />
+              <QuietButton key={workoutId} label={name} onPress={() => onSelect(workoutId)} />
             ),
           )}
-          <Button label={t('programAddDay')} systemImage={Symbol.add} onPress={onAdd} modifiers={[buttonStyle('bordered')]} />
+          <QuietButton label={t('programAddDay')} systemImage={Symbol.add} onPress={onAdd} />
         </HStack>
       </ScrollView>
       <HStack spacing={Spacing.s} modifiers={[padding({ horizontal: Spacing.l })]}>
-        <Button label={t('programRemoveDay')} systemImage={Symbol.delete} role="destructive" onPress={onRemove} modifiers={[buttonStyle('bordered'), disabled(days.length < 2)]} />
-        <Button label={t('programRenameDay')} systemImage={Symbol.edit} onPress={onRename} modifiers={[buttonStyle('bordered')]} />
+        <QuietButton label={t('programRemoveDay')} systemImage={Symbol.delete} role="destructive" onPress={onRemove} modifiers={[disabled(days.length < 2)]} />
+        <QuietButton label={t('programRenameDay')} systemImage={Symbol.edit} onPress={onRename} />
       </HStack>
     </VStack>
   );

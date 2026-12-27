@@ -1,3 +1,5 @@
+import { unbroken } from '@/format';
+
 import { type Day, buildChecklist, socialPulse } from './checklist';
 
 const day: Day = {
@@ -11,9 +13,9 @@ const item = (change: Partial<Day>, kind: string) => buildChecklist({ ...day, ..
 it('says what is done and where each item stands', () => {
   expect(buildChecklist(day)).toEqual([
     { kind: 'training', isDone: false, detail: 'Pull Day A' },
-    { kind: 'nutrition', isDone: false, detail: '1,420 / 2,450 kcal · 104 g / 165 g protein' },
-    { kind: 'weighIn', isDone: true, detail: '82.4 kg · −0.3 kg this week · goal −0.4 kg/wk' },
-    { kind: 'steps', isDone: true, detail: '8,421 / 8,000 steps' },
+    { kind: 'nutrition', isDone: false, detail: unbroken(['1,420 / 2,450 kcal', '104 / 165 g protein']), fraction: 1420 / 2450 },
+    { kind: 'weighIn', isDone: true, detail: unbroken(['82.4 kg', '−0.3 kg this week', 'goal −0.4 kg/wk']) },
+    { kind: 'steps', isDone: true, detail: '8,421 / 8,000 steps', fraction: 1 },
   ]);
 });
 

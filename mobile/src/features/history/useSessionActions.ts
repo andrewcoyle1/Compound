@@ -6,6 +6,7 @@ import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { firstWeekday } from '@/day';
+import { useStrava } from '@/features/strava/useStrava';
 import { refreshedStreak, sessionPath } from '@/features/workout/finish';
 import { keptWorkout } from '@/features/workout/keptWorkout';
 import { t } from '@/l10n';
@@ -16,6 +17,7 @@ import { editedFields } from './edit';
 /** Moving a finished workout in time, and deleting it. Either can change the streak. Each answers whether it was done. */
 export function useSessionActions() {
   const { uid, profile, store } = useUserData();
+  const { account: strava } = useStrava();
   const sessions = useLive(sources.sessions(uid));
   const privateSettings = useLive(sources.privateSettings(uid));
 
@@ -51,6 +53,8 @@ export function useSessionActions() {
           await applyChanges(store, [{ path: sessionPath(session) }, ...streakWith((all) => all.filter(({ id }) => id !== session.id), now)]);
           // Just finished, it could still be waiting for the server, and would be offered again when it isn't there.
           keptWorkout.removeFinished(uid, session.id);
+          // Takes it out of the queue, if it was waiting there.
+          void strava.sync();
         },
         () => Alert.alert(t('editorDeleteFailed'), t('editorTryAgain')),
       ),

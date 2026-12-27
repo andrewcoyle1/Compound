@@ -319,6 +319,12 @@
       "text": 6
     },
     {
+      "name": "expo-web-browser",
+      "version": "58.1.0",
+      "license": "MIT",
+      "text": 6
+    },
+    {
       "name": "fflate",
       "version": "0.8.4",
       "license": "MIT",

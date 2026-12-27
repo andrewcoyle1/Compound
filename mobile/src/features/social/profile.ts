@@ -3,7 +3,7 @@ import { weekStartOf } from '@maths';
 
 import { addDays, dayKeyOf, startOfDay } from '@/day';
 import { activeSeconds, sessionVolumeKg } from '@/features/workout/stats';
-import type { StravaImportedActivity, WorkoutSession } from '@/models/training';
+import type { WorkoutSession } from '@/models/training';
 import type { User } from '@/models/user';
 
 /** The name the user typed, else their account's. */
@@ -33,21 +33,6 @@ export function trainingSummary(finished: readonly WorkoutSession[], now: Date, 
     trainingDays: [...perDay].map(([day, value]) => ({ at: startOfDay(day), value })).sort((a, b) => a.at.getTime() - b.at.getTime()),
   };
 }
-
-/** This calendar year on Strava; undefined with nothing imported. */
-export function stravaYear(activities: readonly StravaImportedActivity[], now: Date) {
-  const year = activities.filter(({ startDate }) => startDate.getFullYear() === now.getFullYear());
-  if (year.length === 0) return undefined;
-  return {
-    count: year.length,
-    meters: year.reduce((total, { distance }) => total + distance, 0),
-    seconds: year.reduce((total, { movingTime }) => total + movingTime, 0),
-    latest: [...year].sort((a, b) => b.startDate.getTime() - a.startDate.getTime()).slice(0, 3),
-  };
-}
-export type StravaYear = NonNullable<ReturnType<typeof stravaYear>>;
-
-export const stravaUrl = ({ id }: StravaImportedActivity) => `https://www.strava.com/activities/${id}`;
 
 /**
  * The streak of weeks someone's latest workout was saved with, while it can still be going: that workout was

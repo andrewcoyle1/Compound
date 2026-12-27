@@ -14,6 +14,7 @@ import { ListRow, LoadingView, RowValue } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { muscleName } from '@/features/library/exercises';
+import { stravaTotals } from '@/features/strava/rules';
 import { recordText } from '@/features/workout/stats';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
@@ -78,6 +79,7 @@ function Review({ weekStart, setWeekStart }: { weekStart: string; setWeekStart: 
         </HStack>
       </Section>
       <Training review={review} />
+      <FromStrava weekStart={review.weekStart} />
       <Body review={review} />
     </List>
   );
@@ -149,6 +151,28 @@ function Training({ review }: { review: WeeklyReview }) {
         </Section>
       ) : null}
     </>
+  );
+}
+
+/** The week's runs and rides. Strava's terms keep them to the user's own screens, as this one is. */
+function FromStrava({ weekStart }: { weekStart: string }) {
+  const { uid, profile } = useUserData();
+  const week = stravaTotals(valueOf(useLive(sources.stravaActivities(uid))) ?? [], startOfDay(weekStart), startOfDay(addDays(weekStart, 7)));
+  if (!week) return null;
+  return (
+    <Section title={t('stravaFromStrava')}>
+      <LabeledContent label={t('stravaActivities')}>
+        <Text>{formatNumber(week.count)}</Text>
+      </LabeledContent>
+      {week.meters > 0 ? (
+        <LabeledContent label={t('stravaDistance')}>
+          <Text>{format.distance(week.meters, profile.submittedDistanceUnitPreference ?? 'kilometers')}</Text>
+        </LabeledContent>
+      ) : null}
+      <LabeledContent label={t('stravaMovingTime')}>
+        <Text>{format.duration(week.seconds)}</Text>
+      </LabeledContent>
+    </Section>
   );
 }
 

@@ -22,6 +22,7 @@ import { useNavigation } from '@/navigation';
 import type { Route } from '@/routes';
 import { notBuilt } from '@/notBuilt';
 import { requestReview } from '@/features/review/askForReview';
+import { IntegrationsPage } from '@/features/strava/IntegrationsPage';
 import { useShareInvite } from '@/features/social/useInvite';
 
 import { AboutPage, LegalPage, LicencesPage, MethodsPage } from './InformationPages';
@@ -44,6 +45,8 @@ export function SettingsScreen({ page }: { page?: SettingsPageId }) {
       return <DeleteAccountPage />;
     case 'notifications':
       return <NotificationsPage />;
+    case 'integrations':
+      return <IntegrationsPage />;
     case 'coach':
       return <CoachPage />;
     case 'units':
@@ -94,7 +97,7 @@ const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
     rows: [
       { title: 'settingsSubscription', symbol: Symbol.subscription },
       { title: 'settingsNotificationSettings', symbol: Symbol.notifications, opens: page('notifications') },
-      { title: 'settingsIntegrations', symbol: Symbol.integrations },
+      { title: 'settingsIntegrations', symbol: Symbol.integrations, opens: page('integrations') },
       { title: 'settingsCoachHeader', symbol: Symbol.coach, opens: page('coach') },
       { title: 'settingsUnits', symbol: Symbol.units, opens: page('units') },
       { title: 'settingsAnalytics', symbol: Symbol.analytics, opens: page('analytics') },

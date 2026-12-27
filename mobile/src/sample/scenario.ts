@@ -26,7 +26,7 @@ const scenarios = [
   'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'sendToFriends', 'sharedItem', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal',
   'subscribe', 'paywall', 'coachPremium', 'coachConsent', 'coach', 'coachChat', 'coachChats', 'coachSettings',
-  'notificationSettings', 'notificationsOff', 'activityBanner',
+  'notificationSettings', 'notificationsOff', 'activityBanner', 'integrations', 'stravaConnect',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -172,6 +172,9 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
     case 'notificationSettings':
     case 'notificationsOff':
       return { screen: 'settings', page: 'notifications' };
+    case 'integrations':
+    case 'stravaConnect':
+      return { screen: 'settings', page: 'integrations' };
     case 'coachSettings':
       return { screen: 'settings', page: 'coach' };
     case 'units':

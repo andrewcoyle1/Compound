@@ -5,6 +5,7 @@ import { Alert } from 'react-native';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
+import { useStrava } from '@/features/strava/useStrava';
 import { sessionPath } from '@/features/workout/finish';
 import { lastTimes } from '@/features/workout/history';
 import { type Tracker, insightKey } from '@/features/workout/model';
@@ -17,6 +18,7 @@ import { editedFields, hasChanges, momentOf, opened, whileEditing } from './edit
 /** A finished workout being changed. Nothing is saved until `save`, which answers whether it was. */
 export function useSessionEdit(session: WorkoutSession) {
   const { uid, store } = useUserData();
+  const { account: strava } = useStrava();
   // As it was on opening, which is what closing goes back to.
   const [saved] = useState(session);
   const [tracker, setTracker] = useState(() => opened(saved));
@@ -47,7 +49,11 @@ export function useSessionEdit(session: WorkoutSession) {
     isSaving.current = true;
     try {
       const { session: current } = latest.current;
-      if (hasChanges(current, saved)) await store.update(sessionPath(saved), editedFields(current, new Date()));
+      if (hasChanges(current, saved)) {
+        await store.update(sessionPath(saved), editedFields(current, new Date()));
+        // The stored one: it can have gone to Strava since this opened.
+        if (sessions?.some(({ id, stravaActivityId }) => id === saved.id && stravaActivityId !== undefined)) void strava.enqueue([saved.id]);
+      }
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       return true;
     } catch (error) {

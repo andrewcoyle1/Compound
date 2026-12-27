@@ -13,6 +13,7 @@ import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { finishedWorkouts } from '@/features/history/describe';
 import { streakOf } from '@/features/today/day';
+import { type StravaTotals, activityUrl, stravaTotals } from '@/features/strava/rules';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
@@ -21,7 +22,7 @@ import { useNow } from '@/useNow';
 import { Avatar } from './Avatar';
 import { hasBlocked } from './circle';
 import { useShareInvite } from './useInvite';
-import { type StravaYear, fullName, profilePicture, stravaUrl, stravaYear } from './profile';
+import { fullName, profilePicture } from './profile';
 import { Activities, FollowCounts, type ProfileTab, ProfileTabs, Stats, Training } from './ProfileParts';
 
 /** The user's own profile, as the people who follow them see it, with the way to Settings. */
@@ -48,7 +49,8 @@ function Profile() {
   const { uid, profile } = useUserData();
   const now = useNow();
   const live = useLive(sources.sessions(uid));
-  const strava = stravaYear(valueOf(useLive(sources.stravaActivities(uid))) ?? [], now);
+  const year = now.getFullYear();
+  const strava = stravaTotals(valueOf(useLive(sources.stravaActivities(uid))) ?? [], new Date(year, 0, 1), new Date(year + 1, 0, 1));
   const sessions = valueOf(live);
   const finished = useMemo(() => finishedWorkouts(sessions ?? []), [sessions]);
   const [tab, setTab] = useState<ProfileTab>('progress');
@@ -112,7 +114,7 @@ function Header({ finished, now }: { finished: number; now: Date }) {
 }
 
 /** Strava's terms keep an athlete's activities to the athlete, so this is only ever on the user's own profile. */
-function StravaSection({ year }: { year: StravaYear }) {
+function StravaSection({ year }: { year: StravaTotals }) {
   const unit = useUserData().profile.submittedDistanceUnitPreference ?? 'kilometers';
   return (
     <Section title={t('stravaThisYear')}>
@@ -124,7 +126,7 @@ function StravaSection({ year }: { year: StravaYear }) {
         ]}
       />
       {year.latest.map((activity) => (
-        <Link key={activity.id} destination={stravaUrl(activity)}>
+        <Link key={activity.id} destination={activityUrl(activity.id)}>
           <VStack alignment="leading" spacing={Spacing.xxs}>
             <Text modifiers={[Type.rowTitle, foregroundStyle(Ink.primary)]}>{activity.name}</Text>
             <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>

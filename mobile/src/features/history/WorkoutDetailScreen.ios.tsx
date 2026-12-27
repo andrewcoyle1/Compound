@@ -3,6 +3,7 @@ import {
   accessibilityElement, foregroundStyle, labelStyle, monospacedDigit, navigationBarTitleDisplayMode, navigationTitle, padding, presentationDetents, scrollIndicators, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { useEffect, useRef, useState } from 'react';
+import { Linking } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { useLive, useUserData, useWhileShown, valueOf } from '@/data/LiveProvider';
@@ -12,6 +13,8 @@ import { Chip, ListRow, ListRowButton, LoadingView, RowValue, type SymbolName } 
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { hasBlocked } from '@/features/social/circle';
+import { activityUrl } from '@/features/strava/rules';
+import { useStravaOffer } from '@/features/strava/useStrava';
 import { activeSeconds, personalRecords, recordText, sessionVolumeKg } from '@/features/workout/stats';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
@@ -45,6 +48,8 @@ export function WorkoutDetailScreen({ sessionId, editing: opensOn, onClose }: De
   // Kept to show while the screen leaves.
   const [deleted, setDeleted] = useState<WorkoutSession>();
   const session = sessions.find(({ id, deletedAt }) => id === sessionId && !deletedAt) ?? deleted;
+
+  useStravaOffer(onClose && session);
 
   const [isPresented, setIsPresented] = useState(false);
   // Outlives the sheet's closing, so it doesn't empty on its way out.
@@ -168,6 +173,9 @@ function Detail({ session, history, onEdit }: { session: WorkoutSession; history
         )}
         {onEdit ? <ListRowButton title={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={() => onEdit('workout')} /> : null}
         {onEdit && session.endedAt ? <AskAboutWorkout session={session} /> : null}
+        {onEdit && session.stravaActivityId !== undefined ? (
+          <ListRowButton title={t('stravaViewOn')} systemImage={Symbol.openExternally} onPress={() => void Linking.openURL(activityUrl(session.stravaActivityId!))} />
+        ) : null}
         {notes ? <Label title={notes} systemImage={Symbol.note} modifiers={[Type.rowTitle]} /> : null}
       </Section>
       {records.length > 0 ? (

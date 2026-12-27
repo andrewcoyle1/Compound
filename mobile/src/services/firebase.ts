@@ -13,6 +13,7 @@ import { coachRegion, firebaseCoach } from '@/data/firebaseCoach';
 import { firebaseImages } from '@/data/firebaseImages';
 import { firebasePushAddress } from '@/data/firebasePushAddress';
 import { deviceNotifier } from '@/data/deviceNotifier';
+import { firebaseStrava } from '@/data/firebaseStrava';
 import { firestoreStore } from '@/data/firestoreStore';
 import { memoryPurchases } from '@/data/purchases';
 import { revenueCatPurchases } from '@/data/revenueCat';
@@ -22,6 +23,9 @@ import type { Services } from '.';
 
 /** RevenueCat's public key, from the gitignored `.env.local` (`.env.example`). */
 const revenueCatKey: string | undefined = Constants.expoConfig?.extra?.['revenueCatKey'];
+
+/** Strava's id for the app, from the same file. Without it Strava isn't offered. */
+const stravaClientId: string | undefined = Constants.expoConfig?.extra?.['stravaClientId'];
 
 /** Where every function runs but the coach (`functions/index.js`). */
 const region = 'us-central1';
@@ -46,6 +50,7 @@ export function firebaseServices(): Services {
     // Without a key everyone is a subscriber, as `coachChat` treats them on this project.
     purchases: revenueCatKey ? revenueCatPurchases(revenueCatKey, auth.currentUser()?.uid) : memoryPurchases(),
     health: appleHealth,
+    strava: firebaseStrava(getFunctions(app, region), stravaClientId),
     notifier: deviceNotifier(),
     pushAddress: firebasePushAddress(getMessaging(app)),
   };

@@ -12,10 +12,11 @@ import { dayKeyOf, firstWeekday } from '@/day';
 import { todaysWorkout } from '@/features/programs/todaysWorkout';
 import { t } from '@/l10n';
 import { analyticsSettings } from '@/models/user';
+import { useStrava } from '@/features/strava/useStrava';
 import { useNow } from '@/useNow';
 
 import { buildChecklist, socialPulse } from './checklist';
-import { type Logs, dayOf, dueCheckIn, hasWeekToReview, isOnBreak, proteinGap, remainingStarterSteps, streakOf, trainedToday } from './day';
+import { type Logs, dayOf, dueCheckIn, hasWeekToReview, isOnBreak, proteinGap, remainingStarterSteps, starterSteps, streakOf, trainedToday } from './day';
 
 /** Kept on this device under the Flutter app's names. */
 const keys = {
@@ -94,6 +95,10 @@ export function useToday() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasFailed, isLoading, uid, profile, sessions, meals, measurements, steps, dietPlan, goal, analytics, mesocycles, macrocycles, strategy, record, pause, minute]);
 
+  // A build without Strava leaves its step out.
+  const strava = useStrava();
+  const starter = [...(shown?.starter ?? []), ...(strava.isAvailable && !strava.athlete ? (['strava'] as const) : [])];
+
   const pulse = socialPulse(trainedToday(valueOf(following) ?? [], valueOf(followingSessions) ?? [], now));
 
   const isComplete = shown?.items.every((item) => item.isDone) ?? false;
@@ -120,7 +125,9 @@ export function useToday() {
     today,
     pulse,
     showsReview: shown?.hasReview === true && reviewedWeek !== shown.thisWeek,
-    showsStarter: (shown?.starter.length ?? 0) > 0 && starterDismissed !== 'true',
+    starter,
+    starterCount: starterSteps.length - (strava.isAvailable ? 0 : 1),
+    showsStarter: starter.length > 0 && starterDismissed !== 'true',
     openReview: () => shown && setReviewedWeek(shown.thisWeek),
     dismissStarter: () => setStarterDismissed('true'),
     setStepGoal: (choice: number) => {

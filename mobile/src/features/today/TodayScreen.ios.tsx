@@ -25,7 +25,7 @@ import { launchScenario } from '@/sample/scenario';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 
 import type { ChecklistItem, ChecklistKind } from './checklist';
-import { type StarterStep, starterSteps, stepGoalChoices } from './day';
+import { type StarterStep, stepGoalChoices } from './day';
 import { StreakCard } from './StreakCard';
 import { useToday } from './useToday';
 
@@ -79,7 +79,7 @@ function TodayContent() {
   };
   return (
     <List modifiers={[scrollIndicators('hidden')]}>
-      {today.showsStarter ? <StarterCard remaining={today.starter ?? []} onDismiss={today.dismissStarter} /> : null}
+      {today.showsStarter ? <StarterCard remaining={today.starter} total={today.starterCount} onDismiss={today.dismissStarter} /> : null}
       <DayChecklist items={items} stepGoal={today.stepGoal} onPress={open} onStepGoalChosen={today.setStepGoal} />
       {today.checkInWeek ? <CheckInCard week={today.checkInWeek} /> : null}
       {today.isOnBreak ? <LoggingBreakCard /> : null}
@@ -112,21 +112,23 @@ const starterRows: Record<StarterStep, { title: string; symbol: SymbolName }> = 
   firstMeal: { title: t('todayFirstMeal'), symbol: Symbol.meal },
   firstWeighIn: { title: t('todayFirstWeighIn'), symbol: Symbol.scaleWeight },
   appleHealth: { title: t('healthConnectApple'), symbol: Symbol.steps },
+  strava: { title: t('stravaOfferConnect'), symbol: Symbol.cardio },
 };
 
 /** A new account's first steps, until they are done or hidden. */
-function StarterCard({ remaining, onDismiss }: { remaining: StarterStep[]; onDismiss: () => void }) {
-  const { present } = useNavigation();
+function StarterCard({ remaining, total, onDismiss }: { remaining: StarterStep[]; total: number; onDismiss: () => void }) {
+  const { push, present } = useNavigation();
   const connectSteps = useConnectSteps();
   const open = (step: StarterStep) => {
     if (step === 'firstMeal') return router.navigate('/nutrition');
+    if (step === 'strava') return push({ screen: 'settings', page: 'integrations' });
     return step === 'firstWeighIn' ? present({ sheet: 'logWeight' }) : void connectSteps();
   };
   return (
     <Section
       header={
         <HStack>
-          <Text>{t('todayGetStarted', { done: starterSteps.length - remaining.length, total: starterSteps.length })}</Text>
+          <Text>{t('todayGetStarted', { done: total - remaining.length, total })}</Text>
           <Spacer />
           <Button label={t('todayStarterHide')} onPress={onDismiss} modifiers={[Type.rowDetail, buttonStyle('borderless')]} />
         </HStack>

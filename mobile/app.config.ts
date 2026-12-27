@@ -33,8 +33,8 @@ const config: ExpoConfig = {
     ...(hasFirebase ? { googleServicesFile } : {}),
   },
   android: { package: 'com.andrewcoyle.compound.rn.dev' },
-  // RevenueCat's public SDK key, from the gitignored `.env.local`.
-  extra: { hasFirebase, revenueCatKey: process.env['REVENUECAT_APPLE_API_KEY'] || undefined },
+  // RevenueCat's public SDK key and Strava's client id, from the gitignored `.env.local`.
+  extra: { hasFirebase, revenueCatKey: process.env['REVENUECAT_APPLE_API_KEY'] || undefined, stravaClientId: process.env['STRAVA_CLIENT_ID'] || undefined },
   plugins: [
     'expo-router',
     ['expo-localization', { supportedLocales: ['en', 'es'] }],

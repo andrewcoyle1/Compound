@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 164 done, 20 partial, 10 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 165 done, 20 partial, 9 to do, 4 dropped.
 
 ## Repairs
 
@@ -171,6 +171,10 @@ Flutter app keeps its behavior.
 | Apple Health | A day's steps or weigh-in deleted in Compound was written again on every import | A deleted day stays deleted, and is left alone |
 | Apple Health | A workout asked for heart rate and active energy, which were never read or saved | It asks only to save workouts |
 | Nutrition | The first visit could show the meal reminder offer and Apple Health's sheet at once | The offer waits for the sheet |
+| Strava | A workout finished while others were going up was not sent until the next launch | It joins the queue being sent |
+| Strava | Uploads that failed waited for the next launch, or the next workout | They are tried on each return to the app |
+| Strava | A workout deleted while it waited to upload stayed "waiting" for good | It leaves the queue |
+| Strava | An edit made offline, or while Strava was busy, never reached the activity | It waits in the same queue |
 | Notifications | Signing out left the meal and come-back reminders running for whoever used the phone next | Signing out takes them back, with the push token |
 | Notifications | A push about a comment on the user's own workout opened the workout alone | It opens the comments over it, as for others' |
 | Invite code | A code that was refused had to be typed again | It stays in the field, and a pasted link works too (`inviteCode`) |
@@ -199,7 +203,7 @@ Flutter app keeps its behavior.
 |---|---|---|---|
 | TabBar | TabBar | done | Five native tabs, each with its own stack |
 | Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
-| Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.ios.tsx`. Not yet: Share and the Strava section |
+| Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.ios.tsx`. Not yet: Share |
 | Training | Training | done | `features/programs/TrainingScreen.ios.tsx` |
 | Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: targets worked out from the last workout; they come from the plan |
 | Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
@@ -214,7 +218,7 @@ Flutter app keeps its behavior.
 | Training | MesocycleDisclosureGroup | done | in `MesocyclesScreen.ios.tsx` |
 | Training | PrebuiltMesocycleDetail | done | `features/programs/PrebuiltMesocycleScreen.ios.tsx` |
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
-| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, with `EditWorkout.ios.tsx` and `TimingSheets.ios.tsx`. Not yet: equipment and Exercise Settings while editing, sharing, and Strava |
+| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, with `EditWorkout.ios.tsx` and `TimingSheets.ios.tsx`. Not yet: equipment and Exercise Settings while editing, and sharing |
 | Training | WeeklyTargets | done | `features/workoutEditor/WeeksStep.ios.tsx` |
 | Training | WorkoutTemplateDetail | done | `features/library/WorkoutPlanScreen.ios.tsx` |
 | Training | Workouts | done | `features/library/WorkoutsScreen.ios.tsx` |
@@ -250,7 +254,7 @@ Flutter app keeps its behavior.
 | Analytics | ProgressCarousel | done | `features/progress/ProgressCarousel.ios.tsx` |
 | Analytics | WeighInConsistency | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | WorkoutConsistency | done | `features/progress/MetricScreen.ios.tsx` |
-| Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: Integrations and Siri |
+| Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: Siri |
 | Profile | About | done | `features/settings/InformationPages.ios.tsx` |
 | Profile | Licences | done | `features/settings/InformationPages.ios.tsx`, listing what `scripts/mobile-licences.mjs` finds in the bundle |
 | Profile | Legal | done | `features/settings/InformationPages.ios.tsx` |
@@ -272,7 +276,7 @@ Flutter app keeps its behavior.
 | Training | SwapExercisePicker | done | `ExercisePicker` in `features/workout/WorkoutSheets.ios.tsx` |
 | Training | WorkoutExerciseEquipmentSheet | done | `features/workout/EquipmentSheet.ios.tsx` |
 | Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
-| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch, Live Activity, and the export to Strava |
+| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch and Live Activity |
 | Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
 | Nutrition | CheckIn | done | `features/checkIn/CheckInSheet.ios.tsx` |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
@@ -331,7 +335,7 @@ Flutter app keeps its behavior.
 | Profile | DeleteAccount | partial | `features/account/AccountPages.ios.tsx`. Not tried against a real project |
 | Profile | EditUsername | done | `features/account/UsernameScreen.ios.tsx`, with its rules in `username.ts` |
 | Profile | CustomiseAnalytics | done | `features/settings/GeneralPages.ios.tsx` |
-| Profile | Integrations | todo |  |
+| Profile | Integrations | done | `features/strava/IntegrationsPage.ios.tsx`. Not tried against Strava |
 | Profile | Siri | todo |  |
 | Profile | Units | done | `features/settings/GeneralPages.ios.tsx` |
 | Profile | ExpenditureSettings | done | `features/settings/NutritionPages.ios.tsx` |
@@ -425,7 +429,7 @@ Flutter app keeps its behavior.
 | Live Activity and Dynamic Island (iOS); ongoing notification (Android) | todo |  |
 | Home screen widgets | todo |  |
 | Siri and Shortcuts (App Intents) | todo |  |
-| Strava upload and import | todo |  |
+| Strava upload and import | partial | `data/strava.ts`, with Strava's page in `expo-web-browser`; the queue is `features/strava/account.ts`. Not tried against Strava |
 | AI: food photo, meal description, nutrition label, image generation | partial | All but image generation, through `data/callables.ts` |
 | AI coach (streaming) | partial | `data/coach.ts`. Not tried against a real project |
 | Image upload and progress photos | done | `data/images.ts` and `photos.ts` |

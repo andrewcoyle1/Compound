@@ -175,16 +175,17 @@ export function hasWeekToReview({ uid, sessions, meals }: Pick<Logs, 'uid' | 'se
   return countedSessions(sessions, uid, now).some(({ dateCreated }) => isLastWeek(dayKeyOf(dateCreated))) || meals.some(({ dayKey }) => isLastWeek(dayKey));
 }
 
-export type StarterStep = 'firstWorkout' | 'firstMeal' | 'firstWeighIn' | 'appleHealth';
-export const starterSteps: readonly StarterStep[] = ['firstWorkout', 'firstMeal', 'firstWeighIn', 'appleHealth'];
+export type StarterStep = 'firstWorkout' | 'firstMeal' | 'firstWeighIn' | 'appleHealth' | 'strava';
+export const starterSteps: readonly StarterStep[] = ['firstWorkout', 'firstMeal', 'firstWeighIn', 'appleHealth', 'strava'];
 
-/** What a new account has still to do. */
+/** What a new account has still to do, Strava aside. */
 export function remainingStarterSteps({ uid, sessions, meals, measurements, steps }: Logs, now: Date): StarterStep[] {
   const isDone: Record<StarterStep, boolean> = {
     firstWorkout: countedSessions(sessions, uid, now).length > 0,
     firstMeal: meals.length > 0,
     firstWeighIn: measurements.some(({ weightKg }) => weightKg !== undefined),
     appleHealth: steps.length > 0,
+    strava: true,
   };
   return starterSteps.filter((step) => !isDone[step]);
 }

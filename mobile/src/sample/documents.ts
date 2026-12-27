@@ -61,6 +61,7 @@ export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = tr
   return {
     [`users/${uid}`]: user.user.encode(profile(now)),
     ...documents(paths.sessions(uid), training.workoutSession, sessions(now), ({ id }) => id),
+    ...documents(`users/${uid}/strava_activities`, training.stravaImportedActivity, runs(now), ({ id }) => id),
     ...documents(paths.mesocycles(uid), training.mesocycle, mesocycles, ({ id }) => id),
     ...documents(paths.macrocycles(uid), training.macrocycle, macrocycles, ({ id }) => id),
     ...documents(paths.workouts(uid), training.workoutTemplate, [workout], ({ workoutId }) => workoutId),
@@ -172,6 +173,13 @@ const cycleDays = 5;
 /** The block began with the push day three microcycles back, so today is the third microcycle's pull day. */
 const blockStartedDaysAgo = 1 + 2 * cycleDays;
 
+/** Runs brought in from Strava, two a week. */
+const runs = (now: Date): training.StravaImportedActivity[] =>
+  [2, 5, 9, 12, 16, 19].map((daysAgo, index) => ({
+    id: `${8000 + index}`, name: index % 2 === 0 ? 'Morning Run' : 'Lunch Run', sportType: 'Run', startDate: ago(now, daysAgo, index % 2 === 0 ? 7 : 12), elapsedTime: 1800 + index * 60, movingTime: 1740 + index * 45,
+    distance: 5200 + index * 310,
+  }));
+
 function sessions(now: Date): training.WorkoutSession[] {
   return Array.from({ length: 34 }, (_, cyclesAgo) => cyclesAgo)
     .filter((cyclesAgo) => cyclesAgo !== 9 && cyclesAgo !== 10) // Two weeks away.
@@ -211,6 +219,8 @@ function session({ id, name, lifts }: SampleWorkout, now: Date, daysAgo: number,
   const endedAt = new Date(clock);
   return {
     id: sessionId,
+    // One microcycle's are left for Strava's page to offer.
+    stravaActivityId: cyclesAgo === 2 ? undefined : 9000 + daysAgo,
     authorId: uid,
     name,
     workoutTemplateId: id,

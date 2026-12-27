@@ -40,6 +40,7 @@ this app's own bundle id until RevenueCat and App Store Connect know it. Without
 subscriber.
 
 Strava needs its client id, `STRAVA_CLIENT_ID`, in the same file; without it Strava isn't offered.
+Mixpanel needs `MIXPANEL_TOKEN` there; without it events go to Firebase Analytics alone.
 
 Pushes need an iPhone, not a simulator, and `compound-development`'s APNs key in the Firebase console, which covers every
 app id of the team. Reminders need neither.

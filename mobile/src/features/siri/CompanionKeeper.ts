@@ -20,7 +20,7 @@ import { streakSettings } from '@/features/workout/finish';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { t } from '@/l10n';
 
-import { dayOf, startable, todayAnswer, weekSentence, weighIn } from './siri';
+import { dayOf, startable, quickActions, todayAnswer, weekSentence, weighIn, workoutToDo } from './siri';
 
 /** Keeps the Home Screen widgets up to date, and answers Siri and Shortcuts. It draws nothing. */
 export function CompanionKeeper() {
@@ -48,6 +48,10 @@ export function CompanionKeeper() {
     const watching = AppState.addEventListener('change', (state) => state === 'background' && write());
     return () => watching.remove();
   }, [isRead, companion, sessions, active, current, profile]);
+
+  useEffect(() => {
+    companion.offerQuickActions(quickActions()).catch((error: unknown) => reportError('Could not offer the quick actions', error));
+  }, [companion]);
 
   const canAnswer = isRead && library !== undefined && entries !== undefined;
   useEffect(() => {
@@ -81,6 +85,14 @@ export function CompanionKeeper() {
         return { count: weekSessions, sentence: weekSentence(weekSessions, weekGoal) };
       },
       todaysWorkout: async () => todayAnswer(latest.current.run, latest.current.sessions, new Date()),
+      quickAction: async ({ type }) => {
+        if (type === 'logWeight' || type === 'logMeal') return links.hold({ to: type });
+        const { run, sessions, startPlan } = latest.current;
+        const now = new Date();
+        const plan = activeWorkout.read(uid) ? undefined : workoutToDo(run, sessions, now);
+        if (plan) startPlan(plan, dayOf(plan.workoutId, run, sessions, now));
+        else links.hold({ to: 'workout' });
+      },
       browseRecipes: async () => links.hold({ to: 'recipes' }),
     };
     return companion.answer(answers);

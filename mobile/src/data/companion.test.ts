@@ -7,6 +7,7 @@ function fakeNative() {
     showActivity: jest.fn(async (...given: unknown[]) => (calls.push(['show', ...given]), true)),
     endActivity: jest.fn(async (summary: string | null) => void calls.push(['end', summary])),
     writeWidgets: jest.fn(async (snapshot: string | null) => void calls.push(['widgets', snapshot])),
+    setQuickActions: jest.fn(async (actions: object[]) => void calls.push(['quickActions', actions])),
     answers: jest.fn(async (names: string[]) => void calls.push(['answers', names])),
     answer: jest.fn(async (...given: unknown[]) => void calls.push(['answer', ...given])),
     addListener: jest.fn((_: 'onAsk', listener: NonNullable<typeof ask>) => {

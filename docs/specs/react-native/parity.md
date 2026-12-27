@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 170 done, 16 partial, 8 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 176 done, 15 partial, 7 dropped.
 
 ## Repairs
 
@@ -240,7 +240,7 @@ Flutter app keeps its behavior.
 | Nutrition | FoodLibrary | partial | `features/nutrition/FoodLibraryScreens.ios.tsx` |
 | Nutrition | NutritionOverview | done | `features/nutrition/NutritionOverviewScreen.ios.tsx`, with the cards in `features/checkIn/Cards.ios.tsx` |
 | Nutrition | Recipes | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
-| Nutrition | RecipeDetail | partial | `features/nutrition/RecipeDetailScreen.ios.tsx`. Not yet: starting it |
+| Nutrition | RecipeDetail | done | `features/nutrition/RecipeDetailScreen.ios.tsx` |
 | Analytics | Analytics | done | `features/progress/ProgressScreen.ios.tsx` |
 | Analytics | BodyMetrics | done | `features/progress/ProgressSectionScreen.ios.tsx` |
 | Analytics | ScaleWeight | done | `features/progress/MetricScreen.ios.tsx` |
@@ -271,7 +271,7 @@ Flutter app keeps its behavior.
 | Profile | MethodsAndSources | done | `features/settings/InformationPages.ios.tsx` |
 | Components | CalendarHeader | done | as Calendar |
 | Components | Calendar | done | `CalendarStrip` in `design/views.ios.tsx`, the SwiftUI app's own |
-| Components | AuthorHeader | todo |  |
+| Components | AuthorHeader | done | The header of `features/social/FeedCard.ios.tsx` |
 
 ## Step 3: first writes
 
@@ -326,21 +326,21 @@ Flutter app keeps its behavior.
 | Training | DefineWorkoutWrapper | done | `features/workoutEditor/WorkoutEditorSheet.ios.tsx` |
 | Training | NameWorkout | done | in `WorkoutEditorSheet.ios.tsx` |
 | Training | SetTarget | done | `features/workoutEditor/TargetsStep.ios.tsx` and `SetPlanStep.ios.tsx`; in a workout, `features/workout/TargetsSheet.ios.tsx` |
-| Nutrition | IngredientListBuilder | todo |  |
+| Nutrition | IngredientListBuilder | done | The ingredient steps of `features/nutrition/CreateRecipeSheet.ios.tsx` |
 | Nutrition | RecipeListBuilder | done | the library in `features/nutrition/AddItemSheet.ios.tsx` |
 | Nutrition | CreateFood | done | `features/nutrition/CreateFoodSheet.ios.tsx` |
 | Nutrition | FoodDefinition | done | `features/nutrition/CreateFoodSheet.ios.tsx` |
-| Nutrition | FoodPackaging | todo |  |
-| Nutrition | PortionDefinition | todo |  |
+| Nutrition | FoodPackaging | dropped | Nothing opens it in Flutter |
+| Nutrition | PortionDefinition | done | `ServingStep` in `features/nutrition/CreateFoodSheet.ios.tsx` |
 | Nutrition | BarcodeScanner | done | `features/nutrition/FoodScanner.ios.tsx`, over the system's own scanner in `modules/views/ios/FoodScannerView.swift` |
 | Nutrition | FoodPhotoScanner | done | `features/nutrition/MealPhoto.ios.tsx` |
 | Nutrition | MealDescribe | done | `features/nutrition/DescribeMeal.ios.tsx` |
 | Nutrition | CreateRecipe | done | `features/nutrition/CreateRecipeSheet.ios.tsx` |
 | Nutrition | RecipeIngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |
 | Nutrition | RecipePreparation | done | `features/nutrition/CreateRecipeSheet.ios.tsx` |
-| Nutrition | RecipeStart | todo |  |
+| Nutrition | RecipeStart | dropped | It only listed the ingredients again, not scaled to the servings chosen. `RecipeDetailScreen.ios.tsx` lists them scaled, with the steps |
 | Analytics | ProgressPhotos | done | `features/progressPhotos/`, with its compare screen |
-| Profile | AppIcon | todo |  |
+| Profile | AppIcon | done | The icon alone, as in Flutter; there is no other to choose |
 | Profile | EditProfile | done | `features/account/EditProfileSheet.ios.tsx` |
 | Profile | DeleteAccount | partial | `features/account/AccountPages.ios.tsx`. Not tried against a real project |
 | Profile | EditUsername | done | `features/account/UsernameScreen.ios.tsx`, with its rules in `username.ts` |
@@ -381,7 +381,7 @@ Flutter app keeps its behavior.
 | Profile | SmartProgressionSettings | done | `features/settings/WorkoutPages.ios.tsx` |
 | Profile | Tutorials | dropped | As in Flutter |
 | AppView | App | partial | Sign-in and the profile gate (`features/auth/SessionProvider.tsx`) |
-| Onboarding | Welcome | todo |  |
+| Onboarding | Welcome | done | `features/auth/SignInScreen.ios.tsx`, as in Flutter |
 | Onboarding | Auth | partial | `features/auth/SignInScreen.ios.tsx`: Apple and Google. Not tried against a real project |
 | Onboarding | Subscription | done | `features/paywall/SubscribeScreen.ios.tsx`, on the rules in `premium.ts` |
 | Onboarding | NamePhoto | done | `features/onboarding/AccountStep.ios.tsx` |
@@ -418,7 +418,7 @@ Flutter app keeps its behavior.
 | Coach | Coach | partial | `features/coach/CoachScreen.ios.tsx`, `CoachBlocks.ios.tsx` and `CoachChatsScreen.ios.tsx`, on the rules in `conversation.ts` and `blocks.ts`. Not tried against a real project |
 | Notifications | Notifications | done | `features/notifications/NotificationsScreen.ios.tsx`, on the rules in `inbox.ts`, with `ActivityBanner.ios.tsx` over the tabs |
 | Notifications | NotificationSettings | done | `features/notifications/NotificationsPage.ios.tsx` |
-| DevSettings | DevSettings | todo |  |
+| DevSettings | DevSettings | dropped | A developer page, not in the shipped app. The sample build and its scenarios do its work |
 
 ## Platform features
 
@@ -438,6 +438,7 @@ Flutter app keeps its behavior.
 | HealthKit (iOS) and Health Connect (Android): steps, weight, workouts, meal import | partial | Apple Health: `data/appleHealth.ios.ts`, on `@kingstinct/react-native-healthkit`; the import rules are in `features/health/imports.ts`. Not tried on an iPhone. Health Connect comes with Android |
 | Live Activity and Dynamic Island (iOS); ongoing notification (Android) | partial | `targets/widgets` is the SwiftUI app's extension, `features/workout/liveActivity.ts` what it shows and `useLiveActivity.ts` what its buttons do. Not tried on a device. Android's notification comes with Android |
 | Home screen widgets | partial | `targets/widgets/HomeWidgets.swift` and `features/widgets/snapshot.ts`. Not tried on a device |
+| Quick actions on the app's icon | partial | `modules/companion` and `quickActions` in `features/siri/siri.ts`. Not tried on a device |
 | Siri and Shortcuts (App Intents) | partial | `targets/app/AppIntents.swift` and `features/siri/`. Not tried on a device |
 | Strava upload and import | partial | `data/strava.ts`, with Strava's page in `expo-web-browser`; the queue is `features/strava/account.ts`. Not tried against Strava |
 | AI: food photo, meal description, nutrition label, image generation | partial | All but image generation, through `data/callables.ts` |

@@ -1,4 +1,5 @@
 import ExpoModulesCore
+import UIKit
 import WidgetKit
 
 public class CompanionModule: Module {
@@ -37,7 +38,25 @@ public class CompanionModule: Module {
     AsyncFunction("writeWidgets") { (snapshot: String?) in
       WidgetStore.write(snapshot)
     }
+
+    AsyncFunction("setQuickActions") { @MainActor (actions: [QuickAction]) async in
+      UIApplication.shared.shortcutItems = actions.map { action in
+        UIApplicationShortcutItem(
+          type: action.type,
+          localizedTitle: action.title,
+          localizedSubtitle: nil,
+          icon: UIApplicationShortcutIcon(systemImageName: action.symbol)
+        )
+      }
+    }
   }
+}
+
+/// One of the actions a long press on the app's icon offers.
+struct QuickAction: Record {
+  @Field var type = ""
+  @Field var title = ""
+  @Field var symbol = ""
 }
 
 /// The snapshot the widgets read (`WidgetSnapshotStore` in targets/widgets/_shared).

@@ -1,5 +1,6 @@
 /** What Siri and Shortcuts are told (`app_intents_handler.dart`). */
-import { Refusal } from '@/data/companion';
+import { type QuickAction, Refusal } from '@/data/companion';
+import { Symbol } from '@/design/symbols';
 import { units } from '@/features/body/logBody';
 import { type MesocycleRun, isDeload, isOpenWorkout, isRest, progress, scheduledToday } from '@/features/programs/schedule';
 import type { ProgramDay } from '@/features/workout/plan';
@@ -39,6 +40,20 @@ export function weighIn({ value, unit }: Record<string, unknown>, preferred: Wei
 export function weekSentence(count: number, goal: number): string {
   if (count === 0) return t('intentWorkoutsNone', { goal });
   return count >= goal ? t('intentWorkoutsMet', { count, goal }) : t('intentWorkoutsToGo', { count, remaining: goal - count, goal });
+}
+
+/** What a long press on the app's icon offers (`quick_actions.dart`). */
+export const quickActions = (): (QuickAction & { type: QuickActionType })[] => [
+  { type: 'startWorkout', title: t('quickActionStartWorkout'), symbol: Symbol.workout },
+  { type: 'logWeight', title: t('quickActionLogWeight'), symbol: Symbol.scaleWeight },
+  { type: 'logMeal', title: t('quickActionLogMeal'), symbol: Symbol.meal },
+];
+type QuickActionType = 'startWorkout' | 'logWeight' | 'logMeal';
+
+/** Today's workout, when there is one still to do. */
+export function workoutToDo(run: MesocycleRun | undefined, sessions: readonly WorkoutSession[], now: Date): WorkoutTemplate | undefined {
+  const today = run && scheduledToday(run, sessions, now);
+  return today && !today.completedSessionId && today.dayPlan.exercises.length > 0 ? today.dayPlan : undefined;
 }
 
 export function todayAnswer(run: MesocycleRun | undefined, sessions: readonly WorkoutSession[], now: Date) {

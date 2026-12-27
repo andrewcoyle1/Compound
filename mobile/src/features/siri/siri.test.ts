@@ -1,13 +1,13 @@
 import { Refusal } from '@/data/companion';
 import { sampleUser } from '@/features/auth/auth';
 import { widgetSnapshot } from '@/features/widgets/snapshot';
-import { runFor } from '@/features/programs/schedule';
+import { runFor, scheduledToday } from '@/features/programs/schedule';
 import { sampleWorkout } from '@/sample/workout';
 import { sampleDocuments } from '@/sample/documents';
 import { mesocycle, workoutTemplate } from '@/models/training';
 import { user } from '@/models/user';
 
-import { dayOf, startable, todayAnswer, weekSentence, weighIn } from './siri';
+import { dayOf, quickActions, startable, todayAnswer, weekSentence, weighIn, workoutToDo } from './siri';
 
 jest.mock('expo-sqlite/kv-store', () => ({}));
 
@@ -46,6 +46,18 @@ describe('what Siri is told', () => {
     expect(weekSentence(0, 3)).toContain('goal is 3');
     expect(weekSentence(1, 3)).toContain('2 to go');
     expect(weekSentence(4, 3)).toContain('hit your goal of 3');
+  });
+
+  it('starts today’s workout from the app’s icon only while it is still to do', () => {
+    expect(quickActions().map(({ title }) => title)).toEqual(['Start Workout', 'Log Weight', 'Log Meal']);
+    expect(workoutToDo(undefined, sessions, now)).toBeUndefined();
+    const days = [0, 1, 2, 3, 4, 5, 6].map((day) => new Date(now.getTime() + day * 86_400_000));
+    for (const day of days) {
+      const today = scheduledToday(run, sessions, day);
+      const isToDo = today !== undefined && !today.completedSessionId && today.dayPlan.exercises.length > 0;
+      expect(workoutToDo(run, sessions, day)).toBe(isToDo ? today.dayPlan : undefined);
+    }
+    expect(days.some((day) => workoutToDo(run, sessions, day))).toBe(true);
   });
 
   it('names today’s workout, or says there is none', () => {

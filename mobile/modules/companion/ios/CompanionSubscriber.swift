@@ -6,4 +6,11 @@ public class CompanionSubscriber: ExpoAppDelegateSubscriber {
     _ = Companion.shared.activity
     return true
   }
+
+  /// One of the icon's quick actions, the one that launched the app included. Signed out, it only opens the app.
+  public func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+    let type = shortcutItem.type
+    Task { @MainActor in _ = try? await Companion.shared.ask("quickAction", ["type": type]) }
+    completionHandler(true)
+  }
 }

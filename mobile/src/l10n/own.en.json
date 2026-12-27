@@ -62,5 +62,6 @@
   "unfollowButton": "Unfollow",
   "peopleLoadFailed": "These people couldn't be loaded.",
   "likeFailed": "Unable to Save Your Like",
-  "peopleNoFollowing": "Not Following Anyone Yet"
+  "peopleNoFollowing": "Not Following Anyone Yet",
+  "importNearest": "Nearest Matches"
 }

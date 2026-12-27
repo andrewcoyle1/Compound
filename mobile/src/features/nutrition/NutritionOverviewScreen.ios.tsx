@@ -1,4 +1,4 @@
-import { HStack, List, ProgressView, Section, Spacer, Text, Toggle, Toolbar, VStack } from '@expo/ui/swift-ui';
+import { HStack, List, ProgressView, Section, Spacer, Text, Toolbar, VStack } from '@expo/ui/swift-ui';
 import { accessibilityElement, foregroundStyle, monospacedDigit, navigationBarTitleDisplayMode, navigationTitle, padding, tint } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
@@ -9,6 +9,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { sources } from '@/data/sources';
 import { startOfDay } from '@/day';
 import { ListRow, LoadingView, RowValue } from '@/design/components';
+import { Switch } from '@/design/rows';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { CheckInCard, LoggingBreakCard, ProposalCard } from '@/features/checkIn/Cards';
 import { useCheckIn } from '@/features/checkIn/useCheckIn';
@@ -64,7 +65,7 @@ function Overview({ day }: { day: string }) {
       </Section>
       {foods.length > 0 ? (
         <Section>
-          <Toggle label={t('nutritionOverviewTopContributors')} isOn={showsContributors} onIsOnChange={setShowsContributors} />
+          <Switch label={t('nutritionOverviewTopContributors')} isOn={showsContributors} onChange={setShowsContributors} />
           {showsContributors
             ? foods.map(({ name, macros }) => <ListRow key={name} title={name} subtitle={macroLine(macros)} accessory={<RowValue>{format.kcal(macros.calories)}</RowValue>} />)
             : null}

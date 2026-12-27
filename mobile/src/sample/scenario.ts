@@ -1,3 +1,4 @@
+import { strToU8 } from 'fflate';
 import { router } from 'expo-router';
 import { Settings } from 'react-native';
 
@@ -18,7 +19,7 @@ import { sampleWorkout } from './workout';
 
 const scenarios = [
   'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'onboardingName', 'onboardingBirth', 'onboardingHeight', 'onboardingBurn', 'onboardingDisclaimer', 'onboardingGoal', 'onboardingGym', 'onboardingProgram', 'onboardingDiet', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
-  'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
+  'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'importProgram', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
@@ -26,6 +27,16 @@ const scenarios = [
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
+
+/** A program to import, one of whose exercises isn't in the library. */
+const sampleProgram = `Winter Strength
+Day,Exercise,Intensity Technique,Warm-up Sets,Working Sets,Reps,Last Set RPE,Rest
+Week 1
+Upper,Barbell Bench Press,,2,3,6-8,9,2-3 min
+,Tempo Cable Row,Myo Reps,1,3,10-12,9,1-2 min
+Lower,Barbell Squat,,3,3,5,8,3 min
+Rest Day
+`;
 
 const squat = 'system-barbell-squat';
 
@@ -199,6 +210,7 @@ export function scenarioSheet(scenario: Scenario): Sheet | undefined {
   if (scenario === 'editProfile' || scenario === 'username') return { sheet: 'editProfile', opensOn: scenario === 'username' ? 'username' : undefined };
   if (scenario === 'report') return { sheet: 'report', type: 'user', id: friendId('Bob'), authorId: friendId('Bob') };
   if (scenario === 'newChallenge') return { sheet: 'newChallenge' };
+  if (scenario === 'importProgram') return { sheet: 'importProgram', opens: { name: 'Winter Strength.csv', bytes: strToU8(sampleProgram) }, onSaved: () => undefined };
   if (scenario === 'sendToFriends') return { sheet: 'sendToFriends', plan: { kind: 'mesocycle', payload: sampleMesocycle(new Date()) } };
   if (scenario === 'weeklyGoal') return { sheet: 'weeklyGoal' };
   if (scenario === 'timelineActions') return { sheet: 'timelineActions', day: dayKeyOf(new Date()) };

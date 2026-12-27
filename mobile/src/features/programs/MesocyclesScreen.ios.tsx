@@ -18,7 +18,6 @@ import { byName } from '@/features/library/workouts';
 import { t } from '@/l10n';
 import type { Mesocycle } from '@/models/training';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 
 import { MesocycleEditorSheet, type OpenedMesocycle } from './MesocycleEditorSheet';
 import { MesocycleHeader } from './MesocycleHeader';
@@ -27,6 +26,7 @@ import { useProgramActions } from './useProgramActions';
 
 /** The user's mesocycles, and the ones that come with the app. */
 export function MesocyclesScreen({ isCreating = false }: { isCreating?: boolean }) {
+  const { present, push } = useNavigation();
   const [opened, setOpened] = useState<OpenedMesocycle | undefined>(isCreating ? {} : undefined);
   return (
     <MesocycleEditorSheet opened={opened} onClose={() => setOpened(undefined)}>
@@ -36,7 +36,7 @@ export function MesocyclesScreen({ isCreating = false }: { isCreating?: boolean 
           <ToolbarItem placement="topBarTrailing">
             <Menu label={t('programAddMesocycle')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
               <Button label={t('programCreateMesocycle')} systemImage={Symbol.mesocycle} onPress={() => setOpened({})} />
-              <Button label={t('programImportProgramEllipsis')} systemImage={Symbol.importFile} onPress={notBuilt} />
+              <Button label={t('programImportProgramEllipsis')} systemImage={Symbol.importFile} onPress={() => present({ sheet: 'importProgram', onSaved: (opens) => push({ screen: 'macrocycles', opens }) })} />
             </Menu>
           </ToolbarItem>
         </Toolbar.Content>

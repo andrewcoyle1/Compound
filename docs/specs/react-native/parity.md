@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 137 done, 37 partial, 20 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 140 done, 35 partial, 19 to do, 4 dropped.
 
 ## Repairs
 
@@ -160,6 +160,11 @@ Flutter app keeps its behavior.
 | Invite code | A code that was refused had to be typed again | It stays in the field, and a pasted link works too (`inviteCode`) |
 | Challenge | Two members level on workouts had different places, and members had a place before training | A tie shares its place, as in the circle, and a place comes with the first workout |
 | New challenge | With no one to invite, the whole form was there and could never be sent | It says who can be invited, and nothing else |
+| Switches | In the dark, one that was on was a white pill: its knob is white, and so is the accent | They are the system's green (`Switch` in `design/rows.ios.tsx`) |
+| Import program | A date cell without a time zone could be read as the day before | Only the day it is written as counts (`isoDate`) |
+| Import program | A sheet's rest day was always "Rest", in English | It is named in the user's language |
+| Import program | From the mesocycles, saving went back without a sign of what was made | The new macrocycle opens, ready to start |
+| Import program | Closing threw the matches made away at once | It asks first |
 | Shared item | An exercise's alternatives still named the sender's own exercises, which the user doesn't have | They name the copies (`accepting`) |
 | Onboarding | The questions opened blank for an account that had already answered some | They open on what the profile holds (`openingAnswers`) |
 | Onboarding | Someone signed in to the wrong account had to finish setting it up before leaving | The first question has Sign Out |
@@ -180,9 +185,9 @@ Flutter app keeps its behavior.
 | Training | Exercises | done | `features/library/ExercisesScreen.ios.tsx` |
 | Training | ActiveMesocycle | partial | `features/programs/ActiveMesocycle.ios.tsx`. Not yet: Ask Coach |
 | Training | MesocycleIcon | done | `features/programs/MesocycleSteps.ios.tsx` |
-| Training | Macrocycles | partial | `features/programs/MacrocyclesScreen.ios.tsx`. Not yet: importing one |
+| Training | Macrocycles | done | `features/programs/MacrocyclesScreen.ios.tsx` |
 | Training | MacrocycleDetail | done | `features/programs/MacrocycleEditorSheet.ios.tsx`, with its rules in `macrocycleDesign.ts` |
-| Training | MesocycleLibrary | partial | `features/programs/MesocyclesScreen.ios.tsx`. Not yet: importing |
+| Training | MesocycleLibrary | done | `features/programs/MesocyclesScreen.ios.tsx` |
 | Training | InactiveMesocycle | done | in `MesocyclesScreen.ios.tsx` |
 | Training | MesocycleDisclosureGroup | done | in `MesocyclesScreen.ios.tsx` |
 | Training | PrebuiltMesocycleDetail | done | `features/programs/PrebuiltMesocycleScreen.ios.tsx` |
@@ -279,7 +284,7 @@ Flutter app keeps its behavior.
 | Training | MesocycleSettings | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | NameMesocycle | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | RenameWorkoutTemplateModel | done | the name step in `features/programs/MesocycleSteps.ios.tsx` |
-| Training | ImportProgram | todo |  |
+| Training | ImportProgram | done | `features/importProgram/`: `grid.ts` reads the file, `programSheet.ts` its layout and `nameMatcher.ts` its names |
 | Training | ChooseGymProfile | done | in `features/workoutEditor/WorkoutEditorSheet.ios.tsx`. A gym is made in Settings |
 | Training | DefineWorkout | done | `features/workoutEditor/ExercisesStep.ios.tsx` |
 | Training | DefineWorkoutWrapper | done | `features/workoutEditor/WorkoutEditorSheet.ios.tsx` |

@@ -1,8 +1,8 @@
 import {
-  BottomSheet, Button, ContentUnavailableView, ContextMenu, HStack, List, Section, Spacer, SwipeActions, Text, Toggle, Toolbar, ToolbarItem, VStack, useNativeState,
+  BottomSheet, Button, ContentUnavailableView, ContextMenu, HStack, List, Section, Spacer, SwipeActions, Text, Toolbar, ToolbarItem, VStack, useNativeState,
 } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, labelsHidden, lineLimit, navigationBarTitleDisplayMode, navigationTitle, scrollDismissesKeyboard,
+  accessibilityLabel, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, lineLimit, navigationBarTitleDisplayMode, navigationTitle, scrollDismissesKeyboard,
   scrollIndicators, searchable, shapes, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
@@ -13,7 +13,7 @@ import { newId } from '@/data/newId';
 import { BundledImage, CallToActionButton, Glyph, LoadingView } from '@/design/components';
 import { equipmentPicture } from '@/design/equipmentPictures';
 import { HeroPicture } from '@/design/RemotePicture';
-import { SegmentedChoice } from '@/design/rows';
+import { SegmentedChoice, Switch } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { FootButton } from '@/design/views';
@@ -234,7 +234,7 @@ const EquipmentContent = memo(function EquipmentContent({ list, item, detail, ch
           </Button>
         ) : null}
       </VStack>
-      <Toggle label={item.name} isOn={item.isActive} onIsOnChange={(isOn) => change((gym) => settingActive(gym, list, item.id, isOn))} modifiers={[labelsHidden()]} />
+      <Switch label={item.name} isOn={item.isActive} onChange={(isOn) => change((gym) => settingActive(gym, list, item.id, isOn))} isBare />
     </HStack>
   );
 });

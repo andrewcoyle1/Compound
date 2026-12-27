@@ -1,12 +1,13 @@
-import { BottomSheet, Button, Circle, ContentUnavailableView, HStack, List, Section, Spacer, SwipeActions, Text, Toggle, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
+import { BottomSheet, Button, Circle, ContentUnavailableView, HStack, List, Section, Spacer, SwipeActions, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityHidden, foregroundStyle, frame, labelStyle, labelsHidden, navigationBarTitleDisplayMode, navigationTitle, scrollDismissesKeyboard, scrollIndicators,
+  accessibilityHidden, foregroundStyle, frame, labelStyle, navigationBarTitleDisplayMode, navigationTitle, scrollDismissesKeyboard, scrollIndicators,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 
 import { newId } from '@/data/newId';
 import { bareRow } from '@/design/components';
+import { Switch } from '@/design/rows';
 import { NumberField } from '@/design/fields';
 import { Symbol } from '@/design/symbols';
 import { IconSize, Ink, Spacing, Type } from '@/design/tokens';
@@ -105,7 +106,7 @@ function WeightRow({ entry, list, isPlates, onChange }: { entry: WeightEntry; li
           {isBand ? <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{t('gymUpTo', { weight: figure })}</Text> : null}
         </VStack>
         <Spacer />
-        <Toggle label={`${title}, ${t('gymAvailable')}`} isOn={entry.isActive} onIsOnChange={(isActive) => onChange({ isActive })} modifiers={[labelsHidden()]} />
+        <Switch label={`${title}, ${t('gymAvailable')}`} isOn={entry.isActive} onChange={(isActive) => onChange({ isActive })} isBare />
       </HStack>
       {/* Plates run out: with two 20s the calculator must reach for the 15s. */}
       {isPlates && entry.isActive ? (

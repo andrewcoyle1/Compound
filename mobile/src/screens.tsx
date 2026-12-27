@@ -32,6 +32,7 @@ import { SettingsScreen } from '@/features/settings/SettingsScreen';
 import { ChallengeScreen } from '@/features/challenges/ChallengeScreen';
 import { NewChallengeSheet } from '@/features/challenges/NewChallengeSheet';
 import { NotificationsScreen } from '@/features/notifications/NotificationsScreen';
+import { ImportProgramSheet } from '@/features/importProgram/ImportProgramSheet';
 import { SendToFriendsSheet } from '@/features/sharing/SendToFriends';
 import { SharedItemScreen } from '@/features/sharing/SharedItemScreen';
 import { CommentsScreen } from '@/features/social/CommentsScreen';
@@ -42,7 +43,7 @@ import { ProfileScreen } from '@/features/social/ProfileScreen';
 import { ReportSheet } from '@/features/social/ReportSheet';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
-import { CloseBar, NavigationScreens, NavigationTab } from './navigation';
+import { CloseBar, NavigationScreens, NavigationTab, type SheetClose } from './navigation';
 import type { Route, Sheet } from './routes';
 
 /** Every screen a tab can push. */
@@ -115,7 +116,9 @@ function render(route: Route): ReactNode {
   }
 }
 
-function renderSheet(sheet: Sheet, onClose: () => void): ReactNode {
+function renderSheet(sheet: Sheet, closeThen: SheetClose): ReactNode {
+  // A button may pass its event.
+  const onClose = () => closeThen();
   switch (sheet.sheet) {
     case 'logWeight':
       return <LogWeightSheet onClose={onClose} />;
@@ -135,6 +138,8 @@ function renderSheet(sheet: Sheet, onClose: () => void): ReactNode {
       return <WeeklyGoalSheet onClose={onClose} />;
     case 'newChallenge':
       return <NewChallengeSheet onClose={onClose} />;
+    case 'importProgram':
+      return <ImportProgramSheet opens={sheet.opens} onSaved={sheet.onSaved} onClose={closeThen} />;
     case 'sendToFriends':
       return <SendToFriendsSheet plan={sheet.plan} onClose={onClose} />;
     case 'inviteCode':

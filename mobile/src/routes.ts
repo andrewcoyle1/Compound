@@ -3,6 +3,7 @@ import type { Site } from '@/features/progress/body';
 import type { Metric } from '@/features/progress/metrics';
 import type { SectionId } from '@/features/progress/sections';
 import type { SettingsPageId } from '@/features/settings/pages';
+import type { PickedFile } from '@/features/importProgram/importProgram';
 import type { SharedPlan } from '@/features/sharing/sharing';
 import type { Report } from '@/models/social';
 import type { EquipmentRef } from '@/models/training';
@@ -64,5 +65,6 @@ export type Sheet =
   | { sheet: 'weeklyGoal' }
   | { sheet: 'newChallenge' }
   | { sheet: 'inviteCode' }
+  | { sheet: 'importProgram'; opens?: PickedFile; /** Once the sheet is gone. */ onSaved: (macrocycleId: string) => void }
   | { sheet: 'sendToFriends'; plan: SharedPlan }
   | { sheet: 'report'; type: Report['targetType']; id: string; authorId: string };

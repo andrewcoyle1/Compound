@@ -8,6 +8,9 @@ import type { Route, Sheet } from './routes';
 
 type Navigation = { push: (route: Route) => void; pop: () => void; present: (sheet: Sheet) => void };
 
+/** Closes a sheet, and does `then` once it is gone: another can't open before. */
+export type SheetClose = (then?: () => void) => void;
+
 const NavigationContext = createContext<Navigation>({ push: () => undefined, pop: () => undefined, present: () => undefined });
 
 /** Pushes a screen onto the tab's own stack, or opens a sheet over it. */
@@ -54,12 +57,12 @@ export function PathStack<T>({ path: { path, mounted, setPath }, render, childre
 }
 
 /** Those with a button at the foot, which half a screen would leave too little over. */
-const longSheets: ReadonlySet<Sheet['sheet']> = new Set(['checkIn', 'weightGoal', 'dietPlan', 'editProfile', 'report', 'newChallenge']);
+const longSheets: ReadonlySet<Sheet['sheet']> = new Set(['checkIn', 'weightGoal', 'dietPlan', 'editProfile', 'report', 'newChallenge', 'importProgram']);
 
 type NavigationTabProps = {
   children: ReactNode;
   render: (route: Route) => ReactNode;
-  renderSheet: (sheet: Sheet, onClose: () => void) => ReactNode;
+  renderSheet: (sheet: Sheet, onClose: SheetClose) => ReactNode;
   opens?: Route;
   opensSheet?: Sheet;
 };
@@ -81,6 +84,11 @@ export function NavigationScreens({ children, render, renderSheet, opens, opensS
   const [isPresented, setIsPresented] = useState(false);
   // Outlives the sheet's closing, so it doesn't empty on its way out.
   const [sheet, setSheet] = useState<Sheet>();
+  const afterClose = useRef<() => void>(undefined);
+  const close: SheetClose = (then) => {
+    afterClose.current = then;
+    setIsPresented(false);
+  };
 
   const navigation = useMemo<Navigation>(
     () => ({
@@ -107,13 +115,17 @@ export function NavigationScreens({ children, render, renderSheet, opens, opensS
       <BottomSheet
         isPresented={isPresented}
         onIsPresentedChange={setIsPresented}
+        onDismiss={() => {
+          afterClose.current?.();
+          afterClose.current = undefined;
+        }}
         anchor={
           <PathStack path={path} render={render}>
             {children}
           </PathStack>
         }>
         <Group modifiers={[presentationDetents(sheet && longSheets.has(sheet.sheet) ? ['large'] : ['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
-          {sheet ? renderSheet(sheet, () => setIsPresented(false)) : null}
+          {sheet ? renderSheet(sheet, close) : null}
         </Group>
       </BottomSheet>
     </NavigationContext>

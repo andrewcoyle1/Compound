@@ -1,6 +1,6 @@
 import { Button, ContentUnavailableView, List, Menu, Section, Text, Toolbar, ToolbarItem } from '@expo/ui/swift-ui';
 import { buttonStyle, foregroundStyle, labelStyle, navigationBarTitleDisplayMode, navigationTitle, scrollIndicators } from '@expo/ui/swift-ui/modifiers';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
@@ -10,32 +10,34 @@ import { Symbol } from '@/design/symbols';
 import { Colors } from '@/design/tokens';
 import { t } from '@/l10n';
 import type { Macrocycle } from '@/models/training';
-import { notBuilt } from '@/notBuilt';
+import { useNavigation } from '@/navigation';
 
 import { MacrocycleEditorSheet, type OpenedMacrocycle } from './MacrocycleEditorSheet';
 import { runningMacrocycle } from './schedule';
 
 /** The runs of mesocycles the user has put together: the one followed, then the rest. */
-export function MacrocyclesScreen({ isCreating = false, opens }: { isCreating?: boolean; /** The macrocycle to open at once, by its id. */ opens?: string }) {
+export function MacrocyclesScreen({ isCreating = false, opens: opensAtFirst }: { isCreating?: boolean; /** The macrocycle to open at once, by its id. */ opens?: string }) {
   const { uid } = useUserData();
   const macrocycles = valueOf(useLive(sources.macrocycles(uid)));
   const [opened, setOpened] = useState<OpenedMacrocycle | undefined>(isCreating ? {} : undefined);
-  const opening = useRef(opens);
+  const { present } = useNavigation();
+  const [opens, setOpens] = useState(opensAtFirst);
   useEffect(() => {
-    const macrocycle = macrocycles?.find(({ id }) => id === opening.current);
+    const macrocycle = macrocycles?.find(({ id }) => id === opens);
     if (!macrocycle) return;
-    opening.current = undefined;
+    setOpens(undefined);
     setOpened({ macrocycle });
-  }, [macrocycles]);
+  }, [macrocycles, opens]);
+  const importOne = () => present({ sheet: 'importProgram', onSaved: setOpens });
   return (
     <MacrocycleEditorSheet opened={opened} onClose={() => setOpened(undefined)}>
       <Toolbar modifiers={[navigationTitle(t('programMacrocyclesTitle')), navigationBarTitleDisplayMode('inline')]}>
-        <Macrocycles onOpen={setOpened} />
+        <Macrocycles onOpen={setOpened} onImport={importOne} />
         <Toolbar.Content>
           <ToolbarItem placement="topBarTrailing">
             <Menu label={t('programAddMacrocycle')} systemImage={Symbol.add} modifiers={[labelStyle('iconOnly')]}>
               <Button label={t('programNewMacrocycle')} systemImage={Symbol.macrocycle} onPress={() => setOpened({})} />
-              <Button label={t('programImportProgramEllipsis')} systemImage={Symbol.importFile} onPress={notBuilt} />
+              <Button label={t('programImportProgramEllipsis')} systemImage={Symbol.importFile} onPress={importOne} />
             </Menu>
           </ToolbarItem>
         </Toolbar.Content>
@@ -44,7 +46,7 @@ export function MacrocyclesScreen({ isCreating = false, opens }: { isCreating?: 
   );
 }
 
-function Macrocycles({ onOpen }: { onOpen: (opened: OpenedMacrocycle) => void }) {
+function Macrocycles({ onOpen, onImport }: { onOpen: (opened: OpenedMacrocycle) => void; onImport: () => void }) {
   const { uid } = useUserData();
   const live = useLive(sources.macrocycles(uid));
   if (live.status === 'failed') return <LoadFailure title={t('trainingAnalyticsLoadFailure')} />;
@@ -63,7 +65,7 @@ function Macrocycles({ onOpen }: { onOpen: (opened: OpenedMacrocycle) => void })
             <Button onPress={() => onOpen({})} modifiers={[buttonStyle('borderedProminent')]}>
               <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{t('programNewMacrocycle')}</Text>
             </Button>
-            <Button label={t('programImportProgramEllipsis')} onPress={notBuilt} />
+            <Button label={t('programImportProgramEllipsis')} onPress={onImport} />
           </>
         }
       />

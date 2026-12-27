@@ -1,11 +1,18 @@
 import { Button, HStack, Image, Picker, Text, Toggle, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityAddTraits, accessibilityHidden, buttonStyle, contentShape, disabled, fixedSize, foregroundStyle, labelsHidden, pickerStyle, shapes, tag,
+  accessibilityAddTraits, accessibilityHidden, buttonStyle, contentShape, disabled, fixedSize, foregroundStyle, labelsHidden, pickerStyle, shapes, tag, tint,
 } from '@expo/ui/swift-ui/modifiers';
 
 import { ListRow, type SymbolName } from './components';
 import { Symbol } from './symbols';
 import { Colors, Ink, Type } from './tokens';
+
+type SwitchProps = { /** Read by VoiceOver, and shown unless `isBare`. */ label: string; isOn: boolean; onChange: (isOn: boolean) => void; isBare?: boolean };
+
+/** A switch is green, as the system's: its knob can't be told from the accent, which is white in the dark. */
+export const Switch = ({ label, isOn, onChange, isBare = false }: SwitchProps) => (
+  <Toggle label={label} isOn={isOn} onIsOnChange={onChange} modifiers={[tint(Colors.success), ...(isBare ? [labelsHidden()] : [])]} />
+);
 
 type ToggleRowProps = {
   title: string;
@@ -19,7 +26,7 @@ type ToggleRowProps = {
 /** A row that is on or off. */
 export function ToggleRow({ isOn, onChange, isDisabled = false, ...row }: ToggleRowProps) {
   return (
-    <Toggle isOn={isOn} onIsOnChange={onChange} modifiers={[disabled(isDisabled)]}>
+    <Toggle isOn={isOn} onIsOnChange={onChange} modifiers={[disabled(isDisabled), tint(Colors.success)]}>
       <ListRow {...row} subtitleLines={5} />
     </Toggle>
   );

@@ -1,4 +1,4 @@
-import { Host, Section, Text, Toggle } from '@expo/ui/swift-ui';
+import { Host, Section, Text } from '@expo/ui/swift-ui';
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
@@ -8,6 +8,7 @@ import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { LoadingView } from '@/design/components';
+import { Switch } from '@/design/rows';
 import { Choices, QuestionIntro, QuestionScreen, QuestionsBefore } from '@/design/question';
 import { GoalQuestions } from '@/features/goal/WeightGoalSheet';
 import { GymScreen } from '@/features/gyms/GymScreen';
@@ -99,8 +100,8 @@ function Disclaimer() {
         <Text>{t('onboardingDisclaimerText')}</Text>
       </Section>
       <Section>
-        <Toggle label={t('onboardingAcceptDisclaimer')} isOn={accepted.disclaimer} onIsOnChange={(disclaimer) => setAccepted((current) => ({ ...current, disclaimer }))} />
-        <Toggle label={t('onboardingAcceptPrivacy')} isOn={accepted.privacy} onIsOnChange={(privacy) => setAccepted((current) => ({ ...current, privacy }))} />
+        <Switch label={t('onboardingAcceptDisclaimer')} isOn={accepted.disclaimer} onChange={(disclaimer) => setAccepted((current) => ({ ...current, disclaimer }))} />
+        <Switch label={t('onboardingAcceptPrivacy')} isOn={accepted.privacy} onChange={(privacy) => setAccepted((current) => ({ ...current, privacy }))} />
       </Section>
     </QuestionScreen>
   );

@@ -1,6 +1,6 @@
-import { BottomSheet, Button, HStack, List, Section, Spacer, SwipeActions, Text, Toggle, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
+import { BottomSheet, Button, HStack, List, Section, Spacer, SwipeActions, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, buttonStyle, contentShape, disabled, foregroundStyle, frame, labelStyle, labelsHidden, navigationBarTitleDisplayMode, navigationTitle, scrollDismissesKeyboard,
+  accessibilityLabel, buttonStyle, contentShape, disabled, foregroundStyle, frame, labelStyle, navigationBarTitleDisplayMode, navigationTitle, scrollDismissesKeyboard,
   scrollIndicators, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { newId } from '@/data/newId';
 import { ListRow } from '@/design/components';
 import { NumberField } from '@/design/fields';
-import { ToggleRow } from '@/design/rows';
+import { Switch, ToggleRow } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { amountText, enteredAmount, enteredFigure } from '@/features/nutrition/logMeal';
@@ -108,7 +108,7 @@ function StackRow({ stack, onEdit, onActiveChange }: { stack: WeightStack; onEdi
           <Text modifiers={[Type.rowDetailStrong, foregroundStyle(Colors.accent), frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>{t('gymEditRange')}</Text>
         </Button>
       </VStack>
-      <Toggle label={`${stack.name}, ${t('gymAvailable')}`} isOn={stack.isActive} onIsOnChange={onActiveChange} modifiers={[labelsHidden()]} />
+      <Switch label={`${stack.name}, ${t('gymAvailable')}`} isOn={stack.isActive} onChange={onActiveChange} isBare />
     </HStack>
   );
 }

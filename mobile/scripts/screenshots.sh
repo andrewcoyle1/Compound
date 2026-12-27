@@ -1,14 +1,16 @@
 #!/bin/bash
 # Photographs the sample app's screens on an iOS simulator, in dark or light.
 #
-#   scripts/screenshots.sh <path to CompoundRN.app> <out-dir> <dark|light>
+#   scripts/screenshots.sh <path to CompoundRN.app> <out-dir> <dark|light> [part of 2: 1|2]
 #
-# Each scenario is a state the app can be launched in (src/sample/scenario.ts).
+# Each scenario is a state the app can be launched in, listed in src/sample/scenario.ts. Given a part,
+# it takes every other one, so two machines can share them.
 set -euo pipefail
 
 app=${1:?usage: $0 <CompoundRN.app> <out-dir> <dark|light>}
 out=${2:?usage: $0 <CompoundRN.app> <out-dir> <dark|light>}
 appearance=${3:?usage: $0 <CompoundRN.app> <out-dir> <dark|light>}
+part=${4:-}
 bundle=com.andrewcoyle.compound.rn.dev
 mkdir -p "$out"
 
@@ -32,7 +34,10 @@ xcrun simctl ui "$udid" appearance "$appearance"
 # The first launch after installing or a change of appearance is slow, and would be photographed blank.
 xcrun simctl launch --terminate-running-process "$udid" "$bundle"
 sleep 30
-for scenario in today workout rest keypad plateCalculator exerciseEquipmentSheet exerciseSettings minimized methodInfo signIn checkIn checkInSheet weightGoal goalTarget goalRate goalSummary dietPlan dietPlanReview newAccount onboardingName onboardingBirth onboardingHeight onboardingBurn onboardingDisclaimer onboardingGoal onboardingGym onboardingProgram onboardingDiet weeklyReview history workoutDetail correctWorkout startTime workoutLength training workouts workoutPlan customWorkout createWorkout editWorkout editTargets mesocycles createMesocycle editMesocycle prebuiltMesocycle macrocycles createMacrocycle editMacrocycle exercises createExercise exerciseMuscles exerciseEquipment exerciseDetails exercise exerciseCharts exerciseRecords nutrition meal nutritionOverview foods food recipe progress nutritionAnalytics expenditure energyBalance weightTrend goalProgress weighInHabit muscle muscleBalance ratio profile editProfile username weeklyGoal deleteAccount saveAccount settings units foodLogSettings expenditureSettings workoutSettings restTimer timerDuration gymProfiles gym plates stacks logWeight logMeasurement timelineActions itemAmount createFood createRecipe logMeal addFood; do
+scenarios=$(sed -n '/^const scenarios = \[/,/^\]/p' "$(dirname "$0")/../src/sample/scenario.ts" | grep -o "'[^']*'" | tr -d "'")
+[[ -n $scenarios ]] || { echo "No scenarios found." >&2; exit 1; }
+[[ -n $part ]] && scenarios=$(awk -v part="$part" 'NR % 2 == part % 2' <<< "$scenarios")
+for scenario in $scenarios; do
   xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
   sleep 6
   # A busy machine can still be starting the app or opening a sheet, so it is photographed until two

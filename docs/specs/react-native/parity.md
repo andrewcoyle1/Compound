@@ -424,7 +424,7 @@ Flutter app keeps its behavior.
 | Analytics events (Mixpanel, Firebase, Crashlytics) | todo |  |
 | Push notifications and deep links | partial | `data/deviceNotifier.ts`, on `expo-notifications`; `data/firebasePushAddress.ts`, on `@react-native-firebase/messaging`; `features/notifications/links.ts`. The scheme is `compound-rn` until the switch. No push has been received on a device |
 | Local reminders | done | `features/notifications/reminders.ts`, set by `NotificationKeeper.ts` and `WorkoutKeeper.ts` |
-| Purchases and paywall (RevenueCat) | partial | `data/purchases.ts`, on `react-native-purchases`. Not tried against a real store |
+| Purchases and paywall (RevenueCat) | partial | `data/purchases.ts`, on `react-native-purchases` 11: version 12 installs only through Swift Package Manager, which needs every other library off CocoaPods. Not tried against a real store |
 | A/B tests (Remote Config) | todo |  |
 | App rating prompt | done | `features/review/`, on `expo-store-review` |
 | HealthKit (iOS) and Health Connect (Android): steps, weight, workouts, meal import | partial | Apple Health: `data/appleHealth.ios.ts`, on `@kingstinct/react-native-healthkit`; the import rules are in `features/health/imports.ts`. Not tried on an iPhone. Health Connect comes with Android |

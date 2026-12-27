@@ -1,5 +1,5 @@
 import ActivityKit
-import CompoundCompanion
+internal import CompoundCompanion
 import Foundation
 
 /// The Live Activity, driven from JavaScript, which works out what it shows. Its buttons

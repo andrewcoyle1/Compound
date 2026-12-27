@@ -6,7 +6,7 @@
 //
 
 import AppIntents
-import CompoundCompanion
+internal import CompoundCompanion
 import Foundation
 
 @MainActor
@@ -53,7 +53,7 @@ struct WorkoutTemplateQuery: EntityStringQuery {
   /// The library, and the active mesocycle's days.
   private func templates() async throws -> [WorkoutTemplateEntity] {
     let answer = try await ask("workouts")
-    return (answer["workouts"] as? [Any] ?? []).compactMap(WorkoutTemplateEntity.init)
+    return (answer["workouts"] as? [Any] ?? []).compactMap { WorkoutTemplateEntity($0) }
   }
 }
 

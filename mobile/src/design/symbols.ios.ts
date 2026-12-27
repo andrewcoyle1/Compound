@@ -130,6 +130,8 @@ export const Symbol = {
   username: 'at',
   clear: 'xmark.circle.fill',
   subscription: 'tag',
+  health: 'heart.circle',
+  signOut: 'rectangle.portrait.and.arrow.right',
   integrations: 'app.connected.to.app.below.fill',
   units: 'base.unit',
   siri: 'siri',

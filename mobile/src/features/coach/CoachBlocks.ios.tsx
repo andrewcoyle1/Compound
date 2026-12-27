@@ -16,11 +16,11 @@ import { useLogMeal } from '@/features/nutrition/useLogMeal';
 import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { date, fullDate, placeholder } from '@/format';
 import { formatNumber, t } from '@/l10n';
+import { useLeaveSheet } from '@/leaveSheet';
 import type { CoachBlock } from '@/models/social';
 import { useNavigation } from '@/navigation';
 
 import { type CoachAction, type CoachDrawing, type CoachPoint, type CoachStat, drawingOf } from './blocks';
-import { useLeaveCoach } from './leaveCoach';
 import { actionTitle, figure, statTitle } from './words';
 
 type Of<Kind extends CoachDrawing['kind']> = Extract<CoachDrawing, { kind: Kind }>;
@@ -130,7 +130,7 @@ const StatCard = ({ stat }: { stat: CoachStat }) => (
 
 function Actions({ actions }: Of<'actions'>) {
   const { push, present } = useNavigation();
-  const leave = useLeaveCoach();
+  const leave = useLeaveSheet();
   const logMeal = useLogMeal();
   const { startEmpty } = useStartWorkout();
   const open = (action: CoachAction) => {

@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 import { type CoachContext, CoachRefused } from '@/data/coach';
@@ -32,6 +32,7 @@ export function useConversation(context: CoachContext, chatId?: string) {
   // Decided on opening: a chat left open past midnight finds out from the server, which knows the user's day.
   const isReadOnly = useRef(chatId !== undefined && chatId !== today).current;
   const run = useRef(0);
+  const gatePassed = useCallback(() => dispatch({ type: 'gatePassed' }), []);
 
   const answer = async (question: CoachMessage, isAgain: boolean) => {
     const current = run.current;
@@ -98,6 +99,6 @@ export function useConversation(context: CoachContext, chatId?: string) {
         }
       : undefined,
     stop,
-    gatePassed: () => dispatch({ type: 'gatePassed' }),
+    gatePassed,
   };
 }

@@ -34,6 +34,11 @@ That is what CI builds. To use the development project:
 3. The first launch prints an App Check debug token in the device log. Register it for the new app
    under App Check in the same project. Never register one in production.
 
+Subscriptions need RevenueCat's public key: copy `.env.example` to `.env.local` and put the Flutter app's
+`REVENUECAT_APPLE_API_KEY` there. It belongs to `com.andrewcoyle.compound.dev`, so the store sells nothing to
+this app's own bundle id until RevenueCat and App Store Connect know it. Without a key everyone counts as a
+subscriber.
+
 The app refuses to start on any project but `compound-development`.
 
 ## Check a change

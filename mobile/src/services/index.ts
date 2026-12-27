@@ -4,6 +4,7 @@ import { type Callables, memoryCallables } from '@/data/callables';
 import type { Coach } from '@/data/coach';
 import { memoryStore } from '@/data/memoryStore';
 import { type Images, memoryImages } from '@/data/images';
+import { type Purchases, memoryPurchases } from '@/data/purchases';
 import type { DocumentStore } from '@/data/store';
 import { type Auth, memoryAuth, sampleUser } from '@/features/auth/auth';
 import { profilePath } from '@/features/auth/session';
@@ -11,10 +12,13 @@ import { sampleCoach } from '@/sample/coach';
 import { onboardingDocuments, sampleDocuments } from '@/sample/documents';
 import { launchScenario, scenarioOnboarding } from '@/sample/scenario';
 
-export type Services = { auth: Auth; store: DocumentStore; callables: Callables; images: Images; coach: Coach };
+export type Services = { auth: Auth; store: DocumentStore; callables: Callables; images: Images; coach: Coach; purchases: Purchases };
 
 /** Whether this build was given a Firebase project (`app.config.ts`). Without one it runs on samples. */
 const hasFirebase = Constants.expoConfig?.extra?.['hasFirebase'] === true;
+
+/** The scenarios of someone with no subscription. */
+const unsubscribed: readonly (string | undefined)[] = ['paywall', 'subscribe', 'coachPremium'];
 
 function sampleServices(): Services {
   const scenario = launchScenario();
@@ -26,7 +30,7 @@ function sampleServices(): Services {
         ? onboardingDocuments(new Date(), step)
         : sampleDocuments(new Date(), { checkInIsDue: scenario === 'checkIn' || scenario === 'checkInSheet', hasCoach: scenario !== 'coachConsent' }),
   );
-  return { auth: memoryAuth(scenario === 'signIn' ? undefined : sampleUser), store, callables: memoryCallables(store, sampleUser.uid), images: memoryImages(), coach: sampleCoach(store, sampleUser.uid) };
+  return { auth: memoryAuth(scenario === 'signIn' ? undefined : sampleUser), store, callables: memoryCallables(store, sampleUser.uid), images: memoryImages(), coach: sampleCoach(store, sampleUser.uid), purchases: memoryPurchases({ isActive: !unsubscribed.includes(scenario) }) };
 }
 
 export function createServices(): Services {

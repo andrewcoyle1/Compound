@@ -9,6 +9,7 @@ import { reportError } from '@/data/store';
 import { ListRow, ListRowButton, RowValue, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Ink, Type } from '@/design/tokens';
+import { openSubscriptions } from '@/features/account/openSubscriptions';
 import { DeleteAccountPage, SaveAccountPage } from '@/features/account/AccountPages';
 import { useSession } from '@/features/auth/SessionProvider';
 import { CoachPage } from '@/features/coach/CoachPage';
@@ -121,9 +122,16 @@ function Settings() {
   const { uid, profile } = useUserData();
   const goal = valueOf(useLive(sources.goal(uid, profile.submittedCurrentGoalId)));
   const open = (route?: Route) => (route ? push(route) : notBuilt());
+  const { premium } = useSession();
   const actions: Partial<Record<MessageKey, () => void>> = {
     weightGoalTitle: () => openWeightGoal(present, goal),
+    // A subscriber is shown their subscription, not sold one.
+    settingsSubscription: () => (premium.isPremium ? openSubscriptions() : present({ sheet: 'paywall' })),
     settingsNutritionPlan: () => present({ sheet: 'dietPlan' }),
+  };
+  const details: Partial<Record<MessageKey, string>> = {
+    weightGoalTitle: t(goal ? objectiveName[goal.objective] : 'profileNotSet'),
+    settingsSubscription: t(premium.isPremium ? 'settingsSubscriptionActive' : 'settingsSubscriptionInactive'),
   };
   return (
     <SettingsPage title={t('settingsTitle')}>
@@ -134,7 +142,7 @@ function Settings() {
               key={title}
               title={t(title)}
               systemImage={symbol}
-              detail={title === 'weightGoalTitle' ? t(goal ? objectiveName[goal.objective] : 'profileNotSet') : undefined}
+              detail={details[title]}
               onPress={actions[title] ?? (() => open(opens))}
             />
           ))}

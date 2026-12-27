@@ -50,6 +50,8 @@ export type Route =
   /** The coach's chat today, or on another day. `about` is what it was opened from. */
   | { screen: 'coachChat'; about: CoachContext; chatId?: string }
   | { screen: 'coachChats'; about: CoachContext }
+  /** In onboarding it is held open until there is a subscription. */
+  | { screen: 'paywall'; isOnboarding?: boolean }
   | { screen: 'settings'; page?: SettingsPageId }
   /** One package's license. */
   | { screen: 'licence'; id: string }
@@ -68,6 +70,7 @@ export type Sheet =
   | { sheet: 'timelineActions'; day: string }
   | { sheet: 'checkIn'; week: number }
   | { sheet: 'coach'; about: CoachContext }
+  | { sheet: 'paywall' }
   /** `isEditing` changes the running goal; without it a new one starts. */
   | { sheet: 'weightGoal'; isEditing?: boolean; opensOn?: 'target' | 'rate' | 'summary' }
   | { sheet: 'dietPlan'; opensOnPlan?: boolean }

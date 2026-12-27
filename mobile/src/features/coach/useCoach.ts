@@ -8,10 +8,7 @@ import { privateUserSettings } from '@/models/user';
 
 const { keys } = privateUserSettings;
 
-/**
- * Whether the coach is on and may read the user's data. Premium is the server's to check, which it skips for
- * the development project; the app's own check comes with the paywall.
- */
+/** Whether the coach is on and may read the user's data. */
 export function useCoach() {
   const { uid, store } = useUserData();
   const live = useLive(sources.privateSettings(uid));

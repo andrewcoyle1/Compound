@@ -4,14 +4,20 @@ import { getAuth } from '@react-native-firebase/auth';
 import { getFirestore } from '@react-native-firebase/firestore';
 import { getFunctions } from '@react-native-firebase/functions';
 import { getStorage } from '@react-native-firebase/storage';
+import Constants from 'expo-constants';
 
 import { firebaseCallables } from '@/data/firebaseCallables';
 import { coachRegion, firebaseCoach } from '@/data/firebaseCoach';
 import { firebaseImages } from '@/data/firebaseImages';
 import { firestoreStore } from '@/data/firestoreStore';
+import { memoryPurchases } from '@/data/purchases';
+import { revenueCatPurchases } from '@/data/revenueCat';
 import { firebaseAuth } from '@/features/auth/firebaseAuth';
 
 import type { Services } from '.';
+
+/** RevenueCat's public key, from the gitignored `.env.local` (`.env.example`). */
+const revenueCatKey: string | undefined = Constants.expoConfig?.extra?.['revenueCatKey'];
 
 /** Where every function runs but the coach (`functions/index.js`). */
 const region = 'us-central1';
@@ -26,11 +32,14 @@ export function firebaseServices(): Services {
   const provider = new ReactNativeFirebaseAppCheckProvider();
   provider.configure({ apple: { provider: 'debug' }, android: { provider: 'debug' } });
   initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
+  const auth = firebaseAuth(getAuth(app));
   return {
-    auth: firebaseAuth(getAuth(app)),
+    auth,
     store: firestoreStore(getFirestore(app)),
     callables: firebaseCallables(getFunctions(app, region)),
     images: firebaseImages(getStorage(app)),
     coach: firebaseCoach(getFunctions(app, coachRegion)),
+    // Without a key everyone is a subscriber, as `coachChat` treats them on this project.
+    purchases: revenueCatKey ? revenueCatPurchases(revenueCatKey, auth.currentUser()?.uid) : memoryPurchases(),
   };
 }

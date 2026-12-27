@@ -7,7 +7,6 @@ import { CheckInSheet } from '@/features/checkIn/CheckInSheet';
 import { WeightGoalSheet } from '@/features/goal/WeightGoalSheet';
 import { CoachChatsScreen } from '@/features/coach/CoachChatsScreen';
 import { CoachScreen } from '@/features/coach/CoachScreen';
-import { LeaveCoach } from '@/features/coach/leaveCoach';
 import { GymEquipmentScreen } from '@/features/gyms/GymEquipmentScreen';
 import { GymProfilesScreen } from '@/features/gyms/GymProfilesScreen';
 import { GymScreen } from '@/features/gyms/GymScreen';
@@ -41,6 +40,7 @@ import { NotificationsScreen } from '@/features/notifications/NotificationsScree
 import { ImportProgramSheet } from '@/features/importProgram/ImportProgramSheet';
 import { SendToFriendsSheet } from '@/features/sharing/SendToFriends';
 import { SharedItemScreen } from '@/features/sharing/SharedItemScreen';
+import { PaywallScreen } from '@/features/paywall/PaywallScreen';
 import { CommentsScreen } from '@/features/social/CommentsScreen';
 import { InviteCodeSheet } from '@/features/social/InviteCodeSheet';
 import { PeopleScreen } from '@/features/social/PeopleScreen';
@@ -49,6 +49,7 @@ import { ProfileScreen } from '@/features/social/ProfileScreen';
 import { ReportSheet } from '@/features/social/ReportSheet';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
+import { LeaveSheet } from '@/leaveSheet';
 import { CloseBar, NavigationScreens, NavigationTab, type SheetClose, SheetPresenter } from './navigation';
 import type { Route, Sheet } from './routes';
 
@@ -115,6 +116,8 @@ function render(route: Route): ReactNode {
       return <CoachScreen about={route.about} chatId={route.chatId} />;
     case 'coachChats':
       return <CoachChatsScreen about={route.about} />;
+    case 'paywall':
+      return <PaywallScreen isOnboarding={route.isOnboarding} />;
     case 'settings':
       return <SettingsScreen page={route.page} />;
     case 'licence':
@@ -150,9 +153,15 @@ function renderSheet(sheet: Sheet, closeThen: SheetClose): ReactNode {
       );
     case 'coach':
       return (
-        <LeaveCoach value={closeThen}>
+        <LeaveSheet value={closeThen}>
           <ScreenSheet route={{ screen: 'coachChat', about: sheet.about }} onClose={onClose} />
-        </LeaveCoach>
+        </LeaveSheet>
+      );
+    case 'paywall':
+      return (
+        <LeaveSheet value={closeThen}>
+          <ScreenSheet route={{ screen: 'paywall' }} onClose={onClose} />
+        </LeaveSheet>
       );
     case 'weightGoal':
       return <WeightGoalSheet isEditing={sheet.isEditing} opensOn={sheet.opensOn} onClose={onClose} />;

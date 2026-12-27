@@ -16,14 +16,14 @@ import { CallToActionButton, IconLine, LoadingView } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, IconSize, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 import { FootButton } from '@/design/views';
+import { useSession } from '@/features/auth/SessionProvider';
 import { fullDate } from '@/format';
 import { t } from '@/l10n';
+import { useLeaveSheet } from '@/leaveSheet';
 import type { CoachMessage } from '@/models/social';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 
 import { CoachBlockView, Suggestion } from './CoachBlocks';
-import { useLeaveCoach } from './leaveCoach';
 import { plainText, runsOf } from './markdown';
 import { useCoach } from './useCoach';
 import { useConversation } from './useConversation';
@@ -35,17 +35,25 @@ type Chat = ReturnType<typeof useConversation>;
 export function CoachScreen({ about, chatId }: { about: CoachContext; chatId?: string }) {
   const { push } = useNavigation();
   const { hasConsented } = useCoach();
+  const { premium } = useSession();
   const chat = useConversation(about, chatId);
-  const isOpen = hasConsented && !chat.gate;
+  const { gatePassed } = chat;
+  const needsPremium = !premium.isPremium || chat.gate === 'premium';
+  const wasActive = useRef(premium.isActive);
+  useEffect(() => {
+    if (premium.isActive && !wasActive.current) gatePassed();
+    wasActive.current = premium.isActive;
+  }, [premium.isActive, gatePassed]);
+  const isOpen = hasConsented && !needsPremium && !chat.gate;
   const title = isOpen && chat.isReadOnly ? (chat.chat?.day ? fullDate(startOfDay(chat.chat.day)) : (chat.chat?.title ?? '')) : t('coachTitle');
   return (
     <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
       {hasConsented === undefined ? (
         <LoadingView />
-      ) : chat.gate === 'premium' ? (
-        <Premium />
+      ) : needsPremium ? (
+        <Premium onRetry={premium.isActive ? gatePassed : undefined} />
       ) : !isOpen ? (
-        <Consent onGiven={chat.gatePassed} />
+        <Consent onGiven={gatePassed} />
       ) : (
         <Conversation chat={chat} about={about} />
       )}
@@ -60,22 +68,26 @@ export function CoachScreen({ about, chatId }: { about: CoachContext; chatId?: s
   );
 }
 
-const Premium = () => (
+/** `onRetry` for a subscriber the server turned away, which can be a few minutes behind the store. */
+const Premium = ({ onRetry }: { onRetry?: () => void }) => {
+  const { present } = useNavigation();
+  return (
   <ContentUnavailableView
     title={t('coachPremiumTitle')}
     systemImage={Symbol.coach}
     description={t('coachPremiumMessage')}
     actions={
-      <Button onPress={notBuilt} modifiers={[buttonStyle('borderedProminent')]}>
-        <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{t('coachSeePlans')}</Text>
+      <Button onPress={onRetry ?? (() => present({ sheet: 'paywall' }))} modifiers={[buttonStyle('borderedProminent')]}>
+        <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{t(onRetry ? 'tryAgainButton' : 'coachSeePlans')}</Text>
       </Button>
     }
   />
-);
+  );
+};
 
 /** What is shared and with whom, before any of it is (App Review guideline 5.1.2(i)). */
 function Consent({ onGiven }: { onGiven: () => void }) {
-  const leave = useLeaveCoach();
+  const leave = useLeaveSheet();
   const { pop } = useNavigation();
   const { giveConsent } = useCoach();
   const [isGiving, setIsGiving] = useState(false);

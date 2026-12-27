@@ -31,7 +31,8 @@ const config: ExpoConfig = {
     ...(hasFirebase ? { googleServicesFile } : {}),
   },
   android: { package: 'com.andrewcoyle.compound.rn.dev' },
-  extra: { hasFirebase },
+  // RevenueCat's public SDK key, from the gitignored `.env.local`.
+  extra: { hasFirebase, revenueCatKey: process.env['REVENUECAT_APPLE_API_KEY'] || undefined },
   plugins: [
     'expo-router',
     ['expo-localization', { supportedLocales: ['en', 'es'] }],

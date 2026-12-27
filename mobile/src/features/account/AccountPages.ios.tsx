@@ -2,7 +2,7 @@ import { Button, HStack, List, ProgressView, Section, Text, Toolbar, VStack } fr
 import { disabled, listRowBackground, navigationBarTitleDisplayMode, navigationTitle } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
-import { Alert, Linking } from 'react-native';
+import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { applyChanges } from '@/data/changes';
@@ -17,8 +17,7 @@ import { t } from '@/l10n';
 import { useNavigation } from '@/navigation';
 
 import { accountSaved } from './account';
-
-const manageSubscriptions = 'https://apps.apple.com/account/subscriptions';
+import { openSubscriptions } from './openSubscriptions';
 
 /** Gives an account made without signing in Apple or Google to come back with. */
 export function SaveAccountPage() {
@@ -103,7 +102,7 @@ export function DeleteAccountPage() {
         <Section title={t('deleteAccountSubscriptionHeader')} footer={<Text>{t('deleteAccountSubscriptionMessage')}</Text>}>
           <ListRowButton
             title={t('deleteAccountManageSubscription')}
-            onPress={() => void Linking.openURL(manageSubscriptions).catch((error: unknown) => reportError('Could not open the subscriptions', error))}
+            onPress={openSubscriptions}
           />
         </Section>
         <Section footer={isAnonymous ? undefined : <Text>{t('deleteAccountSignInAgain')}</Text>}>

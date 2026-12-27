@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 157 done, 24 partial, 13 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 158 done, 25 partial, 11 to do, 4 dropped.
 
 ## Repairs
 
@@ -183,6 +183,8 @@ Flutter app keeps its behavior.
 | Coach | "Messages left" could show yesterday's count on a new day | The count belongs to the day it was given on (`messagesLeft`) |
 | Coach | Asking for another answer was hidden behind a long press | It is a button under the answer |
 | Coach | Coach was a tab-wide home with the day's checklist and weigh-in on top | It opens from the screen the question is about, as in the SwiftUI app. The checklist is Today |
+| Subscription | Offline when it asked the store about the user, it didn't ask again until the next sign-in | It asks on coming back to the front (`useSubscription`) |
+| Paywall | A second tap on Subscribe asked the store twice | One at a time (`usePlans`) |
 | Coach | With the coach switched off, nothing led to the saved chats, or to withdrawing permission | Settings keeps the way in |
 
 ## Step 2: read-only screens
@@ -361,7 +363,7 @@ Flutter app keeps its behavior.
 | AppView | App | partial | Sign-in and the profile gate (`features/auth/SessionProvider.tsx`) |
 | Onboarding | Welcome | todo |  |
 | Onboarding | Auth | partial | `features/auth/SignInScreen.ios.tsx`: Apple and Google. Not tried against a real project |
-| Onboarding | Subscription | todo |  |
+| Onboarding | Subscription | done | `features/paywall/SubscribeScreen.ios.tsx`, on the rules in `premium.ts` |
 | Onboarding | NamePhoto | done | `features/onboarding/AccountStep.ios.tsx` |
 | Onboarding | Gender | done | `features/onboarding/AccountStep.ios.tsx` |
 | Onboarding | DateOfBirth | done | `features/onboarding/AccountStep.ios.tsx` |
@@ -382,7 +384,7 @@ Flutter app keeps its behavior.
 | Onboarding | ProteinIntake | done | `features/nutrition/DietPlanSheet.ios.tsx` |
 | Onboarding | DietPlan | done | `features/nutrition/DietPlanSheet.ios.tsx` |
 | Onboarding | OnboardingCompleted | dropped | As in Flutter |
-| Paywalls | Paywall | todo |  |
+| Paywalls | Paywall | partial | `features/paywall/PaywallScreen.ios.tsx`, Compound's own. Not yet: the paywall test's other two, the App Store's and RevenueCat's |
 | Social | Social | partial | `features/social/SocialScreen.ios.tsx`, on the rules in `circle.ts` and `people.ts`. Not yet: joining from an invite's link |
 | Social | WeeklyGoal | done | `features/account/WeeklyGoalSheet.ios.tsx` |
 | Social | SocialProfile | done | `features/social/ProfileScreen.ios.tsx` for the user's own and `PersonScreen.ios.tsx` for anyone else's |
@@ -393,7 +395,7 @@ Flutter app keeps its behavior.
 | Sharing | SharedItem | done | `features/sharing/SharedItemScreen.ios.tsx`, on the rules in `sharing.ts` |
 | Challenges | ChallengeDetail | done | `features/challenges/ChallengeScreen.ios.tsx` |
 | Challenges | CreateChallenge | done | `features/challenges/NewChallengeSheet.ios.tsx` |
-| Coach | Coach | partial | `features/coach/CoachScreen.ios.tsx`, `CoachBlocks.ios.tsx` and `CoachChatsScreen.ios.tsx`, on the rules in `conversation.ts` and `blocks.ts`. Not yet: the plans behind See Plans, and Helpful / Not Helpful, which wait for the paywall and analytics. Not tried against a real project |
+| Coach | Coach | partial | `features/coach/CoachScreen.ios.tsx`, `CoachBlocks.ios.tsx` and `CoachChatsScreen.ios.tsx`, on the rules in `conversation.ts` and `blocks.ts`. Not yet: Helpful / Not Helpful, which wait for analytics. Not tried against a real project |
 | Notifications | Notifications | partial | `features/notifications/NotificationsScreen.ios.tsx`, on the rules in `inbox.ts`. Not yet: the banner over the app |
 | Notifications | NotificationSettings | todo |  |
 | DevSettings | DevSettings | todo |  |
@@ -410,7 +412,7 @@ Flutter app keeps its behavior.
 | Analytics events (Mixpanel, Firebase, Crashlytics) | todo |  |
 | Push notifications and deep links | todo |  |
 | Local reminders | todo |  |
-| Purchases and paywall (RevenueCat) | todo |  |
+| Purchases and paywall (RevenueCat) | partial | `data/purchases.ts`, on `react-native-purchases`. Not tried against a real store |
 | A/B tests (Remote Config) | todo |  |
 | App rating prompt | todo |  |
 | HealthKit (iOS) and Health Connect (Android): steps, weight, workouts, meal import | todo |  |
@@ -419,7 +421,7 @@ Flutter app keeps its behavior.
 | Siri and Shortcuts (App Intents) | todo |  |
 | Strava upload and import | todo |  |
 | AI: food photo, meal description, nutrition label, image generation | partial | All but image generation, through `data/callables.ts` |
-| AI coach (streaming) | partial | `data/coach.ts`. Not tried against a real project; the server alone checks for premium until RevenueCat is here |
+| AI coach (streaming) | partial | `data/coach.ts`. Not tried against a real project |
 | Image upload and progress photos | done | `data/images.ts` and `photos.ts` |
 | Reporting and moderation | done | `features/social/ReportSheet.ios.tsx` and Block on a person's page |
 | Haptics and sound effects | partial | Haptics on the screens built so far |

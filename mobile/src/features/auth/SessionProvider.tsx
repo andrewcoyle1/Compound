@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 
 import { deleteProfile, serverPatience, within } from '@/features/account/account';
+import { type Premium, useSubscription } from '@/features/paywall/premium';
 import { type Services, createServices } from '@/services';
 
 import { type Session, followSession } from './session';
@@ -13,6 +14,8 @@ type SessionContextValue = {
   callables: Services['callables'];
   images: Services['images'];
   coach: Services['coach'];
+  purchases: Services['purchases'];
+  premium: Premium;
   retry: () => void;
   /** Deletes the account and all that is in it. False when the user backs out of signing in again. */
   deleteAccount: () => Promise<boolean>;
@@ -20,7 +23,7 @@ type SessionContextValue = {
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [{ auth, store, callables, images, coach }] = useState(createServices);
+  const [{ auth, store, callables, images, coach, purchases }] = useState(createServices);
   const [session, setSession] = useState<Session>(() => {
     const user = auth.currentUser();
     return user ? { status: 'loading', user } : { status: 'signedOut' };
@@ -32,6 +35,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setRetry(() => following.retry);
     return following.stop;
   }, [auth, store]);
+
+  const { isPremium, isActive, hasJustSignedIn } = useSubscription(purchases, session);
+  const premium = useMemo(() => ({ isPremium, isActive, hasJustSignedIn }), [isPremium, isActive, hasJustSignedIn]);
 
   const [isDeleting, setIsDeleting] = useState(false);
   const deleteAccount = useCallback(async () => {
@@ -47,8 +53,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     // The profile goes before the account does, which for once isn't a failure to read it.
-    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, callables, images, coach, retry, deleteAccount }),
-    [session, isDeleting, auth, store, callables, images, coach, retry, deleteAccount],
+    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, callables, images, coach, purchases, premium, retry, deleteAccount }),
+    [session, isDeleting, auth, store, callables, images, coach, purchases, premium, retry, deleteAccount],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

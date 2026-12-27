@@ -25,7 +25,7 @@ const scenarios = [
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio', 'progressPhotos', 'comparePhotos',
   'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'sendToFriends', 'sharedItem', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal',
-  'coachConsent', 'coach', 'coachChat', 'coachChats', 'coachSettings',
+  'subscribe', 'paywall', 'coachPremium', 'coachConsent', 'coach', 'coachChat', 'coachChats', 'coachSettings',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -198,6 +198,7 @@ function scenarioPlate(scenario: Scenario): MealLog | undefined {
 
 /** The step of onboarding a scenario is at, and which of its questions. */
 const onboarding: Partial<Record<Scenario, { step: OnboardingStep; question?: 'birth' | 'height' | 'expenditure' }>> = {
+  subscribe: { step: 'account' },
   onboardingName: { step: 'account' },
   onboardingBirth: { step: 'account', question: 'birth' },
   onboardingHeight: { step: 'account', question: 'height' },
@@ -226,7 +227,8 @@ export function scenarioSheet(scenario: Scenario): Sheet | undefined {
   if (scenario === 'newChallenge') return { sheet: 'newChallenge' };
   if (scenario === 'importProgram') return { sheet: 'importProgram', opens: { name: 'Winter Strength.csv', bytes: strToU8(sampleProgram) }, onSaved: () => undefined };
   if (scenario === 'sendToFriends') return { sheet: 'sendToFriends', plan: { kind: 'mesocycle', payload: sampleMesocycle(new Date()) } };
-  if (scenario === 'coach' || scenario === 'coachConsent') return { sheet: 'coach', about: { kind: 'today' } };
+  if (scenario === 'paywall') return { sheet: 'paywall' };
+  if (scenario === 'coachPremium' || scenario === 'coach' || scenario === 'coachConsent') return { sheet: 'coach', about: { kind: 'today' } };
   if (scenario === 'weeklyGoal') return { sheet: 'weeklyGoal' };
   if (scenario === 'timelineActions') return { sheet: 'timelineActions', day: dayKeyOf(new Date()) };
   return scenario === 'logMeasurement' ? { sheet: 'logMeasurement', site: 'waistCircumference' } : undefined;

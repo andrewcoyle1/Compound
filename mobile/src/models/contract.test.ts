@@ -10,6 +10,7 @@ import type { Codec } from './codec';
 import * as gym from './gym';
 import * as nutrition from './nutrition';
 import * as social from './social';
+import { fromTagged } from './tagged';
 import * as training from './training';
 import * as user from './user';
 
@@ -122,15 +123,6 @@ const enums = {
 
 const root = join(__dirname, '../../../contracts/firestore');
 const read = (...path: string[]): unknown => JSON.parse(readFileSync(join(root, ...path), 'utf8'));
-
-/** Fixture JSON to Firestore values: `$timestamp` is a date, and `$double` a NaN or an infinity. */
-function fromTagged(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(fromTagged);
-  if (typeof value !== 'object' || value === null) return value;
-  if ('$timestamp' in value) return new Date(value.$timestamp as string);
-  if ('$double' in value) return Number(value.$double);
-  return Object.fromEntries(Object.entries(value).map(([key, element]) => [key, fromTagged(element)]));
-}
 
 it('has a model for every folder', () => {
   const folders = readdirSync(root, { withFileTypes: true }).filter((entry) => entry.isDirectory());

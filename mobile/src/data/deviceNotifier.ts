@@ -5,6 +5,7 @@ import { shownInFront } from '@/features/notifications/reminders';
 import { t } from '@/l10n';
 
 import type { Notifier, Permission } from './notifier';
+import { reportError } from './store';
 
 /** A push's data is beside its text, where one the app set has it inside. */
 function dataOf({ request: { content, trigger } }: Notifications.Notification): Record<string, unknown> {
@@ -18,8 +19,8 @@ const permissionOf = ({ status, canAskAgain, ios }: Notifications.NotificationPe
   return status === 'undetermined' && canAskAgain ? 'unasked' : 'denied';
 };
 
-/** The system's notifications, through expo-notifications. What is tapped goes to `links`. */
-export function deviceNotifier(): Notifier {
+/** The system's notifications, through expo-notifications. What is tapped goes to `links`. `startsAfresh` drops the reminders the older app left set, which would come beside this one's. */
+export function deviceNotifier({ startsAfresh = false } = {}): Notifier {
   Notifications.setNotificationHandler({
     async handleNotification(notification) {
       const shown = shownInFront({ kind: notification.request.identifier, type: dataOf(notification)['type'] });
@@ -43,6 +44,7 @@ export function deviceNotifier(): Notifier {
     last = done.catch(() => undefined);
     return done;
   };
+  if (startsAfresh) inOrder(() => Notifications.cancelAllScheduledNotificationsAsync()).catch((error: unknown) => reportError('Could not drop the older reminders', error));
   const permission = async () => permissionOf(await Notifications.getPermissionsAsync());
 
   return {

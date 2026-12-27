@@ -1,17 +1,17 @@
 #!/bin/bash
 # Photographs the sample app's screens on an iOS simulator, in dark or light.
 #
-#   scripts/screenshots.sh <path to CompoundRN.app> <out-dir> <dark|light> [part of 2: 1|2, or iPad]
+#   scripts/screenshots.sh <path to Compound.app> <out-dir> <dark|light> [part of 2: 1|2, or iPad]
 #
 # Each scenario is a state the app can be launched in, listed in src/sample/scenario.ts. Given a part,
 # it takes every other one, so two machines can share them. On an iPad it takes the few whose layout differs.
 set -euo pipefail
 
-app=${1:?usage: $0 <CompoundRN.app> <out-dir> <dark|light>}
-out=${2:?usage: $0 <CompoundRN.app> <out-dir> <dark|light>}
-appearance=${3:?usage: $0 <CompoundRN.app> <out-dir> <dark|light>}
+app=${1:?usage: $0 <Compound.app> <out-dir> <dark|light>}
+out=${2:?usage: $0 <Compound.app> <out-dir> <dark|light>}
+appearance=${3:?usage: $0 <Compound.app> <out-dir> <dark|light>}
 part=${4:-}
-bundle=com.andrewcoyle.compound.rn.dev
+bundle=com.andrewcoyle.compound.dev
 mkdir -p "$out"
 
 # A Pro iPhone, or an 11-inch iPad Pro, on the newest iOS that has one. The iPhone Duo has two displays, and a newer iOS than
@@ -74,6 +74,6 @@ done
 running=$(xcrun simctl spawn "$udid" launchctl list)
 if [[ $running != *"$bundle"* ]]; then
   echo "The app is no longer running: it crashed." >&2
-  find ~/Library/Logs/DiagnosticReports -name 'CompoundRN*' -exec head -c 6000 {} \; >&2 || true
+  find ~/Library/Logs/DiagnosticReports -name 'Compound*' -exec head -c 6000 {} \; >&2 || true
   exit 1
 fi

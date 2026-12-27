@@ -12,14 +12,17 @@ const hasFirebase = existsSync(googleServicesFile);
 const appGroup = 'group.com.compound.app';
 
 /**
- * The sample build has its own bundle id, so it installs beside the Flutter and SwiftUI apps.
- * The app that ships keeps `com.andrewcoyle.compound` (docs/specs/react-native/plan.md).
+ * The Flutter app's development id, so this installs over it and finds who is signed in, what isn't sent yet and
+ * the workout under way (src/services/olderApp.ts). The app that ships keeps `com.andrewcoyle.compound`.
  */
+const developmentId = 'com.andrewcoyle.compound.dev';
+
 const config: ExpoConfig = {
-  name: 'Compound RN',
+  name: 'Compound',
   slug: 'compound',
-  scheme: 'compound-rn',
-  version: '0.1.0',
+  scheme: 'compound',
+  // Above the Flutter app's 1.1.0, which it replaces.
+  version: '1.2.0',
   orientation: 'default',
   userInterfaceStyle: 'automatic',
   icon: './assets/AppIcon-dev.icon',
@@ -27,7 +30,7 @@ const config: ExpoConfig = {
   // Siri's words and the permission prompts. The rest of the app's are in src/l10n.
   locales: { es: './locales/es.json' },
   ios: {
-    bundleIdentifier: 'com.andrewcoyle.compound.rn.dev',
+    bundleIdentifier: developmentId,
     // The team that signs it, as in the Flutter app's project.
     appleTeamId: 'VRNWC32C76',
     supportsTablet: true,
@@ -37,10 +40,10 @@ const config: ExpoConfig = {
     // The end of a rest breaks through a Focus.
     // The widgets read what the app leaves in the group. The older apps' own, which the app that ships keeps.
     entitlements: { 'com.apple.developer.usernotifications.time-sensitive': true, 'com.apple.security.application-groups': [appGroup] },
-    infoPlist: { NSSupportsLiveActivities: true, AppGroupIdentifier: appGroup },
+    infoPlist: { CFBundleDisplayName: '[DEV] Compound', NSSupportsLiveActivities: true, AppGroupIdentifier: appGroup },
     ...(hasFirebase ? { googleServicesFile } : {}),
   },
-  android: { package: 'com.andrewcoyle.compound.rn.dev' },
+  android: { package: developmentId },
   // RevenueCat's public SDK key, Strava's client id and Mixpanel's token, from the gitignored `.env.local`.
   extra: { hasFirebase, revenueCatKey: process.env['REVENUECAT_APPLE_API_KEY'] || undefined, stravaClientId: process.env['STRAVA_CLIENT_ID'] || undefined, mixpanelToken: process.env['MIXPANEL_TOKEN'] || undefined },
   plugins: [

@@ -7,6 +7,7 @@ import { ActivityBanner } from '@/features/notifications/ActivityBanner';
 import { HealthKeeper } from '@/features/health/useHealth';
 import { NotificationKeeper } from '@/features/notifications/NotificationKeeper';
 import { useInbox } from '@/features/notifications/useInbox';
+import { CompanionKeeper } from '@/features/siri/CompanionKeeper';
 import { StravaKeeper } from '@/features/strava/useStrava';
 import { WorkoutAccessory } from '@/features/workout/WorkoutAccessory';
 import { useTracker } from '@/features/workout/activeWorkout';
@@ -31,6 +32,7 @@ export default function TabsLayout() {
       <NotificationKeeper />
       <HealthKeeper />
       <StravaKeeper />
+      <CompanionKeeper />
       <NativeTabs tintColor={Colors.accent} minimizeBehavior="onScrollDown" sidebarAdaptable>
         {tracker ? (
           <NativeTabs.BottomAccessory>

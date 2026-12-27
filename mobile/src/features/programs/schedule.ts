@@ -41,7 +41,7 @@ export type ScheduledDay = { dayPlan: WorkoutTemplate; completedSessionId?: stri
 
 export const slotId = ({ cycleIndex, position, dayPlan }: Slot) => `${cycleIndex}-${position}-${dayPlan.workoutId}`;
 export const isRest = (plan: WorkoutTemplate) => plan.exercises.length === 0;
-const isOpenWorkout = (slot: Slot) => slot.status === 'open' && !isRest(slot.dayPlan);
+export const isOpenWorkout = (slot: Slot) => slot.status === 'open' && !isRest(slot.dayPlan);
 
 /** A block always has at least one microcycle. */
 export const microcycleCount = (mesocycle: Mesocycle) => Math.max(1, mesocycle.numMicrocycles);

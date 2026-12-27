@@ -4,6 +4,7 @@ import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, us
 import { deleteProfile, serverPatience, within } from '@/features/account/account';
 import { usePushAddress } from '@/features/notifications/usePushAddress';
 import { type Premium, useSubscription } from '@/features/paywall/premium';
+import { useSignedOutCompanion } from '@/features/siri/useSignedOutCompanion';
 import { type Services, createServices } from '@/services';
 
 import { type Session, followSession } from './session';
@@ -19,6 +20,7 @@ type SessionContextValue = {
   strava: Services['strava'];
   purchases: Services['purchases'];
   notifier: Services['notifier'];
+  companion: Services['companion'];
   premium: Premium;
   retry: () => void;
   /** Deletes the account and all that is in it. False when the user backs out of signing in again. */
@@ -27,7 +29,7 @@ type SessionContextValue = {
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [{ auth, store, callables, images, coach, health, strava, purchases, notifier, pushAddress }] = useState(createServices);
+  const [{ auth, store, callables, images, coach, health, strava, purchases, notifier, companion, pushAddress }] = useState(createServices);
   const [session, setSession] = useState<Session>(() => {
     const user = auth.currentUser();
     return user ? { status: 'loading', user } : { status: 'signedOut' };
@@ -41,6 +43,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [auth, store]);
 
   usePushAddress(session, { store, notifier, pushAddress });
+  useSignedOutCompanion(session, companion);
   const { isPremium, isActive, hasJustSignedIn } = useSubscription(purchases, session);
   const premium = useMemo(() => ({ isPremium, isActive, hasJustSignedIn }), [isPremium, isActive, hasJustSignedIn]);
 
@@ -58,8 +61,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     // The profile goes before the account does, which for once isn't a failure to read it.
-    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, callables, images, coach, health, strava, purchases, notifier, premium, retry, deleteAccount }),
-    [session, isDeleting, auth, store, callables, images, coach, health, strava, purchases, notifier, premium, retry, deleteAccount],
+    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, callables, images, coach, health, strava, purchases, notifier, companion, premium, retry, deleteAccount }),
+    [session, isDeleting, auth, store, callables, images, coach, health, strava, purchases, notifier, companion, premium, retry, deleteAccount],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

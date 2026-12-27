@@ -20,7 +20,6 @@ import { placeholder } from '@/format';
 import { type MessageKey, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
 import type { Route } from '@/routes';
-import { notBuilt } from '@/notBuilt';
 import { requestReview } from '@/features/review/askForReview';
 import { IntegrationsPage } from '@/features/strava/IntegrationsPage';
 import { useShareInvite } from '@/features/social/useInvite';
@@ -28,7 +27,7 @@ import { useShareInvite } from '@/features/social/useInvite';
 import { AboutPage, LegalPage, LicencesPage, MethodsPage } from './InformationPages';
 import { ExpenditurePage, FoodLogPage, FoodLogTogglesPage, MeasurementsPage, StrategyPage } from './NutritionPages';
 import { SettingsPage } from './SettingsPage';
-import { AnalyticsPage, UnitsPage } from './GeneralPages';
+import { AnalyticsPage, SiriPage, UnitsPage } from './GeneralPages';
 import { ExerciseTimerPage, RestTimerPage, SmartProgressionPage, TimerDurationPage, WorkoutPage } from './WorkoutPages';
 import type { SettingsPageId } from './pages';
 
@@ -57,6 +56,8 @@ export function SettingsScreen({ page }: { page?: SettingsPageId }) {
       return <AboutPage />;
     case 'licences':
       return <LicencesPage />;
+    case 'siri':
+      return <SiriPage />;
     case 'legal':
       return <LegalPage />;
     case 'methods':
@@ -88,7 +89,7 @@ export function SettingsScreen({ page }: { page?: SettingsPageId }) {
 
 const page = (id: SettingsPageId): Route => ({ screen: 'settings', page: id });
 
-/** A row, and the screen it opens; one with neither that nor an action in `Settings` isn't ported yet. */
+/** A row, and the screen it opens; one without has an action in `Settings`. */
 type Row = { title: MessageKey; symbol: SymbolName; opens?: Route };
 
 const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
@@ -101,7 +102,7 @@ const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
       { title: 'settingsCoachHeader', symbol: Symbol.coach, opens: page('coach') },
       { title: 'settingsUnits', symbol: Symbol.units, opens: page('units') },
       { title: 'settingsAnalytics', symbol: Symbol.analytics, opens: page('analytics') },
-      { title: 'settingsSiri', symbol: Symbol.siri },
+      { title: 'settingsSiri', symbol: Symbol.siri, opens: page('siri') },
     ],
   },
   {
@@ -128,7 +129,6 @@ function Settings() {
   const { push, present } = useNavigation();
   const { uid, profile } = useUserData();
   const goal = valueOf(useLive(sources.goal(uid, profile.submittedCurrentGoalId)));
-  const open = (route?: Route) => (route ? push(route) : notBuilt());
   const { premium } = useSession();
   const actions: Partial<Record<MessageKey, () => void>> = {
     weightGoalTitle: () => openWeightGoal(present, goal),
@@ -150,7 +150,7 @@ function Settings() {
               title={t(title)}
               systemImage={symbol}
               detail={details[title]}
-              onPress={actions[title] ?? (() => open(opens))}
+              onPress={actions[title] ?? (() => opens && push(opens))}
             />
           ))}
         </Section>
@@ -161,9 +161,9 @@ function Settings() {
         <ListRowButton title={t('settingsRate')} systemImage={Symbol.rate} onPress={() => void requestReview()} />
       </Section>
       <Section title={t('settingsOtherHeader')}>
-        <ListRowButton title={t('settingsLegal')} systemImage={Symbol.legal} onPress={() => open(page('legal'))} />
-        <ListRowButton title={t('settingsMethodsAndSources')} systemImage={Symbol.knowledgeBase} onPress={() => open(page('methods'))} />
-        <ListRowButton title={t('settingsAbout')} systemImage={Symbol.info} onPress={() => open(page('about'))} />
+        <ListRowButton title={t('settingsLegal')} systemImage={Symbol.legal} onPress={() => push(page('legal'))} />
+        <ListRowButton title={t('settingsMethodsAndSources')} systemImage={Symbol.knowledgeBase} onPress={() => push(page('methods'))} />
+        <ListRowButton title={t('settingsAbout')} systemImage={Symbol.info} onPress={() => push(page('about'))} />
       </Section>
       <Security />
     </SettingsPage>

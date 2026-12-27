@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 167 done, 18 partial, 9 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 169 done, 17 partial, 8 to do, 4 dropped.
 
 ## Repairs
 
@@ -198,6 +198,11 @@ Flutter app keeps its behavior.
 | Subscription | Offline when it asked the store about the user, it didn't ask again until the next sign-in | It asks on coming back to the front (`useSubscription`) |
 | Paywall | A second tap on Subscribe asked the store twice | One at a time (`usePlans`) |
 | Coach | With the coach switched off, nothing led to the saved chats, or to withdrawing permission | Settings keeps the way in |
+| Live Activity | Swiped away, it came back at the next set | It stays away until the next workout (`WorkoutActivityHost`) |
+| Live Activity | An exercise with a picture of the user's own showed a blank | It shows the symbol: the extension has only the bundled pictures (`bundledPicture`) |
+| Live Activity | After Finish on it, the app reopened on an empty tracker | It opens on the finished workout |
+| Siri | The phrases listed in Spanish were ones Siri knew only in English | It knows them in Spanish (`targets/app/es.lproj`) |
+| Permission prompts | They were in English on a Spanish phone | They are in Spanish (`locales/es.json`) |
 
 ## Step 2: read-only screens
 
@@ -256,7 +261,7 @@ Flutter app keeps its behavior.
 | Analytics | ProgressCarousel | done | `features/progress/ProgressCarousel.ios.tsx` |
 | Analytics | WeighInConsistency | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | WorkoutConsistency | done | `features/progress/MetricScreen.ios.tsx` |
-| Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: Siri |
+| Profile | Settings | done | `features/settings/SettingsScreen.ios.tsx` |
 | Profile | About | done | `features/settings/InformationPages.ios.tsx` |
 | Profile | Licences | done | `features/settings/InformationPages.ios.tsx`, listing what `scripts/mobile-licences.mjs` finds in the bundle |
 | Profile | Legal | done | `features/settings/InformationPages.ios.tsx` |
@@ -278,7 +283,7 @@ Flutter app keeps its behavior.
 | Training | SwapExercisePicker | done | `ExercisePicker` in `features/workout/WorkoutSheets.ios.tsx` |
 | Training | WorkoutExerciseEquipmentSheet | done | `features/workout/EquipmentSheet.ios.tsx` |
 | Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
-| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch and Live Activity |
+| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch |
 | Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
 | Nutrition | CheckIn | done | `features/checkIn/CheckInSheet.ios.tsx` |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
@@ -338,7 +343,7 @@ Flutter app keeps its behavior.
 | Profile | EditUsername | done | `features/account/UsernameScreen.ios.tsx`, with its rules in `username.ts` |
 | Profile | CustomiseAnalytics | done | `features/settings/GeneralPages.ios.tsx` |
 | Profile | Integrations | done | `features/strava/IntegrationsPage.ios.tsx`. Not tried against Strava |
-| Profile | Siri | todo |  |
+| Profile | Siri | done | `SiriPage` in `features/settings/GeneralPages.ios.tsx` |
 | Profile | Units | done | `features/settings/GeneralPages.ios.tsx` |
 | Profile | ExpenditureSettings | done | `features/settings/NutritionPages.ios.tsx` |
 | Profile | FoodLogSettings | done | `features/settings/NutritionPages.ios.tsx` |
@@ -428,9 +433,9 @@ Flutter app keeps its behavior.
 | A/B tests (Remote Config) | todo |  |
 | App rating prompt | done | `features/review/`, on `expo-store-review` |
 | HealthKit (iOS) and Health Connect (Android): steps, weight, workouts, meal import | partial | Apple Health: `data/appleHealth.ios.ts`, on `@kingstinct/react-native-healthkit`; the import rules are in `features/health/imports.ts`. Not tried on an iPhone. Health Connect comes with Android |
-| Live Activity and Dynamic Island (iOS); ongoing notification (Android) | todo |  |
-| Home screen widgets | todo |  |
-| Siri and Shortcuts (App Intents) | todo |  |
+| Live Activity and Dynamic Island (iOS); ongoing notification (Android) | partial | `targets/widgets` is the SwiftUI app's extension, `features/workout/liveActivity.ts` what it shows and `useLiveActivity.ts` what its buttons do. Not tried on a device. Android's notification comes with Android |
+| Home screen widgets | partial | `targets/widgets/HomeWidgets.swift` and `features/widgets/snapshot.ts`. Not tried on a device |
+| Siri and Shortcuts (App Intents) | partial | `targets/app/AppIntents.swift` and `features/siri/`. Not tried on a device |
 | Strava upload and import | partial | `data/strava.ts`, with Strava's page in `expo-web-browser`; the queue is `features/strava/account.ts`. Not tried against Strava |
 | AI: food photo, meal description, nutrition label, image generation | partial | All but image generation, through `data/callables.ts` |
 | AI coach (streaming) | partial | `data/coach.ts`. Not tried against a real project |

@@ -14,6 +14,7 @@ import { keptWorkout } from './keptWorkout';
 import { settleFinished } from './useFinishWorkout';
 import { lastLoggedAt } from './model';
 import { nextSetText } from './text';
+import { useLiveActivity } from './useLiveActivity';
 import { useWorkout } from './useWorkout';
 
 /** A rest found over by more than this ran out while the app was closed, and says nothing. */
@@ -28,27 +29,30 @@ export function WorkoutKeeper() {
   const { health, notifier } = useSession();
   const { restTimerVibrate, restTimerPlaySound } = surroundings.settings;
   const restEndsAt = tracker?.restEndsAt;
+  const { isShowing, restIsOver } = useLiveActivity(tracker, surroundings, dispatch);
 
   useEffect(() => {
     if (restEndsAt === undefined) return;
     const end = () => {
       if (Date.now() - restEndsAt < lateBy) {
         if (restTimerVibrate) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        restIsOver(restTimerPlaySound);
         if (restTimerPlaySound) playChime().catch((error: unknown) => reportError('Could not play the end of a rest', error));
       }
       dispatch({ type: 'restEnded' });
     };
     const timer = setTimeout(end, Math.max(0, restEndsAt - Date.now()));
     return () => clearTimeout(timer);
-  }, [restEndsAt, restTimerVibrate, restTimerPlaySound, dispatch]);
+  }, [restEndsAt, restTimerVibrate, restTimerPlaySound, dispatch, restIsOver]);
 
-  // The same end for when the app is closed or behind another.
+  // The same end for when the app is closed or behind another. With the Live Activity to say it, this comes a
+  // moment late, in case the app wasn't running to.
   const next = tracker && restEndsAt !== undefined ? nextSetText(tracker, surroundings) : undefined;
   useEffect(() => {
     if (restEndsAt === undefined) return;
-    notifier.set(restOver(new Date(restEndsAt), next, restTimerPlaySound)).catch(reportReminder);
+    notifier.set(restOver(new Date(restEndsAt + (isShowing ? lateBy : 0)), next, restTimerPlaySound)).catch(reportReminder);
     return () => void notifier.withdraw('restOver').catch(reportReminder);
-  }, [restEndsAt, next, restTimerPlaySound, notifier]);
+  }, [restEndsAt, isShowing, next, restTimerPlaySound, notifier]);
 
   const lastSetAt = tracker && lastLoggedAt(tracker)?.getTime();
   useEffect(() => {

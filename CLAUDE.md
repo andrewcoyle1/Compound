@@ -86,6 +86,11 @@ app is what ships and gets fixes only.
 - **Firebase:** screens reach it only through `DocumentStore` (`src/data/`) and `Auth`
   (`src/features/auth/`). Without the gitignored `mobile/firebase/GoogleService-Info.plist` the app
   runs on samples. It refuses any project but `compound-development`.
+- **Outside the app:** `targets/widgets/` is the Live Activity and Home Screen widget extension (added by
+  `@bacons/apple-targets`), with `_shared/` compiled into the app too; `targets/app/` is Swift for the app
+  itself, the Live Activity's host and Siri's App Intents. Both reach JavaScript through
+  `modules/companion` and `src/data/companion.ts`. A content state's field is changed in
+  `_shared/WorkoutActivityAttributes.swift` and `src/features/workout/liveActivity.ts` together.
 - **Data:** screens follow it with `useLive(sources.…)` (`src/data/`), and the sample build reads
   `src/sample/documents.ts` the same way. A new read goes in `sources.ts`.
 - **Parity and repairs:** `docs/specs/react-native/parity.md` lists every screen. Repair Flutter's bugs

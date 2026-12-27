@@ -43,6 +43,8 @@ for scenario in $scenarios; do
   # A busy machine can still be starting the app or opening a sheet, so it is photographed until two
   # pictures are the same. One this small is blank. A clock never settles, hence the limit.
   picture="$out/$scenario-$appearance.png"
+  # The Live Activity shows once the app is behind another.
+  [[ $scenario == liveActivity ]] && xcrun simctl launch "$udid" com.apple.Preferences
   before=
   for _ in 1 2 3 4 5 6; do
     sleep 3

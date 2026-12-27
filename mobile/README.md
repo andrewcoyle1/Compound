@@ -17,8 +17,8 @@ npm ci
 npx expo run:ios --device --configuration Release
 ```
 
-Choose your iPhone from the list. If signing fails, open `ios/CompoundRN.xcworkspace`, pick your
-team under Signing & Capabilities, and run the command again. Leave out
+Choose your iPhone from the list. If signing fails, open `ios/CompoundRN.xcworkspace`, look at Signing &
+Capabilities for both `CompoundRN` and `WorkoutSessionActivity`, and run the command again. Leave out
 `--device --configuration Release` for a simulator with live reload.
 
 ## Sign in to `compound-development`

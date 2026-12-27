@@ -15,6 +15,7 @@ import { t } from '@/l10n';
 import { activeWorkout } from './activeWorkout';
 import { finishing, savedWorkout, sessionPath, streakSettings } from './finish';
 import { keptWorkout } from './keptWorkout';
+import { activitySummary } from './liveActivity';
 import { type Surroundings, type Tracker, finished } from './model';
 
 /**
@@ -36,7 +37,7 @@ export async function settleFinished(uid: string, tracker: Tracker, store: Docum
 /** Ends the workout under way: `finish` saves what was logged and answers its id, or nothing when it couldn't be. */
 export function useFinishWorkout(surroundings: Surroundings) {
   const { uid, profile, store } = useUserData();
-  const { health } = useSession();
+  const { health, companion } = useSession();
   const { account: strava } = useStrava();
   const sessions = useLive(sources.sessions(uid));
   const mesocycles = useLive(sources.mesocycles(uid));
@@ -69,6 +70,7 @@ export function useFinishWorkout(surroundings: Surroundings) {
       return undefined;
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    companion.endActivity(activitySummary(session)).catch((error: unknown) => reportError('Could not end the Live Activity', error));
     if (session.endedAt) {
       health.saveWorkout({ start: session.dateCreated, end: session.endedAt, name: session.name }).catch((error: unknown) => reportError('Could not save a workout to Apple Health', error));
     }

@@ -1,7 +1,11 @@
 import { Button, Section, Text } from '@expo/ui/swift-ui';
+import { Linking } from 'react-native';
 
 import { useUserData } from '@/data/LiveProvider';
+import { reportError } from '@/data/store';
+import { ListRow } from '@/design/components';
 import { PickerRow, ToggleRow } from '@/design/rows';
+import { Symbol } from '@/design/symbols';
 import { profilePath } from '@/features/auth/session';
 import { isHidden, sections } from '@/features/progress/sections';
 import { t } from '@/l10n';
@@ -76,4 +80,24 @@ export const AnalyticsPage = () => (
       </>
     )}
   </DocumentPage>
+);
+
+/** What can be asked of Siri, and the way to the Shortcuts app. */
+export const SiriPage = () => (
+  <SettingsPage title={t('settingsSiri')}>
+    <Section title={t('siriAskHeader')}>
+      <ListRow title={t('siriStartWorkout')} subtitle={t('siriStartWorkoutPhrase')} systemImage={Symbol.start} />
+      <ListRow title={t('siriLogWeight')} subtitle={t('siriLogWeightPhrase')} systemImage={Symbol.scaleWeight} />
+      <ListRow title={t('siriWorkoutsThisWeek')} subtitle={t('siriWorkoutsThisWeekPhrase')} systemImage={Symbol.calendar} />
+      <ListRow title={t('siriTodaysWorkout')} subtitle={t('siriTodaysWorkoutPhrase')} systemImage={Symbol.workout} />
+      <ListRow title={t('siriRecipes')} subtitle={t('siriRecipesPhrase')} systemImage={Symbol.recipe} />
+    </Section>
+    <Section footer={<Text>{t('siriFooter')}</Text>}>
+      <Button
+        label={t('siriOpenShortcuts')}
+        systemImage={Symbol.openExternally}
+        onPress={() => void Linking.openURL('shortcuts://').catch((error: unknown) => reportError('Could not open Shortcuts', error))}
+      />
+    </Section>
+  </SettingsPage>
 );

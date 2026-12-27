@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 
 import { type Callables, memoryCallables } from '@/data/callables';
 import type { Coach } from '@/data/coach';
+import { type Companion, deviceCompanion } from '@/data/companion';
 import { type Health, memoryHealth } from '@/data/health';
 import { memoryStore } from '@/data/memoryStore';
 import { type Images, memoryImages } from '@/data/images';
@@ -15,7 +16,7 @@ import { sampleCoach } from '@/sample/coach';
 import { onboardingDocuments, sampleDocuments } from '@/sample/documents';
 import { launchScenario, scenarioOnboarding } from '@/sample/scenario';
 
-export type Services = { auth: Auth; store: DocumentStore; callables: Callables; images: Images; coach: Coach; health: Health; strava: StravaApi; purchases: Purchases; notifier: Notifier; pushAddress: PushAddress };
+export type Services = { auth: Auth; store: DocumentStore; callables: Callables; images: Images; coach: Coach; health: Health; strava: StravaApi; purchases: Purchases; notifier: Notifier; companion: Companion; pushAddress: PushAddress };
 
 /** Whether this build was given a Firebase project (`app.config.ts`). Without one it runs on samples. */
 const hasFirebase = Constants.expoConfig?.extra?.['hasFirebase'] === true;
@@ -33,7 +34,7 @@ function sampleServices(): Services {
         ? onboardingDocuments(new Date(), step)
         : sampleDocuments(new Date(), { checkInIsDue: scenario === 'checkIn' || scenario === 'checkInSheet', hasCoach: scenario !== 'coachConsent', hasNews: scenario === 'activityBanner' }),
   );
-  return { auth: memoryAuth(scenario === 'signIn' ? undefined : sampleUser), store, callables: memoryCallables(store, sampleUser.uid), images: memoryImages(), health: memoryHealth(), strava: memoryStrava(scenario === 'newAccount' || scenario === 'stravaConnect' ? undefined : { id: 1, firstname: 'Alice', lastname: 'Cooper' }), coach: sampleCoach(store, sampleUser.uid), purchases: memoryPurchases({ isActive: !unsubscribed.includes(scenario) }), notifier: memoryNotifier(scenario === 'notificationsOff' ? 'unasked' : 'allowed'), pushAddress: noPushAddress };
+  return { auth: memoryAuth(scenario === 'signIn' ? undefined : sampleUser), store, callables: memoryCallables(store, sampleUser.uid), images: memoryImages(), health: memoryHealth(), strava: memoryStrava(scenario === 'newAccount' || scenario === 'stravaConnect' ? undefined : { id: 1, firstname: 'Alice', lastname: 'Cooper' }), coach: sampleCoach(store, sampleUser.uid), purchases: memoryPurchases({ isActive: !unsubscribed.includes(scenario) }), notifier: memoryNotifier(scenario === 'notificationsOff' ? 'unasked' : 'allowed'), companion: deviceCompanion(), pushAddress: noPushAddress };
 }
 
 export function createServices(): Services {

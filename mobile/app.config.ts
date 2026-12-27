@@ -9,6 +9,8 @@ import type { ExpoConfig } from 'expo/config';
 const googleServicesFile = './firebase/GoogleService-Info.plist';
 const hasFirebase = existsSync(googleServicesFile);
 
+const appGroup = 'group.com.compound.app';
+
 /**
  * The sample build has its own bundle id, so it installs beside the Flutter and SwiftUI apps.
  * The app that ships keeps `com.andrewcoyle.compound` (docs/specs/react-native/plan.md).
@@ -22,14 +24,20 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'automatic',
   icon: './assets/AppIcon-dev.icon',
   platforms: ['ios', 'android'],
+  // Siri's words and the permission prompts. The rest of the app's are in src/l10n.
+  locales: { es: './locales/es.json' },
   ios: {
     bundleIdentifier: 'com.andrewcoyle.compound.rn.dev',
+    // The team that signs it, as in the Flutter app's project.
+    appleTeamId: 'VRNWC32C76',
     supportsTablet: true,
     icon: './assets/AppIcon-dev.icon',
     config: { usesNonExemptEncryption: false },
     usesAppleSignIn: true,
     // The end of a rest breaks through a Focus.
-    entitlements: { 'com.apple.developer.usernotifications.time-sensitive': true },
+    // The widgets read what the app leaves in the group. The older apps' own, which the app that ships keeps.
+    entitlements: { 'com.apple.developer.usernotifications.time-sensitive': true, 'com.apple.security.application-groups': [appGroup] },
+    infoPlist: { NSSupportsLiveActivities: true, AppGroupIdentifier: appGroup },
     ...(hasFirebase ? { googleServicesFile } : {}),
   },
   android: { package: 'com.andrewcoyle.compound.rn.dev' },
@@ -40,6 +48,9 @@ const config: ExpoConfig = {
     ['expo-localization', { supportedLocales: ['en', 'es'] }],
     'expo-apple-authentication',
     'expo-notifications',
+    // The widget extension in targets/widgets, and the app's own Swift in targets/app.
+    '@bacons/apple-targets',
+    './plugins/withAppSources.js',
     [
       '@kingstinct/react-native-healthkit',
       {

@@ -12,6 +12,7 @@ import { firebaseCallables } from '@/data/firebaseCallables';
 import { coachRegion, firebaseCoach } from '@/data/firebaseCoach';
 import { firebaseImages } from '@/data/firebaseImages';
 import { firebasePushAddress } from '@/data/firebasePushAddress';
+import { deviceCompanion } from '@/data/companion';
 import { deviceNotifier } from '@/data/deviceNotifier';
 import { firebaseStrava } from '@/data/firebaseStrava';
 import { firestoreStore } from '@/data/firestoreStore';
@@ -52,6 +53,7 @@ export function firebaseServices(): Services {
     health: appleHealth,
     strava: firebaseStrava(getFunctions(app, region), stravaClientId),
     notifier: deviceNotifier(),
+    companion: deviceCompanion(),
     pushAddress: firebasePushAddress(getMessaging(app)),
   };
 }

@@ -30,7 +30,7 @@ const scenarios = [
   'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'sendToFriends', 'sharedItem', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal',
   'subscribe', 'paywall', 'coachPremium', 'coachConsent', 'coach', 'coachChat', 'coachChats', 'coachSettings',
-  'notificationSettings', 'notificationsOff', 'activityBanner', 'integrations', 'stravaConnect',
+  'notificationSettings', 'siri', 'liveActivity', 'notificationsOff', 'activityBanner', 'integrations', 'stravaConnect',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -176,6 +176,8 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
     case 'notificationSettings':
     case 'notificationsOff':
       return { screen: 'settings', page: 'notifications' };
+    case 'siri':
+      return { screen: 'settings', page: 'siri' };
     case 'integrations':
     case 'stravaConnect':
       return { screen: 'settings', page: 'integrations' };
@@ -262,7 +264,7 @@ const workoutSheets: Partial<Record<Scenario, 'plates' | 'equipment' | 'settings
 
 /** The workout a scenario has under way: the sample pull day begun 11 minutes ago, its first two sets logged but for `workout`. */
 function scenarioWorkout(scenario: Scenario, now: number): Tracker | undefined {
-  if (!['workout', 'rest', 'keypad', 'minimized'].includes(scenario) && !workoutSheets[scenario]) return undefined;
+  if (!['workout', 'rest', 'keypad', 'minimized', 'liveActivity'].includes(scenario) && !workoutSheets[scenario]) return undefined;
   const { tracker, surroundings, at } = sampleWorkout(new Date(now - 11 * 60 * 1000));
   if (scenario === 'workout') return tracker;
   const [first] = tracker.session.exercises;

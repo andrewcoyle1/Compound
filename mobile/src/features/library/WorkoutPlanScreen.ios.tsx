@@ -23,7 +23,6 @@ import { WorkoutEditorSheet } from '@/features/workoutEditor/WorkoutEditorSheet'
 import { formatNumber, t } from '@/l10n';
 import type { Exercise, SetTarget, WorkoutTemplate, WorkoutTemplateExercise } from '@/models/training';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 import type { Route } from '@/routes';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 
@@ -79,8 +78,9 @@ export function WorkoutPlanScreen({ workoutId, mesocycleId, microcycle, isPrevie
 /** A day lives in its mesocycle: it is changed there, and kept apart only as a copy. */
 function Options({ plan, isDay, own, onEdit }: { plan: WorkoutTemplate; isDay: boolean; own: readonly WorkoutTemplate[]; onEdit: () => void }) {
   const { uid, store } = useUserData();
-  const { pop } = useNavigation();
+  const { pop, present } = useNavigation();
   const { saveCopy } = useProgramActions();
+  const send = () => present({ sheet: 'sendToFriends', plan: { kind: 'template', payload: plan } });
   const remove = async () => {
     if (!(await confirmed(t('editorDeleteWorkout'), t('editorDeleteMessage', { name: plan.name }), t('editorDelete')))) return;
     try {
@@ -97,12 +97,12 @@ function Options({ plan, isDay, own, onEdit }: { plan: WorkoutTemplate; isDay: b
         <>
           <Button label={t('programEditMesocycle')} systemImage={Symbol.edit} onPress={onEdit} />
           <Button label={t('programSaveCopy')} systemImage={Symbol.add} onPress={() => void saveCopy(plan, own)} />
-          <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
+          <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={send} />
         </>
       ) : (
         <>
           <Button label={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={onEdit} />
-          <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
+          <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={send} />
           <Divider />
           <Button label={t('editorDeleteWorkout')} systemImage={Symbol.delete} role="destructive" onPress={() => void remove()} />
         </>

@@ -1,4 +1,4 @@
-import type { Model, Value } from '@/models/codec';
+import type { Codec, Model, Value } from '@/models/codec';
 
 import { type DocumentStore, type Query, type ReportError, type Stop, reportError, watchModel, watchModels } from './store';
 
@@ -12,7 +12,7 @@ export type Source<T> = {
 };
 
 /** One document, or `undefined` when it isn't there or can't be read. */
-export const documentSource = <M extends Model<any, any>>(path: string, model: M): Source<Value<M> | undefined> => ({
+export const documentSource = <C extends Codec<any>>(path: string, model: C): Source<Value<C> | undefined> => ({
   key: path,
   watch: (store, onChange, onError, report) => watchModel(store, path, model, onChange, onError, report),
 });

@@ -12,7 +12,7 @@ import { type OnboardingStep, disclaimerVersion, onboardingSteps } from '@/featu
 import type { Model, Stored, Value } from '@/models/codec';
 import { type GymProfile, gymProfile } from '@/models/gym';
 import * as nutrition from '@/models/nutrition';
-import { type ActivityNotification, type SessionComment, activityNotification, challenge, followRequest, sessionComment } from '@/models/social';
+import { type ActivityNotification, type SessionComment, activityNotification, challenge, followRequest, sessionComment, share } from '@/models/social';
 import * as training from '@/models/training';
 import * as user from '@/models/user';
 
@@ -218,6 +218,9 @@ function session({ id, name, lifts }: SampleWorkout, now: Date, daysAgo: number,
 
 const setTargets = ({ id, reps }: Lift): training.SetTarget[] =>
   reps.map((_, index) => ({ id: `${id}-${index + 1}`, setNumber: index + 1, minReps: 8, maxReps: 12, rirTarget: 2, setType: 'standard' }));
+
+/** The mesocycle the user is following. */
+export const sampleMesocycle = (now: Date) => program(now).mesocycles[0]!;
 
 function program(now: Date): { mesocycles: training.Mesocycle[]; macrocycles: training.Macrocycle[]; workout: training.WorkoutTemplate } {
   const startedAt = ago(now, blockStartedDaysAgo, 8);
@@ -438,6 +441,9 @@ function friends(now: Date): Documents {
     documents(paths.comments, sessionComment, comments(now), (comment) => comment.id),
     ...notices(now).map(([id, notice]) => ({ [`${paths.notifications(uid)}/${id}`]: activityNotification.encode(notice) })),
     { [paths.followRequest(uid, friendId('Henry'))]: followRequest.encode({ requesterId: friendId('Henry'), requesterName: 'Henry Lund', dateCreated: ago(now, 1, 9), status: 'pending' }) },
+    { [paths.share(shareId)]: share.encode({
+      id: shareId, fromUserId: friendId('Dana'), toUserId: uid, dateCreated: ago(now, 0, 7), status: 'pending', kind: 'mesocycle', payload: { ...sampleMesocycle(now), name: 'Winter Block' },
+    }) },
     { [paths.challenge(challengeId)]: challenge.encode({
       id: challengeId, ownerId: friendId('Bob'), title: 'Finish the Year Strong', targetSessions: 8, startsAt: ago(now, 6, 9), endsAt: ago(now, -8, 9),
       memberIds: [friendId('Bob'), uid, friendId('Charlie')], dateCreated: ago(now, 6, 9),
@@ -448,6 +454,7 @@ function friends(now: Date): Documents {
 }
 
 export const challengeId = 'sample-challenge';
+export const shareId = 'sample-share';
 
 /** What friends did with the user's workout of yesterday, and lately. */
 function notices(now: Date): [id: string, notice: ActivityNotification][] {
@@ -462,6 +469,7 @@ function notices(now: Date): [id: string, notice: ActivityNotification][] {
     from('comment', 'Dana', 1, { ...workout, commentText: 'Strong finish on the bench!' }),
     from('like', 'Bob', 2, workout),
     from('like', 'Charlie', 5, workout),
+    from('share', 'Dana', 7, { commentText: 'Winter Block', shareId }),
     from('follow', 'Grace', 26),
     from('nudge', 'Bob', 50, { isRead: true }),
   ];

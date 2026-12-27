@@ -17,6 +17,10 @@ export const followState = ({ followingIds = [] }: User, requested: readonly str
 
 export const hasBlocked = ({ blockedUserIds = [] }: User, userId: string) => blockedUserIds.includes(userId);
 
+/** Whom the user can invite or send something to: people they follow who follow them back. */
+export const mutuals = (me: User, following: readonly User[]) =>
+  following.filter((person) => person.userId !== me.userId && !hasBlocked(me, person.userId) && person.followingIds?.includes(me.userId));
+
 /** The name the circle shows: the one they chose to be shown, else their first, else what there is. */
 export const commonName = (user: User) => user.displayName || firstName(user) || fullName(user);
 const sortName = (user: User) => (commonName(user) ?? '').toLowerCase();

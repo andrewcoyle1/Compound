@@ -4,7 +4,7 @@ import {
   recipeTemplate,
 } from '@/models/nutrition';
 import { type WorkoutSession, exercise, exerciseSettings, macrocycle, mesocycle, stravaImportedActivity, workoutSession, workoutSettings, workoutTemplate } from '@/models/training';
-import { type ActivityNotification, activityNotification, challenge, challengeProgress, followRequest, sessionComment } from '@/models/social';
+import { type ActivityNotification, activityNotification, challenge, challengeProgress, followRequest, sessionComment, share } from '@/models/social';
 import { type User, analyticsSettings, bodyMeasurement, privateUserSettings, steps, user, weightGoal } from '@/models/user';
 
 import { type Source, documentSource, joinedSource, nothing, querySource } from './live';
@@ -42,6 +42,7 @@ export const paths = {
   followRequests: (uid: string) => `users/${uid}/follow_requests`,
   followRequest: (targetId: string, requesterId: string) => `users/${targetId}/follow_requests/${requesterId}`,
   challenge: (id: string) => `challenges/${id}`,
+  share: (id: string) => `shares/${id}`,
   /** What only the user and the functions read. */
   privateSettings: (uid: string) => `users/${uid}/private/settings`,
   strategySettings: (uid: string) => `users/${uid}/nutrition_strategy_settings/nutrition_strategy_settings`,
@@ -135,6 +136,8 @@ export const sources = {
     ),
   challenges: (uid: string) => querySource({ collection: 'challenges', where: [[challenge.keys.memberIds, 'array-contains', uid]] }, challenge),
   challenge: (id: string) => documentSource(paths.challenge(id), challenge),
+  /** Something sent to the user, or by them. */
+  share: (id: string) => documentSource(paths.share(id), share),
   /** How many workouts each member of these challenges has done in them. */
   challengeProgress: (ids: readonly string[]): Source<MemberProgress[]> => (ids.length > 0 ? joinedSource(ids.map(progressOf)) : nothing<MemberProgress>('challengeProgress')),
   /** The requests to follow a private profile that `uid` has sent and that wait on an answer. */

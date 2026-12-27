@@ -1,4 +1,4 @@
-import { type Codec, type Value, boolean, date, int, lenient, lenientNull, list, map, model, named, oneOf, omitEmpty, optional, string } from './codec';
+import { type Codec, type Model, type Value, boolean, date, int, lenient, lenientNull, list, map, model, named, oneOf, omitEmpty, optional, string } from './codec';
 import { mesocycle, workoutTemplate } from './training';
 
 /** Friends, circles and the coach's chats (`social.dart`, `circle.dart` and `coach_chat.dart` in `compound_models`). */
@@ -89,7 +89,7 @@ type SharePayload =
 export type Share = Omit<Value<typeof shareFields>, 'kind' | 'payload'> & SharePayload;
 
 /** A workout or a mesocycle sent to a friend. Older documents call a mesocycle a `program`. */
-export const share: Codec<Share> & Pick<typeof shareFields, 'keys'> = {
+export const share: Pick<Model<(typeof shareFields)['fields'], Share>, 'keys' | 'decode' | 'encode'> = {
   keys: shareFields.keys,
   decode(value) {
     const { kind, payload, ...rest } = shareFields.decode(value);

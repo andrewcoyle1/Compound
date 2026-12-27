@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 131 done, 41 partial, 22 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 137 done, 37 partial, 20 to do, 4 dropped.
 
 ## Repairs
 
@@ -160,6 +160,7 @@ Flutter app keeps its behavior.
 | Invite code | A code that was refused had to be typed again | It stays in the field, and a pasted link works too (`inviteCode`) |
 | Challenge | Two members level on workouts had different places, and members had a place before training | A tie shares its place, as in the circle, and a place comes with the first workout |
 | New challenge | With no one to invite, the whole form was there and could never be sent | It says who can be invited, and nothing else |
+| Shared item | An exercise's alternatives still named the sender's own exercises, which the user doesn't have | They name the copies (`accepting`) |
 | Onboarding | The questions opened blank for an account that had already answered some | They open on what the profile holds (`openingAnswers`) |
 | Onboarding | Someone signed in to the wrong account had to finish setting it up before leaving | The first question has Sign Out |
 | Onboarding | The gym was named on one screen and set up on the next | It is one screen, as on Profile |
@@ -181,14 +182,14 @@ Flutter app keeps its behavior.
 | Training | MesocycleIcon | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | Macrocycles | partial | `features/programs/MacrocyclesScreen.ios.tsx`. Not yet: importing one |
 | Training | MacrocycleDetail | done | `features/programs/MacrocycleEditorSheet.ios.tsx`, with its rules in `macrocycleDesign.ts` |
-| Training | MesocycleLibrary | partial | `features/programs/MesocyclesScreen.ios.tsx`. Not yet: importing and sharing |
-| Training | InactiveMesocycle | partial | in `MesocyclesScreen.ios.tsx`. Not yet: sharing |
-| Training | MesocycleDisclosureGroup | partial | in `MesocyclesScreen.ios.tsx`. Not yet: sharing |
+| Training | MesocycleLibrary | partial | `features/programs/MesocyclesScreen.ios.tsx`. Not yet: importing |
+| Training | InactiveMesocycle | done | in `MesocyclesScreen.ios.tsx` |
+| Training | MesocycleDisclosureGroup | done | in `MesocyclesScreen.ios.tsx` |
 | Training | PrebuiltMesocycleDetail | done | `features/programs/PrebuiltMesocycleScreen.ios.tsx` |
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
 | Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, with `EditWorkout.ios.tsx` and `TimingSheets.ios.tsx`. Not yet: equipment and Exercise Settings while editing, sharing, Ask Coach, and Strava |
 | Training | WeeklyTargets | done | `features/workoutEditor/WeeksStep.ios.tsx` |
-| Training | WorkoutTemplateDetail | partial | `features/library/WorkoutPlanScreen.ios.tsx`. Not yet: sharing |
+| Training | WorkoutTemplateDetail | done | `features/library/WorkoutPlanScreen.ios.tsx` |
 | Training | Workouts | done | `features/library/WorkoutsScreen.ios.tsx` |
 | Nutrition | Nutrition | partial | `features/nutrition/NutritionScreen.ios.tsx`. Not yet: the coach |
 | Nutrition | MealHourHeader | done | in `NutritionScreen.ios.tsx` |
@@ -274,7 +275,7 @@ Flutter app keeps its behavior.
 | Training | EditDayOrder | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | EditDeload | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | EditMesocycleColourIcon | done | `features/programs/MesocycleSteps.ios.tsx` |
-| Training | MesocycleDesign | partial | `features/programs/MesocycleEditorSheet.ios.tsx`. Not yet: sharing |
+| Training | MesocycleDesign | done | `features/programs/MesocycleEditorSheet.ios.tsx` |
 | Training | MesocycleSettings | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | NameMesocycle | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | RenameWorkoutTemplateModel | done | the name step in `features/programs/MesocycleSteps.ios.tsx` |
@@ -369,12 +370,12 @@ Flutter app keeps its behavior.
 | Social | FollowersList | done | `features/social/PeopleScreen.ios.tsx`. Removing a follower is not tried against a real project |
 | Social | WorkoutSessionRow | partial | `features/social/FeedCard.ios.tsx`. Not yet: sending it to someone in the app, and its web link |
 | Social | Comments | done | `features/social/CommentsScreen.ios.tsx`, on the rules in `thread.ts` |
-| Sharing | ShareToFollower | todo |  |
-| Sharing | SharedItem | todo |  |
+| Sharing | ShareToFollower | done | `features/sharing/SendToFriends.ios.tsx` |
+| Sharing | SharedItem | done | `features/sharing/SharedItemScreen.ios.tsx`, on the rules in `sharing.ts` |
 | Challenges | ChallengeDetail | done | `features/challenges/ChallengeScreen.ios.tsx` |
 | Challenges | CreateChallenge | done | `features/challenges/NewChallengeSheet.ios.tsx` |
 | Coach | Coach | todo |  |
-| Notifications | Notifications | partial | `features/notifications/NotificationsScreen.ios.tsx`, on the rules in `inbox.ts`. Not yet: opening something shared, and the banner over the app |
+| Notifications | Notifications | partial | `features/notifications/NotificationsScreen.ios.tsx`, on the rules in `inbox.ts`. Not yet: the banner over the app |
 | Notifications | NotificationSettings | todo |  |
 | DevSettings | DevSettings | todo |  |
 

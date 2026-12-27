@@ -1,8 +1,9 @@
 import { memoryStore } from '@/data/memoryStore';
+import { mutuals } from '@/features/social/circle';
 import { applyChanges } from '@/data/changes';
 import { type Challenge, challenge as model } from '@/models/social';
 
-import { canCreate, challengeStandings, creating, daysLeft, leaving, mutuals, newChallengeForm, runningChallenges } from './challenge';
+import { canCreate, challengeStandings, creating, daysLeft, leaving, newChallengeForm, runningChallenges } from './challenge';
 
 const person = (userId: string, more = {}) => ({ userId, displayName: userId, didCompleteOnboarding: true, ...more });
 const now = new Date(2026, 11, 27, 18);

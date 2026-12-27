@@ -3,6 +3,7 @@ import type { Site } from '@/features/progress/body';
 import type { Metric } from '@/features/progress/metrics';
 import type { SectionId } from '@/features/progress/sections';
 import type { SettingsPageId } from '@/features/settings/pages';
+import type { SharedPlan } from '@/features/sharing/sharing';
 import type { Report } from '@/models/social';
 import type { EquipmentRef } from '@/models/training';
 
@@ -39,6 +40,7 @@ export type Route =
   | { screen: 'people'; list: 'followers' | 'following' | 'mutual'; userId: string }
   | { screen: 'notifications' }
   | { screen: 'challenge'; challengeId: string }
+  | { screen: 'sharedItem'; shareId: string }
   | { screen: 'comments'; sessionId: string; authorId: string }
   | { screen: 'settings'; page?: SettingsPageId }
   | { screen: 'gymProfiles' }
@@ -62,4 +64,5 @@ export type Sheet =
   | { sheet: 'weeklyGoal' }
   | { sheet: 'newChallenge' }
   | { sheet: 'inviteCode' }
+  | { sheet: 'sendToFriends'; plan: SharedPlan }
   | { sheet: 'report'; type: Report['targetType']; id: string; authorId: string };

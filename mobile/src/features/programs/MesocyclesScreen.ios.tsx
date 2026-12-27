@@ -99,6 +99,7 @@ function Mesocycles({ onOpen }: { onOpen: (opened: OpenedMesocycle) => void }) {
 
 /** One of the user's, opening on its days. */
 function OwnMesocycle({ mesocycle, onEdit, canDelete = false }: { mesocycle: Mesocycle; onEdit: () => void; canDelete?: boolean }) {
+  const { present } = useNavigation();
   const { deleteMesocycle } = useProgramActions();
   const remove = <Button label={t('programDeleteMesocycle')} systemImage={Symbol.delete} role="destructive" onPress={() => void deleteMesocycle(mesocycle)} />;
   const header = (
@@ -108,7 +109,7 @@ function OwnMesocycle({ mesocycle, onEdit, canDelete = false }: { mesocycle: Mes
       </ContextMenu.Trigger>
       <ContextMenu.Items>
         <Button label={t('programEditMesocycle')} systemImage={Symbol.edit} onPress={onEdit} />
-        <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
+        <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={() => present({ sheet: 'sendToFriends', plan: { kind: 'mesocycle', payload: mesocycle } })} />
         {canDelete ? remove : null}
       </ContextMenu.Items>
     </ContextMenu>

@@ -15,10 +15,10 @@ import { moved } from '@/features/nutrition/createRecipe';
 import { badLink } from '@/features/workoutEditor/editor';
 import { type ChangeExercises, ExercisesStep } from '@/features/workoutEditor/ExercisesStep';
 import { type ExerciseStep, ExerciseSteps } from '@/features/workoutEditor/ExerciseSteps';
+import { SendToFriends } from '@/features/sharing/SendToFriends';
 import { t } from '@/l10n';
 import type { Mesocycle } from '@/models/training';
 import { PathStack, usePath } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 
 import { type DayNames, addingDay, hasWorkoutDay, isChanged, movingDays, newMesocycle, removingDay, renamingDay, settingExercises } from './mesocycleDesign';
 import { DayBar, DeloadStep, IconStep, NameFirst, NameStep, OrderStep, SettingsStep, StyleStep } from './MesocycleSteps';
@@ -46,7 +46,7 @@ export function MesocycleEditorSheet({ opened, onClose, children }: SheetProps) 
   );
 }
 
-type Pushed = { step: 'icon' | 'days' | 'settings' | 'name' | 'style' | 'order' | 'deload' } | { step: 'dayName'; dayId: string } | ExerciseStep;
+type Pushed = { step: 'icon' | 'days' | 'settings' | 'name' | 'style' | 'order' | 'deload' | 'share' } | { step: 'dayName'; dayId: string } | ExerciseStep;
 
 const dayNames: DayNames = {
   get restDay() {
@@ -121,7 +121,7 @@ function MesocycleEditor({ mesocycle, dayId, onClose }: OpenedMesocycle & { onCl
           {isNew ? null : (
             <ToolbarItem placement="topBarTrailing">
               <Menu label={t('programMore')} systemImage={Symbol.more} modifiers={[labelStyle('iconOnly')]}>
-                <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={notBuilt} />
+                <Button label={t('shareWithFriends')} systemImage={Symbol.share} onPress={() => path.push({ step: 'share' })} />
                 <Divider />
                 <Button
                   label={t('programDeleteMesocycle')}
@@ -152,6 +152,9 @@ function MesocycleEditor({ mesocycle, dayId, onClose }: OpenedMesocycle & { onCl
         return <IconStep mesocycle={draft} onChange={change} onContinue={() => path.push({ step: 'days' })} />;
       case 'days':
         return daysStep();
+      case 'share':
+        // What is saved, not what is half changed here.
+        return opened ? <SendToFriends plan={{ kind: 'mesocycle', payload: opened }} onDone={path.pop} /> : null;
       case 'settings':
         return <SettingsStep mesocycle={draft} onChange={change} onOpen={(step) => path.push({ step })} />;
       case 'name':

@@ -20,7 +20,6 @@ import { t } from '@/l10n';
 import type { FollowRequest } from '@/models/social';
 import type { User } from '@/models/user';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 import { useNow } from '@/useNow';
 
 import { type NotificationGroup, actorsOf, answerRequest, deleteNotifications, groupNotifications, groupTitle, markRead, visibleNotifications } from './inbox';
@@ -136,7 +135,7 @@ function GroupRow({ group, isUnread, onOpened, follower, social }: GroupRowProps
   const { newest } = group;
   const open = () => {
     onOpened();
-    const { type, actorId, sessionId, sessionAuthorId, challengeId } = newest;
+    const { type, actorId, sessionId, sessionAuthorId, challengeId, shareId } = newest;
     switch (type) {
       case 'follow':
       case 'followAccepted':
@@ -151,7 +150,7 @@ function GroupRow({ group, isUnread, onOpened, follower, social }: GroupRowProps
       case 'challenge_complete':
         return challengeId ? push({ screen: 'challenge', challengeId }) : undefined;
       case 'share':
-        return notBuilt();
+        return shareId ? push({ screen: 'sharedItem', shareId }) : undefined;
     }
   };
   return (

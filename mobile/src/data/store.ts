@@ -1,4 +1,4 @@
-import type { Model, Stored, Value } from '@/models/codec';
+import type { Codec, Model, Stored, Value } from '@/models/codec';
 
 /** In an update, removes the field. */
 export const removed = Symbol('removed');
@@ -90,7 +90,7 @@ export function writeLocally(path: string, write: () => Promise<unknown>, report
   });
 }
 
-function decode<M extends Model<any, any>>(path: string, stored: Stored, model: M, report: ReportError): Value<M> | undefined {
+function decode<M extends Codec<any>>(path: string, stored: Stored, model: M, report: ReportError): Value<M> | undefined {
   try {
     return model.decode(stored);
   } catch (error) {
@@ -107,7 +107,7 @@ export const decodeEach = <M extends Model<any, any>, T>(documents: readonly Sto
   });
 
 /** Watches a document through its model. One that can't be read is reported, and reads as missing. */
-export function watchModel<M extends Model<any, any>>(
+export function watchModel<M extends Codec<any>>(
   store: DocumentStore,
   path: string,
   model: M,

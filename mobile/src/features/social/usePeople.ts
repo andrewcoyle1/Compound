@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
@@ -34,6 +34,18 @@ export function useSocialSave() {
   };
 }
 
+/** A save made once: another press while it runs, or while the screen closes after it, does nothing. */
+export function useSocialSaveOnce() {
+  const save = useSocialSave();
+  const isDone = useRef(false);
+  return async (changes: readonly Change[], failure: string): Promise<boolean> => {
+    if (isDone.current) return false;
+    isDone.current = true;
+    isDone.current = await save(changes, failure);
+    return isDone.current;
+  };
+}
+
 /** Whom the user follows, and what the button beside a person does. */
 export function useFollowing() {
   const { uid, profile } = useUserData();
@@ -43,6 +55,7 @@ export function useFollowing() {
   const stateOf = (userId: string): FollowState => followState(profile, requested, userId);
   return {
     following: valueOf(following) ?? nobody,
+    isLoading: following.status === 'loading',
     stateOf,
     async pressFollow(person: User) {
       const id = person.userId;

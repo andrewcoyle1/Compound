@@ -2,7 +2,7 @@
 import type { Change } from '@/data/changes';
 import { type MemberProgress, paths } from '@/data/sources';
 import { taking } from '@/data/store';
-import { commonName, hasBlocked } from '@/features/social/circle';
+import { commonName } from '@/features/social/circle';
 import { type Challenge, challenge as challengeModel } from '@/models/social';
 import type { User } from '@/models/user';
 
@@ -44,10 +44,6 @@ export function daysLeft({ endsAt }: Challenge, now: Date): number {
 
 /** Those still going, the first to end first. */
 export const runningChallenges = (challenges: readonly Challenge[], now: Date) => challenges.filter(({ endsAt }) => endsAt > now).sort((a, b) => a.endsAt.getTime() - b.endsAt.getTime());
-
-/** Whom the user can invite: people they follow who follow them back. */
-export const mutuals = (me: User, following: readonly User[]) =>
-  following.filter((person) => person.userId !== me.userId && !hasBlocked(me, person.userId) && person.followingIds?.includes(me.userId));
 
 export type ChallengeForm = { title: string; targetSessions: number; days: (typeof challengeDays)[number]; memberIds: readonly string[] };
 

@@ -11,16 +11,17 @@ import { Symbol } from '@/design/symbols';
 import { Colors } from '@/design/tokens';
 import { FootButton, SheetLock } from '@/design/views';
 import { PersonCheckRow } from '@/features/social/People';
-import { useFollowing, useSocialSave } from '@/features/social/usePeople';
+import { mutuals } from '@/features/social/circle';
+import { useFollowing, useSocialSaveOnce } from '@/features/social/usePeople';
 import { t } from '@/l10n';
 import { SheetPage } from '@/navigation';
 
-import { type ChallengeForm, canCreate, challengeDays, creating, isTitleTooLong, longestTitle, mostSessions, mutuals, newChallengeForm } from './challenge';
+import { type ChallengeForm, canCreate, challengeDays, creating, isTitleTooLong, longestTitle, mostSessions, newChallengeForm } from './challenge';
 
 /** Makes a challenge: its name, how many workouts, how long, and who is in it. */
 export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
   const { uid, profile } = useUserData();
-  const save = useSocialSave();
+  const save = useSocialSaveOnce();
   const candidates = mutuals(profile, useFollowing().following);
   const [opened] = useState(() => newChallengeForm(candidates));
   const [form, setForm] = useState(opened);

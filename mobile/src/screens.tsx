@@ -32,6 +32,8 @@ import { SettingsScreen } from '@/features/settings/SettingsScreen';
 import { ChallengeScreen } from '@/features/challenges/ChallengeScreen';
 import { NewChallengeSheet } from '@/features/challenges/NewChallengeSheet';
 import { NotificationsScreen } from '@/features/notifications/NotificationsScreen';
+import { SendToFriendsSheet } from '@/features/sharing/SendToFriends';
+import { SharedItemScreen } from '@/features/sharing/SharedItemScreen';
 import { CommentsScreen } from '@/features/social/CommentsScreen';
 import { InviteCodeSheet } from '@/features/social/InviteCodeSheet';
 import { PeopleScreen } from '@/features/social/PeopleScreen';
@@ -94,6 +96,8 @@ function render(route: Route): ReactNode {
       return <NotificationsScreen />;
     case 'challenge':
       return <ChallengeScreen challengeId={route.challengeId} />;
+    case 'sharedItem':
+      return <SharedItemScreen shareId={route.shareId} />;
     case 'comments':
       return <CommentsScreen sessionId={route.sessionId} authorId={route.authorId} />;
     case 'settings':
@@ -131,6 +135,8 @@ function renderSheet(sheet: Sheet, onClose: () => void): ReactNode {
       return <WeeklyGoalSheet onClose={onClose} />;
     case 'newChallenge':
       return <NewChallengeSheet onClose={onClose} />;
+    case 'sendToFriends':
+      return <SendToFriendsSheet plan={sheet.plan} onClose={onClose} />;
     case 'inviteCode':
       return <InviteCodeSheet onClose={onClose} />;
     case 'report':

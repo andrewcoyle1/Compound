@@ -99,11 +99,13 @@ jobs:
       # GitHub often has one Mac to give, and cancels a job that waits fifteen minutes for another.
       max-parallel: 1
       matrix:
-        appearance: [light, dark]
-        part: [1, 2]
+        # The sets most worth seeing first.
         include:
-          - appearance: light
-            part: iPad
+          - { appearance: light, part: iPad }
+          - { appearance: light, part: 2 }
+          - { appearance: light, part: 1 }
+          - { appearance: dark, part: 2 }
+          - { appearance: dark, part: 1 }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Select Xcode

@@ -1,4 +1,4 @@
-import { HStack, ScrollView, Text, VStack } from '@expo/ui/swift-ui';
+import { HStack, Text, VStack } from '@expo/ui/swift-ui';
 import { accessibilityElement, accessibilityLabel, foregroundStyle, lineLimit, listRowInsets } from '@expo/ui/swift-ui/modifiers';
 
 import { Chip } from '@/design/components';
@@ -9,17 +9,15 @@ import type { WorkoutTemplate } from '@/models/training';
 
 import { type MuscleTag, muscleTags } from './workouts';
 
-/** Muscles as chips that scroll sideways: filled for the primary ones. */
+/** Muscles as chips, wrapping like words: filled for the primary ones. */
 export const MuscleChips = ({ muscles }: { muscles: readonly MuscleTag[] }) => (
-  <ScrollView axes="horizontal" showsIndicators={false}>
-    <HStack spacing={Spacing.xs}>
-      {muscles.map(({ muscle, name, isPrimary }) => (
-        <HStack key={muscle} modifiers={[accessibilityElement('ignore'), accessibilityLabel(t(isPrimary ? 'muscleChipPrimary' : 'muscleChipSecondary', { muscle: name }))]}>
-          <Chip text={name} {...(isPrimary ? {} : { ink: Ink.secondary, fill: Tinted.secondary })} />
-        </HStack>
-      ))}
-    </HStack>
-  </ScrollView>
+  <Flow spacing={Spacing.xs}>
+    {muscles.map(({ muscle, name, isPrimary }) => (
+      <HStack key={muscle} modifiers={[accessibilityElement('ignore'), accessibilityLabel(t(isPrimary ? 'muscleChipPrimary' : 'muscleChipSecondary', { muscle: name }))]}>
+        <Chip text={name} {...(isPrimary ? {} : { ink: Ink.secondary, fill: Tinted.secondary })} />
+      </HStack>
+    ))}
+  </Flow>
 );
 
 /** The muscles a day is for. Those it only touches are on the day's own screen. */

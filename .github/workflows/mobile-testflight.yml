@@ -19,6 +19,8 @@ on:
     paths:
       - "mobile/**"
       - "maths/**"
+      - "scripts/app-store-connect.mjs"
+      - "scripts/mobile-testflight-check.mjs"
       - ".github/workflows/mobile-testflight.yml"
   pull_request:
     paths:

@@ -1,4 +1,4 @@
-import { Button, HStack, LabeledContent, List, Section, Spacer, Text, Toolbar, VStack } from '@expo/ui/swift-ui';
+import { Button, HStack, LabeledContent, List, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel, disabled, foregroundStyle, frame, labelStyle, navigationBarTitleDisplayMode, navigationTitle,
 } from '@expo/ui/swift-ui/modifiers';
@@ -14,6 +14,8 @@ import { ListRow, LoadingView, RowValue } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { muscleName } from '@/features/library/exercises';
+import { weekCard } from '@/features/sharing/shareCard';
+import { useShareCard } from '@/features/sharing/useShareCard';
 import { stravaTotals } from '@/features/strava/rules';
 import { recordText } from '@/features/workout/stats';
 import * as format from '@/format';
@@ -26,18 +28,49 @@ import { type WeeklyReview, takeaway, weeklyReview } from './weeklyReview';
 
 /** The user's own week: sessions against the goal, volume, sets per muscle, records, weight and eating. */
 export function WeeklyReviewScreen({ week }: { week: string }) {
+  const { profile } = useUserData();
   const [weekStart, setWeekStart] = useState(week);
+  const { status, review } = useReview(weekStart);
+  const isThisWeek = weekStart >= weekStartOf(dayKeyOf(useNow()), firstWeekday());
+  const share = useShareCard(t('weeklyReviewShareFailed'));
   return (
     <Toolbar modifiers={[navigationTitle(t('weeklyReviewTitle')), navigationBarTitleDisplayMode('inline')]}>
-      <Review weekStart={weekStart} setWeekStart={setWeekStart} />
+      {status === 'failed' ? (
+        <LoadFailure title={t('trainingAnalyticsLoadFailure')} />
+      ) : !review ? (
+        <LoadingView />
+      ) : (
+        <List>
+          <Section header={<WeekHeader review={review} isThisWeek={isThisWeek} onChange={(days) => setWeekStart(addDays(weekStart, days))} />}>
+            <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
+              <Text modifiers={[Type.sectionTitle]}>{takeaway(review, !isThisWeek)}</Text>
+              <Spacer />
+              <MethodInfoButton method="habits.weeklyGoal" />
+            </HStack>
+          </Section>
+          <Training review={review} />
+          <FromStrava weekStart={review.weekStart} />
+          <Body review={review} />
+        </List>
+      )}
       <Toolbar.Content>
+        {review ? (
+          <ToolbarItem placement="topBarTrailing">
+            <Button
+              label={t('weeklyReviewShare')}
+              systemImage={Symbol.share}
+              onPress={() => void share(weekCard(review, !isThisWeek, profile.submittedDistanceUnitPreference ?? 'kilometers'))}
+              modifiers={[labelStyle('iconOnly')]}
+            />
+          </ToolbarItem>
+        ) : null}
         <AskCoachItem about={{ kind: 'weekly_review', date: weekStart, title: t('weeklyReviewTitle') }} />
       </Toolbar.Content>
     </Toolbar>
   );
 }
 
-function Review({ weekStart, setWeekStart }: { weekStart: string; setWeekStart: (week: string) => void }) {
+function useReview(weekStart: string) {
   const { uid, profile } = useUserData();
   const now = useNow();
   const sessions = useLive(sources.sessions(uid));
@@ -66,23 +99,7 @@ function Review({ weekStart, setWeekStart }: { weekStart: string; setWeekStart: 
     [status, uid, profile, sessions, meals, measurements, dietPlan, exercises, weekStart, today],
   );
 
-  if (status === 'failed') return <LoadFailure title={t('trainingAnalyticsLoadFailure')} />;
-  if (!review) return <LoadingView />;
-  const isThisWeek = weekStart >= weekStartOf(today, firstWeekday());
-  return (
-    <List>
-      <Section header={<WeekHeader review={review} isThisWeek={isThisWeek} onChange={(days) => setWeekStart(addDays(weekStart, days))} />}>
-        <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
-          <Text modifiers={[Type.sectionTitle]}>{takeaway(review, !isThisWeek)}</Text>
-          <Spacer />
-          <MethodInfoButton method="habits.weeklyGoal" />
-        </HStack>
-      </Section>
-      <Training review={review} />
-      <FromStrava weekStart={review.weekStart} />
-      <Body review={review} />
-    </List>
-  );
+  return { status, review };
 }
 
 function WeekHeader({ review, isThisWeek, onChange }: { review: WeeklyReview; isThisWeek: boolean; onChange: (days: number) => void }) {

@@ -10,9 +10,10 @@ describe('parseLink', () => {
     ['compound://log-weight', { to: 'logWeight' }],
     ['compound://log-meal/', { to: 'logMeal' }],
     ['compound://recipes', { to: 'recipes' }],
+    ['https://compound-development.web.app/s/ana/w%201?x=1', { to: 'session', authorId: 'ana', sessionId: 'w 1', opensComments: false }],
   ])('%s', (url, link) => expect(parseLink(url)).toEqual(link));
 
-  it.each(['compound://tab/constructor', 'compound://tab', 'compound://toString', 'compound://join/', 'https://example.com/tab/nutrition', 'nonsense', ''])('%s goes nowhere', (url) => expect(parseLink(url)).toBeUndefined());
+  it.each(['compound://tab/constructor', 'compound://tab', 'compound://toString', 'compound://join/', 'https://example.com/tab/nutrition', 'https://example.com/s/ana/w1', 'https://compound-development.web.app/s/ana', 'https://compound-development.web.app/s/ana/%E0', 'nonsense', ''])('%s goes nowhere', (url) => expect(parseLink(url)).toBeUndefined());
 });
 
 describe('linkFromData', () => {

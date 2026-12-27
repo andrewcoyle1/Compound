@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 165 done, 20 partial, 9 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 167 done, 18 partial, 9 to do, 4 dropped.
 
 ## Repairs
 
@@ -178,6 +178,7 @@ Flutter app keeps its behavior.
 | Notifications | Signing out left the meal and come-back reminders running for whoever used the phone next | Signing out takes them back, with the push token |
 | Notifications | A push about a comment on the user's own workout opened the workout alone | It opens the comments over it, as for others' |
 | Invite code | A code that was refused had to be typed again | It stays in the field, and a pasted link works too (`inviteCode`) |
+| Shared pictures | The Swift app's card took the accent for its background, which is white in dark mode, under white text | The card is always graphite and black (`ShareCard.swift`) |
 | Challenge | Two members level on workouts had different places, and members had a place before training | A tie shares its place, as in the circle, and a place comes with the first workout |
 | New challenge | With no one to invite, the whole form was there and could never be sent | It says who can be invited, and nothing else |
 | Switches | In the dark, one that was on was a white pill: its knob is white, and so is the accent | They are the system's green (`Switch` in `design/rows.ios.tsx`) |
@@ -203,7 +204,7 @@ Flutter app keeps its behavior.
 |---|---|---|---|
 | TabBar | TabBar | done | Five native tabs, each with its own stack |
 | Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
-| Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.ios.tsx`. Not yet: Share |
+| Today | WeeklyReview | done | `features/today/WeeklyReviewScreen.ios.tsx`, shared as a picture by `sharing/shareCard.ts` |
 | Training | Training | done | `features/programs/TrainingScreen.ios.tsx` |
 | Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: targets worked out from the last workout; they come from the plan |
 | Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
@@ -218,7 +219,7 @@ Flutter app keeps its behavior.
 | Training | MesocycleDisclosureGroup | done | in `MesocyclesScreen.ios.tsx` |
 | Training | PrebuiltMesocycleDetail | done | `features/programs/PrebuiltMesocycleScreen.ios.tsx` |
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
-| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, with `EditWorkout.ios.tsx` and `TimingSheets.ios.tsx`. Not yet: equipment and Exercise Settings while editing, and sharing |
+| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, with `EditWorkout.ios.tsx` and `TimingSheets.ios.tsx`. Shared by `sharing/ShareWorkout.ios.tsx`. Not yet: equipment and Exercise Settings while editing |
 | Training | WeeklyTargets | done | `features/workoutEditor/WeeksStep.ios.tsx` |
 | Training | WorkoutTemplateDetail | done | `features/library/WorkoutPlanScreen.ios.tsx` |
 | Training | Workouts | done | `features/library/WorkoutsScreen.ios.tsx` |
@@ -399,7 +400,7 @@ Flutter app keeps its behavior.
 | Social | WeeklyGoal | done | `features/account/WeeklyGoalSheet.ios.tsx` |
 | Social | SocialProfile | done | `features/social/ProfileScreen.ios.tsx` for the user's own and `PersonScreen.ios.tsx` for anyone else's |
 | Social | FollowersList | done | `features/social/PeopleScreen.ios.tsx`. Removing a follower is not tried against a real project |
-| Social | WorkoutSessionRow | partial | `features/social/FeedCard.ios.tsx`. Not yet: sending it to someone in the app, and its web link |
+| Social | WorkoutSessionRow | done | `features/social/FeedCard.ios.tsx` |
 | Social | Comments | done | `features/social/CommentsScreen.ios.tsx`, on the rules in `thread.ts` |
 | Sharing | ShareToFollower | done | `features/sharing/SendToFriends.ios.tsx` |
 | Sharing | SharedItem | done | `features/sharing/SharedItemScreen.ios.tsx`, on the rules in `sharing.ts` |

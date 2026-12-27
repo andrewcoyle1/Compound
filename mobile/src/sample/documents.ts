@@ -238,6 +238,7 @@ const setTargets = ({ id, reps }: Lift): training.SetTarget[] =>
   reps.map((_, index) => ({ id: `${id}-${index + 1}`, setNumber: index + 1, minReps: 8, maxReps: 12, rirTarget: 2, setType: 'standard' }));
 
 /** The mesocycle the user is following. */
+export const sampleHistory = (now: Date) => ({ profile: profile(now), sessions: sessions(now) });
 export const sampleMesocycle = (now: Date) => program(now).mesocycles[0]!;
 
 function program(now: Date): { mesocycles: training.Mesocycle[]; macrocycles: training.Macrocycle[]; workout: training.WorkoutTemplate } {

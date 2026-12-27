@@ -1,5 +1,6 @@
 /** Where the app can be sent from outside it: a `compound://` link, or what a notification carries (`deep_link.dart`). */
 import { inviteCode } from '@/features/social/invite';
+import { readWebLink } from '@/features/sharing/shareCard';
 import type { Route, Sheet } from '@/routes';
 
 const tabs = ['today', 'training', 'nutrition', 'progress', 'social'] as const;
@@ -22,8 +23,10 @@ function tabLink(name: string | null | undefined): Link | undefined {
 
 const plain = { workout: 'workout', recipes: 'recipes', 'log-weight': 'logWeight', 'log-meal': 'logMeal' } as const;
 
-/** Reads `compound://tab/nutrition`, `compound://join/<code>` and the like. An unknown one goes nowhere rather than somewhere arbitrary. */
+/** Reads `compound://tab/nutrition`, `compound://join/<code>` and the like. An unknown one goes nowhere rather than somewhere arbitrary. A workout's web page leads to the workout. */
 export function parseLink(url: string): Link | undefined {
+  const workout = readWebLink(url);
+  if (workout) return { to: 'session', ...workout, opensComments: false };
   const [, host = '', rest = ''] = /^[a-z][a-z\d+.-]*:\/\/([^/?#]*)([^#]*)/i.exec(url) ?? [];
   const [path = '', query = ''] = rest.split('?');
   const first = path.split('/').find((part) => part !== '');

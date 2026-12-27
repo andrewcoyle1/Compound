@@ -51,6 +51,8 @@ for scenario in $scenarios; do
     [[ $now == "$before" ]] && (($(stat -f %z "$picture") > 130000)) && break
     before=$now
   done
+  # A picture the app drew to share, at its own size.
+  find "$(xcrun simctl get_app_container "$udid" "$bundle" data)/tmp" -maxdepth 1 -name 'Compound*.png' -exec mv {} "$out/$scenario-$appearance-card.png" \;
 done
 
 # A crash leaves a picture of the Home Screen, which would otherwise pass.

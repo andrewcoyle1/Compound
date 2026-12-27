@@ -20,8 +20,12 @@ public class CompoundViewsModule: Module {
       try readText(in: photo)
     }
 
-    AsyncFunction("playChime") { @MainActor in
+    AsyncFunction("playChime") { @MainActor () async throws in
       try Chime.play()
+    }
+
+    AsyncFunction("renderShareCard") { @MainActor (card: ShareCard) async throws -> URL in
+      try await card.render()
     }
   }
 }

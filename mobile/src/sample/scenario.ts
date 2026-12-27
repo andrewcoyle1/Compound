@@ -8,17 +8,21 @@ import { addDays, dayKeyOf, firstWeekday, startOfDay } from '@/day';
 import { sampleUser } from '@/features/auth/auth';
 import { emptyMeal } from '@/features/nutrition/logMeal';
 import type { OnboardingStep } from '@/features/onboarding/onboarding';
+import { type ShareCard, type ShareFormat, weekCard, workoutCard } from '@/features/sharing/shareCard';
+import { shareCard } from '@/features/sharing/useShareCard';
+import { weeklyReview } from '@/features/today/weeklyReview';
+import { finishedWorkouts } from '@/features/history/describe';
 import { activeWorkout } from '@/features/workout/activeWorkout';
 import { type Action, type Tracker, reduce } from '@/features/workout/model';
 import { mealDraft } from '@/features/nutrition/mealDraft';
 import type { MealLog } from '@/models/nutrition';
 import type { Route, Sheet } from '@/routes';
 
-import { challengeId, friendId, meals, sampleMesocycle, shareId } from './documents';
+import { challengeId, friendId, meals, sampleMesocycle, sampleHistory, shareId } from './documents';
 import { sampleWorkout } from './workout';
 
 const scenarios = [
-  'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'onboardingName', 'onboardingBirth', 'onboardingHeight', 'onboardingBurn', 'onboardingDisclaimer', 'onboardingGoal', 'onboardingGym', 'onboardingProgram', 'onboardingDiet', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
+  'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'onboardingName', 'onboardingBirth', 'onboardingHeight', 'onboardingBurn', 'onboardingDisclaimer', 'onboardingGoal', 'onboardingGym', 'onboardingProgram', 'onboardingDiet', 'weeklyReview', 'history', 'workoutDetail', 'shareStory', 'shareSquare', 'shareWeek', 'correctWorkout', 'startTime', 'workoutLength', 'training',
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'importProgram', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
@@ -273,6 +277,20 @@ function scenarioWorkout(scenario: Scenario, now: number): Tracker | undefined {
   return actions.reduce((current, action) => reduce(current, action, surroundings, { ...at, now: new Date(now - 30 * 1000) }), tracker);
 }
 
+/** The picture a scenario shares. */
+function scenarioCard(scenario: Scenario, now: Date): ShareCard | undefined {
+  const shapes: Partial<Record<Scenario, ShareFormat>> = { shareStory: 'story', shareSquare: 'square' };
+  const shape = shapes[scenario];
+  if (!shape && scenario !== 'shareWeek') return undefined;
+  const { profile, sessions } = sampleHistory(now);
+  if (!shape) {
+    const lastWeek = addDays(weekStartOf(dayKeyOf(now), firstWeekday()), -7);
+    return weekCard(weeklyReview({ uid: sampleUser.uid, profile, sessions, meals: [], measurements: [], dietPlan: undefined, exercises: [] }, lastWeek, now), true, 'kilometers');
+  }
+  const [session] = finishedWorkouts(sessions);
+  return session && workoutCard({ session, author: profile, history: sessions, distanceUnit: 'kilometers', firstWeekday: firstWeekday() }, shape);
+}
+
 /** What a scenario leaves on the device, and the screen it opens over the tabs. Screenshots launch one after another, so each starts from nothing. */
 export function openScenario(scenario: Scenario) {
   if (!isScreenshot()) return;
@@ -285,4 +303,6 @@ export function openScenario(scenario: Scenario) {
   const over = plate ? `/meal?adds=${addMode(scenario) ?? ''}${scenario === 'describeMeal' ? '&says=Two eggs on buttered toast' : ''}` as const : opens ? `/workout?opens=${opens}` as const : ['workout', 'rest', 'keypad'].includes(scenario) ? '/workout' : undefined;
   // Pushed while the tabs are still being put up, it can be dropped.
   if (over) setTimeout(() => router.push(over), 500);
+  const card = scenarioCard(scenario, new Date());
+  if (card) setTimeout(() => void shareCard(card), 1500);
 }

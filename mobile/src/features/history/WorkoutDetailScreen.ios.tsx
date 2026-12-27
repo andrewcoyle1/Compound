@@ -12,6 +12,7 @@ import { sources } from '@/data/sources';
 import { Chip, ListRow, ListRowButton, LoadingView, RowValue, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Tinted, Type } from '@/design/tokens';
+import { ShareWorkoutItem } from '@/features/sharing/ShareWorkout';
 import { hasBlocked } from '@/features/social/circle';
 import { activityUrl } from '@/features/strava/rules';
 import { useStravaOffer } from '@/features/strava/useStrava';
@@ -40,7 +41,7 @@ type DetailProps = {
 
 /** One of the user's workouts: when, how long and how much, its records, and each exercise with its sets. */
 export function WorkoutDetailScreen({ sessionId, editing: opensOn, onClose }: DetailProps) {
-  const { uid } = useUserData();
+  const { uid, profile } = useUserData();
   const { pop } = useNavigation();
   const live = useLive(sources.sessions(uid));
   const { saveTiming, remove } = useSessionActions();
@@ -106,6 +107,7 @@ export function WorkoutDetailScreen({ sessionId, editing: opensOn, onClose }: De
                 </Menu>
               </ToolbarItem>
             ) : null}
+            {session ? <ShareWorkoutItem session={session} author={profile} history={sessions} /> : null}
           </Toolbar.Content>
         </Toolbar>
       }>
@@ -130,9 +132,10 @@ export function OthersWorkoutScreen({ sessionId, authorId }: { sessionId: string
   const live = useWhileShown(sources.session(authorId, sessionId));
   const history = valueOf(useWhileShown(sources.sessionsBy(authorId))) ?? [];
   const session = valueOf(live);
+  const author = valueOf(useWhileShown(sources.profile(authorId)));
   const isThere = session && !session.deletedAt && !session.hidden && !hasBlocked(profile, authorId);
   return (
-    <Group modifiers={[navigationTitle(isThere ? session.name : ''), navigationBarTitleDisplayMode('inline')]}>
+    <Toolbar modifiers={[navigationTitle(isThere ? session.name : ''), navigationBarTitleDisplayMode('inline')]}>
       {isThere ? (
         <Detail session={session} history={history} />
       ) : live.status === 'failed' ? (
@@ -142,7 +145,8 @@ export function OthersWorkoutScreen({ sessionId, authorId }: { sessionId: string
       ) : (
         <ContentUnavailableView title={t('workoutSessionNotFound')} systemImage={Symbol.workout} />
       )}
-    </Group>
+      <Toolbar.Content>{isThere ? <ShareWorkoutItem session={session} author={author} history={history} /> : null}</Toolbar.Content>
+    </Toolbar>
   );
 }
 

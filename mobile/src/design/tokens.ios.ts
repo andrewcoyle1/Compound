@@ -98,7 +98,7 @@ export const Ink = {
 } as const;
 
 /** The sign-in buttons' shared size: a capsule, no wider than this on an iPad. */
-export const SignIn = { height: 56, maxWidth: 408, /** The app's icon above its name. */ mark: 88 } as const;
+export const SignIn = { height: 56, maxWidth: 408 } as const;
 /** Google's branding fixes these colors; they are not the app's. */
 export const GoogleButton = {
   fill: dynamic('#FFFFFF', '#131314'),

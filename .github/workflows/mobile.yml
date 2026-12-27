@@ -96,8 +96,10 @@ jobs:
         working-directory: mobile
     strategy:
       fail-fast: false
+      # GitHub often has one Mac to give, and cancels a job that waits fifteen minutes for another.
+      max-parallel: 1
       matrix:
-        appearance: [dark, light]
+        appearance: [light, dark]
         part: [1, 2]
         include:
           - appearance: light

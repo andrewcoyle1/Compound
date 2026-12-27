@@ -1,12 +1,13 @@
-import { Button, Host, ProgressView, RNHostView, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { Button, Host, ProgressView, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityAddTraits, accessibilityHidden, accessibilityLabel, background, buttonStyle, clipShape, controlSize, disabled, foregroundStyle, frame, multilineTextAlignment, padding, tint,
+  accessibilityAddTraits, accessibilityLabel, background, buttonStyle, controlSize, disabled, foregroundStyle, frame, multilineTextAlignment, padding, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
-import { Alert, Image } from 'react-native';
+import { Alert } from 'react-native';
 
 import { reportError } from '@/data/store';
-import { Colors, ControlSize, Ink, Radius, SignIn, Spacing, Type } from '@/design/tokens';
+import { AppMark } from '@/design/AppMark';
+import { Colors, ControlSize, Ink, SignIn, Spacing, Type } from '@/design/tokens';
 import { t } from '@/l10n';
 
 import type { SignInMethod } from './auth';
@@ -42,13 +43,8 @@ export function SignInScreen() {
           background(Colors.surface, { ignoresSafeAreaEdges: 'all' }),
         ]}>
         <Spacer />
-        <VStack modifiers={[frame({ width: SignIn.mark, height: SignIn.mark }), clipShape('roundedRectangle', Radius.xl), accessibilityHidden(true)]}>
-          <RNHostView>
-            <Image source={require('@assets/mark.png')} style={{ width: '100%', height: '100%' }} />
-          </RNHostView>
-        </VStack>
+        <AppMark />
         <Text modifiers={[Type.wordmark, padding({ top: Spacing.l, bottom: Spacing.s }), accessibilityLabel('Compound'), accessibilityAddTraits(['isHeader'])]}>COMPOUND</Text>
-        <Text modifiers={[Type.sectionTitle, multilineTextAlignment('center'), frame({ maxWidth: SignIn.maxWidth })]}>{t('signInTitle')}</Text>
         <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), multilineTextAlignment('center'), frame({ maxWidth: SignIn.maxWidth }), padding({ bottom: Spacing.l })]}>
           {t('signInSubtitle')}
         </Text>

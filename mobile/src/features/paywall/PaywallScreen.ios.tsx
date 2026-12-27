@@ -6,6 +6,7 @@ import {
 
 import type { Plan } from '@/data/purchases';
 import { CallToActionButton, IconLine, LoadingView, bareRow, QuietButton } from '@/design/components';
+import { AppMark } from '@/design/AppMark';
 import { Symbol } from '@/design/symbols';
 import { Colors, IconSize, Ink, Radius, Spacing, Type } from '@/design/tokens';
 import { FootButton } from '@/design/views';
@@ -55,6 +56,7 @@ export function PaywallScreen({ isOnboarding = false }: { isOnboarding?: boolean
           <List>
             <Section>
               <VStack spacing={Spacing.s} modifiers={[...bareRow, listRowSeparator('hidden'), padding({ all: Spacing.l }), frame({ maxWidth: Infinity }), multilineTextAlignment('center')]}>
+                <AppMark />
                 <Text modifiers={[Type.display]}>{t('paywallTitle')}</Text>
                 <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{t('paywallSubtitle')}</Text>
               </VStack>

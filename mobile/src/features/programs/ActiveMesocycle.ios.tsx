@@ -1,7 +1,7 @@
 import { Button, ContextMenu, DisclosureGroup, HStack, Image, Menu, Picker, Section, Spacer, SwipeActions, Text } from '@expo/ui/swift-ui';
 import {
   accessibilityElement, accessibilityHidden, accessibilityHint, accessibilityLabel, accessibilityValue, buttonStyle, contentShape, fixedSize, foregroundStyle, lineLimit,
-  monospacedDigit, shapes, tag,
+  minimumScaleFactor, monospacedDigit, shapes, tag,
 } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
@@ -36,7 +36,7 @@ export function ActiveMesocycle({ mesocycle, macrocycle, sessions, now, onEdit }
   const shown = microcycle(runFor(mesocycle, macrocycle, sessions), sessions, now, viewed);
   const header = (
     <HStack spacing={Spacing.s}>
-      <Text>{t('programActiveMesocycle')}</Text>
+      <Text modifiers={[lineLimit(1), minimumScaleFactor(0.75)]}>{t('programActiveMesocycle')}</Text>
       {shown.isDeload ? <MethodInfoButton method="training.deload" /> : null}
       <Spacer />
       <MicrocycleMenu
@@ -81,7 +81,7 @@ const MicrocycleMenu = ({ cycle, title, onChange }: { cycle: Microcycle; title: 
   <Menu
     label={
       <HStack spacing={Spacing.xxs} modifiers={[foregroundStyle(Ink.secondary)]}>
-        <Text modifiers={[Type.rowDetail, monospacedDigit(), lineLimit(1), fixedSize()]}>{title}</Text>
+        <Text modifiers={[Type.label, monospacedDigit(), lineLimit(1), fixedSize()]}>{title}</Text>
         <Image systemName={Symbol.choose} modifiers={[Type.label]} />
       </HStack>
     }

@@ -5,7 +5,8 @@ workouts, meals, weights and measurements. What each screen still lacks is in
 `docs/specs/react-native/parity.md`; the plan and the decisions are beside it. Without a Firebase
 config it runs on a made-up account, and what you log there is not saved to a server.
 
-It installs as **Compound RN** (`com.andrewcoyle.compound.rn.dev`), beside the other builds.
+It has the Flutter app's development id, `com.andrewcoyle.compound.dev`, so it installs **over** the Flutter
+development app and takes over what that kept on the phone. The App Store app has another id and is not touched.
 
 ## Run it on your iPhone
 
@@ -14,38 +15,40 @@ You need a Mac with Xcode 27.1 or later and Node 22. Expo SDK 58 does not compil
 ```bash
 cd mobile
 npm ci
+node ../scripts/mobile-config.mjs
 npx expo run:ios --device --configuration Release
 ```
 
-Choose your iPhone from the list. If signing fails, open `ios/CompoundRN.xcworkspace`, look at Signing &
-Capabilities for both `CompoundRN` and `WorkoutSessionActivity`, and run the command again. Leave out
+Choose your iPhone from the list. If signing fails, open `ios/Compound.xcworkspace`, look at Signing &
+Capabilities for both `Compound` and `WorkoutSessionActivity`, and run the command again. Leave out
 `--device --configuration Release` for a simulator with live reload.
 
-## Sign in to `compound-development`
+`mobile-config.mjs` copies the Flutter app's development config, which is gitignored in both apps: its
+`GoogleService-Info.plist`, and the RevenueCat, Strava and Mixpanel keys from `app/dart_defines.json`. Run it on the
+machine you build the Flutter app on. After it adds a Firebase config to a project already generated, run
+`npx expo prebuild --platform ios --clean`.
 
-Without a Firebase config the app starts signed in to a sample account and never starts Firebase.
-That is what CI builds. To use the development project:
+## What it connects to
 
-1. In the Firebase console, add an iOS app to **`compound-development`** with the bundle id
-   `com.andrewcoyle.compound.rn.dev`, and download its `GoogleService-Info.plist` to
-   `mobile/firebase/`. It is gitignored, because the repo is public: never commit it.
-2. Run `npx expo prebuild --platform ios --clean`, then build as above. Xcode adds the Sign in
-   with Apple capability to the app id when it signs.
-3. The first launch prints an App Check debug token in the device log. Register it for the new app
-   under App Check in the same project. Never register one in production.
+With the config it signs in to **`compound-development`** and refuses to start on any other project. Without it, as in
+CI, it starts signed in to a sample account and never starts Firebase.
 
-Subscriptions need RevenueCat's public key: copy `.env.example` to `.env.local` and put the Flutter app's
-`REVENUECAT_APPLE_API_KEY` there. It belongs to `com.andrewcoyle.compound.dev`, so the store sells nothing to
-this app's own bundle id until RevenueCat and App Store Connect know it. Without a key everyone counts as a
-subscriber.
+- **App Check:** installed over the Flutter development app, it keeps that app's debug token. On a phone or simulator
+  that never had it, the first launch prints a new token in the device log: register it under App Check in
+  `compound-development`, and never in production.
+- **Subscriptions:** without `REVENUECAT_APPLE_API_KEY` everyone counts as a subscriber.
+- **Strava:** without `STRAVA_CLIENT_ID` it isn't offered.
+- **Mixpanel:** without `MIXPANEL_TOKEN` events go to Firebase Analytics alone.
+- **Pushes:** they need an iPhone, not a simulator. Reminders need neither.
 
-Strava needs its client id, `STRAVA_CLIENT_ID`, in the same file; without it Strava isn't offered.
-Mixpanel needs `MIXPANEL_TOKEN` there; without it events go to Firebase Analytics alone.
+## Replacing the Flutter app
 
-Pushes need an iPhone, not a simulator, and `compound-development`'s APNs key in the Firebase console, which covers every
-app id of the team. Reminders need neither.
+The first launch takes over what the Flutter app left on the phone (`src/services/olderApp.ts`): the workout under way,
+a finished one the server doesn't have yet, a meal not logged yet, each exercise's units, the workouts waiting for
+Strava, and which cards were hidden. It drops the reminders the Flutter app had set, and sets its own. This happens once.
+What was left is not deleted, so going back to Flutter shows it as it was, without what was done here offline.
 
-The app refuses to start on any project but `compound-development`.
+Firebase keeps who is signed in and the changes not yet sent under the app's id, so those carry over too.
 
 ## Check a change
 

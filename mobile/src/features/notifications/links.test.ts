@@ -5,7 +5,7 @@ describe('parseLink', () => {
     ['compound://tab/nutrition', { to: 'tab', tab: 'nutrition' }],
     ['compound://tab?name=Social', { to: 'tab', tab: 'social' }],
     ['compound://tab?tab=analytics', { to: 'tab', tab: 'progress' }],
-    ['compound-rn://tab/dashboard', { to: 'tab', tab: 'today' }],
+    ['compound://tab/dashboard', { to: 'tab', tab: 'today' }],
     ['compound://workout', { to: 'workout' }],
     ['compound://log-weight', { to: 'logWeight' }],
     ['compound://log-meal/', { to: 'logMeal' }],

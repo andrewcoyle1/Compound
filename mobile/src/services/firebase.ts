@@ -23,6 +23,7 @@ import { revenueCatPurchases } from '@/data/revenueCat';
 import { firebaseAuth } from '@/features/auth/firebaseAuth';
 
 import type { Services } from '.';
+import { takeOverFromOlderApp } from './olderApp';
 
 /** RevenueCat's public key, from the gitignored `.env.local` (`.env.example`). */
 const revenueCatKey: string | undefined = Constants.expoConfig?.extra?.['revenueCatKey'];
@@ -43,6 +44,7 @@ export function firebaseServices(): Services {
     // Production needs App Attest and Play Integrity in place of the debug providers.
     throw new Error(`This build runs only on compound-development, not ${app.options.projectId}`);
   }
+  const isFirst = takeOverFromOlderApp();
   const provider = new ReactNativeFirebaseAppCheckProvider();
   provider.configure({ apple: { provider: 'debug' }, android: { provider: 'debug' } });
   initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
@@ -58,7 +60,7 @@ export function firebaseServices(): Services {
     purchases: revenueCatKey ? revenueCatPurchases(revenueCatKey, auth.currentUser()?.uid) : memoryPurchases(),
     health: appleHealth,
     strava: firebaseStrava(getFunctions(app, region), stravaClientId),
-    notifier: deviceNotifier(),
+    notifier: deviceNotifier({ startsAfresh: isFirst }),
     companion: deviceCompanion(),
     pushAddress: firebasePushAddress(getMessaging(app)),
   };

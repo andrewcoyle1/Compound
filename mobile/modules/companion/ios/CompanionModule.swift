@@ -39,6 +39,11 @@ public class CompanionModule: Module {
       WidgetStore.write(snapshot)
     }
 
+    // Before the first screen reads what is kept, so not async.
+    Function("leftBehind") { () -> [String: Any] in
+      LeftBehind.read()
+    }
+
     AsyncFunction("setQuickActions") { @MainActor (actions: [QuickAction]) async in
       UIApplication.shared.shortcutItems = actions.map { action in
         UIApplicationShortcutItem(
@@ -57,6 +62,29 @@ struct QuickAction: Record {
   @Field var type = ""
   @Field var title = ""
   @Field var symbol = ""
+}
+
+/// What the Flutter app, which had this bundle id before, kept on the device (src/services/olderApp.ts).
+private enum LeftBehind {
+  static func read() -> [String: Any] {
+    let kept = Bundle.main.bundleIdentifier.flatMap { UserDefaults.standard.persistentDomain(forName: $0) } ?? [:]
+    // Text, numbers and flags are all it kept. JSON takes no dates or data.
+    let preferences = kept.filter { $0.value is String || JSONSerialization.isValidJSONObject([$0.value]) }
+    let json = try? JSONSerialization.data(withJSONObject: preferences)
+    let support = URL.applicationSupportDirectory
+    let strava = support.appending(path: "strava")
+    let files = (try? FileManager.default.contentsOfDirectory(atPath: strava.path)) ?? []
+    var left: [String: Any] = [
+      "preferences": json.map { String(decoding: $0, as: UTF8.self) } ?? "{}",
+      "strava": Dictionary(uniqueKeysWithValues: files.compactMap { name in text(at: strava.appending(path: name)).map { (name, $0) } }),
+    ]
+    left["workout"] = text(at: support.appending(path: "active_workout_session.json"))
+    return left
+  }
+
+  private static func text(at url: URL) -> String? {
+    try? String(contentsOf: url, encoding: .utf8)
+  }
 }
 
 /// The snapshot the widgets read (`WidgetSnapshotStore` in targets/widgets/_shared).

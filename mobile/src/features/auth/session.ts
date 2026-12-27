@@ -46,7 +46,7 @@ export function followSession({ auth, store, appVersion, now, onChange, report =
 
     const create = async () => {
       try {
-        if (await store.existsOnServer(profilePath(user.uid))) return fail();
+        if (await store.readFromServer(profilePath(user.uid))) return fail();
         if (!isCurrent()) return;
         await store.merge(profilePath(user.uid), userModel.encode(newProfile(current(), now(), appVersion)));
       } catch (error) {

@@ -1,10 +1,10 @@
 import {
-  type Firestore, Timestamp, arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc, getDocFromServer, limit, onSnapshot, orderBy, query, setDoc, updateDoc, where,
+  type Firestore, Timestamp, arrayUnion, collection, collectionGroup, deleteDoc, deleteField, doc, getDocFromServer, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where,
 } from '@react-native-firebase/firestore';
 
 import type { Stored } from '@/models/codec';
 
-import { type DocumentStore, type Query, type ReportError, emptyListIfMissing, removed, reportError, writeLocally } from './store';
+import { type DocumentStore, type Query, type ReportError, emptyListIfMissing, removed, reportError, serverTime, writeLocally } from './store';
 
 function convert(value: unknown, change: (value: unknown) => unknown): unknown {
   const changed = change(value);
@@ -21,7 +21,7 @@ export const fromFirestore = (data: Stored) =>
 /** Dates go in as they are: Firestore stores one as a Timestamp. */
 export const toFirestore = (stored: Stored) =>
   Object.fromEntries(
-    Object.entries(stored).map(([key, value]) => [key, value === removed ? deleteField() : value === emptyListIfMissing ? arrayUnion() : value]),
+    Object.entries(stored).map(([key, value]) => [key, value === removed ? deleteField() : value === emptyListIfMissing ? arrayUnion() : value === serverTime ? serverTimestamp() : value]),
   );
 
 function toQuery(firestore: Firestore, { collection: name, isGroup, where: filters = [], newestFirstBy, limit: most }: Query) {
@@ -48,7 +48,10 @@ export function firestoreStore(firestore: Firestore, report: ReportError = repor
         next: (snapshot) => onChange(snapshot.docs.map((document) => ({ path: document.ref.path, data: fromFirestore(document.data() as Stored) }))),
         error: onError,
       }),
-    existsOnServer: async (path) => (await getDocFromServer(doc(firestore, path))).exists(),
+    async readFromServer(path) {
+      const data = (await getDocFromServer(doc(firestore, path))).data();
+      return data && fromFirestore(data as Stored);
+    },
     settled: (path) =>
       new Promise((resolve, reject) => {
         const stop = onSnapshot(doc(firestore, path), { includeMetadataChanges: true }, {

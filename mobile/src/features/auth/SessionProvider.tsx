@@ -1,11 +1,19 @@
 import Constants from 'expo-constants';
-import { type ReactNode, createContext, use, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 
+import { deleteProfile, serverPatience, within } from '@/features/account/account';
 import { type Services, createServices } from '@/services';
 
 import { type Session, followSession } from './session';
 
-type SessionContextValue = { session: Session; auth: Services['auth']; store: Services['store']; retry: () => void };
+type SessionContextValue = {
+  session: Session;
+  auth: Services['auth'];
+  store: Services['store'];
+  retry: () => void;
+  /** Deletes the account and all that is in it. False when the user backs out of signing in again. */
+  deleteAccount: () => Promise<boolean>;
+};
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -22,7 +30,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return following.stop;
   }, [auth, store]);
 
-  const value = useMemo(() => ({ session, auth, store, retry }), [session, auth, store, retry]);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const deleteAccount = useCallback(async () => {
+    const uid = auth.currentUser()?.uid;
+    if (!uid) return false;
+    setIsDeleting(true);
+    try {
+      return await auth.deleteAccount(() => within(serverPatience, deleteProfile(store, uid)));
+    } finally {
+      setIsDeleting(false);
+    }
+  }, [auth, store]);
+
+  const value = useMemo(
+    // The profile goes before the account does, which for once isn't a failure to read it.
+    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, retry, deleteAccount }),
+    [session, isDeleting, auth, store, retry, deleteAccount],
+  );
   return <SessionContext value={value}>{children}</SessionContext>;
 }
 

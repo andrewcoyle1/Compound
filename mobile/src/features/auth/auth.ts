@@ -15,10 +15,16 @@ export interface Auth {
   watch(onChange: (user: AuthUser | undefined) => void): () => void;
   /**
    * Signs in; an anonymous user's account is linked, so they keep what they logged. Resolves to
-   * false when the user backs out.
+   * false when the user backs out. `mayLeave` asks an anonymous user whose sign-in has an account
+   * already whether to open that one, which leaves what they logged behind.
    */
-  signIn(method: SignInMethod): Promise<boolean>;
+  signIn(method: SignInMethod, mayLeave?: () => Promise<boolean>): Promise<boolean>;
   signOut(): Promise<void>;
+  /**
+   * Deletes the account, once its owner has signed in again and `beforeDelete` is done. Resolves to
+   * false, with nothing deleted, when they back out. An anonymous user has nothing to sign in with.
+   */
+  deleteAccount(beforeDelete: () => Promise<void>): Promise<boolean>;
 }
 
 export const sampleUser: AuthUser = { uid: 'mock_user_123', isAnonymous: false, email: 'alice@example.com', displayName: 'Alice Cooper', providers: ['apple'] };
@@ -44,5 +50,10 @@ export function memoryAuth(user?: AuthUser): Auth {
       return true;
     },
     signOut: async () => change(undefined),
+    async deleteAccount(beforeDelete) {
+      await beforeDelete();
+      change(undefined);
+      return true;
+    },
   };
 }

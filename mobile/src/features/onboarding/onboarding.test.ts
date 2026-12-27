@@ -1,10 +1,11 @@
 import { applyChanges } from '@/data/changes';
 import { memoryStore } from '@/data/memoryStore';
+import { birthday } from '@/features/account/birthday';
 import { type User, user } from '@/models/user';
 import { onboardingDocuments } from '@/sample/documents';
 
 import {
-  answersSaved, birthday, breakdown, centimetersIn, feetAndInches, nameSaved, noticesAccepted, onboardingDone, onboardingStep, onboardingSteps, openingAnswers, programsFor, questionsBefore,
+  answersSaved, breakdown, nameSaved, noticesAccepted, onboardingDone, onboardingStep, onboardingSteps, openingAnswers, programsFor, questionsBefore,
 } from './onboarding';
 
 const now = new Date(2026, 11, 26, 9);
@@ -75,13 +76,4 @@ test('programsFor puts the one for how often they train first', () => {
   const { recommended, others } = programsFor('daily');
   expect(others).not.toContain(recommended);
   expect(others.length).toBeGreaterThan(1);
-});
-
-test('feet and inches never show 12 inches', () => {
-  expect(feetAndInches(182.8)).toEqual({ feet: 6, inches: 0 });
-  expect(centimetersIn({ feet: 5, inches: 9 })).toBe(175);
-  for (let inches = 36; inches < 108; inches++) {
-    const height = { feet: Math.floor(inches / 12), inches: inches % 12 };
-    expect(feetAndInches(centimetersIn(height))).toEqual(height);
-  }
 });

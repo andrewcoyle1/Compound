@@ -22,7 +22,7 @@ const scenarios = [
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
-  'profile', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
+  'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
@@ -122,6 +122,9 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
     case 'profile':
     case 'settings':
       return { screen: scenario };
+    case 'deleteAccount':
+    case 'saveAccount':
+      return { screen: 'settings', page: scenario };
     case 'gymProfiles':
       return { screen: 'gymProfiles' };
     case 'gym':
@@ -178,6 +181,8 @@ export function scenarioSheet(scenario: Scenario): Sheet | undefined {
   const goalStep = goalSteps[scenario];
   if (goalStep) return { sheet: 'weightGoal', isEditing: true, opensOn: goalStep };
   if (scenario === 'dietPlan' || scenario === 'dietPlanReview') return { sheet: 'dietPlan', opensOnPlan: scenario === 'dietPlanReview' };
+  if (scenario === 'editProfile' || scenario === 'username') return { sheet: 'editProfile', opensOn: scenario === 'username' ? 'username' : undefined };
+  if (scenario === 'weeklyGoal') return { sheet: 'weeklyGoal' };
   if (scenario === 'timelineActions') return { sheet: 'timelineActions', day: dayKeyOf(new Date()) };
   return scenario === 'logMeasurement' ? { sheet: 'logMeasurement', site: 'waistCircumference' } : undefined;
 }

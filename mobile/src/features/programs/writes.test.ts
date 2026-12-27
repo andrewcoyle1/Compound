@@ -109,7 +109,7 @@ it('repeats a macrocycle from its first mesocycle', () => {
 it('deletes a mesocycle', async () => {
   const store = memoryStore({ 'users/me/mesocycles/block': mesocycleModel.encode(block) });
   await applyChanges(store, deletingMesocycle(block, uid));
-  await expect(store.existsOnServer('users/me/mesocycles/block')).resolves.toBe(false);
+  await expect(store.readFromServer('users/me/mesocycles/block')).resolves.toBeUndefined();
 });
 
 it('copies a day under a name no workout has', () => {

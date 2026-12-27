@@ -53,5 +53,8 @@
   "checkInTrendDownBy": "down {amount}",
   "checkInTrendUpBy": "up {amount}",
   "planLoadFailed": "Your goal and logs couldn't be loaded.",
-  "checkInLoadFailed": "Your check-in couldn't be loaded."
+  "checkInLoadFailed": "Your check-in couldn't be loaded.",
+  "saveAccountExistsTitle": "You Already Have an Account",
+  "saveAccountExistsMessage": "This sign-in opens it instead. What you logged without an account stays behind and can't be recovered.",
+  "saveAccountExistsButton": "Switch Account"
 }

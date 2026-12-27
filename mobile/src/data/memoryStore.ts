@@ -1,6 +1,6 @@
 import type { Stored } from '@/models/codec';
 
-import { type DocumentStore, type Query, type StoredDocument, emptyListIfMissing, removed } from './store';
+import { type DocumentStore, type Query, type StoredDocument, emptyListIfMissing, removed, serverTime } from './store';
 
 /** Whether the document at `path` is in the query's collection and passes its filters. */
 function matches(path: string, data: Stored, { collection, isGroup, where = [] }: Query): boolean {
@@ -36,13 +36,13 @@ export function memoryStore(initial: Record<string, Stored> = {}): DocumentStore
     watch: (path, onChange) => watching((changed) => changed === path, () => onChange(documents.get(path))),
     watchAll: (query, onChange) =>
       watching((changed) => matches(changed, {}, { ...query, where: [] }), () => onChange(find(documents, query))),
-    existsOnServer: async (path) => documents.has(path),
+    readFromServer: async (path) => documents.get(path),
     settled: async (path) => documents.has(path),
     async merge(path, stored) {
       const current = documents.get(path);
       const merged = Object.entries({ ...current, ...stored })
         .filter(([, value]) => value !== removed)
-        .map(([key, value]) => [key, value === emptyListIfMissing ? (current?.[key] ?? []) : value]);
+        .map(([key, value]) => [key, value === emptyListIfMissing ? (current?.[key] ?? []) : value === serverTime ? new Date() : value]);
       documents.set(path, Object.fromEntries(merged));
       tell(path);
     },

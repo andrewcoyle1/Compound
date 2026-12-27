@@ -9,6 +9,7 @@ import { reportError } from '@/data/store';
 import { ListRow, ListRowButton, RowValue, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Ink, Type } from '@/design/tokens';
+import { DeleteAccountPage, SaveAccountPage } from '@/features/account/AccountPages';
 import { useSession } from '@/features/auth/SessionProvider';
 import { openWeightGoal } from '@/features/goal/openWeightGoal';
 import { objectiveName } from '@/features/progress/goal';
@@ -32,6 +33,10 @@ export function SettingsScreen({ page }: { page?: SettingsPageId }) {
   switch (page) {
     case undefined:
       return <Settings />;
+    case 'saveAccount':
+      return <SaveAccountPage />;
+    case 'deleteAccount':
+      return <DeleteAccountPage />;
     case 'units':
       return <UnitsPage />;
     case 'analytics':
@@ -149,6 +154,7 @@ const writeToSupport = () =>
 
 function Security() {
   const { session, auth } = useSession();
+  const { push } = useNavigation();
   const { profile } = useUserData();
   const [isSigningOut, setIsSigningOut] = useState(false);
   if (session.status !== 'ready') return null;
@@ -181,11 +187,11 @@ function Security() {
       />
       {/* Signing out of an unsaved account would lose it for good, so it is offered saving instead. */}
       {isAnonymous ? (
-        <Button label={t('settingsSaveAccount')} onPress={notBuilt} />
+        <Button label={t('settingsSaveAccount')} onPress={() => push(page('saveAccount'))} />
       ) : (
         <Button label={t('signOutButton')} onPress={signOut} modifiers={[disabled(isSigningOut)]} />
       )}
-      <Button label={t('settingsDeleteAccount')} role="destructive" onPress={notBuilt} />
+      <Button label={t('settingsDeleteAccount')} role="destructive" onPress={() => push(page('deleteAccount'))} />
     </Section>
   );
 }

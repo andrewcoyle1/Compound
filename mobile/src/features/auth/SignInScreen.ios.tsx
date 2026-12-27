@@ -1,24 +1,21 @@
-import { Button, HStack, Host, ProgressView, RNHostView, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { Button, Host, ProgressView, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityAddTraits, accessibilityElement, accessibilityLabel, background, buttonStyle, clipped, controlSize, disabled, foregroundStyle, frame, multilineTextAlignment, padding, shapes,
-  strokeBorder, tint,
+  accessibilityAddTraits, accessibilityLabel, background, buttonStyle, controlSize, disabled, foregroundStyle, frame, multilineTextAlignment, padding, tint,
 } from '@expo/ui/swift-ui/modifiers';
-import * as Apple from 'expo-apple-authentication';
 import { useState } from 'react';
-import { Alert, useColorScheme } from 'react-native';
+import { Alert } from 'react-native';
 
 import { reportError } from '@/data/store';
-import { BundledImage } from '@/design/components';
-import { Colors, ControlSize, GoogleButton, Ink, SignIn, Spacing, Type } from '@/design/tokens';
+import { Colors, ControlSize, Ink, SignIn, Spacing, Type } from '@/design/tokens';
 import { t } from '@/l10n';
 
 import type { SignInMethod } from './auth';
 import { useSession } from './SessionProvider';
+import { SignInButtons } from './SignInButtons';
 
 /** Apple, Google or no account (`AuthView.swift`). The two brands' buttons keep their makers' look. */
 export function SignInScreen() {
   const { auth } = useSession();
-  const isDark = useColorScheme() === 'dark';
   const [isSigningIn, setSigningIn] = useState(false);
 
   const signIn = async (method: SignInMethod) => {
@@ -52,38 +49,7 @@ export function SignInScreen() {
         </Text>
         <Spacer />
         {isSigningIn ? <ProgressView /> : null}
-        <HStack modifiers={[frame({ maxWidth: SignIn.maxWidth, minHeight: SignIn.height, maxHeight: SignIn.height })]}>
-          <RNHostView key={isDark ? 'dark' : 'light'}>
-            <Apple.AppleAuthenticationButton
-              buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
-              buttonStyle={isDark ? Apple.AppleAuthenticationButtonStyle.WHITE : Apple.AppleAuthenticationButtonStyle.BLACK}
-              cornerRadius={SignIn.height / 2}
-              style={{ flex: 1 }}
-              onPress={() => void signIn('apple')}
-            />
-          </RNHostView>
-        </HStack>
-        <Button onPress={() => void signIn('google')} modifiers={[buttonStyle('plain'), disabled(isSigningIn), accessibilityElement('ignore'), accessibilityLabel(t('signInWithGoogleButton')), accessibilityAddTraits(['isButton'])]}>
-          <HStack
-            spacing={Spacing.xs}
-            modifiers={[
-              padding({ horizontal: Spacing.l }),
-              frame({ maxWidth: SignIn.maxWidth, minHeight: SignIn.height }),
-              background(GoogleButton.fill, shapes.capsule()),
-              strokeBorder({ color: GoogleButton.border, style: { lineWidth: 1 }, shape: 'capsule' }),
-            ]}>
-            <BundledImage
-              source={isDark ? require('@assets/google/dark.png') : require('@assets/google/light.png')}
-              modifiers={[
-                frame({ width: GoogleButton.art, height: GoogleButton.art }),
-                frame({ width: GoogleButton.mark, height: GoogleButton.mark }),
-                clipped(),
-                frame({ width: GoogleButton.box, height: GoogleButton.box }),
-              ]}
-            />
-            <Text modifiers={[Type.button, foregroundStyle(GoogleButton.ink)]}>{t('signInWithGoogleButton')}</Text>
-          </HStack>
-        </Button>
+        <SignInButtons isDisabled={isSigningIn} onSignIn={(method) => void signIn(method)} />
         <Button label={t('signInAnonymouslyButton')} onPress={() => void signIn('anonymous')} modifiers={[buttonStyle('borderless'), controlSize('large'), disabled(isSigningIn), frame({ minHeight: ControlSize.row })]} />
       </VStack>
     </Host>

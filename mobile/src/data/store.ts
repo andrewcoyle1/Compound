@@ -6,6 +6,9 @@ export const removed = Symbol('removed');
 /** In an update, makes an empty list where there is none and leaves one that is there alone. */
 export const emptyListIfMissing = Symbol('emptyListIfMissing');
 
+/** In an update, the time the server saves it. */
+export const serverTime = Symbol('serverTime');
+
 export type Stop = () => void;
 export type ReportError = (context: string, error: unknown) => void;
 
@@ -30,8 +33,8 @@ export interface DocumentStore {
   watch(path: string, onChange: (stored: Stored | undefined) => void, onError: (error: unknown) => void): Stop;
   /** Calls `onChange` with every matching document now and after each change. */
   watchAll(query: Query, onChange: (documents: StoredDocument[]) => void, onError: (error: unknown) => void): Stop;
-  /** Asks the server, never the cache. */
-  existsOnServer(path: string): Promise<boolean>;
+  /** Asks the server, never the cache. Undefined when the document isn't there. */
+  readFromServer(path: string): Promise<Stored | undefined>;
   /** Once nothing is waiting to be sent for it, whether the server has the document. A write it refused is gone by then. */
   settled(path: string): Promise<boolean>;
   /** Merges into the document, so a field this app doesn't know survives. Done once saved on the device. */

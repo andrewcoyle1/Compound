@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 124 done, 38 partial, 32 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 126 done, 40 partial, 28 to do, 4 dropped.
 
 ## Repairs
 
@@ -139,6 +139,13 @@ Flutter app keeps its behavior.
 | Gym profile | A machine or range left half edited was put right only on leaving | What is saved can always be used, whatever is half typed (`repairedStack`) |
 | Gym profile | An Add form opened already showing an error | It says what is wrong once something is typed |
 | Gym profile | A range could be added without a name | It needs one |
+| Edit profile | Closing it lost the changes without a word | It asks first |
+| Edit profile | An answer set back to Not Specified was kept as it was | It is cleared |
+| Edit profile | Saving rewrote every answer, undoing one just changed on another device | Only what was changed is written (`profileSaved`) |
+| Edit profile | Height was typed as a number of inches | Feet and inches on wheels, as in onboarding |
+| Username | With the connection lost while saving, it waited for ever | It gives up after 15 seconds and says so |
+| Save account | A sign-in that already had an account opened that one, and what was logged without an account was lost without a word | It asks first |
+| Delete account | An account with no sign-in was deleted at one tap | It asks first |
 | Onboarding | The bar at the top stood still through the eight questions about you | It moves with every question (`questionsBefore`) |
 | Onboarding | The questions opened blank for an account that had already answered some | They open on what the profile holds (`openingAnswers`) |
 | Onboarding | Someone signed in to the wrong account had to finish setting it up before leaving | The first question has Sign Out |
@@ -202,7 +209,7 @@ Flutter app keeps its behavior.
 | Analytics | ProgressCarousel | done | `features/progress/ProgressCarousel.ios.tsx` |
 | Analytics | WeighInConsistency | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | WorkoutConsistency | done | `features/progress/MetricScreen.ios.tsx` |
-| Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: the screens its other rows open, inviting, rating, and saving or deleting an account |
+| Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: the screens its other rows open, inviting and rating |
 | Profile | About | partial | `features/settings/InformationPages.ios.tsx`; its licenses are not listed yet |
 | Profile | Licences | todo |  |
 | Profile | Legal | done | `features/settings/InformationPages.ios.tsx` |
@@ -279,9 +286,9 @@ Flutter app keeps its behavior.
 | Nutrition | RecipeStart | todo |  |
 | Analytics | ProgressPhotos | todo |  |
 | Profile | AppIcon | todo |  |
-| Profile | EditProfile | todo |  |
-| Profile | DeleteAccount | todo |  |
-| Profile | EditUsername | todo |  |
+| Profile | EditProfile | partial | `features/account/EditProfileSheet.ios.tsx`. Not yet: choosing a photo |
+| Profile | DeleteAccount | partial | `features/account/AccountPages.ios.tsx`. Not tried against a real project |
+| Profile | EditUsername | done | `features/account/UsernameScreen.ios.tsx`, with its rules in `username.ts` |
 | Profile | CustomiseAnalytics | done | `features/settings/GeneralPages.ios.tsx` |
 | Profile | Integrations | todo |  |
 | Profile | Siri | todo |  |
@@ -344,7 +351,7 @@ Flutter app keeps its behavior.
 | Onboarding | OnboardingCompleted | dropped | As in Flutter |
 | Paywalls | Paywall | todo |  |
 | Social | Social | todo |  |
-| Social | WeeklyGoal | todo |  |
+| Social | WeeklyGoal | done | `features/account/WeeklyGoalSheet.ios.tsx` |
 | Social | SocialProfile | partial | `features/social/ProfileScreen.ios.tsx`: the user's own. Not yet: other people's, the lists of followers, sharing, editing and the weekly goal |
 | Social | FollowersList | todo |  |
 | Social | WorkoutSessionRow | partial | `features/history/WorkoutSummary.ios.tsx`. Not yet: the author, likes, comments and the menu |

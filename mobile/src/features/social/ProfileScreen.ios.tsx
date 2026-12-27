@@ -101,6 +101,7 @@ function Profile() {
 }
 
 function Header({ finished, now }: { finished: number; now: Date }) {
+  const { present } = useNavigation();
   const { uid, profile } = useUserData();
   const sessions = valueOf(useLive(sources.sessions(uid)));
   const followers = valueOf(useLive(sources.followers(profile)));
@@ -120,7 +121,7 @@ function Header({ finished, now }: { finished: number; now: Date }) {
             <IconLine title={t('highlightStreak', { weeks: streak })} systemImage={Symbol.streak} modifiers={[Type.labelStrong, foregroundStyle(Colors.metric.workouts)]} />
           ) : null}
           {mesocycle ? <Text modifiers={detail}>{t('profileFollowingMesocycle', { name: mesocycle.name })}</Text> : null}
-          <Button onPress={notBuilt} modifiers={[Type.labelStrong, buttonStyle('borderless'), accessibilityHint(t('socialChangeGoalHint'))]}>
+          <Button onPress={() => present({ sheet: 'weeklyGoal' })} modifiers={[Type.labelStrong, buttonStyle('borderless'), accessibilityHint(t('socialChangeGoalHint'))]}>
             <IconLine
               title={profile.weeklySessionGoal === undefined ? t('socialSetWeeklyGoal') : t('socialGoalText', { count: weeklySessionGoal(profile.weeklySessionGoal) })}
               systemImage={Symbol.goal}
@@ -135,8 +136,8 @@ function Header({ finished, now }: { finished: number; now: Date }) {
         <Spacer />
       </HStack>
       <HStack spacing={Spacing.s}>
-        {(['profileEditProfile', 'profileShareProfile'] as const).map((title) => (
-          <Button key={title} onPress={notBuilt} modifiers={[buttonStyle('bordered')]}>
+        {([['profileEditProfile', () => present({ sheet: 'editProfile' })], ['profileShareProfile', notBuilt]] as const).map(([title, open]) => (
+          <Button key={title} onPress={open} modifiers={[buttonStyle('bordered')]}>
             <Text modifiers={[Type.rowDetailStrong, frame({ maxWidth: Infinity })]}>{t(title)}</Text>
           </Button>
         ))}

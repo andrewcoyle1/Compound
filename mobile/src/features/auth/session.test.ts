@@ -55,13 +55,13 @@ it('never writes over a profile it cannot read', async () => {
 
 it('fails when the server cannot be asked, and tries again when told to', async () => {
   const store = memoryStore();
-  const online = store.existsOnServer;
-  store.existsOnServer = () => Promise.reject(new Error('unavailable'));
+  const online = store.readFromServer;
+  store.readFromServer = () => Promise.reject(new Error('unavailable'));
   const { last, retry, report } = follow(memoryAuth(sampleUser), store);
   await flush();
   expect(last()?.status).toBe('failed');
   expect(report).toHaveBeenCalledTimes(1);
-  store.existsOnServer = online;
+  store.readFromServer = online;
   retry();
   await flush();
   expect(last()?.status).toBe('ready');
@@ -81,11 +81,11 @@ it('keeps the profile when an anonymous account is linked', async () => {
 it('makes no profile for someone who signed out before the server answered', async () => {
   const auth = memoryAuth(sampleUser);
   const store = memoryStore();
-  let answer = (_: boolean) => {};
-  store.existsOnServer = () => new Promise((resolve) => { answer = resolve; });
+  let answer = (_: undefined) => {};
+  store.readFromServer = () => new Promise((resolve) => { answer = resolve; });
   const { last } = follow(auth, store);
   await auth.signOut();
-  answer(false);
+  answer(undefined);
   await flush();
   expect(last()).toEqual({ status: 'signedOut' });
   expect(store.documents.size).toBe(0);

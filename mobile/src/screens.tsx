@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { EditProfileSheet } from '@/features/account/EditProfileSheet';
+import { WeeklyGoalSheet } from '@/features/account/WeeklyGoalSheet';
 import { LogMeasurementSheet, LogWeightSheet } from '@/features/body/LogBodySheet';
 import { CheckInSheet } from '@/features/checkIn/CheckInSheet';
 import { WeightGoalSheet } from '@/features/goal/WeightGoalSheet';
@@ -105,6 +107,10 @@ function renderSheet(sheet: Sheet, onClose: () => void): ReactNode {
       return <WeightGoalSheet isEditing={sheet.isEditing} opensOn={sheet.opensOn} onClose={onClose} />;
     case 'dietPlan':
       return <DietPlanSheet opensOnPlan={sheet.opensOnPlan} onClose={onClose} />;
+    case 'editProfile':
+      return <EditProfileSheet opensOn={sheet.opensOn} onClose={onClose} />;
+    case 'weeklyGoal':
+      return <WeeklyGoalSheet onClose={onClose} />;
   }
 }
 

@@ -2,11 +2,13 @@
 import { ACTIVITY_PAL, estimateTDEE, restingKcal } from '@maths';
 
 import type { Change } from '@/data/changes';
+import { birthday } from '@/features/account/birthday';
+import { profileChange } from '@/features/account/profileChange';
 import { prebuiltMesocycles } from '@/features/library/prebuilt';
 import { workoutsIn } from '@/features/nutrition/dietPlan';
 import { ageOn } from '@/features/progress/expenditure';
 import type { Mesocycle } from '@/models/training';
-import { type User, user } from '@/models/user';
+import type { User } from '@/models/user';
 
 export const onboardingSteps = ['account', 'disclaimer', 'goal', 'gym', 'program', 'diet'] as const;
 export type OnboardingStep = (typeof onboardingSteps)[number];
@@ -59,28 +61,20 @@ export function openingAnswers(profile: User, { isMetric, now }: { isMetric: boo
   };
 }
 
-/** The day at noon, so that a flight doesn't move it to the one beside it. */
-export const birthday = (day: Date): Date => new Date(day.getFullYear(), day.getMonth(), day.getDate(), 12);
-
-const merging = (uid: string, fields: Partial<User>): Change => ({
-  path: `users/${uid}`,
-  stored: Object.fromEntries(Object.entries(fields).map(([field, value]) => [user.keys[field as keyof User], value])),
-});
-
-export const nameSaved = (uid: string, first: string, last: string): Change => merging(uid, { submittedFirstName: first.trim(), submittedLastName: last.trim() });
+export const nameSaved = (uid: string, first: string, last: string): Change => profileChange(uid, { submittedFirstName: first.trim(), submittedLastName: last.trim() });
 
 /** Everything about their body, once there is all of it. */
-export const answersSaved = (uid: string, answers: Answers): Change | undefined => (answered(answers) ? merging(uid, answers) : undefined);
+export const answersSaved = (uid: string, answers: Answers): Change | undefined => (answered(answers) ? profileChange(uid, answers) : undefined);
 
 export const noticesAccepted = (uid: string, now: Date): Change =>
-  merging(uid, {
+  profileChange(uid, {
     acceptedHealthDisclaimerVersion: disclaimerVersion,
     acceptedHealthDisclaimerDate: now,
     acceptedHealthPrivacyPolicyVersion: privacyVersion,
     acceptedHealthPrivacyPolicyDate: now,
   });
 
-export const onboardingDone = (uid: string): Change => merging(uid, { didCompleteOnboarding: true });
+export const onboardingDone = (uid: string): Change => profileChange(uid, { didCompleteOnboarding: true });
 
 /** The first estimate and its parts, whole and adding up. Digestion is a tenth of it. */
 export function breakdown(answers: Answers, now: Date) {
@@ -107,11 +101,3 @@ export function programsFor(frequency: User['submittedExerciseFrequency'], progr
   const others = programs.filter((program) => program !== recommended).sort((a, b) => workoutsIn(a) - workoutsIn(b) || a.name.localeCompare(b.name));
   return { recommended, others };
 }
-
-/** Feet and inches from one rounded total, so 5 ft 12 in can't be shown. */
-export function feetAndInches(centimeters: number): { feet: number; inches: number } {
-  const total = Math.round(centimeters / 2.54);
-  return { feet: Math.floor(total / 12), inches: total % 12 };
-}
-
-export const centimetersIn = ({ feet, inches }: { feet: number; inches: number }): number => Math.round((feet * 12 + inches) * 2.54);

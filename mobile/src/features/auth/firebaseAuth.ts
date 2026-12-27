@@ -1,6 +1,6 @@
 import {
-  AppleAuthProvider, type Auth as FirebaseAuth, type AuthCredential, GoogleAuthProvider, type User, linkWithCredential, onIdTokenChanged, signInAnonymously,
-  signInWithCredential, signOut, updateProfile,
+  AppleAuthProvider, type Auth as FirebaseAuth, type AuthCredential, GoogleAuthProvider, type User, deleteUser, linkWithCredential, onIdTokenChanged,
+  reauthenticateWithCredential, signInAnonymously, signInWithCredential, signOut, updateProfile,
 } from '@react-native-firebase/auth';
 import { GoogleSignin, isSuccessResponse } from '@react-native-google-signin/google-signin';
 import * as Apple from 'expo-apple-authentication';
@@ -53,7 +53,7 @@ export function firebaseAuth(auth: FirebaseAuth): Auth {
   return {
     currentUser: () => (auth.currentUser ? toAuthUser(auth.currentUser) : undefined),
     watch: (onChange) => onIdTokenChanged(auth, (user) => onChange(user ? toAuthUser(user) : undefined)),
-    async signIn(method) {
+    async signIn(method, mayLeave) {
       if (method === 'anonymous') {
         await signInAnonymously(auth);
         return true;
@@ -67,6 +67,7 @@ export function firebaseAuth(auth: FirebaseAuth): Auth {
           signedIn = await linkWithCredential(auth.currentUser, found.credential);
         } catch (error) {
           if (code(error) !== 'auth/credential-already-in-use') throw error;
+          if (mayLeave && !(await mayLeave())) return false;
           // That account exists already, so sign in to it. Apple's token works only once: ask again.
           if (method === 'apple') found = await request();
           if (!found) return false;
@@ -79,6 +80,21 @@ export function firebaseAuth(auth: FirebaseAuth): Auth {
     async signOut() {
       await signOut(auth);
       await GoogleSignin.signOut();
+    },
+    async deleteAccount(beforeDelete) {
+      const user = auth.currentUser;
+      if (!user) throw new Error('No one is signed in');
+      const { providers } = toAuthUser(user);
+      if (providers.length > 0) {
+        const found = await (providers.includes('apple') ? requestApple : requestGoogle)();
+        if (!found) return false;
+        // Firebase asks for a recent sign-in, and refuses one to another account.
+        await reauthenticateWithCredential(user, found.credential);
+      }
+      await beforeDelete();
+      await deleteUser(user);
+      await GoogleSignin.signOut();
+      return true;
     },
   };
 }

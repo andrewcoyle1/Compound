@@ -48,4 +48,6 @@ export type Sheet =
   | { sheet: 'checkIn'; week: number }
   /** `isEditing` changes the running goal; without it a new one starts. */
   | { sheet: 'weightGoal'; isEditing?: boolean; opensOn?: 'target' | 'rate' | 'summary' }
-  | { sheet: 'dietPlan'; opensOnPlan?: boolean };
+  | { sheet: 'dietPlan'; opensOnPlan?: boolean }
+  | { sheet: 'editProfile'; opensOn?: 'username' }
+  | { sheet: 'weeklyGoal' };

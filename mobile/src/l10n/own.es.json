@@ -53,5 +53,8 @@
   "checkInTrendDownBy": "baja {amount}",
   "checkInTrendUpBy": "sube {amount}",
   "planLoadFailed": "No se pudieron cargar tu objetivo y tus registros.",
-  "checkInLoadFailed": "No se pudo cargar tu revisión."
+  "checkInLoadFailed": "No se pudo cargar tu revisión.",
+  "saveAccountExistsTitle": "Ya tienes una cuenta",
+  "saveAccountExistsMessage": "Este inicio de sesión abrirá esa cuenta. Lo que registraste sin cuenta se quedará atrás y no se podrá recuperar.",
+  "saveAccountExistsButton": "Cambiar de cuenta"
 }

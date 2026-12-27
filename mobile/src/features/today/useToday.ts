@@ -11,12 +11,11 @@ import { reportError, emptyListIfMissing } from '@/data/store';
 import { dayKeyOf, firstWeekday } from '@/day';
 import { todaysWorkout } from '@/features/programs/todaysWorkout';
 import { t } from '@/l10n';
-import { checkInRecord } from '@/models/nutrition';
 import { analyticsSettings } from '@/models/user';
 import { useNow } from '@/useNow';
 
 import { buildChecklist, socialPulse } from './checklist';
-import { type Logs, dayOf, dueCheckIn, hasWeekToReview, proteinGap, remainingStarterSteps, streakOf, trainedToday } from './day';
+import { type Logs, dayOf, dueCheckIn, hasWeekToReview, isOnBreak, proteinGap, remainingStarterSteps, streakOf, trainedToday } from './day';
 
 /** Kept on this device under the Flutter app's names. */
 const keys = {
@@ -99,6 +98,7 @@ export function useToday() {
       // A failed read must not offer a check-in that may be done already.
       checkInWeek:
         record.status === 'ready' ? dueCheckIn({ settings: valueOf(strategy), record: record.value, pause: valueOf(pause), dietPlan: logs.dietPlan }, now) : undefined,
+      isOnBreak: isOnBreak(valueOf(pause), now),
       hasReview: hasWeekToReview(logs, now, weekday),
       starter: remainingStarterSteps(logs, now),
       thisWeek: weekStartOf(today, weekday),
@@ -117,7 +117,7 @@ export function useToday() {
   }, [isComplete, completedDay, today, setCompletedDay]);
 
   /** Shown at once: the store tells its listeners before the server knows. */
-  const save = async (path: string, fields: Record<string, unknown>, failure: 'todayStepGoalFailed' | 'checkInSkipFailed') => {
+  const save = async (path: string, fields: Record<string, unknown>, failure: 'todayStepGoalFailed') => {
     try {
       await store.merge(path, fields);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -144,10 +144,6 @@ export function useToday() {
         { [stored.id]: 'analytics_settings', [stored.authorId]: uid, [stored.dailyStepGoal]: choice, [stored.hiddenSectionIds]: emptyListIfMissing },
         'todayStepGoalFailed',
       );
-    },
-    skipCheckIn: () => {
-      if (!shown?.checkInWeek) return;
-      void save(paths.checkInRecord(uid), checkInRecord.encode({ id: 'check_in_record', authorId: uid, lastSkippedWeekStart: shown.checkInWeek }), 'checkInSkipFailed');
     },
   };
 }

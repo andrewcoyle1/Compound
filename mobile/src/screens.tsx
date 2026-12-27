@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { LogMeasurementSheet, LogWeightSheet } from '@/features/body/LogBodySheet';
+import { CheckInSheet } from '@/features/checkIn/CheckInSheet';
 import { GymEquipmentScreen } from '@/features/gyms/GymEquipmentScreen';
 import { GymProfilesScreen } from '@/features/gyms/GymProfilesScreen';
 import { GymScreen } from '@/features/gyms/GymScreen';
@@ -96,6 +97,8 @@ function renderSheet(sheet: Sheet, onClose: () => void): ReactNode {
       return <LogMeasurementSheet site={sheet.site} onClose={onClose} />;
     case 'timelineActions':
       return <TimelineActionsSheet day={sheet.day} onClose={onClose} />;
+    case 'checkIn':
+      return <CheckInSheet week={new Date(sheet.week)} onClose={onClose} />;
   }
 }
 

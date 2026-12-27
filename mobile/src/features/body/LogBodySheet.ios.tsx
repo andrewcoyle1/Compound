@@ -21,6 +21,11 @@ import { type Span, type Unit, type Write, latestOf, measurementWrite, metricOf,
 
 const tenths = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
+export const weightUnits = [
+  { unit: 'kilograms', label: t('logWeightMetric') },
+  { unit: 'pounds', label: t('logWeightImperial') },
+] as const;
+
 /** Logs a weigh-in, in the user's unit. */
 export function LogWeightSheet({ onClose }: { onClose: () => void }) {
   const { profile } = useUserData();
@@ -30,10 +35,7 @@ export function LogWeightSheet({ onClose }: { onClose: () => void }) {
       label={t('logWeightWeight')}
       latest={(entries) => latestOf(entries, 'weightKg') ?? profile.submittedWeightKilograms}
       span={weightSpan}
-      options={[
-        { unit: 'kilograms', label: t('logWeightMetric') },
-        { unit: 'pounds', label: t('logWeightImperial') },
-      ]}
+      options={weightUnits}
       opensIn={profile.submittedWeightUnitPreference ?? 'kilograms'}
       failure={t('logWeightSaveFailure')}
       writes={weighInWrites}
@@ -95,8 +97,6 @@ function LogForm<U extends keyof typeof units>({ title, label, span, options, op
   const [unitName, setUnitName] = useState<U>(opensIn);
   /** In kilograms or centimeters, so looking at it in the other unit doesn't round it. */
   const [metric, setMetric] = useState(opensAt);
-  const unit: Unit = units[unitName];
-  const wheels = wheelsAt(metric, span, unit);
 
   const save = async () => {
     try {
@@ -124,40 +124,7 @@ function LogForm<U extends keyof typeof units>({ title, label, span, options, op
               modifiers={[datePickerStyle('compact'), ...bareRow]}
             />
           </Section>
-          <Section>
-            <Picker label={t('logWeightUnits')} selection={unitName} onSelectionChange={setUnitName} modifiers={[pickerStyle('segmented'), ...bareRow]}>
-              {options.map((option) => (
-                <Text key={option.unit} modifiers={[tag(option.unit)]}>
-                  {option.label}
-                </Text>
-              ))}
-            </Picker>
-          </Section>
-          <Section title={label}>
-            {/* By unit, so the wheels are built again rather than turned from one unit's figure to the other's. */}
-            <HStack key={unitName} spacing={0} modifiers={[frame({ height: ControlSize.wheel }), ...bareRow]}>
-              <Picker
-                label={label}
-                selection={wheels.whole}
-                onSelectionChange={(whole: number) => setMetric(metricOf({ ...wheels, whole }, unit))}
-                modifiers={[pickerStyle('wheel')]}>
-                {wholes(span, unit).map((whole) => (
-                  <Text key={whole} modifiers={[tag(whole)]}>{`${whole} ${unit.symbol}`}</Text>
-                ))}
-              </Picker>
-              <Picker
-                label={t('logWeightTenths')}
-                selection={wheels.tenths}
-                onSelectionChange={(tenth: number) => setMetric(metricOf({ ...wheels, tenths: tenth }, unit))}
-                modifiers={[pickerStyle('wheel')]}>
-                {tenths.map((tenth) => (
-                  <Text key={tenth} modifiers={[tag(tenth)]}>
-                    {t('logWeightTenthsValue', { value: tenth })}
-                  </Text>
-                ))}
-              </Picker>
-            </HStack>
-          </Section>
+          <FigureWheels label={label} span={span} options={options} unitName={unitName} metric={metric} onUnitChange={setUnitName} onMetricChange={setMetric} />
         </List>
         <Toolbar.Content>
           <ToolbarItem placement="cancellationAction">
@@ -169,5 +136,57 @@ function LogForm<U extends keyof typeof units>({ title, label, span, options, op
         </Toolbar.Content>
       </Toolbar>
     </NavigationStack>
+  );
+}
+
+type FigureWheelsProps<U extends keyof typeof units> = Pick<LogSheetProps<U>, 'label' | 'span' | 'options'> & {
+  unitName: U;
+  /** In kilograms or centimeters. */
+  metric: number;
+  onUnitChange: (unit: U) => void;
+  onMetricChange: (metric: number) => void;
+};
+
+/** A list's sections for one figure: its unit, and a wheel each for whole units and tenths. */
+export function FigureWheels<U extends keyof typeof units>({ label, span, options, unitName, metric, onUnitChange, onMetricChange }: FigureWheelsProps<U>) {
+  const unit: Unit = units[unitName];
+  const wheels = wheelsAt(metric, span, unit);
+  return (
+    <>
+      <Section>
+        <Picker label={t('logWeightUnits')} selection={unitName} onSelectionChange={onUnitChange} modifiers={[pickerStyle('segmented'), ...bareRow]}>
+          {options.map((option) => (
+            <Text key={option.unit} modifiers={[tag(option.unit)]}>
+              {option.label}
+            </Text>
+          ))}
+        </Picker>
+      </Section>
+      <Section title={label}>
+        {/* By unit, so the wheels are built again rather than turned from one unit's figure to the other's. */}
+        <HStack key={unitName} spacing={0} modifiers={[frame({ height: ControlSize.wheel }), ...bareRow]}>
+          <Picker
+            label={label}
+            selection={wheels.whole}
+            onSelectionChange={(whole: number) => onMetricChange(metricOf({ ...wheels, whole }, unit))}
+            modifiers={[pickerStyle('wheel')]}>
+            {wholes(span, unit).map((whole) => (
+              <Text key={whole} modifiers={[tag(whole)]}>{`${whole} ${unit.symbol}`}</Text>
+            ))}
+          </Picker>
+          <Picker
+            label={t('logWeightTenths')}
+            selection={wheels.tenths}
+            onSelectionChange={(tenth: number) => onMetricChange(metricOf({ ...wheels, tenths: tenth }, unit))}
+            modifiers={[pickerStyle('wheel')]}>
+            {tenths.map((tenth) => (
+              <Text key={tenth} modifiers={[tag(tenth)]}>
+                {t('logWeightTenthsValue', { value: tenth })}
+              </Text>
+            ))}
+          </Picker>
+        </HStack>
+      </Section>
+    </>
   );
 }

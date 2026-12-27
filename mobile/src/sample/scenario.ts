@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { Settings } from 'react-native';
 
-import { weekStartOf } from '@maths';
+import { checkInWeekStart, weekStartOf } from '@maths';
 
-import { addDays, dayKeyOf, firstWeekday } from '@/day';
+import { addDays, dayKeyOf, firstWeekday, startOfDay } from '@/day';
 import { sampleUser } from '@/features/auth/auth';
 import { emptyMeal } from '@/features/nutrition/logMeal';
 import { activeWorkout } from '@/features/workout/activeWorkout';
@@ -16,7 +16,7 @@ import { meals } from './documents';
 import { sampleWorkout } from './workout';
 
 const scenarios = [
-  'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
+  'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
@@ -155,6 +155,7 @@ function scenarioPlate(scenario: Scenario): MealLog | undefined {
 /** The sheet a scenario opens over Today. */
 export function scenarioSheet(scenario: Scenario): Sheet | undefined {
   if (scenario === 'logWeight') return { sheet: 'logWeight' };
+  if (scenario === 'checkInSheet') return { sheet: 'checkIn', week: startOfDay(checkInWeekStart(dayKeyOf(new Date()))).getTime() };
   if (scenario === 'timelineActions') return { sheet: 'timelineActions', day: dayKeyOf(new Date()) };
   return scenario === 'logMeasurement' ? { sheet: 'logMeasurement', site: 'waistCircumference' } : undefined;
 }

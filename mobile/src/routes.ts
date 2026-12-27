@@ -40,5 +40,5 @@ export type Route =
   | { screen: 'workoutHistory' }
   | { screen: 'workoutDetail'; sessionId: string; editing?: 'workout' | 'start' | 'duration' };
 
-/** A half-height sheet any screen can open over its tab. */
-export type Sheet = { sheet: 'logWeight' } | { sheet: 'logMeasurement'; site: Site } | { sheet: 'timelineActions'; day: string };
+/** A sheet any screen can open over its tab. `week` is when the week checked in on began. */
+export type Sheet = { sheet: 'logWeight' } | { sheet: 'logMeasurement'; site: Site } | { sheet: 'timelineActions'; day: string } | { sheet: 'checkIn'; week: number };

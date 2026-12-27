@@ -9,6 +9,7 @@ import { Chip, Glyph, ListRowButton, LoadingView, type SymbolName } from '@/desi
 import { LoadFailure } from '@/data/LoadFailure';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
+import { CheckInCard, LoggingBreakCard } from '@/features/checkIn/Cards';
 import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
 import { addDays } from '@/day';
 import { programDay, useStartWorkout } from '@/features/workout/useStartWorkout';
@@ -79,7 +80,8 @@ function TodayContent() {
     <List modifiers={[scrollIndicators('hidden')]}>
       {today.showsStarter ? <StarterCard remaining={today.starter ?? []} onDismiss={today.dismissStarter} /> : null}
       <DayChecklist items={items} stepGoal={today.stepGoal} onPress={open} onStepGoalChosen={today.setStepGoal} />
-      {today.checkInWeek ? <CheckInCard onSkip={today.skipCheckIn} /> : null}
+      {today.checkInWeek ? <CheckInCard week={today.checkInWeek} /> : null}
+      {today.isOnBreak ? <LoggingBreakCard /> : null}
       <TodaysWorkoutCard workout={workout} sessions={today.sessions ?? []} />
       {today.proteinGap ? <ProteinGapCard gap={today.proteinGap} /> : null}
       {today.showsReview ? (
@@ -224,23 +226,6 @@ function StepGoalPicker({ goal, onChosen }: { goal: number; onChosen: (goal: num
           </Text>
         ))}
     </Picker>
-  );
-}
-
-function CheckInCard({ onSkip }: { onSkip: () => void }) {
-  return (
-    <Section>
-      <VStack alignment="leading" spacing={Spacing.s}>
-        <Text modifiers={[Type.sectionTitle]}>{t('checkInReadyTitle')}</Text>
-        <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{t('checkInReadyMessage')}</Text>
-        <HStack spacing={Spacing.m}>
-          <Button onPress={notBuilt} modifiers={[buttonStyle('borderedProminent')]}>
-            <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{t('buttonStart')}</Text>
-          </Button>
-          <Button label={t('checkInSkipWeek')} onPress={onSkip} modifiers={[buttonStyle('bordered')]} />
-        </HStack>
-      </VStack>
-    </Section>
   );
 }
 

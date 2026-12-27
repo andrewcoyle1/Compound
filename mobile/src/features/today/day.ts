@@ -138,10 +138,15 @@ export function proteinGap({ protein, proteinTarget = 0 }: Day['nutrition'], now
   return now.getHours() >= 17 && proteinTarget > 0 && gap >= 20 ? gap : undefined;
 }
 
+type Pause = { startDate: Date; endDate?: Date };
+
+/** Whether logging is paused until the user says otherwise. */
+export const isOnBreak = (pause: Pause | undefined, now: Date): boolean => pause !== undefined && !pause.endDate && pause.startDate <= now;
+
 type CheckIn = {
   settings?: Pick<NutritionStrategySettings, 'checkInWeekday'>;
   record?: { lastCompletedWeekStart?: Date; lastSkippedWeekStart?: Date };
-  pause?: { startDate: Date; endDate?: Date };
+  pause?: Pause;
   dietPlan?: DietPlan;
 };
 

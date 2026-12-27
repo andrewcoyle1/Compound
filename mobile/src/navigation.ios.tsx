@@ -109,7 +109,7 @@ export function NavigationScreens({ children, render, renderSheet, opens, opensS
             {children}
           </PathStack>
         }>
-        <Group modifiers={[presentationDetents(['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
+        <Group modifiers={[presentationDetents(sheet?.sheet === 'checkIn' ? ['large'] : ['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
           {sheet ? renderSheet(sheet, () => setIsPresented(false)) : null}
         </Group>
       </BottomSheet>

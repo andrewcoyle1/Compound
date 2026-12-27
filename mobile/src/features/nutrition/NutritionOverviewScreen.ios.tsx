@@ -10,6 +10,8 @@ import { sources } from '@/data/sources';
 import { startOfDay } from '@/day';
 import { ListRow, LoadingView, RowValue } from '@/design/components';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
+import { CheckInCard, LoggingBreakCard, ProposalCard } from '@/features/checkIn/Cards';
+import { useCheckIn } from '@/features/checkIn/useCheckIn';
 import * as format from '@/format';
 import { t } from '@/l10n';
 import { MethodInfoHeader } from '@/science/MethodInfoButton';
@@ -32,6 +34,7 @@ function Overview({ day }: { day: string }) {
   const logged = useLive(sources.meals(uid));
   const plan = useLive(sources.dietPlan(uid));
   const [showsContributors, setShowsContributors] = useState(false);
+  const { dueWeek, isPaused, proposal, accept, dismiss } = useCheckIn();
   const status = statusOf(logged, plan);
   if (status === 'failed') return <LoadFailure title={t('nutritionDayLoadFailed')} />;
   if (status === 'loading') return <LoadingView />;
@@ -53,6 +56,7 @@ function Overview({ day }: { day: string }) {
           {target ? <ProgressView value={macroProgress(totals.calories, target.calories)} modifiers={[tint(Colors.metric.calories)]} /> : null}
         </VStack>
       </Section>
+      {dueWeek ? <CheckInCard week={dueWeek} /> : isPaused ? <LoggingBreakCard /> : proposal ? <ProposalCard proposal={proposal} onAccept={() => void accept()} onDismiss={dismiss} /> : null}
       <Section header={<MethodInfoHeader title={t('progressMacros')} method="macro-split" />}>
         {(['protein', 'carbs', 'fat'] as const).map((macro) => (
           <MacroRow key={macro} macro={macro} eaten={macroOf(macro, totals)} target={target && macroOf(macro, target)} />

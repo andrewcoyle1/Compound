@@ -49,5 +49,8 @@
   "createExerciseLoadOnBodyweight": "Un ejercicio con peso corporal no puede registrar una carga. Desactiva esta opción, o vuelve atrás y regístralo sin peso.",
   "gymBaseWeight": "Peso base",
   "gymNothingSelected": "Nada seleccionado",
-  "gymNothingSelectedMessage": "Activa el equipo que tiene este gimnasio."
+  "gymNothingSelectedMessage": "Activa el equipo que tiene este gimnasio.",
+  "checkInTrendDownBy": "baja {amount}",
+  "checkInTrendUpBy": "sube {amount}",
+  "checkInLoadFailed": "No se pudo cargar tu revisión."
 }

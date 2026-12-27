@@ -18,6 +18,8 @@ type OwnArguments = {
   unitMilesShort: { value: string };
   unitTonnesShort: { value: string };
   todayProteinGap: { amount: string };
+  checkInTrendDownBy: { amount: string };
+  checkInTrendUpBy: { amount: string };
   calorieProgress: { eaten: string; target: string };
   weeklyReviewSessionsLeft: { count: number };
   trackerRirValue: { value: string };

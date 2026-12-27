@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 105 done, 38 partial, 52 to do, 3 dropped.
+As of 26 Dec 2026, of 198 screens: 107 done, 37 partial, 51 to do, 3 dropped.
 
 ## Repairs
 
@@ -22,6 +22,11 @@ Flutter app keeps its behavior.
 | Today | The workout card said "No Active Mesocycle" for a moment before the programs arrived | The screen waits for everything the day needs |
 | Today | The step goal could only be changed by a long press that nothing pointed to | The line under the list is a menu as well |
 | Today | A week of only rest days or deleted workouts counted as ready to review | It needs a finished workout or a meal (`hasWeekToReview`) |
+| Logging break | Once started, nothing could end it: the check-in is the only place to, and a break stops the check-ins | A card on Today and the Nutrition Overview ends it (`LoggingBreakCard`) |
+| Weekly check-in | The weight trend was in kilograms whatever the user's unit | It is in theirs (`trendText`) |
+| Weekly check-in | Continue wrote every day of the week again, changed or not | Only the days whose answer changed (`markChanges`) |
+| Weekly check-in | A failed load said "Unable to Save Your Answer" | It says the check-in couldn't be loaded, with Try Again |
+| Target suggestions | Accepting one worked protein out as if there were no goal, which moves it at a BMI of 30 or more | The goal's weight still counts, as when the plan was made (`acceptedPlan`) |
 | Weekly review | "Your weekly review is ready" opened the week under way, except on its first day | It opens the week that is ready |
 | Weekly review | Midweek it said "2 more sessions would have hit your goal" | Until the week is over it says "2 more sessions to hit your goal" (`takeaway`) |
 | Weekly review | A meal logged for a day counted toward the day it was saved, if that was in another week | It counts toward the day it was logged for |
@@ -157,7 +162,7 @@ Flutter app keeps its behavior.
 | Nutrition | FoodDetail | done | `features/nutrition/FoodDetailScreen.ios.tsx` |
 | Nutrition | MealDetail | done | `features/nutrition/MealDetailScreen.ios.tsx`. Its foods are edited and logged again from the timeline, as in Flutter |
 | Nutrition | FoodLibrary | partial | `features/nutrition/FoodLibraryScreens.ios.tsx` |
-| Nutrition | NutritionOverview | partial | `features/nutrition/NutritionOverviewScreen.ios.tsx`. Not yet: the check-in and target proposal cards |
+| Nutrition | NutritionOverview | done | `features/nutrition/NutritionOverviewScreen.ios.tsx`, with the cards in `features/checkIn/Cards.ios.tsx` |
 | Nutrition | Recipes | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
 | Nutrition | RecipeDetail | partial | `features/nutrition/RecipeDetailScreen.ios.tsx`. Not yet: starting it |
 | Analytics | Analytics | done | `features/progress/ProgressScreen.ios.tsx` |
@@ -207,7 +212,7 @@ Flutter app keeps its behavior.
 | Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
 | Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch, the rest-over sound, Live Activity, and the exports to Health and Strava |
 | Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
-| Nutrition | CheckIn | todo |  |
+| Nutrition | CheckIn | done | `features/checkIn/CheckInSheet.ios.tsx`, but for Ask Coach |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
 | Nutrition | AddMeal | partial | `features/nutrition/MealLoggerScreen.ios.tsx`. "Show all nutrients" lists the ones the day's overview does. Not yet: amino acids and the fats beyond those |
 | Nutrition | IngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |

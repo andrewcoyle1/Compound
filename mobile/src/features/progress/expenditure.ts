@@ -5,7 +5,7 @@ import { addDays, dayKeyOf, startOfDay } from '@/day';
 import type { MealLog, NutritionDayAnnotation, NutritionStrategySettings } from '@/models/nutrition';
 import type { BodyMeasurement, Steps, User } from '@/models/user';
 
-import { mealMacros } from '../today/day';
+import { isOnBreak, mealMacros } from '../today/day';
 
 export type ExpenditureLogs = {
   profile: User;
@@ -23,9 +23,9 @@ export type ExpenditureLogs = {
 const trustedBodyFatDays = 90;
 
 export function expenditureOf({ profile, meals, measurements, steps, annotations, strategy, pause }: ExpenditureLogs, now: Date) {
-  const isPaused = pause !== undefined && !pause.endDate && pause.startDate <= now;
+  const isPaused = isOnBreak(pause, now);
   // The estimate stands still through a break.
-  const today = dayKeyOf(isPaused ? pause.startDate : now);
+  const today = dayKeyOf(isPaused && pause ? pause.startDate : now);
   const bodyFat = measurements.findLast(({ bodyFatPercentage }) => bodyFatPercentage !== undefined)?.bodyFatPercentage;
   const priorKcal = estimateTDEE(
     {
@@ -41,6 +41,7 @@ export function expenditureOf({ profile, meals, measurements, steps, annotations
   trustedFrom.setDate(trustedFrom.getDate() - trustedBodyFatDays);
   const recentBodyFat = measurements.findLast(({ date, bodyFatPercentage = 0 }) => date >= trustedFrom && bodyFatPercentage > 0)?.bodyFatPercentage;
   const weightKg = measurements.findLast(({ weightKg = 0 }) => weightKg > 0)?.weightKg ?? profile.submittedWeightKilograms;
+  const kcalPerKg = energyDensityKcalPerKg(weightKg, recentBodyFat);
   const history = expenditureHistory({
     samples: expenditureSamples({
       today,
@@ -57,9 +58,9 @@ export function expenditureOf({ profile, meals, measurements, steps, annotations
       calculationStartDay: strategy?.calculationStartDate && dayKeyOf(strategy.calculationStartDate),
       stepInformedUpdates: strategy?.stepInformedUpdates,
     },
-    kcalPerKg: energyDensityKcalPerKg(weightKg, recentBodyFat),
+    kcalPerKg,
   });
-  return { history, latest: history.at(-1), priorKcal, on: expenditureOn(history, priorKcal) };
+  return { history, latest: history.at(-1), priorKcal, kcalPerKg, isPaused, on: expenditureOn(history, priorKcal) };
 }
 
 /** Whole years since a birth date. */

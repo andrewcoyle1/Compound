@@ -49,5 +49,8 @@
   "createExerciseLoadOnBodyweight": "A bodyweight exercise cannot track a load. Turn this off, or go back and track it without weight.",
   "gymBaseWeight": "Base weight",
   "gymNothingSelected": "Nothing Selected",
-  "gymNothingSelectedMessage": "Switch on the equipment this gym has."
+  "gymNothingSelectedMessage": "Switch on the equipment this gym has.",
+  "checkInTrendDownBy": "down {amount}",
+  "checkInTrendUpBy": "up {amount}",
+  "checkInLoadFailed": "Your check-in couldn't be loaded."
 }

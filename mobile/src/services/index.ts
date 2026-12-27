@@ -19,7 +19,7 @@ function sampleServices(): Services {
     store: memoryStore(
       scenario === 'newAccount'
         ? { [profilePath(sampleUser.uid)]: { user_id: sampleUser.uid, did_complete_onboarding: true } }
-        : sampleDocuments(new Date(), { checkInIsDue: scenario === 'checkIn' }),
+        : sampleDocuments(new Date(), { checkInIsDue: scenario === 'checkIn' || scenario === 'checkInSheet' }),
     ),
   };
 }

@@ -32,7 +32,7 @@ permissions:
 # Never cancel an upload half-way. Of the merges that wait meanwhile, only the newest is built.
 concurrency:
   group: mobile-testflight-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   EXPO_NO_TELEMETRY: 1

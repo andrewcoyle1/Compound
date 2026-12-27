@@ -6,7 +6,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { useUserData } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
 import { IconLine, ListRow, LoadingView, RowValue, bareRow } from '@/design/components';
-import { Choices, QuestionScreen } from '@/design/question';
+import { Choices, QuestionScreen, closeButton } from '@/design/question';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { latestOf, units } from '@/features/body/logBody';
@@ -23,15 +23,24 @@ import {
 } from './goalSetup';
 
 type Step = 'target' | 'rate' | 'summary';
-type SheetProps = { isEditing?: boolean; opensOn?: Step; onClose: () => void };
+type QuestionsProps = {
+  isEditing?: boolean;
+  /** A later question to open at, for a picture of it. */
+  opensOn?: Step;
+  /** Left out in onboarding, which has no way past a goal. */
+  onClose?: () => void;
+  onSaved?: () => void;
+};
 type Read = NonNullable<ReturnType<typeof usePlanSaving>['read']>;
 
-/** Sets a weight goal, or edits the running one, a question at a time. The calorie target follows it at once. `opensOn` is for a picture of a later one. */
-export function WeightGoalSheet({ isEditing = false, opensOn, onClose }: SheetProps) {
+/** Sets a weight goal, or edits the running one, a question at a time. The calorie target follows it at once. */
+export const WeightGoalSheet = ({ onClose, ...questions }: QuestionsProps & { onClose: () => void }) => <GoalQuestions {...questions} onClose={onClose} onSaved={onClose} />;
+
+export function GoalQuestions(props: QuestionsProps) {
   const { hasFailed, read, save } = usePlanSaving('onboardingUnableToSaveGoal');
-  if (read) return <Questions isEditing={isEditing} opensOn={opensOn} onClose={onClose} read={read} save={save} />;
+  if (read) return <Questions {...props} read={read} save={save} />;
   return (
-    <SheetPage title={t('weightGoalTitle')} onClose={onClose}>
+    <SheetPage title={t('weightGoalTitle')} onClose={props.onClose}>
       {hasFailed ? <LoadFailure title={t('planLoadFailed')} /> : <LoadingView />}
     </SheetPage>
   );
@@ -44,7 +53,7 @@ const objectives: readonly Objective[] = ['loseWeight', 'maintain', 'gainWeight'
 const steps: readonly Step[] = ['target', 'rate', 'summary'];
 type Picked = { target?: number; rateKg?: number };
 
-function Questions({ isEditing, opensOn, onClose, read: { logs, expenditureKcal }, save }: SheetProps & { read: Read; save: ReturnType<typeof usePlanSaving>['save'] }) {
+function Questions({ isEditing = false, opensOn, onClose, onSaved, read: { logs, expenditureKcal }, save }: QuestionsProps & { read: Read; save: ReturnType<typeof usePlanSaving>['save'] }) {
   const { uid, profile } = useUserData();
   const path = usePath<Step>();
   const { push } = path;
@@ -84,7 +93,7 @@ function Questions({ isEditing, opensOn, onClose, read: { logs, expenditureKcal 
     const goal = goalSet({ id: newId(), uid, now, currentKg: body.weightKg, aim: answers.aim, previous, isEditing: editing !== undefined });
     const { dietPlan, mesocycle } = logs;
     const plan = dietPlan && buildPlan({ profile, choices: choicesOf(dietPlan), expenditureKcal, goal, mesocycle }, now);
-    void save([...goalChanges(uid, goal, previous), ...(plan ? [planSaved(uid, plan)] : [])], onClose);
+    void save([...goalChanges(uid, goal, previous), ...(plan ? [planSaved(uid, plan)] : [])], onSaved);
   };
 
   const render = (step: Step) => {
@@ -93,19 +102,19 @@ function Questions({ isEditing, opensOn, onClose, read: { logs, expenditureKcal 
     switch (step) {
       case 'target':
         return toward ? (
-          <QuestionScreen title={t('onboardingTargetTitle')} action={{ label: t('onboardingContinue'), isDisabled: toward.target === undefined, onPress: () => path.push('rate') }}>
+          <QuestionScreen index={1} title={t('onboardingTargetTitle')} action={{ isDisabled: toward.target === undefined, onPress: () => path.push('rate') }}>
             <TargetQuestion {...toward} hasHeight={body.heightCm !== undefined} unitName={unitName} />
           </QuestionScreen>
         ) : null;
       case 'rate':
         return toward ? (
-          <QuestionScreen title={t('onboardingRateTitle')} action={{ label: t('onboardingContinue'), onPress: () => path.push('summary') }}>
+          <QuestionScreen index={2} title={t('onboardingRateTitle')} action={{ onPress: () => path.push('summary') }}>
             <RateQuestion {...toward} aim={aim} weightKg={body.weightKg} unitName={unitName} startsAt={startingTarget(aim, expenditureKcal, profile.submittedGender)} />
           </QuestionScreen>
         ) : null;
       case 'summary':
         return (
-          <QuestionScreen title={t('onboardingSummaryTitle')} action={{ label: t('goalComplete'), onPress: finish }}>
+          <QuestionScreen index={3} title={t('onboardingSummaryTitle')} action={{ label: onClose && t('goalComplete'), onPress: finish }}>
             <Summary aim={aim} weightKg={body.weightKg} unitName={unitName} />
           </QuestionScreen>
         );
@@ -115,9 +124,11 @@ function Questions({ isEditing, opensOn, onClose, read: { logs, expenditureKcal 
   return (
     <PathStack path={path} render={render}>
       <QuestionScreen
+        index={0}
         title={t('onboardingObjectiveTitle')}
-        onClose={onClose}
-        action={{ label: t('onboardingContinue'), isDisabled: !answers, onPress: () => path.push(objective === 'maintain' ? 'summary' : 'target') }}>
+        subtitle={onClose ? undefined : t('onboardingObjectiveSubtitle')}
+        leave={closeButton(onClose)}
+        action={{ isDisabled: !answers, onPress: () => path.push(objective === 'maintain' ? 'summary' : 'target') }}>
         <Choices
           options={objectives.map((value) => ({ value, label: t(objectiveName[value]), about: t(about[value]) }))}
           selected={objective}

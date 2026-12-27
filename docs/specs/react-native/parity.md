@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 108 done, 44 partial, 42 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 124 done, 38 partial, 32 to do, 4 dropped.
 
 ## Repairs
 
@@ -139,6 +139,11 @@ Flutter app keeps its behavior.
 | Gym profile | A machine or range left half edited was put right only on leaving | What is saved can always be used, whatever is half typed (`repairedStack`) |
 | Gym profile | An Add form opened already showing an error | It says what is wrong once something is typed |
 | Gym profile | A range could be added without a name | It needs one |
+| Onboarding | The bar at the top stood still through the eight questions about you | It moves with every question (`questionsBefore`) |
+| Onboarding | The questions opened blank for an account that had already answered some | They open on what the profile holds (`openingAnswers`) |
+| Onboarding | Someone signed in to the wrong account had to finish setting it up before leaving | The first question has Sign Out |
+| Onboarding | The gym was named on one screen and set up on the next | It is one screen, as on Profile |
+| Onboarding | A date of birth was stored at midnight, so it could move a day in another time zone | It is stored at noon (`birthday`) |
 
 ## Step 2: read-only screens
 
@@ -317,25 +322,25 @@ Flutter app keeps its behavior.
 | Onboarding | Welcome | todo |  |
 | Onboarding | Auth | partial | `features/auth/SignInScreen.ios.tsx`: Apple and Google. Not tried against a real project |
 | Onboarding | Subscription | todo |  |
-| Onboarding | NamePhoto | todo |  |
-| Onboarding | Gender | todo |  |
-| Onboarding | DateOfBirth | todo |  |
-| Onboarding | Height | todo |  |
-| Onboarding | Weight | todo |  |
-| Onboarding | ExerciseFrequency | todo |  |
-| Onboarding | Activity | todo |  |
-| Onboarding | Expenditure | todo |  |
-| Onboarding | HealthDisclaimer | todo |  |
-| Onboarding | OverarchingObjective | partial | `features/goal/WeightGoalSheet.ios.tsx`. Not yet: as a step of onboarding |
-| Onboarding | TargetWeight | partial | `features/goal/WeightGoalSheet.ios.tsx`. Not yet: as a step of onboarding |
-| Onboarding | WeightRate | partial | `features/goal/WeightGoalSheet.ios.tsx`. Not yet: as a step of onboarding |
-| Onboarding | GoalSummary | partial | `features/goal/WeightGoalSheet.ios.tsx`. Not yet: as a step of onboarding |
-| Onboarding | CustomisingDietProgram | todo |  |
-| Onboarding | PreferredDiet | partial | `features/nutrition/DietPlanSheet.ios.tsx`. Not yet: as a step of onboarding |
+| Onboarding | NamePhoto | partial | `features/onboarding/AccountStep.ios.tsx`. Not yet: the photo |
+| Onboarding | Gender | done | `features/onboarding/AccountStep.ios.tsx` |
+| Onboarding | DateOfBirth | done | `features/onboarding/AccountStep.ios.tsx` |
+| Onboarding | Height | done | `features/onboarding/AccountStep.ios.tsx` |
+| Onboarding | Weight | partial | `features/onboarding/AccountStep.ios.tsx`. Not yet: filled in from Apple Health |
+| Onboarding | ExerciseFrequency | done | `features/onboarding/AccountStep.ios.tsx` |
+| Onboarding | Activity | done | `features/onboarding/AccountStep.ios.tsx` |
+| Onboarding | Expenditure | done | `features/onboarding/AccountStep.ios.tsx` |
+| Onboarding | HealthDisclaimer | done | `features/onboarding/OnboardingSteps.ios.tsx` |
+| Onboarding | OverarchingObjective | done | `features/goal/WeightGoalSheet.ios.tsx` |
+| Onboarding | TargetWeight | done | `features/goal/WeightGoalSheet.ios.tsx` |
+| Onboarding | WeightRate | done | `features/goal/WeightGoalSheet.ios.tsx` |
+| Onboarding | GoalSummary | done | `features/goal/WeightGoalSheet.ios.tsx` |
+| Onboarding | CustomisingDietProgram | done | `features/nutrition/DietPlanSheet.ios.tsx` |
+| Onboarding | PreferredDiet | done | `features/nutrition/DietPlanSheet.ios.tsx` |
 | Onboarding | CalorieFloor | dropped | It asked a question with one answer. The floor is on the plan, with its method |
-| Onboarding | CalorieDistribution | partial | `features/nutrition/DietPlanSheet.ios.tsx`. Not yet: as a step of onboarding |
-| Onboarding | ProteinIntake | partial | `features/nutrition/DietPlanSheet.ios.tsx`. Not yet: as a step of onboarding |
-| Onboarding | DietPlan | partial | `features/nutrition/DietPlanSheet.ios.tsx`. Not yet: as a step of onboarding |
+| Onboarding | CalorieDistribution | done | `features/nutrition/DietPlanSheet.ios.tsx` |
+| Onboarding | ProteinIntake | done | `features/nutrition/DietPlanSheet.ios.tsx` |
+| Onboarding | DietPlan | done | `features/nutrition/DietPlanSheet.ios.tsx` |
 | Onboarding | OnboardingCompleted | dropped | As in Flutter |
 | Paywalls | Paywall | todo |  |
 | Social | Social | todo |  |

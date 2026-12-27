@@ -10,10 +10,10 @@ import { newId } from '@/data/newId';
 import { paths, sources } from '@/data/sources';
 import { type DocumentStore, removed, reportError } from '@/data/store';
 import { t } from '@/l10n';
-import type { GymProfile } from '@/models/gym';
+import { type GymProfile, gymProfile } from '@/models/gym';
 import { user } from '@/models/user';
 
-import { newGym } from './gym';
+import { gymToSave, newGym } from './gym';
 import { type GymEdits, gymEdits } from './gymEdits';
 
 /** One for each signed-in user's data. */
@@ -72,13 +72,15 @@ export function useGymActions() {
   const favoriteKey = user.keys.submittedFavouriteGymProfileId;
   const favoriteId = profile.submittedFavouriteGymProfileId;
 
-  const apply = async (failure: string, changes: Parameters<typeof applyChanges>[1]) => {
+  const apply = async (failure: string, changes: Parameters<typeof applyChanges>[1]): Promise<boolean> => {
     try {
       await applyChanges(store, changes);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      return true;
     } catch (error) {
       reportError('Could not change a gym', error);
       Alert.alert(failure, t('gymTryAgain'));
+      return false;
     }
   };
 
@@ -91,6 +93,14 @@ export function useGymActions() {
       return gym.id;
     },
     favorite: ({ id }: GymProfile) => apply(t('gymUnableToFavourite'), [{ path: `users/${uid}`, stored: { [favoriteKey]: id } }]),
+    /** Saves a gym as it is being edited, touched or not, and makes it the usual one. */
+    async keepAsUsual(gym: GymProfile) {
+      const isSaved = await apply(t('gymUnableToSave'), [
+        { path: `${paths.gyms(uid)}/${gym.id}`, stored: gymProfile.encode(gymToSave(gym, { now: new Date(), untitled: t('onboardingUntitledGym') })) },
+        { path: `users/${uid}`, stored: { [favoriteKey]: gym.id } },
+      ]);
+      if (isSaved) edits.drop(gym.id);
+    },
     /** Asks first. The usual gym stops being it. */
     async remove({ id, name }: GymProfile) {
       if (!(await confirmed(t('gymDeleteProfileTitle'), t('gymDeleteProfileMessage', { name }), t('gymDelete')))) return;

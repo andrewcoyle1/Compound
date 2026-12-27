@@ -6,6 +6,7 @@ import { checkInWeekStart, weekStartOf } from '@maths';
 import { addDays, dayKeyOf, firstWeekday, startOfDay } from '@/day';
 import { sampleUser } from '@/features/auth/auth';
 import { emptyMeal } from '@/features/nutrition/logMeal';
+import type { OnboardingStep } from '@/features/onboarding/onboarding';
 import { activeWorkout } from '@/features/workout/activeWorkout';
 import { type Action, type Tracker, reduce } from '@/features/workout/model';
 import { mealDraft } from '@/features/nutrition/mealDraft';
@@ -16,7 +17,7 @@ import { meals } from './documents';
 import { sampleWorkout } from './workout';
 
 const scenarios = [
-  'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
+  'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'onboardingName', 'onboardingBirth', 'onboardingHeight', 'onboardingBurn', 'onboardingDisclaimer', 'onboardingGoal', 'onboardingGym', 'onboardingProgram', 'onboardingDiet', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
@@ -151,6 +152,21 @@ function scenarioPlate(scenario: Scenario): MealLog | undefined {
   const [breakfast] = scenario === 'logMeal' ? meals(new Date()) : [];
   return { ...plate, items: breakfast?.items ?? [] };
 }
+
+/** The step of onboarding a scenario is at, and which of its questions. */
+const onboarding: Partial<Record<Scenario, { step: OnboardingStep; question?: 'birth' | 'height' | 'expenditure' }>> = {
+  onboardingName: { step: 'account' },
+  onboardingBirth: { step: 'account', question: 'birth' },
+  onboardingHeight: { step: 'account', question: 'height' },
+  onboardingBurn: { step: 'account', question: 'expenditure' },
+  onboardingDisclaimer: { step: 'disclaimer' },
+  onboardingGoal: { step: 'goal' },
+  onboardingGym: { step: 'gym' },
+  onboardingProgram: { step: 'program' },
+  onboardingDiet: { step: 'diet' },
+};
+export const scenarioOnboarding = (scenario: Scenario) => onboarding[scenario]?.step;
+export const scenarioQuestion = (scenario: Scenario) => onboarding[scenario]?.question;
 
 const goalSteps: Partial<Record<Scenario, 'target' | 'rate' | 'summary'>> = { goalTarget: 'target', goalRate: 'rate', goalSummary: 'summary' };
 

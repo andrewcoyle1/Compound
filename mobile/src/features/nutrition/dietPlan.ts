@@ -25,13 +25,13 @@ export const choicesOf = (plan: DietPlan): DietChoices => ({
   protein: known(proteins, plan.proteinIntake, 'moderate'),
 });
 
-/** The days of its week a mesocycle trains on. */
-export const trainingDaysOf = (mesocycle?: Mesocycle): number => mesocycle?.workoutTemplates.filter(({ exercises }) => exercises.length > 0).length ?? 0;
+/** How many days of its week a mesocycle trains on. */
+export const workoutsIn = (mesocycle?: Mesocycle): number => mesocycle?.workoutTemplates.filter(({ exercises }) => exercises.length > 0).length ?? 0;
 
 /** Varying the calories by day is only worth it from four training days a week. */
 export const recommendedChoices = (mesocycle?: Mesocycle): DietChoices => ({
   diet: 'balanced',
-  distribution: trainingDaysOf(mesocycle) > 3 ? 'varied' : 'even',
+  distribution: workoutsIn(mesocycle) > 3 ? 'varied' : 'even',
   protein: 'moderate',
 });
 
@@ -78,7 +78,7 @@ export function buildPlan({ profile, choices, expenditureKcal, goal, mesocycle, 
       targetKcal,
       goalWeeklyChangeKg: active && signedWeeklyChangeKg(active),
       goalWeightKg: active?.targetWeightKg,
-      trainingDaysPerWeek: trainingDaysOf(mesocycle),
+      trainingDaysPerWeek: workoutsIn(mesocycle),
     }),
   };
 }

@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 
 import { calorieFloor } from '@maths';
 
+import type { Change } from '@/data/changes';
 import { LoadFailure } from '@/data/LoadFailure';
 import { useUserData } from '@/data/LiveProvider';
 import { IconLine, ListRow, LoadingView, RowValue, Stat } from '@/design/components';
-import { Choices, QuestionScreen } from '@/design/question';
+import { Choices, QuestionScreen, closeButton } from '@/design/question';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import * as format from '@/format';
@@ -17,7 +18,7 @@ import type { User } from '@/models/user';
 import { PathStack, SheetPage, usePath } from '@/navigation';
 import { MethodInfoHeader } from '@/science/MethodInfoButton';
 
-import { type DietChoices, buildPlan, choicesOf, diets, distributions, planSaved, proteins, recommendedChoices, restingAbove, trainingDaysOf } from './dietPlan';
+import { type DietChoices, buildPlan, choicesOf, diets, distributions, planSaved, proteins, recommendedChoices, restingAbove, workoutsIn } from './dietPlan';
 import { usePlanSaving } from './usePlanSaving';
 
 type Read = NonNullable<ReturnType<typeof usePlanSaving>['read']>;
@@ -29,21 +30,31 @@ const distributionAbout = { even: 'distributionEvenDetail', varied: 'distributio
 const proteinName = { low: 'proteinLow', moderate: 'proteinModerate', high: 'proteinHigh', veryHigh: 'proteinVeryHigh' } as const;
 const proteinAbout = { low: 'proteinLowDetail', moderate: 'proteinModerateDetail', high: 'proteinHighDetail', veryHigh: 'proteinVeryHighDetail' } as const;
 
-/** Makes the diet plan, or makes it again with other answers, a question at a time. `opensOnPlan` is for a picture of the last. */
-export function DietPlanSheet({ opensOnPlan = false, onClose }: SheetProps) {
+type Step = 'diet' | 'distribution' | 'protein' | 'plan';
+type QuestionsProps = {
+  /** For a picture of the last question. */
+  opensOnPlan?: boolean;
+  /** Left out in onboarding, which starts by offering the recommended plan. */
+  onClose?: () => void;
+  /** Saved with the plan. */
+  also?: readonly Change[];
+  onSaved?: () => void;
+};
+
+/** Makes the diet plan, or makes it again with other answers, a question at a time. */
+export const DietPlanSheet = ({ onClose, ...questions }: QuestionsProps & { onClose: () => void }) => <DietQuestions {...questions} onClose={onClose} onSaved={onClose} />;
+
+export function DietQuestions(props: QuestionsProps) {
   const { hasFailed, read, save } = usePlanSaving('nutritionOverviewUpdateFailed');
-  if (read) return <Questions opensOnPlan={opensOnPlan} onClose={onClose} read={read} save={save} />;
+  if (read) return <Questions {...props} read={read} save={save} />;
   return (
-    <SheetPage title={t('settingsNutritionPlan')} onClose={onClose}>
+    <SheetPage title={t('settingsNutritionPlan')} onClose={props.onClose}>
       {hasFailed ? <LoadFailure title={t('planLoadFailed')} /> : <LoadingView />}
     </SheetPage>
   );
 }
 
-type Step = 'distribution' | 'protein' | 'plan';
-type SheetProps = { opensOnPlan?: boolean; onClose: () => void };
-
-function Questions({ opensOnPlan, onClose, read: { logs, expenditureKcal }, save }: Required<SheetProps> & { read: Read; save: ReturnType<typeof usePlanSaving>['save'] }) {
+function Questions({ opensOnPlan = false, onClose, also = [], onSaved, read: { logs, expenditureKcal }, save }: QuestionsProps & { read: Read; save: ReturnType<typeof usePlanSaving>['save'] }) {
   const { uid, profile } = useUserData();
   const path = usePath<Step>();
   const { push } = path;
@@ -55,11 +66,24 @@ function Questions({ opensOnPlan, onClose, read: { logs, expenditureKcal }, save
   const choose = (change: Partial<DietChoices>) => setChoices((current) => ({ ...current, ...change }));
   const make = () => buildPlan({ profile, choices, expenditureKcal, goal, mesocycle }, new Date());
 
+  const dietQuestion = (
+    <QuestionScreen index={0} title={t('onboardingDietTitle')} leave={closeButton(onClose)} action={{ onPress: () => path.push('distribution') }}>
+      <Choices
+        header={<MethodInfoHeader title={t('onboardingDietHeader')} method="macro-split" />}
+        options={diets.map((value) => ({ value, label: t(dietName[value]), about: t(dietAbout[value]) }))}
+        selected={choices.diet}
+        onSelect={(diet) => choose({ diet })}
+      />
+    </QuestionScreen>
+  );
+
   const render = (step: Step) => {
     switch (step) {
+      case 'diet':
+        return dietQuestion;
       case 'distribution':
         return (
-          <QuestionScreen title={t('onboardingDistributionTitle')} action={{ label: t('onboardingContinue'), onPress: () => path.push('protein') }}>
+          <QuestionScreen index={1} title={t('onboardingDistributionTitle')} action={{ onPress: () => path.push('protein') }}>
             <Choices
               header={<MethodInfoHeader title={t('onboardingDistributionHeader')} method="calorie-cycling" />}
               options={distributions.map((value) => ({ value, label: t(distributionName[value]), about: t(distributionAbout[value]) }))}
@@ -70,7 +94,7 @@ function Questions({ opensOnPlan, onClose, read: { logs, expenditureKcal }, save
         );
       case 'protein':
         return (
-          <QuestionScreen title={t('onboardingProteinTitle')} action={{ label: t('onboardingContinue'), onPress: () => path.push('plan') }}>
+          <QuestionScreen index={2} title={t('onboardingProteinTitle')} action={{ onPress: () => path.push('plan') }}>
             <Choices
               header={<MethodInfoHeader title={t('onboardingProteinHeader')} method="protein-target" />}
               footer={t('onboardingProteinFooter')}
@@ -82,8 +106,8 @@ function Questions({ opensOnPlan, onClose, read: { logs, expenditureKcal }, save
         );
       case 'plan':
         return (
-          <QuestionScreen title={t('onboardingPlanTitle')} action={{ label: t('editorSave'), onPress: () => void save([planSaved(uid, make())], onClose) }}>
-            <PlanReview plan={make()} choices={choices} profile={profile} trainingDays={mesocycle && trainingDaysOf(mesocycle)} />
+          <QuestionScreen index={3} title={t('onboardingPlanTitle')} action={{ label: onClose && t('editorSave'), onPress: () => void save([planSaved(uid, make()), ...also], onSaved) }}>
+            <PlanReview plan={make()} choices={choices} profile={profile} trainingDays={mesocycle && workoutsIn(mesocycle)} />
           </QuestionScreen>
         );
     }
@@ -91,14 +115,25 @@ function Questions({ opensOnPlan, onClose, read: { logs, expenditureKcal }, save
 
   return (
     <PathStack path={path} render={render}>
-      <QuestionScreen title={t('onboardingDietTitle')} onClose={onClose} action={{ label: t('onboardingContinue'), onPress: () => path.push('distribution') }}>
-        <Choices
-          header={<MethodInfoHeader title={t('onboardingDietHeader')} method="macro-split" />}
-          options={diets.map((value) => ({ value, label: t(dietName[value]), about: t(dietAbout[value]) }))}
-          selected={choices.diet}
-          onSelect={(diet) => choose({ diet })}
-        />
-      </QuestionScreen>
+      {onClose ? (
+        dietQuestion
+      ) : (
+        <QuestionScreen
+          index={-1}
+          title={t('onboardingDietIntroTitle')}
+          action={{
+            label: t('onboardingUseRecommendedPlan'),
+            onPress() {
+              setChoices(recommendedChoices(mesocycle));
+              path.push('plan');
+            },
+          }}
+          other={{ label: t('onboardingCustomize'), onPress: () => path.push('diet') }}>
+          <Section title={t('onboardingDietProgram')} footer={<Text>{t('onboardingDietIntroFooter')}</Text>}>
+            <Text>{t('onboardingDietIntroText')}</Text>
+          </Section>
+        </QuestionScreen>
+      )}
     </PathStack>
   );
 }

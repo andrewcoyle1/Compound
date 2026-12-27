@@ -120,11 +120,11 @@ export function NavigationScreens({ children, render, renderSheet, opens, opensS
   );
 }
 
-/** A sheet of one page, with its title and a Close button. */
-export const SheetPage = ({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) => (
+/** A sheet of one page, with its title, and a Close button where it can be closed. */
+export const SheetPage = ({ title, onClose, children }: { title: string; onClose?: () => void; children: ReactNode }) => (
   <NavigationStack>
     <Group modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
-      <CloseBar onClose={onClose}>{children}</CloseBar>
+      {onClose ? <CloseBar onClose={onClose}>{children}</CloseBar> : children}
     </Group>
   </NavigationStack>
 );

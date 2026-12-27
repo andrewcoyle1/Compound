@@ -8,6 +8,7 @@ import { dayKeyOf } from '@/day';
 import { paths } from '@/data/sources';
 import { sampleUser } from '@/features/auth/auth';
 import { newGym } from '@/features/gyms/gym';
+import { type OnboardingStep, disclaimerVersion, onboardingSteps } from '@/features/onboarding/onboarding';
 import type { Model, Stored, Value } from '@/models/codec';
 import { type GymProfile, gymProfile } from '@/models/gym';
 import * as nutrition from '@/models/nutrition';
@@ -28,6 +29,27 @@ function documents<M extends Model<any, any>>(collection: string, model: M, valu
 /** `days` before `now`, at the given time. */
 function ago(now: Date, days: number, hour: number, minute = 0): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, hour, minute);
+}
+
+/** A profile that has got as far as `step` of onboarding, and what it had saved on the way. */
+export function onboardingDocuments(now: Date, step: OnboardingStep): Documents {
+  const all = sampleDocuments(now);
+  const path = `users/${uid}`;
+  const { keys } = user.user;
+  const saved: Record<OnboardingStep, readonly (keyof user.User)[]> = {
+    account: [],
+    disclaimer: ['submittedFirstName', 'submittedDateOfBirth', 'submittedGender', 'submittedHeightCentimeters', 'submittedWeightKilograms', 'submittedExerciseFrequency', 'submittedDailyActivityLevel'],
+    goal: ['acceptedHealthDisclaimerVersion'],
+    gym: ['submittedCurrentGoalId'],
+    program: ['submittedFavouriteGymProfileId'],
+    diet: ['submittedActiveMesocycleId'],
+  };
+  const fields = onboardingSteps.slice(0, onboardingSteps.indexOf(step) + 1).flatMap((done) => saved[done]);
+  const from: Record<string, unknown> = { ...all[path], [keys.acceptedHealthDisclaimerVersion]: disclaimerVersion };
+  return {
+    ...(step === 'diet' ? all : {}),
+    [path]: { [keys.userId]: uid, [keys.didCompleteOnboarding]: false, ...Object.fromEntries(fields.map((field) => [keys[field], from[keys[field]]])) },
+  };
 }
 
 export function sampleDocuments(now: Date, { checkInIsDue = false } = {}): Documents {
@@ -77,7 +99,9 @@ function profile(now: Date): user.User {
     submittedGender: 'female',
     submittedHeightCentimeters: 175,
     submittedWeightKilograms: 84,
+    submittedExerciseFrequency: '3-4',
     submittedDailyActivityLevel: 'moderate',
+    submittedCurrentGoalId: uid,
     submittedActiveMesocycleId: activeMesocycleId,
     submittedFavouriteGymProfileId: gymId,
     weeklySessionGoal: 4,

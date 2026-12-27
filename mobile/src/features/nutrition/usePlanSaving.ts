@@ -28,14 +28,14 @@ export function usePlanSaving(failure: 'onboardingUnableToSaveGoal' | 'nutrition
     hasFailed,
     read: logs && expenditureKcal !== undefined ? { logs, expenditureKcal } : undefined,
     /** Saves the changes and forgets a target that was waved away, which was for the plan before. */
-    save: async (changes: readonly Change[], onSaved: () => void) => {
+    save: async (changes: readonly Change[], onSaved?: () => void) => {
       if (isSaving.current) return;
       isSaving.current = true;
       try {
         await applyChanges(store, changes);
         deviceStore.remove(dismissedKey(uid));
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        onSaved();
+        onSaved?.();
       } catch (error) {
         reportError('Could not save the goal or diet plan', error);
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);

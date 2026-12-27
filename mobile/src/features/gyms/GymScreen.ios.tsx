@@ -10,12 +10,13 @@ import { type ReactElement, memo, useDeferredValue, useRef, useState } from 'rea
 
 import { confirmed } from '@/confirm';
 import { newId } from '@/data/newId';
-import { BundledImage, Glyph, LoadingView } from '@/design/components';
+import { BundledImage, CallToActionButton, Glyph, LoadingView } from '@/design/components';
 import { equipmentPicture } from '@/design/equipmentPictures';
 import { HeroPicture } from '@/design/RemotePicture';
 import { SegmentedChoice } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
+import { FootButton } from '@/design/views';
 import { t } from '@/l10n';
 import type { GymProfile } from '@/models/gym';
 import type { EquipmentRef } from '@/models/training';
@@ -29,10 +30,10 @@ import { type ChangeGym, useGymEditor } from './useGyms';
 
 type Opened = { sheet: 'addMachine' } | { sheet: 'plateLoaded' | 'accessory'; id: string };
 
-type GymScreenProps = { gymId: string; isNew?: boolean; /** Only this equipment, under a title of its own. */ only?: { title: string; equipment: readonly EquipmentRef[] } };
+type GymScreenProps = { gymId: string; isNew?: boolean; /** Only this equipment, under a title of its own. */ only?: { title: string; equipment: readonly EquipmentRef[] }; /** Onboarding's step: what comes above the name, and what moves on. */ step?: { intro: ReactElement; title: string; onContinue: (gym: GymProfile) => void } };
 
 /** A gym's name, and what it has. Every change is kept as it is made. */
-export function GymScreen({ gymId, isNew = false, only }: GymScreenProps) {
+export function GymScreen({ gymId, isNew = false, only, step }: GymScreenProps) {
   const { gym, isLoading, change } = useGymEditor(gymId);
   const { push } = useNavigation();
   const [isPresented, setIsPresented] = useState(false);
@@ -87,13 +88,15 @@ export function GymScreen({ gymId, isNew = false, only }: GymScreenProps) {
         afterClose.current = undefined;
       }}
       anchor={
-        <Toolbar modifiers={[navigationTitle(only?.title ?? (gym.name.trim() || t('onboardingUntitledGym'))), navigationBarTitleDisplayMode('inline')]}>
+        <Toolbar modifiers={[navigationTitle(only?.title ?? step?.title ?? (gym.name.trim() || t('onboardingUntitledGym'))), navigationBarTitleDisplayMode(step ? 'large' : 'inline')]}>
           {only ? (
             <List>
               <EquipmentSections gym={gym} only={only.equipment} empty={<ContentUnavailableView title={t('equipmentNotInGym')} systemImage={Symbol.equipment} />} change={change} onEdit={edit} />
             </List>
           ) : (
-            <Equipment gym={gym} isNew={isNew} change={change} onEdit={edit} />
+            <FootButton button={step && <CallToActionButton label={t('onboardingContinue')} onPress={() => step.onContinue(gym)} />}>
+              <Equipment gym={gym} isNew={isNew} intro={step?.intro} change={change} onEdit={edit} />
+            </FootButton>
           )}
           {only ? null : (
             <Toolbar.Content>
@@ -111,7 +114,7 @@ export function GymScreen({ gymId, isNew = false, only }: GymScreenProps) {
 
 type EquipmentProps = { gym: GymProfile; change: ChangeGym; onEdit: (list: GymList, id: string) => void };
 
-function Equipment({ gym, isNew, change, onEdit }: EquipmentProps & { isNew: boolean }) {
+function Equipment({ gym, isNew, intro, change, onEdit }: EquipmentProps & { isNew: boolean; intro?: ReactElement }) {
   const text = useNativeState('');
   const [typed, setTyped] = useState('');
   const query = useDeferredValue(typed.trim());
@@ -125,6 +128,7 @@ function Equipment({ gym, isNew, change, onEdit }: EquipmentProps & { isNew: boo
       ]}>
       {query ? null : (
         <>
+          {intro}
           {gym.imageUrl ? (
             <Section>
               <HeroPicture url={gym.imageUrl} />

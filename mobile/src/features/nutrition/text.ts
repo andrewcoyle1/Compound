@@ -2,8 +2,9 @@ import type { Macros } from '@maths';
 
 import * as format from '@/format';
 import { type MessageKey, formatNumber, locale, t } from '@/l10n';
-import type { MealItem, RecipeIngredient } from '@/models/nutrition';
+import type { MealItem, NutrientMap, RecipeIngredient } from '@/models/nutrition';
 
+import type { Estimate } from './foodEstimates';
 import { type Macro, itemMacros } from './mealDay';
 
 export const macroName: Record<Macro, MessageKey> = {
@@ -37,6 +38,18 @@ export function itemDetail(item: MealItem, shows: { calories: boolean; macros: b
     ...(shows.amount === false ? [] : [itemAmount(item)]),
   ]);
 }
+
+/** Only the figures there are: a missing one is not a zero. */
+export const knownMacros = ({ calories, protein, fat_total: fat, carbs }: NutrientMap) =>
+  joined([
+    ...(calories === undefined ? [] : [format.kcal(calories)]),
+    ...(protein === undefined ? [] : [t('nutritionItemProtein', { grams: format.grams(protein) })]),
+    ...(fat === undefined ? [] : [t('nutritionItemFat', { grams: format.grams(fat) })]),
+    ...(carbs === undefined ? [] : [t('nutritionItemCarbs', { grams: format.grams(carbs) })]),
+  ]);
+
+export const estimateDetail = ({ amountGrams, calories, proteinGrams, fatGrams, carbGrams }: Estimate) =>
+  [joined([format.grams(amountGrams)]), knownMacros({ calories, protein: proteinGrams, fat_total: fatGrams, carbs: carbGrams })].filter(Boolean).join('\u00a0· ');
 
 export function ingredientUnit(amount: number, unit: RecipeIngredient['unit']): string {
   const value = formatNumber(amount, 1);

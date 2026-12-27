@@ -47,7 +47,7 @@ After changing a string in `app/lib/l10n/arb/`, run `node scripts/mobile-strings
 repository root.
 
 Each pull request also builds the app on GitHub and attaches screenshots of every state in
-`src/sample/scenario.ts` as the `screenshots-dark` and `screenshots-light` artifacts.
+`src/sample/scenario.ts` as the `screenshots-dark-1`, `-dark-2`, `-light-1` and `-light-2` artifacts.
 
 ## Layout
 

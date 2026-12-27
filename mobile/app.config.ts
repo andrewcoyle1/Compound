@@ -36,6 +36,14 @@ const config: ExpoConfig = {
     'expo-router',
     ['expo-localization', { supportedLocales: ['en', 'es'] }],
     'expo-apple-authentication',
+    [
+      'expo-image-picker',
+      {
+        cameraPermission: 'Compound uses the camera to scan barcodes and nutrition labels, to photograph meals for analysis, and to take progress photos.',
+        photosPermission: 'Compound uses your photo library to add the progress photos and profile picture you choose.',
+        microphonePermission: false,
+      },
+    ],
     // QuickCharts needs iOS 18. Firebase and Google ship their iOS libraries through Swift Package Manager, which needs dynamic frameworks.
     ['expo-build-properties', { ios: { useFrameworks: 'dynamic', deploymentTarget: '18.0' } }],
     ['@react-native-google-signin/google-signin', { iosDependencyManager: 'spm' }],

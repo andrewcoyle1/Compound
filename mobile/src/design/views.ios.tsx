@@ -1,5 +1,5 @@
 import type { ViewModifier } from '@expo/ui/swift-ui/modifiers';
-import { requireNativeView } from 'expo';
+import { requireNativeModule, requireNativeView } from 'expo';
 import { Children, type ComponentType, type ReactElement, type ReactNode, isValidElement } from 'react';
 import type { ColorValue } from 'react-native';
 
@@ -158,3 +158,29 @@ export const TargetGrid = ({ onDayPress, ...props }: TargetGridProps) => (
     onDayPressed={({ nativeEvent }) => onDayPress(nativeEvent.day)}
   />
 );
+
+export type ScannerStatus = 'ready' | 'denied' | 'unavailable';
+type FoodScannerViewProps = {
+  mode: 'barcode' | 'label';
+  isScanning: boolean;
+  isTorchOn: boolean;
+  /** A barcode, once each time scanning starts; or a label's text, twice a second. */
+  onRead: (text: string) => void;
+  onStatusChange: (status: ScannerStatus, hasTorch: boolean) => void;
+};
+
+const NativeFoodScanner: ComponentType<{
+  mode: 'barcode' | 'label';
+  isScanning: boolean;
+  isTorchOn: boolean;
+  onRead: (event: { nativeEvent: { text: string } }) => void;
+  onStatus: (event: { nativeEvent: { status: ScannerStatus; hasTorch: boolean } }) => void;
+}> = requireNativeView('CompoundViews', 'FoodScannerView');
+
+/** The live camera, reading a barcode or a nutrition label. It asks for access when first shown. */
+export const FoodScannerView = ({ onRead, onStatusChange, ...props }: FoodScannerViewProps) => (
+  <NativeFoodScanner {...props} onRead={({ nativeEvent }) => onRead(nativeEvent.text)} onStatus={({ nativeEvent }) => onStatusChange(nativeEvent.status, nativeEvent.hasTorch)} />
+);
+
+/** The text in a photo on the device, from the top down. */
+export const readText = (photo: string): Promise<string> => requireNativeModule<{ readText: (photo: string) => Promise<string> }>('CompoundViews').readText(photo);

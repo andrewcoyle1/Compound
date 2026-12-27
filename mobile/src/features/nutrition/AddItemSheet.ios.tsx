@@ -4,7 +4,7 @@ import {
   scrollIndicators, searchable, tag,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useRef, useState } from 'react';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
@@ -21,18 +21,29 @@ import { PathStack, usePath } from '@/navigation';
 import { AmountForm } from './AmountForm';
 import { CreateFoodSheet } from './CreateFoodSheet';
 import { CreateRecipeSheet } from './CreateRecipeSheet';
+import { DescribeMeal } from './DescribeMeal';
+import { type EstimateActions, Problem, Waiting } from './EstimateSection';
+import { estimatedFood, estimatedItem } from './foodEstimates';
 import { findFoods, findRecipes } from './foodLibrary';
 import { FoodPickRow } from './FoodPickRow';
+import { FoodScanner } from './FoodScanner';
 import type { FoodLog } from './mealDay';
-import { type Pick, addedCount, baseUnit, defaultPortion, favorites, pickId, pickName, pickedItem, recentPicks, servingUnits, usualAmount } from './portions';
+import { MealPhoto } from './MealPhoto';
+import { notYetKept } from './openFoodFacts';
+import { type Amount, type Pick, addedCount, baseUnit, defaultPortion, favorites, pickId, pickName, pickedItem, recentPicks, servingUnits, usualAmount } from './portions';
 import { QuickAddForm } from './QuickAddForm';
 import { unitName } from './text';
+import { useKeepFood } from './useKeepFood';
+import { useOnlineFoods } from './useOnlineFoods';
 
-type Mode = 'search' | 'quickAdd' | 'library';
-const modes: { mode: Mode; title: MessageKey; symbol: SymbolName }[] = [
+export type AddMode = 'search' | 'quickAdd' | 'scan' | 'library' | 'photo' | 'describe';
+const modes: { mode: AddMode; title: MessageKey; symbol: SymbolName }[] = [
   { mode: 'search', title: 'addMealModeSearch', symbol: Symbol.search },
   { mode: 'quickAdd', title: 'addMealModeQuickAdd', symbol: Symbol.calories },
+  { mode: 'scan', title: 'addMealModeBarcode', symbol: Symbol.barcode },
   { mode: 'library', title: 'addMealModeLibrary', symbol: Symbol.library },
+  { mode: 'photo', title: 'addMealModeAi', symbol: Symbol.camera },
+  { mode: 'describe', title: 'addMealModeDescribe', symbol: Symbol.describe },
 ];
 
 /** The most matches of a kind listed. */
@@ -45,12 +56,22 @@ type AddItemSheetProps = {
   /** Logs the plate, with `item` when one is given. */
   onLog: (item?: MealItem) => void;
   onClose: () => void;
+  opensOn?: AddMode;
+  /** A meal in words, for the picker opened to describe one. */
+  opensWith?: string;
 };
+
+/** What the amount screen is open on. */
+type Opened = { pick: Pick; at: Amount; /** An AI's estimate isn't a food of the user's. */ isEstimate?: boolean };
 
 /** Finds foods and recipes for the plate, or takes figures typed in. It stays open, so several can be added. */
 export function AddItemSheet(props: AddItemSheetProps) {
   const { uid } = useUserData();
-  const path = usePath<{ of: Pick['of']; id: string }>();
+  const keep = useKeepFood();
+  const path = usePath<number>();
+  /** Foods found online and estimates are in no list to find them in again, so each is held as it is opened. */
+  const opened = useRef<Opened[]>([]);
+  const open = (next: Opened) => path.push(opened.current.push(next) - 1);
   const [creating, setCreating] = useState<Pick['of']>();
   const stopCreating = () => setCreating(undefined);
   const foods = useLive(sources.foods(uid));
@@ -63,17 +84,29 @@ export function AddItemSheet(props: AddItemSheetProps) {
   const stack = (
     <PathStack
       path={path}
-      render={({ of, id }) => {
-        const pick = picks.find((one) => one.of === of && pickId(one) === id);
-        if (!pick) return null;
+      render={(index) => {
+        const one = opened.current[index];
+        if (!one) return null;
+        const { pick, at, isEstimate } = one;
+        const keepPicked = () => !isEstimate && pick.of === 'food' && keep(pick.food);
         return (
-          <PickAmount
-            pick={pick}
-            onAdd={(item) => {
-              added(props.onAdd, item);
-              path.pop();
+          <AmountForm
+            title={pickName(pick)}
+            opensAt={at}
+            unitName={pick.of === 'food' ? baseUnit(pick.food) : unitName('serving')}
+            units={pick.of === 'food' ? servingUnits(pick.food) : []}
+            itemOf={(amount) => pickedItem(pick, amount, newId())}
+            actions={{
+              onAdd(item) {
+                keepPicked();
+                added(props.onAdd, item);
+                path.pop();
+              },
+              onLog(item) {
+                keepPicked();
+                props.onLog(item);
+              },
             }}
-            onLog={props.onLog}
           />
         );
       }}>
@@ -83,7 +116,7 @@ export function AddItemSheet(props: AddItemSheetProps) {
         ) : foods.status === 'loading' || recipes.status === 'loading' ? (
           <LoadingView />
         ) : (
-          <AddModes {...props} picks={picks} onOpen={(pick) => path.push({ of: pick.of, id: pickId(pick) })} onCreate={setCreating} />
+          <AddModes {...props} picks={picks} isCovered={path.path.length > 0 || creating !== undefined} onOpen={open} onCreate={setCreating} />
         )}
         <Toolbar.Content>
           <ToolbarItem placement="cancellationAction">
@@ -110,33 +143,38 @@ function added(onAdd: (item: MealItem) => void, item: MealItem) {
   onAdd(item);
 }
 
-function PickAmount({ pick, onAdd, onLog }: { pick: Pick; onAdd: (item: MealItem) => void; onLog: (item: MealItem) => void }) {
-  return (
-    <AmountForm
-      title={pickName(pick)}
-      opensAt={defaultPortion(pick)}
-      unitName={pick.of === 'food' ? baseUnit(pick.food) : unitName('serving')}
-      units={pick.of === 'food' ? servingUnits(pick.food) : []}
-      itemOf={(amount) => pickedItem(pick, amount, newId())}
-      actions={{ onAdd, onLog }}
-    />
-  );
-}
+type AddModesProps = Omit<AddItemSheetProps, 'onClose'> & {
+  picks: readonly Pick[];
+  /** Whether another screen is over this one, so the camera needn't run. */
+  isCovered: boolean;
+  onOpen: (opened: Opened) => void;
+  onCreate: (of: Pick['of']) => void;
+};
 
-type AddModesProps = Omit<AddItemSheetProps, 'onClose'> & { picks: readonly Pick[]; onOpen: (pick: Pick) => void; onCreate: (of: Pick['of']) => void };
-
-function AddModes({ picks, items, settings, onAdd, onLog, onOpen, onCreate }: AddModesProps) {
+function AddModes({ picks, items, settings, isCovered, opensOn = 'search', opensWith, onAdd, onLog, onOpen, onCreate }: AddModesProps) {
   const { uid } = useUserData();
   const meals = valueOf(useLive(sources.meals(uid))) ?? [];
-  const [mode, setMode] = useState<Mode>('search');
+  const [mode, setMode] = useState(opensOn);
   /** Counts what quick add has added, so its form starts again after each. */
   const [quickAdds, setQuickAdds] = useState(0);
 
-  const quickAdd = (pick: Pick) => added(onAdd, pickedItem(pick, usualAmount(pick, meals), newId()));
+  const keep = useKeepFood();
+  const quickAdd = (pick: Pick) => {
+    if (pick.of === 'food') keep(pick.food);
+    added(onAdd, pickedItem(pick, usualAmount(pick, meals), newId()));
+  };
+  const open = (pick: Pick) => (settings.quickAddEnabled && pick.of === 'food' ? quickAdd(pick) : onOpen({ pick, at: defaultPortion(pick) }));
+  const estimates: EstimateActions = {
+    onOpen: (estimate) => onOpen({ pick: { of: 'food', food: estimatedFood(estimate, newId(), new Date()) }, at: { value: estimate.amountGrams }, isEstimate: true }),
+    onAddAll: (all) => {
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      for (const estimate of all) onAdd(estimatedItem(estimate, newId));
+    },
+  };
   const list: PickListProps = {
     settings,
     items,
-    onPress: (pick) => (settings.quickAddEnabled && pick.of === 'food' ? quickAdd(pick) : onOpen(pick)),
+    onPress: open,
     onQuickAdd: quickAdd,
   };
   const content =
@@ -151,6 +189,12 @@ function AddModes({ picks, items, settings, onAdd, onLog, onOpen, onCreate }: Ad
       />
     ) : mode === 'search' ? (
       <SearchList {...list} picks={picks} meals={meals} />
+    ) : mode === 'scan' ? (
+      <FoodScanner {...list} foods={foodsIn(picks)} isCovered={isCovered} />
+    ) : mode === 'photo' ? (
+      <MealPhoto {...estimates} />
+    ) : mode === 'describe' ? (
+      <DescribeMeal {...estimates} opensWith={opensWith} />
     ) : (
       <LibraryList {...list} picks={picks} onCreate={onCreate} />
     );
@@ -183,7 +227,7 @@ const LogPlate = ({ count, onPress }: { count: number; onPress: () => void }) =>
   </CallToActionButton>
 );
 
-type PickListProps = { settings: FoodLog; items: readonly MealItem[]; onPress: (pick: Pick) => void; onQuickAdd: (pick: Pick) => void };
+export type PickListProps = { settings: FoodLog; items: readonly MealItem[]; onPress: (pick: Pick) => void; onQuickAdd: (pick: Pick) => void };
 
 function PickSection({ title, picks, settings, items, onPress, onQuickAdd }: PickListProps & { title: string; picks: readonly Pick[] }) {
   if (picks.length === 0) return null;
@@ -214,27 +258,46 @@ const recipesIn = (picks: readonly Pick[]) => picks.flatMap((pick) => (pick.of =
 const asFoods = (foods: ReturnType<typeof foodsIn>): Pick[] => foods.map((food) => ({ of: 'food', food }));
 const asRecipes = (recipes: ReturnType<typeof recipesIn>): Pick[] => recipes.map((recipe) => ({ of: 'recipe', recipe }));
 
-/** What was eaten lately, and the user's foods and recipes that match a search. */
+/** What was eaten lately, and the user's foods and recipes and Open Food Facts' that match a search. */
 function SearchList({ picks, meals, ...list }: PickListProps & { picks: readonly Pick[]; meals: readonly MealLog[] }) {
+  const { showBrandedFoods, showOpenFoodFactsFoods } = list.settings;
   const text = useNativeState('');
   const [typed, setTyped] = useState('');
   const query = useDeferredValue(typed.trim());
   const recent = recentPicks(meals, foodsIn(picks), recipesIn(picks));
-  const foods = query ? asFoods(findFoods(foodsIn(picks), query, list.settings.showBrandedFoods).slice(0, mostMatches)) : [];
+  const foods = query ? asFoods(findFoods(foodsIn(picks), query, showBrandedFoods).slice(0, mostMatches)) : [];
   const recipes = query ? asRecipes(findRecipes(recipesIn(picks), query).slice(0, mostMatches)) : [];
+  const search = useOnlineFoods(query, showOpenFoodFactsFoods);
+  const online = search.status === 'found' ? notYetKept(search.foods, foodsIn(picks)).filter(({ brandName }) => showBrandedFoods || !brandName) : [];
   return (
     <List modifiers={[scrollDismissesKeyboard('immediately'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('addMealSearchPrompt'), onChange: setTyped })]}>
       {query ? (
         <>
           <PickSection {...list} title={t('addMealMyFoods')} picks={foods} />
           <PickSection {...list} title={t('addMealMyRecipes')} picks={recipes} />
-          {foods.length + recipes.length === 0 ? <NoResults query={query} /> : null}
+          <PickSection {...list} title={t('addMealOpenFoodFacts')} picks={asFoods(online)} />
+          {search.status === 'searching' ? (
+            <Section title={t('addMealOpenFoodFacts')}>
+              <Waiting text={t('addMealSearching')} />
+            </Section>
+          ) : search.status === 'failed' ? (
+            <Section title={t('addMealOpenFoodFacts')}>
+              <Problem text={t('addMealSearchFailed')} />
+              <Button label={t('tryAgainButton')} onPress={search.retry} />
+            </Section>
+          ) : foods.length + recipes.length + online.length === 0 ? (
+            <NoResults query={query} />
+          ) : null}
         </>
       ) : recent.length > 0 ? (
         <PickSection {...list} title={t('addMealRecent')} picks={recent} />
       ) : (
         <Section>
-          <ContentUnavailableView title={t('addMealSearchEmptyTitle')} systemImage={Symbol.search} description={t('addMealSearchOwnMessage')} />
+          <ContentUnavailableView
+            title={t('addMealSearchEmptyTitle')}
+            systemImage={Symbol.search}
+            description={t(showOpenFoodFactsFoods ? 'addMealSearchEmptyMessage' : 'addMealSearchOwnMessage')}
+          />
         </Section>
       )}
     </List>

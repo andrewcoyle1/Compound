@@ -14,5 +14,10 @@ public class CompoundViewsModule: Module {
     ExpoUIView(CardGridView.self)
     ExpoUIView(RingView.self)
     ExpoUIView(TargetGridView.self)
+    ExpoUIView(FoodScannerView.self)
+
+    AsyncFunction("readText") { (photo: URL) in
+      try readText(in: photo)
+    }
   }
 }

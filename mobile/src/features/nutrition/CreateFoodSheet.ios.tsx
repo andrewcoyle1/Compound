@@ -1,11 +1,11 @@
-import { BottomSheet, Button, DisclosureGroup, Group, HStack, Label, List, Section, Text, TextField, Toolbar, ToolbarItem, VStack, useNativeState } from '@expo/ui/swift-ui';
+import { BottomSheet, Button, ContentUnavailableView, DisclosureGroup, Group, HStack, Label, List, Section, Text, TextField, Toolbar, ToolbarItem, VStack, ZStack, useNativeState } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, autocorrectionDisabled, foregroundStyle, keyboardType, multilineTextAlignment, navigationBarTitleDisplayMode, navigationTitle, presentationDetents,
+  accessibilityLabel, autocorrectionDisabled, buttonStyle, foregroundStyle, frame, keyboardType, multilineTextAlignment, navigationBarTitleDisplayMode, navigationTitle, presentationDetents,
   scrollDismissesKeyboard, textInputAutocapitalization, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactElement, type ReactNode, useRef, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Linking } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { useUserData } from '@/data/LiveProvider';
@@ -16,10 +16,10 @@ import { CallToActionButton } from '@/design/components';
 import { NumberField, RequiredHeader } from '@/design/fields';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
-import { FootButton, SheetLock } from '@/design/views';
+import { FootButton, FoodScannerView, type ScannerStatus, SheetLock } from '@/design/views';
 import { formatNumber, locale, t } from '@/l10n';
 import { type Food, food } from '@/models/nutrition';
-import { PathStack, usePath } from '@/navigation';
+import { PathStack, SheetPage, usePath } from '@/navigation';
 
 import { type FoodForm, type FoodStep, createdFood, emptyFood, hasFoodChanges, isStepDone, nutrientGroups, nutrientUnit } from './createFood';
 import { enteredAmount } from './logMeal';
@@ -128,6 +128,8 @@ function StepScreen({ button, onClose, children }: { button: ReactElement; onClo
 }
 
 function NameStep({ onChange }: StepProps) {
+  const barcode = useNativeState('');
+  const [isScanning, setIsScanning] = useState(false);
   return (
     <>
       <Section header={<RequiredHeader title={t('createFoodName')} />}>
@@ -137,9 +139,43 @@ function NameStep({ onChange }: StepProps) {
         <TextField placeholder={t('createFoodNamePrompt')} onTextChange={(brand) => onChange({ brand })} modifiers={[textInputAutocapitalization('words'), accessibilityLabel(t('createFoodBrand'))]} />
       </Section>
       <Section title={t('createFoodBarcode')}>
-        <TextField placeholder={t('createFoodBarcodePrompt')} onTextChange={(barcode) => onChange({ barcode })} modifiers={[keyboardType('numeric'), accessibilityLabel(t('createFoodBarcode'))]} />
+        <TextField text={barcode} placeholder={t('createFoodBarcodePrompt')} onTextChange={(typed) => onChange({ barcode: typed })} modifiers={[keyboardType('numeric'), accessibilityLabel(t('createFoodBarcode'))]} />
+        <BottomSheet
+          isPresented={isScanning}
+          onIsPresentedChange={setIsScanning}
+          anchor={<Button label={t('createFoodScanBarcode')} systemImage={Symbol.barcode} onPress={() => setIsScanning(true)} />}>
+          <Group modifiers={[presentationDetents(['medium']), tint(Colors.accent)]}>
+            <ScanBarcode
+              onClose={() => setIsScanning(false)}
+              onScan={(code) => {
+                barcode.value = code;
+                onChange({ barcode: code });
+                setIsScanning(false);
+              }}
+            />
+          </Group>
+        </BottomSheet>
       </Section>
     </>
+  );
+}
+
+/** Reads a barcode into the form. Without a camera it can still be typed there. */
+function ScanBarcode({ onClose, onScan }: { onClose: () => void; onScan: (code: string) => void }) {
+  const [camera, setCamera] = useState<ScannerStatus>();
+  return (
+    <SheetPage title={t('createFoodScanBarcode')} onClose={onClose}>
+      <ZStack modifiers={[frame({ maxWidth: Infinity, maxHeight: Infinity })]}>
+        <FoodScannerView mode="barcode" isScanning isTorchOn={false} onRead={onScan} onStatusChange={setCamera} />
+        {camera === 'denied' || camera === 'unavailable' ? (
+          <ContentUnavailableView
+            title={t(camera === 'denied' ? 'aiScanCameraOffTitle' : 'aiScanCameraUnavailableTitle')}
+            systemImage={Symbol.barcode}
+            actions={camera === 'denied' ? <Button label={t('labelOpenSettings')} onPress={() => void Linking.openSettings()} modifiers={[buttonStyle('bordered')]} /> : undefined}
+          />
+        ) : null}
+      </ZStack>
+    </SheetPage>
   );
 }
 

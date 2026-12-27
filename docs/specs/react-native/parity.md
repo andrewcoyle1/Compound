@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 140 done, 35 partial, 19 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 145 done, 33 partial, 16 to do, 4 dropped.
 
 ## Repairs
 
@@ -85,6 +85,12 @@ Flutter app keeps its behavior.
 | Log a meal | A failed Log from an amount left the food on the plate, so trying again added it twice | It goes on the plate only once it is logged |
 | Log a meal | A failed save, which is only ever on the device, said to check the internet connection | It says to try again |
 | Log a meal | Amounts opened with a decimal point in every language | They use the language's own |
+| Food search | "No Results" showed until typing had stopped long enough to search | It says it is searching from the first letter (`useOnlineFoods`) |
+| Food search | A search that failed couldn't be tried again without retyping it | It has Try Again |
+| Barcode | A scanned product went into the library even when it was the wrong one | It is kept once it is added or logged, as a searched one is (`useKeepFood`) |
+| Barcode | A 12-digit American code saved by one client wasn't found when scanned as 13 | The zero in front doesn't matter (`withBarcode`) |
+| Barcode | The camera took any code, so a web link in a QR code was looked up as a product | It reads only the codes printed on products |
+| Meal photo | Only a new photo could be taken | One already taken can be chosen |
 | Weight trend | Deleting a row of the trend deleted a weigh-in, which the row never said | Only what was logged can be deleted, from Scale Weight (`loggedField`) |
 | Create a food | The serving's name started as the English "portion" in Spanish | It is translated |
 | Create a food | Create & Add put 100 g on the plate, whatever the serving | It adds the serving just described |
@@ -257,9 +263,9 @@ Flutter app keeps its behavior.
 | Nutrition | AddMeal | partial | `features/nutrition/MealLoggerScreen.ios.tsx`. "Show all nutrients" lists the ones the day's overview does. Not yet: amino acids and the fats beyond those |
 | Nutrition | IngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |
 | Nutrition | MealItemAmountView | done | `features/nutrition/MealItemAmountScreen.ios.tsx` |
-| Nutrition | NutritionLibraryPicker | partial | `features/nutrition/AddItemSheet.ios.tsx`. Not yet: Barcode, AI and Describe |
+| Nutrition | NutritionLibraryPicker | done | `features/nutrition/AddItemSheet.ios.tsx` |
 | Nutrition | FoodItemQuickAdd | done | `features/nutrition/QuickAddForm.ios.tsx` |
-| Nutrition | FoodItemSearch | partial | `features/nutrition/AddItemSheet.ios.tsx`. Not yet: Open Food Facts, which needs the `foodSearch` function |
+| Nutrition | FoodItemSearch | done | `features/nutrition/AddItemSheet.ios.tsx`, `useOnlineFoods.ts` |
 | Nutrition | RecipeAmount | done | `features/nutrition/AmountForm.ios.tsx` |
 | Nutrition | TimelineActions | done | `features/nutrition/TimelineActionsSheet.ios.tsx` |
 | Analytics | LogMeasurement | partial | `features/body/LogBodySheet.ios.tsx`. Not yet: saving to Apple Health |
@@ -292,13 +298,13 @@ Flutter app keeps its behavior.
 | Training | SetTarget | done | `features/workoutEditor/TargetsStep.ios.tsx` and `SetPlanStep.ios.tsx`; in a workout, `features/workout/TargetsSheet.ios.tsx` |
 | Nutrition | IngredientListBuilder | todo |  |
 | Nutrition | RecipeListBuilder | done | the library in `features/nutrition/AddItemSheet.ios.tsx` |
-| Nutrition | CreateFood | partial | `features/nutrition/CreateFoodSheet.ios.tsx`. Not yet: a photo, and scanning the barcode, which is typed |
+| Nutrition | CreateFood | partial | `features/nutrition/CreateFoodSheet.ios.tsx`. Not yet: a photo |
 | Nutrition | FoodDefinition | done | `features/nutrition/CreateFoodSheet.ios.tsx` |
 | Nutrition | FoodPackaging | todo |  |
 | Nutrition | PortionDefinition | todo |  |
-| Nutrition | BarcodeScanner | todo |  |
-| Nutrition | FoodPhotoScanner | todo |  |
-| Nutrition | MealDescribe | todo |  |
+| Nutrition | BarcodeScanner | done | `features/nutrition/FoodScanner.ios.tsx`, over the system's own scanner in `modules/views/ios/FoodScannerView.swift` |
+| Nutrition | FoodPhotoScanner | done | `features/nutrition/MealPhoto.ios.tsx` |
+| Nutrition | MealDescribe | done | `features/nutrition/DescribeMeal.ios.tsx` |
 | Nutrition | CreateRecipe | done | `features/nutrition/CreateRecipeSheet.ios.tsx` |
 | Nutrition | RecipeIngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |
 | Nutrition | RecipePreparation | partial | `features/nutrition/CreateRecipeSheet.ios.tsx`. Not yet: a photo |
@@ -404,7 +410,7 @@ Flutter app keeps its behavior.
 | Home screen widgets | todo |  |
 | Siri and Shortcuts (App Intents) | todo |  |
 | Strava upload and import | todo |  |
-| AI: food photo, meal description, nutrition label, image generation | todo |  |
+| AI: food photo, meal description, nutrition label, image generation | partial | All but image generation, through `data/callables.ts` |
 | AI coach (streaming) | todo |  |
 | Image upload and progress photos | todo |  |
 | Reporting and moderation | done | `features/social/ReportSheet.ios.tsx` and Block on a person's page |

@@ -25,7 +25,7 @@ import { t } from '@/l10n';
 import type { MealItem, MealLog } from '@/models/nutrition';
 import { PathStack, usePath } from '@/navigation';
 
-import { AddItemSheet } from './AddItemSheet';
+import { type AddMode, AddItemSheet } from './AddItemSheet';
 import { type Scope, emptyMeal, mealsInScope, movedTo, totalsInScope } from './logMeal';
 import { defaultFoodLog, macroOf, macros } from './mealDay';
 import { mealDraft } from './mealDraft';
@@ -41,7 +41,7 @@ const slideIn = 600;
 /** Builds a meal and logs it. What is on the plate is kept on the device until then. */
 export function MealLoggerScreen() {
   const { uid } = useUserData();
-  const { at } = useLocalSearchParams<{ at?: string }>();
+  const { at, adds, says } = useLocalSearchParams<{ at?: string; /** How the picker first finds foods. */ adds?: AddMode; says?: string }>();
   const { log } = useMealActions();
   const settings = useFoodLog() ?? defaultFoodLog;
   const path = usePath<{ itemId: string }>();
@@ -135,6 +135,8 @@ export function MealLoggerScreen() {
         }>
         <Group modifiers={[presentationDetents(['large']), tint(Colors.accent)]}>
           <AddItemSheet
+            opensOn={adds || undefined}
+            opensWith={says}
             items={plate.items}
             settings={settings}
             onAdd={(item) => setItems((items) => [...items, item])}

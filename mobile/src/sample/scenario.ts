@@ -24,7 +24,7 @@ const scenarios = [
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
   'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'sendToFriends', 'sharedItem', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
-  'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood',
+  'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -174,9 +174,12 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
   }
 }
 
+const addModes = { addFood: 'search', scanFood: 'scan', mealPhoto: 'photo', describeMeal: 'describe' } as const;
+const addMode = (scenario: Scenario) => (addModes as Partial<Record<Scenario, string>>)[scenario];
+
 /** The plate a scenario opens the meal logger with. */
 function scenarioPlate(scenario: Scenario): MealLog | undefined {
-  if (scenario !== 'logMeal' && scenario !== 'addFood') return undefined;
+  if (scenario !== 'logMeal' && !addMode(scenario)) return undefined;
   const plate = emptyMeal(sampleUser.uid, 'sample-plate', new Date());
   const [breakfast] = scenario === 'logMeal' ? meals(new Date()) : [];
   return { ...plate, items: breakfast?.items ?? [] };
@@ -255,7 +258,7 @@ export function openScenario(scenario: Scenario) {
   activeWorkout.set(sampleUser.uid, scenarioWorkout(scenario, Date.now()));
 
   const opens = workoutSheets[scenario];
-  const over = plate ? '/meal' : opens ? `/workout?opens=${opens}` as const : ['workout', 'rest', 'keypad'].includes(scenario) ? '/workout' : undefined;
+  const over = plate ? `/meal?adds=${addMode(scenario) ?? ''}${scenario === 'describeMeal' ? '&says=Two eggs on buttered toast' : ''}` as const : opens ? `/workout?opens=${opens}` as const : ['workout', 'rest', 'keypad'].includes(scenario) ? '/workout' : undefined;
   // Pushed while the tabs are still being put up, it can be dropped.
   if (over) setTimeout(() => router.push(over), 500);
 }

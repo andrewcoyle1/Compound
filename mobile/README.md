@@ -57,6 +57,13 @@ npm run typecheck
 npm test
 ```
 
+After changing what the app reads or writes, check it against `firestore.rules` too. It needs the Firebase CLI, Java
+and `npm ci` in `functions/`, and runs from there:
+
+```bash
+firebase emulators:exec --only firestore --project demo-compound 'npm --prefix ../mobile run test:rules'
+```
+
 After changing a dependency, run `scripts/mobile-licences.mjs` (its header has the two commands), so the app lists its license.
 
 After changing a string in `app/lib/l10n/arb/`, run `node scripts/mobile-strings.mjs` from the

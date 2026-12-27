@@ -6,7 +6,7 @@
 #   scripts/mobile-testflight-setup.sh <AuthKey_….p8> <Key ID> <Issuer ID>
 #
 # The key is an App Store Connect API key with the Admin role, which signing for distribution needs. The script
-# makes the `testflight` environment, which only `development` can use, and stores five secrets in it. It prints
+# makes the `testflight` environment, which only `development` can use, and stores the secrets in it. It prints
 # none of them.
 set -euo pipefail
 
@@ -25,11 +25,6 @@ repo=andrewcoyle1/Compound
 
 cd "$(dirname "$0")/.."
 node scripts/mobile-config.mjs
-if [ ! -s mobile/.env.local ]; then
-  echo "mobile/.env.local is missing or empty: app/dart_defines.json has none of the keys it is made from." >&2
-  exit 1
-fi
-
 gh api --silent -X PUT "repos/$repo/environments/testflight" --input - <<'JSON'
 { "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true } }
 JSON
@@ -39,8 +34,11 @@ if ! gh api "$branches" -q '.branch_policies[].name' | grep -qx development; the
 fi
 
 secret() { gh secret set "$1" --repo "$repo" --env testflight; }
-base64 < mobile/firebase/GoogleService-Info.plist | tr -d '\n' | secret MOBILE_GOOGLE_SERVICE_INFO_DEV
-base64 < mobile/.env.local | tr -d '\n' | secret MOBILE_ENV_DEV
+secret MOBILE_GOOGLE_SERVICE_INFO_DEV < mobile/firebase/GoogleService-Info.plist
+for name in REVENUECAT_APPLE_API_KEY STRAVA_CLIENT_ID MIXPANEL_TOKEN; do
+  value="$(sed -n "s/^$name=//p" mobile/.env.local 2>/dev/null || true)"
+  if [ -n "$value" ]; then printf '%s' "$value" | secret "$name"; fi
+done
 secret ASC_API_KEY_P8 < "$key"
 printf '%s' "$key_id" | secret ASC_API_KEY_ID
 printf '%s' "$issuer_id" | secret ASC_API_ISSUER_ID

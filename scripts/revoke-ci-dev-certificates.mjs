@@ -15,7 +15,9 @@
 //   ASC_API_KEY_PATH=… ASC_API_KEY_ID=… ASC_API_ISSUER_ID=… node scripts/revoke-ci-dev-certificates.mjs [--this-machine]
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { X509Certificate, createSign } from 'node:crypto';
+import { X509Certificate } from 'node:crypto';
+
+import { appStoreConnectHeaders } from './app-store-connect.mjs';
 
 const { ASC_API_KEY_PATH, ASC_API_KEY_ID, ASC_API_ISSUER_ID } = process.env;
 if (!ASC_API_KEY_PATH || !ASC_API_KEY_ID || !ASC_API_ISSUER_ID) throw new Error('ASC_API_KEY_PATH, ASC_API_KEY_ID and ASC_API_ISSUER_ID are required');
@@ -28,12 +30,7 @@ if (onlyThisMachine) {
   for (const pem of pems.match(/-----BEGIN CERTIFICATE-----[^-]+-----END CERTIFICATE-----/g) ?? []) here.add(serial(new X509Certificate(pem).serialNumber));
 }
 
-const b64u = (value) => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
-const now = Math.floor(Date.now() / 1000);
-const head = b64u({ alg: 'ES256', kid: ASC_API_KEY_ID, typ: 'JWT' });
-const body = b64u({ iss: ASC_API_ISSUER_ID, iat: now, exp: now + 600, aud: 'appstoreconnect-v1' });
-const signature = createSign('SHA256').update(`${head}.${body}`).sign({ key: readFileSync(ASC_API_KEY_PATH, 'utf8'), dsaEncoding: 'ieee-p1363' }).toString('base64url');
-const headers = { Authorization: `Bearer ${head}.${body}.${signature}` };
+const headers = appStoreConnectHeaders({ privateKey: readFileSync(ASC_API_KEY_PATH, 'utf8'), keyId: ASC_API_KEY_ID, issuerId: ASC_API_ISSUER_ID });
 const api = 'https://api.appstoreconnect.apple.com/v1/certificates';
 
 const listing = await fetch(`${api}?limit=200&filter[certificateType]=DEVELOPMENT&fields[certificates]=certificateType,displayName,expirationDate,serialNumber`, { headers });

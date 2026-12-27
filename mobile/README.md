@@ -23,8 +23,18 @@ Each merge into `development` that changes `mobile/` or `maths/` is uploaded to 
    scripts/mobile-testflight-setup.sh ~/Downloads/AuthKey_XXXXXXXXXX.p8 <Key ID> <Issuer ID>
    ```
 
-Until then a merge uploads nothing. GitHub sometimes has no Mac free and cancels the build: re-run it from the
-Actions tab.
+   Without the Mac, make the `testflight` environment in the repository's settings on GitHub, let only the
+   `development` branch use it, and add these secrets to it. Paste the text of each file as it is:
+
+   | Secret | Value |
+   |---|---|
+   | `MOBILE_GOOGLE_SERVICE_INFO_DEV` | The text of `GoogleService-Info.plist`, from the Firebase console: `compound-development`, Project settings, the iOS app `com.andrewcoyle.compound.dev` |
+   | `ASC_API_KEY_P8` | The text of the `.p8` file |
+   | `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID` | From App Store Connect, Users and Access, Integrations |
+   | `REVENUECAT_APPLE_API_KEY`, `STRAVA_CLIENT_ID`, `MIXPANEL_TOKEN` | Optional. See [What it connects to](#what-it-connects-to) |
+
+Until then a merge uploads nothing. The run's first job says what is missing or was pasted wrong. GitHub sometimes
+has no Mac free and cancels the build: re-run it from the Actions tab.
 
 ## Build it from your Mac
 

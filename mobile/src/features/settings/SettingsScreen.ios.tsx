@@ -20,7 +20,7 @@ import type { Route } from '@/routes';
 import { notBuilt } from '@/notBuilt';
 import { useShareInvite } from '@/features/social/useInvite';
 
-import { AboutPage, LegalPage, MethodsPage } from './InformationPages';
+import { AboutPage, LegalPage, LicencesPage, MethodsPage } from './InformationPages';
 import { ExpenditurePage, FoodLogPage, FoodLogTogglesPage, MeasurementsPage, StrategyPage } from './NutritionPages';
 import { SettingsPage } from './SettingsPage';
 import { AnalyticsPage, UnitsPage } from './GeneralPages';
@@ -44,6 +44,8 @@ export function SettingsScreen({ page }: { page?: SettingsPageId }) {
       return <AnalyticsPage />;
     case 'about':
       return <AboutPage />;
+    case 'licences':
+      return <LicencesPage />;
     case 'legal':
       return <LegalPage />;
     case 'methods':

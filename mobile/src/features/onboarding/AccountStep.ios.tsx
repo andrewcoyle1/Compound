@@ -9,18 +9,23 @@ import { type Change, applyChanges } from '@/data/changes';
 import { useUserData } from '@/data/LiveProvider';
 import { reportError } from '@/data/store';
 import { ListRow, RowValue } from '@/design/components';
+import { PhotoMenu } from '@/design/PhotoMenu';
 import { Choices, QuestionScreen } from '@/design/question';
-import { Ink, Spacing, Type } from '@/design/tokens';
+import { ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { useSession } from '@/features/auth/SessionProvider';
 import { BirthPicker } from '@/features/account/BirthPicker';
 import { HeightWheels } from '@/features/account/HeightWheels';
 import { activities, frequencies, sexes } from '@/features/account/choices';
+import { portraitPath } from '@/features/account/profileForm';
 import { FigureWheels, weightUnits } from '@/features/body/LogBodySheet';
 import type { Span } from '@/features/body/logBody';
+import { Avatar } from '@/features/social/Avatar';
+import { profilePicture } from '@/features/social/profile';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import type { User } from '@/models/user';
 import { PathStack, usePath } from '@/navigation';
+import { failureAdvice, useUpload } from '@/useUpload';
 import { MethodInfoHeader } from '@/science/MethodInfoButton';
 
 import { type Answers, answersSaved, breakdown, nameSaved, openingAnswers } from './onboarding';
@@ -45,16 +50,17 @@ export function AccountQuestions({ opensOn }: { opensOn?: AccountQuestion }) {
   }, [opensOn, push]);
 
   const isSaving = useRef(false);
-  const save = async (change: Change, failure: string): Promise<boolean> => {
+  const { isUploading, upload } = useUpload();
+  const save = async (change: Change | (() => Promise<Change>), failure: string): Promise<boolean> => {
     if (isSaving.current) return false;
     isSaving.current = true;
     try {
-      await applyChanges(store, [change]);
+      await applyChanges(store, [typeof change === 'function' ? await change() : change]);
       return true;
     } catch (error) {
       reportError('Could not save the profile', error);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(failure, t('editorTryAgain'));
+      Alert.alert(failure, failureAdvice(error, t('editorTryAgain')));
       return false;
     } finally {
       isSaving.current = false;
@@ -146,7 +152,13 @@ export function AccountQuestions({ opensOn }: { opensOn?: AccountQuestion }) {
     <PathStack path={path} render={render}>
       <NameQuestion
         profile={profile}
-        onContinue={(first, last) => void save(nameSaved(uid, first, last), t('onboardingUnableToSave')).then((isSaved) => isSaved && path.push('sex'))}
+        isUploading={isUploading}
+        onContinue={(first, last, picture) =>
+          void save(async () => {
+            const isNew = picture !== profile.submittedProfileImage;
+            return nameSaved(uid, first, last, isNew ? { submittedProfileImage: await upload(picture, portraitPath(uid)) } : {});
+          }, t('onboardingUnableToSave')).then((isSaved) => isSaved && path.push('sex'))
+        }
         onSignOut={() => void auth.signOut().catch((error: unknown) => reportError('Could not sign out', error))}
       />
     </PathStack>
@@ -155,12 +167,14 @@ export function AccountQuestions({ opensOn }: { opensOn?: AccountQuestion }) {
 
 const definedIn = <T extends object>(value: T): T => Object.fromEntries(Object.entries(value).filter(([, field]) => field !== undefined)) as T;
 
-type NameQuestionProps = { profile: User; onContinue: (first: string, last: string) => void; onSignOut: () => void };
+type NameQuestionProps = { profile: User; isUploading: boolean; onContinue: (first: string, last: string, picture: string | undefined) => void; onSignOut: () => void };
 
-function NameQuestion({ profile, onContinue, onSignOut }: NameQuestionProps) {
+function NameQuestion({ profile, isUploading, onContinue, onSignOut }: NameQuestionProps) {
   const [opened] = useState(() => openingName(profile));
   const [first, setFirst] = useState(opened.first);
   const [last, setLast] = useState(opened.last);
+  const [picture, setPicture] = useState(profile.submittedProfileImage);
+  const shown = profilePicture({ ...profile, submittedProfileImage: picture });
   const firstText = useNativeState(opened.first);
   const lastText = useNativeState(opened.last);
   const field = (name: string, type: 'givenName' | 'familyName') => [textInputAutocapitalization('words'), textContentType(type), accessibilityLabel(name)];
@@ -170,10 +184,24 @@ function NameQuestion({ profile, onContinue, onSignOut }: NameQuestionProps) {
       title={t('onboardingNameTitle')}
       subtitle={t('onboardingNameSubtitle')}
       leave={<Button label={t('signOutButton')} onPress={onSignOut} />}
-      action={{ onPress: () => onContinue(first, last), isDisabled: first.trim() === '' }}>
+      action={{ label: isUploading ? t('progressPhotosUploading') : undefined, onPress: () => onContinue(first, last, picture), isDisabled: isUploading || first.trim() === '' }}>
       <Section title={t('onboardingNameHeader')}>
         <TextField text={firstText} placeholder={t('onboardingFirstName')} autoFocus={first === ''} onTextChange={setFirst} modifiers={field(t('onboardingFirstName'), 'givenName')} />
         <TextField text={lastText} placeholder={t('onboardingLastName')} onTextChange={setLast} modifiers={field(t('onboardingLastName'), 'familyName')} />
+      </Section>
+      <Section>
+        <PhotoMenu
+          label={
+            <HStack spacing={Spacing.m}>
+              <Avatar url={shown} size={ControlSize.thumbnail} />
+              <Text>{t(shown ? 'onboardingChangePhoto' : 'onboardingAddPhoto')}</Text>
+            </HStack>
+          }
+          use="square"
+          isDisabled={isUploading}
+          onPick={setPicture}
+          onRemove={picture ? () => setPicture(undefined) : undefined}
+        />
       </Section>
     </QuestionScreen>
   );

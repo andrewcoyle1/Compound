@@ -6,7 +6,6 @@ import { ListRowButton, LoadingView } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { t } from '@/l10n';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 
 import { MetricCards } from './MetricCard';
@@ -50,7 +49,7 @@ function Groups({ section }: { section: SectionId }) {
       ))}
       {section === 'body_metrics' ? (
         <Section header={<CardsHeader title={t('progressPhotosHeader')} />}>
-          <ListRowButton title={t('progressPhotosTitle')} systemImage={Symbol.camera} onPress={notBuilt} />
+          <ListRowButton title={t('progressPhotosTitle')} systemImage={Symbol.camera} onPress={() => push({ screen: 'progressPhotos' })} />
         </Section>
       ) : null}
     </List>

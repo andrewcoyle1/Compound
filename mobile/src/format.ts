@@ -51,6 +51,9 @@ export const longDateTime = (date: Date) => date.toLocaleString(locale, { dateSt
 export const shortDateTime = (date: Date) =>
   date.toLocaleString(locale, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
+/** "Saturday, December 26, 2026" */
+export const fullDate = (at: Date) => at.toLocaleDateString(locale, { dateStyle: 'full' });
+
 /** "Dec 26, 2026" */
 export const date = (at: Date) => at.toLocaleDateString(locale, { dateStyle: 'medium' });
 

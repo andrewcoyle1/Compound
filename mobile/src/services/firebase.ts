@@ -3,8 +3,10 @@ import { ReactNativeFirebaseAppCheckProvider, initializeAppCheck } from '@react-
 import { getAuth } from '@react-native-firebase/auth';
 import { getFirestore } from '@react-native-firebase/firestore';
 import { getFunctions } from '@react-native-firebase/functions';
+import { getStorage } from '@react-native-firebase/storage';
 
 import { firebaseCallables } from '@/data/firebaseCallables';
+import { firebaseImages } from '@/data/firebaseImages';
 import { firestoreStore } from '@/data/firestoreStore';
 import { firebaseAuth } from '@/features/auth/firebaseAuth';
 
@@ -23,5 +25,10 @@ export function firebaseServices(): Services {
   const provider = new ReactNativeFirebaseAppCheckProvider();
   provider.configure({ apple: { provider: 'debug' }, android: { provider: 'debug' } });
   initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
-  return { auth: firebaseAuth(getAuth(app)), store: firestoreStore(getFirestore(app)), callables: firebaseCallables(getFunctions(app, region)) };
+  return {
+    auth: firebaseAuth(getAuth(app)),
+    store: firestoreStore(getFirestore(app)),
+    callables: firebaseCallables(getFunctions(app, region)),
+    images: firebaseImages(getStorage(app)),
+  };
 }

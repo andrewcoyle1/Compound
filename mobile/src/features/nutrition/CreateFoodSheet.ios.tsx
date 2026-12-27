@@ -14,12 +14,14 @@ import { paths } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { CallToActionButton } from '@/design/components';
 import { NumberField, RequiredHeader } from '@/design/fields';
+import { PhotoSection } from '@/design/PhotoSection';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { FootButton, FoodScannerView, type ScannerStatus, SheetLock } from '@/design/views';
 import { formatNumber, locale, t } from '@/l10n';
 import { type Food, food } from '@/models/nutrition';
 import { PathStack, SheetPage, usePath } from '@/navigation';
+import { failureAdvice, useUpload } from '@/useUpload';
 
 import { type FoodForm, type FoodStep, createdFood, emptyFood, hasFoodChanges, isStepDone, nutrientGroups, nutrientUnit } from './createFood';
 import { enteredAmount } from './logMeal';
@@ -49,6 +51,7 @@ function CreateFood({ onClose, onAdd }: CreateFoodProps) {
   const [form, setForm] = useState(() => emptyFood(t('createFoodPortion')));
   const path = usePath<Exclude<FoodStep, 'name'>>();
   const isSaving = useRef(false);
+  const { isUploading, upload } = useUpload();
   const step: StepProps = { form, onChange: (change) => setForm((current) => ({ ...current, ...change })) };
 
   const close = async () => {
@@ -56,17 +59,20 @@ function CreateFood({ onClose, onAdd }: CreateFoodProps) {
   };
 
   const create = async (use?: (food: Food) => void) => {
-    const made = createdFood(form, { id: newId(), uid, now: new Date() });
-    if (!made || isSaving.current) return;
+    if (!isStepDone('facts', form) || isSaving.current) return;
     isSaving.current = true;
     try {
+      const id = newId();
+      const imageUrl = await upload(form.photo, `ingredient_templates/${id}`);
+      const made = createdFood(form, { id, uid, now: new Date(), imageUrl });
+      if (!made) return;
       await store.merge(`${paths.foods(uid)}/${made.ingredientId}`, food.encode(made));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       use?.(made);
       onClose();
     } catch (error) {
       reportError('Could not create a food', error);
-      Alert.alert(t('createFoodFailed'), t('mealDetailTryAgain'));
+      Alert.alert(t('createFoodFailed'), failureAdvice(error, t('mealDetailTryAgain')));
     } finally {
       isSaving.current = false;
     }
@@ -75,7 +81,8 @@ function CreateFood({ onClose, onAdd }: CreateFoodProps) {
   const next = (from: FoodStep, to: Exclude<FoodStep, 'name'>) => (
     <CallToActionButton label={t('createFoodNext')} isDisabled={!isStepDone(from, form)} onPress={() => path.push(to)} />
   );
-  const isReady = isStepDone('facts', form);
+  const isReady = isStepDone('facts', form) && !isUploading;
+  const createLabel = isUploading ? t('progressPhotosUploading') : t('createFoodCreate');
 
   return (
     <SheetLock isLocked={hasFoodChanges(form)}>
@@ -91,11 +98,11 @@ function CreateFood({ onClose, onAdd }: CreateFoodProps) {
               button={
                 onAdd ? (
                   <HStack spacing={Spacing.m}>
-                    <CallToActionButton label={t('createFoodCreate')} isPrimary={false} isDisabled={!isReady} onPress={() => void create()} />
+                    <CallToActionButton label={createLabel} isPrimary={false} isDisabled={!isReady} onPress={() => void create()} />
                     <CallToActionButton label={t('createFoodCreateAndAdd')} isDisabled={!isReady} onPress={() => void create(onAdd)} />
                   </HStack>
                 ) : (
-                  <CallToActionButton label={t('createFoodCreate')} isDisabled={!isReady} onPress={() => void create()} />
+                  <CallToActionButton label={createLabel} isDisabled={!isReady} onPress={() => void create()} />
                 )
               }>
               <FactsStep {...step} />
@@ -127,11 +134,12 @@ function StepScreen({ button, onClose, children }: { button: ReactElement; onClo
   );
 }
 
-function NameStep({ onChange }: StepProps) {
+function NameStep({ form, onChange }: StepProps) {
   const barcode = useNativeState('');
   const [isScanning, setIsScanning] = useState(false);
   return (
     <>
+      <PhotoSection url={form.photo} use="square" onChange={(photo) => onChange({ photo })} onRemove={() => onChange({ photo: undefined })} />
       <Section header={<RequiredHeader title={t('createFoodName')} />}>
         <TextField placeholder={t('createFoodNamePrompt')} onTextChange={(name) => onChange({ name })} modifiers={[textInputAutocapitalization('words'), accessibilityLabel(t('createFoodName'))]} />
       </Section>

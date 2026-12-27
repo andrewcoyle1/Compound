@@ -17,6 +17,7 @@ import { paths, sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { CallToActionButton, ListRowButton, LoadingView } from '@/design/components';
 import { NumberField, RequiredHeader } from '@/design/fields';
+import { PhotoSection } from '@/design/PhotoSection';
 import { Symbol } from '@/design/symbols';
 import { Colors } from '@/design/tokens';
 import { FootButton, SheetLock } from '@/design/views';
@@ -24,6 +25,7 @@ import * as format from '@/format';
 import { t } from '@/l10n';
 import { type Food, type RecipeIngredient, recipeTemplate } from '@/models/nutrition';
 import { PathStack, usePath } from '@/navigation';
+import { failureAdvice, useUpload } from '@/useUpload';
 
 import { AmountForm } from './AmountForm';
 import { CreateFoodSheet } from './CreateFoodSheet';
@@ -59,6 +61,7 @@ function CreateRecipe({ onClose }: CreateRecipeProps) {
   const path = usePath<Pushed>();
   const foods = valueOf(useLive(sources.foods(uid))) ?? [];
   const isSaving = useRef(false);
+  const { isUploading, upload } = useUpload();
   const onChange = (change: Partial<RecipeForm> | ((current: RecipeForm) => Partial<RecipeForm>)) =>
     setForm((current) => ({ ...current, ...(typeof change === 'function' ? change(current) : change) }));
   const add = (ingredient: RecipeIngredient) => onChange(({ ingredients }) => ({ ingredients: withIngredient(ingredients, ingredient) }));
@@ -68,16 +71,19 @@ function CreateRecipe({ onClose }: CreateRecipeProps) {
   };
 
   const create = async () => {
-    const recipe = createdRecipe(form, { id: newId(), uid, now: new Date() });
-    if (!recipe || isSaving.current) return;
+    if (!isRecipeReady(form) || isSaving.current) return;
     isSaving.current = true;
     try {
+      const id = newId();
+      const imageUrl = await upload(form.photo, `recipe_templates/${id}`);
+      const recipe = createdRecipe(form, { id, uid, now: new Date(), imageUrl });
+      if (!recipe) return;
       await store.merge(`${paths.recipes(uid)}/${recipe.recipeId}`, recipeTemplate.encode(recipe));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       onClose();
     } catch (error) {
       reportError('Could not create a recipe', error);
-      Alert.alert(t('recipePreparationFailed'), t('mealDetailTryAgain'));
+      Alert.alert(t('recipePreparationFailed'), failureAdvice(error, t('mealDetailTryAgain')));
     } finally {
       isSaving.current = false;
     }
@@ -91,7 +97,7 @@ function CreateRecipe({ onClose }: CreateRecipeProps) {
       <PathStack
         path={path}
         render={(pushed) => {
-          if (pushed.step === 'preparation') return <Preparation form={form} onChange={onChange} onCreate={() => void create()} />;
+          if (pushed.step === 'preparation') return <Preparation form={form} isUploading={isUploading} onChange={onChange} onCreate={() => void create()} />;
           if (pushed.step === 'foods') return <IngredientPicker ingredients={form.ingredients} onAdd={add} onOpen={(foodId) => path.push({ step: 'amount', foodId })} />;
           const food = foodOf(pushed.foodId);
           return food ? (
@@ -248,16 +254,17 @@ function IngredientAmount({ food, ingredients, onSave }: IngredientAmountProps) 
   );
 }
 
-type PreparationProps = { form: RecipeForm; onChange: (change: Partial<RecipeForm> | ((current: RecipeForm) => Partial<RecipeForm>)) => void; onCreate: () => void };
+type PreparationProps = { form: RecipeForm; isUploading: boolean; onChange: (change: Partial<RecipeForm> | ((current: RecipeForm) => Partial<RecipeForm>)) => void; onCreate: () => void };
 
-function Preparation({ form, onChange, onCreate }: PreparationProps) {
+function Preparation({ form, isUploading, onChange, onCreate }: PreparationProps) {
   const link = useNativeState(form.link);
   const [isEditing, setIsEditing] = useState(false);
   const setSteps = (change: (steps: Step[]) => Step[]) => onChange(({ steps }) => ({ steps: change(steps) }));
   return (
     <Toolbar modifiers={[navigationTitle(form.name.trim()), navigationBarTitleDisplayMode('inline')]}>
-      <FootButton button={<CallToActionButton label={t('recipePreparationCreate')} onPress={onCreate} />}>
+      <FootButton button={<CallToActionButton label={t(isUploading ? 'progressPhotosUploading' : 'recipePreparationCreate')} isDisabled={isUploading} onPress={onCreate} />}>
         <List modifiers={[scrollDismissesKeyboard('interactively'), environment('editMode', isEditing ? 'active' : 'inactive')]}>
+          <PhotoSection title={t('recipePreparationPhoto')} url={form.photo} use="wide" isDisabled={isUploading} onChange={(photo) => onChange({ photo })} onRemove={() => onChange({ photo: undefined })} />
           <Section title={t('recipePreparationTiming')}>
             <NumberField name={t('recipePreparationPrepTime')} typed={form.prepMinutes} onTextChange={(prepMinutes) => onChange({ prepMinutes })} unit={t('recipePreparationMinutes')} />
             <NumberField name={t('recipePreparationCookTime')} typed={form.cookMinutes} onTextChange={(cookMinutes) => onChange({ cookMinutes })} unit={t('recipePreparationMinutes')} />

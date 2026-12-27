@@ -2,7 +2,11 @@ import ExpoModulesCore
 import ExpoUI
 import SwiftUI
 
-final class CardGridProps: UIBaseViewProps {}
+final class CardGridProps: UIBaseViewProps {
+  /// Fits as many columns as can be this wide, for cells that hold no text to grow.
+  @Field var narrowest: Double?
+  @Field var spacing: Double?
+}
 
 /// Two columns of cards on a phone and up to four as the screen widens; one at the accessibility text
 /// sizes (`AnalyticsCardGrid` at tag `swift-final`).
@@ -17,8 +21,17 @@ struct CardGridView: ExpoSwiftUI.View {
     dynamicTypeSize.isAccessibilitySize ? 1 : min(4, max(2, Int(width / Self.narrowestCard)))
   }
 
+  private var spacing: CGFloat? { props.spacing.map { CGFloat($0) } }
+
+  private var columns: [GridItem] {
+    if let narrowest = props.narrowest {
+      return [GridItem(.adaptive(minimum: narrowest), spacing: spacing)]
+    }
+    return Array(repeating: GridItem(), count: columnCount)
+  }
+
   var body: some View {
-    LazyVGrid(columns: Array(repeating: GridItem(), count: columnCount)) {
+    LazyVGrid(columns: columns, spacing: spacing) {
       Children()
     }
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }

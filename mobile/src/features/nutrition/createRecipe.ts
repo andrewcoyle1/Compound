@@ -16,6 +16,8 @@ export type RecipeForm = {
   prepMinutes: string;
   cookMinutes: string;
   link: string;
+  /** On the device. */
+  photo?: string;
   steps: Step[];
 };
 
@@ -26,8 +28,8 @@ export const emptyRecipe = (stepId: string): RecipeForm => ({
 export const isRecipeReady = ({ name, servings }: RecipeForm) => name.trim() !== '' && enteredAmount(servings) > 0;
 
 /** Whether closing would lose anything. */
-export const hasRecipeChanges = ({ name, servings, totalWeight, ingredients, prepMinutes, cookMinutes, link, steps }: RecipeForm) =>
-  ingredients.length > 0 || [name, servings, totalWeight, prepMinutes, cookMinutes, link, ...steps.map(({ text }) => text)].some((typed) => typed.trim() !== '');
+export const hasRecipeChanges = ({ name, servings, totalWeight, ingredients, prepMinutes, cookMinutes, link, photo, steps }: RecipeForm) =>
+  photo !== undefined || ingredients.length > 0 || [name, servings, totalWeight, prepMinutes, cookMinutes, link, ...steps.map(({ text }) => text)].some((typed) => typed.trim() !== '');
 
 /** A food as an ingredient. The amount is kept in grams or milliliters, whatever it was entered in. */
 export const ingredientOf = (food: Food, { resolvedGrams, resolvedMilliliters }: MealItem): RecipeIngredient => ({
@@ -62,7 +64,7 @@ export function moved<T>(items: readonly T[], from: readonly number[], to: numbe
 }
 
 /** The recipe, or `undefined` until it has a name and servings. Blank steps are left out. */
-export function createdRecipe(form: RecipeForm, { id, uid, now }: { id: string; uid: string; now: Date }): RecipeTemplate | undefined {
+export function createdRecipe(form: RecipeForm, { id, uid, now, imageUrl }: { id: string; uid: string; now: Date; imageUrl?: string }): RecipeTemplate | undefined {
   if (!isRecipeReady(form)) return undefined;
   const optional = (typed: string) => enteredAmount(typed) || undefined;
   return {
@@ -77,6 +79,7 @@ export function createdRecipe(form: RecipeForm, { id, uid, now }: { id: string; 
     preparationSteps: form.steps.map(({ text }) => text.trim()).filter(Boolean),
     prepTimeMins: optional(form.prepMinutes),
     cookTimeMins: optional(form.cookMinutes),
+    imageUrl,
     sourceUrl: form.link.trim() || undefined,
   };
 }

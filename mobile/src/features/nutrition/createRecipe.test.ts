@@ -19,6 +19,7 @@ it('needs a name and servings', () => {
 
 it('asks before closing when anything was entered, the method included', () => {
   expect(hasRecipeChanges(emptyRecipe('1'))).toBe(false);
+  expect(hasRecipeChanges({ ...emptyRecipe('1'), photo: 'file:///oats.jpg' })).toBe(true);
   expect(hasRecipeChanges({ ...emptyRecipe('1'), steps: [{ id: '1', text: 'Stir' }] })).toBe(true);
   expect(hasRecipeChanges({ ...emptyRecipe('1'), ingredients: [grams('oats', 50)] })).toBe(true);
 });

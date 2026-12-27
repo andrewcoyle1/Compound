@@ -1,5 +1,6 @@
 import { applyChanges } from '@/data/changes';
 import { memoryStore } from '@/data/memoryStore';
+import { removed } from '@/data/store';
 import type { AuthUser } from '@/features/auth/auth';
 import type { User } from '@/models/user';
 
@@ -24,6 +25,11 @@ describe('profileSaved', () => {
     const store = memoryStore({ 'users/me': { user_id: 'me', submitted_gender: 'male' } });
     await applyChanges(store, [profileSaved('me', opened, { ...opened, submittedGender: undefined })!]);
     expect(store.documents.get('users/me')).toEqual({ user_id: 'me' });
+  });
+  it('writes a new picture by its address, and clears one taken away', () => {
+    expect(profileSaved('me', opened, { ...opened, submittedProfileImage: 'https://new' })?.stored).toEqual({ submitted_profile_image: 'https://new' });
+    const pictured = { ...opened, submittedProfileImage: 'https://old' };
+    expect(profileSaved('me', pictured, { ...pictured, submittedProfileImage: undefined })?.stored).toEqual({ submitted_profile_image: removed });
   });
   it('is nothing when nothing changed but spaces', () => {
     expect(profileSaved('me', opened, { ...opened, submittedFirstName: 'Samuel ' })).toBeUndefined();

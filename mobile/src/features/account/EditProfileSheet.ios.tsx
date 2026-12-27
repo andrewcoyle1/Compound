@@ -1,4 +1,4 @@
-import { Button, HStack, List, Section, Text, TextField, Toolbar, ToolbarItem, useNativeState } from '@expo/ui/swift-ui';
+import { Button, HStack, List, Section, Text, TextField, Toolbar, ToolbarItem, VStack, useNativeState } from '@expo/ui/swift-ui';
 import {
   accessibilityLabel, disabled, frame, navigationBarTitleDisplayMode, navigationTitle, scrollDismissesKeyboard, textContentType, textInputAutocapitalization,
 } from '@expo/ui/swift-ui/modifiers';
@@ -11,15 +11,18 @@ import { applyChanges } from '@/data/changes';
 import { useUserData } from '@/data/LiveProvider';
 import { reportError } from '@/data/store';
 import { ListRowButton, bareRow } from '@/design/components';
+import { PhotoMenu } from '@/design/PhotoMenu';
 import { PickerRow, ToggleRow } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
-import { ControlSize } from '@/design/tokens';
+import { ControlSize, Spacing, Type } from '@/design/tokens';
 import { SheetLock } from '@/design/views';
+import { useSession } from '@/features/auth/SessionProvider';
 import { Avatar } from '@/features/social/Avatar';
 import { profilePicture } from '@/features/social/profile';
 import * as format from '@/format';
 import { t } from '@/l10n';
 import { PathStack, usePath } from '@/navigation';
+import { failureAdvice, useUpload } from '@/useUpload';
 
 import { BirthPicker } from './BirthPicker';
 import { HeightWheels } from './HeightWheels';
@@ -28,33 +31,41 @@ import { birthday } from './birthday';
 import { activities, cardioLevels, frequencies, sexes } from './choices';
 import { heightText } from './height';
 import { profileChange } from './profileChange';
-import { type ProfileForm, hasName, openingForm, profileSaved } from './profileForm';
+import { type ProfileForm, hasName, openingForm, portraitPath, profileSaved } from './profileForm';
 
 type Step = 'username' | 'birth' | 'height';
 
 /** Who the user is, and what the calorie estimate knows of them. The username and privacy are saved as they are changed, and the rest by Save. */
 export function EditProfileSheet({ opensOn, onClose }: { opensOn?: 'username'; onClose: () => void }) {
   const { uid, profile, store } = useUserData();
+  const { images } = useSession();
+  const { isUploading, upload } = useUpload();
   const path = usePath<Step>();
   const { push } = path;
   const [opened] = useState(() => openingForm(profile));
   const [form, setForm] = useState(opened);
   const change = (changed: Partial<ProfileForm>) => setForm((current) => ({ ...current, ...changed }));
   const saved = profileSaved(uid, opened, form);
+  const picture = profilePicture({ ...profile, submittedProfileImage: form.submittedProfileImage });
   const unit = profile.submittedLengthUnitPreference ?? 'centimeters';
   useEffect(() => {
     if (opensOn) push(opensOn);
   }, [opensOn, push]);
 
   const save = async () => {
-    if (!saved) return;
+    if (!saved || isUploading) return;
     try {
-      await applyChanges(store, [saved]);
+      const { submittedProfileImage: picture } = form;
+      const isNew = picture !== opened.submittedProfileImage;
+      const address = isNew ? await upload(picture, portraitPath(uid)) : picture;
+      const change = profileSaved(uid, opened, { ...form, submittedProfileImage: address });
+      if (change) await applyChanges(store, [change]);
+      if (isNew && !picture) void images.remove(portraitPath(uid)).catch((error: unknown) => reportError('Could not remove the old profile picture', error));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       onClose();
     } catch (error) {
       reportError('Could not save the profile', error);
-      Alert.alert(t('editProfileSaveFailedTitle'), t('editorTryAgain'));
+      Alert.alert(t('editProfileSaveFailedTitle'), failureAdvice(error, t('editorTryAgain')));
     }
   };
   const close = async () => {
@@ -105,7 +116,18 @@ export function EditProfileSheet({ opensOn, onClose }: { opensOn?: 'username'; o
           <List modifiers={[scrollDismissesKeyboard('interactively')]}>
             <Section>
               <HStack modifiers={[frame({ maxWidth: Infinity }), ...bareRow]}>
-                <Avatar url={profilePicture(profile)} size={ControlSize.portrait} />
+                <PhotoMenu
+                  label={
+                    <VStack spacing={Spacing.s}>
+                      <Avatar url={picture} size={ControlSize.portrait} />
+                      <Text modifiers={[Type.rowDetail]}>{isUploading ? t('progressPhotosUploading') : t(picture ? 'editProfileChangePhoto' : 'editProfileAddPhoto')}</Text>
+                    </VStack>
+                  }
+                  use="square"
+                  isDisabled={isUploading}
+                  onPick={(submittedProfileImage) => change({ submittedProfileImage })}
+                  onRemove={form.submittedProfileImage ? () => change({ submittedProfileImage: undefined }) : undefined}
+                />
               </HStack>
             </Section>
             <Section title={t('editProfileProfileHeader')}>
@@ -151,7 +173,7 @@ export function EditProfileSheet({ opensOn, onClose }: { opensOn?: 'username'; o
               <Button role="close" onPress={() => void close()} />
             </ToolbarItem>
             <ToolbarItem placement="confirmationAction">
-              <Button label={t('logWeightSave')} systemImage={Symbol.selected} onPress={() => void save()} modifiers={[disabled(!saved || !hasName(form))]} />
+              <Button label={t('logWeightSave')} systemImage={Symbol.selected} onPress={() => void save()} modifiers={[disabled(!saved || !hasName(form) || isUploading)]} />
             </ToolbarItem>
           </Toolbar.Content>
         </Toolbar>

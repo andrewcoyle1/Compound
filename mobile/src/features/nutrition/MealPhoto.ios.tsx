@@ -1,7 +1,7 @@
 import { Button, ContentUnavailableView, Image, List, Section, VStack } from '@expo/ui/swift-ui';
 import { accessibilityHidden, aspectRatio, buttonStyle, clipShape, foregroundStyle, frame, resizable } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
-import { Linking } from 'react-native';
+import { Alert, Linking } from 'react-native';
 
 import { bareRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
@@ -24,6 +24,7 @@ export function MealPhoto(actions: EstimateActions) {
     const picked = await pickPhoto(from);
     // A cancel leaves the last photo, and what was found in it.
     if (picked.status === 'cancelled') return;
+    if (picked.status === 'unreadable') return Alert.alert(t('onboardingPhotoLoadFailed'));
     if (picked.status !== 'picked') {
       startOver();
       setPhoto(undefined);

@@ -34,6 +34,9 @@ export type Route =
   | { screen: 'metric'; metric: Metric }
   | { screen: 'metricData'; metric: Metric }
   | { screen: 'muscleBalance' }
+  | { screen: 'progressPhotos' }
+  /** Two progress photos, by id. */
+  | { screen: 'comparePhotos'; before: string; after: string; opensOn?: 'slider' }
   | { screen: 'profile' }
   /** Someone else's page. */
   | { screen: 'person'; userId: string }
@@ -44,6 +47,8 @@ export type Route =
   | { screen: 'sharedItem'; shareId: string }
   | { screen: 'comments'; sessionId: string; authorId: string }
   | { screen: 'settings'; page?: SettingsPageId }
+  /** One package's license. */
+  | { screen: 'licence'; id: string }
   | { screen: 'gymProfiles' }
   /** `only` is the equipment to show, with a title for it: an exercise's, from a workout. */
   | { screen: 'gym'; gymId: string; isNew?: boolean; only?: { title: string; equipment: EquipmentRef[] } }

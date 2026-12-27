@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 145 done, 33 partial, 16 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 154 done, 26 partial, 14 to do, 4 dropped.
 
 ## Repairs
 
@@ -91,6 +91,10 @@ Flutter app keeps its behavior.
 | Barcode | A 12-digit American code saved by one client wasn't found when scanned as 13 | The zero in front doesn't matter (`withBarcode`) |
 | Barcode | The camera took any code, so a web link in a QR code was looked up as a product | It reads only the codes printed on products |
 | Meal photo | Only a new photo could be taken | One already taken can be chosen |
+| Photos of foods, recipes, gyms and profiles | Only the library was offered, and a profile's photo could not be taken away again | The camera is offered too, and a photo can be removed, but for a gym's (`PhotoMenu`) |
+| Photos of foods, recipes, gyms and profiles | An upload that failed for want of a connection said only to try again | It says to check the connection, and nothing typed is lost (`failureAdvice`) |
+| Progress photos | Adding one offline held the screen for 15 seconds before it failed | It fails at once, and says why |
+| Progress photos | A page of the app's own cropped each to 3:4 | The photo is kept whole and shown filling 3:4, which is a camera's own shape. Profiles and foods use the system's square crop |
 | Weight trend | Deleting a row of the trend deleted a weigh-in, which the row never said | Only what was logged can be deleted, from Scale Weight (`loggedField`) |
 | Create a food | The serving's name started as the English "portion" in Spanish | It is translated |
 | Create a food | Create & Add put 100 g on the plate, whatever the serving | It adds the serving just described |
@@ -212,7 +216,7 @@ Flutter app keeps its behavior.
 | Nutrition | Recipes | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
 | Nutrition | RecipeDetail | partial | `features/nutrition/RecipeDetailScreen.ios.tsx`. Not yet: starting it |
 | Analytics | Analytics | done | `features/progress/ProgressScreen.ios.tsx` |
-| Analytics | BodyMetrics | partial | `features/progress/ProgressSectionScreen.ios.tsx`. Not yet: progress photos |
+| Analytics | BodyMetrics | done | `features/progress/ProgressSectionScreen.ios.tsx` |
 | Analytics | ScaleWeight | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | ExerciseAnalytics | partial | `features/progress/ProgressSectionScreen.ios.tsx` |
 | Analytics | ExerciseDetail | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: an exercise's own weight unit |
@@ -235,8 +239,8 @@ Flutter app keeps its behavior.
 | Analytics | WeighInConsistency | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | WorkoutConsistency | done | `features/progress/MetricScreen.ios.tsx` |
 | Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: the screens its other rows open, rating |
-| Profile | About | partial | `features/settings/InformationPages.ios.tsx`; its licenses are not listed yet |
-| Profile | Licences | todo |  |
+| Profile | About | done | `features/settings/InformationPages.ios.tsx` |
+| Profile | Licences | done | `features/settings/InformationPages.ios.tsx`, listing what `scripts/mobile-licences.mjs` finds in the bundle |
 | Profile | Legal | done | `features/settings/InformationPages.ios.tsx` |
 | Profile | MethodsAndSources | done | `features/settings/InformationPages.ios.tsx` |
 | Components | CalendarHeader | done | as Calendar |
@@ -298,7 +302,7 @@ Flutter app keeps its behavior.
 | Training | SetTarget | done | `features/workoutEditor/TargetsStep.ios.tsx` and `SetPlanStep.ios.tsx`; in a workout, `features/workout/TargetsSheet.ios.tsx` |
 | Nutrition | IngredientListBuilder | todo |  |
 | Nutrition | RecipeListBuilder | done | the library in `features/nutrition/AddItemSheet.ios.tsx` |
-| Nutrition | CreateFood | partial | `features/nutrition/CreateFoodSheet.ios.tsx`. Not yet: a photo |
+| Nutrition | CreateFood | done | `features/nutrition/CreateFoodSheet.ios.tsx` |
 | Nutrition | FoodDefinition | done | `features/nutrition/CreateFoodSheet.ios.tsx` |
 | Nutrition | FoodPackaging | todo |  |
 | Nutrition | PortionDefinition | todo |  |
@@ -307,11 +311,11 @@ Flutter app keeps its behavior.
 | Nutrition | MealDescribe | done | `features/nutrition/DescribeMeal.ios.tsx` |
 | Nutrition | CreateRecipe | done | `features/nutrition/CreateRecipeSheet.ios.tsx` |
 | Nutrition | RecipeIngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |
-| Nutrition | RecipePreparation | partial | `features/nutrition/CreateRecipeSheet.ios.tsx`. Not yet: a photo |
+| Nutrition | RecipePreparation | done | `features/nutrition/CreateRecipeSheet.ios.tsx` |
 | Nutrition | RecipeStart | todo |  |
-| Analytics | ProgressPhotos | todo |  |
+| Analytics | ProgressPhotos | done | `features/progressPhotos/`, with its compare screen |
 | Profile | AppIcon | todo |  |
-| Profile | EditProfile | partial | `features/account/EditProfileSheet.ios.tsx`. Not yet: choosing a photo |
+| Profile | EditProfile | done | `features/account/EditProfileSheet.ios.tsx` |
 | Profile | DeleteAccount | partial | `features/account/AccountPages.ios.tsx`. Not tried against a real project |
 | Profile | EditUsername | done | `features/account/UsernameScreen.ios.tsx`, with its rules in `username.ts` |
 | Profile | CustomiseAnalytics | done | `features/settings/GeneralPages.ios.tsx` |
@@ -327,7 +331,7 @@ Flutter app keeps its behavior.
 | Profile | StrategySettings | done | `features/settings/NutritionPages.ios.tsx` |
 | Profile | ExerciseAssessment | dropped | As in Flutter |
 | Profile | GymProfiles | done | `features/gyms/GymProfilesScreen.ios.tsx` |
-| Profile | GymProfile | partial | `features/gyms/GymScreen.ios.tsx`. Not yet: adding its photo, which waits for Firebase Storage |
+| Profile | GymProfile | done | `features/gyms/GymScreen.ios.tsx` |
 | Profile | AddGymMachine | done | `features/gyms/MachineSheets.ios.tsx` |
 | Profile | CreateGymProfile | done | `features/gyms/GymScreen.ios.tsx`. A new gym is named on its own screen |
 | Profile | EditBand | done | `features/gyms/WeightsScreen.ios.tsx` |
@@ -354,7 +358,7 @@ Flutter app keeps its behavior.
 | Onboarding | Welcome | todo |  |
 | Onboarding | Auth | partial | `features/auth/SignInScreen.ios.tsx`: Apple and Google. Not tried against a real project |
 | Onboarding | Subscription | todo |  |
-| Onboarding | NamePhoto | partial | `features/onboarding/AccountStep.ios.tsx`. Not yet: the photo |
+| Onboarding | NamePhoto | done | `features/onboarding/AccountStep.ios.tsx` |
 | Onboarding | Gender | done | `features/onboarding/AccountStep.ios.tsx` |
 | Onboarding | DateOfBirth | done | `features/onboarding/AccountStep.ios.tsx` |
 | Onboarding | Height | done | `features/onboarding/AccountStep.ios.tsx` |
@@ -412,7 +416,7 @@ Flutter app keeps its behavior.
 | Strava upload and import | todo |  |
 | AI: food photo, meal description, nutrition label, image generation | partial | All but image generation, through `data/callables.ts` |
 | AI coach (streaming) | todo |  |
-| Image upload and progress photos | todo |  |
+| Image upload and progress photos | done | `data/images.ts` and `photos.ts` |
 | Reporting and moderation | done | `features/social/ReportSheet.ios.tsx` and Block on a person's page |
 | Haptics and sound effects | partial | Haptics on the screens built so far |
 | Spanish localisation, 100% | done | `l10n/`; a test compares the two languages |

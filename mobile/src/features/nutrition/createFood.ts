@@ -9,6 +9,8 @@ export type FoodForm = {
   name: string;
   brand: string;
   barcode: string;
+  /** On the device. */
+  photo?: string;
   /** Of one serving, in grams. */
   servingWeight: string;
   /** How many of `portionName` a serving is. */
@@ -131,13 +133,13 @@ export function isStepDone(step: FoodStep, form: FoodForm): boolean {
 }
 
 /** Whether closing would lose anything typed. The later steps are only reached with a name. */
-export const hasFoodChanges = ({ name, brand, barcode }: FoodForm) => [name, brand, barcode].some((typed) => typed.trim() !== '');
+export const hasFoodChanges = ({ name, brand, barcode, photo }: FoodForm) => photo !== undefined || [name, brand, barcode].some((typed) => typed.trim() !== '');
 
 /**
  * The food, or `undefined` until every step is done. Foods are stored per 100 g, so a serving's
  * figures are scaled to that when its weight is known. A nutrient left blank is absent, not zero.
  */
-export function createdFood(form: FoodForm, { id, uid, now }: { id: string; uid: string; now: Date }): Food | undefined {
+export function createdFood(form: FoodForm, { id, uid, now, imageUrl }: { id: string; uid: string; now: Date; imageUrl?: string }): Food | undefined {
   if (!(['name', 'serving', 'facts'] as const).every((step) => isStepDone(step, form))) return undefined;
   const servingWeight = enteredAmount(form.servingWeight) || undefined;
   const per100 = servingWeight ? 100 / servingWeight : 1;
@@ -157,6 +159,7 @@ export function createdFood(form: FoodForm, { id, uid, now }: { id: string; uid:
     servingWeight,
     portionSize: enteredAmount(form.portionSize),
     portionName: form.portionName.trim(),
+    imageUrl,
     dateCreated: now,
     dateModified: now,
   };

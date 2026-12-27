@@ -43,6 +43,8 @@ npm run typecheck
 npm test
 ```
 
+After changing a dependency, run `scripts/mobile-licences.mjs` (its header has the two commands), so the app lists its license.
+
 After changing a string in `app/lib/l10n/arb/`, run `node scripts/mobile-strings.mjs` from the
 repository root.
 

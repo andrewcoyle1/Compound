@@ -16,6 +16,8 @@ import { type ActivityNotification, type SessionComment, activityNotification, c
 import * as training from '@/models/training';
 import * as user from '@/models/user';
 
+import { samplePhotos } from './photos';
+
 const uid = sampleUser.uid;
 const activeMesocycleId = 'sample-mesocycle';
 const gymId = 'sample-gym';
@@ -62,6 +64,7 @@ export function sampleDocuments(now: Date, { checkInIsDue = false } = {}): Docum
     ...documents(paths.macrocycles(uid), training.macrocycle, macrocycles, ({ id }) => id),
     ...documents(paths.workouts(uid), training.workoutTemplate, [workout], ({ workoutId }) => workoutId),
     ...documents(paths.meals(uid), nutrition.mealLog, meals(now), ({ mealId }) => mealId),
+    ...documents(paths.progressPhotos(uid), user.progressPhoto, progressPhotos(now), ({ id }) => id),
     ...documents(paths.measurements(uid), user.bodyMeasurement, weighIns(now), ({ id }) => id),
     ...documents(paths.steps(uid), user.steps, steps(now), ({ id }) => id),
     ...documents(paths.foods(uid), nutrition.food, sampleFoods(now), ({ ingredientId }) => ingredientId),
@@ -452,6 +455,13 @@ function friends(now: Date): Documents {
     { [`${paths.challenge(challengeId)}/progress/${uid}`]: { sessions: 3 } },
   ) as Documents;
 }
+
+/** Photos of a month ago and of today. */
+export const progressPhotos = (now: Date): user.ProgressPhoto[] =>
+  ([['front', 'front', 0], ['side', 'side', 0], ['back', 'back', 0], ['before', 'front', 30], ['beforeSide', 'side', 30]] as const).map(([picture, pose, days], index) => ({
+    id: `sample-photo-${picture}`, authorId: uid, date: ago(now, days, 7, 30 - index), pose, storagePath: `${paths.progressPhotos(uid)}/sample-photo-${picture}.jpg`,
+    imageUrl: samplePhotos[picture], weightKg: days ? 83.4 : 82.1,
+  }));
 
 export const challengeId = 'sample-challenge';
 export const shareId = 'sample-share';

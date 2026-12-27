@@ -63,5 +63,6 @@
   "peopleLoadFailed": "No se pudo cargar a estas personas.",
   "likeFailed": "No se pudo guardar tu Me gusta",
   "peopleNoFollowing": "Aún no sigue a nadie",
-  "importNearest": "Coincidencias más cercanas"
+  "importNearest": "Coincidencias más cercanas",
+  "licencesTitle": "Licencias"
 }

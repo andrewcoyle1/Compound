@@ -5,7 +5,7 @@ import {
 } from '@/models/nutrition';
 import { type WorkoutSession, exercise, exerciseSettings, macrocycle, mesocycle, stravaImportedActivity, workoutSession, workoutSettings, workoutTemplate } from '@/models/training';
 import { type ActivityNotification, activityNotification, challenge, challengeProgress, followRequest, sessionComment, share } from '@/models/social';
-import { type User, analyticsSettings, bodyMeasurement, privateUserSettings, steps, user, weightGoal } from '@/models/user';
+import { type User, analyticsSettings, bodyMeasurement, privateUserSettings, progressPhoto, steps, user, weightGoal } from '@/models/user';
 
 import { type Source, documentSource, joinedSource, nothing, querySource } from './live';
 import { decodeEach } from './store';
@@ -18,6 +18,7 @@ export const paths = {
   sessions: (uid: string) => `users/${uid}/workout_sessions`,
   meals: (uid: string) => `users/${uid}/meal_logs`,
   measurements: (uid: string) => `users/${uid}/body_measurements`,
+  progressPhotos: (uid: string) => `users/${uid}/progress_photos`,
   steps: (uid: string) => `users/${uid}/steps`,
   foods: (uid: string) => `users/${uid}/foods`,
   recipes: (uid: string) => `users/${uid}/recipe_templates`,
@@ -74,6 +75,9 @@ export const sources = {
   meals: (uid: string) => querySource(mine(paths.meals(uid), uid), mealLog, withoutDuplicateHealthImports),
   /** Oldest first, without deleted ones. */
   measurements: (uid: string) => querySource(mine(paths.measurements(uid), uid), bodyMeasurement, liveOldestFirst),
+  /** Newest first. */
+  progressPhotos: (uid: string) =>
+    querySource({ collection: paths.progressPhotos(uid) }, progressPhoto, (photos) => [...photos].sort((a, b) => b.date.getTime() - a.date.getTime())),
   steps: (uid: string) => querySource(mine(paths.steps(uid), uid), steps, liveOldestFirst),
   foods: (uid: string) => querySource({ collection: paths.foods(uid) }, food),
   recipes: (uid: string) => querySource({ collection: paths.recipes(uid) }, recipeTemplate),

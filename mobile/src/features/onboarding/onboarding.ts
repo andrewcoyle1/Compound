@@ -61,7 +61,9 @@ export function openingAnswers(profile: User, { isMetric, now }: { isMetric: boo
   };
 }
 
-export const nameSaved = (uid: string, first: string, last: string): Change => profileChange(uid, { submittedFirstName: first.trim(), submittedLastName: last.trim() });
+/** `picture` is given only when it was changed, and undefined clears it. */
+export const nameSaved = (uid: string, first: string, last: string, picture: Pick<User, 'submittedProfileImage'> = {}): Change =>
+  profileChange(uid, { submittedFirstName: first.trim(), submittedLastName: last.trim(), ...picture });
 
 /** Everything about their body, once there is all of it. */
 export const answersSaved = (uid: string, answers: Answers): Change | undefined => (answered(answers) ? profileChange(uid, answers) : undefined);

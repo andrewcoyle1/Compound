@@ -5,7 +5,7 @@ import type { ColorValue } from 'react-native';
 
 import { t } from '@/l10n';
 
-import { Colors } from './tokens';
+import { Colors, PhotoSize, Spacing } from './tokens';
 
 /** SwiftUI views Expo UI has none of its own for, from the local module in `modules/views/`. */
 
@@ -101,10 +101,17 @@ const NativeFlow: ComponentType<{ spacing: number; children: ReactNode; modifier
 /** Its children in rows, wrapping like words. */
 export const Flow = NativeFlow;
 
-const NativeCardGrid: ComponentType<{ children: ReactNode; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'CardGridView');
+const NativeCardGrid: ComponentType<{ children: ReactNode; narrowest?: number; spacing?: number; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'CardGridView');
 
 /** Cards two across, and more as the screen widens; one across at the largest text sizes. */
-export const CardGrid = NativeCardGrid;
+export const CardGrid = (props: { children: ReactNode; modifiers?: ViewModifier[] }) => <NativeCardGrid {...props} />;
+
+/** Photos in as many columns as fit. */
+export const PhotoGrid = ({ children }: { children: ReactNode }) => (
+  <NativeCardGrid narrowest={PhotoSize.narrowest} spacing={Spacing.s}>
+    {children}
+  </NativeCardGrid>
+);
 
 type RingProps = {
   /** Where the filled part starts and ends, 0 to 1. */

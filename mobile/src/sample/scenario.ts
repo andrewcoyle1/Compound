@@ -22,7 +22,7 @@ const scenarios = [
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'importProgram', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
-  'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
+  'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio', 'progressPhotos', 'comparePhotos',
   'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'sendToFriends', 'sharedItem', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal',
 ] as const;
@@ -131,6 +131,10 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'metric', metric: { of: 'ratio', ratio: 'waistToHeight' } };
     case 'muscleBalance':
       return { screen: 'muscleBalance' };
+    case 'progressPhotos':
+      return { screen: 'progressPhotos' };
+    case 'comparePhotos':
+      return { screen: 'comparePhotos', before: 'sample-photo-before', after: 'sample-photo-front', opensOn: 'slider' };
     case 'profile':
     case 'settings':
       return { screen: scenario };

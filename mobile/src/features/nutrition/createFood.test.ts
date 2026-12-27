@@ -19,6 +19,8 @@ it('goes on once a step has what it needs', () => {
 it('asks before closing only when something was typed', () => {
   expect(hasFoodChanges(emptyFood('portion'))).toBe(false);
   expect(hasFoodChanges({ ...emptyFood('portion'), barcode: '5000112633320' })).toBe(true);
+  expect(hasFoodChanges({ ...emptyFood('portion'), photo: 'file:///oats.jpg' })).toBe(true);
+  expect(createdFood(form({ photo: 'file:///oats.jpg' }), { ...about, imageUrl: 'https://oats' })?.imageUrl).toBe('https://oats');
 });
 
 it('stores a serving’s figures per 100 g', () => {

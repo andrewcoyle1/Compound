@@ -4,15 +4,20 @@ import type { User } from '@/models/user';
 
 import { profileChange } from './profileChange';
 
+/** Where the user's own picture is stored. */
+export const portraitPath = (uid: string) => `users/${uid}/profile`;
+
 export type ProfileForm = { submittedFirstName: string; submittedLastName: string } & Pick<
   User,
-  'submittedDateOfBirth' | 'submittedGender' | 'submittedHeightCentimeters' | 'submittedCardioFitnessLevel' | 'submittedExerciseFrequency' | 'submittedDailyActivityLevel'
+  /** One just picked is on the device until it is saved. */
+  'submittedProfileImage' | 'submittedDateOfBirth' | 'submittedGender' | 'submittedHeightCentimeters' | 'submittedCardioFitnessLevel' | 'submittedExerciseFrequency' | 'submittedDailyActivityLevel'
 >;
 
 /** The names are the ones the user gave, else their sign-in's. */
 export const openingForm = (profile: User): ProfileForm => ({
   submittedFirstName: profile.submittedFirstName ?? profile.firstName ?? '',
   submittedLastName: profile.submittedLastName ?? profile.lastName ?? '',
+  submittedProfileImage: profile.submittedProfileImage,
   submittedDateOfBirth: profile.submittedDateOfBirth,
   submittedGender: profile.submittedGender,
   submittedHeightCentimeters: profile.submittedHeightCentimeters,

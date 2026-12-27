@@ -11,6 +11,8 @@ export const Radius = { s: 8, m: 12, l: 16, xl: 24 } as const;
 export const ControlSize = { icon: 24, small: 32, thumbnail: 40, row: 44, portrait: 80, /** A face in the circle, and the room it and its name are given. */ face: 52, faceCell: 76, /** About five rows. */ wheel: 150, hero: 180 } as const;
 /** A card's chart, a carousel's, and a ring's stroke and widths. */
 export const ChartSize = { card: 36, trend: 72, wide: 150, stroke: 12, ring: 92, largeRing: 136, gauge: 170 } as const;
+/** A progress photo's shape, the least it is wide in a grid, the line around a picked one and the one that wipes between two, and the most two are given to be compared in. */
+export const PhotoSize = { ratio: 3 / 4, narrowest: 104, picked: 3, divider: 2, widest: 560 } as const;
 /** The least a card on the Progress tab is tall, so a row of them lines up. */
 export const cardHeight = 120;
 /** Symbol sizes: a page's dot, beside body text, a row's leading glyph, a card's glyph, an empty state. */
@@ -35,6 +37,8 @@ export const Colors = {
   accent: PlatformColor('label'),
   onAccent: dynamic('#FFFFFF', '#000000'),
   clear: 'transparent',
+  /** A line over a photo, in light and dark alike. */
+  onPhoto: 'white',
   canvas: PlatformColor('systemGroupedBackground'),
   surface: PlatformColor('secondarySystemGroupedBackground'),
   fill: PlatformColor('systemFill'),

@@ -1,5 +1,6 @@
 import { applyChanges } from '@/data/changes';
 import { memoryStore } from '@/data/memoryStore';
+import { removed } from '@/data/store';
 import { birthday } from '@/features/account/birthday';
 import { type User, user } from '@/models/user';
 import { onboardingDocuments } from '@/sample/documents';
@@ -14,6 +15,12 @@ const body = {
   submittedDateOfBirth: new Date(1994, 4, 17, 12), submittedGender: 'female', submittedHeightCentimeters: 168, submittedLengthUnitPreference: 'centimeters',
   submittedWeightKilograms: 72, submittedWeightUnitPreference: 'kilograms', submittedExerciseFrequency: '3-4', submittedDailyActivityLevel: 'moderate',
 } as const;
+
+it('leaves a picture alone unless it was changed', () => {
+  expect(nameSaved('me', 'Sam', '').stored).not.toHaveProperty('submitted_profile_image');
+  expect(nameSaved('me', 'Sam', '', { submittedProfileImage: 'https://new' }).stored).toMatchObject({ submitted_profile_image: 'https://new' });
+  expect(nameSaved('me', 'Sam', '', { submittedProfileImage: undefined }).stored).toMatchObject({ submitted_profile_image: removed });
+});
 
 describe('onboardingStep', () => {
   it('goes on from what the profile holds', async () => {

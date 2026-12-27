@@ -7,12 +7,14 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactElement, memo, useDeferredValue, useRef, useState } from 'react';
+import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { newId } from '@/data/newId';
+import { reportError } from '@/data/store';
 import { BundledImage, CallToActionButton, Glyph, LoadingView } from '@/design/components';
 import { equipmentPicture } from '@/design/equipmentPictures';
-import { HeroPicture } from '@/design/RemotePicture';
+import { PhotoSection } from '@/design/PhotoSection';
 import { SegmentedChoice, Switch } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
@@ -21,6 +23,7 @@ import { t } from '@/l10n';
 import type { GymProfile } from '@/models/gym';
 import type { EquipmentRef } from '@/models/training';
 import { useNavigation } from '@/navigation';
+import { failureAdvice, useUpload } from '@/useUpload';
 
 import { type GymItem, type GymList, type MachineList, addingMachine, deletingMachine, duplicatingMachine, gymLists, isCustom, isMachineList, isStackList, isWeightList, settingActive, visibleItems } from './gym';
 import { NameSection } from './GymSheet';
@@ -119,6 +122,16 @@ function Equipment({ gym, isNew, intro, change, onEdit }: EquipmentProps & { isN
   const [typed, setTyped] = useState('');
   const query = useDeferredValue(typed.trim());
   const [filter, setFilter] = useState<'all' | 'selected'>('all');
+  const { isUploading, upload } = useUpload();
+  const setPhoto = async (uri: string) => {
+    try {
+      const imageUrl = await upload(uri, `users/${gym.authorId}/gymProfiles/${gym.id}`);
+      change((current) => ({ ...current, imageUrl }));
+    } catch (error) {
+      reportError('Could not upload the picture of a gym', error);
+      Alert.alert(t('progressPhotosAddFailed'), failureAdvice(error, t('gymTryAgain')));
+    }
+  };
   return (
     <List
       modifiers={[
@@ -129,11 +142,14 @@ function Equipment({ gym, isNew, intro, change, onEdit }: EquipmentProps & { isN
       {query ? null : (
         <>
           {intro}
-          {gym.imageUrl ? (
-            <Section>
-              <HeroPicture url={gym.imageUrl} />
-            </Section>
-          ) : null}
+          <PhotoSection
+            url={gym.imageUrl}
+            use="wide"
+            add={t('gymAddPhoto')}
+            change={t(isUploading ? 'progressPhotosUploading' : 'gymChangePhoto')}
+            isDisabled={isUploading}
+            onChange={(uri) => void setPhoto(uri)}
+          />
           <NameSection name={gym.name} placeholder={t('onboardingUntitledGym')} autoFocus={isNew} onChange={(name) => change((current) => ({ ...current, name }))} />
         </>
       )}

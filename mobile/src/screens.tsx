@@ -27,7 +27,10 @@ import { MesocyclesScreen } from '@/features/programs/MesocyclesScreen';
 import { PrebuiltMesocycleScreen } from '@/features/programs/PrebuiltMesocycleScreen';
 import { MetricDataScreen, MetricScreen } from '@/features/progress/MetricScreen';
 import { MuscleBalanceScreen } from '@/features/progress/MuscleBalanceScreen';
+import { ComparePhotosScreen } from '@/features/progressPhotos/ComparePhotosScreen';
+import { ProgressPhotosScreen } from '@/features/progressPhotos/ProgressPhotosScreen';
 import { ProgressSectionScreen } from '@/features/progress/ProgressSectionScreen';
+import { LicencePage } from '@/features/settings/InformationPages';
 import { SettingsScreen } from '@/features/settings/SettingsScreen';
 import { ChallengeScreen } from '@/features/challenges/ChallengeScreen';
 import { NewChallengeSheet } from '@/features/challenges/NewChallengeSheet';
@@ -87,6 +90,10 @@ function render(route: Route): ReactNode {
       return <MetricDataScreen metric={route.metric} />;
     case 'muscleBalance':
       return <MuscleBalanceScreen />;
+    case 'progressPhotos':
+      return <ProgressPhotosScreen />;
+    case 'comparePhotos':
+      return <ComparePhotosScreen {...route} />;
     case 'profile':
       return <ProfileScreen />;
     case 'person':
@@ -103,6 +110,8 @@ function render(route: Route): ReactNode {
       return <CommentsScreen sessionId={route.sessionId} authorId={route.authorId} />;
     case 'settings':
       return <SettingsScreen page={route.page} />;
+    case 'licence':
+      return <LicencePage id={route.id} />;
     case 'gymProfiles':
       return <GymProfilesScreen />;
     case 'gym':

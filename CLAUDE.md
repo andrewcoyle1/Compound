@@ -103,6 +103,10 @@ app is what ships and gets fixes only.
 - **Checks:** `npm run typecheck` and `npm test` in `mobile/`. `.github/workflows/mobile.yml` runs
   them on a PR that touches `mobile/`, builds for the simulator and attaches screenshots. It is
   not a required check yet.
+- **Test builds:** `.github/workflows/mobile-testflight.yml` uploads each merge into `development`
+  that changes `mobile/` or `maths/` to TestFlight as `com.andrewcoyle.compound.dev`, for internal
+  testers. Its secrets are in the `testflight` environment (`development` only, no approval), set by
+  `scripts/mobile-testflight-setup.sh`. It never touches production.
 
 ## Shared maths (`maths/`)
 
@@ -289,7 +293,7 @@ is only ever deployed by hand. In `functions/`:
 
 ## CI
 
-The workflows run on pull requests only. `mobile.yml` is described under
+These workflows run on pull requests only. `mobile.yml` is described under
 [React Native app](#react-native-app-mobile).
 
 - **`.github/workflows/flutter.yml`** runs on every PR. Its `Flutter changes` job checks whether

@@ -8,7 +8,35 @@ config it runs on a made-up account, and what you log there is not saved to a se
 It has the Flutter app's development id, `com.andrewcoyle.compound.dev`, so it installs **over** the Flutter
 development app and takes over what that kept on the phone. The App Store app has another id and is not touched.
 
-## Run it on your iPhone
+## Get it through TestFlight
+
+Each merge into `development` that changes `mobile/` or `maths/` is uploaded to TestFlight
+(`.github/workflows/mobile-testflight.yml`), for internal testers only. Set it up once:
+
+1. In App Store Connect, add an app (iOS) with the bundle id `com.andrewcoyle.compound.dev`. Its name must be free
+   on the App Store, though it is never published.
+2. In that app's TestFlight tab, make an internal group with automatic distribution and add yourself.
+3. On the Mac that builds the Flutter app, run this with an App Store Connect API key that has the Admin role. The
+   release's key works, if you still have its file: Apple lets you download it only once.
+
+   ```bash
+   scripts/mobile-testflight-setup.sh ~/Downloads/AuthKey_XXXXXXXXXX.p8 <Key ID> <Issuer ID>
+   ```
+
+   Without the Mac, make the `testflight` environment in the repository's settings on GitHub, let only the
+   `development` branch use it, and add these secrets to it. Paste the text of each file as it is:
+
+   | Secret | Value |
+   |---|---|
+   | `MOBILE_GOOGLE_SERVICE_INFO_DEV` | The text of `GoogleService-Info.plist`, from the Firebase console: `compound-development`, Project settings, the iOS app `com.andrewcoyle.compound.dev` |
+   | `ASC_API_KEY_P8` | The text of the `.p8` file |
+   | `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID` | From App Store Connect, Users and Access, Integrations |
+   | `REVENUECAT_APPLE_API_KEY`, `STRAVA_CLIENT_ID`, `MIXPANEL_TOKEN` | Optional. See [What it connects to](#what-it-connects-to) |
+
+Until then a merge uploads nothing. The run's first job says what is missing or was pasted wrong. GitHub sometimes
+has no Mac free and cancels the build: re-run it from the Actions tab.
+
+## Build it from your Mac
 
 You need a Mac with Xcode 27.1 or later and Node 22. Expo SDK 58 does not compile with Xcode 27.0.
 

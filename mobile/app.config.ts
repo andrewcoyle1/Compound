@@ -41,6 +41,10 @@ const config: ExpoConfig = {
     // The widgets read what the app leaves in the group. The older apps' own, which the app that ships keeps.
     entitlements: { 'com.apple.developer.usernotifications.time-sensitive': true, 'com.apple.security.application-groups': [appGroup] },
     infoPlist: { CFBundleDisplayName: '[DEV] Compound', NSSupportsLiveActivities: true, AppGroupIdentifier: appGroup },
+    // For the app's own Swift, which reads and writes the group. The libraries declare theirs.
+    privacyManifests: {
+      NSPrivacyAccessedAPITypes: [{ NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults', NSPrivacyAccessedAPITypeReasons: ['CA92.1', '1C8F.1'] }],
+    },
     ...(hasFirebase ? { googleServicesFile } : {}),
   },
   android: { package: developmentId },

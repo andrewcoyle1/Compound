@@ -55,6 +55,7 @@ accessibility text sizes are missing everywhere.
 | 27 Dec 2026 | iPad | The system's sidebar, content no wider than 700 points, and Today in two columns | What the SwiftUI app does | — |
 | 27 Dec 2026 | Screens left out | RecipeStart, FoodPackaging and DevSettings. The reasons are in [parity.md](parity.md) | The first repeats what its page shows, nothing opens the second, and the sample build does the third's work | The owner misses one |
 | 27 Dec 2026 | Replacing Flutter | The first launch takes over what the Flutter app kept on the phone (`mobile/src/services/olderApp.ts`), and leaves the originals. Firebase's own storage needs nothing, as the app id, the project and the default app are the same | A workout under way and a meal half logged are only on the phone | The switch: the SwiftUI app on the App Store keeps some of these in other forms, which are not read |
+| 27 Dec 2026 | Test builds (owner) | Each merge into `development` that changes the app uploads it to TestFlight as `com.andrewcoyle.compound.dev` (`.github/workflows/mobile-testflight.yml`). Its `testflight` environment asks for no approval, and the builds are for internal testers only | "Can I not get the app via CD?" It is kept apart from `release.yml` and production | The production build is set up |
 
 ## Libraries
 

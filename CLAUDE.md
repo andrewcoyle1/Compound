@@ -3,7 +3,9 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 Compound is a training, nutrition and body-composition app. The app is the **Flutter** app in
-`app/` (iOS and Android); its backend is Firebase, with Cloud Functions in `functions/`. The
+`app/` (iOS and Android); its backend is Firebase, with Cloud Functions in `functions/`. A React
+Native app in `mobile/` is being built to replace it (see
+[React Native app](#react-native-app-mobile)). The
 SwiftUI app it replaced was removed on 20 Oct 2026 and lives on in the archive (see
 [The SwiftUI app (archived)](#the-swiftui-app-archived)).
 
@@ -11,8 +13,11 @@ SwiftUI app it replaced was removed on 20 Oct 2026 and lives on in the archive (
 
 ```
 app/                 # the Flutter app: lib/<feature>/{bloc,view}, packages/, ios/, android/
+mobile/              # the React Native app that will replace app/: src/{app,design,features,sample}
 contracts/           # data shared by app/ and functions/: the Firestore contract, parity
                      #   fixtures and the bundled exercise catalogue (see contracts/README.md)
+maths/               # the calculations in TypeScript: used by mobile/, and generates
+                     #   functions/coach-maths.js
 functions/           # Firebase Cloud Functions (Node, Genkit/Vertex AI)
 hosting/             # Firebase Hosting public folder
 scripts/             # flutter-ui-check.py, arb-spanish.py (+ data/), coach-parity-expected.mjs,
@@ -65,6 +70,51 @@ The plan, the milestones and the parity table are in `docs/specs/flutter/`. Buil
   the Swift app's catalog, kept at `scripts/data/Localizable.xcstrings`; translate whatever it
   lists by hand. CI runs `--check`.
 
+## React Native app (`mobile/`)
+
+The replacement for the Flutter app, started 26 Dec 2026. The plan and decisions are in
+`docs/specs/react-native/`; `mobile/README.md` says how to run it. Until the switch the Flutter
+app is what ships and gets fixes only.
+
+- **Stack:** Expo SDK 58 (development builds, not Expo Go), strict TypeScript, Expo Router. iOS
+  screens are real SwiftUI through `@expo/ui/swift-ui`. `mobile/ios` is generated and gitignored.
+- **Look:** the SwiftUI app's at tag `swift-final`, not `design-language.md`. Screens use the
+  tokens and components in `mobile/src/design/` and no raw values.
+- **Platforms:** the SwiftUI look is iOS only; Android uses native Material 3 controls. Views are
+  `X.ios.tsx` and `X.android.tsx` (`@expo/ui/jetpack-compose`); hooks, rules and data are shared
+  files with no view code. `src/platforms.test.ts` checks it. Android's views are not written yet.
+- **Firebase:** screens reach it only through `DocumentStore` (`src/data/`) and `Auth`
+  (`src/features/auth/`). Without the gitignored `mobile/firebase/GoogleService-Info.plist` the app
+  runs on samples. It refuses any project but `compound-development`.
+- **Outside the app:** `targets/widgets/` is the Live Activity and Home Screen widget extension (added by
+  `@bacons/apple-targets`), with `_shared/` compiled into the app too; `targets/app/` is Swift for the app
+  itself, the Live Activity's host and Siri's App Intents. Both reach JavaScript through
+  `modules/companion` and `src/data/companion.ts`. A content state's field is changed in
+  `_shared/WorkoutActivityAttributes.swift` and `src/features/workout/liveActivity.ts` together.
+- **Data:** screens follow it with `useLive(sources.…)` (`src/data/`), and the sample build reads
+  `src/sample/documents.ts` the same way. A new read goes in `sources.ts`.
+- **Parity and repairs:** `docs/specs/react-native/parity.md` lists every screen. Repair Flutter's bugs
+  and bad UX while porting, and list each difference there.
+- **Maths:** imported as `@maths` from [`maths/`](#shared-maths-maths). Method notes and sources
+  are in `src/science/`; `MethodInfoButton` is the ⓘ.
+- **Strings:** `t('key')`. After changing the ARB files run `node scripts/mobile-strings.mjs`.
+- **Behavior:** the Flutter code is the reference. Rules are pure functions beside their feature,
+  with tests; time is always passed in.
+- **Checks:** `npm run typecheck` and `npm test` in `mobile/`. `.github/workflows/mobile.yml` runs
+  them on a PR that touches `mobile/`, builds for the simulator and attaches screenshots. It is
+  not a required check yet.
+
+## Shared maths (`maths/`)
+
+The TypeScript copy of `compound_maths` and `training_rules`, with no dependencies
+(`docs/specs/react-native/shared-maths.md`). Time and time zones are always passed in.
+
+- `functions/coach-maths.js` is **generated** from `maths/src/coach.ts`. Never edit it: change the
+  TypeScript, then run `npm run build` in `maths/`. CI fails when it is out of date.
+- `npm test` there runs the `coach`, `nutrition` and `progression` parity fixtures and holds the
+  code to 100% of lines and functions.
+- Until Flutter is removed, a change to a calculation is made in both `maths/` and the Dart.
+
 ## Shared data (`contracts/`)
 
 `contracts/README.md` is the reference. In short:
@@ -100,7 +150,8 @@ published source and says so. The research behind each choice, with the full ref
   wherever it is shown.
 
 The maths live in `app/packages/compound_maths` (energy, nutrition, volume) and
-`app/packages/training_rules` (progression, tracker); each README maps them to their specs:
+`app/packages/training_rules` (progression, tracker), whose READMEs map them to their specs, and
+in `maths/` for the React Native app and the functions:
 
 | Area | Method | Spec |
 |---|---|---|
@@ -201,7 +252,7 @@ nothing:
 The model reads data only through the ten tools in `functions/coach.js`, one allowed area each;
 there is no tool for Strava, progress photos or anything social, and tests enforce that. The
 app's expenditure engine, formula TDEE, weight trend, estimated 1RM and weekly muscle sets are
-copied in `functions/coach-maths.js`. `contracts/fixtures/coach-parity.json` is checked by both
+in `functions/coach-maths.js`, generated from `maths/`. `contracts/fixtures/coach-parity.json` is checked by both
 `coach-maths.test.js` and `compound_maths`' `test/parity_test.dart`, so changing either copy
 without the other fails a test. After changing the maths in both, rewrite its expected values with
 `node scripts/coach-parity-expected.mjs`. Run `node scripts/coach-eval.js` from `functions/`
@@ -238,19 +289,22 @@ is only ever deployed by hand. In `functions/`:
 
 ## CI
 
-Both workflows run on pull requests only.
+The workflows run on pull requests only. `mobile.yml` is described under
+[React Native app](#react-native-app-mobile).
 
 - **`.github/workflows/flutter.yml`** runs on every PR. Its `Flutter changes` job checks whether
   the PR touches `app/`, `contracts/`, `scripts/flutter-ui-check.py`, `scripts/arb-spanish.py`,
   `scripts/data/` or the workflow itself; if not, every other job skips. The jobs: `Flutter app`
-  (the app, through Very Good Workflows' `flutter_package.yml`, coverage reported, not gated), one
+  (the app, through Very Good Workflows' `flutter_package.yml`, coverage reported, not gated; its
+  Bloc lint runs at the version in `pubspec.lock`, not the newest), one
   job per package in `app/packages/` (held at 100%), `UI contract` (`flutter-ui-check.py`) and
   `Spanish strings` (`arb-spanish.py --check`). A reusable-workflow job reports as
   `<job name> / build`, for example `Flutter app / build`. **`Flutter CI`** always runs last and
   fails only if a job that ran failed or was cancelled; it is the check `main` requires. A new
   job must go in its `needs:` list and get the same `needs: changes` / `if:` pair as the others.
 - **`.github/workflows/ci.yml`** runs `Cloud Functions unit tests` (`npm ci && npm test` in
-  `functions/`, Node 22, Ubuntu) on every PR.
+  `functions/`, Node 22, Ubuntu) on every PR, and `Shared maths` (type-check, tests, and that the
+  functions' copy is up to date), which is not a required check yet.
 
 Every action in the workflows is pinned to a commit SHA, with its tag in a trailing comment, and
 the release pins `firebase-tools` to an exact version: the release runs them with prod

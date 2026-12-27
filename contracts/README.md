@@ -30,6 +30,6 @@ Swift-compatible:
 The parity fixtures were recorded from the Swift app and are now frozen: the Dart ports are the
 source of truth, and the fixtures stay as their regression checks. `coach-parity.json`'s
 expected values are rewritten from the JavaScript with `node scripts/coach-parity-expected.mjs`
-after changing the maths in both `functions/coach-maths.js` and `compound_maths`.
+after changing the maths in both `maths/` (then `npm run build` there) and `compound_maths`.
 
 See `docs/specs/flutter/firestore-contract.md` for the contract's rules.

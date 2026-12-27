@@ -99,11 +99,12 @@ function MuscleTile({ muscle, sets, isSelected, onPress }: { muscle: Muscle; set
       ]}>
       <HStack modifiers={[...tile, ...(isSelected ? [strokeBorder({ content: Colors.accent, style: { lineWidth: Spacing.xxs }, shape: 'roundedRectangle', cornerRadius: Radius.xl })] : []), contentShape(shapes.rectangle())]}>
         <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
-          <HStack spacing={Spacing.xs}>
+          <Text modifiers={[Type.rowDetailStrong, lineLimit(1), minimumScaleFactor(0.75)]}>{muscleName(muscle)}</Text>
+          <Text modifiers={[Type.metric, monospacedDigit()]}>{setsText(sets)}</Text>
+          <HStack spacing={Spacing.xs} modifiers={[Type.label, lineLimit(1), minimumScaleFactor(0.75)]}>
             <Image systemName={tier.symbol} modifiers={[Type.label, foregroundStyle(tier.tint), accessibilityHidden(true)]} />
-            <Text modifiers={[Type.metricSmall, monospacedDigit()]}>{setsText(sets)}</Text>
+            <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t(tier.name)}</Text>
           </HStack>
-          <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), lineLimit(2), minimumScaleFactor(0.75)]}>{`${muscleName(muscle)} · ${t(tier.name)}`}</Text>
         </VStack>
       </HStack>
     </Button>

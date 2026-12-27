@@ -39,6 +39,8 @@ export function MealItemRow({ item, settings, time, isFirst, isLast, onPress, on
       {isLeft ? gutter : null}
       <CardSlice isFirst={isFirst} isLast={isLast}>
         <VStack spacing={0}>
+          {/* At the top: a row is drawn over the foot of the one above it. */}
+          {isFirst ? null : <Divider modifiers={[padding({ leading: Spacing.l })]} />}
           <HStack spacing={Spacing.xs} modifiers={[padding({ leading: Spacing.l, trailing: onEdit ? Spacing.xs : Spacing.l, vertical: Spacing.s })]}>
             {onPress ? (
               <Button onPress={onPress} modifiers={[buttonStyle('plain')]}>
@@ -59,7 +61,6 @@ export function MealItemRow({ item, settings, time, isFirst, isLast, onPress, on
               />
             ) : null}
           </HStack>
-          {isLast ? null : <Divider modifiers={[padding({ leading: Spacing.l })]} />}
         </VStack>
       </CardSlice>
       {isLeft ? null : gutter}

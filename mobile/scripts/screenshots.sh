@@ -34,12 +34,17 @@ xcrun simctl launch --terminate-running-process "$udid" "$bundle"
 sleep 30
 for scenario in today workout rest keypad plateCalculator exerciseEquipmentSheet exerciseSettings minimized methodInfo signIn checkIn newAccount weeklyReview history workoutDetail correctWorkout startTime workoutLength training workouts workoutPlan customWorkout createWorkout editWorkout editTargets mesocycles createMesocycle editMesocycle prebuiltMesocycle macrocycles createMacrocycle editMacrocycle exercises createExercise exerciseMuscles exerciseEquipment exerciseDetails exercise exerciseCharts exerciseRecords nutrition meal nutritionOverview foods food recipe progress nutritionAnalytics expenditure energyBalance weightTrend goalProgress weighInHabit muscle muscleBalance ratio profile settings units foodLogSettings expenditureSettings workoutSettings restTimer timerDuration gymProfiles gym plates stacks logWeight logMeasurement timelineActions itemAmount createFood createRecipe logMeal addFood; do
   xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
-  sleep 12
-  # A busy machine can still be starting the app. A picture this small is blank.
-  for _ in 1 2 3; do
-    xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance.png"
-    (($(stat -f %z "$out/$scenario-$appearance.png") > 90000)) && break
-    sleep 8
+  sleep 6
+  # A busy machine can still be starting the app or opening a sheet, so it is photographed until two
+  # pictures are the same. One this small is blank. A clock never settles, hence the limit.
+  picture="$out/$scenario-$appearance.png"
+  before=
+  for _ in 1 2 3 4 5 6; do
+    sleep 3
+    xcrun simctl io "$udid" screenshot "$picture"
+    now=$(md5 -q "$picture")
+    [[ $now == "$before" ]] && (($(stat -f %z "$picture") > 130000)) && break
+    before=$now
   done
 done
 

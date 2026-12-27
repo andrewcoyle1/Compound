@@ -81,7 +81,7 @@ const MicrocycleMenu = ({ cycle, title, onChange }: { cycle: Microcycle; title: 
   <Menu
     label={
       <HStack spacing={Spacing.xxs} modifiers={[foregroundStyle(Ink.secondary)]}>
-        <Text modifiers={[monospacedDigit(), lineLimit(1), fixedSize()]}>{title}</Text>
+        <Text modifiers={[Type.rowDetail, monospacedDigit(), lineLimit(1), fixedSize()]}>{title}</Text>
         <Image systemName={Symbol.choose} modifiers={[Type.label]} />
       </HStack>
     }

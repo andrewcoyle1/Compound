@@ -1,5 +1,5 @@
 import { DynamicColorIOS, PlatformColor } from 'react-native';
-import { type ShapeStyle, font } from '@expo/ui/swift-ui/modifiers';
+import { font } from '@expo/ui/swift-ui/modifiers';
 
 /**
  * The SwiftUI app's design tokens (`Compound/Components/DesignSystem/` at tag `swift-final`):
@@ -79,12 +79,13 @@ export const Tinted = {
   personalRecord: wash(system.yellow, 0.15),
 } as const;
 
+/** The system's label colors. SwiftUI's own `.primary` and `.secondary` fade again inside a list's gray header. */
 export const Ink = {
-  primary: { type: 'hierarchical', style: 'primary' },
-  secondary: { type: 'hierarchical', style: 'secondary' },
-  tertiary: { type: 'hierarchical', style: 'tertiary' },
-  quaternary: { type: 'hierarchical', style: 'quaternary' },
-} as const satisfies Record<string, ShapeStyle>;
+  primary: PlatformColor('label'),
+  secondary: PlatformColor('secondaryLabel'),
+  tertiary: PlatformColor('tertiaryLabel'),
+  quaternary: PlatformColor('quaternaryLabel'),
+} as const;
 
 /** The sign-in buttons' shared size: a capsule, no wider than this on an iPad. */
 export const SignIn = { height: 56, maxWidth: 408 } as const;

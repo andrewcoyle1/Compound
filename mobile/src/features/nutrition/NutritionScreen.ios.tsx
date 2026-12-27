@@ -200,7 +200,7 @@ function HourHeader({ hour, meals, settings }: TimelineHour & { settings: FoodLo
       ) : null}
       <Spacer />
       {meals.length > 0 && settings.showHourlyMacroTotals ? (
-        <HStack spacing={Spacing.s} modifiers={[fixedSize()]}>
+        <HStack spacing={Spacing.s} modifiers={[fixedSize(), padding({ trailing: Spacing.s })]}>
           {macros.map((macro) => (
             <Stat key={macro} value={formatNumber(macroOf(macro, totals))} label={t(macroName[macro])} alignment="center" />
           ))}

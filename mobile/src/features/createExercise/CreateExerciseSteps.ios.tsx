@@ -1,7 +1,7 @@
 import { Button, ContentUnavailableView, Grid, HStack, Image, List, Section, Spacer, Stepper, Text, TextField, Toolbar, VStack, useNativeState } from '@expo/ui/swift-ui';
 import {
   accessibilityAddTraits, accessibilityElement, accessibilityLabel, accessibilityValue, background, buttonStyle, contentShape, foregroundStyle, frame, keyboardType, labelsHidden,
-  lineLimit, multilineTextAlignment, navigationBarTitleDisplayMode, navigationTitle, padding, searchable, shapes, strokeBorder, textInputAutocapitalization,
+  lineLimit, listRowInsets, multilineTextAlignment, navigationBarTitleDisplayMode, navigationTitle, padding, searchable, shapes, strokeBorder, textInputAutocapitalization,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { useDeferredValue, useMemo, useState } from 'react';
@@ -100,7 +100,8 @@ export function MusclesStep({ form, onChange }: StepProps) {
   return (
     <>
       <Section>
-        <VStack alignment="leading" spacing={Spacing.xs} modifiers={bareRow}>
+        {/* Inset, or the section's round corner cuts off the first letter. */}
+        <VStack alignment="leading" spacing={Spacing.xs} modifiers={[...bareRow, listRowInsets({ top: 0, leading: Spacing.l, bottom: 0, trailing: Spacing.l })]}>
           <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{t('createExerciseMuscleInstruction')}</Text>
           <Text modifiers={[Type.rowDetailStrong]}>{t('createExerciseMuscleCounts', { primary: targetCount(form, 'primary'), secondary: targetCount(form, 'secondary') })}</Text>
         </VStack>

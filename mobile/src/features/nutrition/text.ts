@@ -13,13 +13,17 @@ export const macroName: Record<Macro, MessageKey> = {
   carbs: 'nutritionMacroCarbs',
 };
 
+/** A line can break only after a dot, so a figure stays with its unit. */
+const joined = (figures: string[]) => figures.map((figure) => figure.replaceAll(' ', '\u00a0')).join('\u00a0· ');
+
+const macroFigures = ({ proteinGrams, fatGrams, carbGrams }: Macros) => [
+  t('nutritionItemProtein', { grams: format.grams(proteinGrams) }),
+  t('nutritionItemFat', { grams: format.grams(fatGrams) }),
+  t('nutritionItemCarbs', { grams: format.grams(carbGrams) }),
+];
+
 /** "31 g P · 12 g F · 42 g C" */
-export const macroLine = ({ proteinGrams, fatGrams, carbGrams }: Macros) =>
-  [
-    t('nutritionItemProtein', { grams: format.grams(proteinGrams) }),
-    t('nutritionItemFat', { grams: format.grams(fatGrams) }),
-    t('nutritionItemCarbs', { grams: format.grams(carbGrams) }),
-  ].join(' · ');
+export const macroLine = (macros: Macros) => joined(macroFigures(macros));
 
 /** "150 g". A recipe is logged in servings, which are stored in English. */
 export const itemAmount = ({ amount, unit }: MealItem) =>
@@ -27,7 +31,11 @@ export const itemAmount = ({ amount, unit }: MealItem) =>
 
 export function itemDetail(item: MealItem, shows: { calories: boolean; macros: boolean; /** On unless said otherwise. */ amount?: boolean }): string {
   const eaten = itemMacros(item);
-  return [shows.calories && format.kcal(eaten.calories), shows.macros && macroLine(eaten), shows.amount !== false && itemAmount(item)].filter(Boolean).join(' · ');
+  return joined([
+    ...(shows.calories ? [format.kcal(eaten.calories)] : []),
+    ...(shows.macros ? macroFigures(eaten) : []),
+    ...(shows.amount === false ? [] : [itemAmount(item)]),
+  ]);
 }
 
 export function ingredientUnit(amount: number, unit: RecipeIngredient['unit']): string {

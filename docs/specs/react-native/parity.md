@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 158 done, 25 partial, 11 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 161 done, 23 partial, 10 to do, 4 dropped.
 
 ## Repairs
 
@@ -167,6 +167,8 @@ Flutter app keeps its behavior.
 | Comments | New comments appeared only on opening the screen again | They come in while it is open |
 | Notifications | Opening them took away the marks of what was new before it could be seen | The marks stay until the screen closes |
 | Notifications | Load more failed with a message, and the list was read again by hand | The list follows what is new, and the button tries again |
+| Notifications | Signing out left the meal and come-back reminders running for whoever used the phone next | Signing out takes them back, with the push token |
+| Notifications | A push about a comment on the user's own workout opened the workout alone | It opens the comments over it, as for others' |
 | Invite code | A code that was refused had to be typed again | It stays in the field, and a pasted link works too (`inviteCode`) |
 | Challenge | Two members level on workouts had different places, and members had a place before training | A tie shares its place, as in the circle, and a place comes with the first workout |
 | New challenge | With no one to invite, the whole form was there and could never be sent | It says who can be invited, and nothing else |
@@ -244,7 +246,7 @@ Flutter app keeps its behavior.
 | Analytics | ProgressCarousel | done | `features/progress/ProgressCarousel.ios.tsx` |
 | Analytics | WeighInConsistency | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | WorkoutConsistency | done | `features/progress/MetricScreen.ios.tsx` |
-| Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: the screens its other rows open, rating |
+| Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: Integrations and Siri |
 | Profile | About | done | `features/settings/InformationPages.ios.tsx` |
 | Profile | Licences | done | `features/settings/InformationPages.ios.tsx`, listing what `scripts/mobile-licences.mjs` finds in the bundle |
 | Profile | Legal | done | `features/settings/InformationPages.ios.tsx` |
@@ -266,7 +268,7 @@ Flutter app keeps its behavior.
 | Training | SwapExercisePicker | done | `ExercisePicker` in `features/workout/WorkoutSheets.ios.tsx` |
 | Training | WorkoutExerciseEquipmentSheet | done | `features/workout/EquipmentSheet.ios.tsx` |
 | Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
-| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch, the rest-over sound, Live Activity, and the exports to Health and Strava |
+| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch, Live Activity, and the exports to Health and Strava |
 | Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
 | Nutrition | CheckIn | done | `features/checkIn/CheckInSheet.ios.tsx` |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
@@ -385,7 +387,7 @@ Flutter app keeps its behavior.
 | Onboarding | DietPlan | done | `features/nutrition/DietPlanSheet.ios.tsx` |
 | Onboarding | OnboardingCompleted | dropped | As in Flutter |
 | Paywalls | Paywall | partial | `features/paywall/PaywallScreen.ios.tsx`, Compound's own. Not yet: the paywall test's other two, the App Store's and RevenueCat's |
-| Social | Social | partial | `features/social/SocialScreen.ios.tsx`, on the rules in `circle.ts` and `people.ts`. Not yet: joining from an invite's link |
+| Social | Social | done | `features/social/SocialScreen.ios.tsx`, on the rules in `circle.ts` and `people.ts`. A `compound://join` link fills in the code |
 | Social | WeeklyGoal | done | `features/account/WeeklyGoalSheet.ios.tsx` |
 | Social | SocialProfile | done | `features/social/ProfileScreen.ios.tsx` for the user's own and `PersonScreen.ios.tsx` for anyone else's |
 | Social | FollowersList | done | `features/social/PeopleScreen.ios.tsx`. Removing a follower is not tried against a real project |
@@ -396,8 +398,8 @@ Flutter app keeps its behavior.
 | Challenges | ChallengeDetail | done | `features/challenges/ChallengeScreen.ios.tsx` |
 | Challenges | CreateChallenge | done | `features/challenges/NewChallengeSheet.ios.tsx` |
 | Coach | Coach | partial | `features/coach/CoachScreen.ios.tsx`, `CoachBlocks.ios.tsx` and `CoachChatsScreen.ios.tsx`, on the rules in `conversation.ts` and `blocks.ts`. Not yet: Helpful / Not Helpful, which wait for analytics. Not tried against a real project |
-| Notifications | Notifications | partial | `features/notifications/NotificationsScreen.ios.tsx`, on the rules in `inbox.ts`. Not yet: the banner over the app |
-| Notifications | NotificationSettings | todo |  |
+| Notifications | Notifications | done | `features/notifications/NotificationsScreen.ios.tsx`, on the rules in `inbox.ts`, with `ActivityBanner.ios.tsx` over the tabs |
+| Notifications | NotificationSettings | done | `features/notifications/NotificationsPage.ios.tsx` |
 | DevSettings | DevSettings | todo |  |
 
 ## Platform features
@@ -410,11 +412,11 @@ Flutter app keeps its behavior.
 | Device-local preferences | partial | `data/deviceStore.ts`, on `expo-sqlite` |
 | Per-exercise unit preferences | todo |  |
 | Analytics events (Mixpanel, Firebase, Crashlytics) | todo |  |
-| Push notifications and deep links | todo |  |
-| Local reminders | todo |  |
+| Push notifications and deep links | partial | `data/deviceNotifier.ts`, on `expo-notifications`; `data/firebasePushAddress.ts`, on `@react-native-firebase/messaging`; `features/notifications/links.ts`. The scheme is `compound-rn` until the switch. No push has been received on a device |
+| Local reminders | done | `features/notifications/reminders.ts`, set by `NotificationKeeper.ts` and `WorkoutKeeper.ts` |
 | Purchases and paywall (RevenueCat) | partial | `data/purchases.ts`, on `react-native-purchases`. Not tried against a real store |
 | A/B tests (Remote Config) | todo |  |
-| App rating prompt | todo |  |
+| App rating prompt | done | `features/review/`, on `expo-store-review` |
 | HealthKit (iOS) and Health Connect (Android): steps, weight, workouts, meal import | todo |  |
 | Live Activity and Dynamic Island (iOS); ongoing notification (Android) | todo |  |
 | Home screen widgets | todo |  |
@@ -424,7 +426,7 @@ Flutter app keeps its behavior.
 | AI coach (streaming) | partial | `data/coach.ts`. Not tried against a real project |
 | Image upload and progress photos | done | `data/images.ts` and `photos.ts` |
 | Reporting and moderation | done | `features/social/ReportSheet.ios.tsx` and Block on a person's page |
-| Haptics and sound effects | partial | Haptics on the screens built so far |
+| Haptics and sound effects | partial | Haptics on the screens built so far, and the chime at the end of a rest |
 | Spanish localisation, 100% | done | `l10n/`; a test compares the two languages |
 | iPad and wide layouts | todo |  |
 | Mac (Catalyst) | dropped | Dropped by the owner, 16 Oct 2026 |

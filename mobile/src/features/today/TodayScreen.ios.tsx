@@ -2,7 +2,7 @@ import {
   Button, ContextMenu, HStack, Image, List, Menu, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack,
 } from '@expo/ui/swift-ui';
 import { buttonStyle, foregroundStyle, labelStyle, navigationTitle, scrollIndicators, tag } from '@expo/ui/swift-ui/modifiers';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { Fragment } from 'react';
 
 import { Chip, Glyph, ListRowButton, LoadingView, type SymbolName } from '@/design/components';
@@ -16,6 +16,7 @@ import { AskCoachItem } from '@/features/coach/AskCoach';
 import { programDay, useStartWorkout } from '@/features/workout/useStartWorkout';
 import { useLogMeal } from '@/features/nutrition/useLogMeal';
 import { grams } from '@/format';
+import { useReminderOffer } from '@/features/notifications/useReminderOffer';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { formatNumber, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
@@ -63,6 +64,7 @@ function TodayContent() {
   const today = useToday();
   const { push, present } = useNavigation();
   const { startPlan } = useStartWorkout();
+  useReminderOffer('streak', { isHere: useIsFocused(), weeks: today.streak?.weeks });
 
   if (today.status === 'failed') return <LoadFailure title={t('todayLoadFailure')} />;
   const { items, workout, streak } = today;

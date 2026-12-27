@@ -7,10 +7,11 @@ import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
 import { type DocumentStore, reportError } from '@/data/store';
 import { firstWeekday } from '@/day';
+import { askForReviewAfter } from '@/features/review/askForReview';
 import { t } from '@/l10n';
 
 import { activeWorkout } from './activeWorkout';
-import { finishing, savedWorkout, sessionPath } from './finish';
+import { finishing, savedWorkout, sessionPath, streakSettings } from './finish';
 import { keptWorkout } from './keptWorkout';
 import { type Surroundings, type Tracker, finished } from './model';
 
@@ -65,6 +66,10 @@ export function useFinishWorkout(surroundings: Surroundings) {
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     settleFinished(uid, tracker, store).catch((error: unknown) => reportError('Could not follow a finished workout', error));
+    if (isRead) {
+      const { weekGoal, weekSessions } = streakSettings([...(valueOf(sessions) ?? []).filter(({ id }) => id !== session.id), session], { profile, now, firstWeekday: firstWeekday() });
+      askForReviewAfter({ after: 'workout', sessionsThisWeek: weekSessions, weeklyGoal: weekGoal });
+    }
     return session.id;
   };
   return { finish, discard: () => activeWorkout.set(uid, undefined) };

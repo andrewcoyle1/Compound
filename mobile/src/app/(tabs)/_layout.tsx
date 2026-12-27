@@ -3,6 +3,8 @@ import { NativeTabs } from 'expo-router/native-tabs';
 import { useEffect } from 'react';
 
 import { Colors } from '@/design/tokens';
+import { ActivityBanner } from '@/features/notifications/ActivityBanner';
+import { NotificationKeeper } from '@/features/notifications/NotificationKeeper';
 import { useInbox } from '@/features/notifications/useInbox';
 import { WorkoutAccessory } from '@/features/workout/WorkoutAccessory';
 import { useTracker } from '@/features/workout/activeWorkout';
@@ -24,6 +26,7 @@ export default function TabsLayout() {
   return (
     <>
       <WorkoutKeeper />
+      <NotificationKeeper />
       <NativeTabs tintColor={Colors.accent} minimizeBehavior="onScrollDown" sidebarAdaptable>
         {tracker ? (
           <NativeTabs.BottomAccessory>
@@ -52,6 +55,7 @@ export default function TabsLayout() {
           <NativeTabs.Trigger.Icon sf={{ default: 'person.2', selected: 'person.2.fill' }} md="group" />
         </NativeTabs.Trigger>
       </NativeTabs>
+      <ActivityBanner />
     </>
   );
 }

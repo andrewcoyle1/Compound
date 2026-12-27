@@ -150,6 +150,8 @@ export function progress(exercises: readonly WorkoutExercise[]) {
   return { done: count(fullyCompletedSetCount), total: count(pairedSetCount) };
 }
 
+export const lastLoggedAt = ({ session }: Tracker): Date | undefined =>
+  session.exercises.flatMap(({ sets }) => sets.flatMap(({ completedAt }) => completedAt ?? [])).reduce<Date | undefined>((last, at) => (last && last >= at ? last : at), undefined);
 export const hasLoggedSet = ({ session }: Tracker) => session.exercises.some(({ sets }) => sets.some(({ completedAt }) => completedAt));
 
 const pausedBy = ({ pausedAt, pausedSeconds }: Tracker, at: number) => pausedSeconds + (pausedAt === undefined ? 0 : Math.max(0, (at - pausedAt) / 1000));

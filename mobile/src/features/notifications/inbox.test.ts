@@ -1,6 +1,6 @@
 import type { ReceivedNotification } from '@/data/sources';
 
-import { actorsOf, bellBadge, groupNotifications, groupTitle, markRead, tabBadge, visibleNotifications } from './inbox';
+import { arrivedSince, actorsOf, bellBadge, groupNotifications, groupTitle, markRead, tabBadge, visibleNotifications } from './inbox';
 
 const at = (hoursAgo: number) => new Date(2026, 11, 27, 12 - hoursAgo);
 const notice = (id: string, type: ReceivedNotification['type'], actorId: string, hoursAgo: number, more: Partial<ReceivedNotification> = {}): ReceivedNotification => ({
@@ -43,4 +43,12 @@ it('counts unread rows and requests, and only what needs an answer on the tab', 
 
 it('marks as read only what is there', () => {
   expect(markRead('me', ['a'])).toEqual([{ path: 'users/me/notifications/a', stored: { is_read: true }, isUpdate: true }]);
+});
+
+describe('arrivedSince', () => {
+  it('is what came unread after the app opened, the newest first', () => {
+    const opened = new Date(2026, 11, 27, 9);
+    const at = (id: string, minute: number, isRead = false) => ({ id, dateCreated: new Date(2026, 11, 27, 9, minute), isRead }) as Parameters<typeof arrivedSince>[0][number];
+    expect(arrivedSince([at('old', -1), at('first', 1), at('read', 2, true), at('last', 3)], opened).map(({ id }) => id)).toEqual(['last', 'first']);
+  });
 });

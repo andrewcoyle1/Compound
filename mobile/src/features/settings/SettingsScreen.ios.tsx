@@ -14,12 +14,14 @@ import { DeleteAccountPage, SaveAccountPage } from '@/features/account/AccountPa
 import { useSession } from '@/features/auth/SessionProvider';
 import { CoachPage } from '@/features/coach/CoachPage';
 import { openWeightGoal } from '@/features/goal/openWeightGoal';
+import { NotificationsPage } from '@/features/notifications/NotificationsPage';
 import { objectiveName } from '@/features/progress/goal';
 import { placeholder } from '@/format';
 import { type MessageKey, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
 import type { Route } from '@/routes';
 import { notBuilt } from '@/notBuilt';
+import { requestReview } from '@/features/review/askForReview';
 import { useShareInvite } from '@/features/social/useInvite';
 
 import { AboutPage, LegalPage, LicencesPage, MethodsPage } from './InformationPages';
@@ -40,6 +42,8 @@ export function SettingsScreen({ page }: { page?: SettingsPageId }) {
       return <SaveAccountPage />;
     case 'deleteAccount':
       return <DeleteAccountPage />;
+    case 'notifications':
+      return <NotificationsPage />;
     case 'coach':
       return <CoachPage />;
     case 'units':
@@ -89,7 +93,7 @@ const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
     header: 'settingsGeneralHeader',
     rows: [
       { title: 'settingsSubscription', symbol: Symbol.subscription },
-      { title: 'settingsNotificationSettings', symbol: Symbol.notifications },
+      { title: 'settingsNotificationSettings', symbol: Symbol.notifications, opens: page('notifications') },
       { title: 'settingsIntegrations', symbol: Symbol.integrations },
       { title: 'settingsCoachHeader', symbol: Symbol.coach, opens: page('coach') },
       { title: 'settingsUnits', symbol: Symbol.units, opens: page('units') },
@@ -151,7 +155,7 @@ function Settings() {
       <Section title={t('settingsCommunityHeader')}>
         <ListRowButton title={t('inviteCardTitle')} systemImage={Symbol.invite} onPress={() => void shareInvite()} />
         <ListRowButton title={t('settingsSupport')} systemImage={Symbol.help} onPress={writeToSupport} />
-        <ListRowButton title={t('settingsRate')} systemImage={Symbol.rate} onPress={notBuilt} />
+        <ListRowButton title={t('settingsRate')} systemImage={Symbol.rate} onPress={() => void requestReview()} />
       </Section>
       <Section title={t('settingsOtherHeader')}>
         <ListRowButton title={t('settingsLegal')} systemImage={Symbol.legal} onPress={() => open(page('legal'))} />

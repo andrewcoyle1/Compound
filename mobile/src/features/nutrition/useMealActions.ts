@@ -3,10 +3,13 @@ import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { type Change, applyChanges } from '@/data/changes';
-import { useUserData } from '@/data/LiveProvider';
+import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
+import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { dayKeyOf } from '@/day';
+import { askForReviewAfter } from '@/features/review/askForReview';
+import { daysInARow } from '@/features/review/review';
 import { t } from '@/l10n';
 import type { MealItem, MealLog } from '@/models/nutrition';
 
@@ -14,7 +17,15 @@ import { copied, copiedDay, itemChanged, itemDeleted, mealDeleted, mealSaved } f
 
 /** What can be done to logged meals. Each says so if it can't be saved on the device, and answers whether it was. */
 export function useMealActions() {
-  const { store } = useUserData();
+  const { uid, store } = useUserData();
+  const logged = valueOf(useLive(sources.meals(uid)));
+
+  const add = async (meal: MealLog, failure: string) => {
+    const isSaved = await apply([mealSaved(meal)], failure);
+    const days = [...(logged ?? []), meal].map(({ date }) => dayKeyOf(date));
+    if (isSaved) askForReviewAfter({ after: 'food', daysInARow: daysInARow(days, dayKeyOf(new Date())) });
+    return isSaved;
+  };
 
   const apply = async (changes: Change[], failure: string): Promise<boolean> => {
     try {
@@ -29,13 +40,13 @@ export function useMealActions() {
   };
 
   return {
-    log: (meal: MealLog) => apply([mealSaved(meal)], t('addMealSaveFailedTitle')),
+    log: (meal: MealLog) => add(meal, t('addMealSaveFailedTitle')),
     changeItem: (meal: MealLog, item: MealItem) => apply([itemChanged(meal, item)], t('addMealSaveFailedTitle')),
     deleteItem: (meal: MealLog, item: MealItem) => apply([itemDeleted(meal, item.itemId)], t('nutritionDeleteFailed')),
     /** The same foods as a new meal now. Says so from another day, where the copy is out of sight. */
     async logAgain(meal: MealLog, day: string) {
       const now = new Date();
-      const isLogged = await apply([mealSaved(copied(meal, newId(), now))], t('nutritionLogMealFailed'));
+      const isLogged = await add(copied(meal, newId(), now), t('nutritionLogMealFailed'));
       if (isLogged && day !== dayKeyOf(now)) Alert.alert(t('nutritionLoggedAgainToday'));
     },
     deleteMeal: async (meal: MealLog) =>

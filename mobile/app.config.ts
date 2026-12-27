@@ -28,6 +28,8 @@ const config: ExpoConfig = {
     icon: './assets/AppIcon-dev.icon',
     config: { usesNonExemptEncryption: false },
     usesAppleSignIn: true,
+    // The end of a rest breaks through a Focus.
+    entitlements: { 'com.apple.developer.usernotifications.time-sensitive': true },
     ...(hasFirebase ? { googleServicesFile } : {}),
   },
   android: { package: 'com.andrewcoyle.compound.rn.dev' },
@@ -37,6 +39,7 @@ const config: ExpoConfig = {
     'expo-router',
     ['expo-localization', { supportedLocales: ['en', 'es'] }],
     'expo-apple-authentication',
+    'expo-notifications',
     [
       'expo-image-picker',
       {

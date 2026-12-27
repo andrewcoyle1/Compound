@@ -77,7 +77,7 @@ export type Sheet =
   | { sheet: 'editProfile'; opensOn?: 'username' }
   | { sheet: 'weeklyGoal' }
   | { sheet: 'newChallenge' }
-  | { sheet: 'inviteCode' }
+  | { sheet: 'inviteCode'; code?: string }
   | { sheet: 'importProgram'; opens?: PickedFile; /** Once the sheet is gone. */ onSaved: (macrocycleId: string) => void }
   | { sheet: 'sendToFriends'; plan: SharedPlan }
   | { sheet: 'report'; type: Report['targetType']; id: string; authorId: string };

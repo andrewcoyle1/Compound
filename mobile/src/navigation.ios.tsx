@@ -4,6 +4,8 @@ import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef, 
 
 import { Colors } from '@/design/tokens';
 
+import { type TabName, places } from '@/features/notifications/links';
+
 import type { Route, Sheet } from './routes';
 
 type Navigation = { push: (route: Route) => void; pop: () => void; present: (sheet: Sheet) => void };
@@ -60,6 +62,8 @@ export function PathStack<T>({ path: { path, mounted, setPath }, render, childre
 const longSheets: ReadonlySet<Sheet['sheet']> = new Set(['coach', 'paywall', 'checkIn', 'weightGoal', 'dietPlan', 'editProfile', 'report', 'newChallenge', 'importProgram']);
 
 type NavigationTabProps = {
+  /** The tab this is, for what links ask of it. */
+  name?: TabName;
   children: ReactNode;
   render: (route: Route) => ReactNode;
   renderSheet: (sheet: Sheet, onClose: SheetClose) => ReactNode;
@@ -95,11 +99,11 @@ export function NavigationScreens({ children, render, opens, ...sheets }: Naviga
   );
 }
 
-type SheetPresenterProps = Pick<NavigationTabProps, 'children' | 'renderSheet' | 'opensSheet'> & Partial<Pick<Navigation, 'push' | 'pop'>>;
+type SheetPresenterProps = Pick<NavigationTabProps, 'name' | 'children' | 'renderSheet' | 'opensSheet'> & { push?: (...routes: Route[]) => void; pop?: () => void };
 const nowhere = () => undefined;
 
 /** Opens sheets over its children. A sheet that opens another and has no screens to push needs only this. */
-export function SheetPresenter({ children, renderSheet, opensSheet, push = nowhere, pop = nowhere }: SheetPresenterProps) {
+export function SheetPresenter({ name, children, renderSheet, opensSheet, push = nowhere, pop = nowhere }: SheetPresenterProps) {
   const [isPresented, setIsPresented] = useState(false);
   // Outlives the sheet's closing, so it doesn't empty on its way out.
   const [sheet, setSheet] = useState<Sheet>();
@@ -126,6 +130,26 @@ export function SheetPresenter({ children, renderSheet, opensSheet, push = nowhe
     if (opening.current) navigation.present(opening.current);
     opening.current = undefined;
   }, [navigation]);
+
+  // What a link opens here. A sheet that is open closes first.
+  const isOpen = useRef(isPresented);
+  isOpen.current = isPresented;
+  useEffect(() => {
+    if (!name) return;
+    const open = () => {
+      const place = places.take(name);
+      if (!place) return;
+      const go = () => {
+        if (place.routes) push(...place.routes);
+        if (place.sheet) navigation.present(place.sheet);
+      };
+      if (!isOpen.current) return go();
+      afterClose.current = go;
+      setIsPresented(false);
+    };
+    open();
+    return places.watch(name, open);
+  }, [name, push, navigation]);
 
   return (
     <NavigationContext value={navigation}>

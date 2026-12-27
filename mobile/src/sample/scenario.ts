@@ -26,6 +26,7 @@ const scenarios = [
   'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'sendToFriends', 'sharedItem', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal',
   'subscribe', 'paywall', 'coachPremium', 'coachConsent', 'coach', 'coachChat', 'coachChats', 'coachSettings',
+  'notificationSettings', 'notificationsOff', 'activityBanner',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -168,6 +169,9 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'coachChats', about: { kind: 'today' } };
     case 'coachChat':
       return { screen: 'coachChat', about: { kind: 'today' }, chatId: addDays(dayKeyOf(new Date()), -1) };
+    case 'notificationSettings':
+    case 'notificationsOff':
+      return { screen: 'settings', page: 'notifications' };
     case 'coachSettings':
       return { screen: 'settings', page: 'coach' };
     case 'units':
@@ -243,6 +247,9 @@ export function launchScenario(): Scenario {
   return scenarios.find((scenario) => scenario === name) ?? 'today';
 }
 
+/** Whether the app was opened for screenshots. */
+export const isScreenshot = () => Settings.get('scenario') !== undefined;
+
 /** The sheet a scenario opens over the workout. */
 const workoutSheets: Partial<Record<Scenario, 'plates' | 'equipment' | 'settings'>> = { plateCalculator: 'plates', exerciseEquipmentSheet: 'equipment', exerciseSettings: 'settings' };
 
@@ -265,7 +272,7 @@ function scenarioWorkout(scenario: Scenario, now: number): Tracker | undefined {
 
 /** What a scenario leaves on the device, and the screen it opens over the tabs. Screenshots launch one after another, so each starts from nothing. */
 export function openScenario(scenario: Scenario) {
-  if (Settings.get('scenario') === undefined) return;
+  if (!isScreenshot()) return;
   const plate = scenarioPlate(scenario);
   if (plate) mealDraft.keep(plate);
   else mealDraft.clear(sampleUser.uid);

@@ -3,12 +3,15 @@ import { ReactNativeFirebaseAppCheckProvider, initializeAppCheck } from '@react-
 import { getAuth } from '@react-native-firebase/auth';
 import { getFirestore } from '@react-native-firebase/firestore';
 import { getFunctions } from '@react-native-firebase/functions';
+import { getMessaging } from '@react-native-firebase/messaging';
 import { getStorage } from '@react-native-firebase/storage';
 import Constants from 'expo-constants';
 
 import { firebaseCallables } from '@/data/firebaseCallables';
 import { coachRegion, firebaseCoach } from '@/data/firebaseCoach';
 import { firebaseImages } from '@/data/firebaseImages';
+import { firebasePushAddress } from '@/data/firebasePushAddress';
+import { deviceNotifier } from '@/data/deviceNotifier';
 import { firestoreStore } from '@/data/firestoreStore';
 import { memoryPurchases } from '@/data/purchases';
 import { revenueCatPurchases } from '@/data/revenueCat';
@@ -41,5 +44,7 @@ export function firebaseServices(): Services {
     coach: firebaseCoach(getFunctions(app, coachRegion)),
     // Without a key everyone is a subscriber, as `coachChat` treats them on this project.
     purchases: revenueCatKey ? revenueCatPurchases(revenueCatKey, auth.currentUser()?.uid) : memoryPurchases(),
+    notifier: deviceNotifier(),
+    pushAddress: firebasePushAddress(getMessaging(app)),
   };
 }

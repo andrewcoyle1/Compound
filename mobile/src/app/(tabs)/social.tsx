@@ -3,7 +3,7 @@ import { Tab } from '@/screens';
 
 export default function Social() {
   return (
-    <Tab>
+    <Tab name="social">
       <SocialScreen />
     </Tab>
   );

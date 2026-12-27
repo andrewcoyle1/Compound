@@ -17,6 +17,6 @@ export function useInbox() {
   const requests = valueOf(useLive(sources.followRequests(profile))) ?? noRequests;
   return useMemo(() => {
     const visible = visibleNotifications(all, profile);
-    return { live, requests, bell: bellBadge(visible, requests.length), tab: tabBadge(visible, requests.length) };
+    return { live, visible, requests, bell: bellBadge(visible, requests.length), tab: tabBadge(visible, requests.length) };
   }, [live, all, requests, profile]);
 }

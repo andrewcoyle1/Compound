@@ -1,7 +1,7 @@
 import { sampleWorkout } from '@/sample/workout';
 import type { WorkoutExercise, WorkoutSet } from '@/models/training';
 
-import { figures, kindChip, logTitle, planSummary, reasonText, subSetsDeleted, targetPlaceholder } from './text';
+import { figures, kindChip, logTitle, nextSetText, planSummary, reasonText, subSetsDeleted, targetPlaceholder } from './text';
 
 const exercise = sampleWorkout(new Date(2026, 11, 26, 18)).tracker.session.exercises[0]!;
 const [warmUp, first] = exercise.sets as [WorkoutSet, WorkoutSet];
@@ -47,4 +47,13 @@ it('says why the numbers changed', () => {
   expect(reasonText({ rationale: 'progressWeight', changeKg: 2.5, lastMinReps: 5 }, 'kilograms')).toBe('+2.5 kg today. You hit 5 reps on every working set last time.');
   expect(reasonText({ rationale: 'deload', changeKg: -5 }, 'kilograms')).toMatch(/^−5 kg today/);
   expect(reasonText({ rationale: 'addReps', addedReps: 1 }, 'kilograms')).toMatch(/^\+1 rep today/);
+});
+
+it('says what comes after a rest', () => {
+  const { tracker, surroundings } = sampleWorkout(new Date(2026, 11, 26, 18));
+  const name = exercise.name;
+  expect(nextSetText(tracker, surroundings)).toBe(`Next: ${name}, 36 kg × 5`);
+  const only = (...exercises: WorkoutExercise[]) => ({ ...tracker, cardId: undefined, session: { ...tracker.session, exercises } });
+  expect(nextSetText(only(doing({ ...first, weightKg: undefined, reps: undefined })), surroundings)).toBe(`Next: ${name}`);
+  expect(nextSetText(only(doing({ ...first, completedAt: new Date() })), surroundings)).toBe('Rest complete');
 });

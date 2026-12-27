@@ -3,7 +3,7 @@ import { Tab } from '@/screens';
 
 export default function Training() {
   return (
-    <Tab>
+    <Tab name="training">
       <TrainingScreen />
     </Tab>
   );

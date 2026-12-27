@@ -48,6 +48,10 @@ const unreadRows = (notifications: readonly ReceivedNotification[]) => groupNoti
 export const bellBadge = (visible: readonly ReceivedNotification[], requests: number) => unreadRows(visible) + requests;
 export const tabBadge = (visible: readonly ReceivedNotification[], requests: number) => unreadRows(visible.filter(({ type }) => type === 'comment' || type === 'mention')) + requests;
 
+/** What came after `opened`, the newest first: the rest is for the inbox. */
+export const arrivedSince = (visible: readonly ReceivedNotification[], opened: Date) =>
+  visible.filter(({ dateCreated, isRead }) => !isRead && dateCreated > opened).sort((a, b) => b.dateCreated.getTime() - a.dateCreated.getTime());
+
 /** How much of a comment a title shows. */
 const previewLength = 60;
 

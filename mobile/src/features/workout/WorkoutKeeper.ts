@@ -5,30 +5,57 @@ import { AppState } from 'react-native';
 import { useUserData } from '@/data/LiveProvider';
 import { reportError } from '@/data/store';
 
+import { playChime } from '@/data/chime';
+import { useSession } from '@/features/auth/SessionProvider';
+import { idleWorkout, restOver } from '@/features/notifications/reminders';
+
 import { activeWorkout } from './activeWorkout';
 import { keptWorkout } from './keptWorkout';
 import { settleFinished } from './useFinishWorkout';
+import { lastLoggedAt } from './model';
+import { nextSetText } from './text';
 import { useWorkout } from './useWorkout';
 
 /** A rest found over by more than this ran out while the app was closed, and says nothing. */
 const lateBy = 2000;
 
+const reportReminder = (error: unknown) => reportError('Could not set a workout reminder', error);
+
 /** Looks after the workout under way wherever the user is in the app: ends its rests, and keeps it on the device. It draws nothing. */
 export function WorkoutKeeper() {
   const { uid, store } = useUserData();
   const { tracker, surroundings, dispatch } = useWorkout();
-  const { restTimerVibrate } = surroundings.settings;
+  const { notifier } = useSession();
+  const { restTimerVibrate, restTimerPlaySound } = surroundings.settings;
   const restEndsAt = tracker?.restEndsAt;
 
   useEffect(() => {
     if (restEndsAt === undefined) return;
     const end = () => {
-      if (restTimerVibrate && Date.now() - restEndsAt < lateBy) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      if (Date.now() - restEndsAt < lateBy) {
+        if (restTimerVibrate) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        if (restTimerPlaySound) playChime().catch((error: unknown) => reportError('Could not play the end of a rest', error));
+      }
       dispatch({ type: 'restEnded' });
     };
     const timer = setTimeout(end, Math.max(0, restEndsAt - Date.now()));
     return () => clearTimeout(timer);
-  }, [restEndsAt, restTimerVibrate, dispatch]);
+  }, [restEndsAt, restTimerVibrate, restTimerPlaySound, dispatch]);
+
+  // The same end for when the app is closed or behind another.
+  const next = tracker && restEndsAt !== undefined ? nextSetText(tracker, surroundings) : undefined;
+  useEffect(() => {
+    if (restEndsAt === undefined) return;
+    notifier.set(restOver(new Date(restEndsAt), next, restTimerPlaySound)).catch(reportReminder);
+    return () => void notifier.withdraw('restOver').catch(reportReminder);
+  }, [restEndsAt, next, restTimerPlaySound, notifier]);
+
+  const lastSetAt = tracker && lastLoggedAt(tracker)?.getTime();
+  useEffect(() => {
+    if (lastSetAt === undefined) return;
+    notifier.set(idleWorkout(new Date(lastSetAt))).catch(reportReminder);
+    return () => void notifier.withdraw('idleWorkout').catch(reportReminder);
+  }, [lastSetAt, notifier]);
 
   useEffect(() => {
     const watching = AppState.addEventListener('change', (state) => state !== 'active' && activeWorkout.flush());

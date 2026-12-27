@@ -3,7 +3,7 @@ import { Tab } from '@/screens';
 
 export default function Progress() {
   return (
-    <Tab>
+    <Tab name="progress">
       <ProgressScreen />
     </Tab>
   );

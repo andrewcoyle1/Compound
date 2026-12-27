@@ -11,6 +11,7 @@ import type { GymProfile } from '@/models/gym';
 import type { EquipmentRef, WorkoutExercise, WorkoutSet } from '@/models/training';
 
 import { type DistanceEntry, type EntryUnits, type SetField, clockOf, valueText } from './keypad';
+import { type Surroundings, type Tracker, currentExercise, loadingOf } from './model';
 import { rulesExercise, rulesSet } from './rules';
 import { loadKg } from './stats';
 
@@ -121,6 +122,15 @@ export function logTitle(set: WorkoutSet, exercise: WorkoutExercise, units: Unit
         ? t('trackerLogFailure')
         : t('trackerLogSet', { number });
   return [name, figures(set, exercise.trackingMode, units)].filter(Boolean).join(' · ');
+}
+
+/** "Next: Barbell Row, 80 kg × 8", for the end of a rest seen outside the app. */
+export function nextSetText(tracker: Tracker, surroundings: Surroundings): string {
+  const exercise = currentExercise(tracker);
+  const set = exercise?.sets.find(({ completedAt }) => !completedAt);
+  if (!exercise || !set) return t('notifRestOverFallback');
+  const target = figures(set, exercise.trackingMode, loadingOf(exercise, surroundings).units);
+  return target ? t('notifRestOverNextTarget', { name: exercise.name, target }) : t('notifRestOverNext', { name: exercise.name });
 }
 
 // Fields

@@ -49,6 +49,7 @@ import { ProfileScreen } from '@/features/social/ProfileScreen';
 import { ReportSheet } from '@/features/social/ReportSheet';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
+import type { TabName } from '@/features/notifications/links';
 import { LeaveSheet } from '@/leaveSheet';
 import { CloseBar, NavigationScreens, NavigationTab, type SheetClose, SheetPresenter } from './navigation';
 import type { Route, Sheet } from './routes';
@@ -178,15 +179,15 @@ function renderSheet(sheet: Sheet, closeThen: SheetClose): ReactNode {
     case 'sendToFriends':
       return <SendToFriendsSheet plan={sheet.plan} onClose={onClose} />;
     case 'inviteCode':
-      return <InviteCodeSheet onClose={onClose} />;
+      return <InviteCodeSheet code={sheet.code} onClose={onClose} />;
     case 'report':
       return <ReportSheet {...sheet} onClose={onClose} />;
   }
 }
 
 /** A tab whose screens can push any other. */
-export const Tab = ({ children, opens, opensSheet }: { children: ReactNode; opens?: Route; opensSheet?: Sheet }) => (
-  <NavigationTab render={render} renderSheet={renderSheet} opens={opens} opensSheet={opensSheet}>
+export const Tab = ({ name, children, opens, opensSheet }: { name?: TabName; children: ReactNode; opens?: Route; opensSheet?: Sheet }) => (
+  <NavigationTab name={name} render={render} renderSheet={renderSheet} opens={opens} opensSheet={opensSheet}>
     {children}
   </NavigationTab>
 );

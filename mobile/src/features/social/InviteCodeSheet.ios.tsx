@@ -1,4 +1,4 @@
-import { List, Section, Text, TextField } from '@expo/ui/swift-ui';
+import { List, Section, Text, TextField, useNativeState } from '@expo/ui/swift-ui';
 import { accessibilityLabel, autocorrectionDisabled, onSubmit, submitLabel, textInputAutocapitalization } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
@@ -17,11 +17,12 @@ import { acceptedText, inviteCode, refusedText } from './invite';
 import { firstName } from './profile';
 
 /** Joins a friend by their invite's code. What was typed stays when it is refused. */
-export function InviteCodeSheet({ onClose }: { onClose: () => void }) {
+export function InviteCodeSheet({ code, onClose }: { code?: string; onClose: () => void }) {
   const { store } = useUserData();
   const { callables } = useSession();
   const { push } = useNavigation();
-  const [typed, setTyped] = useState('');
+  const [typed, setTyped] = useState(code ?? '');
+  const text = useNativeState(typed);
   const [isJoining, setIsJoining] = useState(false);
   const canJoin = typed.trim() !== '' && !isJoining;
 
@@ -55,7 +56,8 @@ export function InviteCodeSheet({ onClose }: { onClose: () => void }) {
           <Section footer={<Text>{t('inviteCodeFooter')}</Text>}>
             <TextField
               placeholder={t('inviteCode')}
-              autoFocus
+              text={text}
+              autoFocus={!code}
               onTextChange={setTyped}
               modifiers={[textInputAutocapitalization('characters'), autocorrectionDisabled(), submitLabel('join'), onSubmit(() => void join()), accessibilityLabel(t('inviteCode'))]}
             />

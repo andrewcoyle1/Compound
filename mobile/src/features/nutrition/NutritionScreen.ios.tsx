@@ -5,7 +5,7 @@ import {
   accessibilityLabel, background, buttonStyle, fixedSize, foregroundStyle, frame, labelStyle, lineLimit, listRowBackground, listRowInsets, listRowSeparator, listSectionMargins,
   listSectionSpacing, monospacedDigit, navigationTitle, padding, scrollIndicators, searchable, shapes, tint,
 } from '@expo/ui/swift-ui/modifiers';
-import { router } from 'expo-router';
+import { router, useIsFocused } from 'expo-router';
 import { useMemo, useState } from 'react';
 
 import { planDayTarget } from '@maths';
@@ -20,6 +20,7 @@ import { Colors, ControlSize, Ink, Spacing, Tinted, Type } from '@/design/tokens
 import { CalendarStrip, type DayMarker, TopBar } from '@/design/views';
 import * as format from '@/format';
 import { AskCoachItem } from '@/features/coach/AskCoach';
+import { useReminderOffer } from '@/features/notifications/useReminderOffer';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { formatNumber, t } from '@/l10n';
 import type { MealLog } from '@/models/nutrition';
@@ -46,6 +47,7 @@ export function NutritionScreen() {
   const today = dayKeyOf(now);
   const day = picked ?? today;
   const logMeal = useLogMeal();
+  useReminderOffer('meal', { isHere: useIsFocused() });
   return (
     <Toolbar modifiers={[navigationTitle(t('tabNutrition'))]}>
       <NutritionContent

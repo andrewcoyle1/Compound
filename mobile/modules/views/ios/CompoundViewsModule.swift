@@ -19,5 +19,9 @@ public class CompoundViewsModule: Module {
     AsyncFunction("readText") { (photo: URL) in
       try readText(in: photo)
     }
+
+    AsyncFunction("playChime") { @MainActor in
+      try Chime.play()
+    }
   }
 }

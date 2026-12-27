@@ -39,6 +39,9 @@ Subscriptions need RevenueCat's public key: copy `.env.example` to `.env.local` 
 this app's own bundle id until RevenueCat and App Store Connect know it. Without a key everyone counts as a
 subscriber.
 
+Pushes need an iPhone, not a simulator, and `compound-development`'s APNs key in the Firebase console, which covers every
+app id of the team. Reminders need neither.
+
 The app refuses to start on any project but `compound-development`.
 
 ## Check a change

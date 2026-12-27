@@ -15,4 +15,5 @@ Pod::Spec.new do |s|
 
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
   s.source_files = '**/*.swift'
+  s.resource_bundles = { 'CompoundViewsSounds' => ['sounds/*.wav'] }
 end

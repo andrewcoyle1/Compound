@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 
+import { type Callables, memoryCallables } from '@/data/callables';
 import { memoryStore } from '@/data/memoryStore';
 import type { DocumentStore } from '@/data/store';
 import { type Auth, memoryAuth, sampleUser } from '@/features/auth/auth';
@@ -7,7 +8,7 @@ import { profilePath } from '@/features/auth/session';
 import { onboardingDocuments, sampleDocuments } from '@/sample/documents';
 import { launchScenario, scenarioOnboarding } from '@/sample/scenario';
 
-export type Services = { auth: Auth; store: DocumentStore };
+export type Services = { auth: Auth; store: DocumentStore; callables: Callables };
 
 /** Whether this build was given a Firebase project (`app.config.ts`). Without one it runs on samples. */
 const hasFirebase = Constants.expoConfig?.extra?.['hasFirebase'] === true;
@@ -15,16 +16,14 @@ const hasFirebase = Constants.expoConfig?.extra?.['hasFirebase'] === true;
 function sampleServices(): Services {
   const scenario = launchScenario();
   const step = scenarioOnboarding(scenario);
-  return {
-    auth: memoryAuth(scenario === 'signIn' ? undefined : sampleUser),
-    store: memoryStore(
-      scenario === 'newAccount'
-        ? { [profilePath(sampleUser.uid)]: { user_id: sampleUser.uid, did_complete_onboarding: true } }
-        : step
-          ? onboardingDocuments(new Date(), step)
-          : sampleDocuments(new Date(), { checkInIsDue: scenario === 'checkIn' || scenario === 'checkInSheet' }),
-    ),
-  };
+  const store = memoryStore(
+    scenario === 'newAccount'
+      ? { [profilePath(sampleUser.uid)]: { user_id: sampleUser.uid, did_complete_onboarding: true } }
+      : step
+        ? onboardingDocuments(new Date(), step)
+        : sampleDocuments(new Date(), { checkInIsDue: scenario === 'checkIn' || scenario === 'checkInSheet' }),
+  );
+  return { auth: memoryAuth(scenario === 'signIn' ? undefined : sampleUser), store, callables: memoryCallables(store, sampleUser.uid) };
 }
 
 export function createServices(): Services {

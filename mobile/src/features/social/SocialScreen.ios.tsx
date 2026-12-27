@@ -1,5 +1,5 @@
 import {
-  Button, ContentUnavailableView, DisclosureGroup, Group, HStack, Image, List, Section, Spacer, Text, Toolbar, ToolbarItem, useNativeState,
+  Button, ContentUnavailableView, DisclosureGroup, Group, HStack, Image, List, Menu, Section, Spacer, Text, Toolbar, ToolbarItem, useNativeState,
 } from '@expo/ui/swift-ui';
 import {
   accessibilityElement, accessibilityHint, accessibilityLabel, badge, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, lineLimit, monospacedDigit, navigationTitle, scrollIndicators,
@@ -32,11 +32,26 @@ import { FeedCard } from './FeedCard';
 import { FollowRow, useOpenPerson } from './People';
 import { ProfileButton } from './ProfileButton';
 import { NextPage } from './ProfileParts';
-import { type Member, type Standing, circleMembers, commonName, feed, keepNudges, lastWeek, nudgedToday, standings } from './circle';
+import { type Member, type Standing, circleMembers, commonName, feed, hasTrainedEnoughToInvite, keepNudges, lastWeek, nudgedToday, standings } from './circle';
 import { isSearching } from './people';
 import { profilePicture } from './profile';
 import { useFollowing, usePeopleSearch, useSocialSave, useSuggestions } from './usePeople';
+import { useShareInvite } from './useInvite';
 import { nudge } from './writes';
+
+/** Brings a friend in, or joins one. */
+function InviteMenu() {
+  const { present } = useNavigation();
+  const shareInvite = useShareInvite();
+  return (
+    <ToolbarItem placement="topBarTrailing">
+      <Menu label={t('inviteFriendRow')} systemImage={Symbol.invite} modifiers={[labelStyle('iconOnly')]}>
+        <Button label={t('inviteFriendRow')} systemImage={Symbol.share} onPress={() => void shareInvite()} />
+        <Button label={t('inviteEnterCode')} systemImage={Symbol.username} onPress={() => present({ sheet: 'inviteCode' })} />
+      </Menu>
+    </ToolbarItem>
+  );
+}
 
 /** Opens the notifications, with how many wait. */
 function Bell() {
@@ -76,6 +91,7 @@ export function SocialScreen() {
       <Toolbar.Content>
         <ProfileButton />
         <Bell />
+        <InviteMenu />
       </Toolbar.Content>
     </Toolbar>
   );
@@ -106,7 +122,7 @@ function useCircle() {
       feed: feed(profile, following, sessions),
     };
   }, [profile, following, sessions, nudged, today]);
-  return { ...shown, social, theirs, today, nudged, keepNudged: (ids: readonly string[]) => keep(keepNudges(today, ids)) };
+  return { ...shown, own, social, theirs, today, nudged, keepNudged: (ids: readonly string[]) => keep(keepNudges(today, ids)) };
 }
 
 function Faces({ circle: { members, nudged, keepNudged } }: { circle: Circle }) {
@@ -128,6 +144,9 @@ function Dashboard({ circle, onFindPeople }: { circle: Circle; onFindPeople: () 
   const { present } = useNavigation();
   const [hidesUsername, hideUsername] = useKept('hasDismissedUsernameBanner');
   const [hiddenWeek, hideWeek] = useKept('circleWeeklySummaryDismissedWeekId');
+  const [hidesInvite, hideInvite] = useKept('review_prompt_invite_card_dismissed');
+  const shareInvite = useShareInvite();
+  const showsInvite = !hidesInvite && hasTrainedEnoughToInvite(circle.own);
   const [shown, setShown] = useState(pageSize);
   const { members, feed: entries, standings: table, lastWeek: summary, theirs, today, social } = circle;
   const isLoading = theirs.status === 'loading';
@@ -146,6 +165,20 @@ function Dashboard({ circle, onFindPeople }: { circle: Circle; onFindPeople: () 
         </Section>
       ) : null}
       {table.length > 0 ? <Leaderboard table={table} /> : null}
+      {showsInvite ? (
+        <Section>
+          <Notice
+            text={t('inviteCardTitle')}
+            detail={t('inviteCardMessage')}
+            systemImage={Symbol.invite}
+            onPress={() => {
+              hideInvite('true');
+              void shareInvite();
+            }}
+            onDismiss={() => hideInvite('true')}
+          />
+        </Section>
+      ) : null}
       {members.length > 0 ? <Challenges following={social.following} /> : null}
       {entries.slice(0, shown).map(({ session, author }, index) => (
         <FeedCard
@@ -186,12 +219,12 @@ function byAuthor(sessions: readonly WorkoutSession[]): Map<string, WorkoutSessi
 }
 
 /** A line the user can put away. */
-const Notice = ({ text, systemImage, onPress, onDismiss }: { text: string; systemImage: SymbolName; onPress?: () => void; onDismiss: () => void }) => (
+const Notice = ({ text, detail, systemImage, onPress, onDismiss }: { text: string; detail?: string; systemImage: SymbolName; onPress?: () => void; onDismiss: () => void }) => (
   <HStack spacing={Spacing.m}>
     {onPress ? (
       <Button onPress={onPress} modifiers={[buttonStyle('plain')]}>
         <HStack modifiers={[contentShape(shapes.rectangle())]}>
-          <ListRow title={text} systemImage={systemImage} />
+          <ListRow title={text} subtitle={detail} systemImage={systemImage} />
         </HStack>
       </Button>
     ) : (
@@ -263,6 +296,7 @@ const PeopleSection = ({ people, social }: { people: readonly User[]; social: So
 );
 
 function Results({ query, social }: { query: string; social: Social }) {
+  const shareInvite = useShareInvite();
   const { people, isLoading, hasFailed } = usePeopleSearch(query, social.following);
   // An @ alone asks for nothing yet.
   if (!isSearching(query)) return <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), ...bareRow]}>{t('socialSearchHint')}</Text>;
@@ -281,7 +315,11 @@ function Results({ query, social }: { query: string; social: Social }) {
       ) : isLoading ? (
         <LoadingView />
       ) : hasFailed ? null : (
-        <ContentUnavailableView title={t('searchNoResults', { query })} systemImage={Symbol.search} />
+        <ContentUnavailableView
+          title={t('searchNoResults', { query })}
+          systemImage={Symbol.search}
+          actions={<Button label={t('inviteFriendRow')} onPress={() => void shareInvite()} modifiers={[buttonStyle('bordered')]} />}
+        />
       )}
     </>
   );

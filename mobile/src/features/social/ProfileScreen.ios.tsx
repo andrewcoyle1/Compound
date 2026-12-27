@@ -16,11 +16,11 @@ import { streakOf } from '@/features/today/day';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 import { useNow } from '@/useNow';
 
 import { Avatar } from './Avatar';
 import { hasBlocked } from './circle';
+import { useShareInvite } from './useInvite';
 import { type StravaYear, fullName, profilePicture, stravaUrl, stravaYear } from './profile';
 import { Activities, FollowCounts, type ProfileTab, ProfileTabs, Stats, Training } from './ProfileParts';
 
@@ -70,6 +70,8 @@ function Profile() {
 function Header({ finished, now }: { finished: number; now: Date }) {
   const { present } = useNavigation();
   const { uid, profile } = useUserData();
+  // An invite is also the link to the profile it comes from.
+  const shareInvite = useShareInvite();
   const sessions = valueOf(useLive(sources.sessions(uid)));
   const followers = valueOf(useLive(sources.followers(uid)))?.filter(({ userId }) => !hasBlocked(profile, userId));
   const mesocycle = valueOf(useLive(sources.mesocycles(uid)))?.find(({ id }) => id === profile.submittedActiveMesocycleId);
@@ -99,7 +101,7 @@ function Header({ finished, now }: { finished: number; now: Date }) {
       <Divider />
       <FollowCounts person={profile} followers={followers?.length} />
       <HStack spacing={Spacing.s}>
-        {([['profileEditProfile', () => present({ sheet: 'editProfile' })], ['profileShareProfile', notBuilt]] as const).map(([title, open]) => (
+        {([['profileEditProfile', () => present({ sheet: 'editProfile' })], ['profileShareProfile', () => void shareInvite()]] as const).map(([title, open]) => (
           <Button key={title} onPress={open} modifiers={[buttonStyle('bordered')]}>
             <Text modifiers={[Type.rowDetailStrong, frame({ maxWidth: Infinity })]}>{t(title)}</Text>
           </Button>

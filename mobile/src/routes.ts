@@ -61,4 +61,5 @@ export type Sheet =
   | { sheet: 'editProfile'; opensOn?: 'username' }
   | { sheet: 'weeklyGoal' }
   | { sheet: 'newChallenge' }
+  | { sheet: 'inviteCode' }
   | { sheet: 'report'; type: Report['targetType']; id: string; authorId: string };

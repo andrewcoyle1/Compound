@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 129 done, 43 partial, 22 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 131 done, 41 partial, 22 to do, 4 dropped.
 
 ## Repairs
 
@@ -157,6 +157,7 @@ Flutter app keeps its behavior.
 | Comments | New comments appeared only on opening the screen again | They come in while it is open |
 | Notifications | Opening them took away the marks of what was new before it could be seen | The marks stay until the screen closes |
 | Notifications | Load more failed with a message, and the list was read again by hand | The list follows what is new, and the button tries again |
+| Invite code | A code that was refused had to be typed again | It stays in the field, and a pasted link works too (`inviteCode`) |
 | Challenge | Two members level on workouts had different places, and members had a place before training | A tie shares its place, as in the circle, and a place comes with the first workout |
 | New challenge | With no one to invite, the whole form was there and could never be sent | It says who can be invited, and nothing else |
 | Onboarding | The questions opened blank for an account that had already answered some | They open on what the profile holds (`openingAnswers`) |
@@ -221,7 +222,7 @@ Flutter app keeps its behavior.
 | Analytics | ProgressCarousel | done | `features/progress/ProgressCarousel.ios.tsx` |
 | Analytics | WeighInConsistency | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | WorkoutConsistency | done | `features/progress/MetricScreen.ios.tsx` |
-| Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: the screens its other rows open, inviting and rating |
+| Profile | Settings | partial | `features/settings/SettingsScreen.ios.tsx`. Not yet: the screens its other rows open, rating |
 | Profile | About | partial | `features/settings/InformationPages.ios.tsx`; its licenses are not listed yet |
 | Profile | Licences | todo |  |
 | Profile | Legal | done | `features/settings/InformationPages.ios.tsx` |
@@ -362,10 +363,10 @@ Flutter app keeps its behavior.
 | Onboarding | DietPlan | done | `features/nutrition/DietPlanSheet.ios.tsx` |
 | Onboarding | OnboardingCompleted | dropped | As in Flutter |
 | Paywalls | Paywall | todo |  |
-| Social | Social | partial | `features/social/SocialScreen.ios.tsx`, on the rules in `circle.ts` and `people.ts`. Not yet: invites |
+| Social | Social | partial | `features/social/SocialScreen.ios.tsx`, on the rules in `circle.ts` and `people.ts`. Not yet: joining from an invite's link |
 | Social | WeeklyGoal | done | `features/account/WeeklyGoalSheet.ios.tsx` |
-| Social | SocialProfile | partial | `features/social/ProfileScreen.ios.tsx` for the user's own and `PersonScreen.ios.tsx` for anyone else's. Not yet: sharing it |
-| Social | FollowersList | partial | `features/social/PeopleScreen.ios.tsx`. Not yet: removing a follower, which needs a callable |
+| Social | SocialProfile | done | `features/social/ProfileScreen.ios.tsx` for the user's own and `PersonScreen.ios.tsx` for anyone else's |
+| Social | FollowersList | done | `features/social/PeopleScreen.ios.tsx`. Removing a follower is not tried against a real project |
 | Social | WorkoutSessionRow | partial | `features/social/FeedCard.ios.tsx`. Not yet: sending it to someone in the app, and its web link |
 | Social | Comments | done | `features/social/CommentsScreen.ios.tsx`, on the rules in `thread.ts` |
 | Sharing | ShareToFollower | todo |  |

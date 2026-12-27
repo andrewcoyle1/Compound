@@ -18,6 +18,7 @@ import { type MessageKey, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
 import type { Route } from '@/routes';
 import { notBuilt } from '@/notBuilt';
+import { useShareInvite } from '@/features/social/useInvite';
 
 import { AboutPage, LegalPage, MethodsPage } from './InformationPages';
 import { ExpenditurePage, FoodLogPage, FoodLogTogglesPage, MeasurementsPage, StrategyPage } from './NutritionPages';
@@ -110,6 +111,7 @@ const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
 ];
 
 function Settings() {
+  const shareInvite = useShareInvite();
   const { push, present } = useNavigation();
   const { uid, profile } = useUserData();
   const goal = valueOf(useLive(sources.goal(uid, profile.submittedCurrentGoalId)));
@@ -134,7 +136,7 @@ function Settings() {
         </Section>
       ))}
       <Section title={t('settingsCommunityHeader')}>
-        <ListRowButton title={t('inviteCardTitle')} systemImage={Symbol.invite} onPress={notBuilt} />
+        <ListRowButton title={t('inviteCardTitle')} systemImage={Symbol.invite} onPress={() => void shareInvite()} />
         <ListRowButton title={t('settingsSupport')} systemImage={Symbol.help} onPress={writeToSupport} />
         <ListRowButton title={t('settingsRate')} systemImage={Symbol.rate} onPress={notBuilt} />
       </Section>

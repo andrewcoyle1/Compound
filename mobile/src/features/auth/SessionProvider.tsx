@@ -10,6 +10,7 @@ type SessionContextValue = {
   session: Session;
   auth: Services['auth'];
   store: Services['store'];
+  callables: Services['callables'];
   retry: () => void;
   /** Deletes the account and all that is in it. False when the user backs out of signing in again. */
   deleteAccount: () => Promise<boolean>;
@@ -17,7 +18,7 @@ type SessionContextValue = {
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [{ auth, store }] = useState(createServices);
+  const [{ auth, store, callables }] = useState(createServices);
   const [session, setSession] = useState<Session>(() => {
     const user = auth.currentUser();
     return user ? { status: 'loading', user } : { status: 'signedOut' };
@@ -44,8 +45,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     // The profile goes before the account does, which for once isn't a failure to read it.
-    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, retry, deleteAccount }),
-    [session, isDeleting, auth, store, retry, deleteAccount],
+    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, callables, retry, deleteAccount }),
+    [session, isDeleting, auth, store, callables, retry, deleteAccount],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

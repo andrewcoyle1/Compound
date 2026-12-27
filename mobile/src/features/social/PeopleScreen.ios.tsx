@@ -1,17 +1,24 @@
-import { ContentUnavailableView, List, Section } from '@expo/ui/swift-ui';
-import { navigationBarTitleDisplayMode, navigationTitle, scrollIndicators } from '@expo/ui/swift-ui/modifiers';
+import { Button, ContentUnavailableView, ContextMenu, List, Section, SwipeActions } from '@expo/ui/swift-ui';
+import { navigationBarTitleDisplayMode, navigationTitle, scrollIndicators, tint } from '@expo/ui/swift-ui/modifiers';
 
+import { Alert } from 'react-native';
+
+import { confirmed } from '@/confirm';
 import { LoadFailure } from '@/data/LoadFailure';
 import { useUserData, useWhileShown } from '@/data/LiveProvider';
 import { nothing } from '@/data/live';
 import { sources } from '@/data/sources';
+import { reportError } from '@/data/store';
 import { LoadingView } from '@/design/components';
 import { Symbol } from '@/design/symbols';
+import { Colors } from '@/design/tokens';
+import { useSession } from '@/features/auth/SessionProvider';
 import { t } from '@/l10n';
 import type { User } from '@/models/user';
 
 import { hasBlocked } from './circle';
 import { FollowRow } from './People';
+import { fullName } from './profile';
 import { useFollowing } from './usePeople';
 
 type PeopleScreenProps = { list: 'followers' | 'following' | 'mutual'; userId: string };
@@ -46,10 +53,39 @@ export function PeopleScreen({ list, userId }: PeopleScreenProps) {
       ) : (
         <Section>
           {shown.map((one) => (
-            <FollowRow key={one.userId} person={one} social={social} />
+            <PersonInList key={one.userId} person={one} social={social} canRemove={isMine && list === 'followers'} />
           ))}
         </Section>
       )}
     </List>
+  );
+}
+
+/** Someone who follows the user can be made to stop, by a swipe. Only the server can change their profile, so it needs a connection. */
+function PersonInList({ person, social, canRemove }: { person: User; social: ReturnType<typeof useFollowing>; canRemove: boolean }) {
+  const { callables } = useSession();
+  const row = <FollowRow person={person} social={social} />;
+  if (!canRemove) return row;
+  const remove = async () => {
+    if (!(await confirmed(t('socialRemoveFollowerTitle'), t('socialRemoveFollowerMessage', { name: fullName(person) ?? t('socialThisPerson') }), t('socialRemove')))) return;
+    try {
+      await callables.removeFollower(person.userId);
+    } catch (error) {
+      reportError('Could not remove a follower', error);
+      Alert.alert(t('socialRemoveFollowerFailed'), t('socialTryAgain'));
+    }
+  };
+  return (
+    <SwipeActions>
+      <ContextMenu>
+        <ContextMenu.Trigger>{row}</ContextMenu.Trigger>
+        <ContextMenu.Items>
+          <Button label={t('socialRemove')} systemImage={Symbol.delete} role="destructive" onPress={() => void remove()} />
+        </ContextMenu.Items>
+      </ContextMenu>
+      <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
+        <Button label={t('socialRemove')} systemImage={Symbol.delete} onPress={() => void remove()} modifiers={[tint(Colors.danger)]} />
+      </SwipeActions.Actions>
+    </SwipeActions>
   );
 }

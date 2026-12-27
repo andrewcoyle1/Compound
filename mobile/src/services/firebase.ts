@@ -6,6 +6,7 @@ import { getFunctions } from '@react-native-firebase/functions';
 import { getStorage } from '@react-native-firebase/storage';
 
 import { firebaseCallables } from '@/data/firebaseCallables';
+import { coachRegion, firebaseCoach } from '@/data/firebaseCoach';
 import { firebaseImages } from '@/data/firebaseImages';
 import { firestoreStore } from '@/data/firestoreStore';
 import { firebaseAuth } from '@/features/auth/firebaseAuth';
@@ -30,5 +31,6 @@ export function firebaseServices(): Services {
     store: firestoreStore(getFirestore(app)),
     callables: firebaseCallables(getFunctions(app, region)),
     images: firebaseImages(getStorage(app)),
+    coach: firebaseCoach(getFunctions(app, coachRegion)),
   };
 }

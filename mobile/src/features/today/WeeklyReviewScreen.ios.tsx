@@ -17,6 +17,7 @@ import { muscleName } from '@/features/library/exercises';
 import { recordText } from '@/features/workout/stats';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
+import { AskCoachItem } from '@/features/coach/AskCoach';
 import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
 import { useNow } from '@/useNow';
 
@@ -24,17 +25,20 @@ import { type WeeklyReview, takeaway, weeklyReview } from './weeklyReview';
 
 /** The user's own week: sessions against the goal, volume, sets per muscle, records, weight and eating. */
 export function WeeklyReviewScreen({ week }: { week: string }) {
+  const [weekStart, setWeekStart] = useState(week);
   return (
     <Toolbar modifiers={[navigationTitle(t('weeklyReviewTitle')), navigationBarTitleDisplayMode('inline')]}>
-      <Review openingWeek={week} />
+      <Review weekStart={weekStart} setWeekStart={setWeekStart} />
+      <Toolbar.Content>
+        <AskCoachItem about={{ kind: 'weekly_review', date: weekStart, title: t('weeklyReviewTitle') }} />
+      </Toolbar.Content>
     </Toolbar>
   );
 }
 
-function Review({ openingWeek }: { openingWeek: string }) {
+function Review({ weekStart, setWeekStart }: { weekStart: string; setWeekStart: (week: string) => void }) {
   const { uid, profile } = useUserData();
   const now = useNow();
-  const [weekStart, setWeekStart] = useState(openingWeek);
   const sessions = useLive(sources.sessions(uid));
   const meals = useLive(sources.meals(uid));
   const measurements = useLive(sources.measurements(uid));

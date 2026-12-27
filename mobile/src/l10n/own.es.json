@@ -64,5 +64,7 @@
   "likeFailed": "No se pudo guardar tu Me gusta",
   "peopleNoFollowing": "Aún no sigue a nadie",
   "importNearest": "Coincidencias más cercanas",
-  "licencesTitle": "Licencias"
+  "licencesTitle": "Licencias",
+  "coachIntroduction": "Pregunta sobre tu entrenamiento, tu alimentación y tu progreso. Las respuestas salen de lo que has registrado.",
+  "coachChatsLoadFailed": "No se han podido cargar tus chats."
 }

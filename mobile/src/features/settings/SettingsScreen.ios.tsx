@@ -11,6 +11,7 @@ import { Symbol } from '@/design/symbols';
 import { Ink, Type } from '@/design/tokens';
 import { DeleteAccountPage, SaveAccountPage } from '@/features/account/AccountPages';
 import { useSession } from '@/features/auth/SessionProvider';
+import { CoachPage } from '@/features/coach/CoachPage';
 import { openWeightGoal } from '@/features/goal/openWeightGoal';
 import { objectiveName } from '@/features/progress/goal';
 import { placeholder } from '@/format';
@@ -38,6 +39,8 @@ export function SettingsScreen({ page }: { page?: SettingsPageId }) {
       return <SaveAccountPage />;
     case 'deleteAccount':
       return <DeleteAccountPage />;
+    case 'coach':
+      return <CoachPage />;
     case 'units':
       return <UnitsPage />;
     case 'analytics':
@@ -87,7 +90,7 @@ const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
       { title: 'settingsSubscription', symbol: Symbol.subscription },
       { title: 'settingsNotificationSettings', symbol: Symbol.notifications },
       { title: 'settingsIntegrations', symbol: Symbol.integrations },
-      { title: 'settingsCoachHeader', symbol: Symbol.coach },
+      { title: 'settingsCoachHeader', symbol: Symbol.coach, opens: page('coach') },
       { title: 'settingsUnits', symbol: Symbol.units, opens: page('units') },
       { title: 'settingsAnalytics', symbol: Symbol.analytics, opens: page('analytics') },
       { title: 'settingsSiri', symbol: Symbol.siri },

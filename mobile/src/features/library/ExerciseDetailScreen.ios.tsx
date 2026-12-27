@@ -17,6 +17,7 @@ import { formatNumber, t } from '@/l10n';
 import type { Exercise, Muscle } from '@/models/training';
 import { useNavigation } from '@/navigation';
 import type { ExerciseTab } from '@/routes';
+import { AskCoachItem } from '@/features/coach/AskCoach';
 import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
 
 import { equipmentName } from './equipment';
@@ -43,6 +44,11 @@ export function ExerciseDetailScreen({ exerciseId, opensOn = 'about' }: { exerci
       ) : (
         <ContentUnavailableView title={t('exerciseNotFound')} systemImage={Symbol.exercise} />
       )}
+      {exercise ? (
+        <Toolbar.Content>
+          <AskCoachItem about={{ kind: 'exercise', id: exercise.id, title: exercise.name }} />
+        </Toolbar.Content>
+      ) : null}
     </Toolbar>
   );
 }

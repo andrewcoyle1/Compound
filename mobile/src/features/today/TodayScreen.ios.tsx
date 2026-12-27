@@ -12,6 +12,7 @@ import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { CheckInCard, LoggingBreakCard } from '@/features/checkIn/Cards';
 import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
 import { addDays } from '@/day';
+import { AskCoachItem } from '@/features/coach/AskCoach';
 import { programDay, useStartWorkout } from '@/features/workout/useStartWorkout';
 import { useLogMeal } from '@/features/nutrition/useLogMeal';
 import { grams } from '@/format';
@@ -52,9 +53,7 @@ export function TodayScreen() {
             <Button label={t('startEmptyWorkout')} systemImage={Symbol.workout} onPress={startEmpty} />
           </Menu>
         </ToolbarItem>
-        <ToolbarItem placement="topBarTrailing">
-          <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
-        </ToolbarItem>
+        <AskCoachItem about={{ kind: 'today' }} />
       </Toolbar.Content>
     </Toolbar>
   );

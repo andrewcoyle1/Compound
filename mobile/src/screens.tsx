@@ -5,6 +5,9 @@ import { WeeklyGoalSheet } from '@/features/account/WeeklyGoalSheet';
 import { LogMeasurementSheet, LogWeightSheet } from '@/features/body/LogBodySheet';
 import { CheckInSheet } from '@/features/checkIn/CheckInSheet';
 import { WeightGoalSheet } from '@/features/goal/WeightGoalSheet';
+import { CoachChatsScreen } from '@/features/coach/CoachChatsScreen';
+import { CoachScreen } from '@/features/coach/CoachScreen';
+import { LeaveCoach } from '@/features/coach/leaveCoach';
 import { GymEquipmentScreen } from '@/features/gyms/GymEquipmentScreen';
 import { GymProfilesScreen } from '@/features/gyms/GymProfilesScreen';
 import { GymScreen } from '@/features/gyms/GymScreen';
@@ -46,7 +49,7 @@ import { ProfileScreen } from '@/features/social/ProfileScreen';
 import { ReportSheet } from '@/features/social/ReportSheet';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
-import { CloseBar, NavigationScreens, NavigationTab, type SheetClose } from './navigation';
+import { CloseBar, NavigationScreens, NavigationTab, type SheetClose, SheetPresenter } from './navigation';
 import type { Route, Sheet } from './routes';
 
 /** Every screen a tab can push. */
@@ -108,6 +111,10 @@ function render(route: Route): ReactNode {
       return <SharedItemScreen shareId={route.shareId} />;
     case 'comments':
       return <CommentsScreen sessionId={route.sessionId} authorId={route.authorId} />;
+    case 'coachChat':
+      return <CoachScreen about={route.about} chatId={route.chatId} />;
+    case 'coachChats':
+      return <CoachChatsScreen about={route.about} />;
     case 'settings':
       return <SettingsScreen page={route.page} />;
     case 'licence':
@@ -136,7 +143,17 @@ function renderSheet(sheet: Sheet, closeThen: SheetClose): ReactNode {
     case 'timelineActions':
       return <TimelineActionsSheet day={sheet.day} onClose={onClose} />;
     case 'checkIn':
-      return <CheckInSheet week={new Date(sheet.week)} onClose={onClose} />;
+      return (
+        <SheetPresenter renderSheet={renderSheet}>
+          <CheckInSheet week={new Date(sheet.week)} onClose={onClose} />
+        </SheetPresenter>
+      );
+    case 'coach':
+      return (
+        <LeaveCoach value={closeThen}>
+          <ScreenSheet route={{ screen: 'coachChat', about: sheet.about }} onClose={onClose} />
+        </LeaveCoach>
+      );
     case 'weightGoal':
       return <WeightGoalSheet isEditing={sheet.isEditing} opensOn={sheet.opensOn} onClose={onClose} />;
     case 'dietPlan':

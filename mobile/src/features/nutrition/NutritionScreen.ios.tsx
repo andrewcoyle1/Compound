@@ -19,11 +19,11 @@ import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { CalendarStrip, type DayMarker, TopBar } from '@/design/views';
 import * as format from '@/format';
+import { AskCoachItem } from '@/features/coach/AskCoach';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { formatNumber, t } from '@/l10n';
 import type { MealLog } from '@/models/nutrition';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 import { useNow } from '@/useNow';
 
 import { findFoods, findRecipes } from './foodLibrary';
@@ -62,9 +62,7 @@ export function NutritionScreen() {
         <ToolbarItem placement="topBarTrailing">
           <Button label={t('nutritionLogMeal')} systemImage={Symbol.add} onPress={() => logMeal(timeOnDay(day, new Date()))} modifiers={[labelStyle('iconOnly')]} />
         </ToolbarItem>
-        <ToolbarItem placement="topBarTrailing">
-          <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} modifiers={[labelStyle('iconOnly')]} />
-        </ToolbarItem>
+        <AskCoachItem about={{ kind: 'nutrition_day', date: day, title: format.date(startOfDay(day)) }} />
       </Toolbar.Content>
     </Toolbar>
   );

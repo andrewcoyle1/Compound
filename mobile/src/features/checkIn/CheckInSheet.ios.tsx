@@ -7,13 +7,14 @@ import type { Change } from '@/data/changes';
 import { LoadFailure } from '@/data/LoadFailure';
 import { useUserData } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
-import { startOfDay } from '@/day';
+import { dayKeyOf, startOfDay } from '@/day';
 import { CallToActionButton, ListRow, LoadingView, RowValue } from '@/design/components';
 import { ToggleRow } from '@/design/rows';
 import { Spacing, Type } from '@/design/tokens';
 import { FootButton } from '@/design/views';
 import { FigureWheels, weightUnits } from '@/features/body/LogBodySheet';
 import { latestOf, openingFigure, units, weighInWrites, weightSpan } from '@/features/body/logBody';
+import { AskCoachItem } from '@/features/coach/AskCoach';
 import { strategy } from '@/features/settings/documents';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
@@ -176,7 +177,10 @@ function Steps({ week, onClose, read }: SheetProps & { read: Read }) {
 
   const [first, second] = answers[step];
   return (
-    <SheetPage title={t(titles[step])} onClose={onClose}>
+    <SheetPage
+      title={t(titles[step])}
+      onClose={onClose}
+      actions={<AskCoachItem about={{ kind: 'check_in', date: dayKeyOf(week), title: t('checkInTitle') }} />}>
       <FootButton
         button={
           <VStack spacing={Spacing.s} modifiers={[padding({ bottom: Spacing.xs })]}>

@@ -17,6 +17,7 @@ import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import type { WorkoutExercise, WorkoutSession, WorkoutSet } from '@/models/training';
 import { useNavigation } from '@/navigation';
+import { useAskCoach } from '@/features/coach/AskCoach';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 
 import { exerciseSummary, setKindName, setLabel, setValue } from './describe';
@@ -166,6 +167,7 @@ function Detail({ session, history, onEdit }: { session: WorkoutSession; history
           <TimingRow title={t('statDuration')} subtitle={format.duration(seconds)} systemImage={Symbol.duration} onPress={onEdit && (() => onEdit('duration'))} />
         )}
         {onEdit ? <ListRowButton title={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={() => onEdit('workout')} /> : null}
+        {onEdit && session.endedAt ? <AskAboutWorkout session={session} /> : null}
         {notes ? <Label title={notes} systemImage={Symbol.note} modifiers={[Type.rowTitle]} /> : null}
       </Section>
       {records.length > 0 ? (
@@ -200,6 +202,12 @@ function Detail({ session, history, onEdit }: { session: WorkoutSession; history
       ) : null}
     </List>
   );
+}
+
+/** Only on the user's own finished workouts: the coach reads their data, never anyone else's. */
+function AskAboutWorkout({ session: { id, name } }: { session: WorkoutSession }) {
+  const { isOn, ask } = useAskCoach();
+  return isOn ? <ListRowButton title={t('coachAskAboutWorkout')} systemImage={Symbol.coach} onPress={() => ask({ kind: 'session', id, title: name })} /> : null;
 }
 
 const TimingRow = ({ onPress, ...row }: { title: string; subtitle: string; systemImage: SymbolName; onPress?: () => void }) =>

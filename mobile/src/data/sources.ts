@@ -4,7 +4,7 @@ import {
   recipeTemplate,
 } from '@/models/nutrition';
 import { type WorkoutSession, exercise, exerciseSettings, macrocycle, mesocycle, stravaImportedActivity, workoutSession, workoutSettings, workoutTemplate } from '@/models/training';
-import { type ActivityNotification, activityNotification, challenge, challengeProgress, followRequest, sessionComment, share } from '@/models/social';
+import { type ActivityNotification, activityNotification, challenge, challengeProgress, coachChat, followRequest, sessionComment, share } from '@/models/social';
 import { type User, analyticsSettings, bodyMeasurement, privateUserSettings, progressPhoto, steps, user, weightGoal } from '@/models/user';
 
 import { type Source, documentSource, joinedSource, nothing, querySource } from './live';
@@ -44,6 +44,8 @@ export const paths = {
   followRequest: (targetId: string, requesterId: string) => `users/${targetId}/follow_requests/${requesterId}`,
   challenge: (id: string) => `challenges/${id}`,
   share: (id: string) => `shares/${id}`,
+  /** Written by the functions; the app only reads and deletes them. */
+  coachChats: (uid: string) => `users/${uid}/coach_chats`,
   /** What only the user and the functions read. */
   privateSettings: (uid: string) => `users/${uid}/private/settings`,
   strategySettings: (uid: string) => `users/${uid}/nutrition_strategy_settings/nutrition_strategy_settings`,
@@ -97,6 +99,8 @@ export const sources = {
   /** The note and rest the user keeps for an exercise, under the exercise's id. */
   exerciseSettings: (uid: string) => querySource({ collection: paths.exerciseSettings(uid) }, exerciseSettings),
   privateSettings: (uid: string) => documentSource(paths.privateSettings(uid), privateUserSettings),
+  coachChats: (uid: string) => querySource({ collection: paths.coachChats(uid) }, coachChat),
+  coachChat: (uid: string, chatId: string) => documentSource(`${paths.coachChats(uid)}/${chatId}`, coachChat),
   strategySettings: (uid: string) => documentSource(paths.strategySettings(uid), nutritionStrategySettings),
   checkInRecord: (uid: string) => documentSource(paths.checkInRecord(uid), checkInRecord),
   loggingBreak: (uid: string) => documentSource(paths.loggingBreak(uid), loggingBreak),

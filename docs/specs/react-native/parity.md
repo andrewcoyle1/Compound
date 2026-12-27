@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 154 done, 26 partial, 14 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 157 done, 24 partial, 13 to do, 4 dropped.
 
 ## Repairs
 
@@ -180,20 +180,24 @@ Flutter app keeps its behavior.
 | Onboarding | Someone signed in to the wrong account had to finish setting it up before leaving | The first question has Sign Out |
 | Onboarding | The gym was named on one screen and set up on the next | It is one screen, as on Profile |
 | Onboarding | A date of birth was stored at midnight, so it could move a day in another time zone | It is stored at noon (`birthday`) |
+| Coach | "Messages left" could show yesterday's count on a new day | The count belongs to the day it was given on (`messagesLeft`) |
+| Coach | Asking for another answer was hidden behind a long press | It is a button under the answer |
+| Coach | Coach was a tab-wide home with the day's checklist and weigh-in on top | It opens from the screen the question is about, as in the SwiftUI app. The checklist is Today |
+| Coach | With the coach switched off, nothing led to the saved chats, or to withdrawing permission | Settings keeps the way in |
 
 ## Step 2: read-only screens
 
 | Area | Screen | Status | React Native (`mobile/src/`) |
 |---|---|---|---|
-| TabBar | TabBar | partial | Five native tabs, each with its own stack; Community still says it is not built |
+| TabBar | TabBar | done | Five native tabs, each with its own stack |
 | Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
-| Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.ios.tsx`. Not yet: Share, Ask Coach and the Strava section |
+| Today | WeeklyReview | partial | `features/today/WeeklyReviewScreen.ios.tsx`. Not yet: Share and the Strava section |
 | Training | Training | done | `features/programs/TrainingScreen.ios.tsx` |
 | Training | TodaysWorkoutCard | partial | `features/programs/TodaysWorkoutCard.ios.tsx`. Not yet: targets worked out from the last workout; they come from the plan |
 | Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
 | Training | ExerciseModelDetail | partial | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records. Not yet: editing, and the exercise's own settings |
 | Training | Exercises | done | `features/library/ExercisesScreen.ios.tsx` |
-| Training | ActiveMesocycle | partial | `features/programs/ActiveMesocycle.ios.tsx`. Not yet: Ask Coach |
+| Training | ActiveMesocycle | done | `features/programs/ActiveMesocycle.ios.tsx` |
 | Training | MesocycleIcon | done | `features/programs/MesocycleSteps.ios.tsx` |
 | Training | Macrocycles | done | `features/programs/MacrocyclesScreen.ios.tsx` |
 | Training | MacrocycleDetail | done | `features/programs/MacrocycleEditorSheet.ios.tsx`, with its rules in `macrocycleDesign.ts` |
@@ -202,11 +206,11 @@ Flutter app keeps its behavior.
 | Training | MesocycleDisclosureGroup | done | in `MesocyclesScreen.ios.tsx` |
 | Training | PrebuiltMesocycleDetail | done | `features/programs/PrebuiltMesocycleScreen.ios.tsx` |
 | Training | WorkoutHistory | done | `features/history/WorkoutHistoryScreen.ios.tsx` |
-| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, with `EditWorkout.ios.tsx` and `TimingSheets.ios.tsx`. Not yet: equipment and Exercise Settings while editing, sharing, Ask Coach, and Strava |
+| Training | WorkoutSessionDetail | partial | `features/history/WorkoutDetailScreen.ios.tsx`, with `EditWorkout.ios.tsx` and `TimingSheets.ios.tsx`. Not yet: equipment and Exercise Settings while editing, sharing, and Strava |
 | Training | WeeklyTargets | done | `features/workoutEditor/WeeksStep.ios.tsx` |
 | Training | WorkoutTemplateDetail | done | `features/library/WorkoutPlanScreen.ios.tsx` |
 | Training | Workouts | done | `features/library/WorkoutsScreen.ios.tsx` |
-| Nutrition | Nutrition | partial | `features/nutrition/NutritionScreen.ios.tsx`. Not yet: the coach |
+| Nutrition | Nutrition | done | `features/nutrition/NutritionScreen.ios.tsx` |
 | Nutrition | MealHourHeader | done | in `NutritionScreen.ios.tsx` |
 | Nutrition | Foods | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
 | Nutrition | FoodDetail | done | `features/nutrition/FoodDetailScreen.ios.tsx` |
@@ -262,7 +266,7 @@ Flutter app keeps its behavior.
 | Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
 | Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch, the rest-over sound, Live Activity, and the exports to Health and Strava |
 | Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
-| Nutrition | CheckIn | done | `features/checkIn/CheckInSheet.ios.tsx`, but for Ask Coach |
+| Nutrition | CheckIn | done | `features/checkIn/CheckInSheet.ios.tsx` |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
 | Nutrition | AddMeal | partial | `features/nutrition/MealLoggerScreen.ios.tsx`. "Show all nutrients" lists the ones the day's overview does. Not yet: amino acids and the fats beyond those |
 | Nutrition | IngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |
@@ -389,7 +393,7 @@ Flutter app keeps its behavior.
 | Sharing | SharedItem | done | `features/sharing/SharedItemScreen.ios.tsx`, on the rules in `sharing.ts` |
 | Challenges | ChallengeDetail | done | `features/challenges/ChallengeScreen.ios.tsx` |
 | Challenges | CreateChallenge | done | `features/challenges/NewChallengeSheet.ios.tsx` |
-| Coach | Coach | todo |  |
+| Coach | Coach | partial | `features/coach/CoachScreen.ios.tsx`, `CoachBlocks.ios.tsx` and `CoachChatsScreen.ios.tsx`, on the rules in `conversation.ts` and `blocks.ts`. Not yet: the plans behind See Plans, and Helpful / Not Helpful, which wait for the paywall and analytics. Not tried against a real project |
 | Notifications | Notifications | partial | `features/notifications/NotificationsScreen.ios.tsx`, on the rules in `inbox.ts`. Not yet: the banner over the app |
 | Notifications | NotificationSettings | todo |  |
 | DevSettings | DevSettings | todo |  |
@@ -415,7 +419,7 @@ Flutter app keeps its behavior.
 | Siri and Shortcuts (App Intents) | todo |  |
 | Strava upload and import | todo |  |
 | AI: food photo, meal description, nutrition label, image generation | partial | All but image generation, through `data/callables.ts` |
-| AI coach (streaming) | todo |  |
+| AI coach (streaming) | partial | `data/coach.ts`. Not tried against a real project; the server alone checks for premium until RevenueCat is here |
 | Image upload and progress photos | done | `data/images.ts` and `photos.ts` |
 | Reporting and moderation | done | `features/social/ReportSheet.ios.tsx` and Block on a person's page |
 | Haptics and sound effects | partial | Haptics on the screens built so far |

@@ -25,6 +25,7 @@ const scenarios = [
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio', 'progressPhotos', 'comparePhotos',
   'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'sendToFriends', 'sharedItem', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal',
+  'coachConsent', 'coach', 'coachChat', 'coachChats', 'coachSettings',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -163,6 +164,12 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
       return { screen: 'gymEquipment', gymId: 'sample-gym', list: 'freeWeights', itemId: 'weight_plates' };
     case 'stacks':
       return { screen: 'gymEquipment', gymId: 'sample-gym', list: 'cableMachines', itemId: 'cable_lat_pulldown_machine' };
+    case 'coachChats':
+      return { screen: 'coachChats', about: { kind: 'today' } };
+    case 'coachChat':
+      return { screen: 'coachChat', about: { kind: 'today' }, chatId: addDays(dayKeyOf(new Date()), -1) };
+    case 'coachSettings':
+      return { screen: 'settings', page: 'coach' };
     case 'units':
     case 'restTimer':
     case 'timerDuration':
@@ -219,6 +226,7 @@ export function scenarioSheet(scenario: Scenario): Sheet | undefined {
   if (scenario === 'newChallenge') return { sheet: 'newChallenge' };
   if (scenario === 'importProgram') return { sheet: 'importProgram', opens: { name: 'Winter Strength.csv', bytes: strToU8(sampleProgram) }, onSaved: () => undefined };
   if (scenario === 'sendToFriends') return { sheet: 'sendToFriends', plan: { kind: 'mesocycle', payload: sampleMesocycle(new Date()) } };
+  if (scenario === 'coach' || scenario === 'coachConsent') return { sheet: 'coach', about: { kind: 'today' } };
   if (scenario === 'weeklyGoal') return { sheet: 'weeklyGoal' };
   if (scenario === 'timelineActions') return { sheet: 'timelineActions', day: dayKeyOf(new Date()) };
   return scenario === 'logMeasurement' ? { sheet: 'logMeasurement', site: 'waistCircumference' } : undefined;

@@ -12,10 +12,11 @@ import { type OnboardingStep, disclaimerVersion, onboardingSteps } from '@/featu
 import type { Model, Stored, Value } from '@/models/codec';
 import { type GymProfile, gymProfile } from '@/models/gym';
 import * as nutrition from '@/models/nutrition';
-import { type ActivityNotification, type SessionComment, activityNotification, challenge, followRequest, sessionComment, share } from '@/models/social';
+import { type ActivityNotification, type SessionComment, activityNotification, challenge, coachChat, followRequest, sessionComment, share } from '@/models/social';
 import * as training from '@/models/training';
 import * as user from '@/models/user';
 
+import { sampleChat } from './coach';
 import { samplePhotos } from './photos';
 
 const uid = sampleUser.uid;
@@ -55,7 +56,7 @@ export function onboardingDocuments(now: Date, step: OnboardingStep): Documents 
   };
 }
 
-export function sampleDocuments(now: Date, { checkInIsDue = false } = {}): Documents {
+export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = true } = {}): Documents {
   const { mesocycles, macrocycles, workout } = program(now);
   return {
     [`users/${uid}`]: user.user.encode(profile(now)),
@@ -77,6 +78,8 @@ export function sampleDocuments(now: Date, { checkInIsDue = false } = {}): Docum
     [paths.checkInRecord(uid)]: nutrition.checkInRecord.encode({
       id: 'check_in_record', authorId: uid, lastCompletedWeekStart: ago(now, ((now.getDay() + 6) % 7) + (checkInIsDue ? 7 : 0), 0),
     }),
+    [paths.privateSettings(uid)]: user.privateUserSettings.encode({ coachConsent: hasCoach, coachConsentAt: hasCoach ? ago(now, 7, 9) : undefined }),
+    ...(hasCoach ? documents(paths.coachChats(uid), coachChat, [sampleChat(now)], ({ id }) => id) : {}),
     ...friends(now),
   };
 }

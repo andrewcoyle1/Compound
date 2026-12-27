@@ -64,5 +64,7 @@
   "likeFailed": "Unable to Save Your Like",
   "peopleNoFollowing": "Not Following Anyone Yet",
   "importNearest": "Nearest Matches",
-  "licencesTitle": "Licenses"
+  "licencesTitle": "Licenses",
+  "coachIntroduction": "Ask about your training, food and progress. Answers come from what you've logged.",
+  "coachChatsLoadFailed": "Your chats couldn't be loaded."
 }

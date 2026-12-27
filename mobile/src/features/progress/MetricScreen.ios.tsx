@@ -7,6 +7,7 @@ import { Alert } from 'react-native';
 
 import { type BodyRatioKind, EXPENDITURE, type Gender, type Muscle, bodyRatioBand, expenditureConfidence, isConcern, likelyRange } from '@maths';
 
+import type { CoachContext } from '@/data/coach';
 import { useUserData } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
 import { reportError } from '@/data/store';
@@ -16,6 +17,7 @@ import { Chip, ListRow, ListRowButton, LoadingView, RowValue, Stat, type SymbolN
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { readingRemoved } from '@/features/body/logBody';
+import { AskCoachItem } from '@/features/coach/AskCoach';
 import { openWeightGoal } from '@/features/goal/openWeightGoal';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
@@ -52,6 +54,20 @@ function loggerOf(metric: Metric): Logger | undefined {
   }
 }
 
+/** What the coach is asked about a metric, if it knows it. */
+function coachContextOf(metric: Metric, title: string): CoachContext | undefined {
+  switch (metric.of) {
+    case 'weightTrend':
+      return { kind: 'weight_trend', title };
+    case 'expenditure':
+      return { kind: 'expenditure', title };
+    case 'muscle':
+      return { kind: 'muscle_group', id: metric.muscle, title };
+    default:
+      return undefined;
+  }
+}
+
 /** One metric over time: its chart, its figures, and what to make of them. */
 export function MetricScreen({ metric }: { metric: Metric }) {
   const { hasFailed, progress } = useProgress();
@@ -61,7 +77,7 @@ export function MetricScreen({ metric }: { metric: Metric }) {
 }
 
 /** The screen's title, with how its figure is worked out and the way to add to it. */
-function MetricToolbar({ title, method, log, children }: { title: string; method?: MethodId; log?: Logger; children: ReactNode }) {
+function MetricToolbar({ title, method, log, about, children }: { title: string; method?: MethodId; log?: Logger; about?: CoachContext; children: ReactNode }) {
   const { present } = useNavigation();
   return (
     <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
@@ -77,6 +93,7 @@ function MetricToolbar({ title, method, log, children }: { title: string; method
             <MethodInfoButton method={method} />
           </ToolbarItem>
         ) : null}
+        {about ? <AskCoachItem about={about} /> : null}
       </Toolbar.Content>
     </Toolbar>
   );
@@ -86,9 +103,10 @@ function Plotted({ metric, progress }: { metric: PlottedMetric; progress: Progre
   const { push } = useNavigation();
   const detail = detailOf(metric, progress);
   const log = loggerOf(metric);
+  const about = coachContextOf(metric, detail.title);
   if (detail.entries.length === 0) {
     return (
-      <MetricToolbar title={detail.title} method={detail.method} log={log}>
+      <MetricToolbar title={detail.title} method={detail.method} log={log} about={about}>
         <ContentUnavailableView title={t('progressNoData')} systemImage={Symbol.analytics} description={detail.empty} />
       </MetricToolbar>
     );
@@ -96,7 +114,7 @@ function Plotted({ metric, progress }: { metric: PlottedMetric; progress: Progre
   const isHabit = detail.kind === 'contribution';
   const [latest, ...more] = isHabit ? [] : readingsSummary(detail, progress.now);
   return (
-    <MetricToolbar title={detail.title} method={detail.method} log={log}>
+    <MetricToolbar title={detail.title} method={detail.method} log={log} about={about}>
       <ChartScreen
         title={detail.title}
         kind={detail.kind}

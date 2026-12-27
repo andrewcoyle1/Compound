@@ -1,3 +1,4 @@
+import type { CoachContext } from '@/data/coach';
 import type { StackList, WeightList } from '@/features/gyms/gym';
 import type { Site } from '@/features/progress/body';
 import type { Metric } from '@/features/progress/metrics';
@@ -46,6 +47,9 @@ export type Route =
   | { screen: 'challenge'; challengeId: string }
   | { screen: 'sharedItem'; shareId: string }
   | { screen: 'comments'; sessionId: string; authorId: string }
+  /** The coach's chat today, or on another day. `about` is what it was opened from. */
+  | { screen: 'coachChat'; about: CoachContext; chatId?: string }
+  | { screen: 'coachChats'; about: CoachContext }
   | { screen: 'settings'; page?: SettingsPageId }
   /** One package's license. */
   | { screen: 'licence'; id: string }
@@ -63,6 +67,7 @@ export type Sheet =
   | { sheet: 'logMeasurement'; site: Site }
   | { sheet: 'timelineActions'; day: string }
   | { sheet: 'checkIn'; week: number }
+  | { sheet: 'coach'; about: CoachContext }
   /** `isEditing` changes the running goal; without it a new one starts. */
   | { sheet: 'weightGoal'; isEditing?: boolean; opensOn?: 'target' | 'rate' | 'summary' }
   | { sheet: 'dietPlan'; opensOnPlan?: boolean }

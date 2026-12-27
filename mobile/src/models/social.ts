@@ -102,8 +102,8 @@ export const share: Pick<Model<(typeof shareFields)['fields'], Share>, 'keys' | 
 };
 
 /** A drawing the coach added to an answer; `messages` describe it to the renderer. */
-const coachBlock = model({ surfaceId: string, kind: string, asOf: named('as_of', string), fallback: string, messages: list(map) }, { naming: 'camel' });
-const coachMessage = model({ id: string, role: coachMessageRole, text: string, createdAt: date, blocks: optional(list(coachBlock)) });
+export const coachBlock = model({ surfaceId: string, kind: string, asOf: named('as_of', string), fallback: string, messages: list(map) }, { naming: 'camel' });
+export const coachMessage = model({ id: string, role: coachMessageRole, text: string, createdAt: date, blocks: optional(list(coachBlock)) });
 
 /** Written by the backend; the app only reads it. */
 export const coachChat = model({
@@ -122,4 +122,6 @@ export type SessionComment = Value<typeof sessionComment>;
 export type Report = Value<typeof report>;
 export type Challenge = Value<typeof challenge>;
 export type Invite = Value<typeof invite>;
+export type CoachBlock = Value<typeof coachBlock>;
+export type CoachMessage = Value<typeof coachMessage>;
 export type CoachChat = Value<typeof coachChat>;

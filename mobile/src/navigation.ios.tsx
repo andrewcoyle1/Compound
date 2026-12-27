@@ -57,7 +57,7 @@ export function PathStack<T>({ path: { path, mounted, setPath }, render, childre
 }
 
 /** Those with a button at the foot, which half a screen would leave too little over. */
-const longSheets: ReadonlySet<Sheet['sheet']> = new Set(['checkIn', 'weightGoal', 'dietPlan', 'editProfile', 'report', 'newChallenge', 'importProgram']);
+const longSheets: ReadonlySet<Sheet['sheet']> = new Set(['coach', 'checkIn', 'weightGoal', 'dietPlan', 'editProfile', 'report', 'newChallenge', 'importProgram']);
 
 type NavigationTabProps = {
   children: ReactNode;
@@ -78,9 +78,28 @@ export const NavigationTab = (props: NavigationTabProps) => (
 );
 
 /** The same inside a sheet, which is in a host already. */
-export function NavigationScreens({ children, render, renderSheet, opens, opensSheet }: NavigationTabProps) {
+export function NavigationScreens({ children, render, opens, ...sheets }: NavigationTabProps) {
   const path = usePath<Route>();
   const { push, pop } = path;
+  const opening = useRef(opens);
+  useEffect(() => {
+    if (opening.current) push(opening.current);
+    opening.current = undefined;
+  }, [push]);
+  return (
+    <SheetPresenter {...sheets} push={push} pop={pop}>
+      <PathStack path={path} render={render}>
+        {children}
+      </PathStack>
+    </SheetPresenter>
+  );
+}
+
+type SheetPresenterProps = Pick<NavigationTabProps, 'children' | 'renderSheet' | 'opensSheet'> & Partial<Pick<Navigation, 'push' | 'pop'>>;
+const nowhere = () => undefined;
+
+/** Opens sheets over its children. A sheet that opens another and has no screens to push needs only this. */
+export function SheetPresenter({ children, renderSheet, opensSheet, push = nowhere, pop = nowhere }: SheetPresenterProps) {
   const [isPresented, setIsPresented] = useState(false);
   // Outlives the sheet's closing, so it doesn't empty on its way out.
   const [sheet, setSheet] = useState<Sheet>();
@@ -92,7 +111,7 @@ export function NavigationScreens({ children, render, renderSheet, opens, opensS
 
   const navigation = useMemo<Navigation>(
     () => ({
-      push: (route) => push(route),
+      push,
       pop,
       present(next) {
         setSheet(next);
@@ -102,12 +121,10 @@ export function NavigationScreens({ children, render, renderSheet, opens, opensS
     [push, pop],
   );
 
-  const opening = useRef({ route: opens, sheet: opensSheet });
+  const opening = useRef(opensSheet);
   useEffect(() => {
-    const { route, sheet: first } = opening.current;
-    if (route) navigation.push(route);
-    if (first) navigation.present(first);
-    opening.current = { route: undefined, sheet: undefined };
+    if (opening.current) navigation.present(opening.current);
+    opening.current = undefined;
   }, [navigation]);
 
   return (
@@ -119,11 +136,7 @@ export function NavigationScreens({ children, render, renderSheet, opens, opensS
           afterClose.current?.();
           afterClose.current = undefined;
         }}
-        anchor={
-          <PathStack path={path} render={render}>
-            {children}
-          </PathStack>
-        }>
+        anchor={children}>
         <Group modifiers={[presentationDetents(sheet && longSheets.has(sheet.sheet) ? ['large'] : ['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
           {sheet ? renderSheet(sheet, close) : null}
         </Group>
@@ -132,23 +145,30 @@ export function NavigationScreens({ children, render, renderSheet, opens, opensS
   );
 }
 
-/** A sheet of one page, with its title, and a Close button where it can be closed. */
-export const SheetPage = ({ title, onClose, children }: { title: string; onClose?: () => void; children: ReactNode }) => (
+/** A sheet of one page, with its title, and a Close button where it can be closed. `actions` are toolbar items. */
+export const SheetPage = ({ title, onClose, actions, children }: { title: string; onClose?: () => void; actions?: ReactNode; children: ReactNode }) => (
   <NavigationStack>
     <Group modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
-      {onClose ? <CloseBar onClose={onClose}>{children}</CloseBar> : children}
+      {onClose ? (
+        <CloseBar onClose={onClose} actions={actions}>
+          {children}
+        </CloseBar>
+      ) : (
+        children
+      )}
     </Group>
   </NavigationStack>
 );
 
 /** A Close button on the first screen of a sheet. */
-export const CloseBar = ({ onClose, children }: { onClose: () => void; children: ReactNode }) => (
+export const CloseBar = ({ onClose, actions, children }: { onClose: () => void; actions?: ReactNode; children: ReactNode }) => (
   <Toolbar>
     {children}
     <Toolbar.Content>
       <ToolbarItem placement="cancellationAction">
         <Button role="close" onPress={onClose} />
       </ToolbarItem>
+      {actions}
     </Toolbar.Content>
   </Toolbar>
 );

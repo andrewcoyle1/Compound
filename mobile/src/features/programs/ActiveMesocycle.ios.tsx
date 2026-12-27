@@ -7,11 +7,11 @@ import { useState } from 'react';
 
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
+import { AskCoachButton } from '@/features/coach/AskCoach';
 import { WorkoutPlanRow, dayInsets } from '@/features/library/WorkoutPlanRow';
 import { t } from '@/l10n';
 import type { Macrocycle, Mesocycle, WorkoutSession } from '@/models/training';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 
 import { MesocycleHeader } from './MesocycleHeader';
@@ -57,7 +57,7 @@ export function ActiveMesocycle({ mesocycle, macrocycle, sessions, now, onEdit }
             </ContextMenu.Trigger>
             <ContextMenu.Items>
               <Button label={t('programInfo')} systemImage={Symbol.info} onPress={onEdit} />
-              <Button label={t('coachAskCoach')} systemImage={Symbol.coach} onPress={notBuilt} />
+              <AskCoachButton about={{ kind: 'mesocycle', id: mesocycle.id, title: mesocycle.name }} />
               <Button label={t('programDeleteMesocycle')} systemImage={Symbol.delete} role="destructive" onPress={() => void deleteMesocycle(mesocycle)} />
             </ContextMenu.Items>
           </ContextMenu>

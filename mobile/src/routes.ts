@@ -3,6 +3,7 @@ import type { Site } from '@/features/progress/body';
 import type { Metric } from '@/features/progress/metrics';
 import type { SectionId } from '@/features/progress/sections';
 import type { SettingsPageId } from '@/features/settings/pages';
+import type { Report } from '@/models/social';
 import type { EquipmentRef } from '@/models/training';
 
 /** An exercise's four views. */
@@ -32,13 +33,19 @@ export type Route =
   | { screen: 'metricData'; metric: Metric }
   | { screen: 'muscleBalance' }
   | { screen: 'profile' }
+  /** Someone else's page. */
+  | { screen: 'person'; userId: string }
+  /** `mutual` is whom the user and this person both follow. */
+  | { screen: 'people'; list: 'followers' | 'following' | 'mutual'; userId: string }
+  | { screen: 'comments'; sessionId: string; authorId: string }
   | { screen: 'settings'; page?: SettingsPageId }
   | { screen: 'gymProfiles' }
   /** `only` is the equipment to show, with a title for it: an exercise's, from a workout. */
   | { screen: 'gym'; gymId: string; isNew?: boolean; only?: { title: string; equipment: EquipmentRef[] } }
   | { screen: 'gymEquipment'; gymId: string; list: WeightList | StackList; itemId: string }
   | { screen: 'workoutHistory' }
-  | { screen: 'workoutDetail'; sessionId: string; editing?: 'workout' | 'start' | 'duration' };
+  /** `authorId` is given for someone else's, which can only be read. */
+  | { screen: 'workoutDetail'; sessionId: string; authorId?: string; editing?: 'workout' | 'start' | 'duration' };
 
 /** A sheet any screen can open over its tab. `week` is when the week checked in on began. */
 export type Sheet =
@@ -50,4 +57,5 @@ export type Sheet =
   | { sheet: 'weightGoal'; isEditing?: boolean; opensOn?: 'target' | 'rate' | 'summary' }
   | { sheet: 'dietPlan'; opensOnPlan?: boolean }
   | { sheet: 'editProfile'; opensOn?: 'username' }
-  | { sheet: 'weeklyGoal' };
+  | { sheet: 'weeklyGoal' }
+  | { sheet: 'report'; type: Report['targetType']; id: string; authorId: string };

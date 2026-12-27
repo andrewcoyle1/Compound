@@ -13,7 +13,7 @@ import { mealDraft } from '@/features/nutrition/mealDraft';
 import type { MealLog } from '@/models/nutrition';
 import type { Route, Sheet } from '@/routes';
 
-import { meals } from './documents';
+import { friendId, meals } from './documents';
 import { sampleWorkout } from './workout';
 
 const scenarios = [
@@ -22,7 +22,7 @@ const scenarios = [
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio',
-  'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
+  'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
@@ -30,7 +30,8 @@ export type Scenario = (typeof scenarios)[number];
 const squat = 'system-barbell-squat';
 
 /** The tab a scenario opens on, when it isn't Today. */
-export const scenarioTab = (scenario: Scenario) => (scenario === 'training' || scenario === 'nutrition' || scenario === 'progress' ? scenario : undefined);
+export const scenarioTab = (scenario: Scenario) =>
+  scenario === 'peopleSearch' ? 'social' : scenario === 'training' || scenario === 'nutrition' || scenario === 'progress' || scenario === 'social' ? scenario : undefined;
 
 /** The screen a scenario opens on top of Today. */
 export function scenarioRoute(scenario: Scenario): Route | undefined {
@@ -122,6 +123,14 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
     case 'profile':
     case 'settings':
       return { screen: scenario };
+    case 'person':
+      return { screen: 'person', userId: friendId('Bob') };
+    case 'followers':
+      return { screen: 'people', list: 'followers', userId: sampleUser.uid };
+    case 'comments':
+      return { screen: 'comments', sessionId: `${friendId('Bob')}-1`, authorId: friendId('Bob') };
+    case 'friendWorkout':
+      return { screen: 'workoutDetail', sessionId: `${friendId('Bob')}-1`, authorId: friendId('Bob') };
     case 'deleteAccount':
     case 'saveAccount':
       return { screen: 'settings', page: scenario };
@@ -182,6 +191,7 @@ export function scenarioSheet(scenario: Scenario): Sheet | undefined {
   if (goalStep) return { sheet: 'weightGoal', isEditing: true, opensOn: goalStep };
   if (scenario === 'dietPlan' || scenario === 'dietPlanReview') return { sheet: 'dietPlan', opensOnPlan: scenario === 'dietPlanReview' };
   if (scenario === 'editProfile' || scenario === 'username') return { sheet: 'editProfile', opensOn: scenario === 'username' ? 'username' : undefined };
+  if (scenario === 'report') return { sheet: 'report', type: 'user', id: friendId('Bob'), authorId: friendId('Bob') };
   if (scenario === 'weeklyGoal') return { sheet: 'weeklyGoal' };
   if (scenario === 'timelineActions') return { sheet: 'timelineActions', day: dayKeyOf(new Date()) };
   return scenario === 'logMeasurement' ? { sheet: 'logMeasurement', site: 'waistCircumference' } : undefined;

@@ -7,9 +7,8 @@ import type { StravaImportedActivity, WorkoutSession } from '@/models/training';
 import type { User } from '@/models/user';
 
 /** The name the user typed, else their account's. */
-export function fullName({ submittedFirstName, firstName, submittedLastName, lastName }: User): string | undefined {
-  return [submittedFirstName || firstName, submittedLastName || lastName].filter(Boolean).join(' ') || undefined;
-}
+export const firstName = (user: User) => user.submittedFirstName || user.firstName || undefined;
+export const fullName = (user: User) => [firstName(user), user.submittedLastName || user.lastName].filter(Boolean).join(' ') || undefined;
 
 export const profilePicture = ({ submittedProfileImage, photoUrl }: User) => submittedProfileImage || photoUrl || undefined;
 
@@ -49,3 +48,13 @@ export function stravaYear(activities: readonly StravaImportedActivity[], now: D
 export type StravaYear = NonNullable<ReturnType<typeof stravaYear>>;
 
 export const stravaUrl = ({ id }: StravaImportedActivity) => `https://www.strava.com/activities/${id}`;
+
+/**
+ * The streak of weeks someone's latest workout was saved with, while it can still be going: that workout was
+ * this week or last. `finished` is newest first.
+ */
+export function currentStreak([latest]: readonly WorkoutSession[], now: Date, firstWeekday: number): number | undefined {
+  const weeks = latest?.weekStreakCount ?? 0;
+  if (!latest || weeks < 2) return undefined;
+  return dayKeyOf(latest.dateCreated) >= addDays(weekStartOf(dayKeyOf(now), firstWeekday), -7) ? weeks : undefined;
+}

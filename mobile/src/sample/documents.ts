@@ -12,6 +12,7 @@ import { type OnboardingStep, disclaimerVersion, onboardingSteps } from '@/featu
 import type { Model, Stored, Value } from '@/models/codec';
 import { type GymProfile, gymProfile } from '@/models/gym';
 import * as nutrition from '@/models/nutrition';
+import { type SessionComment, sessionComment } from '@/models/social';
 import * as training from '@/models/training';
 import * as user from '@/models/user';
 
@@ -105,7 +106,7 @@ function profile(now: Date): user.User {
     submittedActiveMesocycleId: activeMesocycleId,
     submittedFavouriteGymProfileId: gymId,
     weeklySessionGoal: 4,
-    followingIds: friendNames.map(friendId),
+    followingIds: friendsOf.map(({ name }) => friendId(name)),
     didCompleteOnboarding: true,
   };
 }
@@ -390,21 +391,63 @@ function steps(now: Date): user.Steps[] {
 
 // MARK: - Friends
 
-const friendNames = ['Bob', 'Charlie', 'Dana'];
-const friendId = (name: string) => `sample-friend-${name.toLowerCase()}`;
+type Friend = {
+  name: string;
+  lastName: string;
+  goal: number;
+  /** When they trained, in days ago. */
+  trained: number[];
+  followsBack?: boolean;
+};
 
-/** Each has trained today. */
+/** Some have trained today, some only earlier, so the circle has someone to nudge. */
+const friendsOf: Friend[] = [
+  { name: 'Bob', lastName: 'Marsh', goal: 4, trained: [0, 2, 4, 7, 9], followsBack: true },
+  { name: 'Charlie', lastName: 'Osei', goal: 3, trained: [0, 3, 8], followsBack: true },
+  { name: 'Dana', lastName: 'Whitlock', goal: 5, trained: [0, 1, 2, 5, 6, 8] },
+  { name: 'Erin', lastName: 'Vale', goal: 3, trained: [1, 6] },
+];
+/** Follow the user, who doesn't follow them. */
+const followers: Friend[] = [{ name: 'Grace', lastName: 'Adair', goal: 3, trained: [], followsBack: true }];
+export const friendId = (name: string) => `sample-friend-${name.toLowerCase()}`;
+
 function friends(now: Date): Documents {
   return Object.assign(
     {},
-    ...friendNames.map((name, index) => {
+    ...[...friendsOf, ...followers].map(({ name, lastName, goal, trained, followsBack }, index) => {
       const id = friendId(name);
-      const at = new Date(now.getTime() - (friendNames.length - index) * 60_000);
-      const own = { ...session(pull, now, 5, 0), id: `${id}-today`, authorId: id, dateCreated: at, dateModified: at, endedAt: at, likedByUserIds: [], mesocycleId: undefined };
+      const own = trained.map((daysAgo, order) => {
+        const workout = [pull, push, legs][order % 3]!;
+        // Today's ended a moment ago, whatever the time.
+        const at = daysAgo === 0 ? new Date(now.getTime() - (friendsOf.length - index) * 60_000) : undefined;
+        return {
+          ...session(workout, now, daysAgo, order),
+          id: `${id}-${order + 1}`, authorId: id, mesocycleId: undefined, likedByUserIds: order === 0 && name === 'Bob' ? [uid, friendId('Dana')] : [], weekStreakCount: 6 - index,
+          ...(at ? { dateCreated: at, dateModified: at, endedAt: at } : {}),
+        };
+      });
+      const person = {
+        userId: id, firstName: name, lastName, displayName: name, username: name.toLowerCase(), weeklySessionGoal: goal, didCompleteOnboarding: true,
+        followingIds: [...(followsBack ? [uid] : []), friendId('Dana'), friendId('Charlie')].filter((other) => other !== id),
+      };
       return {
-        [`users/${id}`]: user.user.encode({ userId: id, firstName: name, displayName: name, didCompleteOnboarding: true }),
-        ...documents(paths.sessions(id), training.workoutSession, [own], (value) => value.id),
+        [`users/${id}`]: user.user.encode(person),
+        ...documents(paths.sessions(id), training.workoutSession, own, (value) => value.id),
       };
     }),
+    documents(paths.comments, sessionComment, comments(now), (comment) => comment.id),
   ) as Documents;
+}
+
+/** On Bob's workout of today. */
+function comments(now: Date): SessionComment[] {
+  const written = (id: string, name: string, minutesAgo: number, text: string, more: Partial<SessionComment> = {}): SessionComment => ({
+    id: `sample-comment-${id}`, sessionId: `${friendId('Bob')}-1`, sessionAuthorId: friendId('Bob'), authorId: name === 'Alice' ? uid : friendId(name), authorName: name, authorImageUrl: null, text,
+    dateCreated: new Date(now.getTime() - minutesAgo * 60_000), parentId: null, mentionedUserIds: [], likedByUserIds: [], ...more,
+  });
+  return [
+    written('1', 'Dana', 48, 'Those rows are flying up. What are you doing for recovery?', { likedByUserIds: [friendId('Bob'), uid] }),
+    written('2', 'Bob', 31, 'Mostly sleep, @dana. And your mobility routine!', { parentId: 'sample-comment-1', mentionedUserIds: [friendId('Dana')] }),
+    written('3', 'Alice', 6, 'Joining you on Thursday'),
+  ];
 }

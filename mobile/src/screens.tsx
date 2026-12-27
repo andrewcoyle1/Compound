@@ -8,7 +8,7 @@ import { WeightGoalSheet } from '@/features/goal/WeightGoalSheet';
 import { GymEquipmentScreen } from '@/features/gyms/GymEquipmentScreen';
 import { GymProfilesScreen } from '@/features/gyms/GymProfilesScreen';
 import { GymScreen } from '@/features/gyms/GymScreen';
-import { WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
+import { OthersWorkoutScreen, WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
 import { WorkoutHistoryScreen } from '@/features/history/WorkoutHistoryScreen';
 import { ExerciseDetailScreen } from '@/features/library/ExerciseDetailScreen';
 import { ExercisesScreen } from '@/features/library/ExercisesScreen';
@@ -29,7 +29,11 @@ import { MetricDataScreen, MetricScreen } from '@/features/progress/MetricScreen
 import { MuscleBalanceScreen } from '@/features/progress/MuscleBalanceScreen';
 import { ProgressSectionScreen } from '@/features/progress/ProgressSectionScreen';
 import { SettingsScreen } from '@/features/settings/SettingsScreen';
+import { CommentsScreen } from '@/features/social/CommentsScreen';
+import { PeopleScreen } from '@/features/social/PeopleScreen';
+import { PersonScreen } from '@/features/social/PersonScreen';
 import { ProfileScreen } from '@/features/social/ProfileScreen';
+import { ReportSheet } from '@/features/social/ReportSheet';
 import { WeeklyReviewScreen } from '@/features/today/WeeklyReviewScreen';
 
 import { CloseBar, NavigationScreens, NavigationTab } from './navigation';
@@ -78,6 +82,12 @@ function render(route: Route): ReactNode {
       return <MuscleBalanceScreen />;
     case 'profile':
       return <ProfileScreen />;
+    case 'person':
+      return <PersonScreen userId={route.userId} />;
+    case 'people':
+      return <PeopleScreen list={route.list} userId={route.userId} />;
+    case 'comments':
+      return <CommentsScreen sessionId={route.sessionId} authorId={route.authorId} />;
     case 'settings':
       return <SettingsScreen page={route.page} />;
     case 'gymProfiles':
@@ -89,7 +99,7 @@ function render(route: Route): ReactNode {
     case 'workoutHistory':
       return <WorkoutHistoryScreen />;
     case 'workoutDetail':
-      return <WorkoutDetailScreen sessionId={route.sessionId} editing={route.editing} />;
+      return route.authorId ? <OthersWorkoutScreen sessionId={route.sessionId} authorId={route.authorId} /> : <WorkoutDetailScreen sessionId={route.sessionId} editing={route.editing} />;
   }
 }
 
@@ -111,6 +121,8 @@ function renderSheet(sheet: Sheet, onClose: () => void): ReactNode {
       return <EditProfileSheet opensOn={sheet.opensOn} onClose={onClose} />;
     case 'weeklyGoal':
       return <WeeklyGoalSheet onClose={onClose} />;
+    case 'report':
+      return <ReportSheet {...sheet} onClose={onClose} />;
   }
 }
 

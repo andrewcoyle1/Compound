@@ -1,6 +1,6 @@
 import type { StravaImportedActivity, WorkoutSession } from '@/models/training';
 
-import { fullName, profilePicture, stravaYear, trainingSummary } from './profile';
+import { currentStreak, fullName, profilePicture, stravaYear, trainingSummary } from './profile';
 
 const now = new Date(2026, 11, 26, 12);
 
@@ -28,4 +28,14 @@ it('adds up this year on Strava, newest first', () => {
   const activities = [activity('a', new Date(2026, 0, 1)), activity('b', new Date(2026, 5, 1)), activity('c', new Date(2025, 11, 31))];
   expect(stravaYear(activities, now)).toMatchObject({ count: 2, meters: 4000, seconds: 1200, latest: [{ id: 'b' }, { id: 'a' }] });
   expect(stravaYear([activities[2]!], now)).toBeUndefined();
+});
+
+it('keeps a streak until a whole week has passed without a workout', () => {
+  const trained = (date: Date, weekStreakCount?: number) => [{ ...workout(date), weekStreakCount }];
+  // Monday first: this week began on the 21st, and the last on the 14th.
+  expect(currentStreak(trained(new Date(2026, 11, 22), 4), now, 1)).toBe(4);
+  expect(currentStreak(trained(new Date(2026, 11, 14), 4), now, 1)).toBe(4);
+  expect(currentStreak(trained(new Date(2026, 11, 13), 4), now, 1)).toBeUndefined();
+  expect(currentStreak(trained(new Date(2026, 11, 22), 1), now, 1)).toBeUndefined();
+  expect(currentStreak([], now, 1)).toBeUndefined();
 });

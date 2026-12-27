@@ -9,6 +9,16 @@ export const emptyListIfMissing = Symbol('emptyListIfMissing');
 /** In an update, the time the server saves it. */
 export const serverTime = Symbol('serverTime');
 
+/** In an update, adds to a list, or takes from it, whatever else has changed in it since. */
+export class ListChange {
+  constructor(
+    readonly kind: 'add' | 'remove',
+    readonly value: string,
+  ) {}
+}
+export const adding = (value: string) => new ListChange('add', value);
+export const taking = (value: string) => new ListChange('remove', value);
+
 export type Stop = () => void;
 export type ReportError = (context: string, error: unknown) => void;
 
@@ -19,7 +29,7 @@ export type Query = {
   collection: string;
   /** Reads `collection` under every parent, as Firestore's collection groups do. */
   isGroup?: boolean;
-  where?: readonly (readonly [field: string, operator: '==', value: string] | readonly [field: string, operator: 'in', values: readonly string[]] | readonly [field: string, operator: 'array-contains', value: string])[];
+  where?: readonly (readonly [field: string, operator: '==' | 'array-contains' | 'starts-with', value: string] | readonly [field: string, operator: 'in', values: readonly string[]])[];
   newestFirstBy?: string;
   limit?: number;
 };
@@ -33,6 +43,8 @@ export interface DocumentStore {
   watch(path: string, onChange: (stored: Stored | undefined) => void, onError: (error: unknown) => void): Stop;
   /** Calls `onChange` with every matching document now and after each change. */
   watchAll(query: Query, onChange: (documents: StoredDocument[]) => void, onError: (error: unknown) => void): Stop;
+  /** Every matching document, once: from the server, or as last seen while offline. */
+  readAll(query: Query): Promise<StoredDocument[]>;
   /** Asks the server, never the cache. Undefined when the document isn't there. */
   readFromServer(path: string): Promise<Stored | undefined>;
   /** Once nothing is waiting to be sent for it, whether the server has the document. A write it refused is gone by then. */

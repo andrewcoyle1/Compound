@@ -54,7 +54,7 @@ export function PathStack<T>({ path: { path, mounted, setPath }, render, childre
 }
 
 /** Those with a button at the foot, which half a screen would leave too little over. */
-const longSheets: ReadonlySet<Sheet['sheet']> = new Set(['checkIn', 'weightGoal', 'dietPlan', 'editProfile']);
+const longSheets: ReadonlySet<Sheet['sheet']> = new Set(['checkIn', 'weightGoal', 'dietPlan', 'editProfile', 'report']);
 
 type NavigationTabProps = {
   children: ReactNode;

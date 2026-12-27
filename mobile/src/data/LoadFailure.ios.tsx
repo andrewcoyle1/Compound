@@ -6,14 +6,14 @@ import { t } from '@/l10n';
 
 import { useUserData } from './LiveProvider';
 
-/** Fills a screen that couldn't be read, with a button that asks again. */
-export function LoadFailure({ title }: { title: string }) {
+/** Fills a screen that couldn't be read, with a button that asks again. `onRetry` is for what only that screen follows. */
+export function LoadFailure({ title, onRetry }: { title: string; onRetry?: () => void }) {
   const { live } = useUserData();
   return (
     <ContentUnavailableView
       title={title}
       systemImage={Symbol.warning}
-      actions={<Button label={t('tryAgainButton')} onPress={live.retry} modifiers={[buttonStyle('bordered')]} />}
+      actions={<Button label={t('tryAgainButton')} onPress={onRetry ?? live.retry} modifiers={[buttonStyle('bordered')]} />}
     />
   );
 }

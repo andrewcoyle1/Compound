@@ -5,12 +5,13 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 import { confirmed } from '@/confirm';
-import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { useLive, useUserData, useWhileShown, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
 import { sources } from '@/data/sources';
-import { Chip, ListRow, ListRowButton, LoadingView, RowValue } from '@/design/components';
+import { Chip, ListRow, ListRowButton, LoadingView, RowValue, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Tinted, Type } from '@/design/tokens';
+import { hasBlocked } from '@/features/social/circle';
 import { activeSeconds, personalRecords, recordText, sessionVolumeKg } from '@/features/workout/stats';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
@@ -117,12 +118,35 @@ export function WorkoutDetailScreen({ sessionId, editing: opensOn, onClose }: De
   );
 }
 
-function Detail({ session, history, onEdit }: { session: WorkoutSession; history: readonly WorkoutSession[]; onEdit: (what: Editing) => void }) {
+/** Someone else's workout: the same, but for its notes and the ways to change it. */
+export function OthersWorkoutScreen({ sessionId, authorId }: { sessionId: string; authorId: string }) {
+  const { profile } = useUserData();
+  const live = useWhileShown(sources.session(authorId, sessionId));
+  const history = valueOf(useWhileShown(sources.sessionsBy(authorId))) ?? [];
+  const session = valueOf(live);
+  const isThere = session && !session.deletedAt && !session.hidden && !hasBlocked(profile, authorId);
+  return (
+    <Group modifiers={[navigationTitle(isThere ? session.name : ''), navigationBarTitleDisplayMode('inline')]}>
+      {isThere ? (
+        <Detail session={session} history={history} />
+      ) : live.status === 'failed' ? (
+        <LoadFailure title={t('workoutSessionLoadFailure')} onRetry={live.retry} />
+      ) : live.status === 'loading' ? (
+        <LoadingView />
+      ) : (
+        <ContentUnavailableView title={t('workoutSessionNotFound')} systemImage={Symbol.workout} />
+      )}
+    </Group>
+  );
+}
+
+/** `onEdit` is missing for a workout that isn't the user's own. */
+function Detail({ session, history, onEdit }: { session: WorkoutSession; history: readonly WorkoutSession[]; onEdit?: (what: Editing) => void }) {
   const { profile } = useUserData();
   const distanceUnit = profile.submittedDistanceUnitPreference ?? 'kilometers';
   const volume = sessionVolumeKg(session);
   const seconds = activeSeconds(session);
-  const notes = session.notes?.trim();
+  const notes = onEdit && session.notes?.trim();
   const records = personalRecords(session, history);
   return (
     <List modifiers={[scrollIndicators('hidden')]}>
@@ -137,11 +161,11 @@ function Detail({ session, history, onEdit }: { session: WorkoutSession; history
             </HStack>
           }
         />
-        <ListRowButton title={t('workoutStartTime')} subtitle={format.longDateTime(session.dateCreated)} systemImage={Symbol.calendar} onPress={() => onEdit('start')} />
+        <TimingRow title={t('workoutStartTime')} subtitle={format.longDateTime(session.dateCreated)} systemImage={Symbol.calendar} onPress={onEdit && (() => onEdit('start'))} />
         {seconds === undefined ? null : (
-          <ListRowButton title={t('statDuration')} subtitle={format.duration(seconds)} systemImage={Symbol.duration} onPress={() => onEdit('duration')} />
+          <TimingRow title={t('statDuration')} subtitle={format.duration(seconds)} systemImage={Symbol.duration} onPress={onEdit && (() => onEdit('duration'))} />
         )}
-        <ListRowButton title={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={() => onEdit('workout')} />
+        {onEdit ? <ListRowButton title={t('editorEditWorkout')} systemImage={Symbol.edit} onPress={() => onEdit('workout')} /> : null}
         {notes ? <Label title={notes} systemImage={Symbol.note} modifiers={[Type.rowTitle]} /> : null}
       </Section>
       {records.length > 0 ? (
@@ -164,7 +188,7 @@ function Detail({ session, history, onEdit }: { session: WorkoutSession; history
               <DisclosureGroup.Label>
                 <ListRow title={exercise.name} subtitle={exerciseSummary(exercise)} picture={{ name: exercise.name, image: exercise.imageName }} />
               </DisclosureGroup.Label>
-              {exercise.notes ? <Label title={exercise.notes} systemImage={Symbol.note} modifiers={[Type.rowDetail]} /> : null}
+              {onEdit && exercise.notes ? <Label title={exercise.notes} systemImage={Symbol.note} modifiers={[Type.rowDetail]} /> : null}
               {exercise.sets
                 .filter((set) => set.completedAt)
                 .map((set) => (
@@ -177,6 +201,9 @@ function Detail({ session, history, onEdit }: { session: WorkoutSession; history
     </List>
   );
 }
+
+const TimingRow = ({ onPress, ...row }: { title: string; subtitle: string; systemImage: SymbolName; onPress?: () => void }) =>
+  onPress ? <ListRowButton {...row} onPress={onPress} /> : <ListRow {...row} />;
 
 function SetRow({ set, exercise, distanceUnit }: { set: WorkoutSet; exercise: WorkoutExercise; distanceUnit: format.DistanceUnit }) {
   const label = setLabel(set, exercise);

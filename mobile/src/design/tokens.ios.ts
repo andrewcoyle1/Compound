@@ -8,7 +8,7 @@ import { font } from '@expo/ui/swift-ui/modifiers';
 
 export const Spacing = { xxs: 2, xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, /** The column of times beside a day's meals. */ gutter: 64 } as const;
 export const Radius = { s: 8, m: 12, l: 16, xl: 24 } as const;
-export const ControlSize = { icon: 24, small: 32, thumbnail: 40, row: 44, portrait: 80, /** About five rows. */ wheel: 150, hero: 180 } as const;
+export const ControlSize = { icon: 24, small: 32, thumbnail: 40, row: 44, portrait: 80, /** A face in the circle, and the room it and its name are given. */ face: 52, faceCell: 76, /** About five rows. */ wheel: 150, hero: 180 } as const;
 /** A card's chart, a carousel's, and a ring's stroke and widths. */
 export const ChartSize = { card: 36, trend: 72, wide: 150, stroke: 12, ring: 92, largeRing: 136, gauge: 170 } as const;
 /** The least a card on the Progress tab is tall, so a row of them lines up. */

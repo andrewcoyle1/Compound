@@ -27,6 +27,26 @@ export const querySource = <M extends Model<any, any>>(
   watch: (store, onChange, onError, report) => watchModels(store, query, model, (values) => onChange(arrange(values)), onError, report),
 });
 
+/** The lists of several sources as one, once every one is read. */
+export const joinedSource = <T>(sources: readonly Source<T[]>[]): Source<T[]> => ({
+  key: sources.map(({ key }) => key).join(),
+  watch(store, onChange, onError, report) {
+    const lists: (T[] | undefined)[] = sources.map(() => undefined);
+    const stops = sources.map((source, index) =>
+      source.watch(
+        store,
+        (list) => {
+          lists[index] = list;
+          if (lists.every((one) => one !== undefined)) onChange(lists.flatMap((one) => one ?? []));
+        },
+        onError,
+        report,
+      ),
+    );
+    return () => stops.forEach((stop) => stop());
+  },
+});
+
 /** A list that needs no read, such as the sessions of nobody. */
 export const nothing = <T>(key: string): Source<T[]> => ({
   key: `nothing:${key}`,

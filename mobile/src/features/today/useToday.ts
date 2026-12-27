@@ -1,13 +1,13 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Alert } from 'react-native';
 
 import { weekStartOf } from '@maths';
 
-import { deviceStore } from '@/data/deviceStore';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { paths, sources } from '@/data/sources';
 import { reportError, emptyListIfMissing } from '@/data/store';
+import { useKept } from '@/data/useKept';
 import { dayKeyOf, firstWeekday } from '@/day';
 import { todaysWorkout } from '@/features/programs/todaysWorkout';
 import { t } from '@/l10n';
@@ -23,19 +23,6 @@ const keys = {
   reviewOpened: (uid: string) => `today_weekly_review_opened_${uid}`,
   starterDismissed: (uid: string) => `today_starter_dismissed_${uid}`,
 };
-
-/** A value kept on the device that the screen shows. */
-function useKept(key: string): [string | undefined, (value: string) => void] {
-  const [kept, setKept] = useState(() => ({ key, value: deviceStore.get(key) }));
-  if (kept.key !== key) setKept({ key, value: deviceStore.get(key) });
-  return [
-    kept.value,
-    (value) => {
-      deviceStore.set(key, value);
-      setKept({ key, value });
-    },
-  ];
-}
 
 /** Everything the Today screen shows, followed live. */
 export function useToday() {

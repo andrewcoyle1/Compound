@@ -30,6 +30,7 @@ type OwnArguments = {
   macroLeft: { value: string };
   caloriesConsumed: { value: string };
   unitMilliliters: { value: string };
+  unfollowTitle: { name: string };
   unitPieces: { value: string; count: number };
 };
 

@@ -4,9 +4,10 @@ import {
   recipeTemplate,
 } from '@/models/nutrition';
 import { type WorkoutSession, exercise, exerciseSettings, macrocycle, mesocycle, stravaImportedActivity, workoutSession, workoutSettings, workoutTemplate } from '@/models/training';
+import { sessionComment } from '@/models/social';
 import { type User, analyticsSettings, bodyMeasurement, privateUserSettings, steps, user, weightGoal } from '@/models/user';
 
-import { documentSource, nothing, querySource } from './live';
+import { type Source, documentSource, joinedSource, nothing, querySource } from './live';
 
 /**
  * Where each thing the user keeps is stored, and how a screen follows it
@@ -33,6 +34,11 @@ export const paths = {
   /** The users' own exercises, all in one collection. */
   exercises: 'exercise_templates',
   exerciseSettings: (uid: string) => `users/${uid}/exercise_settings`,
+  /** Every workout's, in one collection. */
+  comments: 'workout_session_comments',
+  reports: 'reports',
+  notifications: (uid: string) => `users/${uid}/notifications`,
+  followRequest: (targetId: string, requesterId: string) => `users/${targetId}/follow_requests/${requesterId}`,
   /** What only the user and the functions read. */
   privateSettings: (uid: string) => `users/${uid}/private/settings`,
   strategySettings: (uid: string) => `users/${uid}/nutrition_strategy_settings/nutrition_strategy_settings`,
@@ -55,7 +61,10 @@ export function withoutDuplicateHealthImports(meals: MealLog[]): MealLog[] {
   return meals.filter((meal) => !isImport(meal) || !logged.has(meal.dayKey));
 }
 
+export const mostFollowers = 200;
+
 export const sources = {
+  /** Anyone's public profile. */
   profile: (uid: string) => documentSource(`users/${uid}`, user),
   sessions: (uid: string) => querySource(mine(paths.sessions(uid), uid), workoutSession),
   meals: (uid: string) => querySource(mine(paths.meals(uid), uid), mealLog, withoutDuplicateHealthImports),
@@ -85,25 +94,42 @@ export const sources = {
   loggingBreak: (uid: string) => documentSource(paths.loggingBreak(uid), loggingBreak),
   /** Imported by the backend, and only ever shown to the user themselves. */
   stravaActivities: (uid: string) => querySource({ collection: `users/${uid}/strava_activities` }, stravaImportedActivity),
-  /** Without anyone the user has blocked. */
-  followers: ({ userId, blockedUserIds = [] }: User) =>
-    querySource({ collection: 'users', where: [[user.keys.followingIds, 'array-contains', userId]], limit: 200 }, user, (people) =>
-      people.filter((person) => !blockedUserIds.includes(person.userId)),
-    ),
+  /** The first `mostFollowers` of them, with any the user has blocked. */
+  followers: (uid: string) => querySource({ collection: 'users', where: [[user.keys.followingIds, 'array-contains', uid]], limit: mostFollowers }, user),
   /** The people the user follows. */
-  following: (profile: User) => {
-    const ids = followedIds(profile);
-    return ids.length > 0 ? querySource({ collection: 'users', where: [['user_id', 'in', ids]] }, user) : nothing<User>('following');
-  },
+  following: (profile: User) => sources.people(followedIds(profile)),
   /** The newest workouts of the people the user follows. */
   followingSessions: (profile: User) => {
-    const ids = followedIds(profile);
-    if (ids.length === 0) return nothing<WorkoutSession>('followingSessions');
-    return querySource({ collection: 'workout_sessions', isGroup: true, where: [['author_id', 'in', ids]], newestFirstBy: 'date_created', limit: 200 }, workoutSession);
+    const groups = inGroups(followedIds(profile));
+    if (groups.length === 0) return nothing<WorkoutSession>('followingSessions');
+    return joinedSource(
+      groups.map((ids) => querySource({ collection: 'workout_sessions', isGroup: true, where: [['author_id', 'in', ids]], newestFirstBy: 'date_created', limit: 200 }, workoutSession)),
+    );
   },
+  people: (ids: readonly string[]) =>
+    ids.length > 0 ? joinedSource(inGroups(ids).map((some) => querySource({ collection: 'users', where: [['user_id', 'in', some]] }, user))) : nothing<User>('people'),
+  /** Someone else's newest workouts. */
+  sessionsBy: (authorId: string) =>
+    querySource({ collection: 'workout_sessions', isGroup: true, where: [['author_id', '==', authorId]], newestFirstBy: 'date_created', limit: 30 }, workoutSession),
+  session: (authorId: string, sessionId: string) => documentSource(`${paths.sessions(authorId)}/${sessionId}`, workoutSession),
+  /** A workout's comments, without deleted ones. */
+  comments: (sessionId: string) =>
+    querySource({ collection: paths.comments, where: [['session_id', '==', sessionId]] }, sessionComment, (comments) => comments.filter(({ deletedAt }) => !deletedAt)),
+  /** The requests to follow a private profile that `uid` has sent and that wait on an answer. */
+  sentFollowRequests: (uid: string): Source<string[]> => ({
+    key: `sentFollowRequests:${uid}`,
+    // Whom it went to is only in the document's path.
+    watch: (store, onChange, onError) =>
+      store.watchAll(
+        { collection: 'follow_requests', isGroup: true, where: [['requester_id', '==', uid], ['status', '==', 'pending']] },
+        (documents) => onChange(documents.map(({ path }) => path.split('/').at(-3)!)),
+        onError,
+      ),
+  }),
 };
 
-/** Firestore's `in` takes 30 values at most, so only the first 30 people are followed live. Anyone blocked is left out first. */
-function followedIds({ followingIds = [], blockedUserIds = [] }: User): string[] {
-  return [...new Set(followingIds)].filter((id) => !blockedUserIds.includes(id)).slice(0, 30);
-}
+/** Whom the user follows, without anyone they have blocked. */
+const followedIds = ({ followingIds = [], blockedUserIds = [] }: User) => [...new Set(followingIds)].filter((id) => !blockedUserIds.includes(id));
+
+/** Firestore's `in` takes 30 values at most. */
+const inGroups = (ids: readonly string[]) => Array.from({ length: Math.ceil(ids.length / 30) }, (_, index) => ids.slice(index * 30, (index + 1) * 30));

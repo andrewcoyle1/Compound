@@ -93,6 +93,9 @@ export function FootButton({ button, children }: { button: ReactElement | undefi
 /** A sheet's content. While `isLocked` a swipe can't close it, for a form that would be lost. */
 export const SheetLock: ComponentType<{ isLocked: boolean; children: ReactNode }> = requireNativeView('CompoundViews', 'SheetLockView');
 
+/** A searchable view. Its search field opens each time `requests` goes up. */
+export const SearchFocus: ComponentType<{ requests: number; children: ReactNode }> = requireNativeView('CompoundViews', 'SearchFocusView');
+
 const NativeFlow: ComponentType<{ spacing: number; children: ReactNode; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'FlowView');
 
 /** Its children in rows, wrapping like words. */

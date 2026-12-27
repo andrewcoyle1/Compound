@@ -3,7 +3,7 @@ import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, us
 import type { User } from '@/models/user';
 
 import { type Live, type LiveData, type Source, liveData } from './live';
-import type { DocumentStore } from './store';
+import { type DocumentStore, reportError } from './store';
 
 type UserData = { uid: string; profile: User; store: DocumentStore; live: LiveData };
 const UserDataContext = createContext<UserData | undefined>(undefined);
@@ -39,6 +39,34 @@ export function useLive<T>(source: Source<T>): Live<T> {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const subscribe = useCallback((listener: () => void) => live.subscribe(source, listener), [live, source.key]);
   return useSyncExternalStore(subscribe, () => live.read(source));
+}
+
+/**
+ * Follows `source` only while the screen that shows it is there: for one person's page, or one workout's
+ * comments, of which there is no end. `retry` asks again after a failure.
+ */
+export function useWhileShown<T>(source: Source<T>): Live<T> & { retry: () => void } {
+  const { store } = useUserData();
+  const [attempt, setAttempt] = useState(0);
+  const key = `${attempt}:${source.key}`;
+  const [seen, setSeen] = useState<{ key: string; live: Live<T> }>();
+  useEffect(
+    () =>
+      source.watch(
+        store,
+        (value) => setSeen({ key, live: { status: 'ready', value } }),
+        (error) => {
+          reportError(`Could not follow ${source.key}`, error);
+          setSeen({ key, live: { status: 'failed' } });
+        },
+        reportError,
+      ),
+    // The key stands for the source, which screens make anew on each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store, key],
+  );
+  const live: Live<T> = seen?.key === key ? seen.live : { status: 'loading' };
+  return { ...live, retry: () => setAttempt((count) => count + 1) };
 }
 
 /** The value once read; `undefined` until then, or if it can't be. For what a screen can do without. */

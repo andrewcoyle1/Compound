@@ -71,3 +71,17 @@ export const time = (at: Date) => at.toLocaleTimeString(locale, { hour: 'numeric
 
 /** For a figure that isn't known. */
 export const placeholder = '—';
+
+/** "5 minutes ago", "yesterday", "2 weeks ago". Days are the calendar's, so the evening before last is never "yesterday". */
+export function timeAgo(at: Date, now: Date): string {
+  const minutes = Math.floor((now.getTime() - at.getTime()) / 60_000);
+  if (minutes < 1) return t('relativeSecondsAgo', { count: 0 });
+  if (minutes < 60) return t('relativeMinutesAgo', { count: minutes });
+  if (minutes < 24 * 60) return t('relativeHoursAgo', { count: Math.floor(minutes / 60) });
+  const midnight = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
+  const days = (midnight(now) - midnight(at)) / 86_400_000;
+  if (days < 7) return t('relativeDaysAgo', { count: days });
+  if (days < 30) return t('relativeWeeksAgo', { count: Math.floor(days / 7) });
+  if (days < 365) return t('relativeMonthsAgo', { count: Math.floor(days / 30) });
+  return t('relativeYearsAgo', { count: Math.floor(days / 365) });
+}

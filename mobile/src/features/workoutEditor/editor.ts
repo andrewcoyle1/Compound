@@ -77,7 +77,7 @@ export function adding(exercises: Exercises, picked: readonly Exercise[], newId:
 export const removing = (exercises: Exercises, id: string) => withoutLoneMembers(exercises.filter((one) => one.id !== id));
 
 /** One exercise on its own is not a superset. */
-function withoutLoneMembers(exercises: Exercises): WorkoutTemplateExercise[] {
+export function withoutLoneMembers(exercises: Exercises): WorkoutTemplateExercise[] {
   const isAlone = (group: string) => exercises.filter(({ supersetGroupId }) => supersetGroupId === group).length < 2;
   return exercises.map((one) => (one.supersetGroupId !== undefined && isAlone(one.supersetGroupId) ? { ...one, supersetGroupId: undefined } : one));
 }

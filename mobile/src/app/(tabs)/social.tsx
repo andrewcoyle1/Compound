@@ -1,6 +1,10 @@
-import { t } from '@/l10n';
-import { NotBuiltScreen } from '@/design/NotBuiltScreen';
+import { SocialScreen } from '@/features/social/SocialScreen';
+import { Tab } from '@/screens';
 
 export default function Social() {
-  return <NotBuiltScreen title={t('tabSocial')} systemImage="person.2" />;
+  return (
+    <Tab>
+      <SocialScreen />
+    </Tab>
+  );
 }

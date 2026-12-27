@@ -50,6 +50,23 @@ struct SheetLockView: ExpoSwiftUI.View {
   }
 }
 
+final class SearchFocusProps: UIBaseViewProps {
+  /// Puts the cursor in the search field each time it goes up.
+  @Field var requests: Int = 0
+}
+
+/// A searchable view whose search field a button elsewhere can open.
+struct SearchFocusView: ExpoSwiftUI.View {
+  @ObservedObject var props: SearchFocusProps
+  @FocusState private var isFocused: Bool
+
+  var body: some View {
+    Children()
+      .searchFocused($isFocused)
+      .onChange(of: props.requests) { isFocused = true }
+  }
+}
+
 private func views(_ children: ArraySlice<any ExpoSwiftUI.AnyChild>) -> some View {
   ForEach(Array(children), id: \.childIdentity) { child in
     let view: any View = child.childView

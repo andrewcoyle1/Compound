@@ -56,5 +56,11 @@
   "checkInLoadFailed": "No se pudo cargar tu revisión.",
   "saveAccountExistsTitle": "Ya tienes una cuenta",
   "saveAccountExistsMessage": "Este inicio de sesión abrirá esa cuenta. Lo que registraste sin cuenta se quedará atrás y no se podrá recuperar.",
-  "saveAccountExistsButton": "Cambiar de cuenta"
+  "saveAccountExistsButton": "Cambiar de cuenta",
+  "unfollowTitle": "¿Dejar de seguir a {name}?",
+  "unfollowPrivateMessage": "Su cuenta es privada, así que tendrías que volver a solicitar seguirla.",
+  "unfollowButton": "Dejar de seguir",
+  "peopleLoadFailed": "No se pudo cargar a estas personas.",
+  "likeFailed": "No se pudo guardar tu Me gusta",
+  "peopleNoFollowing": "Aún no sigue a nadie"
 }

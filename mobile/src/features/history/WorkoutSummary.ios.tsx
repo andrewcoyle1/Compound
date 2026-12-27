@@ -12,14 +12,22 @@ import type { WorkoutSession } from '@/models/training';
 
 import { doneExercises, exerciseSets, streakText, weeklyWorkoutNumber, weeklyWorkoutText } from './describe';
 
-type Props = { session: WorkoutSession; history: readonly WorkoutSession[]; firstWeekday: number };
+type Props = {
+  session: WorkoutSession;
+  history: readonly WorkoutSession[];
+  firstWeekday: number;
+  /** Under its author's name, which has the date beside it. */
+  isInFeed?: boolean;
+  /** Notes are for the one who wrote them. */
+  hidesNote?: boolean;
+};
 
 /** One finished workout: what made it stand out, its totals, its exercises and its note. */
-export const WorkoutSummary = memo(function WorkoutSummary({ session, history, firstWeekday }: Props) {
+export const WorkoutSummary = memo(function WorkoutSummary({ session, history, firstWeekday, isInFeed = false, hidesNote = false }: Props) {
   const exercises = doneExercises(session);
   const volume = volumeText(session);
   const seconds = activeSeconds(session);
-  const note = session.notes?.trim();
+  const note = hidesNote ? undefined : session.notes?.trim();
   const streak = streakText(session);
   const weekly = weeklyWorkoutText(weeklyWorkoutNumber(session, history, firstWeekday));
   return (
@@ -29,7 +37,7 @@ export const WorkoutSummary = memo(function WorkoutSummary({ session, history, f
       modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' }), contentShape(shapes.rectangle()), accessibilityElement('combine')]}>
       <VStack alignment="leading" spacing={Spacing.xxs}>
         <Text modifiers={[Type.sectionTitle]}>{session.name}</Text>
-        <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{format.shortDateTime(session.dateCreated)}</Text>
+        {isInFeed ? null : <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{format.shortDateTime(session.dateCreated)}</Text>}
       </VStack>
       {personalRecords(session, history)
         .slice(0, 3)

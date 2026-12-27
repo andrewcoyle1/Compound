@@ -56,5 +56,11 @@
   "checkInLoadFailed": "Your check-in couldn't be loaded.",
   "saveAccountExistsTitle": "You Already Have an Account",
   "saveAccountExistsMessage": "This sign-in opens it instead. What you logged without an account stays behind and can't be recovered.",
-  "saveAccountExistsButton": "Switch Account"
+  "saveAccountExistsButton": "Switch Account",
+  "unfollowTitle": "Unfollow {name}?",
+  "unfollowPrivateMessage": "Their account is private, so you would have to ask to follow them again.",
+  "unfollowButton": "Unfollow",
+  "peopleLoadFailed": "These people couldn't be loaded.",
+  "likeFailed": "Unable to Save Your Like",
+  "peopleNoFollowing": "Not Following Anyone Yet"
 }

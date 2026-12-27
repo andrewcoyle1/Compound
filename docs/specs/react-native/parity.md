@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 169 done, 17 partial, 8 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 170 done, 16 partial, 8 to do, 4 dropped.
 
 ## Repairs
 
@@ -57,6 +57,7 @@ Flutter app keeps its behavior.
 | Nutrition | Left open overnight, it stayed on the day before | It moves on with the clock, as Today does |
 | Nutrition | With the week strip hidden, the calendar button did nothing | It opens the month |
 | Nutrition | An hour's totals were cut down to whole numbers | They are rounded, so the hours add up to the day |
+| Workout | A running stopwatch was lost when its set was scrolled away, the workout minimized or the app closed, and logging the set didn't stop it | It runs on with the workout, and logging the set writes the time held |
 | Nutrition | "units" and "serving" were always in English | They are translated |
 | Recipe | Its preparation times and steps were not shown | They are |
 | Food | Every nutrient was listed, recorded or not | Only those recorded, and always the macros. The brand is shown |
@@ -283,7 +284,7 @@ Flutter app keeps its behavior.
 | Training | SwapExercisePicker | done | `ExercisePicker` in `features/workout/WorkoutSheets.ios.tsx` |
 | Training | WorkoutExerciseEquipmentSheet | done | `features/workout/EquipmentSheet.ios.tsx` |
 | Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
-| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch |
+| Training | WorkoutTracker | done | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. The stopwatch is in `SetTable.ios.tsx` |
 | Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
 | Nutrition | CheckIn | done | `features/checkIn/CheckInSheet.ios.tsx` |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |

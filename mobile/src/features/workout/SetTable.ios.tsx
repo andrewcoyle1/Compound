@@ -1,11 +1,11 @@
 import { Button, HStack, Image, Menu, ProgressView, Section, Spacer, SwipeActions, Text, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityAddTraits, accessibilityElement, accessibilityHint, accessibilityLabel, accessibilityValue, background, buttonStyle, contentShape, disabled,
-  foregroundStyle, frame, id, lineLimit, listRowBackground, listRowInsets, listRowSeparator, minimumScaleFactor, monospacedDigit, padding, progressViewStyle, shapes,
-  strokeBorder, underline,
+  foregroundStyle, frame, id, lineLimit, listRowBackground, listRowInsets, listRowSeparator, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, progressViewStyle, shapes,
+  strokeBorder, tint, underline,
 } from '@expo/ui/swift-ui/modifiers';
 import type { ReactElement } from 'react';
-import { Alert } from 'react-native';
+import { AccessibilityInfo, Alert } from 'react-native';
 
 import { type SetTypeChoice, type TrackingMode, exactRirChoice, lastSet, offersDrop, offersMiniSet, offersSetTypes, rirText, setTypeChoice, setTypeOptions } from '@maths';
 
@@ -134,6 +134,12 @@ export function SetRow({ work, exercise, set, last, label, isNext, isMixed }: Se
   const lastText = previous && figures(previous, exercise.trackingMode, units);
   const keypad = tracker.keypad?.setId === set.id ? tracker.keypad : undefined;
   const chip = kindChip(set);
+  const fields = fieldsOf(set, exercise.trackingMode);
+  const toggleHold = (targetSeconds: number | undefined) => {
+    const at = Date.now();
+    if (tracker.hold?.setId === set.id) AccessibilityInfo.announceForAccessibility(format.duration(Math.round((at - tracker.hold.startedAt) / 1000)));
+    dispatch({ type: 'toggleHold', setId: set.id, at, targetSeconds });
+  };
   const remove = async () => {
     const also = subSetsDeleted(set, exercise);
     if (also && !(await confirmed(t('trackerDeleteSetTitle', { name }), also, deleteTitle(set)))) return;
@@ -161,19 +167,32 @@ export function SetRow({ work, exercise, set, last, label, isNext, isMixed }: Se
         </Button>
         <Spacer />
         <HStack spacing={Spacing.s}>
-          {fieldsOf(set, exercise.trackingMode).map((field) => (
-            <Field
-              key={field}
-              field={field}
-              set={set}
-              units={units}
-              name={name}
-              isMuted={isDone}
-              caption={isMixed ? heading(field, units) : undefined}
-              keypad={keypad?.field === field ? keypad : undefined}
-              onPress={() => dispatch({ type: 'openKeypad', setId: set.id, field })}
-            />
-          ))}
+          {fields.map((field) => {
+            const cell = (
+              <Field
+                key={field}
+                field={field}
+                set={set}
+                units={units}
+                name={name}
+                isMuted={isDone}
+                caption={isMixed ? heading(field, units) : undefined}
+                keypad={keypad?.field === field ? keypad : undefined}
+                onPress={() => dispatch({ type: 'openKeypad', setId: set.id, field })}
+              />
+            );
+            if (field !== 'duration' || fields.includes('distance') || isDone) return cell;
+            return (
+              <Stopwatch
+                key={field}
+                name={name}
+                hold={tracker.hold?.setId === set.id ? tracker.hold : undefined}
+                // The plan's time for a stretch or hold, else last time's.
+                onPress={() => toggleHold(set.parentSetId ? set.durationSec : previous?.durationSec)}>
+                {cell}
+              </Stopwatch>
+            );
+          })}
         </HStack>
         <Spacer />
         <DoneButton
@@ -295,6 +314,48 @@ function Field({ field, set, units, name, caption, isMuted, keypad, onPress }: F
           {text || hint}
         </Text>
         {caption ? <Text modifiers={[Type.caption2, foregroundStyle(Ink.secondary)]}>{caption}</Text> : null}
+      </VStack>
+    </Button>
+  );
+}
+
+/** Longer than anyone holds one: a clock counting up needs an end. */
+const longestHold = 24 * 60 * 60 * 1000;
+
+type StopwatchProps = { name: string; hold: Tracker['hold']; onPress: () => void; children: ReactElement };
+
+/** A timed set's stopwatch, beside its time (`SetStopwatch.swift`). While it runs its clock takes the time's place, over a line that fills toward the target. */
+function Stopwatch({ name, hold, onPress, children }: StopwatchProps) {
+  const shape = shapes.roundedRectangle({ cornerRadius: Radius.s, roundedCornerStyle: 'continuous' });
+  if (!hold) {
+    return (
+      <HStack spacing={Spacing.xs}>
+        <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel(`${t('trackerStartTimer')}, ${name}`)]}>
+          <Image
+            systemName={Symbol.start}
+            modifiers={[Type.rowDetail, foregroundStyle(Colors.accent), frame({ width: ControlSize.row, height: ControlSize.row }), background(Tinted.secondary, shape), contentShape(shape)]}
+          />
+        </Button>
+        {children}
+      </HStack>
+    );
+  }
+  const { startedAt, targetSeconds } = hold;
+  const lower = new Date(startedAt);
+  return (
+    <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel(`${t('trackerStopTimer')}, ${name}`), accessibilityHint(t('trackerStopTimerHint'))]}>
+      <VStack
+        spacing={Spacing.xxs}
+        modifiers={[
+          foregroundStyle(Colors.onAccent), tint(Colors.onAccent), padding({ horizontal: Spacing.xs }), frame({ width: ControlSize.row + Spacing.xs + Column.duration, height: ControlSize.row }),
+          background(Colors.accent, shape), contentShape(shape),
+        ]}>
+        <Text timerInterval={{ lower, upper: new Date(startedAt + longestHold) }} countsDown={false} modifiers={[Type.rowTitle, monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7), multilineTextAlignment('center')]} />
+        {targetSeconds ? (
+          <ProgressView timerInterval={{ lower, upper: new Date(startedAt + targetSeconds * 1000) }} countsDown={false} modifiers={[progressViewStyle('linear')]}>
+            <Text>{''}</Text>
+          </ProgressView>
+        ) : null}
       </VStack>
     </Button>
   );

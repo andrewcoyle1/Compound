@@ -33,3 +33,10 @@ export function sampleWorkout(now: Date, settings: Partial<training.WorkoutSetti
   const session = plannedSession(plan, planning, { uid, ...at }, { mesocycleId: 'sample-mesocycle', microcycle: 3, isDeload: false });
   return { tracker: begun(session, surroundings), surroundings, planning, at };
 }
+
+/** The catalogue has no timed exercise, so this is one a user would make. */
+export function samplePlank(library: Surroundings['library']): training.Exercise {
+  const plank = [...library.values()].find(({ name }) => name === 'Long-Lever Plank');
+  if (!plank) throw new Error('The catalogue has no plank');
+  return { ...plank, id: 'sample-plank', name: 'Plank', trackableMetrics: ['duration'] };
+}

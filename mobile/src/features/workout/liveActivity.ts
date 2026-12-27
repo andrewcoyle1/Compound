@@ -1,11 +1,11 @@
 /** What the Live Activity shows of the workout under way (`live_activity_content.dart`), with the names `WorkoutActivityAttributes.ContentState` has. */
-import { fullyCompletedSetCount, isSubSet, pairedSetCount, setProblem, sideInitial, subSetKind, subSetsOf } from '@maths';
+import { fullyCompletedSetCount, isSubSet, pairedSetCount, sideInitial, subSetKind, subSetsOf } from '@maths';
 import type * as rules from '@maths';
 
 import type { ActivitySummary } from '@/data/companion';
 import type { WorkoutExercise, WorkoutSession } from '@/models/training';
 
-import { type Surroundings, type Tracker, currentExercise, loadingOf } from './model';
+import { type Surroundings, type Tracker, currentExercise, loadingOf, problemWith } from './model';
 import { rulesExercise } from './rules';
 import { activeSeconds, loadKg, sessionSetCount, sessionVolumeKg, sessionWeightUnit } from './stats';
 
@@ -110,7 +110,7 @@ export function activityState(tracker: Tracker, surroundings: Surroundings, now:
     targetKind: plansSets && target ? kindOf(target, sets) : undefined,
     targetPiece: piece,
     // The tracker would refuse a set without its figures, so its button is off.
-    canComplete: exercise !== undefined && target !== undefined && setProblem(target, exercise.trackingMode, units?.isAssisted) === null,
+    canComplete: target !== undefined && problemWith(tracker, target.id, surroundings) === undefined,
     weightUnit: units?.weight ?? 'kilograms',
     distanceUnit: units?.distance,
     restEndsAt: restEndsAt === undefined ? undefined : restEndsAt / 1000,

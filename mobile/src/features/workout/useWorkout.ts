@@ -18,7 +18,7 @@ import { gymFor } from './plan';
 import { badge, figures, problemText } from './text';
 
 /** These must outlive the app being closed the moment after. */
-const urgent: ReadonlySet<Action['type']> = new Set(['log', 'unlog', 'deleteSet', 'undo', 'skipRest', 'restEnded', 'togglePause', 'addExercises', 'swap', 'deleteExercise']);
+const urgent: ReadonlySet<Action['type']> = new Set(['log', 'unlog', 'toggleHold', 'deleteSet', 'undo', 'skipRest', 'restEnded', 'togglePause', 'addExercises', 'swap', 'deleteExercise']);
 
 /** What the workout under way is worked with: the user's settings, exercises, units and rests, and the gym it is in. */
 export function useSurroundings(gymProfileId: string | undefined): Surroundings {
@@ -63,6 +63,7 @@ export function useTracking(surroundings: Surroundings, keep: { read: () => Trac
   const log = useCallback(
     (setId: string) => {
       const { surroundings, keep } = latest.current;
+      if (keep.read()?.hold?.setId === setId) dispatch({ type: 'toggleHold', setId, at: Date.now() });
       const current = keep.read();
       const problem = current && problemWith(current, setId, surroundings);
       if (problem) {

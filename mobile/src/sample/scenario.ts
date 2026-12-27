@@ -19,10 +19,10 @@ import type { MealLog } from '@/models/nutrition';
 import type { Route, Sheet } from '@/routes';
 
 import { challengeId, friendId, meals, sampleMesocycle, sampleHistory, shareId } from './documents';
-import { sampleWorkout } from './workout';
+import { samplePlank, sampleWorkout } from './workout';
 
 const scenarios = [
-  'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'onboardingName', 'onboardingBirth', 'onboardingHeight', 'onboardingBurn', 'onboardingDisclaimer', 'onboardingGoal', 'onboardingGym', 'onboardingProgram', 'onboardingDiet', 'weeklyReview', 'history', 'workoutDetail', 'shareStory', 'shareSquare', 'shareWeek', 'correctWorkout', 'startTime', 'workoutLength', 'training',
+  'today', 'workout', 'rest', 'keypad', 'stopwatch', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'onboardingName', 'onboardingBirth', 'onboardingHeight', 'onboardingBurn', 'onboardingDisclaimer', 'onboardingGoal', 'onboardingGym', 'onboardingProgram', 'onboardingDiet', 'weeklyReview', 'history', 'workoutDetail', 'shareStory', 'shareSquare', 'shareWeek', 'correctWorkout', 'startTime', 'workoutLength', 'training',
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'importProgram', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
@@ -264,9 +264,17 @@ const workoutSheets: Partial<Record<Scenario, 'plates' | 'equipment' | 'settings
 
 /** The workout a scenario has under way: the sample pull day begun 11 minutes ago, its first two sets logged but for `workout`. */
 function scenarioWorkout(scenario: Scenario, now: number): Tracker | undefined {
-  if (!['workout', 'rest', 'keypad', 'minimized', 'liveActivity'].includes(scenario) && !workoutSheets[scenario]) return undefined;
+  if (!['workout', 'rest', 'keypad', 'stopwatch', 'minimized', 'liveActivity'].includes(scenario) && !workoutSheets[scenario]) return undefined;
   const { tracker, surroundings, at } = sampleWorkout(new Date(now - 11 * 60 * 1000));
   if (scenario === 'workout') return tracker;
+  if (scenario === 'stopwatch') {
+    const added = reduce(tracker, { type: 'addExercises', exercises: [samplePlank(surroundings.library)] }, surroundings, at);
+    const held = added.session.exercises.at(-1);
+    const [set] = held?.sets ?? [];
+    if (!held || !set) return tracker;
+    const actions: Action[] = [{ type: 'addSet', exerciseIds: [held.id] }, { type: 'openExercise', exerciseId: held.id }, { type: 'toggleHold', setId: set.id, at: now - 28 * 1000, targetSeconds: 60 }];
+    return actions.reduce((current, action) => reduce(current, action, surroundings, at), added);
+  }
   const [first] = tracker.session.exercises;
   const [warmUp, set, next] = first?.sets ?? [];
   if (!first || !warmUp || !set || !next) return tracker;
@@ -302,7 +310,7 @@ export function openScenario(scenario: Scenario) {
   activeWorkout.set(sampleUser.uid, scenarioWorkout(scenario, Date.now()));
 
   const opens = workoutSheets[scenario];
-  const over = plate ? `/meal?adds=${addMode(scenario) ?? ''}${scenario === 'describeMeal' ? '&says=Two eggs on buttered toast' : ''}` as const : opens ? `/workout?opens=${opens}` as const : ['workout', 'rest', 'keypad'].includes(scenario) ? '/workout' : undefined;
+  const over = plate ? `/meal?adds=${addMode(scenario) ?? ''}${scenario === 'describeMeal' ? '&says=Two eggs on buttered toast' : ''}` as const : opens ? `/workout?opens=${opens}` as const : ['workout', 'rest', 'keypad', 'stopwatch'].includes(scenario) ? '/workout' : undefined;
   // Pushed while the tabs are still being put up, it can be dropped.
   if (over) setTimeout(() => router.push(over), 500);
   const card = scenarioCard(scenario, new Date());

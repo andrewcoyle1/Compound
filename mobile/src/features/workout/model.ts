@@ -52,6 +52,8 @@ export type Tracker = {
   /** Exercises whose progression note was dismissed. */
   acknowledged: readonly string[];
   lastSeen?: number;
+  /** The timed set being held, with its stopwatch running. It counts up to `targetSeconds`. */
+  hold?: { setId: string; startedAt: number; targetSeconds?: number };
   /** It was finished, but the server refused it, so it is offered again. */
   wasRefused?: boolean;
   keypad?: Keypad;
@@ -68,6 +70,8 @@ export type Action =
   | { type: 'addSubSet'; setId: string; kind: SubSetKind }
   | { type: 'customRest'; setId: string; seconds?: number }
   | { type: 'fillFromLast'; setId: string; last: WorkoutSet }
+  /** Starts a timed set's stopwatch, or stops it and writes the time held. `at` is by the real clock, which a past workout's isn't. */
+  | { type: 'toggleHold'; setId: string; at: number; targetSeconds?: number }
   | { type: 'correctReps'; setId: string; delta: number }
   | { type: 'toggleRir'; setId: string; rir: number }
   | { type: 'addSet'; exerciseIds: readonly string[] }
@@ -171,10 +175,12 @@ export function loadingOf(exercise: WorkoutExercise, { library, gym, unitsFor }:
 }
 
 /** What stops a set being logged. */
-export function problemWith({ session }: Tracker, setId: string, { library }: Surroundings): SetProblem | undefined {
+export function problemWith({ session, hold }: Tracker, setId: string, { library }: Surroundings): SetProblem | undefined {
   const found = findSet(session, setId);
   const own = found && library.get(found.exercise.templateId);
-  return (found && setProblem(rulesSet(found.set), found.exercise.trackingMode, own && isAssisted(own))) ?? undefined;
+  // One being held has its time once it is logged.
+  const set = found && hold?.setId === setId ? { ...found.set, durationSec: 1 } : found?.set;
+  return (found && set && setProblem(rulesSet(set), found.exercise.trackingMode, own && isAssisted(own))) ?? undefined;
 }
 
 /** How many logged drops and mini-sets making a set `choice` would delete. */
@@ -362,6 +368,15 @@ function logged(tracker: Tracker, setId: string, surroundings: Surroundings, at:
   return progressed({ ...next, cardId: focus ?? next.cardId }, setId, surroundings, at);
 }
 
+/** Stops the stopwatch and writes the whole seconds held. Under half a second was a double tap, and writes nothing. */
+function released(tracker: Tracker, at: number, surroundings: Surroundings, when: At): Tracker {
+  const { hold, ...rest } = tracker;
+  if (!hold) return tracker;
+  const seconds = Math.round((at - hold.startedAt) / 1000);
+  const set = findSet(rest.session, hold.setId)?.set;
+  return set && !set.completedAt && seconds > 0 ? written(rest, { ...set, durationSec: seconds }, surroundings, when) : rest;
+}
+
 const undoable = (next: Tracker, before: Tracker, kind: NonNullable<Tracker['undo']>['kind'], setId: string): Tracker =>
   next.session === before.session ? next : { ...next, undo: { kind, setId, session: before.session, cardId: before.cardId } };
 
@@ -438,8 +453,19 @@ export function reduce(tracker: Tracker, action: Action, surroundings: Surroundi
     case 'openExercise':
       return findExercise(session, action.exerciseId) ? { ...editEnded(tracker, surroundings, at), keypad: undefined, cardId: action.exerciseId } : tracker;
 
-    case 'log':
-      return undoable(logged(tracker, action.setId, surroundings, at), tracker, 'log', action.setId);
+    case 'log': {
+      const held = tracker.hold?.setId === action.setId ? released(tracker, now, surroundings, at) : tracker;
+      return undoable(logged(held, action.setId, surroundings, at), held, 'log', action.setId);
+    }
+
+    case 'toggleHold': {
+      const { setId, targetSeconds } = action;
+      const isHeld = tracker.hold?.setId === setId;
+      const stopped = released(tracker, action.at, surroundings, at);
+      const set = findSet(stopped.session, setId)?.set;
+      if (isHeld || !set || set.completedAt) return stopped;
+      return { ...editEnded(stopped, surroundings, at), keypad: undefined, hold: { setId, startedAt: action.at, targetSeconds } };
+    }
 
     case 'unlog':
       return undoable(changeSet(action.setId, (set) => ({ ...set, completedAt: undefined })), tracker, 'unlog', action.setId);

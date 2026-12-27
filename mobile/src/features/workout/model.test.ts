@@ -1,4 +1,4 @@
-import { sampleWorkout } from '@/sample/workout';
+import { samplePlank, sampleWorkout } from '@/sample/workout';
 import type { WorkoutSettings } from '@/models/training';
 
 import { fieldsOf } from './keypad';
@@ -37,6 +37,44 @@ describe('a workout from its plan', () => {
   it('has no warm-ups when the user turned them off', () => {
     const { fresh } = workout({ addSmartWarmUps: false });
     expect(sets(fresh).map(({ isWarmup, index }) => [isWarmup, index])).toEqual([[false, 1], [false, 2], [false, 3]]);
+  });
+});
+
+describe('a timed set’s stopwatch', () => {
+  const plank = () => {
+    const { fresh, surroundings, run } = workout();
+    const added = run(fresh, 0, { type: 'addExercises', exercises: [samplePlank(surroundings.library)] });
+    const index = added.session.exercises.length - 1;
+    return { added, run, surroundings, index, setId: id(added, 0, index), held: (tracker: Tracker) => sets(tracker, index)[0]! };
+  };
+  const toggle = (setId: string, seconds: number, targetSeconds?: number): Action => ({ type: 'toggleHold', setId, at: at(seconds), targetSeconds });
+
+  it('writes the seconds held without logging the set, and nothing for a double tap', () => {
+    const { added, run, setId, held } = plank();
+    const holding = run(added, 0, toggle(setId, 0, 45));
+    expect(holding.hold).toEqual({ setId, startedAt: at(0), targetSeconds: 45 });
+    const stopped = run(holding, 41, toggle(setId, 41.4));
+    expect(stopped.hold).toBeUndefined();
+    expect(held(stopped)).toMatchObject({ durationSec: 41, completedAt: undefined });
+    expect(held(run(holding, 0, toggle(setId, 0.3))).durationSec).toBe(held(added).durationSec);
+  });
+
+  it('is stopped by logging the set, whose time is then what was held', () => {
+    const { added, run, surroundings, setId, held } = plank();
+    const holding = run(added, 0, toggle(setId, 0));
+    expect(problemWith(holding, setId, surroundings)).toBeUndefined();
+    const logged = run(holding, 30, { type: 'log', setId });
+    expect(held(logged)).toMatchObject({ durationSec: 30, completedAt: new Date(at(30)) });
+    expect(logged.hold).toBeUndefined();
+    expect(held(run(logged, 31, { type: 'undo' }))).toMatchObject({ durationSec: 30, completedAt: undefined });
+  });
+
+  it('keeps the time of one still running when another is started', () => {
+    const { added, run, index, held } = plank();
+    const more = run(added, 0, { type: 'addSet', exerciseIds: [added.session.exercises[index]!.id] });
+    const next = run(more, 0, toggle(id(more, 0, index), 0), toggle(id(more, 1, index), 20));
+    expect(held(next).durationSec).toBe(20);
+    expect(next.hold?.setId).toBe(id(more, 1, index));
   });
 });
 

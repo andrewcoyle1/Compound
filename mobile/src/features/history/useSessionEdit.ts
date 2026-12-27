@@ -47,6 +47,8 @@ export function useSessionEdit(session: WorkoutSession) {
   const save = async (): Promise<boolean> => {
     if (isSaving.current) return false;
     isSaving.current = true;
+    const { hold } = latest.current;
+    if (hold) tracking.dispatch({ type: 'toggleHold', setId: hold.setId, at: Date.now() });
     try {
       const { session: current } = latest.current;
       if (hasChanges(current, saved)) {
@@ -64,5 +66,5 @@ export function useSessionEdit(session: WorkoutSession) {
       isSaving.current = false;
     }
   };
-  return { work: { tracker, ...tracking }, lastOf, isChanged: hasChanges(edited, saved), save };
+  return { work: { tracker, ...tracking }, lastOf, isChanged: tracker.hold !== undefined || hasChanges(edited, saved), save };
 }

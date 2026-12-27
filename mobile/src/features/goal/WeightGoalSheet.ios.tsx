@@ -46,7 +46,7 @@ export function GoalQuestions(props: QuestionsProps) {
   );
 }
 
-const about = { loseWeight: 'objectiveLoseWeightDetail', maintain: 'objectiveMaintainDetail', gainWeight: 'objectiveGainWeightDetail' } as const;
+const symbols = { loseWeight: Symbol.reduce, maintain: Symbol.steady, gainWeight: Symbol.increase } as const;
 const motivation = { loseWeight: 'onboardingMotivationLose', maintain: 'onboardingMotivationMaintain', gainWeight: 'onboardingMotivationGain' } as const;
 const objectives: readonly Objective[] = ['loseWeight', 'maintain', 'gainWeight'];
 
@@ -130,7 +130,7 @@ function Questions({ isEditing = false, opensOn, onClose, onSaved, read: { logs,
         leave={closeButton(onClose)}
         action={{ isDisabled: !answers, onPress: () => path.push(objective === 'maintain' ? 'summary' : 'target') }}>
         <Choices
-          options={objectives.map((value) => ({ value, label: t(objectiveName[value]), about: t(about[value]) }))}
+          options={objectives.map((value) => ({ value, label: t(objectiveName[value]), systemImage: symbols[value] }))}
           selected={objective}
           footer={body ? undefined : t('onboardingNoCurrentWeight')}
           onSelect={setObjective}
@@ -242,7 +242,7 @@ function Summary({ aim, weightKg, unitName }: { aim: Aim; weightKg: number; unit
   return (
     <>
       <Section title={t('onboardingGoalOverview')}>
-        <ListRow title={t(objectiveName[objective])} subtitle={t(about[objective])} />
+        <ListRow title={t(objectiveName[objective])} systemImage={symbols[objective]} />
       </Section>
       <Section header={<MethodInfoHeader title={t('onboardingWeightDetails')} method="weight-change-rate" />}>
         {row(t('onboardingCurrentWeight'), format.weight(weightKg, unitName))}

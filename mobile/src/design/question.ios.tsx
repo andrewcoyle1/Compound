@@ -4,7 +4,7 @@ import { type ReactElement, type ReactNode, createContext, use } from 'react';
 
 import { t } from '@/l10n';
 
-import { CallToActionButton } from './components';
+import { CallToActionButton, type SymbolName } from './components';
 import { CheckRow } from './rows';
 import { Spacing, Type } from './tokens';
 import { FootButton } from './views';
@@ -80,7 +80,7 @@ export function QuestionScreen({ title, subtitle, index, action, other, leave, c
 export const closeButton = (onClose?: () => void) => (onClose ? <Button role="close" onPress={onClose} /> : undefined);
 
 type ChoicesProps<T extends string> = {
-  options: readonly { value: T; label: string; about?: string }[];
+  options: readonly { value: T; label: string; about?: string; systemImage?: SymbolName }[];
   selected?: T;
   header?: ReactNode;
   footer?: string;
@@ -90,8 +90,8 @@ type ChoicesProps<T extends string> = {
 /** A question's answers, each with what it means. */
 export const Choices = <T extends string>({ options, selected, header, footer, onSelect }: ChoicesProps<T>) => (
   <Section header={header} footer={footer ? <Text>{footer}</Text> : undefined}>
-    {options.map(({ value, label, about }) => (
-      <CheckRow key={value} title={label} subtitle={about} subtitleLines={6} isSelected={value === selected} onPress={() => onSelect(value)} />
+    {options.map(({ value, label, about, systemImage }) => (
+      <CheckRow key={value} title={label} subtitle={about} systemImage={systemImage} subtitleLines={6} isSelected={value === selected} onPress={() => onSelect(value)} />
     ))}
   </Section>
 );

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { LogMeasurementSheet, LogWeightSheet } from '@/features/body/LogBodySheet';
 import { CheckInSheet } from '@/features/checkIn/CheckInSheet';
+import { WeightGoalSheet } from '@/features/goal/WeightGoalSheet';
 import { GymEquipmentScreen } from '@/features/gyms/GymEquipmentScreen';
 import { GymProfilesScreen } from '@/features/gyms/GymProfilesScreen';
 import { GymScreen } from '@/features/gyms/GymScreen';
@@ -11,6 +12,7 @@ import { ExerciseDetailScreen } from '@/features/library/ExerciseDetailScreen';
 import { ExercisesScreen } from '@/features/library/ExercisesScreen';
 import { WorkoutPlanScreen } from '@/features/library/WorkoutPlanScreen';
 import { WorkoutsScreen } from '@/features/library/WorkoutsScreen';
+import { DietPlanSheet } from '@/features/nutrition/DietPlanSheet';
 import { FoodDetailScreen } from '@/features/nutrition/FoodDetailScreen';
 import { FoodsScreen, RecipesScreen } from '@/features/nutrition/FoodLibraryScreens';
 import { MealDetailScreen } from '@/features/nutrition/MealDetailScreen';
@@ -99,6 +101,10 @@ function renderSheet(sheet: Sheet, onClose: () => void): ReactNode {
       return <TimelineActionsSheet day={sheet.day} onClose={onClose} />;
     case 'checkIn':
       return <CheckInSheet week={new Date(sheet.week)} onClose={onClose} />;
+    case 'weightGoal':
+      return <WeightGoalSheet isEditing={sheet.isEditing} opensOn={sheet.opensOn} onClose={onClose} />;
+    case 'dietPlan':
+      return <DietPlanSheet opensOnPlan={sheet.opensOnPlan} onClose={onClose} />;
   }
 }
 

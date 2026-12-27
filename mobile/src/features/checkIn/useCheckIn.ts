@@ -4,19 +4,21 @@ import { Alert } from 'react-native';
 
 import { type Change, applyChanges } from '@/data/changes';
 import { deviceStore } from '@/data/deviceStore';
-import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { useLive, useUserData } from '@/data/LiveProvider';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { dayKeyOf } from '@/day';
+import { planSaved } from '@/features/nutrition/dietPlan';
+import { useTargetLogs } from '@/features/nutrition/useTargetLogs';
 import { dueCheckIn } from '@/features/today/day';
 import { t } from '@/l10n';
 import { useNow } from '@/useNow';
 
 import { breakEnded, weekRecorded } from './checkIn';
-import { acceptedPlan, planSaved, targetOf } from './target';
+import { acceptedPlan, targetOf } from './target';
 
 /** The suggestion last waved away, kept on this device under the older apps' name. */
-const dismissedKey = (uid: string) => `dismissedTargetProposalKcal.${uid}`;
+export const dismissedKey = (uid: string) => `dismissedTargetProposalKcal.${uid}`;
 
 type Failure = 'checkInSaveFailed' | 'checkInLogWeightFailed' | 'checkInCompleteFailed' | 'checkInSkipFailed' | 'nutritionOverviewUpdateFailed';
 
@@ -54,37 +56,14 @@ export function useCheckInActions() {
 export function useCheckIn() {
   const { uid, profile } = useUserData();
   const now = useNow();
-  const meals = useLive(sources.meals(uid));
-  const measurements = useLive(sources.measurements(uid));
-  const steps = useLive(sources.steps(uid));
-  const annotations = useLive(sources.dayAnnotations(uid));
-  const strategy = useLive(sources.strategySettings(uid));
-  const pause = useLive(sources.loggingBreak(uid));
+  const { hasFailed, logs } = useTargetLogs();
   const record = useLive(sources.checkInRecord(uid));
-  const dietPlan = useLive(sources.dietPlan(uid));
-  const goal = useLive(sources.goal(uid, profile.submittedCurrentGoalId));
-  const mesocycles = useLive(sources.mesocycles(uid));
   const [dismissedKcal, setDismissedKcal] = useState(() => Number(deviceStore.get(dismissedKey(uid)) ?? NaN));
   const { save } = useCheckInActions();
 
-  const hasFailed = statusOf(meals, measurements) === 'failed';
-  // The rest only cost their part, but nothing is worked out while one is still on its way.
-  const isLoading = [meals, measurements, steps, annotations, strategy, pause, record, dietPlan, goal, mesocycles].some(({ status }) => status === 'loading');
-
   const today = dayKeyOf(now);
   const read = useMemo(() => {
-    if (hasFailed || isLoading) return undefined;
-    const logs = {
-      profile,
-      meals: valueOf(meals) ?? [],
-      measurements: valueOf(measurements) ?? [],
-      steps: valueOf(steps) ?? [],
-      annotations: valueOf(annotations) ?? [],
-      strategy: valueOf(strategy),
-      pause: valueOf(pause),
-      dietPlan: valueOf(dietPlan),
-      goal: valueOf(goal),
-    };
+    if (!logs || record.status === 'loading') return undefined;
     return {
       logs,
       ...targetOf(logs, now, Number.isNaN(dismissedKcal) ? undefined : dismissedKcal),
@@ -93,7 +72,7 @@ export function useCheckIn() {
     };
     // `today` stands for `now`: every figure is by the day.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasFailed, isLoading, profile, meals, measurements, steps, annotations, strategy, pause, record, dietPlan, goal, dismissedKcal, today]);
+  }, [logs, record, dismissedKcal, today]);
 
   return {
     hasFailed,
@@ -106,8 +85,7 @@ export function useCheckIn() {
     /** Moves the plan to the suggested target. */
     accept: async (): Promise<boolean> => {
       if (!read?.proposal || !read.logs.dietPlan) return false;
-      const mesocycle = valueOf(mesocycles)?.find(({ id }) => id === profile.submittedActiveMesocycleId);
-      const plan = acceptedPlan({ plan: read.logs.dietPlan, profile, proposal: read.proposal, goal: read.logs.goal, mesocycle }, new Date());
+      const plan = acceptedPlan({ plan: read.logs.dietPlan, profile, proposal: read.proposal, goal: read.logs.goal, mesocycle: read.logs.mesocycle }, new Date());
       if (!(await save('nutritionOverviewUpdateFailed', [planSaved(uid, plan)]))) return false;
       deviceStore.remove(dismissedKey(uid));
       setDismissedKcal(NaN);

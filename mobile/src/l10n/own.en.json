@@ -52,5 +52,6 @@
   "gymNothingSelectedMessage": "Switch on the equipment this gym has.",
   "checkInTrendDownBy": "down {amount}",
   "checkInTrendUpBy": "up {amount}",
+  "planLoadFailed": "Your goal and logs couldn't be loaded.",
   "checkInLoadFailed": "Your check-in couldn't be loaded."
 }

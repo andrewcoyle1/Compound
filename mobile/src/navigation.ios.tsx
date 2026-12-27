@@ -1,5 +1,5 @@
 import { BottomSheet, Button, Group, Host, NavigationDestination, NavigationStack, Toolbar, ToolbarItem } from '@expo/ui/swift-ui';
-import { presentationDetents, presentationDragIndicator, tint } from '@expo/ui/swift-ui/modifiers';
+import { navigationBarTitleDisplayMode, navigationTitle, presentationDetents, presentationDragIndicator, tint } from '@expo/ui/swift-ui/modifiers';
 import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { Colors } from '@/design/tokens';
@@ -52,6 +52,9 @@ export function PathStack<T>({ path: { path, mounted, setPath }, render, childre
     </NavigationStack>
   );
 }
+
+/** Those with a button at the foot, which half a screen would leave too little over. */
+const longSheets: ReadonlySet<Sheet['sheet']> = new Set(['checkIn', 'weightGoal', 'dietPlan']);
 
 type NavigationTabProps = {
   children: ReactNode;
@@ -109,13 +112,22 @@ export function NavigationScreens({ children, render, renderSheet, opens, opensS
             {children}
           </PathStack>
         }>
-        <Group modifiers={[presentationDetents(sheet?.sheet === 'checkIn' ? ['large'] : ['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
+        <Group modifiers={[presentationDetents(sheet && longSheets.has(sheet.sheet) ? ['large'] : ['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
           {sheet ? renderSheet(sheet, () => setIsPresented(false)) : null}
         </Group>
       </BottomSheet>
     </NavigationContext>
   );
 }
+
+/** A sheet of one page, with its title and a Close button. */
+export const SheetPage = ({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) => (
+  <NavigationStack>
+    <Group modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
+      <CloseBar onClose={onClose}>{children}</CloseBar>
+    </Group>
+  </NavigationStack>
+);
 
 /** A Close button on the first screen of a sheet. */
 export const CloseBar = ({ onClose, children }: { onClose: () => void; children: ReactNode }) => (

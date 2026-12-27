@@ -416,21 +416,23 @@ var ACTIVITY_PAL = { sedentary: 1.4, light: 1.55, moderate: 1.7, active: 1.85, v
 var MIFFLIN_SEX = { male: 5, female: -161, prefer_not_to_say: -78 };
 var MINIMUM_TOTAL_KCAL = 1e3;
 var usableBodyFat = (percentage) => percentage != null && percentage > 0 && percentage < 100;
-function estimateTDEE({ gender, weightKg, heightCm, ageYears, activity }, { equation = "mifflinStJeor", bodyFatPercentage = null } = {}) {
+function restingKcal({ gender, weightKg, heightCm, ageYears }, { equation = "mifflinStJeor", bodyFatPercentage = null } = {}) {
   const sex = gender === "male" || gender === "female" ? gender : "prefer_not_to_say";
   const weight = clamp(weightKg ?? 70, 30, 500, 70);
   const height = clamp(heightCm ?? 175, 120, 260, 175);
   const age = ageYears ?? 30;
-  let resting = 10 * weight + 6.25 * height - 5 * age + MIFFLIN_SEX[sex];
   if (equation === "harrisBenedict") {
     const male = 88.362 + 13.397 * weight + 4.799 * height - 5.677 * age;
     const female = 447.593 + 9.247 * weight + 3.098 * height - 4.33 * age;
-    resting = sex === "male" ? male : sex === "female" ? female : (male + female) / 2;
-  } else if (equation === "katchMcArdle" && usableBodyFat(bodyFatPercentage)) {
-    resting = 500 + 22 * (weight * (1 - bodyFatPercentage / 100));
+    return sex === "male" ? male : sex === "female" ? female : (male + female) / 2;
   }
+  if (equation === "katchMcArdle" && usableBodyFat(bodyFatPercentage)) return 500 + 22 * (weight * (1 - bodyFatPercentage / 100));
+  return 10 * weight + 6.25 * height - 5 * age + MIFFLIN_SEX[sex];
+}
+function estimateTDEE(profile, equation) {
+  const { activity } = profile;
   const pal = Object.hasOwn(ACTIVITY_PAL, activity ?? "") ? ACTIVITY_PAL[activity] : ACTIVITY_PAL.moderate;
-  return Math.max(MINIMUM_TOTAL_KCAL, resting * pal);
+  return Math.max(MINIMUM_TOTAL_KCAL, restingKcal(profile, equation) * pal);
 }
 function resolvedBMREquation(settings, bodyFatPercentage) {
   const equation = settings?.bmr_equation ?? "mifflinStJeor";

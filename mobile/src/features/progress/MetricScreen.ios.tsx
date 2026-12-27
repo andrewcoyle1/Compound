@@ -16,10 +16,10 @@ import { Chip, ListRow, ListRowButton, LoadingView, RowValue, Stat, type SymbolN
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { readingRemoved } from '@/features/body/logBody';
+import { openWeightGoal } from '@/features/goal/openWeightGoal';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 import type { Sheet } from '@/routes';
 import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
 import type { MethodId } from '@/science/methods';
@@ -219,7 +219,7 @@ function VolumeAdvice({ muscle, progress }: { muscle: Muscle; progress: Progress
 // MARK: - Goal
 
 function GoalScreen({ progress }: { progress: Progress }) {
-  const { push } = useNavigation();
+  const { push, present } = useNavigation();
   const state = goalProgress(progress);
   const weight = (kilograms: number) => format.weight(kilograms, progress.weightUnit);
   if (!state) {
@@ -229,7 +229,7 @@ function GoalScreen({ progress }: { progress: Progress }) {
           title={t('goalProgressNoGoal')}
           systemImage={Symbol.goal}
           description={t('goalProgressNoGoalMessage')}
-          actions={<Button label={t('goalProgressSetGoal')} onPress={notBuilt} />}
+          actions={<Button label={t('goalProgressSetGoal')} onPress={() => openWeightGoal(present)} />}
         />
       </MetricToolbar>
     );
@@ -264,7 +264,7 @@ function GoalScreen({ progress }: { progress: Progress }) {
           ) : (
             <ListRowButton title={t('metricShowAllData')} onPress={() => push({ screen: 'metricData', metric: { of: 'goalProgress' } })} />
           )}
-          <ListRowButton title={t('goalProgressChangeGoal')} systemImage={Symbol.edit} onPress={notBuilt} />
+          <ListRowButton title={t('goalProgressChangeGoal')} systemImage={Symbol.edit} onPress={() => openWeightGoal(present, goal)} />
         </Section>
       </List>
     </MetricToolbar>

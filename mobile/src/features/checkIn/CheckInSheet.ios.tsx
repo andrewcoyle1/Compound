@@ -1,5 +1,5 @@
-import { Button, List, NavigationStack, Section, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
-import { navigationBarTitleDisplayMode, navigationTitle, padding } from '@expo/ui/swift-ui/modifiers';
+import { List, Section, Text, VStack } from '@expo/ui/swift-ui';
+import { padding } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useState } from 'react';
 
@@ -17,6 +17,7 @@ import { latestOf, openingFigure, units, weighInWrites, weightSpan } from '@/fea
 import { strategy } from '@/features/settings/documents';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
+import { SheetPage } from '@/navigation';
 import { MethodInfoHeader } from '@/science/MethodInfoButton';
 
 import { type CheckInDay, type CheckInStep, type DayMark, breakEnded, breakStarted, checkInFlow, markChanges, markedDays, weekRecorded } from './checkIn';
@@ -42,24 +43,9 @@ export function CheckInSheet({ week, onClose }: SheetProps) {
   const { hasFailed, logs, latest } = checkIn;
   if (logs && latest) return <Steps week={week} onClose={onClose} read={{ ...checkIn, logs, latest }} />;
   return (
-    <Page title={t('checkInTitle')} onClose={onClose}>
+    <SheetPage title={t('checkInTitle')} onClose={onClose}>
       {hasFailed ? <LoadFailure title={t('checkInLoadFailed')} /> : <LoadingView />}
-    </Page>
-  );
-}
-
-function Page({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  return (
-    <NavigationStack>
-      <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
-        {children}
-        <Toolbar.Content>
-          <ToolbarItem placement="cancellationAction">
-            <Button role="close" onPress={onClose} />
-          </ToolbarItem>
-        </Toolbar.Content>
-      </Toolbar>
-    </NavigationStack>
+    </SheetPage>
   );
 }
 
@@ -190,7 +176,7 @@ function Steps({ week, onClose, read }: SheetProps & { read: Read }) {
 
   const [first, second] = answers[step];
   return (
-    <Page title={t(titles[step])} onClose={onClose}>
+    <SheetPage title={t(titles[step])} onClose={onClose}>
       <FootButton
         button={
           <VStack spacing={Spacing.s} modifiers={[padding({ bottom: Spacing.xs })]}>
@@ -200,6 +186,6 @@ function Steps({ week, onClose, read }: SheetProps & { read: Read }) {
         }>
         <List key={step}>{content[step]()}</List>
       </FootButton>
-    </Page>
+    </SheetPage>
   );
 }

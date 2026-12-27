@@ -16,7 +16,7 @@ import { meals } from './documents';
 import { sampleWorkout } from './workout';
 
 const scenarios = [
-  'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
+  'today', 'workout', 'rest', 'keypad', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'weeklyReview', 'history', 'workoutDetail', 'correctWorkout', 'startTime', 'workoutLength', 'training',
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
@@ -152,10 +152,16 @@ function scenarioPlate(scenario: Scenario): MealLog | undefined {
   return { ...plate, items: breakfast?.items ?? [] };
 }
 
+const goalSteps: Partial<Record<Scenario, 'target' | 'rate' | 'summary'>> = { goalTarget: 'target', goalRate: 'rate', goalSummary: 'summary' };
+
 /** The sheet a scenario opens over Today. */
 export function scenarioSheet(scenario: Scenario): Sheet | undefined {
   if (scenario === 'logWeight') return { sheet: 'logWeight' };
   if (scenario === 'checkInSheet') return { sheet: 'checkIn', week: startOfDay(checkInWeekStart(dayKeyOf(new Date()))).getTime() };
+  if (scenario === 'weightGoal') return { sheet: 'weightGoal', isEditing: true };
+  const goalStep = goalSteps[scenario];
+  if (goalStep) return { sheet: 'weightGoal', isEditing: true, opensOn: goalStep };
+  if (scenario === 'dietPlan' || scenario === 'dietPlanReview') return { sheet: 'dietPlan', opensOnPlan: scenario === 'dietPlanReview' };
   if (scenario === 'timelineActions') return { sheet: 'timelineActions', day: dayKeyOf(new Date()) };
   return scenario === 'logMeasurement' ? { sheet: 'logMeasurement', site: 'waistCircumference' } : undefined;
 }

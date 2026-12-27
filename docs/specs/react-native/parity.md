@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 26 Dec 2026, of 198 screens: 107 done, 37 partial, 51 to do, 3 dropped.
+As of 27 Dec 2026, of 198 screens: 108 done, 44 partial, 42 to do, 4 dropped.
 
 ## Repairs
 
@@ -27,6 +27,15 @@ Flutter app keeps its behavior.
 | Weekly check-in | Continue wrote every day of the week again, changed or not | Only the days whose answer changed (`markChanges`) |
 | Weekly check-in | A failed load said "Unable to Save Your Answer" | It says the check-in couldn't be loaded, with Try Again |
 | Target suggestions | Accepting one worked protein out as if there were no goal, which moves it at a BMI of 30 or more | The goal's weight still counts, as when the plan was made (`acceptedPlan`) |
+| Weight goal | Editing a goal past the weight it began at, such as from losing to gaining, turned the calorie target the wrong way: the direction is read from the goal's two weights | A new goal begins at today's weight instead (`goalSet`) |
+| Weight goal | The rate screen worked its calories out from the formula, though the plan then used what the logs say | Both use the same expenditure (`planExpenditure`) |
+| Weight goal | The wheel offered today's own weight, on which Continue did nothing, and no target above 200 kg | It offers only weights on the goal's side of today's, up to 300 kg (`targetsOffered`) |
+| Weight goal | Editing a goal set in pounds could open one pound under it | It opens on the nearest (`nearestTarget`) |
+| Weight goal | Going back a question and on again lost the target and rate | They are kept |
+| Weight goal | A month was four weeks, one week read "1 week (1 month)", and the summary cut 0.45 kg a week to one decimal | A month is a month, months show from nine weeks, and rates have two decimals |
+| Diet plan | Changing one answer in Settings built the plan on the formula again, throwing away what the app had learned about the user's expenditure | It keeps the learned figure (`planExpenditure`) |
+| Diet plan | It asked which calorie floor to use, with one to choose from | It doesn't ask |
+| Diet plan | The week was listed as Day 1 to Day 7 | By weekday |
 | Weekly review | "Your weekly review is ready" opened the week under way, except on its first day | It opens the week that is ready |
 | Weekly review | Midweek it said "2 more sessions would have hit your goal" | Until the week is over it says "2 more sessions to hit your goal" (`takeaway`) |
 | Weekly review | A meal logged for a day counted toward the day it was saved, if that was in another week | It counts toward the day it was logged for |
@@ -175,7 +184,7 @@ Flutter app keeps its behavior.
 | Analytics | InsightsAndAnalytics | done | `features/progress/ProgressSectionScreen.ios.tsx` |
 | Analytics | EnergyBalance | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | ExpenditureDetail | done | `features/progress/MetricScreen.ios.tsx` |
-| Analytics | GoalProgress | partial | `features/progress/MetricScreen.ios.tsx`. Not yet: setting or changing the goal |
+| Analytics | GoalProgress | done | `features/progress/MetricScreen.ios.tsx`. Set Goal and Change Goal open `features/goal/WeightGoalSheet.ios.tsx` |
 | Analytics | MuscleGroupDetail | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | Steps | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | WeightTrend | done | `features/progress/MetricScreen.ios.tsx` |
@@ -317,16 +326,16 @@ Flutter app keeps its behavior.
 | Onboarding | Activity | todo |  |
 | Onboarding | Expenditure | todo |  |
 | Onboarding | HealthDisclaimer | todo |  |
-| Onboarding | OverarchingObjective | todo |  |
-| Onboarding | TargetWeight | todo |  |
-| Onboarding | WeightRate | todo |  |
-| Onboarding | GoalSummary | todo |  |
+| Onboarding | OverarchingObjective | partial | `features/goal/WeightGoalSheet.ios.tsx`. Not yet: as a step of onboarding |
+| Onboarding | TargetWeight | partial | `features/goal/WeightGoalSheet.ios.tsx`. Not yet: as a step of onboarding |
+| Onboarding | WeightRate | partial | `features/goal/WeightGoalSheet.ios.tsx`. Not yet: as a step of onboarding |
+| Onboarding | GoalSummary | partial | `features/goal/WeightGoalSheet.ios.tsx`. Not yet: as a step of onboarding |
 | Onboarding | CustomisingDietProgram | todo |  |
-| Onboarding | PreferredDiet | todo |  |
-| Onboarding | CalorieFloor | todo |  |
-| Onboarding | CalorieDistribution | todo |  |
-| Onboarding | ProteinIntake | todo |  |
-| Onboarding | DietPlan | todo |  |
+| Onboarding | PreferredDiet | partial | `features/nutrition/DietPlanSheet.ios.tsx`. Not yet: as a step of onboarding |
+| Onboarding | CalorieFloor | dropped | It asked a question with one answer. The floor is on the plan, with its method |
+| Onboarding | CalorieDistribution | partial | `features/nutrition/DietPlanSheet.ios.tsx`. Not yet: as a step of onboarding |
+| Onboarding | ProteinIntake | partial | `features/nutrition/DietPlanSheet.ios.tsx`. Not yet: as a step of onboarding |
+| Onboarding | DietPlan | partial | `features/nutrition/DietPlanSheet.ios.tsx`. Not yet: as a step of onboarding |
 | Onboarding | OnboardingCompleted | dropped | As in Flutter |
 | Paywalls | Paywall | todo |  |
 | Social | Social | todo |  |

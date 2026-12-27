@@ -1,4 +1,4 @@
-import { Circle, ContentUnavailableView, HStack, ProgressView, ScrollView, Spacer, Text, VStack, ZStack, useNativeState } from '@expo/ui/swift-ui';
+import { Button, Circle, ContentUnavailableView, HStack, ProgressView, ScrollView, Spacer, Text, VStack, ZStack, useNativeState } from '@expo/ui/swift-ui';
 import {
   accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, containerRelativeFrame, foregroundStyle, frame, id,
   lineLimit, listRowInsets, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, scrollIndicators, scrollPosition,
@@ -19,6 +19,7 @@ import { type Macro, macroOf } from '@/features/nutrition/mealDay';
 import { macroName } from '@/features/nutrition/text';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
+import { useNavigation } from '@/navigation';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 import type { MethodId } from '@/science/methods';
 
@@ -71,12 +72,18 @@ function PageTitle({ children, method }: { children: string; method?: MethodId }
 // MARK: - Pages
 
 function TargetsPage({ progress }: PageProps) {
+  const { present } = useNavigation();
   const [day, setDay] = useState<number>();
   if (!progress.dietPlan) {
     return (
       <>
         <PageTitle method="macro-split">{t('targetChartTitle')}</PageTitle>
-        <ContentUnavailableView title={t('targetChartNoPlan')} systemImage={Symbol.goal} description={t('targetChartNoPlanMessage')} />
+        <ContentUnavailableView
+          title={t('targetChartNoPlan')}
+          systemImage={Symbol.goal}
+          description={t('targetChartNoPlanMessage')}
+          actions={<Button label={t('targetChartCreatePlan')} onPress={() => present({ sheet: 'dietPlan' })} />}
+        />
       </>
     );
   }

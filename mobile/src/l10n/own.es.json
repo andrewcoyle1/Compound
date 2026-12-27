@@ -52,5 +52,6 @@
   "gymNothingSelectedMessage": "Activa el equipo que tiene este gimnasio.",
   "checkInTrendDownBy": "baja {amount}",
   "checkInTrendUpBy": "sube {amount}",
+  "planLoadFailed": "No se pudieron cargar tu objetivo y tus registros.",
   "checkInLoadFailed": "No se pudo cargar tu revisión."
 }

@@ -41,4 +41,11 @@ export type Route =
   | { screen: 'workoutDetail'; sessionId: string; editing?: 'workout' | 'start' | 'duration' };
 
 /** A sheet any screen can open over its tab. `week` is when the week checked in on began. */
-export type Sheet = { sheet: 'logWeight' } | { sheet: 'logMeasurement'; site: Site } | { sheet: 'timelineActions'; day: string } | { sheet: 'checkIn'; week: number };
+export type Sheet =
+  | { sheet: 'logWeight' }
+  | { sheet: 'logMeasurement'; site: Site }
+  | { sheet: 'timelineActions'; day: string }
+  | { sheet: 'checkIn'; week: number }
+  /** `isEditing` changes the running goal; without it a new one starts. */
+  | { sheet: 'weightGoal'; isEditing?: boolean; opensOn?: 'target' | 'rate' | 'summary' }
+  | { sheet: 'dietPlan'; opensOnPlan?: boolean };

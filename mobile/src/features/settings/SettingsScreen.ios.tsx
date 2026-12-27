@@ -10,6 +10,7 @@ import { ListRow, ListRowButton, RowValue, type SymbolName } from '@/design/comp
 import { Symbol } from '@/design/symbols';
 import { Ink, Type } from '@/design/tokens';
 import { useSession } from '@/features/auth/SessionProvider';
+import { openWeightGoal } from '@/features/goal/openWeightGoal';
 import { objectiveName } from '@/features/progress/goal';
 import { placeholder } from '@/format';
 import { type MessageKey, t } from '@/l10n';
@@ -68,7 +69,7 @@ export function SettingsScreen({ page }: { page?: SettingsPageId }) {
 
 const page = (id: SettingsPageId): Route => ({ screen: 'settings', page: id });
 
-/** A row, and the screen it opens; one without a page isn't ported yet. */
+/** A row, and the screen it opens; one with neither that nor an action in `Settings` isn't ported yet. */
 type Row = { title: MessageKey; symbol: SymbolName; opens?: Route };
 
 const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
@@ -104,10 +105,14 @@ const sections: readonly { header: MessageKey; rows: readonly Row[] }[] = [
 ];
 
 function Settings() {
-  const { push } = useNavigation();
+  const { push, present } = useNavigation();
   const { uid, profile } = useUserData();
   const goal = valueOf(useLive(sources.goal(uid, profile.submittedCurrentGoalId)));
   const open = (route?: Route) => (route ? push(route) : notBuilt());
+  const actions: Partial<Record<MessageKey, () => void>> = {
+    weightGoalTitle: () => openWeightGoal(present, goal),
+    settingsNutritionPlan: () => present({ sheet: 'dietPlan' }),
+  };
   return (
     <SettingsPage title={t('settingsTitle')}>
       {sections.map(({ header, rows }) => (
@@ -118,7 +123,7 @@ function Settings() {
               title={t(title)}
               systemImage={symbol}
               detail={title === 'weightGoalTitle' ? t(goal ? objectiveName[goal.objective] : 'profileNotSet') : undefined}
-              onPress={() => open(opens)}
+              onPress={actions[title] ?? (() => open(opens))}
             />
           ))}
         </Section>

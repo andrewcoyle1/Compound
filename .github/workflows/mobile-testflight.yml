@@ -1,0 +1,188 @@
+name: React Native TestFlight
+
+# Each merge into `development` that changes the React Native app builds it, signs it and uploads it to
+# TestFlight as the development app: `com.andrewcoyle.compound.dev`, on the `compound-development` Firebase
+# project. It touches nothing in production. The release is release.yml, which this shares nothing with but the
+# script that tidies up certificates.
+#
+# The `testflight` environment holds the secrets and accepts `development` only. It asks for no approval, so a
+# merge reaches the phone by itself. scripts/mobile-testflight-setup.sh makes it and fills it in:
+#   MOBILE_GOOGLE_SERVICE_INFO_DEV  base64 of mobile/firebase/GoogleService-Info.plist
+#   MOBILE_ENV_DEV                  base64 of mobile/.env.local
+#   ASC_API_KEY_P8, ASC_API_KEY_ID, ASC_API_ISSUER_ID   the App Store Connect API key, as in release.yml
+# Until they are set, a merge skips the upload.
+#
+# A pull request that changes this file builds the same archive unsigned, without secrets or an upload.
+on:
+  push:
+    branches: [development]
+    paths:
+      - "mobile/**"
+      - "maths/**"
+      - ".github/workflows/mobile-testflight.yml"
+  pull_request:
+    paths:
+      - ".github/workflows/mobile-testflight.yml"
+  # GitHub offers this only once the file is on `main`, the default branch. Until then, re-run an earlier run.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never cancel an upload half-way. Of the merges that wait meanwhile, only the newest is built.
+concurrency:
+  group: mobile-testflight-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  # Macs are scarce, so whether there is anything to build with is asked on Linux.
+  ready:
+    name: Check the secrets are set
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: testflight
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          READY: ${{ secrets.MOBILE_GOOGLE_SERVICE_INFO_DEV != '' && secrets.MOBILE_ENV_DEV != '' && secrets.ASC_API_KEY_P8 != '' && secrets.ASC_API_KEY_ID != '' && secrets.ASC_API_ISSUER_ID != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then
+            echo "::warning::Nothing was uploaded: the testflight environment lacks secrets. Run scripts/mobile-testflight-setup.sh."
+          fi
+
+  testflight:
+    name: ${{ github.event_name == 'pull_request' && 'Archive for iPhone, unsigned' || 'Archive and upload to TestFlight' }}
+    needs: ready
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.ready.outputs.ready == 'true') }}
+    runs-on: xcode-27
+    timeout-minutes: 75
+    # An empty name is no environment.
+    environment: ${{ github.event_name != 'pull_request' && 'testflight' || '' }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+
+      - name: Write config and the API key from secrets
+        if: github.event_name != 'pull_request'
+        env:
+          GOOGLE_SERVICE_INFO: ${{ secrets.MOBILE_GOOGLE_SERVICE_INFO_DEV }}
+          ENV_LOCAL: ${{ secrets.MOBILE_ENV_DEV }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GOOGLE_SERVICE_INFO" | base64 --decode > firebase/GoogleService-Info.plist
+          project="$(plutil -extract PROJECT_ID raw firebase/GoogleService-Info.plist)"
+          if [ "$project" != compound-development ]; then
+            echo "::error::MOBILE_GOOGLE_SERVICE_INFO_DEV is not for compound-development."
+            exit 1
+          fi
+          printf '%s' "$ENV_LOCAL" | base64 --decode > .env.local
+          # The log is public, and GitHub hides only a secret's own text, not what it decodes to.
+          while IFS='=' read -r _ value; do
+            if [ -n "$value" ]; then echo "::add-mask::$value"; fi
+          done < <(grep -E '^[A-Z_]+=' .env.local)
+          printf '%s\n' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+
+      - name: Generate the Xcode project
+        run: |
+          npx expo prebuild --platform ios --no-install
+          cd ios && pod install
+
+      # Signing is automatic, through the API key, as in release.yml.
+      - name: Archive
+        env:
+          SIGNED: ${{ github.event_name != 'pull_request' }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [ "$SIGNED" = true ]; then
+            # `expo run:ios` would load these for the build; xcodebuild doesn't.
+            set -a
+            # shellcheck source=/dev/null
+            . ./.env.local
+            set +a
+            signing=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8"
+              -authenticationKeyID "$ASC_API_KEY_ID" -authenticationKeyIssuerID "$ASC_API_ISSUER_ID")
+          else
+            signing=(CODE_SIGNING_ALLOWED=NO)
+          fi
+          xcodebuild archive \
+            -workspace ios/Compound.xcworkspace \
+            -scheme Compound \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Compound.xcarchive" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            "${signing[@]}" \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { grep -E 'error:|ARCHIVE FAILED' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -50; tail -30 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+
+      # App Store Connect gives the next free build number. Internal testing only, so a development build can
+      # never be sent to outside testers or to App Review.
+      - name: Upload to TestFlight
+        if: github.event_name != 'pull_request'
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>method</key><string>app-store-connect</string>
+              <key>destination</key><string>upload</string>
+              <key>teamID</key><string>VRNWC32C76</string>
+              <key>signingStyle</key><string>automatic</string>
+              <key>manageAppVersionAndBuildNumber</key><true/>
+              <key>testFlightInternalTestingOnly</key><true/>
+              <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Compound.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$ASC_API_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_API_ISSUER_ID"
+
+      # Only this machine's own, as a release may be signing with another at the same time.
+      - name: Revoke this machine's development certificate
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        working-directory: .
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          if [ -f "$RUNNER_TEMP/AuthKey.p8" ]; then
+            ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" node scripts/revoke-ci-dev-certificates.mjs --this-machine
+          fi
+
+      - name: Remove the API key and config
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8" .env.local firebase/GoogleService-Info.plist

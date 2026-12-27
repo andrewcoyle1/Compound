@@ -8,7 +8,25 @@ config it runs on a made-up account, and what you log there is not saved to a se
 It has the Flutter app's development id, `com.andrewcoyle.compound.dev`, so it installs **over** the Flutter
 development app and takes over what that kept on the phone. The App Store app has another id and is not touched.
 
-## Run it on your iPhone
+## Get it through TestFlight
+
+Each merge into `development` that changes `mobile/` or `maths/` is uploaded to TestFlight
+(`.github/workflows/mobile-testflight.yml`), for internal testers only. Set it up once:
+
+1. In App Store Connect, add an app (iOS) with the bundle id `com.andrewcoyle.compound.dev`. Its name must be free
+   on the App Store, though it is never published.
+2. In that app's TestFlight tab, make an internal group with automatic distribution and add yourself.
+3. On the Mac that builds the Flutter app, run this with an App Store Connect API key that has the Admin role. The
+   release's key works, if you still have its file: Apple lets you download it only once.
+
+   ```bash
+   scripts/mobile-testflight-setup.sh ~/Downloads/AuthKey_XXXXXXXXXX.p8 <Key ID> <Issuer ID>
+   ```
+
+Until then a merge uploads nothing. GitHub sometimes has no Mac free and cancels the build: re-run it from the
+Actions tab.
+
+## Build it from your Mac
 
 You need a Mac with Xcode 27.1 or later and Node 22. Expo SDK 58 does not compile with Xcode 27.0.
 

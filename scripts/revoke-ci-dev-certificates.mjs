@@ -9,12 +9,24 @@
 // concurrency group), so every "Created via API" development certificate is a leftover: this
 // revokes them all. Certificates made in Xcode carry their owner's name and are never touched.
 //
-//   ASC_API_KEY_PATH=… ASC_API_KEY_ID=… ASC_API_ISSUER_ID=… node scripts/revoke-ci-dev-certificates.mjs
+// With --this-machine it revokes only those in this runner's keychain, for a workflow that a release may
+// overlap (mobile-testflight.yml).
+//
+//   ASC_API_KEY_PATH=… ASC_API_KEY_ID=… ASC_API_ISSUER_ID=… node scripts/revoke-ci-dev-certificates.mjs [--this-machine]
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { createSign } from 'node:crypto';
+import { X509Certificate, createSign } from 'node:crypto';
 
 const { ASC_API_KEY_PATH, ASC_API_KEY_ID, ASC_API_ISSUER_ID } = process.env;
 if (!ASC_API_KEY_PATH || !ASC_API_KEY_ID || !ASC_API_ISSUER_ID) throw new Error('ASC_API_KEY_PATH, ASC_API_KEY_ID and ASC_API_ISSUER_ID are required');
+
+const serial = (value) => value.toUpperCase().replace(/^0+/, '');
+const onlyThisMachine = process.argv.includes('--this-machine');
+const here = new Set();
+if (onlyThisMachine) {
+  const pems = execFileSync('security', ['find-certificate', '-a', '-p'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  for (const pem of pems.match(/-----BEGIN CERTIFICATE-----[^-]+-----END CERTIFICATE-----/g) ?? []) here.add(serial(new X509Certificate(pem).serialNumber));
+}
 
 const b64u = (value) => Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
 const now = Math.floor(Date.now() / 1000);
@@ -24,10 +36,10 @@ const signature = createSign('SHA256').update(`${head}.${body}`).sign({ key: rea
 const headers = { Authorization: `Bearer ${head}.${body}.${signature}` };
 const api = 'https://api.appstoreconnect.apple.com/v1/certificates';
 
-const listing = await fetch(`${api}?limit=200&filter[certificateType]=DEVELOPMENT&fields[certificates]=certificateType,displayName,expirationDate`, { headers });
+const listing = await fetch(`${api}?limit=200&filter[certificateType]=DEVELOPMENT&fields[certificates]=certificateType,displayName,expirationDate,serialNumber`, { headers });
 if (!listing.ok) throw new Error(`listing certificates: HTTP ${listing.status}`);
 const leftovers = (await listing.json()).data.filter(
-  (c) => c.attributes.certificateType === 'DEVELOPMENT' && c.attributes.displayName === 'Created via API',
+  (c) => c.attributes.certificateType === 'DEVELOPMENT' && c.attributes.displayName === 'Created via API' && (!onlyThisMachine || here.has(serial(c.attributes.serialNumber))),
 );
 console.log(`Revoking ${leftovers.length} development certificate(s) created via API.`);
 for (const certificate of leftovers) {

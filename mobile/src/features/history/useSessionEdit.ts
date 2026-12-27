@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { useStrava } from '@/features/strava/useStrava';
@@ -57,6 +58,7 @@ export function useSessionEdit(session: WorkoutSession) {
         if (sessions?.some(({ id, stravaActivityId }) => id === saved.id && stravaActivityId !== undefined)) void strava.enqueue([saved.id]);
       }
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('WorkoutSessionDetailView_SaveChanges_Success');
       return true;
     } catch (error) {
       reportError('Could not save changes to a workout', error);

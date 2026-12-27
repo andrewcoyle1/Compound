@@ -1,6 +1,7 @@
 import { Alert } from 'react-native';
 
 import { useLive, useUserData } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
 
@@ -25,6 +26,7 @@ export function useSettings<T extends object>(document: SettingsDocument<T>) {
     hasFailed: live.status === 'failed',
     settings: live.status === 'ready' ? (current ?? ({ ...document.defaults, authorId: uid } as T)) : undefined,
     change: (change: Partial<T>) => {
+      track('Settings_Changed', { settings: String(document.defaults['id' as never]), field: Object.keys(change).join() });
       store.merge(document.path(uid), settingsWrite(document, uid, current, change)).catch(saveFailed);
     },
   };

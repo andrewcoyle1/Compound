@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Alert, Linking } from 'react-native';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { ListRow, ListRowButton, RowValue, type SymbolName } from '@/design/components';
@@ -189,6 +190,7 @@ function Security() {
       : placeholder;
 
   const signOut = () => {
+    track('Settings_SignOut_Start');
     setIsSigningOut(true);
     auth.signOut().catch((error: unknown) => {
       reportError('Could not sign out', error);

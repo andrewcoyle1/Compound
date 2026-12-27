@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { type Plan, PurchaseRefused, planIds } from '@/data/purchases';
 import { reportError } from '@/data/store';
 import { useSession } from '@/features/auth/SessionProvider';
@@ -14,6 +15,8 @@ const tell = (title: string, message: string, isError = true) => {
   if (isError) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
   Alert.alert(title, message);
 };
+
+const endings = { cancelled: 'PaywallView_Purchase_Cancelled', pending: 'PaywallView_Purchase_Pending', owned: 'PaywallView_Purchase_AlreadyOwned' } as const;
 
 /** The plans on sale, buying the chosen one, and restoring (`paywall_cubit.dart`). `onSubscribed` once a subscription is active. */
 export function usePlans(onSubscribed: () => void) {
@@ -36,13 +39,18 @@ export function usePlans(onSubscribed: () => void) {
   const onSale = Array.isArray(plans) ? plans : [];
   const selected = onSale.find(({ id }) => id === selectedId) ?? onSale[0];
 
+  const about = (plan: Plan) => ({ product_id: plan.id, product_title: plan.title, product_price_string: plan.price, product_product_duration: plan.period });
   const done = () => {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     onSubscribed();
   };
   const restore = async () => {
     try {
-      if (await purchases.restore()) return done();
+      if (await purchases.restore()) {
+        track('PaywallView_Restore_Success');
+        return done();
+      }
+      track('PaywallView_Restore_Empty');
       // The commonest end of a restore, and no error: another store account, or one that lapsed.
       tell(t('paywallNothingToRestore'), t('paywallNothingToRestoreApple'), false);
     } catch (error) {
@@ -52,10 +60,14 @@ export function usePlans(onSubscribed: () => void) {
   };
   const subscribe = async () => {
     if (!selected) return;
+    track('PaywallView_Purchase_Start', about(selected));
     try {
-      if (await purchases.buy(selected)) done();
+      if (!(await purchases.buy(selected))) return;
+      track('PaywallView_Purchase_Success', about(selected));
+      done();
     } catch (error) {
       const failure = error instanceof PurchaseRefused ? error.failure : 'failed';
+      if (failure !== 'failed') track(endings[failure], about(selected));
       if (failure === 'cancelled') return;
       if (failure === 'pending') return setIsPending(true);
       if (failure === 'owned') return restore();

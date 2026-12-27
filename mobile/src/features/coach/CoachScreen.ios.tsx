@@ -10,6 +10,7 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import type { CoachContext } from '@/data/coach';
 import { dayKeyOf, startOfDay } from '@/day';
 import { CallToActionButton, IconLine, LoadingView } from '@/design/components';
@@ -101,6 +102,7 @@ function Consent({ onGiven }: { onGiven: () => void }) {
   };
   return (
     <FootButton
+      isBar
       button={
         <VStack spacing={Spacing.s} modifiers={[padding({ bottom: Spacing.xs })]}>
           <CallToActionButton label={t('coachConsentAllow')} isDisabled={isGiving} onPress={() => void allow()} />
@@ -157,6 +159,13 @@ function Conversation({ chat, about }: { chat: Chat; about: CoachContext }) {
     return true;
   };
 
+  /** Only which it was, never the answer. */
+  const rate = (isHelpful: boolean) => {
+    void Haptics.selectionAsync();
+    track('CoachView_Feedback', { context: about.kind, rating: isHelpful ? 'up' : 'down' });
+    Alert.alert(t('coachFeedbackThanks'));
+  };
+
   const failures = Object.keys(unanswered).filter((id) => unanswered[id] !== 'stopped').length + failedRetakes;
   const seenFailures = useRef(failures);
   useEffect(() => {
@@ -204,7 +213,11 @@ function Conversation({ chat, about }: { chat: Chat; about: CoachContext }) {
             <VStack key={message.id} alignment="leading" spacing={Spacing.s} modifiers={[id(message.id)]}>
               <Message message={message} isPast={isReadOnly} onAsk={isReadOnly ? undefined : ask} />
               {index === messages.length - 1 && askAgain ? (
-                <Button label={t('coachRegenerate')} systemImage={Symbol.regenerate} onPress={askAgain} modifiers={[buttonStyle('borderless'), Type.rowDetail]} />
+                <HStack spacing={Spacing.l} modifiers={[Type.rowDetail]}>
+                  <Button label={t('coachRegenerate')} systemImage={Symbol.regenerate} onPress={askAgain} modifiers={[buttonStyle('borderless')]} />
+                  <Button label={t('coachHelpful')} systemImage={Symbol.helpful} onPress={() => rate(true)} modifiers={[buttonStyle('borderless'), labelStyle('iconOnly')]} />
+                  <Button label={t('coachNotHelpful')} systemImage={Symbol.notHelpful} onPress={() => rate(false)} modifiers={[buttonStyle('borderless'), labelStyle('iconOnly')]} />
+                </HStack>
               ) : null}
               <Unanswered chat={chat} question={message} />
             </VStack>

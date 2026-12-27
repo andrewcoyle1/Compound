@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { useRef } from 'react';
 import { Alert, Share } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
 
@@ -20,6 +21,7 @@ export function useShareCard(failure: string) {
   return async (card: ShareCard) => {
     if (isBusy.current) return;
     isBusy.current = true;
+    track('ShareImage_Press', { story: card.isStory });
     try {
       await shareCard(card);
     } catch (error) {

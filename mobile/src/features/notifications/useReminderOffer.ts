@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { deviceStore } from '@/data/deviceStore';
 import { useLive, useUserData } from '@/data/LiveProvider';
 import { paths, sources } from '@/data/sources';
@@ -24,7 +25,9 @@ export function useReminderOffer(offer: Offer, { isHere, weeks = 0 }: { isHere: 
   useEffect(() => {
     if (!isDue || deviceStore.get(shownKey[offer])) return;
     deviceStore.set(shownKey[offer], 'true');
+    track('ReminderOffer_Shown', { reminder: offer });
     const answer = (isAccepted: boolean) => async () => {
+      track('ReminderOffer_Answered', { reminder: offer, accepted: isAccepted });
       try {
         if (isAccepted) await notifier.ask();
         await store.merge(paths.privateSettings(uid), { [privateUserSettings.keys[offerSwitch(offer)]]: isAccepted });

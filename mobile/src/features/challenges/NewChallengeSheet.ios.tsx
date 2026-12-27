@@ -30,7 +30,7 @@ export function NewChallengeSheet({ onClose }: { onClose: () => void }) {
   const isChanged = form.title.trim() !== '' || form.memberIds.some((id) => !opened.memberIds.includes(id));
 
   const create = async () => {
-    if (!(await save([creating(form, { uid, id: newId(), now: new Date() })], t('createChallengeFailed')))) return;
+    if (!(await save([creating(form, { uid, id: newId(), now: new Date() })], t('createChallengeFailed'), 'CreateChallengeView_Create'))) return;
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     onClose();
   };

@@ -87,7 +87,7 @@ function Actions({ session, author, history, isMine }: Omit<FeedCardProps, 'titl
   const isLiked = session.likedByUserIds.includes(uid);
   const like = () => {
     if (!isLiked) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    void save(likeSession(profile, session, !isLiked, new Date()), t('likeFailed'));
+    void save(likeSession(profile, session, !isLiked, new Date()), t('likeFailed'), isLiked ? 'WorkoutSessionRow_Unlike' : 'WorkoutSessionRow_Like');
   };
   const button = (label: string) => [buttonStyle('plain'), accessibilityLabel(label)];
   const more: ReactNode = <Action systemImage={Symbol.more} />;

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { useUserData } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
 
@@ -52,6 +53,7 @@ export function useUsername(onSaved: () => void) {
     try {
       if (await within(serverPatience, claimUsername(store, uid, username))) {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        track('EditUsernameView_Save_Success');
         onSaved();
       } else {
         setAnswer({ of: username, status: 'taken' });

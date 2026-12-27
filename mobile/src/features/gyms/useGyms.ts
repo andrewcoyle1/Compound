@@ -3,6 +3,7 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { Alert, AppState } from 'react-native';
 
 import { confirmed } from '@/confirm';
+import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
 import type { LiveData } from '@/data/live';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
@@ -72,10 +73,11 @@ export function useGymActions() {
   const favoriteKey = user.keys.submittedFavouriteGymProfileId;
   const favoriteId = profile.submittedFavouriteGymProfileId;
 
-  const apply = async (failure: string, changes: Parameters<typeof applyChanges>[1]): Promise<boolean> => {
+  const apply = async (event: string, failure: string, changes: Parameters<typeof applyChanges>[1]): Promise<boolean> => {
     try {
       await applyChanges(store, changes);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track(`GymProfilesView_${event}_Success`);
       return true;
     } catch (error) {
       reportError('Could not change a gym', error);
@@ -92,10 +94,10 @@ export function useGymActions() {
       edits.begin(gym);
       return gym.id;
     },
-    favorite: ({ id }: GymProfile) => apply(t('gymUnableToFavourite'), [{ path: `users/${uid}`, stored: { [favoriteKey]: id } }]),
+    favorite: ({ id }: GymProfile) => apply('FavouriteGymProfile', t('gymUnableToFavourite'), [{ path: `users/${uid}`, stored: { [favoriteKey]: id } }]),
     /** Saves a gym as it is being edited, touched or not, and makes it the usual one. */
     async keepAsUsual(gym: GymProfile) {
-      const isSaved = await apply(t('gymUnableToSave'), [
+      const isSaved = await apply('Save', t('gymUnableToSave'), [
         { path: `${paths.gyms(uid)}/${gym.id}`, stored: gymProfile.encode(gymToSave(gym, { now: new Date(), untitled: t('onboardingUntitledGym') })) },
         { path: `users/${uid}`, stored: { [favoriteKey]: gym.id } },
       ]);
@@ -105,7 +107,7 @@ export function useGymActions() {
     async remove({ id, name }: GymProfile) {
       if (!(await confirmed(t('gymDeleteProfileTitle'), t('gymDeleteProfileMessage', { name }), t('gymDelete')))) return;
       edits.drop(id);
-      await apply(t('gymUnableToDelete'), [
+      await apply('DeleteProfile', t('gymUnableToDelete'), [
         { path: `${paths.gyms(uid)}/${id}` },
         ...(id === favoriteId ? [{ path: `users/${uid}`, stored: { [favoriteKey]: removed } }] : []),
       ]);

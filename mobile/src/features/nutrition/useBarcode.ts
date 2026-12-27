@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { track } from '@/data/analytics';
 import { isOffline } from '@/data/connection';
 import { reportError } from '@/data/store';
 import { useSession } from '@/features/auth/SessionProvider';
@@ -28,6 +29,7 @@ export function useBarcode(library: readonly Food[], onFound: (food: Food) => vo
     setLookup({ status: 'lookingUp', code });
     try {
       const food = productFood(await callables.product(code), code, new Date());
+      track('BarcodeScannerView_LookupBarcode_Success', { found: food !== undefined });
       settle(food ? { status: 'found', code, food } : { status: 'missing', code });
     } catch (error) {
       reportError('Could not look up a barcode', error);

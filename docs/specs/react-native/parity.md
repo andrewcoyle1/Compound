@@ -58,6 +58,8 @@ Flutter app keeps its behavior.
 | Nutrition | With the week strip hidden, the calendar button did nothing | It opens the month |
 | Nutrition | An hour's totals were cut down to whole numbers | They are rounded, so the hours add up to the day |
 | Workout | A running stopwatch was lost when its set was scrolled away, the workout minimized or the app closed, and logging the set didn't stop it | It runs on with the workout, and logging the set writes the time held |
+| Everywhere | A failure reached the crash reports as its event's name | The error itself does, with what was being done |
+| Account | Signing out kept the analytics visitor, so two people on one phone became one | Signing out starts a new one |
 | Nutrition | "units" and "serving" were always in English | They are translated |
 | Recipe | Its preparation times and steps were not shown | They are |
 | Food | Every nutrient was listed, recorded or not | Only those recorded, and always the macros. The brand is shown |
@@ -413,7 +415,7 @@ Flutter app keeps its behavior.
 | Sharing | SharedItem | done | `features/sharing/SharedItemScreen.ios.tsx`, on the rules in `sharing.ts` |
 | Challenges | ChallengeDetail | done | `features/challenges/ChallengeScreen.ios.tsx` |
 | Challenges | CreateChallenge | done | `features/challenges/NewChallengeSheet.ios.tsx` |
-| Coach | Coach | partial | `features/coach/CoachScreen.ios.tsx`, `CoachBlocks.ios.tsx` and `CoachChatsScreen.ios.tsx`, on the rules in `conversation.ts` and `blocks.ts`. Not yet: Helpful / Not Helpful, which wait for analytics. Not tried against a real project |
+| Coach | Coach | partial | `features/coach/CoachScreen.ios.tsx`, `CoachBlocks.ios.tsx` and `CoachChatsScreen.ios.tsx`, on the rules in `conversation.ts` and `blocks.ts`. Not tried against a real project |
 | Notifications | Notifications | done | `features/notifications/NotificationsScreen.ios.tsx`, on the rules in `inbox.ts`, with `ActivityBanner.ios.tsx` over the tabs |
 | Notifications | NotificationSettings | done | `features/notifications/NotificationsPage.ios.tsx` |
 | DevSettings | DevSettings | todo |  |
@@ -427,11 +429,11 @@ Flutter app keeps its behavior.
 | Offline data and sync | partial | `data/`: live reads and `writeLocally`; not tried against a real project |
 | Device-local preferences | partial | `data/deviceStore.ts`, on `expo-sqlite` |
 | Per-exercise unit preferences | todo |  |
-| Analytics events (Mixpanel, Firebase, Crashlytics) | todo |  |
+| Analytics events (Mixpanel, Firebase, Crashlytics) | partial | `data/analytics.ts` and `data/deviceAnalytics.ts`: every screen, what is done to a workout and each save, under the older names (`screenNames.ts`, `workout/trackerEvents.ts`). Not carried over: button presses that only open a screen, and `_Start` events. Not tried against a real project |
 | Push notifications and deep links | partial | `data/deviceNotifier.ts`, on `expo-notifications`; `data/firebasePushAddress.ts`, on `@react-native-firebase/messaging`; `features/notifications/links.ts`. The scheme is `compound-rn` until the switch. No push has been received on a device |
 | Local reminders | done | `features/notifications/reminders.ts`, set by `NotificationKeeper.ts` and `WorkoutKeeper.ts` |
 | Purchases and paywall (RevenueCat) | partial | `data/purchases.ts`, on `react-native-purchases` 11: version 12 installs only through Swift Package Manager, which needs every other library off CocoaPods. Not tried against a real store |
-| A/B tests (Remote Config) | todo |  |
+| A/B tests (Remote Config) | todo | Only production is assigned by Remote Config, so this comes with production's config at the switch |
 | App rating prompt | done | `features/review/`, on `expo-store-review` |
 | HealthKit (iOS) and Health Connect (Android): steps, weight, workouts, meal import | partial | Apple Health: `data/appleHealth.ios.ts`, on `@kingstinct/react-native-healthkit`; the import rules are in `features/health/imports.ts`. Not tried on an iPhone. Health Connect comes with Android |
 | Live Activity and Dynamic Island (iOS); ongoing notification (Android) | partial | `targets/widgets` is the SwiftUI app's extension, `features/workout/liveActivity.ts` what it shows and `useLiveActivity.ts` what its buttons do. Not tried on a device. Android's notification comes with Android |

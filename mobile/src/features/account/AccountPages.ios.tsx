@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
+import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
 import { reportError } from '@/data/store';
 import { ListRow, ListRowButton } from '@/design/components';
@@ -36,6 +37,7 @@ export function SaveAccountPage() {
       // The account is saved all the same: only the profile is behind.
       if (change) await applyChanges(store, [change]).catch((error: unknown) => reportError('Could not note the sign-in', error));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('Auth_SaveAccount_Success', { method });
       pop();
     } catch (error) {
       reportError(`Could not save the account with ${method}`, error);
@@ -82,7 +84,9 @@ export function DeleteAccountPage() {
     if (isAnonymous && !(await confirmed(`${t('settingsDeleteAccount')}?`, t('deleteAccountWhatIsDeletedFooter'), t('settingsDeleteAccount')))) return;
     setIsDeleting(true);
     try {
-      if (await deleteAccount()) Alert.alert(t('deleteAccountDeleted'), t('deleteAccountDeletedMessage'));
+      if (!(await deleteAccount())) return track('Settings_DeleteAccount_Cancelled');
+      track('Settings_DeleteAccount_Success');
+      Alert.alert(t('deleteAccountDeleted'), t('deleteAccountDeletedMessage'));
     } catch (error) {
       reportError('Could not delete the account', error);
       Alert.alert(t('deleteAccountFailedTitle'), t('deleteAccountFailedMessage'));

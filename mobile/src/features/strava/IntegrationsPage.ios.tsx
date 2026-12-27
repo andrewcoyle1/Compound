@@ -1,15 +1,16 @@
 import { Button, HStack, ProgressView, Section, Spacer } from '@expo/ui/swift-ui';
-import { buttonStyle, disabled, foregroundStyle } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, disabled } from '@expo/ui/swift-ui/modifiers';
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
+import { track } from '@/data/analytics';
 import { athleteName } from '@/data/strava';
 import { ListRow, ListRowButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors, Ink, Type } from '@/design/tokens';
+import { Colors, Type } from '@/design/tokens';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { t } from '@/l10n';
 
@@ -27,11 +28,12 @@ export function IntegrationsPage() {
   const [busy, setBusy] = useState<Busy>();
   useEffect(() => void account.refresh(), [account]);
 
-  const run = async (what: Busy, title: Parameters<typeof tellStravaFailure>[0], work: () => Promise<void>) => {
+  const run = async (what: Busy, event: string, title: Parameters<typeof tellStravaFailure>[0], work: () => Promise<void>) => {
     if (busy) return;
     setBusy(what);
     try {
       await work();
+      track(`IntegrationsView_${event}_Success`);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error) {
       tellStravaFailure(title, error);
@@ -39,9 +41,12 @@ export function IntegrationsPage() {
       setBusy(undefined);
     }
   };
-  const sendMissing = () => void account.enqueue(missing.map(({ id }) => id));
+  const sendMissing = () => {
+    track('IntegrationsView_StravaBackfill', { count: missing.length });
+    void account.enqueue(missing.map(({ id }) => id));
+  };
   const connect = () =>
-    run('connecting', 'stravaConnectFailed', async () => {
+    run('connecting', 'StravaConnect', 'stravaConnectFailed', async () => {
       await account.connect();
       if (missing.length === 0) return;
       Alert.alert(t('stravaBackfillTitle', { count: missing.length }), t('stravaBackfillMessage'), [
@@ -50,10 +55,10 @@ export function IntegrationsPage() {
       ]);
     });
   const disconnect = async () => {
-    if (await confirmed(t('stravaDisconnectTitle'), t('stravaDisconnectMessage'), t('stravaDisconnectConfirm'))) await run('disconnecting', 'stravaDisconnectFailed', account.disconnect);
+    if (await confirmed(t('stravaDisconnectTitle'), t('stravaDisconnectMessage'), t('stravaDisconnectConfirm'))) await run('disconnecting', 'StravaDisconnect', 'stravaDisconnectFailed', account.disconnect);
   };
   const testUpload = () =>
-    run('testing', 'stravaUploadFailed', async () => {
+    run('testing', 'StravaTestUpload', 'stravaUploadFailed', async () => {
       await account.uploadTest();
       Alert.alert(t('stravaTestUploadSent'));
     });
@@ -78,12 +83,9 @@ export function IntegrationsPage() {
         {athlete && pending.length > 0 ? <ListRow title={t('stravaWaiting', { count: pending.length })} systemImage={Symbol.duration} /> : null}
         {athlete && canTestUpload ? (
           <HStack>
+            <Button label={t('stravaTestUpload')} onPress={() => void testUpload()} modifiers={[disabled(busy !== undefined)]} />
             <Spacer />
-            {busy === 'testing' ? (
-              <ProgressView />
-            ) : (
-              <Button label={t('stravaTestUpload')} onPress={() => void testUpload()} modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), buttonStyle('borderless')]} />
-            )}
+            {busy === 'testing' ? <ProgressView /> : null}
           </HStack>
         ) : null}
         {athlete ? <Button label={t('stravaDisconnect')} role="destructive" onPress={() => void disconnect()} modifiers={[disabled(busy !== undefined)]} /> : null}

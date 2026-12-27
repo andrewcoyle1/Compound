@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
+import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
@@ -86,6 +87,7 @@ function WorkoutEditor({ plan: opened, opensOn, onClose }: EditorProps) {
     try {
       await applyChanges(store, [saving(form, plan, { uid, now: new Date(), newId, gyms })]);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('DefineWorkoutWrapperView_SaveWorkout_Success');
       onClose();
     } catch (error) {
       reportError('Could not save a workout', error);

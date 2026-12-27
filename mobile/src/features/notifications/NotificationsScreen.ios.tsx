@@ -98,7 +98,7 @@ function RequestRow({ request: { requesterId, requesterName, requesterImageUrl }
   const save = useSocialSave();
   const answer = (accept: boolean) => {
     if (accept) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    void save([answerRequest(uid, requesterId, accept)], t('inboxAnswerFailed'));
+    void save([answerRequest(uid, requesterId, accept)], t('inboxAnswerFailed'), 'NotificationsView_RespondToFollowRequest');
   };
   return (
     <VStack alignment="leading" spacing={Spacing.s}>
@@ -168,7 +168,7 @@ function GroupRow({ group, isUnread, onOpened, follower, social }: GroupRowProps
         {follower ? <FollowButton state={social.stateOf(follower.userId)} onPress={() => void social.pressFollow(follower)} /> : null}
       </HStack>
       <SwipeActions.Actions edge="trailing" allowsFullSwipe>
-        <Button label={t('inboxDelete')} systemImage={Symbol.delete} role="destructive" onPress={() => void save(deleteNotifications(uid, group), t('inboxDeleteFailed'))} />
+        <Button label={t('inboxDelete')} systemImage={Symbol.delete} role="destructive" onPress={() => void save(deleteNotifications(uid, group), t('inboxDeleteFailed'), 'NotificationsView_DeleteNotification')} />
       </SwipeActions.Actions>
     </SwipeActions>
   );

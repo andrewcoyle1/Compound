@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { useUserData } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { reportError } from '@/data/store';
 import { CallToActionButton } from '@/design/components';
 import { FootButton } from '@/design/views';
@@ -33,6 +34,7 @@ export function InviteCodeSheet({ code, onClose }: { code?: string; onClose: () 
     setIsJoining(true);
     try {
       const accepted = await callables.acceptInvite(code);
+      track('Invite_Accept_Success');
       // Only for their name: joined is joined.
       const stored = await store.readFromServer(`users/${accepted.inviterId}`).catch(() => undefined);
       const name = (stored && firstName(user.decode(stored))) ?? t('inviteYourFriend');

@@ -134,7 +134,7 @@ function Faces({ circle: { members, nudged, keepNudged } }: { circle: Circle }) 
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     keepNudged([...nudged, user.userId]);
     // One that couldn't be sent can be tried again.
-    if (!(await save(nudge(profile, user.userId, new Date()), t('socialNudgeFailed', { name: commonName(user) ?? t('socialThisPerson') })))) keepNudged(nudged);
+    if (!(await save(nudge(profile, user.userId, new Date()), t('socialNudgeFailed', { name: commonName(user) ?? t('socialThisPerson') }), 'SocialView_Nudge'))) keepNudged(nudged);
   };
   return <CircleStrip members={members} onNudge={(member) => void press(member)} onSetGoal={profile.weeklySessionGoal === undefined ? () => present({ sheet: 'weeklyGoal' }) : undefined} />;
 }

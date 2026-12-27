@@ -3,6 +3,7 @@ import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import { AccessibilityInfo, Alert } from 'react-native';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
 import { useWithEdits } from '@/features/gyms/useGyms';
@@ -16,6 +17,7 @@ import { defaultUnits } from './load';
 import { type Action, type Insights, type Surroundings, type Tracker, findSet, insightsFor, loadingOf, problemWith, reduce } from './model';
 import { gymFor } from './plan';
 import { badge, figures, problemText } from './text';
+import { trackerEvent } from './trackerEvents';
 
 /** These must outlive the app being closed the moment after. */
 const urgent: ReadonlySet<Action['type']> = new Set(['log', 'unlog', 'toggleHold', 'deleteSet', 'undo', 'skipRest', 'restEnded', 'togglePause', 'addExercises', 'swap', 'deleteExercise']);
@@ -57,7 +59,10 @@ export function useTracking(surroundings: Surroundings, keep: { read: () => Trac
     const current = keep.read();
     if (!current) return;
     const next = reduce(current, action, surroundings, { now: keep.now(), newId });
-    if (next !== current) keep.write(next, urgent.has(action.type));
+    if (next === current) return;
+    keep.write(next, urgent.has(action.type));
+    const event = trackerEvent(action, next);
+    if (event) track(...event);
   }, []);
   /** Logs a set, or says what it is missing. */
   const log = useCallback(

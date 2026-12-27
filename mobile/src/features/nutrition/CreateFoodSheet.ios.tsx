@@ -9,6 +9,7 @@ import { Alert, Linking } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { useUserData } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { newId } from '@/data/newId';
 import { paths } from '@/data/sources';
 import { reportError } from '@/data/store';
@@ -68,6 +69,7 @@ function CreateFood({ onClose, onAdd }: CreateFoodProps) {
       if (!made) return;
       await store.merge(`${paths.foods(uid)}/${made.ingredientId}`, food.encode(made));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('FoodDefinitionView_CreateFood_Success');
       use?.(made);
       onClose();
     } catch (error) {

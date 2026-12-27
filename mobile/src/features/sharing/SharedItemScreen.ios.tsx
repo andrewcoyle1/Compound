@@ -36,12 +36,12 @@ function SharedItem({ share }: { share: Share }) {
   const senderName = sender && fullName(sender);
 
   const keep = async () => {
-    if (!library || !(await save(accepting(share, library, { uid, now: new Date(), newId }), t('sharedItemAddFailed')))) return;
+    if (!library || !(await save(accepting(share, library, { uid, now: new Date(), newId }), t('sharedItemAddFailed'), 'SharedItemView_Accept'))) return;
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     pop();
   };
   const decline = async () => {
-    if (await save([declining(share)], t('sharedItemDeclineFailed'))) pop();
+    if (await save([declining(share)], t('sharedItemDeclineFailed'), 'SharedItemView_Dismiss')) pop();
   };
   const foot =
     share.status === 'pending' ? (

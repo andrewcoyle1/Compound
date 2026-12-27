@@ -7,6 +7,7 @@ import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { valueOf, useLive, useUserData } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
@@ -108,6 +109,7 @@ function LogForm<U extends keyof typeof units>({ title, label, span, options, op
       const log = { id: newId(), uid, date, now: new Date(), entries };
       await Promise.all((await writes(log, metric, unitName)).map(({ path, stored }) => store.merge(path, stored)));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track(`${span === weightSpan ? 'LogWeightView' : 'LogMeasurementView'}_Save_Success`);
       onClose();
     } catch (error) {
       reportError('Could not save a body measurement', error);

@@ -108,14 +108,15 @@ export function ProgressPhotosScreen() {
             {choices}
           </Menu>
         </ToolbarItem>
-        {photos.length > 0 ? (
+        {/* Each once there is something for it to do, or the title has no room. */}
+        {only ? (
           <ToolbarItem placement="topBarTrailing">
-            <Button label={t('progressPhotosDelete')} systemImage={Symbol.delete} role="destructive" onPress={() => only && void remove(only)} modifiers={[labelStyle('iconOnly'), disabled(!only)]} />
+            <Button label={t('progressPhotosDelete')} systemImage={Symbol.delete} role="destructive" onPress={() => void remove(only)} modifiers={[labelStyle('iconOnly')]} />
           </ToolbarItem>
         ) : null}
-        {photos.length > 0 ? (
+        {pair ? (
           <ToolbarItem placement="topBarTrailing">
-            <Button label={t('progressPhotosCompare')} onPress={() => pair && push({ screen: 'comparePhotos', before: pair[0].id, after: pair[1].id })} modifiers={[disabled(!pair)]} />
+            <Button label={t('progressPhotosCompare')} onPress={() => push({ screen: 'comparePhotos', before: pair[0].id, after: pair[1].id })} />
           </ToolbarItem>
         ) : null}
       </Toolbar.Content>

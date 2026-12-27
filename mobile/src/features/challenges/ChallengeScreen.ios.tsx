@@ -36,7 +36,7 @@ export function ChallengeScreen({ challengeId }: { challengeId: string }) {
 
   const leave = async () => {
     if (!challenge || !(await confirmed(t('challengeLeaveTitle', { title: challenge.title }), t('challengeLeaveMessage'), t('challengeLeave')))) return;
-    if (await save([leaving(challenge, uid)], t('challengeLeaveFailed'))) pop();
+    if (await save([leaving(challenge, uid)], t('challengeLeaveFailed'), 'ChallengeDetailView_Leave')) pop();
   };
   return (
     <Toolbar modifiers={[navigationTitle(challenge?.title ?? ''), navigationBarTitleDisplayMode('inline')]}>

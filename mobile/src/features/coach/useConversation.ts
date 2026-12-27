@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { type CoachContext, CoachRefused } from '@/data/coach';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
@@ -36,6 +37,7 @@ export function useConversation(context: CoachContext, chatId?: string) {
 
   const answer = async (question: CoachMessage, isAgain: boolean) => {
     const current = run.current;
+    track('CoachView_Send_Start', { context: context.kind, regenerate: isAgain });
     const failed = (error?: unknown) => {
       const failure = error instanceof CoachRefused ? error.failure : 'unavailable';
       if (failure === 'dailyLimit') lastLeft = { uid, day: dayKeyOf(new Date()), count: 0 };
@@ -50,6 +52,7 @@ export function useConversation(context: CoachContext, chatId?: string) {
         dispatch({ type: 'answered', run: current, event, now: new Date() });
         if (run.current !== current) return;
       }
+      track('CoachView_Send_Success');
       // Ignored after an answer.
       failed();
     } catch (error) {
@@ -68,6 +71,7 @@ export function useConversation(context: CoachContext, chatId?: string) {
     return true;
   };
   const stop = () => {
+    track('CoachView_Stop_Press', { context: context.kind });
     run.current += 1;
     dispatch({ type: 'stopped' });
   };

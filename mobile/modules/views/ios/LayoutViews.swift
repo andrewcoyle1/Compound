@@ -20,20 +20,27 @@ struct TopBarView: ExpoSwiftUI.View {
   }
 }
 
-final class FootButtonProps: UIBaseViewProps {}
+final class FootButtonProps: UIBaseViewProps {
+  @Field var isBar: Bool = false
+}
 
 /// The first child, a button, floating over the foot of the rest, which can scroll clear of it.
+/// As a bar the rest blurs under it, for a foot with more than one button or with text.
 struct FootButtonView: ExpoSwiftUI.View {
   @ObservedObject var props: FootButtonProps
 
   var body: some View {
     let children = props.children ?? []
-    views(children.dropFirst())
-      .safeAreaInset(edge: .bottom) {
-        views(children.prefix(1))
-          .padding(.horizontal, 16)
-          .padding(.bottom, 8)
-      }
+    let foot = views(children.prefix(1))
+      .padding(.horizontal, 16)
+      .padding(.bottom, 8)
+    if !props.isBar {
+      views(children.dropFirst()).safeAreaInset(edge: .bottom) { foot }
+    } else if #available(iOS 26.0, *) {
+      views(children.dropFirst()).safeAreaBar(edge: .bottom) { foot }
+    } else {
+      views(children.dropFirst()).safeAreaInset(edge: .bottom) { foot.padding(.top, 8).background(.bar) }
+    }
   }
 }
 

@@ -1,12 +1,13 @@
 import { BottomSheet, Button, ContentUnavailableView, Group, HStack, Image, List, Picker, Section, Spacer, Text, TextField, VStack, ZStack, useNativeState } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, buttonBorderShape, buttonStyle, fixedSize, foregroundStyle, frame, glassEffect, lineLimit, multilineTextAlignment, padding, pickerStyle, presentationDetents, tag, tint,
+  accessibilityLabel, background, buttonBorderShape, buttonStyle, fixedSize, foregroundStyle, frame, glassEffect, lineLimit, multilineTextAlignment, padding, pickerStyle, presentationDetents, tag, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useState } from 'react';
 import { Alert, Linking } from 'react-native';
 
 import { useUserData } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { paths } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { CallToActionButton } from '@/design/components';
@@ -95,6 +96,7 @@ export function FoodScanner({ foods, isCovered, onPress, ...list }: FoodScannerP
       reportError('Could not keep a food read from a label', error);
       return Alert.alert(t('labelSaveFailed'));
     }
+    track('BarcodeScannerView_SaveIngredient_Success');
     label.scanAgain();
     onPress({ of: 'food', food });
   };
@@ -173,6 +175,7 @@ export function FoodScanner({ foods, isCovered, onPress, ...list }: FoodScannerP
           />
           {camera && camera.status !== 'ready' && isScanning ? (
             <ContentUnavailableView
+              modifiers={[background(Colors.canvas)]}
               title={t(camera.status === 'denied' ? 'aiScanCameraOffTitle' : 'aiScanCameraUnavailableTitle')}
               systemImage={mode === 'barcode' ? Symbol.barcode : Symbol.camera}
               description={

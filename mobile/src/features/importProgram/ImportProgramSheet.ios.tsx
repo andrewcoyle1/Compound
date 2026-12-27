@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { useMemo, useRef, useState } from 'react';
 
 import { confirmed } from '@/confirm';
+import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
 import { useLive, useUserData } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
@@ -72,6 +73,7 @@ function Importer({ own, opens, onSaved, onClose }: Props & { own: Exercise[] })
     if (!picked) return;
     const next = picked === 'failed' ? { problem: { kind: 'unreadable' } as const } : read(picked);
     if ('problem' in next) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    if ('file' in next) track('ImportProgramView_File_Loaded', { unmatched: next.unmatched.length });
     setLoaded(next);
     setMatches({});
     setHasFailed(false);
@@ -88,6 +90,7 @@ function Importer({ own, opens, onSaved, onClose }: Props & { own: Exercise[] })
       const created = Object.values(matches).flatMap(({ exercise, isNew }) => (isNew ? [exercise] : []));
       await applyChanges(store, savingProgram(program, created, uid));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('ImportProgramView_Save_Success', { created_exercises: created.length });
       onClose(() => onSaved(program.macrocycle.id));
     } catch (error) {
       reportError('Could not save an imported program', error);

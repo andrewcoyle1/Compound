@@ -6,6 +6,7 @@ import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { useUserData } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { newId } from '@/data/newId';
 import { paths } from '@/data/sources';
 import { reportError } from '@/data/store';
@@ -76,6 +77,7 @@ function CreateExercise({ onClose, onCreated, copyOf, opensOn }: CreateExerciseP
     try {
       await store.merge(`${paths.exercises}/${made.id}`, model.encode(made));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('CreateExercise_Success');
       onCreated?.(made);
       onClose();
     } catch (error) {

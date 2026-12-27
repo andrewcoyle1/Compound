@@ -12,6 +12,7 @@ import { Alert } from 'react-native';
 import { confirmed } from '@/confirm';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
+import { track } from '@/data/analytics';
 import { newId } from '@/data/newId';
 import { paths, sources } from '@/data/sources';
 import { reportError } from '@/data/store';
@@ -80,6 +81,7 @@ function CreateRecipe({ onClose }: CreateRecipeProps) {
       if (!recipe) return;
       await store.merge(`${paths.recipes(uid)}/${recipe.recipeId}`, recipeTemplate.encode(recipe));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('RecipePreparationView_CreateRecipe_Success');
       onClose();
     } catch (error) {
       reportError('Could not create a recipe', error);

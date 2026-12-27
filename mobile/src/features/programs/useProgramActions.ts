@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
+import { track } from '@/data/analytics';
 import { type Change, applyChanges } from '@/data/changes';
 import { useUserData } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
@@ -25,13 +26,14 @@ export function useProgramActions() {
   const { status, sessions, mesocycles, macrocycles, active, current } = usePrograms();
   const isSaving = useRef(false);
 
-  const apply = async (failure: string, changes: (program: Program) => Change[]): Promise<boolean> => {
+  const apply = async (event: string, failure: string, changes: (program: Program) => Change[]): Promise<boolean> => {
     // Until everything is read, what to write can't be worked out. A second tap must not start two.
     if (status !== 'ready' || isSaving.current) return false;
     isSaving.current = true;
     try {
       await applyChanges(store, changes({ profile, sessions, mesocycles, macrocycles, now: new Date(), newId }));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track(`${event}_Success`);
       return true;
     } catch (error) {
       reportError('Could not change a program', error);
@@ -44,11 +46,11 @@ export function useProgramActions() {
   };
 
   return {
-    startPrebuilt: (mesocycle: Mesocycle) => apply(t('programStartFailed'), (program) => startingPrebuilt(mesocycle, program)),
-    save: (mesocycle: Mesocycle) => apply(t('programSaveMesocycleFailed'), (program) => [savingMesocycle(mesocycle, program)]),
-    activate: (mesocycle: Mesocycle) => apply(t('programActivateFailed'), (program) => activating(mesocycle, program)),
+    startPrebuilt: (mesocycle: Mesocycle) => apply('PrebuiltProgramDetailView_Start', t('programStartFailed'), (program) => startingPrebuilt(mesocycle, program)),
+    save: (mesocycle: Mesocycle) => apply('ProgramDesignView_Save', t('programSaveMesocycleFailed'), (program) => [savingMesocycle(mesocycle, program)]),
+    activate: (mesocycle: Mesocycle) => apply('ProgramDesignView_Activate', t('programActivateFailed'), (program) => activating(mesocycle, program)),
     saveMacrocycle: (draft: MacrocycleDraft, opened: Macrocycle | undefined) =>
-      apply(t('programSaveFailed'), (program) => savingMacrocycle(laidOut(draft, opened, program), program)),
+      apply('MacrocycleDetailView_Save', t('programSaveFailed'), (program) => savingMacrocycle(laidOut(draft, opened, program), program)),
     /** Asks first when another is being followed, or this one starts over. */
     async startMacrocycle(draft: MacrocycleDraft, opened: Macrocycle | undefined) {
       if (current?.status === 'active') {
@@ -56,30 +58,30 @@ export function useProgramActions() {
         const title = t(isAgain ? 'programRestartNamed' : 'programReplaceNamed', { name: current.name });
         if (!(await confirmed(title, t('programReplaceMessage'), t(isAgain ? 'programRestartMacrocycle' : 'programStartMacrocycle')))) return false;
       }
-      return apply(t('programSaveFailed'), (program) => {
+      return apply('MacrocycleDetailView_Start', t('programSaveFailed'), (program) => {
         const { index, microcycle } = startOf(draft, program.mesocycles);
         return startingMacrocycle(laidOut(draft, opened, program), { mesocycle: index, microcycle }, program);
       });
     },
     async deleteMacrocycle(macrocycle: Macrocycle) {
       if (!(await confirmed(t('programDeleteNamed', { name: macrocycle.name }), t('programDeleteMacrocycleMessage'), t('programDelete')))) return false;
-      return apply(t('programDeleteFailed'), () => deletingMacrocycle(macrocycle, uid));
+      return apply('MacrocycleDetailView_Delete', t('programDeleteFailed'), () => deletingMacrocycle(macrocycle, uid));
     },
-    repeat: () => apply(t('programRepeatFailed'), (program) => (current ? repeating(current, program) : [])),
+    repeat: () => apply('TodayView_RepeatPlan', t('programRepeatFailed'), (program) => (current ? repeating(current, program) : [])),
     async skip(slot: Slot) {
       if (!active || !(await confirmed(t('programSkipNamed', { name: slot.dayPlan.name }), t('programSkipMessage'), t('programSkip')))) return false;
-      return apply(t('programSkipFailed'), (program) => skipping(slot, active, program));
+      return apply('TodaysWorkoutCard_Skip', t('programSkipFailed'), (program) => skipping(slot, active, program));
     },
-    tickRest: (slot: Slot, mesocycleId: string) => apply(t('programRestFailed'), (program) => tickingRest(slot, mesocycleId, program)),
+    tickRest: (slot: Slot, mesocycleId: string) => apply('ActiveTrainingProgramView_ToggleRest', t('programRestFailed'), (program) => tickingRest(slot, mesocycleId, program)),
     async deleteMesocycle(mesocycle: Mesocycle) {
       const { name } = mesocycle;
       const message = mesocycle.id === active?.id ? t('programDeleteActiveNamedMessage', { name }) : t('programDeleteNamedMessage', { name });
       if (!(await confirmed(t('programDeleteMesocycle'), message, t('programDelete')))) return false;
-      return apply(t('programDeleteFailed'), () => deletingMesocycle(mesocycle, uid));
+      return apply('ProgramDesignView_DeleteProgram', t('programDeleteFailed'), () => deletingMesocycle(mesocycle, uid));
     },
     async saveCopy(day: WorkoutTemplate, own: readonly WorkoutTemplate[]) {
       const name = freeName(day.name, [...prebuiltWorkouts(), ...own], (taken) => t('programCopyName', { name: taken }));
-      if (await apply(t('programCopyFailed'), ({ now }) => savingCopy(day, name, { uid, now, newId }))) Alert.alert(t('programCopySaved', { name }));
+      if (await apply('WorkoutTemplateDetailView_SaveCopy', t('programCopyFailed'), ({ now }) => savingCopy(day, name, { uid, now, newId }))) Alert.alert(t('programCopySaved', { name }));
     },
   };
 }

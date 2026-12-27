@@ -7,6 +7,7 @@ import { Alert } from 'react-native';
 
 import { type BodyRatioKind, EXPENDITURE, type Gender, type Muscle, bodyRatioBand, expenditureConfidence, isConcern, likelyRange } from '@maths';
 
+import { track } from '@/data/analytics';
 import type { CoachContext } from '@/data/coach';
 import { useUserData } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
@@ -325,6 +326,7 @@ function Entries({ entries, field, now }: { entries: readonly Entry[]; field: Re
     const { path, stored } = readingRemoved(uid, id, of);
     try {
       await store.update(path, stored);
+      track('AnalyticsView_DeleteEntry_Success');
     } catch (error) {
       reportError('Could not delete a reading', error);
       Alert.alert(t('metricDeleteFailed'));

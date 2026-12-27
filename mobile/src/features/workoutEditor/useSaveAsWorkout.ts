@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
 import { useUserData } from '@/data/LiveProvider';
 import { whenRead } from '@/data/live';
@@ -26,6 +27,7 @@ export function useSaveAsWorkout() {
       if (!workout) return Alert.alert(t('saveAsTemplateFailed'), t('saveAsTemplateUnresolved'));
       await applyChanges(store, [savingWorkout(workout, uid)]);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('WorkoutSessionRow_SaveAsTemplate_Success');
       Alert.alert(t('programCopySaved', { name }));
     } catch (error) {
       reportError('Could not save a workout from a logged one', error);

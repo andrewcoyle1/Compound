@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { type ReactNode, createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 
+import { forgetAnalyticsUser } from '@/data/analytics';
 import { deleteProfile, serverPatience, within } from '@/features/account/account';
 import { usePushAddress } from '@/features/notifications/usePushAddress';
 import { type Premium, useSubscription } from '@/features/paywall/premium';
@@ -8,6 +9,7 @@ import { useSignedOutCompanion } from '@/features/siri/useSignedOutCompanion';
 import { type Services, createServices } from '@/services';
 
 import { type Session, followSession } from './session';
+import { useAnalyticsUser } from './useAnalyticsUser';
 
 type SessionContextValue = {
   session: Session;
@@ -42,6 +44,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return following.stop;
   }, [auth, store]);
 
+  useAnalyticsUser(session);
   usePushAddress(session, { store, notifier, pushAddress });
   useSignedOutCompanion(session, companion);
   const { isPremium, isActive, hasJustSignedIn } = useSubscription(purchases, session);
@@ -53,7 +56,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!uid) return false;
     setIsDeleting(true);
     try {
-      return await auth.deleteAccount(() => within(serverPatience, deleteProfile(store, uid)));
+      return await auth.deleteAccount(() => within(serverPatience, deleteProfile(store, uid)).then(forgetAnalyticsUser));
     } finally {
       setIsDeleting(false);
     }

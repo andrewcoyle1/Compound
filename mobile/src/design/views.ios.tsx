@@ -77,13 +77,13 @@ export function TopBar({ bar, children }: { bar: ReactNode; children: ReactNode 
   );
 }
 
-const NativeFootButton: ComponentType<{ children: ReactNode }> = requireNativeView('CompoundViews', 'FootButtonView');
+const NativeFootButton: ComponentType<{ isBar: boolean; children: ReactNode }> = requireNativeView('CompoundViews', 'FootButtonView');
 
-/** A screen's one `button`, over the foot of the one view given as `children`. */
-export function FootButton({ button, children }: { button: ReactElement | undefined; children: ReactElement }) {
+/** A screen's one `button`, over the foot of the one view given as `children`. Several buttons, or text, make a bar (`isBar`), under which the view blurs. */
+export function FootButton({ button, isBar = false, children }: { button: ReactElement | undefined; isBar?: boolean; children: ReactElement }) {
   if (!button) return children;
   return (
-    <NativeFootButton>
+    <NativeFootButton isBar={isBar}>
       {button}
       {children}
     </NativeFootButton>

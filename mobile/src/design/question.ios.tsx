@@ -51,6 +51,7 @@ export function QuestionScreen({ title, subtitle, index, action, other, leave, c
   return (
     <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode(isOnboarding ? 'large' : 'inline')]}>
       <FootButton
+        isBar={other !== undefined}
         button={
           other ? (
             <VStack spacing={Spacing.s} modifiers={[padding({ bottom: Spacing.xs })]}>

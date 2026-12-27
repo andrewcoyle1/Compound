@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { track } from '@/data/analytics';
 import { isOffline } from '@/data/connection';
 import { useUserData } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
@@ -26,7 +27,9 @@ export function useLabel() {
     const settle = (next: LabelReading) => asked === latest.current && setReading(next);
     setReading({ status: 'reading', text });
     try {
-      settle({ status: 'read', food: labelFood(await callables.analyzeLabel(text), { id: newId(), uid, now: new Date() }) });
+      const answer = await callables.analyzeLabel(text);
+      track('BarcodeScannerView_ParseLabel_Success');
+      settle({ status: 'read', food: labelFood(answer, { id: newId(), uid, now: new Date() }) });
     } catch (error) {
       reportError('Could not read a nutrition label', error);
       settle({ status: (await isOffline()) ? 'offline' : 'failed', text });

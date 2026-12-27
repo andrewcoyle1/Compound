@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, Linking } from 'react-native';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import type { Permission } from '@/data/notifier';
 import { paths, sources } from '@/data/sources';
 import { reportError } from '@/data/store';
@@ -52,7 +53,10 @@ export function NotificationsPage() {
     });
   };
   const toggle = ([key, title, symbol]: Row) => (
-    <ToggleRow key={key} title={t(title)} systemImage={symbol} isOn={isOn(settings, key)} isDisabled={isDisabled} onChange={(isOn) => save({ [keys[key]]: isOn })} />
+    <ToggleRow key={key} title={t(title)} systemImage={symbol} isOn={isOn(settings, key)} isDisabled={isDisabled} onChange={(isOn) => {
+        track('NotificationsView_Toggle', { setting: keys[key], enabled: isOn });
+        save({ [keys[key]]: isOn });
+      }} />
   );
   return (
     <SettingsPage title={t('settingsNotificationSettings')}>

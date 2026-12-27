@@ -45,7 +45,7 @@ export function ReportSheet({ type, id, authorId, onClose }: ReportSheetProps) {
     const filed: Report = {
       id: newId(), reporterId: uid, targetType: type, targetId: id, targetAuthorId: authorId, reason, note: note.trim() || null, status: 'open', dateCreated: new Date(),
     };
-    if (!(await save([fileReport(filed)], t('reportFailed')))) return;
+    if (!(await save([fileReport(filed)], t('reportFailed'), 'ReportFlow_Report'))) return;
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     // Over the sheet, which closes with it: an alert can't open over one on its way out.
     Alert.alert(t(words[type].sent), undefined, [{ text: t('settingsOk'), onPress: onClose }]);

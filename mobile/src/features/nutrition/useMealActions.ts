@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
+import { track } from '@/data/analytics';
 import { type Change, applyChanges } from '@/data/changes';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
@@ -20,17 +21,18 @@ export function useMealActions() {
   const { uid, store } = useUserData();
   const logged = valueOf(useLive(sources.meals(uid)));
 
-  const add = async (meal: MealLog, failure: string) => {
-    const isSaved = await apply([mealSaved(meal)], failure);
+  const add = async (event: string, meal: MealLog, failure: string) => {
+    const isSaved = await apply(event, [mealSaved(meal)], failure);
     const days = [...(logged ?? []), meal].map(({ date }) => dayKeyOf(date));
     if (isSaved) askForReviewAfter({ after: 'food', daysInARow: daysInARow(days, dayKeyOf(new Date())) });
     return isSaved;
   };
 
-  const apply = async (changes: Change[], failure: string): Promise<boolean> => {
+  const apply = async (event: string, changes: Change[], failure: string): Promise<boolean> => {
     try {
       await applyChanges(store, changes);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track(`${event}_Success`);
       return true;
     } catch (error) {
       reportError('Could not save a meal', error);
@@ -40,21 +42,21 @@ export function useMealActions() {
   };
 
   return {
-    log: (meal: MealLog) => add(meal, t('addMealSaveFailedTitle')),
-    changeItem: (meal: MealLog, item: MealItem) => apply([itemChanged(meal, item)], t('addMealSaveFailedTitle')),
-    deleteItem: (meal: MealLog, item: MealItem) => apply([itemDeleted(meal, item.itemId)], t('nutritionDeleteFailed')),
+    log: (meal: MealLog) => add('AddMealView_SaveMeal', meal, t('addMealSaveFailedTitle')),
+    changeItem: (meal: MealLog, item: MealItem) => apply('MealDetailView_ChangeItem', [itemChanged(meal, item)], t('addMealSaveFailedTitle')),
+    deleteItem: (meal: MealLog, item: MealItem) => apply('MealDetailView_DeleteItem', [itemDeleted(meal, item.itemId)], t('nutritionDeleteFailed')),
     /** The same foods as a new meal now. Says so from another day, where the copy is out of sight. */
     async logAgain(meal: MealLog, day: string) {
       const now = new Date();
-      const isLogged = await add(copied(meal, newId(), now), t('nutritionLogMealFailed'));
+      const isLogged = await add('NutritionView_LogAgain', copied(meal, newId(), now), t('nutritionLogMealFailed'));
       if (isLogged && day !== dayKeyOf(now)) Alert.alert(t('nutritionLoggedAgainToday'));
     },
     deleteMeal: async (meal: MealLog) =>
       (await confirmed(t('mealDetailDeleteTitle'), t('mealDetailDeleteMessage'), t('mealDetailDeleteConfirm'))) &&
-      apply([mealDeleted(meal)], t('mealDetailDeleteFailed')),
-    copyDay: (meals: readonly MealLog[], day: string) => apply(copiedDay(meals, day, newId).map(mealSaved), t('timelineCopyFailed')),
+      apply('MealDetailView_Delete', [mealDeleted(meal)], t('mealDetailDeleteFailed')),
+    copyDay: (meals: readonly MealLog[], day: string) => apply('TimelineActionsView_CopyDay', copiedDay(meals, day, newId).map(mealSaved), t('timelineCopyFailed')),
     clearDay: async (meals: readonly MealLog[]) =>
       (await confirmed(t('timelineClearTitle'), t('timelineClearMessage', { count: meals.length }), t('timelineClearDay'))) &&
-      apply(meals.map(mealDeleted), t('timelineClearFailed')),
+      apply('TimelineActionsView_ClearDay', meals.map(mealDeleted), t('timelineClearFailed')),
   };
 }

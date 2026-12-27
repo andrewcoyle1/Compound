@@ -41,8 +41,8 @@ const config: ExpoConfig = {
     ...(hasFirebase ? { googleServicesFile } : {}),
   },
   android: { package: 'com.andrewcoyle.compound.rn.dev' },
-  // RevenueCat's public SDK key and Strava's client id, from the gitignored `.env.local`.
-  extra: { hasFirebase, revenueCatKey: process.env['REVENUECAT_APPLE_API_KEY'] || undefined, stravaClientId: process.env['STRAVA_CLIENT_ID'] || undefined },
+  // RevenueCat's public SDK key, Strava's client id and Mixpanel's token, from the gitignored `.env.local`.
+  extra: { hasFirebase, revenueCatKey: process.env['REVENUECAT_APPLE_API_KEY'] || undefined, stravaClientId: process.env['STRAVA_CLIENT_ID'] || undefined, mixpanelToken: process.env['MIXPANEL_TOKEN'] || undefined },
   plugins: [
     'expo-router',
     ['expo-localization', { supportedLocales: ['en', 'es'] }],
@@ -72,7 +72,9 @@ const config: ExpoConfig = {
     ['expo-build-properties', { ios: { useFrameworks: 'dynamic', deploymentTarget: '18.0' } }],
     ['@react-native-google-signin/google-signin', { iosDependencyManager: 'spm' }],
     // App Check before the app itself: its provider has to be in place when Firebase starts.
-    ...(hasFirebase ? ['@react-native-firebase/app', '@react-native-firebase/auth', '@react-native-firebase/app-check'] : []),
+    ...(hasFirebase ? ['@react-native-firebase/app', '@react-native-firebase/auth', '@react-native-firebase/app-check', '@react-native-firebase/crashlytics'] : []),
+    // Compound shows no ads, so it asks for no advertising id.
+    ['@react-native-firebase/analytics', { ios: { withoutAdIdSupport: true } }],
   ],
   experiments: { typedRoutes: true },
 };

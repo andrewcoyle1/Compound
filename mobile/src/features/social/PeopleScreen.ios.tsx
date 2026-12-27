@@ -6,6 +6,7 @@ import { Alert } from 'react-native';
 import { confirmed } from '@/confirm';
 import { LoadFailure } from '@/data/LoadFailure';
 import { useUserData, useWhileShown } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { nothing } from '@/data/live';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
@@ -70,6 +71,7 @@ function PersonInList({ person, social, canRemove }: { person: User; social: Ret
     if (!(await confirmed(t('socialRemoveFollowerTitle'), t('socialRemoveFollowerMessage', { name: fullName(person) ?? t('socialThisPerson') }), t('socialRemove')))) return;
     try {
       await callables.removeFollower(person.userId);
+      track('FollowersListView_RemoveFollower_Success');
     } catch (error) {
       reportError('Could not remove a follower', error);
       Alert.alert(t('socialRemoveFollowerFailed'), t('socialTryAgain'));

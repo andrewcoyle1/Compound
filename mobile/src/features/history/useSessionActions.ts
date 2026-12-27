@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { type Change, applyChanges } from '@/data/changes';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { sources } from '@/data/sources';
@@ -26,10 +27,11 @@ export function useSessionActions() {
     statusOf(sessions, privateSettings) === 'ready'
       ? refreshedStreak(change(valueOf(sessions) ?? []), { profile, now, firstWeekday: firstWeekday(), privateSettings: valueOf(privateSettings) })
       : [];
-  const attempt = async (write: (now: Date) => Promise<unknown>, failure: () => void) => {
+  const attempt = async (event: string, write: (now: Date) => Promise<unknown>, failure: () => void) => {
     try {
       await write(new Date());
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track(`WorkoutSessionDetailView_${event}_Success`);
       return true;
     } catch (error) {
       reportError('Could not change a workout', error);
@@ -41,6 +43,7 @@ export function useSessionActions() {
   return {
     saveTiming: (session: WorkoutSession) =>
       attempt(
+        'SaveTiming',
         async (now) => {
           await store.update(sessionPath(session), editedFields(session, now));
           await applyChanges(store, streakWith((all) => all.map((one) => (one.id === session.id ? session : one)), now));
@@ -49,6 +52,7 @@ export function useSessionActions() {
       ),
     remove: (session: WorkoutSession) =>
       attempt(
+        'DeleteSession',
         async (now) => {
           await applyChanges(store, [{ path: sessionPath(session) }, ...streakWith((all) => all.filter(({ id }) => id !== session.id), now)]);
           // Just finished, it could still be waiting for the server, and would be offered again when it isn't there.

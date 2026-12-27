@@ -127,6 +127,8 @@ export const Symbol = {
   reply: 'arrowshape.turn.up.left',
   send: 'paperplane.fill',
   stop: 'stop.fill',
+  helpful: 'hand.thumbsup',
+  notHelpful: 'hand.thumbsdown',
   regenerate: 'arrow.clockwise',
   jumpToLatest: 'arrow.down',
   report: 'exclamationmark.bubble',

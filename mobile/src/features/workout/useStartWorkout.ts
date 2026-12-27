@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useRef } from 'react';
 import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { whenRead } from '@/data/live';
 import { useUserData } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
@@ -56,6 +57,7 @@ export function useStartWorkout() {
           gym: gymFor(session, planning), restOverrides: {},
         }),
       );
+      track('Workout_Started', { from_template: session.workoutTemplateId !== undefined, from_plan: session.mesocycleId !== undefined });
       open();
     } catch (error) {
       reportError('Could not start a workout', error);

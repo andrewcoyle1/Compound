@@ -5,6 +5,7 @@ import { Alert } from 'react-native';
 
 import { weeklySessionGoal } from '@maths';
 
+import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
 import { useUserData } from '@/data/LiveProvider';
 import { reportError } from '@/data/store';
@@ -25,6 +26,7 @@ export function WeeklyGoalSheet({ onClose }: { onClose: () => void }) {
     try {
       await applyChanges(store, [profileChange(uid, { weeklySessionGoal: picked })]);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('WeeklyGoalView_Save_Success', { goal: picked });
       onClose();
     } catch (error) {
       reportError('Could not save the weekly goal', error);

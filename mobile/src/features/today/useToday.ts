@@ -5,6 +5,7 @@ import { Alert } from 'react-native';
 import { weekStartOf } from '@maths';
 
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { paths, sources } from '@/data/sources';
 import { reportError, emptyListIfMissing } from '@/data/store';
 import { useKept } from '@/data/useKept';
@@ -105,6 +106,7 @@ export function useToday() {
   useEffect(() => {
     if (!isComplete || completedDay === today) return;
     setCompletedDay(today);
+    track('TodayView_DayComplete');
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, [isComplete, completedDay, today, setCompletedDay]);
 

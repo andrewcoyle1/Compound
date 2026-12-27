@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useMemo, useRef } from 'react';
 import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { type Change, applyChanges } from '@/data/changes';
 import { deviceStore } from '@/data/deviceStore';
 import { useUserData } from '@/data/LiveProvider';
@@ -33,6 +34,7 @@ export function usePlanSaving(failure: 'onboardingUnableToSaveGoal' | 'nutrition
       isSaving.current = true;
       try {
         await applyChanges(store, changes);
+        track(failure === 'onboardingUnableToSaveGoal' ? 'Onboarding_Goal_Save_Success' : 'DietView_SaveDietPlan_Success');
         deviceStore.remove(dismissedKey(uid));
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         onSaved?.();

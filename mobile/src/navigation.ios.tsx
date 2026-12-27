@@ -2,11 +2,13 @@ import { BottomSheet, Button, Group, Host, NavigationDestination, NavigationStac
 import { navigationBarTitleDisplayMode, navigationTitle, presentationDetents, presentationDragIndicator, tint } from '@expo/ui/swift-ui/modifiers';
 import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import { type EventParameters, trackScreen } from '@/data/analytics';
 import { Colors } from '@/design/tokens';
 
 import { type TabName, places } from '@/features/notifications/links';
 
 import type { Route, Sheet } from './routes';
+import { screenNames, screenParameters, sheetNames } from './screenNames';
 
 type Navigation = { push: (route: Route) => void; pop: () => void; present: (sheet: Sheet) => void };
 
@@ -61,6 +63,13 @@ export function PathStack<T>({ path: { path, mounted, setPath }, render, childre
 /** Those with a button at the foot, which half a screen would leave too little over. */
 const longSheets: ReadonlySet<Sheet['sheet']> = new Set(['coach', 'paywall', 'checkIn', 'weightGoal', 'dietPlan', 'editProfile', 'report', 'newChallenge', 'importProgram']);
 
+/** Tells analytics that a screen was opened. */
+function Seen({ view, parameters, children }: { view: string; parameters?: EventParameters; children: ReactNode }) {
+  const opened = useRef(parameters);
+  useEffect(() => trackScreen(view, opened.current), [view]);
+  return children;
+}
+
 type NavigationTabProps = {
   /** The tab this is, for what links ask of it. */
   name?: TabName;
@@ -92,7 +101,7 @@ export function NavigationScreens({ children, render, opens, ...sheets }: Naviga
   }, [push]);
   return (
     <SheetPresenter {...sheets} push={push} pop={pop}>
-      <PathStack path={path} render={render}>
+      <PathStack path={path} render={(route) => <Seen view={screenNames[route.screen]} parameters={screenParameters(route)}>{render(route)}</Seen>}>
         {children}
       </PathStack>
     </SheetPresenter>
@@ -162,7 +171,7 @@ export function SheetPresenter({ name, children, renderSheet, opensSheet, push =
         }}
         anchor={children}>
         <Group modifiers={[presentationDetents(sheet && longSheets.has(sheet.sheet) ? ['large'] : ['medium', 'large']), presentationDragIndicator('visible'), tint(Colors.accent)]}>
-          {sheet ? renderSheet(sheet, close) : null}
+          {sheet ? <Seen view={sheetNames[sheet.sheet]}>{renderSheet(sheet, close)}</Seen> : null}
         </Group>
       </BottomSheet>
     </NavigationContext>

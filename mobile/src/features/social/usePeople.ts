@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
+import { track } from '@/data/analytics';
 import { type Change, applyChanges } from '@/data/changes';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { sources } from '@/data/sources';
@@ -18,12 +19,13 @@ import { block, cancelRequest, follow, unblock, unfollow } from './writes';
 const noIds: readonly string[] = [];
 const nobody: readonly User[] = [];
 
-/** Saves what people do with one another. `failure` is shown if it can't even be kept on the device. */
+/** Saves what people do with one another. `failure` is shown if it can't even be kept on the device, and `event` is its name in analytics. */
 export function useSocialSave() {
   const { store } = useUserData();
-  return async (changes: readonly Change[], failure: string): Promise<boolean> => {
+  return async (changes: readonly Change[], failure: string, event?: string): Promise<boolean> => {
     try {
       await applyChanges(store, changes);
+      if (event) track(`${event}_Success`);
       return true;
     } catch (error) {
       reportError('Could not save a social change', error);
@@ -38,10 +40,10 @@ export function useSocialSave() {
 export function useSocialSaveOnce() {
   const save = useSocialSave();
   const isDone = useRef(false);
-  return async (changes: readonly Change[], failure: string): Promise<boolean> => {
+  return async (changes: readonly Change[], failure: string, event: string): Promise<boolean> => {
     if (isDone.current) return false;
     isDone.current = true;
-    isDone.current = await save(changes, failure);
+    isDone.current = await save(changes, failure, event);
     return isDone.current;
   };
 }
@@ -62,21 +64,21 @@ export function useFollowing() {
       switch (stateOf(id)) {
         case 'follow':
           void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          return save(follow(profile, person, new Date()), t('socialFollowFailed'));
+          return save(follow(profile, person, new Date()), t('socialFollowFailed'), 'FollowFlow_Follow');
         case 'requested':
-          return save(cancelRequest(profile, id), t('socialCancelRequestFailed'));
+          return save(cancelRequest(profile, id), t('socialCancelRequestFailed'), 'FollowFlow_CancelRequest');
         case 'following':
           // Someone private would have to be asked again.
           if (person.isPrivate && !(await confirmed(t('unfollowTitle', { name: fullName(person) ?? t('socialThisPerson') }), t('unfollowPrivateMessage'), t('unfollowButton')))) return false;
-          return save(unfollow(profile, id), t('socialUnfollowFailed'));
+          return save(unfollow(profile, id), t('socialUnfollowFailed'), 'FollowFlow_Unfollow');
       }
     },
     async pressBlock(person: User) {
       const name = fullName(person) ?? t('socialUser');
       if (!(await confirmed(t('socialBlockTitle', { name }), t('socialBlockMessage'), t('socialBlock')))) return false;
-      return save(block(profile, person.userId, requested.includes(person.userId)), t('socialBlockFailed'));
+      return save(block(profile, person.userId, requested.includes(person.userId)), t('socialBlockFailed'), 'SocialProfileView_Block');
     },
-    pressUnblock: (person: User) => save(unblock(profile, person.userId), t('socialUnblockFailed')),
+    pressUnblock: (person: User) => save(unblock(profile, person.userId), t('socialUnblockFailed'), 'SocialProfileView_Unblock'),
   };
 }
 

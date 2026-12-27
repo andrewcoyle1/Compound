@@ -9,6 +9,7 @@ import { Alert } from 'react-native';
 import { confirmed } from '@/confirm';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
+import { track } from '@/data/analytics';
 import { paths, sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { CallToActionButton, Chip, ExerciseDisc, LoadingView, bareRow } from '@/design/components';
@@ -85,6 +86,7 @@ function Options({ plan, isDay, own, onEdit }: { plan: WorkoutTemplate; isDay: b
     if (!(await confirmed(t('editorDeleteWorkout'), t('editorDeleteMessage', { name: plan.name }), t('editorDelete')))) return;
     try {
       await store.delete(`${paths.workouts(uid)}/${plan.workoutId}`);
+      track('WorkoutTemplateDetailView_DeleteWorkout_Success');
       pop();
     } catch (error) {
       reportError('Could not delete a workout', error);

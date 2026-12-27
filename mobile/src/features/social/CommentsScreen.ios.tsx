@@ -56,7 +56,7 @@ export function CommentsScreen({ sessionId, authorId }: { sessionId: string; aut
       id: newId(), sessionId, sessionAuthorId: authorId, authorId: profile.userId, authorName: fullName(profile) ?? null, authorImageUrl: profilePicture(profile) ?? null, text, dateCreated: new Date(),
       parentId: replyingTo?.id ?? null, mentionedUserIds: mentionedIds(text, picked), likedByUserIds: [],
     };
-    if (!(await save(addComment(comment, replyingTo?.authorId), t('commentsPostFailed')))) return false;
+    if (!(await save(addComment(comment, replyingTo?.authorId), t('commentsPostFailed'), 'CommentsView_AddComment'))) return false;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setReplyingTo(undefined);
     return true;
@@ -101,11 +101,11 @@ function CommentRow({ comment, isReply, known, onReply }: { comment: SessionComm
 
   const remove = async () => {
     if (!(await confirmed(t('commentsDeleteTitle'), t('commentsDeleteMessage'), t('commentsDelete')))) return;
-    void save([deleteComment(id, new Date())], t('commentsDeleteFailed'));
+    void save([deleteComment(id, new Date())], t('commentsDeleteFailed'), 'CommentsView_DeleteComment');
   };
   const like = () => {
     if (!isLiked) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    void save([likeComment(profile, id, !isLiked)], t('likeFailed'));
+    void save([likeComment(profile, id, !isLiked)], t('likeFailed'), isLiked ? 'CommentsView_UnlikeComment' : 'CommentsView_LikeComment');
   };
   const report = () => present({ sheet: 'report', type: 'comment', id, authorId });
   const under = [Type.labelStrong, foregroundStyle(Ink.secondary), frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())];

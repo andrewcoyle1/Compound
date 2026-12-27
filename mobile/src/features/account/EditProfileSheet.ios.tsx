@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
+import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
 import { useUserData } from '@/data/LiveProvider';
 import { reportError } from '@/data/store';
@@ -62,6 +63,7 @@ export function EditProfileSheet({ opensOn, onClose }: { opensOn?: 'username'; o
       if (change) await applyChanges(store, [change]);
       if (isNew && !picture) void images.remove(portraitPath(uid)).catch((error: unknown) => reportError('Could not remove the old profile picture', error));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('AccountView_SaveProfile_Success');
       onClose();
     } catch (error) {
       reportError('Could not save the profile', error);
@@ -71,11 +73,13 @@ export function EditProfileSheet({ opensOn, onClose }: { opensOn?: 'username'; o
   const close = async () => {
     if (!saved || (await confirmed(t('discardChangesTitle'), undefined, t('discardChangesButton')))) onClose();
   };
-  const setPrivate = (isPrivate: boolean) =>
+  const setPrivate = (isPrivate: boolean) => {
+    track('AccountView_Privacy_Toggle', { is_private: isPrivate });
     void applyChanges(store, [profileChange(uid, { isPrivate })]).catch((error: unknown) => {
       reportError('Could not change the privacy', error);
       Alert.alert(t('editProfilePrivacyFailed'));
     });
+  };
 
   const render = (step: Step) => {
     switch (step) {

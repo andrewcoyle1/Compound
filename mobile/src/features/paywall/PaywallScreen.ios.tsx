@@ -39,6 +39,7 @@ export function PaywallScreen({ isOnboarding = false }: { isOnboarding?: boolean
         />
       ) : (
         <FootButton
+          isBar
           button={
             <VStack spacing={Spacing.s} modifiers={[padding({ bottom: Spacing.xs })]}>
               {isPending ? <IconLine title={t('paywallPending')} systemImage={Symbol.info} modifiers={[Type.rowDetail]} /> : null}

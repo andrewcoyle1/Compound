@@ -1,5 +1,7 @@
 import type { Codec, Model, Stored, Value } from '@/models/codec';
 
+import { recordError } from './analytics';
+
 /** In an update, removes the field. */
 export const removed = Symbol('removed');
 
@@ -57,8 +59,11 @@ export interface DocumentStore {
   delete(path: string): Promise<void>;
 }
 
-/** Logs what no screen can show. Crash reporting takes this over when it is ported. */
-export const reportError: ReportError = (context, error) => console.warn(`${context}:`, error);
+/** Tells the app's owner of a failure, whether or not a screen shows it. */
+export const reportError: ReportError = (context, error) => {
+  console.warn(`${context}:`, error);
+  recordError(context, error);
+};
 
 /**
  * Starts `write` and resolves once Firestore has it, without waiting for the server

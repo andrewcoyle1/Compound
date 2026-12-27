@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
@@ -17,6 +18,7 @@ import { finishing, savedWorkout, sessionPath, streakSettings } from './finish';
 import { keptWorkout } from './keptWorkout';
 import { activitySummary } from './liveActivity';
 import { type Surroundings, type Tracker, finished } from './model';
+import { finishedParameters } from './trackerEvents';
 
 /**
  * Keeps a finished workout on the device until the server has it. One it refused is offered again as the
@@ -70,6 +72,7 @@ export function useFinishWorkout(surroundings: Surroundings) {
       return undefined;
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    track('Workout_Finished', finishedParameters(session));
     companion.endActivity(activitySummary(session)).catch((error: unknown) => reportError('Could not end the Live Activity', error));
     if (session.endedAt) {
       health.saveWorkout({ start: session.dateCreated, end: session.endedAt, name: session.name }).catch((error: unknown) => reportError('Could not save a workout to Apple Health', error));
@@ -82,5 +85,9 @@ export function useFinishWorkout(surroundings: Surroundings) {
     }
     return session.id;
   };
-  return { finish, discard: () => activeWorkout.set(uid, undefined) };
+  const discard = () => {
+    track('WorkoutTrackerView_DiscardWorkout_Success');
+    activeWorkout.set(uid, undefined);
+  };
+  return { finish, discard };
 }

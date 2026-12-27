@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { track } from '@/data/analytics';
 import { isOffline } from '@/data/connection';
 import { reportError } from '@/data/store';
 
@@ -18,6 +19,7 @@ export function useEstimates() {
     setState({ status: 'asking' });
     try {
       const estimates = estimatesIn(await question());
+      track('MealEstimate_Analyse_Success', { count: estimates.length });
       if (asked === latest.current) setState({ status: 'found', estimates });
     } catch (error) {
       reportError('Could not estimate a meal', error);

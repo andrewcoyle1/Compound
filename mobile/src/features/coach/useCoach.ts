@@ -1,6 +1,7 @@
 import { Alert } from 'react-native';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { paths, sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
@@ -21,6 +22,7 @@ export function useCoach() {
     /** Undefined until it is known. Unread, it counts as not given: asking again does no harm. */
     hasConsented: live.status === 'loading' ? undefined : (settings?.coachConsent ?? false),
     setIsOn: (isOn: boolean) => {
+      track('SettingsView_Coach_Toggle', { enabled: isOn });
       save({ [keys.coachEnabled]: isOn }).catch((error: unknown) => {
         reportError('Could not switch the coach', error);
         Alert.alert(t('workoutSettingsSaveFailed'));
@@ -30,6 +32,7 @@ export function useCoach() {
     async giveConsent(): Promise<boolean> {
       try {
         await save({ [keys.coachConsent]: true, [keys.coachConsentAt]: new Date() });
+        track('CoachView_Consent_Success');
         return true;
       } catch (error) {
         reportError('Could not save consent to the coach', error);
@@ -43,6 +46,7 @@ export function useCoach() {
         await save({ [keys.coachConsent]: false });
         const chats = await store.readAll({ collection: paths.coachChats(uid) });
         await Promise.all(chats.map(({ path }) => store.delete(path)));
+        track('CoachChatsView_Withdraw_Success');
         return true;
       } catch (error) {
         reportError('Could not withdraw consent to the coach', error);
@@ -51,6 +55,7 @@ export function useCoach() {
       }
     },
     deleteChat: (chatId: string) => {
+      track('CoachChatsView_DeleteChat_Start');
       store.delete(`${paths.coachChats(uid)}/${chatId}`).catch((error: unknown) => {
         reportError('Could not delete a chat', error);
         Alert.alert(t('coachDeleteFailed'), t('metricTryAgain'));

@@ -4,6 +4,7 @@ import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
@@ -28,6 +29,7 @@ export function useProgressPhotos() {
       const now = new Date();
       await addPhoto(store, images, { uri, pose, uid, now, id: newId(), weightKg: weightAt(measurements ?? [], now) });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('ProgressPhotosView_Add_Success', { pose });
     } catch (error) {
       reportError('Could not add a progress photo', error);
       Alert.alert(t('progressPhotosAddFailed'), t('progressPhotosFailedMessage'));
@@ -54,6 +56,7 @@ export function useProgressPhotos() {
       if (!(await confirmed(t('progressPhotosDeleteQuestion'), undefined, t('progressPhotosDelete')))) return;
       try {
         await deletePhoto(store, images, photo);
+        track('ProgressPhotosView_Delete_Success');
       } catch (error) {
         reportError('Could not delete a progress photo', error);
         Alert.alert(t('progressPhotosDeleteFailed'), t('editorTryAgain'));

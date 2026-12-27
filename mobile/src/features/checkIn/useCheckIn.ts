@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { type Change, applyChanges } from '@/data/changes';
 import { deviceStore } from '@/data/deviceStore';
 import { useLive, useUserData } from '@/data/LiveProvider';
@@ -22,6 +23,11 @@ export const dismissedKey = (uid: string) => `dismissedTargetProposalKcal.${uid}
 
 type Failure = 'checkInSaveFailed' | 'checkInLogWeightFailed' | 'checkInCompleteFailed' | 'checkInSkipFailed' | 'nutritionOverviewUpdateFailed';
 
+const events: Record<Failure, string> = {
+  checkInSaveFailed: 'CheckInView_SaveAnswer', checkInLogWeightFailed: 'CheckInView_LogWeight', checkInCompleteFailed: 'CheckInView_Complete',
+  checkInSkipFailed: 'NutritionOverviewView_CheckIn_Skip', nutritionOverviewUpdateFailed: 'NutritionOverviewView_Proposal_Accept',
+};
+
 /** Saves what the check-in and its cards decide, and says when that fails. A second tap can't start a second save. */
 export function useCheckInActions() {
   const { uid, store } = useUserData();
@@ -32,6 +38,7 @@ export function useCheckInActions() {
     isSaving.current = true;
     try {
       await applyChanges(store, changes);
+      track(`${events[failure]}_Success`);
       return true;
     } catch (error) {
       reportError('Could not save the check-in', error);
@@ -95,6 +102,7 @@ export function useCheckIn() {
     /** Keeps the same suggestion from coming back tomorrow. */
     dismiss: () => {
       if (!read?.proposal) return;
+      track('NutritionOverviewView_Proposal_Dismiss');
       deviceStore.set(dismissedKey(uid), String(read.proposal.proposedTargetKcal));
       setDismissedKcal(read.proposal.proposedTargetKcal);
     },

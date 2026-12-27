@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { Alert, Share } from 'react-native';
 
 import { useUserData } from '@/data/LiveProvider';
+import { track } from '@/data/analytics';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
 
@@ -14,6 +15,7 @@ export function useShareInvite() {
   const isBusy = useRef(false);
   return async () => {
     if (isBusy.current) return;
+    track('SocialView_InviteFriend_Press');
     isBusy.current = true;
     try {
       const code = await myInvite(store, uid, { now: new Date(), newCode: () => newInviteCode(getRandomBytes) });

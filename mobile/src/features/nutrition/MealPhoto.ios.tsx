@@ -1,5 +1,5 @@
 import { Button, ContentUnavailableView, Image, List, Section, VStack } from '@expo/ui/swift-ui';
-import { accessibilityHidden, aspectRatio, buttonStyle, clipShape, foregroundStyle, frame, resizable } from '@expo/ui/swift-ui/modifiers';
+import { accessibilityHidden, aspectRatio, background, buttonStyle, clipShape, foregroundStyle, frame, resizable } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 import { Alert, Linking } from 'react-native';
 
@@ -45,6 +45,7 @@ export function MealPhoto(actions: EstimateActions) {
           : [t('addMealModeAi'), t('aiScanDisclosure')];
     return (
       <ContentUnavailableView
+        modifiers={[background(Colors.canvas)]}
         title={title}
         systemImage={Symbol.camera}
         description={description}

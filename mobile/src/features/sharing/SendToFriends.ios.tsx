@@ -25,7 +25,7 @@ export function SendToFriends({ plan, onDone }: { plan: SharedPlan; onDone: () =
   const [chosen, setChosen] = useState<readonly string[]>([]);
   const press = (id: string) => setChosen((current) => (current.includes(id) ? current.filter((one) => one !== id) : [...current, id]));
   const send = async () => {
-    if (!(await save(sending(plan, chosen, { me: profile, now: new Date(), newId }), t('shareToFollowerFailed')))) return;
+    if (!(await save(sending(plan, chosen, { me: profile, now: new Date(), newId }), t('shareToFollowerFailed'), 'ShareToFollowerView_Send'))) return;
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     onDone();
   };

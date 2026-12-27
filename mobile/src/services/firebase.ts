@@ -7,12 +7,14 @@ import { getMessaging } from '@react-native-firebase/messaging';
 import { getStorage } from '@react-native-firebase/storage';
 import Constants from 'expo-constants';
 
+import { startAnalytics } from '@/data/analytics';
 import { appleHealth } from '@/data/appleHealth';
 import { firebaseCallables } from '@/data/firebaseCallables';
 import { coachRegion, firebaseCoach } from '@/data/firebaseCoach';
 import { firebaseImages } from '@/data/firebaseImages';
 import { firebasePushAddress } from '@/data/firebasePushAddress';
 import { deviceCompanion } from '@/data/companion';
+import { crashlytics, firebaseAnalytics, mixpanel } from '@/data/deviceAnalytics';
 import { deviceNotifier } from '@/data/deviceNotifier';
 import { firebaseStrava } from '@/data/firebaseStrava';
 import { firestoreStore } from '@/data/firestoreStore';
@@ -28,6 +30,9 @@ const revenueCatKey: string | undefined = Constants.expoConfig?.extra?.['revenue
 /** Strava's id for the app, from the same file. Without it Strava isn't offered. */
 const stravaClientId: string | undefined = Constants.expoConfig?.extra?.['stravaClientId'];
 
+/** The Mixpanel project's token, from the same file. Without it Mixpanel hears nothing. */
+const mixpanelToken: string | undefined = Constants.expoConfig?.extra?.['mixpanelToken'];
+
 /** Where every function runs but the coach (`functions/index.js`). */
 const region = 'us-central1';
 
@@ -41,6 +46,7 @@ export function firebaseServices(): Services {
   const provider = new ReactNativeFirebaseAppCheckProvider();
   provider.configure({ apple: { provider: 'debug' }, android: { provider: 'debug' } });
   initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
+  startAnalytics([firebaseAnalytics(app), crashlytics(app), ...(mixpanelToken ? [mixpanel(mixpanelToken)] : [])]);
   const auth = firebaseAuth(getAuth(app));
   return {
     auth,

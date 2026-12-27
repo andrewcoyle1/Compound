@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { sources } from '@/data/sources';
@@ -89,6 +90,7 @@ function Disclaimer() {
     try {
       await applyChanges(store, [noticesAccepted(uid, new Date())]);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      track('HealthDisclaimerView_Accept_Success');
     } catch (error) {
       reportError('Could not save the consent', error);
       Alert.alert(t('onboardingUnableToSaveConsent'), t('editorTryAgain'));

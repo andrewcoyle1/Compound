@@ -5,7 +5,7 @@ import type { ColorValue } from 'react-native';
 
 import { t } from '@/l10n';
 
-import { Colors, PhotoSize, Spacing } from './tokens';
+import { Colors, ContentWidth, PhotoSize, Spacing } from './tokens';
 
 /** SwiftUI views Expo UI has none of its own for, from the local module in `modules/views/`. */
 
@@ -95,6 +95,16 @@ export const SheetLock: ComponentType<{ isLocked: boolean; children: ReactNode }
 
 /** A searchable view. Its search field opens each time `requests` goes up. */
 export const SearchFocus: ComponentType<{ requests: number; children: ReactNode }> = requireNativeView('CompoundViews', 'SearchFocusView');
+
+const NativeReadableWidth: ComponentType<{ maximum: number; children: ReactNode }> = requireNativeView('CompoundViews', 'ReadableWidthView');
+
+/** A screen whose content stays a comfortable width in the middle of an iPad's. A dashboard has more across, so it takes more. */
+export const ReadableWidth = ({ isDashboard = false, children }: { isDashboard?: boolean; children: ReactNode }) => (
+  <NativeReadableWidth maximum={isDashboard ? ContentWidth.dashboard : ContentWidth.readable}>{children}</NativeReadableWidth>
+);
+
+/** A list's sections, in two columns of cards on an iPad. */
+export const Dashboard: ComponentType<{ children: ReactNode }> = requireNativeView('CompoundViews', 'DashboardView');
 
 const NativeFlow: ComponentType<{ spacing: number; children: ReactNode; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'FlowView');
 

@@ -30,7 +30,7 @@ import { type Scope, emptyMeal, mealsInScope, movedTo, totalsInScope } from './l
 import { defaultFoodLog, macroOf, macros } from './mealDay';
 import { mealDraft } from './mealDraft';
 import { ItemAmount } from './MealItemAmountScreen';
-import { nutrientBreakdown } from './nutrients';
+import { allNutrientSections, nutrientBreakdown } from './nutrients';
 import { itemAmount, itemDetail } from './text';
 import { useFoodLog } from './useFoodLog';
 import { useMealActions } from './useMealActions';
@@ -212,7 +212,7 @@ function Totals({ plate }: { plate: MealLog }) {
   const [showsNutrients, setShowsNutrients] = useState(false);
   const eaten = totalsInScope(plate, logged, scope);
   const target = plan && planDayTarget(plan.days, plate.dayKey);
-  const breakdown = nutrientBreakdown(mealsInScope(plate, logged, scope));
+  const breakdown = nutrientBreakdown(mealsInScope(plate, logged, scope), allNutrientSections);
   const scopeName = t(scope === 'plate' ? 'addMealScopePlate' : 'addMealScopeDay');
   return (
     <>

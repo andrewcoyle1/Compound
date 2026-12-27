@@ -21,6 +21,7 @@ import { AskCoachItem } from '@/features/coach/AskCoach';
 import { useWeightUnits } from '@/features/workout/activeWorkout';
 import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
 
+import { DeleteExercise } from './DeleteMenu';
 import { equipmentName } from './equipment';
 import { exerciseLibrary, muscleName } from './exercises';
 import { exerciseTypeName, lateralityName, metricName } from './names';
@@ -47,6 +48,7 @@ export function ExerciseDetailScreen({ exerciseId, opensOn = 'about' }: { exerci
       )}
       {exercise ? (
         <Toolbar.Content>
+          <DeleteExercise exercise={exercise} />
           <AskCoachItem about={{ kind: 'exercise', id: exercise.id, title: exercise.name }} />
         </Toolbar.Content>
       ) : null}

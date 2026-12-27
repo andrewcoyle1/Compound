@@ -4,6 +4,7 @@ import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef, 
 
 import { type EventParameters, trackScreen } from '@/data/analytics';
 import { Colors } from '@/design/tokens';
+import { ReadableWidth } from '@/design/views';
 
 import { type TabName, places } from '@/features/notifications/links';
 
@@ -46,14 +47,16 @@ export function usePath<T>(): Path<T> {
   return { path, mounted, setPath, ...actions };
 }
 
+type PathStackProps<T> = { path: Path<T>; render: (value: T) => ReactNode; isDashboard?: boolean; children: ReactNode };
+
 /** The system's navigation stack over a path. */
-export function PathStack<T>({ path: { path, mounted, setPath }, render, children }: { path: Path<T>; render: (value: T) => ReactNode; children: ReactNode }) {
+export function PathStack<T>({ path: { path, mounted, setPath }, render, isDashboard, children }: PathStackProps<T>) {
   return (
     <NavigationStack path={path} onPathChange={setPath} modifiers={[tint(Colors.accent)]}>
-      {children}
+      <ReadableWidth isDashboard={isDashboard}>{children}</ReadableWidth>
       {mounted.map((value) => (
         <NavigationDestination key={value} value={value}>
-          {render(JSON.parse(value) as T)}
+          <ReadableWidth>{render(JSON.parse(value) as T)}</ReadableWidth>
         </NavigationDestination>
       ))}
     </NavigationStack>
@@ -73,6 +76,8 @@ function Seen({ view, parameters, children }: { view: string; parameters?: Event
 type NavigationTabProps = {
   /** The tab this is, for what links ask of it. */
   name?: TabName;
+  /** Its first screen has cards side by side on an iPad. */
+  isDashboard?: boolean;
   children: ReactNode;
   render: (route: Route) => ReactNode;
   renderSheet: (sheet: Sheet, onClose: SheetClose) => ReactNode;
@@ -91,7 +96,7 @@ export const NavigationTab = (props: NavigationTabProps) => (
 );
 
 /** The same inside a sheet, which is in a host already. */
-export function NavigationScreens({ children, render, opens, ...sheets }: NavigationTabProps) {
+export function NavigationScreens({ children, render, opens, isDashboard, ...sheets }: NavigationTabProps) {
   const path = usePath<Route>();
   const { push, pop } = path;
   const opening = useRef(opens);
@@ -101,7 +106,10 @@ export function NavigationScreens({ children, render, opens, ...sheets }: Naviga
   }, [push]);
   return (
     <SheetPresenter {...sheets} push={push} pop={pop}>
-      <PathStack path={path} render={(route) => <Seen view={screenNames[route.screen]} parameters={screenParameters(route)}>{render(route)}</Seen>}>
+      <PathStack
+        path={path}
+        isDashboard={isDashboard}
+        render={(route) => <Seen view={screenNames[route.screen]} parameters={screenParameters(route)}>{render(route)}</Seen>}>
         {children}
       </PathStack>
     </SheetPresenter>

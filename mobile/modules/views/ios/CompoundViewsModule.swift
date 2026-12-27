@@ -11,6 +11,8 @@ public class CompoundViewsModule: Module {
     ExpoUIView(SheetLockView.self)
     ExpoUIView(SearchFocusView.self)
     ExpoUIView(FlowView.self)
+    ExpoUIView(ReadableWidthView.self)
+    ExpoUIView(DashboardView.self)
     ExpoUIView(CardGridView.self)
     ExpoUIView(RingView.self)
     ExpoUIView(TargetGridView.self)

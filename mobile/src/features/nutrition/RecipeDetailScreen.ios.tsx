@@ -13,7 +13,7 @@ import * as format from '@/format';
 import { type MessageKey, formatNumber, t } from '@/l10n';
 import type { NutrientKey, RecipeTemplate } from '@/models/nutrition';
 
-import { DeleteRecipe } from './DeleteMenu';
+import { DeleteRecipe } from '@/features/library/DeleteMenu';
 import { FavoriteButton } from './FavoriteButton';
 import { ingredientAmount, recipeNutrients, servings, servingsMade, webLink } from './foodLibrary';
 import { ingredientUnit } from './text';

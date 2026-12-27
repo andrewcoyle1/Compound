@@ -125,3 +125,88 @@ struct FlowLayout: Layout {
     }
   }
 }
+
+final class ReadableWidthProps: UIBaseViewProps {
+  @Field var maximum: Double = 700
+}
+
+/// A screen, its content in the middle of a wide window and no wider than `maximum`. Bars and backgrounds still fill the window.
+struct ReadableWidthView: ExpoSwiftUI.View {
+  @ObservedObject var props: ReadableWidthProps
+  @State private var width: CGFloat = 0
+
+  var body: some View {
+    Children()
+      .safeAreaPadding(.horizontal, max(0, (width - props.maximum) / 2))
+      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+  }
+}
+
+final class DashboardProps: UIBaseViewProps {}
+
+/// A list's sections. On an iPad they are cards in two columns, left and right in turn (`Dashboard` at tag `swift-final`).
+struct DashboardView: ExpoSwiftUI.View {
+  @ObservedObject var props: DashboardProps
+  @State private var width: CGFloat = 0
+
+  /// The narrowest that has room for two phone-width cards.
+  private static let twoColumns: CGFloat = 740
+
+  var body: some View {
+    Group {
+      if width >= Self.twoColumns {
+        ScrollView {
+          columns
+            .padding(.horizontal)
+            .padding(.bottom, 24)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+      } else {
+        List { Children() }
+      }
+    }
+    .scrollIndicators(.hidden)
+    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+  }
+
+  private var columns: some View {
+    Group(sections: Children()) { sections in
+      HStack(alignment: .top, spacing: 16) {
+        ForEach(0..<2, id: \.self) { column in
+          VStack(spacing: 24) {
+            ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
+              if index % 2 == column { card(section) }
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .top)
+        }
+      }
+    }
+  }
+
+  private func card(_ section: SectionConfiguration) -> some View {
+    VStack(alignment: .leading, spacing: 8) {
+      if !section.header.isEmpty {
+        section.header
+          .font(.headline)
+          .foregroundStyle(.secondary)
+          .padding(.horizontal)
+      }
+      VStack(alignment: .leading, spacing: 12) {
+        ForEach(Array(section.content.enumerated()), id: \.element.id) { index, row in
+          if index > 0 { Divider() }
+          row
+        }
+      }
+      .padding()
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .background(Color(uiColor: .secondarySystemGroupedBackground), in: .rect(cornerRadius: 24, style: .continuous))
+      if !section.footer.isEmpty {
+        section.footer
+          .font(.caption)
+          .foregroundStyle(.secondary)
+          .padding(.horizontal)
+      }
+    }
+  }
+}

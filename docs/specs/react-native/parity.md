@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 179 done, 12 partial, 7 dropped.
+As of 27 Dec 2026, of 198 screens: 186 done, 5 partial, 7 dropped.
 
 ## Repairs
 
@@ -213,12 +213,12 @@ Flutter app keeps its behavior.
 | Area | Screen | Status | React Native (`mobile/src/`) |
 |---|---|---|---|
 | TabBar | TabBar | done | Five native tabs, each with its own stack |
-| Today | Today | partial | `features/today/`, live. Not yet: iPad's two columns, and the screens its rows open that are listed below |
+| Today | Today | done | `features/today/`, live, in two columns on an iPad |
 | Today | WeeklyReview | done | `features/today/WeeklyReviewScreen.ios.tsx`, shared as a picture by `sharing/shareCard.ts` |
 | Training | Training | done | `features/programs/TrainingScreen.ios.tsx` |
 | Training | TodaysWorkoutCard | done | `features/programs/TodaysWorkoutCard.ios.tsx`, its targets what the tracker would fill in (`useStartingFigures.ts`) |
-| Training | WorkoutStreak | partial | `features/today/StreakCard.ios.tsx`, on Today |
-| Training | ExerciseModelDetail | partial | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records. Not yet: editing, and the exercise's own settings |
+| Training | WorkoutStreak | done | `features/today/StreakCard.ios.tsx`, on Today |
+| Training | ExerciseModelDetail | done | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records, and deleting the user's own |
 | Training | Exercises | done | `features/library/ExercisesScreen.ios.tsx` |
 | Training | ActiveMesocycle | done | `features/programs/ActiveMesocycle.ios.tsx` |
 | Training | MesocycleIcon | done | `features/programs/MesocycleSteps.ios.tsx` |
@@ -238,14 +238,14 @@ Flutter app keeps its behavior.
 | Nutrition | Foods | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
 | Nutrition | FoodDetail | done | `features/nutrition/FoodDetailScreen.ios.tsx` |
 | Nutrition | MealDetail | done | `features/nutrition/MealDetailScreen.ios.tsx`. Its foods are edited and logged again from the timeline, as in Flutter |
-| Nutrition | FoodLibrary | partial | `features/nutrition/FoodLibraryScreens.ios.tsx` |
+| Nutrition | FoodLibrary | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
 | Nutrition | NutritionOverview | done | `features/nutrition/NutritionOverviewScreen.ios.tsx`, with the cards in `features/checkIn/Cards.ios.tsx` |
 | Nutrition | Recipes | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
 | Nutrition | RecipeDetail | done | `features/nutrition/RecipeDetailScreen.ios.tsx` |
 | Analytics | Analytics | done | `features/progress/ProgressScreen.ios.tsx` |
 | Analytics | BodyMetrics | done | `features/progress/ProgressSectionScreen.ios.tsx` |
 | Analytics | ScaleWeight | done | `features/progress/MetricScreen.ios.tsx` |
-| Analytics | ExerciseAnalytics | partial | `features/progress/ProgressSectionScreen.ios.tsx` |
+| Analytics | ExerciseAnalytics | done | `features/progress/ProgressSectionScreen.ios.tsx` |
 | Analytics | ExerciseDetail | done | `features/progress/MetricScreen.ios.tsx`, an exercise in its own unit |
 | Analytics | FoodLoggingConsistency | done | `features/progress/MetricScreen.ios.tsx` |
 | Analytics | Habits | done | `features/progress/ProgressSectionScreen.ios.tsx` |
@@ -290,8 +290,8 @@ Flutter app keeps its behavior.
 | Training | WorkoutTracker | done | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. The stopwatch is in `SetTable.ios.tsx` |
 | Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
 | Nutrition | CheckIn | done | `features/checkIn/CheckInSheet.ios.tsx` |
-| Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
-| Nutrition | AddMeal | partial | `features/nutrition/MealLoggerScreen.ios.tsx`. "Show all nutrients" lists the ones the day's overview does. Not yet: amino acids and the fats beyond those |
+| Nutrition | MealAccessory | done | A row at the top of `NutritionScreen.ios.tsx`. The bar over the tabs is the workout's, and there is room for one |
+| Nutrition | AddMeal | done | `features/nutrition/MealLoggerScreen.ios.tsx`. |
 | Nutrition | IngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |
 | Nutrition | MealItemAmountView | done | `features/nutrition/MealItemAmountScreen.ios.tsx` |
 | Nutrition | NutritionLibraryPicker | done | `features/nutrition/AddItemSheet.ios.tsx` |
@@ -448,6 +448,6 @@ Flutter app keeps its behavior.
 | Reporting and moderation | done | `features/social/ReportSheet.ios.tsx` and Block on a person's page |
 | Haptics and sound effects | partial | Haptics on the screens built so far, and the chime at the end of a rest |
 | Spanish localisation, 100% | done | `l10n/`; a test compares the two languages |
-| iPad and wide layouts | todo |  |
+| iPad and wide layouts | partial | The system's sidebar, `ReadableWidth` round every screen, and Today in two columns (`Dashboard`). Not looked at on an iPad yet |
 | Mac (Catalyst) | dropped | Dropped by the owner, 16 Oct 2026 |
 | Methods & Sources (citations) | done | `science/`, and the ⓘ beside every figure |

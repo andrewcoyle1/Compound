@@ -1,8 +1,8 @@
-import type { Food, MealLog, RecipeTemplate } from '@/models/nutrition';
+import { type Food, type MealLog, type RecipeTemplate, nutrientKey } from '@/models/nutrition';
 
 import { findFoods, findRecipes, ingredientAmount, recipeNutrients, servingsMade } from './foodLibrary';
 import { calorieDays, defaultFoodLog, mealsOnDay, timelineHours } from './mealDay';
-import { contributors, nutrientBreakdown, nutrientTotals } from './nutrients';
+import { allNutrientSections, contributors, nutrientBreakdown, nutrientTotals } from './nutrients';
 import { ingredientUnit, itemAmount, itemDetail } from './text';
 
 const day = '2026-12-26';
@@ -68,6 +68,12 @@ describe('nutrients', () => {
       ['nutritionOverviewCarbBreakdown', ['fiber', 'netCarbs']],
       ['nutritionOverviewMinerals', ['iron_mg']],
     ]);
+  });
+
+  it('has a line for every nutrient but the macros in the meal logger, each once', () => {
+    const listed = allNutrientSections.flatMap(({ lines }) => lines.map(({ key }) => key));
+    const macros = ['calories', 'protein', 'carbs', 'fat_total'];
+    expect([...listed].sort()).toEqual([...nutrientKey.values.filter((key) => !macros.includes(key)), 'netCarbs'].sort());
   });
 
   it('puts the food with the most calories first, adding up one eaten twice', () => {

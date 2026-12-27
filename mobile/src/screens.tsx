@@ -185,9 +185,11 @@ function renderSheet(sheet: Sheet, closeThen: SheetClose): ReactNode {
   }
 }
 
+type TabProps = { name?: TabName; isDashboard?: boolean; children: ReactNode; opens?: Route; opensSheet?: Sheet };
+
 /** A tab whose screens can push any other. */
-export const Tab = ({ name, children, opens, opensSheet }: { name?: TabName; children: ReactNode; opens?: Route; opensSheet?: Sheet }) => (
-  <NavigationTab name={name} render={render} renderSheet={renderSheet} opens={opens} opensSheet={opensSheet}>
+export const Tab = ({ name, isDashboard, children, opens, opensSheet }: TabProps) => (
+  <NavigationTab name={name} isDashboard={isDashboard} render={render} renderSheet={renderSheet} opens={opens} opensSheet={opensSheet}>
     {children}
   </NavigationTab>
 );

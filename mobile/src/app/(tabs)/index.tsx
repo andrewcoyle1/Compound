@@ -4,7 +4,7 @@ import { Tab } from '@/screens';
 
 export default function Today() {
   return (
-    <Tab name="today" opens={scenarioRoute(launchScenario())} opensSheet={scenarioSheet(launchScenario())}>
+    <Tab name="today" isDashboard opens={scenarioRoute(launchScenario())} opensSheet={scenarioSheet(launchScenario())}>
       <TodayScreen />
     </Tab>
   );

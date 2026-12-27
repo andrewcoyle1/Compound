@@ -12,7 +12,7 @@ import * as format from '@/format';
 import { t } from '@/l10n';
 import type { Food } from '@/models/nutrition';
 
-import { DeleteFood } from './DeleteMenu';
+import { DeleteFood } from '@/features/library/DeleteMenu';
 import { FavoriteButton } from './FavoriteButton';
 import { foodNutrients } from './foodNutrients';
 

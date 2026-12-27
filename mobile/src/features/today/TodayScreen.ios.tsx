@@ -1,7 +1,7 @@
 import {
-  Button, ContextMenu, HStack, Image, List, Menu, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack,
+  Button, ContextMenu, HStack, Image, Menu, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack,
 } from '@expo/ui/swift-ui';
-import { buttonStyle, foregroundStyle, labelStyle, navigationTitle, scrollIndicators, tag } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, foregroundStyle, labelStyle, navigationTitle, tag } from '@expo/ui/swift-ui/modifiers';
 import { router, useIsFocused } from 'expo-router';
 import { Fragment } from 'react';
 
@@ -9,6 +9,7 @@ import { Chip, Glyph, ListRowButton, LoadingView, type SymbolName } from '@/desi
 import { LoadFailure } from '@/data/LoadFailure';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
+import { Dashboard } from '@/design/views';
 import { CheckInCard, LoggingBreakCard } from '@/features/checkIn/Cards';
 import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
 import { addDays } from '@/day';
@@ -78,7 +79,7 @@ function TodayContent() {
     return push({ screen: 'metric', metric: { of: 'steps' } });
   };
   return (
-    <List modifiers={[scrollIndicators('hidden')]}>
+    <Dashboard>
       {today.showsStarter ? <StarterCard remaining={today.starter} total={today.starterCount} onDismiss={today.dismissStarter} /> : null}
       <DayChecklist items={items} stepGoal={today.stepGoal} onPress={open} onStepGoalChosen={today.setStepGoal} />
       {today.checkInWeek ? <CheckInCard week={today.checkInWeek} /> : null}
@@ -103,7 +104,7 @@ function TodayContent() {
           <ListRowButton title={today.pulse} systemImage={Symbol.friends} onPress={() => router.navigate('/social')} />
         </Section>
       ) : null}
-    </List>
+    </Dashboard>
   );
 }
 

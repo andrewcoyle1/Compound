@@ -73,6 +73,52 @@ export const nutrientSections: { section: NutrientSection; title: MessageKey; li
   },
 ];
 
+/** The rest a food can record, which only the meal logger lists (`nutrient_breakdown.dart`). */
+const more: Record<NutrientSection, Line[]> = {
+  carbs: [
+    { key: 'added_sugars', name: 'nutrientAddedSugars', unit: 'g' },
+    { key: 'starch', name: 'foodFieldStarch', unit: 'g' },
+  ],
+  fats: [
+    { key: 'fat_trans', name: 'foodFieldTransFat', unit: 'g' },
+    { key: 'omega_3', name: 'foodFieldOmega3', unit: 'g' },
+    { key: 'omega_3_ala', name: 'foodFieldOmega3Ala', unit: 'g' },
+    { key: 'omega_3_dha', name: 'foodFieldOmega3Dha', unit: 'g' },
+    { key: 'omega_3_epa', name: 'foodFieldOmega3Epa', unit: 'g' },
+    { key: 'omega_6', name: 'foodFieldOmega6', unit: 'g' },
+  ],
+  vitamins: [{ key: 'biotin_mcg', name: 'nutrientBiotin', unit: 'mcg' }],
+  minerals: [
+    { key: 'iodine_mcg', name: 'foodDetailIodine', unit: 'mcg' },
+    { key: 'chloride_mg', name: 'foodDetailChloride', unit: 'mg' },
+    { key: 'chromium_mcg', name: 'foodDetailChromium', unit: 'mcg' },
+    { key: 'molybdenum_mcg', name: 'foodDetailMolybdenum', unit: 'mcg' },
+  ],
+  other: [
+    { key: 'alcohol', name: 'foodFieldAlcohol', unit: 'g' },
+    { key: 'water', name: 'foodFieldWater', unit: 'g' },
+  ],
+};
+const aminoAcids: Line[] = [
+  { key: 'cysteine', name: 'foodFieldCysteine', unit: 'g' },
+  { key: 'histidine', name: 'foodFieldHistidine', unit: 'g' },
+  { key: 'isoleucine', name: 'foodFieldIsoleucine', unit: 'g' },
+  { key: 'leucine', name: 'foodFieldLeucine', unit: 'g' },
+  { key: 'lysine', name: 'foodFieldLysine', unit: 'g' },
+  { key: 'methionine', name: 'foodFieldMethionine', unit: 'g' },
+  { key: 'phenylalanine', name: 'foodFieldPhenylalanine', unit: 'g' },
+  { key: 'threonine', name: 'foodFieldThreonine', unit: 'g' },
+  { key: 'tryptophan', name: 'foodFieldTryptophan', unit: 'g' },
+  { key: 'tyrosine', name: 'foodFieldTyrosine', unit: 'g' },
+  { key: 'valine', name: 'foodFieldValine', unit: 'g' },
+];
+
+/** Every nutrient there is but the macros. */
+export const allNutrientSections: Pick<(typeof nutrientSections)[number], 'title' | 'lines'>[] = [
+  { title: 'nutrientCategoryProtein', lines: aminoAcids },
+  ...nutrientSections.map(({ section, title, lines }) => ({ title, lines: [...lines, ...more[section]] })),
+];
+
 /** What the meals add up to in each nutrient recorded. Net carbs need the fiber to be known. */
 export function nutrientTotals(meals: readonly MealLog[]): Partial<Record<Line['key'], number>> {
   const totals: Partial<Record<Line['key'], number>> = {};
@@ -86,9 +132,9 @@ export function nutrientTotals(meals: readonly MealLog[]): Partial<Record<Line['
 }
 
 /** The sections with something recorded, and only those lines. */
-export function nutrientBreakdown(meals: readonly MealLog[]) {
+export function nutrientBreakdown(meals: readonly MealLog[], sections: typeof allNutrientSections = nutrientSections) {
   const totals = nutrientTotals(meals);
-  return nutrientSections
+  return sections
     .map(({ title, lines }) => ({
       title,
       lines: lines.flatMap((line): NutrientLine[] => (totals[line.key] === undefined ? [] : [{ ...line, value: totals[line.key]! }])),

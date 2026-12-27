@@ -1,10 +1,10 @@
 #!/bin/bash
 # Photographs the sample app's screens on an iOS simulator, in dark or light.
 #
-#   scripts/screenshots.sh <path to CompoundRN.app> <out-dir> <dark|light> [part of 2: 1|2]
+#   scripts/screenshots.sh <path to CompoundRN.app> <out-dir> <dark|light> [part of 2: 1|2, or iPad]
 #
 # Each scenario is a state the app can be launched in, listed in src/sample/scenario.ts. Given a part,
-# it takes every other one, so two machines can share them.
+# it takes every other one, so two machines can share them. On an iPad it takes the few whose layout differs.
 set -euo pipefail
 
 app=${1:?usage: $0 <CompoundRN.app> <out-dir> <dark|light>}
@@ -14,14 +14,15 @@ part=${4:-}
 bundle=com.andrewcoyle.compound.rn.dev
 mkdir -p "$out"
 
-# A Pro iPhone on the newest iOS that has one. The iPhone Duo has two displays, and a newer iOS than
+# A Pro iPhone, or an 11-inch iPad Pro, on the newest iOS that has one. The iPhone Duo has two displays, and a newer iOS than
 # the others may offer nothing else.
-udid=$(xcrun simctl list devices available --json | python3 -c '
-import json, re, sys
+udid=$(xcrun simctl list devices available --json | FAMILY="$([[ $part == iPad ]] && echo iPad || echo iPhone)" python3 -c '
+import json, os, re, sys
+family = os.environ["FAMILY"]
 devices = json.load(sys.stdin)["devices"]
 version = lambda runtime: [int(part) for part in re.findall(r"\d+", runtime)]
-found = [(re.fullmatch(r"iPhone \d+ Pro", d["name"]) is not None, "Duo" not in d["name"], version(runtime), d["name"], d["udid"])
-         for runtime, group in devices.items() if "iOS" in runtime for d in group if d["name"].startswith("iPhone")]
+found = [(re.match(r"iPhone \d+ Pro$|iPad Pro 11", d["name"]) is not None, "Duo" not in d["name"], version(runtime), d["name"], d["udid"])
+         for runtime, group in devices.items() if "iOS" in runtime for d in group if d["name"].startswith(family)]
 best = max(found)
 print(best[3], "on iOS", ".".join(map(str, best[2])), file=sys.stderr)
 print(best[4])')
@@ -36,7 +37,11 @@ xcrun simctl launch --terminate-running-process "$udid" "$bundle"
 sleep 30
 scenarios=$(sed -n '/^const scenarios = \[/,/^\]/p' "$(dirname "$0")/../src/sample/scenario.ts" | grep -o "'[^']*'" | tr -d "'")
 [[ -n $scenarios ]] || { echo "No scenarios found." >&2; exit 1; }
-[[ -n $part ]] && scenarios=$(awk -v part="$part" 'NR % 2 == part % 2' <<< "$scenarios")
+if [[ $part == iPad ]]; then
+  scenarios='today training nutrition progress workout workoutDetail createWorkout logMeal settings onboardingName signIn coachChat'
+elif [[ -n $part ]]; then
+  scenarios=$(awk -v part="$part" 'NR % 2 == part % 2' <<< "$scenarios")
+fi
 for scenario in $scenarios; do
   xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
   sleep 6

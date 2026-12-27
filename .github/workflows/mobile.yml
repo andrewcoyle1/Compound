@@ -87,7 +87,7 @@ jobs:
   # Photographs the app's screens, so a design change can be judged from the pull request. Each
   # appearance has a Mac of its own: both on one take longer than an hour.
   screenshots:
-    name: iOS simulator screenshots (${{ matrix.appearance }}, ${{ matrix.part }} of 2)
+    name: iOS simulator screenshots (${{ matrix.appearance }}, ${{ matrix.part }})
     needs: build
     runs-on: xcode-27
     timeout-minutes: 60
@@ -99,6 +99,9 @@ jobs:
       matrix:
         appearance: [dark, light]
         part: [1, 2]
+        include:
+          - appearance: light
+            part: iPad
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Select Xcode

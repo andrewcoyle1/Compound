@@ -140,7 +140,7 @@ export function AccountQuestions({ opensOn }: { opensOn?: AccountQuestion }) {
         return (
           <QuestionScreen
             index={index}
-            title={t('onboardingExpenditureTitle')}
+            title={t('onboardingYourBurn')}
             action={{
               onPress() {
                 const change = answersSaved(uid, answers);

@@ -140,7 +140,7 @@ export function Swatch({ symbol, color, name, isSelected, onPress }: { symbol: S
         {isSelected ? circle(Colors.accent, ControlSize.row) : null}
         {circle(Colors.canvas, ControlSize.row - Spacing.s)}
         {circle(fill, ControlSize.row - Spacing.s)}
-        <Image systemName={symbol} modifiers={[foregroundStyle(ink)]} />
+        <Image systemName={symbol} modifiers={[Type.rowTitle, foregroundStyle(ink)]} />
       </ZStack>
     </Button>
   );

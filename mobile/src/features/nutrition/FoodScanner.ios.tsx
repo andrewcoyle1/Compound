@@ -230,7 +230,7 @@ export function FoodScanner({ foods, isCovered, onPress, ...list }: FoodScannerP
 
 const RoundButton = ({ symbol, label, onPress }: { symbol: (typeof Symbol)[keyof typeof Symbol]; label: string; onPress: () => void }) => (
   <Button onPress={onPress} modifiers={[buttonStyle('glass'), buttonBorderShape('circle'), accessibilityLabel(label)]}>
-    <Image systemName={symbol} />
+    <Image systemName={symbol} modifiers={[Type.rowTitle]} />
   </Button>
 );
 

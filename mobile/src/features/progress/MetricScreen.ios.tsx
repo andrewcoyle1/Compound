@@ -346,7 +346,7 @@ function Entries({ entries, field, now }: { entries: readonly Entry[]; field: Re
           );
         })}
         {/* The next page is fetched as the end comes into view. */}
-        {shown < entries.length ? <Image key={shown} systemName={Symbol.more} modifiers={[foregroundStyle(Ink.tertiary), onAppear(() => setShown((count) => count + pageSize))]} /> : null}
+        {shown < entries.length ? <Image key={shown} systemName={Symbol.more} modifiers={[Type.rowTitle, foregroundStyle(Ink.tertiary), onAppear(() => setShown((count) => count + pageSize))]} /> : null}
       </Section>
     </List>
   );

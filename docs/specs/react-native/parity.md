@@ -178,6 +178,7 @@ Flutter app keeps its behavior.
 | Notifications | Signing out left the meal and come-back reminders running for whoever used the phone next | Signing out takes them back, with the push token |
 | Notifications | A push about a comment on the user's own workout opened the workout alone | It opens the comments over it, as for others' |
 | Invite code | A code that was refused had to be typed again | It stays in the field, and a pasted link works too (`inviteCode`) |
+| Onboarding | "How Much Do You Burn?" doesn't fit a large title | "Your Daily Burn" |
 | Shared pictures | The Swift app's card took the accent for its background, which is white in dark mode, under white text | The card is always graphite and black (`ShareCard.swift`) |
 | Challenge | Two members level on workouts had different places, and members had a place before training | A tie shares its place, as in the circle, and a place comes with the first workout |
 | New challenge | With no one to invite, the whole form was there and could never be sent | It says who can be invited, and nothing else |

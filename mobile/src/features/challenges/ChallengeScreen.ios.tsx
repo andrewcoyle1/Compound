@@ -106,7 +106,7 @@ function StandingRow({ entry, target }: { entry: ChallengeStanding; target: numb
         <Avatar url={user && profilePicture(user)} size={ControlSize.thumbnail} />
         <Text modifiers={[Type.rowTitle, lineLimit(1)]}>{name}</Text>
         <Spacer />
-        {isComplete ? <Image systemName={Symbol.success} modifiers={[foregroundStyle(Colors.success)]} /> : null}
+        {isComplete ? <Image systemName={Symbol.success} modifiers={[Type.rowTitle, foregroundStyle(Colors.success)]} /> : null}
         <Text modifiers={figure}>{`${formatNumber(sessions)}/${formatNumber(target)}`}</Text>
       </HStack>
     </Button>

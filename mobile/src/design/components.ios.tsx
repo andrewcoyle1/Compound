@@ -92,7 +92,8 @@ export function ListRow({ title, subtitle, subtitleLines = 2, systemImage, tint 
 /** A symbol and a line of text. A `Label` in a list sets them as far apart as a row's. */
 export const IconLine = ({ title, systemImage, modifiers = [] }: { title: string; systemImage: SymbolName; modifiers?: ViewModifier[] }) => (
   <HStack spacing={Spacing.xs} modifiers={modifiers}>
-    <Image systemName={systemImage} modifiers={[accessibilityHidden(true)]} />
+    {/* An image takes no font from around it. */}
+    <Image systemName={systemImage} modifiers={[modifiers.find(({ $type }) => $type === 'font') ?? Type.rowTitle, accessibilityHidden(true)]} />
     <Text>{title}</Text>
   </HStack>
 );

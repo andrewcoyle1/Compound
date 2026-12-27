@@ -79,7 +79,7 @@ function Header({ exercise, letter, pinnedNote, onNotes }: HeaderProps) {
         <HStack
           spacing={Spacing.xs}
           modifiers={[Type.label, foregroundStyle(isDone ? Colors.success : Ink.secondary), accessibilityElement('combine'), ...(isDone ? [accessibilityValue(t('sessionAllSetsDone'))] : [])]}>
-          {isDone ? <Image systemName={Symbol.success} /> : null}
+          {isDone ? <Image systemName={Symbol.success} modifiers={[Type.rowTitle]} /> : null}
           <Text>{t('sessionSetProgress', { done: Math.min(done + 1, total), total })}</Text>
         </HStack>
         {letter ? <IconLine title={t('supersetLabel', { letter })} systemImage={Symbol.superset} modifiers={detail} /> : null}
@@ -89,7 +89,7 @@ function Header({ exercise, letter, pinnedNote, onNotes }: HeaderProps) {
       <Spacer />
       {/* Borderless, so a tap opens the notes and doesn't fold the row it is on. */}
       <Button onPress={onNotes} modifiers={[buttonStyle('borderless'), accessibilityLabel(`${t(note ? 'sessionEditNote' : 'sessionAddNote')}, ${name}`)]}>
-        <Image systemName={note ? Symbol.note : Symbol.addNote} modifiers={[frame({ width: ControlSize.row, height: ControlSize.row }), contentShape(shapes.rectangle())]} />
+        <Image systemName={note ? Symbol.note : Symbol.addNote} modifiers={[Type.rowTitle, frame({ width: ControlSize.row, height: ControlSize.row }), contentShape(shapes.rectangle())]} />
       </Button>
     </HStack>
   );

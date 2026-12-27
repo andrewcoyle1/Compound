@@ -12,7 +12,7 @@ import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { CallToActionButton, ListRow, ListRowButton, LoadingView, RowValue } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors, Ink } from '@/design/tokens';
+import { Colors, Ink, Type } from '@/design/tokens';
 import { FootButton, SheetLock } from '@/design/views';
 import { exerciseLibrary } from '@/features/library/exercises';
 import { ExerciseList } from '@/features/library/ExercisesScreen';
@@ -175,7 +175,7 @@ function UnmatchedRow({ name, matched, suggestions, onUse, onChoose, onCreate }:
   const last = names.pop();
   const suggested = last && t('importSuggested', { names: names.length > 0 ? `${names.join(', ')} ${t('importOr')} ${last}` : last });
   const subtitle = matched ? (matched.isNew ? t('importNewExercise') : matched.exercise.name) : (suggested ?? t('importNotMatched'));
-  const mark = <Image systemName={matched ? Symbol.success : Symbol.notDone} modifiers={[foregroundStyle(matched ? Colors.accent : Ink.tertiary)]} />;
+  const mark = <Image systemName={matched ? Symbol.success : Symbol.notDone} modifiers={[Type.rowTitle, foregroundStyle(matched ? Colors.accent : Ink.tertiary)]} />;
   return (
     <Menu
       label={

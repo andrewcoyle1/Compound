@@ -48,7 +48,7 @@ export function EstimateSection({ estimates, onOpen, onAddAll }: EstimateActions
             </HStack>
           </Button>
           <Button onPress={() => onOpen(estimate)} modifiers={[buttonStyle('bordered'), buttonBorderShape('circle'), accessibilityLabel(t('aiEstimateAdd', { name: estimate.name }))]}>
-            <Image systemName={Symbol.add} />
+            <Image systemName={Symbol.add} modifiers={[Type.rowTitle]} />
           </Button>
         </HStack>
       ))}

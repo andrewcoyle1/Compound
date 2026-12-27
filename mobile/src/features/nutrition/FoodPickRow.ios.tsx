@@ -3,7 +3,7 @@ import { accessibilityAddTraits, accessibilityLabel, buttonBorderShape, buttonSt
 
 import { ListRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Spacing } from '@/design/tokens';
+import { Spacing, Type } from '@/design/tokens';
 import { formatNumber, t } from '@/l10n';
 
 import type { FoodLog } from './mealDay';
@@ -43,7 +43,7 @@ export function FoodPickRow({ pick, settings, added, onPress, onQuickAdd }: Food
           accessibilityLabel([t(pick.of === 'food' ? 'addMealQuickAddFood' : 'addMealQuickAddRecipe', { name }), typeof added === 'number' && added > 0 && t('addMealOnPlate', { count: added })].filter(Boolean).join(', ')),
           ...(added === true ? [accessibilityAddTraits(['isSelected'])] : []),
         ]}>
-        {typeof added === 'number' && added > 0 ? <Label title={formatNumber(added)} systemImage={Symbol.selected} /> : <Image systemName={added === true ? Symbol.selected : Symbol.add} />}
+        {typeof added === 'number' && added > 0 ? <Label title={formatNumber(added)} systemImage={Symbol.selected} /> : <Image systemName={added === true ? Symbol.selected : Symbol.add} modifiers={[Type.rowTitle]} />}
       </Button>
     </HStack>
   );

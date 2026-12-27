@@ -1,5 +1,5 @@
 import { DatePicker, Section } from '@expo/ui/swift-ui';
-import { datePickerStyle } from '@expo/ui/swift-ui/modifiers';
+import { datePickerStyle, frame, labelsHidden } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
 import { bareRow } from '@/design/components';
@@ -21,7 +21,7 @@ export function BirthPicker({ date, onChange }: { date: Date; onChange: (date: D
         range={range}
         displayedComponents={['date']}
         onDateChange={(picked) => onChange(birthday(picked))}
-        modifiers={[datePickerStyle('wheel'), ...bareRow]}
+        modifiers={[datePickerStyle('wheel'), labelsHidden(), frame({ maxWidth: Infinity }), ...bareRow]}
       />
     </Section>
   );

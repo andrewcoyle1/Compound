@@ -15,7 +15,7 @@ import { useKept } from '@/data/useKept';
 import { dayKeyOf, firstWeekday } from '@/day';
 import { Glyph, ListRow, LoadingView, type SymbolName, bareRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
+import { Colors, ControlSize, IconSize, Ink, Spacing, Type } from '@/design/tokens';
 import { SearchFocus, TopBar } from '@/design/views';
 import { Challenges } from '@/features/challenges/Challenges';
 import { useInbox } from '@/features/notifications/useInbox';
@@ -277,7 +277,7 @@ function StandingRow({ row: { user, sessions, goal, place } }: { row: Standing }
         <Text modifiers={[...figure, frame({ minWidth: Spacing.xl })]}>{place ? formatNumber(place) : ' '}</Text>
         <Avatar url={profilePicture(user)} size={ControlSize.thumbnail} />
         <Text modifiers={[Type.rowTitle, lineLimit(1)]}>{name}</Text>
-        {place === 1 ? <Glyph name={Symbol.leader} style={Colors.metric.workouts} /> : null}
+        {place === 1 ? <Glyph name={Symbol.leader} size={IconSize.small} style={Colors.metric.workouts} /> : null}
         <Spacer />
         <Text modifiers={figure}>{`${formatNumber(sessions)}/${formatNumber(goal)}`}</Text>
       </HStack>
@@ -305,7 +305,7 @@ function Results({ query, social }: { query: string; social: Social }) {
       {hasFailed ? (
         <Section>
           <HStack spacing={Spacing.m}>
-            <Image systemName={Symbol.warning} modifiers={[foregroundStyle(Colors.warning)]} />
+            <Image systemName={Symbol.warning} modifiers={[Type.rowTitle, foregroundStyle(Colors.warning)]} />
             <Text modifiers={[Type.rowDetail]}>{t('socialSearchFailed')}</Text>
           </HStack>
         </Section>

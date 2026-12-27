@@ -314,7 +314,7 @@ function Estimate() {
   const steps = latest ? Math.round(latest.stepAdjustmentKcal) : 0;
   const details = latest
     ? [
-        range && t('expenditureSettingsLikely', { low: range.low, high: range.high }),
+        range && t('expenditureLikely', { low: kcal(range.low), high: kcal(range.high) }),
         latest.source === 'fixed'
           ? t('expenditureSettingsFixed')
           : latest.source === 'adaptive'

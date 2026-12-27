@@ -10,7 +10,7 @@ import { useUserData } from '@/data/LiveProvider';
 import { track } from '@/data/analytics';
 import { paths } from '@/data/sources';
 import { reportError } from '@/data/store';
-import { CallToActionButton } from '@/design/components';
+import { CallToActionButton, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Radius, Spacing, Type } from '@/design/tokens';
 import { FootButton, FoodScannerView, type ScannerStatus, readText } from '@/design/views';
@@ -101,8 +101,8 @@ export function FoodScanner({ foods, isCovered, onPress, ...list }: FoodScannerP
     onPress({ of: 'food', food });
   };
 
-  const typeButton = <Button label={t(mode === 'barcode' ? 'addMealBarcodeEnter' : 'labelField')} onPress={typeIn} modifiers={[buttonStyle('bordered')]} />;
-  const photoButton = mode === 'label' ? <Button label={t('labelChooseFromLibrary')} onPress={() => void choosePhoto()} modifiers={[buttonStyle('bordered')]} /> : null;
+  const typeButton = <QuietButton label={t(mode === 'barcode' ? 'addMealBarcodeEnter' : 'labelField')} onPress={typeIn} />;
+  const photoButton = mode === 'label' ? <QuietButton label={t('labelChooseFromLibrary')} onPress={() => void choosePhoto()} /> : null;
 
   const barcodeFoot =
     lookup.status === 'scanning' ? (
@@ -119,11 +119,11 @@ export function FoodScanner({ foods, isCovered, onPress, ...list }: FoodScannerP
           <Problem text={lookup.status === 'missing' ? t('addMealBarcodeNotFound') : lookup.status === 'offline' ? `${t('offlineTitle')}. ${t('offlineMessage')}` : t('addMealBarcodeUnavailable')} />
         )}
         <HStack spacing={Spacing.m}>
-          <Button label={t('addMealBarcodeScanAgain')} onPress={scanAnotherBarcode} modifiers={[buttonStyle('bordered')]} />
+          <QuietButton label={t('addMealBarcodeScanAgain')} onPress={scanAnotherBarcode} />
           {lookup.status === 'found' ? null : lookup.status === 'missing' ? (
             typeButton
           ) : (
-            <Button label={t('tryAgainButton')} onPress={() => void lookUp(lookup.code)} modifiers={[buttonStyle('bordered')]} />
+            <QuietButton label={t('tryAgainButton')} onPress={() => void lookUp(lookup.code)} />
           )}
         </HStack>
       </Card>
@@ -149,8 +149,8 @@ export function FoodScanner({ foods, isCovered, onPress, ...list }: FoodScannerP
       <Card>
         <Problem text={reading.status === 'offline' ? `${t('offlineTitle')}. ${t('offlineMessage')}` : t('labelFailed')} />
         <HStack spacing={Spacing.m}>
-          <Button label={t('labelScanAgain')} onPress={label.scanAgain} modifiers={[buttonStyle('bordered')]} />
-          <Button label={t('labelField')} onPress={() => typeLabel(reading.text)} modifiers={[buttonStyle('bordered')]} />
+          <QuietButton label={t('labelScanAgain')} onPress={label.scanAgain} />
+          <QuietButton label={t('labelField')} onPress={() => typeLabel(reading.text)} />
         </HStack>
       </Card>
     );

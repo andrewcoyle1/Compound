@@ -6,7 +6,7 @@ import {
 import { type ReactElement, type ReactNode, useState } from 'react';
 
 import { newId } from '@/data/newId';
-import { Chip, ExerciseDisc, ListRow } from '@/design/components';
+import { Chip, ExerciseDisc, ListRow, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { FootButton, TopBar } from '@/design/views';
@@ -136,7 +136,7 @@ const Header = ({ count, onAdd }: { count: number; onAdd: () => void }) => (
   <HStack>
     <Text>{t('exerciseCount', { count })}</Text>
     <Spacer />
-    <Button label={t('editorAddExercise')} systemImage={Symbol.add} onPress={onAdd} modifiers={[labelStyle('iconOnly'), buttonStyle('bordered'), buttonBorderShape('circle')]} />
+    <QuietButton label={t('editorAddExercise')} systemImage={Symbol.add} onPress={onAdd} modifiers={[labelStyle('iconOnly'), buttonBorderShape('circle')]} />
   </HStack>
 );
 

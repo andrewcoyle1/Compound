@@ -47,7 +47,7 @@ export const FeedCard = memo(function FeedCard({ session, author, history, title
     <Section title={title}>
       <Button onPress={() => open(author.userId)} modifiers={[buttonStyle('plain'), accessibilityHint(t('socialOpensProfile')), listRowSeparator('hidden')]}>
         <HStack spacing={Spacing.m} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' }), contentShape(shapes.rectangle()), accessibilityElement('combine')]}>
-          <Avatar url={profilePicture(author)} size={ControlSize.thumbnail} />
+          <Avatar url={profilePicture(author)} name={fullName(author) ?? author.displayName} size={ControlSize.thumbnail} />
           <VStack alignment="leading" spacing={Spacing.xxs}>
             <Text modifiers={[Type.rowDetailStrong]}>{fullName(author) ?? author.displayName ?? t('socialUnknown')}</Text>
             <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{format.shortDateTime(session.dateCreated)}</Text>

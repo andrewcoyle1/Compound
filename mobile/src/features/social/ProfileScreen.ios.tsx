@@ -8,7 +8,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { sources } from '@/data/sources';
 import { firstWeekday } from '@/day';
-import { IconLine, LoadingView } from '@/design/components';
+import { bordered, IconLine, LoadingView } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { finishedWorkouts } from '@/features/history/describe';
@@ -84,7 +84,7 @@ function Header({ finished, now }: { finished: number; now: Date }) {
   return (
     <VStack alignment="leading" spacing={Spacing.l}>
       <HStack spacing={Spacing.l}>
-        <Avatar url={profilePicture(profile)} size={ControlSize.portrait} />
+        <Avatar url={profilePicture(profile)} name={fullName(profile) ?? profile.displayName} size={ControlSize.portrait} />
         <VStack alignment="leading" spacing={Spacing.xs}>
           {name ? <Text modifiers={[Type.pageTitle]}>{name}</Text> : null}
           <Text modifiers={detail}>{t('socialWorkoutCount', { count: finished })}</Text>
@@ -104,8 +104,8 @@ function Header({ finished, now }: { finished: number; now: Date }) {
       <FollowCounts person={profile} followers={followers?.length} />
       <HStack spacing={Spacing.s}>
         {([['profileEditProfile', () => present({ sheet: 'editProfile' })], ['profileShareProfile', () => void shareInvite()]] as const).map(([title, open]) => (
-          <Button key={title} onPress={open} modifiers={[buttonStyle('bordered')]}>
-            <Text modifiers={[Type.rowDetailStrong, frame({ maxWidth: Infinity })]}>{t(title)}</Text>
+          <Button key={title} onPress={open} modifiers={bordered}>
+            <Text modifiers={[Type.rowDetailStrong, foregroundStyle(Ink.primary), frame({ maxWidth: Infinity })]}>{t(title)}</Text>
           </Button>
         ))}
       </HStack>

@@ -1,9 +1,9 @@
 import { Button, HStack, Image, Label } from '@expo/ui/swift-ui';
-import { accessibilityAddTraits, accessibilityLabel, buttonBorderShape, buttonStyle, contentShape, shapes } from '@expo/ui/swift-ui/modifiers';
+import { accessibilityAddTraits, accessibilityLabel, buttonBorderShape, buttonStyle, foregroundStyle, contentShape, shapes } from '@expo/ui/swift-ui/modifiers';
 
-import { ListRow } from '@/design/components';
+import { bordered, ListRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Spacing, Type } from '@/design/tokens';
+import { Ink, Spacing, Type } from '@/design/tokens';
 import { formatNumber, t } from '@/l10n';
 
 import type { FoodLog } from './mealDay';
@@ -38,12 +38,12 @@ export function FoodPickRow({ pick, settings, added, onPress, onQuickAdd }: Food
       <Button
         onPress={onQuickAdd}
         modifiers={[
-          buttonStyle('bordered'),
+          ...bordered,
           buttonBorderShape(typeof added === 'number' && added > 0 ? 'capsule' : 'circle'),
           accessibilityLabel([t(pick.of === 'food' ? 'addMealQuickAddFood' : 'addMealQuickAddRecipe', { name }), typeof added === 'number' && added > 0 && t('addMealOnPlate', { count: added })].filter(Boolean).join(', ')),
           ...(added === true ? [accessibilityAddTraits(['isSelected'])] : []),
         ]}>
-        {typeof added === 'number' && added > 0 ? <Label title={formatNumber(added)} systemImage={Symbol.selected} /> : <Image systemName={added === true ? Symbol.selected : Symbol.add} modifiers={[Type.rowTitle]} />}
+        {typeof added === 'number' && added > 0 ? <Label title={formatNumber(added)} systemImage={Symbol.selected} modifiers={[foregroundStyle(Ink.primary)]} /> : <Image systemName={added === true ? Symbol.selected : Symbol.add} modifiers={[Type.rowTitle, foregroundStyle(Ink.primary)]} />}
       </Button>
     </HStack>
   );

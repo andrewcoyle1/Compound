@@ -1,5 +1,5 @@
 import { Button, ContentUnavailableView, Divider, List, Menu, Section, Text, Toolbar, ToolbarItem, useNativeState } from '@expo/ui/swift-ui';
-import { buttonStyle, foregroundStyle, labelStyle, navigationTitle, scrollIndicators, searchable } from '@expo/ui/swift-ui/modifiers';
+import { buttonStyle, foregroundStyle, headerProminence, labelStyle, navigationTitle, scrollIndicators, searchable } from '@expo/ui/swift-ui/modifiers';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Alert } from 'react-native';
 
@@ -97,7 +97,7 @@ function TrainingContent({ isCalendarOpen, onCalendarOpenChange, onEditMesocycle
 
   return (
     <TopBar bar={<CalendarStrip markers={markers} onDayChange={openDay} isExpanded={isCalendarOpen} onExpandedChange={onCalendarOpenChange} />}>
-      <List modifiers={[scrollIndicators('hidden'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('trainingSearchHint'), onChange: setTyped })]}>
+      <List modifiers={[scrollIndicators('hidden'), headerProminence('increased'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('trainingSearchHint'), onChange: setTyped })]}>
         {query ? <SearchResults query={query} /> : <Library onEditMesocycle={onEditMesocycle} />}
       </List>
     </TopBar>

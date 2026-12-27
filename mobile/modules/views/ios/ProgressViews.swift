@@ -72,6 +72,7 @@ final class RingProps: UIBaseViewProps {
 /// A ring over its track.
 struct RingView: ExpoSwiftUI.View {
   @ObservedObject var props: RingProps
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     let style = StrokeStyle(lineWidth: props.lineWidth, lineCap: .round)
@@ -82,6 +83,7 @@ struct RingView: ExpoSwiftUI.View {
       }
     }
     .padding(props.lineWidth / 2)
+    .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: [props.from, props.to])
   }
 
   private func arc(_ start: Double, _ end: Double) -> some Shape {
@@ -227,28 +229,54 @@ private struct TargetCell: View {
   /// How far over its target a day must go to be marked.
   private static let overBy = 1.1
 
-  private func fraction(_ amount: Double) -> Double { min(max(amount / maximum, 0), 1) }
+  private static let width: CGFloat = 10
+  private static let height: CGFloat = 36
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  private func length(_ amount: Double) -> CGFloat { Self.height * min(max(amount / maximum, 0), 1) }
 
   var body: some View {
-    GeometryReader { geometry in
-      let length = max(8, geometry.size.width * 0.65)
+    VStack(spacing: 2) {
+      // Always in the layout, so every day's bar starts at the same height.
+      Image(systemName: "chevron.up")
+        .font(.caption2.bold())
+        .foregroundStyle(.secondary)
+        .opacity(target > 0 && value > target * Self.overBy ? 1 : 0)
       ZStack(alignment: .bottom) {
-        Capsule().fill(.quaternary).frame(width: 8, height: length)
-        Capsule().fill(tint).frame(width: 8, height: length * fraction(value))
-        Capsule().fill(.secondary).frame(width: 12, height: 2).offset(y: 1 - length * fraction(target))
+        Capsule().fill(.fill.tertiary).frame(width: Self.width)
+        if value > 0 {
+          // No shorter than it is wide, or its round ends would be squashed.
+          Capsule().fill(tint).frame(width: Self.width, height: max(Self.width, length(value)))
+        }
+        if target > 0 {
+          Capsule().fill(.secondary).frame(width: Self.width + 6, height: 2).offset(y: 1 - length(target))
+        }
       }
-      .frame(width: geometry.size.width, height: geometry.size.height)
-    }
-    .background(.quaternary, in: .rect(cornerRadius: 8, style: .continuous))
-    .overlay(alignment: .topTrailing) {
-      if target > 0, value > target * Self.overBy {
-        Image(systemName: "chevron.up")
-          .font(.caption.bold())
-          .foregroundStyle(.secondary)
-          .padding(2)
-      }
+      .frame(height: Self.height)
+      .animation(reduceMotion ? nil : .smooth, value: value)
     }
     .frame(maxWidth: .infinity)
-    .aspectRatio(1 / 1.2, contentMode: .fit)
+  }
+}
+
+final class CardSliceProps: UIBaseViewProps {
+  @Field var isFirst: Bool = false
+  @Field var isLast: Bool = false
+}
+
+/// One row's part of a card that runs over several rows of a list, so each can still be swiped.
+struct CardSliceView: ExpoSwiftUI.View {
+  @ObservedObject var props: CardSliceProps
+
+  private static let radius: CGFloat = 24
+
+  var body: some View {
+    let top = props.isFirst ? Self.radius : 0
+    let bottom = props.isLast ? Self.radius : 0
+    Children()
+      .background(
+        Color(uiColor: .secondarySystemGroupedBackground),
+        in: UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
+      )
   }
 }

@@ -11,7 +11,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { useUserData, useWhileShown, valueOf } from '@/data/LiveProvider';
 import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
-import { Glyph, LoadingView } from '@/design/components';
+import { Glyph, LoadingView, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Type } from '@/design/tokens';
 import { FootButton } from '@/design/views';
@@ -113,7 +113,7 @@ function CommentRow({ comment, isReply, known, onReply }: { comment: SessionComm
     <SwipeActions>
       <HStack alignment="top" spacing={Spacing.m} modifiers={[padding({ leading: isReply ? ControlSize.thumbnail : 0, top: Spacing.xs })]}>
         <Button onPress={() => open(authorId)} modifiers={[buttonStyle('plain'), accessibilityLabel(name)]}>
-          <Avatar url={comment.authorImageUrl ?? undefined} size={ControlSize.thumbnail} />
+          <Avatar url={comment.authorImageUrl ?? undefined} name={name} size={ControlSize.thumbnail} />
         </Button>
         <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
           <HStack alignment="firstTextBaseline" spacing={Spacing.s}>
@@ -212,7 +212,7 @@ function Composer({ field, known, replyingTo, onCancelReply, onSend }: ComposerP
         <ScrollView axes="horizontal" showsIndicators={false}>
           <HStack spacing={Spacing.s}>
             {suggestions.map((person) => (
-              <Button key={person.id} label={person.name} onPress={() => mention(person)} modifiers={[buttonStyle('bordered'), buttonBorderShape('capsule'), accessibilityLabel(t('commentsMention', { name: person.name }))]} />
+              <QuietButton key={person.id} label={person.name} onPress={() => mention(person)} modifiers={[buttonBorderShape('capsule'), accessibilityLabel(t('commentsMention', { name: person.name }))]} />
             ))}
           </HStack>
         </ScrollView>

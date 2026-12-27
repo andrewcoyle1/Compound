@@ -1,11 +1,11 @@
-import { Button, ContentUnavailableView, Divider, HStack, Image, Label, Section, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { Button, ContentUnavailableView, HStack, Image, Label, Section, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityHint, accessibilityLabel, buttonStyle, contentShape, controlSize, foregroundStyle, frame, lineLimit, shapes,
+  accessibilityElement, accessibilityHint, accessibilityLabel, buttonStyle, contentShape, controlSize, fixedSize, foregroundStyle, frame, lineLimit, monospacedDigit, padding, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import type { ReactNode } from 'react';
 
 import { useUserData } from '@/data/LiveProvider';
-import { Chevron, ExerciseDisc, Glyph, type SymbolName } from '@/design/components';
+import { bordered, Chevron, ExerciseDisc, Glyph, type SymbolName, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { targetsIn } from '@/features/library/workouts';
@@ -59,8 +59,8 @@ function content({ workout, sessions, onStart, onOpen, onSkip, onStartEmpty, onC
           {next ? (
             <Button
               onPress={() => onStart(next)}
-              modifiers={[buttonStyle('bordered'), controlSize('large'), accessibilityHint(t('programStartInsteadHint'))]}>
-              <Label title={t('programStartInstead', { name: next.plan.name })} systemImage={Symbol.start} modifiers={[frame({ maxWidth: Infinity })]} />
+              modifiers={[...bordered, controlSize('large'), accessibilityHint(t('programStartInsteadHint'))]}>
+              <Label title={t('programStartInstead', { name: next.plan.name })} systemImage={Symbol.start} modifiers={[foregroundStyle(Ink.primary), frame({ maxWidth: Infinity })]} />
             </Button>
           ) : null}
         </VStack>
@@ -75,7 +75,7 @@ function content({ workout, sessions, onStart, onOpen, onSkip, onStartEmpty, onC
           actions={
             <>
               <ProminentButton label={t('programRepeatMacrocycle')} onPress={onRepeat} />
-              <Button label={t('programChooseMesocycle')} onPress={onChoose} modifiers={[buttonStyle('bordered')]} />
+              <QuietButton label={t('programChooseMesocycle')} onPress={onChoose} />
             </>
           }
         />
@@ -91,7 +91,7 @@ function content({ workout, sessions, onStart, onOpen, onSkip, onStartEmpty, onC
           actions={
             <>
               <ProminentButton label={t('startEmptyWorkout')} onPress={onStartEmpty} />
-              {hasMesocycle ? null : <Button label={t('programChooseMesocycle')} onPress={onChoose} modifiers={[buttonStyle('bordered')]} />}
+              {hasMesocycle ? null : <QuietButton label={t('programChooseMesocycle')} onPress={onChoose} />}
             </>
           }
         />
@@ -153,27 +153,40 @@ function PlannedWorkout({ planned, sessions, onStart, onOpen, onSkip }: PlannedW
   const { isUnderWay } = useStartWorkout();
   const exercises = planned.plan.exercises.slice(0, shown);
   const starting = useStartingFigures(planned, sessions, shown);
-  const targets = exercises.map((planning, index) =>
-    [planning.exercise.name, starting[index] ?? targetText(targetsIn(planning, planned.slot.cycleIndex + 1))].filter(Boolean).join(' · '),
-  );
+  const targets = exercises.map((planning, index) => ({
+    name: planning.exercise.name,
+    target: starting[index] ?? targetText(targetsIn(planning, planned.slot.cycleIndex + 1)),
+  }));
+  const more = planned.plan.exercises.length - exercises.length;
   return (
-    <VStack alignment="leading" spacing={Spacing.m}>
+    <VStack alignment="leading" spacing={Spacing.l} modifiers={[padding({ vertical: Spacing.xs })]}>
       <Button onPress={onOpen} modifiers={[buttonStyle('plain'), accessibilityHint(t('programOpensTodaysWorkout'))]}>
-        <VStack alignment="leading" spacing={Spacing.s} modifiers={[contentShape(shapes.rectangle())]}>
-          <HStack spacing={-Spacing.xl}>
+        <VStack alignment="leading" spacing={Spacing.m} modifiers={[contentShape(shapes.rectangle())]}>
+          <HStack spacing={Spacing.m} modifiers={[accessibilityElement('combine')]}>
+            <VStack alignment="leading" spacing={Spacing.xxs}>
+              <Text modifiers={[Type.title, foregroundStyle(Ink.primary), lineLimit(2)]}>{planned.plan.name}</Text>
+              <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), lineLimit(1)]}>{plannedSubtitle(planned)}</Text>
+            </VStack>
+            <Spacer />
+            <Chevron />
+          </HStack>
+          <HStack spacing={-Spacing.s}>
             {exercises.map(({ id, exercise }) => (
               <ExerciseDisc key={id} name={exercise.name} image={exercise.imageUrl} />
             ))}
           </HStack>
-          <Divider />
-          <Footer symbol={Symbol.workout} title={planned.plan.name} subtitle={plannedSubtitle(planned)} trailing={<Chevron />} />
-          <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[accessibilityElement('ignore'), accessibilityLabel(targets.join(', '))]}>
-            {targets.map((target, index) => (
-              <Text key={index} modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), lineLimit(1)]}>
-                {target}
-              </Text>
+          <VStack
+            alignment="leading"
+            spacing={Spacing.s}
+            modifiers={[accessibilityElement('ignore'), accessibilityLabel(targets.map(({ name, target }) => [name, target].filter(Boolean).join(' · ')).join(', '))]}>
+            {targets.map(({ name, target }, index) => (
+              <HStack key={index} spacing={Spacing.m}>
+                <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.primary), lineLimit(1), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{name}</Text>
+                {target ? <Text modifiers={[Type.metricSmall, foregroundStyle(Ink.secondary), monospacedDigit(), fixedSize()]}>{target}</Text> : null}
+              </HStack>
             ))}
           </VStack>
+          {more > 0 ? <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('todayMoreExercises', { count: more })}</Text> : null}
         </VStack>
       </Button>
       <HStack spacing={Spacing.m}>
@@ -181,10 +194,10 @@ function PlannedWorkout({ planned, sessions, onStart, onOpen, onSkip }: PlannedW
           <Label
             title={t(isUnderWay(planned.plan) ? 'trackerResume' : 'startWorkout')}
             systemImage={Symbol.start}
-            modifiers={[foregroundStyle(Colors.onAccent), frame({ maxWidth: Infinity })]}
+            modifiers={[Type.rowTitleStrong, foregroundStyle(Colors.onAccent), frame({ maxWidth: Infinity })]}
           />
         </Button>
-        <Button label={t('programSkipWorkout')} systemImage={Symbol.skip} onPress={onSkip} modifiers={[Type.label, buttonStyle('borderless'), accessibilityHint(t('programSkipHint'))]} />
+        <QuietButton label={t('programSkip')} onPress={onSkip} modifiers={[controlSize('large'), accessibilityLabel(t('programSkipWorkout')), accessibilityHint(t('programSkipHint'))]} />
       </HStack>
     </VStack>
   );

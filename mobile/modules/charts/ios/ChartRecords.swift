@@ -63,11 +63,19 @@ struct ChartRecord: Record {
       valueFormat: .number.precision(.fractionLength(decimals)),
       // There is at most a reading a day, so a day's range would show one point.
       availableScales: [.week, .month, .sixMonths, .year],
+      initialScale: initialScale,
       seriesColors: colors.isEmpty ? [.accentColor] : colors,
       goal: goal,
       height: height,
       accessibilityTitle: title
     )
+  }
+
+  /// A chart opens on the calendar's week, which holds next to nothing early in it, or after a few days off.
+  private var initialScale: TimeScale {
+    guard let week = Calendar.current.dateInterval(of: .weekOfYear, for: .now) else { return .week }
+    let readings = series.map { $0.readings.filter { week.contains($0.date) }.count }.max() ?? 0
+    return readings < 3 ? .month : .week
   }
 
   /// QuickCharts reads its configuration once, so a new one needs a new chart.

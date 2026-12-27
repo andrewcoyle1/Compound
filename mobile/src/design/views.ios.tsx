@@ -123,6 +123,9 @@ export const PhotoGrid = ({ children }: { children: ReactNode }) => (
   </NativeCardGrid>
 );
 
+/** One row's part of a card that runs over several rows of a list. */
+export const CardSlice: ComponentType<{ isFirst: boolean; isLast: boolean; children: ReactNode }> = requireNativeView('CompoundViews', 'CardSliceView');
+
 type RingProps = {
   /** Where the filled part starts and ends, 0 to 1. */
   from?: number;

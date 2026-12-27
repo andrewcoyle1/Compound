@@ -13,7 +13,7 @@ import { Alert } from 'react-native';
 import { track } from '@/data/analytics';
 import type { CoachContext } from '@/data/coach';
 import { dayKeyOf, startOfDay } from '@/day';
-import { CallToActionButton, IconLine, LoadingView } from '@/design/components';
+import { CallToActionButton, IconLine, LoadingView, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, IconSize, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 import { FootButton } from '@/design/views';
@@ -280,7 +280,7 @@ function Unanswered({ chat: { unanswered, answering, retry }, question }: { chat
   return (
     <HStack spacing={Spacing.s} modifiers={[frame({ maxWidth: Infinity, alignment: 'trailing' })]}>
       <IconLine title={t(failureText[why])} systemImage={Symbol.warning} modifiers={[Type.rowDetail, foregroundStyle(why === 'stopped' ? Ink.secondary : Colors.warning)]} />
-      {why === 'dailyLimit' ? null : <Button label={t('coachRetry')} onPress={() => retry(question)} modifiers={[buttonStyle('bordered'), disabled(answering !== undefined)]} />}
+      {why === 'dailyLimit' ? null : <QuietButton label={t('coachRetry')} onPress={() => retry(question)} modifiers={[disabled(answering !== undefined)]} />}
     </HStack>
   );
 }
@@ -344,11 +344,11 @@ function Composer({ chat: { answering, returned, hasNewDay, messagesLeft, stop }
           modifiers={[lineLimit({ min: 1, max: 5 }), submitLabel('send'), onSubmit(send), accessibilityLabel(t('coachInputHint')), frame({ minHeight: ControlSize.row })]}
         />
         {answering ? (
-          <Button
+          <QuietButton
             label={t('coachStop')}
             systemImage={Symbol.stop}
             onPress={stop}
-            modifiers={[labelStyle('iconOnly'), buttonStyle('bordered'), buttonBorderShape('circle'), frame({ minHeight: ControlSize.row })]}
+            modifiers={[labelStyle('iconOnly'), buttonBorderShape('circle'), frame({ minHeight: ControlSize.row })]}
           />
         ) : (
           <Button

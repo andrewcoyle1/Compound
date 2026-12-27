@@ -14,8 +14,7 @@ export const macroName: Record<Macro, MessageKey> = {
   carbs: 'nutritionMacroCarbs',
 };
 
-/** A line can break only after a dot, so a figure stays with its unit. */
-const joined = (figures: string[]) => figures.map((figure) => figure.replaceAll(' ', '\u00a0')).join('\u00a0· ');
+const joined = format.unbroken;
 
 const macroFigures = ({ proteinGrams, fatGrams, carbGrams }: Macros) => [
   t('nutritionItemProtein', { grams: format.grams(proteinGrams) }),

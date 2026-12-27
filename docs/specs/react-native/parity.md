@@ -207,6 +207,13 @@ Flutter app keeps its behavior.
 | Live Activity | After Finish on it, the app reopened on an empty tracker | It opens on the finished workout |
 | Siri | The phrases listed in Spanish were ones Siri knew only in English | It knows them in Spanish (`targets/app/es.lproj`) |
 | Permission prompts | They were in English on a Spanish phone | They are in Spanish (`locales/es.json`) |
+| Today | The day's workout sat under the checklist, and the checklist showed only done or not | On a day with a program the workout comes first, and calories and steps show how far along they are (`Mark`) |
+| Nutrition | Each food was a card of its own, with its calories in among its other figures | A meal is one card, and each food's calories stand at its end (`CardSlice`) |
+| Workout | The Smart Progression note was dismissed by tapping anywhere on it | It has a close button |
+| Charts | A metric opened on the calendar's week, almost empty early in it | It opens on the month until the week has three readings (`initialScale`) |
+| Weight goal | Each choice said its own name again under it | A symbol instead |
+| Paywall | Every plan repeated the same description | It shows only where plans differ, or there is one |
+| Social | Someone without a photo was a blank figure | Their initials (`Avatar`) |
 
 ## Step 2: read-only screens
 

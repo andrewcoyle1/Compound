@@ -1,7 +1,7 @@
 import { Button, Circle, ContentUnavailableView, HStack, ProgressView, ScrollView, Spacer, Text, VStack, ZStack, useNativeState } from '@expo/ui/swift-ui';
 import {
   accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, containerRelativeFrame, foregroundStyle, frame, id,
-  lineLimit, listRowInsets, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, scrollIndicators, scrollPosition,
+  lineLimit, listRowInsets, minimumScaleFactor, monospacedDigit, padding, scrollIndicators, scrollPosition,
   scrollTargetBehavior, scrollTargetLayout, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
@@ -63,8 +63,9 @@ type PageProps = { progress: Progress };
 function PageTitle({ children, method }: { children: string; method?: MethodId }) {
   return (
     <HStack spacing={Spacing.xs}>
-      <Text modifiers={[Type.pageTitle, foregroundStyle(Ink.secondary), multilineTextAlignment('center')]}>{children}</Text>
+      <Text modifiers={[Type.sectionTitle, foregroundStyle(Ink.primary)]}>{children}</Text>
       {method ? <MethodInfoButton method={method} /> : null}
+      <Spacer />
     </HStack>
   );
 }
@@ -98,7 +99,7 @@ function TargetsPage({ progress }: PageProps) {
         // The day's own press shows the week again.
         onDayPress={(pressed) => setDay(pressed === day ? undefined : pressed)}
       />
-      <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), multilineTextAlignment('center')]}>{t('targetChartKey')}</Text>
+      <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{t('targetChartKey')}</Text>
     </>
   );
 }

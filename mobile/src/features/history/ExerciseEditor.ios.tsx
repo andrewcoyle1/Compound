@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { fullyCompletedSetCount, pairedSetCount } from '@maths';
 
 import { confirmed } from '@/confirm';
-import { ExerciseDisc, IconLine, Spacer } from '@/design/components';
+import { bordered, ExerciseDisc, IconLine, Spacer } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { isPerSide, variationsOf } from '@/features/workout/load';
@@ -112,7 +112,7 @@ function Actions({ work: { tracker, surroundings, dispatch }, exercise, onTarget
     <ScrollView axes="horizontal" showsIndicators={false}>
       <HStack
         spacing={Spacing.s}
-        modifiers={[Type.label, foregroundStyle(Ink.primary), buttonStyle('bordered'), toggleStyle('button'), buttonBorderShape('capsule'), frame({ minHeight: ControlSize.row })]}>
+        modifiers={[Type.label, foregroundStyle(Ink.primary), ...bordered, toggleStyle('button'), buttonBorderShape('capsule'), frame({ minHeight: ControlSize.row })]}>
         {own && isPerSide(own) ? (
           <Toggle
             isOn={sets.some(({ side }) => side === 'left' || side === 'right')}

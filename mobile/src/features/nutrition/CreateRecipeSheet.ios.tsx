@@ -2,7 +2,7 @@ import {
   BottomSheet, Button, ContentUnavailableView, Group, List, Section, SwipeActions, Text, TextField, Toolbar, ToolbarItem, useNativeState,
 } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, autocorrectionDisabled, buttonStyle, environment, keyboardType, labelStyle, lineLimit, navigationBarTitleDisplayMode, navigationTitle,
+  accessibilityLabel, autocorrectionDisabled, environment, keyboardType, labelStyle, lineLimit, navigationBarTitleDisplayMode, navigationTitle,
   presentationDetents, scrollDismissesKeyboard, searchable, textInputAutocapitalization, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
@@ -16,7 +16,7 @@ import { track } from '@/data/analytics';
 import { newId } from '@/data/newId';
 import { paths, sources } from '@/data/sources';
 import { reportError } from '@/data/store';
-import { CallToActionButton, ListRowButton, LoadingView } from '@/design/components';
+import { CallToActionButton, ListRowButton, LoadingView, QuietButton } from '@/design/components';
 import { NumberField, RequiredHeader } from '@/design/fields';
 import { PhotoSection } from '@/design/PhotoSection';
 import { Symbol } from '@/design/symbols';
@@ -203,7 +203,7 @@ function IngredientPicker({ ingredients, onAdd, onOpen }: IngredientPickerProps)
             title={t('foodsEmptyTitle')}
             systemImage={Symbol.food}
             description={t('foodsEmptyMessage')}
-            actions={<Button label={t('foodsCreate')} onPress={() => setIsCreating(true)} modifiers={[buttonStyle('bordered')]} />}
+            actions={<QuietButton label={t('foodsCreate')} onPress={() => setIsCreating(true)} />}
           />
         ) : (
           <List modifiers={[scrollDismissesKeyboard('immediately'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('foodsFilter'), onChange: setTyped })]}>

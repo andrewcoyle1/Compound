@@ -1,6 +1,7 @@
-import { Button, HStack, LabeledContent, List, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
+import { Button, HStack, LabeledContent, List, ProgressView, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityLabel, disabled, foregroundStyle, frame, labelStyle, navigationBarTitleDisplayMode, navigationTitle,
+  accessibilityElement, accessibilityLabel, accessibilityValue, disabled, foregroundStyle, frame, labelStyle, monospacedDigit, navigationBarTitleDisplayMode, navigationTitle,
+  padding, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { useMemo, useState } from 'react';
 
@@ -123,6 +124,7 @@ function WeekHeader({ review, isThisWeek, onChange }: { review: WeeklyReview; is
 function Training({ review }: { review: WeeklyReview }) {
   const { profile } = useUserData();
   const { volumeChange, averageRpe } = review;
+  const mostSets = Math.max(1, ...review.setsPerMuscle.map(({ sets }) => sets));
   return (
     <>
       <Section title={t('tabTraining')}>
@@ -148,9 +150,15 @@ function Training({ review }: { review: WeeklyReview }) {
       {review.setsPerMuscle.length > 0 ? (
         <Section header={<MethodInfoHeader title={t('weeklyReviewSetsPerMuscle')} method="volume.hardSets" />}>
           {review.setsPerMuscle.map(({ muscle, sets }) => (
-            <LabeledContent key={muscle} label={muscleName(muscle)}>
-              <Text>{formatNumber(sets, 1)}</Text>
-            </LabeledContent>
+            <VStack key={muscle} spacing={Spacing.s} modifiers={[padding({ vertical: Spacing.xs }), accessibilityElement('ignore'), accessibilityLabel(muscleName(muscle)), accessibilityValue(formatNumber(sets, 1))]}>
+              <HStack>
+                <Text modifiers={[Type.rowDetail]}>{muscleName(muscle)}</Text>
+                <Spacer />
+                <Text modifiers={[Type.metricSmall, monospacedDigit()]}>{formatNumber(sets, 1)}</Text>
+              </HStack>
+              {/* Against the week's most trained, not a target. */}
+              <ProgressView value={sets / mostSets} modifiers={[tint(Colors.metric.workouts)]} />
+            </VStack>
           ))}
         </Section>
       ) : null}

@@ -2,7 +2,7 @@ import { Button, HStack, Image, Menu, Section, Spacer, SwipeActions, Text, VStac
 import {
   accessibilityAddTraits, accessibilityElement, accessibilityHint, accessibilityLabel, accessibilityValue, background, buttonStyle, contentShape, disabled,
   foregroundStyle, frame, id, lineLimit, listRowBackground, listRowInsets, listRowSeparator, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, shapes,
-  strokeBorder, tint, underline,
+  strokeBorder, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, Alert } from 'react-native';
@@ -10,7 +10,6 @@ import { AccessibilityInfo, Alert } from 'react-native';
 import { type SetTypeChoice, type TrackingMode, exactRirChoice, lastSet, offersDrop, offersMiniSet, offersSetTypes, rirText, setTypeChoice, setTypeOptions } from '@maths';
 
 import { confirmed } from '@/confirm';
-import { Chip } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 import { TimerBar } from '@/design/views';
@@ -26,7 +25,7 @@ import { badge as badgeOf, deleteTitle, distanceSymbol, fieldText, figures, kind
 import type { Work } from './useWorkout';
 
 /** The table's columns (`SetTable.swift`). */
-const Column = { set: ControlSize.row, last: 78, weight: 70, reps: 50, distance: 64, duration: 64, done: ControlSize.row, cellHeight: 35 } as const;
+const Column = { set: ControlSize.row, last: 78, weight: 70, reps: 50, distance: 64, duration: 64, done: ControlSize.row, cellHeight: 40 } as const;
 const circleSide = ControlSize.thumbnail - Spacing.xs;
 
 /** A row of the table: no separator, and flush with the card's top, bottom and leading edges. */
@@ -48,16 +47,17 @@ export function SetTableHeadings({ work, members, isMixed }: HeadingsProps) {
       <Text modifiers={[frame({ width: Column.set })]}>{t('trackerColumnSet')}</Text>
       <Spacer />
       <HStack modifiers={[frame({ width: Column.last, height: ControlSize.row })]}>
-        <Chip text={t('trackerColumnLast')} systemImage={Symbol.history} ink={Ink.secondary} fill={Tinted.secondary} />
+        <Text>{t('trackerColumnLast')}</Text>
       </HStack>
       <Spacer />
       <HStack spacing={Spacing.s}>
         {plainFields[first.trackingMode].map((field) =>
           !isMixed && (field === 'weight' || field === 'distance') ? (
             <UnitMenu key={field} work={work} members={members} field={field} units={units}>
-              <Text modifiers={[underline({ isActive: true, pattern: 'solid' }), frame({ width: Column[field], height: ControlSize.row }), contentShape(shapes.rectangle())]}>
-                {heading(field, units)}
-              </Text>
+              <HStack spacing={Spacing.xxs} modifiers={[frame({ width: Column[field], height: ControlSize.row }), contentShape(shapes.rectangle())]}>
+                <Text>{heading(field, units)}</Text>
+                <Image systemName={Symbol.choose} modifiers={[Type.caption2]} />
+              </HStack>
             </UnitMenu>
           ) : (
             <Text key={field} modifiers={[frame({ width: Column[field] })]}>
@@ -148,10 +148,10 @@ export function SetRow({ work, exercise, set, last, label, isNext, isMixed }: Se
   };
 
   return (
-    <SwipeActions modifiers={[id(set.id), ...tableRow, ...(isNext ? [listRowBackground(Tinted.accent)] : [])]}>
+    <SwipeActions modifiers={[id(set.id), ...tableRow, ...(isNext ? [listRowBackground(Colors.current)] : [])]}>
       <HStack modifiers={[padding({ vertical: Spacing.xs }), accessibilityElement('contain'), accessibilityLabel(name)]}>
         <VStack spacing={0}>
-          <SetMenu work={work} exercise={exercise} set={set} badge={badge} name={name} onDelete={() => void remove()} />
+          <SetMenu work={work} exercise={exercise} set={set} badge={badge} name={name} isNext={isNext} onDelete={() => void remove()} />
           {chip ? <Text modifiers={[Type.caption2, foregroundStyle(Ink.secondary), lineLimit(1), minimumScaleFactor(0.7), frame({ width: Column.set })]}>{chip}</Text> : null}
         </VStack>
         <Spacer />
@@ -210,10 +210,10 @@ export function SetRow({ work, exercise, set, last, label, isNext, isMixed }: Se
   );
 }
 
-type SetMenuProps = { work: Work; exercise: WorkoutExercise; set: WorkoutSet; badge: string; name: string; onDelete: () => void };
+type SetMenuProps = { work: Work; exercise: WorkoutExercise; set: WorkoutSet; badge: string; name: string; isNext: boolean; onDelete: () => void };
 
 /** The set's number, which opens what can be done to it: its type, another drop or mini-set, and delete. */
-function SetMenu({ work: { tracker, dispatch }, exercise, set, badge, name, onDelete }: SetMenuProps) {
+function SetMenu({ work: { tracker, dispatch }, exercise, set, badge, name, isNext, onDelete }: SetMenuProps) {
   const own = rulesSet(set);
   const choose = async (choice: SetTypeChoice) => {
     const current = findSet(tracker.session, set.id);
@@ -223,7 +223,7 @@ function SetMenu({ work: { tracker, dispatch }, exercise, set, badge, name, onDe
   };
   return (
     <Menu
-      label={<SetCircle badge={badge} isWarmup={set.isWarmup} isSubSet={set.parentSetId !== undefined} isMuted={set.completedAt !== undefined} />}
+      label={<SetCircle badge={badge} isWarmup={set.isWarmup} isSubSet={set.parentSetId !== undefined} isMuted={set.completedAt !== undefined} isNext={isNext} />}
       modifiers={[buttonStyle('plain'), accessibilityLabel(name), accessibilityHint(t('trackerSetOptions'))]}>
       {offersSetTypes(own) ? (
         <Section title={t('trackerSetType')}>
@@ -246,8 +246,14 @@ function SetMenu({ work: { tracker, dispatch }, exercise, set, badge, name, onDe
   );
 }
 
-function SetCircle({ badge, isWarmup, isSubSet, isMuted }: { badge: string; isWarmup: boolean; isSubSet: boolean; isMuted: boolean }) {
-  const face = [Type.label, foregroundStyle(isMuted ? Ink.secondary : Ink.primary), frame({ width: circleSide, height: circleSide })];
+function SetCircle({ badge, isWarmup, isSubSet, isMuted, isNext }: { badge: string; isWarmup: boolean; isSubSet: boolean; isMuted: boolean; isNext: boolean }) {
+  // The next set's is filled as the button at the foot is, which logs it.
+  const isFilled = isNext && !isWarmup && !isSubSet;
+  const face = [
+    isWarmup || isFilled ? Type.labelStrong : Type.label,
+    foregroundStyle(isFilled ? Colors.onAccent : isMuted ? Ink.secondary : Ink.primary),
+    frame({ width: circleSide, height: circleSide }),
+  ];
   return (
     <HStack modifiers={[frame({ width: Column.set, height: ControlSize.row }), contentShape(shapes.circle())]}>
       {isSubSet ? (
@@ -257,10 +263,9 @@ function SetCircle({ badge, isWarmup, isSubSet, isMuted }: { badge: string; isWa
         <Text
           modifiers={[
             ...face,
-            ...(isWarmup ? [Type.labelStrong] : []),
             lineLimit(1),
             minimumScaleFactor(0.7),
-            background(isWarmup ? Tinted.warmup : Tinted.secondary, shapes.circle()),
+            background(isWarmup ? Tinted.warmup : isFilled ? Colors.accent : Tinted.secondary, shapes.circle()),
           ]}>
           {badge}
         </Text>
@@ -298,7 +303,7 @@ function Field({ field, set, units, name, caption, isMuted, keypad, onPress }: F
       <VStack spacing={0}>
         <Text
           modifiers={[
-            Type.rowTitle,
+            Type.metric,
             monospacedDigit(),
             lineLimit(1),
             minimumScaleFactor(0.6),
@@ -307,7 +312,7 @@ function Field({ field, set, units, name, caption, isMuted, keypad, onPress }: F
             contentShape(shapes.rectangle()),
             ...(keypad
               ? [
-                  background(Tinted.accent, shape),
+                  background(Colors.surface, shape),
                   strokeBorder({ color: Colors.accent, style: { lineWidth: 2 }, shape: 'roundedRectangle', cornerRadius: Radius.s }),
                 ]
               : []),

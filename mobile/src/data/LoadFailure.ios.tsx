@@ -1,6 +1,6 @@
-import { Button, ContentUnavailableView } from '@expo/ui/swift-ui';
-import { buttonStyle } from '@expo/ui/swift-ui/modifiers';
+import { ContentUnavailableView } from '@expo/ui/swift-ui';
 
+import { QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { t } from '@/l10n';
 
@@ -13,7 +13,7 @@ export function LoadFailure({ title, onRetry }: { title: string; onRetry?: () =>
     <ContentUnavailableView
       title={title}
       systemImage={Symbol.warning}
-      actions={<Button label={t('tryAgainButton')} onPress={onRetry ?? live.retry} modifiers={[buttonStyle('bordered')]} />}
+      actions={<QuietButton label={t('tryAgainButton')} onPress={onRetry ?? live.retry} />}
     />
   );
 }

@@ -103,7 +103,7 @@ function StandingRow({ entry, target }: { entry: ChallengeStanding; target: numb
       ]}>
       <HStack spacing={Spacing.m} modifiers={[frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
         <Text modifiers={[...figure, frame({ minWidth: Spacing.xl })]}>{place ? formatNumber(place) : ' '}</Text>
-        <Avatar url={user && profilePicture(user)} size={ControlSize.thumbnail} />
+        <Avatar url={user && profilePicture(user)} name={name} size={ControlSize.thumbnail} />
         <Text modifiers={[Type.rowTitle, lineLimit(1)]}>{name}</Text>
         <Spacer />
         {isComplete ? <Image systemName={Symbol.success} modifiers={[Type.rowTitle, foregroundStyle(Colors.success)]} /> : null}

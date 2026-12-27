@@ -1,7 +1,7 @@
 import { Button, HStack, Image, Label, Menu, Section, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  Animation, accessibilityAddTraits, accessibilityElement, accessibilityHint, accessibilityLabel, animation, background, buttonStyle, contentShape, fixedSize,
-  foregroundStyle, frame, listRowSeparator, listSectionMargins, multilineTextAlignment, padding, shapes,
+  Animation, accessibilityAddTraits, accessibilityHint, accessibilityLabel, animation, background, buttonStyle, contentShape, fixedSize, foregroundStyle, frame,
+  labelStyle, listRowSeparator, listSectionMargins, padding, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 
 import { type WorkoutExercise as RulesExercise, progressionReason, sharesColumns, supersetLetters, supersetMemberLabel, supersetMembers, supersetRows } from '@maths';
@@ -9,7 +9,7 @@ import { type WorkoutExercise as RulesExercise, progressionReason, sharesColumns
 import { confirmed } from '@/confirm';
 import { Chip, IconLine } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { ControlSize, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
+import { Colors, ControlSize, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 import { targetsText } from '@/features/library/workouts';
 import { t } from '@/l10n';
 import type { WorkoutExercise } from '@/models/training';
@@ -148,7 +148,7 @@ function Header({ work, exercise, title, pinnedNote, canWait, hasOwnUnits, onOpe
   return (
     <HStack alignment="top" spacing={Spacing.s}>
       <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[frame({ minHeight: ControlSize.row })]}>
-        <Text modifiers={[Type.sectionTitle, foregroundStyle(Ink.primary), accessibilityAddTraits(['isHeader'])]}>{title}</Text>
+        <Text modifiers={[Type.title, foregroundStyle(Ink.primary), accessibilityAddTraits(['isHeader'])]}>{title}</Text>
         {setTargets.length > 0 ? <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{targetsText(setTargets)}</Text> : null}
         {written.map(({ symbol, note }, index) =>
           note ? <IconLine key={index} title={note} systemImage={symbol} modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]} /> : null,
@@ -191,35 +191,33 @@ function Header({ work, exercise, title, pinnedNote, canWait, hasOwnUnits, onOpe
   );
 }
 
-/** Why today's numbers changed, until it is tapped away. */
+/** Why today's numbers changed, until it is closed. */
 function ProgressionNote({ text, onDismiss }: { text: string; onDismiss: () => void }) {
   return (
-    <VStack
-      spacing={Spacing.xs}
+    <HStack
+      alignment="top"
+      spacing={Spacing.m}
       modifiers={[
         listRowSeparator('hidden'),
-        padding({ all: Spacing.m }),
-        frame({ maxWidth: Infinity }),
-        background(Tinted.accent, shapes.roundedRectangle({ cornerRadius: Radius.m, roundedCornerStyle: 'continuous' })),
+        padding({ leading: Spacing.m, vertical: Spacing.s }),
+        background(Colors.current, shapes.roundedRectangle({ cornerRadius: Radius.m, roundedCornerStyle: 'continuous' })),
       ]}>
-      <HStack spacing={Spacing.xs}>
-        <IconLine title={t('workoutSettingsSmartProgression')} systemImage={Symbol.smartProgression} modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary)]} />
-        <MethodInfoButton method="training.smartProgression" />
-      </HStack>
+      <VStack alignment="leading" spacing={Spacing.xs} modifiers={[padding({ vertical: Spacing.xs }), frame({ maxWidth: Infinity, alignment: 'leading' })]}>
+        <HStack spacing={Spacing.xs}>
+          <IconLine title={t('workoutSettingsSmartProgression')} systemImage={Symbol.smartProgression} modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary)]} />
+          <MethodInfoButton method="training.smartProgression" />
+        </HStack>
+        <Text modifiers={[Type.rowDetailStrong, foregroundStyle(Ink.primary), fixedSize({ horizontal: false, vertical: true })]}>{text}</Text>
+      </VStack>
       <Button
+        label={t('trackerDismissesNote')}
+        systemImage={Symbol.close}
         onPress={onDismiss}
         modifiers={[
-          buttonStyle('plain'),
-          accessibilityElement('ignore'),
-          accessibilityLabel(t('trackerProgressionNoteLabel', { text })),
-          accessibilityHint(t('trackerDismissesNote')),
-          accessibilityAddTraits(['isButton']),
-        ]}>
-        <VStack spacing={Spacing.xs} modifiers={[frame({ maxWidth: Infinity }), contentShape(shapes.rectangle())]}>
-          <Text modifiers={[Type.rowTitle, multilineTextAlignment('center'), fixedSize({ horizontal: false, vertical: true })]}>{text}</Text>
-          <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('trackerTapToDismiss')}</Text>
-        </VStack>
-      </Button>
-    </VStack>
+          labelStyle('iconOnly'), buttonStyle('plain'), Type.labelStrong, foregroundStyle(Ink.secondary), frame({ width: ControlSize.row, height: ControlSize.row }),
+          contentShape(shapes.rectangle()),
+        ]}
+      />
+    </HStack>
   );
 }

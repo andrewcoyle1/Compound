@@ -4,6 +4,7 @@ import {
   padding, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 
+import { bordered } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { Ring } from '@/design/views';
@@ -12,7 +13,7 @@ import { t } from '@/l10n';
 import { Avatar } from './Avatar';
 import { type Member, commonName } from './circle';
 import { useOpenPerson } from './People';
-import { firstName, profilePicture } from './profile';
+import { firstName, fullName, profilePicture } from './profile';
 
 type StripProps = {
   members: readonly Member[];
@@ -60,7 +61,7 @@ function Face({ member: { user, trainedToday, sessions, goal, toGo } }: { member
         <ZStack alignment="bottomTrailing">
           <ZStack>
             <HStack modifiers={[grayscale(trainedToday ? 0 : 1), opacity(trainedToday ? 1 : 0.5)]}>
-              <Avatar url={profilePicture(user)} size={ControlSize.face} />
+              <Avatar url={profilePicture(user)} name={fullName(user) ?? user.displayName} size={ControlSize.face} />
             </HStack>
             <Ring
               to={Math.min(1, sessions / goal)}
@@ -83,7 +84,7 @@ function Face({ member: { user, trainedToday, sessions, goal, toGo } }: { member
 }
 
 const Pill = ({ title, spoken, onPress }: { title: string; spoken: string; onPress: () => void }) => (
-  <Button onPress={onPress} modifiers={[buttonStyle('bordered'), controlSize('mini'), accessibilityLabel(spoken)]}>
-    <Text modifiers={[Type.labelStrong, lineLimit(1)]}>{title}</Text>
+  <Button onPress={onPress} modifiers={[...bordered, controlSize('mini'), accessibilityLabel(spoken)]}>
+    <Text modifiers={[Type.labelStrong, foregroundStyle(Ink.primary), lineLimit(1)]}>{title}</Text>
   </Button>
 );

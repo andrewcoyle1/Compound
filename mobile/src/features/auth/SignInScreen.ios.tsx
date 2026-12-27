@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { reportError } from '@/data/store';
+import { AppMark } from '@/design/AppMark';
 import { Colors, ControlSize, Ink, SignIn, Spacing, Type } from '@/design/tokens';
 import { t } from '@/l10n';
 
@@ -41,9 +42,9 @@ export function SignInScreen() {
           frame({ maxWidth: Infinity, maxHeight: Infinity }),
           background(Colors.surface, { ignoresSafeAreaEdges: 'all' }),
         ]}>
-        <Text modifiers={[Type.wordmark, padding({ all: Spacing.l }), accessibilityLabel('Compound'), accessibilityAddTraits(['isHeader'])]}>COMPOUND</Text>
         <Spacer />
-        <Text modifiers={[Type.title, multilineTextAlignment('center'), frame({ maxWidth: SignIn.maxWidth })]}>{t('signInTitle')}</Text>
+        <AppMark />
+        <Text modifiers={[Type.wordmark, padding({ top: Spacing.l, bottom: Spacing.s }), accessibilityLabel('Compound'), accessibilityAddTraits(['isHeader'])]}>COMPOUND</Text>
         <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), multilineTextAlignment('center'), frame({ maxWidth: SignIn.maxWidth }), padding({ bottom: Spacing.l })]}>
           {t('signInSubtitle')}
         </Text>

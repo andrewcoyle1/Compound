@@ -48,7 +48,7 @@ export function CardFace({ card, trailing, room = 0 }: { card: Card; trailing?: 
       <CardChart card={card} />
       <Spacer minLength={0} />
       <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
-        <Text modifiers={[Type.metricSmall, monospacedDigit(), lineLimit(1), layoutPriority(1)]}>{card.value}</Text>
+        <Text modifiers={[Type.metric, monospacedDigit(), lineLimit(1), minimumScaleFactor(0.75), layoutPriority(1)]}>{card.value}</Text>
         {card.unit ? <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), lineLimit(1)]}>{card.unit}</Text> : null}
         <Spacer minLength={0} />
         {trailing}

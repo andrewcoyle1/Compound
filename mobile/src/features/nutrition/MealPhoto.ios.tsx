@@ -3,7 +3,7 @@ import { accessibilityHidden, aspectRatio, background, buttonStyle, clipShape, f
 import { useState } from 'react';
 import { Alert, Linking } from 'react-native';
 
-import { bareRow } from '@/design/components';
+import { bareRow, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { ChartSize, Colors, Radius, Spacing } from '@/design/tokens';
 import { useSession } from '@/features/auth/SessionProvider';
@@ -34,7 +34,7 @@ export function MealPhoto(actions: EstimateActions) {
     setPhoto(picked.uri);
     await ask(() => callables.analyzeMealPhoto(picked.base64));
   };
-  const choose = <Button label={t('labelChooseFromLibrary')} onPress={() => void pick('library')} modifiers={[buttonStyle('bordered')]} />;
+  const choose = <QuietButton label={t('labelChooseFromLibrary')} onPress={() => void pick('library')} />;
 
   if (!photo) {
     const [title, description] =

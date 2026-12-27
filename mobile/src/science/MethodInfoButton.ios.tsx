@@ -40,7 +40,7 @@ export function MethodInfoButton({ method, startsOpen = false }: { method: Metho
             accessibilityLabel(t('methodInfoButtonLabel', { title: t(info.title) })),
             accessibilityHint(t('methodInfoButtonHint')),
           ]}>
-          <Image systemName={Symbol.info} modifiers={[font({ size: IconSize.small }), foregroundStyle(Colors.accent)]} />
+          <Image systemName={Symbol.info} modifiers={[font({ size: IconSize.info }), foregroundStyle(Ink.secondary)]} />
         </Button>
       }>
       <MethodInfoDetents>

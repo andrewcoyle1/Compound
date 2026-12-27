@@ -137,6 +137,11 @@ type RingProps = {
 /** A ring over its track. */
 export const Ring: ComponentType<RingProps> = requireNativeView('CompoundViews', 'RingView');
 
+const NativeTimerBar: ComponentType<{ from: string; to: string }> = requireNativeView('CompoundViews', 'TimerBarView');
+
+/** A line that fills between two times, in the tint. */
+export const TimerBar = ({ from, to }: { from: Date; to: Date }) => <NativeTimerBar from={from.toISOString()} to={to.toISOString()} />;
+
 export type TargetRow = {
   symbol: string;
   color: ColorValue;

@@ -38,6 +38,27 @@ struct CardGridView: ExpoSwiftUI.View {
   }
 }
 
+final class TimerBarProps: UIBaseViewProps {
+  @Field var from: Date?
+  @Field var to: Date?
+}
+
+/// A line that fills between two times. Expo UI's own adds a clock under it.
+struct TimerBarView: ExpoSwiftUI.View {
+  @ObservedObject var props: TimerBarProps
+
+  var body: some View {
+    if let from = props.from, let to = props.to, from <= to {
+      SwiftUI.ProgressView(timerInterval: from...to, countsDown: false) {
+        EmptyView()
+      } currentValueLabel: {
+        EmptyView()
+      }
+      .progressViewStyle(.linear)
+    }
+  }
+}
+
 final class RingProps: UIBaseViewProps {
   /// Where the drawn part starts and ends, 0 to 1 along the ring.
   @Field var from: Double = 0

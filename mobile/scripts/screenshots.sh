@@ -44,6 +44,13 @@ elif [[ -n $part ]]; then
 fi
 for scenario in $scenarios; do
   xcrun simctl launch --terminate-running-process "$udid" "$bundle" -scenario "$scenario"
+  # The banner is up for four seconds, and when it comes depends on how fast the app starts.
+  if [[ $scenario == activityBanner ]]; then
+    for second in 1 2 3 4 5 6; do
+      sleep 1
+      xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance-$second.png"
+    done
+  fi
   sleep 6
   # A busy machine can still be starting the app or opening a sheet, so it is photographed until two
   # pictures are the same. One this small is blank. A clock never settles, hence the limit.

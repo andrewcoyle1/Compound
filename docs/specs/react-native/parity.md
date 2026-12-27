@@ -448,6 +448,6 @@ Flutter app keeps its behavior.
 | Reporting and moderation | done | `features/social/ReportSheet.ios.tsx` and Block on a person's page |
 | Haptics and sound effects | partial | Haptics on the screens built so far, and the chime at the end of a rest |
 | Spanish localisation, 100% | done | `l10n/`; a test compares the two languages |
-| iPad and wide layouts | partial | The system's sidebar, `ReadableWidth` round every screen, and Today in two columns (`Dashboard`). Not looked at on an iPad yet |
+| iPad and wide layouts | partial | The system's sidebar, `ReadableWidth` round every screen, and Today in two columns (`Dashboard`). Looked at upright on the simulator; not on its side, in Split View or on a device |
 | Mac (Catalyst) | dropped | Dropped by the owner, 16 Oct 2026 |
 | Methods & Sources (citations) | done | `science/`, and the ⓘ beside every figure |

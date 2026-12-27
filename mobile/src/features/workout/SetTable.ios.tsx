@@ -1,7 +1,7 @@
-import { Button, HStack, Image, Menu, ProgressView, Section, Spacer, SwipeActions, Text, VStack } from '@expo/ui/swift-ui';
+import { Button, HStack, Image, Menu, Section, Spacer, SwipeActions, Text, VStack } from '@expo/ui/swift-ui';
 import {
   accessibilityAddTraits, accessibilityElement, accessibilityHint, accessibilityLabel, accessibilityValue, background, buttonStyle, contentShape, disabled,
-  foregroundStyle, frame, id, lineLimit, listRowBackground, listRowInsets, listRowSeparator, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, progressViewStyle, shapes,
+  foregroundStyle, frame, id, lineLimit, listRowBackground, listRowInsets, listRowSeparator, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, shapes,
   strokeBorder, tint, underline,
 } from '@expo/ui/swift-ui/modifiers';
 import type { ReactElement } from 'react';
@@ -13,6 +13,7 @@ import { confirmed } from '@/confirm';
 import { Chip } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Tinted, Type } from '@/design/tokens';
+import { TimerBar } from '@/design/views';
 import * as format from '@/format';
 import { t } from '@/l10n';
 import type { WorkoutExercise, WorkoutSet } from '@/models/training';
@@ -352,9 +353,7 @@ function Stopwatch({ name, hold, onPress, children }: StopwatchProps) {
         ]}>
         <Text timerInterval={{ lower, upper: new Date(startedAt + longestHold) }} countsDown={false} modifiers={[Type.rowTitle, monospacedDigit(), lineLimit(1), minimumScaleFactor(0.7), multilineTextAlignment('center')]} />
         {targetSeconds ? (
-          <ProgressView timerInterval={{ lower, upper: new Date(startedAt + targetSeconds * 1000) }} countsDown={false} modifiers={[progressViewStyle('linear')]}>
-            <Text>{''}</Text>
-          </ProgressView>
+          <TimerBar from={lower} to={new Date(startedAt + targetSeconds * 1000)} />
         ) : null}
       </VStack>
     </Button>
@@ -404,9 +403,7 @@ export function RestRow({ tracker: { restStartedAt, restEndsAt } }: { tracker: T
     <HStack
       spacing={Spacing.m}
       modifiers={[padding({ leading: Spacing.l, vertical: Spacing.xs }), accessibilityElement('combine'), ...tableRow]}>
-      <ProgressView timerInterval={interval} countsDown={false} modifiers={[progressViewStyle('linear')]}>
-        <Text>{''}</Text>
-      </ProgressView>
+      <TimerBar from={interval.lower} to={interval.upper} />
       <HStack spacing={0} modifiers={[Type.labelStrong, monospacedDigit()]}>
         <Text>{`${t('trackerRestLabel')} `}</Text>
         <Text timerInterval={interval} countsDown />

@@ -13,6 +13,7 @@ import { Alert } from 'react-native';
 import { confirmed } from '@/confirm';
 import { Symbol } from '@/design/symbols';
 import { Colors, Type } from '@/design/tokens';
+import { ReadableWidth } from '@/design/views';
 import { WorkoutDetailScreen } from '@/features/history/WorkoutDetailScreen';
 import { t } from '@/l10n';
 import type { GymProfile } from '@/models/gym';
@@ -257,23 +258,25 @@ function Active({ work, opens, onFinish, onDiscard }: ActiveProps) {
                 }
               />
             ) : (
-              <ZStack alignment="bottom" modifiers={[background(Colors.canvas, { ignoresSafeAreaEdges: 'all' })]}>
-                <VStack spacing={0}>
-                  <ExerciseStrip work={work} onAdd={() => present({ of: 'add' })} />
-                  <List modifiers={[scrollIndicators('hidden')]}>
-                    <ExerciseCard
-                      work={work}
-                      insights={insights}
-                      pinnedNotes={pinnedNotes}
-                      onOpen={(of, exercise) => present({ of, exercise })}
-                    />
-                    <Section>
-                      <Spacer modifiers={[frame({ height: keypad ? keypadRoom : buttonRoom }), listRowBackground('clear'), listRowSeparator('hidden')]} />
-                    </Section>
-                  </List>
-                </VStack>
-                {keypad ? <SetKeypad work={work} onPlates={openPlates} /> : <Foot work={work} onFinish={askToFinish} />}
-              </ZStack>
+              <ReadableWidth>
+                <ZStack alignment="bottom" modifiers={[background(Colors.canvas, { ignoresSafeAreaEdges: 'all' })]}>
+                  <VStack spacing={0}>
+                    <ExerciseStrip work={work} onAdd={() => present({ of: 'add' })} />
+                    <List modifiers={[scrollIndicators('hidden')]}>
+                      <ExerciseCard
+                        work={work}
+                        insights={insights}
+                        pinnedNotes={pinnedNotes}
+                        onOpen={(of, exercise) => present({ of, exercise })}
+                      />
+                      <Section>
+                        <Spacer modifiers={[frame({ height: keypad ? keypadRoom : buttonRoom }), listRowBackground('clear'), listRowSeparator('hidden')]} />
+                      </Section>
+                    </List>
+                  </VStack>
+                  {keypad ? <SetKeypad work={work} onPlates={openPlates} /> : <Foot work={work} onFinish={askToFinish} />}
+                </ZStack>
+              </ReadableWidth>
             )}
             <Toolbar.Content>
               <Minimize />

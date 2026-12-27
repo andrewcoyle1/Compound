@@ -15,6 +15,7 @@ public class CompoundViewsModule: Module {
     ExpoUIView(DashboardView.self)
     ExpoUIView(CardGridView.self)
     ExpoUIView(RingView.self)
+    ExpoUIView(TimerBarView.self)
     ExpoUIView(TargetGridView.self)
     ExpoUIView(FoodScannerView.self)
 

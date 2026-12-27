@@ -7,6 +7,7 @@ import { getMessaging } from '@react-native-firebase/messaging';
 import { getStorage } from '@react-native-firebase/storage';
 import Constants from 'expo-constants';
 
+import { appleHealth } from '@/data/appleHealth';
 import { firebaseCallables } from '@/data/firebaseCallables';
 import { coachRegion, firebaseCoach } from '@/data/firebaseCoach';
 import { firebaseImages } from '@/data/firebaseImages';
@@ -44,6 +45,7 @@ export function firebaseServices(): Services {
     coach: firebaseCoach(getFunctions(app, coachRegion)),
     // Without a key everyone is a subscriber, as `coachChat` treats them on this project.
     purchases: revenueCatKey ? revenueCatPurchases(revenueCatKey, auth.currentUser()?.uid) : memoryPurchases(),
+    health: appleHealth,
     notifier: deviceNotifier(),
     pushAddress: firebasePushAddress(getMessaging(app)),
   };

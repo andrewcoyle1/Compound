@@ -15,6 +15,7 @@ type SessionContextValue = {
   callables: Services['callables'];
   images: Services['images'];
   coach: Services['coach'];
+  health: Services['health'];
   purchases: Services['purchases'];
   notifier: Services['notifier'];
   premium: Premium;
@@ -25,7 +26,7 @@ type SessionContextValue = {
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [{ auth, store, callables, images, coach, purchases, notifier, pushAddress }] = useState(createServices);
+  const [{ auth, store, callables, images, coach, health, purchases, notifier, pushAddress }] = useState(createServices);
   const [session, setSession] = useState<Session>(() => {
     const user = auth.currentUser();
     return user ? { status: 'loading', user } : { status: 'signedOut' };
@@ -56,8 +57,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     // The profile goes before the account does, which for once isn't a failure to read it.
-    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, callables, images, coach, purchases, notifier, premium, retry, deleteAccount }),
-    [session, isDeleting, auth, store, callables, images, coach, purchases, notifier, premium, retry, deleteAccount],
+    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, callables, images, coach, health, purchases, notifier, premium, retry, deleteAccount }),
+    [session, isDeleting, auth, store, callables, images, coach, health, purchases, notifier, premium, retry, deleteAccount],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

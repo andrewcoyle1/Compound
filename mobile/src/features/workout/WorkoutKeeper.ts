@@ -25,7 +25,7 @@ const reportReminder = (error: unknown) => reportError('Could not set a workout 
 export function WorkoutKeeper() {
   const { uid, store } = useUserData();
   const { tracker, surroundings, dispatch } = useWorkout();
-  const { notifier } = useSession();
+  const { health, notifier } = useSession();
   const { restTimerVibrate, restTimerPlaySound } = surroundings.settings;
   const restEndsAt = tracker?.restEndsAt;
 
@@ -56,6 +56,12 @@ export function WorkoutKeeper() {
     notifier.set(idleWorkout(new Date(lastSetAt))).catch(reportReminder);
     return () => void notifier.withdraw('idleWorkout').catch(reportReminder);
   }, [lastSetAt, notifier]);
+
+  // Asked as a workout starts, so that it can be saved there when it ends.
+  const isUnderWay = tracker !== undefined;
+  useEffect(() => {
+    if (isUnderWay && health.isAvailable()) health.ask('workouts').catch((error: unknown) => reportError('Could not ask for access to Apple Health', error));
+  }, [isUnderWay, health]);
 
   useEffect(() => {
     const watching = AppState.addEventListener('change', (state) => state !== 'active' && activeWorkout.flush());

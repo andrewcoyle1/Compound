@@ -20,6 +20,7 @@ import { Colors, ControlSize, Ink, Spacing, Tinted, Type } from '@/design/tokens
 import { CalendarStrip, type DayMarker, TopBar } from '@/design/views';
 import * as format from '@/format';
 import { AskCoachItem } from '@/features/coach/AskCoach';
+import { useHealthImport } from '@/features/health/useHealth';
 import { useReminderOffer } from '@/features/notifications/useReminderOffer';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { formatNumber, t } from '@/l10n';
@@ -47,7 +48,10 @@ export function NutritionScreen() {
   const today = dayKeyOf(now);
   const day = picked ?? today;
   const logMeal = useLogMeal();
-  useReminderOffer('meal', { isHere: useIsFocused() });
+  const isHere = useIsFocused();
+  // One question at a time: the system's about Apple Health comes first.
+  const isImported = useHealthImport('nutrition', isHere);
+  useReminderOffer('meal', { isHere: isHere && isImported });
   return (
     <Toolbar modifiers={[navigationTitle(t('tabNutrition'))]}>
       <NutritionContent

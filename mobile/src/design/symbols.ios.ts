@@ -62,6 +62,7 @@ export const Symbol = {
   settings: 'gearshape',
   notifications: 'bell',
   notificationsNew: 'bell.fill',
+  sync: 'arrow.triangle.2.circlepath',
   mention: 'at',
   nudge: 'hand.wave',
   challenge: 'flag.checkered',

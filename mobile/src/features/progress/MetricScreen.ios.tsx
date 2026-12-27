@@ -19,6 +19,8 @@ import { Colors, Ink, Spacing, Type } from '@/design/tokens';
 import { readingRemoved } from '@/features/body/logBody';
 import { AskCoachItem } from '@/features/coach/AskCoach';
 import { openWeightGoal } from '@/features/goal/openWeightGoal';
+import type { Imported } from '@/features/health/sync';
+import { useConnectSteps, useHealthImport, useHealthSync } from '@/features/health/useHealth';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
@@ -32,7 +34,7 @@ import { type Entry, type Metric, type PlottedMetric, dayName, detailOf, entries
 import { type Progress, goalProgress } from './progress';
 import { useProgress } from './useProgress';
 
-type Logger = { title: string; opens: Sheet };
+type Logger = { title: string; symbol?: SymbolName; opens: Sheet | (() => void) };
 
 const weightLogger = (): Logger => ({ title: t('logWeightTitle'), opens: { sheet: 'logWeight' } });
 
@@ -43,7 +45,6 @@ function loggerOf(metric: Metric): Logger | undefined {
     case 'scaleWeight':
     case 'weighInHabit':
     case 'goalProgress':
-    case 'bodyFat':
       return weightLogger();
     case 'measurement':
       return { title: t('progressLogMeasurement'), opens: { sheet: 'logMeasurement', site: metric.site } };
@@ -52,6 +53,18 @@ function loggerOf(metric: Metric): Logger | undefined {
     default:
       return undefined;
   }
+}
+
+/** Steps and visual body fat aren't typed in: they come from Apple Health, as do weigh-ins from a scale. */
+const fromHealth: Partial<Record<Metric['of'], Imported>> = { steps: 'steps', bodyFat: 'body', scaleWeight: 'body' };
+
+function useHealthLogger(metric: Metric): Logger | undefined {
+  const scope = fromHealth[metric.of];
+  useHealthImport(scope);
+  const connectSteps = useConnectSteps();
+  const { connect } = useHealthSync();
+  if (!scope || metric.of === 'scaleWeight') return undefined;
+  return { title: t('healthSyncApple'), symbol: Symbol.sync, opens: () => void (scope === 'steps' ? connectSteps() : connect(scope)) };
 }
 
 /** What the coach is asked about a metric, if it knows it. */
@@ -85,7 +98,7 @@ function MetricToolbar({ title, method, log, about, children }: { title: string;
       <Toolbar.Content>
         {log ? (
           <ToolbarItem placement="topBarTrailing">
-            <Button label={log.title} systemImage={Symbol.add} onPress={() => present(log.opens)} modifiers={[labelStyle('iconOnly')]} />
+            <Button label={log.title} systemImage={log.symbol ?? Symbol.add} onPress={() => (typeof log.opens === 'function' ? log.opens() : present(log.opens))} modifiers={[labelStyle('iconOnly')]} />
           </ToolbarItem>
         ) : null}
         {method ? (
@@ -102,7 +115,8 @@ function MetricToolbar({ title, method, log, about, children }: { title: string;
 function Plotted({ metric, progress }: { metric: PlottedMetric; progress: Progress }) {
   const { push } = useNavigation();
   const detail = detailOf(metric, progress);
-  const log = loggerOf(metric);
+  const sync = useHealthLogger(metric);
+  const log = sync ?? loggerOf(metric);
   const about = coachContextOf(metric, detail.title);
   if (detail.entries.length === 0) {
     return (

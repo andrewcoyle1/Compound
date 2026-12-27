@@ -5,7 +5,7 @@ those of [the Flutter table](../flutter/parity.md), which says where each one li
 A screen is **done** when it does what Flutter's does, passes its tests and works offline.
 **Partial** names what is missing.
 
-As of 27 Dec 2026, of 198 screens: 161 done, 23 partial, 10 to do, 4 dropped.
+As of 27 Dec 2026, of 198 screens: 164 done, 20 partial, 10 to do, 4 dropped.
 
 ## Repairs
 
@@ -167,6 +167,10 @@ Flutter app keeps its behavior.
 | Comments | New comments appeared only on opening the screen again | They come in while it is open |
 | Notifications | Opening them took away the marks of what was new before it could be seen | The marks stay until the screen closes |
 | Notifications | Load more failed with a message, and the list was read again by hand | The list follows what is new, and the button tries again |
+| Apple Health | Connecting said nothing when access was refused, and the button did nothing from then on | With no steps to show for it, the app says where to allow them |
+| Apple Health | A day's steps or weigh-in deleted in Compound was written again on every import | A deleted day stays deleted, and is left alone |
+| Apple Health | A workout asked for heart rate and active energy, which were never read or saved | It asks only to save workouts |
+| Nutrition | The first visit could show the meal reminder offer and Apple Health's sheet at once | The offer waits for the sheet |
 | Notifications | Signing out left the meal and come-back reminders running for whoever used the phone next | Signing out takes them back, with the push token |
 | Notifications | A push about a comment on the user's own workout opened the workout alone | It opens the comments over it, as for others' |
 | Invite code | A code that was refused had to be typed again | It stays in the field, and a pasted link works too (`inviteCode`) |
@@ -268,7 +272,7 @@ Flutter app keeps its behavior.
 | Training | SwapExercisePicker | done | `ExercisePicker` in `features/workout/WorkoutSheets.ios.tsx` |
 | Training | WorkoutExerciseEquipmentSheet | done | `features/workout/EquipmentSheet.ios.tsx` |
 | Training | WorkoutNotes | done | `features/workout/WorkoutSheets.ios.tsx` |
-| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch, Live Activity, and the exports to Health and Strava |
+| Training | WorkoutTracker | partial | `features/workout/WorkoutScreen.ios.tsx`. Started, kept on the device through a restart, and saved. Not yet: the stopwatch, Live Activity, and the export to Strava |
 | Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
 | Nutrition | CheckIn | done | `features/checkIn/CheckInSheet.ios.tsx` |
 | Nutrition | MealAccessory | partial | A row at the top of `NutritionScreen.ios.tsx`, not a bar over the tabs |
@@ -280,8 +284,8 @@ Flutter app keeps its behavior.
 | Nutrition | FoodItemSearch | done | `features/nutrition/AddItemSheet.ios.tsx`, `useOnlineFoods.ts` |
 | Nutrition | RecipeAmount | done | `features/nutrition/AmountForm.ios.tsx` |
 | Nutrition | TimelineActions | done | `features/nutrition/TimelineActionsSheet.ios.tsx` |
-| Analytics | LogMeasurement | partial | `features/body/LogBodySheet.ios.tsx`. Not yet: saving to Apple Health |
-| Analytics | LogWeight | partial | `features/body/LogBodySheet.ios.tsx`. Not yet: saving to Apple Health |
+| Analytics | LogMeasurement | done | `features/body/LogBodySheet.ios.tsx` |
+| Analytics | LogWeight | done | `features/body/LogBodySheet.ios.tsx` |
 
 ## Step 4: everything else
 
@@ -370,7 +374,7 @@ Flutter app keeps its behavior.
 | Onboarding | Gender | done | `features/onboarding/AccountStep.ios.tsx` |
 | Onboarding | DateOfBirth | done | `features/onboarding/AccountStep.ios.tsx` |
 | Onboarding | Height | done | `features/onboarding/AccountStep.ios.tsx` |
-| Onboarding | Weight | partial | `features/onboarding/AccountStep.ios.tsx`. Not yet: filled in from Apple Health |
+| Onboarding | Weight | done | `features/onboarding/AccountStep.ios.tsx`, with `features/health/HealthFill.ios.tsx` |
 | Onboarding | ExerciseFrequency | done | `features/onboarding/AccountStep.ios.tsx` |
 | Onboarding | Activity | done | `features/onboarding/AccountStep.ios.tsx` |
 | Onboarding | Expenditure | done | `features/onboarding/AccountStep.ios.tsx` |
@@ -417,7 +421,7 @@ Flutter app keeps its behavior.
 | Purchases and paywall (RevenueCat) | partial | `data/purchases.ts`, on `react-native-purchases`. Not tried against a real store |
 | A/B tests (Remote Config) | todo |  |
 | App rating prompt | done | `features/review/`, on `expo-store-review` |
-| HealthKit (iOS) and Health Connect (Android): steps, weight, workouts, meal import | todo |  |
+| HealthKit (iOS) and Health Connect (Android): steps, weight, workouts, meal import | partial | Apple Health: `data/appleHealth.ios.ts`, on `@kingstinct/react-native-healthkit`; the import rules are in `features/health/imports.ts`. Not tried on an iPhone. Health Connect comes with Android |
 | Live Activity and Dynamic Island (iOS); ongoing notification (Android) | todo |  |
 | Home screen widgets | todo |  |
 | Siri and Shortcuts (App Intents) | todo |  |

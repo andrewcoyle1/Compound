@@ -15,6 +15,7 @@ import { FootButton } from '@/design/views';
 import { FigureWheels, weightUnits } from '@/features/body/LogBodySheet';
 import { latestOf, openingFigure, units, weighInWrites, weightSpan } from '@/features/body/logBody';
 import { AskCoachItem } from '@/features/coach/AskCoach';
+import { useSaveWeight } from '@/features/health/useHealth';
 import { strategy } from '@/features/settings/documents';
 import * as format from '@/format';
 import { formatNumber, t } from '@/l10n';
@@ -62,6 +63,7 @@ function Steps({ week, onClose, read }: SheetProps & { read: Read }) {
     isPartiallyLogged: markedDays(logs.annotations, 'isPartiallyLogged'),
     isFastingDay: markedDays(logs.annotations, 'isFastingDay'),
   }));
+  const saveWeight = useSaveWeight();
   const [unitName, setUnitName] = useState(profile.submittedWeightUnitPreference ?? 'kilograms');
   const [weightKg, setWeightKg] = useState(() => openingFigure(latestOf(logs.measurements, 'weightKg') ?? profile.submittedWeightKilograms, weightSpan, units[unitName]));
   const step = flow.steps[index]!;
@@ -88,7 +90,9 @@ function Steps({ week, onClose, read }: SheetProps & { read: Read }) {
         label: t('checkInLogWeight'),
         onPress: () => {
           const now = new Date();
-          void answer(weighInWrites({ id: newId(), uid, date: now, now, entries: logs.measurements }, weightKg, unitName), 'checkInLogWeightFailed');
+          void saveWeight(weightKg, now).then((healthKitUuid) =>
+            answer(weighInWrites({ id: newId(), uid, date: now, now, entries: logs.measurements, healthKitUuid }, weightKg, unitName), 'checkInLogWeightFailed'),
+          );
         },
       },
       { label: t('checkInSkip'), onPress: () => void next() },

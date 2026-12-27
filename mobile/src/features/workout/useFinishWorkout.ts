@@ -7,6 +7,7 @@ import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
 import { type DocumentStore, reportError } from '@/data/store';
 import { firstWeekday } from '@/day';
+import { useSession } from '@/features/auth/SessionProvider';
 import { askForReviewAfter } from '@/features/review/askForReview';
 import { t } from '@/l10n';
 
@@ -34,6 +35,7 @@ export async function settleFinished(uid: string, tracker: Tracker, store: Docum
 /** Ends the workout under way: `finish` saves what was logged and answers its id, or nothing when it couldn't be. */
 export function useFinishWorkout(surroundings: Surroundings) {
   const { uid, profile, store } = useUserData();
+  const { health } = useSession();
   const sessions = useLive(sources.sessions(uid));
   const mesocycles = useLive(sources.mesocycles(uid));
   const macrocycles = useLive(sources.macrocycles(uid));
@@ -65,6 +67,9 @@ export function useFinishWorkout(surroundings: Surroundings) {
       return undefined;
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    if (session.endedAt) {
+      health.saveWorkout({ start: session.dateCreated, end: session.endedAt, name: session.name }).catch((error: unknown) => reportError('Could not save a workout to Apple Health', error));
+    }
     settleFinished(uid, tracker, store).catch((error: unknown) => reportError('Could not follow a finished workout', error));
     if (isRead) {
       const { weekGoal, weekSessions } = streakSettings([...(valueOf(sessions) ?? []).filter(({ id }) => id !== session.id), session], { profile, now, firstWeekday: firstWeekday() });

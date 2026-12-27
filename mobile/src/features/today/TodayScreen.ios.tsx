@@ -16,11 +16,11 @@ import { AskCoachItem } from '@/features/coach/AskCoach';
 import { programDay, useStartWorkout } from '@/features/workout/useStartWorkout';
 import { useLogMeal } from '@/features/nutrition/useLogMeal';
 import { grams } from '@/format';
+import { useConnectSteps } from '@/features/health/useHealth';
 import { useReminderOffer } from '@/features/notifications/useReminderOffer';
 import { ProfileButton } from '@/features/social/ProfileButton';
 import { formatNumber, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
-import { notBuilt } from '@/notBuilt';
 import { launchScenario } from '@/sample/scenario';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 
@@ -75,7 +75,7 @@ function TodayContent() {
     if (kind === 'training' && workout.kind === 'done' && workout.session) return push({ screen: 'workoutDetail', sessionId: workout.session.id });
     if (kind === 'weighIn') return present({ sheet: 'logWeight' });
     if (kind === 'nutrition') return router.navigate('/nutrition');
-    return notBuilt();
+    return push({ screen: 'metric', metric: { of: 'steps' } });
   };
   return (
     <List modifiers={[scrollIndicators('hidden')]}>
@@ -117,9 +117,10 @@ const starterRows: Record<StarterStep, { title: string; symbol: SymbolName }> = 
 /** A new account's first steps, until they are done or hidden. */
 function StarterCard({ remaining, onDismiss }: { remaining: StarterStep[]; onDismiss: () => void }) {
   const { present } = useNavigation();
+  const connectSteps = useConnectSteps();
   const open = (step: StarterStep) => {
     if (step === 'firstMeal') return router.navigate('/nutrition');
-    return step === 'firstWeighIn' ? present({ sheet: 'logWeight' }) : notBuilt();
+    return step === 'firstWeighIn' ? present({ sheet: 'logWeight' }) : void connectSteps();
   };
   return (
     <Section

@@ -3,7 +3,7 @@ import {
   datePickerStyle, frame, listSectionSpacing, navigationBarTitleDisplayMode, navigationTitle, pickerStyle, tag,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
 import { valueOf, useLive, useUserData } from '@/data/LiveProvider';
@@ -13,6 +13,7 @@ import { reportError } from '@/data/store';
 import { LoadingView, bareRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { ControlSize } from '@/design/tokens';
+import { useSaveWeight } from '@/features/health/useHealth';
 import { type Site, siteName } from '@/features/progress/body';
 import { t } from '@/l10n';
 import type { BodyMeasurement } from '@/models/user';
@@ -29,6 +30,7 @@ export const weightUnits = [
 /** Logs a weigh-in, in the user's unit. */
 export function LogWeightSheet({ onClose }: { onClose: () => void }) {
   const { profile } = useUserData();
+  const saveWeight = useSaveWeight();
   return (
     <LogSheet
       title={t('logWeightTitle')}
@@ -38,7 +40,7 @@ export function LogWeightSheet({ onClose }: { onClose: () => void }) {
       options={weightUnits}
       opensIn={profile.submittedWeightUnitPreference ?? 'kilograms'}
       failure={t('logWeightSaveFailure')}
-      writes={weighInWrites}
+      writes={async (log, kilograms, unit) => weighInWrites({ ...log, healthKitUuid: await saveWeight(kilograms, log.date) }, kilograms, unit)}
       onClose={onClose}
     />
   );
@@ -75,7 +77,7 @@ type LogSheetProps<U extends keyof typeof units> = {
   options: readonly { unit: U; label: string }[];
   opensIn: U;
   failure: string;
-  writes: (log: Parameters<typeof measurementWrite>[0], metric: number, unit: U) => Write[];
+  writes: (log: Parameters<typeof measurementWrite>[0], metric: number, unit: U) => Write[] | Promise<Write[]>;
   onClose: () => void;
 };
 
@@ -98,15 +100,20 @@ function LogForm<U extends keyof typeof units>({ title, label, span, options, op
   /** In kilograms or centimeters, so looking at it in the other unit doesn't round it. */
   const [metric, setMetric] = useState(opensAt);
 
+  const isSaving = useRef(false);
   const save = async () => {
+    if (isSaving.current) return;
+    isSaving.current = true;
     try {
       const log = { id: newId(), uid, date, now: new Date(), entries };
-      await Promise.all(writes(log, metric, unitName).map(({ path, stored }) => store.merge(path, stored)));
+      await Promise.all((await writes(log, metric, unitName)).map(({ path, stored }) => store.merge(path, stored)));
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       onClose();
     } catch (error) {
       reportError('Could not save a body measurement', error);
       Alert.alert(failure);
+    } finally {
+      isSaving.current = false;
     }
   };
 

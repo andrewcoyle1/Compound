@@ -19,6 +19,7 @@ import { activities, frequencies, sexes } from '@/features/account/choices';
 import { portraitPath } from '@/features/account/profileForm';
 import { FigureWheels, weightUnits } from '@/features/body/LogBodySheet';
 import type { Span } from '@/features/body/logBody';
+import { HealthFill } from '@/features/health/HealthFill';
 import { Avatar } from '@/features/social/Avatar';
 import { profilePicture } from '@/features/social/profile';
 import * as format from '@/format';
@@ -76,12 +77,14 @@ export function AccountQuestions({ opensOn }: { opensOn?: AccountQuestion }) {
         return (
           <QuestionScreen index={index} title={t('onboardingGenderTitle')} subtitle={t('onboardingGenderSubtitle')} action={{ onPress: go, isDisabled: !answers.submittedGender }}>
             <Choices options={sexes} selected={answers.submittedGender} onSelect={(submittedGender) => answer({ submittedGender })} />
+            <HealthFill question="sex" weights={weightAsked} onFill={answer} />
           </QuestionScreen>
         );
       case 'birth':
         return (
           <QuestionScreen index={index} title={t('onboardingDateOfBirthTitle')} subtitle={t('onboardingDateOfBirthSubtitle')} action={{ onPress: go }}>
             <BirthPicker date={answers.submittedDateOfBirth} onChange={(submittedDateOfBirth) => answer({ submittedDateOfBirth })} />
+            <HealthFill question="birth" weights={weightAsked} onFill={answer} />
           </QuestionScreen>
         );
       case 'height':
@@ -103,6 +106,7 @@ export function AccountQuestions({ opensOn }: { opensOn?: AccountQuestion }) {
               onChange={(submittedHeightCentimeters) => answer({ submittedHeightCentimeters })}
               onUnitChange={(submittedLengthUnitPreference) => answer({ submittedLengthUnitPreference })}
             />
+            <HealthFill question="height" weights={weightAsked} onFill={answer} />
           </QuestionScreen>
         );
       case 'weight':
@@ -117,6 +121,7 @@ export function AccountQuestions({ opensOn }: { opensOn?: AccountQuestion }) {
               onUnitChange={(submittedWeightUnitPreference) => answer({ submittedWeightUnitPreference })}
               onMetricChange={(submittedWeightKilograms) => answer({ submittedWeightKilograms })}
             />
+            <HealthFill question="weight" weights={weightAsked} onFill={answer} />
           </QuestionScreen>
         );
       case 'frequency':

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 
 import { Colors } from '@/design/tokens';
 import { ActivityBanner } from '@/features/notifications/ActivityBanner';
+import { HealthKeeper } from '@/features/health/useHealth';
 import { NotificationKeeper } from '@/features/notifications/NotificationKeeper';
 import { useInbox } from '@/features/notifications/useInbox';
 import { WorkoutAccessory } from '@/features/workout/WorkoutAccessory';
@@ -27,6 +28,7 @@ export default function TabsLayout() {
     <>
       <WorkoutKeeper />
       <NotificationKeeper />
+      <HealthKeeper />
       <NativeTabs tintColor={Colors.accent} minimizeBehavior="onScrollDown" sidebarAdaptable>
         {tracker ? (
           <NativeTabs.BottomAccessory>

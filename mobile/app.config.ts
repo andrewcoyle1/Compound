@@ -41,6 +41,15 @@ const config: ExpoConfig = {
     'expo-apple-authentication',
     'expo-notifications',
     [
+      '@kingstinct/react-native-healthkit',
+      {
+        NSHealthShareUsageDescription:
+          'Compound reads your steps, weight and body fat to track your progress, the calories and macros other apps log to track your nutrition, and your date of birth, sex, height or weight when you tap Fill from Apple Health.',
+        NSHealthUpdateUsageDescription: 'Compound saves your workouts and the weight you log to Apple Health.',
+        background: false,
+      },
+    ],
+    [
       'expo-image-picker',
       {
         cameraPermission: 'Compound uses the camera to scan barcodes and nutrition labels, to photograph meals for analysis, and to take progress photos.',

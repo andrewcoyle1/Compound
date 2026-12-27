@@ -94,7 +94,15 @@ export function onDay(picked: Date, opened: Date): Date {
 
 export type Write = { path: string; stored: Stored };
 
-type Log = { id: string; uid: string; date: Date; now: Date; entries: readonly BodyMeasurement[] };
+type Log = {
+  id: string;
+  uid: string;
+  date: Date;
+  now: Date;
+  entries: readonly BodyMeasurement[];
+  /** The weigh-in's id in Apple Health, which keeps it from being saved there twice. */
+  healthKitUuid?: string;
+};
 
 const newEntry = ({ id, uid, date, now }: Log): BodyMeasurement => ({ id, authorId: uid, date, source: 'manual', dateCreated: now });
 
@@ -105,7 +113,7 @@ const newEntry = ({ id, uid, date, now }: Log): BodyMeasurement => ({ id, author
 export function weighInWrites(log: Log, weightKg: number, unit: NonNullable<User['submittedWeightUnitPreference']>): Write[] {
   const isLatest = !log.entries.some((entry) => entry.weightKg !== undefined && entry.date > log.date);
   return [
-    { path: `${paths.measurements(log.uid)}/${log.id}`, stored: bodyMeasurement.encode({ ...newEntry(log), weightKg }) },
+    { path: `${paths.measurements(log.uid)}/${log.id}`, stored: bodyMeasurement.encode({ ...newEntry(log), weightKg, healthKitUuid: log.healthKitUuid }) },
     {
       path: `users/${log.uid}`,
       stored: { ...(isLatest ? { [user.keys.submittedWeightKilograms]: weightKg } : {}), [user.keys.submittedWeightUnitPreference]: unit },

@@ -41,20 +41,32 @@ jobs:
   # Macs are scarce, so whether there is anything to build with is asked on Linux.
   ready:
     name: Check the secrets are set
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    environment: testflight
+    # An empty name is no environment. A pull request then sees only what the whole repository shares.
+    environment: ${{ github.event_name != 'pull_request' && 'testflight' || '' }}
     outputs:
       ready: ${{ steps.check.outputs.ready }}
     steps:
+      # Prints which are set, never what they hold.
       - id: check
         env:
-          READY: ${{ secrets.MOBILE_GOOGLE_SERVICE_INFO_DEV != '' && secrets.MOBILE_ENV_DEV != '' && secrets.ASC_API_KEY_P8 != '' && secrets.ASC_API_KEY_ID != '' && secrets.ASC_API_ISSUER_ID != '' }}
+          MOBILE_GOOGLE_SERVICE_INFO_DEV: ${{ secrets.MOBILE_GOOGLE_SERVICE_INFO_DEV != '' }}
+          MOBILE_ENV_DEV: ${{ secrets.MOBILE_ENV_DEV != '' }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 != '' }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID != '' }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID != '' }}
         run: |
-          echo "ready=$READY" >> "$GITHUB_OUTPUT"
-          if [ "$READY" != true ]; then
-            echo "::warning::Nothing was uploaded: the testflight environment lacks secrets. Run scripts/mobile-testflight-setup.sh."
+          missing=()
+          for name in MOBILE_GOOGLE_SERVICE_INFO_DEV MOBILE_ENV_DEV ASC_API_KEY_P8 ASC_API_KEY_ID ASC_API_ISSUER_ID; do
+            if [ "${!name}" != true ]; then missing+=("$name"); fi
+          done
+          if [ ${#missing[@]} -eq 0 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            echo "::notice::Not shared by the whole repository: ${missing[*]}. The testflight environment has to hold them."
+          else
+            echo "::warning::Nothing was uploaded. Missing: ${missing[*]}. Run scripts/mobile-testflight-setup.sh."
           fi
 
   testflight:
@@ -63,7 +75,6 @@ jobs:
     if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.ready.outputs.ready == 'true') }}
     runs-on: xcode-27
     timeout-minutes: 75
-    # An empty name is no environment.
     environment: ${{ github.event_name != 'pull_request' && 'testflight' || '' }}
     defaults:
       run:

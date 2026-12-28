@@ -1,6 +1,6 @@
 import { Button, Circle, HStack, ProgressView, ScrollView, Text, VStack, useNativeState } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, buttonStyle, clipped, containerRelativeFrame, contentShape, foregroundStyle, frame, id, lineLimit,
+  accessibilityHidden, accessibilityLabel, accessibilityValue, buttonStyle, clipped, containerRelativeFrame, contentShape, foregroundStyle, frame, id, lineLimit,
   minimumScaleFactor, monospacedDigit, padding, scrollIndicators, scrollPosition, scrollTargetBehavior, scrollTargetLayout, shapes, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
@@ -30,6 +30,14 @@ export function MacroHeader({ eaten, target, settings, onPress }: MacroHeaderPro
   };
   const shown = macros.filter((macro) => shows[macro]);
   if (shown.length === 0) return null;
+  /** A page is one button, so it is read out whole. */
+  const spoken = (one: Page) =>
+    shown
+      .map((macro) => {
+        const { figure } = barFigure({ eaten: macroOf(macro, eaten), target: macroOf(macro, target), page: one, showsOverages: settings.showOverages });
+        return `${t(macroName[macro])} ${figure}`;
+      })
+      .join(', ');
   return (
     <VStack spacing={Spacing.m} modifiers={[padding({ bottom: Spacing.s })]}>
       <ScrollView
@@ -41,7 +49,12 @@ export function MacroHeader({ eaten, target, settings, onPress }: MacroHeaderPro
         ]}>
         <HStack spacing={0} modifiers={[scrollTargetLayout()]}>
           {pages.map((one) => (
-            <Button key={one} onPress={onPress} modifiers={[buttonStyle('plain'), containerRelativeFrame({ axes: 'horizontal' }), id(one)]}>
+            <Button
+              key={one}
+              onPress={onPress}
+              modifiers={[
+                buttonStyle('plain'), accessibilityLabel(t('nutritionOverviewTitle')), accessibilityValue(spoken(one)), containerRelativeFrame({ axes: 'horizontal' }), id(one),
+              ]}>
               <HStack spacing={Spacing.m} modifiers={[padding({ horizontal: Spacing.l }), contentShape(shapes.rectangle())]}>
                 {shown.map((macro) => (
                   <MacroBar key={macro} macro={macro} eaten={macroOf(macro, eaten)} target={macroOf(macro, target)} page={one} showsOverages={settings.showOverages} />
@@ -62,17 +75,22 @@ export function MacroHeader({ eaten, target, settings, onPress }: MacroHeaderPro
 
 type MacroBarProps = { macro: Macro; eaten: number; target: number; page: Page; showsOverages: boolean };
 
-function MacroBar({ macro, eaten, target, page, showsOverages }: MacroBarProps) {
+function barFigure({ eaten, target, page, showsOverages }: Omit<MacroBarProps, 'macro'>) {
   const left = macroRemaining({ total: eaten, target, showOverages: showsOverages });
   const isConsumed = page === 'consumed';
   const figure = isConsumed
     ? t('nutritionMacroConsumed', { total: formatNumber(eaten), target: formatNumber(target) })
     : t('macroLeft', { value: formatNumber(left) });
+  return { left, isConsumed, figure };
+}
+
+function MacroBar({ macro, eaten, target, page, showsOverages }: MacroBarProps) {
+  const { left, isConsumed, figure } = barFigure({ eaten, target, page, showsOverages });
   return (
     <VStack
       alignment="leading"
       spacing={Spacing.xs}
-      modifiers={[frame({ maxWidth: Infinity }), accessibilityElement('ignore'), accessibilityLabel(t(macroName[macro])), accessibilityValue(figure)]}>
+      modifiers={[frame({ maxWidth: Infinity })]}>
       <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), lineLimit(1), minimumScaleFactor(0.75)]}>{t(macroName[macro])}</Text>
       <HStack alignment="firstTextBaseline" spacing={Spacing.xxs} modifiers={[monospacedDigit(), lineLimit(1), minimumScaleFactor(0.75)]}>
         <Text modifiers={[Type.metricSmall, foregroundStyle(Ink.primary)]}>{isConsumed ? formatNumber(eaten) : figure}</Text>

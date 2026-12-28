@@ -2,8 +2,7 @@ name: React Native TestFlight
 
 # Each merge into `development` that changes the React Native app builds it, signs it and uploads it to
 # TestFlight as the development app: `com.andrewcoyle.compound.dev`, on the `compound-development` Firebase
-# project. It touches nothing in production. The release is release.yml, which this shares nothing with but the
-# script that tidies up certificates.
+# project. It touches nothing in production. The release is release.yml, which shares only scripts with this.
 #
 # The `testflight` environment holds the secrets and accepts `development` only. It asks for no approval, so a
 # merge reaches the phone by itself. mobile/README.md says how to fill it in, from a Mac or a phone:
@@ -12,7 +11,8 @@ name: React Native TestFlight
 #   REVENUECAT_APPLE_API_KEY, STRAVA_CLIENT_ID, MIXPANEL_TOKEN   optional: mobile/.env.example says what each is for
 # Until the first four are set, a merge skips the upload.
 #
-# A pull request that changes this file builds the same archive unsigned, without secrets or an upload.
+# A pull request that changes how either app is built archives the production app unsigned, with made-up config:
+# the release's build, tried before it reaches `main`.
 on:
   push:
     branches: [development]
@@ -20,11 +20,16 @@ on:
       - "mobile/**"
       - "maths/**"
       - "scripts/app-store-connect.mjs"
+      - "scripts/mobile-archive.sh"
       - "scripts/mobile-testflight-check.mjs"
       - ".github/workflows/mobile-testflight.yml"
   pull_request:
     paths:
+      - "mobile/app.config.ts"
+      - "scripts/mobile-archive.sh"
+      - "scripts/mobile-config.mjs"
       - ".github/workflows/mobile-testflight.yml"
+      - ".github/workflows/release.yml"
   # GitHub offers this only once the file is on `main`, the default branch. Until then, re-run an earlier run.
   workflow_dispatch:
 
@@ -60,7 +65,7 @@ jobs:
         run: node scripts/mobile-testflight-check.mjs
 
   testflight:
-    name: ${{ github.event_name == 'pull_request' && 'Archive for iPhone, unsigned' || 'Archive and upload to TestFlight' }}
+    name: ${{ github.event_name == 'pull_request' && 'Archive the production app, unsigned' || 'Archive and upload to TestFlight' }}
     needs: ready
     if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.ready.outputs.ready == 'true') }}
     runs-on: xcode-27
@@ -101,68 +106,49 @@ jobs:
           printf '%s\n' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/AuthKey.p8"
 
-      - name: Generate the Xcode project
+      # The production app with made-up config, which takes the same path as the release up to the signing. The
+      # development app needs no such test: each merge uploads one.
+      - name: Write made-up production config
+        if: github.event_name == 'pull_request'
+        working-directory: .
         run: |
-          npx expo prebuild --platform ios --no-install
-          cd ios && pod install
+          mkdir -p app/ios/flavors/production
+          cat > app/ios/flavors/production/GoogleService-Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>API_KEY</key><string>made-up</string>
+              <key>BUNDLE_ID</key><string>com.andrewcoyle.compound</string>
+              <key>CLIENT_ID</key><string>1-madeup.apps.googleusercontent.com</string>
+              <key>GCM_SENDER_ID</key><string>1</string>
+              <key>GOOGLE_APP_ID</key><string>1:1:ios:1</string>
+              <key>PROJECT_ID</key><string>dialed-c3cb5</string>
+              <key>REVERSED_CLIENT_ID</key><string>com.googleusercontent.apps.1-madeup</string>
+              <key>STORAGE_BUCKET</key><string>made-up</string>
+          </dict>
+          </plist>
+          PLIST
+          echo '{"REVENUECAT_APPLE_API_KEY_PROD":"made-up","STRAVA_CLIENT_ID_PROD":"1","MIXPANEL_TOKEN_PROD":"made-up"}' > app/dart_defines.json
+          node scripts/mobile-config.mjs production
 
-      # Signing is automatic, through the API key, as in release.yml.
       - name: Archive
         env:
-          SIGNED: ${{ github.event_name != 'pull_request' }}
+          UNSIGNED: ${{ github.event_name == 'pull_request' && '--unsigned' || '' }}
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
         run: |
-          set -euo pipefail
-          if [ "$SIGNED" = true ]; then
-            signing=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8"
-              -authenticationKeyID "$ASC_API_KEY_ID" -authenticationKeyIssuerID "$ASC_API_ISSUER_ID")
-          else
-            signing=(CODE_SIGNING_ALLOWED=NO)
-          fi
-          xcodebuild archive \
-            -workspace ios/Compound.xcworkspace \
-            -scheme Compound \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Compound.xcarchive" \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            "${signing[@]}" \
-            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
-            || { grep -E 'error:|ARCHIVE FAILED' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -50; tail -30 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+          export ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          ../scripts/mobile-archive.sh archive "$UNSIGNED"
 
-      # App Store Connect gives the next free build number. Internal testing only, so a development build can
-      # never be sent to outside testers or to App Review.
       - name: Upload to TestFlight
         if: github.event_name != 'pull_request'
         env:
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
         run: |
-          set -euo pipefail
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<'PLIST'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-              <key>method</key><string>app-store-connect</string>
-              <key>destination</key><string>upload</string>
-              <key>teamID</key><string>VRNWC32C76</string>
-              <key>signingStyle</key><string>automatic</string>
-              <key>manageAppVersionAndBuildNumber</key><true/>
-              <key>testFlightInternalTestingOnly</key><true/>
-              <key>uploadSymbols</key><true/>
-          </dict>
-          </plist>
-          PLIST
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/Compound.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
-            -authenticationKeyID "$ASC_API_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_API_ISSUER_ID"
+          export ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          ../scripts/mobile-archive.sh upload --internal
 
       # Only this machine's own, as a release may be signing with another at the same time.
       - name: Revoke this machine's development certificate

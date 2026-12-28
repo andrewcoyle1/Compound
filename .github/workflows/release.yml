@@ -1,7 +1,7 @@
 name: Release
 
-# A push to main is a merged release PR from development. This uploads the Flutter app to TestFlight and
-# deploys Cloud Functions to the prod Firebase project.
+# A push to main is a merged release PR from development. This deploys Cloud Functions to the prod
+# Firebase project and uploads the React Native app (mobile/) to TestFlight as the App Store app.
 #
 # CI is not run again here. The "Protect main" ruleset admits only a PR whose CI checks passed on
 # a branch up to date with main, so the merge commit is the code those checks tested.
@@ -11,14 +11,15 @@ name: Release
 # Submitting a TestFlight build for App Review stays manual, in App Store Connect.
 #
 # Environment secrets:
-#   FLUTTER_DART_DEFINES              base64 of app/dart_defines.json
-#   FLUTTER_FIREBASE_OPTIONS_PROD     base64 of app/lib/firebase_options_production.dart
+# The two FLUTTER_* ones were the Flutter app's, and hold what this app needs too:
+#   FLUTTER_DART_DEFINES              base64 of app/dart_defines.json (the RevenueCat, Strava and Mixpanel keys)
 #   FLUTTER_GOOGLE_SERVICE_INFO_PROD  base64 of app/ios/flavors/production/GoogleService-Info.plist
 #   ASC_API_KEY_P8                    contents of the App Store Connect API key (.p8)
 #   ASC_API_KEY_ID                    its Key ID
 #   ASC_API_ISSUER_ID                 the team's Issuer ID
 # Update a FLUTTER_* secret whenever its file changes, or the release ships stale keys.
-# KEYS_SWIFT and GOOGLE_SERVICE_INFO_PROD were the Swift app's; nothing reads them now.
+# KEYS_SWIFT, GOOGLE_SERVICE_INFO_PROD and FLUTTER_FIREBASE_OPTIONS_PROD were the older apps'; nothing reads
+# them now.
 #
 # Cloud Functions needs no secret: the job proves it is this repo's `release` environment to
 # Google through workload identity federation, and gets an hour-long token for the
@@ -42,120 +43,69 @@ jobs:
     # After the backend, so a build that relies on new Cloud Functions never reaches testers ahead
     # of them, or at all if their deploy fails. It asks for its own approval once that job is done.
     needs: functions
-    # The Flutter app (app/), production flavor: prod Firebase (dialed-c3cb5) and the App Store
-    # app's ids. Swift is no longer released from here (tag swift-final keeps it). Xcode 27.0 on
-    # the xcode-27 image, as the Flutter production builds have been archived by hand.
+    # The React Native app (mobile/), production flavor: prod Firebase (dialed-c3cb5) and the App Store app's
+    # ids, so it ships as an update to the Flutter app. Expo SDK 58 needs Xcode 27.1 or later.
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 90
     environment: release
     env:
-      XCODE_APP: /Applications/Xcode_27.app
-    defaults:
-      run:
-        working-directory: app
+      EXPO_NO_TELEMETRY: 1
 
     steps:
       - name: Check out repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Select Xcode
         run: |
-          sudo xcode-select -s "$XCODE_APP"
+          sudo xcode-select -s /Applications/Xcode_27.2.app
           xcodebuild -version
-
-      # The Flutter version the app is built and tested with (CI's very_good_workflows too).
-      - name: Set up Flutter
-        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      - name: Set up Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          flutter-version: 3.47.7
-          channel: stable
-          cache: true
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install dependencies
+        working-directory: mobile
+        run: npm ci
 
-      # The gitignored production config, from secrets: the dart-defines (RevenueCat, Mixpanel and
-      # Strava keys), the prod Firebase options and the production flavor's GoogleService plist.
-      # The development options are only imported by the development entry point, so CI's example
-      # stands in for them.
+      # The gitignored production config, from secrets, in the places the Flutter app has it. mobile-config.mjs
+      # hands it on, and refuses a plist that isn't for the App Store app on dialed-c3cb5.
       - name: Write config and the API key from secrets
         env:
           FLUTTER_DART_DEFINES: ${{ secrets.FLUTTER_DART_DEFINES }}
-          FLUTTER_FIREBASE_OPTIONS_PROD: ${{ secrets.FLUTTER_FIREBASE_OPTIONS_PROD }}
           FLUTTER_GOOGLE_SERVICE_INFO_PROD: ${{ secrets.FLUTTER_GOOGLE_SERVICE_INFO_PROD }}
           ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
         run: |
           set -euo pipefail
-          printf '%s' "$FLUTTER_DART_DEFINES" | base64 --decode > dart_defines.json
-          printf '%s' "$FLUTTER_FIREBASE_OPTIONS_PROD" | base64 --decode > lib/firebase_options_production.dart
-          mkdir -p ios/flavors/production
-          printf '%s' "$FLUTTER_GOOGLE_SERVICE_INFO_PROD" | base64 --decode > ios/flavors/production/GoogleService-Info.plist
-          cp lib/firebase_options_development.dart.example lib/firebase_options_development.dart
+          mkdir -p app/ios/flavors/production
+          printf '%s' "$FLUTTER_DART_DEFINES" | base64 --decode > app/dart_defines.json
+          printf '%s' "$FLUTTER_GOOGLE_SERVICE_INFO_PROD" | base64 --decode > app/ios/flavors/production/GoogleService-Info.plist
+          node scripts/mobile-config.mjs production
           printf '%s\n' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
           chmod 600 "$RUNNER_TEMP/AuthKey.p8"
 
-      # `--config-only` writes the Flutter build settings (the dart-defines, the production target
-      # and flavor) into the Xcode project; the archive below then builds Dart and native together.
-      # Plugins come in through Swift Package Manager (Flutter 3.47's default): no CocoaPods.
-      - name: Prepare the Xcode project
-        run: |
-          flutter pub get
-          flutter build ios --release --config-only --flavor production \
-            -t lib/main_production.dart --dart-define-from-file=dart_defines.json
-
-      # Signing is automatic and authenticated by the API key, so the runner needs no
-      # certificates of its own: Xcode fetches or creates what the archive needs, and the export
-      # signs for distribution with a cloud-managed certificate.
       - name: Archive
         env:
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
         run: |
-          xcodebuild archive \
-            -workspace ios/Runner.xcworkspace \
-            -scheme production \
-            -configuration Release-production \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Compound.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
-            -authenticationKeyID "$ASC_API_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_API_ISSUER_ID"
+          export ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          scripts/mobile-archive.sh archive
 
-      # manageAppVersionAndBuildNumber takes the next free build number from App Store Connect,
-      # as an upload from Xcode does, so the project's own build number never needs bumping. Not
-      # internal-only: a release build must be able to reach external testers and App Review.
+      # Not internal-only: a release build must be able to reach external testers and App Review.
       - name: Upload to App Store Connect
         env:
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
         run: |
-          set -euo pipefail
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<'PLIST'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-              <key>method</key><string>app-store-connect</string>
-              <key>destination</key><string>upload</string>
-              <key>teamID</key><string>VRNWC32C76</string>
-              <key>signingStyle</key><string>automatic</string>
-              <key>manageAppVersionAndBuildNumber</key><true/>
-              <key>uploadSymbols</key><true/>
-          </dict>
-          </plist>
-          PLIST
-          xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/Compound.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
-            -authenticationKeyID "$ASC_API_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_API_ISSUER_ID"
+          export ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          scripts/mobile-archive.sh upload
 
       # Each run's archive creates an Apple Development certificate for this throwaway machine;
       # left alone they fill the account's twelve slots and the next archive fails. Revoked
       # whether or not the upload worked, while the API key is still here.
       - name: Revoke this machine's development certificate
         if: always()
-        working-directory: .
         env:
           ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
           ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
@@ -166,7 +116,7 @@ jobs:
 
       - name: Remove the API key and config
         if: always()
-        run: rm -f "$RUNNER_TEMP/AuthKey.p8" dart_defines.json lib/firebase_options_production.dart ios/flavors/production/GoogleService-Info.plist
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8" app/dart_defines.json app/ios/flavors/production/GoogleService-Info.plist mobile/.env.local mobile/firebase/GoogleService-Info-production.plist
 
   functions:
     name: Deploy Cloud Functions to prod

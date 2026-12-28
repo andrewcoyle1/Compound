@@ -8,6 +8,9 @@ config it runs on a made-up account, and what you log there is not saved to a se
 It has the Flutter app's development id, `com.andrewcoyle.compound.dev`, so it installs **over** the Flutter
 development app and takes over what that kept on the phone. The App Store app has another id and is not touched.
 
+The App Store app is the same code with `APP_FLAVOR=production` (`app.config.ts`): `com.andrewcoyle.compound`, on the
+production Firebase project. Only the release from `main` builds it (`.github/workflows/release.yml`).
+
 ## Get it through TestFlight
 
 Each merge into `development` that changes `mobile/` or `maths/` is uploaded to TestFlight
@@ -58,7 +61,7 @@ machine you build the Flutter app on. After it adds a Firebase config to a proje
 
 ## What it connects to
 
-With the config it signs in to **`compound-development`** and refuses to start on any other project. Without it, as in
+With the config the development app signs in to **`compound-development`** and refuses to start on any other project. Without it, as in
 CI, it starts signed in to a sample account and never starts Firebase.
 
 - **App Check:** installed over the Flutter development app, it keeps that app's debug token. On a phone or simulator

@@ -4,6 +4,7 @@ import { streakText, weeklyWorkoutNumber, weeklyWorkoutText } from '@/features/h
 import { firstName, profilePicture } from '@/features/social/profile';
 import { type WeeklyReview, takeaway } from '@/features/today/weeklyReview';
 import { activeSeconds, personalRecords, recordText, sessionSetCount, sessionVolumeKg, sessionWeightUnit } from '@/features/workout/stats';
+import { flavor } from '@/flavor';
 import * as format from '@/format';
 import { formatNumber, locale, t } from '@/l10n';
 import type { WorkoutSession } from '@/models/training';
@@ -74,8 +75,8 @@ export const weekCard = (review: WeeklyReview, isOver: boolean, distanceUnit: fo
   highlights: review.personalRecords.slice(0, 3).map((one) => record(`${one.exerciseName} ${recordText(one, distanceUnit)}`)),
 });
 
-/** The pages are served by the Firebase project the app talks to, which is only ever the development one (`services/firebase.ts`). */
-const pages = 'https://compound-development.web.app/s';
+/** The pages are served by the Firebase project the app talks to. */
+const pages = `https://${flavor.projectId}.web.app/s`;
 
 /** A finished workout's page; nothing where there is none, as for a private account. */
 export const webLink = ({ id, authorId, endedAt, deletedAt, hidden }: WorkoutSession, author: User | undefined) =>

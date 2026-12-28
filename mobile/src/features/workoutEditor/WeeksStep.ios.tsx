@@ -2,6 +2,7 @@ import { Button, List, Section, Stepper, SwipeActions, Text, Toolbar } from '@ex
 import { disabled, foregroundStyle, labelStyle, navigationBarTitleDisplayMode, navigationTitle } from '@expo/ui/swift-ui/modifiers';
 import type { ReactNode } from 'react';
 
+import { track } from '@/data/analytics';
 import { newId } from '@/data/newId';
 import { ListRowButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
@@ -20,6 +21,10 @@ type WeeksStepProps = { exercise: WorkoutTemplateExercise; onChange: ChangeExerc
 export function WeeksStep({ exercise, onChange, onOpen }: WeeksStepProps) {
   const weeks = inWeekOrder(exercise.setTargetsByMicrocycle);
   const change = (setTargetsByMicrocycle: typeof weeks) => onChange((current) => ({ ...current, setTargetsByMicrocycle }));
+  const add = () => {
+    change(addingWeek(exercise, newId));
+    track('WeeklyTargetsView_AddVariation', { week: nextWeek(weeks) });
+  };
   return (
     <Toolbar modifiers={[navigationTitle(t('editorWeeklyTargets')), navigationBarTitleDisplayMode('inline')]}>
       <List>
@@ -46,7 +51,7 @@ export function WeeksStep({ exercise, onChange, onOpen }: WeeksStepProps) {
           );
         })}
         <Section>
-          <Button label={t('editorAddWeek')} systemImage={Symbol.add} onPress={() => change(addingWeek(exercise, newId))} modifiers={[disabled(nextWeek(weeks) === undefined)]} />
+          <Button label={t('editorAddWeek')} systemImage={Symbol.add} onPress={add} modifiers={[disabled(nextWeek(weeks) === undefined)]} />
         </Section>
       </List>
     </Toolbar>

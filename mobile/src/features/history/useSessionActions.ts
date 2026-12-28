@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { Alert } from 'react-native';
 
 import { track } from '@/data/analytics';
 import { type Change, applyChanges } from '@/data/changes';
@@ -12,6 +11,7 @@ import { refreshedStreak, sessionPath } from '@/features/workout/finish';
 import { keptWorkout } from '@/features/workout/keptWorkout';
 import { t } from '@/l10n';
 import type { WorkoutSession } from '@/models/training';
+import { tellFailure } from '@/tellFailure';
 
 import { editedFields } from './edit';
 
@@ -48,7 +48,7 @@ export function useSessionActions() {
           await store.update(sessionPath(session), editedFields(session, now));
           await applyChanges(store, streakWith((all) => all.map((one) => (one.id === session.id ? session : one)), now));
         },
-        () => Alert.alert(t('sessionSaveTimingFailed')),
+        () => tellFailure(t('sessionSaveTimingFailed')),
       ),
     remove: (session: WorkoutSession) =>
       attempt(
@@ -60,7 +60,7 @@ export function useSessionActions() {
           // Takes it out of the queue, if it was waiting there.
           void strava.sync();
         },
-        () => Alert.alert(t('editorDeleteFailed'), t('editorTryAgain')),
+        () => tellFailure(t('editorDeleteFailed'), t('editorTryAgain')),
       ),
   };
 }

@@ -5,6 +5,7 @@ import {
 
 import { Chip, Spacer } from '@/design/components';
 import { NumberField } from '@/design/fields';
+import { picked } from '@/design/picked';
 import { PickerRow } from '@/design/rows';
 import { ControlSize, Ink, Spacing, Tinted } from '@/design/tokens';
 import { t } from '@/l10n';
@@ -92,7 +93,7 @@ export function SetPlanStep({ target, onChange }: { target: SetTarget; onChange:
 }
 
 const DropStep = ({ percent, isSelected, onPress }: { percent: number; isSelected: boolean; onPress: () => void }) => (
-  <Button onPress={onPress} modifiers={[buttonStyle('plain'), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
+  <Button onPress={picked(onPress)} modifiers={[buttonStyle('plain'), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
     <HStack modifiers={[frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
       {isSelected ? <Chip text={dropStepText(percent)} /> : <Chip text={dropStepText(percent)} ink={Ink.secondary} fill={Tinted.secondary} />}
     </HStack>

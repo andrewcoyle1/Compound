@@ -9,6 +9,7 @@ import { t } from '@/l10n';
 import type { User } from '@/models/user';
 import { useNavigation } from '@/navigation';
 import { useUserData } from '@/data/LiveProvider';
+import { picked } from '@/design/picked';
 
 import { Avatar } from './Avatar';
 import type { FollowState } from './circle';
@@ -56,7 +57,7 @@ export function PersonRow({ person, detail, accessory }: { person: User; detail?
 
 /** A person in a list of whom to choose from: the whole row ticks them. */
 export const PersonCheckRow = ({ person, isSelected, onPress }: { person: User; isSelected: boolean; onPress: () => void }) => (
-  <Button onPress={onPress} modifiers={[buttonStyle('plain'), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
+  <Button onPress={picked(onPress)} modifiers={[buttonStyle('plain'), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
     <HStack spacing={Spacing.m} modifiers={[frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
       <Avatar url={profilePicture(person)} name={fullName(person) ?? person.displayName} size={ControlSize.thumbnail} />
       <Text modifiers={[Type.rowTitle, frame({ maxWidth: Infinity, alignment: 'leading' })]}>{fullName(person) ?? person.displayName ?? t('socialUnknown')}</Text>

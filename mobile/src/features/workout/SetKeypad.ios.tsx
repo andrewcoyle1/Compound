@@ -24,6 +24,7 @@ import type { ReactNode } from 'react';
 import { type PlateLoading as Loading, exactRirChoice, plateLoading, rirText, setRound } from '@maths';
 
 import { IconLine, type SymbolName, QuietButton } from '@/design/components';
+import { picked } from '@/design/picked';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Type } from '@/design/tokens';
 
@@ -239,7 +240,7 @@ const Chips = ({ title, spokenTitle = title, children }: { title?: string; spoke
 
 /** A chip over the keys, drawn as one. */
 const KeyChip = ({ title, label = title, isSelected = false, onPress }: { title: string; label?: string; isSelected?: boolean; onPress: () => void }) => (
-  <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel(label), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
+  <Button onPress={picked(onPress)} modifiers={[buttonStyle('plain'), accessibilityLabel(label), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
     <Text
       modifiers={[
         isSelected ? Type.rowDetailStrong : Type.rowDetail,

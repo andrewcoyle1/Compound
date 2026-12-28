@@ -23,6 +23,7 @@ import { t } from '@/l10n';
 import { useLeaveSheet } from '@/leaveSheet';
 import type { CoachMessage } from '@/models/social';
 import { useNavigation } from '@/navigation';
+import { tellFailure } from '@/tellFailure';
 
 import { CoachBlockView, Suggestion } from './CoachBlocks';
 import { plainText, runsOf } from './markdown';
@@ -110,6 +111,7 @@ function Consent({ onGiven }: { onGiven: () => void }) {
             isPrimary={false}
             label={t('coachConsentNotNow')}
             onPress={() => {
+              track('CoachView_Consent_Declined');
               // Back from one pushed on a tab, and closed when in a sheet of its own.
               pop();
               leave();
@@ -173,7 +175,7 @@ function Conversation({ chat, about }: { chat: Chat; about: CoachContext }) {
     seenFailures.current = failures;
   }, [failures]);
   useEffect(() => {
-    if (failedRetakes > 0) Alert.alert(t('coachRegenerateFailed'));
+    if (failedRetakes > 0) tellFailure(t('coachRegenerateFailed'));
   }, [failedRetakes]);
 
   if (status === 'loading') return <LoadingView />;

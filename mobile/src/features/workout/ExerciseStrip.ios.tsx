@@ -7,6 +7,7 @@ import {
 import { type StripItem, stripItems } from '@maths';
 
 import { ExercisePicture } from '@/design/components';
+import { picked } from '@/design/picked';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Radius, Spacing, Tinted, Type } from '@/design/tokens';
 import { t } from '@/l10n';
@@ -25,7 +26,7 @@ export function ExerciseStrip({ work: { tracker, dispatch }, onAdd }: { work: Wo
         {items.map((item, index) => {
           const { id, isCurrent, isComplete } = item;
           const exercise = tracker.session.exercises.find((one) => one.id === id);
-          const move = (to: number) => dispatch({ type: 'moveBlock', blockId: id, index: to });
+          const move = (to: number) => picked(() => dispatch({ type: 'moveBlock', blockId: id, index: to }))();
           const tile = <Item key={id} item={item} onPress={() => dispatch({ type: 'openExercise', exerciseId: id })} />;
           if (items.length < 2) return tile;
           return (

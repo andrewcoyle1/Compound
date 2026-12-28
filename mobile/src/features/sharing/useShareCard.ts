@@ -2,11 +2,12 @@ import { requireNativeModule } from 'expo';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useRef } from 'react';
-import { Alert, Share } from 'react-native';
+import { Share } from 'react-native';
 
 import { track } from '@/data/analytics';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 
 import type { ShareCard } from './shareCard';
 
@@ -26,7 +27,7 @@ export function useShareCard(failure: string) {
       await shareCard(card);
     } catch (error) {
       reportError('Could not share a picture', error);
-      Alert.alert(failure, t('socialTryAgain'));
+      tellFailure(failure, t('socialTryAgain'));
     } finally {
       isBusy.current = false;
     }

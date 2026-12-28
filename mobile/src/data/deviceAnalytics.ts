@@ -44,9 +44,9 @@ export function crashlytics(app: FirebaseApp): AnalyticsService {
 }
 
 /** The project the older apps send to. It keeps its data in the EU, which takes only events sent there. */
-export function mixpanel(token: string): AnalyticsService {
+export function mixpanel(token: string, buildConfiguration: string): AnalyticsService {
   const client = new Mixpanel(token, true);
-  client.init(false, { build_configuration: 'dev', client: 'react_native' }, 'https://api-eu.mixpanel.com').catch(failed);
+  client.init(false, { build_configuration: buildConfiguration, client: 'react_native' }, 'https://api-eu.mixpanel.com').catch(failed);
   const people = () => client.getPeople();
   return {
     track: (name, parameters) => client.track(name, parameters),

@@ -8,6 +8,7 @@ import {
 import * as Haptics from 'expo-haptics';
 import { useMemo, useState } from 'react';
 
+import { track } from '@/data/analytics';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
 import { sources } from '@/data/sources';
@@ -161,7 +162,11 @@ function Dashboard({ circle, onFindPeople }: { circle: Circle; onFindPeople: () 
       ) : null}
       {summary && hiddenWeek !== today ? (
         <Section>
-          <Notice text={t('socialWeeklySummary', summary)} systemImage={Symbol.streak} onDismiss={() => hideWeek(today)} />
+          <Notice text={t('socialWeeklySummary', summary)} systemImage={Symbol.streak} onDismiss={() => {
+              hideWeek(today);
+              track('SocialView_WeeklySummary_Dismiss');
+            }}
+          />
         </Section>
       ) : null}
       {table.length > 0 ? <Leaderboard table={table} /> : null}

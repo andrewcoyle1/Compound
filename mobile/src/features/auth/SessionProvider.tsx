@@ -9,6 +9,7 @@ import { useSignedOutCompanion } from '@/features/siri/useSignedOutCompanion';
 import { type Services, createServices } from '@/services';
 
 import { type Session, followSession } from './session';
+import { useAbTests } from './useAbTests';
 import { useAnalyticsUser } from './useAnalyticsUser';
 
 type SessionContextValue = {
@@ -21,6 +22,7 @@ type SessionContextValue = {
   health: Services['health'];
   strava: Services['strava'];
   purchases: Services['purchases'];
+  abTests: Services['abTests'];
   notifier: Services['notifier'];
   companion: Services['companion'];
   premium: Premium;
@@ -31,7 +33,7 @@ type SessionContextValue = {
 const SessionContext = createContext<SessionContextValue | undefined>(undefined);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [{ auth, store, callables, images, coach, health, strava, purchases, notifier, companion, pushAddress }] = useState(createServices);
+  const [{ auth, store, callables, images, coach, health, strava, purchases, abTests, notifier, companion, pushAddress }] = useState(createServices);
   const [session, setSession] = useState<Session>(() => {
     const user = auth.currentUser();
     return user ? { status: 'loading', user } : { status: 'signedOut' };
@@ -44,7 +46,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return following.stop;
   }, [auth, store]);
 
-  useAnalyticsUser(session);
+  useAnalyticsUser(session, abTests);
+  useAbTests(abTests);
   usePushAddress(session, { store, notifier, pushAddress });
   useSignedOutCompanion(session, companion);
   const { isPremium, isActive, hasJustSignedIn } = useSubscription(purchases, session);
@@ -64,8 +67,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     // The profile goes before the account does, which for once isn't a failure to read it.
-    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, callables, images, coach, health, strava, purchases, notifier, companion, premium, retry, deleteAccount }),
-    [session, isDeleting, auth, store, callables, images, coach, health, strava, purchases, notifier, companion, premium, retry, deleteAccount],
+    () => ({ session: isDeleting && session.status === 'failed' ? { ...session, status: 'loading' as const } : session, auth, store, callables, images, coach, health, strava, purchases, abTests, notifier, companion, premium, retry, deleteAccount }),
+    [session, isDeleting, auth, store, callables, images, coach, health, strava, purchases, abTests, notifier, companion, premium, retry, deleteAccount],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

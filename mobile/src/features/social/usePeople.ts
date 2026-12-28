@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { track } from '@/data/analytics';
@@ -10,6 +9,7 @@ import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
 import type { User } from '@/models/user';
+import { tellFailure } from '@/tellFailure';
 
 import { type FollowState, followState } from './circle';
 import { isSearching, rankPeople, searchPeople, suggestPeople } from './people';
@@ -29,8 +29,7 @@ export function useSocialSave() {
       return true;
     } catch (error) {
       reportError('Could not save a social change', error);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(failure, t('socialTryAgain'));
+      tellFailure(failure, t('socialTryAgain'));
       return false;
     }
   };

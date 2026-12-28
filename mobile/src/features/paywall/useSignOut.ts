@@ -1,8 +1,7 @@
-import { Alert } from 'react-native';
-
 import { reportError } from '@/data/store';
 import { useSession } from '@/features/auth/SessionProvider';
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 
 /** Signs out from where nothing else can be reached, saying so when it can't. */
 export function useSignOut() {
@@ -10,7 +9,7 @@ export function useSignOut() {
   return () => {
     auth.signOut().catch((error: unknown) => {
       reportError('Could not sign out', error);
-      Alert.alert(t('settingsSignOutFailed'), t('paywallLoadFailedMessage'));
+      tellFailure(t('settingsSignOutFailed'), t('paywallLoadFailedMessage'));
     });
   };
 }

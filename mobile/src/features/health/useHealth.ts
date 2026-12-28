@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, AppState } from 'react-native';
+import { AppState } from 'react-native';
 
 import { useUserData } from '@/data/LiveProvider';
 import { paths } from '@/data/sources';
 import { type DocumentStore, reportError } from '@/data/store';
 import { useSession } from '@/features/auth/SessionProvider';
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 
 import { healthUuid } from './imports';
 import { type HealthSync, type Imported, healthSync, importedScopes } from './sync';
@@ -58,7 +59,7 @@ export function useConnectSteps() {
   return useCallback(async () => {
     await connect('steps');
     const entries = await store.readAll({ collection: paths.steps(uid), where: [['author_id', '==', uid]] }).catch(() => undefined);
-    if (entries?.length === 0) Alert.alert(t('healthAccessFailedApple'), t('healthAllowStepsApple'));
+    if (entries?.length === 0) tellFailure(t('healthAccessFailedApple'), t('healthAllowStepsApple'));
   }, [connect, store, uid]);
 }
 

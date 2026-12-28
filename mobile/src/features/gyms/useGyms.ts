@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { Alert, AppState } from 'react-native';
+import { AppState } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { track } from '@/data/analytics';
@@ -13,6 +13,7 @@ import { type DocumentStore, removed, reportError } from '@/data/store';
 import { t } from '@/l10n';
 import { type GymProfile, gymProfile } from '@/models/gym';
 import { user } from '@/models/user';
+import { tellFailure } from '@/tellFailure';
 
 import { gymToSave, newGym } from './gym';
 import { type GymEdits, gymEdits } from './gymEdits';
@@ -28,7 +29,7 @@ function editsFor(live: LiveData, store: DocumentStore): GymEdits {
     untitled: () => t('onboardingUntitledGym'),
     onError(error) {
       reportError('Could not save a gym', error);
-      Alert.alert(t('gymUnableToSave'), t('gymTryAgain'));
+      tellFailure(t('gymUnableToSave'), t('gymTryAgain'));
     },
   });
   editors.set(live, edits);
@@ -81,7 +82,7 @@ export function useGymActions() {
       return true;
     } catch (error) {
       reportError('Could not change a gym', error);
-      Alert.alert(failure, t('gymTryAgain'));
+      tellFailure(failure, t('gymTryAgain'));
       return false;
     }
   };

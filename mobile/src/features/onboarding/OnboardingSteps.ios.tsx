@@ -1,7 +1,6 @@
 import { Host, Section, Text } from '@expo/ui/swift-ui';
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
@@ -22,6 +21,7 @@ import { t } from '@/l10n';
 import type { Mesocycle } from '@/models/training';
 import { launchScenario, scenarioQuestion } from '@/sample/scenario';
 import { Tab } from '@/screens';
+import { tellFailure } from '@/tellFailure';
 
 import { AccountQuestions } from './AccountStep';
 import { type OnboardingStep, noticesAccepted, onboardingDone, programsFor, questionsBefore } from './onboarding';
@@ -93,7 +93,7 @@ function Disclaimer() {
       track('HealthDisclaimerView_Accept_Success');
     } catch (error) {
       reportError('Could not save the consent', error);
-      Alert.alert(t('onboardingUnableToSaveConsent'), t('editorTryAgain'));
+      tellFailure(t('onboardingUnableToSaveConsent'), t('editorTryAgain'));
     }
   };
   return (
@@ -143,7 +143,13 @@ function Program() {
         title={t('onboardingProgramTitle')}
         subtitle={t('onboardingProgramSubtitle')}
         action={{ label: t('onboardingStartProgram'), isDisabled: !selected, onPress: () => selected && void startPrebuilt(selected) }}
-        other={{ label: t('onboardingBuildMyOwn'), onPress: () => setBuilding({}) }}>
+        other={{
+          label: t('onboardingBuildMyOwn'),
+          onPress: () => {
+            track('CreateProgramView_BuildOwn_Pressed');
+            setBuilding({});
+          },
+        }}>
         {recommended ? (
           <Choices header={<Text>{t('onboardingRecommended')}</Text>} footer={t('onboardingRecommendedFooter')} options={[option(recommended)]} selected={selectedId} onSelect={setSelectedId} />
         ) : null}

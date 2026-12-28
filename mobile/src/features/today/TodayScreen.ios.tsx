@@ -75,18 +75,23 @@ function TodayContent() {
   const hasPlan = workout.kind === 'planned' || workout.kind === 'done' || workout.kind === 'rest';
   const workoutCard = <TodaysWorkoutCard workout={workout} sessions={today.sessions ?? []} />;
 
-  const open = (kind: ChecklistKind) => {
-    if (kind === 'training' && workout.kind === 'planned') return startPlan(workout.plan, programDay(workout));
-    if (kind === 'training' && workout.kind === 'done' && workout.session) return push({ screen: 'workoutDetail', sessionId: workout.session.id });
-    if (kind === 'weighIn') return present({ sheet: 'logWeight' });
-    if (kind === 'nutrition') return router.navigate('/nutrition');
-    return push({ screen: 'metric', metric: { of: 'steps' } });
+  /** What there is to do about training today; on a rest day, or without a program, that is picked in Training. */
+  const train = () => {
+    if (workout.kind === 'planned') return startPlan(workout.plan, programDay(workout));
+    if (workout.kind === 'done' && workout.session) return push({ screen: 'workoutDetail', sessionId: workout.session.id });
+    return router.navigate('/training');
+  };
+  const open: Record<ChecklistKind, () => void> = {
+    training: train,
+    weighIn: () => present({ sheet: 'logWeight' }),
+    nutrition: () => router.navigate('/nutrition'),
+    steps: () => push({ screen: 'metric', metric: { of: 'steps' } }),
   };
   return (
     <Dashboard>
-      {today.showsStarter ? <StarterCard remaining={today.starter} total={today.starterCount} onDismiss={today.dismissStarter} /> : null}
+      {today.showsStarter ? <StarterCard remaining={today.starter} total={today.starterCount} onTrain={train} onDismiss={today.dismissStarter} /> : null}
       {hasPlan ? workoutCard : null}
-      <DayChecklist items={items} stepGoal={today.stepGoal} onPress={open} onStepGoalChosen={today.setStepGoal} />
+      <DayChecklist items={items} stepGoal={today.stepGoal} onPress={(kind) => open[kind]()} onStepGoalChosen={today.setStepGoal} />
       {today.checkInWeek ? <CheckInCard week={today.checkInWeek} /> : null}
       {today.isOnBreak ? <LoggingBreakCard /> : null}
       {hasPlan ? null : workoutCard}
@@ -121,14 +126,19 @@ const starterRows: Record<StarterStep, { title: string; symbol: SymbolName }> = 
   strava: { title: t('stravaOfferConnect'), symbol: Symbol.cardio },
 };
 
+type StarterCardProps = { remaining: StarterStep[]; total: number; onTrain: () => void; onDismiss: () => void };
+
 /** A new account's first steps, until they are done or hidden. */
-function StarterCard({ remaining, total, onDismiss }: { remaining: StarterStep[]; total: number; onDismiss: () => void }) {
+function StarterCard({ remaining, total, onTrain, onDismiss }: StarterCardProps) {
   const { push, present } = useNavigation();
   const connectSteps = useConnectSteps();
-  const open = (step: StarterStep) => {
-    if (step === 'firstMeal') return router.navigate('/nutrition');
-    if (step === 'strava') return push({ screen: 'settings', page: 'integrations' });
-    return step === 'firstWeighIn' ? present({ sheet: 'logWeight' }) : void connectSteps();
+  const logMeal = useLogMeal();
+  const open: Record<StarterStep, () => void> = {
+    firstWorkout: onTrain,
+    firstMeal: () => logMeal(new Date()),
+    firstWeighIn: () => present({ sheet: 'logWeight' }),
+    appleHealth: () => void connectSteps(),
+    strava: () => push({ screen: 'settings', page: 'integrations' }),
   };
   return (
     <Section
@@ -144,7 +154,7 @@ function StarterCard({ remaining, total, onDismiss }: { remaining: StarterStep[]
           key={step}
           title={starterRows[step].title}
           systemImage={starterRows[step].symbol}
-          onPress={() => open(step)}
+          onPress={open[step]}
         />
       ))}
     </Section>

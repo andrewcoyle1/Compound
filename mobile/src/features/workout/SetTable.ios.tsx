@@ -430,6 +430,7 @@ export function AddSetRow({ label, onPress }: { label: string; onPress: () => vo
             modifiers={[Type.labelStrong, frame({ width: circleSide, height: circleSide }), background(Tinted.secondary, shapes.circle())]}
           />
         </HStack>
+        <Text modifiers={[Type.labelStrong, foregroundStyle(Ink.secondary)]}>{label}</Text>
         <Spacer />
       </HStack>
     </Button>

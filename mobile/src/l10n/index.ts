@@ -26,6 +26,8 @@ type OwnArguments = {
   trackerRirValue: { value: string };
   trackerSetCompleted: { name: string };
   trackerCompleteSet: { name: string };
+  programMicrocycleMeaning: { count: number };
+  trackerSetsLeft: { count: number };
   trackerStripCurrent: { progress: string };
   trackerResumeNamed: { name: string };
   macroLeft: { value: string };

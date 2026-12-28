@@ -3,7 +3,7 @@ import type { WorkoutSettings } from '@/models/training';
 
 import { fieldsOf } from './keypad';
 import {
-  type Action, type Tracker, canDoLater, correctionTarget, currentExercise, finished, insightsFor, problemWith, progress, reduce, restPlace, slotAt, stillTraining,
+  type Action, type Tracker, canDoLater, correctionTarget, currentExercise, finished, insightsFor, problemWith, progress, reduce, restPlace, setsLeft, slotAt, stillTraining,
 } from './model';
 
 const start = new Date(2026, 11, 26, 18);
@@ -321,4 +321,15 @@ describe('the order of the exercises', () => {
     expect(currentExercise(moved)?.name).toBe(names[0]);
     expect(run(paired, 0, { type: 'moveBlock', blockId: first!.id, index: 0 })).toBe(paired);
   });
+});
+
+it('counts the working sets still to log, which finishing would leave out', () => {
+  const { fresh, run } = workout();
+  const { total } = progress(fresh.session.exercises);
+  expect(setsLeft(fresh)).toBe(total);
+  // The first exercise's warm-up isn't one of them.
+  expect(setsLeft(run(fresh, 60, log(fresh, 0)))).toBe(total);
+  expect(setsLeft(run(fresh, 60, ...logAll(fresh)))).toBe(total - 3);
+  const all = fresh.session.exercises.flatMap((_, index) => logAll(fresh, index));
+  expect(setsLeft(run(fresh, 60, ...all))).toBe(0);
 });

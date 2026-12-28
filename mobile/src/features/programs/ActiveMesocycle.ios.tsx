@@ -48,7 +48,7 @@ export function ActiveMesocycle({ mesocycle, macrocycle, sessions, now, onEdit }
     </HStack>
   );
   return (
-    <Section header={header}>
+    <Section header={header} footer={<Text>{t('programMicrocycleMeaning', { count: shown.count })}</Text>}>
       <DisclosureGroup isExpanded={isExpanded} onIsExpandedChange={setIsExpanded}>
         <DisclosureGroup.Label>
           <ContextMenu>

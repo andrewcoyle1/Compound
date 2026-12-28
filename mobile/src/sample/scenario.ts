@@ -28,7 +28,7 @@ const scenarios = [
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio', 'progressPhotos', 'comparePhotos',
   'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'sendToFriends', 'sharedItem', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
-  'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal',
+  'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal', 'quickAdd', 'logFood',
   'subscribe', 'paywall', 'paywallAppStore', 'coachPremium', 'coachConsent', 'coach', 'coachChat', 'coachChats', 'coachSettings',
   'notificationSettings', 'siri', 'liveActivity', 'notificationsOff', 'activityBanner', 'integrations', 'stravaConnect',
 ] as const;
@@ -198,7 +198,9 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
   }
 }
 
-const addModes = { addFood: 'search', scanFood: 'scan', mealPhoto: 'photo', describeMeal: 'describe' } as const;
+const addModes = { addFood: 'search', scanFood: 'scan', mealPhoto: 'photo', describeMeal: 'describe', quickAdd: 'quickAdd', logFood: 'search' } as const;
+/** What else the picker opens with. */
+const addWith: Partial<Record<Scenario, string>> = { describeMeal: '&says=Two eggs on buttered toast', logFood: '&food=sample-food-rolled-oats' };
 const addMode = (scenario: Scenario) => (addModes as Partial<Record<Scenario, string>>)[scenario];
 
 /** The plate a scenario opens the meal logger with. */
@@ -310,7 +312,7 @@ export function openScenario(scenario: Scenario) {
   activeWorkout.set(sampleUser.uid, scenarioWorkout(scenario, Date.now()));
 
   const opens = workoutSheets[scenario];
-  const over = plate ? `/meal?adds=${addMode(scenario) ?? ''}${scenario === 'describeMeal' ? '&says=Two eggs on buttered toast' : ''}` as const : opens ? `/workout?opens=${opens}` as const : ['workout', 'rest', 'keypad', 'stopwatch'].includes(scenario) ? '/workout' : undefined;
+  const over = plate ? `/meal?adds=${addMode(scenario) ?? ''}${addWith[scenario] ?? ''}` as const : opens ? `/workout?opens=${opens}` as const : ['workout', 'rest', 'keypad', 'stopwatch'].includes(scenario) ? '/workout' : undefined;
   // Pushed while the tabs are still being put up, it can be dropped.
   if (over) setTimeout(() => router.push(over), 500);
   const card = scenarioCard(scenario, new Date());

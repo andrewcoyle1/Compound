@@ -4,13 +4,15 @@ import { Alert } from 'react-native';
 import { useUserData } from '@/data/LiveProvider';
 import { t } from '@/l10n';
 
+import type { PickToOpen } from './AddItemSheet';
 import { mealDraft } from './mealDraft';
 
-/** Opens the meal logger, first asking what to do with a plate that was left unlogged. */
+/** Opens the meal logger, on one food or recipe when given it, first asking what to do with a plate that was left unlogged. */
 export function useLogMeal() {
   const { uid } = useUserData();
-  const open = (at: Date) => router.push({ pathname: '/meal', params: { at: `${at.getTime()}` } });
-  return (at: Date) => {
+  return (at: Date, pick?: PickToOpen) => {
+    const open = (on: Date) =>
+      router.push({ pathname: '/meal', params: { at: `${on.getTime()}`, ...(pick ? { [pick.of]: pick.id, ...(pick.servings ? { servings: `${pick.servings}` } : {}) } : {}) } });
     const draft = mealDraft.read(uid);
     if (!draft) return open(at);
     Alert.alert(t('addMealDraftTitle'), draft.items.map(({ displayName }) => displayName).join(', '), [

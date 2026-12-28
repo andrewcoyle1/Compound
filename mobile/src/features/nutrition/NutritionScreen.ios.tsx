@@ -13,7 +13,7 @@ import { planDayTarget } from '@maths';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
 import { sources } from '@/data/sources';
-import { dayKeyOf, startOfDay } from '@/day';
+import { addDays, dayKeyOf, startOfDay } from '@/day';
 import { ListRowButton, LoadingView, Stat } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Tinted, Type } from '@/design/tokens';
@@ -80,6 +80,7 @@ function NutritionContent({ day, onDayChange, isCalendarOpen, onCalendarOpenChan
   const { uid } = useUserData();
   const { push, present } = useNavigation();
   const logMeal = useLogMeal();
+  const { copyDay } = useMealActions();
   const draft = useMealDraft();
   const logged = useLive(sources.meals(uid));
   const plan = useLive(sources.dietPlan(uid));
@@ -95,6 +96,8 @@ function NutritionContent({ day, onDayChange, isCalendarOpen, onCalendarOpenChan
   if (!meals || status === 'loading' || !settings) return <LoadingView />;
 
   const target = dietPlan && planDayTarget(dietPlan.days, day);
+  const dayBefore = mealsOnDay(meals, addDays(day, -1));
+  const canCopy = dayBefore.length > 0 && mealsOnDay(meals, day).length === 0;
   const hours = timelineHours(day, meals, settings);
   return (
     <TopBar
@@ -108,7 +111,7 @@ function NutritionContent({ day, onDayChange, isCalendarOpen, onCalendarOpenChan
             onExpandedChange={onCalendarOpenChange}
             showsStrip={settings.showCalendarWeekBanner}
           />
-          {target ? <MacroHeader eaten={totalsOf(mealsOnDay(meals, day))} target={target} settings={settings} /> : null}
+          {target ? <MacroHeader eaten={totalsOf(mealsOnDay(meals, day))} target={target} settings={settings} onPress={() => push({ screen: 'nutritionOverview', day })} /> : null}
         </VStack>
       }>
       <List modifiers={[scrollIndicators('hidden'), headerProminence('increased'), searchable(text, { placement: 'navigationBarDrawer', prompt: t('nutritionSearchPrompt'), onChange: setQuery })]}>
@@ -128,6 +131,11 @@ function NutritionContent({ day, onDayChange, isCalendarOpen, onCalendarOpenChan
                   systemImage={Symbol.meal}
                   onPress={() => router.push('/meal')}
                 />
+              </Section>
+            ) : null}
+            {canCopy ? (
+              <Section>
+                <Button label={t('nutritionCopyPreviousDay')} systemImage={Symbol.duplicate} onPress={() => void copyDay(dayBefore, day)} />
               </Section>
             ) : null}
             {hours.length === 0 ? (

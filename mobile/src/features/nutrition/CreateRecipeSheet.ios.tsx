@@ -211,6 +211,7 @@ function IngredientPicker({ ingredients, onAdd, onOpen }: IngredientPickerProps)
               <Section title={query ? undefined : t('foodsCustomFoods')}>
                 {found.map((food) => (
                   <FoodPickRow
+                    at={defaultPortion({ of: 'food', food })}
                     key={food.ingredientId}
                     pick={{ of: 'food', food }}
                     settings={settings}

@@ -4,7 +4,7 @@ import {
   scrollIndicators, searchable, tag,
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
-import { useDeferredValue, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
@@ -31,7 +31,7 @@ import { FoodScanner } from './FoodScanner';
 import type { FoodLog } from './mealDay';
 import { MealPhoto } from './MealPhoto';
 import { notYetKept } from './openFoodFacts';
-import { type Amount, type Pick, addedCount, baseUnit, defaultPortion, favorites, pickId, pickName, pickedItem, recentPicks, servingUnits, usualAmount } from './portions';
+import { type Amount, type Pick, addedCount, baseUnit, defaultPortion, favorites, pickId, pickName, pickedItem, recentPicks, servingUnits, usualAmounts } from './portions';
 import { QuickAddForm } from './QuickAddForm';
 import { unitName } from './text';
 import { useKeepFood } from './useKeepFood';
@@ -60,7 +60,10 @@ type AddItemSheetProps = {
   opensOn?: AddMode;
   /** A meal in words, for the picker opened to describe one. */
   opensWith?: string;
+  /** One of the user's own foods or recipes, for the picker opened to log it. */
+  opensOnPick?: PickToOpen;
 };
+export type PickToOpen = { of: Pick['of']; id: string; /** How many of a recipe's servings; else what is usual. */ servings?: number };
 
 /** What the amount screen is open on. */
 type Opened = { pick: Pick; at: Amount; /** An AI's estimate isn't a food of the user's. */ isEstimate?: boolean };
@@ -81,6 +84,21 @@ export function AddItemSheet(props: AddItemSheetProps) {
     ...(valueOf(foods) ?? []).map((food) => ({ of: 'food', food }) as const),
     ...(valueOf(recipes) ?? []).map((recipe) => ({ of: 'recipe', recipe }) as const),
   ];
+
+  const logged = useLive(sources.meals(uid));
+  const meals = valueOf(logged);
+  const usualOf = useMemo(() => usualAmounts(meals ?? []), [meals]);
+  const isLoading = foods.status === 'loading' || recipes.status === 'loading';
+
+  const { opensOnPick } = props;
+  const hasOpenedOnPick = useRef(false);
+  const isReadyToOpen = opensOnPick !== undefined && !isLoading && logged.status !== 'loading';
+  useEffect(() => {
+    if (!isReadyToOpen || !opensOnPick || hasOpenedOnPick.current) return;
+    hasOpenedOnPick.current = true;
+    const pick = picks.find((one) => one.of === opensOnPick.of && pickId(one) === opensOnPick.id);
+    if (pick) open({ pick, at: opensOnPick.servings ? { value: opensOnPick.servings } : usualOf(pick) });
+  });
 
   const stack = (
     <PathStack
@@ -114,10 +132,10 @@ export function AddItemSheet(props: AddItemSheetProps) {
       <Toolbar modifiers={[navigationTitle(t('addMealPickerTitle')), navigationBarTitleDisplayMode('inline')]}>
         {foods.status === 'failed' ? (
           <LoadFailure title={t('foodsLoadFailure')} />
-        ) : foods.status === 'loading' || recipes.status === 'loading' ? (
+        ) : isLoading ? (
           <LoadingView />
         ) : (
-          <AddModes {...props} picks={picks} isCovered={path.path.length > 0 || creating !== undefined} onOpen={open} onCreate={setCreating} />
+          <AddModes {...props} picks={picks} meals={meals ?? []} usualOf={usualOf} isCovered={path.path.length > 0 || creating !== undefined} onOpen={open} onCreate={setCreating} />
         )}
         <Toolbar.Content>
           <ToolbarItem placement="cancellationAction">
@@ -146,15 +164,15 @@ function added(onAdd: (item: MealItem) => void, item: MealItem) {
 
 type AddModesProps = Omit<AddItemSheetProps, 'onClose'> & {
   picks: readonly Pick[];
+  meals: readonly MealLog[];
+  usualOf: (pick: Pick) => Amount;
   /** Whether another screen is over this one, so the camera needn't run. */
   isCovered: boolean;
   onOpen: (opened: Opened) => void;
   onCreate: (of: Pick['of']) => void;
 };
 
-function AddModes({ picks, items, settings, isCovered, opensOn = 'search', opensWith, onAdd, onLog, onOpen, onCreate }: AddModesProps) {
-  const { uid } = useUserData();
-  const meals = valueOf(useLive(sources.meals(uid))) ?? [];
+function AddModes({ picks, meals, usualOf, items, settings, isCovered, opensOn = 'search', opensWith, onAdd, onLog, onOpen, onCreate }: AddModesProps) {
   const [mode, setMode] = useState(opensOn);
   /** Counts what quick add has added, so its form starts again after each. */
   const [quickAdds, setQuickAdds] = useState(0);
@@ -162,9 +180,9 @@ function AddModes({ picks, items, settings, isCovered, opensOn = 'search', opens
   const keep = useKeepFood();
   const quickAdd = (pick: Pick) => {
     if (pick.of === 'food') keep(pick.food);
-    added(onAdd, pickedItem(pick, usualAmount(pick, meals), newId()));
+    added(onAdd, pickedItem(pick, usualOf(pick), newId()));
   };
-  const open = (pick: Pick) => (settings.quickAddEnabled && pick.of === 'food' ? quickAdd(pick) : onOpen({ pick, at: defaultPortion(pick) }));
+  const open = (pick: Pick) => (settings.quickAddEnabled && pick.of === 'food' ? quickAdd(pick) : onOpen({ pick, at: usualOf(pick) }));
   const estimates: EstimateActions = {
     onOpen: (estimate) => onOpen({ pick: { of: 'food', food: estimatedFood(estimate, newId(), new Date()) }, at: { value: estimate.amountGrams }, isEstimate: true }),
     onAddAll: (all) => {
@@ -175,6 +193,7 @@ function AddModes({ picks, items, settings, isCovered, opensOn = 'search', opens
   const list: PickListProps = {
     settings,
     items,
+    usualOf,
     onPress: open,
     onQuickAdd: quickAdd,
   };
@@ -228,9 +247,16 @@ const LogPlate = ({ count, onPress }: { count: number; onPress: () => void }) =>
   </CallToActionButton>
 );
 
-export type PickListProps = { settings: FoodLog; items: readonly MealItem[]; onPress: (pick: Pick) => void; onQuickAdd: (pick: Pick) => void };
+export type PickListProps = {
+  settings: FoodLog;
+  items: readonly MealItem[];
+  /** The amount a row shows and + adds. */
+  usualOf: (pick: Pick) => Amount;
+  onPress: (pick: Pick) => void;
+  onQuickAdd: (pick: Pick) => void;
+};
 
-function PickSection({ title, picks, settings, items, onPress, onQuickAdd }: PickListProps & { title: string; picks: readonly Pick[] }) {
+function PickSection({ title, picks, settings, items, usualOf, onPress, onQuickAdd }: PickListProps & { title: string; picks: readonly Pick[] }) {
   if (picks.length === 0) return null;
   return (
     <Section title={title}>
@@ -238,6 +264,7 @@ function PickSection({ title, picks, settings, items, onPress, onQuickAdd }: Pic
         <FoodPickRow
           key={`${pick.of} ${pickId(pick)}`}
           pick={pick}
+          at={usualOf(pick)}
           settings={settings}
           added={addedCount(items, pick)}
           onPress={() => onPress(pick)}

@@ -13,6 +13,7 @@ import { prebuiltWorkouts } from '@/features/library/prebuilt';
 import { freeName } from '@/features/programs/writes';
 import { t } from '@/l10n';
 import type { WorkoutSession } from '@/models/training';
+import { tellFailure } from '@/tellFailure';
 
 import { savingWorkout, workoutFromSession } from './fromSession';
 
@@ -24,14 +25,14 @@ export function useSaveAsWorkout() {
       const [exercises, workouts] = await Promise.all([whenRead(live, sources.exercises(uid)), whenRead(live, sources.workouts(uid))]);
       const name = freeName(session.name, [...prebuiltWorkouts(), ...workouts], (taken) => t('programCopyName', { name: taken }));
       const workout = workoutFromSession(session, exerciseLibrary(exercises), { uid, name, now: new Date(), newId });
-      if (!workout) return Alert.alert(t('saveAsTemplateFailed'), t('saveAsTemplateUnresolved'));
+      if (!workout) return tellFailure(t('saveAsTemplateFailed'), t('saveAsTemplateUnresolved'));
       await applyChanges(store, [savingWorkout(workout, uid)]);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       track('WorkoutSessionRow_SaveAsTemplate_Success');
       Alert.alert(t('programCopySaved', { name }));
     } catch (error) {
       reportError('Could not save a workout from a logged one', error);
-      Alert.alert(t('saveAsTemplateFailed'), t('socialTryAgain'));
+      tellFailure(t('saveAsTemplateFailed'), t('socialTryAgain'));
     }
   };
 }

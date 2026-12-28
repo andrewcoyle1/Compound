@@ -1,7 +1,7 @@
 import { Button, ContentUnavailableView, Image, List, Section, VStack } from '@expo/ui/swift-ui';
 import { accessibilityHidden, aspectRatio, background, buttonStyle, clipShape, foregroundStyle, frame, resizable } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
-import { Alert, Linking } from 'react-native';
+import { Linking } from 'react-native';
 
 import { bareRow, QuietButton } from '@/design/components';
 import { Symbol } from '@/design/symbols';
@@ -9,6 +9,7 @@ import { ChartSize, Colors, Radius, Spacing } from '@/design/tokens';
 import { useSession } from '@/features/auth/SessionProvider';
 import { t } from '@/l10n';
 import { type PhotoSource, pickPhoto } from '@/photos';
+import { tellFailure } from '@/tellFailure';
 
 import { type EstimateActions, EstimateSection, Problem, Waiting } from './EstimateSection';
 import { useEstimates } from './useEstimates';
@@ -24,7 +25,7 @@ export function MealPhoto(actions: EstimateActions) {
     const picked = await pickPhoto(from);
     // A cancel leaves the last photo, and what was found in it.
     if (picked.status === 'cancelled') return;
-    if (picked.status === 'unreadable') return Alert.alert(t('onboardingPhotoLoadFailed'));
+    if (picked.status === 'unreadable') return tellFailure(t('onboardingPhotoLoadFailed'));
     if (picked.status !== 'picked') {
       startOver();
       setPhoto(undefined);

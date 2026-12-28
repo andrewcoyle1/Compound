@@ -19,6 +19,7 @@ import { t } from '@/l10n';
 import { type Food, type NutrientKey, food as foodModel } from '@/models/nutrition';
 import { SheetPage } from '@/navigation';
 import { pickPhoto } from '@/photos';
+import { tellFailure } from '@/tellFailure';
 
 import type { PickListProps } from './AddItemSheet';
 import { nutrientGroups, nutrientUnit } from './createFood';
@@ -86,7 +87,7 @@ export function FoodScanner({ foods, isCovered, onPress, ...list }: FoodScannerP
     if (photo.status === 'cancelled') return;
     const text = photo.status === 'picked' ? await readText(photo.uri).catch(() => '') : '';
     if (text) typeLabel(text);
-    else Alert.alert(t('labelUnreadable'));
+    else tellFailure(t('labelUnreadable'));
   };
 
   const use = async (food: Food) => {
@@ -94,7 +95,7 @@ export function FoodScanner({ foods, isCovered, onPress, ...list }: FoodScannerP
       await store.merge(`${paths.foods(uid)}/${food.ingredientId}`, foodModel.encode(food));
     } catch (error) {
       reportError('Could not keep a food read from a label', error);
-      return Alert.alert(t('labelSaveFailed'));
+      return tellFailure(t('labelSaveFailed'));
     }
     track('BarcodeScannerView_SaveIngredient_Success');
     label.scanAgain();

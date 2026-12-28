@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo } from 'react';
-import { Alert } from 'react-native';
 
 import { weekStartOf } from '@maths';
 
@@ -14,6 +13,7 @@ import { todaysWorkout } from '@/features/programs/todaysWorkout';
 import { t } from '@/l10n';
 import { analyticsSettings } from '@/models/user';
 import { useStrava } from '@/features/strava/useStrava';
+import { tellFailure } from '@/tellFailure';
 import { useNow } from '@/useNow';
 
 import { buildChecklist, socialPulse } from './checklist';
@@ -114,10 +114,11 @@ export function useToday() {
   const save = async (path: string, fields: Record<string, unknown>, failure: 'todayStepGoalFailed') => {
     try {
       await store.merge(path, fields);
+      track('TodayView_StepGoal_Success');
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error) {
       reportError(`Could not write ${path}`, error);
-      Alert.alert(t(failure));
+      tellFailure(t(failure));
     }
   };
 
@@ -131,7 +132,10 @@ export function useToday() {
     starterCount: starterSteps.length - (strava.isAvailable ? 0 : 1),
     showsStarter: starter.length > 0 && starterDismissed !== 'true',
     openReview: () => shown && setReviewedWeek(shown.thisWeek),
-    dismissStarter: () => setStarterDismissed('true'),
+    dismissStarter: () => {
+      track('TodayView_Starter_Dismiss', { remaining: starter.length });
+      setStarterDismissed('true');
+    },
     setStepGoal: (choice: number) => {
       const { keys: stored } = analyticsSettings;
       void save(

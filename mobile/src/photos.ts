@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Alert, Linking } from 'react-native';
 
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 
 export type PhotoSource = 'camera' | 'library';
 export type Photo = { /** On the device. */ uri: string; /** The JPEG itself. */ base64: string };
@@ -51,10 +52,10 @@ export async function photoToKeep(from: PhotoSource, use: PhotoUse): Promise<str
       ]);
       return undefined;
     case 'unavailable':
-      Alert.alert(t('aiScanCameraUnavailableTitle'));
+      tellFailure(t('aiScanCameraUnavailableTitle'));
       return undefined;
     case 'unreadable':
-      Alert.alert(t('onboardingPhotoLoadFailed'));
+      tellFailure(t('onboardingPhotoLoadFailed'));
       return undefined;
     case 'cancelled':
       return undefined;

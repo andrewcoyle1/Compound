@@ -1,11 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { useUserData } from '@/data/LiveProvider';
 import { track } from '@/data/analytics';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 
 import { serverPatience, within } from './account';
 import { type UsernameProblem, claimUsername, isUsernameFree, storedUsername, usernameProblem } from './username';
@@ -60,8 +60,7 @@ export function useUsername(onSaved: () => void) {
       }
     } catch (error) {
       reportError('Could not save the username', error);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(t('usernameSaveFailedTitle'), t('usernameSaveFailedMessage'));
+      tellFailure(t('usernameSaveFailedTitle'), t('usernameSaveFailedMessage'));
     } finally {
       setIsSaving(false);
     }

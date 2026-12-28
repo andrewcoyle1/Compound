@@ -12,6 +12,7 @@ import { startOfDay } from '@/day';
 import { ChartThumbnail } from '@/design/charts';
 import { Stat } from '@/design/components';
 import { SegmentedChoice } from '@/design/rows';
+import { picked } from '@/design/picked';
 import { Symbol } from '@/design/symbols';
 import { ChartSize, Colors, IconSize, Ink, Spacing, Type } from '@/design/tokens';
 import { Ring, TargetGrid } from '@/design/views';
@@ -97,7 +98,7 @@ function TargetsPage({ progress }: PageProps) {
         rows={rows.map(({ macro, ...row }) => ({ ...row, symbol: Symbol[macro], color: Colors.metric[macro] }))}
         selectedDay={day}
         // The day's own press shows the week again.
-        onDayPress={(pressed) => setDay(pressed === day ? undefined : pressed)}
+        onDayPress={(pressed) => picked(() => setDay(pressed === day ? undefined : pressed))()}
       />
       <Text modifiers={[Type.label, foregroundStyle(Ink.secondary), frame({ maxWidth: Infinity, alignment: 'leading' })]}>{t('targetChartKey')}</Text>
     </>

@@ -31,6 +31,8 @@ export class PurchaseRefused extends Error {
 }
 
 export interface Purchases {
+  /** Whether a real store is behind it. */
+  readonly hasStore: boolean;
   subscription(): Subscription;
   /** Tells of every change, until stopped. */
   watch(onChange: (subscription: Subscription) => void): Stop;
@@ -42,6 +44,8 @@ export interface Purchases {
   /** Whether a subscription is active afterwards. Throws `PurchaseRefused`. */
   buy(plan: Plan): Promise<boolean>;
   restore(): Promise<boolean>;
+  /** Tells RevenueCat of what was bought on the App Store's own screen. Whether a subscription is active afterwards. */
+  sync(): Promise<boolean>;
 }
 
 /** Holds what the store last said, for a `Purchases` to tell its listeners. */
@@ -68,10 +72,11 @@ const samplePlans: Plan[] = [
 ];
 
 /** A store with nothing behind it, for samples, tests, and a build without a RevenueCat key. */
-export function memoryPurchases({ isActive = true } = {}): Purchases {
+export function memoryPurchases({ isActive = true, hasStore = false } = {}): Purchases {
   const holder = subscriptionHolder({ isActive, isKnown: false });
   let owns = isActive;
   return {
+    hasStore,
     subscription: holder.subscription,
     watch: holder.watch,
     logIn: async () => holder.set({ isActive: owns, isKnown: true }),
@@ -83,5 +88,6 @@ export function memoryPurchases({ isActive = true } = {}): Purchases {
       return true;
     },
     restore: async () => owns,
+    sync: async () => owns,
   };
 }

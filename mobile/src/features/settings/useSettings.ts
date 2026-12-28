@@ -1,16 +1,15 @@
-import { Alert } from 'react-native';
-
 import { useLive, useUserData } from '@/data/LiveProvider';
 import { track } from '@/data/analytics';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 
 import { type SettingsDocument, settingsWrite } from './documents';
 
 /** Says that a change wasn't saved. The screen already shows what is stored. */
 export function saveFailed(error: unknown) {
   reportError('Could not save settings', error);
-  Alert.alert(t('workoutSettingsSaveFailed'));
+  tellFailure(t('workoutSettingsSaveFailed'));
 }
 
 /**

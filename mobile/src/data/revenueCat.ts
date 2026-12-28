@@ -25,6 +25,7 @@ export function revenueCatPurchases(apiKey: string, signedInAs: string | undefin
   RevenueCat.addCustomerInfoUpdateListener(heard);
 
   return {
+    hasStore: true,
     subscription: holder.subscription,
     watch: holder.watch,
     async logIn(user, email) {
@@ -60,5 +61,6 @@ export function revenueCatPurchases(apiKey: string, signedInAs: string | undefin
       }
     },
     restore: async () => heard(await RevenueCat.restorePurchases()),
+    sync: async () => heard((await RevenueCat.syncPurchasesForResult()).customerInfo),
   };
 }

@@ -2,7 +2,6 @@ import { BottomSheet, Button, Group, List, Toolbar, ToolbarItem } from '@expo/ui
 import { navigationBarTitleDisplayMode, navigationTitle, presentationDetents, scrollDismissesKeyboard, tint } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactElement, type ReactNode, useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { useUserData } from '@/data/LiveProvider';
@@ -16,6 +15,7 @@ import { FootButton, SheetLock } from '@/design/views';
 import { type MessageKey, t } from '@/l10n';
 import { type Exercise, exercise as model } from '@/models/training';
 import { PathStack, usePath } from '@/navigation';
+import { tellFailure } from '@/tellFailure';
 
 import { DetailsStep, EquipmentPicker, EquipmentStep, MusclesStep, NameStep, ReviewStep } from './CreateExerciseSteps';
 import { type EquipmentPart, type ExerciseFormStep, copiedExercise, createdExercise, emptyExercise, hasExerciseChanges, isStepDone, togglingEquipment } from './exerciseForm';
@@ -82,7 +82,7 @@ function CreateExercise({ onClose, onCreated, copyOf, opensOn }: CreateExerciseP
       onClose();
     } catch (error) {
       reportError('Could not create an exercise', error);
-      Alert.alert(t('createExerciseFailed'), t('editorTryAgain'));
+      tellFailure(t('createExerciseFailed'), t('editorTryAgain'));
     } finally {
       isSaving.current = false;
     }

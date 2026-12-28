@@ -9,6 +9,7 @@ import { type ReactElement, type ReactNode, useRef } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { CallToActionButton, ListRow, ListRowButton, type SymbolName, bareRow, QuietButton } from '@/design/components';
+import { picked } from '@/design/picked';
 import { CheckRow, ToggleRow } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Spacing, Type } from '@/design/tokens';
@@ -135,7 +136,7 @@ export function Swatch({ symbol, color, name, isSelected, onPress }: { symbol: S
   const { ink, fill } = mesocycleColor(color);
   const circle = (style: ColorValue, side: number) => <Circle modifiers={[foregroundStyle(style), frame({ width: side, height: side })]} />;
   return (
-    <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel(name), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
+    <Button onPress={picked(onPress)} modifiers={[buttonStyle('plain'), accessibilityLabel(name), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
       <ZStack modifiers={[frame({ maxWidth: Infinity, minHeight: ControlSize.row }), contentShape(shapes.rectangle())]}>
         {isSelected ? circle(Colors.accent, ControlSize.row) : null}
         {circle(Colors.canvas, ControlSize.row - Spacing.s)}
@@ -231,7 +232,7 @@ export function DayBar({ mesocycle: { workoutTemplates: days }, selected, onSele
                 <Text modifiers={[Type.rowTitleStrong, foregroundStyle(Colors.onAccent)]}>{name}</Text>
               </Button>
             ) : (
-              <QuietButton key={workoutId} label={name} onPress={() => onSelect(workoutId)} />
+              <QuietButton key={workoutId} label={name} onPress={picked(() => onSelect(workoutId))} />
             ),
           )}
           <QuietButton label={t('programAddDay')} systemImage={Symbol.add} onPress={onAdd} />

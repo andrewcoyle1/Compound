@@ -1,11 +1,12 @@
 import { getRandomBytes } from 'expo-crypto';
 import { useRef } from 'react';
-import { Alert, Share } from 'react-native';
+import { Share } from 'react-native';
 
 import { useUserData } from '@/data/LiveProvider';
 import { track } from '@/data/analytics';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 
 import { inviteLink, myInvite, newInviteCode } from './invite';
 
@@ -22,7 +23,7 @@ export function useShareInvite() {
       await Share.share({ message: t('inviteShareMessage', { link: inviteLink(code) }) });
     } catch (error) {
       reportError('Could not share an invite', error);
-      Alert.alert(t('inviteCreateFailed'), t('socialTryAgain'));
+      tellFailure(t('inviteCreateFailed'), t('socialTryAgain'));
     } finally {
       isBusy.current = false;
     }

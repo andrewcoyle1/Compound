@@ -9,6 +9,7 @@ import { reportError } from '@/data/store';
 import { useSession } from '@/features/auth/SessionProvider';
 import { t } from '@/l10n';
 import { privateUserSettings } from '@/models/user';
+import { tellFailure } from '@/tellFailure';
 
 import { type Offer, offerSwitch, shouldOffer } from './reminders';
 
@@ -33,7 +34,7 @@ export function useReminderOffer(offer: Offer, { isHere, weeks = 0 }: { isHere: 
         await store.merge(paths.privateSettings(uid), { [privateUserSettings.keys[offerSwitch(offer)]]: isAccepted });
       } catch (error) {
         reportError('Could not save an answer to a reminder', error);
-        Alert.alert(t('reminderOfferSaveFailed'));
+        tellFailure(t('reminderOfferSaveFailed'));
       }
     };
     const [title, message, accept] =

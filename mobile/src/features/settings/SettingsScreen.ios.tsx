@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { Alert, Linking } from 'react-native';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
-import { track } from '@/data/analytics';
+import { type PaywallTest, paywallTests, testProperties } from '@/data/abTests';
+import { setAnalyticsProperties, track } from '@/data/analytics';
 import { sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { ListRow, ListRowButton, RowValue, type SymbolName } from '@/design/components';
+import { PickerRow } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
 import { Ink, Type } from '@/design/tokens';
 import { openSubscriptions } from '@/features/account/openSubscriptions';
@@ -24,6 +26,7 @@ import type { Route } from '@/routes';
 import { requestReview } from '@/features/review/askForReview';
 import { IntegrationsPage } from '@/features/strava/IntegrationsPage';
 import { useShareInvite } from '@/features/social/useInvite';
+import { tellFailure } from '@/tellFailure';
 
 import { AboutPage, LegalPage, LicencesPage, MethodsPage } from './InformationPages';
 import { ExpenditurePage, FoodLogPage, FoodLogTogglesPage, MeasurementsPage, StrategyPage } from './NutritionPages';
@@ -167,6 +170,7 @@ function Settings() {
         <ListRowButton title={t('settingsAbout')} systemImage={Symbol.info} onPress={() => push(page('about'))} />
       </Section>
       <Security />
+      <Tests />
     </SettingsPage>
   );
 }
@@ -174,6 +178,26 @@ function Settings() {
 /** Starts an email, or gives the address on a phone with no mail app. */
 const writeToSupport = () =>
   Linking.openURL(`mailto:${supportEmail}`).catch(() => Alert.alert(t('settingsSupport'), t('settingsSupportMessage', { email: supportEmail })));
+
+const paywallNames: Record<PaywallTest, string> = { custom: 'Compound', storeKit: 'App Store', revenueCat: 'RevenueCat' };
+
+/** Development only: which of the tested paywalls this device shows. Nothing where the server decides, or with no store to sell from. */
+function Tests() {
+  const { abTests, purchases } = useSession();
+  const [paywall, setPaywall] = useState(abTests.paywall);
+  const { choosePaywall } = abTests;
+  if (!choosePaywall || !purchases.hasStore) return null;
+  const choose = (test: PaywallTest) => {
+    choosePaywall(test);
+    setPaywall(test);
+    setAnalyticsProperties(testProperties(abTests));
+  };
+  return (
+    <Section title={t('devSettingsTitle')}>
+      <PickerRow title={t('devSettingsPaywallTest')} options={paywallTests.map((test) => ({ value: test, label: paywallNames[test] }))} selected={paywall} onChange={choose} />
+    </Section>
+  );
+}
 
 function Security() {
   const { session, auth } = useSession();
@@ -195,7 +219,7 @@ function Security() {
     auth.signOut().catch((error: unknown) => {
       reportError('Could not sign out', error);
       setIsSigningOut(false);
-      Alert.alert(t('settingsSignOutFailed'));
+      tellFailure(t('settingsSignOutFailed'));
     });
   };
   return (

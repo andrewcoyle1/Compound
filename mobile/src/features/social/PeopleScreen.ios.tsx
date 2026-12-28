@@ -1,7 +1,6 @@
 import { Button, ContentUnavailableView, ContextMenu, List, Section, SwipeActions } from '@expo/ui/swift-ui';
 import { navigationBarTitleDisplayMode, navigationTitle, scrollIndicators, tint } from '@expo/ui/swift-ui/modifiers';
 
-import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { LoadFailure } from '@/data/LoadFailure';
@@ -16,6 +15,7 @@ import { Colors } from '@/design/tokens';
 import { useSession } from '@/features/auth/SessionProvider';
 import { t } from '@/l10n';
 import type { User } from '@/models/user';
+import { tellFailure } from '@/tellFailure';
 
 import { hasBlocked } from './circle';
 import { FollowRow } from './People';
@@ -74,7 +74,7 @@ function PersonInList({ person, social, canRemove }: { person: User; social: Ret
       track('FollowersListView_RemoveFollower_Success');
     } catch (error) {
       reportError('Could not remove a follower', error);
-      Alert.alert(t('socialRemoveFollowerFailed'), t('socialTryAgain'));
+      tellFailure(t('socialRemoveFollowerFailed'), t('socialTryAgain'));
     }
   };
   return (

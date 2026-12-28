@@ -11,6 +11,7 @@ import { useSession } from '@/features/auth/SessionProvider';
 import { exerciseLibrary } from '@/features/library/exercises';
 import { type MessageKey, t } from '@/l10n';
 import type { WorkoutSession } from '@/models/training';
+import { tellFailure } from '@/tellFailure';
 
 import { type StravaAccount, stravaAccount } from './account';
 import { isFirstWorkout, notOnStrava } from './rules';
@@ -67,7 +68,7 @@ export function tellStravaFailure(title: 'stravaConnectFailed' | 'stravaDisconne
   const failure = error instanceof StravaError ? error.failure : 'unavailable';
   if (failure === 'cancelled') return;
   reportError('Strava', error);
-  Alert.alert(t(title), t((words[failure] ?? 'stravaCheckConnection') as 'stravaCheckConnection'));
+  tellFailure(t(title), t((words[failure] ?? 'stravaCheckConnection') as 'stravaCheckConnection'));
 }
 
 /** Offers Strava, once, over the first workout the user finishes. Connecting there sends that workout. */

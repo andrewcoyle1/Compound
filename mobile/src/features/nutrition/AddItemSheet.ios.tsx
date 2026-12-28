@@ -11,6 +11,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
 import { BarChip, CallToActionButton, LoadingView, type SymbolName, bareRow } from '@/design/components';
+import { picked } from '@/design/picked';
 import { Symbol } from '@/design/symbols';
 import { Colors, Spacing, Type } from '@/design/tokens';
 import { FootButton, TopBar } from '@/design/views';
@@ -205,7 +206,7 @@ function AddModes({ picks, items, settings, isCovered, opensOn = 'search', opens
         <ScrollView axes="horizontal" modifiers={[scrollIndicators('hidden')]}>
           <HStack spacing={Spacing.s} modifiers={[padding({ horizontal: Spacing.l, bottom: Spacing.s })]}>
             {modes.map(({ mode: one, title, symbol }) => (
-              <Button key={one} onPress={() => setMode(one)} modifiers={[buttonStyle('plain'), ...(one === mode ? [accessibilityAddTraits(['isSelected'])] : [])]}>
+              <Button key={one} onPress={picked(() => setMode(one))} modifiers={[buttonStyle('plain'), ...(one === mode ? [accessibilityAddTraits(['isSelected'])] : [])]}>
                 <BarChip title={t(title)} systemImage={symbol} isActive={one === mode} />
               </Button>
             ))}

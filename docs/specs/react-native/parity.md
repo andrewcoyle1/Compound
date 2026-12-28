@@ -214,6 +214,8 @@ Flutter app keeps its behavior.
 | Weight goal | Each choice said its own name again under it | A symbol instead |
 | Paywall | Every plan repeated the same description | It shows only where plans differ, or there is one |
 | Social | Someone without a photo was a blank figure | Their initials (`Avatar`) |
+| Delete account | An account made with Apple was deleted, but Apple still listed the app as signed in to | Its sign-in is taken back too, as App Review asks (`firebaseAuth.ts`) |
+| Everywhere | Some failures were said without a haptic, and some with an impact | All have the system's error haptic (`tellFailure`) |
 
 ## Step 2: read-only screens
 
@@ -412,7 +414,7 @@ Flutter app keeps its behavior.
 | Onboarding | ProteinIntake | done | `features/nutrition/DietPlanSheet.ios.tsx` |
 | Onboarding | DietPlan | done | `features/nutrition/DietPlanSheet.ios.tsx` |
 | Onboarding | OnboardingCompleted | dropped | As in Flutter |
-| Paywalls | Paywall | partial | `features/paywall/PaywallScreen.ios.tsx`, Compound's own. Not yet: the paywall test's other two, the App Store's and RevenueCat's |
+| Paywalls | Paywall | partial | `features/paywall/PaywallScreen.ios.tsx`, the paywall test's three: Compound's own, the App Store's (`StorePlansView.swift`) and RevenueCat's. Not tried against a real store |
 | Social | Social | done | `features/social/SocialScreen.ios.tsx`, on the rules in `circle.ts` and `people.ts`. A `compound://join` link fills in the code |
 | Social | WeeklyGoal | done | `features/account/WeeklyGoalSheet.ios.tsx` |
 | Social | SocialProfile | done | `features/social/ProfileScreen.ios.tsx` for the user's own and `PersonScreen.ios.tsx` for anyone else's |
@@ -432,16 +434,16 @@ Flutter app keeps its behavior.
 
 | Feature | Status | React Native (`mobile/src/`) |
 |---|---|---|
-| Sign in: Apple, Google, anonymous, account linking | partial | Apple and Google; no account linking |
-| App Check | partial | Debug provider only |
+| Sign in: Apple, Google, anonymous, account linking | partial | `features/auth/firebaseAuth.ts`: Apple, Google and anonymous. Signing in from an anonymous account links it, as in Flutter, which links nothing else. Not tried against a real project |
+| App Check | partial | `flavor.ts`: App Attest, with DeviceCheck where a device has none, in the app that ships, and the debug provider in development builds. App Attest is not tried on a device |
 | Offline data and sync | partial | `data/`: live reads and `writeLocally`; not tried against a real project |
 | Device-local preferences | partial | `data/deviceStore.ts`, on `expo-sqlite` |
-| Per-exercise unit preferences | todo |  |
-| Analytics events (Mixpanel, Firebase, Crashlytics) | partial | `data/analytics.ts` and `data/deviceAnalytics.ts`: every screen, what is done to a workout and each save, under the older names (`screenNames.ts`, `workout/trackerEvents.ts`). Not carried over: button presses that only open a screen, and `_Start` events. Not tried against a real project |
-| Push notifications and deep links | partial | `data/deviceNotifier.ts`, on `expo-notifications`; `data/firebasePushAddress.ts`, on `@react-native-firebase/messaging`; `features/notifications/links.ts`. The scheme is `compound-rn` until the switch. No push has been received on a device |
+| Per-exercise unit preferences | done | `features/workout/keptWorkout.ts`, under Flutter's key |
+| Analytics events (Mixpanel, Firebase, Crashlytics) | partial | `data/analytics.ts` and `data/deviceAnalytics.ts`: every screen, what is done to a workout and each save, under the older names (`screenNames.ts`, `workout/trackerEvents.ts`). Not carried over on purpose: presses that only open a screen, which the screen's own event tells, and `_Start` and `_Disappear` events. A `_Fail` is an error in Crashlytics instead. Not tried against a real project |
+| Push notifications and deep links | partial | `data/deviceNotifier.ts`, on `expo-notifications`; `data/firebasePushAddress.ts`, on `@react-native-firebase/messaging`; `features/notifications/links.ts`. No push has been received on a device |
 | Local reminders | done | `features/notifications/reminders.ts`, set by `NotificationKeeper.ts` and `WorkoutKeeper.ts` |
 | Purchases and paywall (RevenueCat) | partial | `data/purchases.ts`, on `react-native-purchases` 11: version 12 installs only through Swift Package Manager, which needs every other library off CocoaPods. Not tried against a real store |
-| A/B tests (Remote Config) | todo | Only production is assigned by Remote Config, so this comes with production's config at the switch |
+| A/B tests (Remote Config) | partial | `data/abTests.ts`: the paywall test, chosen under Settings in a development build. Production's groups come from Remote Config (`data/remoteAbTests.ts`), not tried against the real project. Flutter's notifications test changes nothing, so it isn't here |
 | App rating prompt | done | `features/review/`, on `expo-store-review` |
 | HealthKit (iOS) and Health Connect (Android): steps, weight, workouts, meal import | partial | Apple Health: `data/appleHealth.ios.ts`, on `@kingstinct/react-native-healthkit`; the import rules are in `features/health/imports.ts`. Not tried on an iPhone. Health Connect comes with Android |
 | Live Activity and Dynamic Island (iOS); ongoing notification (Android) | partial | `targets/widgets` is the SwiftUI app's extension, `features/workout/liveActivity.ts` what it shows and `useLiveActivity.ts` what its buttons do. Not tried on a device. Android's notification comes with Android |
@@ -449,11 +451,11 @@ Flutter app keeps its behavior.
 | Quick actions on the app's icon | partial | `modules/companion` and `quickActions` in `features/siri/siri.ts`. Not tried on a device |
 | Siri and Shortcuts (App Intents) | partial | `targets/app/AppIntents.swift` and `features/siri/`. Not tried on a device |
 | Strava upload and import | partial | `data/strava.ts`, with Strava's page in `expo-web-browser`; the queue is `features/strava/account.ts`. Not tried against Strava |
-| AI: food photo, meal description, nutrition label, image generation | partial | All but image generation, through `data/callables.ts` |
+| AI: food photo, meal description, nutrition label, image generation | partial | Through `data/callables.ts`. No screen of the Flutter app generates an image, so nothing here does. Not tried against a real project |
 | AI coach (streaming) | partial | `data/coach.ts`. Not tried against a real project |
 | Image upload and progress photos | done | `data/images.ts` and `photos.ts` |
 | Reporting and moderation | done | `features/social/ReportSheet.ios.tsx` and Block on a person's page |
-| Haptics and sound effects | partial | Haptics on the screens built so far, and the chime at the end of a rest |
+| Haptics and sound effects | done | Success where something is saved, `tellFailure.ts` for what fails, `design/picked.ts` for choices drawn as buttons, and the chime at the end of a rest |
 | Spanish localisation, 100% | done | `l10n/`; a test compares the two languages |
 | iPad and wide layouts | partial | The system's sidebar, `ReadableWidth` round every screen, and Today in two columns (`Dashboard`). Looked at upright on the simulator; not on its side, in Split View or on a device |
 | Mac (Catalyst) | dropped | Dropped by the owner, 16 Oct 2026 |

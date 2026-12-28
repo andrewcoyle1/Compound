@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 import { useMemo, useRef } from 'react';
-import { Alert } from 'react-native';
 
 import { track } from '@/data/analytics';
 import { type Change, applyChanges } from '@/data/changes';
@@ -10,6 +9,7 @@ import { reportError } from '@/data/store';
 import { dismissedKey } from '@/features/checkIn/useCheckIn';
 import { expenditureOf } from '@/features/progress/expenditure';
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 
 import { planExpenditure } from './dietPlan';
 import { useTargetLogs } from './useTargetLogs';
@@ -40,8 +40,7 @@ export function usePlanSaving(failure: 'onboardingUnableToSaveGoal' | 'nutrition
         onSaved?.();
       } catch (error) {
         reportError('Could not save the goal or diet plan', error);
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        Alert.alert(t(failure), t('editorTryAgain'));
+        tellFailure(t(failure), t('editorTryAgain'));
       } finally {
         isSaving.current = false;
       }

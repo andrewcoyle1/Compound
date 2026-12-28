@@ -1,11 +1,10 @@
-import { Alert } from 'react-native';
-
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { track } from '@/data/analytics';
 import { paths, sources } from '@/data/sources';
 import { reportError } from '@/data/store';
 import { t } from '@/l10n';
 import { privateUserSettings } from '@/models/user';
+import { tellFailure } from '@/tellFailure';
 
 const { keys } = privateUserSettings;
 
@@ -25,7 +24,7 @@ export function useCoach() {
       track('SettingsView_Coach_Toggle', { enabled: isOn });
       save({ [keys.coachEnabled]: isOn }).catch((error: unknown) => {
         reportError('Could not switch the coach', error);
-        Alert.alert(t('workoutSettingsSaveFailed'));
+        tellFailure(t('workoutSettingsSaveFailed'));
       });
     },
     /** False when it couldn't be saved. */
@@ -36,7 +35,7 @@ export function useCoach() {
         return true;
       } catch (error) {
         reportError('Could not save consent to the coach', error);
-        Alert.alert(t('coachConsentFailed'), t('metricTryAgain'));
+        tellFailure(t('coachConsentFailed'), t('metricTryAgain'));
         return false;
       }
     },
@@ -50,7 +49,7 @@ export function useCoach() {
         return true;
       } catch (error) {
         reportError('Could not withdraw consent to the coach', error);
-        Alert.alert(t('coachWithdrawFailed'), t('metricTryAgain'));
+        tellFailure(t('coachWithdrawFailed'), t('metricTryAgain'));
         return false;
       }
     },
@@ -58,7 +57,7 @@ export function useCoach() {
       track('CoachChatsView_DeleteChat_Start');
       store.delete(`${paths.coachChats(uid)}/${chatId}`).catch((error: unknown) => {
         reportError('Could not delete a chat', error);
-        Alert.alert(t('coachDeleteFailed'), t('metricTryAgain'));
+        tellFailure(t('coachDeleteFailed'), t('metricTryAgain'));
       });
     },
   };

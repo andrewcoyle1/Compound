@@ -1,7 +1,7 @@
 name: React Native
 
 # The React Native app in mobile/ (docs/specs/react-native/plan.md). Runs when a pull request
-# changes it. Not a required check yet: `main` still ships the Flutter app.
+# changes it. Not a required check yet.
 on:
   pull_request:
     paths:

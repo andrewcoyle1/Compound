@@ -73,8 +73,8 @@ The plan, the milestones and the parity table are in `docs/specs/flutter/`. Buil
 ## React Native app (`mobile/`)
 
 The replacement for the Flutter app, started 26 Dec 2026. The plan and decisions are in
-`docs/specs/react-native/`; `mobile/README.md` says how to run it. Until the switch the Flutter
-app is what ships and gets fixes only.
+`docs/specs/react-native/`; `mobile/README.md` says how to run it. The release from `main` builds
+this app (see [Release](#release)); the Flutter app gets fixes only.
 
 - **Stack:** Expo SDK 58 (development builds, not Expo Go), strict TypeScript, Expo Router. iOS
   screens are real SwiftUI through `@expo/ui/swift-ui`. `mobile/ios` is generated and gitignored.
@@ -104,6 +104,9 @@ app is what ships and gets fixes only.
 - **Checks:** `npm run typecheck` and `npm test` in `mobile/`. `.github/workflows/mobile.yml` runs
   them on a PR that touches `mobile/`, builds for the simulator and attaches screenshots. It is
   not a required check yet.
+- **Flavors:** `mobile/app.config.ts` builds the development app unless `APP_FLAVOR=production` is in
+  `mobile/.env.local`, which only the release writes (`scripts/mobile-config.mjs production`). It
+  refuses a Firebase config for the other app, and production without one or without RevenueCat's key.
 - **Test builds:** `.github/workflows/mobile-testflight.yml` uploads each merge into `development`
   that changes `mobile/` or `maths/` to TestFlight as `com.andrewcoyle.compound.dev`, for internal
   testers. Its secrets are in the `testflight` environment (`development` only, no approval), set by
@@ -326,13 +329,12 @@ needs approving again. The TestFlight job `needs` the Cloud Functions job, so th
 always deployed first and a failed deploy stops the upload; it therefore asks for its own approval
 once the deploy finishes. App Review submission stays manual in App Store Connect.
 
-**TestFlight job**: the Flutter app, production flavor. Flutter 3.47.7 (`subosito/flutter-action`,
-pinned), the three gitignored config files from secrets (`FLUTTER_DART_DEFINES`,
-`FLUTTER_FIREBASE_OPTIONS_PROD`, `FLUTTER_GOOGLE_SERVICE_INFO_PROD`, base64 of
-`app/dart_defines.json`, `app/lib/firebase_options_production.dart` and
-`app/ios/flavors/production/GoogleService-Info.plist`; update a secret whenever its file changes),
-`flutter build ios --config-only --flavor production`, then `xcodebuild archive` of
-`ios/Runner.xcworkspace`, scheme `production`, and an upload with an App Store Connect API key
+**TestFlight job**: the React Native app, production flavor, with Xcode 27.2. Its config comes from
+two secrets that keep the Flutter app's names (`FLUTTER_DART_DEFINES` and
+`FLUTTER_GOOGLE_SERVICE_INFO_PROD`, base64 of `app/dart_defines.json` and
+`app/ios/flavors/production/GoogleService-Info.plist`; update a secret whenever its file changes).
+`scripts/mobile-config.mjs production` hands them to `mobile/`, and `scripts/mobile-archive.sh`
+generates the Xcode project, archives it and uploads it with an App Store Connect API key
 (`ASC_API_KEY_P8`, `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`; Admin role, because cloud-managed
 distribution signing needs it). `manageAppVersionAndBuildNumber` takes the next free build number.
 The export is not internal-only, so a release build can go to external testers and App Review.
@@ -343,9 +345,13 @@ The export is not internal-only, so a release build can go to external testers a
   month of releases). The job's last step runs `scripts/revoke-ci-dev-certificates.mjs`, which
   revokes every development certificate named "Created via API". Certificates made in Xcode carry
   the owner's name and are never touched.
-- It runs on the **`xcode-27`** runner image (a GitHub preview), Xcode 27.0. Unknown to
-  actionlint, hence the `-ignore` above.
-- `KEYS_SWIFT` and `GOOGLE_SERVICE_INFO_PROD` were the Swift build's secrets; nothing reads them now.
+- It runs on the **`xcode-27`** runner image, unknown to actionlint, hence the `-ignore` above.
+  GitHub cancels a job that waits 15 minutes for a Mac: re-run it, which asks for approval again.
+- A PR that changes how the app is built (`mobile/app.config.ts`, the two scripts, `release.yml` or
+  `mobile-testflight.yml`) archives the production app unsigned with made-up config, in
+  `mobile-testflight.yml`. Signing and the upload are tried only by a release.
+- `KEYS_SWIFT`, `GOOGLE_SERVICE_INFO_PROD` and `FLUTTER_FIREBASE_OPTIONS_PROD` were the older apps'
+  secrets; nothing reads them now.
 
 **Cloud Functions job**: deploys to `dialed-c3cb5` as the **`github-release`** service account
 through workload identity federation; no key is stored anywhere.

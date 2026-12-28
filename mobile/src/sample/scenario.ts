@@ -18,11 +18,11 @@ import { mealDraft } from '@/features/nutrition/mealDraft';
 import type { MealLog } from '@/models/nutrition';
 import type { Route, Sheet } from '@/routes';
 
-import { challengeId, friendId, meals, sampleMesocycle, sampleHistory, shareId } from './documents';
+import { challengeId, friendId, meals, sampleMesocycle, sampleDocuments, sampleHistory, shareId } from './documents';
 import { samplePlank, sampleWorkout } from './workout';
 
 const scenarios = [
-  'today', 'workout', 'rest', 'keypad', 'stopwatch', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'onboardingName', 'onboardingBirth', 'onboardingHeight', 'onboardingBurn', 'onboardingDisclaimer', 'onboardingGoal', 'onboardingGym', 'onboardingProgram', 'onboardingDiet', 'weeklyReview', 'history', 'workoutDetail', 'shareStory', 'shareSquare', 'shareWeek', 'correctWorkout', 'startTime', 'workoutLength', 'training',
+  'today', 'todayWeighIn', 'todayMeal', 'todayDinner', 'todaySteps', 'todayDone', 'todayRest', 'todayBreak', 'workout', 'rest', 'keypad', 'stopwatch', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'onboardingName', 'onboardingBirth', 'onboardingHeight', 'onboardingBurn', 'onboardingDisclaimer', 'onboardingGoal', 'onboardingGym', 'onboardingProgram', 'onboardingDiet', 'weeklyReview', 'history', 'workoutDetail', 'shareStory', 'shareSquare', 'shareWeek', 'correctWorkout', 'startTime', 'workoutLength', 'training',
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'importProgram', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
   'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
@@ -255,6 +255,39 @@ export function launchScenario(): Scenario {
   const name: unknown = Settings.get('scenario');
   return scenarios.find((scenario) => scenario === name) ?? 'today';
 }
+
+/** The hour each scenario on Today is at, so its pictures don't depend on when they are taken, and the moment it has picked. */
+const todayScenarios: Partial<Record<Scenario, { hour: number; picks?: 'weighIn' | 'meals' | 'nextMeal' | 'steps' | 'break' }>> = {
+  today: { hour: 16.7 },
+  todayWeighIn: { hour: 16.7, picks: 'weighIn' },
+  todayMeal: { hour: 16.7, picks: 'meals' },
+  todayDinner: { hour: 16.7, picks: 'nextMeal' },
+  todaySteps: { hour: 16.7, picks: 'steps' },
+  todayDone: { hour: 21 },
+  todayRest: { hour: 10.5 },
+  todayBreak: { hour: 16.7, picks: 'break' },
+  checkIn: { hour: 9 },
+  methodInfo: { hour: 16.7, picks: 'steps' },
+};
+export const scenarioMoment = () => (isScreenshot() ? todayScenarios[launchScenario()]?.picks : undefined);
+
+const timeIn = (scenario: Scenario, now: Date) => {
+  const hour = todayScenarios[scenario]?.hour;
+  return hour === undefined ? undefined : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, Math.round(hour * 60));
+};
+
+/** `now`, or the scenario's own hour of the same day. */
+export const scenarioTime = (now: Date): Date => (isScreenshot() && timeIn(launchScenario(), now)) || now;
+
+/** The sample account as a scenario has it. */
+export const scenarioDocuments = (scenario: Scenario, now: Date) =>
+  sampleDocuments(now, {
+    checkInIsDue: scenario === 'checkIn' || scenario === 'checkInSheet',
+    hasCoach: scenario !== 'coachConsent',
+    isOnBreak: scenario === 'todayBreak',
+    today: scenario === 'todayDone' ? 'done' : scenario === 'todayRest' ? 'rest' : undefined,
+    until: timeIn(scenario, now),
+  });
 
 /** Whether the app was opened for screenshots. */
 export const isScreenshot = () => Settings.get('scenario') !== undefined;

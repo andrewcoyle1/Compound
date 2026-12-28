@@ -68,8 +68,39 @@ const pictures: Record<string, ImageSourcePropType> = {
   WideGripPullUp: require('@assets/exercises/WideGripPullUp.webp'),
 };
 
+/** The same at 900 px, for where one fills half a screen: those whose original art is that large. */
+const largePictures: Record<string, ImageSourcePropType> = {
+  BarbellBenchPress: require('@assets/exercises/large/BarbellBenchPress.webp'),
+  BarbellInclineBenchPress: require('@assets/exercises/large/BarbellInclineBenchPress.webp'),
+  BarbellSquat: require('@assets/exercises/large/BarbellSquat.webp'),
+  BarbellSumoDeadlift: require('@assets/exercises/large/BarbellSumoDeadlift.webp'),
+  Barbell_RomanianDeadlift: require('@assets/exercises/large/Barbell_RomanianDeadlift.webp'),
+  BulgarianSplitSquat: require('@assets/exercises/large/BulgarianSplitSquat.webp'),
+  CableBicepCurl_StraightBar: require('@assets/exercises/large/CableBicepCurl_StraightBar.webp'),
+  CablePushdown_StraightBar: require('@assets/exercises/large/CablePushdown_StraightBar.webp'),
+  CalfPressOnLegPress: require('@assets/exercises/large/CalfPressOnLegPress.webp'),
+  ChestDip: require('@assets/exercises/large/ChestDip.webp'),
+  DumbbellBenchPress: require('@assets/exercises/large/DumbbellBenchPress.webp'),
+  DumbbellSeatedShoulderPress: require('@assets/exercises/large/DumbbellSeatedShoulderPress.webp'),
+  Dumbbell_InclineFlyChest: require('@assets/exercises/large/Dumbbell_InclineFlyChest.webp'),
+  EZBarbell_PreacherCurl: require('@assets/exercises/large/EZBarbell_PreacherCurl.webp'),
+  HackSquat: require('@assets/exercises/large/HackSquat.webp'),
+  LatPrayer_StraightBar: require('@assets/exercises/large/LatPrayer_StraightBar.webp'),
+  LyingLegCurl: require('@assets/exercises/large/LyingLegCurl.webp'),
+  OverheadExtensionStraightBar: require('@assets/exercises/large/OverheadExtensionStraightBar.webp'),
+  ReverseFly: require('@assets/exercises/large/ReverseFly.webp'),
+  SeatedLegExtension: require('@assets/exercises/large/SeatedLegExtension.webp'),
+  SeatedRow: require('@assets/exercises/large/SeatedRow.webp'),
+  SingleArmRow: require('@assets/exercises/large/SingleArmRow.webp'),
+  StandingLatRaise_Cable: require('@assets/exercises/large/StandingLatRaise_Cable.webp'),
+  TBarRow: require('@assets/exercises/large/TBarRow.webp'),
+};
+
 /** An exercise's picture: a web address, or a bundled picture's name. */
 export function exercisePicture(image: string | undefined): ImageSourcePropType | undefined {
   if (!image) return undefined;
   return /^https?:/.test(image) ? { uri: image } : pictures[image];
 }
+
+/** A bundled picture as large as there is. One on the web isn't bundled, so it has none. */
+export const largeExercisePicture = (image: string | undefined): ImageSourcePropType | undefined => (image ? (largePictures[image] ?? pictures[image]) : undefined);

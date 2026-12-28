@@ -1,51 +1,56 @@
-import {
-  Button, ContextMenu, HStack, Image, Menu, Picker, Section, Spacer, Text, Toolbar, ToolbarItem, VStack,
-} from '@expo/ui/swift-ui';
-import { accessibilityHidden, buttonStyle, foregroundStyle, frame, labelStyle, navigationTitle, tag } from '@expo/ui/swift-ui/modifiers';
+import { Button, HStack, Menu, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
+import { buttonStyle, contentShape, foregroundStyle, frame, labelStyle, navigationTitle, padding, shapes, toolbarTitleDisplayMode } from '@expo/ui/swift-ui/modifiers';
 import { router, useIsFocused } from 'expo-router';
-import { Fragment } from 'react';
-import type { ColorValue } from 'react-native';
+import { useMemo, useState } from 'react';
 
-import { Chip, Glyph, ListRowButton, LoadingView, type SymbolName, QuietButton } from '@/design/components';
 import { LoadFailure } from '@/data/LoadFailure';
-import { Symbol } from '@/design/symbols';
-import { ChartSize, Colors, Ink, Spacing, Type } from '@/design/tokens';
-import { Dashboard, Ring } from '@/design/views';
-import { CheckInCard, LoggingBreakCard } from '@/features/checkIn/Cards';
-import { TodaysWorkoutCard } from '@/features/programs/TodaysWorkoutCard';
 import { addDays } from '@/day';
+import { Chevron, ListRowButton, LoadingView, type SymbolName } from '@/design/components';
+import { Symbol } from '@/design/symbols';
+import { ControlSize, Ink, Spacing, StageSize, Type } from '@/design/tokens';
+import { Ribbon, StageScreen } from '@/design/views';
 import { AskCoachItem } from '@/features/coach/AskCoach';
-import { programDay, useStartWorkout } from '@/features/workout/useStartWorkout';
-import { useLogMeal } from '@/features/nutrition/useLogMeal';
-import { grams } from '@/format';
-import { useConnectSteps } from '@/features/health/useHealth';
 import { useReminderOffer } from '@/features/notifications/useReminderOffer';
+import { useLogMeal } from '@/features/nutrition/useLogMeal';
+import { Avatar } from '@/features/social/Avatar';
 import { ProfileButton } from '@/features/social/ProfileButton';
-import { formatNumber, t } from '@/l10n';
+import { profilePicture } from '@/features/social/profile';
+import { useStartWorkout } from '@/features/workout/useStartWorkout';
+import { locale, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
-import { launchScenario } from '@/sample/scenario';
-import { MethodInfoButton } from '@/science/MethodInfoButton';
+import { scenarioMoment } from '@/sample/scenario';
 
-import type { ChecklistItem, ChecklistKind } from './checklist';
-import { type StarterStep, stepGoalChoices } from './day';
-import { StreakCard } from './StreakCard';
+import type { Logs, trainedToday } from './day';
+import { MomentStage } from './MomentStage';
+import { ribbonMoment } from './momentText';
+import { type Moment, momentsBehind, opensOn } from './moments';
 import { useToday } from './useToday';
+import { WeekCard } from './WeekCard';
+import { weeklyReview } from './weeklyReview';
 
-const rows: Record<ChecklistKind, { title: string; symbol: SymbolName }> = {
-  training: { title: t('todayTrain'), symbol: Symbol.workout },
-  nutrition: { title: t('todayEatToTarget'), symbol: Symbol.meal },
-  weighIn: { title: t('todayWeighIn'), symbol: Symbol.scaleWeight },
-  steps: { title: t('todaySteps'), symbol: Symbol.steps },
+const symbols: Record<Moment['kind'], SymbolName> = {
+  checkIn: Symbol.weeklyReview,
+  weighIn: Symbol.scaleWeight,
+  meals: Symbol.meal,
+  nextMeal: Symbol.meal,
+  workout: Symbol.workout,
+  program: Symbol.workout,
+  rest: Symbol.restDay,
+  break: Symbol.pause,
+  health: Symbol.health,
+  steps: Symbol.steps,
 };
 
-/** The user's own day: a checklist to complete, today's workout, what is waiting, the week's streak and who trained. */
+/** The user's own day: its moments along the top, the one that matters now filling the stage, then friends and the week. */
 export function TodayScreen() {
   const { present } = useNavigation();
   const logMeal = useLogMeal();
   const { startEmpty } = useStartWorkout();
+  const today = useToday();
+  const title = today.shown?.isNew ? t('todayFirstDay') : new Date(`${today.today}T12:00`).toLocaleDateString(locale, { weekday: 'long' });
   return (
-    <Toolbar modifiers={[navigationTitle(t('tabToday'))]}>
-      <TodayContent />
+    <Toolbar modifiers={[navigationTitle(title.charAt(0).toLocaleUpperCase(locale) + title.slice(1)), toolbarTitleDisplayMode('inlineLarge')]}>
+      <TodayContent today={today} />
       <Toolbar.Content>
         {/* Trailing first: Expo adds each item to the left of the one before. */}
         <ProfileButton />
@@ -62,200 +67,98 @@ export function TodayScreen() {
   );
 }
 
-function TodayContent() {
-  const today = useToday();
-  const { push, present } = useNavigation();
-  const { startPlan } = useStartWorkout();
-  useReminderOffer('streak', { isHere: useIsFocused(), weeks: today.streak?.weeks });
+function TodayContent({ today }: { today: ReturnType<typeof useToday> }) {
+  const { push } = useNavigation();
+  const { isUnderWay } = useStartWorkout();
+  /** What was tapped, for as long as it is that day. */
+  const [picked, setPicked] = useState<{ day: string; id: string }>();
+  const { shown } = today;
+  useReminderOffer('streak', { isHere: useIsFocused(), weeks: shown?.streak.weeks });
 
   if (today.status === 'failed') return <LoadFailure title={t('todayLoadFailure')} />;
-  const { items, workout, streak } = today;
-  if (!items || !workout || !streak) return <LoadingView />;
-  // A day with a program opens on what it asks for. Without one, the card only offers to start something.
-  const hasPlan = workout.kind === 'planned' || workout.kind === 'done' || workout.kind === 'rest';
-  const workoutCard = <TodaysWorkoutCard workout={workout} sessions={today.sessions ?? []} />;
+  if (!shown) return <LoadingView />;
+  const { moments, workout } = shown;
+  const isTraining = workout.kind === 'planned' && isUnderWay(workout.plan);
+  const moment =
+    moments.find(({ id }) => picked?.day === today.today && id === picked.id) ??
+    (picked ? undefined : moments.find(({ kind }) => kind === scenarioMoment())) ??
+    opensOn(moments, { ...shown, isUnderWay: isTraining }, shown.now);
+  if (!moment) return <LoadingView />;
 
-  const open = (kind: ChecklistKind) => {
-    if (kind === 'training' && workout.kind === 'planned') return startPlan(workout.plan, programDay(workout));
-    if (kind === 'training' && workout.kind === 'done' && workout.session) return push({ screen: 'workoutDetail', sessionId: workout.session.id });
-    if (kind === 'weighIn') return present({ sheet: 'logWeight' });
-    if (kind === 'nutrition') return router.navigate('/nutrition');
-    return push({ screen: 'metric', metric: { of: 'steps' } });
-  };
-  return (
-    <Dashboard>
-      {today.showsStarter ? <StarterCard remaining={today.starter} total={today.starterCount} onDismiss={today.dismissStarter} /> : null}
-      {hasPlan ? workoutCard : null}
-      <DayChecklist items={items} stepGoal={today.stepGoal} onPress={open} onStepGoalChosen={today.setStepGoal} />
-      {today.checkInWeek ? <CheckInCard week={today.checkInWeek} /> : null}
-      {today.isOnBreak ? <LoggingBreakCard /> : null}
-      {hasPlan ? null : workoutCard}
-      {today.proteinGap ? <ProteinGapCard gap={today.proteinGap} /> : null}
-      {today.showsReview ? (
-        <Section>
-          <ListRowButton
-            title={t('weeklyReviewReady')}
-            systemImage={Symbol.weeklyReview}
-            onPress={() => {
-              today.openReview();
-              push({ screen: 'weeklyReview', week: addDays(today.thisWeek!, -7) });
-            }}
-          />
-        </Section>
-      ) : null}
-      <StreakCard streak={streak} today={today.today} />
-      {today.pulse ? (
-        <Section>
-          <ListRowButton title={today.pulse} systemImage={Symbol.friends} onPress={() => router.navigate('/social')} />
-        </Section>
-      ) : null}
-    </Dashboard>
+  const stage = (
+    <VStack spacing={0} modifiers={[padding({ top: Spacing.m }), frame({ maxWidth: StageSize.maxWidth })]}>
+      <HStack modifiers={[padding({ horizontal: Spacing.m })]}>
+        <Ribbon moments={moments.map((one) => ribbonMoment(one, symbols))} selected={moment.id} behind={momentsBehind(moments)} onPick={(id) => setPicked({ day: today.today, id })} />
+      </HStack>
+      <MomentStage key={moment.id} moment={moment} today={{ ...shown, setStepGoal: today.setStepGoal, dismissStarter: today.dismissStarter }} />
+    </VStack>
   );
-}
-
-const starterRows: Record<StarterStep, { title: string; symbol: SymbolName }> = {
-  firstWorkout: { title: t('todayFirstWorkout'), symbol: Symbol.workout },
-  firstMeal: { title: t('todayFirstMeal'), symbol: Symbol.meal },
-  firstWeighIn: { title: t('todayFirstWeighIn'), symbol: Symbol.scaleWeight },
-  appleHealth: { title: t('healthConnectApple'), symbol: Symbol.steps },
-  strava: { title: t('stravaOfferConnect'), symbol: Symbol.cardio },
-};
-
-/** A new account's first steps, until they are done or hidden. */
-function StarterCard({ remaining, total, onDismiss }: { remaining: StarterStep[]; total: number; onDismiss: () => void }) {
-  const { push, present } = useNavigation();
-  const connectSteps = useConnectSteps();
-  const open = (step: StarterStep) => {
-    if (step === 'firstMeal') return router.navigate('/nutrition');
-    if (step === 'strava') return push({ screen: 'settings', page: 'integrations' });
-    return step === 'firstWeighIn' ? present({ sheet: 'logWeight' }) : void connectSteps();
-  };
   return (
-    <Section
-      header={
-        <HStack>
-          <Text>{t('todayGetStarted', { done: total - remaining.length, total })}</Text>
-          <Spacer />
-          <Button label={t('todayStarterHide')} onPress={onDismiss} modifiers={[Type.rowDetail, buttonStyle('borderless')]} />
-        </HStack>
-      }>
-      {remaining.map((step) => (
-        <ListRowButton
-          key={step}
-          title={starterRows[step].title}
-          systemImage={starterRows[step].symbol}
-          onPress={() => open(step)}
-        />
-      ))}
-    </Section>
-  );
-}
-
-type DayChecklistProps = {
-  items: ChecklistItem[];
-  stepGoal: number | undefined;
-  onPress: (kind: ChecklistKind) => void;
-  onStepGoalChosen: (goal: number) => void;
-};
-
-function DayChecklist({ items, stepGoal, onPress, onStepGoalChosen }: DayChecklistProps) {
-  const done = items.filter((item) => item.isDone).length;
-  const stepGoalPicker = stepGoal === undefined ? null : <StepGoalPicker goal={stepGoal} onChosen={onStepGoalChosen} />;
-  return (
-    <Section
-      header={
-        <HStack>
-          <Text>{t('todayYourDay')}</Text>
-          <Spacer />
-          {done === items.length ? (
-            <Chip text={t('todayDayComplete')} systemImage={Symbol.success} ink={Colors.success} />
-          ) : (
-            <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('todayDoneOf', { done, total: items.length })}</Text>
-          )}
-        </HStack>
-      }
-      footer={
-        <VStack alignment="leading" spacing={Spacing.xxs}>
-          <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
-            <Text>{t('todayCalorieBandFooter')}</Text>
-            <MethodInfoButton method="habits.adherenceBand" />
-          </HStack>
-          {stepGoal === undefined ? null : (
-            <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
-              {/* A menu here as well as under the row's long press, which nothing on the screen points to. */}
-              <Menu
-                label={
-                  <HStack spacing={Spacing.xxs}>
-                    <Text modifiers={[Type.label]}>{t('todayStepGoalFooter', { goal: formatNumber(stepGoal) })}</Text>
-                    <Image systemName={Symbol.choose} modifiers={[Type.caption2]} />
-                  </HStack>
-                }>
-                {stepGoalPicker}
-              </Menu>
-              <MethodInfoButton method="habits.stepGoal" startsOpen={launchScenario() === 'methodInfo'} />
+    <StageScreen stage={stage}>
+      {today.showsReview ? <LastWeek logs={shown.logs} week={addDays(shown.thisWeek, -7)} onOpen={today.openReview} /> : null}
+      {today.pulse ? <FriendsRow friends={today.friends} line={today.pulse} /> : null}
+      {today.showsStrava ? (
+        <Section
+          header={
+            <HStack>
+              <Text>{t('todayGetStartedShort')}</Text>
+              <Spacer />
+              <Button label={t('todayStarterHide')} onPress={today.dismissStarter} modifiers={[Type.rowDetail, buttonStyle('borderless')]} />
             </HStack>
-          )}
-        </VStack>
-      }>
-      {items.map((item) => {
-        const row = (
-          <ListRowButton
-            title={rows[item.kind].title}
-            subtitle={item.detail}
-            systemImage={rows[item.kind].symbol}
-            value={t(item.isDone ? 'todayItemDone' : 'todayItemNotDone')}
-            onPress={() => onPress(item.kind)}
-            accessory={<Mark item={item} />}
-          />
-        );
-        if (item.kind !== 'steps') return <Fragment key={item.kind}>{row}</Fragment>;
-        return (
-          <ContextMenu key={item.kind}>
-            <ContextMenu.Trigger>{row}</ContextMenu.Trigger>
-            <ContextMenu.Items>{stepGoalPicker}</ContextMenu.Items>
-          </ContextMenu>
-        );
-      })}
+          }>
+          <ListRowButton title={t('stravaOfferConnect')} systemImage={Symbol.cardio} onPress={() => push({ screen: 'settings', page: 'integrations' })} />
+        </Section>
+      ) : null}
+      {shown.isNew && today.followsNobody ? (
+        <Section>
+          <ListRowButton title={t('todayFindPeople')} systemImage={Symbol.friends} onPress={() => router.navigate('/social')} />
+        </Section>
+      ) : null}
+      {shown.isNew ? null : <WeekCard streak={shown.streak} today={today.today} />}
+    </StageScreen>
+  );
+}
+
+/** What last week came to, while its review hasn't been opened. */
+function LastWeek({ logs, week, onOpen }: { logs: Logs; week: string; onOpen: () => void }) {
+  const { push } = useNavigation();
+  const { sessionCount, goal, personalRecords } = useMemo(() => weeklyReview({ ...logs, exercises: [] }, week, new Date()), [logs, week]);
+  const figures = [t('todayWorkoutsOfGoal', { sessions: sessionCount, goal }), ...(personalRecords.length > 0 ? [t('programPrCount', { count: personalRecords.length })] : [])];
+  return (
+    <Section title={t('todayLastWeek')}>
+      <ListRowButton
+        title={figures.join(' · ')}
+        subtitle={t('weeklyReviewReady')}
+        systemImage={Symbol.weeklyReview}
+        onPress={() => {
+          onOpen();
+          push({ screen: 'weeklyReview', week });
+        }}
+      />
     </Section>
   );
 }
 
-const ringColors: Partial<Record<ChecklistKind, ColorValue>> = { nutrition: Colors.metric.calories, steps: Colors.metric.steps };
+const facesShown = 3;
 
-/** A check once it is done, and until then how far along it is. */
-function Mark({ item: { kind, isDone, fraction } }: { item: ChecklistItem }) {
-  const size = frame({ width: ChartSize.rowRing, height: ChartSize.rowRing });
-  const color = ringColors[kind];
-  if (!isDone && fraction !== undefined && color) {
-    return <Ring to={fraction} color={color} lineWidth={ChartSize.rowStroke} modifiers={[size, accessibilityHidden(true)]} />;
-  }
-  return <Image systemName={isDone ? Symbol.success : Symbol.notDone} modifiers={[Type.doneMark, foregroundStyle(isDone ? Colors.success : Ink.tertiary)]} />;
-}
-
-function StepGoalPicker({ goal, onChosen }: { goal: number; onChosen: (goal: number) => void }) {
-  return (
-    <Picker label={t('todayStepGoal')} selection={goal} onSelectionChange={(choice: number) => choice !== goal && onChosen(choice)}>
-      {[...new Set([...stepGoalChoices, goal])]
-        .sort((a, b) => a - b)
-        .map((choice) => (
-          <Text key={choice} modifiers={[tag(choice)]}>
-            {t('todayStepGoalChoice', { steps: formatNumber(choice) })}
-          </Text>
-        ))}
-    </Picker>
-  );
-}
-
-function ProteinGapCard({ gap }: { gap: number }) {
-  const logMeal = useLogMeal();
+/** Who trained today, by their faces. */
+function FriendsRow({ friends, line }: { friends: ReturnType<typeof trainedToday>; line: string }) {
   return (
     <Section>
-      <HStack spacing={Spacing.m}>
-        <Glyph name={Symbol.protein} />
-        <Text modifiers={[Type.rowTitle]}>{t('todayProteinGap', { amount: grams(gap) })}</Text>
-        <Spacer />
-        <QuietButton label={t('nutritionLogMeal')} onPress={() => logMeal(new Date())} />
-      </HStack>
+      <Button onPress={() => router.navigate('/social')} modifiers={[buttonStyle('plain')]}>
+        <HStack spacing={Spacing.m} modifiers={[contentShape(shapes.rectangle())]}>
+          <HStack spacing={-Spacing.s}>
+            {friends.slice(0, facesShown).map(({ user, name }) => (
+              <Avatar key={user.userId} url={profilePicture(user)} name={name} size={ControlSize.thumbnail} />
+            ))}
+          </HStack>
+          <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
+            <Text modifiers={[Type.rowTitleStrong, foregroundStyle(Ink.primary)]}>{line}</Text>
+            <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{t('todaySayWellDone')}</Text>
+          </VStack>
+          <Chevron />
+        </HStack>
+      </Button>
     </Section>
   );
 }

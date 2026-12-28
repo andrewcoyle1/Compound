@@ -1,6 +1,6 @@
 import { Circle, HStack, ProgressView, ScrollView, Text, VStack, useNativeState } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, containerRelativeFrame, foregroundStyle, frame, id, lineLimit,
+  accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, clipped, containerRelativeFrame, foregroundStyle, frame, id, lineLimit,
   minimumScaleFactor, monospacedDigit, padding, scrollIndicators, scrollPosition, scrollTargetBehavior, scrollTargetLayout, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
@@ -34,7 +34,11 @@ export function MacroHeader({ eaten, target, settings }: MacroHeaderProps) {
     <VStack spacing={Spacing.m} modifiers={[padding({ bottom: Spacing.s })]}>
       <ScrollView
         axes="horizontal"
-        modifiers={[scrollTargetBehavior('paging'), scrollIndicators('hidden'), scrollPosition(position, { onChange: (at) => at && setPage(at) })]}>
+        modifiers={[
+          scrollTargetBehavior('paging'), scrollIndicators('hidden'), scrollPosition(position, { onChange: (at) => at && setPage(at) }),
+          // On an iPad it scrolls on into the margins, where the next page would show.
+          clipped(),
+        ]}>
         <HStack spacing={0} modifiers={[scrollTargetLayout()]}>
           {pages.map((one) => (
             <HStack key={one} spacing={Spacing.m} modifiers={[padding({ horizontal: Spacing.l }), containerRelativeFrame({ axes: 'horizontal' }), id(one)]}>

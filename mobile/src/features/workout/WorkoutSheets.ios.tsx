@@ -16,16 +16,21 @@ import { usePinnedNotes } from './usePinnedNotes';
 
 export type NoteField = { label: string; initial: string; footer?: string; /** What was written last time, over the field. */ lastTime?: string };
 
-type NotesSheetProps = { title: string; saveLabel: string; fields: readonly NoteField[]; onSave: (texts: string[]) => void; onClose: () => void };
+type NotesSheetProps = { title: string; /** Said over the fields. */ message?: string; saveLabel: string; fields: readonly NoteField[]; onSave: (texts: string[]) => void; onClose: () => void };
 
 /** One field a note. A swipe can't lose what was written. */
-export function NotesSheet({ title, saveLabel, fields, onSave, onClose }: NotesSheetProps) {
+export function NotesSheet({ title, message, saveLabel, fields, onSave, onClose }: NotesSheetProps) {
   const [texts, setTexts] = useState(() => fields.map(({ initial }) => initial));
   return (
     <SheetLock isLocked={texts.some((text, index) => text !== fields[index]!.initial)}>
       <NavigationStack modifiers={[tint(Colors.accent)]}>
         <Toolbar modifiers={[navigationTitle(title), navigationBarTitleDisplayMode('inline')]}>
           <List>
+            {message ? (
+              <Section>
+                <Text>{message}</Text>
+              </Section>
+            ) : null}
             {fields.map(({ label, initial, footer, lastTime }, index) => (
               <Section key={label} title={label} footer={footer ? <Text>{footer}</Text> : undefined}>
                 {lastTime ? <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{t('trackerLastTimeNote', { note: lastTime })}</Text> : null}

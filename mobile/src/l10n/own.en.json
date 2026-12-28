@@ -67,5 +67,6 @@
   "coachIntroduction": "Ask about your training, food and progress. Answers come from what you've logged.",
   "coachChatsLoadFailed": "Your chats couldn't be loaded.",
   "todayMoreExercises": "{count, plural, =1{+1 more exercise} other{+{count} more exercises}}",
-  "nutritionCopyPreviousDay": "Copy Previous Day"
+  "nutritionCopyPreviousDay": "Copy Previous Day",
+  "trackerSetsLeft": "{count, plural, =1{1 set isn't logged. It won't count.} other{{count} sets aren't logged. They won't count.}}"
 }

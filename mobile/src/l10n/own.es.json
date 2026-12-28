@@ -67,5 +67,6 @@
   "coachIntroduction": "Pregunta sobre tu entrenamiento, tu alimentación y tu progreso. Las respuestas salen de lo que has registrado.",
   "coachChatsLoadFailed": "No se han podido cargar tus chats.",
   "todayMoreExercises": "{count, plural, =1{+1 ejercicio más} other{+{count} ejercicios más}}",
-  "nutritionCopyPreviousDay": "Copiar el día anterior"
+  "nutritionCopyPreviousDay": "Copiar el día anterior",
+  "trackerSetsLeft": "{count, plural, =1{Queda 1 serie sin registrar. No contará.} other{Quedan {count} series sin registrar. No contarán.}}"
 }

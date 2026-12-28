@@ -226,6 +226,7 @@ Flutter app keeps its behavior.
 | Nutrition | The Nutrition Overview was only reached from the foot of the timeline | Tapping the day's totals opens it too |
 | Weekly check-in | Every week had a page asking whether to take a break from logging | Start a Break is a button on the last page. The page is kept for someone on a break, who is asked whether to end it (`checkInFlow`) |
 | Workout | The button that adds a set was a bare + | It says Add Set, or Add Round in a superset |
+| Workout | Finish Workout always opened a notes sheet with a second Finish | With every working set logged it finishes at once. Otherwise the sheet says how many sets aren't logged (`setsLeft`). Notes stay in the menu |
 
 ## Step 2: read-only screens
 

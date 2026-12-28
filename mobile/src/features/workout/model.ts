@@ -154,6 +154,12 @@ export function progress(exercises: readonly WorkoutExercise[]) {
   return { done: count(fullyCompletedSetCount), total: count(pairedSetCount) };
 }
 
+/** Working sets not logged yet, which finishing leaves out. */
+export function setsLeft({ session }: Tracker): number {
+  const { done, total } = progress(session.exercises);
+  return total - done;
+}
+
 export const lastLoggedAt = ({ session }: Tracker): Date | undefined =>
   session.exercises.flatMap(({ sets }) => sets.flatMap(({ completedAt }) => completedAt ?? [])).reduce<Date | undefined>((last, at) => (last && last >= at ? last : at), undefined);
 export const hasLoggedSet = ({ session }: Tracker) => session.exercises.some(({ sets }) => sets.some(({ completedAt }) => completedAt));

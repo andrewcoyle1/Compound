@@ -4,10 +4,11 @@ import {
   minimumScaleFactor, monospacedDigit, offset, padding, shapes, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { Fragment, type ReactNode } from 'react';
-import type { ColorValue, ImageSourcePropType } from 'react-native';
+import type { ColorValue } from 'react-native';
 
 import { ChartThumbnail } from '@/design/charts';
 import { BundledImage, Stat, type SymbolName, bordered } from '@/design/components';
+import type { LargePicture } from '@/design/exercisePictures';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Radius, Spacing, StageSize, Tinted, Type } from '@/design/tokens';
 import type { Reading } from '@/design/charts';
@@ -54,7 +55,7 @@ export const Message = ({ children }: { children: string }) => <Text modifiers={
 type TitledProps = {
   title: string;
   lines?: readonly string[];
-  art?: ImageSourcePropType;
+  art?: LargePicture;
   /** With more under it than a line. */
   isShort?: boolean;
   /** Opens what it is about. */
@@ -81,8 +82,8 @@ export function Titled({ title, lines = [], art, isShort = false, onOpen, hint }
   );
   const content = art ? (
     <ZStack alignment="topLeading" modifiers={[frame({ maxWidth: Infinity, minHeight: height, alignment: 'topLeading' })]}>
-      <HStack modifiers={[frame({ maxWidth: Infinity, alignment: 'trailing' }), offset({ x: StageSize.bleed }), accessibilityHidden(true)]}>
-        <BundledImage source={art} modifiers={[frame({ width: StageSize.art, height, alignment: 'bottomTrailing' })]} />
+      <HStack modifiers={[frame({ maxWidth: Infinity, alignment: 'trailing' }), offset({ x: art.canBleed ? StageSize.bleed : Spacing.m }), accessibilityHidden(true)]}>
+        <BundledImage source={art.source} modifiers={[frame({ width: StageSize.art, height, alignment: 'bottomTrailing' })]} />
       </HStack>
       {words}
     </ZStack>

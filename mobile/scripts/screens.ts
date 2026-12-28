@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { isNative } from './native-key.ts';
+
 /**
  * Chooses the screens a pull request photographs: those whose code it changes, by following the imports from each screen.
  */
@@ -78,7 +80,7 @@ export const screens: Record<string, string[]> = {
   'features/coach/CoachChatsScreen': ['coachChats'],
 };
 
-/** Photographed when what changed is behind every screen: the tabs' own frame, the sample data, the services. */
+/** Photographed when what changed is behind every screen: the native half, the tabs' own frame, the sample data, the services. */
 export const mainScreens = ['today', 'training', 'nutrition', 'progress', 'workout'];
 
 /** About twelve minutes on GitHub's Mac, in light and dark. */
@@ -164,7 +166,7 @@ export function choose(root: string, changed: string[], { added = [], strings = 
   };
   const isOwn = ({ share }: { share: number }) => share <= reached.length / 4;
   // Hubs, and what only they import. Of the contracts, the app reads just the catalogue.
-  const isBehindAll = code.some((file) => file.startsWith('src/') && (hubs.includes(file) || sharedBy.get(file) === 0));
+  const isBehindAll = changed.some((file) => !file.startsWith('../') && (isNative(file) || file === 'scripts/screenshots.sh')) || code.some((file) => file.startsWith('src/') && (hubs.includes(file) || sharedBy.get(file) === 0));
   const all = [...new Set([...added, ...touched.filter(isOwn).flatMap(({ screen }) => screens[screen]?.[0] ?? []), ...(isBehindAll ? mainScreens : []), ...inTurn(touched.filter(isOwn)), ...inTurn(touched.filter((each) => !isOwn(each)))])];
   const room = Math.max(most, added.length);
   return { photographed: all.slice(0, room), left: all.slice(room) };

@@ -68,8 +68,13 @@ describe('the screens photographed', () => {
     expect(choose(root, ['src/sample/coach.ts']).photographed).toEqual(mainScreens);
   });
 
-  it('are none for tests, documents and native files', () => {
-    expect(choose(root, ['src/format.test.ts', 'README.md', 'app.config.ts', '../contracts/README.md']).photographed).toEqual([]);
+  it('are the main ones for the native half, which could stop the app from starting', () => {
+    expect(choose(root, ['package-lock.json']).photographed).toEqual(mainScreens);
+    expect(choose(root, ['modules/views/ios/Removed.swift']).photographed).toEqual(mainScreens);
+  });
+
+  it('are none for tests and documents', () => {
+    expect(choose(root, ['src/format.test.ts', 'README.md', '../contracts/README.md']).photographed).toEqual([]);
   });
 
   it('always include new ones', () => {

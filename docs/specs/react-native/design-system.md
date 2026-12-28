@@ -191,6 +191,10 @@ These set small text in a hue that is 2.0–2.3:1 on the light backgrounds. WCAG
 | `features/coach/CoachScreen.ios.tsx` | A failed answer's message |
 | `features/createExercise/CreateExerciseSteps.ios.tsx` | The bodyweight-load warning |
 | `features/history/ExerciseEditor.ios.tsx` | Sets done, once all are |
+| `features/history/WorkoutDetailScreen.ios.tsx` | The "Warm-up" chip |
+| `features/progress/MetricScreen.ios.tsx` | The expenditure's medium and high confidence chips |
+| `features/goal/WeightGoalSheet.ios.tsx`, `features/nutrition/DietPlanSheet.ios.tsx` | Warnings about a fast rate, or eating below resting energy |
+| `features/account/UsernameScreen.ios.tsx` | A username that is available |
 
 ### Raw values
 

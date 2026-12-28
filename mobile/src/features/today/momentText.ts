@@ -39,7 +39,7 @@ export function momentLabel(moment: Moment): string {
 
 export function ribbonMoment(moment: Moment, symbols: Record<Moment['kind'], string>): RibbonMoment {
   const { id, kind, isDone, at, fraction } = moment;
-  const time = at && (isDone ? format.time(at) : t('todayUsually', { time: format.time(at) }));
+  const time = at && (isDone ? format.time(at) : t('todayPlannedAt', { time: format.time(at) }));
   return {
     id, isDone, fraction, symbol: symbols[kind], label: momentLabel(moment),
     spoken: [momentName(moment), time].filter(Boolean).join(', '),

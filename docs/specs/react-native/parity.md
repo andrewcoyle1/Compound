@@ -209,7 +209,7 @@ Flutter app keeps its behavior.
 | Permission prompts | They were in English on a Spanish phone | They are in Spanish (`locales/es.json`) |
 | Today | The day's workout sat under the checklist, and the checklist showed only done or not | The day is a row of circles, in the order things happen, and the one that matters now fills the screen (`moments.ts`, `MomentStage`) |
 | Today | A new account was given a card of steps to take, above a list saying much the same | Its circles are those steps: a workout, a meal, a weigh-in and Apple Health |
-| Today | Nothing said when the day's workout or next meal was due | A circle still to come shows the time it is usually done, marked "~" as a guess (`usualTime`) |
+| Today | Nothing said when the day's workout or next meal was due | A circle still to come shows when it was done on the same day last week, marked "~" (`plannedTime`) |
 | Nutrition | Each food was a card of its own, with its calories in among its other figures | A meal is one card, and each food's calories stand at its end (`CardSlice`) |
 | Workout | The Smart Progression note was dismissed by tapping anywhere on it | It has a close button |
 | Charts | A metric opened on the calendar's week, almost empty early in it | It opens on the month until the week has three readings (`initialScale`) |

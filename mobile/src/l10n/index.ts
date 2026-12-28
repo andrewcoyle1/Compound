@@ -10,7 +10,7 @@ import ownEs from './own.es.json';
 /** The arguments of the messages in `own.*.json`, as `arguments.ts` holds the Flutter app's. */
 type OwnArguments = {
   todayMomentMeals: { count: number };
-  todayUsually: { time: string };
+  todayPlannedAt: { time: string };
   todayKcalInMeals: { count: number };
   todayMealNext: { meal: string };
   todayWeighedMorning: { unit: string };

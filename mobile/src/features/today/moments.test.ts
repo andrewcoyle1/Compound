@@ -3,7 +3,7 @@ import { sampleLogs } from '@/sample/logs';
 
 import { buildChecklist } from './checklist';
 import { type Logs, dayOf } from './day';
-import { type Moment, expectedMeals, mealName, momentsBehind, momentsOf, mostMoments, opensOn, todaysSession, usualTime } from './moments';
+import { type Moment, expectedMeals, mealName, momentsBehind, momentsOf, mostMoments, opensOn, plannedTime, todaysSession } from './moments';
 
 /** Saturday, half past four. */
 const now = new Date(2026, 11, 26, 16, 30);
@@ -20,6 +20,7 @@ function moments({ logs: changed, workout: planned = workout, now: time = now, i
 const ids = (all: readonly Moment[]) => all.map(({ kind, isDone, ...one }) => `${kind === 'nextMeal' && 'meal' in one ? (one.meal ?? kind) : kind}${isDone ? ' done' : ''}`);
 const logged = (id: string, date: Date) => ({ ...logs.meals.at(-1)!, mealId: id, date, dayKey: `2026-12-${`${date.getDate()}`.padStart(2, '0')}` });
 const session = (fields: object) => ({ id: 's', authorId: logs.uid, name: 'Legs', dateCreated: at(26, 9), endedAt: at(26, 10), exercises: [], ...fields }) as unknown as Logs['sessions'][number];
+const lastWeeks = session({ id: 'last', dateCreated: at(19, 18, 5), endedAt: at(19, 19), exercises: logs.sessions.at(-1)!.exercises });
 const empty: Partial<Logs> = { sessions: [], meals: [], measurements: [], steps: [], dietPlan: undefined };
 const opening = { isUnderWay: false, isComplete: false, isNew: false };
 
@@ -27,42 +28,46 @@ it('names a meal by its hour', () => {
   expect([3, 4, 10, 11, 15, 16, 17, 21, 22].map((hour) => mealName(at(26, hour)))).toEqual(['snack', 'breakfast', 'breakfast', 'lunch', 'lunch', 'snack', 'dinner', 'dinner', 'snack']);
 });
 
-describe('usualTime', () => {
-  it('is the middle of the last four weeks, to ten minutes', () => {
-    expect(usualTime([at(20, 17, 2), at(22, 17, 34), at(24, 21)], now)).toEqual(at(26, 17, 30));
+describe('plannedTime', () => {
+  it('is when it was first done on the same day last week', () => {
+    expect(plannedTime([at(19, 19), at(19, 17, 34), at(18, 8), at(25, 8), at(26, 8)], now)).toEqual(at(26, 17, 34));
   });
-  it('counts a day once, by its first, and leaves out today and older ones', () => {
-    expect(usualTime([at(24, 8), at(24, 12), at(25, 8)], now)).toBeUndefined();
-    expect(usualTime([at(24, 8), at(25, 8), at(26, 8), new Date(2026, 10, 1, 8)], now)).toBeUndefined();
+  it('is missing when nothing was logged that day', () => {
+    expect(plannedTime([at(12, 17), at(18, 17), at(20, 17), at(25, 17)], now)).toBeUndefined();
   });
 });
 
 describe('expectedMeals', () => {
-  const meals = [at(23, 12, 40), at(24, 12, 40), at(25, 12, 40), at(23, 19), at(24, 19), at(25, 19)].map((date, index) => logged(`${index}`, date));
+  const meals = [at(19, 12, 40), at(19, 19), at(25, 8)].map((date, index) => logged(`${index}`, date));
   const named = (time: Date, all = meals) => expectedMeals(all, time).map(({ meal }) => meal);
-  it('are the usual ones until two hours after their time', () => {
+  it("are last week's until two hours after their time", () => {
     expect(named(at(26, 9))).toEqual(['lunch', 'dinner']);
     expect(named(at(26, 14, 40))).toEqual(['lunch', 'dinner']);
     expect(named(at(26, 14, 41))).toEqual(['dinner']);
   });
-  it('leave out one that is logged, and one not on half the days', () => {
+  it('leave out one that is logged', () => {
     expect(named(at(26, 13), [...meals, logged('today', at(26, 12))])).toEqual(['dinner']);
-    const breakfastOnly = [15, 16, 17, 18].map((day) => logged(`b${day}`, at(day, 8)));
-    expect(named(at(26, 6), [...meals, ...breakfastOnly])).toEqual(['breakfast']);
   });
 });
 
 describe('momentsOf', () => {
-  it('puts what was done first, then what is to come by its usual time, then steps', () => {
-    const day = moments();
+  it('puts what was done first, then what is to come by its planned time, then steps', () => {
+    const day = moments({ logs: { sessions: [lastWeeks] } });
     expect(ids(day)).toEqual(['weighIn done', 'meals done', 'meals done', 'meals done', 'workout', 'dinner', 'steps done']);
     expect(day.map((one) => one.at?.getHours())).toEqual([7, 7, 12, 16, 18, 20, undefined]);
     expect(momentsBehind(day)).toBe(4);
   });
   it('keeps the place of a late workout, without its time', () => {
-    const late = moments({ now: at(26, 19) });
+    const late = moments({ now: at(26, 19), logs: { sessions: [lastWeeks] } });
     expect(ids(late).slice(4)).toEqual(['workout', 'dinner', 'steps done']);
     expect(late[4]?.at).toBeUndefined();
+  });
+  it('puts a workout with no time after the morning, and before what is left later on', () => {
+    const early = moments({ now: at(26, 6), logs: { sessions: [], meals: logs.meals.filter(({ date }) => date < at(26, 0)), measurements: [] } });
+    expect(ids(early).slice(0, 3)).toEqual(['breakfast', 'workout', 'lunch']);
+    const day = moments({ logs: { sessions: [] } });
+    expect(ids(day).slice(4)).toEqual(['workout', 'dinner', 'steps done']);
+    expect(day[4]?.at).toBeUndefined();
   });
   it('puts the first meals together when there are too many', () => {
     const many = [8, 9, 10, 11, 12, 13].map((hour) => logged(`${hour}`, at(26, hour)));
@@ -76,7 +81,7 @@ describe('momentsOf', () => {
     expect(ids(moments({ workout: rest }))[0]).toBe('rest done');
     expect(ids(moments({ workout: none }))).toContain('program');
   });
-  it('asks for no food on a break, and for any meal when none is usual', () => {
+  it('asks for no food on a break, and for any meal when none is expected', () => {
     expect(ids(moments({ isOnBreak: true }))).toEqual(expect.arrayContaining(['break']));
     expect(ids(moments({ isOnBreak: true }))).not.toContain('dinner');
     expect(ids(moments({ now: at(26, 23) }))).toContain('nextMeal');

@@ -21,7 +21,7 @@ it('names every kind', () => {
 });
 
 it('says the whole time to VoiceOver, and that a guess is one', () => {
-  expect(ribbonMoment(workout, symbols)).toMatchObject({ symbol: 'workout', spoken: expect.stringMatching(/^Workout, usually around 5:30\sPM$/), value: 'Not done' });
+  expect(ribbonMoment(workout, symbols)).toMatchObject({ symbol: 'workout', spoken: expect.stringMatching(/^Workout, around 5:30\sPM, as last week$/), value: 'Not done' });
   expect(ribbonMoment({ id: 'm', kind: 'meals', meals: [meal], isDone: true, at: meal.date }, symbols)).toMatchObject({ label: '7:15', spoken: expect.stringMatching(/^Breakfast, 7:15\sAM$/), value: 'Done' });
 });
 

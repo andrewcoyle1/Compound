@@ -70,7 +70,7 @@
   "todayMomentMeals": "{count, plural, =1{1 comida} other{{count} comidas}}",
   "todayMomentBreak": "Pausa",
   "todayMomentHealth": "Salud",
-  "todayUsually": "normalmente sobre las {time}",
+  "todayPlannedAt": "sobre las {time}, como la semana pasada",
   "todayBreakfast": "Desayuno",
   "todayLunch": "Almuerzo",
   "todayDinner": "Cena",

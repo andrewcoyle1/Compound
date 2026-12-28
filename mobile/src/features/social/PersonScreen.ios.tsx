@@ -108,7 +108,7 @@ function Header({ person, isBlocked, isPrivate, finished, social, now }: HeaderP
           <Text modifiers={[Type.pageTitle]}>{fullName(person) ?? person.displayName ?? t('socialUnknown')}</Text>
           {person.followingIds?.includes(profile.userId) ? <Text modifiers={detail}>{t('socialFollowsYou')}</Text> : null}
           {streak ? (
-            <IconLine title={t('highlightStreak', { weeks: streak })} systemImage={Symbol.streak} modifiers={[Type.labelStrong, foregroundStyle(Colors.metric.workouts)]} />
+            <IconLine title={t('highlightStreak', { weeks: streak })} systemImage={Symbol.streak} iconInk={Colors.metric.workouts} modifiers={[Type.labelStrong, foregroundStyle(Ink.primary)]} />
           ) : null}
         </VStack>
         {isBlocked ? null : <FollowButton state={social.stateOf(userId)} onPress={() => void social.pressFollow(person)} />}

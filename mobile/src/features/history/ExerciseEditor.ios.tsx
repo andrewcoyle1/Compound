@@ -80,8 +80,8 @@ function Header({ exercise, letter, pinnedNote, onNotes }: HeaderProps) {
         <Text modifiers={[Type.sectionTitle, foregroundStyle(Ink.primary)]}>{name}</Text>
         <HStack
           spacing={Spacing.xs}
-          modifiers={[Type.label, foregroundStyle(isDone ? Colors.success : Ink.secondary), accessibilityElement('combine'), ...(isDone ? [accessibilityValue(t('sessionAllSetsDone'))] : [])]}>
-          {isDone ? <Image systemName={Symbol.success} modifiers={[Type.rowTitle]} /> : null}
+          modifiers={[Type.label, foregroundStyle(isDone ? Ink.primary : Ink.secondary), accessibilityElement('combine'), ...(isDone ? [accessibilityValue(t('sessionAllSetsDone'))] : [])]}>
+          {isDone ? <Image systemName={Symbol.success} modifiers={[Type.rowTitle, foregroundStyle(Colors.success)]} /> : null}
           <Text>{t('sessionSetProgress', { done: Math.min(done + 1, total), total })}</Text>
         </HStack>
         {letter ? <IconLine title={t('supersetLabel', { letter })} systemImage={Symbol.superset} modifiers={detail} /> : null}

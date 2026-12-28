@@ -1,16 +1,18 @@
-import { Button, Divider, HStack, Image, Label, Menu, ProgressView, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { Button, Divider, HStack, Image, Label, Menu, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityHidden, accessibilityHint, accessibilityLabel, accessibilityValue, background, buttonStyle, contentShape, controlSize, foregroundStyle, frame, lineLimit,
-  minimumScaleFactor, monospacedDigit, offset, padding, shapes, tint,
+  Animation, accessibilityElement, accessibilityHidden, accessibilityHint, accessibilityLabel, accessibilityValue, animation, background, buttonStyle, contentShape, contentTransition, controlSize, foregroundStyle, frame, lineLimit,
+  minimumScaleFactor, monospacedDigit, offset, padding, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import { Fragment, type ReactNode } from 'react';
 import type { ColorValue } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { ChartThumbnail } from '@/design/charts';
 import { BundledImage, Stat, type SymbolName, bordered } from '@/design/components';
 import type { LargePicture } from '@/design/exercisePictures';
 import { Symbol } from '@/design/symbols';
-import { Colors, Ink, Radius, Spacing, StageSize, Tinted, Type } from '@/design/tokens';
+import { Colors, Ink, Radius, Spacing, StageSize, Tinted, Travel, Type } from '@/design/tokens';
+import { Entrance, FillBar } from '@/design/views';
 import type { Reading } from '@/design/charts';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 import type { MethodId } from '@/science/methods';
@@ -83,7 +85,9 @@ export function Titled({ title, lines = [], art, isShort = false, onOpen, hint }
   const content = art ? (
     <ZStack alignment="topLeading" modifiers={[frame({ maxWidth: Infinity, minHeight: height, alignment: 'topLeading' })]}>
       <HStack modifiers={[frame({ maxWidth: Infinity, alignment: 'trailing' }), offset({ x: art.canBleed ? StageSize.bleed : Spacing.m }), accessibilityHidden(true)]}>
-        <BundledImage source={art.source} modifiers={[frame({ width: StageSize.art, height, alignment: 'bottomTrailing' })]} />
+        <Entrance from={Travel.art}>
+          <BundledImage source={art.source} modifiers={[frame({ width: StageSize.art, height, alignment: 'bottomTrailing' })]} />
+        </Entrance>
       </HStack>
       {words}
     </ZStack>
@@ -98,12 +102,13 @@ export function Titled({ title, lines = [], art, isShort = false, onOpen, hint }
   );
 }
 
-/** A figure as large as the screen allows, and what it is of. */
+/** A figure as large as the screen allows, and what it is of. Its digits roll when it changes. */
 export function Figure({ value, label, method, detail }: { value: string; label: string; method?: MethodId; detail?: string }) {
+  const rolls = useReducedMotion() ? [] : [contentTransition('numericText'), animation(Animation.smooth(), Number(value.replace(/\D/g, '')))];
   return (
     <VStack alignment="leading" spacing={Spacing.xxs}>
       <VStack alignment="leading" spacing={-Spacing.s} modifiers={[accessibilityElement('ignore'), accessibilityLabel(label), accessibilityValue(value)]}>
-        <Text modifiers={[Type.hero, foregroundStyle(Ink.primary), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.5)]}>{value}</Text>
+        <Text modifiers={[Type.hero, foregroundStyle(Ink.primary), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.5), ...rolls]}>{value}</Text>
       </VStack>
       <HStack spacing={Spacing.s}>
         <Text modifiers={[Type.title, foregroundStyle(Ink.primary), accessibilityHidden(true)]}>{label}</Text>
@@ -139,7 +144,7 @@ export const Meter = ({ name, value, fraction, color }: { name: string; value: s
       <Spacer />
       <Text modifiers={[Type.metricSmall, foregroundStyle(Ink.secondary), monospacedDigit()]}>{value}</Text>
     </HStack>
-    <ProgressView value={fraction} modifiers={[tint(color)]} />
+    <FillBar value={fraction} color={color} />
   </VStack>
 );
 

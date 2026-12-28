@@ -76,6 +76,10 @@ as done or on. No emoji.
 ## Motion and touch
 
 - Things move with iOS's own spring, and stay put with Reduce Motion.
+- On Today's stage, motion says where a thing came from or that it changed, and never loops: the ring slides
+  to the circle that was tapped, the stage fades in from that circle's side (`Entrance`), its art from the edge
+  it runs off, and bars fill (`FillBar`). Numbers roll only when they change. It settles within about a second,
+  and nothing waits for it. With Reduce Motion the stage only fades.
 - Choosing something ticks, like the system's pickers. Saving, logging or deleting gives the success
   tap, and a refusal the error one. A small step gives a light tap. Nothing else vibrates.
 
@@ -146,6 +150,8 @@ The parts that hold a screen together. They have no look of their own.
 | `TopBar` | Pins one view under the navigation bar, and the content scrolls beneath | Filters, the calendar strip |
 | `ReadableWidth` | Keeps content in the middle of an iPad, at `ContentWidth.readable`, or `ContentWidth.dashboard` with `isDashboard` | Every tab and pushed page |
 | `StageScreen` | One big thing on a surface that fills the top of the screen, over a list's sections as cards, in two columns on an iPad | Today |
+| `Entrance` | Its children fading in as they settle into place, once, when they are first put up | Today |
+| `FillBar` | The system's bar, filling from empty when it is put up | Today |
 | `Ribbon` | A day's moments as circles on a line, one of them picked | Today |
 | `CardGrid` | Cards two across, more as the screen widens, one at the largest text sizes | Metric cards |
 | `PhotoGrid` | Photos in as many columns as fit, none under `PhotoSize.narrowest` | Progress photos |

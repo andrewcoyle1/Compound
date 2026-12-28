@@ -30,7 +30,7 @@ const scenarios = [
   'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'sendToFriends', 'sharedItem', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
   'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal', 'quickAdd', 'logFood',
   'subscribe', 'paywall', 'paywallAppStore', 'coachPremium', 'coachConsent', 'coach', 'coachChat', 'coachChats', 'coachSettings',
-  'notificationSettings', 'siri', 'liveActivity', 'notificationsOff', 'activityBanner', 'integrations', 'stravaConnect',
+  'notificationSettings', 'siri', 'liveActivity', 'notificationsOff', 'activityBanner', 'integrations', 'stravaConnect', 'todayMotion',
 ] as const;
 export type Scenario = (typeof scenarios)[number];
 
@@ -270,6 +270,7 @@ const todayScenarios: Partial<Record<Scenario, { hour: number; picks?: 'weighIn'
   todayBreak: { hour: 16.7, picks: 'break' },
   checkIn: { hour: 9 },
   methodInfo: { hour: 16.7, picks: 'steps' },
+  todayMotion: { hour: 16.7 },
 };
 export const scenarioMoment = () => (isScreenshot() ? todayScenarios[launchScenario()]?.picks : undefined);
 

@@ -1,14 +1,14 @@
 import { Button, HStack, Menu, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import { background, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, navigationTitle, padding, shapes, toolbarTitleDisplayMode } from '@expo/ui/swift-ui/modifiers';
 import { router, useIsFocused } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 
 import { LoadFailure } from '@/data/LoadFailure';
 import { addDays } from '@/day';
 import { Chevron, ListRowButton, LoadingView, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors, ControlSize, Ink, Spacing, StageSize, Type } from '@/design/tokens';
-import { Ribbon, StageScreen } from '@/design/views';
+import { Colors, ControlSize, Ink, Spacing, StageSize, Travel, Type } from '@/design/tokens';
+import { Entrance, Ribbon, StageScreen } from '@/design/views';
 import { AskCoachItem } from '@/features/coach/AskCoach';
 import { useReminderOffer } from '@/features/notifications/useReminderOffer';
 import { useLogMeal } from '@/features/nutrition/useLogMeal';
@@ -19,6 +19,7 @@ import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { locale, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
 import { scenarioMoment } from '@/sample/scenario';
+import { useMomentTour } from '@/sample/useMomentTour';
 
 import type { Logs, trainedToday } from './day';
 import { MomentStage } from './MomentStage';
@@ -71,7 +72,7 @@ function TodayContent({ today }: { today: ReturnType<typeof useToday> }) {
   const { push } = useNavigation();
   const { isUnderWay } = useStartWorkout();
   /** What was tapped, for as long as it is that day. */
-  const [picked, setPicked] = useState<{ day: string; id: string }>();
+  const [picked, setPicked] = useState<{ day: string; id: string; /** Whether it is later in the day than the one before it. */ isLater: boolean }>();
   const { shown } = today;
   useReminderOffer('streak', { isHere: useIsFocused(), weeks: shown?.streak.weeks });
 
@@ -85,13 +86,13 @@ function TodayContent({ today }: { today: ReturnType<typeof useToday> }) {
     opensOn(moments, { ...shown, isUnderWay: isTraining }, shown.now);
   if (!moment) return <LoadingView />;
 
+  const pick = (id: string, isLater: boolean) => setPicked({ day: today.today, id, isLater });
+  // It comes from the side its circle is on.
+  const from = !picked ? 0 : picked.isLater ? Travel.stage : -Travel.stage;
   const stage = (
-    <VStack spacing={0} modifiers={[padding({ top: Spacing.m }), frame({ maxWidth: StageSize.maxWidth })]}>
-      <HStack modifiers={[padding({ horizontal: Spacing.m })]}>
-        <Ribbon moments={moments.map((one) => ribbonMoment(one, symbols))} selected={moment.id} behind={momentsBehind(moments)} onPick={(id) => setPicked({ day: today.today, id })} />
-      </HStack>
-      <MomentStage key={moment.id} moment={moment} today={{ ...shown, setStepGoal: today.setStepGoal, dismissStarter: today.dismissStarter }} />
-    </VStack>
+    <Day moments={moments} moment={moment} from={from} onPick={pick}>
+      <MomentStage moment={moment} today={{ ...shown, setStepGoal: today.setStepGoal, dismissStarter: today.dismissStarter }} />
+    </Day>
   );
   return (
     <StageScreen stage={stage}>
@@ -116,6 +117,28 @@ function TodayContent({ today }: { today: ReturnType<typeof useToday> }) {
       ) : null}
       {shown.isNew ? null : <WeekCard streak={shown.streak} today={today.today} />}
     </StageScreen>
+  );
+}
+
+type DayProps = { moments: readonly Moment[]; moment: Moment; /** How far from its place the stage comes in. */ from: number; onPick: (id: string, isLater: boolean) => void; children: ReactNode };
+
+/** The day's circles, over the picked one's stage. */
+function Day({ moments, moment, from, onPick, children }: DayProps) {
+  const place = (one: string) => moments.findIndex(({ id }) => id === one);
+  const pick = (id: string) => onPick(id, place(id) > place(moment.id));
+  useMomentTour((kind) => {
+    const next = moments.find((one) => one.kind === kind);
+    if (next) pick(next.id);
+  });
+  return (
+    <VStack spacing={0} modifiers={[padding({ top: Spacing.m }), frame({ maxWidth: StageSize.maxWidth })]}>
+      <HStack modifiers={[padding({ horizontal: Spacing.m })]}>
+        <Ribbon moments={moments.map((one) => ribbonMoment(one, symbols))} selected={moment.id} behind={momentsBehind(moments)} onPick={pick} />
+      </HStack>
+      <Entrance key={moment.id} from={from}>
+        {children}
+      </Entrance>
+    </VStack>
   );
 }
 

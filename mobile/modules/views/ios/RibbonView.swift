@@ -25,6 +25,8 @@ final class RibbonProps: UIBaseViewProps {
 /// A day's moments as circles on a line: filled for what is done, with a dot at now. One is picked at a time.
 struct RibbonView: ExpoSwiftUI.View {
   @ObservedObject var props: RibbonProps
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Namespace private var circles
 
   private static let circle: CGFloat = 40
   /// The ring around the picked one, and the gap inside it.
@@ -46,6 +48,19 @@ struct RibbonView: ExpoSwiftUI.View {
           }
       }
     }
+    // One ring that slides to whichever is picked.
+    .overlay {
+      Circle()
+        .strokeBorder(Color.primary, lineWidth: Self.ring)
+        .padding(-Self.gap - Self.ring)
+        .matchedGeometryEffect(id: props.selected, in: circles, isSource: false)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+    .animation(reduceMotion ? nil : .snappy(duration: 0.35), value: props.selected)
+    // A moment that is logged takes its place in the day, and the rest make room.
+    .animation(reduceMotion ? nil : .smooth, value: props.moments.map(\.id))
+    .animation(reduceMotion ? nil : .smooth, value: props.behind)
     .padding(.top, Self.ring + Self.gap)
     // The circles can't grow, so their names stop where they would run into one another. Holding one shows it large.
     .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -58,7 +73,8 @@ struct RibbonView: ExpoSwiftUI.View {
       props.onMomentPressed(["id": moment.id])
     } label: {
       VStack(spacing: 10) {
-        mark(moment, isSelected: isSelected)
+        mark(moment)
+          .matchedGeometryEffect(id: moment.id, in: circles)
         Text(moment.label)
           .font(.system(.caption, design: .rounded, weight: .semibold))
           .monospacedDigit()
@@ -79,30 +95,27 @@ struct RibbonView: ExpoSwiftUI.View {
     }
   }
 
-  private func mark(_ moment: RibbonMomentRecord, isSelected: Bool) -> some View {
+  private func mark(_ moment: RibbonMomentRecord) -> some View {
     ZStack {
       // Clears the line around the circle.
       Circle().fill(surface).padding(-Self.gap - 1)
-      if moment.isDone {
-        Circle().fill(Color.primary)
-      } else {
-        Circle().strokeBorder(Color(uiColor: .tertiaryLabel), lineWidth: 2)
-        if moment.fraction > 0 {
-          Circle()
-            .inset(by: 1)
-            .trim(from: 0, to: moment.fraction)
-            .stroke(Color.primary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-            .rotationEffect(.degrees(-90))
-        }
+      Circle().strokeBorder(Color(uiColor: .tertiaryLabel), lineWidth: 2)
+      if moment.fraction > 0 {
+        Circle()
+          .inset(by: 1)
+          .trim(from: 0, to: moment.fraction)
+          .stroke(Color.primary, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+          .rotationEffect(.degrees(-90))
       }
+      // Fills from the middle once it is done.
+      Circle().fill(Color.primary).scaleEffect(moment.isDone ? 1 : 0)
       Image(systemName: moment.symbol)
         .font(.system(size: 16, weight: .semibold))
         .foregroundStyle(moment.isDone ? Color(uiColor: .systemBackground) : Color.primary)
-      if isSelected {
-        Circle().strokeBorder(Color.primary, lineWidth: Self.ring).padding(-Self.gap - Self.ring)
-      }
     }
     .frame(width: Self.circle, height: Self.circle)
+    .animation(reduceMotion ? nil : .smooth, value: moment.isDone)
+    .animation(reduceMotion ? nil : .smooth, value: moment.fraction)
   }
 
   /// The line through a moment: solid up to now, dotted after it, and none past either end.

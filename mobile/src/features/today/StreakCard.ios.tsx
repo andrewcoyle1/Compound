@@ -27,9 +27,9 @@ export function StreakCard({ streak, today }: { streak: Streak; today: string })
           </VStack>
           <Spacer />
           {streak.state === 'met' ? (
-            <Chip text={t('streakGoalMet')} systemImage={Symbol.success} iconInk={Colors.metric.workouts} ink={Ink.primary} fill={Tinted.workouts} />
+            <Chip text={t('streakGoalMet')} systemImage={Symbol.success} ink={Colors.metric.workouts} fill={Tinted.workouts} />
           ) : streak.state === 'atRisk' ? (
-            <Chip text={t('streakAtRisk')} systemImage={Symbol.warning} iconInk={Colors.warning} ink={Ink.primary} fill={Tinted.workouts} />
+            <Chip text={t('streakAtRisk')} systemImage={Symbol.warning} ink={Colors.warning} fill={Tinted.workouts} />
           ) : null}
         </HStack>
         <HStack spacing={0}>

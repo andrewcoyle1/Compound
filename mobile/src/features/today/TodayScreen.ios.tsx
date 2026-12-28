@@ -178,7 +178,7 @@ function DayChecklist({ items, stepGoal, onPress, onStepGoalChosen }: DayCheckli
           <Text>{t('todayYourDay')}</Text>
           <Spacer />
           {done === items.length ? (
-            <Chip text={t('todayDayComplete')} systemImage={Symbol.success} iconInk={Colors.success} ink={Ink.primary} />
+            <Chip text={t('todayDayComplete')} systemImage={Symbol.success} ink={Colors.success} />
           ) : (
             <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('todayDoneOf', { done, total: items.length })}</Text>
           )}

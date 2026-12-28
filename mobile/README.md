@@ -13,8 +13,9 @@ production Firebase project. Only the release from `main` builds it (`.github/wo
 
 ## Get it through TestFlight
 
-Each merge into `development` that changes `mobile/` or `maths/` is uploaded to TestFlight
-(`.github/workflows/mobile-testflight.yml`), for internal testers only. Set it up once:
+`.github/workflows/mobile-testflight.yml` uploads `development` to TestFlight, for internal testers only. Start it on
+GitHub: Actions, React Native TestFlight, Run workflow, `development`. Merges no longer start it: that is paused until
+TestFlight installs the app again. Set it up once:
 
 1. In App Store Connect, add an app (iOS) with the bundle id `com.andrewcoyle.compound.dev`. Its name must be free
    on the App Store, though it is never published.
@@ -36,7 +37,7 @@ Each merge into `development` that changes `mobile/` or `maths/` is uploaded to 
    | `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID` | From App Store Connect, Users and Access, Integrations |
    | `REVENUECAT_APPLE_API_KEY`, `STRAVA_CLIENT_ID`, `MIXPANEL_TOKEN` | Optional. See [What it connects to](#what-it-connects-to) |
 
-Until then a merge uploads nothing. The run's first job says what is missing or was pasted wrong. GitHub sometimes
+Until then a run uploads nothing. The run's first job says what is missing or was pasted wrong. GitHub sometimes
 has no Mac free and cancels the build: re-run it from the Actions tab.
 
 ## Build it from your Mac
@@ -100,8 +101,13 @@ After changing a dependency, run `scripts/mobile-licences.mjs` (its header has t
 After changing a string in `app/lib/l10n/arb/`, run `node scripts/mobile-strings.mjs` from the
 repository root.
 
-Each pull request also builds the app on GitHub and attaches screenshots of every state in
-`src/sample/scenario.ts` as the `screenshots-dark-1`, `-dark-2`, `-light-1` and `-light-2` artifacts.
+Each pull request also runs the app in a simulator on GitHub (`.github/workflows/mobile.yml`) and attaches a
+`screenshots` artifact, in light and dark, of up to twelve screens whose code it changed. The run's summary names them
+and those left out. Add the label `all-screens` to photograph every state in `src/sample/scenario.ts`, on iPhone and
+iPad. A new scenario also goes in the list in `scripts/screens.ts`.
+
+The native half of the app is built only when a file outside `src/` that could change it did, or Xcode did
+(`scripts/native-key.ts`). Otherwise the last one built is used, with the new JavaScript.
 
 ## Layout
 

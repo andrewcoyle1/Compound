@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 import { useMemo, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { track } from '@/data/analytics';
@@ -13,6 +12,7 @@ import { type Tracker, insightKey } from '@/features/workout/model';
 import { useSurroundings, useTracking } from '@/features/workout/useWorkout';
 import { t } from '@/l10n';
 import type { WorkoutExercise, WorkoutSession } from '@/models/training';
+import { tellFailure } from '@/tellFailure';
 
 import { editedFields, hasChanges, momentOf, opened, whileEditing } from './edit';
 
@@ -62,7 +62,7 @@ export function useSessionEdit(session: WorkoutSession) {
       return true;
     } catch (error) {
       reportError('Could not save changes to a workout', error);
-      Alert.alert(t('sessionSaveChangesFailed'));
+      tellFailure(t('sessionSaveChangesFailed'));
       return false;
     } finally {
       isSaving.current = false;

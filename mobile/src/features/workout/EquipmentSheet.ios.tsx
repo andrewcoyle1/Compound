@@ -2,7 +2,6 @@ import { Button, ContentUnavailableView, Group, HStack, Image, List, Section, To
 import {
   accessibilityLabel, buttonStyle, contentShape, foregroundStyle, frame, navigationBarTitleDisplayMode, navigationTitle, presentationDetents, presentationDragIndicator, shapes,
 } from '@expo/ui/swift-ui/modifiers';
-import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
 
 import { useLive, valueOf } from '@/data/LiveProvider';
@@ -49,10 +48,7 @@ function Variations({ work: { surroundings, dispatch }, exercise, onGymEdited, o
   }, [gym, onGymEdited]);
 
   const choose = (variationId: string) => {
-    if (variationId !== chosenId) {
-      dispatch({ type: 'chooseVariation', exerciseId: exercise.id, variationId });
-      void Haptics.selectionAsync();
-    }
+    if (variationId !== chosenId) dispatch({ type: 'chooseVariation', exerciseId: exercise.id, variationId });
     onClose();
   };
   return (

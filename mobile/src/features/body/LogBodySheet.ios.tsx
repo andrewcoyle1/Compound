@@ -4,7 +4,6 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { valueOf, useLive, useUserData } from '@/data/LiveProvider';
 import { track } from '@/data/analytics';
@@ -18,6 +17,7 @@ import { useSaveWeight } from '@/features/health/useHealth';
 import { type Site, siteName } from '@/features/progress/body';
 import { t } from '@/l10n';
 import type { BodyMeasurement } from '@/models/user';
+import { tellFailure } from '@/tellFailure';
 
 import { type Span, type Unit, type Write, latestOf, measurementWrite, metricOf, onDay, openingFigure, siteSpan, units, weighInWrites, weightSpan, wheelsAt, wholes } from './logBody';
 
@@ -113,7 +113,7 @@ function LogForm<U extends keyof typeof units>({ title, label, span, options, op
       onClose();
     } catch (error) {
       reportError('Could not save a body measurement', error);
-      Alert.alert(failure);
+      tellFailure(failure);
     } finally {
       isSaving.current = false;
     }

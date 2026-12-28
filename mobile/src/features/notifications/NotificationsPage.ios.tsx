@@ -1,7 +1,6 @@
 import { Button, Section, Text } from '@expo/ui/swift-ui';
-import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, AppState, Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { track } from '@/data/analytics';
@@ -16,6 +15,7 @@ import { SettingsPage } from '@/features/settings/SettingsPage';
 import { hourName } from '@/format';
 import { type MessageKey, t } from '@/l10n';
 import { privateUserSettings } from '@/models/user';
+import { tellFailure } from '@/tellFailure';
 
 import { type PushSwitch, defaultReminderHour, isOn } from './reminders';
 
@@ -48,8 +48,7 @@ export function NotificationsPage() {
   const save = (stored: Record<string, unknown>) => {
     store.merge(paths.privateSettings(uid), stored).catch((error: unknown) => {
       reportError('Could not save a notification setting', error);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(t('notificationSettingsSaveFailed'));
+      tellFailure(t('notificationSettingsSaveFailed'));
     });
   };
   const toggle = ([key, title, symbol]: Row) => (
@@ -99,7 +98,7 @@ function usePermission() {
   const read = useCallback(() => {
     notifier.permission().then(setPermission, (error: unknown) => {
       reportError('Could not check the notification permission', error);
-      Alert.alert(t('notificationSettingsCheckFailed'));
+      tellFailure(t('notificationSettingsCheckFailed'));
     });
   }, [notifier]);
   useEffect(() => {
@@ -108,9 +107,12 @@ function usePermission() {
     return () => watching.remove();
   }, [read]);
   const ask = () =>
-    notifier.ask().then(setPermission, (error: unknown) => {
+    notifier.ask().then((answer) => {
+      track('NotificationSettingsView_RequestPermission_Success', { granted: answer === 'allowed' });
+      setPermission(answer);
+    }, (error: unknown) => {
       reportError('Could not ask to notify', error);
-      Alert.alert(t('notificationSettingsEnableFailed'));
+      tellFailure(t('notificationSettingsEnableFailed'));
     });
   return { permission, ask };
 }

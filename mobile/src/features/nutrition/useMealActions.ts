@@ -13,6 +13,7 @@ import { askForReviewAfter } from '@/features/review/askForReview';
 import { daysInARow } from '@/features/review/review';
 import { t } from '@/l10n';
 import type { MealItem, MealLog } from '@/models/nutrition';
+import { tellFailure } from '@/tellFailure';
 
 import { copied, copiedDay, itemChanged, itemDeleted, mealDeleted, mealSaved } from './logMeal';
 
@@ -36,7 +37,7 @@ export function useMealActions() {
       return true;
     } catch (error) {
       reportError('Could not save a meal', error);
-      Alert.alert(failure, t('mealDetailTryAgain'));
+      tellFailure(failure, t('mealDetailTryAgain'));
       return false;
     }
   };

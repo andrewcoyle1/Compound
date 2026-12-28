@@ -207,5 +207,20 @@ export const FoodScannerView = ({ onRead, onStatusChange, ...props }: FoodScanne
   <NativeFoodScanner {...props} onRead={({ nativeEvent }) => onRead(nativeEvent.text)} onStatus={({ nativeEvent }) => onStatusChange(nativeEvent.status, nativeEvent.hasTorch)} />
 );
 
+type StorePlansProps = { ids: string[]; title: string; subtitle: string; onStart: (id: string) => void; onEnd: (ending: { id: string; ending: 'bought' | 'pending' | 'cancelled' | 'failed'; reason?: string }) => void };
+
+const NativeStorePlans: ComponentType<{
+  ids: string[];
+  title: string;
+  subtitle: string;
+  onStart: (event: { nativeEvent: { id: string } }) => void;
+  onEnd: (event: { nativeEvent: Parameters<StorePlansProps['onEnd']>[0] }) => void;
+}> = requireNativeView('CompoundViews', 'StorePlansView');
+
+/** The App Store's own subscription screen, which sells the plans itself. */
+export const StorePlans = ({ onStart, onEnd, ...props }: StorePlansProps) => (
+  <NativeStorePlans {...props} onStart={({ nativeEvent }) => onStart(nativeEvent.id)} onEnd={({ nativeEvent }) => onEnd(nativeEvent)} />
+);
+
 /** The text in a photo on the device, from the top down. */
 export const readText = (photo: string): Promise<string> => requireNativeModule<{ readText: (photo: string) => Promise<string> }>('CompoundViews').readText(photo);

@@ -4,6 +4,7 @@ import {
   foregroundStyle, frame, id, lineLimit, listRowBackground, listRowInsets, listRowSeparator, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding, shapes,
   strokeBorder, tint,
 } from '@expo/ui/swift-ui/modifiers';
+import * as Haptics from 'expo-haptics';
 import type { ReactElement } from 'react';
 import { AccessibilityInfo, Alert } from 'react-native';
 
@@ -145,6 +146,7 @@ export function SetRow({ work, exercise, set, last, label, isNext, isMixed }: Se
     const also = subSetsDeleted(set, exercise);
     if (also && !(await confirmed(t('trackerDeleteSetTitle', { name }), also, deleteTitle(set)))) return;
     dispatch({ type: 'deleteSet', setId: set.id });
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   };
 
   return (

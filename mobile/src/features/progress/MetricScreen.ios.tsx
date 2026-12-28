@@ -3,7 +3,6 @@ import {
   accessibilityElement, foregroundStyle, labelStyle, monospacedDigit, navigationBarTitleDisplayMode, navigationTitle, onAppear, padding, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { type ReactNode, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { type BodyRatioKind, EXPENDITURE, type Gender, type Muscle, bodyRatioBand, expenditureConfidence, isConcern, likelyRange } from '@maths';
 
@@ -28,6 +27,7 @@ import { useNavigation } from '@/navigation';
 import type { Sheet } from '@/routes';
 import { MethodInfoButton, MethodInfoHeader } from '@/science/MethodInfoButton';
 import type { MethodId } from '@/science/methods';
+import { tellFailure } from '@/tellFailure';
 
 import { seriesOf } from './MetricCard';
 import { objectiveName } from './goal';
@@ -329,7 +329,7 @@ function Entries({ entries, field, now }: { entries: readonly Entry[]; field: Re
       track('AnalyticsView_DeleteEntry_Success');
     } catch (error) {
       reportError('Could not delete a reading', error);
-      Alert.alert(t('metricDeleteFailed'));
+      tellFailure(t('metricDeleteFailed'));
     }
   };
   return (

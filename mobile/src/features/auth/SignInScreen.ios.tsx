@@ -3,12 +3,12 @@ import {
   accessibilityAddTraits, accessibilityLabel, background, buttonStyle, controlSize, disabled, foregroundStyle, frame, multilineTextAlignment, padding, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
-import { Alert } from 'react-native';
 
 import { reportError } from '@/data/store';
 import { AppMark } from '@/design/AppMark';
 import { Colors, ControlSize, Ink, SignIn, Spacing, Type } from '@/design/tokens';
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 
 import type { SignInMethod } from './auth';
 import { useSession } from './SessionProvider';
@@ -26,7 +26,7 @@ export function SignInScreen() {
       await auth.signIn(method);
     } catch (error) {
       reportError(`Could not sign in with ${method}`, error);
-      Alert.alert(t('signInFailure'));
+      tellFailure(t('signInFailure'));
     } finally {
       setSigningIn(false);
     }

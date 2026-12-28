@@ -1,7 +1,6 @@
 import { BottomSheet, Button, Divider, Group, Menu, ToolbarItem, VStack } from '@expo/ui/swift-ui';
 import { labelStyle, presentationDetents, tint } from '@expo/ui/swift-ui/modifiers';
 import { type ReactNode, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { useUserData } from '@/data/LiveProvider';
@@ -19,6 +18,7 @@ import { SendToFriends } from '@/features/sharing/SendToFriends';
 import { t } from '@/l10n';
 import type { Mesocycle } from '@/models/training';
 import { PathStack, usePath } from '@/navigation';
+import { tellFailure } from '@/tellFailure';
 
 import { type DayNames, addingDay, hasWorkoutDay, isChanged, movingDays, newMesocycle, removingDay, renamingDay, settingExercises } from './mesocycleDesign';
 import { DayBar, DeloadStep, IconStep, NameFirst, NameStep, OrderStep, SettingsStep, StyleStep } from './MesocycleSteps';
@@ -83,7 +83,7 @@ function MesocycleEditor({ mesocycle, dayId, onClose }: OpenedMesocycle & { onCl
 
   const finish = async (write: (mesocycle: Mesocycle) => Promise<boolean>) => {
     const wrong = badLink(days.flatMap(({ exercises }) => exercises));
-    if (wrong) return Alert.alert(wrong.exercise.name, t('editorLinkError'));
+    if (wrong) return tellFailure(wrong.exercise.name, t('editorLinkError'));
     if (await write(draft)) onClose();
   };
 

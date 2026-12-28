@@ -19,6 +19,7 @@ public class CompoundViewsModule: Module {
     ExpoUIView(TimerBarView.self)
     ExpoUIView(TargetGridView.self)
     ExpoUIView(FoodScannerView.self)
+    ExpoUIView(StorePlansView.self)
 
     AsyncFunction("readText") { (photo: URL) in
       try readText(in: photo)

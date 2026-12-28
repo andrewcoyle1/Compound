@@ -11,6 +11,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { addDays, startOfDay } from '@/day';
 import { ChartThumbnail } from '@/design/charts';
 import { LoadingView } from '@/design/components';
+import { picked } from '@/design/picked';
 import { Symbol } from '@/design/symbols';
 import { ChartSize, Colors, Ink, Radius, Spacing, Type } from '@/design/tokens';
 import { CardGrid } from '@/design/views';
@@ -72,7 +73,7 @@ function Balance({ progress }: { progress: Progress }) {
                   muscle={muscle}
                   sets={weekly[muscle].at(-1)!}
                   isSelected={muscle === selected}
-                  onPress={() => setSelected(muscle === selected ? undefined : muscle)}
+                  onPress={picked(() => setSelected(muscle === selected ? undefined : muscle))}
                 />
               ))}
             </CardGrid>

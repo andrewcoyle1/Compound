@@ -16,6 +16,7 @@ import { useSession } from '@/features/auth/SessionProvider';
 import { SignInButtons } from '@/features/auth/SignInButtons';
 import { t } from '@/l10n';
 import { useNavigation } from '@/navigation';
+import { tellFailure } from '@/tellFailure';
 
 import { accountSaved } from './account';
 import { openSubscriptions } from './openSubscriptions';
@@ -41,7 +42,7 @@ export function SaveAccountPage() {
       pop();
     } catch (error) {
       reportError(`Could not save the account with ${method}`, error);
-      Alert.alert(t('signInFailure'));
+      tellFailure(t('signInFailure'));
     } finally {
       setIsSigningIn(false);
     }
@@ -89,7 +90,7 @@ export function DeleteAccountPage() {
       Alert.alert(t('deleteAccountDeleted'), t('deleteAccountDeletedMessage'));
     } catch (error) {
       reportError('Could not delete the account', error);
-      Alert.alert(t('deleteAccountFailedTitle'), t('deleteAccountFailedMessage'));
+      tellFailure(t('deleteAccountFailedTitle'), t('deleteAccountFailedMessage'));
     } finally {
       setIsDeleting(false);
     }

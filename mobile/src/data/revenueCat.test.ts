@@ -6,7 +6,7 @@ import { revenueCatPurchases } from './revenueCat';
 jest.mock('react-native-purchases', () => ({
   __esModule: true,
   default: {
-    configure: jest.fn(), addCustomerInfoUpdateListener: jest.fn(), logIn: jest.fn(), logOut: jest.fn(), setEmail: jest.fn(), getProducts: jest.fn(), purchaseStoreProduct: jest.fn(), restorePurchases: jest.fn(),
+    configure: jest.fn(), addCustomerInfoUpdateListener: jest.fn(), logIn: jest.fn(), logOut: jest.fn(), setEmail: jest.fn(), getProducts: jest.fn(), purchaseStoreProduct: jest.fn(), restorePurchases: jest.fn(), syncPurchasesForResult: jest.fn(),
   },
   PURCHASES_ERROR_CODE: { UNKNOWN_ERROR: '0', PURCHASE_CANCELLED_ERROR: '1', PRODUCT_ALREADY_PURCHASED_ERROR: '6', PAYMENT_PENDING_ERROR: '20', LOG_OUT_ANONYMOUS_USER_ERROR: '22' },
 }));
@@ -64,4 +64,7 @@ it('says whether buying or restoring gave a subscription', async () => {
   store.restorePurchases.mockResolvedValue(customer(false));
   expect(await purchases.buy(plan)).toBe(true);
   expect(await purchases.restore()).toBe(false);
+  store.syncPurchasesForResult.mockResolvedValue({ customerInfo: customer(true) });
+  expect(await purchases.sync()).toBe(true);
+  expect(purchases.subscription()).toEqual({ isActive: true, isKnown: true });
 });

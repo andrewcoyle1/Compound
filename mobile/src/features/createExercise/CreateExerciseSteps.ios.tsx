@@ -3,7 +3,6 @@ import {
   accessibilityAddTraits, accessibilityElement, accessibilityLabel, accessibilityValue, background, buttonStyle, contentShape, foregroundStyle, frame, keyboardType, labelsHidden,
   lineLimit, listRowInsets, multilineTextAlignment, navigationBarTitleDisplayMode, navigationTitle, padding, searchable, shapes, strokeBorder, textInputAutocapitalization,
 } from '@expo/ui/swift-ui/modifiers';
-import * as Haptics from 'expo-haptics';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 
@@ -12,6 +11,7 @@ import { newId } from '@/data/newId';
 import { sources } from '@/data/sources';
 import { Chip, IconLine, ListRow, ListRowButton, RowValue, bareRow } from '@/design/components';
 import { RequiredHeader } from '@/design/fields';
+import { picked } from '@/design/picked';
 import { CheckRow, PickerRow, ToggleRow } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Radius, Spacing, Type } from '@/design/tokens';
@@ -86,10 +86,7 @@ export function MusclesStep({ form, onChange }: StepProps) {
                 key={muscle}
                 muscle={muscle}
                 target={form.muscleGroups[muscle]}
-                onPress={() => {
-                  void Haptics.selectionAsync();
-                  onChange((current) => tapped(current, muscle));
-                }}
+                onPress={picked(() => onChange((current) => tapped(current, muscle)))}
               />
             ))}
           </Grid.Row>

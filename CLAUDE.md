@@ -85,7 +85,8 @@ this app (see [Release](#release)); the Flutter app gets fixes only.
   files with no view code. `src/platforms.test.ts` checks it. Android's views are not written yet.
 - **Firebase:** screens reach it only through `DocumentStore` (`src/data/`) and `Auth`
   (`src/features/auth/`). Without the gitignored `mobile/firebase/GoogleService-Info.plist` the app
-  runs on samples. It refuses any project but `compound-development`.
+  runs on samples. `src/flavor.ts` takes the build's flavor from its bundle id: production runs only on
+  `dialed-c3cb5` with App Attest, anything else only on `compound-development`.
 - **Outside the app:** `targets/widgets/` is the Live Activity and Home Screen widget extension (added by
   `@bacons/apple-targets`), with `_shared/` compiled into the app too; `targets/app/` is Swift for the app
   itself, the Live Activity's host and Siri's App Intents. Both reach JavaScript through

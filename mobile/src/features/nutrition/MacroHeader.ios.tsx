@@ -1,7 +1,7 @@
-import { Circle, HStack, ProgressView, ScrollView, Text, VStack, useNativeState } from '@expo/ui/swift-ui';
+import { Button, Circle, HStack, ProgressView, ScrollView, Text, VStack, useNativeState } from '@expo/ui/swift-ui';
 import {
-  accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, clipped, containerRelativeFrame, foregroundStyle, frame, id, lineLimit,
-  minimumScaleFactor, monospacedDigit, padding, scrollIndicators, scrollPosition, scrollTargetBehavior, scrollTargetLayout, tint,
+  accessibilityElement, accessibilityHidden, accessibilityLabel, accessibilityValue, buttonStyle, clipped, containerRelativeFrame, contentShape, foregroundStyle, frame, id, lineLimit,
+  minimumScaleFactor, monospacedDigit, padding, scrollIndicators, scrollPosition, scrollTargetBehavior, scrollTargetLayout, shapes, tint,
 } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
@@ -16,10 +16,10 @@ import { macroName } from './text';
 type Page = 'consumed' | 'remaining';
 const pages: readonly Page[] = ['consumed', 'remaining'];
 
-type MacroHeaderProps = { eaten: Macros; target: Macros; settings: FoodLog };
+type MacroHeaderProps = { eaten: Macros; target: Macros; settings: FoodLog; /** Opens the day's nutrients. */ onPress: () => void };
 
 /** The day's calories and macros against their targets: what was eaten and, a swipe away, what is left. */
-export function MacroHeader({ eaten, target, settings }: MacroHeaderProps) {
+export function MacroHeader({ eaten, target, settings, onPress }: MacroHeaderProps) {
   const position = useNativeState<string | null>('consumed');
   const [page, setPage] = useState<string>('consumed');
   const shows: Record<Macro, boolean> = {
@@ -41,11 +41,13 @@ export function MacroHeader({ eaten, target, settings }: MacroHeaderProps) {
         ]}>
         <HStack spacing={0} modifiers={[scrollTargetLayout()]}>
           {pages.map((one) => (
-            <HStack key={one} spacing={Spacing.m} modifiers={[padding({ horizontal: Spacing.l }), containerRelativeFrame({ axes: 'horizontal' }), id(one)]}>
-              {shown.map((macro) => (
-                <MacroBar key={macro} macro={macro} eaten={macroOf(macro, eaten)} target={macroOf(macro, target)} page={one} showsOverages={settings.showOverages} />
-              ))}
-            </HStack>
+            <Button key={one} onPress={onPress} modifiers={[buttonStyle('plain'), containerRelativeFrame({ axes: 'horizontal' }), id(one)]}>
+              <HStack spacing={Spacing.m} modifiers={[padding({ horizontal: Spacing.l }), contentShape(shapes.rectangle())]}>
+                {shown.map((macro) => (
+                  <MacroBar key={macro} macro={macro} eaten={macroOf(macro, eaten)} target={macroOf(macro, target)} page={one} showsOverages={settings.showOverages} />
+                ))}
+              </HStack>
+            </Button>
           ))}
         </HStack>
       </ScrollView>

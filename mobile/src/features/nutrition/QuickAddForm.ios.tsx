@@ -40,9 +40,6 @@ export function QuickAddForm({ onAdd, onLog }: QuickAddFormProps) {
         </HStack>
       }>
       <List modifiers={[scrollDismissesKeyboard('interactively')]}>
-        <Section title={t('addMealQuickAddName')}>
-          <TextField placeholder={t('addMealQuickAddName')} onTextChange={(name) => onChange({ name })} />
-        </Section>
         <Section
           footer={
             <HStack alignment="firstTextBaseline" spacing={Spacing.xs}>
@@ -69,6 +66,9 @@ export function QuickAddForm({ onAdd, onLog }: QuickAddFormProps) {
               onUnitChange={(macroUnit) => onChange({ macroUnit })}
             />
           ))}
+        </Section>
+        <Section title={t('addMealQuickAddName')}>
+          <TextField placeholder={t('addMealQuickAddName')} onTextChange={(name) => onChange({ name })} />
         </Section>
       </List>
     </FootButton>

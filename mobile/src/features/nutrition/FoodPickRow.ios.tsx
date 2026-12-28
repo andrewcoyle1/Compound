@@ -7,11 +7,13 @@ import { Ink, Spacing, Type } from '@/design/tokens';
 import { formatNumber, t } from '@/l10n';
 
 import type { FoodLog } from './mealDay';
-import { type Pick, defaultPortion, pickName, pickedItem } from './portions';
+import { type Amount, type Pick, pickName, pickedItem } from './portions';
 import { itemDetail } from './text';
 
 type FoodPickRowProps = {
   pick: Pick;
+  /** The amount its figures are for, which is what + adds. */
+  at: Amount;
   settings: FoodLog;
   /** How many times it is on the plate, or whether it is in the recipe. */
   added: number | boolean;
@@ -19,11 +21,11 @@ type FoodPickRowProps = {
   onQuickAdd: () => void;
 };
 
-/** A food or recipe to put on the plate, with the figures for a portion of it. */
-export function FoodPickRow({ pick, settings, added, onPress, onQuickAdd }: FoodPickRowProps) {
+/** A food or recipe to put on the plate, with the figures for the amount + adds. */
+export function FoodPickRow({ pick, at, settings, added, onPress, onQuickAdd }: FoodPickRowProps) {
   const name = pickName(pick);
   const { imageUrl } = pick.of === 'food' ? pick.food : pick.recipe;
-  const detail = itemDetail(pickedItem(pick, defaultPortion(pick), ''), {
+  const detail = itemDetail(pickedItem(pick, at, ''), {
     calories: settings.showCaloriesInLogger,
     macros: settings.showMacrosInLogger,
     amount: settings.showPortionInLogger,

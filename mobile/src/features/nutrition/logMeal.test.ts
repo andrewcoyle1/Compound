@@ -8,7 +8,7 @@ import {
   timeInHour, timeOnDay, totalsInScope, withAmount,
 } from './logMeal';
 import { mealDrafts } from './mealDraft';
-import { type Pick, addedCount, defaultPortion, favorites, pickedItem, recentPicks, servingUnits, usualAmount } from './portions';
+import { type Pick, addedCount, defaultPortion, favorites, pickedItem, recentPicks, servingUnits, usualAmounts } from './portions';
 
 // Needs a device.
 jest.mock('expo-sqlite/kv-store', () => ({}));
@@ -87,12 +87,12 @@ describe('portions', () => {
     const grams = pickedItem(bread, { value: 55 }, 'b');
     const earlier = meal('2026-12-20T08:00:00', [grams]);
     const later = meal('2026-12-21T08:00:00', [slices]);
-    expect(usualAmount(bread, [later, earlier])).toMatchObject({ value: 3, unit: { name: 'slice' } });
-    expect(usualAmount(bread, [earlier])).toEqual({ value: 55 });
-    expect(usualAmount(bread, [])).toEqual(defaultPortion(bread));
+    expect(usualAmounts([later, earlier])(bread)).toMatchObject({ value: 3, unit: { name: 'slice' } });
+    expect(usualAmounts([earlier])(bread)).toEqual({ value: 55 });
+    expect(usualAmounts([])(bread)).toEqual(defaultPortion(bread));
     // The food lost its slices since: 3 of them are not 3 g.
-    expect(usualAmount({ of: 'food', food: food() }, [later])).toEqual({ value: 100 });
-    expect(usualAmount(soup, [meal('2026-12-20T08:00:00', [pickedItem(soup, { value: 2 }, 'c')])])).toEqual({ value: 2 });
+    expect(usualAmounts([later])({ of: 'food', food: food() })).toEqual({ value: 100 });
+    expect(usualAmounts([meal('2026-12-20T08:00:00', [pickedItem(soup, { value: 2 }, 'c')])])(soup)).toEqual({ value: 2 });
   });
 
   it('lists what was eaten lately once each, and nothing deleted', () => {
@@ -143,9 +143,9 @@ it("adds the day's other meals to the plate, each once", () => {
 describe('quick add', () => {
   const form = { ...emptyQuickAdd, name: ' Lunch ' };
 
-  it('needs a name and some energy', () => {
+  it('needs some energy, and a name only if there is one to give', () => {
     expect(quickAddItem(form, newId)).toBeUndefined();
-    expect(quickAddItem({ ...emptyQuickAdd, energy: '300' }, newId)).toBeUndefined();
+    expect(quickAddItem({ ...emptyQuickAdd, energy: '300' }, newId)).toMatchObject({ displayName: 'Quick Add', nutrients: { calories: 300 } });
   });
 
   it('takes the energy from the macros unless it is typed', () => {

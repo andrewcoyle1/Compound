@@ -15,7 +15,7 @@ import { t } from '@/l10n';
 import type { MealItem, MealLog } from '@/models/nutrition';
 import { tellFailure } from '@/tellFailure';
 
-import { copied, copiedDay, itemChanged, itemDeleted, mealDeleted, mealSaved } from './logMeal';
+import { copied, copiedDay, itemChanged, itemDeleted, mealDeleted, mealSaved, movedTo } from './logMeal';
 
 /** What can be done to logged meals. Each says so if it can't be saved on the device, and answers whether it was. */
 export function useMealActions() {
@@ -45,6 +45,8 @@ export function useMealActions() {
   return {
     log: (meal: MealLog) => add('AddMealView_SaveMeal', meal, t('addMealSaveFailedTitle')),
     changeItem: (meal: MealLog, item: MealItem) => apply('MealDetailView_ChangeItem', [itemChanged(meal, item)], t('addMealSaveFailedTitle')),
+    /** To another time, and that time's day. */
+    move: (meal: MealLog, date: Date) => apply('MealDetailView_Move', [mealSaved(movedTo(meal, date))], t('addMealSaveFailedTitle')),
     deleteItem: (meal: MealLog, item: MealItem) => apply('MealDetailView_DeleteItem', [itemDeleted(meal, item.itemId)], t('nutritionDeleteFailed')),
     /** The same foods as a new meal now. Says so from another day, where the copy is out of sight. */
     async logAgain(meal: MealLog, day: string) {

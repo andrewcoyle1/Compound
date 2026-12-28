@@ -66,5 +66,7 @@
   "licencesTitle": "Licencias",
   "coachIntroduction": "Pregunta sobre tu entrenamiento, tu alimentación y tu progreso. Las respuestas salen de lo que has registrado.",
   "coachChatsLoadFailed": "No se han podido cargar tus chats.",
-  "todayMoreExercises": "{count, plural, =1{+1 ejercicio más} other{+{count} ejercicios más}}"
+  "todayMoreExercises": "{count, plural, =1{+1 ejercicio más} other{+{count} ejercicios más}}",
+  "screenErrorTitle": "Algo ha salido mal",
+  "screenErrorMessage": "Esta pantalla ha tenido un problema. Lo que has guardado sigue aquí."
 }

@@ -216,6 +216,7 @@ Flutter app keeps its behavior.
 | Social | Someone without a photo was a blank figure | Their initials (`Avatar`) |
 | Delete account | An account made with Apple was deleted, but Apple still listed the app as signed in to | Its sign-in is taken back too, as App Review asks (`firebaseAuth.ts`) |
 | Everywhere | Some failures were said without a haptic, and some with an impact | All have the system's error haptic (`tellFailure`) |
+| Everywhere | An error while a screen was drawn left a blank or broken screen, with no way on | That tab, workout or meal logger says so and has Try Again, the others carry on, and the error is reported (`ScreenError`) |
 
 ## Step 2: read-only screens
 

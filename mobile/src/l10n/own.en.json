@@ -66,5 +66,7 @@
   "licencesTitle": "Licenses",
   "coachIntroduction": "Ask about your training, food and progress. Answers come from what you've logged.",
   "coachChatsLoadFailed": "Your chats couldn't be loaded.",
-  "todayMoreExercises": "{count, plural, =1{+1 more exercise} other{+{count} more exercises}}"
+  "todayMoreExercises": "{count, plural, =1{+1 more exercise} other{+{count} more exercises}}",
+  "screenErrorTitle": "Something Went Wrong",
+  "screenErrorMessage": "This screen had a problem. What you have saved is still here."
 }

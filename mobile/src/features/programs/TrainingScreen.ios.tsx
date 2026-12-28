@@ -117,8 +117,8 @@ function Library({ onEditMesocycle }: Pick<TrainingContentProps, 'onEditMesocycl
       <Following onEditMesocycle={onEditMesocycle} />
       <LastWorkout />
       <Section title={t('trainingLibraryHeader')}>
-        <ListRowButton title={t('programMacrocyclesTitle')} systemImage={Symbol.macrocycle} onPress={() => push({ screen: 'macrocycles' })} />
-        <ListRowButton title={t('programMesocyclesTitle')} systemImage={Symbol.library} onPress={() => push({ screen: 'mesocycles' })} />
+        <ListRowButton title={t('programMacrocyclesTitle')} subtitle={t('programMacrocyclesMeaning')} systemImage={Symbol.macrocycle} onPress={() => push({ screen: 'macrocycles' })} />
+        <ListRowButton title={t('programMesocyclesTitle')} subtitle={t('programMesocyclesMeaning')} systemImage={Symbol.library} onPress={() => push({ screen: 'mesocycles' })} />
         <ListRowButton title={t('trainingWorkoutsRow')} systemImage={Symbol.workout} onPress={() => push({ screen: 'workouts' })} />
         <ListRowButton title={t('trainingExercisesRow')} systemImage={Symbol.exercise} onPress={() => push({ screen: 'exercises' })} />
         <ListRowButton title={t('workoutHistoryTitle')} systemImage={Symbol.history} onPress={() => push({ screen: 'workoutHistory' })} />
@@ -147,7 +147,7 @@ function Following({ onEditMesocycle }: Pick<TrainingContentProps, 'onEditMesocy
         <ContentUnavailableView
           title={t('programNoActiveMesocycle')}
           systemImage={Symbol.mesocycle}
-          description={t('programAddMesocycleMessage')}
+          description={t('programMesocycleMeaning')}
           actions={
             <Button onPress={() => push({ screen: 'mesocycles' })} modifiers={[buttonStyle('borderedProminent')]}>
               <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{t('programChooseMesocycle')}</Text>

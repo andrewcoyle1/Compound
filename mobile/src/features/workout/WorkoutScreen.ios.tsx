@@ -26,7 +26,7 @@ import { ExerciseCard, type ExerciseSheet } from './ExerciseCard';
 import { ExerciseSettingsSheet } from './ExerciseSettingsSheet';
 import { ExerciseStrip } from './ExerciseStrip';
 import { Foot } from './Foot';
-import { type Tracker, clockStart, currentExercise, findSet, hasLoggedSet, insightKey } from './model';
+import { type Tracker, clockStart, currentExercise, findSet, hasLoggedSet, insightKey, setsLeft } from './model';
 import { PlateCalculator } from './PlateCalculator';
 import { type PlateSetup, plateSetup } from './plates';
 import { SetKeypad, keypadRoom } from './SetKeypad';
@@ -147,8 +147,9 @@ function Active({ work, opens, onFinish, onDiscard }: ActiveProps) {
   const discard = async () => {
     if (await confirmed(t('trackerDiscardTitle'), t('trackerDiscardMessage'), t('trackerDiscardConfirm'))) onDiscard();
   };
+  /** Asks only when something would be left out. Notes are in the menu, before and after. */
   const askToFinish = () => {
-    if (hasLoggedSet(tracker)) return present({ of: 'finish' });
+    if (hasLoggedSet(tracker)) return setsLeft(tracker) === 0 ? void onFinish() : present({ of: 'finish' });
     Alert.alert(t('trackerNoSetsTitle'), undefined, [
       { text: t('trackerDiscard'), style: 'destructive', onPress: onDiscard },
       { text: t('trackerSaveAnyway'), onPress: () => present({ of: 'finish' }) },
@@ -219,6 +220,7 @@ function Active({ work, opens, onFinish, onDiscard }: ActiveProps) {
         return (
           <NotesSheet
             title={t(isFinishing ? 'trackerFinishTitle' : 'trackerWorkoutNotesTitle')}
+            message={isFinishing && setsLeft(tracker) > 0 ? t('trackerSetsLeft', { count: setsLeft(tracker) }) : undefined}
             saveLabel={t(isFinishing ? 'trackerFinish' : 'trackerSave')}
             fields={[{ label: t('trackerNotes'), initial: session.notes ?? '' }]}
             onClose={close}

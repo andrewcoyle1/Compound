@@ -1,4 +1,4 @@
-import { List, Section, Text, VStack } from '@expo/ui/swift-ui';
+import { Button, List, Section, Text, VStack } from '@expo/ui/swift-ui';
 import { padding } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useState } from 'react';
@@ -57,7 +57,8 @@ function Steps({ week, onClose, read }: SheetProps & { read: Read }) {
   const { uid, profile } = useUserData();
   const { save } = useCheckInActions();
   const { logs, latest, proposal, adherence, isPaused } = read;
-  const [flow] = useState(() => checkInFlow({ ...logs, settings: logs.strategy ?? strategy.defaults, expenditureKcal: latest.kcal }, new Date()));
+  const settings = logs.strategy ?? strategy.defaults;
+  const [flow] = useState(() => checkInFlow({ ...logs, settings, expenditureKcal: latest.kcal, isPaused }, new Date()));
   const [index, setIndex] = useState(0);
   const [marks, setMarks] = useState(() => ({
     isPartiallyLogged: markedDays(logs.annotations, 'isPartiallyLogged'),
@@ -98,9 +99,7 @@ function Steps({ week, onClose, read }: SheetProps & { read: Read }) {
       { label: t('checkInSkip'), onPress: () => void next() },
     ],
     fasting: [{ label: t('checkInContinue'), onPress: mark('isFastingDay', flow.fastingDays) }],
-    loggingBreak: isPaused
-      ? [{ label: t('checkInEndBreak'), onPress: () => void answer([breakEnded(uid, new Date())]) }, { label: t('checkInStayOnBreak'), onPress: () => void next() }]
-      : [{ label: t('checkInNoThanks'), onPress: () => void next() }, { label: t('checkInStartBreak'), onPress: () => void answer([breakStarted(uid, new Date())]) }],
+    loggingBreak: [{ label: t('checkInEndBreak'), onPress: () => void answer([breakEnded(uid, new Date())]) }, { label: t('checkInStayOnBreak'), onPress: () => void next() }],
     programUpdate: proposal
       ? [
           { label: t('checkInAccept'), onPress: () => void read.accept().then((isSaved) => (isSaved ? next() : undefined)) },
@@ -155,28 +154,37 @@ function Steps({ week, onClose, read }: SheetProps & { read: Read }) {
       </Section>
     ),
     loggingBreak: () => (
-      <Section title={t(isPaused ? 'checkInOnBreakHeader' : 'checkInTakeBreakHeader')}>
-        <Text>{t(isPaused ? 'checkInOnBreakDetail' : 'checkInTakeBreakDetail')}</Text>
+      <Section title={t('checkInOnBreakHeader')}>
+        <Text>{t('checkInOnBreakDetail')}</Text>
       </Section>
     ),
-    programUpdate: () =>
-      proposal ? (
-        <Section header={<MethodInfoHeader title={t('checkInNewTargets')} method="target-proposal" />}>
-          <Text modifiers={[Type.rowTitle]}>{proposalText(proposal)}</Text>
-        </Section>
-      ) : (
-        <>
-          {adherence ? (
-            <Section header={<MethodInfoHeader title={t('checkInAboutIntake')} method="target-proposal" />}>
-              <Text>{adherenceText(adherence)}</Text>
-            </Section>
-          ) : null}
-          <Section header={<MethodInfoHeader title={t('checkInTargetsUnchanged')} method="adaptive-expenditure" />}>
-            <ListRow title={t('expenditureTitle')} subtitle={expenditureText(latest)} />
-            {trend}
+    programUpdate: () => (
+      <>
+        {proposal ? (
+          <Section header={<MethodInfoHeader title={t('checkInNewTargets')} method="target-proposal" />}>
+            <Text modifiers={[Type.rowTitle]}>{proposalText(proposal)}</Text>
           </Section>
-        </>
-      ),
+        ) : (
+          <>
+            {adherence ? (
+              <Section header={<MethodInfoHeader title={t('checkInAboutIntake')} method="target-proposal" />}>
+                <Text>{adherenceText(adherence)}</Text>
+              </Section>
+            ) : null}
+            <Section header={<MethodInfoHeader title={t('checkInTargetsUnchanged')} method="adaptive-expenditure" />}>
+              <ListRow title={t('expenditureTitle')} subtitle={expenditureText(latest)} />
+              {trend}
+            </Section>
+          </>
+        )}
+        {/* Not to someone who was asked about a break they are on, even once they end it. */}
+        {settings.loggingBreakEnabled && !flow.steps.includes('loggingBreak') ? (
+          <Section footer={<Text>{t('checkInTakeBreakDetail')}</Text>}>
+            <Button label={t('checkInStartBreak')} onPress={() => void answer([breakStarted(uid, new Date())])} />
+          </Section>
+        ) : null}
+      </>
+    ),
   };
 
   const [first, second] = answers[step];

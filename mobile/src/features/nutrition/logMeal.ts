@@ -4,7 +4,7 @@ import type { Macros } from '@maths';
 import type { Change } from '@/data/changes';
 import { paths } from '@/data/sources';
 import { dayKeyOf, startOfDay } from '@/day';
-import { locale } from '@/l10n';
+import { locale, t } from '@/l10n';
 import type { Stored } from '@/models/codec';
 import { type MealItem, type MealLog, mealLog } from '@/models/nutrition';
 
@@ -115,14 +115,14 @@ export const macroEnergy = (form: QuickAdd) =>
   form.energyUnit === 'kJ' ? Math.round(macroKilocalories(form) * kilojoulesPerKilocalorie) : macroKilocalories(form);
 
 /**
- * What quick add logs, once there is a name and some energy: energy typed wins over the macros'.
+ * What quick add logs, once there is some energy: energy typed wins over the macros'.
  * A macro left blank is absent, not zero. Alcohol only counts toward the energy.
  */
 export function quickAddItem(form: QuickAdd, newId: () => string): MealItem | undefined {
   const typed = enteredAmount(form.energy) / (form.energyUnit === 'kJ' ? kilojoulesPerKilocalorie : 1);
   const calories = typed || macroKilocalories(form);
-  const displayName = form.name.trim();
-  if (!displayName || calories <= 0) return undefined;
+  const displayName = form.name.trim() || t('addMealModeQuickAdd');
+  if (calories <= 0) return undefined;
   const macros = { protein: gramsOf(form.protein, form), carbs: gramsOf(form.carbs, form), fat_total: gramsOf(form.fat, form) };
   return {
     itemId: newId(), sourceType: 'quick_add', sourceId: newId(), displayName, amount: 1, unit: 'serving',

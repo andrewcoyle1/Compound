@@ -29,7 +29,7 @@ const meals = (kcal: Record<string, number>) =>
 describe('checkInFlow', () => {
   const settings = strategy.defaults;
   const flowOf = (fields: Partial<Parameters<typeof checkInFlow>[0]> = {}) =>
-    checkInFlow({ settings, expenditureKcal: 2600, meals: meals({ '2026-12-19': 2000, '2026-12-25': 900, '2026-12-26': 500 }), measurements: [], ...fields }, now);
+    checkInFlow({ settings, expenditureKcal: 2600, meals: meals({ '2026-12-19': 2000, '2026-12-25': 900, '2026-12-26': 500 }), measurements: [], isPaused: false, ...fields }, now);
 
   it('reviews the seven days ending yesterday', () => {
     const flow = flowOf({ measurements: [weighed(on(18)), weighed(on(19, 0)), weighed(on(25)), weighed(on(26)), weighed(on(24), { deletedAt: now }), weighed(on(24), { weightKg: undefined })] });
@@ -40,12 +40,13 @@ describe('checkInFlow', () => {
   });
 
   it('asks only what is switched on and has something to ask', () => {
-    expect(flowOf().steps).toEqual(['introduction', 'partialLogging', 'weighIn', 'fasting', 'loggingBreak', 'programUpdate']);
+    expect(flowOf().steps).toEqual(['introduction', 'partialLogging', 'weighIn', 'fasting', 'programUpdate']);
+    expect(flowOf({ isPaused: true }).steps.at(-2)).toBe('loggingBreak');
     expect(flowOf({ meals: [] }).steps).not.toContain('partialLogging');
     expect(flowOf({ measurements: [weighed(on(23, 0))] }).steps).not.toContain('weighIn');
     expect(flowOf({ measurements: [weighed(on(22, 23))] }).steps).toContain('weighIn');
     const off = { ...settings, partialLoggingEnabled: false, weighInEnabled: false, fastingEnabled: false, loggingBreakEnabled: false };
-    expect(flowOf({ settings: off }).steps).toEqual(['introduction', 'programUpdate']);
+    expect(flowOf({ settings: off, isPaused: true }).steps).toEqual(['introduction', 'programUpdate']);
   });
 
   it('in a fast check-in, asks only about days under half the estimate', () => {

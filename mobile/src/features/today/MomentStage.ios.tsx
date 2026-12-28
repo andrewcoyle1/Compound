@@ -153,7 +153,10 @@ function RestStage({ next, isComplete }: { next?: Planned; isComplete: boolean }
   return (
     <Stage
       actions={
-        next ? <WideAction label={t('programStartInstead', { name: next.plan.name })} hint={t('programStartInsteadHint')} onPress={() => startPlan(next.plan, programDay(next))} /> : null
+        <>
+          {next ? <WideAction label={t('programStartInstead', { name: next.plan.name })} hint={t('programStartInsteadHint')} onPress={() => startPlan(next.plan, programDay(next))} /> : null}
+          <QuietButton label={t('tabTraining')} onPress={() => router.navigate('/training')} modifiers={[controlSize('large')]} />
+        </>
       }>
       <Titled title={t(isComplete ? 'todayDayComplete' : 'programRestDay')} />
       <Message>{t('programRestDayMessage')}</Message>

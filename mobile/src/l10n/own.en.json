@@ -68,5 +68,9 @@
   "coachChatsLoadFailed": "Your chats couldn't be loaded.",
   "todayMoreExercises": "{count, plural, =1{+1 more exercise} other{+{count} more exercises}}",
   "nutritionCopyPreviousDay": "Copy Previous Day",
-  "trackerSetsLeft": "{count, plural, =1{1 set isn't logged. It won't count.} other{{count} sets aren't logged. They won't count.}}"
+  "trackerSetsLeft": "{count, plural, =1{1 set isn't logged. It won't count.} other{{count} sets aren't logged. They won't count.}}",
+  "programMesocycleMeaning": "A mesocycle is a block of training, usually a few weeks, that repeats the same days. Choose one to follow.",
+  "programMicrocycleMeaning": "A microcycle is one round of these days. {count, plural, =1{This mesocycle has one.} other{This mesocycle repeats it {count} times.}}",
+  "programMacrocyclesMeaning": "Mesocycles run one after another",
+  "programMesocyclesMeaning": "Blocks that repeat the same days"
 }

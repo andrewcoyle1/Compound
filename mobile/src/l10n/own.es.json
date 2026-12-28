@@ -68,5 +68,9 @@
   "coachChatsLoadFailed": "No se han podido cargar tus chats.",
   "todayMoreExercises": "{count, plural, =1{+1 ejercicio más} other{+{count} ejercicios más}}",
   "nutritionCopyPreviousDay": "Copiar el día anterior",
-  "trackerSetsLeft": "{count, plural, =1{Queda 1 serie sin registrar. No contará.} other{Quedan {count} series sin registrar. No contarán.}}"
+  "trackerSetsLeft": "{count, plural, =1{Queda 1 serie sin registrar. No contará.} other{Quedan {count} series sin registrar. No contarán.}}",
+  "programMesocycleMeaning": "Un mesociclo es un bloque de entrenamiento, normalmente de unas semanas, que repite los mismos días. Elige uno para seguirlo.",
+  "programMicrocycleMeaning": "Un microciclo es una vuelta a estos días. {count, plural, =1{Este mesociclo tiene uno.} other{Este mesociclo lo repite {count} veces.}}",
+  "programMacrocyclesMeaning": "Mesociclos, uno tras otro",
+  "programMesocyclesMeaning": "Bloques que repiten los mismos días"
 }

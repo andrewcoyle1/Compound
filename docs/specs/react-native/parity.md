@@ -227,6 +227,7 @@ Flutter app keeps its behavior.
 | Weekly check-in | Every week had a page asking whether to take a break from logging | Start a Break is a button on the last page. The page is kept for someone on a break, who is asked whether to end it (`checkInFlow`) |
 | Workout | The button that adds a set was a bare + | It says Add Set, or Add Round in a superset |
 | Workout | Finish Workout always opened a notes sheet with a second Finish | With every working set logged it finishes at once. Otherwise the sheet says how many sets aren't logged (`setsLeft`). Notes stay in the menu |
+| Training | Mesocycle, macrocycle and microcycle were never explained | Each has a line where it first appears on the tab. The names stay (owner, 28 Dec 2026) |
 
 ## Step 2: read-only screens
 

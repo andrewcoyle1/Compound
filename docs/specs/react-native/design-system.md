@@ -34,7 +34,7 @@ project ("Compound" design system). Change this file and that page together.
   words.
 - Each `Colors.metric.*` hue belongs to one metric, on every screen.
 - **Keep words in ink.** Many hues are close to 2:1 on white, so a small word in `success`,
-  `warning` or `metric.workouts` is hard to read in light. Color the symbol beside it instead.
+  `warning` or `metric.workouts` is hard to read in light. Color the symbol beside it instead (`iconInk`).
 - `Tinted.*` is the only fill for a chip, badge or symbol's disc.
 - The icon's volt green is on the app's icon (`AppMark`) and nowhere else.
 - Colors are iOS's dynamic ones where it has one, so they follow light, dark and Increase Contrast.
@@ -176,25 +176,17 @@ All of these are in `mobile/src/design/`.
 
 ## Where the app doesn't follow this yet
 
-Found by reading the code at `1624248c`. None of it has been changed.
+Found by reading the code at `1624248c`.
 
 ### Small colored words
 
-These set small text in a hue that is 2.0–2.3:1 on the light backgrounds. WCAG AA asks for 4.5:1. They read well in dark. The fix is the one `Chip` already allows: color the symbol, keep the words in ink.
+Green and orange are 2.0–2.3:1 on the light backgrounds, where WCAG AA asks for 4.5:1 of small text. Give `Chip` and
+`IconLine` an `iconInk` and keep the words in ink. What is left is on Today, which PR 331 rebuilds:
 
 | Where | Words |
 |---|---|
 | `features/today/StreakCard.ios.tsx` | "Goal Met", "At Risk" |
 | `features/today/TodayScreen.ios.tsx` | The "day complete" chip |
-| `features/social/CircleStrip.ios.tsx` | Sessions to go, under a face |
-| `features/social/PersonScreen.ios.tsx`, `ProfileScreen.ios.tsx` | The streak line |
-| `features/coach/CoachScreen.ios.tsx` | A failed answer's message |
-| `features/createExercise/CreateExerciseSteps.ios.tsx` | The bodyweight-load warning |
-| `features/history/ExerciseEditor.ios.tsx` | Sets done, once all are |
-| `features/history/WorkoutDetailScreen.ios.tsx` | The "Warm-up" chip |
-| `features/progress/MetricScreen.ios.tsx` | The expenditure's medium and high confidence chips |
-| `features/goal/WeightGoalSheet.ios.tsx`, `features/nutrition/DietPlanSheet.ios.tsx` | Warnings about a fast rate, or eating below resting energy |
-| `features/account/UsernameScreen.ios.tsx` | A username that is available |
 
 ### Raw values
 

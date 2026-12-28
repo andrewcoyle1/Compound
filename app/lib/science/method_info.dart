@@ -46,8 +46,9 @@ class const Citation({
   /// R93.
   static const ebben2011 = Citation(
     reference:
-        'Ebben WP, Wurm B, et al. (2011). Kinetic analysis of several '
-        'variations of push-ups. ISBS Conference Proceedings Archive,.',
+        'Ebben WP, Wurm B, VanderZanden TL, et al. (2011). Kinetic analysis '
+        'of several variations of push-ups. J Strength Cond Res '
+        '25(10):2891–2894.',
     doi: '10.1519/JSC.0b013e31820c8587',
   );
 
@@ -249,7 +250,7 @@ class const Citation({
     reference:
         'Epley B (1985). Poundage Chart. Boyd Epley Workout. Lincoln, NE: Body '
         'Enterprises. No DOI; Unreviewed (practitioner chart, cited via '
-        'Reynolds 2006 [R73]).',
+        'Reynolds 2006).',
     isPeerReviewed: false,
   );
 
@@ -848,17 +849,18 @@ class const Citation({
   /// R90.
   static const ribeiro2020 = Citation(
     reference:
-        'Ribeiro B, et al. (2020). [Specific warm-up load and squat/bench '
-        'press velocity; title to confirm]. Int J Environ Res Public Health '
-        '17(18):6882.',
+        'Ribeiro B, Pereira A, Neves PP, et al. (2020). The role of specific '
+        'warm-up during bench press and squat exercises: a novel approach. '
+        'Int J Environ Res Public Health 17(18):6882.',
     doi: '10.3390/ijerph17186882',
   );
 
   /// R91.
   static const ribeiro2021 = Citation(
     reference:
-        'Ribeiro B, et al. (2021). [Specific warm-up and first-set '
-        'velocity; title to confirm]. J Mens Health 17(4):226–233.',
+        'Ribeiro B, et al. (2021). Specific warm-up enhances movement '
+        'velocity during bench press and squat resistance training. J Mens '
+        'Health 17(4):226–233.',
     doi: '10.31083/jomh.2021.069',
   );
 

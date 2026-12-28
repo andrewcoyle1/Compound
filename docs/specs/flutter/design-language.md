@@ -1,5 +1,11 @@
 # Compound design language
 
+> **Flutter only, from 26 Dec 2026.** The owner chose the SwiftUI app's look for the React Native
+> app (`mobile/`): Apple's own controls, a black and white accent, and rounded system numbers in
+> place of volt and Barlow Condensed. Its tokens are in `mobile/src/design/tokens.ts`, taken from
+> `Compound/Components/DesignSystem/` at tag `swift-final`. Where this page differs, the SwiftUI
+> app wins there. See `docs/specs/react-native/decisions.md`.
+
 What Compound looks, moves and sounds like. The owner chose this direction on 25 Oct 2026, and
 it replaces the neutral look decided on 19 Oct (`decisions.md`). `ui-contract.md` says **how**
 to build a screen (which `app_ui` widget, which token). This page says **what** the screen

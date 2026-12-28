@@ -55,13 +55,16 @@ class ExpenditureSettingsPage extends StatelessWidget {
           )..add(const ExpenditureEstimateSubscriptionRequested()),
         ),
       ],
-      child: const ExpenditureSettingsView(),
+      child: ExpenditureSettingsView(now: now ?? DateTime.now),
     );
   }
 }
 
 class ExpenditureSettingsView extends StatelessWidget {
-  const new({super.key});
+  const new({super.key, this.now = DateTime.now});
+
+  /// The last day the start date picker offers is this moment's.
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +217,7 @@ class ExpenditureSettingsView extends StatelessWidget {
   /// keeps the date there was, and saves nothing.
   Future<void> _chooseStartDate(BuildContext context, DateTime? start) async {
     final cubit = context.read<StrategySettingsCubit>();
-    final today = DateTime.now();
+    final today = now();
     final picked = await showDatePicker(
       context: context,
       initialDate: start?.toLocal() ?? today,

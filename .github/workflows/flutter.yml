@@ -49,7 +49,10 @@ jobs:
       min_coverage: 0
       # Firebase config is gitignored (public repo); the example has placeholder values, which is
       # all analysis and tests need. Runs after pub get, before format/analyze/test.
-      setup: cp lib/firebase_options_development.dart.example lib/firebase_options_development.dart && cp lib/firebase_options_production.dart.example lib/firebase_options_production.dart
+      setup: cp lib/firebase_options_development.dart.example lib/firebase_options_development.dart && cp lib/firebase_options_production.dart.example lib/firebase_options_production.dart && dart run bloc_tools:bloc lint .
+      # The workflow's own Bloc lint installs the newest bloc_tools, so a rule added upstream fails
+      # every pull request. The setup line runs the same lint at the versions in pubspec.lock.
+      run_bloc_lint: false
 
   compound_models:
     name: compound_models

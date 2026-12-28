@@ -1,0 +1,211 @@
+import type { ViewModifier } from '@expo/ui/swift-ui/modifiers';
+import { requireNativeModule, requireNativeView } from 'expo';
+import { Children, type ComponentType, type ReactElement, type ReactNode, isValidElement } from 'react';
+import type { ColorValue } from 'react-native';
+
+import { t } from '@/l10n';
+
+import { Colors, ContentWidth, PhotoSize, Spacing } from './tokens';
+
+/** SwiftUI views Expo UI has none of its own for, from the local module in `modules/views/`. */
+
+/** What a day on the calendar is marked with. */
+export type DayMarker = {
+  /** `yyyy-MM-dd` */
+  day: string;
+  /** Said by VoiceOver. */
+  spoken: string;
+} & (
+  | { /** Of a goal, 0 to 1. */ fraction: number; state: 'logged' | 'progress' | 'met' | 'over' }
+  /** One stroke around the day for each. */
+  | { strokes: ColorValue[] }
+);
+
+type CalendarStripProps = {
+  /** The day picked. Without one the strip opens on today, and highlights nothing. */
+  day?: string;
+  markers: readonly DayMarker[];
+  onDayChange: (day: string) => void;
+  /** The month calendar. */
+  isExpanded: boolean;
+  onExpandedChange: (isExpanded: boolean) => void;
+  showsStrip?: boolean;
+};
+
+const NativeCalendarStrip: ComponentType<{
+  selectedDay?: string;
+  showsSelection: boolean;
+  showsStrip: boolean;
+  markers: readonly DayMarker[];
+  isExpanded: boolean;
+  progressColor: ColorValue;
+  title: string;
+  todayLabel: string;
+  closeLabel: string;
+  onDaySelected: (event: { nativeEvent: { day: string } }) => void;
+  onExpandedChange: (event: { nativeEvent: { isExpanded: boolean } }) => void;
+}> = requireNativeView('CompoundViews', 'CalendarStripView');
+
+/** A week of days to pick from, and the month calendar it opens into. */
+export const CalendarStrip = ({ day, markers, onDayChange, isExpanded, onExpandedChange, showsStrip = true }: CalendarStripProps) => (
+  <NativeCalendarStrip
+    selectedDay={day}
+    showsSelection={day !== undefined}
+    showsStrip={showsStrip}
+    markers={markers}
+    isExpanded={isExpanded}
+    progressColor={Colors.metric.calories}
+    title={t('calendarTitle')}
+    todayLabel={t('calendarToday')}
+    closeLabel={t('socialClose')}
+    onDaySelected={({ nativeEvent }) => onDayChange(nativeEvent.day)}
+    onExpandedChange={({ nativeEvent }) => onExpandedChange(nativeEvent.isExpanded)}
+  />
+);
+
+const NativeTopBar: ComponentType<{ children: ReactNode }> = requireNativeView('CompoundViews', 'TopBarView');
+
+/** `bar` pinned under the navigation bar, with the one view given as `children` scrolling beneath it. */
+export function TopBar({ bar, children }: { bar: ReactNode; children: ReactNode }) {
+  // The native view takes its first child as the bar, so there must be exactly one.
+  if (__DEV__ && (!isValidElement(bar) || Children.count(bar) !== 1)) throw new Error('TopBar needs one view as its bar');
+  return (
+    <NativeTopBar>
+      {bar}
+      {children}
+    </NativeTopBar>
+  );
+}
+
+const NativeFootButton: ComponentType<{ isBar: boolean; children: ReactNode }> = requireNativeView('CompoundViews', 'FootButtonView');
+
+/** A screen's one `button`, over the foot of the one view given as `children`. Several buttons, or text, make a bar (`isBar`), under which the view blurs. */
+export function FootButton({ button, isBar = false, children }: { button: ReactElement | undefined; isBar?: boolean; children: ReactElement }) {
+  if (!button) return children;
+  return (
+    <NativeFootButton isBar={isBar}>
+      {button}
+      {children}
+    </NativeFootButton>
+  );
+}
+
+/** A sheet's content. While `isLocked` a swipe can't close it, for a form that would be lost. */
+export const SheetLock: ComponentType<{ isLocked: boolean; children: ReactNode }> = requireNativeView('CompoundViews', 'SheetLockView');
+
+/** A searchable view. Its search field opens each time `requests` goes up. */
+export const SearchFocus: ComponentType<{ requests: number; children: ReactNode }> = requireNativeView('CompoundViews', 'SearchFocusView');
+
+const NativeReadableWidth: ComponentType<{ maximum: number; children: ReactNode }> = requireNativeView('CompoundViews', 'ReadableWidthView');
+
+/** A screen whose content stays a comfortable width in the middle of an iPad's. A dashboard has more across, so it takes more. */
+export const ReadableWidth = ({ isDashboard = false, children }: { isDashboard?: boolean; children: ReactNode }) => (
+  <NativeReadableWidth maximum={isDashboard ? ContentWidth.dashboard : ContentWidth.readable}>{children}</NativeReadableWidth>
+);
+
+/** A list's sections, in two columns of cards on an iPad. */
+export const Dashboard: ComponentType<{ children: ReactNode }> = requireNativeView('CompoundViews', 'DashboardView');
+
+const NativeFlow: ComponentType<{ spacing: number; children: ReactNode; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'FlowView');
+
+/** Its children in rows, wrapping like words. */
+export const Flow = NativeFlow;
+
+const NativeCardGrid: ComponentType<{ children: ReactNode; narrowest?: number; spacing?: number; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'CardGridView');
+
+/** Cards two across, and more as the screen widens; one across at the largest text sizes. */
+export const CardGrid = (props: { children: ReactNode; modifiers?: ViewModifier[] }) => <NativeCardGrid {...props} />;
+
+/** Photos in as many columns as fit. */
+export const PhotoGrid = ({ children }: { children: ReactNode }) => (
+  <NativeCardGrid narrowest={PhotoSize.narrowest} spacing={Spacing.s}>
+    {children}
+  </NativeCardGrid>
+);
+
+/** One row's part of a card that runs over several rows of a list. */
+export const CardSlice: ComponentType<{ isFirst: boolean; isLast: boolean; children: ReactNode }> = requireNativeView('CompoundViews', 'CardSliceView');
+
+type RingProps = {
+  /** Where the filled part starts and ends, 0 to 1. */
+  from?: number;
+  to: number;
+  /** How much of a circle it is. Less than 1 leaves a gap at the foot, as on a gauge. */
+  sweep?: number;
+  color: ColorValue;
+  lineWidth?: number;
+  modifiers?: ViewModifier[];
+};
+
+/** A ring over its track. */
+export const Ring: ComponentType<RingProps> = requireNativeView('CompoundViews', 'RingView');
+
+const NativeTimerBar: ComponentType<{ from: string; to: string }> = requireNativeView('CompoundViews', 'TimerBarView');
+
+/** A line that fills between two times, in the tint. */
+export const TimerBar = ({ from, to }: { from: Date; to: Date }) => <NativeTimerBar from={from.toISOString()} to={to.toISOString()} />;
+
+export type TargetRow = {
+  symbol: string;
+  color: ColorValue;
+  /** Seven of each, from the week's first day. */
+  eaten: number[];
+  targets: number[];
+  /** Said by VoiceOver for each day. */
+  dayLabels: string[];
+  dayValues: string[];
+  /** The figures at the row's end, and what VoiceOver says for them. */
+  amount: string;
+  target: string;
+  summaryLabel: string;
+  summaryValue: string;
+};
+type TargetGridProps = { rows: TargetRow[]; /** Their letters. */ days: string[]; today: number; selectedDay?: number; onDayPress: (day: number) => void };
+
+const NativeTargetGrid: ComponentType<{
+  rows: TargetRow[];
+  days: string[];
+  today: number;
+  selectedDay?: number;
+  weekLabel: string;
+  showsDayHint: string;
+  showsWeekHint: string;
+  onDayPressed: (event: { nativeEvent: { day: number } }) => void;
+}> = requireNativeView('CompoundViews', 'TargetGridView');
+
+/** A week's eating against its targets, a column a day. */
+export const TargetGrid = ({ onDayPress, ...props }: TargetGridProps) => (
+  <NativeTargetGrid
+    {...props}
+    weekLabel={t('targetChartWeek')}
+    showsDayHint={t('targetChartShowsDay')}
+    showsWeekHint={t('targetChartShowsWeek')}
+    onDayPressed={({ nativeEvent }) => onDayPress(nativeEvent.day)}
+  />
+);
+
+export type ScannerStatus = 'ready' | 'denied' | 'unavailable';
+type FoodScannerViewProps = {
+  mode: 'barcode' | 'label';
+  isScanning: boolean;
+  isTorchOn: boolean;
+  /** A barcode, once each time scanning starts; or a label's text, twice a second. */
+  onRead: (text: string) => void;
+  onStatusChange: (status: ScannerStatus, hasTorch: boolean) => void;
+};
+
+const NativeFoodScanner: ComponentType<{
+  mode: 'barcode' | 'label';
+  isScanning: boolean;
+  isTorchOn: boolean;
+  onRead: (event: { nativeEvent: { text: string } }) => void;
+  onStatus: (event: { nativeEvent: { status: ScannerStatus; hasTorch: boolean } }) => void;
+}> = requireNativeView('CompoundViews', 'FoodScannerView');
+
+/** The live camera, reading a barcode or a nutrition label. It asks for access when first shown. */
+export const FoodScannerView = ({ onRead, onStatusChange, ...props }: FoodScannerViewProps) => (
+  <NativeFoodScanner {...props} onRead={({ nativeEvent }) => onRead(nativeEvent.text)} onStatus={({ nativeEvent }) => onStatusChange(nativeEvent.status, nativeEvent.hasTorch)} />
+);
+
+/** The text in a photo on the device, from the top down. */
+export const readText = (photo: string): Promise<string> => requireNativeModule<{ readText: (photo: string) => Promise<string> }>('CompoundViews').readText(photo);

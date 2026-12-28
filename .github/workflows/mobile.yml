@@ -1,0 +1,129 @@
+name: React Native
+
+# The React Native app in mobile/ (docs/specs/react-native/plan.md). Runs when a pull request
+# changes it. Not a required check yet: `main` still ships the Flutter app.
+on:
+  pull_request:
+    paths:
+      - "mobile/**"
+      - "maths/**"
+      - "contracts/**"
+      - "app/lib/l10n/arb/**"
+      - "scripts/mobile-strings.mjs"
+      - ".github/workflows/mobile.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: mobile
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  test:
+    name: React Native unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  # Builds the sample app for the iOS simulator. No signing, no secrets.
+  build:
+    name: iOS simulator build
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: Generate the Xcode project
+        run: |
+          npx expo prebuild --platform ios --no-install
+          cd ios && pod install
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -workspace ios/Compound.xcworkspace \
+            -scheme Compound \
+            -configuration Release \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { grep -E 'error:|BUILD FAILED' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -50; tail -30 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
+      # As a tar, because an artifact drops the executable bit.
+      - name: Pack the app
+        run: tar -czf "$RUNNER_TEMP/app.tar.gz" -C "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator" Compound.app
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: app
+          path: ${{ runner.temp }}/app.tar.gz
+          retention-days: 3
+
+  # Photographs the app's screens, so a design change can be judged from the pull request. Each
+  # appearance has a Mac of its own: both on one take longer than an hour.
+  screenshots:
+    name: iOS simulator screenshots (${{ matrix.appearance }}, ${{ matrix.part }})
+    needs: build
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    strategy:
+      fail-fast: false
+      # GitHub often has one Mac to give, and cancels a job that waits fifteen minutes for another.
+      max-parallel: 1
+      matrix:
+        # The sets most worth seeing first.
+        include:
+          - { appearance: light, part: iPad }
+          - { appearance: light, part: 2 }
+          - { appearance: light, part: 1 }
+          - { appearance: dark, part: 2 }
+          - { appearance: dark, part: 1 }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: app
+          path: ${{ runner.temp }}
+      - name: Take screenshots
+        run: |
+          tar -xzf "$RUNNER_TEMP/app.tar.gz" -C "$RUNNER_TEMP"
+          scripts/screenshots.sh "$RUNNER_TEMP/Compound.app" "$RUNNER_TEMP/screenshots" "$APPEARANCE" "$PART"
+        env:
+          APPEARANCE: ${{ matrix.appearance }}
+          PART: ${{ matrix.part }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: screenshots-${{ matrix.appearance }}-${{ matrix.part }}
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 30

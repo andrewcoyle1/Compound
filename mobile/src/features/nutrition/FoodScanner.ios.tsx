@@ -249,8 +249,8 @@ const Card = ({ children }: { children: ReactNode }) => (
   </VStack>
 );
 
-const FoundFood = ({ pick, settings, items, onPress, onQuickAdd }: PickListProps & { pick: Pick }) => (
-  <FoodPickRow pick={pick} settings={settings} added={addedCount(items, pick)} onPress={() => onPress(pick)} onQuickAdd={() => onQuickAdd(pick)} />
+const FoundFood = ({ pick, settings, items, usualOf, onPress, onQuickAdd }: PickListProps & { pick: Pick }) => (
+  <FoodPickRow pick={pick} at={usualOf(pick)} settings={settings} added={addedCount(items, pick)} onPress={() => onPress(pick)} onQuickAdd={() => onQuickAdd(pick)} />
 );
 
 /** The other figures a label gives. */

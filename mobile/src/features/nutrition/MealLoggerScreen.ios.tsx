@@ -25,7 +25,7 @@ import { t } from '@/l10n';
 import type { MealItem, MealLog } from '@/models/nutrition';
 import { PathStack, usePath } from '@/navigation';
 
-import { type AddMode, AddItemSheet } from './AddItemSheet';
+import { type AddMode, AddItemSheet, type PickToOpen } from './AddItemSheet';
 import { type Scope, emptyMeal, mealsInScope, movedTo, totalsInScope } from './logMeal';
 import { defaultFoodLog, macroOf, macros } from './mealDay';
 import { mealDraft } from './mealDraft';
@@ -38,10 +38,21 @@ import { useMealActions } from './useMealActions';
 /** iOS drops a sheet asked for while the screen under it is still sliding in. */
 const slideIn = 600;
 
+type LoggerParams = {
+  at?: string;
+  /** How the picker first finds foods. */
+  adds?: AddMode;
+  says?: string;
+  /** The id of a food or recipe the picker opens on, and how many of the recipe's servings. */
+  food?: string;
+  recipe?: string;
+  servings?: string;
+};
+
 /** Builds a meal and logs it. What is on the plate is kept on the device until then. */
 export function MealLoggerScreen() {
   const { uid } = useUserData();
-  const { at, adds, says } = useLocalSearchParams<{ at?: string; /** How the picker first finds foods. */ adds?: AddMode; says?: string }>();
+  const { at, adds, says, food, recipe, servings } = useLocalSearchParams<LoggerParams>();
   const { log } = useMealActions();
   const settings = useFoodLog() ?? defaultFoodLog;
   const path = usePath<{ itemId: string }>();
@@ -60,9 +71,13 @@ export function MealLoggerScreen() {
   };
   const setItems = (changed: (items: MealItem[]) => MealItem[]) => change((current) => ({ ...current, items: changed(current.items) }));
 
-  const opensEmpty = useRef(isEmpty);
+  // Only the first time the picker opens: after that + is for another food.
+  const [opensOnPick, setOpensOnPick] = useState<PickToOpen | undefined>(() =>
+    food ? { of: 'food', id: food } : recipe ? { of: 'recipe', id: recipe, servings: Number(servings) || undefined } : undefined,
+  );
+  const opensPicker = useRef(isEmpty || opensOnPick !== undefined);
   useEffect(() => {
-    if (!opensEmpty.current) return;
+    if (!opensPicker.current) return;
     const timer = setTimeout(() => setIsAdding(true), slideIn);
     return () => clearTimeout(timer);
   }, []);
@@ -88,7 +103,10 @@ export function MealLoggerScreen() {
         isPresented={isAdding}
         onIsPresentedChange={setIsAdding}
         // Closing the picker over an empty plate leaves nothing to log.
-        onDismiss={() => (leaves.current || isEmpty) && router.back()}
+        onDismiss={() => {
+          setOpensOnPick(undefined);
+          if (leaves.current || isEmpty) router.back();
+        }}
         anchor={
           <PathStack
             path={path}
@@ -137,6 +155,7 @@ export function MealLoggerScreen() {
           <AddItemSheet
             opensOn={adds || undefined}
             opensWith={says}
+            opensOnPick={isAdding ? opensOnPick : undefined}
             items={plate.items}
             settings={settings}
             onAdd={(item) => setItems((items) => [...items, item])}

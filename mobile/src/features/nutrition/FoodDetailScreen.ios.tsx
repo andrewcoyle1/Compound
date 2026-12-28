@@ -4,10 +4,11 @@ import { navigationBarTitleDisplayMode, navigationTitle } from '@expo/ui/swift-u
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { LoadFailure } from '@/data/LoadFailure';
 import { sources } from '@/data/sources';
-import { ListRow, LoadingView, RowValue } from '@/design/components';
+import { CallToActionButton, ListRow, LoadingView, RowValue } from '@/design/components';
 import { HeroPicture } from '@/design/RemotePicture';
 import { Symbol } from '@/design/symbols';
 import { Type } from '@/design/tokens';
+import { FootButton } from '@/design/views';
 import * as format from '@/format';
 import { t } from '@/l10n';
 import type { Food } from '@/models/nutrition';
@@ -15,16 +16,20 @@ import type { Food } from '@/models/nutrition';
 import { DeleteFood } from '@/features/library/DeleteMenu';
 import { FavoriteButton } from './FavoriteButton';
 import { foodNutrients } from './foodNutrients';
+import { useLogMeal } from './useLogMeal';
 
-/** One of the user's foods, and what is in 100 g of it. */
+/** One of the user's foods, and what is in 100 g of it. It can be logged from here. */
 export function FoodDetailScreen({ foodId }: { foodId: string }) {
   const { uid } = useUserData();
   const foods = useLive(sources.foods(uid));
+  const logMeal = useLogMeal();
   const food = valueOf(foods)?.find(({ ingredientId }) => ingredientId === foodId);
   return (
     <Toolbar modifiers={[navigationTitle(food?.name ?? ''), navigationBarTitleDisplayMode('inline')]}>
       {food ? (
-        <FoodDetail food={food} />
+        <FootButton button={<CallToActionButton label={t('addMealLog')} onPress={() => logMeal(new Date(), { of: 'food', id: foodId })} />}>
+          <FoodDetail food={food} />
+        </FootButton>
       ) : foods.status === 'failed' ? (
         <LoadFailure title={t('foodsLoadFailure')} />
       ) : foods.status === 'loading' ? (

@@ -79,7 +79,9 @@ this app (see [Release](#release)); the Flutter app gets fixes only.
 - **Stack:** Expo SDK 58 (development builds, not Expo Go), strict TypeScript, Expo Router. iOS
   screens are real SwiftUI through `@expo/ui/swift-ui`. `mobile/ios` is generated and gitignored.
 - **Look:** the SwiftUI app's at tag `swift-final`, not `design-language.md`. Screens use the
-  tokens and components in `mobile/src/design/` and no raw values.
+  tokens and components in `mobile/src/design/` and no raw values. Read
+  `docs/specs/react-native/design-system.md` before building a screen: which token and component to
+  use when, and where the app strays from it.
 - **Platforms:** the SwiftUI look is iOS only; Android uses native Material 3 controls. Views are
   `X.ios.tsx` and `X.android.tsx` (`@expo/ui/jetpack-compose`); hooks, rules and data are shared
   files with no view code. `src/platforms.test.ts` checks it. Android's views are not written yet.

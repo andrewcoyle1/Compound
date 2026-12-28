@@ -194,7 +194,7 @@ function ProgramStage({ workout }: { workout: TodaysWorkout }) {
   }
   return (
     <Stage actions={<MainAction label={t('programChooseMesocycle')} onPress={choose} />}>
-      <Titled title={t('todayStartTraining')} art={largeExercisePicture('BarbellSquat')} isShort />
+      <Titled title={t('todayStartTraining')} art={largeExercisePicture('DumbbellSeatedShoulderPress')} isShort />
       <Message>{t('programMesocycleMeaning')}</Message>
       <WideAction label={t('startEmptyWorkout')} onPress={startEmpty} />
     </Stage>

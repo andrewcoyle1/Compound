@@ -19,7 +19,7 @@ export const PhotoSize = { ratio: 3 / 4, narrowest: 104, picked: 3, divider: 2, 
  * Today's stage: how tall it is, so its button stays put from one moment to the next, its corners, and the widest its content
  * grows. Then an exercise's art, less tall with more under it, how far it runs off the edge, and the room for a title beside it or without it.
  */
-export const StageSize = { height: 466, radius: 40, maxWidth: 560, art: 262, artHeight: 330, shortArtHeight: 240, bleed: 34, beside: 190, across: 350, chart: 110 } as const;
+export const StageSize = { height: 466, radius: 40, maxWidth: 560, art: 220, artHeight: 300, shortArtHeight: 186, bleed: 34, beside: 190, across: 350, chart: 110 } as const;
 /** The least a card on the Progress tab is tall, so a row of them lines up. */
 export const cardHeight = 120;
 /** Symbol sizes: a page's dot, an ⓘ, beside body text, a row's leading glyph, a card's glyph, an empty state. */

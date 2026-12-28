@@ -1,5 +1,5 @@
 import { Button, HStack, Menu, Section, Spacer, Text, Toolbar, ToolbarItem, VStack } from '@expo/ui/swift-ui';
-import { buttonStyle, contentShape, foregroundStyle, frame, labelStyle, navigationTitle, padding, shapes, toolbarTitleDisplayMode } from '@expo/ui/swift-ui/modifiers';
+import { background, buttonStyle, contentShape, foregroundStyle, frame, labelStyle, navigationTitle, padding, shapes, toolbarTitleDisplayMode } from '@expo/ui/swift-ui/modifiers';
 import { router, useIsFocused } from 'expo-router';
 import { useMemo, useState } from 'react';
 
@@ -7,7 +7,7 @@ import { LoadFailure } from '@/data/LoadFailure';
 import { addDays } from '@/day';
 import { Chevron, ListRowButton, LoadingView, type SymbolName } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { ControlSize, Ink, Spacing, StageSize, Type } from '@/design/tokens';
+import { Colors, ControlSize, Ink, Spacing, StageSize, Type } from '@/design/tokens';
 import { Ribbon, StageScreen } from '@/design/views';
 import { AskCoachItem } from '@/features/coach/AskCoach';
 import { useReminderOffer } from '@/features/notifications/useReminderOffer';
@@ -149,7 +149,10 @@ function FriendsRow({ friends, line }: { friends: ReturnType<typeof trainedToday
         <HStack spacing={Spacing.m} modifiers={[contentShape(shapes.rectangle())]}>
           <HStack spacing={-Spacing.s}>
             {friends.slice(0, facesShown).map(({ user, name }) => (
-              <Avatar key={user.userId} url={profilePicture(user)} name={name} size={ControlSize.thumbnail} />
+              // A ring of the card's own color, so one face stands clear of the next.
+              <HStack key={user.userId} modifiers={[padding({ all: Spacing.xxs }), background(Colors.surface, shapes.circle())]}>
+                <Avatar url={profilePicture(user)} name={name} size={ControlSize.thumbnail} />
+              </HStack>
             ))}
           </HStack>
           <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>

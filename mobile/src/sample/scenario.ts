@@ -259,14 +259,14 @@ export function launchScenario(): Scenario {
 }
 
 /** The hour each scenario on Today is at, so its pictures don't depend on when they are taken, and the moment it has picked. */
-const todayScenarios: Partial<Record<Scenario, { hour: number; picks?: 'weighIn' | 'meals' | 'nextMeal' | 'steps' | 'break' }>> = {
+const todayScenarios: Partial<Record<Scenario, { hour: number; picks?: 'weighIn' | 'meals' | 'nextMeal' | 'steps' | 'rest' | 'break' }>> = {
   today: { hour: 16.7 },
   todayWeighIn: { hour: 16.7, picks: 'weighIn' },
   todayMeal: { hour: 16.7, picks: 'meals' },
   todayDinner: { hour: 16.7, picks: 'nextMeal' },
   todaySteps: { hour: 16.7, picks: 'steps' },
   todayDone: { hour: 21 },
-  todayRest: { hour: 10.5 },
+  todayRest: { hour: 10.5, picks: 'rest' },
   todayBreak: { hour: 16.7, picks: 'break' },
   checkIn: { hour: 9 },
   methodInfo: { hour: 16.7, picks: 'steps' },

@@ -65,6 +65,7 @@ struct RibbonView: ExpoSwiftUI.View {
           .foregroundStyle(isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
           .lineLimit(1)
           .minimumScaleFactor(0.7)
+          .padding(.horizontal, 3)
       }
       .frame(maxWidth: .infinity)
       .contentShape(.rect)

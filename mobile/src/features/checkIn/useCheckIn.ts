@@ -1,6 +1,5 @@
 import * as Haptics from 'expo-haptics';
 import { useMemo, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { track } from '@/data/analytics';
 import { type Change, applyChanges } from '@/data/changes';
@@ -13,6 +12,7 @@ import { planSaved } from '@/features/nutrition/dietPlan';
 import { useTargetLogs } from '@/features/nutrition/useTargetLogs';
 import { dueCheckIn } from '@/features/today/day';
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 import { useNow } from '@/useNow';
 
 import { breakEnded, weekRecorded } from './checkIn';
@@ -42,8 +42,7 @@ export function useCheckInActions() {
       return true;
     } catch (error) {
       reportError('Could not save the check-in', error);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(t(failure), t('checkInTryAgain'));
+      tellFailure(t(failure), t('checkInTryAgain'));
       return false;
     } finally {
       isSaving.current = false;

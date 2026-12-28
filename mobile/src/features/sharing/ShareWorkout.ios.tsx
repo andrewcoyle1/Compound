@@ -1,6 +1,7 @@
 import { Button, Divider, Menu, ToolbarItem } from '@expo/ui/swift-ui';
 import { labelStyle } from '@expo/ui/swift-ui/modifiers';
 
+import { track } from '@/data/analytics';
 import { useUserData } from '@/data/LiveProvider';
 import { firstWeekday } from '@/day';
 import { Symbol } from '@/design/symbols';
@@ -39,7 +40,7 @@ export function ShareWorkoutItem(workout: SharedWorkout) {
         {link ? (
           <>
             <Divider />
-            <Button label={t('copyLink')} systemImage={Symbol.link} onPress={() => void copyLink(link)} />
+            <Button label={t('copyLink')} systemImage={Symbol.link} onPress={() => void copyLink(link).then(() => track('WorkoutSessionDetailView_CopyLink'))} />
           </>
         ) : null}
       </Menu>

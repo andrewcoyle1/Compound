@@ -1,10 +1,9 @@
 import { Button, HStack, ProgressView, Section, Spacer, Text, TextField, VStack, useNativeState } from '@expo/ui/swift-ui';
 import { accessibilityElement, accessibilityLabel, foregroundStyle, monospacedDigit, textContentType, textInputAutocapitalization } from '@expo/ui/swift-ui/modifiers';
 import { getLocales } from 'expo-localization';
-import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { type Change, applyChanges } from '@/data/changes';
 import { useUserData } from '@/data/LiveProvider';
 import { reportError } from '@/data/store';
@@ -28,6 +27,7 @@ import type { User } from '@/models/user';
 import { PathStack, usePath } from '@/navigation';
 import { failureAdvice, useUpload } from '@/useUpload';
 import { MethodInfoHeader } from '@/science/MethodInfoButton';
+import { tellFailure } from '@/tellFailure';
 
 import { type Answers, answersSaved, breakdown, nameSaved, openingAnswers } from './onboarding';
 
@@ -60,8 +60,7 @@ export function AccountQuestions({ opensOn }: { opensOn?: AccountQuestion }) {
       return true;
     } catch (error) {
       reportError('Could not save the profile', error);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(failure, failureAdvice(error, t('editorTryAgain')));
+      tellFailure(failure, failureAdvice(error, t('editorTryAgain')));
       return false;
     } finally {
       isSaving.current = false;
@@ -162,7 +161,11 @@ export function AccountQuestions({ opensOn }: { opensOn?: AccountQuestion }) {
           void save(async () => {
             const isNew = picture !== profile.submittedProfileImage;
             return nameSaved(uid, first, last, isNew ? { submittedProfileImage: await upload(picture, portraitPath(uid)) } : {});
-          }, t('onboardingUnableToSave')).then((isSaved) => isSaved && path.push('sex'))
+          }, t('onboardingUnableToSave')).then((isSaved) => {
+            if (!isSaved) return;
+            track('NamePhoto_Save_Success', { has_photo: picture !== undefined });
+            path.push('sex');
+          })
         }
         onSignOut={() => void auth.signOut().catch((error: unknown) => reportError('Could not sign out', error))}
       />

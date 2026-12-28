@@ -1,7 +1,6 @@
 import { List, Picker, Section, Text } from '@expo/ui/swift-ui';
 import { labelsHidden, pickerStyle, tag } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
-import { Alert } from 'react-native';
 
 import { weeklySessionGoal } from '@maths';
 
@@ -13,6 +12,7 @@ import { bareRow } from '@/design/components';
 import { t } from '@/l10n';
 import { SheetPage } from '@/navigation';
 import { MethodInfoHeader } from '@/science/MethodInfoButton';
+import { tellFailure } from '@/tellFailure';
 
 import { profileChange } from './profileChange';
 
@@ -30,7 +30,7 @@ export function WeeklyGoalSheet({ onClose }: { onClose: () => void }) {
       onClose();
     } catch (error) {
       reportError('Could not save the weekly goal', error);
-      Alert.alert(t('weeklyGoalSaveFailed'), t('editorTryAgain'));
+      tellFailure(t('weeklyGoalSaveFailed'), t('editorTryAgain'));
     }
   };
   return (

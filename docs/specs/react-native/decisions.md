@@ -7,7 +7,7 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | Platform (owner) | Rebuild the client in React Native, replacing Flutter | A better UI | — |
 | 26 Dec 2026 | Look (owner) | Match the SwiftUI app at `swift-final` exactly. On iOS this drops the volt accent and Barlow Condensed of `design-language.md` | The owner prefers how it looks | — |
 | 26 Dec 2026 | Expo version | SDK 58 | SDK 59 is npm's `next` tag, still in beta | SDK 59 is npm's `latest` |
-| 26 Dec 2026 | Xcode | 27.1 or later; CI uses 27.2. `release.yml` still selects 27.0 for the Flutter build | `expo-dev-launcher` uses an API that the iOS 27.0 SDK lacks | The release switches to this app |
+| 26 Dec 2026 | Xcode | 27.1 or later; CI and the release use 27.2 | `expo-dev-launcher` uses an API that the iOS 27.0 SDK lacks | — |
 | 26 Dec 2026 | iOS UI | Screens are SwiftUI views through `@expo/ui`, not React Native views styled to look like them | The SwiftUI look comes from the system's own controls | A screen needs something `@expo/ui` cannot draw |
 | 26 Dec 2026 | Navigation bars | Each screen's bar is a SwiftUI `NavigationStack` toolbar; Expo Router owns the tabs and full-screen covers | Large titles, glass buttons and the two-line workout title behave as in the SwiftUI app | — |
 | 26 Dec 2026 | Android | Android uses Material 3 controls and Material symbols, never the SwiftUI look (Andrew). Each view is `X.ios.tsx` (SwiftUI) and `X.android.tsx` (Jetpack Compose, `@expo/ui/jetpack-compose`) over the same hooks, rules, strings and data. `src/platforms.test.ts` keeps each kit in its own files, and a screen with no Android view fails the Android build | Each platform should feel native, and a missing view must not fall back to iOS's. Android's views are written after the switch | — |
@@ -17,7 +17,7 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 26 Dec 2026 | Whole numbers | React Native Firebase stores a whole JavaScript number as an integer, where Swift and Dart store a double. Accepted | Firestore's Swift and Dart decoders read either as a double | A client is found that does not |
 | 26 Dec 2026 | Firestore writes | `writeLocally` ports `firestore_writes.dart`: a save is done once Firestore has queued it, and a later refusal goes to the error reporter. The reporter is the console until crash reporting is ported | The project's offline rule | Crash reporting is ported |
 | 26 Dec 2026 | Firebase config | A build without `mobile/firebase/GoogleService-Info.plist` runs on samples and never starts Firebase | CI and the look trial need no config, and none can leak | — |
-| 26 Dec 2026 | Which project | The app stops at launch on any project but `compound-development` | Only debug App Check providers are wired up, and production is not to be touched | The production flavor is built, with App Attest and Play Integrity |
+| 28 Dec 2026 | Which project | `mobile/src/flavor.ts`: the bundle id decides. `com.andrewcoyle.compound` runs only on `dialed-c3cb5`, with App Attest and DeviceCheck, Remote Config's tests and a RevenueCat key it can't start without. Every other id is a development build, only on `compound-development` | A build that mixes the two would write test data to production, or give everyone a subscription | Android's production build is set up |
 | 26 Dec 2026 | iOS libraries | Pods link as dynamic frameworks | Firebase's iOS libraries come through Swift Package Manager, which needs it | — |
 | 26 Dec 2026 | Maths (owner) | One TypeScript copy in `maths/`, shared with the functions through a generated `functions/coach-maths.js` ([shared-maths.md](shared-maths.md)) | A third separate port would be one more to keep in step | Flutter is removed, and the Dart copy with it |
 | 26 Dec 2026 | Maths tooling | esbuild writes the functions' file, and the tests run the TypeScript directly in Node 22 | One small build dependency. Neither the app nor the functions ship it | — |
@@ -46,16 +46,18 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | 27 Dec 2026 | Design | Secondary buttons are gray with the text color (`QuietButton`), and black is kept for the one main action. Section headers on the tabs are large, figures are rounded and bold, and the ⓘ is small and gray | With a black accent, iOS draws a bordered button and a tinted fill in gray on gray, which read as disabled. Still the system's own controls and colors | The accent changes |
 | 27 Dec 2026 | Design | The sign-in screen shows the app's icon, green as it is on the Home Screen | It is the app's identity, not its accent, and the screen was otherwise bare | The icon changes |
 
-What is not built yet is in [parity.md](parity.md). iPad's two columns and layouts for the
-accessibility text sizes are missing everywhere.
+What is not built yet is in [parity.md](parity.md).
 | 27 Dec 2026 | Purchases library | `react-native-purchases` 11, not 12 | Version 12 installs only through Swift Package Manager, which needs every other library off CocoaPods | The rest of the libraries have left CocoaPods |
 | 27 Dec 2026 | Outside the app | The Live Activity and widgets are the SwiftUI app's own extension, added by `@bacons/apple-targets`. `mobile/modules/companion/` carries what they, Siri and the icon's quick actions ask to JavaScript | The native code stays native, and one path answers all of them | — |
 | 27 Dec 2026 | Analytics | Events keep the older apps' names, and go to Firebase and Mixpanel. No advertising id is read | The figures carry on across the switch, and Apple's tracking prompt isn't needed | — |
-| 27 Dec 2026 | A/B tests | Not wired up. Everyone gets the paywall of Compound's own | Remote Config's tests are set in production, which this app can't reach | The switch |
+| 28 Dec 2026 | A/B tests | All three paywalls are built. Everyone gets Compound's own until another is chosen under Settings, in development builds only. Flutter drew one at random there | Production's groups come from Remote Config (`remoteAbTests.ts`). A random paywall on a test phone confuses more than it tells | — |
+| 28 Dec 2026 | App Store's paywall | StoreKit's own `SubscriptionStoreView`, as in the SwiftUI app. StoreKit sells the plan, and the app then has RevenueCat sync it. Restoring goes through RevenueCat | Flutter could only draw something like it | — |
+| 28 Dec 2026 | Deleting an account made with Apple | Apple's sign-in is revoked before the account is deleted. If that fails it is reported, and the account still goes | App Review asks for it. It needs the Apple provider's key in the Firebase console | — |
 | 27 Dec 2026 | iPad | The system's sidebar, content no wider than 700 points, and Today in two columns | What the SwiftUI app does | — |
 | 27 Dec 2026 | Screens left out | RecipeStart, FoodPackaging and DevSettings. The reasons are in [parity.md](parity.md) | The first repeats what its page shows, nothing opens the second, and the sample build does the third's work | The owner misses one |
 | 27 Dec 2026 | Replacing Flutter | The first launch takes over what the Flutter app kept on the phone (`mobile/src/services/olderApp.ts`), and leaves the originals. Firebase's own storage needs nothing, as the app id, the project and the default app are the same | A workout under way and a meal half logged are only on the phone | The switch: the SwiftUI app on the App Store keeps some of these in other forms, which are not read |
 | 27 Dec 2026 | Test builds (owner) | Each merge into `development` that changes the app uploads it to TestFlight as `com.andrewcoyle.compound.dev` (`.github/workflows/mobile-testflight.yml`). Its `testflight` environment asks for no approval, and the builds are for internal testers only | "Can I not get the app via CD?" It is kept apart from `release.yml` and production | The production build is set up |
+| 28 Dec 2026 | Release (owner) | `release.yml` uploads this app as `com.andrewcoyle.compound` in place of the Flutter one, after the functions as before and with both approvals. It reads the secrets the Flutter release did. The production app is the same code with `APP_FLAVOR=production`, and its config fails the build rather than ship samples or the wrong project | "I want to get the main release onto the react native build" | Android ships |
 
 ## Libraries
 
@@ -64,7 +66,7 @@ What each replaces from the Flutter app. None is a paid service it didn't alread
 | Library | Replaces |
 |---|---|
 | `@react-native-firebase/*` | The FlutterFire packages of the same names |
-| `react-native-purchases` | `purchases_flutter` |
+| `react-native-purchases`, `react-native-purchases-ui` | `purchases_flutter`, `purchases_ui_flutter` |
 | `mixpanel-react-native` | `mixpanel_flutter` |
 | `@react-native-google-signin/google-signin`, `expo-apple-authentication` | `google_sign_in`, and Firebase's own Sign in with Apple |
 | `@kingstinct/react-native-healthkit`, with `react-native-nitro-modules` | `health`, on iOS |

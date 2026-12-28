@@ -1,5 +1,4 @@
 import * as Haptics from 'expo-haptics';
-import { Alert } from 'react-native';
 
 import { track } from '@/data/analytics';
 import { applyChanges } from '@/data/changes';
@@ -12,6 +11,7 @@ import { useSession } from '@/features/auth/SessionProvider';
 import { askForReviewAfter } from '@/features/review/askForReview';
 import { useStrava } from '@/features/strava/useStrava';
 import { t } from '@/l10n';
+import { tellFailure } from '@/tellFailure';
 
 import { activeWorkout } from './activeWorkout';
 import { finishing, savedWorkout, sessionPath, streakSettings } from './finish';
@@ -31,7 +31,7 @@ export async function settleFinished(uid: string, tracker: Tracker, store: Docum
     if (!keptWorkout.finished(uid).some(({ session }) => session.id === tracker.session.id)) return;
     if (activeWorkout.read(uid)) return;
     activeWorkout.set(uid, { ...tracker, wasRefused: true });
-    Alert.alert(t('trackerSaveFailedTitle'), t('saveFailed'));
+    tellFailure(t('trackerSaveFailedTitle'), t('saveFailed'));
   }
   keptWorkout.removeFinished(uid, tracker.session.id);
 }
@@ -68,7 +68,7 @@ export function useFinishWorkout(surroundings: Surroundings) {
       reportError('Could not save a workout', error);
       activeWorkout.set(uid, tracker);
       keptWorkout.removeFinished(uid, tracker.session.id);
-      Alert.alert(t('trackerSaveFailedTitle'), t('saveFailed'));
+      tellFailure(t('trackerSaveFailedTitle'), t('saveFailed'));
       return undefined;
     }
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);

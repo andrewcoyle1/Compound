@@ -5,7 +5,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactElement, type ReactNode, useRef, useState } from 'react';
-import { Alert, Linking } from 'react-native';
+import { Linking } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { useUserData } from '@/data/LiveProvider';
@@ -22,6 +22,7 @@ import { FootButton, FoodScannerView, type ScannerStatus, SheetLock } from '@/de
 import { formatNumber, locale, t } from '@/l10n';
 import { type Food, food } from '@/models/nutrition';
 import { PathStack, SheetPage, usePath } from '@/navigation';
+import { tellFailure } from '@/tellFailure';
 import { failureAdvice, useUpload } from '@/useUpload';
 
 import { type FoodForm, type FoodStep, createdFood, emptyFood, hasFoodChanges, isStepDone, nutrientGroups, nutrientUnit } from './createFood';
@@ -74,7 +75,7 @@ function CreateFood({ onClose, onAdd }: CreateFoodProps) {
       onClose();
     } catch (error) {
       reportError('Could not create a food', error);
-      Alert.alert(t('createFoodFailed'), failureAdvice(error, t('mealDetailTryAgain')));
+      tellFailure(t('createFoodFailed'), failureAdvice(error, t('mealDetailTryAgain')));
     } finally {
       isSaving.current = false;
     }

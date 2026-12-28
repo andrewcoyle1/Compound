@@ -4,6 +4,7 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 
 import { ListRow, type SymbolName } from './components';
+import { picked } from './picked';
 import { Symbol } from './symbols';
 import { Colors, Ink, Type } from './tokens';
 
@@ -43,7 +44,7 @@ export function CheckRow({ isSelected, onPress, ...row }: CheckRowProps) {
     />
   );
   return (
-    <Button onPress={onPress} modifiers={[buttonStyle('plain'), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
+    <Button onPress={picked(onPress)} modifiers={[buttonStyle('plain'), ...(isSelected ? [accessibilityAddTraits(['isSelected'])] : [])]}>
       <HStack modifiers={[contentShape(shapes.rectangle())]}>
         <ListRow {...row} accessory={check} />
       </HStack>

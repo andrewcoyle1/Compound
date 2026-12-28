@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
-import { AccessibilityInfo, Alert } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { track } from '@/data/analytics';
@@ -11,6 +11,7 @@ import { exerciseLibrary } from '@/features/library/exercises';
 import { workout as workoutSettings } from '@/features/settings/documents';
 import { t } from '@/l10n';
 import type { WorkoutSession } from '@/models/training';
+import { tellFailure } from '@/tellFailure';
 
 import { activeWorkout, chosenUnits, useTracker } from './activeWorkout';
 import { defaultUnits } from './load';
@@ -72,8 +73,7 @@ export function useTracking(surroundings: Surroundings, keep: { read: () => Trac
       const current = keep.read();
       const problem = current && problemWith(current, setId, surroundings);
       if (problem) {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        return Alert.alert(t('trackerLogRefusedTitle'), problemText(problem));
+        return tellFailure(t('trackerLogRefusedTitle'), problemText(problem));
       }
       const found = current && findSet(current.session, setId);
       if (!found) return;

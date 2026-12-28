@@ -7,7 +7,6 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactElement, memo, useDeferredValue, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { newId } from '@/data/newId';
@@ -23,6 +22,7 @@ import { t } from '@/l10n';
 import type { GymProfile } from '@/models/gym';
 import type { EquipmentRef } from '@/models/training';
 import { useNavigation } from '@/navigation';
+import { tellFailure } from '@/tellFailure';
 import { failureAdvice, useUpload } from '@/useUpload';
 
 import { type GymItem, type GymList, type MachineList, addingMachine, deletingMachine, duplicatingMachine, gymLists, isCustom, isMachineList, isStackList, isWeightList, settingActive, visibleItems } from './gym';
@@ -129,7 +129,7 @@ function Equipment({ gym, isNew, intro, change, onEdit }: EquipmentProps & { isN
       change((current) => ({ ...current, imageUrl }));
     } catch (error) {
       reportError('Could not upload the picture of a gym', error);
-      Alert.alert(t('progressPhotosAddFailed'), failureAdvice(error, t('gymTryAgain')));
+      tellFailure(t('progressPhotosAddFailed'), failureAdvice(error, t('gymTryAgain')));
     }
   };
   return (

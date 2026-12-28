@@ -32,7 +32,12 @@ try {
 if (problems.length === 0) {
   const response = await fetch(`https://api.appstoreconnect.apple.com/v1/apps?filter[bundleId]=${bundleId}&fields[apps]=bundleId`, { headers: appStoreConnectHeaders({ privateKey, keyId, issuerId }) });
   if (response.status === 401) problems.push('Apple refused the App Store Connect key: ASC_API_KEY_P8, ASC_API_KEY_ID and ASC_API_ISSUER_ID do not belong together, or the key was revoked.');
-  else if (!response.ok) problems.push(`App Store Connect answered HTTP ${response.status} when asked for the app.`);
+  else if (!response.ok) {
+    // Apple's own reason, such as an agreement to accept or a role the key lacks.
+    const { errors = [] } = await response.json().catch(() => ({}));
+    const reasons = errors.map((error) => `${error.code}: ${error.detail ?? error.title}`).join(' ');
+    problems.push(`App Store Connect answered HTTP ${response.status} when asked for the app. ${reasons || 'It gave no reason.'}`);
+  }
   // The filter also matches ids that only begin the same.
   else if (!(await response.json()).data.some((app) => app.attributes.bundleId === bundleId)) problems.push(`App Store Connect has no app with the bundle id ${bundleId}. Add it under Apps.`);
 }

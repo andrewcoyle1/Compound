@@ -3,10 +3,13 @@ import {
   accessibilityAddTraits, accessibilityHidden, accessibilityLabel, buttonBorderShape, buttonStyle, contentShape, disabled, environment, foregroundStyle, frame,
   labelStyle, lineLimit, navigationBarTitleDisplayMode, navigationTitle, shapes,
 } from '@expo/ui/swift-ui/modifiers';
+import * as Haptics from 'expo-haptics';
 import { type ReactElement, type ReactNode, useState } from 'react';
 
+import { track } from '@/data/analytics';
 import { newId } from '@/data/newId';
 import { Chip, ExerciseDisc, ListRow, QuietButton } from '@/design/components';
+import { picked } from '@/design/picked';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Type } from '@/design/tokens';
 import { FootButton, TopBar } from '@/design/views';
@@ -55,7 +58,13 @@ export function ExercisesStep({ title, exercises, onChange, onAdd, onOpen, butto
   if (isEditing && exercises.length === 0) setIsEditing(false);
   const pair = () => {
     onChange((all) => grouping(all, new Set(ticked), newId()));
+    track('DefineWorkoutView_Superset_Created', { exercise_count: ticked?.length });
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setTicked(undefined);
+  };
+  const unpair = (id: string) => {
+    onChange((all) => leavingSuperset(all, id));
+    track('DefineWorkoutView_Superset_Removed');
   };
   const list = (
     <List modifiers={[environment('editMode', isEditing ? 'active' : 'inactive')]}>
@@ -75,14 +84,14 @@ export function ExercisesStep({ title, exercises, onChange, onAdd, onOpen, butto
           {({ item: exercise }) => {
             const { id, supersetGroupId } = exercise;
             const row = { exercise, letter: letters.get(supersetGroupId ?? '') };
-            if (ticked) return <ExerciseRow {...row} isTicked={ticked.includes(id)} onPress={() => setTicked(toggled(ticked, id))} />;
+            if (ticked) return <ExerciseRow {...row} isTicked={ticked.includes(id)} onPress={picked(() => setTicked(toggled(ticked, id)))} />;
             return (
               <SwipeActions>
                 <ExerciseRow {...row} onPress={() => onOpen(id)} />
                 <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
                   <Button label={t('editorDelete')} systemImage={Symbol.delete} role="destructive" onPress={() => onChange((all) => removing(all, id))} modifiers={[labelStyle('iconOnly')]} />
                   {row.letter ? (
-                    <Button label={t('editorRemoveFromSuperset')} systemImage={Symbol.superset} onPress={() => onChange((all) => leavingSuperset(all, id))} modifiers={[labelStyle('iconOnly')]} />
+                    <Button label={t('editorRemoveFromSuperset')} systemImage={Symbol.superset} onPress={() => unpair(id)} modifiers={[labelStyle('iconOnly')]} />
                   ) : null}
                 </SwipeActions.Actions>
               </SwipeActions>

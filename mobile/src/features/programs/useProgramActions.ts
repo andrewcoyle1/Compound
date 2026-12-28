@@ -11,6 +11,7 @@ import { reportError } from '@/data/store';
 import { prebuiltWorkouts } from '@/features/library/prebuilt';
 import { t } from '@/l10n';
 import type { Macrocycle, Mesocycle, WorkoutTemplate } from '@/models/training';
+import { tellFailure } from '@/tellFailure';
 
 import { type MacrocycleDraft, laidOut, startOf } from './macrocycleDesign';
 import type { Slot } from './schedule';
@@ -37,8 +38,7 @@ export function useProgramActions() {
       return true;
     } catch (error) {
       reportError('Could not change a program', error);
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(failure, t('programTryAgain'));
+      tellFailure(failure, t('programTryAgain'));
       return false;
     } finally {
       isSaving.current = false;

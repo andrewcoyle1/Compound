@@ -4,7 +4,6 @@ import {
   navigationBarTitleDisplayMode, navigationTitle, padding, scrollIndicators, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import { useMemo, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
@@ -26,6 +25,7 @@ import type { Exercise, SetTarget, WorkoutTemplate, WorkoutTemplateExercise } fr
 import { useNavigation } from '@/navigation';
 import type { Route } from '@/routes';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
+import { tellFailure } from '@/tellFailure';
 
 import { exerciseLibrary } from './exercises';
 import { TargetMuscles } from './TargetMuscles';
@@ -90,7 +90,7 @@ function Options({ plan, isDay, own, onEdit }: { plan: WorkoutTemplate; isDay: b
       pop();
     } catch (error) {
       reportError('Could not delete a workout', error);
-      Alert.alert(t('editorDeleteFailed'), t('editorTryAgain'));
+      tellFailure(t('editorDeleteFailed'), t('editorTryAgain'));
     }
   };
   return (

@@ -1,6 +1,7 @@
 import { Button, Section, Text } from '@expo/ui/swift-ui';
 import { Linking } from 'react-native';
 
+import { track } from '@/data/analytics';
 import { useUserData } from '@/data/LiveProvider';
 import { reportError } from '@/data/store';
 import { ListRow } from '@/design/components';
@@ -20,7 +21,7 @@ export function UnitsPage() {
   const { uid, profile, store } = useUserData();
   const units = unitsOf(profile);
   const change = (field: keyof Units, unit: string) => {
-    store.merge(profilePath(uid), { [user.keys[field]]: unit }).catch(saveFailed);
+    store.merge(profilePath(uid), { [user.keys[field]]: unit }).then(() => track('UnitsView_Save_Success'), saveFailed);
   };
   return (
     <SettingsPage title={t('settingsUnits')}>

@@ -13,6 +13,7 @@ import type { Planned } from '@/features/programs/todaysWorkout';
 import { workout as workoutSettings } from '@/features/settings/documents';
 import { t } from '@/l10n';
 import type { WorkoutSession, WorkoutTemplate } from '@/models/training';
+import { tellFailure } from '@/tellFailure';
 
 import { activeWorkout, chosenUnits, useTracker } from './activeWorkout';
 import { defaultUnits } from './load';
@@ -61,7 +62,7 @@ export function useStartWorkout() {
       open();
     } catch (error) {
       reportError('Could not start a workout', error);
-      Alert.alert(t('startFailedTitle'), t('startFailedMessage'));
+      tellFailure(t('startFailedTitle'), t('startFailedMessage'));
     } finally {
       isStarting.current = false;
     }

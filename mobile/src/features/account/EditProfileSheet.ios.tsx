@@ -4,7 +4,6 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { track } from '@/data/analytics';
@@ -23,6 +22,7 @@ import { profilePicture } from '@/features/social/profile';
 import * as format from '@/format';
 import { t } from '@/l10n';
 import { PathStack, usePath } from '@/navigation';
+import { tellFailure } from '@/tellFailure';
 import { failureAdvice, useUpload } from '@/useUpload';
 
 import { BirthPicker } from './BirthPicker';
@@ -67,7 +67,7 @@ export function EditProfileSheet({ opensOn, onClose }: { opensOn?: 'username'; o
       onClose();
     } catch (error) {
       reportError('Could not save the profile', error);
-      Alert.alert(t('editProfileSaveFailedTitle'), failureAdvice(error, t('editorTryAgain')));
+      tellFailure(t('editProfileSaveFailedTitle'), failureAdvice(error, t('editorTryAgain')));
     }
   };
   const close = async () => {
@@ -77,7 +77,7 @@ export function EditProfileSheet({ opensOn, onClose }: { opensOn?: 'username'; o
     track('AccountView_Privacy_Toggle', { is_private: isPrivate });
     void applyChanges(store, [profileChange(uid, { isPrivate })]).catch((error: unknown) => {
       reportError('Could not change the privacy', error);
-      Alert.alert(t('editProfilePrivacyFailed'));
+      tellFailure(t('editProfilePrivacyFailed'));
     });
   };
 

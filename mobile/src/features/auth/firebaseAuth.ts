@@ -1,27 +1,29 @@
 import {
   AppleAuthProvider, type Auth as FirebaseAuth, type AuthCredential, GoogleAuthProvider, type User, deleteUser, linkWithCredential, onIdTokenChanged,
-  reauthenticateWithCredential, signInAnonymously, signInWithCredential, signOut, updateProfile,
+  reauthenticateWithCredential, revokeToken, signInAnonymously, signInWithCredential, signOut, updateProfile,
 } from '@react-native-firebase/auth';
 import { GoogleSignin, isSuccessResponse } from '@react-native-google-signin/google-signin';
 import * as Apple from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
 
+import { reportError } from '@/data/store';
+
 import type { Auth, AuthUser } from './auth';
 
-type Request = { credential: AuthCredential; displayName?: string };
+type Request = { credential: AuthCredential; displayName?: string; /** Apple's, for taking its sign-in back. */ authorizationCode?: string };
 
 /** Asks Apple for a credential, or nothing when the user backs out. */
 async function requestApple(): Promise<Request | undefined> {
   const nonce = Crypto.randomUUID();
   try {
-    const { identityToken, fullName } = await Apple.signInAsync({
+    const { identityToken, fullName, authorizationCode } = await Apple.signInAsync({
       requestedScopes: [Apple.AppleAuthenticationScope.FULL_NAME, Apple.AppleAuthenticationScope.EMAIL],
       nonce: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce),
     });
     if (!identityToken) throw new Error('Apple sent no identity token');
     // Apple gives the name only the first time, and Firebase does not read it from the token.
     const displayName = fullName ? Apple.formatFullName(fullName).trim() : '';
-    return { credential: AppleAuthProvider.credential(identityToken, nonce), displayName: displayName || undefined };
+    return { credential: AppleAuthProvider.credential(identityToken, nonce), displayName: displayName || undefined, authorizationCode: authorizationCode ?? undefined };
   } catch (error) {
     if (code(error) === 'ERR_REQUEST_CANCELED') return undefined;
     throw error;
@@ -85,13 +87,16 @@ export function firebaseAuth(auth: FirebaseAuth): Auth {
       const user = auth.currentUser;
       if (!user) throw new Error('No one is signed in');
       const { providers } = toAuthUser(user);
+      let found: Request | undefined;
       if (providers.length > 0) {
-        const found = await (providers.includes('apple') ? requestApple : requestGoogle)();
+        found = await (providers.includes('apple') ? requestApple : requestGoogle)();
         if (!found) return false;
         // Firebase asks for a recent sign-in, and refuses one to another account.
         await reauthenticateWithCredential(user, found.credential);
       }
       await beforeDelete();
+      // Apple asks apps to take back its sign-in with the account. Without it the account still goes.
+      if (found?.authorizationCode) await revokeToken(auth, found.authorizationCode).catch((error: unknown) => reportError('Could not take back the sign-in with Apple', error));
       await deleteUser(user);
       await GoogleSignin.signOut();
       return true;

@@ -7,7 +7,6 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
@@ -26,6 +25,7 @@ import * as format from '@/format';
 import { t } from '@/l10n';
 import { type Food, type RecipeIngredient, recipeTemplate } from '@/models/nutrition';
 import { PathStack, usePath } from '@/navigation';
+import { tellFailure } from '@/tellFailure';
 import { failureAdvice, useUpload } from '@/useUpload';
 
 import { AmountForm } from './AmountForm';
@@ -85,7 +85,7 @@ function CreateRecipe({ onClose }: CreateRecipeProps) {
       onClose();
     } catch (error) {
       reportError('Could not create a recipe', error);
-      Alert.alert(t('recipePreparationFailed'), failureAdvice(error, t('mealDetailTryAgain')));
+      tellFailure(t('recipePreparationFailed'), failureAdvice(error, t('mealDetailTryAgain')));
     } finally {
       isSaving.current = false;
     }

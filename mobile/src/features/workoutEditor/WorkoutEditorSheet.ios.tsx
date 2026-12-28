@@ -4,7 +4,6 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import * as Haptics from 'expo-haptics';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 
 import { confirmed } from '@/confirm';
 import { track } from '@/data/analytics';
@@ -21,6 +20,7 @@ import { activeEquipment } from '@/features/gyms/gym';
 import { t } from '@/l10n';
 import type { WorkoutTemplate } from '@/models/training';
 import { PathStack, usePath } from '@/navigation';
+import { tellFailure } from '@/tellFailure';
 
 import { badLink, formOf, gymsToAsk, hasChanges, saving } from './editor';
 import { ExercisesStep, type ChangeExercises } from './ExercisesStep';
@@ -82,7 +82,7 @@ function WorkoutEditor({ plan: opened, opensOn, onClose }: EditorProps) {
   const save = async () => {
     if (isSaving.current) return;
     const wrong = badLink(form.exercises);
-    if (wrong) return Alert.alert(wrong.exercise.name, t('editorLinkError'));
+    if (wrong) return tellFailure(wrong.exercise.name, t('editorLinkError'));
     isSaving.current = true;
     try {
       await applyChanges(store, [saving(form, plan, { uid, now: new Date(), newId, gyms })]);
@@ -91,7 +91,7 @@ function WorkoutEditor({ plan: opened, opensOn, onClose }: EditorProps) {
       onClose();
     } catch (error) {
       reportError('Could not save a workout', error);
-      Alert.alert(t('editorSaveFailed'), t('editorTryAgain'));
+      tellFailure(t('editorSaveFailed'), t('editorTryAgain'));
     } finally {
       isSaving.current = false;
     }

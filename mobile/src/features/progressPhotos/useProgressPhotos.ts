@@ -12,6 +12,7 @@ import { useSession } from '@/features/auth/SessionProvider';
 import { t } from '@/l10n';
 import type { ProgressPhoto } from '@/models/user';
 import { photoToKeep } from '@/photos';
+import { tellFailure } from '@/tellFailure';
 
 import { type Pose, addPhoto, deletePhoto, poseNames, poses, weightAt } from './progressPhotos';
 
@@ -32,7 +33,7 @@ export function useProgressPhotos() {
       track('ProgressPhotosView_Add_Success', { pose });
     } catch (error) {
       reportError('Could not add a progress photo', error);
-      Alert.alert(t('progressPhotosAddFailed'), t('progressPhotosFailedMessage'));
+      tellFailure(t('progressPhotosAddFailed'), t('progressPhotosFailedMessage'));
     } finally {
       setIsUploading(false);
     }
@@ -59,7 +60,7 @@ export function useProgressPhotos() {
         track('ProgressPhotosView_Delete_Success');
       } catch (error) {
         reportError('Could not delete a progress photo', error);
-        Alert.alert(t('progressPhotosDeleteFailed'), t('editorTryAgain'));
+        tellFailure(t('progressPhotosDeleteFailed'), t('editorTryAgain'));
       }
     },
   };

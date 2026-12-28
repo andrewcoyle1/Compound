@@ -13,6 +13,7 @@ import { useSession } from '@/features/auth/SessionProvider';
 import { t } from '@/l10n';
 import { user } from '@/models/user';
 import { SheetPage, useNavigation } from '@/navigation';
+import { tellFailure } from '@/tellFailure';
 
 import { acceptedText, inviteCode, refusedText } from './invite';
 import { firstName } from './profile';
@@ -30,7 +31,7 @@ export function InviteCodeSheet({ code, onClose }: { code?: string; onClose: () 
   const join = async () => {
     if (!canJoin) return;
     const code = inviteCode(typed);
-    if (!code) return Alert.alert(t('inviteAcceptFailed'), t('inviteInvalidCode'));
+    if (!code) return tellFailure(t('inviteAcceptFailed'), t('inviteInvalidCode'));
     setIsJoining(true);
     try {
       const accepted = await callables.acceptInvite(code);
@@ -47,8 +48,9 @@ export function InviteCodeSheet({ code, onClose }: { code?: string; onClose: () 
       Alert.alert(acceptedText(accepted, name), undefined, [{ text: t('settingsOk'), onPress: open }]);
     } catch (error) {
       reportError('Could not accept an invite', error);
+      track('Invite_Accept_Fail');
       setIsJoining(false);
-      Alert.alert(t('inviteAcceptFailed'), refusedText(error));
+      tellFailure(t('inviteAcceptFailed'), refusedText(error));
     }
   };
   return (

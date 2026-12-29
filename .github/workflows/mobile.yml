@@ -2,8 +2,17 @@ name: React Native
 
 # The React Native app in mobile/ (docs/specs/react-native/plan.md). Runs when a pull request
 # changes it. Not a required check yet.
+#
+# GitHub often has one Mac to give, so a pull request asks for one at most, once: the JavaScript is bundled on
+# Linux, the native half of the app is built only when a native file changed (mobile/scripts/native-key.ts), and
+# only the screens the change touches are photographed (mobile/scripts/screens.ts). The label `all-screens`
+# photographs every one, on iPhone and iPad: that takes five Macs more.
+#
+# A pull request can read the native app that `development` kept, and what it keeps itself only it can read, so a
+# stranger's cannot leave one for others. Nothing that is signed uses either (mobile-testflight.yml, release.yml).
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - "mobile/**"
       - "maths/**"
@@ -11,13 +20,20 @@ on:
       - "app/lib/l10n/arb/**"
       - "scripts/mobile-strings.mjs"
       - ".github/workflows/mobile.yml"
+  # Keeps a native app for the pull requests that follow, when a merge changed it.
+  push:
+    branches: [development]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile.yml"
 
 permissions:
   contents: read
 
 concurrency:
-  group: mobile-${{ github.ref }}
-  cancel-in-progress: true
+  # Another label is a run of its own, which does nothing, rather than an end to the one under way.
+  group: mobile-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'all-screens' && github.run_id || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -25,10 +41,14 @@ defaults:
 
 env:
   EXPO_NO_TELEMETRY: 1
+  XCODE: "27.2"
+  # The same text on Linux and the Mac, because the cache counts it as part of the key.
+  NATIVE_APP: mobile/.native-app/native.tar
 
 jobs:
   test:
     name: React Native unit tests
+    if: github.event.action != 'labeled' || github.event.label.name == 'all-screens'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -42,53 +62,116 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-  # Builds the sample app for the iOS simulator. No signing, no secrets.
-  build:
-    name: iOS simulator build
-    runs-on: xcode-27
-    timeout-minutes: 60
+  # All that needs no Mac: the JavaScript, and what is left for the Mac to do.
+  plan:
+    name: Bundle and choose screens
+    if: github.event.action != 'labeled' || github.event.label.name == 'all-screens'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      key: ${{ steps.plan.outputs.key }}
+      scenarios: ${{ github.event_name == 'pull_request' && steps.plan.outputs.scenarios || '' }}
+      native: ${{ steps.kept.outputs.cache-hit == 'true' && 'kept' || 'to build' }}
+      all: ${{ github.event.action == 'labeled' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - name: Select Xcode
-        run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app
-          xcodebuild -version
+        with:
+          # The base too, to see what changed.
+          fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: mobile/package-lock.json
+      - id: plan
+        run: node scripts/plan.ts
+      - id: kept
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ env.NATIVE_APP }}
+          key: ${{ steps.plan.outputs.key }}
+          lookup-only: true
       - run: npm ci
-      - name: Generate the Xcode project
-        run: |
-          npx expo prebuild --platform ios --no-install
-          cd ios && pod install
-      - name: Build
-        run: |
-          set -o pipefail
-          xcodebuild build \
-            -workspace ios/Compound.xcworkspace \
-            -scheme Compound \
-            -configuration Release \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/build" \
-            ARCHS=arm64 CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
-            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
-            || { grep -E 'error:|BUILD FAILED' "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -50; tail -30 "$RUNNER_TEMP/xcodebuild.log"; exit 1; }
-      # As a tar, because an artifact drops the executable bit.
-      - name: Pack the app
-        run: tar -czf "$RUNNER_TEMP/app.tar.gz" -C "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator" Compound.app
+      - run: scripts/simulator-app.sh javascript "$RUNNER_TEMP/javascript.tar"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: javascript
+          path: ${{ runner.temp }}/javascript.tar
+          retention-days: 3
+
+  # Builds the sample app for the iOS simulator and photographs it. No signing, no secrets.
+  ios:
+    name: iOS simulator
+    needs: [test, plan]
+    if: needs.plan.outputs.native != 'kept' || needs.plan.outputs.scenarios != '' || needs.plan.outputs.all == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
+          xcodebuild -version
+      - id: kept
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ env.NATIVE_APP }}
+          key: ${{ needs.plan.outputs.key }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Build the native half
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          npm ci
+          mkdir -p .native-app
+          scripts/simulator-app.sh native .native-app/native.tar
+      # Before the pictures, so that a run stopped there has not built in vain.
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.NATIVE_APP }}
+          key: ${{ needs.plan.outputs.key }}
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: javascript
+          path: ${{ runner.temp }}
+      - name: Put the halves together
+        run: scripts/simulator-app.sh join .native-app/native.tar "$RUNNER_TEMP/javascript.tar" "$RUNNER_TEMP/app"
+      - name: Pack the app for the other Macs
+        if: needs.plan.outputs.all == 'true'
+        run: tar -czf "$RUNNER_TEMP/app.tar.gz" -C "$RUNNER_TEMP/app" Compound.app
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: needs.plan.outputs.all == 'true'
         with:
           name: app
           path: ${{ runner.temp }}/app.tar.gz
           retention-days: 3
+      - name: Photograph the screens that changed
+        if: needs.plan.outputs.all != 'true' && needs.plan.outputs.scenarios != ''
+        env:
+          SCENARIOS: ${{ needs.plan.outputs.scenarios }}
+        run: |
+          failed=0
+          for appearance in light dark; do
+            scripts/screenshots.sh "$RUNNER_TEMP/app/Compound.app" "$RUNNER_TEMP/screenshots" "$appearance" "$SCENARIOS" || failed=1
+          done
+          exit $failed
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && needs.plan.outputs.all != 'true' && needs.plan.outputs.scenarios != '' }}
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 30
 
-  # Photographs the app's screens, so a design change can be judged from the pull request. Each
-  # appearance has a Mac of its own: both on one take longer than an hour.
+  # Every screen, when the label asks. Each appearance has a Mac of its own: both on one take longer than an hour.
   screenshots:
     name: iOS simulator screenshots (${{ matrix.appearance }}, ${{ matrix.part }})
-    needs: build
+    needs: [plan, ios]
+    if: needs.plan.outputs.all == 'true'
     runs-on: xcode-27
     timeout-minutes: 60
     defaults:
@@ -109,7 +192,7 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_27.2.app
+        run: sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: app

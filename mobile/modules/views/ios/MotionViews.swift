@@ -15,7 +15,8 @@ struct EntranceView: ExpoSwiftUI.View {
 
   var body: some View {
     Children()
-      .opacity(isIn ? 1 : 0)
+      // Not quite clear at first: a clear view isn't drawn until it starts to show, which would hold up its first frames.
+      .opacity(isIn ? 1 : 0.01)
       .offset(x: isIn || reduceMotion ? 0 : props.from)
       .onAppear {
         withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.4)) { isIn = true }

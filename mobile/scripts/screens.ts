@@ -9,7 +9,7 @@ import { isNative } from './native-key.ts';
 
 /** The screen that each scenario of `src/sample/scenario.ts` shows. */
 export const screens: Record<string, string[]> = {
-  'features/today/TodayScreen': ['today', 'methodInfo', 'newAccount'],
+  'features/today/TodayScreen': ['today', 'todayMeal', 'todayRest', 'todayDone', 'todayWeighIn', 'todayDinner', 'todaySteps', 'todayBreak', 'todayMotion', 'methodInfo', 'newAccount'],
   'features/today/WeeklyReviewScreen': ['weeklyReview'],
   'features/checkIn/Cards': ['checkIn'],
   'features/checkIn/CheckInSheet': ['checkInSheet'],

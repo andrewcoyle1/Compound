@@ -1,7 +1,8 @@
 # training_rules
 
 Pure Dart port of the workout tracker's and smart progression's rules.
-`contracts/fixtures/progression-parity.json` holds 830 deterministic cases recorded from the Swift
+**Frozen on 29 Dec 2026:** the rules are changed only in `maths/` at the repository root.
+`test/fixtures/progression-parity.json` holds 830 deterministic cases recorded from the Swift
 app's `ProgressionParityTests.swift`; `test/parity_test.dart` checks this port against them.
 
 | Dart | Swift |

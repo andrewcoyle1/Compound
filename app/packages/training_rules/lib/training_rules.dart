@@ -1,5 +1,5 @@
 /// A pure Dart port of the Compound workout tracker's and smart
-/// progression's rules. `contracts/fixtures/progression-parity.json` holds
+/// progression's rules. `test/fixtures/progression-parity.json` holds
 /// cases recorded from the (now archived) Swift app that this port is
 /// checked against.
 library;

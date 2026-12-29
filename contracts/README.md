@@ -6,7 +6,7 @@ deprecated Flutter app (`app/`), and the fixtures that pin it down.
 | Folder | What | Read by |
 |---|---|---|
 | `firestore/` | The Firestore contract: one folder per model, `full`, `minimal` and `legacy-*` cases, plus `enums.json` | `mobile/src/models/contract.test.ts`, `compound_models/test/contract_test.dart` and the repositories' Firestore tests |
-| `fixtures/` | Parity fixtures (`coach`, `nutrition`, `progression`, `tracker`, `program`) and the program-import samples in `programs/` | `maths/`, the program tests in `mobile/`, `compound_maths`, `training_rules`, `training_session`, `program_repository`, the app's program tests, `functions/coach-maths.test.js` |
+| `fixtures/` | Parity fixtures (`coach`, `nutrition`, `progression`, `tracker`, `program`) and the program-import samples in `programs/` | `maths/`, the program tests in `mobile/` and `functions/coach-maths.test.js`. Flutter's program-import tests read `programs/`; its parity tests read their own frozen copies in `app/packages/*/test/fixtures/` |
 | `catalogue/` | The bundled exercises, workouts and mesocycles (`Prebuilt*.json`) | `training_library_repository` embeds them byte for byte; `functions/data/PrebuiltExercises.json` must stay an exact copy of `PrebuiltExercises.json` (`functions/coach.test.js` checks) |
 
 ## The Swift side is gone, its readers are not
@@ -27,9 +27,9 @@ Swift-compatible:
   archive (`CompoundUnitTests/Contracts/FirestoreContractTests.swift` at `swift-final`) until no
   supported Swift client is left.
 
-The parity fixtures were recorded from the Swift app and are now frozen: the Dart ports are the
-source of truth, and the fixtures stay as their regression checks. `coach-parity.json`'s
-expected values are rewritten from the JavaScript with `node scripts/coach-parity-expected.mjs`
-after changing the maths in both `maths/` (then `npm run build` there) and `compound_maths`.
+The parity fixtures were recorded from the Swift app and stay as regression checks on `maths/`, the
+source of truth. Change an expected value only with a deliberate change to a calculation. For
+`coach-parity.json`, run `npm run build` in `maths/`, then `node scripts/coach-parity-expected.mjs`,
+which rewrites the values from the generated JavaScript.
 
 See `docs/specs/flutter/firestore-contract.md` for the contract's rules.

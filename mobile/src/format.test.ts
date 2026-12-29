@@ -1,4 +1,9 @@
-import { timeAgo } from './format';
+import { clock, timeAgo } from './format';
+
+it('gives a time with no AM or PM', () => {
+  expect(clock(new Date(2026, 11, 27, 6, 5))).toBe('6:05');
+  expect(clock(new Date(2026, 11, 27, 17, 30))).toBe('5:30');
+});
 
 describe('timeAgo', () => {
   const now = new Date(2026, 11, 27, 9, 0);

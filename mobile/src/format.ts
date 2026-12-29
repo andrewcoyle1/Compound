@@ -72,6 +72,14 @@ export const weekdayName = (weekday: number) => new Date(2026, 0, 3 + weekday).t
 /** "6:05 PM", or "18:05" on a 24-hour clock. */
 export const time = (at: Date) => at.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
 
+/** "6:05", or "18:05" on a 24-hour clock: for where there is no room to say which half of the day. */
+export const clock = (at: Date) =>
+  new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' })
+    .formatToParts(at)
+    .map(({ type, value }) => (type === 'dayPeriod' ? '' : value))
+    .join('')
+    .trim();
+
 /** For a figure that isn't known. */
 export const placeholder = '—';
 

@@ -42,7 +42,8 @@ project ("Compound" design system). Change this file and that page together.
 ## Type
 
 SF Pro for words and SF Pro Rounded for figures, always as an iOS text style, so all of it follows
-the person's text size.
+the person's text size. The exceptions are on Today's stage: `Type.poster` for its title and `Type.hero`
+for its figure are a fixed size, already past the largest text size.
 
 - A tab's sections use `Type.tabSection`. A card's title is `sectionTitle`, or `title` when the card
   is the main thing on the screen.
@@ -59,7 +60,8 @@ the person's text size.
 - A card drawn by the system's `List` keeps the system's corners. One the app draws has `Radius.xl`,
   and things inside it `Radius.m` or `Radius.s`.
 - Every tap target is at least `ControlSize.row`, 44 points, even when what shows is smaller.
-- The main action floats at the foot of the screen, in reach of a thumb.
+- The main action floats at the foot of the screen, in reach of a thumb. On Today it is at the foot of
+  the stage, at one height for every moment.
 - On an iPad, content stops at `ContentWidth.readable`, a dashboard at `ContentWidth.dashboard`, and
   the tab bar becomes a sidebar.
 - At the largest text sizes, cards go one across and text wraps. Don't shrink text to fit, except a
@@ -74,6 +76,10 @@ as done or on. No emoji.
 ## Motion and touch
 
 - Things move with iOS's own spring, and stay put with Reduce Motion.
+- On Today's stage, motion says where a thing came from or that it changed, and never loops: the ring slides
+  to the circle that was tapped, the stage fades in from that circle's side (`Entrance`), its art from the edge
+  it runs off, and bars fill (`FillBar`). Numbers roll only when they change. It settles within about a second,
+  and nothing waits for it. With Reduce Motion the stage only fades.
 - Choosing something ticks, like the system's pickers. Saving, logging or deleting gives the success
   tap, and a refusal the error one. A small step gives a light tap. Nothing else vibrates.
 
@@ -143,7 +149,10 @@ The parts that hold a screen together. They have no look of their own.
 | `FootButton` | Floats the main button over the foot of a list, which scrolls clear of it. `isBar` blurs the list under two buttons or text | Every screen with one main action |
 | `TopBar` | Pins one view under the navigation bar, and the content scrolls beneath | Filters, the calendar strip |
 | `ReadableWidth` | Keeps content in the middle of an iPad, at `ContentWidth.readable`, or `ContentWidth.dashboard` with `isDashboard` | Every tab and pushed page |
-| `Dashboard` | A list's sections in two columns on an iPad | Today |
+| `StageScreen` | One big thing on a surface that fills the top of the screen, over a list's sections as cards, in two columns on an iPad | Today |
+| `Entrance` | Its children fading in as they settle into place, once, when they are first put up | Today |
+| `FillBar` | A bar like the system's, filling from empty when it is put up | Today |
+| `Ribbon` | A day's moments as circles on a line, one of them picked | Today |
 | `CardGrid` | Cards two across, more as the screen widens, one at the largest text sizes | Metric cards |
 | `PhotoGrid` | Photos in as many columns as fit, none under `PhotoSize.narrowest` | Progress photos |
 | `Flow` | Children in rows that wrap like words | Chips |
@@ -177,16 +186,6 @@ All of these are in `mobile/src/design/`.
 ## Where the app doesn't follow this yet
 
 Found by reading the code at `1624248c`.
-
-### Small colored words
-
-Green and orange are 2.0–2.3:1 on the light backgrounds, where WCAG AA asks for 4.5:1 of small text. Give `Chip` and
-`IconLine` an `iconInk` and keep the words in ink. What is left is on Today, which PR 331 rebuilds:
-
-| Where | Words |
-|---|---|
-| `features/today/StreakCard.ios.tsx` | "Goal Met", "At Risk" |
-| `features/today/TodayScreen.ios.tsx` | The "day complete" chip |
 
 ### Raw values
 

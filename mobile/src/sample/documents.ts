@@ -56,16 +56,28 @@ export function onboardingDocuments(now: Date, step: OnboardingStep): Documents 
   };
 }
 
-export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = true } = {}): Documents {
+type Sample = {
+  checkInIsDue?: boolean;
+  hasCoach?: boolean;
+  isOnBreak?: boolean;
+  /** Everything done, or a day of rest. Otherwise the pull day and dinner are still to come. */
+  today?: 'done' | 'rest';
+  /** Nothing eaten today after this. */
+  until?: Date;
+};
+
+export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = true, isOnBreak = false, today, until }: Sample = {}): Documents {
   const { mesocycles, macrocycles, workout } = program(now);
+  const eaten = today === 'done' ? [...meals(now), dinner(now)] : meals(now);
+  const trained = today === 'done' ? [betterPull(now)] : today === 'rest' ? [restDay(now)] : [];
   return {
     [`users/${uid}`]: user.user.encode(profile(now)),
-    ...documents(paths.sessions(uid), training.workoutSession, sessions(now), ({ id }) => id),
+    ...documents(paths.sessions(uid), training.workoutSession, [...sessions(now), ...trained], ({ id }) => id),
     ...documents(`users/${uid}/strava_activities`, training.stravaImportedActivity, runs(now), ({ id }) => id),
     ...documents(paths.mesocycles(uid), training.mesocycle, mesocycles, ({ id }) => id),
     ...documents(paths.macrocycles(uid), training.macrocycle, macrocycles, ({ id }) => id),
     ...documents(paths.workouts(uid), training.workoutTemplate, [workout], ({ workoutId }) => workoutId),
-    ...documents(paths.meals(uid), nutrition.mealLog, meals(now), ({ mealId }) => mealId),
+    ...documents(paths.meals(uid), nutrition.mealLog, eaten.filter(({ date, dayKey }) => !until || date <= until || dayKey !== dayKeyOf(now)), ({ mealId }) => mealId),
     ...documents(paths.progressPhotos(uid), user.progressPhoto, progressPhotos(now), ({ id }) => id),
     ...documents(paths.measurements(uid), user.bodyMeasurement, weighIns(now), ({ id }) => id),
     ...documents(paths.steps(uid), user.steps, steps(now), ({ id }) => id),
@@ -79,6 +91,7 @@ export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = tr
     [paths.checkInRecord(uid)]: nutrition.checkInRecord.encode({
       id: 'check_in_record', authorId: uid, lastCompletedWeekStart: ago(now, ((now.getDay() + 6) % 7) + (checkInIsDue ? 7 : 0), 0),
     }),
+    ...(isOnBreak ? { [paths.loggingBreak(uid)]: nutrition.loggingBreak.encode({ id: 'logging_break', authorId: uid, startDate: ago(now, 2, 9) }) } : {}),
     [paths.privateSettings(uid)]: user.privateUserSettings.encode({ pushMealReminders: true, socialPushStreakReminder: true, coachConsent: hasCoach, coachConsentAt: hasCoach ? ago(now, 7, 9) : undefined }),
     ...(hasCoach ? documents(paths.coachChats(uid), coachChat, [sampleChat(now)], ({ id }) => id) : {}),
     ...friends(now),
@@ -237,6 +250,20 @@ function session({ id, name, lifts }: SampleWorkout, now: Date, daysAgo: number,
   };
 }
 
+/** Today's pull day, with more on the bar than ever. */
+function betterPull(now: Date): training.WorkoutSession {
+  const done = session({ ...pull, lifts: pull.lifts.map((lift, index) => (index === 0 ? { ...lift, kg: lift.kg + lift.step } : lift)) }, now, 0, 0);
+  return { ...done, id: 'sample-session-today' };
+}
+
+function restDay(now: Date): training.WorkoutSession {
+  const at = ago(now, 0, 7);
+  return {
+    id: 'sample-rest-today', authorId: uid, name: 'Rest', workoutTemplateId: 'sample-rest', mesocycleId: activeMesocycleId, dateCreated: at, dateModified: at, endedAt: at, exercises: [], isRestDay: true,
+    likedByUserIds: [],
+  };
+}
+
 const setTargets = ({ id, reps }: Lift): training.SetTarget[] =>
   reps.map((_, index) => ({ id: `${id}-${index + 1}`, setNumber: index + 1, minReps: 8, maxReps: 12, rirTarget: 2, setType: 'standard' }));
 
@@ -377,6 +404,16 @@ export function meals(now: Date): nutrition.MealLog[] {
       });
     });
 }
+
+/** What is left of the day's target. */
+const dinner = (now: Date): nutrition.MealLog => {
+  const at = ago(now, 0, 19, 20);
+  const plate: Plate = { Salmon: 200, 'Sweet Potato': 350, Avocado: 100, 'Greek Yogurt': 250 };
+  return {
+    mealId: 'sample-dinner', authorId: uid, dayKey: dayKeyOf(at), date: at,
+    items: Object.entries(plate).map(([name, amount], item) => mealItem(name as keyof typeof foods, amount, `sample-dinner-${item}`)),
+  };
+};
 
 function dietPlan(now: Date): nutrition.DietPlan {
   const day = (calories: number) => ({ calories, proteinGrams: 165, fatGrams: 75, carbGrams: (calories - 165 * 4 - 75 * 9) / 4 });

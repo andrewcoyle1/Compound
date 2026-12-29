@@ -164,7 +164,7 @@ export function PlanReview({ plan, choices, profile, trainingDays }: { plan: Die
           </HStack>
         </VStack>
         {resting === undefined ? null : (
-          <IconLine systemImage={Symbol.warning} title={t('onboardingBelowResting', { kcal: format.kcal(Math.round(resting)) })} modifiers={[foregroundStyle(Colors.warning)]} />
+          <IconLine systemImage={Symbol.warning} title={t('onboardingBelowResting', { kcal: format.kcal(Math.round(resting)) })} iconInk={Colors.warning} modifiers={[foregroundStyle(Ink.primary)]} />
         )}
       </Section>
       <Section header={<MethodInfoHeader title={t('onboardingOverview')} method="calorie-floor" />} footer={<Text>{t('onboardingPlanFooter')}</Text>}>

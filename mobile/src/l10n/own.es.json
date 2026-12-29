@@ -62,6 +62,8 @@
   "licencesTitle": "Licencias",
   "coachIntroduction": "Pregunta sobre tu entrenamiento, tu alimentación y tu progreso. Las respuestas salen de lo que has registrado.",
   "coachChatsLoadFailed": "No se han podido cargar tus chats.",
+  "screenErrorTitle": "Algo ha salido mal",
+  "screenErrorMessage": "Esta pantalla ha tenido un problema. Lo que has guardado sigue aquí.",
   "todayFirstDay": "Tu primer día",
   "todayMomentCheckIn": "Revisión",
   "todayMomentWeighIn": "Pesaje",

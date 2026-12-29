@@ -9,6 +9,8 @@ import { onboardingStep, onboardingSteps } from '@/features/onboarding/onboardin
 import { needsSubscription } from '@/features/paywall/premium';
 import { pathNames } from '@/screenNames';
 
+export { ScreenError as ErrorBoundary } from '@/ScreenError';
+
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {

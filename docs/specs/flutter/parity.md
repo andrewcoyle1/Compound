@@ -1,5 +1,8 @@
 # Feature parity checklist
 
+> **The Flutter app is deprecated (29 Dec 2026).** The app is the React Native one in `mobile/`; its plan,
+> rules and decisions are in `docs/specs/react-native/`. This page is kept for reference.
+
 Every presenter-backed Swift screen module in `docs/codebase-map.md` (generated from it on
 14 Oct 2026). Parity means each row is **done** in the Flutter app, or deliberately **dropped** with a
 reason recorded in `decisions.md`. The milestone column is the plan's first estimate; slices may move rows.

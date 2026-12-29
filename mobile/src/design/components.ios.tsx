@@ -90,11 +90,19 @@ export function ListRow({ title, subtitle, subtitleLines = 2, systemImage, tint:
   );
 }
 
+interface IconLineProps {
+  title: string;
+  systemImage: SymbolName;
+  /** The symbol's color, where the words keep their own: green and orange words are hard to read on white. */
+  iconInk?: ColorValue;
+  modifiers?: ViewModifier[];
+}
+
 /** A symbol and a line of text. A `Label` in a list sets them as far apart as a row's. */
-export const IconLine = ({ title, systemImage, modifiers = [] }: { title: string; systemImage: SymbolName; modifiers?: ViewModifier[] }) => (
+export const IconLine = ({ title, systemImage, iconInk, modifiers = [] }: IconLineProps) => (
   <HStack spacing={Spacing.xs} modifiers={modifiers}>
     {/* An image takes no font from around it. */}
-    <Image systemName={systemImage} modifiers={[modifiers.find(({ $type }) => $type === 'font') ?? Type.rowTitle, accessibilityHidden(true)]} />
+    <Image systemName={systemImage} modifiers={[modifiers.find(({ $type }) => $type === 'font') ?? Type.rowTitle, ...(iconInk ? [foregroundStyle(iconInk)] : []), accessibilityHidden(true)]} />
     <Text>{title}</Text>
   </HStack>
 );

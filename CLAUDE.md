@@ -104,14 +104,15 @@ this app (see [Release](#release)); the Flutter app gets fixes only.
 - **Behavior:** the Flutter code is the reference. Rules are pure functions beside their feature,
   with tests; time is always passed in.
 - **Checks:** `npm run typecheck` and `npm test` in `mobile/`. `.github/workflows/mobile.yml` runs
-  them on a PR that touches `mobile/`, builds for the simulator and attaches screenshots. It is
-  not a required check yet.
+  them on a PR that touches `mobile/`, runs the app in a simulator and attaches screenshots of the
+  screens it changed (the label `all-screens` asks for all). The native half is built only when a native
+  file changed (`mobile/scripts/native-key.ts`). It is not a required check yet.
 - **Flavors:** `mobile/app.config.ts` builds the development app unless `APP_FLAVOR=production` is in
   `mobile/.env.local`, which only the release writes (`scripts/mobile-config.mjs production`). It
   refuses a Firebase config for the other app, and production without one or without RevenueCat's key.
-- **Test builds:** `.github/workflows/mobile-testflight.yml` uploads each merge into `development`
-  that changes `mobile/` or `maths/` to TestFlight as `com.andrewcoyle.compound.dev`, for internal
-  testers. Its secrets are in the `testflight` environment (`development` only, no approval), set by
+- **Test builds:** `.github/workflows/mobile-testflight.yml` uploads `development` to TestFlight as
+  `com.andrewcoyle.compound.dev`, for internal testers, when started by hand (merges no longer start it:
+  paused 28 Dec 2026). Its secrets are in the `testflight` environment (`development` only, no approval), set by
   `scripts/mobile-testflight-setup.sh`. It never touches production.
 
 ## Shared maths (`maths/`)
@@ -299,8 +300,8 @@ is only ever deployed by hand. In `functions/`:
 
 ## CI
 
-These workflows run on pull requests only. `mobile.yml` is described under
-[React Native app](#react-native-app-mobile).
+These workflows run on pull requests. `mobile.yml` is described under
+[React Native app](#react-native-app-mobile); it also runs on `development`, to keep a native build.
 
 - **`.github/workflows/flutter.yml`** runs on every PR. Its `Flutter changes` job checks whether
   the PR touches `app/`, `contracts/`, `scripts/flutter-ui-check.py`, `scripts/arb-spanish.py`,
@@ -395,7 +396,7 @@ Two long-lived branches, `main` and `development`.
 - **`main`** is the release branch. Merges into it are periodic, by pull request from
   `development`, and the repository owner decides when. Do not merge or push to `main` unprompted.
 
-CI runs on pull requests only, so a direct push to `development` is not checked by CI: run the
+The checks run on pull requests only, so a direct push to `development` is not checked by CI: run the
 affected Flutter tests and `npm test` in `functions/` locally first.
 
 `main` is protected by the **Protect main** ruleset: no direct pushes, force pushes or deletion,

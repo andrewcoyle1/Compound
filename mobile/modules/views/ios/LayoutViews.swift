@@ -142,41 +142,51 @@ struct ReadableWidthView: ExpoSwiftUI.View {
   }
 }
 
-final class DashboardProps: UIBaseViewProps {}
+final class StageScreenProps: UIBaseViewProps {
+  @Field var radius: Double = 40
+}
 
-/// A list's sections. On an iPad they are cards in two columns, left and right in turn (`Dashboard` at tag `swift-final`).
-struct DashboardView: ExpoSwiftUI.View {
-  @ObservedObject var props: DashboardProps
+/// The first child on a surface that fills the top of the screen, bar and all. The rest are a list's sections, as cards
+/// under it: in two columns on an iPad, left and right in turn.
+struct StageScreenView: ExpoSwiftUI.View {
+  @ObservedObject var props: StageScreenProps
   @State private var width: CGFloat = 0
 
   /// The narrowest that has room for two phone-width cards.
   private static let twoColumns: CGFloat = 740
+  /// How far the surface goes on above the screen, for when it is pulled down.
+  private static let overscroll: CGFloat = 1000
 
   var body: some View {
-    Group {
-      if width >= Self.twoColumns {
-        ScrollView {
-          columns
-            .padding(.horizontal)
-            .padding(.bottom, 24)
-        }
-        .background(Color(uiColor: .systemGroupedBackground))
-      } else {
-        List { Children() }
-          .headerProminence(.increased)
+    let children = props.children ?? []
+    ScrollView {
+      VStack(spacing: 24) {
+        VStack(spacing: 0) { views(children.prefix(1)) }
+          .frame(maxWidth: .infinity)
+          .background {
+            UnevenRoundedRectangle(bottomLeadingRadius: props.radius, bottomTrailingRadius: props.radius, style: .continuous)
+              .fill(Color(uiColor: .secondarySystemGroupedBackground))
+              .padding(.top, -Self.overscroll)
+              .ignoresSafeArea(edges: .horizontal)
+          }
+        cards(children.dropFirst())
+          .padding(.horizontal)
       }
+      .padding(.bottom, 24)
     }
     .scrollIndicators(.hidden)
+    .background(Color(uiColor: .systemGroupedBackground))
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
   }
 
-  private var columns: some View {
-    Group(sections: Children()) { sections in
+  private func cards(_ children: ArraySlice<any ExpoSwiftUI.AnyChild>) -> some View {
+    let columns = width >= Self.twoColumns ? 2 : 1
+    return Group(sections: views(children)) { sections in
       HStack(alignment: .top, spacing: 16) {
-        ForEach(0..<2, id: \.self) { column in
+        ForEach(0..<columns, id: \.self) { column in
           VStack(spacing: 24) {
             ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
-              if index % 2 == column { card(section) }
+              if index % columns == column { card(section) }
             }
           }
           .frame(maxWidth: .infinity, alignment: .top)

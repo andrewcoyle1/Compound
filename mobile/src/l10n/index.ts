@@ -9,7 +9,19 @@ import ownEs from './own.es.json';
 
 /** The arguments of the messages in `own.*.json`, as `arguments.ts` holds the Flutter app's. */
 type OwnArguments = {
-  todayDoneOf: { done: number; total: number };
+  todayMomentMeals: { count: number };
+  todayPlannedAt: { time: string };
+  todayKcalInMeals: { count: number };
+  todayMealNext: { meal: string };
+  todayWeighedMorning: { unit: string };
+  todayWeighedToday: { unit: string };
+  todayWeighedLast: { unit: string };
+  todayOpensAt: { exercise: string; figures: string };
+  todayWeekOf: { week: number; weeks: number };
+  todayYourBest: { exercise: string; record: string };
+  todayStepsToGo: { steps: string };
+  todayWorkoutsOfGoal: { sessions: number; goal: number };
+  todayWeekStreak: { weeks: number };
   unitGrams: { value: string };
   unitKilogramsShort: { value: string };
   unitKcal: { value: string };
@@ -19,7 +31,6 @@ type OwnArguments = {
   unitTonnesShort: { value: string };
   todayProteinGap: { amount: string };
   checkInTrendDownBy: { amount: string };
-  todayMoreExercises: { count: number };
   checkInTrendUpBy: { amount: string };
   calorieProgress: { eaten: string; target: string };
   weeklyReviewSessionsLeft: { count: number };

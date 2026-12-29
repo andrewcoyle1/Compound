@@ -5,7 +5,7 @@ import type { ColorValue } from 'react-native';
 
 import { t } from '@/l10n';
 
-import { Colors, ContentWidth, PhotoSize, Spacing } from './tokens';
+import { Colors, ContentWidth, PhotoSize, Spacing, StageSize } from './tokens';
 
 /** SwiftUI views Expo UI has none of its own for, from the local module in `modules/views/`. */
 
@@ -103,8 +103,41 @@ export const ReadableWidth = ({ isDashboard = false, children }: { isDashboard?:
   <NativeReadableWidth maximum={isDashboard ? ContentWidth.dashboard : ContentWidth.readable}>{children}</NativeReadableWidth>
 );
 
-/** A list's sections, in two columns of cards on an iPad. */
-export const Dashboard: ComponentType<{ children: ReactNode }> = requireNativeView('CompoundViews', 'DashboardView');
+const NativeStageScreen: ComponentType<{ radius: number; children: ReactNode }> = requireNativeView('CompoundViews', 'StageScreenView');
+
+/** One big thing over a list's sections: `stage` fills the top of the screen, and `children` are cards under it, in two columns on an iPad. */
+export const StageScreen = ({ stage, children }: { stage: ReactElement; children: ReactNode }) => (
+  <NativeStageScreen radius={StageSize.radius}>
+    {stage}
+    {children}
+  </NativeStageScreen>
+);
+
+export type RibbonMoment = {
+  id: string;
+  symbol: string;
+  label: string;
+  /** What VoiceOver says it is, and how it stands. */
+  spoken: string;
+  value: string;
+  isDone: boolean;
+  /** How far along it is, 0 to 1. */
+  fraction?: number;
+};
+type RibbonProps = { moments: RibbonMoment[]; selected: string; /** How many are behind now. */ behind: number };
+
+const NativeRibbon: ComponentType<RibbonProps & { onMomentPressed: (event: { nativeEvent: { id: string } }) => void }> = requireNativeView('CompoundViews', 'RibbonView');
+
+/** A day's moments as circles on a line, one of them picked. */
+export const Ribbon = ({ onPick, ...props }: RibbonProps & { onPick: (id: string) => void }) => (
+  <NativeRibbon {...props} onMomentPressed={({ nativeEvent }) => onPick(nativeEvent.id)} />
+);
+
+/** Its children fading in as they settle from `from` points to the right, once, when they are first put up. With Reduce Motion they only fade. */
+export const Entrance: ComponentType<{ from: number; children: ReactNode }> = requireNativeView('CompoundViews', 'EntranceView');
+
+/** A bar like the system's, filling from empty when it is put up and moving when its value changes. */
+export const FillBar: ComponentType<{ value: number; color: ColorValue }> = requireNativeView('CompoundViews', 'FillBarView');
 
 const NativeFlow: ComponentType<{ spacing: number; children: ReactNode; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'FlowView');
 

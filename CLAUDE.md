@@ -353,8 +353,10 @@ through workload identity federation; no key is stored anywhere.
 
 Two long-lived branches, `main` and `development`.
 
-- **`development`** is the stable development build. Cut every feature, fix and agent branch from
-  it and merge back into it. Delete the branch and its worktree on merge.
+- **`development`** is where work comes together, and it doesn't have to be stable (owner, 29 Dec 2026).
+  Cut every feature, fix and agent branch from it and merge back into it by pull request. A merge
+  doesn't wait for builds, screenshots or tests: what breaks is fixed on `development`, and `main`'s
+  required checks stand before a release. Delete the branch and its worktree on merge.
 - **`main`** is the release branch. Merges into it are periodic, by pull request from
   `development`, and the repository owner decides when. Do not merge or push to `main` unprompted.
 

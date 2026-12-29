@@ -5,6 +5,7 @@ Judgement calls made while building [the plan](plan.md). "Owner" marks the owner
 | Date | Area | Decision | Why | Revisit when |
 |---|---|---|---|---|
 | 26 Dec 2026 | Platform (owner) | Rebuild the client in React Native, replacing Flutter | A better UI | — |
+| 29 Dec 2026 | Flutter deprecated (owner) | `mobile/` is the app. `app/` gets fixes only, and no release builds it. Its code stays | It is still the reference for behavior, the source of the strings and where the local config is kept | Every parity row is settled, Android's views are written, and the strings and config have moved to `mobile/` |
 | 26 Dec 2026 | Look (owner) | Match the SwiftUI app at `swift-final` exactly. On iOS this drops the volt accent and Barlow Condensed of `design-language.md` | The owner prefers how it looks | — |
 | 26 Dec 2026 | Expo version | SDK 58 | SDK 59 is npm's `next` tag, still in beta | SDK 59 is npm's `latest` |
 | 26 Dec 2026 | Xcode | 27.1 or later; CI and the release use 27.2 | `expo-dev-launcher` uses an API that the iOS 27.0 SDK lacks | — |

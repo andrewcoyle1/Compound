@@ -1,5 +1,8 @@
 # Brief for agents building the Flutter app
 
+> **The Flutter app is deprecated (29 Dec 2026).** The app is the React Native one in `mobile/`; its plan,
+> rules and decisions are in `docs/specs/react-native/`. This page is kept for reference.
+
 Read this first, then `plan.md` and `firestore-contract.md` in this folder. `CLAUDE.md` at the repo
 root describes the Swift app you are porting, and `docs/codebase-map.md` locates any Swift screen,
 manager or model by name.

@@ -1,12 +1,12 @@
 # contracts
 
-Data shared between the Flutter app (`app/`) and the Cloud Functions (`functions/`), and the
-fixtures that pin it down.
+Data shared between the React Native app (`mobile/`), the Cloud Functions (`functions/`) and the
+deprecated Flutter app (`app/`), and the fixtures that pin it down.
 
 | Folder | What | Read by |
 |---|---|---|
-| `firestore/` | The Firestore contract: one folder per model, `full`, `minimal` and `legacy-*` cases, plus `enums.json` | `compound_models/test/contract_test.dart` and the repositories' Firestore tests |
-| `fixtures/` | Parity fixtures (`coach`, `nutrition`, `progression`, `tracker`, `program`) and the program-import samples in `programs/` | `compound_maths`, `training_rules`, `training_session`, `program_repository`, the app's program tests, `functions/coach-maths.test.js` |
+| `firestore/` | The Firestore contract: one folder per model, `full`, `minimal` and `legacy-*` cases, plus `enums.json` | `mobile/src/models/contract.test.ts`, `compound_models/test/contract_test.dart` and the repositories' Firestore tests |
+| `fixtures/` | Parity fixtures (`coach`, `nutrition`, `progression`, `tracker`, `program`) and the program-import samples in `programs/` | `maths/`, the program tests in `mobile/`, `compound_maths`, `training_rules`, `training_session`, `program_repository`, the app's program tests, `functions/coach-maths.test.js` |
 | `catalogue/` | The bundled exercises, workouts and mesocycles (`Prebuilt*.json`) | `training_library_repository` embeds them byte for byte; `functions/data/PrebuiltExercises.json` must stay an exact copy of `PrebuiltExercises.json` (`functions/coach.test.js` checks) |
 
 ## The Swift side is gone, its readers are not

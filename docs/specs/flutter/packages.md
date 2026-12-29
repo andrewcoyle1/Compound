@@ -1,5 +1,8 @@
 # Package register
 
+> **The Flutter app is deprecated (29 Dec 2026).** The app is the React Native one in `mobile/`; its plan,
+> rules and decisions are in `docs/specs/react-native/`. This page is kept for reference.
+
 The owner compared Compound against another app's licence list (370 names) on 19 Oct 2026. This
 is where each of those packages stands, and what to consider next. Adoption rules: an exact
 version at least 14 days old, a permissive licence (MIT, BSD or Apache), SwiftPM support on iOS

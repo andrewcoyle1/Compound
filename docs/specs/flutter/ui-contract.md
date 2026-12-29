@@ -1,5 +1,8 @@
 # Flutter UI contract
 
+> **The Flutter app is deprecated (29 Dec 2026).** The app is the React Native one in `mobile/`; its plan,
+> rules and decisions are in `docs/specs/react-native/`. This page is kept for reference.
+
 The rules every screen in `app/` follows. The owner set them on 18 Oct 2026, after the first
 TestFlight build worked but looked inconsistent: each screen had styled its own pieces (216
 private widgets in 83 files, 331 raw Material buttons, 83 ad-hoc text styles). Where a rule needs

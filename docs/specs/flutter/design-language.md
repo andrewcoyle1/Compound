@@ -1,5 +1,8 @@
 # Compound design language
 
+> **The Flutter app is deprecated (29 Dec 2026).** The app is the React Native one in `mobile/`; its plan,
+> rules and decisions are in `docs/specs/react-native/`. This page is kept for reference.
+
 > **Flutter only, from 26 Dec 2026.** The owner chose the SwiftUI app's look for the React Native
 > app (`mobile/`): Apple's own controls, a black and white accent, and rounded system numbers in
 > place of volt and Barlow Condensed. Its tokens are in `mobile/src/design/tokens.ts`, taken from

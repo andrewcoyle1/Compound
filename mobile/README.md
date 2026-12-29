@@ -1,6 +1,6 @@
 # Compound in React Native
 
-The app that will replace the Flutter one in `app/`. The reading screens are in place, and it logs
+The app. It replaced the Flutter one in `app/`, which is deprecated. The reading screens are in place, and it logs
 workouts, meals, weights and measurements. What each screen still lacks is in
 `docs/specs/react-native/parity.md`; the plan and the decisions are beside it. Without a Firebase
 config it runs on a made-up account, and what you log there is not saved to a server.

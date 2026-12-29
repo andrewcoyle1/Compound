@@ -1,5 +1,8 @@
 # M2: read-only mirror, slice plan
 
+> **The Flutter app is deprecated (29 Dec 2026).** The app is the React Native one in `mobile/`; its plan,
+> rules and decisions are in `docs/specs/react-native/`. This page is kept for reference.
+
 Researched on 14 Oct 2026 from the Swift sources; paths are relative to `Compound/`. M2 reads the
 same Firestore data the Swift app writes and **never writes**. Each slice is one PR into
 `feature/flutter`.

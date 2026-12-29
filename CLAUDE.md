@@ -2,19 +2,21 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Compound is a training, nutrition and body-composition app. The app is the **Flutter** app in
-`app/` (iOS and Android); its backend is Firebase, with Cloud Functions in `functions/`. A React
-Native app in `mobile/` is being built to replace it (see
-[React Native app](#react-native-app-mobile)). The
-SwiftUI app it replaced was removed on 20 Oct 2026 and lives on in the archive (see
-[The SwiftUI app (archived)](#the-swiftui-app-archived)).
+Compound is a training, nutrition and body-composition app. The app is the **React Native** app in
+`mobile/` (iOS; Android's views are not written yet); its backend is Firebase, with Cloud Functions in
+`functions/`. Two older apps came before it:
+
+- the **Flutter** app in `app/` is **deprecated**. Its code stays as the reference for behavior (see
+  [The Flutter app](#the-flutter-app-app-deprecated));
+- the **SwiftUI** app was removed on 20 Oct 2026 and lives on in the archive (see
+  [The SwiftUI app (archived)](#the-swiftui-app-archived)).
 
 ## Repository layout
 
 ```
-app/                 # the Flutter app: lib/<feature>/{bloc,view}, packages/, ios/, android/
-mobile/              # the React Native app that will replace app/: src/{app,design,features,sample}
-contracts/           # data shared by app/ and functions/: the Firestore contract, parity
+mobile/              # the app, in React Native: src/{app,data,design,features,models,sample}
+app/                 # the deprecated Flutter app: lib/<feature>/{bloc,view}, packages/, ios/, android/
+contracts/           # data shared by the apps and functions/: the Firestore contract, parity
                      #   fixtures and the bundled exercise catalogue (see contracts/README.md)
 maths/               # the calculations in TypeScript: used by mobile/, and generates
                      #   functions/coach-maths.js
@@ -22,59 +24,18 @@ functions/           # Firebase Cloud Functions (Node, Genkit/Vertex AI)
 hosting/             # Firebase Hosting public folder
 scripts/             # flutter-ui-check.py, arb-spanish.py (+ data/), coach-parity-expected.mjs,
                      #   flutter-screenshots.sh, rest-chime.py
-docs/                # specs (docs/specs/flutter/ for the app), research, reviews, privacy
+docs/                # specs (docs/specs/react-native/ for the app), research, reviews, privacy
 firestore.rules, storage.rules, firestore.indexes.json, firebase.json
 ```
 
-The app's icons are in `app/ios/Runner/AppIcons/`. The old exercise and equipment source art
-(`AppIcons/`) and `Dialed.icon` were removed on 20 Oct 2026; they are in tag `swift-final`.
-
-## Flutter app (`app/`)
-
-The plan, the milestones and the parity table are in `docs/specs/flutter/`. Build agents read
-`agent-brief.md` there first, and judgement calls made without the owner are logged in
-`decisions.md`. Platforms: iOS first (iPhone and iPad), then Android.
-
-- **Stack:** Very Good Core template with VGV layered architecture. Packages live in `app/packages/`
-  and features in `app/lib/<feature>/{bloc,view}`. Bloc, go_router, very_good_analysis.
-- **Flavors:**
-  - `development` uses `compound-development`. Its iOS bundle id is `com.andrewcoyle.compound.dev`
-    (the old Swift dev app's), with App Group `group.com.compound.app`.
-  - `staging` uses in-memory fakes and no Firebase.
-  - `production` (iOS only) uses the prod project `dialed-c3cb5` and the App Store app's ids:
-    `com.andrewcoyle.compound`, its extension `com.andrewcoyle.compound.WorkoutSessionActivity` and
-    `group.com.compound.app`. App Attest with a DeviceCheck fallback, RevenueCat (it refuses to
-    start without `REVENUECAT_APPLE_API_KEY_PROD`), Remote Config A/B tests. Keys come from `*_PROD`
-    entries in `dart_defines.json`. Build with
-    `flutter build ios --release --flavor production -t lib/main_production.dart --dart-define-from-file=dart_defines.json`.
-    Agents may read only prod's iOS app config, never write there. Android production is not configured.
-  - Run with `flutter run --flavor development -t lib/main_development.dart` from `app/`.
-- **Config is gitignored** because the repo is public: `app/dart_defines.json`,
-  `lib/firebase_options_*.dart`, `google-services.json` and `GoogleService-Info.plist`. Regenerate
-  the Firebase ones with `flutterfire configure` (the arguments are in
-  `docs/specs/flutter/decisions.md`); `app/README.md` lists the `dart_defines.json` keys. CI copies
-  `lib/firebase_options_{development,production}.dart.example`.
-- **iOS native code** (Live Activity widget, App Intents, home-screen widget snapshot) is in
-  `app/ios/WorkoutSessionActivity/` and `app/ios/Shared/`. Plugins come in through Swift Package
-  Manager; there is no CocoaPods.
-- **Tests:** use the very_good_cli MCP `test` tool. A hook blocks `very_good test` and
-  `very_good create` in the shell. Packages are held to 100% coverage. Run the narrowest suite
-  that could fail (`paths` for one file, `directory` for one package).
-- **UI:** follow `docs/specs/flutter/design-language.md` (the look: volt accent, dark first,
-  Barlow Condensed numbers, screen types) and `docs/specs/flutter/ui-contract.md` (how to build it). Reuse an `app_ui` widget before building one,
-  and put any new component in `app_ui`, not the screen. Feature code uses tokens only and no raw
-  Material buttons, rows, cards or dialogs; `scripts/flutter-ui-check.py` (CI) blocks new ones.
-  `scripts/flutter-screenshots.sh` shoots the staging screens.
-- **Strings:** user-facing strings use US spelling and are 100% Spanish. After adding English ARB
-  messages (`app/lib/l10n/arb/`), run `python3 scripts/arb-spanish.py`. It copies the Spanish from
-  the Swift app's catalog, kept at `scripts/data/Localizable.xcstrings`; translate whatever it
-  lists by hand. CI runs `--check`.
+The app's icons are in `mobile/assets/` (`AppIcon.icon`, `AppIcon-dev.icon`). The old exercise and
+equipment source art (`AppIcons/`) and `Dialed.icon` were removed on 20 Oct 2026; they are in tag `swift-final`.
 
 ## React Native app (`mobile/`)
 
-The replacement for the Flutter app, started 26 Dec 2026. The plan and decisions are in
+The app. It was started on 26 Dec 2026 to replace the Flutter one. The plan and decisions are in
 `docs/specs/react-native/`; `mobile/README.md` says how to run it. The release from `main` builds
-this app (see [Release](#release)); the Flutter app gets fixes only.
+this app (see [Release](#release)).
 
 - **Stack:** Expo SDK 58 (development builds, not Expo Go), strict TypeScript, Expo Router. iOS
   screens are real SwiftUI through `@expo/ui/swift-ui`. `mobile/ios` is generated and gitignored.
@@ -100,7 +61,8 @@ this app (see [Release](#release)); the Flutter app gets fixes only.
   and bad UX while porting, and list each difference there.
 - **Maths:** imported as `@maths` from [`maths/`](#shared-maths-maths). Method notes and sources
   are in `src/science/`; `MethodInfoButton` is the ⓘ.
-- **Strings:** `t('key')`. After changing the ARB files run `node scripts/mobile-strings.mjs`.
+- **Strings:** `t('key')`, in US spelling and 100% Spanish. This app's own are in
+  `src/l10n/own.{en,es}.json`; the rest come from the Flutter app's ARB files. After changing the ARB files run `node scripts/mobile-strings.mjs`.
 - **Behavior:** the Flutter code is the reference. Rules are pure functions beside their feature,
   with tests; time is always passed in.
 - **Checks:** `npm run typecheck` and `npm test` in `mobile/`. `.github/workflows/mobile.yml` runs
@@ -130,11 +92,11 @@ The TypeScript copy of `compound_maths` and `training_rules`, with no dependenci
 `contracts/README.md` is the reference. In short:
 
 - `contracts/firestore/` is the **Firestore contract**: every model's `full`, `minimal` and
-  `legacy-*` documents, which must round-trip through the Dart models
-  (`compound_models/test/contract_test.dart`). No Flutter code may write to a collection whose
-  model fails it. App Store Swift clients still read these documents and silently drop any they
-  cannot decode, so the shapes stay **frozen as Swift-compatible**: new fields optional, nothing
-  renamed or retyped. `docs/specs/flutter/firestore-contract.md` has the rules.
+  `legacy-*` documents, which must round-trip through the app's models
+  (`mobile/src/models/contract.test.ts`) and the Dart ones (`compound_models/test/contract_test.dart`).
+  No client may write to a collection whose model fails it. App Store Swift clients still read these
+  documents and silently drop any they cannot decode, so the shapes stay **frozen as
+  Swift-compatible**: new fields optional, nothing renamed or retyped. `docs/specs/flutter/firestore-contract.md` has the rules.
 - `contracts/fixtures/` holds the parity fixtures the Swift app recorded (`coach`, `nutrition`,
   `progression`, `tracker`, `program`) and the program-import samples. They are frozen; the Dart
   ports are now the source of truth.
@@ -150,18 +112,19 @@ published source and says so. The research behind each choice, with the full ref
 `docs/research/algorithms-evidence.md`; how each DOI and number was checked is
 `docs/research/citation-verification-checklist.md`.
 
-- `app/lib/science/method_info.dart` holds the catalogue of `Citation`s (named after the first
-  author and year) and the `MethodInfo` for each calculation: a plain summary, the formula exactly
-  as the code computes it, its limits, the constants that are Compound's own choices
+- `mobile/src/science/` holds the catalogue of citations (`citations.ts`, named after the first
+  author and year) and the method note for each calculation (`methods.ts`): a plain summary, the
+  formula exactly as the code computes it, its limits, the constants that are Compound's own choices
   (`ownChoices`), and the citations. Cite only from it. Never present a design choice as a finding.
 - `MethodInfoButton` is the ⓘ beside the figure and `MethodInfoHeader` puts it at a section
-  header's trailing edge (`app/lib/science/view/method_info_button.dart`).
-- **A new or changed calculation needs its `MethodInfo` updated in the same change**, and a button
+  header's trailing edge (`mobile/src/science/MethodInfoButton.ios.tsx`).
+- The Flutter app's copy is `app/lib/science/method_info.dart`.
+- **A new or changed calculation needs its method note updated in the same change**, and a button
   wherever it is shown.
 
-The maths live in `app/packages/compound_maths` (energy, nutrition, volume) and
-`app/packages/training_rules` (progression, tracker), whose READMEs map them to their specs, and
-in `maths/` for the React Native app and the functions:
+The maths live in `maths/`, for the app and the functions. The Dart copy is in
+`app/packages/compound_maths` (energy, nutrition, volume) and `app/packages/training_rules`
+(progression, tracker), whose READMEs map them to their specs:
 
 | Area | Method | Spec |
 |---|---|---|
@@ -188,15 +151,15 @@ The app ships to iPhone and iPad (`TARGETED_DEVICE_FAMILY = "1,2"`). Pass `--pla
 default and `--platform ipados` when the change affects layout or navigation at regular width.
 
 **Precedence.** Where this project has already decided, the decision wins and the HIG fills in the
-rest: `docs/specs/flutter/ui-contract.md` and the `app_ui` tokens. If a HIG page contradicts one of
-those, report it with the source URL; do not change the contract from inside a feature.
+rest: `docs/specs/react-native/design-system.md` and the tokens in `mobile/src/design/`. If a HIG page
+contradicts one of those, report it with the source URL; do not change the rule from inside a feature.
 
 | Area | Read |
 |---|---|
-| Tab shell, navigation (`app/lib/shell`) | `tab-bars`, `toolbars`, `searching`, `sheets`, `modality` |
-| Onboarding (`app/lib/onboarding`) | `onboarding`, `privacy`, `healthkit`, `managing-notifications`, `sign-in-with-apple`, `managing-accounts` |
-| Paywalls (`app/lib/paywall`) | `apple-in-app-purchase` |
-| Active workout, Live Activity (`app/lib/workout_tracker`, `app/ios/WorkoutSessionActivity`) | `workouts`, `live-activities`, `playing-haptics` |
+| Tab shell, navigation (`mobile/src/app/(tabs)`, `src/navigation.ios.tsx`) | `tab-bars`, `toolbars`, `searching`, `sheets`, `modality` |
+| Onboarding (`mobile/src/features/onboarding`) | `onboarding`, `privacy`, `healthkit`, `managing-notifications`, `sign-in-with-apple`, `managing-accounts` |
+| Paywalls (`mobile/src/features/paywall`) | `apple-in-app-purchase` |
+| Active workout, Live Activity (`mobile/src/features/workout`, `mobile/targets/widgets`) | `workouts`, `live-activities`, `playing-haptics` |
 | Analytics and charts | `charting-data`, `charts` |
 | Logging forms (food, sets, measurements) | `entering-data`, `pickers`, `text-fields`, `virtual-keyboards` |
 | Lists and rows | `lists-and-tables`, `buttons`, `menus`, `context-menus` |
@@ -278,7 +241,7 @@ when every remaining day of the week is needed and none is logged today.
 `requireAuth(request)`, which throws `unauthenticated` when `request.auth` is missing. Keep both
 on any new callable: they are the only thing stopping an arbitrary rebuilt client from calling
 the backend, since the Firebase API keys are public by design. The client activates App Check in
-`app/lib/firebase_app.dart`, with the providers chosen per flavor in `app/lib/main_*.dart`: App
+`mobile/src/services/firebase.ts`, with the provider chosen per flavor in `mobile/src/flavor.ts`: App
 Attest with DeviceCheck fallback and Play Integrity in production, debug providers in
 development. A debug token must be registered in the **dev** Firebase project only, never prod.
 - App Check **enforcement** is a per-service toggle in the Firebase console, separate from the
@@ -411,6 +374,56 @@ Before reviewing or changing code, `git fetch` and confirm the checkout is level
 `origin/development`. Do not order branches by commit date, because a merge commit is stamped
 when it is merged: compare what each side has that the other lacks
 (`git rev-list --count --no-merges A..B`).
+
+## The Flutter app (`app/`, deprecated)
+
+**Deprecated on 29 Dec 2026 (owner).** The React Native app in `mobile/` replaced it, and no release
+builds it. Build nothing new here: features, design and polish go in `mobile/`, and this app gets
+fixes only. The code stays because `mobile/` still needs it:
+
+- it is the reference for what a screen does, until every row of
+  `docs/specs/react-native/parity.md` is settled and Android's views are written;
+- `mobile/`'s strings are copied from `app/lib/l10n/arb/` (`scripts/mobile-strings.mjs`);
+- `scripts/mobile-config.mjs` reads the gitignored config kept in `app/`, on the owner's Mac and in the
+  release.
+
+The rest of this section is for reading it or fixing it. Its plan, parity table and decisions are in
+`docs/specs/flutter/`.
+
+- **Stack:** Very Good Core template with VGV layered architecture. Packages live in `app/packages/`
+  and features in `app/lib/<feature>/{bloc,view}`. Bloc, go_router, very_good_analysis.
+- **Flavors:**
+  - `development` uses `compound-development`. Its iOS bundle id is `com.andrewcoyle.compound.dev`
+    (the old Swift dev app's), with App Group `group.com.compound.app`.
+  - `staging` uses in-memory fakes and no Firebase.
+  - `production` (iOS only) uses the prod project `dialed-c3cb5` and the App Store app's ids:
+    `com.andrewcoyle.compound`, its extension `com.andrewcoyle.compound.WorkoutSessionActivity` and
+    `group.com.compound.app`. App Attest with a DeviceCheck fallback, RevenueCat (it refuses to
+    start without `REVENUECAT_APPLE_API_KEY_PROD`), Remote Config A/B tests. Keys come from `*_PROD`
+    entries in `dart_defines.json`. Build with
+    `flutter build ios --release --flavor production -t lib/main_production.dart --dart-define-from-file=dart_defines.json`.
+    Agents may read only prod's iOS app config, never write there. Android production is not configured.
+  - Run with `flutter run --flavor development -t lib/main_development.dart` from `app/`.
+- **Config is gitignored** because the repo is public: `app/dart_defines.json`,
+  `lib/firebase_options_*.dart`, `google-services.json` and `GoogleService-Info.plist`. Regenerate
+  the Firebase ones with `flutterfire configure` (the arguments are in
+  `docs/specs/flutter/decisions.md`); `app/README.md` lists the `dart_defines.json` keys. CI copies
+  `lib/firebase_options_{development,production}.dart.example`.
+- **iOS native code** (Live Activity widget, App Intents, home-screen widget snapshot) is in
+  `app/ios/WorkoutSessionActivity/` and `app/ios/Shared/`. Plugins come in through Swift Package
+  Manager; there is no CocoaPods.
+- **Tests:** use the very_good_cli MCP `test` tool. A hook blocks `very_good test` and
+  `very_good create` in the shell. Packages are held to 100% coverage. Run the narrowest suite
+  that could fail (`paths` for one file, `directory` for one package).
+- **UI:** follow `docs/specs/flutter/design-language.md` (the look: volt accent, dark first,
+  Barlow Condensed numbers, screen types) and `docs/specs/flutter/ui-contract.md` (how to build it). Reuse an `app_ui` widget before building one,
+  and put any new component in `app_ui`, not the screen. Feature code uses tokens only and no raw
+  Material buttons, rows, cards or dialogs; `scripts/flutter-ui-check.py` (CI) blocks new ones.
+  `scripts/flutter-screenshots.sh` shoots the staging screens.
+- **Strings:** user-facing strings use US spelling and are 100% Spanish. After adding English ARB
+  messages (`app/lib/l10n/arb/`), run `python3 scripts/arb-spanish.py`. It copies the Spanish from
+  the Swift app's catalog, kept at `scripts/data/Localizable.xcstrings`; translate whatever it
+  lists by hand. CI runs `--check`.
 
 ## The SwiftUI app (archived)
 

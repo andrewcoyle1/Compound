@@ -1,6 +1,7 @@
 name: Flutter
 
-# The Flutter app in app/ (see docs/specs/flutter/plan.md); ci.yml tests the Cloud Functions.
+# The deprecated Flutter app in app/ (see docs/specs/flutter/plan.md); mobile.yml checks the app that
+# replaced it, and ci.yml tests the Cloud Functions.
 #
 # Runs on every pull request, but the jobs only do work when the app, the shared fixtures in
 # contracts/ (the Firestore contract, the parity fixtures and the bundled catalogue), the checking

@@ -1,10 +1,10 @@
 # Compound
 
-[![Flutter](https://github.com/andrewcoyle1/Compound/actions/workflows/flutter.yml/badge.svg)](https://github.com/andrewcoyle1/Compound/actions/workflows/flutter.yml)
+[![React Native](https://github.com/andrewcoyle1/Compound/actions/workflows/mobile.yml/badge.svg)](https://github.com/andrewcoyle1/Compound/actions/workflows/mobile.yml)
 [![CI](https://github.com/andrewcoyle1/Compound/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewcoyle1/Compound/actions/workflows/ci.yml)
 
-A fitness app for training, nutrition and body composition, built with Flutter for iOS (iPhone and
-iPad) and Android, on a Firebase backend.
+A fitness app for training, nutrition and body composition, built with React Native for iOS (iPhone and
+iPad), on a Firebase backend. Android comes next.
 
 ## Features
 
@@ -13,7 +13,7 @@ iPad) and Android, on a Firebase backend.
 - **Training plans**: mesocycles and macrocycles run as a queue, with smart progression
 - **Nutrition logging**: meals and macros, recipes, adaptive calorie targets
 - **AI**: food photo, description and label analysis, and an AI coach, via Cloud Functions
-- **Health data**: Apple Health and Health Connect workouts, weight and steps
+- **Health data**: Apple Health workouts, weight and steps
 - **Body measurements**: weight trend, goals, circumference sites, progress photos
 - **Social**: follows, a workout feed, comments and challenges
 - **Strava**: finished workouts uploaded; tokens stay on the server
@@ -22,48 +22,54 @@ iPad) and Android, on a Firebase backend.
 ## Repository
 
 ```
-app/          # the Flutter app (VGV layered architecture; packages in app/packages/)
-contracts/    # data shared by the app and the functions: Firestore contract, fixtures, catalogue
+mobile/       # the app: React Native (Expo, strict TypeScript, SwiftUI views on iOS)
+maths/        # the calculations in TypeScript, shared by the app and the functions
+app/          # the Flutter app it replaced (deprecated)
+contracts/    # data shared by the apps and the functions: Firestore contract, fixtures, catalogue
 functions/    # Firebase Cloud Functions (Node 22, Genkit/Vertex AI)
 hosting/      # Firebase Hosting
 scripts/      # UI-contract and Spanish-strings checks, coach parity, screenshots
 docs/         # specs, research, reviews, privacy
 ```
 
-See [CLAUDE.md](CLAUDE.md) for the full reference and [app/README.md](app/README.md) for running
-the app.
+See [CLAUDE.md](CLAUDE.md) for the full reference and [mobile/README.md](mobile/README.md) for
+running the app.
 
 ## Getting started
 
-Requires Flutter 3.47.7 and Node 22.
+Requires a Mac with Xcode 27.1 or later, and Node 22.
 
 ```bash
 git clone https://github.com/andrewcoyle1/Compound.git
-cd Compound/app
-flutter pub get
-flutter run --flavor staging -t lib/main_staging.dart   # in-memory fakes, no Firebase
+cd Compound/mobile
+npm ci
+npx expo run:ios   # signed in to a sample account, no Firebase
 ```
 
-The `development` and `production` flavors need gitignored Firebase config
-(`flutterfire configure`) and `app/dart_defines.json`; see [app/README.md](app/README.md).
+Signing in to a real account needs a gitignored Firebase config; see
+[mobile/README.md](mobile/README.md).
 
 ## Testing
 
-- Flutter: `very_good test --recursive` from `app/` (packages are held at 100% coverage).
+- The app: `npm run typecheck` and `npm test` in `mobile/`.
+- The calculations: `cd maths && npm ci && npm test`.
 - Cloud Functions: `cd functions && npm ci && npm test`.
-- `python3 scripts/flutter-ui-check.py` and `python3 scripts/arb-spanish.py --check`.
+- Strings: `python3 scripts/arb-spanish.py --check`.
 
 ## CI and releases
 
-- **CI** runs on every pull request: `flutter.yml` for the app and its packages, `ci.yml` for the
-  Cloud Functions.
+- **CI** runs on pull requests: `mobile.yml` when the app changes, `ci.yml` for the Cloud Functions
+  and the calculations, and `flutter.yml` for the deprecated Flutter app.
 - **`main` is protected**: it only accepts a pull request whose checks passed on a branch up to
   date with it. Work happens on `development`, which is merged into `main` to release.
 - **Release** (`release.yml`) runs on each merge to `main` and waits for the owner's approval. It
-  deploys Cloud Functions to production, then uploads the Flutter app to TestFlight. Submitting to
+  deploys Cloud Functions to production, then uploads the app to TestFlight. Submitting to
   App Review stays manual.
 
-## The SwiftUI app
+## The older apps
+
+The Flutter app in `app/` is deprecated since 29 Dec 2026. It gets fixes only, and its code stays as
+the reference for what each screen does. [app/README.md](app/README.md) says how to run it.
 
 The original SwiftUI app was removed from this branch on 20 Oct 2026. It is preserved at the
 `swift-app-store` tag (the version on the App Store), the `swift-final` tag and the

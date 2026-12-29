@@ -86,7 +86,8 @@ The TypeScript copy of `compound_maths` and `training_rules`, with no dependenci
   TypeScript, then run `npm run build` in `maths/`. CI fails when it is out of date.
 - `npm test` there runs the `coach`, `nutrition` and `progression` parity fixtures and holds the
   code to 100% of lines and functions.
-- Until Flutter is removed, a change to a calculation is made in both `maths/` and the Dart.
+- **A calculation is changed here and nowhere else** (owner, 29 Dec 2026). The Dart copy is frozen, so
+  Flutter's figures may drift from the app's.
 
 ## Shared data (`contracts/`)
 
@@ -99,8 +100,9 @@ The TypeScript copy of `compound_maths` and `training_rules`, with no dependenci
   documents and silently drop any they cannot decode, so the shapes stay **frozen as
   Swift-compatible**: new fields optional, nothing renamed or retyped. `docs/specs/flutter/firestore-contract.md` has the rules.
 - `contracts/fixtures/` holds the parity fixtures the Swift app recorded (`coach`, `nutrition`,
-  `progression`, `tracker`, `program`) and the program-import samples. They are frozen; the Dart
-  ports are now the source of truth.
+  `progression`, `tracker`, `program`) and the program-import samples. `maths/` is the source of
+  truth: change an expected value only with a deliberate change to a calculation. The Dart packages
+  test against their own frozen copies in `test/fixtures/`.
 - `contracts/catalogue/` holds the bundled `Prebuilt*.json`, embedded byte for byte by
   `training_library_repository` (regenerate with the commands in its README).
   `functions/data/PrebuiltExercises.json` must stay an exact copy of
@@ -119,11 +121,11 @@ published source and says so. The research behind each choice, with the full ref
   (`ownChoices`), and the citations. Cite only from it. Never present a design choice as a finding.
 - `MethodInfoButton` is the ⓘ beside the figure and `MethodInfoHeader` puts it at a section
   header's trailing edge (`mobile/src/science/MethodInfoButton.ios.tsx`).
-- The Flutter app's copy is `app/lib/science/method_info.dart`.
+- The Flutter app's copy, `app/lib/science/method_info.dart`, is frozen with its maths.
 - **A new or changed calculation needs its method note updated in the same change**, and a button
   wherever it is shown.
 
-The maths live in `maths/`, for the app and the functions. The Dart copy is in
+The maths live in `maths/`, for the app and the functions. The frozen Dart copy is in
 `app/packages/compound_maths` (energy, nutrition, volume) and `app/packages/training_rules`
 (progression, tracker), whose READMEs map them to their specs:
 
@@ -226,10 +228,10 @@ nothing:
 The model reads data only through the ten tools in `functions/coach.js`, one allowed area each;
 there is no tool for Strava, progress photos or anything social, and tests enforce that. The
 app's expenditure engine, formula TDEE, weight trend, estimated 1RM and weekly muscle sets are
-in `functions/coach-maths.js`, generated from `maths/`. `contracts/fixtures/coach-parity.json` is checked by both
-`coach-maths.test.js` and `compound_maths`' `test/parity_test.dart`, so changing either copy
-without the other fails a test. After changing the maths in both, rewrite its expected values with
-`node scripts/coach-parity-expected.mjs`. Run `node scripts/coach-eval.js` from `functions/`
+in `functions/coach-maths.js`, generated from `maths/`. `coach-maths.test.js` and the tests in `maths/`
+both check it against `contracts/fixtures/coach-parity.json`. After changing the maths, run
+`npm run build` in `maths/`, then rewrite the expected values with
+`node scripts/coach-parity-expected.mjs` and read the diff. Run `node scripts/coach-eval.js` from `functions/`
 (application-default credentials, `GCLOUD_PROJECT=compound-development`) after changing the
 prompt, the tools or the model.
 
@@ -267,8 +269,9 @@ These workflows run on pull requests. `mobile.yml` is described under
 [React Native app](#react-native-app-mobile); it also runs on `development`, to keep a native build.
 
 - **`.github/workflows/flutter.yml`** runs on every PR. Its `Flutter changes` job checks whether
-  the PR touches `app/`, `contracts/`, `scripts/flutter-ui-check.py`, `scripts/arb-spanish.py`,
-  `scripts/data/` or the workflow itself; if not, every other job skips. The jobs: `Flutter app`
+  the PR touches `app/`, `scripts/flutter-ui-check.py`, `scripts/arb-spanish.py`, `scripts/data/` or
+  the workflow itself; if not, every other job skips. A change to `maths/` or `contracts/` alone
+  doesn't run it. The jobs: `Flutter app`
   (the app, through Very Good Workflows' `flutter_package.yml`, coverage reported, not gated; its
   Bloc lint runs at the version in `pubspec.lock`, not the newest), one
   job per package in `app/packages/` (held at 100%), `UI contract` (`flutter-ui-check.py`) and

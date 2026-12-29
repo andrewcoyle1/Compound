@@ -1,8 +1,9 @@
 /** The Nutrition tab's day (`meal_day.dart`). Differences from the Flutter app are listed in docs/specs/react-native/parity.md. */
 import { type Macros, planDayTarget, sumMacros } from '@maths';
 
-import { startOfDay } from '@/day';
+import { addDays, dayKeyOf, startOfDay } from '@/day';
 import { mealMacros } from '@/features/today/day';
+import { type MealName, lateMinutes, mealName } from '@/features/today/moments';
 import type { DietPlan, FoodLogSettings, MealItem, MealLog } from '@/models/nutrition';
 
 export type Macro = 'calories' | 'fat' | 'protein' | 'carbs';
@@ -47,27 +48,62 @@ export const defaultFoodLog: FoodLog = {
 
 export const totalsOf = (meals: readonly MealLog[]): Macros => sumMacros(meals.map(mealMacros));
 
+export const totalsOfItems = (items: readonly MealItem[]): Macros => sumMacros(items.map(itemMacros));
+
 export const mealsOnDay = (meals: readonly MealLog[], day: string) =>
   meals.filter(({ dayKey }) => dayKey === day).sort((a, b) => a.date.getTime() - b.date.getTime());
 
-export type TimelineHour = { hour: Date; meals: MealLog[] };
+/** The macros a meal's card and the day's meters show, in their order there. */
+export const plateMacros = ['protein', 'carbs', 'fat'] as const;
+export type PlateMacro = (typeof plateMacros)[number];
 
-/** The hours the settings show, and any other with a meal in it. */
-export function timelineHours(day: string, meals: readonly MealLog[], { hideEmptyHours, startHour, endHour }: FoodLog): TimelineHour[] {
-  const hours = new Map<number, MealLog[]>();
-  if (!hideEmptyHours) {
-    for (let hour = startHour; hour <= endHour; hour++) {
-      const at = startOfDay(day);
-      at.setHours(hour);
-      hours.set(at.getTime(), []);
+/** Atwater's kilocalories in a gram. */
+const kcalPerGram: Record<PlateMacro, number> = { protein: 4, carbs: 4, fat: 9 };
+/** A macro's share of a meal's bar, by the energy in it. */
+export const macroEnergy = (macro: PlateMacro, of: Macros) => Math.max(0, macroOf(macro, of)) * kcalPerGram[macro];
+
+const rowsOnPlate = 3;
+
+/** The foods a meal's card has room to name, and how many more there are. */
+export function foodsOnPlate({ items }: MealLog): { shown: MealItem[]; more: number } {
+  const shown = items.length > rowsOnPlate ? items.slice(0, rowsOnPlate - 1) : items;
+  return { shown, more: items.length - shown.length };
+}
+
+export type DayFigure = { /** Nothing eaten is all still to eat; without a target there is only what was eaten. */ kind: 'left' | 'toEat' | 'over' | 'eaten'; calories: number };
+
+/** The day's one big figure. */
+export function dayFigure(eaten: Macros, target: Macros | undefined): DayFigure {
+  if (!target || target.calories <= 0) return { kind: 'eaten', calories: eaten.calories };
+  // Rounded as each is shown, so the two never disagree by one.
+  const left = Math.round(target.calories - eaten.calories);
+  return { kind: left < 0 ? 'over' : eaten.calories > 0 ? 'left' : 'toEat', calories: Math.abs(left) };
+}
+
+/** Whether a target is reached, by the figures as they are shown. */
+export const isMet = (eaten: number, target: number) => target > 0 && Math.round(eaten) >= Math.round(target);
+
+/**
+ * The next meal of the same day last week that hasn't been eaten today, and when to log it: now, or its own time when now
+ * would make it another meal. One whose time is long gone isn't offered.
+ */
+export function mealToRepeat(meals: readonly MealLog[], now: Date): { name: MealName; meal: MealLog; at: Date } | undefined {
+  const today = dayKeyOf(now);
+  const eaten = mealsOnDay(meals, today).map(({ date }) => mealName(date));
+  for (const meal of mealsOnDay(meals, addDays(today, -7))) {
+    const name = mealName(meal.date);
+    const same = eaten.indexOf(name);
+    if (same >= 0) {
+      // Each meal today stands for one of last week's, so a second snack is still offered.
+      eaten.splice(same, 1);
+      continue;
     }
+    const planned = startOfDay(today);
+    planned.setHours(meal.date.getHours(), meal.date.getMinutes());
+    if (meal.items.length === 0 || now.getTime() - planned.getTime() > lateMinutes * 60_000) continue;
+    return { name, meal, at: mealName(now) === name ? now : planned };
   }
-  for (const meal of mealsOnDay(meals, day)) {
-    const at = new Date(meal.date);
-    at.setMinutes(0, 0, 0);
-    hours.set(at.getTime(), [...(hours.get(at.getTime()) ?? []), meal]);
-  }
-  return [...hours].sort(([a], [b]) => a - b).map(([hour, inHour]) => ({ hour: new Date(hour), meals: inHour }));
+  return undefined;
 }
 
 /** A day may pass its calorie goal by this much and still have met it. */

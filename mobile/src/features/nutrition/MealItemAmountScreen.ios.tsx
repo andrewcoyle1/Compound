@@ -25,5 +25,5 @@ export function MealItemAmountScreen({ mealId, itemId }: { mealId: string; itemI
 
 /** The amount of an item that is there already, in the unit it was logged in. */
 export const ItemAmount = ({ item, onSave }: { item: MealItem; onSave: (item: MealItem) => void }) => (
-  <AmountForm title={item.displayName} opensAt={{ value: item.amount }} unitName={unitName(item.unit)} itemOf={({ value }) => withAmount(item, value)} actions={{ onSave }} />
+  <AmountForm title={item.displayName} opensAt={{ value: item.amount }} unitName={unitName(item.unit)} itemOf={({ value }) => withAmount(item, value)} onSave={onSave} />
 );

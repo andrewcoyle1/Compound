@@ -1,9 +1,10 @@
+import { mealName } from '@/features/today/moments';
 import { type Food, type MealLog, type RecipeTemplate, nutrientKey } from '@/models/nutrition';
 
 import { findFoods, findRecipes, ingredientAmount, recipeNutrients, servingsMade } from './foodLibrary';
-import { calorieDays, defaultFoodLog, mealsOnDay, timelineHours } from './mealDay';
+import { calorieDays, dayFigure, foodsOnPlate, isMet, macroEnergy, mealToRepeat, mealsOnDay, plateMacros } from './mealDay';
 import { allNutrientSections, contributors, nutrientBreakdown, nutrientTotals } from './nutrients';
-import { ingredientUnit, itemAmount, itemDetail } from './text';
+import { dayTitle, ingredientUnit, itemAmount, itemDetail, lastWeekTitle } from './text';
 
 const day = '2026-12-26';
 let count = 0;
@@ -15,27 +16,85 @@ const meal = (hour: number, foods: Record<string, MealLog['items'][number]['nutr
 });
 const plan = (calories: number) => ({ days: Array.from({ length: 7 }, () => ({ calories, proteinGrams: 1, carbGrams: 1, fatGrams: 1 })) }) as Parameters<typeof calorieDays>[1];
 
-describe('timelineHours', () => {
-  const late = meal(5, { Oats: {} });
+const at = (time: string) => new Date(`${day}T${time}:00`);
+const macros = (calories: number) => ({ calories, proteinGrams: 0, carbGrams: 0, fatGrams: 0 });
+
+it('puts the meals of a day in order', () => {
   const lunch = meal(12, { Rice: {} });
+  const second = { ...meal(12, { Fish: {} }), date: at('12:50') };
+  expect(mealsOnDay([second, lunch, meal(12, { Rice: {} }, '2026-12-25')], day)).toEqual([lunch, second]);
+});
 
-  it('shows the hours set, and any other with a meal', () => {
-    const hours = timelineHours(day, [lunch, late], defaultFoodLog);
-    expect(hours.map(({ hour }) => hour.getHours())).toEqual([5, ...Array.from({ length: 17 }, (_, index) => index + 7)]);
-    expect(hours.find(({ hour }) => hour.getHours() === 12)?.meals).toEqual([lunch]);
+describe('foodsOnPlate', () => {
+  it.each([
+    [['Oats'], 1, 0],
+    [['Oats', 'Milk', 'Banana'], 3, 0],
+    [['Oats', 'Milk', 'Banana', 'Honey'], 2, 2],
+  ])('of %j names %i and counts %i more', (names, shown, more) => {
+    const plate = foodsOnPlate(meal(8, Object.fromEntries(names.map((name) => [name, {}]))));
+    expect([plate.shown.length, plate.more]).toEqual([shown, more]);
+  });
+});
+
+it('sizes a macro by its energy', () => {
+  const of = { calories: 0, proteinGrams: 10, carbGrams: 20, fatGrams: 10 };
+  expect(plateMacros.map((macro) => macroEnergy(macro, of))).toEqual([40, 80, 90]);
+});
+
+describe('dayFigure', () => {
+  it.each([
+    [0, 2000, 'toEat', 2000],
+    [600.4, 2000, 'left', 1400],
+    [2000.4, 2000, 'left', 0],
+    [2300, 2000, 'over', 300],
+  ] as const)('%d eaten of %i is %s', (eaten, target, kind, calories) => {
+    const figure = dayFigure(macros(eaten), macros(target));
+    expect(figure.kind).toBe(kind);
+    expect(Math.abs(figure.calories)).toBe(calories);
   });
 
-  it('shows only the hours with a meal when the rest are hidden', () => {
-    const settings = { ...defaultFoodLog, hideEmptyHours: true };
-    expect(timelineHours(day, [lunch, late], settings).map(({ meals }) => meals)).toEqual([[late], [lunch]]);
-    expect(timelineHours('2026-12-25', [lunch], settings)).toEqual([]);
+  it('is what was eaten without a target', () => {
+    expect(dayFigure(macros(600), undefined)).toEqual({ kind: 'eaten', calories: 600 });
+    expect(dayFigure(macros(600), macros(0))).toEqual({ kind: 'eaten', calories: 600 });
+  });
+});
+
+it('meets a target by the figures shown', () => {
+  expect([isMet(149.4, 150), isMet(149.5, 150), isMet(0, 0)]).toEqual([false, true, false]);
+});
+
+describe('mealToRepeat', () => {
+  const lastWeek = '2026-12-19';
+  const breakfast = meal(8, { Eggs: {} }, lastWeek);
+  const dinner = meal(20, { Chicken: {} }, lastWeek);
+  const week = [dinner, breakfast];
+
+  it('offers the next meal not eaten yet, now when it is time for it', () => {
+    expect(mealToRepeat(week, at('08:00'))).toEqual({ name: mealName(breakfast.date), meal: breakfast, at: at('08:00') });
+    expect(mealToRepeat([...week, meal(7, { Oats: {} })], at('08:30'))).toEqual({ name: mealName(dinner.date), meal: dinner, at: at('20:20') });
   });
 
-  it('puts the meals of an hour in order', () => {
-    const second = { ...meal(12, { Fish: {} }), date: new Date(`${day}T12:50:00`) };
-    expect(mealsOnDay([second, lunch], day)).toEqual([lunch, second]);
-    expect(timelineHours(day, [second, lunch], defaultFoodLog).find(({ meals }) => meals.length > 0)?.meals).toEqual([lunch, second]);
+  it('lets a meal go two hours after its time', () => {
+    expect(mealToRepeat(week, at('10:20'))?.meal).toBe(breakfast);
+    expect(mealToRepeat(week, at('10:21'))?.meal).toBe(dinner);
+    expect(mealToRepeat(week, at('22:30'))).toBeUndefined();
   });
+
+  it('counts each of two meals of a kind', () => {
+    const snacks = [meal(15, { Nuts: {} }, lastWeek), meal(16, { Yogurt: {} }, lastWeek)];
+    expect(mealToRepeat([...snacks, meal(15, { Apple: {} })], at('15:40'))?.meal).toBe(snacks[1]);
+  });
+
+  it('offers nothing from another day, or without foods', () => {
+    expect(mealToRepeat([meal(12, { Rice: {} }, '2026-12-20'), meal(12, {}, lastWeek)], at('12:00'))).toBeUndefined();
+  });
+});
+
+it('titles the day', () => {
+  expect(['2026-12-26', '2026-12-25', '2026-12-24', '2026-12-20', '2026-12-19', '2026-12-27'].map((on) => dayTitle(on, day))).toEqual([
+    'Saturday', 'Yesterday', 'Thursday', 'Sunday', 'Dec 19', 'Dec 27',
+  ]);
+  expect(lastWeekTitle('Dinner', at('20:00'))).toBe("Last Saturday's Dinner");
 });
 
 describe('calorieDays', () => {

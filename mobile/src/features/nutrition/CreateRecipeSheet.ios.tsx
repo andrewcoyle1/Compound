@@ -215,7 +215,7 @@ function IngredientPicker({ ingredients, onAdd, onOpen }: IngredientPickerProps)
                     key={food.ingredientId}
                     pick={{ of: 'food', food }}
                     settings={settings}
-                    added={amountIn(ingredients, food.ingredientId) !== undefined}
+                    isAdded={amountIn(ingredients, food.ingredientId) !== undefined}
                     onPress={() => onOpen(food.ingredientId)}
                     // One that is in already opens, so its amount isn't put back to a portion.
                     onQuickAdd={() => (amountIn(ingredients, food.ingredientId) ? onOpen(food.ingredientId) : addPortion(food))}
@@ -252,7 +252,8 @@ function IngredientAmount({ food, ingredients, onSave }: IngredientAmountProps) 
       unitName={baseUnit(food)}
       units={servingUnits(food)}
       itemOf={(amount) => pickedItem(pick, amount, '')}
-      actions={{ onSave: (item) => onSave(ingredientOf(food, item)), label: current ? undefined : t('recipeIngredientAdd') }}
+      onSave={(item) => onSave(ingredientOf(food, item))}
+      saveLabel={current ? undefined : t('recipeIngredientAdd')}
     />
   );
 }

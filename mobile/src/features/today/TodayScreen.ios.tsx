@@ -19,7 +19,7 @@ import { useStartWorkout } from '@/features/workout/useStartWorkout';
 import { locale, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
 import { scenarioMoment } from '@/sample/scenario';
-import { useMomentTour } from '@/sample/useMomentTour';
+import { useTour } from '@/sample/useTour';
 
 import type { Logs, trainedToday } from './day';
 import { MomentStage } from './MomentStage';
@@ -126,10 +126,14 @@ type DayProps = { moments: readonly Moment[]; moment: Moment; /** How far from i
 function Day({ moments, moment, from, onPick, children }: DayProps) {
   const place = (one: string) => moments.findIndex(({ id }) => id === one);
   const pick = (id: string) => onPick(id, place(id) > place(moment.id));
-  useMomentTour((kind) => {
-    const next = moments.find((one) => one.kind === kind);
-    if (next) pick(next.id);
-  });
+  // The first stop leaves time for the screen to load.
+  useTour('todayMotion', (['nextMeal', 'steps', 'weighIn', 'meals', 'workout'] as const).map((kind, stop) => [
+    9000 + stop * 2000,
+    () => {
+      const next = moments.find((one) => one.kind === kind);
+      if (next) pick(next.id);
+    },
+  ]));
   return (
     <VStack spacing={0} modifiers={[padding({ top: Spacing.m }), frame({ maxWidth: StageSize.maxWidth })]}>
       <HStack modifiers={[padding({ horizontal: Spacing.m })]}>

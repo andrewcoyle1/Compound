@@ -42,8 +42,9 @@ project ("Compound" design system). Change this file and that page together.
 ## Type
 
 SF Pro for words and SF Pro Rounded for figures, always as an iOS text style, so all of it follows
-the person's text size. The exceptions are on Today's stage: `Type.poster` for its title and `Type.hero`
-for its figure are a fixed size, already past the largest text size.
+the person's text size. The exceptions are fixed sizes, already large: on Today's stage `Type.poster` for its title
+and `Type.hero` for its figure, and on Nutrition `Type.figure` for calories, or `Type.ghostFigure` for a meal
+that isn't logged.
 
 - A tab's sections use `Type.tabSection`. A card's title is `sectionTitle`, or `title` when the card
   is the main thing on the screen.
@@ -61,7 +62,7 @@ for its figure are a fixed size, already past the largest text size.
   and things inside it `Radius.m` or `Radius.s`.
 - Every tap target is at least `ControlSize.row`, 44 points, even when what shows is smaller.
 - The main action floats at the foot of the screen, in reach of a thumb. On Today it is at the foot of
-  the stage, at one height for every moment.
+  the stage, at one height for every moment. On Nutrition it is on a card that the tab bar sits on.
 - On an iPad, content stops at `ContentWidth.readable`, a dashboard at `ContentWidth.dashboard`, and
   the tab bar becomes a sidebar.
 - At the largest text sizes, cards go one across and text wraps. Don't shrink text to fit, except a
@@ -80,6 +81,14 @@ as done or on. No emoji.
   to the circle that was tapped, the stage fades in from that circle's side (`Entrance`), its art from the edge
   it runs off, and bars fill (`FillBar`). Numbers roll only when they change. It settles within about a second,
   and nothing waits for it. With Reduce Motion the stage only fades.
+- Nutrition keeps the same rule. A day's cards come in one after another, from the side of the day that was
+  tapped, and rise when the screen opens. Tapping a dashed card's + fills the card from there. A meal's page
+  opens out of its card and closes back into it. The dot under the days slides to the one picked, and a check
+  pops beside protein when its target is met.
+- The meal logger takes on the card at Nutrition's foot, which stays while the logger's page rises behind it. A whole
+  meal's foods are outlined one after another. An amount lifts off its tile to be changed and goes back there (`Lift`),
+  a photo shrinks into its place, and the meal pours into its card once it is logged. A bar's fainter part is only
+  what the plate would add.
 - Choosing something ticks, like the system's pickers. Saving, logging or deleting gives the success
   tap, and a refusal the error one. A small step gives a light tap. Nothing else vibrates.
 
@@ -113,16 +122,18 @@ Paths are under `mobile/src/`. Look here before building one. A new shared compo
 | `AppMark` | The app's icon, as it is on the Home Screen, on the sign-in screen and the paywall. | `design/AppMark.ios.tsx` |
 | `Avatar` | A person's round picture: their photo, their initials, or a figure when they have no name. | `features/social/Avatar.ios.tsx` |
 | `BarChip` | A filter in the bar over a list, or the label of its menu. Glass, and filled with `Colors.accent` while it is on. | `design/components.ios.tsx` |
-| `CalendarStrip` | A week of days to pick from, which opens into a month calendar. | `design/views.ios.tsx` |
+| `CalendarStrip` | A week of days to pick from, which opens into a month calendar. With `showsRings` each day is a ring that fills toward its goal. | `design/views.ios.tsx` |
 | `CallToActionButton` | The full-width button at the foot of a screen: the one thing the screen is for. | `design/components.ios.tsx` |
 | `CheckRow` | One option in a list of choices: the whole row picks it, with the tick of the system's pickers. | `design/rows.ios.tsx` |
 | `Chip` | A small tinted capsule: a state, a kind or a tag. It takes no taps. | `design/components.ios.tsx` |
+| `FoodTile`, `UsualMealCard` | A food, or a whole usual meal, to put on the plate with one tap. It is outlined while it is on, and a food's amount can then be changed there. | `features/nutrition/TrayTiles.ios.tsx` |
 | `ChoiceChip` | One of a few choices, or a thing switched on. It is filled with `Colors.accent` while it is on. | `design/components.ios.tsx` |
 | An empty state | What a screen or section says when it has nothing to show. It is the system's `ContentUnavailableView`, used as it is. | the system's own `ContentUnavailableView` |
 | `ExerciseDisc` | An exercise's round picture, or its initials when it has none. | `design/components.ios.tsx` |
 | `ListRow` | The standard row: a leading symbol, a title over a detail, and something trailing. Most of the app is made of it. | `design/components.ios.tsx` |
 | `ListRowButton` | A `ListRow` that acts as one button and opens something. | `design/components.ios.tsx` |
-| `MacroHeader` | The day's calories and macros against their targets. A swipe shows what is left. | `features/nutrition/MacroHeader.ios.tsx` |
+| `DayFoot` | What the day has left to eat, the ways to log beside it and its macros under it. | `features/nutrition/DayFoot.ios.tsx` |
+| `MealPlate`, `GhostPlate` | A logged meal as a card, and a dashed one for something eaten before that one tap logs again. | `features/nutrition/Plates.ios.tsx` |
 | `MethodInfoButton` | The ⓘ beside a figure the app worked out. It opens how the figure is calculated, its limits and its sources. | `science/MethodInfoButton.ios.tsx` |
 | `MetricCard` | A metric at a glance: its title and period, a small chart, and the latest figure. It opens the metric's own page. | `features/progress/MetricCard.ios.tsx` |
 | `NumberField` | A named number in a form, with the unit it is in or a choice of units. | `design/fields.ios.tsx` |
@@ -150,13 +161,20 @@ The parts that hold a screen together. They have no look of their own.
 | `TopBar` | Pins one view under the navigation bar, and the content scrolls beneath | Filters, the calendar strip |
 | `ReadableWidth` | Keeps content in the middle of an iPad, at `ContentWidth.readable`, or `ContentWidth.dashboard` with `isDashboard` | Every tab and pushed page |
 | `StageScreen` | One big thing on a surface that fills the top of the screen, over a list's sections as cards, in two columns on an iPad | Today |
-| `Entrance` | Its children fading in as they settle into place, once, when they are first put up | Today |
-| `FillBar` | A bar like the system's, filling from empty when it is put up | Today |
+| `Entrance` | Its children fading in as they settle into place, once, when they are first put up | Today, Nutrition |
+| `FillBar` | A bar like the system's, filling from empty when it is put up. With `base`, what is over it is fainter | Today, Nutrition, the meal logger |
+| `MacroBar` | A part for each macro, drawn from the leading end when it is put up | A meal's card |
+| `PopIn` | Something small that pops into place, once | The check beside protein, a tile's − and + |
+| `PlatesScreen` | A scrolling screen over a card at its foot, which the tab bar sits on | Nutrition |
+| `PlateGrid`, `Plate` | Cards two across, those in a row as tall as one another, more as the screen widens and one at the largest text sizes | Meals |
+| `PlatePage` | A pushed page that opens out of its `Plate` (`plateOf` in `PathStack`) | A meal's page |
+| `TrayScreen` | A page that rises behind the card at its foot, over a screen that has one there too | The meal logger |
+| `Tile` | A card to pick, outlined while it is on | The meal logger |
+| `Lift` | Something that moves into its place from where another was | An amount being changed, a meal's photo |
 | `Ribbon` | A day's moments as circles on a line, one of them picked | Today |
 | `CardGrid` | Cards two across, more as the screen widens, one at the largest text sizes | Metric cards |
 | `PhotoGrid` | Photos in as many columns as fit, none under `PhotoSize.narrowest` | Progress photos |
 | `Flow` | Children in rows that wrap like words | Chips |
-| `CardSlice` | One row's part of a card that runs over several rows, so each can be swiped | A meal's foods |
 | `SheetLock` | Stops a swipe from closing a form with something in it | Every form in a sheet |
 | `SearchFocus` | Opens the search field from a button elsewhere | Search from a tab's bar |
 

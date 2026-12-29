@@ -2,8 +2,6 @@
 import { type Value, double, list, model, optional, string } from '@/models/codec';
 import type { Food, MealItem, NutrientKey, NutrientMap } from '@/models/nutrition';
 
-import { scaled } from './portions';
-
 /** The figures are for `amountGrams`, not per 100 g. One the AI didn't give is absent, which isn't zero. */
 const estimate = model(
   {
@@ -37,16 +35,6 @@ export const estimatedItem = (of: Estimate, newId: () => string): MealItem => ({
   unit: 'g',
   resolvedGrams: of.amountGrams,
   nutrients: estimatedNutrients(of),
-});
-
-/** The estimate as a food, so its amount can be changed. It is never kept in the library. */
-export const estimatedFood = (of: Estimate, id: string, now: Date): Food => ({
-  ingredientId: of.ingredientId ?? id,
-  name: of.name,
-  measurementMethod: 'weight',
-  nutrients: scaled(estimatedNutrients(of), of.amountGrams > 0 ? 100 / of.amountGrams : 1),
-  dateCreated: now,
-  dateModified: now,
 });
 
 const label = model(

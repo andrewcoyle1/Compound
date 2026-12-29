@@ -9,6 +9,20 @@ import ownEs from './own.es.json';
 
 /** The arguments of the messages in `own.*.json`, as `arguments.ts` holds the Flutter app's. */
 type OwnArguments = {
+  trayMealTitle: { first: string; second: string };
+  trayTimes: { count: number };
+  trayMore: { name: string };
+  trayLess: { name: string };
+  trayChangeAmount: { name: string };
+  trayLog: { calories: string };
+  trayLogCalories: { calories: string };
+  trayUsual: { amount: string };
+  trayEstimate: { words: string };
+  trayPhotoFound: { count: number };
+  nutritionLastWeekMeal: { meal: string; weekday: string };
+  nutritionLogNamed: { name: string };
+  nutritionMoreFoods: { count: number };
+  nutritionMacroInitials: { protein: string; carbs: string; fat: string };
   todayMomentMeals: { count: number };
   todayPlannedAt: { time: string };
   todayKcalInMeals: { count: number };

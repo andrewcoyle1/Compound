@@ -25,10 +25,10 @@ const scenarios = [
   'today', 'todayWeighIn', 'todayMeal', 'todayDinner', 'todaySteps', 'todayDone', 'todayRest', 'todayBreak', 'workout', 'rest', 'keypad', 'stopwatch', 'plateCalculator', 'exerciseEquipmentSheet', 'exerciseSettings', 'minimized', 'methodInfo', 'signIn', 'checkIn', 'checkInSheet', 'weightGoal', 'goalTarget', 'goalRate', 'goalSummary', 'dietPlan', 'dietPlanReview', 'newAccount', 'onboardingName', 'onboardingBirth', 'onboardingHeight', 'onboardingBurn', 'onboardingDisclaimer', 'onboardingGoal', 'onboardingGym', 'onboardingProgram', 'onboardingDiet', 'weeklyReview', 'history', 'workoutDetail', 'shareStory', 'shareSquare', 'shareWeek', 'correctWorkout', 'startTime', 'workoutLength', 'training',
   'workouts', 'workoutPlan', 'customWorkout', 'createWorkout', 'editWorkout', 'editTargets', 'mesocycles', 'importProgram', 'createMesocycle', 'editMesocycle', 'prebuiltMesocycle', 'macrocycles', 'createMacrocycle', 'editMacrocycle',
   'exercises', 'createExercise', 'exerciseMuscles', 'exerciseEquipment', 'exerciseDetails', 'exercise', 'exerciseCharts', 'exerciseRecords',
-  'nutrition', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
+  'nutrition', 'nutritionMorning', 'nutritionOver', 'nutritionNew', 'nutritionMotion', 'meal', 'nutritionOverview', 'foods', 'food', 'recipe',
   'progress', 'nutritionAnalytics', 'expenditure', 'energyBalance', 'weightTrend', 'goalProgress', 'weighInHabit', 'muscle', 'muscleBalance', 'ratio', 'progressPhotos', 'comparePhotos',
   'profile', 'editProfile', 'username', 'weeklyGoal', 'deleteAccount', 'saveAccount', 'social', 'peopleSearch', 'person', 'followers', 'comments', 'friendWorkout', 'report', 'notifications', 'challenge', 'newChallenge', 'sendToFriends', 'sharedItem', 'settings', 'units', 'foodLogSettings', 'expenditureSettings', 'workoutSettings', 'restTimer', 'timerDuration', 'gymProfiles', 'gym', 'plates', 'stacks',
-  'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal', 'quickAdd', 'logFood',
+  'logWeight', 'logMeasurement', 'timelineActions', 'itemAmount', 'createFood', 'createRecipe', 'logMeal', 'addFood', 'scanFood', 'mealPhoto', 'describeMeal', 'quickAdd', 'logFood', 'logMealMotion',
   'subscribe', 'paywall', 'paywallAppStore', 'coachPremium', 'coachConsent', 'coach', 'coachChat', 'coachChats', 'coachSettings',
   'notificationSettings', 'siri', 'liveActivity', 'notificationsOff', 'activityBanner', 'integrations', 'stravaConnect', 'todayMotion',
 ] as const;
@@ -46,9 +46,11 @@ Rest Day
 
 const squat = 'system-barbell-squat';
 
+const nutritionScenarios: readonly Scenario[] = ['nutrition', 'nutritionMorning', 'nutritionOver', 'nutritionNew', 'nutritionMotion', 'logMealMotion'];
+
 /** The tab a scenario opens on, when it isn't Today. */
 export const scenarioTab = (scenario: Scenario) =>
-  scenario === 'peopleSearch' ? 'social' : scenario === 'training' || scenario === 'nutrition' || scenario === 'progress' || scenario === 'social' ? scenario : undefined;
+  scenario === 'peopleSearch' ? 'social' : nutritionScenarios.includes(scenario) ? 'nutrition' : scenario === 'training' || scenario === 'progress' || scenario === 'social' ? scenario : undefined;
 
 /** The screen a scenario opens on top of Today. */
 export function scenarioRoute(scenario: Scenario): Route | undefined {
@@ -199,16 +201,18 @@ export function scenarioRoute(scenario: Scenario): Route | undefined {
 }
 
 const addModes = { addFood: 'search', scanFood: 'scan', mealPhoto: 'photo', describeMeal: 'describe', quickAdd: 'quickAdd', logFood: 'search' } as const;
-/** What else the picker opens with. */
+/** What else the logger opens with. */
 const addWith: Partial<Record<Scenario, string>> = { describeMeal: '&says=Two eggs on buttered toast', logFood: '&food=sample-food-rolled-oats' };
 const addMode = (scenario: Scenario) => (addModes as Partial<Record<Scenario, string>>)[scenario];
 
 /** The plate a scenario opens the meal logger with. */
 function scenarioPlate(scenario: Scenario): MealLog | undefined {
   if (scenario !== 'logMeal' && !addMode(scenario)) return undefined;
-  const plate = emptyMeal(sampleUser.uid, 'sample-plate', new Date());
-  const [breakfast] = scenario === 'logMeal' ? meals(new Date()) : [];
-  return { ...plate, items: breakfast?.items ?? [] };
+  const now = new Date();
+  const plate = emptyMeal(sampleUser.uid, 'sample-plate', timeIn(scenario, now) ?? now);
+  const lastWeek = addDays(dayKeyOf(now), -7);
+  const dinner = scenario === 'logMeal' ? meals(now).find(({ dayKey, date }) => dayKey === lastWeek && date.getHours() >= 18) : undefined;
+  return { ...plate, items: dinner?.items ?? [] };
 }
 
 /** The step of onboarding a scenario is at, and which of its questions. */
@@ -258,8 +262,8 @@ export function launchScenario(): Scenario {
   return scenarios.find((scenario) => scenario === name) ?? 'today';
 }
 
-/** The hour each scenario on Today is at, so its pictures don't depend on when they are taken, and the moment it has picked. */
-const todayScenarios: Partial<Record<Scenario, { hour: number; picks?: 'weighIn' | 'meals' | 'nextMeal' | 'steps' | 'rest' | 'break' }>> = {
+/** The hour each scenario on Today or Nutrition is at, so its pictures don't depend on when they are taken, and the moment it has picked. */
+const timedScenarios: Partial<Record<Scenario, { hour: number; picks?: 'weighIn' | 'meals' | 'nextMeal' | 'steps' | 'rest' | 'break' }>> = {
   today: { hour: 16.7 },
   todayWeighIn: { hour: 16.7, picks: 'weighIn' },
   todayMeal: { hour: 16.7, picks: 'meals' },
@@ -271,11 +275,26 @@ const todayScenarios: Partial<Record<Scenario, { hour: number; picks?: 'weighIn'
   checkIn: { hour: 9 },
   methodInfo: { hour: 16.7, picks: 'steps' },
   todayMotion: { hour: 16.7 },
+  nutrition: { hour: 16.7 },
+  nutritionMorning: { hour: 7 },
+  nutritionOver: { hour: 16.7 },
+  nutritionNew: { hour: 9 },
+  nutritionMotion: { hour: 16.7 },
+  // At dinner, whose usual meals the logger then offers.
+  logMeal: { hour: 18.7 },
+  addFood: { hour: 18.7 },
+  mealPhoto: { hour: 18.7 },
+  describeMeal: { hour: 18.7 },
+  logFood: { hour: 18.7 },
+  logMealMotion: { hour: 18.7 },
 };
-export const scenarioMoment = () => (isScreenshot() ? todayScenarios[launchScenario()]?.picks : undefined);
+export const scenarioMoment = () => (isScreenshot() ? timedScenarios[launchScenario()]?.picks : undefined);
+
+/** The day a scenario has picked on the Nutrition tab, when it isn't today. */
+export const scenarioDay = (today: string) => (isScreenshot() && launchScenario() === 'nutritionOver' ? addDays(today, -1) : undefined);
 
 const timeIn = (scenario: Scenario, now: Date) => {
-  const hour = todayScenarios[scenario]?.hour;
+  const hour = timedScenarios[scenario]?.hour;
   return hour === undefined ? undefined : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, Math.round(hour * 60));
 };
 
@@ -290,6 +309,8 @@ export const scenarioDocuments = (scenario: Scenario, now: Date) =>
     isOnBreak: scenario === 'todayBreak',
     today: scenario === 'todayDone' ? 'done' : scenario === 'todayRest' ? 'rest' : undefined,
     until: timeIn(scenario, now),
+    isOverYesterday: scenario === 'nutritionOver',
+    hasTargets: scenario !== 'nutritionNew',
   });
 
 /** Whether the app was opened for screenshots. */

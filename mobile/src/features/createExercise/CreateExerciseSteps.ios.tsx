@@ -153,7 +153,7 @@ export function EquipmentStep({ form, onChange, onPick }: EquipmentStepProps) {
           onChange={(isOn) => onChange((current) => ({ ...current, isBodyweight: isOn }))}
         />
         {tracksLoadOnBodyweight(form) ? (
-          <IconLine title={t('createExerciseLoadOnBodyweight')} systemImage={Symbol.warning} modifiers={[Type.rowDetail, foregroundStyle(Colors.warning)]} />
+          <IconLine title={t('createExerciseLoadOnBodyweight')} systemImage={Symbol.warning} iconInk={Colors.warning} modifiers={[Type.rowDetail, foregroundStyle(Ink.primary)]} />
         ) : null}
       </Section>
       {variations.map(({ id, resistance, support }, index) => (

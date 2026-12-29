@@ -238,7 +238,7 @@ function SetRow({ set, exercise, distanceUnit }: { set: WorkoutSet; exercise: Wo
         <Text modifiers={[Type.label, foregroundStyle(Ink.secondary)]}>{t('setRpe', { value: formatNumber(set.rpe, 1) })}</Text>
       )}
       {kind ? <Chip text={kind} /> : null}
-      {set.isWarmup ? <Chip text={t('setWarmup')} systemImage={Symbol.warmup} ink={Colors.warmup} fill={Tinted.warmup} /> : null}
+      {set.isWarmup ? <Chip text={t('setWarmup')} systemImage={Symbol.warmup} iconInk={Colors.warmup} ink={Ink.primary} fill={Tinted.warmup} /> : null}
     </HStack>
   );
 }

@@ -76,7 +76,7 @@ function Face({ member: { user, trainedToday, sessions, goal, toGo } }: { member
           // A full name under a face is cut off, so the first name.
           <Text modifiers={[Type.label, foregroundStyle(trainedToday ? Ink.primary : Ink.secondary), ...oneLine]}>{firstName(user) ?? name}</Text>
         ) : (
-          <Text modifiers={[Type.labelStrong, foregroundStyle(Colors.warning), ...oneLine]}>{t('socialToGo', { count: toGo })}</Text>
+          <Text modifiers={[Type.labelStrong, foregroundStyle(Ink.primary), ...oneLine]}>{t('socialToGo', { count: toGo })}</Text>
         )}
       </VStack>
     </Button>

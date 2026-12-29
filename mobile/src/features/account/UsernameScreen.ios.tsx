@@ -70,7 +70,7 @@ function Status({ status }: { status: UsernameStatus }) {
         </HStack>
       );
     case 'available':
-      return <IconLine title={t('usernameAvailable')} systemImage={Symbol.success} modifiers={[foregroundStyle(Colors.success)]} />;
+      return <IconLine title={t('usernameAvailable')} systemImage={Symbol.success} iconInk={Colors.success} modifiers={[foregroundStyle(Ink.primary)]} />;
     case 'taken':
       return <IconLine title={t('usernameTaken')} systemImage={Symbol.error} />;
     case 'failed':

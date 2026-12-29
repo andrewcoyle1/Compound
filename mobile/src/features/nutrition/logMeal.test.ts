@@ -5,7 +5,7 @@ import { type Food, type MealItem, type MealLog, type RecipeTemplate, mealLog } 
 
 import {
   amountText, copiedDay, decodeDraft, emptyMeal, emptyQuickAdd, enteredAmount, inUnit, itemChanged, itemDeleted, macroEnergy, mealSaved, movedTo, quickAddItem,
-  timeInHour, timeOnDay, totalsInScope, withAmount,
+  timeOnDay, totalsInScope, withAmount,
 } from './logMeal';
 import { mealDrafts } from './mealDraft';
 import { type Pick, addedCount, defaultPortion, favorites, pickedItem, recentPicks, servingUnits, usualAmounts } from './portions';
@@ -31,14 +31,6 @@ describe('when a meal was eaten', () => {
   it('is now on today, and midday on another day', () => {
     expect(timeOnDay('2026-12-26', now)).toBe(now);
     expect(timeOnDay('2026-12-20', now)).toEqual(new Date('2026-12-20T12:00:00'));
-  });
-
-  it('is the hour tapped, or now when the settings ask for it today', () => {
-    const today = new Date('2026-12-26T09:00:00');
-    const yesterday = new Date('2026-12-25T09:00:00');
-    expect(timeInHour(today, now, false)).toBe(today);
-    expect(timeInHour(today, now, true)).toBe(now);
-    expect(timeInHour(yesterday, now, true)).toBe(yesterday);
   });
 
   it('moves the meal to the day of its new time', () => {

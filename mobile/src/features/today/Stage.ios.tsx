@@ -1,15 +1,15 @@
 import { Button, HStack, Image, Label, Menu, Rectangle, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
-  Animation, accessibilityElement, accessibilityHidden, accessibilityHint, accessibilityLabel, accessibilityValue, animation, background, buttonStyle, contentShape, contentTransition, controlSize, foregroundStyle, frame, lineLimit,
+  accessibilityElement, accessibilityHidden, accessibilityHint, accessibilityLabel, accessibilityValue, background, buttonStyle, contentShape, controlSize, foregroundStyle, frame, lineLimit,
   minimumScaleFactor, monospacedDigit, offset, padding, shapes,
 } from '@expo/ui/swift-ui/modifiers';
 import { Fragment, type ReactNode } from 'react';
 import type { ColorValue } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 
 import { ChartThumbnail } from '@/design/charts';
 import { BundledImage, Stat, type SymbolName, bordered } from '@/design/components';
 import type { LargePicture } from '@/design/exercisePictures';
+import { useRoll } from '@/design/roll';
 import { Symbol } from '@/design/symbols';
 import { Colors, Ink, Radius, Spacing, StageSize, Tinted, Travel, Type } from '@/design/tokens';
 import { Entrance, FillBar } from '@/design/views';
@@ -104,11 +104,11 @@ export function Titled({ title, lines = [], art, isShort = false, onOpen, hint }
 
 /** A figure as large as the screen allows, and what it is of. Its digits roll when it changes. */
 export function Figure({ value, label, method, detail }: { value: string; label: string; method?: MethodId; detail?: string }) {
-  const rolls = useReducedMotion() ? [] : [contentTransition('numericText'), animation(Animation.smooth(), Number(value.replace(/\D/g, '')))];
+  const roll = useRoll(value);
   return (
     <VStack alignment="leading" spacing={Spacing.xxs}>
       <VStack alignment="leading" spacing={-Spacing.s} modifiers={[accessibilityElement('ignore'), accessibilityLabel(label), accessibilityValue(value)]}>
-        <Text modifiers={[Type.hero, foregroundStyle(Ink.primary), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.5), ...rolls]}>{value}</Text>
+        <Text modifiers={[Type.hero, foregroundStyle(Ink.primary), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.5), ...roll]}>{value}</Text>
       </VStack>
       <HStack spacing={Spacing.s}>
         <Text modifiers={[Type.title, foregroundStyle(Ink.primary), accessibilityHidden(true)]}>{label}</Text>

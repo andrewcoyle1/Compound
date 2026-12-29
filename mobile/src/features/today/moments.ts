@@ -37,7 +37,7 @@ export type Moment = MomentKind & {
 /** The hours a meal is named by. Anything between them is a snack. */
 const mealHours: [name: MealName, from: number, to: number][] = [['breakfast', 4, 11], ['lunch', 11, 16], ['dinner', 17, 22]];
 /** A meal is expected until this long after its time. */
-const lateMinutes = 120;
+export const lateMinutes = 120;
 /** From noon a missed weigh-in is no longer what the day opens on. */
 const weighInUntil = 12;
 /** As many circles as fit an iPhone. */

@@ -56,7 +56,11 @@ Flutter app keeps its behavior.
 | Exercise | The top set chart showed 0 kg for a session with no load | That session is left out |
 | Nutrition | Left open overnight, it stayed on the day before | It moves on with the clock, as Today does |
 | Nutrition | With the week strip hidden, the calendar button did nothing | It opens the month |
-| Nutrition | An hour's totals were cut down to whole numbers | They are rounded, so the hours add up to the day |
+| Nutrition | The day was a list of hours, most of them empty, and lunch could be off the screen | Each meal is a card, two across, with its calories, macros and foods. There are no hours (`Plates.ios.tsx`, owner, 29 Dec 2026) |
+| Nutrition | What the day had left took a swipe on its totals, at the top | It is the large figure on a card at the foot, with Log, the barcode and the camera beside it and the macros under it (`DayFoot.ios.tsx`) |
+| Nutrition | Eating the same as last week meant finding that day and that meal | An outlined card offers the next meal of the same day last week, and logs it with one tap (`mealToRepeat`) |
+| Nutrition | The week strip showed full days and empty ones much alike | Each day is a ring that fills with its calories. The last seven days show at first, not the calendar's week (`CalendarStrip` with `showsRings`) |
+| Food log settings | Nine switches set up the list of hours: overages, start and end hour, timestamp side, Add Foods to Hour, hourly totals, auto-set current time, food images and hiding empty hours | They are gone with the hours. Their fields stay in the document, and what an older app saved in them is kept |
 | Workout | A running stopwatch was lost when its set was scrolled away, the workout minimized or the app closed, and logging the set didn't stop it | It runs on with the workout, and logging the set writes the time held |
 | Everywhere | A failure reached the crash reports as its event's name | The error itself does, with what was being done |
 | Account | Signing out kept the analytics visitor, so two people on one phone became one | Signing out starts a new one |
@@ -210,7 +214,7 @@ Flutter app keeps its behavior.
 | Today | The day's workout sat under the checklist, and the checklist showed only done or not | The day is a row of circles, in the order things happen, and the one that matters now fills the screen (`moments.ts`, `MomentStage`) |
 | Today | A new account was given a card of steps to take, above a list saying much the same | Its circles are those steps: a workout, a meal, a weigh-in and Apple Health |
 | Today | Nothing said when the day's workout or next meal was due | A circle still to come shows when it was done on the same day last week, marked "~" (`plannedTime`) |
-| Nutrition | Each food was a card of its own, with its calories in among its other figures | A meal is one card, and each food's calories stand at its end (`CardSlice`) |
+| Nutrition | Each food was a card of its own, with its calories in among its other figures | A meal is one card, and each food's calories stand at its end (`MealPlate`) |
 | Workout | The Smart Progression note was dismissed by tapping anywhere on it | It has a close button |
 | Charts | A metric opened on the calendar's week, almost empty early in it | It opens on the month until the week has three readings (`initialScale`) |
 | Weight goal | Each choice said its own name again under it | A symbol instead |
@@ -220,12 +224,12 @@ Flutter app keeps its behavior.
 | Everywhere | Some failures were said without a haptic, and some with an impact | All have the system's error haptic (`tellFailure`) |
 | Today | Getting Started's "log your first workout" and "log your first meal" did nothing when tapped | They are circles: the first starts today's workout or offers a mesocycle and an empty workout, the second opens the meal logger |
 | Today | On a rest day the training row had nowhere to go | The rest day has a Training button, and can start the next workout |
-| Nutrition | A food or recipe found by searching the tab could only be read: logging it meant leaving, tapping + and finding it again | Its page has a Log button that opens the logger on it (`useLogMeal`), a recipe at the servings chosen there |
+| Nutrition | A food or recipe opened from the tab could only be read: logging it meant leaving, tapping + and finding it again | Its page has a Log button that opens the logger on it (`useLogMeal`), a recipe at the servings chosen there |
 | Add food | A row showed the figures for one portion while + added the amount last logged, and opening the food went back to a portion | The row, + and the amount screen all use the amount last logged (`usualAmounts`) |
 | Quick add | Log stayed off, without saying why, until a name was typed | Energy comes first and the name is optional: without one it is logged as "Quick Add" (`quickAddItem`) |
 | Meal | The page of a logged meal could only be read or deleted, and a meal's time could not be changed at all | Its foods open to correct or swipe to delete, its time can be changed, and it can be logged again |
-| Nutrition | Eating the same as yesterday meant going back a day and scrolling to Timeline Actions at the foot of it | A day with nothing logged offers Copy Previous Day at the top, when that day has meals |
-| Nutrition | The Nutrition Overview was only reached from the foot of the timeline | Tapping the day's totals opens it too |
+| Nutrition | Eating the same as yesterday meant going back a day and scrolling to Timeline Actions at the foot of it | An empty day offers all of the day before's meals as one outlined card |
+| Nutrition | The Nutrition Overview was only reached from the foot of the timeline | Tapping the day's macros opens it, and it is in the menu at the top |
 | Weekly check-in | Every week had a page asking whether to take a break from logging | Start a Break is a button on the last page. The page is kept for someone on a break, who is asked whether to end it (`checkInFlow`) |
 | Workout | The button that adds a set was a bare + | It says Add Set, or Add Round in a superset |
 | Workout | Finish Workout always opened a notes sheet with a second Finish | With every working set logged it finishes at once. Otherwise the sheet says how many sets aren't logged (`setsLeft`). Notes stay in the menu |
@@ -256,8 +260,8 @@ Flutter app keeps its behavior.
 | Training | WeeklyTargets | done | `features/workoutEditor/WeeksStep.ios.tsx` |
 | Training | WorkoutTemplateDetail | done | `features/library/WorkoutPlanScreen.ios.tsx` |
 | Training | Workouts | done | `features/library/WorkoutsScreen.ios.tsx` |
-| Nutrition | Nutrition | done | `features/nutrition/NutritionScreen.ios.tsx` |
-| Nutrition | MealHourHeader | done | in `NutritionScreen.ios.tsx` |
+| Nutrition | Nutrition | done | `features/nutrition/NutritionScreen.ios.tsx`, redesigned as cards (see Repairs). The tab has no search of its own: Your Foods, Your Recipes and the meal logger each have one |
+| Nutrition | MealHourHeader | dropped | There are no hours (see Repairs) |
 | Nutrition | Foods | done | `features/nutrition/FoodLibraryScreens.ios.tsx` |
 | Nutrition | FoodDetail | done | `features/nutrition/FoodDetailScreen.ios.tsx` |
 | Nutrition | MealDetail | done | `features/nutrition/MealDetailScreen.ios.tsx`. Its foods, time and Log Meal Again are on the page (see Repairs) |
@@ -373,7 +377,7 @@ Flutter app keeps its behavior.
 | Profile | Siri | done | `SiriPage` in `features/settings/GeneralPages.ios.tsx` |
 | Profile | Units | done | `features/settings/GeneralPages.ios.tsx` |
 | Profile | ExpenditureSettings | done | `features/settings/NutritionPages.ios.tsx` |
-| Profile | FoodLogSettings | done | `features/settings/NutritionPages.ios.tsx` |
+| Profile | FoodLogSettings | done | `features/settings/NutritionPages.ios.tsx`, without the switches for hours (see Repairs) |
 | Profile | FavouriteMeasurements | done | `features/settings/NutritionPages.ios.tsx` |
 | Profile | LoggerBanner | done | `features/settings/NutritionPages.ios.tsx` |
 | Profile | LoggerFoodTiles | done | `features/settings/NutritionPages.ios.tsx` |

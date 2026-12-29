@@ -5,7 +5,7 @@ import type { ColorValue } from 'react-native';
 
 import { t } from '@/l10n';
 
-import { Colors, ContentWidth, PhotoSize, Spacing, StageSize } from './tokens';
+import { Colors, ContentWidth, PhotoSize, PlateSize, Radius, Spacing, StageSize } from './tokens';
 
 /** SwiftUI views Expo UI has none of its own for, from the local module in `modules/views/`. */
 
@@ -30,12 +30,15 @@ type CalendarStripProps = {
   isExpanded: boolean;
   onExpandedChange: (isExpanded: boolean) => void;
   showsStrip?: boolean;
+  /** Days as rings that fill toward a goal, the last seven at first. Otherwise capsules, by the week. */
+  showsRings?: boolean;
 };
 
 const NativeCalendarStrip: ComponentType<{
   selectedDay?: string;
   showsSelection: boolean;
   showsStrip: boolean;
+  showsRings: boolean;
   markers: readonly DayMarker[];
   isExpanded: boolean;
   progressColor: ColorValue;
@@ -47,11 +50,12 @@ const NativeCalendarStrip: ComponentType<{
 }> = requireNativeView('CompoundViews', 'CalendarStripView');
 
 /** A week of days to pick from, and the month calendar it opens into. */
-export const CalendarStrip = ({ day, markers, onDayChange, isExpanded, onExpandedChange, showsStrip = true }: CalendarStripProps) => (
+export const CalendarStrip = ({ day, markers, onDayChange, isExpanded, onExpandedChange, showsStrip = true, showsRings = false }: CalendarStripProps) => (
   <NativeCalendarStrip
     selectedDay={day}
     showsSelection={day !== undefined}
     showsStrip={showsStrip}
+    showsRings={showsRings}
     markers={markers}
     isExpanded={isExpanded}
     progressColor={Colors.metric.calories}
@@ -133,11 +137,59 @@ export const Ribbon = ({ onPick, ...props }: RibbonProps & { onPick: (id: string
   <NativeRibbon {...props} onMomentPressed={({ nativeEvent }) => onPick(nativeEvent.id)} />
 );
 
-/** Its children fading in as they settle from `from` points to the right, once, when they are first put up. With Reduce Motion they only fade. */
-export const Entrance: ComponentType<{ from: number; children: ReactNode }> = requireNativeView('CompoundViews', 'EntranceView');
+type EntranceProps = {
+  /** How far to the right of its place it starts, or to the left when less than 0. */
+  from?: number;
+  /** How far below it. */
+  rise?: number;
+  /** How long it waits, in seconds. */
+  delay?: number;
+  children: ReactNode;
+};
+
+/** Its children fading in as they settle into place, once, when they are first put up. With Reduce Motion they only fade. */
+export const Entrance: ComponentType<EntranceProps> = requireNativeView('CompoundViews', 'EntranceView');
 
 /** A bar like the system's, filling from empty when it is put up and moving when its value changes. */
 export const FillBar: ComponentType<{ value: number; color: ColorValue }> = requireNativeView('CompoundViews', 'FillBarView');
+
+/** A part for each macro, in its color, drawn from the leading end when it is put up. */
+export const MacroBar: ComponentType<{ parts: number[]; colors: ColorValue[]; delay?: number }> = requireNativeView('CompoundViews', 'MacroBarView');
+
+/** Something small that pops into place when it is put up, a moment after what it is about has moved. */
+export const PopIn: ComponentType<{ children: ReactNode }> = requireNativeView('CompoundViews', 'PopInView');
+
+const NativePlatesScreen: ComponentType<{ page: string; radius: number; children: ReactNode }> = requireNativeView('CompoundViews', 'PlatesScreenView');
+
+/** A scrolling screen over a card at its foot, which the tab bar sits on. It goes back to the top when `page` changes. */
+export const PlatesScreen = ({ page, foot, children }: { page: string; foot: ReactElement; children: ReactNode }) => (
+  <NativePlatesScreen page={page} radius={PlateSize.footRadius}>
+    {foot}
+    {children}
+  </NativePlatesScreen>
+);
+
+const NativePlateGrid: ComponentType<{ spacing: number; children: ReactNode }> = requireNativeView('CompoundViews', 'PlateGridView');
+
+/** Cards two across, as tall as one another in a row, and more as the screen widens; one across at the largest text sizes. */
+export const PlateGrid = ({ children }: { children: ReactNode }) => <NativePlateGrid spacing={Spacing.s}>{children}</NativePlateGrid>;
+
+type PlateProps = {
+  /** What a `PlatePage` opens out of it by. */
+  plateId?: string;
+  /** Only outlined: something to add. */
+  isGhost?: boolean;
+  /** Fills from the corner where a ghost has its +, when it is put up. */
+  pours?: boolean;
+  children: ReactNode;
+};
+const NativePlate: ComponentType<PlateProps & { radius: number }> = requireNativeView('CompoundViews', 'PlateView');
+
+/** A card in a `PlateGrid`. */
+export const Plate = (props: PlateProps) => <NativePlate radius={Radius.xl} {...props} />;
+
+/** A pushed page that opens out of its `Plate` and closes back into it. */
+export const PlatePage: ComponentType<{ plateId: string; children: ReactNode }> = requireNativeView('CompoundViews', 'PlatePageView');
 
 const NativeFlow: ComponentType<{ spacing: number; children: ReactNode; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'FlowView');
 
@@ -155,9 +207,6 @@ export const PhotoGrid = ({ children }: { children: ReactNode }) => (
     {children}
   </NativeCardGrid>
 );
-
-/** One row's part of a card that runs over several rows of a list. */
-export const CardSlice: ComponentType<{ isFirst: boolean; isLast: boolean; children: ReactNode }> = requireNativeView('CompoundViews', 'CardSliceView');
 
 type RingProps = {
   /** Where the filled part starts and ends, 0 to 1. */

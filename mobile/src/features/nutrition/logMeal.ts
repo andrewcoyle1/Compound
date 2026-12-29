@@ -21,9 +21,6 @@ export function timeOnDay(day: string, now: Date): Date {
   return midday;
 }
 
-/** For a meal logged from an hour's +: that hour, or now when the settings ask for it and the hour is today. */
-export const timeInHour = (hour: Date, now: Date, usesCurrentTime: boolean): Date => (usesCurrentTime && dayKeyOf(hour) === dayKeyOf(now) ? now : hour);
-
 export const emptyMeal = (uid: string, mealId: string, date: Date): MealLog => ({ mealId, authorId: uid, dayKey: dayKeyOf(date), date, items: [] });
 
 /** The meal at another time, on that time's day. */

@@ -3,7 +3,7 @@ import { Tab } from '@/screens';
 
 export default function Nutrition() {
   return (
-    <Tab name="nutrition">
+    <Tab name="nutrition" isDashboard>
       <NutritionScreen />
     </Tab>
   );

@@ -5,7 +5,7 @@ import type { ExerciseSettings, WorkoutSettings } from '@/models/training';
 
 import { type SettingsDocument, analytics, foodLog, settingsWrite, strategy, workout } from './documents';
 import {
-  addsWeightAtCeiling, amrapCeiling, canHide, endHours, exerciseTimers, including, intraSetRest, restFor, showingAll, startHours, toggled, unitsOf, withSection,
+  addsWeightAtCeiling, amrapCeiling, canHide, exerciseTimers, including, intraSetRest, restFor, showingAll, toggled, unitsOf, withSection,
 } from './rules';
 
 const uid = 'me';
@@ -41,9 +41,7 @@ it('keeps one section of the Progress tab, and leaves alone one it doesn’t kno
   expect(showingAll(allButHabits)).toEqual(['from_later']);
 });
 
-it('never lets the food log end before it starts', () => {
-  expect(startHours(9)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-  expect(endHours(21)).toEqual([21, 22, 23]);
+it('adds and takes away a choice', () => {
   expect(toggled(['g', 'oz'], 'g')).toEqual(['oz']);
   expect(toggled(['g'], 'ml')).toEqual(['g', 'ml']);
 });

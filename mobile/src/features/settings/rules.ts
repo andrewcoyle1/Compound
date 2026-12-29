@@ -30,11 +30,6 @@ export const showingAll = ({ hiddenSectionIds }: AnalyticsSettings): string[] =>
 
 // MARK: - Food log
 
-/** The hours that may start or end the day's timeline: it can't end before it starts. */
-export const startHours = (endHour: number) => hoursBetween(0, Math.max(0, endHour));
-export const endHours = (startHour: number) => hoursBetween(Math.min(23, startHour), 23);
-const hoursBetween = (first: number, last: number) => Array.from({ length: last - first + 1 }, (_, index) => first + index);
-
 export const measurements = ['g', 'oz', 'ml', 'cup', 'tbsp', 'tsp', 'serving', 'kcal', 'kJ'];
 
 export const toggled = <T>(list: readonly T[], item: T): T[] => (list.includes(item) ? list.filter((one) => one !== item) : [...list, item]);

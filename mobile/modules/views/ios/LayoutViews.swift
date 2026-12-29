@@ -74,7 +74,8 @@ struct SearchFocusView: ExpoSwiftUI.View {
   }
 }
 
-private func views(_ children: ArraySlice<any ExpoSwiftUI.AnyChild>) -> some View {
+/// Each of a view's children by itself, for one that sets some apart.
+func views(_ children: ArraySlice<any ExpoSwiftUI.AnyChild>) -> some View {
   ForEach(Array(children), id: \.childIdentity) { child in
     let view: any View = child.childView
     AnyView(view)

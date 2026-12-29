@@ -64,11 +64,15 @@ type Sample = {
   today?: 'done' | 'rest';
   /** Nothing eaten today after this. */
   until?: Date;
+  /** Ice cream last night. */
+  isOverYesterday?: boolean;
+  /** Calories and macros to eat to. */
+  hasTargets?: boolean;
 };
 
-export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = true, isOnBreak = false, today, until }: Sample = {}): Documents {
+export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = true, isOnBreak = false, today, until, isOverYesterday = false, hasTargets = true }: Sample = {}): Documents {
   const { mesocycles, macrocycles, workout } = program(now);
-  const eaten = today === 'done' ? [...meals(now), dinner(now)] : meals(now);
+  const eaten = [...meals(now), ...(today === 'done' ? [dinner(now)] : []), ...(isOverYesterday ? [iceCream(now)] : [])];
   const trained = today === 'done' ? [betterPull(now)] : today === 'rest' ? [restDay(now)] : [];
   return {
     [`users/${uid}`]: user.user.encode(profile(now)),
@@ -84,7 +88,7 @@ export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = tr
     ...documents(paths.foods(uid), nutrition.food, sampleFoods(now), ({ ingredientId }) => ingredientId),
     ...documents(paths.recipes(uid), nutrition.recipeTemplate, recipes(now), ({ recipeId }) => recipeId),
     ...documents(paths.gyms(uid), gymProfile, gyms(now), ({ id }) => id),
-    [paths.dietPlan(uid)]: nutrition.dietPlan.encode(dietPlan(now)),
+    ...(hasTargets ? { [paths.dietPlan(uid)]: nutrition.dietPlan.encode(dietPlan(now)) } : {}),
     [paths.goal(uid)]: user.weightGoal.encode({
       goalId: uid, userId: uid, objective: 'loseWeight', startingWeightKg: 84, targetWeightKg: 78, weeklyChangeKg: 0.4, createdAt: ago(now, 40, 9), status: 'active',
     }),
@@ -316,6 +320,7 @@ function program(now: Date): { mesocycles: training.Mesocycle[]; macrocycles: tr
 
 /** Per 100 g: calories, protein, carbs, fat, fiber, sugar, and sodium in milligrams. */
 const foods = {
+  'Ice Cream': [207, 3.5, 23.6, 11, 0.7, 21.2, 80],
   'Rolled Oats': [379, 13.2, 67.7, 6.5, 10.1, 1, 6],
   'Reduced-Fat Milk': [46, 3.5, 4.7, 1.7, 0, 4.7, 44],
   Banana: [89, 1.1, 22.8, 0.3, 2.6, 12.2, 1],
@@ -413,6 +418,12 @@ const dinner = (now: Date): nutrition.MealLog => {
     mealId: 'sample-dinner', authorId: uid, dayKey: dayKeyOf(at), date: at,
     items: Object.entries(plate).map(([name, amount], item) => mealItem(name as keyof typeof foods, amount, `sample-dinner-${item}`)),
   };
+};
+
+/** What takes yesterday past its target. */
+const iceCream = (now: Date): nutrition.MealLog => {
+  const at = ago(now, 1, 21, 40);
+  return { mealId: 'sample-ice-cream', authorId: uid, dayKey: dayKeyOf(at), date: at, items: [mealItem('Ice Cream', 155, 'sample-ice-cream-0')] };
 };
 
 function dietPlan(now: Date): nutrition.DietPlan {

@@ -51,8 +51,8 @@ for scenario in $scenarios; do
       xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance-$second.png"
     done
   fi
-  # Today moving from one circle to the next, which a picture can't show.
-  if [[ $scenario == todayMotion ]]; then
+  # Today and Nutrition moving, which a picture can't show.
+  if [[ $scenario == *Motion ]]; then
     xcrun simctl io "$udid" recordVideo --codec h264 --force "$out/$scenario-$appearance.mov" &
     recording=$!
     sleep 34

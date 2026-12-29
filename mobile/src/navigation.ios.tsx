@@ -4,7 +4,7 @@ import { type ReactNode, createContext, useContext, useEffect, useMemo, useRef, 
 
 import { type EventParameters, trackScreen } from '@/data/analytics';
 import { Colors } from '@/design/tokens';
-import { ReadableWidth } from '@/design/views';
+import { PlatePage, ReadableWidth } from '@/design/views';
 
 import { type TabName, places } from '@/features/notifications/links';
 
@@ -47,16 +47,21 @@ export function usePath<T>(): Path<T> {
   return { path, mounted, setPath, ...actions };
 }
 
-type PathStackProps<T> = { path: Path<T>; render: (value: T) => ReactNode; isDashboard?: boolean; children: ReactNode };
+type PathStackProps<T> = { path: Path<T>; render: (value: T) => ReactNode; isDashboard?: boolean; /** The card a screen opens out of, by its `plateId`. Otherwise it slides in. */ plateOf?: (value: T) => string | undefined; children: ReactNode };
 
 /** The system's navigation stack over a path. */
-export function PathStack<T>({ path: { path, mounted, setPath }, render, isDashboard, children }: PathStackProps<T>) {
+export function PathStack<T>({ path: { path, mounted, setPath }, render, isDashboard, plateOf, children }: PathStackProps<T>) {
+  const page = (value: T) => {
+    const plateId = plateOf?.(value);
+    const content = <ReadableWidth>{render(value)}</ReadableWidth>;
+    return plateId ? <PlatePage plateId={plateId}>{content}</PlatePage> : content;
+  };
   return (
     <NavigationStack path={path} onPathChange={setPath} modifiers={[tint(Colors.accent)]}>
       <ReadableWidth isDashboard={isDashboard}>{children}</ReadableWidth>
       {mounted.map((value) => (
         <NavigationDestination key={value} value={value}>
-          <ReadableWidth>{render(JSON.parse(value) as T)}</ReadableWidth>
+          {page(JSON.parse(value) as T)}
         </NavigationDestination>
       ))}
     </NavigationStack>
@@ -107,6 +112,7 @@ export function NavigationScreens({ children, render, opens, isDashboard, ...she
   return (
     <SheetPresenter {...sheets} push={push} pop={pop}>
       <PathStack
+        plateOf={(route) => (route.screen === 'mealDetail' && route.opensFrom ? route.mealId : undefined)}
         path={path}
         isDashboard={isDashboard}
         render={(route) => <Seen view={screenNames[route.screen]} parameters={screenParameters(route)}>{render(route)}</Seen>}>

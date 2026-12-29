@@ -15,6 +15,13 @@ export const ControlSize = { icon: 24, /** A day of the week's streak. */ day: 2
 export const ChartSize = { card: 36, trend: 72, wide: 150, stroke: 12, ring: 92, largeRing: 136, gauge: 170, /** A row's own ring, in place of its check. */ rowRing: 22, rowStroke: 3 } as const;
 /** A progress photo's shape, the least it is wide in a grid, the line around a picked one and the one that wipes between two, and the most two are given to be compared in. */
 export const PhotoSize = { ratio: 3 / 4, narrowest: 104, picked: 3, divider: 2, widest: 560 } as const;
+/**
+ * Today's stage: how tall it is, so its button stays put from one moment to the next, its corners, and the widest its content
+ * grows. Then an exercise's art, less tall with more under it, how far it runs off the edge, and the room for a title beside it or without it.
+ */
+export const StageSize = { height: 466, radius: 40, maxWidth: 560, art: 220, artHeight: 300, shortArtHeight: 186, bleed: 34, beside: 190, across: 350, chart: 110, rule: 0.4 } as const;
+/** How far things travel as they settle into place: the stage's words, and the art, which comes from the edge it runs off. */
+export const Travel = { stage: 24, art: 64 } as const;
 /** The least a card on the Progress tab is tall, so a row of them lines up. */
 export const cardHeight = 120;
 /** Symbol sizes: a page's dot, an ⓘ, beside body text, a row's leading glyph, a card's glyph, an empty state. */
@@ -37,6 +44,8 @@ const wash = ([light, dark]: readonly [string, string], alpha: number, darkAlpha
 export const Colors = {
   /** The accent is monochrome: the label color, with its inverse drawn on it. */
   accent: PlatformColor('label'),
+  /** The line between rows. */
+  separator: PlatformColor('separator'),
   onAccent: dynamic('#FFFFFF', '#000000'),
   clear: 'transparent',
   /** A line over a photo, in light and dark alike. */
@@ -114,6 +123,9 @@ export const GoogleButton = {
 export const Type = {
   /** The app's name on the sign-in screen: the one display text that isn't rounded. */
   wordmark: font({ textStyle: 'largeTitle', weight: 'heavy' }),
+  /** The stage's title, as large as its words fit, and its figure. Both are past the largest text size already, so they don't grow with it. */
+  poster: (size: number) => font({ size, weight: 'heavy' }),
+  hero: font({ size: 104, design: 'rounded', weight: 'heavy' }),
   title: font({ textStyle: 'title2', weight: 'bold' }),
   button: font({ textStyle: 'title3', weight: 'medium' }),
   display: font({ textStyle: 'largeTitle', design: 'rounded', weight: 'bold' }),

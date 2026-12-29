@@ -1,8 +1,8 @@
-import { Circle, Divider, HStack, Image, Section, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
-import { accessibilityElement, accessibilityLabel, accessibilityValue, foregroundStyle, frame, monospacedDigit, opacity, padding } from '@expo/ui/swift-ui/modifiers';
+import { Circle, HStack, Image, Section, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { accessibilityElement, accessibilityLabel, accessibilityValue, foregroundStyle, frame, monospacedDigit, opacity } from '@expo/ui/swift-ui/modifiers';
 
 import { startOfDay } from '@/day';
-import { Chip, Glyph, Stat } from '@/design/components';
+import { Chip } from '@/design/components';
 import { Symbol } from '@/design/symbols';
 import { Colors, ControlSize, Ink, Spacing, Tinted, Type } from '@/design/tokens';
 import { formatNumber, locale, t } from '@/l10n';
@@ -10,26 +10,18 @@ import { MethodInfoHeader } from '@/science/MethodInfoButton';
 
 import type { Streak } from './day';
 
-const weeks = (count: number) => t('streakWeeks', { weeks: count });
-
-/** Weeks in a row the weekly goal was met, and this week day by day. */
-export function StreakCard({ streak, today }: { streak: Streak; today: string }) {
+/** This week's workouts against the goal, day by day, and the weeks in a row it was met. */
+export function WeekCard({ streak, today }: { streak: Streak; today: string }) {
   return (
-    <Section header={<MethodInfoHeader title={t('streakTitle')} method="habits.weeklyGoal" />}>
+    <Section header={<MethodInfoHeader title={t('todayThisWeek')} method="habits.weeklyGoal" />}>
       <VStack alignment="leading" spacing={Spacing.l}>
         <HStack spacing={Spacing.s}>
-          <Glyph name={Symbol.streak} style={Colors.metric.workouts} />
-          <VStack alignment="leading" spacing={Spacing.xxs} modifiers={[accessibilityElement('combine')]}>
-            <Text modifiers={[Type.display, foregroundStyle(Colors.metric.workouts)]}>{weeks(streak.weeks)}</Text>
-            <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), monospacedDigit()]}>
-              {t('streakThisWeek', { sessions: streak.sessionsThisWeek, goal: streak.goal })}
-            </Text>
-          </VStack>
+          <Text modifiers={[Type.metric, foregroundStyle(Ink.primary), monospacedDigit()]}>{t('todayWorkoutsOfGoal', { sessions: streak.sessionsThisWeek, goal: streak.goal })}</Text>
           <Spacer />
           {streak.state === 'met' ? (
-            <Chip text={t('streakGoalMet')} systemImage={Symbol.success} ink={Colors.metric.workouts} fill={Tinted.workouts} />
+            <Chip text={t('streakGoalMet')} systemImage={Symbol.success} ink={Ink.primary} iconInk={Colors.metric.workouts} fill={Tinted.workouts} />
           ) : streak.state === 'atRisk' ? (
-            <Chip text={t('streakAtRisk')} systemImage={Symbol.warning} ink={Colors.warning} fill={Tinted.workouts} />
+            <Chip text={t('streakAtRisk')} systemImage={Symbol.warning} ink={Ink.primary} iconInk={Colors.warning} fill={Tinted.workouts} />
           ) : null}
         </HStack>
         <HStack spacing={0}>
@@ -37,12 +29,9 @@ export function StreakCard({ streak, today }: { streak: Streak; today: string })
             <Weekday key={day.dayKey} {...day} today={today} />
           ))}
         </HStack>
-        <Divider />
-        <HStack modifiers={[padding({ bottom: Spacing.xs })]}>
-          <Stat value={weeks(streak.best)} label={t('streakBest')} />
-          <Spacer />
-          <Stat value={formatNumber(streak.totalWorkouts)} label={t('streakTotalWorkouts')} alignment="trailing" />
-        </HStack>
+        <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary), monospacedDigit()]}>
+          {[t('todayWeekStreak', { weeks: streak.weeks }), t('streakRecord', { best: formatNumber(streak.best), count: streak.totalWorkouts })].join(' · ')}
+        </Text>
       </VStack>
     </Section>
   );

@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo } from 'react';
 
-import { weekStartOf } from '@maths';
+import { planDayTarget, sumMacros, weekStartOf } from '@maths';
 
 import { statusOf, useLive, useUserData, valueOf } from '@/data/LiveProvider';
 import { track } from '@/data/analytics';
@@ -9,6 +9,7 @@ import { paths, sources } from '@/data/sources';
 import { reportError, emptyListIfMissing } from '@/data/store';
 import { useKept } from '@/data/useKept';
 import { dayKeyOf, firstWeekday } from '@/day';
+import { scenarioTime } from '@/sample/scenario';
 import { todaysWorkout } from '@/features/programs/todaysWorkout';
 import { t } from '@/l10n';
 import { analyticsSettings } from '@/models/user';
@@ -17,7 +18,8 @@ import { tellFailure } from '@/tellFailure';
 import { useNow } from '@/useNow';
 
 import { buildChecklist, socialPulse } from './checklist';
-import { type Logs, dayOf, dueCheckIn, hasWeekToReview, isOnBreak, proteinGap, remainingStarterSteps, starterSteps, streakOf, trainedToday } from './day';
+import { type Logs, dayOf, dueCheckIn, hasWeekToReview, isOnBreak, mealMacros, proteinGap, remainingStarterSteps, streakOf, trainedToday } from './day';
+import { momentsOf, todaysSession } from './moments';
 
 /** Kept on this device under the Flutter app's names. */
 const keys = {
@@ -29,7 +31,7 @@ const keys = {
 /** Everything the Today screen shows, followed live. */
 export function useToday() {
   const { uid, profile, store } = useUserData();
-  const now = useNow();
+  const now = scenarioTime(useNow());
   const sessions = useLive(sources.sessions(uid));
   const meals = useLive(sources.meals(uid));
   const measurements = useLive(sources.measurements(uid));
@@ -77,32 +79,48 @@ export function useToday() {
     );
     const day = dayOf(logs, workout, now);
     const weekday = firstWeekday();
+    const items = buildChecklist(day);
+    const starter = remainingStarterSteps(logs, now);
+    const moments = momentsOf(
+      {
+        logs, workout, items,
+        // A failed read must not offer a check-in that may be done already.
+        checkInWeek:
+          record.status === 'ready' ? dueCheckIn({ settings: valueOf(strategy), record: record.value, pause: valueOf(pause), dietPlan: logs.dietPlan }, now) : undefined,
+        isOnBreak: isOnBreak(valueOf(pause), now),
+        starter: starterDismissed === 'true' ? [] : starter,
+      },
+      now,
+    );
     return {
       workout,
-      sessions: logs.sessions,
-      items: buildChecklist(day),
-      stepGoal: day.steps?.goal,
+      logs,
+      day,
+      moments,
+      now,
+      /** Today's finished workout. */
+      session: todaysSession(logs, workout, now),
+      isComplete: items.every((item) => item.isDone),
+      /** Nothing was ever logged. */
+      isNew: (['firstWorkout', 'firstMeal', 'firstWeighIn'] as const).every((step) => starter.includes(step)),
+      eaten: sumMacros(logs.meals.filter(({ dayKey }) => dayKey === today).map(mealMacros)),
+      target: logs.dietPlan && planDayTarget(logs.dietPlan.days, today),
       proteinGap: proteinGap(day.nutrition, now),
       streak: streakOf(logs, now, weekday),
-      // A failed read must not offer a check-in that may be done already.
-      checkInWeek:
-        record.status === 'ready' ? dueCheckIn({ settings: valueOf(strategy), record: record.value, pause: valueOf(pause), dietPlan: logs.dietPlan }, now) : undefined,
-      isOnBreak: isOnBreak(valueOf(pause), now),
       hasReview: hasWeekToReview(logs, now, weekday),
-      starter: remainingStarterSteps(logs, now),
       thisWeek: weekStartOf(today, weekday),
     };
     // `minute` stands for `now`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasFailed, isLoading, uid, profile, sessions, meals, measurements, steps, dietPlan, goal, analytics, mesocycles, macrocycles, strategy, record, pause, minute]);
+  }, [hasFailed, isLoading, uid, profile, sessions, meals, measurements, steps, dietPlan, goal, analytics, mesocycles, macrocycles, strategy, record, pause, starterDismissed, minute]);
 
   // A build without Strava leaves its step out.
   const strava = useStrava();
-  const starter = [...(shown?.starter ?? []), ...(strava.isAvailable && !strava.athlete ? (['strava'] as const) : [])];
+  const offersStrava = strava.isAvailable && !strava.athlete;
 
-  const pulse = socialPulse(trainedToday(valueOf(following) ?? [], valueOf(followingSessions) ?? [], now));
+  const friends = trainedToday(valueOf(following) ?? [], valueOf(followingSessions) ?? [], now);
 
-  const isComplete = shown?.items.every((item) => item.isDone) ?? false;
+  const isComplete = shown?.isComplete ?? false;
   useEffect(() => {
     if (!isComplete || completedDay === today) return;
     setCompletedDay(today);
@@ -124,16 +142,17 @@ export function useToday() {
 
   return {
     status: hasFailed ? ('failed' as const) : shown ? ('ready' as const) : ('loading' as const),
-    ...shown,
+    shown,
     today,
-    pulse,
+    /** Who trained today, and the line that says so. */
+    friends,
+    pulse: socialPulse(friends.map(({ name }) => name)),
+    followsNobody: following.status === 'ready' && following.value.length === 0,
     showsReview: shown?.hasReview === true && reviewedWeek !== shown.thisWeek,
-    starter,
-    starterCount: starterSteps.length - (strava.isAvailable ? 0 : 1),
-    showsStarter: starter.length > 0 && starterDismissed !== 'true',
+    showsStrava: offersStrava && starterDismissed !== 'true',
     openReview: () => shown && setReviewedWeek(shown.thisWeek),
     dismissStarter: () => {
-      track('TodayView_Starter_Dismiss', { remaining: starter.length });
+      track('TodayView_Starter_Dismiss');
       setStarterDismissed('true');
     },
     setStepGoal: (choice: number) => {

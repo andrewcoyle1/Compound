@@ -28,6 +28,7 @@ import { useTour } from '@/sample/useTour';
 import { useNow } from '@/useNow';
 
 import { DayFoot } from './DayFoot';
+import { justLogged, useJustLogged } from './justLogged';
 import { copied, timeOnDay } from './logMeal';
 import { type CalorieDay, calorieDays, mealToRepeat, mealsOnDay, totalsOf } from './mealDay';
 import { useMealDraft } from './mealDraft';
@@ -100,6 +101,7 @@ function NutritionContent({ now, today, day, from, onDayChange, isCalendarOpen, 
   const settings = useFoodLog();
   /** The meal logged from a ghost, which its card takes the place of. */
   const [poured, setPoured] = useState<string>();
+  const arrived = useJustLogged();
   const meals = valueOf(logged);
   const dietPlan = valueOf(plan);
   const markers = useMemo(() => calorieDays(meals ?? [], dietPlan).map(markerOf), [meals, dietPlan]);
@@ -107,6 +109,7 @@ function NutritionContent({ now, today, day, from, onDayChange, isCalendarOpen, 
   const change = (next: string) => {
     // It has poured in once: coming back to its day, it comes in with the rest.
     setPoured(undefined);
+    justLogged.set(undefined);
     onDayChange(next);
   };
   const onDay = mealsOnDay(meals ?? [], day);
@@ -124,6 +127,7 @@ function NutritionContent({ now, today, day, from, onDayChange, isCalendarOpen, 
     [17_000, () => onDay[1] && push({ screen: 'mealDetail', mealId: onDay[1].mealId, opensFrom: 'plate' })],
     [20_000, pop],
   ]);
+  useTour('logMealMotion', [[9000, () => logMeal(timeOnDay(day, scenarioTime(new Date())))]]);
 
   const status = statusOf(logged, plan);
   if (status === 'failed') return <LoadFailure title={t('nutritionDayLoadFailed')} />;
@@ -162,7 +166,7 @@ function NutritionContent({ now, today, day, from, onDayChange, isCalendarOpen, 
       }>
       <PlatesScreen
         page={day}
-        foot={<DayFoot day={day} eaten={totalsOf(onDay)} target={target?.calories ? target : undefined} settings={settings} onLog={(adds) => logMeal(timeOnDay(day, new Date()), undefined, adds)} />}>
+        foot={<DayFoot day={day} eaten={totalsOf(onDay)} target={target?.calories ? target : undefined} settings={settings} onLog={(adds) => logMeal(timeOnDay(day, scenarioTime(new Date())), undefined, adds)} />}>
         {draft ? (
           <Rows>
             <ListRowButton
@@ -178,8 +182,8 @@ function NutritionContent({ now, today, day, from, onDayChange, isCalendarOpen, 
         ) : (
           <PlateGrid key={day}>
             {onDay.map((meal, place) =>
-              meal.mealId === poured ? (
-                <MealPlate key={meal.mealId} meal={meal} settings={settings} pours delay={Travel.stagger} />
+              meal.mealId === poured || meal.mealId === arrived ? (
+                <MealPlate key={meal.mealId} meal={meal} settings={settings} pours pourDelay={meal.mealId === arrived ? Travel.away : 0} delay={Travel.stagger + (meal.mealId === arrived ? Travel.away : 0)} />
               ) : (
                 <Entrance key={meal.mealId} {...arriving(place)}>
                   <MealPlate meal={meal} settings={settings} pours={false} delay={place * Travel.stagger} />

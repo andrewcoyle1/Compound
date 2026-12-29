@@ -150,14 +150,14 @@ type EntranceProps = {
 /** Its children fading in as they settle into place, once, when they are first put up. With Reduce Motion they only fade. */
 export const Entrance: ComponentType<EntranceProps> = requireNativeView('CompoundViews', 'EntranceView');
 
-/** A bar like the system's, filling from empty when it is put up and moving when its value changes. */
-export const FillBar: ComponentType<{ value: number; color: ColorValue }> = requireNativeView('CompoundViews', 'FillBarView');
+/** A bar like the system's, filling from empty when it is put up and moving when its value changes. What `value` has over `base` would only be added, and is fainter. */
+export const FillBar: ComponentType<{ value: number; base?: number; color: ColorValue }> = requireNativeView('CompoundViews', 'FillBarView');
 
 /** A part for each macro, in its color, drawn from the leading end when it is put up. */
 export const MacroBar: ComponentType<{ parts: number[]; colors: ColorValue[]; delay?: number }> = requireNativeView('CompoundViews', 'MacroBarView');
 
 /** Something small that pops into place when it is put up, a moment after what it is about has moved. */
-export const PopIn: ComponentType<{ children: ReactNode }> = requireNativeView('CompoundViews', 'PopInView');
+export const PopIn: ComponentType<{ /** How long it waits, in seconds. */ delay?: number; children: ReactNode }> = requireNativeView('CompoundViews', 'PopInView');
 
 const NativePlatesScreen: ComponentType<{ page: string; radius: number; children: ReactNode }> = requireNativeView('CompoundViews', 'PlatesScreenView');
 
@@ -181,6 +181,8 @@ type PlateProps = {
   isGhost?: boolean;
   /** Fills from the corner where a ghost has its +, when it is put up. */
   pours?: boolean;
+  /** How long it waits to, in seconds. */
+  delay?: number;
   children: ReactNode;
 };
 const NativePlate: ComponentType<PlateProps & { radius: number }> = requireNativeView('CompoundViews', 'PlateView');
@@ -190,6 +192,45 @@ export const Plate = (props: PlateProps) => <NativePlate radius={Radius.xl} {...
 
 /** A pushed page that opens out of its `Plate` and closes back into it. */
 export const PlatePage: ComponentType<{ plateId: string; children: ReactNode }> = requireNativeView('CompoundViews', 'PlatePageView');
+
+type TrayScreenProps = {
+  /** It goes back to the top when this changes. */
+  page: string;
+  header: ReactElement;
+  foot: ReactElement;
+  /** What the foot holds: its card grows or shrinks when this changes. */
+  footHolds: string;
+  /** On its way out: the page sinks again. */
+  isLeaving: boolean;
+  children: ReactNode;
+};
+const NativeTrayScreen: ComponentType<{ page: string; foot: string; isLeaving: boolean; radius: number; children: ReactNode }> = requireNativeView('CompoundViews', 'TrayScreenView');
+
+/** A page that rises behind the card at its foot, over a screen with a card there too, so the card seems to stay. */
+export const TrayScreen = ({ page, header, foot, footHolds, isLeaving, children }: TrayScreenProps) => (
+  <NativeTrayScreen page={page} foot={footHolds} isLeaving={isLeaving} radius={PlateSize.footRadius}>
+    {header}
+    {foot}
+    {children}
+  </NativeTrayScreen>
+);
+
+const NativeTile: ComponentType<{ isOn: boolean; delay?: number; radius: number; children: ReactNode }> = requireNativeView('CompoundViews', 'TileView');
+
+/** A card to pick, outlined while it is on. */
+export const Tile = (props: { isOn: boolean; /** How long the outline waits, in seconds. */ delay?: number; children: ReactNode }) => <NativeTile radius={Radius.xl} {...props} />;
+
+type LiftProps = {
+  /** What another can come from it by. */
+  name?: string;
+  /** Another's name, or "screen" for all of it. */
+  from?: string;
+  /** It comes from there each time this changes. Left out, it does when it is put up. */
+  move?: number;
+  children: ReactNode;
+};
+/** Something that moves into its place from where another was, in that one's size. */
+export const Lift: ComponentType<LiftProps> = requireNativeView('CompoundViews', 'LiftView');
 
 const NativeFlow: ComponentType<{ spacing: number; children: ReactNode; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'FlowView');
 

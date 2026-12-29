@@ -89,7 +89,13 @@ Flutter app keeps its behavior.
 | Log a measurement | A second reading that day rewrote the whole entry, undoing a change from another device | Only the reading is written (`measurementWrite`) |
 | Log a meal | + logged "2 slices" as 2 g once the food no longer had a slice | It logs the food's portion (`usualAmount`) |
 | Log a meal | Without a diet plan, the plate was shown against a made-up target of 2,000 kcal | No target is shown |
-| Log a meal | A failed Log from an amount left the food on the plate, so trying again added it twice | It goes on the plate only once it is logged |
+| Log a meal | A failed Log from an amount left the food on the plate, so trying again added it twice | A food is on the plate once, whatever is tapped (`onceEach`, `put`) |
+| Log a meal | Logging a usual meal took a sheet, a search and an amount screen for each of its foods | It is one screen. The meals eaten most often at that time of day go on the plate whole with one tap, that of the same day last week first (`usualMeals`), then the foods eaten most often (`usualFoods`) and lately (`MealLoggerScreen.ios.tsx`, owner, 29 Dec 2026) |
+| Log a meal | Correcting an amount meant opening the food's own page | A tile on the plate has − and + (`nudged`), and its amount opens a keypad at the screen's foot |
+| Log a meal | What the day would have left was not shown while picking foods | It is on the card at the foot, and the bars show what the plate would add in a fainter color (`TrayFoot.ios.tsx`) |
+| Log a meal | Searching, describing, scanning and photographing were tabs of one sheet | One field searches and describes, with the barcode and camera beside it. The library and Quick Add are in the menu at the top |
+| Meal photo, description | Each food the AI found had to be added | They go straight on the plate, said to be estimates, to correct or take off. Another photo takes the first one's off again |
+| Meal photo | Where the photo is sent was said on a page before every photo | It is said before the first one, and the camera opens at once after that (`useTrayEstimates`) |
 | Log a meal | A failed save, which is only ever on the device, said to check the internet connection | It says to try again |
 | Log a meal | Amounts opened with a decimal point in every language | They use the language's own |
 | Food search | "No Results" showed until typing had stopped long enough to search | It says it is searching from the first letter (`useOnlineFoods`) |
@@ -318,12 +324,12 @@ Flutter app keeps its behavior.
 | Training | ExercisesPicker | done | `ExerciseChoice` in `features/workout/WorkoutSheets.ios.tsx` |
 | Nutrition | CheckIn | done | `features/checkIn/CheckInSheet.ios.tsx` |
 | Nutrition | MealAccessory | done | A row at the top of `NutritionScreen.ios.tsx`. The bar over the tabs is the workout's, and there is room for one |
-| Nutrition | AddMeal | done | `features/nutrition/MealLoggerScreen.ios.tsx`. |
+| Nutrition | AddMeal | done | `features/nutrition/MealLoggerScreen.ios.tsx`, `useTray.ts`, redesigned as one screen (see Repairs). Taking a food off is a tap on its tile, where the plate's rows had a swipe |
 | Nutrition | IngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |
 | Nutrition | MealItemAmountView | done | `features/nutrition/MealItemAmountScreen.ios.tsx` |
 | Nutrition | NutritionLibraryPicker | done | `features/nutrition/AddItemSheet.ios.tsx` |
 | Nutrition | FoodItemQuickAdd | done | `features/nutrition/QuickAddForm.ios.tsx` |
-| Nutrition | FoodItemSearch | done | `features/nutrition/AddItemSheet.ios.tsx`, `useOnlineFoods.ts` |
+| Nutrition | FoodItemSearch | done | `features/nutrition/TraySearch.ios.tsx`, `useOnlineFoods.ts` |
 | Nutrition | RecipeAmount | done | `features/nutrition/AmountForm.ios.tsx` |
 | Nutrition | TimelineActions | done | `features/nutrition/TimelineActionsSheet.ios.tsx` |
 | Analytics | LogMeasurement | done | `features/body/LogBodySheet.ios.tsx` |
@@ -361,8 +367,8 @@ Flutter app keeps its behavior.
 | Nutrition | FoodPackaging | dropped | Nothing opens it in Flutter |
 | Nutrition | PortionDefinition | done | `ServingStep` in `features/nutrition/CreateFoodSheet.ios.tsx` |
 | Nutrition | BarcodeScanner | done | `features/nutrition/FoodScanner.ios.tsx`, over the system's own scanner in `modules/views/ios/FoodScannerView.swift` |
-| Nutrition | FoodPhotoScanner | done | `features/nutrition/MealPhoto.ios.tsx` |
-| Nutrition | MealDescribe | done | `features/nutrition/DescribeMeal.ios.tsx` |
+| Nutrition | FoodPhotoScanner | done | On the logger: `features/nutrition/useTrayEstimates.ts` |
+| Nutrition | MealDescribe | done | The logger's search field: `features/nutrition/TraySearch.ios.tsx` |
 | Nutrition | CreateRecipe | done | `features/nutrition/CreateRecipeSheet.ios.tsx` |
 | Nutrition | RecipeIngredientAmount | done | `features/nutrition/AmountForm.ios.tsx` |
 | Nutrition | RecipePreparation | done | `features/nutrition/CreateRecipeSheet.ios.tsx` |

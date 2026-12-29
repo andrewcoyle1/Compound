@@ -1,6 +1,4 @@
 /** Logging a meal and changing one that was logged (`meal_logging.dart`, `nutrition_day_bloc.dart`, `timeline_day_cubit.dart`). */
-import type { Macros } from '@maths';
-
 import type { Change } from '@/data/changes';
 import { paths } from '@/data/sources';
 import { dayKeyOf, startOfDay } from '@/day';
@@ -8,7 +6,7 @@ import { locale, t } from '@/l10n';
 import type { Stored } from '@/models/codec';
 import { type MealItem, type MealLog, mealLog } from '@/models/nutrition';
 
-import { mealsOnDay, totalsOf } from './mealDay';
+import { mealsOnDay } from './mealDay';
 import { type Amount, type ServingUnit, scaled } from './portions';
 
 // When it was eaten
@@ -81,8 +79,6 @@ export type Scope = 'plate' | 'day';
 /** The plate and, for its day, the other meals logged then. */
 export const mealsInScope = (plate: MealLog, logged: readonly MealLog[], scope: Scope): MealLog[] =>
   scope === 'plate' ? [plate] : [...mealsOnDay(logged, plate.dayKey).filter(({ mealId }) => mealId !== plate.mealId), plate];
-
-export const totalsInScope = (plate: MealLog, logged: readonly MealLog[], scope: Scope): Macros => totalsOf(mealsInScope(plate, logged, scope));
 
 // Quick add
 

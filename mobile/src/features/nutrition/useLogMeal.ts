@@ -4,8 +4,13 @@ import { Alert } from 'react-native';
 import { useUserData } from '@/data/LiveProvider';
 import { t } from '@/l10n';
 
-import type { AddMode, PickToOpen } from './AddItemSheet';
 import { mealDraft } from './mealDraft';
+import type { Pick } from './portions';
+
+/** How the logger first finds food, when not by its tiles. */
+export type AddMode = 'search' | 'quickAdd' | 'scan' | 'library' | 'photo' | 'describe';
+/** One of the user's own foods or recipes. */
+export type PickToOpen = { of: Pick['of']; id: string; /** How many of a recipe's servings; else what is usual. */ servings?: number };
 
 /** Opens the meal logger, on one food or recipe or with a way of adding food when given it, first asking what to do with a plate that was left unlogged. */
 export function useLogMeal() {

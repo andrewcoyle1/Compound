@@ -16,9 +16,9 @@ import { type MessageKey, formatNumber, t } from '@/l10n';
 import { useNavigation } from '@/navigation';
 import { MethodInfoButton } from '@/science/MethodInfoButton';
 
-import type { AddMode } from './AddItemSheet';
 import { type DayFigure, type FoodLog, type PlateMacro, dayFigure, isMet, macroOf, plateMacros } from './mealDay';
 import { macroName } from './text';
+import type { AddMode } from './useLogMeal';
 
 const units: Record<DayFigure['kind'], MessageKey> = { left: 'nutritionKcalLeft', toEat: 'nutritionKcalToEat', over: 'nutritionKcalOver', eaten: 'nutritionKcalEaten' };
 
@@ -27,22 +27,12 @@ type DayFootProps = { day: string; eaten: Macros; target?: Macros; settings: Foo
 /** What the day has left, at the foot of the screen, with the ways to log beside it and its macros under it. */
 export function DayFoot({ day, eaten, target, settings, onLog }: DayFootProps) {
   const { push, present } = useNavigation();
-  const { kind, calories } = dayFigure(eaten, target);
-  const value = formatNumber(calories);
-  const roll = useRoll(value);
-  const shows: Record<PlateMacro, boolean> = { protein: settings.showProteinRing, carbs: settings.showCarbsRing, fat: settings.showFatRing };
-  const shown = plateMacros.filter((macro) => shows[macro]);
+  const shown = shownMacros(settings);
   return (
     <VStack spacing={Spacing.m}>
       <HStack spacing={Spacing.s}>
         {settings.showCaloriesRing ? (
-          <VStack alignment="leading" spacing={0}>
-            <Text modifiers={[Type.figure, foregroundStyle(Ink.primary), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.5), accessibilityLabel(t(units[kind])), accessibilityValue(value), ...roll]}>{value}</Text>
-            <HStack spacing={Spacing.xs}>
-              <Text modifiers={[Type.rowDetailStrong, foregroundStyle(Ink.primary), lineLimit(1), accessibilityHidden(true)]}>{t(units[kind])}</Text>
-              {kind === 'eaten' ? null : <MethodInfoButton method="habits.adherenceBand" />}
-            </HStack>
-          </VStack>
+          <DayFigureLine figure={dayFigure(eaten, target)} />
         ) : null}
         <Spacer minLength={0} />
         <RoundButton label={t('createFoodScanBarcode')} systemImage={Symbol.barcode} onPress={() => onLog('scan')} />
@@ -77,7 +67,28 @@ export function DayFoot({ day, eaten, target, settings, onLog }: DayFootProps) {
   );
 }
 
-const RoundButton = ({ label, systemImage, onPress }: { label: string; systemImage: SymbolName; onPress: () => void }) => (
+/** The macros the settings have on the card. */
+export function shownMacros({ showProteinRing, showCarbsRing, showFatRing }: FoodLog): PlateMacro[] {
+  const shows: Record<PlateMacro, boolean> = { protein: showProteinRing, carbs: showCarbsRing, fat: showFatRing };
+  return plateMacros.filter((macro) => shows[macro]);
+}
+
+/** The day's big figure, over what it is. */
+export function DayFigureLine({ figure: { kind, calories } }: { figure: DayFigure }) {
+  const value = formatNumber(calories);
+  const roll = useRoll(value);
+  return (
+    <VStack alignment="leading" spacing={0}>
+      <Text modifiers={[Type.figure, foregroundStyle(Ink.primary), monospacedDigit(), lineLimit(1), minimumScaleFactor(0.5), accessibilityLabel(t(units[kind])), accessibilityValue(value), ...roll]}>{value}</Text>
+      <HStack spacing={Spacing.xs}>
+        <Text modifiers={[Type.rowDetailStrong, foregroundStyle(Ink.primary), lineLimit(1), accessibilityHidden(true)]}>{t(units[kind])}</Text>
+        {kind === 'eaten' ? null : <MethodInfoButton method="habits.adherenceBand" />}
+      </HStack>
+    </VStack>
+  );
+}
+
+export const RoundButton = ({ label, systemImage, onPress }: { label: string; systemImage: SymbolName; onPress: () => void }) => (
   <Button onPress={onPress} modifiers={[buttonStyle('plain'), accessibilityLabel(label)]}>
     <HStack modifiers={[frame({ width: ControlSize.foot, height: ControlSize.foot }), background(Colors.secondaryFill, shapes.circle()), contentShape(shapes.circle())]}>
       <Image systemName={systemImage} modifiers={[Type.rowTitle, foregroundStyle(Ink.primary)]} />
@@ -86,7 +97,7 @@ const RoundButton = ({ label, systemImage, onPress }: { label: string; systemIma
 );
 
 /** A macro against its target, with a check once enough protein is eaten: it is the one to reach, where the others are to stay near. */
-function MacroMeter({ macro, eaten, target }: { macro: PlateMacro; eaten: number; target: number }) {
+export function MacroMeter({ macro, eaten, target, base }: { macro: PlateMacro; eaten: number; target: number; /** How much of `eaten` is logged already, when some is only on the plate. */ base?: number }) {
   const isReached = macro === 'protein' && isMet(eaten, target);
   return (
     <VStack
@@ -105,7 +116,7 @@ function MacroMeter({ macro, eaten, target }: { macro: PlateMacro; eaten: number
         <Spacer minLength={0} />
         <Text modifiers={[Type.metricOf, foregroundStyle(Ink.secondary), monospacedDigit()]}>{`${formatNumber(eaten)}/${formatNumber(target)}`}</Text>
       </HStack>
-      <FillBar value={macroProgress(eaten, target)} color={Colors.metric[macro]} />
+      <FillBar value={macroProgress(eaten, target)} base={base === undefined ? undefined : macroProgress(base, target)} color={Colors.metric[macro]} />
     </VStack>
   );
 }

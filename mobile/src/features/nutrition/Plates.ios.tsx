@@ -25,12 +25,14 @@ type MealPlateProps = {
   settings: FoodLog;
   /** It takes the place of the ghost that was tapped, filling from its +. */
   pours: boolean;
+  /** How long it waits before it pours, in seconds. */
+  pourDelay?: number;
   /** How long its bar waits before it draws, in seconds. */
   delay: number;
 };
 
 /** A logged meal: when, how much, what it was made of and the foods in it. It opens into its page. */
-export function MealPlate({ meal, settings, pours, delay }: MealPlateProps) {
+export function MealPlate({ meal, settings, pours, pourDelay, delay }: MealPlateProps) {
   const { push } = useNavigation();
   const { logAgain, deleteMeal } = useMealActions();
   const open = () => push({ screen: 'mealDetail', mealId: meal.mealId, opensFrom: 'plate' });
@@ -41,7 +43,7 @@ export function MealPlate({ meal, settings, pours, delay }: MealPlateProps) {
     <ContextMenu>
       <ContextMenu.Trigger>
         <Button onPress={open} modifiers={[buttonStyle('plain')]}>
-          <Plate plateId={meal.mealId} pours={pours}>
+          <Plate plateId={meal.mealId} pours={pours} delay={pourDelay}>
             <VStack alignment="leading" spacing={0} modifiers={[...room, accessibilityElement('combine')]}>
               <HStack alignment="firstTextBaseline">
                 <Text modifiers={[Type.sectionTitle, foregroundStyle(Ink.primary), lineLimit(1)]}>{t(mealNames[mealName(meal.date)])}</Text>

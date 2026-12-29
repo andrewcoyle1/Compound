@@ -31,6 +31,8 @@ struct EntranceView: ExpoSwiftUI.View {
 final class FillBarProps: UIBaseViewProps {
   /// How full it is, 0 to 1.
   @Field var value: Double = 0
+  /// How much of that is there already. The rest, drawn fainter, is what would be added.
+  @Field var base: Double?
   @Field var color: Color = .accentColor
 }
 
@@ -44,7 +46,8 @@ struct FillBarView: ExpoSwiftUI.View {
   var body: some View {
     Capsule()
       .fill(Color(uiColor: .systemFill))
-      .overlay { Filled(fraction: shown).fill(props.color) }
+      .overlay { Filled(fraction: shown).fill(props.color.opacity(props.base == nil ? 1 : 0.45)) }
+      .overlay { if let base = props.base { Filled(fraction: min(base, shown)).fill(props.color) } }
       .clipShape(.capsule)
       .frame(height: 4)
       .onChange(of: props.value, initial: true) {
@@ -90,7 +93,10 @@ struct MacroBarView: ExpoSwiftUI.View {
   }
 }
 
-final class PopInProps: UIBaseViewProps {}
+final class PopInProps: UIBaseViewProps {
+  /// How long it waits, in seconds.
+  @Field var delay: Double = 0.5
+}
 
 /// Something small that pops into place when it is put up, once what it is about has moved.
 struct PopInView: ExpoSwiftUI.View {
@@ -102,7 +108,7 @@ struct PopInView: ExpoSwiftUI.View {
     Children()
       .scaleEffect(isIn || reduceMotion ? 1 : 0.01)
       .onAppear {
-        withAnimation(reduceMotion ? nil : .bouncy(duration: 0.4).delay(0.5)) { isIn = true }
+        withAnimation(reduceMotion ? nil : .bouncy(duration: 0.4).delay(props.delay)) { isIn = true }
       }
   }
 }

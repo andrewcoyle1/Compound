@@ -23,10 +23,16 @@ export const StageSize = { height: 466, radius: 40, maxWidth: 560, art: 220, art
 /** A meal's card on the Nutrition tab: the least it is tall, the room inside it, and the corners of the card at the screen's foot. */
 export const PlateSize = { height: 222, inset: 14, footRadius: 32 } as const;
 /**
- * How far things travel as they settle into place: the stage's words, the art, which comes from the edge it runs off, a day's
- * cards from their side, and up from below. Then how long each card waits for the one before it, in seconds.
+ * The meal logger: the least a food's tile is tall, how wide a usual meal's card is and its mark, how tall a photographed meal is,
+ * a tile's − and + (their buttons are 44), and the widest an amount being typed grows.
  */
-export const Travel = { stage: 24, art: 64, plate: 44, rise: 18, stagger: 0.045 } as const;
+export const TraySize = { tile: 104, meal: 236, mark: 26, photo: 190, nudge: 32, amount: 160 } as const;
+/**
+ * How far things travel as they settle into place: the stage's words, the art, which comes from the edge it runs off, a day's
+ * cards from their side, and up from below. Then how long each card waits for the one before it, in seconds, how long each food of a
+ * meal picked whole does, and how long a logged meal does for the logger to get out of its way.
+ */
+export const Travel = { stage: 24, art: 64, plate: 44, rise: 18, stagger: 0.045, deal: 0.13, away: 0.35 } as const;
 /** The least a card on the Progress tab is tall, so a row of them lines up. */
 export const cardHeight = 120;
 /** Symbol sizes: a page's dot, an ⓘ, beside body text, a row's leading glyph, a card's glyph, an empty state. */

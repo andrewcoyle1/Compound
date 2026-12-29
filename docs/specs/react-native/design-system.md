@@ -85,6 +85,10 @@ as done or on. No emoji.
   tapped, and rise when the screen opens. Tapping a dashed card's + fills the card from there. A meal's page
   opens out of its card and closes back into it. The dot under the days slides to the one picked, and a check
   pops beside protein when its target is met.
+- The meal logger takes on the card at Nutrition's foot, which stays while the logger's page rises behind it. A whole
+  meal's foods are outlined one after another. An amount lifts off its tile to be changed and goes back there (`Lift`),
+  a photo shrinks into its place, and the meal pours into its card once it is logged. A bar's fainter part is only
+  what the plate would add.
 - Choosing something ticks, like the system's pickers. Saving, logging or deleting gives the success
   tap, and a refusal the error one. A small step gives a light tap. Nothing else vibrates.
 
@@ -122,6 +126,7 @@ Paths are under `mobile/src/`. Look here before building one. A new shared compo
 | `CallToActionButton` | The full-width button at the foot of a screen: the one thing the screen is for. | `design/components.ios.tsx` |
 | `CheckRow` | One option in a list of choices: the whole row picks it, with the tick of the system's pickers. | `design/rows.ios.tsx` |
 | `Chip` | A small tinted capsule: a state, a kind or a tag. It takes no taps. | `design/components.ios.tsx` |
+| `FoodTile`, `UsualMealCard` | A food, or a whole usual meal, to put on the plate with one tap. It is outlined while it is on, and a food's amount can then be changed there. | `features/nutrition/TrayTiles.ios.tsx` |
 | `ChoiceChip` | One of a few choices, or a thing switched on. It is filled with `Colors.accent` while it is on. | `design/components.ios.tsx` |
 | An empty state | What a screen or section says when it has nothing to show. It is the system's `ContentUnavailableView`, used as it is. | the system's own `ContentUnavailableView` |
 | `ExerciseDisc` | An exercise's round picture, or its initials when it has none. | `design/components.ios.tsx` |
@@ -157,12 +162,15 @@ The parts that hold a screen together. They have no look of their own.
 | `ReadableWidth` | Keeps content in the middle of an iPad, at `ContentWidth.readable`, or `ContentWidth.dashboard` with `isDashboard` | Every tab and pushed page |
 | `StageScreen` | One big thing on a surface that fills the top of the screen, over a list's sections as cards, in two columns on an iPad | Today |
 | `Entrance` | Its children fading in as they settle into place, once, when they are first put up | Today, Nutrition |
-| `FillBar` | A bar like the system's, filling from empty when it is put up | Today, Nutrition |
+| `FillBar` | A bar like the system's, filling from empty when it is put up. With `base`, what is over it is fainter | Today, Nutrition, the meal logger |
 | `MacroBar` | A part for each macro, drawn from the leading end when it is put up | A meal's card |
-| `PopIn` | Something small that pops into place, once | The check beside protein |
+| `PopIn` | Something small that pops into place, once | The check beside protein, a tile's − and + |
 | `PlatesScreen` | A scrolling screen over a card at its foot, which the tab bar sits on | Nutrition |
 | `PlateGrid`, `Plate` | Cards two across, those in a row as tall as one another, more as the screen widens and one at the largest text sizes | Meals |
 | `PlatePage` | A pushed page that opens out of its `Plate` (`plateOf` in `PathStack`) | A meal's page |
+| `TrayScreen` | A page that rises behind the card at its foot, over a screen that has one there too | The meal logger |
+| `Tile` | A card to pick, outlined while it is on | The meal logger |
+| `Lift` | Something that moves into its place from where another was | An amount being changed, a meal's photo |
 | `Ribbon` | A day's moments as circles on a line, one of them picked | Today |
 | `CardGrid` | Cards two across, more as the screen widens, one at the largest text sizes | Metric cards |
 | `PhotoGrid` | Photos in as many columns as fit, none under `PhotoSize.narrowest` | Progress photos |

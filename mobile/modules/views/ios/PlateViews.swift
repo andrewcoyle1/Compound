@@ -41,15 +41,20 @@ struct PlatesScreenView: ExpoSwiftUI.View {
         .padding(.top, 16)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity)
-        .background { foot }
+        .background { FootCard(radius: props.radius) }
     }
     .environment(\.plateSpace, plates)
     .onChange(of: props.page) { position.scrollTo(edge: .top) }
     .onAppear { PlateSpace.namespace = plates }
   }
+}
 
-  private var foot: some View {
-    UnevenRoundedRectangle(topLeadingRadius: props.radius, topTrailingRadius: props.radius, style: .continuous)
+/// The card at a screen's foot, which runs on to its edges and under the keyboard.
+struct FootCard: View {
+  let radius: Double
+
+  var body: some View {
+    UnevenRoundedRectangle(topLeadingRadius: radius, topTrailingRadius: radius, style: .continuous)
       .fill(Color(uiColor: .secondarySystemGroupedBackground))
       .shadow(color: .black.opacity(0.08), radius: 14, y: -4)
       .ignoresSafeArea(edges: [.horizontal, .bottom])
@@ -113,6 +118,8 @@ final class PlateProps: UIBaseViewProps {
   @Field var isGhost: Bool = false
   /// Fills from the corner where a ghost has its +, once, when it is first put up.
   @Field var pours: Bool = false
+  /// How long it waits to, in seconds.
+  @Field var delay: Double = 0
   @Field var radius: Double = 24
 }
 
@@ -131,7 +138,7 @@ struct PlateView: ExpoSwiftUI.View {
       .contentShape(.rect(cornerRadius: props.radius))
       .contentShape(.contextMenuPreview, .rect(cornerRadius: props.radius))
       .onAppear {
-        withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.6)) { isIn = true }
+        withAnimation((reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.6)).delay(props.delay)) { isIn = true }
       }
   }
 

@@ -49,9 +49,11 @@ export function defaultPortion(pick: Pick): Amount {
 }
 
 export const pickId = (pick: Pick) => (pick.of === 'food' ? pick.food.ingredientId : pick.recipe.recipeId);
+export const pickKey = (pick: Pick) => foodKey({ sourceType: sourceType(pick), sourceId: pickId(pick) });
 export const pickName = (pick: Pick) => (pick.of === 'food' ? pick.food.name : pick.recipe.name);
 const sourceType = (pick: Pick) => (pick.of === 'food' ? 'ingredient' : 'recipe');
-const isOf = (pick: Pick) => (item: MealItem) => item.sourceType === sourceType(pick) && item.sourceId === pickId(pick);
+/** What tells one food or recipe from another, on a plate or in a list. */
+export const foodKey = ({ sourceType: type, sourceId }: { sourceType: string; sourceId: string }) => `${type} ${sourceId}`;
 
 /** `amount` of a food or recipe as a meal's item. An amount that isn't a usable number is none. */
 export function pickedItem(pick: Pick, { value, unit }: Amount, itemId: string): MealItem {
@@ -69,9 +71,6 @@ export function pickedItem(pick: Pick, { value, unit }: Amount, itemId: string):
 
 const newestFirst = (meals: readonly MealLog[]) => [...meals].sort((a, b) => b.date.getTime() - a.date.getTime());
 
-/** What tells one food or recipe from another, on a plate or in a list. */
-const sourceKey = ({ sourceType, sourceId }: { sourceType: string; sourceId: string }) => `${sourceType} ${sourceId}`;
-
 /**
  * How much of each food and recipe is usually eaten: the amount last logged, or a portion. Also a portion when
  * the food no longer has the unit it was logged in: Flutter would log "2 slices" as 2 g.
@@ -79,10 +78,10 @@ const sourceKey = ({ sourceType, sourceId }: { sourceType: string; sourceId: str
 export function usualAmounts(meals: readonly MealLog[]): (pick: Pick) => Amount {
   const lastLogged = new Map<string, MealItem>();
   for (const { items } of newestFirst(meals)) {
-    for (const item of [...items].reverse()) if (!lastLogged.has(sourceKey(item))) lastLogged.set(sourceKey(item), item);
+    for (const item of [...items].reverse()) if (!lastLogged.has(foodKey(item))) lastLogged.set(foodKey(item), item);
   }
   return (pick) => {
-    const last = lastLogged.get(sourceKey({ sourceType: sourceType(pick), sourceId: pickId(pick) }));
+    const last = lastLogged.get(pickKey(pick));
     if (!last || !isPositive(last.amount)) return defaultPortion(pick);
     if (pick.of === 'recipe' || last.unit === baseUnit(pick.food)) return { value: last.amount };
     const unit = servingUnits(pick.food).find(({ name }) => name === last.unit);
@@ -90,16 +89,13 @@ export function usualAmounts(meals: readonly MealLog[]): (pick: Pick) => Amount 
   };
 }
 
-/** How many times it is on the plate. */
-export const addedCount = (items: readonly MealItem[], pick: Pick) => items.filter(isOf(pick)).length;
-
 /** The foods and recipes eaten most recently, each once. Quick adds and anything since deleted are left out. */
 export function recentPicks(meals: readonly MealLog[], foods: readonly Food[], recipes: readonly RecipeTemplate[], limit = 20): Pick[] {
   const picks = new Map<string, Pick>([
     ...foods.map((food) => [`ingredient ${food.ingredientId}`, { of: 'food', food }] as const),
     ...recipes.map((recipe) => [`recipe ${recipe.recipeId}`, { of: 'recipe', recipe }] as const),
   ]);
-  const eaten = newestFirst(meals).flatMap(({ items }) => [...items].reverse().map(sourceKey));
+  const eaten = newestFirst(meals).flatMap(({ items }) => [...items].reverse().map(foodKey));
   return [...new Set(eaten)].flatMap((key) => picks.get(key) ?? []).slice(0, limit);
 }
 
@@ -108,3 +104,8 @@ export function favorites(picks: readonly Pick[], ids: readonly string[], query:
   const found = picks.filter((pick) => ids.includes(pickId(pick))).sort((a, b) => pickName(a).localeCompare(pickName(b)));
   return query.trim() ? search(found, query, (pick) => [[pickName(pick)]]) : found;
 }
+
+export const foodsIn = (picks: readonly Pick[]) => picks.flatMap((pick) => (pick.of === 'food' ? [pick.food] : []));
+export const recipesIn = (picks: readonly Pick[]) => picks.flatMap((pick) => (pick.of === 'recipe' ? [pick.recipe] : []));
+export const asFoods = (foods: readonly Food[]): Pick[] => foods.map((food) => ({ of: 'food', food }));
+export const asRecipes = (recipes: readonly RecipeTemplate[]): Pick[] => recipes.map((recipe) => ({ of: 'recipe', recipe }));

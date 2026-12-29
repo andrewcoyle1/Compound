@@ -39,7 +39,8 @@ function Screens() {
         <Stack.Protected guard={status === 'ready' && !step && !mustSubscribe}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="workout" options={{ presentation: 'fullScreenModal' }} />
-          <Stack.Screen name="meal" options={{ presentation: 'fullScreenModal' }} />
+          {/* Over the screen it opened from, whose card at the foot it takes on: the logger's own page rises behind that. */}
+          <Stack.Screen name="meal" options={{ presentation: 'transparentModal', animation: 'fade' }} />
         </Stack.Protected>
         {onboardingSteps.map((name) => (
           <Stack.Protected key={name} guard={step === name && !mustSubscribe}>

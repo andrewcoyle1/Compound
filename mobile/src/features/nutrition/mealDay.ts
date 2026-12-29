@@ -48,6 +48,8 @@ export const defaultFoodLog: FoodLog = {
 
 export const totalsOf = (meals: readonly MealLog[]): Macros => sumMacros(meals.map(mealMacros));
 
+export const totalsOfItems = (items: readonly MealItem[]): Macros => sumMacros(items.map(itemMacros));
+
 export const mealsOnDay = (meals: readonly MealLog[], day: string) =>
   meals.filter(({ dayKey }) => dayKey === day).sort((a, b) => a.date.getTime() - b.date.getTime());
 

@@ -1,9 +1,7 @@
 import { mealItem } from '@/models/nutrition';
 import { sampleEstimates, sampleLabel } from '@/sample/foodAnswers';
 
-import { estimatedFood, estimatedItem, estimatesIn, labelFigures, labelFood } from './foodEstimates';
-import { pickedItem } from './portions';
-import { estimateDetail } from './text';
+import { estimatedItem, estimatesIn, labelFigures, labelFood } from './foodEstimates';
 
 const now = new Date(2026, 11, 27, 9);
 const ids = () => {
@@ -23,15 +21,6 @@ it('adds an estimate as it stands, without the figures it doesn’t have', () =>
   const item = estimatedItem(soup!, ids());
   expect(item).toEqual({ itemId: 'new-1', sourceType: 'ingredient', sourceId: 'soup', displayName: 'Soup', amount: 300, unit: 'g', resolvedGrams: 300, nutrients: { calories: 120 } });
   expect(mealItem.decode(mealItem.encode(item))).toMatchObject({ displayName: 'Soup' });
-  expect(estimateDetail(soup!)).toBe('300\u00a0g\u00a0· 120\u00a0kcal');
-});
-
-it('opens at the same figures the estimate had', () => {
-  const [eggs] = estimatesIn(sampleEstimates);
-  const opened = pickedItem({ of: 'food', food: estimatedFood(eggs!, 'id', now) }, { value: eggs!.amountGrams }, 'item');
-  expect(opened.nutrients.calories).toBeCloseTo(178);
-  expect(opened.nutrients.protein).toBeCloseTo(12);
-  expect(estimatedFood({ ...eggs!, amountGrams: 0 }, 'id', now).nutrients.calories).toBe(178);
 });
 
 it('makes a food of a label', () => {

@@ -22,7 +22,7 @@ import { useTour } from '@/sample/useTour';
 import { AddItemSheet, type SheetMode } from './AddItemSheet';
 import { RoundButton } from './DayFoot';
 import { type Scope, withAmount } from './logMeal';
-import { defaultFoodLog } from './mealDay';
+import { type FoodLog, defaultFoodLog } from './mealDay';
 import { allNutrientSections, nutrientBreakdown } from './nutrients';
 import { foodKey, pickId } from './portions';
 import { isTaken, nudged, onPlate } from './tray';
@@ -170,7 +170,7 @@ export function MealLoggerScreen() {
             ) : isSearching && !editing ? (
               <TraySearch tray={tray} settings={settings} estimates={estimates} typed={typed} onFound={() => search.current?.clear()} />
             ) : (
-              <Offered tray={tray} estimates={estimates} returns={returns} onEdit={(key) => edit(key)} />
+              <Offered tray={tray} settings={settings} estimates={estimates} returns={returns} onEdit={(key) => edit(key)} />
             )}
           </TrayScreen>
         }>
@@ -235,11 +235,10 @@ const Header = ({ tray: { name, plate, leave }, onOpen }: { tray: Tray; onOpen: 
   </HStack>
 );
 
-type OfferedProps = { tray: Tray; estimates: TrayEstimates; returns: Record<string, number>; onEdit: (key: string) => void };
+type OfferedProps = { tray: Tray; settings: FoodLog; estimates: TrayEstimates; returns: Record<string, number>; onEdit: (key: string) => void };
 
 /** What there is to pick with one tap: usual meals, usual foods, and what was eaten lately. */
-function Offered({ tray, estimates, returns, onEdit }: OfferedProps) {
-  const settings = useFoodLog() ?? defaultFoodLog;
+function Offered({ tray, settings, estimates, returns, onEdit }: OfferedProps) {
   const { plate, dinners, dealt } = tray;
   const usual = tray.usual.map((pick) => tray.asItem(pick));
   const lately = tray.lately.map((pick) => tray.asItem(pick));

@@ -138,7 +138,8 @@ struct PlateView: ExpoSwiftUI.View {
       .contentShape(.rect(cornerRadius: props.radius))
       .contentShape(.contextMenuPreview, .rect(cornerRadius: props.radius))
       .onAppear {
-        withAnimation((reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.6)).delay(props.delay)) { isIn = true }
+        let animation: Animation = reduceMotion ? .easeOut(duration: 0.2) : .smooth(duration: 0.6)
+        withAnimation(animation.delay(props.delay)) { isIn = true }
       }
   }
 

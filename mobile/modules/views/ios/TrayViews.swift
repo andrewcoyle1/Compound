@@ -124,7 +124,7 @@ struct LiftView: ExpoSwiftUI.View {
 
   var body: some View {
     let start = self.start
-    let left = 1 - progress
+    let left = CGFloat(1 - progress)
     let name = props.name
     Children()
       .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in

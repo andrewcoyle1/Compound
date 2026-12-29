@@ -313,6 +313,7 @@ private struct DayRingCell: View {
 
   var body: some View {
     let fraction = marker?.fraction ?? 0
+    let format: Date.FormatStyle = isRecent ? .dateTime.weekday(.narrow) : .dateTime.day()
     VStack(spacing: 6) {
       ZStack {
         Circle().inset(by: Self.line / 2).stroke(Color(uiColor: .systemFill), lineWidth: Self.line)
@@ -322,7 +323,7 @@ private struct DayRingCell: View {
           .stroke(color, style: StrokeStyle(lineWidth: Self.line, lineCap: .round))
           .rotationEffect(.degrees(-90))
           .animation(reduceMotion ? nil : .smooth(duration: 0.7), value: fraction)
-        Text(day, format: isRecent ? .dateTime.weekday(.narrow) : .dateTime.day())
+        Text(day, format: format)
           .font(.footnote.weight(isSelected ? .heavy : .medium))
           .foregroundStyle(isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
       }

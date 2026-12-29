@@ -79,7 +79,7 @@ struct MacroBarView: ExpoSwiftUI.View {
       let room = max(0, geometry.size.width - Self.gap * CGFloat(max(parts.count - 1, 0)))
       HStack(spacing: Self.gap) {
         ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
-          Rectangle().fill(part.1).frame(width: room * part.0 / total)
+          Rectangle().fill(part.1).frame(width: room * CGFloat(part.0 / total))
         }
       }
       .clipShape(Filled(fraction: reduceMotion ? 1 : shown))

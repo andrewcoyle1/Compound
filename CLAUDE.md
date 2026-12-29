@@ -361,8 +361,8 @@ Two long-lived branches, `main` and `development`.
 - **`main`** is the release branch. Merges into it are periodic, by pull request from
   `development`, and the repository owner decides when. Do not merge or push to `main` unprompted.
 
-The checks run on pull requests only, so a direct push to `development` is not checked by CI: run the
-affected Flutter tests and `npm test` in `functions/` locally first.
+The checks run on pull requests only, so a direct push to `development` is not checked until its pull
+request into `main`.
 
 `main` is protected by the **Protect main** ruleset: no direct pushes, force pushes or deletion,
 and a PR merges only once its required checks have passed on a branch up to date with `main`.

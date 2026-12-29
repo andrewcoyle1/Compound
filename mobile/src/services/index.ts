@@ -15,8 +15,8 @@ import { type StravaApi, memoryStrava } from '@/data/strava';
 import { type Auth, memoryAuth, sampleUser } from '@/features/auth/auth';
 import { profilePath } from '@/features/auth/session';
 import { sampleCoach } from '@/sample/coach';
-import { news, newsPath, onboardingDocuments, sampleDocuments } from '@/sample/documents';
-import { launchScenario, scenarioOnboarding } from '@/sample/scenario';
+import { news, newsPath, onboardingDocuments } from '@/sample/documents';
+import { launchScenario, scenarioDocuments, scenarioOnboarding } from '@/sample/scenario';
 
 export type Services = { auth: Auth; store: DocumentStore; callables: Callables; images: Images; coach: Coach; health: Health; strava: StravaApi; purchases: Purchases; abTests: AbTests; notifier: Notifier; companion: Companion; pushAddress: PushAddress };
 
@@ -36,7 +36,7 @@ function sampleServices(): Services {
       ? { [profilePath(sampleUser.uid)]: { user_id: sampleUser.uid, did_complete_onboarding: true } }
       : step
         ? onboardingDocuments(new Date(), step)
-        : sampleDocuments(new Date(), { checkInIsDue: scenario === 'checkIn' || scenario === 'checkInSheet', hasCoach: scenario !== 'coachConsent' }),
+        : scenarioDocuments(scenario, new Date()),
   );
   // Once the app is up: the banner is for what happens while it is open, and is gone in seconds.
   if (scenario === 'activityBanner') setTimeout(() => void store.merge(newsPath, news(new Date())), newsDelay);

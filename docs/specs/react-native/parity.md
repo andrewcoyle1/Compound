@@ -20,9 +20,9 @@ Flutter app keeps its behavior.
 | Today | The weigh-in row said "this week" about a change that could be months old | The change shows only when the latest weigh-in is less than a week old (`weighIn`) |
 | Today | A failed load was a dead end | It has a Try Again button (`live.retry`) |
 | Today | The workout card said "No Active Mesocycle" for a moment before the programs arrived | The screen waits for everything the day needs |
-| Today | The step goal could only be changed by a long press that nothing pointed to | The line under the list is a menu as well |
+| Today | The step goal could only be changed by a long press that nothing pointed to | The line under the steps is a menu |
 | Today | A week of only rest days or deleted workouts counted as ready to review | It needs a finished workout or a meal (`hasWeekToReview`) |
-| Logging break | Once started, nothing could end it: the check-in is the only place to, and a break stops the check-ins | A card on Today and the Nutrition Overview ends it (`LoggingBreakCard`) |
+| Logging break | Once started, nothing could end it: the check-in is the only place to, and a break stops the check-ins | A circle on Today and a card on the Nutrition Overview end it (`LoggingBreakCard`) |
 | Weekly check-in | The weight trend was in kilograms whatever the user's unit | It is in theirs (`trendText`) |
 | Weekly check-in | Continue wrote every day of the week again, changed or not | Only the days whose answer changed (`markChanges`) |
 | Weekly check-in | A failed load said "Unable to Save Your Answer" | It says the check-in couldn't be loaded, with Try Again |
@@ -207,7 +207,9 @@ Flutter app keeps its behavior.
 | Live Activity | After Finish on it, the app reopened on an empty tracker | It opens on the finished workout |
 | Siri | The phrases listed in Spanish were ones Siri knew only in English | It knows them in Spanish (`targets/app/es.lproj`) |
 | Permission prompts | They were in English on a Spanish phone | They are in Spanish (`locales/es.json`) |
-| Today | The day's workout sat under the checklist, and the checklist showed only done or not | On a day with a program the workout comes first, and calories and steps show how far along they are (`Mark`) |
+| Today | The day's workout sat under the checklist, and the checklist showed only done or not | The day is a row of circles, in the order things happen, and the one that matters now fills the screen (`moments.ts`, `MomentStage`) |
+| Today | A new account was given a card of steps to take, above a list saying much the same | Its circles are those steps: a workout, a meal, a weigh-in and Apple Health |
+| Today | Nothing said when the day's workout or next meal was due | A circle still to come shows when it was done on the same day last week, marked "~" (`plannedTime`) |
 | Nutrition | Each food was a card of its own, with its calories in among its other figures | A meal is one card, and each food's calories stand at its end (`CardSlice`) |
 | Workout | The Smart Progression note was dismissed by tapping anywhere on it | It has a close button |
 | Charts | A metric opened on the calendar's week, almost empty early in it | It opens on the month until the week has three readings (`initialScale`) |
@@ -217,8 +219,8 @@ Flutter app keeps its behavior.
 | Delete account | An account made with Apple was deleted, but Apple still listed the app as signed in to | Its sign-in is taken back too, as App Review asks (`firebaseAuth.ts`) |
 | Everywhere | Some failures were said without a haptic, and some with an impact | All have the system's error haptic (`tellFailure`) |
 | Everywhere | An error while a screen was drawn left a blank or broken screen, with no way on | That tab, workout or meal logger says so and has Try Again, the others carry on, and the error is reported (`ScreenError`) |
-| Today | Getting Started's "log your first workout" and "log your first meal" did nothing when tapped | The first starts today's workout or opens Training, the second opens the meal logger |
-| Today | On a rest day the training row had nowhere to go | It opens Training |
+| Today | Getting Started's "log your first workout" and "log your first meal" did nothing when tapped | They are circles: the first starts today's workout or offers a mesocycle and an empty workout, the second opens the meal logger |
+| Today | On a rest day the training row had nowhere to go | The rest day has a Training button, and can start the next workout |
 | Nutrition | A food or recipe found by searching the tab could only be read: logging it meant leaving, tapping + and finding it again | Its page has a Log button that opens the logger on it (`useLogMeal`), a recipe at the servings chosen there |
 | Add food | A row showed the figures for one portion while + added the amount last logged, and opening the food went back to a portion | The row, + and the amount screen all use the amount last logged (`usualAmounts`) |
 | Quick add | Log stayed off, without saying why, until a name was typed | Energy comes first and the name is optional: without one it is logged as "Quick Add" (`quickAddItem`) |
@@ -235,11 +237,11 @@ Flutter app keeps its behavior.
 | Area | Screen | Status | React Native (`mobile/src/`) |
 |---|---|---|---|
 | TabBar | TabBar | done | Five native tabs, each with its own stack |
-| Today | Today | done | `features/today/`, live, in two columns on an iPad |
+| Today | Today | done | `features/today/`, live: "The Stage" ([decisions.md](decisions.md)), with the cards under it in two columns on an iPad |
 | Today | WeeklyReview | done | `features/today/WeeklyReviewScreen.ios.tsx`, shared as a picture by `sharing/shareCard.ts` |
 | Training | Training | done | `features/programs/TrainingScreen.ios.tsx` |
-| Training | TodaysWorkoutCard | done | `features/programs/TodaysWorkoutCard.ios.tsx`, its targets what the tracker would fill in (`useStartingFigures.ts`) |
-| Training | WorkoutStreak | done | `features/today/StreakCard.ios.tsx`, on Today |
+| Training | TodaysWorkoutCard | done | The workout's stage on Today (`features/today/MomentStage.ios.tsx`), its opening weight what the tracker would fill in (`useStartingFigures.ts`) |
+| Training | WorkoutStreak | done | `features/today/WeekCard.ios.tsx`, on Today |
 | Training | ExerciseModelDetail | done | `features/library/ExerciseDetailScreen.ios.tsx`: about, history, charts and records, and deleting the user's own |
 | Training | Exercises | done | `features/library/ExercisesScreen.ios.tsx` |
 | Training | ActiveMesocycle | done | `features/programs/ActiveMesocycle.ios.tsx` |
@@ -470,6 +472,6 @@ Flutter app keeps its behavior.
 | Reporting and moderation | done | `features/social/ReportSheet.ios.tsx` and Block on a person's page |
 | Haptics and sound effects | done | Success where something is saved, `tellFailure.ts` for what fails, `design/picked.ts` for choices drawn as buttons, and the chime at the end of a rest |
 | Spanish localisation, 100% | done | `l10n/`; a test compares the two languages |
-| iPad and wide layouts | partial | The system's sidebar, `ReadableWidth` round every screen, and Today in two columns (`Dashboard`). Looked at upright on the simulator; not on its side, in Split View or on a device |
+| iPad and wide layouts | partial | The system's sidebar, `ReadableWidth` round every screen, and Today's cards in two columns (`StageScreen`). Looked at upright on the simulator; not on its side, in Split View or on a device |
 | Mac (Catalyst) | dropped | Dropped by the owner, 16 Oct 2026 |
 | Methods & Sources (citations) | done | `science/`, and the ⓘ beside every figure |

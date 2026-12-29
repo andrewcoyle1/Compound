@@ -51,6 +51,14 @@ for scenario in $scenarios; do
       xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance-$second.png"
     done
   fi
+  # Today moving from one circle to the next, which a picture can't show.
+  if [[ $scenario == todayMotion ]]; then
+    xcrun simctl io "$udid" recordVideo --codec h264 --force "$out/$scenario-$appearance.mov" &
+    recording=$!
+    sleep 34
+    kill -INT "$recording"
+    wait "$recording" || true
+  fi
   sleep 6
   # A busy machine can still be starting the app or opening a sheet, so it is photographed until two
   # pictures are the same. One this small is blank. A clock never settles, hence the limit.

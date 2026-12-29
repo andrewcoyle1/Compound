@@ -1,28 +1,24 @@
 name: React Native TestFlight
 
-# Each merge into `development` that changes the React Native app builds it, signs it and uploads it to
-# TestFlight as the development app: `com.andrewcoyle.compound.dev`, on the `compound-development` Firebase
-# project. It touches nothing in production. The release is release.yml, which shares only scripts with this.
+# Builds the React Native app from `development`, signs it and uploads it to TestFlight as the development app:
+# `com.andrewcoyle.compound.dev`, on the `compound-development` Firebase project. It touches nothing in
+# production. The release is release.yml, which shares only scripts with this.
 #
-# The `testflight` environment holds the secrets and accepts `development` only. It asks for no approval, so a
-# merge reaches the phone by itself. mobile/README.md says how to fill it in, from a Mac or a phone:
+# Started by hand: Actions > React Native TestFlight > Run workflow > `development`. Each merge into `development`
+# used to start it, which took a Mac for 45 minutes. That is paused since 28 Dec 2026, while TestFlight won't install
+# the app. To have it back, add under `on:`
+#   push: { branches: [development], paths: ["mobile/**", "maths/**", "scripts/mobile-archive.sh"] }
+#
+# The `testflight` environment holds the secrets and accepts `development` only. It asks for no approval.
+# mobile/README.md says how to fill it in, from a Mac or a phone:
 #   MOBILE_GOOGLE_SERVICE_INFO_DEV  the text of compound-development's GoogleService-Info.plist
 #   ASC_API_KEY_P8, ASC_API_KEY_ID, ASC_API_ISSUER_ID   the App Store Connect API key, as in release.yml
 #   REVENUECAT_APPLE_API_KEY, STRAVA_CLIENT_ID, MIXPANEL_TOKEN   optional: mobile/.env.example says what each is for
-# Until the first four are set, a merge skips the upload.
+# Until the first four are set, a run skips the upload.
 #
 # A pull request that changes how either app is built archives the production app unsigned, with made-up config:
 # the release's build, tried before it reaches `main`.
 on:
-  push:
-    branches: [development]
-    paths:
-      - "mobile/**"
-      - "maths/**"
-      - "scripts/app-store-connect.mjs"
-      - "scripts/mobile-archive.sh"
-      - "scripts/mobile-testflight-check.mjs"
-      - ".github/workflows/mobile-testflight.yml"
   pull_request:
     paths:
       - "mobile/app.config.ts"
@@ -30,13 +26,12 @@ on:
       - "scripts/mobile-config.mjs"
       - ".github/workflows/mobile-testflight.yml"
       - ".github/workflows/release.yml"
-  # GitHub offers this only once the file is on `main`, the default branch. Until then, re-run an earlier run.
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Never cancel an upload half-way. Of the merges that wait meanwhile, only the newest is built.
+# Never cancel an upload half-way. Of the runs that wait meanwhile, only the newest goes on.
 concurrency:
   group: mobile-testflight-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -107,7 +102,7 @@ jobs:
           chmod 600 "$RUNNER_TEMP/AuthKey.p8"
 
       # The production app with made-up config, which takes the same path as the release up to the signing. The
-      # development app needs no such test: each merge uploads one.
+      # development app differs only in its config.
       - name: Write made-up production config
         if: github.event_name == 'pull_request'
         working-directory: .

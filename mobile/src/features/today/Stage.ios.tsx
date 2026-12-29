@@ -1,4 +1,4 @@
-import { Button, Divider, HStack, Image, Label, Menu, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import { Button, HStack, Image, Label, Menu, Rectangle, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
   Animation, accessibilityElement, accessibilityHidden, accessibilityHint, accessibilityLabel, accessibilityValue, animation, background, buttonStyle, contentShape, contentTransition, controlSize, foregroundStyle, frame, lineLimit,
   minimumScaleFactor, monospacedDigit, offset, padding, shapes,
@@ -119,12 +119,15 @@ export function Figure({ value, label, method, detail }: { value: string; label:
   );
 }
 
+/** The system's divider is a pixel tall, and between pixels it can round away to nothing. This one is a little taller and always draws as one. */
+const Rule = () => <Rectangle modifiers={[frame({ height: StageSize.rule }), foregroundStyle(Colors.separator), accessibilityHidden(true)]} />;
+
 /** Names and their figures, a line between each. */
 export const Lines = ({ rows }: { rows: readonly { name: string; value: string; method?: MethodId }[] }) => (
   <VStack spacing={Spacing.m}>
     {rows.map(({ name, value, method }, index) => (
       <Fragment key={`${index}-${name}`}>
-        {index > 0 ? <Divider /> : null}
+        {index > 0 ? <Rule /> : null}
         <HStack spacing={Spacing.s}>
           <Text modifiers={[Type.rowTitle, foregroundStyle(Ink.primary), lineLimit(1)]}>{name}</Text>
           {method ? <MethodInfoButton method={method} /> : null}

@@ -19,7 +19,7 @@ export const PhotoSize = { ratio: 3 / 4, narrowest: 104, picked: 3, divider: 2, 
  * Today's stage: how tall it is, so its button stays put from one moment to the next, its corners, and the widest its content
  * grows. Then an exercise's art, less tall with more under it, how far it runs off the edge, and the room for a title beside it or without it.
  */
-export const StageSize = { height: 466, radius: 40, maxWidth: 560, art: 220, artHeight: 300, shortArtHeight: 186, bleed: 34, beside: 190, across: 350, chart: 110 } as const;
+export const StageSize = { height: 466, radius: 40, maxWidth: 560, art: 220, artHeight: 300, shortArtHeight: 186, bleed: 34, beside: 190, across: 350, chart: 110, rule: 0.4 } as const;
 /** How far things travel as they settle into place: the stage's words, and the art, which comes from the edge it runs off. */
 export const Travel = { stage: 24, art: 64 } as const;
 /** The least a card on the Progress tab is tall, so a row of them lines up. */
@@ -44,6 +44,8 @@ const wash = ([light, dark]: readonly [string, string], alpha: number, darkAlpha
 export const Colors = {
   /** The accent is monochrome: the label color, with its inverse drawn on it. */
   accent: PlatformColor('label'),
+  /** The line between rows. */
+  separator: PlatformColor('separator'),
   onAccent: dynamic('#FFFFFF', '#000000'),
   clear: 'transparent',
   /** A line over a photo, in light and dark alike. */

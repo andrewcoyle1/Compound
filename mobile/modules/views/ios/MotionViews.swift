@@ -29,17 +29,37 @@ final class FillBarProps: UIBaseViewProps {
   @Field var color: Color = .accentColor
 }
 
-/// The system's bar, which fills from empty when it is put up and moves when its value changes.
+/// The system's progress bar, which fills from empty when it is put up and moves when its value changes.
+/// It is drawn here because `ProgressView` jumps to its value: only its thickness animates.
 struct FillBarView: ExpoSwiftUI.View {
   @ObservedObject var props: FillBarProps
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var shown = 0.0
 
   var body: some View {
-    SwiftUI.ProgressView(value: min(max(shown, 0), 1))
-      .tint(props.color)
+    Capsule()
+      .fill(Color(uiColor: .systemFill))
+      .overlay { Filled(fraction: shown).fill(props.color) }
+      .clipShape(.capsule)
+      .frame(height: 4)
       .onChange(of: props.value, initial: true) {
         withAnimation(reduceMotion ? nil : .smooth(duration: 0.7)) { shown = props.value }
       }
+  }
+}
+
+/// The leading part of a bar, with round ends.
+private struct Filled: Shape {
+  var fraction: Double
+
+  var animatableData: Double {
+    get { fraction }
+    set { fraction = newValue }
+  }
+
+  func path(in rect: CGRect) -> Path {
+    guard fraction > 0 else { return Path() }
+    let width = max(rect.height, rect.width * min(fraction, 1))
+    return Path(roundedRect: CGRect(x: rect.minX, y: rect.minY, width: width, height: rect.height), cornerRadius: rect.height / 2)
   }
 }

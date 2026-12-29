@@ -151,7 +151,7 @@ The parts that hold a screen together. They have no look of their own.
 | `ReadableWidth` | Keeps content in the middle of an iPad, at `ContentWidth.readable`, or `ContentWidth.dashboard` with `isDashboard` | Every tab and pushed page |
 | `StageScreen` | One big thing on a surface that fills the top of the screen, over a list's sections as cards, in two columns on an iPad | Today |
 | `Entrance` | Its children fading in as they settle into place, once, when they are first put up | Today |
-| `FillBar` | The system's bar, filling from empty when it is put up | Today |
+| `FillBar` | A bar like the system's, filling from empty when it is put up | Today |
 | `Ribbon` | A day's moments as circles on a line, one of them picked | Today |
 | `CardGrid` | Cards two across, more as the screen widens, one at the largest text sizes | Metric cards |
 | `PhotoGrid` | Photos in as many columns as fit, none under `PhotoSize.narrowest` | Progress photos |

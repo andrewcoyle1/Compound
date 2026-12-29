@@ -136,7 +136,7 @@ export const Ribbon = ({ onPick, ...props }: RibbonProps & { onPick: (id: string
 /** Its children fading in as they settle from `from` points to the right, once, when they are first put up. With Reduce Motion they only fade. */
 export const Entrance: ComponentType<{ from: number; children: ReactNode }> = requireNativeView('CompoundViews', 'EntranceView');
 
-/** The system's bar, filling from empty when it is put up and moving when its value changes. */
+/** A bar like the system's, filling from empty when it is put up and moving when its value changes. */
 export const FillBar: ComponentType<{ value: number; color: ColorValue }> = requireNativeView('CompoundViews', 'FillBarView');
 
 const NativeFlow: ComponentType<{ spacing: number; children: ReactNode; modifiers?: ViewModifier[] }> = requireNativeView('CompoundViews', 'FlowView');

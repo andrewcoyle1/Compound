@@ -55,7 +55,7 @@ for scenario in $scenarios; do
   if [[ $scenario == todayMotion ]]; then
     xcrun simctl io "$udid" recordVideo --codec h264 --force "$out/$scenario-$appearance.mov" &
     recording=$!
-    sleep 24
+    sleep 34
     kill -INT "$recording"
     wait "$recording" || true
   fi

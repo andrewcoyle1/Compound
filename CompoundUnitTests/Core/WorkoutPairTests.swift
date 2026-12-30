@@ -118,7 +118,7 @@ struct WorkoutPairTests {
         #expect(whole.exercises.map(\.sets.count) == [7, 3])
         #expect(whole.exercises.map(\.index) == [1, 2])
         #expect(whole.exercises[0].sets.map(\.index) == Array(1...7))
-        #expect(whole.activeDuration == 51 * 60)
+        #expect(whole.activeDuration == TimeInterval(51 * 60))
         #expect(whole.notes == "Good")
         #expect(whole.stravaActivityId == 7)
     }

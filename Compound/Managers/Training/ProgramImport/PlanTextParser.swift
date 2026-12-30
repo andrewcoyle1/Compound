@@ -50,7 +50,8 @@ enum PlanTextParser {
 
     /// "Bench Press 3 x 8-12", "3x8 Bench Press" or "Bench Press 3 sets of 10".
     private static func row(_ line: String, number: Int) -> ProgramSheet.Row? {
-        let scheme = #/(\d{1,2})\s*(?:x|×|\*|sets?\s*(?:of|x|×)?)\s*(\d{1,3})(?:\s*(?:-|–|to)\s*(\d{1,3}))?\s*(?:reps?)?/#.ignoresCase()
+        // The reps are a whole number, so that "12 x 2026" isn't twelve sets of 202.
+        let scheme = #/(\d{1,2})\s*(?:x|×|\*|sets?\s*(?:of|x|×)?)\s*(\d{1,3})(?!\d)(?:\s*(?:-|–|to)\s*(\d{1,3}))?\s*(?:reps?)?/#.ignoresCase()
         guard let match = line.firstMatch(of: scheme),
               let sets = Int(match.1), (1...12).contains(sets),
               let low = Double(match.2), low > 0 else { return nil }

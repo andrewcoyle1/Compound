@@ -9,24 +9,23 @@ struct ChallengeDetailDelegate {
     let challenge: ChallengeModel
 }
 
+/// Everyone's workouts toward the same number, a block to each, and what is left for you.
 struct ChallengeDetailView: View {
 
     @State var presenter: ChallengeDetailPresenter
-    @ScaledMetric(relativeTo: .subheadline) private var rankWidth: CGFloat = 24
+    @State var today: TodaysWorkoutCardPresenter
 
     var body: some View {
-        List {
-            Section {
-                header
+        PlanPage(title: presenter.challenge.title, subtitle: presenter.daysLeftText) {
+            if presenter.isOver { ending }
+            ForEach(presenter.standings) { entry in
+                Button { presenter.onMemberPressed(entry) } label: { row(entry) }
+                    .buttonStyle(.platePress)
             }
-            Section("Standings") {
-                ForEach(Array(presenter.standings.enumerated()), id: \.element.id) { index, entry in
-                    row(entry, rank: index + 1)
-                }
+            if let note = presenter.myNote {
+                ProgressNote(symbol: Symbol.challenge, title: note.title, detail: note.detail)
             }
         }
-        .navigationTitle(presenter.challenge.title)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if presenter.isMember {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -41,71 +40,98 @@ struct ChallengeDetailView: View {
                 }
             }
         }
+        .footActions {
+            if presenter.isOver {
+                Button("Go Again", systemImage: Symbol.logAgain) { presenter.onGoAgainPressed() }.buttonStyle(.platePrimaryWide)
+            } else if presenter.isMember {
+                StartTodayButton(today: today)
+            }
+        }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
         .task { await presenter.loadStandings() }
     }
 
-    private var header: some View {
-        HStack(spacing: Spacing.l) {
-            ChallengeRing(sessions: presenter.mySessions, target: presenter.challenge.targetSessions, size: 88)
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Train \(presenter.challenge.targetSessions) times")
-                    .font(.sectionTitle)
-                Text(presenter.daysLeftText)
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
-                Text(presenter.challenge.startsAt.formatted(date: .abbreviated, time: .omitted)
-                     + " – " + presenter.challenge.endsAt.formatted(date: .abbreviated, time: .omitted))
-                    .font(.label)
-                    .foregroundStyle(.secondary)
+    private var ending: some View {
+        VStack(spacing: Spacing.m) {
+            if presenter.allDone {
+                Image(systemName: Symbol.personalRecord)
+                    .plateFont(.figureHuge)
+                    .foregroundStyle(.personalRecord)
+                    .accessibilityHidden(true)
             }
-            Spacer(minLength: 0)
+            Text(verbatim: presenter.ending).plateFont(.footFigure).multilineTextAlignment(.center)
         }
-        .padding(.vertical, Spacing.xs)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Spacing.l)
     }
 
-    private func row(_ entry: ChallengeStandings.Entry, rank: Int) -> some View {
+    private func row(_ entry: ChallengeStandings.Entry) -> some View {
         let isOwn = entry.userId == presenter.currentUserId
-        return Button {
-            presenter.onMemberPressed(entry)
-        } label: {
+        let hue = isOwn ? nil : SharedBar.hue(for: entry.userId)
+        let name = isOwn ? String(localized: "You") : entry.name
+        return VStack(alignment: .leading, spacing: Spacing.m) {
             HStack(spacing: Spacing.m) {
-                Text(rank, format: .number)
-                    .font(.rowDetail.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .frame(minWidth: rankWidth)
-                UserAvatarView(imageUrl: entry.imageUrl, size: ControlSize.thumbnail)
-                Text(isOwn ? String(localized: "You") : entry.name)
-                    .font(.rowTitle)
-                    .fontWeight(isOwn ? .semibold : .regular)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
+                PersonFace(name: entry.name, imageUrl: entry.imageUrl, hue: hue, size: 32)
+                Text(verbatim: name).plateFont(.plateTitle).lineLimit(1)
                 if entry.isComplete {
-                    Image(systemName: "checkmark.seal.fill")
-                        .foregroundStyle(.success)
-                        .accessibilityLabel("Finished")
+                    Image(systemName: Symbol.success).foregroundStyle(.doneMark).accessibilityLabel("Finished")
                 }
-                Text("\(entry.sessions)/\(presenter.challenge.targetSessions)")
-                    .font(.metricSmall)
-                    .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
+                Figure(entry.sessions.formatted(), font: .figure)
             }
-            .contentShape(.rect)
+            ChallengeBlocks(done: entry.sessions, target: presenter.challenge.targetSessions, color: Color.person(hue))
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(rank). \(isOwn ? String(localized: "You") : entry.name), \(entry.sessions) of \(presenter.challenge.targetSessions) sessions")
+        .padding(PlateMetrics.padding)
+        .plateSurface()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(name)
+        .accessibilityValue("\(entry.sessions) of \(presenter.challenge.targetSessions) workouts")
+    }
+}
+
+/// A block for each workout, or one long one when there are too many to count at a glance.
+struct ChallengeBlocks: View {
+    let done: Int
+    let target: Int
+    let color: Color
+
+    private static let height: CGFloat = 22
+    /// More than this and the blocks are too narrow to count.
+    static let mostBlocks = 14
+
+    var body: some View {
+        if target <= Self.mostBlocks {
+            HStack(spacing: Spacing.xs) {
+                ForEach(0..<max(target, 0), id: \.self) { index in
+                    if index < done {
+                        RoundedRectangle(cornerRadius: Radius.s, style: .continuous).fill(color)
+                    } else {
+                        DashedOutline(radius: Radius.s)
+                    }
+                }
+            }
+            .frame(height: Self.height)
+        } else {
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.quietFill)
+                    Capsule()
+                        .fill(color)
+                        .frame(width: geometry.size.width * ChallengeStandings.ringProgress(sessions: done, target: target))
+                }
+            }
+            .frame(height: Self.height / 2)
+        }
     }
 }
 
 extension CoreBuilder {
     func challengeDetailView(router: AnyRouter, delegate: ChallengeDetailDelegate) -> some View {
-        ChallengeDetailView(
-            presenter: ChallengeDetailPresenter(
-                interactor: interactor,
-                router: CoreRouter(router: router, builder: self),
-                delegate: delegate
-            )
+        let coreRouter = CoreRouter(router: router, builder: self)
+        return ChallengeDetailView(
+            presenter: ChallengeDetailPresenter(interactor: interactor, router: coreRouter, delegate: delegate),
+            today: TodaysWorkoutCardPresenter(interactor: interactor, router: coreRouter)
         )
     }
 }

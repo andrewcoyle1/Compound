@@ -12,7 +12,7 @@ struct RackItemView: View {
                 kind: item.kind,
                 kilograms: item.kilograms,
                 heaviest: presenter.heaviest,
-                colour: RackColour.stored(item.colour),
+                colour: RackColour.ofItem(item.colour, kind: item.kind, weight: item.weight, unit: item.unit),
                 height: 120
             )
             .frame(maxWidth: .infinity, minHeight: 130)

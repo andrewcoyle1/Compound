@@ -13,8 +13,6 @@ class SocialProfilePresenter {
     var followers: [UserModel] = []
     private var fetchedSessions: [WorkoutSessionModel] = []
 
-    var selectedTab: Tab = .progress
-
     /// The profile as shown. The reader's own reads live off `currentUser`, so the header changes
     /// when Edit Profile saves rather than showing the copy the screen opened with.
     var user: UserModel? {
@@ -77,11 +75,6 @@ class SocialProfilePresenter {
     }
 
     /// The handle, as Instagram heads a profile with it; "Profile" until one is chosen.
-    var navigationTitle: String {
-        guard let username = user?.username, !username.isEmpty else { return String(localized: "Profile") }
-        return "@\(username)"
-    }
-
     /// On the reader's own profile this would be everyone they follow, so it is left out there.
     var mutualFollowers: [UserModel] {
         guard !isOwnProfile, let profileFollowingIds = profileUser?.followingIds else { return [] }
@@ -97,12 +90,6 @@ class SocialProfilePresenter {
             .sorted { $0.dateCreated > $1.dateCreated }
     }
 
-    /// Every finished workout, on the reader's own profile only: anyone else's is the last 30
-    /// fetched, so a total would understate it.
-    var workoutCount: Int? {
-        isOwnProfile ? sessions.count : nil
-    }
-
     /// This calendar week's sessions, through the one weekly rule the feed and circle goals use.
     private var thisWeekSessions: [WorkoutSessionModel] {
         guard let userId = profileUser?.userId else { return [] }
@@ -110,17 +97,6 @@ class SocialProfilePresenter {
     }
 
     var thisWeekWorkouts: Int { thisWeekSessions.count }
-
-    var thisWeekDuration: TimeInterval {
-        thisWeekSessions.compactMap(\.activeDuration).reduce(0, +)
-    }
-
-    /// Working sets' weight × reps, in the reader's own unit like the session detail screen.
-    var thisWeekVolumeText: String {
-        let kilograms = thisWeekSessions.reduce(0) { $0 + $1.loggedVolumeKg }
-        let unit = interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms
-        return Format.weight(kg: kilograms, unit: unit)
-    }
 
     /// The weekly streak stamped on the author's most recent session that carries one, from two
     /// weeks on.
@@ -134,16 +110,6 @@ class SocialProfilePresenter {
     /// One entry per calendar day with a finished session, for the consistency grid.
     var trainingDays: Set<Date> {
         Set(sessions.map { Calendar.current.startOfDay(for: $0.dateCreated) })
-    }
-
-    /// The grid's data: a point per training day in the last twelve weeks.
-    var consistencySeries: TimeSeries {
-        let cutoff = Calendar.current.date(byAdding: .weekOfYear, value: -12, to: .now) ?? .distantPast
-        let days = trainingDays.filter { $0 >= cutoff }.sorted()
-        return TimeSeries(
-            name: "Training Days",
-            data: days.map { TimeSeriesDatapoint(id: $0.ISO8601Format(), date: $0, value: 1) }
-        )
     }
 
     /// Only the reader's own mesocycle resolves without fetching someone else's mesocycles, which
@@ -203,12 +169,10 @@ class SocialProfilePresenter {
         router.showFollowersList(delegate: delegate)
     }
 
-    /// The "See all" beside the overlapping avatars was a plain `Text` — styled like a link, wired
-    /// to nothing. It opens the same list screen the followers count does.
     func onMutualFollowersPressed() {
         let delegate = FollowersListDelegate(
             followers: mutualFollowers,
-            title: "People You Both Follow"
+            title: String(localized: "People You Both Follow")
         )
         router.showFollowersList(delegate: delegate)
     }
@@ -335,17 +299,6 @@ class SocialProfilePresenter {
 
 extension SocialProfilePresenter {
 
-    enum Tab: CaseIterable {
-        case progress, activities
-
-        var title: String {
-            switch self {
-            case .progress: String(localized: "Progress")
-            case .activities: String(localized: "Activities")
-            }
-        }
-    }
-
     enum Event: LoggableEvent {
         case onAppear(delegate: SocialProfileDelegate)
         case onDisappear(delegate: SocialProfileDelegate)
@@ -435,5 +388,85 @@ extension SocialProfilePresenter {
         guard isOwnProfile else { return }
         interactor.trackEvent(eventName: "SocialProfileView_WeeklyGoal_Pressed", parameters: nil, type: .analytic)
         router.showWeeklyGoalView()
+    }
+}
+
+// MARK: - The person's page
+
+extension SocialProfilePresenter {
+
+    var name: String {
+        guard let user else { return "" }
+        return user.fullNameCalculated ?? user.commonNameCalculated ?? String(localized: "Unknown")
+    }
+
+    var firstName: String { user?.firstNameCalculated ?? name }
+
+    /// "@mayalifts, follows you"
+    var subtitle: String {
+        [user?.username.map { "@\($0)" }, followsYou ? String(localized: "follows you") : nil]
+            .compactMap { $0 }
+            .joined(separator: ", ")
+    }
+
+    /// A friend of the reader's who follows them, for a page there is nothing else to say on.
+    var friendWhoFollows: String? {
+        guard let user, !isOwnProfile else { return nil }
+        return interactor.followingUsers.first { $0.followingIds?.contains(user.userId) == true }?.firstNameCalculated
+    }
+
+    /// Nil where the reader can't see their workouts.
+    var weekFraction: Double? {
+        guard let user, !isLocked, !isBlocked else { return nil }
+        return CircleWeek.progress(sessions: thisWeekWorkouts, goal: CircleWeek.goal(for: user))
+    }
+
+    /// The big figure over the grid: the weeks in a row, or with no streak this week against their goal.
+    var headline: (figure: String, unit: String) {
+        if let streak = latestStreak { return (streak.formatted(), String(localized: "weeks in a row")) }
+        let goal = user.map(CircleWeek.goal) ?? CircleWeek.defaultGoal
+        return (thisWeekWorkouts.formatted(), String(localized: "of \(goal) this week"))
+    }
+
+    /// "today", "yesterday", "Friday", "December 12"
+    func when(_ session: WorkoutSessionModel) -> String {
+        if Calendar.current.isDateInToday(session.dateCreated) { return String(localized: "today") }
+        if Calendar.current.isDateInYesterday(session.dateCreated) { return String(localized: "yesterday") }
+        return CircleWords.day(session.dateCreated)
+    }
+
+    /// The weight lifted in the reader's unit, or the sets where nothing was.
+    func figure(of session: WorkoutSessionModel) -> (value: String, unit: String) {
+        guard session.loggedVolumeKg > 0 else { return (session.loggedSetCount.formatted(), String(localized: "sets")) }
+        let isPounds = interactor.currentUser?.submittedWeightUnitPreference == .pounds
+        let value = UnitConversion.convertWeight(session.loggedVolumeKg, to: isPounds ? ExerciseWeightUnit.pounds : .kilograms)
+        return (
+            value.formatted(.number.precision(.fractionLength(0))),
+            (isPounds ? ExerciseWeightUnit.pounds : .kilograms).abbreviation
+        )
+    }
+
+    func imageName(of session: WorkoutSessionModel) -> String? {
+        session.exercises.lazy.compactMap { $0.imageName(in: self.interactor.allExercises) }.first
+    }
+
+    func onSessionPressed(_ session: WorkoutSessionModel) {
+        router.showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate(workoutSession: session))
+    }
+
+    /// Someone who follows back can be sent something; anyone else hasn't asked to hear from the reader.
+    var canSend: Bool { isFollowing && followsYou && !isBlocked && !sendable.isEmpty }
+
+    /// The plan under way, then the reader's own workouts.
+    var sendable: [ShareModel.Payload] {
+        let plan = interactor.activeMesocycle.map { [ShareModel.Payload.mesocycle($0)] } ?? []
+        let readerId = interactor.currentUser?.userId
+        return plan + interactor.allWorkoutTemplates.filter { $0.authorId == readerId }.prefix(12).map(ShareModel.Payload.template)
+    }
+
+    func onSendPressed(_ payload: ShareModel.Payload) {
+        guard let user else { return }
+        interactor.trackEvent(eventName: "SocialProfileView_Send_Pressed", parameters: nil, type: .analytic)
+        router.showShareToFollowerView(delegate: ShareToFollowerDelegate(payload: payload, recipientId: user.userId))
     }
 }

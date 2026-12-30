@@ -111,7 +111,14 @@ extension WorkoutTrackerView {
                 )
             }
         case .set, .fixing:
-            scrolling { figures }
+            // The way out of a weight that can't be loaded is under both rulers, so it's brought into sight.
+            ScrollViewReader { proxy in
+                scrolling { figures }
+                    .onChange(of: presenter.unloadable != nil) { _, isShown in
+                        guard isShown else { return }
+                        Task { withReducedMotionAnimation(.standard) { proxy.scrollTo(UnloadableCard.scrollID, anchor: .bottom) } }
+                    }
+            }
         case .between:
             scrolling { between }
         }
@@ -156,6 +163,7 @@ extension WorkoutTrackerView {
                     onPick: presenter.onLoadablePressed,
                     onAdd: presenter.onAddMissingPressed
                 )
+                .id(UnloadableCard.scrollID)
                 .padding(.top, Spacing.s)
             }
             if let contribution = presenter.bodyweightContribution(for: item.exercise) {

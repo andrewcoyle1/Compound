@@ -27,13 +27,21 @@ class ShareToFollowerPresenter {
     }
 
     var canSend: Bool {
-        !selectedIds.isEmpty && !isSending
+        recipients.contains(where: isSelected) && !isSending
     }
 
     init(interactor: ShareToFollowerInteractor, router: ShareToFollowerRouter, delegate: ShareToFollowerDelegate) {
         self.interactor = interactor
         self.router = router
         self.delegate = delegate
+        selectedIds = delegate.recipientId.map { [$0] } ?? []
+    }
+
+    /// "Maya", "Maya and Tom", "3 people"
+    var recipientNames: String {
+        let picked = recipients.filter(isSelected)
+        guard picked.count <= 2 else { return String(localized: "\(picked.count) people") }
+        return picked.map { $0.firstNameCalculated ?? String(localized: "Unknown") }.formatted(.list(type: .and))
     }
 
     func onViewAppear() {

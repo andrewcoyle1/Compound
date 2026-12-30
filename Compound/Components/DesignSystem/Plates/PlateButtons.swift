@@ -52,10 +52,27 @@ struct PlateQuietStyle: ButtonStyle {
     }
 }
 
-/// A round one, with a symbol only: gray on a card, white on the canvas.
+/// The main button once it has been pressed and stays that way, such as a cheer: soft orange. Give it a check.
+struct PlateDoneStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        PlateButtonBody(configuration: configuration) {
+            configuration.label
+                .plateFont(.action)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(.inkPrimary)
+                .padding(.horizontal, Spacing.xl)
+                .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionWide)
+                .background(.doneArea, in: .capsule)
+        }
+    }
+}
+
+/// A round one, with a symbol only: gray on a card, white on the canvas, orange where it is the main one.
 struct PlateRoundStyle: ButtonStyle {
     var size: CGFloat = PlateMetrics.action
     var isOnCanvas = false
+    var isMain = false
 
     @Environment(\.isEnabled) private var isEnabled
 
@@ -64,9 +81,9 @@ struct PlateRoundStyle: ButtonStyle {
             configuration.label
                 .labelStyle(.iconOnly)
                 .plateFont(.action)
-                .foregroundStyle(.inkPrimary)
+                .foregroundStyle(isMain ? Color.onAction : .inkPrimary)
                 .frame(width: size, height: size)
-                .background(isOnCanvas ? Color.surface : .quietFill, in: .circle)
+                .background(isMain ? Color.action : isOnCanvas ? .surface : .quietFill, in: .circle)
                 .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
         }
         // The circle can't grow in the foot, so holding it shows it large.
@@ -108,6 +125,10 @@ extension ButtonStyle where Self == PlateQuietStyle {
 extension ButtonStyle where Self == PlateRoundStyle {
     static var plateRound: PlateRoundStyle { PlateRoundStyle() }
     static var plateRoundOnCanvas: PlateRoundStyle { PlateRoundStyle(size: PlateMetrics.target, isOnCanvas: true) }
+}
+
+extension ButtonStyle where Self == PlateDoneStyle {
+    static var plateDoneWide: PlateDoneStyle { PlateDoneStyle() }
 }
 
 /// A few ranges or units side by side; the picked one is black. Two to five short options.

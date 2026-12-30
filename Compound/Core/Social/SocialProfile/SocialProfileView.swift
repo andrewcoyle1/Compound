@@ -9,362 +9,269 @@ struct SocialProfileDelegate {
     }
 }
 
-struct SocialProfileView<WorkoutSessionRow: View>: View {
-    
+/// A person: their ring, how steadily they train, and their last workouts. Their numbers are never put
+/// beside anyone else's.
+struct SocialProfileView: View {
+
     @State var presenter: SocialProfilePresenter
     let delegate: SocialProfileDelegate
 
-    @ViewBuilder var workoutSessionRow: (WorkoutSessionRowDelegate) -> WorkoutSessionRow
-
-    @ScaledMetric(relativeTo: .caption) private var avatarSide = ControlSize.thumbnail
-    
     var body: some View {
-        List {
-            profileSection
-            if !presenter.isLocked {
-                tabPicker
-                switch presenter.selectedTab {
-                case .progress:
-                    thisWeekSection
-                    consistencySection
-                case .activities:
-                    sessionsSection
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                if presenter.isLocked || presenter.isBlocked {
+                    closed
+                } else {
+                    header
+                    counts
+                    if presenter.isOwnProfile { ownActions }
+                    steady
+                    workouts
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
         }
-        .reducedMotionAnimation(.standard, value: presenter.selectedTab)
-        .navigationTitle(presenter.navigationTitle)
-        .navigationBarTitleDisplayMode(.inline)
         .scrollIndicators(.hidden)
-        .toolbar {
-            if delegate.isPresentedModally {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(role: .close) {
-                        presenter.onDismissPressed()
-                    }
-                }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                if presenter.isOwnProfile {
-                    Button("Settings", systemImage: Symbol.settings) {
-                        presenter.onSettingsPressed()
-                    }
-                } else {
-                    moreMenu
-                }
-            }
-        }
-        .onAppear {
-            presenter.onViewAppear(delegate: delegate)
-        }
-        .onDisappear {
-            presenter.onViewDisappear(delegate: delegate)
-        }
-    }
-    
-    private var moreMenu: some View {
-        Menu {
-            Button(presenter.blockMenuTitle, systemImage: presenter.isBlocked ? "hand.raised.slash" : "hand.raised") {
-                presenter.onBlockMenuPressed()
-            }
-            Button("Report…", systemImage: "exclamationmark.bubble") {
-                presenter.onReportPressed()
-            }
-        } label: {
-            Image(systemName: Symbol.more)
-        }
-        .accessibilityLabel("More actions")
+        .scrollBounceBehavior(.basedOnSize)
+        .foregroundStyle(.inkPrimary)
+        .background(Color.canvas)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { toolbarContent }
+        .modifier(ProfileFoot(presenter: presenter))
+        .onAppear { presenter.onViewAppear(delegate: delegate) }
+        .onDisappear { presenter.onViewDisappear(delegate: delegate) }
     }
 
-    /// Sat in a plain list row under a "Profile" header that repeated the navigation title, on the
-    /// list's own background. It is a card now, like every other surface the app shows.
-    private var profileSection: some View {
-        let user = presenter.user ?? delegate.user
-        return Section {
-            VStack(alignment: .leading, spacing: Spacing.l) {
-                // Stacked at accessibility sizes: beside an 80pt face and the follow button the
-                // name had a third of the row and hyphenated onto three lines.
-                AdaptiveStack(spacing: Spacing.l) {
-                    UserAvatarView(imageUrl: user.profileImageNameCalculated, size: 80)
+    private var user: UserModel { presenter.user ?? delegate.user }
 
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        if let name = user.fullNameCalculated {
-                            Text(name)
-                                .font(.title3)
-                                .fontWeight(.semibold)
-                        }
-                        if let count = presenter.workoutCount {
-                            Text("\(count) workouts")
-                                .font(.label)
-                                .foregroundStyle(.secondary)
-                        }
-                        if presenter.followsYou {
-                            Text("Follows you")
-                                .font(.label)
-                                .foregroundStyle(.secondary)
-                        }
-                        // A date of birth sat here: personal data with no social value.
-                        if let streak = presenter.latestStreak {
-                            Label("\(streak)-week streak", systemImage: Symbol.streak)
-                                .font(.label)
-                                .fontWeight(.medium)
-                                .foregroundStyle(.primary)
-                        }
-                        if let mesocycleName = presenter.mesocycleName {
-                            Text("Following \(mesocycleName)")
-                                .font(.label)
-                                .foregroundStyle(.secondary)
-                        }
-                        if let goalText = presenter.weeklyGoalText {
-                            Button {
-                                presenter.onWeeklyGoalPressed()
-                            } label: {
-                                Label(goalText, systemImage: Symbol.goal)
-                                    .tapTarget()
-                            }
-                            .font(.label)
-                            .fontWeight(.medium)
-                            .buttonStyle(.borderless)
-                            .accessibilityHint("Changes your weekly session goal")
-                        }
-                    }
+    private var hue: Int? { presenter.isOwnProfile ? nil : SharedBar.hue(for: user.userId) }
 
-                    Spacer(minLength: 0)
-
-                    if presenter.showsFollowButton {
-                        FollowButton(state: presenter.followState) {
-                            presenter.onFollowButtonPressed()
-                        }
-                    }
-                }
-
-                Divider()
-
-                if presenter.isBlocked {
-                    Label("You have blocked this account", systemImage: "hand.raised")
-                        .font(.rowDetail)
-                        .foregroundStyle(.secondary)
-                } else {
-                    HStack(spacing: Spacing.xxl) {
-                        // An "Activity 1" stat sat here, hardcoded. Nothing counts a user's activity, and
-                        // followers/following beside it are real, which made the fake one look real too.
-                        Stat(value: presenter.followersCount.formatted(), label: String(localized: "Followers"), size: .small)
-                            .tapTarget()
-                            .tappableBackground()
-                            .anyButton(.press) {
-                                presenter.onFollowersPressed()
-                            }
-                        Stat(value: presenter.followingCount.formatted(), label: String(localized: "Following"), size: .small)
-                            .tapTarget()
-                            .tappableBackground()
-                            .anyButton(.press) {
-                                presenter.onFollowingPressed()
-                            }
-                        Spacer()
-                        // A chat button sat here. There is no messaging anywhere in the app — no model, no
-                        // manager, no screen — so it was an empty closure over a feature that does not exist.
-                    }
-                }
-
-                if presenter.isOwnProfile {
-                    ownProfileActions
-                }
-
-                if !presenter.isBlocked, presenter.isLocked {
-                    Label("This account is private. Follow it to see its workouts.", systemImage: "lock")
-                        .font(.rowDetail)
-                        .foregroundStyle(.secondary)
-                }
-
-                if !presenter.isBlocked, !presenter.isLocked, !presenter.mutualFollowers.isEmpty {
-                    Divider()
-                    mutualFollowersImagesSection
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .cardSurface()
-            .padding(.horizontal)
-            .padding(.bottom, Spacing.m)
-            .removeListRowFormatting()
-        }
-        .listSectionMargins(.all, 0)
-        .listSectionSeparator(.hidden)
-    }
-    
-    /// Strava's pair under the counts: what the owner does with their own profile.
-    private var ownProfileActions: some View {
-        HStack(spacing: Spacing.s) {
-            Button {
-                presenter.onEditProfilePressed()
-            } label: {
-                Text("Edit Profile")
-                    .frame(maxWidth: .infinity)
-            }
-            Button {
-                Task { await presenter.onShareProfilePressed() }
-            } label: {
-                Text("Share Profile")
-                    .frame(maxWidth: .infinity)
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        if delegate.isPresentedModally {
+            ToolbarItem(placement: .topBarLeading) {
+                Button(role: .close) { presenter.onDismissPressed() }
             }
         }
-        .font(.rowDetail.weight(.semibold))
-        .buttonStyle(.bordered)
-    }
-
-    private var tabPicker: some View {
-        Section {
-            Picker("Profile", selection: $presenter.selectedTab) {
-                ForEach(SocialProfilePresenter.Tab.allCases, id: \.self) { tab in
-                    Text(tab.title).tag(tab)
-                }
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .padding(.horizontal)
-            .padding(.bottom, Spacing.m)
-            .removeListRowFormatting()
-        }
-        .listSectionMargins(.all, 0)
-        .listSectionSeparator(.hidden)
-    }
-
-    private var thisWeekSection: some View {
-        Section {
-            HStack(spacing: Spacing.xxl) {
-                Stat(value: presenter.thisWeekWorkouts.formatted(), label: String(localized: "Workouts"), size: .small)
-                Stat(value: Format.duration(presenter.thisWeekDuration), label: String(localized: "Time"), size: .small)
-                Stat(value: presenter.thisWeekVolumeText, label: String(localized: "Volume"), size: .small)
-                Spacer(minLength: 0)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .cardSurface()
-            .padding(.horizontal)
-            .padding(.bottom, Spacing.m)
-            .removeListRowFormatting()
-        } header: {
-            SectionHeaderView(title: String(localized: "This Week"))
-        }
-        .listSectionMargins(.vertical, 0)
-        .listSectionMargins(.horizontal, 0)
-        .listSectionSeparator(.hidden)
-    }
-
-    /// Training days over the last twelve weeks, a square per day.
-    private var consistencySection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                ContributionChart(
-                    data: [presenter.consistencySeries],
-                    configuration: ChartConfiguration(
-                        aggregation: .sum,
-                        unit: "workouts",
-                        seriesColors: [Color.Metric.workouts],
-                        goal: 1,
-                        accessibilityTitle: "Training days"
-                    )
-                )
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .cardSurface()
-            .padding(.horizontal)
-            .padding(.bottom, Spacing.m)
-            .removeListRowFormatting()
-        } header: {
-            SectionHeaderView(title: String(localized: "Consistency"))
-        }
-        .listSectionMargins(.vertical, 0)
-        .listSectionMargins(.horizontal, 0)
-        .listSectionSeparator(.hidden)
-    }
-
-    private var sessionsSection: some View {
-        Section {
-            if presenter.isLoadingSessions && presenter.sessions.isEmpty {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .removeListRowFormatting()
-            } else if presenter.loadSessionsFailed {
-                ContentUnavailableView {
-                    Label("Unable to Load Workouts", systemImage: Symbol.warning)
-                } description: {
-                    Text("Check your connection and try again.")
-                } actions: {
-                    Button("Try Again") {
-                        presenter.onRetryLoadSessionsPressed(delegate: delegate)
-                    }
-                }
-                .removeListRowFormatting()
-            } else if presenter.sessions.isEmpty {
-                ContentUnavailableView {
-                    Label("No Workouts Yet", systemImage: Symbol.workout)
-                } description: {
-                    Text("Finished workouts show up here.")
-                }
-                .removeListRowFormatting()
+        ToolbarItem(placement: .topBarTrailing) {
+            if presenter.isOwnProfile {
+                Button("Settings", systemImage: Symbol.settings) { presenter.onSettingsPressed() }
             } else {
-                ForEach(presenter.sessions) { session in
-                    workoutSessionRow(WorkoutSessionRowDelegate(session: session, author: presenter.user ?? delegate.user))
-                        .removeListRowFormatting()
-                        .listRowSeparator(.hidden)
+                Menu {
+                    if presenter.isFollowing {
+                        Button("Unfollow", systemImage: Symbol.unfollow) { presenter.onFollowButtonPressed() }
+                    }
+                    Button("Report…", systemImage: Symbol.report) { presenter.onReportPressed() }
+                    Button(presenter.blockMenuTitle, systemImage: presenter.isBlocked ? Symbol.unblock : Symbol.block) {
+                        presenter.onBlockMenuPressed()
+                    }
+                } label: {
+                    Image(systemName: Symbol.more)
                 }
+                .accessibilityLabel("More actions")
             }
-        } header: {
-            SectionHeaderView(title: String(localized: "Recent Workouts"))
         }
-        .listSectionMargins(.top, 0)
-        .listSectionMargins(.horizontal, 0)
-        .listSectionSeparator(.hidden)
     }
 
-    private var mutualFollowersImagesSection: some View {
-        AdaptiveStack(spacing: Spacing.s) {
-            // The avatars overlap; the label beside them must not, so the negative spacing is
-            // scoped to the stack that wants it instead of the whole row.
-            HStack(spacing: -Spacing.m) {
-                ForEach(presenter.mutualFollowers.prefix(5)) { user in
-                    mutualFollowersImageCircle(user: user)
+    // MARK: - Who it is
+
+    private var header: some View {
+        AdaptiveStack(spacing: Spacing.l) {
+            PersonFace(name: presenter.name, imageUrl: user.profileImageNameCalculated, hue: hue, fraction: presenter.weekFraction, size: 76)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: presenter.name)
+                    .plateFont(.footFigure)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.6)
+                    .accessibilityAddTraits(.isHeader)
+                if !presenter.subtitle.isEmpty {
+                    Text(verbatim: presenter.subtitle).plateFont(.detail).foregroundStyle(.inkSecondary)
                 }
             }
-            .accessibilityHidden(true)
-
-            Text("People you both follow")
-                .font(.label)
-                .foregroundStyle(.secondary)
-
-            Spacer()
-
-            Button {
-                presenter.onMutualFollowersPressed()
-            } label: {
-                Text("See All")
-                    .tapTarget()
-            }
-            .font(.label)
-            .foregroundStyle(.tint)
-            .buttonStyle(.borderless)
         }
+    }
+
+    private var counts: some View {
+        HStack(spacing: Spacing.s) {
+            Button("\(presenter.followersCount) followers") { presenter.onFollowersPressed() }
+            Button("\(presenter.followingCount) following") { presenter.onFollowingPressed() }
+            if !presenter.isOwnProfile, !presenter.mutualFollowers.isEmpty {
+                Button("\(presenter.mutualFollowers.count) in common") { presenter.onMutualFollowersPressed() }
+            }
+        }
+        .buttonStyle(PickStyle(isPicked: false, isWide: true))
+    }
+
+    private var ownActions: some View {
+        PlateGrid {
+            LinkPlate(title: String(localized: "Edit Profile"), symbol: Symbol.edit) { presenter.onEditProfilePressed() }
+            LinkPlate(title: String(localized: "Share Profile"), symbol: Symbol.share) { Task { await presenter.onShareProfilePressed() } }
+            if let goal = presenter.weeklyGoalText {
+                LinkPlate(title: goal, symbol: Symbol.goal) { presenter.onWeeklyGoalPressed() }
+            }
+        }
+    }
+
+    // MARK: - How they train
+
+    private var steady: some View {
+        let headline = presenter.headline
+        return VStack(alignment: .leading, spacing: Spacing.m) {
+            Figure(headline.figure, unit: headline.unit, font: .footFigure, unitColor: .inkPrimary)
+            TrainingGrid(days: presenter.trainingDays)
+        }
+        .padding(Spacing.l)
+        .plateSurface()
     }
 
     @ViewBuilder
-    private func mutualFollowersImageCircle(user: UserModel) -> some View {
-        ZStack {
-            Circle()
-                .fill(.surface)
-
-            ImageLoaderView(
-                urlString: user.submittedProfileImage ?? "SplashScreen",
-                resizingMode: .fit,
-                clipShape: AnyShape(Circle())
+    private var workouts: some View {
+        if presenter.isLoadingSessions, presenter.sessions.isEmpty {
+            LoadingPlates(count: 2)
+        } else if presenter.loadSessionsFailed {
+            ErrorPlate(
+                title: String(localized: "Unable to Load Workouts"),
+                detail: String(localized: "Check your connection and try again."),
+                onRetry: { presenter.onRetryLoadSessionsPressed(delegate: delegate) }
             )
+        } else if presenter.sessions.isEmpty {
+            Text("Finished workouts show up here.")
+                .plateFont(.body)
+                .foregroundStyle(.inkSecondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, Spacing.l)
+        } else {
+            PlateGrid {
+                ForEach(presenter.sessions.prefix(30)) { session in
+                    let figure = presenter.figure(of: session)
+                    Button { presenter.onSessionPressed(session) } label: {
+                        ArtPlate(
+                            title: session.name,
+                            figure: figure.value,
+                            unit: figure.unit,
+                            detail: presenter.when(session),
+                            imageName: presenter.imageName(of: session)
+                        )
+                    }
+                    .buttonStyle(.platePress)
+                }
+            }
         }
-        .frame(width: avatarSide, height: avatarSide)
-        .overlay(Circle().stroke(.canvas, lineWidth: 2))
     }
 
+    // MARK: - Private, or blocked
+
+    private var closed: some View {
+        VStack(spacing: Spacing.s) {
+            PersonFace(name: presenter.name, imageUrl: user.profileImageNameCalculated, hue: hue, size: 124)
+            Text(verbatim: presenter.name).plateFont(.footFigure).accessibilityAddTraits(.isHeader)
+            if !presenter.subtitle.isEmpty {
+                Text(verbatim: presenter.subtitle).plateFont(.body).foregroundStyle(.inkSecondary)
+            }
+            if presenter.isBlocked {
+                Label("You have blocked this account", systemImage: Symbol.block)
+                    .plateFont(.detailStrong)
+                    .foregroundStyle(.inkSecondary)
+                    .padding(.top, Spacing.m)
+            } else {
+                Label("\(presenter.firstName) says yes to each follower", systemImage: Symbol.locked)
+                    .plateFont(.detailStrong)
+                    .foregroundStyle(.inkSecondary)
+                    .padding(.vertical, Spacing.m)
+                if let friend = presenter.friendWhoFollows {
+                    ProgressNote(
+                        symbol: Symbol.friends,
+                        title: String(localized: "\(friend) follows \(presenter.firstName) too"),
+                        detail: String(localized: "That is all you can see for now.")
+                    )
+                }
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.top, Spacing.xxl)
+    }
+}
+
+/// Follow them, or once you do and they follow back, send them something.
+private struct ProfileFoot: ViewModifier {
+    let presenter: SocialProfilePresenter
+
+    func body(content: Content) -> some View {
+        if presenter.showsFollowButton, !presenter.isFollowing {
+            content.footActions {
+                Button(
+                    presenter.followState.title(isPrivate: presenter.user?.isPrivate == true),
+                    systemImage: presenter.followState == .requested ? Symbol.selected : Symbol.addFriend
+                ) { presenter.onFollowButtonPressed() }
+                    .modifier(FollowLook(isAsked: presenter.followState == .requested))
+            }
+        } else if presenter.canSend {
+            content.footActions {
+                Menu {
+                    ForEach(Array(presenter.sendable.enumerated()), id: \.offset) { _, payload in
+                        Button(payload.name) { presenter.onSendPressed(payload) }
+                    }
+                } label: {
+                    Label("Send \(presenter.firstName) a Plan", systemImage: Symbol.sendPlan)
+                }
+                .menuStyle(.button)
+                .buttonStyle(.platePrimaryWide)
+            }
+        } else {
+            content
+        }
+    }
+}
+
+private struct FollowLook: ViewModifier {
+    let isAsked: Bool
+
+    func body(content: Content) -> some View {
+        if isAsked {
+            content.buttonStyle(.plateDoneWide).accessibilityHint("Takes your request back")
+        } else {
+            content.buttonStyle(.platePrimaryWide)
+        }
+    }
+}
+
+/// The last thirteen weeks, a square to a day and a column to a week, soft orange where they trained.
+struct TrainingGrid: View {
+    let days: Set<Date>
+    var now: Date = .now
+    static let weeks = 13
+
+    var body: some View {
+        let columns = Self.columns(until: now)
+        HStack(spacing: Spacing.xs) {
+            ForEach(columns, id: \.first) { week in
+                VStack(spacing: Spacing.xs) {
+                    ForEach(week, id: \.self) { day in
+                        RoundedRectangle(cornerRadius: Radius.s, style: .continuous)
+                            .fill(days.contains(day) ? Color.doneMark : .quietFill)
+                            .opacity(day > now ? 0 : 1)
+                            .aspectRatio(1, contentMode: .fit)
+                    }
+                }
+            }
+        }
+        .accessibilityElement()
+        .accessibilityLabel("Training days")
+        .accessibilityValue("\(columns.joined().filter(days.contains).count) in the last \(Self.weeks) weeks")
+    }
+
+    /// Oldest week first, each from the calendar's own first day.
+    static func columns(until now: Date, calendar: Calendar = .current) -> [[Date]] {
+        guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return [] }
+        return (0..<weeks).reversed().compactMap { back in
+            calendar.date(byAdding: .weekOfYear, value: -back, to: thisWeek)
+        }.map { start in
+            (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }.map { calendar.startOfDay(for: $0) }
+        }
+    }
 }
 
 #Preview {
@@ -386,10 +293,7 @@ extension CoreBuilder {
                 interactor: interactor,
                 router: CoreRouter(router: router, builder: self)
             ),
-            delegate: delegate,
-            workoutSessionRow: { delegate in
-                self.workoutSessionRowView(router: router, delegate: delegate)
-            }
+            delegate: delegate
         )
     }
     

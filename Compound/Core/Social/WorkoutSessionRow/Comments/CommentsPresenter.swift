@@ -166,6 +166,46 @@ class CommentsPresenter {
         }
     }
 
+    // MARK: - Words to start with
+
+    /// Sent as they are, with a tap.
+    static var quickWords: [String] {
+        [String(localized: "Strong!"), String(localized: "How did it feel?"), String(localized: "Same time next week?")]
+    }
+
+    /// Only for someone else's workout, and only until a word is typed.
+    var offersQuickWords: Bool {
+        !isLoading && !loadFailed && commentDraft.isEmpty && replyingTo == nil && session.authorId != interactor.currentUser?.userId
+    }
+
+    func onQuickWordsPressed(_ words: String) {
+        commentDraft = words
+        onSendPressed()
+    }
+
+    /// Whose workout it is, where that is known.
+    private var authorFirstName: String? {
+        guard session.authorId != interactor.currentUser?.userId else { return nil }
+        return interactor.followingUsers.first { $0.userId == session.authorId }?.firstNameCalculated ?? sessionAuthor?.firstNameCalculated
+    }
+
+    var prompt: String {
+        if replyingTo != nil { return String(localized: "Add a reply…") }
+        return authorFirstName.map { String(localized: "Say something to \($0)") } ?? String(localized: "Say something")
+    }
+
+    /// "3 comments for Maya"
+    var subtitle: String {
+        guard !isLoading, !loadFailed else { return "" }
+        let count = comments.count
+        return authorFirstName.map { String(localized: "\(count) comments for \($0)") } ?? String(localized: "\(count) comments")
+    }
+
+    /// Only the reader's newest has its way back beside it; the others are in the menu.
+    func isLatestOwn(_ comment: WorkoutSessionComment) -> Bool {
+        comments.filter(isOwnComment).max { $0.dateCreated < $1.dateCreated }?.id == comment.id
+    }
+
     // MARK: - Mentions
 
     /// Everyone who could be mentioned here, or appear as a mention: the reader, the people they

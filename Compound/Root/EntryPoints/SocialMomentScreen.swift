@@ -1,0 +1,210 @@
+//
+//  SocialMomentScreen.swift
+//  Compound
+//
+//  Social at one moment, for screenshots and previews: the same screens with friends and workouts made up
+//  here. Nothing is saved or sent.
+//
+
+import SwiftUI
+
+/// Named by the launch argument that opens it, which `scripts/screenshots.sh` finds here.
+enum SocialMoment: String, CaseIterable {
+    case workout = "STARTSCREEN_SOCIAL_WORKOUT"
+    case quiet = "STARTSCREEN_SOCIAL_QUIET"
+    case full = "STARTSCREEN_SOCIAL_FULL"
+    case newWeek = "STARTSCREEN_SOCIAL_NEW_WEEK"
+    case alone = "STARTSCREEN_SOCIAL_ALONE"
+    case findPeople = "STARTSCREEN_FIND_PEOPLE"
+    case inviteFriend = "STARTSCREEN_MY_CODE"
+    case inviteCode = "STARTSCREEN_ENTER_CODE"
+    case people = "STARTSCREEN_YOUR_PEOPLE"
+    case locked = "STARTSCREEN_LOCKED_PROFILE"
+    case challenge = "STARTSCREEN_CHALLENGE_BLOCKS"
+    case challengeWon = "STARTSCREEN_CHALLENGE_WON"
+    case newChallenge = "STARTSCREEN_CHALLENGE_NEW"
+}
+
+struct SocialMomentScreen: View {
+    let builder: CoreBuilder
+    let router: AnyRouter
+    let moment: SocialMoment
+
+    @State private var sample: SocialSample?
+
+    var body: some View {
+        if let sample {
+            screen(sample)
+        } else {
+            ProgressView().task { sample = SocialSample(base: builder.interactor, moment: moment) }
+        }
+    }
+
+    @ViewBuilder
+    private func screen(_ sample: SocialSample) -> some View {
+        let coreRouter = CoreRouter(router: router, builder: builder)
+        switch moment {
+        case .workout, .quiet, .full, .newWeek, .alone: social(sample, router: coreRouter)
+        case .findPeople: FindPeopleView(presenter: FindPeoplePresenter(interactor: sample, router: coreRouter))
+        case .inviteFriend: InviteFriendView(presenter: InviteFriendPresenter(interactor: sample, router: coreRouter))
+        case .inviteCode: InviteCodeView(presenter: InviteCodePresenter(interactor: sample, router: coreRouter))
+        case .people: CirclePeopleView(presenter: SocialPresenter(interactor: sample, router: coreRouter))
+        case .locked:
+            builder.socialProfileView(router: router, delegate: SocialProfileDelegate(
+                user: UserModel(userId: "sample-rosa", submittedFirstName: "Rosa", isPrivate: true)
+            ))
+        case .challenge, .challengeWon: challenge(sample, router: coreRouter)
+        case .newChallenge: CreateChallengeView(presenter: CreateChallengePresenter(interactor: sample, router: coreRouter))
+        }
+    }
+
+    private func today(_ router: CoreRouter) -> TodaysWorkoutCardPresenter {
+        TodaysWorkoutCardPresenter(interactor: builder.interactor, router: router)
+    }
+
+    private func social(_ sample: SocialSample, router: CoreRouter) -> some View {
+        let presenter = SocialPresenter(interactor: sample, router: router)
+        if moment == .quiet { presenter.pickedPersonId = "tom" }
+        return SocialView(presenter: presenter, today: today(router), delegate: SocialDelegate())
+    }
+
+    private func challenge(_ sample: SocialSample, router: CoreRouter) -> some View {
+        ChallengeDetailView(
+            presenter: ChallengeDetailPresenter(
+                interactor: sample, router: router, delegate: ChallengeDetailDelegate(challenge: sample.challenges[0])
+            ),
+            today: today(router)
+        )
+    }
+}
+
+/// Three friends and a week of workouts.
+@Observable
+@MainActor
+final class SocialSample {
+
+    private let base: CoreInteractor
+    let currentUser: UserModel?
+    let followingUsers: [UserModel]
+    private(set) var workoutSessions: [WorkoutSessionModel] = []
+    private(set) var followingWorkoutSessions: [WorkoutSessionModel] = []
+    private(set) var challenges: [ChallengeModel] = []
+    private var progress: [String: Int] = ["maya": 7, "sample": 5, "priya": 4]
+    private var nudged: Set<String> = []
+
+    init(base: CoreInteractor, moment: SocialMoment) {
+        self.base = base
+        let names = ["maya": "Maya", "tom": "Tom", "priya": "Priya"]
+        let friends = moment == .alone ? [] : ["maya", "tom", "priya"]
+        currentUser = UserModel(userId: "sample", submittedFirstName: "Andrew", followingIds: friends, weeklySessionGoal: 4)
+        followingUsers = friends.map { id in
+            UserModel(userId: id, submittedFirstName: names[id], followingIds: ["sample", "sofia"], weeklySessionGoal: id == "maya" ? 4 : 3)
+        }
+        let isWon = moment == .challengeWon
+        if isWon { progress = ["maya": 9, "sample": 8, "priya": 8] }
+        challenges = [ChallengeModel(
+            id: "sample-challenge", ownerId: "sample", title: "Eight in Two Weeks", targetSessions: 8,
+            startsAt: .now.addingTimeInterval(-9 * 86_400), endsAt: .now.addingTimeInterval(isWon ? -60 : 4.5 * 86_400),
+            memberIds: ["sample", "maya", "priya"]
+        )]
+        lay(moment, friends: friends)
+    }
+
+    private func lay(_ moment: SocialMoment, friends: [String]) {
+        let week = Calendar.current.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
+        let isFull = moment == .full
+        let counts = isFull ? ["maya": 4, "tom": 3, "priya": 3, "sample": 4] : ["maya": 3, "tom": 0, "priya": 2, "sample": 2]
+        // Last week's for a new one; this week's all lie between its start and now.
+        let start = moment == .newWeek ? week.addingTimeInterval(-5 * 86_400) : week
+        let length = moment == .newWeek ? 4 * 86_400 : max(Date.now.timeIntervalSince(week) - 2_400, 60)
+        for id in friends + ["sample"] {
+            let count = counts[id] ?? 0
+            let sessions = (0..<count).map { index in
+                session("\(id)-\(index)", by: id, on: start.addingTimeInterval(length * Double(index + 1) / Double(max(count, 1)) - (id == "maya" ? 0 : 60)))
+            }
+            if id == "sample" { workoutSessions = sessions } else { followingWorkoutSessions += sessions }
+        }
+    }
+
+    private func session(_ id: String, by author: String, on date: Date) -> WorkoutSessionModel {
+        let squat = base.allExercises.first { $0.id == "system-barbell-squat" }
+        let sets = (0..<6).map { index in
+            WorkoutSetModel(
+                id: "\(id)-set-\(index)", authorId: author, index: index + 1, reps: 8, weightKg: 100, isWarmup: false,
+                completedAt: date, dateCreated: date
+            )
+        }
+        let exercise = WorkoutExerciseModel(
+            id: "\(id)-squat", authorId: author, templateId: squat?.id ?? "squat", name: squat?.name ?? "Barbell Squat",
+            trackingMode: .weightReps, index: 1, sets: sets
+        )
+        return WorkoutSessionModel(
+            id: id, authorId: author, name: "Leg Day", dateCreated: date, endedAt: date.addingTimeInterval(1), exercises: [exercise],
+            likedByUserIds: author == "maya" ? ["priya", "tom"] : []
+        )
+    }
+}
+
+extension SocialSample: SocialInteractor, FindPeopleInteractor, InviteLinkInteractor, CreateChallengeInteractor, ChallengeDetailInteractor {
+
+    var userImageUrl: String? { nil }
+    var activityNotifications: [ActivityNotificationModel] { [] }
+    var incomingFollowRequests: [FollowRequestModel] { [] }
+    var hasLoadedFollowingSessions: Bool { true }
+    var allExercises: [ExerciseModel] { base.allExercises }
+    var allWorkoutTemplates: [WorkoutTemplateModel] { base.allWorkoutTemplates }
+    var sentFollowRequestIds: Set<String> { [] }
+    var nudgedUserIdsToday: Set<String> { nudged }
+
+    func nudgeUser(userId: String) async throws { nudged.insert(userId) }
+    func fetchActivityNotifications() async throws { }
+    func fetchWorkoutSession(id: String, authorId: String) async throws -> WorkoutSessionModel {
+        try await base.fetchWorkoutSession(id: id, authorId: authorId)
+    }
+    func workoutSessions(authoredBy authorId: String) -> [WorkoutSessionModel] {
+        (workoutSessions + followingWorkoutSessions).filter { $0.authorId == authorId }
+    }
+    func likeSession(sessionId: String, authorId: String, userId: String) async throws { }
+    func unlikeSession(sessionId: String, authorId: String, userId: String) async throws { }
+    func saveWorkoutTemplate(workoutTemplate: WorkoutTemplateModel, image: PlatformImage?) async throws { }
+    func report(contentType: ReportContentType, contentId: String, authorUserId: String?, reason: ReportReason, notes: String?) async throws { }
+
+    func followUser(userId: String) async throws { }
+    func unfollowUser(userId: String) async throws { }
+    func sendFollowRequest(to user: UserModel) async throws { }
+    func cancelFollowRequest(userId: String) async throws { }
+    func fetchSuggestedUsers() async throws -> [UserModel] {
+        [
+            UserModel(userId: "sofia", submittedFirstName: "Sofia"),
+            UserModel(userId: "ben", submittedFirstName: "Ben", isPrivate: true)
+        ]
+    }
+    func searchUsers(query: String) async throws -> [UserModel] { [] }
+
+    func myInvite() async throws -> InviteModel { InviteModel(code: MockInviteService.sampleCode, inviterId: "sample") }
+    func acceptInvite(code: String) async throws -> (inviter: UserModel, acceptance: InviteAcceptance) { throw InviteError.notFound }
+
+    func challengeProgress(challengeId: String) -> [String: Int] { progress }
+    func refreshChallenges() async throws { }
+    func refreshChallengeProgress(challengeId: String) async throws { }
+    func getUser(userId: String) async throws -> UserModel { UserModel(userId: userId) }
+    func leaveChallenge(id: String) async throws { }
+    func createChallenge(title: String, targetSessions: Int, durationDays: Int, memberIds: [String]) async throws -> ChallengeModel { challenges[0] }
+
+    func trackEvent(eventName: String, parameters: [String: Any]?, type: LogType) { base.trackEvent(eventName: eventName, parameters: parameters, type: type) }
+    func trackEvent(event: AnyLoggableEvent) { base.trackEvent(event: event) }
+    func trackEvent(event: LoggableEvent) { base.trackEvent(event: event) }
+    func trackScreenEvent(event: LoggableEvent) { base.trackScreenEvent(event: event) }
+    func playHaptic(option: HapticOption) { base.playHaptic(option: option) }
+    func showAppToast(_ toast: AppToast) { base.showAppToast(toast) }
+}
+
+#Preview("A friend's workout") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in SocialMomentScreen(builder: builder, router: router, moment: .workout) }
+}
+
+#Preview("A challenge") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in SocialMomentScreen(builder: builder, router: router, moment: .challenge) }
+}

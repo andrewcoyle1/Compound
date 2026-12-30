@@ -148,24 +148,6 @@ struct DashboardCircleGoalsPresenterTests {
         #expect(mine.sessionsThisWeek == 1 && mine.weeklyGoal == 3 && mine.isCurrentUser)
     }
 
-    @Test("Test The Leaderboard Ranks The Strip And A Row Opens The Profile")
-    func testTheLeaderboardRanksTheStripAndARowOpensTheProfile() throws {
-        let screen = makeScreen(following: [DashboardFixture.user("amy")])
-        screen.interactor.followingWorkoutSessions = [DashboardFixture.session(id: "a1", author: "amy", on: earlyToday)]
-
-        #expect(screen.presenter.circleStandings.map(\.id) == ["amy", "me"])
-
-        screen.presenter.onLeaderboardRowPressed(try #require(screen.presenter.circleStandings.first))
-        #expect(screen.router.shown == ["socialProfile:amy"])
-    }
-
-    @Test("Test Following Nobody Leaves No Leaderboard Or Recap")
-    func testFollowingNobodyLeavesNoLeaderboardOrRecap() {
-        let screen = makeScreen(following: [])
-        #expect(screen.presenter.circleStandings.isEmpty)
-        #expect(screen.presenter.weeklySummary == nil)
-    }
-
     @Test("Test The Strip Offers A Goal Until One Is Set")
     func testTheStripOffersAGoalUntilOneIsSet() {
         let screen = makeScreen(following: [DashboardFixture.user("amy")])

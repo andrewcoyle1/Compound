@@ -53,8 +53,9 @@ class NutritionManager {
         try await dietPlanSyncEngine.saveDocument(plan.replacing(currentDietPlan, from: start.dayKey))
     }
 
-    /// Puts back a plan as it was, with its own beginning and what came before it.
-    func restoreDietPlan(_ plan: DietPlan) async throws {
+    /// Saves a plan exactly as it is, with the beginning and the earlier targets it carries. To put one
+    /// back, or to save one that `replacing(_:from:)` has made.
+    func saveWholeDietPlan(_ plan: DietPlan) async throws {
         try await dietPlanSyncEngine.saveDocument(plan)
     }
     
@@ -271,12 +272,8 @@ extension CoreInteractor {
         try await nutritionManager.saveDietPlan(plan)
     }
 
-    func saveDietPlan(_ plan: DietPlan, startingOn start: Date) async throws {
-        try await nutritionManager.saveDietPlan(plan, startingOn: start)
-    }
-
-    func restoreDietPlan(_ plan: DietPlan) async throws {
-        try await nutritionManager.restoreDietPlan(plan)
+    func saveWholeDietPlan(_ plan: DietPlan) async throws {
+        try await nutritionManager.saveWholeDietPlan(plan)
     }
 
     /// The plan these choices make for a goal that needn't be the saved one, on the expenditure given.

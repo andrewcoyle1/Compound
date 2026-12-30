@@ -177,7 +177,7 @@ extension CoreInteractor {
         return UserDefaults.standard.double(forKey: key)
     }
 
-    private func clearDismissedTargetProposal() {
+    func clearDismissedTargetProposal() {
         UserDefaults.standard.removeObject(forKey: dismissedTargetProposalKey)
     }
 

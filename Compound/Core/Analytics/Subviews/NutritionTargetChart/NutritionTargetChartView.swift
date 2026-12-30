@@ -61,9 +61,10 @@ struct NutritionTargetChartView: View {
                 presenter.onCreatePlanPressed()
             } label: {
                 Text("Create Diet Plan")
-                    .foregroundStyle(.onAccent)
+                    .foregroundStyle(.onAction)
             }
             .buttonStyle(.borderedProminent)
+            .tint(.action)
         }
     }
 

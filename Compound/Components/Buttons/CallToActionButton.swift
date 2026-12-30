@@ -38,6 +38,7 @@ struct CallToActionButton<Content: View>: View {
             if isPrimaryAction {
                 makeButton
                     .buttonStyle(.glassProminent)
+                    .tint(.action)
             } else {
                 makeButton
                     .buttonStyle(.glass)
@@ -48,12 +49,12 @@ struct CallToActionButton<Content: View>: View {
         .accessibilityValue(isLoading ? Text("Loading") : Text(verbatim: ""))
     }
 
-    /// Disabled, the prominent capsule is no longer the accent, so `onAccent` would sit on a
+    /// Disabled, the prominent capsule is no longer orange, so `onAction` would sit on a
     /// near-surface grey (white on white in light mode). `secondary` reads on it in both
     /// appearances and still says the button is unavailable.
     private var labelStyle: Color {
         guard isEnabled else { return .secondary }
-        return isPrimaryAction ? .onAccent : .primary
+        return isPrimaryAction ? .onAction : .primary
     }
 
     private var makeButton: some View {
@@ -66,7 +67,7 @@ struct CallToActionButton<Content: View>: View {
                 .overlay {
                     if isLoading {
                         ProgressView()
-                            .tint(isPrimaryAction ? Color.onAccent : Color.primary)
+                            .tint(isPrimaryAction ? Color.onAction : Color.primary)
                     }
                 }
                 .foregroundStyle(labelStyle)

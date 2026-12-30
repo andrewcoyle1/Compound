@@ -27,7 +27,7 @@ struct LoggedWarmupsGroup<Row: View>: View {
                     Text("\(sets.count) warm-ups")
                 } icon: {
                     Image(systemName: Symbol.success)
-                        .foregroundStyle(.success)
+                        .foregroundStyle(.warmup)
                 }
                 .font(.rowDetail)
                 .frame(minHeight: ControlSize.row)

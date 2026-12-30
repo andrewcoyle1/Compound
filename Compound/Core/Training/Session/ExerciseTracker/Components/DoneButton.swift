@@ -24,7 +24,7 @@ enum SetCompletionState: Equatable {
 
     var tint: Color {
         switch self {
-        case .completed: return .success
+        case .completed: return .doneMark
         case .ready: return .secondary
         case .notReady: return .secondary.opacity(0.5)
         }
@@ -54,7 +54,8 @@ struct DoneButton: View {
         Button(action: action) {
             Image(systemName: state.systemImage)
                 .font(.title3)
-                .foregroundStyle(state.tint)
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(state == .completed ? Color.onDone : state.tint, state.tint)
                 .frame(width: ControlSize.row, height: ControlSize.row)
                 .contentShape(.rect)
         }

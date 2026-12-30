@@ -198,8 +198,11 @@ final class BodyRatioPresenter: @MainActor MetricDetailPresenter {
                 LabeledContent(String(localized: "Latest"), value: latest.displayValue)
                 if let band {
                     LabeledContent(String(localized: "Screening Band")) {
-                        Label(band.label, systemImage: band.isConcern ? Symbol.warning : Symbol.success)
-                            .foregroundStyle(band.isConcern ? Color.warning : Color.success)
+                        Label {
+                            Text(band.label)
+                        } icon: {
+                            if band.isConcern { WarningMark() } else { Image(systemName: Symbol.success).foregroundStyle(.success) }
+                        }
                     }
                 }
             } header: {

@@ -50,12 +50,10 @@ struct WorkoutCorrectionBar: View {
     /// "✓ Set 2 · 100 kg × 8   [−] [+]   Undo".
     private func summaryLine(_ correction: SetCorrection) -> some View {
         lineLayout {
-            // The green on the tick only: green caption text is about 2.2:1 in light mode (S4).
             Label {
                 Text(correction.title)
             } icon: {
-                Image(systemName: Symbol.success)
-                    .foregroundStyle(.success)
+                DoneMark()
             }
                 .font(.label.weight(.semibold))
                 .monospacedDigit()

@@ -19,9 +19,10 @@ struct ProgressPhotosView: View {
                         addPhotoItems
                     } label: {
                         Text("Add Photo")
-                            .foregroundStyle(.onAccent)
+                            .foregroundStyle(.onAction)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(.action)
                     .disabled(presenter.isUploading)
                 }
                 .padding(.top, Spacing.xxl)

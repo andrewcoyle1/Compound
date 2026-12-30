@@ -174,7 +174,7 @@ struct ExerciseStrip: View {
                 }
             }
             ProgressView(value: item.fraction)
-                .tint(item.isComplete ? Color.success : item.isCurrent ? Color.accentColor : Color.secondary)
+                .tint(item.isComplete ? Color.doneMark : item.isCurrent ? Color.accentColor : Color.secondary)
                 .frame(width: width)
         }
         .padding(.vertical, Spacing.xs)

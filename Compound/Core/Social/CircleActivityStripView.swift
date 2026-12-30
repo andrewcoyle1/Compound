@@ -74,7 +74,7 @@ struct CircleActivityStripView: View {
                         Text("\(toGo) to go")
                             .font(.label)
                             .fontWeight(.semibold)
-                            .foregroundStyle(.warning)
+                            .foregroundStyle(.primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     } else {
@@ -130,14 +130,13 @@ struct CircleActivityStripView: View {
                     .stroke(.quaternary, lineWidth: 3)
                 Circle()
                     .trim(from: 0, to: member.weeklyProgress)
-                    .stroke(member.weeklyProgress >= 1 ? Color.success : Color.accentColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(member.weeklyProgress >= 1 ? Color.doneMark : Color.accentColor, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
             .overlay(alignment: .bottomTrailing) {
                 if member.trainedToday {
-                    Image(systemName: Symbol.success)
+                    DoneMark()
                         .iconSize(.small)
-                        .foregroundStyle(.white, .success)
                         .background(Circle().fill(.background))
                 }
             }

@@ -18,6 +18,8 @@ enum PlateSurface: Equatable {
     case canvas
     /// A metric's color, for a figure that is that metric. Never to decorate.
     case hue(Color)
+    /// Something done, or from last time: soft orange.
+    case done
     /// The picked one of a few: black in light, white in dark.
     case picked
     /// Dashed: not there yet. Never something that exists.
@@ -25,7 +27,7 @@ enum PlateSurface: Equatable {
 
     var ink: Color {
         switch self {
-        case .surface, .canvas, .missing: return .inkPrimary
+        case .surface, .canvas, .done, .missing: return .inkPrimary
         case .hue(let color): return color == Color.Metric.muscleGroups ? .onMuscle : .onMetric
         case .picked: return .onAccent
         }
@@ -34,7 +36,7 @@ enum PlateSurface: Equatable {
     var softInk: Color {
         switch self {
         case .surface, .canvas, .missing: return .inkSecondary
-        case .hue: return ink.opacity(0.75)
+        case .hue, .done: return ink.opacity(0.75)
         case .picked: return ink.opacity(0.7)
         }
     }
@@ -74,6 +76,7 @@ private struct PlateSurfaceModifier: ViewModifier {
         case .surface: shape.fill(Color.surface)
         case .canvas: shape.fill(Color.canvas)
         case .hue(let color): shape.fill(color)
+        case .done: shape.fill(Color.doneArea)
         case .picked: shape.fill(.tint)
         case .missing: DashedOutline(radius: radius)
         }
@@ -478,7 +481,7 @@ struct LinkPlate: View {
     }
 }
 
-/// Words a person wrote. Last time's is orange, so that it is read before the first set.
+/// Words a person wrote. Last time's is soft orange, so that it is read before the first set.
 struct NotePlate: View {
     let text: String
     /// When it was written, and how long it stays: "stays with the exercise".
@@ -487,7 +490,7 @@ struct NotePlate: View {
     var isEditing = false
     var action: (() -> Void)?
 
-    private var surface: PlateSurface { isFromLastTime ? .hue(Color.Metric.workouts) : .surface }
+    private var surface: PlateSurface { isFromLastTime ? .done : .surface }
 
     var body: some View {
         if let action {

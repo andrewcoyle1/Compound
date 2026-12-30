@@ -30,7 +30,17 @@ struct IntegrationsView: View {
                             presenter.onStravaBackfillPressed()
                         }
                     }
-                    if let pending = presenter.pendingUploadsText {
+                    if let progress = presenter.uploadProgress {
+                        VStack(spacing: Spacing.m) {
+                            LoadBar(done: progress.done, total: progress.total)
+                            Text("\(progress.done) of \(progress.total) workouts on Strava")
+                                .font(.rowDetail)
+                                .monospacedDigit()
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, Spacing.s)
+                        .accessibilityElement(children: .combine)
+                    } else if let pending = presenter.pendingUploadsText {
                         ListRow(title: pending, systemImage: Symbol.duration)
                     }
                     #if DEV || MOCK

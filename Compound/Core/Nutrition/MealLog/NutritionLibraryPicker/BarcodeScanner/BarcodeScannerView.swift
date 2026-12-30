@@ -247,7 +247,7 @@ struct BarcodeScannerView: View {
         VStack(spacing: Spacing.m) {
             if presenter.isParsingLabel {
                 HStack(spacing: Spacing.s) {
-                    ProgressView()
+                    MarkLoader(style: .eaten)
                     Text("Analyzing label…")
                         .font(.rowDetail)
                         .foregroundStyle(.primary)

@@ -142,7 +142,7 @@ class WorkoutHistoryPresenter {
     /// The workouts done lately, each once, the last time it was done.
     var usualWorkouts: [WorkoutSessionModel] {
         var seen: Set<String> = []
-        return Array(workoutSessions.lazy.filter { seen.insert($0.name).inserted }.prefix(6))
+        return Array(workoutSessions.filter { seen.insert($0.name).inserted }.prefix(6))
     }
 
     func onAddMissedPressed(start: Date? = nil) {

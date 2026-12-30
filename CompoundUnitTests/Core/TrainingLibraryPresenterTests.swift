@@ -416,12 +416,8 @@ struct TrainingWorkoutHistoryPresenterTests {
     @Test("Test The List Holds The Month Shown Until Something Is Searched")
     func testTheListHoldsTheMonthShownUntilSomethingIsSearched() {
         let screen = makeScreen(sessions: [TrainingTabFixture.session(id: "old", name: "Push", on: TrainingTabFixture.date(day: 9))])
-        #expect(screen.presenter.listed.isEmpty == !screen.presenter.calendar.isDate(
-            TrainingTabFixture.date(day: 9), equalTo: screen.presenter.now, toGranularity: .month
-        ))
-
+        #expect(screen.presenter.listed.isEmpty)
         screen.presenter.searchText = "pus"
-
         #expect(screen.presenter.listed.map(\.id) == ["old"])
     }
 

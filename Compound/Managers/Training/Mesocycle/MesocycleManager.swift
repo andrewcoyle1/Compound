@@ -288,7 +288,9 @@ extension CoreInteractor {
     // MARK: MesocycleManager
 
     var activeMesocycle: Mesocycle? {
-        mesocycleManager.activeMesocycle(for: currentUser)
+        guard let mesocycle = mesocycleManager.activeMesocycle(for: currentUser),
+              !macrocycleManager.isPutAway(mesocycleId: mesocycle.id) else { return nil }
+        return mesocycle
     }
 
     var mesocycles: [Mesocycle] {

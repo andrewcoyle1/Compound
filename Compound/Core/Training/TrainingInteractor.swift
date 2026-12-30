@@ -10,6 +10,8 @@ protocol TrainingInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
     var userImageUrl: String? { get }
     var activeMesocycle: Mesocycle? { get }
+    /// A block that is done and waits for what comes next.
+    var endedBlock: EndedBlock? { get }
     var mesocycles: [Mesocycle] { get }
     var activeSession: WorkoutSessionModel? { get }
     var workoutSessions: [WorkoutSessionModel] { get }

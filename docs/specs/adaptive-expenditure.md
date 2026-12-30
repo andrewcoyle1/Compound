@@ -177,10 +177,9 @@ Propose-and-confirm is unchanged: the estimate never rewrites a `DietPlan` by it
 controller is feedforward with a deadband, evaluated at most weekly:
 
 ```
-target = T + ρ·r_goal/7            r_goal = active goal's signedWeeklyChangeKg (0 without one,
-                                   or once it is reached)
+target = T + ρ·r_goal/7            r_goal = active goal's signedWeeklyChangeKg (0 without one)
 target = max(target, CalorieFloor.minimumValue(for: sex))
-nil unless calibrated, not Fixed, a plan exists
+nil unless calibrated, not Fixed, a plan exists, and the goal isn't reached
 nil unless |target − current| > max(50, sdKcal)
 adherence: if target < current, recentIntakeKcal > 1.10·current and weeklyTrendChangeKg > r_goal
            → AdherenceNote (shown in the check-in), no proposal
@@ -192,9 +191,10 @@ dismissal: hidden while within 50 kcal of the dismissed figure
 **Reaching the goal** (SwiftUI app, `WeightGoal.isReached`): a goal is reached when the trend weight
 has got to its target since it was set, and stays reached while the trend is no more than
 max(0.7 kg, 1% of the target) short of it. That band is the report's, and a design choice. While it
-is reached, calories are worked out for staying at the target (`CoreInteractor.goalForCalories`), in
-proposals and when a plan is rebuilt. The controller is the same: only the rate it is given changes.
-The stored goal is not touched. The React Native and Flutter apps still pass on the goal's rate.
+is reached there is no proposal and no adherence note: the app asks what comes next
+(`GoalReachedPresenter`: hold, lose or gain), and the calories change only once that is picked. Holding saves a goal
+to maintain at the old target, and Progress says when the trend leaves the same band around it. The React Native and
+Flutter apps still pass on the goal's rate.
 
 The old rate-error term, clamp((goal − trend rate)·7700/7, ±200), is **deleted**: the filter is
 already an integral-type estimator, so when the rate was off because TDEE was wrong it counted the

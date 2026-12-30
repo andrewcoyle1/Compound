@@ -24,7 +24,8 @@ extension MethodInfo {
             calorieCycling,
             weightChangeRate,
             goalTimeline,
-            goalProgress
+            goalProgress,
+            goalBand
         ]
     }
 
@@ -120,6 +121,16 @@ extension MethodInfo {
         formula: "weeks = ⌈|target weight − current weight| ÷ weekly rate⌉\ntarget change by goal ≈ 24 kcal/day × kg to go",
         limitations: "Real progress is rarely linear: water and glycogen move the scale, and adherence usually slips over time, which is the main reason plateaus happen. 24 kcal a day per kilogram is an average from modelling, not a measurement of you.",
         citations: [.hall2011, .guo2018, .martins2020, .thomas2014]
+    )
+
+    static let goalBand = MethodInfo(
+        id: "goal-band",
+        title: "Holding a Weight",
+        summary: "A goal is reached when your trend weight gets to it, never on a single weigh-in. When you hold a weight, a small range around it counts as being there, because your weight moves from day to day with water and food. Compound tells you when your trend leaves that range. Nothing about your food changes by itself.",
+        formula: "range = goal weight ± max(0.7 kg, 1% of goal weight)\nreached: the trend has got to the goal since you set it,\n  and is no further back than the range",
+        limitations: "The trend follows a real change by a week or two, so it can say that you drifted a little late.",
+        ownChoices: "The width of the range, 0.7 kg or 1%, whichever is larger, is Compound's own choice. No study sets it.",
+        citations: [.schneditz2023]
     )
 
     static let goalProgress = MethodInfo(

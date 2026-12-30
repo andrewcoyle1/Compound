@@ -111,10 +111,10 @@ extension MethodInfo {
     static let targetProposal = MethodInfo(
         id: "target-proposal",
         title: "Target Suggestions",
-        summary: "Your calorie target is your expenditure estimate plus the daily share of your goal's weekly change. Compound suggests a new target at most once a week, only once the estimate has finished calibrating, and only when the new figure differs from your current target by more than the estimate's own uncertainty (and at least 50 kcal). A single suggestion moves at most 150 kcal. There is no separate correction for being off your goal rate: the expenditure estimate already absorbs that, and adding it again would count it twice. Once your trend weight reaches your goal, the target aims to keep you there, and it goes back to your goal rate only if your trend drifts out of a small band around the goal. If the target would come down but you have been eating more than 10% over it while losing slower than planned, the check-in talks about that instead of lowering a target you are not following. Your calorie floor always applies.",
+        summary: "Your calorie target is your expenditure estimate plus the daily share of your goal's weekly change. Compound suggests a new target at most once a week, only once the estimate has finished calibrating, and only when the new figure differs from your current target by more than the estimate's own uncertainty (and at least 50 kcal). A single suggestion moves at most 150 kcal. There is no separate correction for being off your goal rate: the expenditure estimate already absorbs that, and adding it again would count it twice. Once your trend weight reaches your goal, nothing is suggested until you pick what comes next. If the target would come down but you have been eating more than 10% over it while losing slower than planned, the check-in talks about that instead of lowering a target you are not following. Your calorie floor always applies.",
         formula: """
         target = T + ρ·r/7                 r = goal rate, kg/week (negative to lose)
-               r = 0 once the trend has reached the goal weight G,
+        no suggestion once the trend has reached the goal weight G,
                while it is no more than max(0.7 kg, 0.01·G) short of it
         target = max(target, calorie floor)
         suggest if |target − current| > max(50, SD of T)

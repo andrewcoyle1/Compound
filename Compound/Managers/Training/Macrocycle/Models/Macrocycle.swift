@@ -3,9 +3,9 @@
 //  Compound
 //
 //  An ordered list of mesocycles and where the user is in it. Every active mesocycle runs through
-//  a macrocycle; a standalone mesocycle is a macrocycle of one. Finishing a mesocycle's microcycles
-//  moves on to the next, and after the last the macrocycle is `completed` until the user repeats
-//  it or starts something else.
+//  a macrocycle; a standalone mesocycle is a macrocycle of one. A finished mesocycle waits until the
+//  user picks what comes next (`Macrocycle+Ends`), and after the last the macrocycle is `completed`
+//  until the user repeats it or starts something else.
 //
 
 import Foundation
@@ -37,6 +37,8 @@ struct Macrocycle: DataSyncModelProtocol, Hashable, ReplacesClearedFields {
     var skips: [CycleSkip]
     /// How many times the macrocycle has been started, from 1.
     var iteration: Int
+    /// The blocks done so far, every time through. Nil in a macrocycle from before they were kept.
+    var finishedBlocks: [FinishedBlock]?
     let dateCreated: Date
     var dateModified: Date
 
@@ -51,6 +53,7 @@ struct Macrocycle: DataSyncModelProtocol, Hashable, ReplacesClearedFields {
         startMicrocycleIndex: Int? = nil,
         skips: [CycleSkip] = [],
         iteration: Int = 1,
+        finishedBlocks: [FinishedBlock]? = nil,
         dateCreated: Date = Date(),
         dateModified: Date = Date()
     ) {
@@ -64,6 +67,7 @@ struct Macrocycle: DataSyncModelProtocol, Hashable, ReplacesClearedFields {
         self.startMicrocycleIndex = startMicrocycleIndex
         self.skips = skips
         self.iteration = iteration
+        self.finishedBlocks = finishedBlocks
         self.dateCreated = dateCreated
         self.dateModified = dateModified
     }
@@ -79,6 +83,7 @@ struct Macrocycle: DataSyncModelProtocol, Hashable, ReplacesClearedFields {
         case startMicrocycleIndex = "start_microcycle_index"
         case skips
         case iteration
+        case finishedBlocks = "finished_blocks"
         case dateCreated = "date_created"
         case dateModified = "date_modified"
     }
@@ -135,9 +140,11 @@ struct Macrocycle: DataSyncModelProtocol, Hashable, ReplacesClearedFields {
         return macrocycle
     }
 
-    /// Back to the first mesocycle with no history counted.
+    /// Back to the first mesocycle with no history counted. An easy round belonged to the time before.
     func repeated(now: Date = Date()) -> Macrocycle {
-        started(now: now)
+        var macrocycle = self
+        macrocycle.mesocycleIds.removeAll(where: Mesocycle.isEasyRound)
+        return macrocycle.started(now: now)
     }
 
     static var mock: Macrocycle {

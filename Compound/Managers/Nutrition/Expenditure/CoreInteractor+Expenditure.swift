@@ -89,11 +89,12 @@ extension CoreInteractor {
     var targetProposal: TargetProposal? {
         // A break is a break. Proposing new targets to somebody who has explicitly stopped
         // logging is the one moment the propose-and-confirm contract turns into nagging.
-        guard openLoggingBreak == nil else { return nil }
+        // A reached goal waits for the person to pick what comes next, and until then its rate is past use.
+        guard openLoggingBreak == nil, !isCurrentGoalReached else { return nil }
         return TargetProposal.make(
             estimate: currentExpenditure,
             plan: currentDietPlan,
-            goal: goalForCalories,
+            goal: currentGoal,
             settings: nutritionStrategySettings,
             dismissedKcal: dismissedTargetProposalKcal,
             kcalPerKg: expenditureKcalPerKg,
@@ -104,11 +105,11 @@ extension CoreInteractor {
     /// Set instead of a proposal when the target would come down but the user has been eating
     /// well above it: the honest message is about adherence, not a lower number.
     var adherenceNote: AdherenceNote? {
-        guard openLoggingBreak == nil else { return nil }
+        guard openLoggingBreak == nil, !isCurrentGoalReached else { return nil }
         return AdherenceNote.make(
             estimate: currentExpenditure,
             plan: currentDietPlan,
-            goal: goalForCalories,
+            goal: currentGoal,
             settings: nutritionStrategySettings,
             kcalPerKg: expenditureKcalPerKg,
             gender: currentUser?.submittedGender

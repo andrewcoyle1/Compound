@@ -32,7 +32,9 @@ struct TrainingView<CalendarHeaderView: View, ActiveMesocycleView: View>: View {
             if presenter.isSearching {
                 searchResults
             } else {
-                if let mesocycle = presenter.activeMesocycle {
+                if let ended = presenter.endedBlock {
+                    waitingBlock(ended)
+                } else if let mesocycle = presenter.activeMesocycle {
                     activeMesocycleContent(mesocycle)
                 } else {
                     noScheduleView
@@ -72,6 +74,17 @@ struct TrainingView<CalendarHeaderView: View, ActiveMesocycleView: View>: View {
         }
     }
 
+    /// What was done, and the way to what comes next. Training without it is fine.
+    private func waitingBlock(_ ended: EndedBlock) -> some View {
+        Section {
+            BlockDoneCard(ended: ended) { presenter.onEndedBlockPressed() }
+                .removeListRowFormatting()
+            ListRowButton(title: "Just Train Today", subtitle: "It won't count toward a block", systemImage: Symbol.workout) {
+                presenter.onStartEmptyWorkoutPressed()
+            }
+        }
+    }
+
     private var noScheduleView: some View {
         Section {
             ContentUnavailableView {
@@ -97,6 +110,9 @@ struct TrainingView<CalendarHeaderView: View, ActiveMesocycleView: View>: View {
         Section("Library") {
             ListRowButton(title: "Macrocycles", systemImage: Symbol.macrocycle) {
                 presenter.onMacrocyclesPressed()
+            }
+            ListRowButton(title: "Plans You Finished", systemImage: Symbol.finish) {
+                presenter.onFinishedBlocksPressed()
             }
             ListRowButton(title: "Mesocycles", systemImage: Symbol.library) {
                 presenter.onMesocycleLibraryView()

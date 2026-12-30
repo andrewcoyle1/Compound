@@ -89,6 +89,7 @@ struct TrainingHomePresenterTests {
         var currentUser: UserModel?
         var userImageUrl: String?
         var activeMesocycle: Mesocycle?
+        var endedBlock: EndedBlock?
         var mesocycles: [Mesocycle] = []
         var activeSession: WorkoutSessionModel?
         var workoutSessions: [WorkoutSessionModel] = []
@@ -149,6 +150,8 @@ struct TrainingHomePresenterTests {
         func showDevSettingsView() { shown.append("devSettings") }
         func showMesocycleLibraryView() { shown.append("programLibrary") }
         func showMacrocyclesView() { shown.append("macrocycles") }
+        func showBlockEndView() { shown.append("blockEnd") }
+        func showFinishedBlocksView() { shown.append("finishedBlocks") }
         func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate) { shown.append("macrocycleDetail") }
         func showWorkoutsView(delegate: WorkoutsDelegate) { shown.append("workouts") }
         func showWorkoutHistoryView() { shown.append("history") }

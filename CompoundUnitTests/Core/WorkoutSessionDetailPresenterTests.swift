@@ -34,6 +34,7 @@ struct WorkoutSessionDetailPresenterTests {
         var allExercises: [ExerciseModel] = []
         var gymProfiles: [GymProfileModel] = []
         var workoutGymProfile: GymProfileModel?
+        var endedBlock: EndedBlock?
         var allWorkoutTemplates: [WorkoutTemplateModel] = []
         var activeSession: WorkoutSessionModel?
         func deleteActiveSession() throws { }
@@ -90,6 +91,7 @@ struct WorkoutSessionDetailPresenterTests {
         // Unguarded on purpose — see `AnalyticsRouterDouble`. The test target has no `-DDEV`, so a
         // `#if DEV || MOCK` stub disappears while the protocol requirement stays.
         func showDevSettingsView() { shown.append("devSettings") }
+        func showBlockEndView() { }
         func showWorkoutTrackerView() { shown.append("tracker") }
         func showExercisesPickerView(delegate: ExercisesPickerDelegate) { shown.append("exercisesPicker") }
         private(set) var startTimeDate: Binding<Date>?

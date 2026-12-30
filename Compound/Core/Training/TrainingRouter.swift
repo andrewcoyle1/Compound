@@ -8,12 +8,13 @@
 import SwiftUI
 
 @MainActor
-protocol TrainingRouter: GlobalRouter {
+protocol TrainingRouter: BlockEndEntryRouter {
 #if DEV || MOCK
 func showDevSettingsView()
 #endif
     func showMesocycleLibraryView()
     func showMacrocyclesView()
+    func showFinishedBlocksView()
     func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate)
     func showWorkoutsView(delegate: WorkoutsDelegate)
     func showWorkoutHistoryView()

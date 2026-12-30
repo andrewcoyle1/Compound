@@ -35,6 +35,9 @@ abstract final class MacrocycleKeys {
   /// `iteration`.
   static const iteration = 'iteration';
 
+  /// `finished_blocks`, from the SwiftUI app.
+  static const finishedBlocks = 'finished_blocks';
+
   /// `date_created`.
   static const dateCreated = 'date_created';
 
@@ -53,6 +56,7 @@ abstract final class MacrocycleKeys {
     startMicrocycleIndex,
     skips,
     iteration,
+    finishedBlocks,
     dateCreated,
     dateModified,
   ];
@@ -98,6 +102,10 @@ class const Macrocycle({
 
   /// How many times it has been started, from 1.
   final int iteration = 1,
+
+  /// The blocks done so far, as the SwiftUI app stores them; null in one from
+  /// before they were kept.
+  final List<Object?>? finishedBlocks,
 }) {
   /// Creates a [Macrocycle].
   this;
@@ -123,6 +131,8 @@ class const Macrocycle({
         CycleSkip.fromFirestore(readMap(skip)),
     ],
     iteration: readInt(data[MacrocycleKeys.iteration]),
+    finishedBlocks:
+        data[MacrocycleKeys.finishedBlocks] as List<Object?>?,
     dateCreated: data[MacrocycleKeys.dateCreated]! as DateTime,
     dateModified: data[MacrocycleKeys.dateModified]! as DateTime,
   );
@@ -139,6 +149,7 @@ class const Macrocycle({
     MacrocycleKeys.startMicrocycleIndex: ?startMicrocycleIndex,
     MacrocycleKeys.skips: [for (final skip in skips) skip.toFirestore()],
     MacrocycleKeys.iteration: iteration,
+    MacrocycleKeys.finishedBlocks: ?finishedBlocks,
     MacrocycleKeys.dateCreated: dateCreated,
     MacrocycleKeys.dateModified: dateModified,
   };

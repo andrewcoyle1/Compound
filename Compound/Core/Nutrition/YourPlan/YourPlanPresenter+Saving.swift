@@ -62,7 +62,8 @@ extension YourPlanPresenter {
         saved = before
     }
 
-    /// A goal that keeps its start is edited; any other is a new one, and the old is marked abandoned.
+    /// A goal that keeps its start is edited; any other is a new one, and the old is marked completed if
+    /// it was reached, and abandoned if not.
     private func write(_ new: WeightGoal) async throws {
         if new.id == goal?.id {
             try await interactor.updateGoal(
@@ -71,7 +72,7 @@ extension YourPlanPresenter {
                 weeklyChangeKg: new.weeklyChangeKg
             )
         } else {
-            try await interactor.saveGoal(new)
+            try await interactor.saveGoal(new, endingLastAs: interactor.isCurrentGoalReached ? .completed : .abandoned)
             try await interactor.updateCurrentGoalId(goalId: new.id)
         }
     }

@@ -8,7 +8,7 @@
 import SwiftUI
 
 @MainActor
-protocol AnalyticsRouter: GlobalRouter, AskCoachRouter, YourPlanEntryRouter {
+protocol AnalyticsRouter: GlobalRouter, AskCoachRouter, YourPlanEntryRouter, GoalReachedEntryRouter {
     func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID)
     func showProgressMetricView(delegate: ProgressMetricDelegate)
     func showProgressLibraryView()

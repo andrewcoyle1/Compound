@@ -61,7 +61,7 @@ class MacrocycleDetailPresenter {
     }
 
     var library: [Mesocycle] {
-        interactor.mesocycles.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        interactor.mesocycles.filter { !Mesocycle.isEasyRound($0.id) }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     var startMicrocycleCount: Int {

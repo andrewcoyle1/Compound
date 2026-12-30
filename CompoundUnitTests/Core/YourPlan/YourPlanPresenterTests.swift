@@ -51,7 +51,12 @@ struct YourPlanPresenterTests {
         func dismissTargetProposal() { dismissedCount += 1 }
         func clearDismissedTargetProposal() { }
 
-        func saveGoal(_ goal: WeightGoal) async throws { savedGoals.append(goal) }
+        var isCurrentGoalReached = false
+        private(set) var lastGoalEndings: [WeightGoal.GoalStatus] = []
+        func saveGoal(_ goal: WeightGoal, endingLastAs status: WeightGoal.GoalStatus) async throws {
+            savedGoals.append(goal)
+            lastGoalEndings.append(status)
+        }
 
         @discardableResult
         func updateGoal(objective: OverarchingObjective, targetWeightKg: Double, weeklyChangeKg: Double) async throws -> WeightGoal {
@@ -251,6 +256,16 @@ struct YourPlanPresenterTests {
         #expect(new.targetWeightKg > 80)
         #expect(screen.interactor.currentGoalIds == [new.id])
         #expect(screen.interactor.savedPlans.last?.days.average.map { $0.calories > 2_600 } == true)
+    }
+
+    @Test("Test A Goal That Was Reached Is Put Away As Completed, And Any Other As Abandoned")
+    func testHowTheLastGoalEnds() async {
+        for isReached in [true, false] {
+            let screen = makeScreen(goal: goal(), plan: plan()) { $0.isCurrentGoalReached = isReached }
+            screen.presenter.objective = .maintain
+            await screen.presenter.onSavePressed()
+            #expect(screen.interactor.lastGoalEndings == [isReached ? .completed : .abandoned])
+        }
     }
 
     @Test("Test A Save That Fails Says So And Keeps The Changes")

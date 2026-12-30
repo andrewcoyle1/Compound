@@ -2,9 +2,9 @@
 //  MacrocycleManagerTests.swift
 //  CompoundUnitTests
 //
-//  A macrocycle runs its mesocycles in order: finishing one starts the next from a clean slate,
-//  the last marks the macrocycle complete, and a repeat goes back to the first. Someone joining
-//  part-way starts at the mesocycle and microcycle they are on.
+//  A macrocycle runs its mesocycles in order: one that is done waits for the user to pick what comes
+//  next, and the last marks the macrocycle complete. Someone joining part-way starts at the mesocycle and
+//  microcycle they are on.
 //
 
 import Testing
@@ -21,13 +21,6 @@ struct MacrocycleManagerTests {
             id: id, authorId: "me", name: id, icon: "dumbbell", colour: "#FF0000", numMicrocycles: microcycles,
             workoutTemplates: [WorkoutTemplateModel(id: "\(id)-a", authorId: "me", name: "A", exercises: [WorkoutTemplateExercise(exercise: .mock, setRestTimers: false)])],
             dateCreated: start
-        )
-    }
-
-    private func finished(_ mesocycle: Mesocycle, at date: Date) -> WorkoutSessionModel {
-        WorkoutSessionModel(
-            authorId: "me", name: "A", workoutTemplateId: "\(mesocycle.id)-a", mesocycleId: mesocycle.id,
-            dateCreated: date, endedAt: date, exercises: []
         )
     }
 
@@ -82,54 +75,46 @@ struct MacrocycleManagerTests {
         #expect(progress.cycles[2][0].state == .open)
     }
 
-    @Test("Test Moving To The Next Mesocycle Starts It From Its First Microcycle")
-    func testMovingToTheNextMesocycleStartsFromItsFirstMicrocycle() async throws {
-        let manager = await TestManagers.signedInMacrocycleManager()
-        let first = mesocycle("meso-1", microcycles: 2)
-        let saved = Macrocycle(authorId: "me", name: "Macro", mesocycleIds: [first.id, "meso-2"], status: .notStarted)
-        let started = try await manager.start(saved, atMesocycle: 0, microcycle: 1, now: start)
-        let progress = MesocycleSchedule.progress(
-            of: MesocycleSchedule.Run(mesocycle: first, startedAt: start, firstMicrocycleIndex: 1),
-            sessions: [finished(first, at: start.addingTimeInterval(60))]
-        )
-
-        let later = start.addingTimeInterval(120)
-        let advanced = try #require(await manager.advanceIfMesocycleComplete(started, progress: progress, now: later))
-
-        #expect(advanced.mesocycleIndex == 1)
-        #expect(advanced.currentMesocycleId == "meso-2")
-        #expect(advanced.mesocycleStartedAt == later)
-        #expect(advanced.startMicrocycleIndex == nil)
-        #expect(advanced.status == .active)
-    }
-
-    @Test("Test An Unfinished Mesocycle Does Not Move")
-    func testAnUnfinishedMesocycleDoesNotMove() async throws {
+    @Test("Test A Mesocycle That Is Done Waits, And Only The Last One Completes The Macrocycle")
+    func testOnlyTheLastMesocycleCompletesTheMacrocycle() async throws {
         let manager = await TestManagers.signedInMacrocycleManager()
         let macrocycle = try await manager.startMacrocycle(authorId: "me", name: "Macro", mesocycleIds: ["meso-1", "meso-2"], startedAt: start)
-        let progress = MesocycleSchedule.progress(of: MesocycleSchedule.Run(mesocycle: mesocycle("meso-1"), startedAt: start), sessions: [])
+        let first = block("meso-1")
 
-        #expect(try await manager.advanceIfMesocycleComplete(macrocycle, progress: progress) == nil)
+        #expect(try await manager.completeIfFinished(macrocycle, block: nil) == nil)
+        #expect(try await manager.completeIfFinished(macrocycle, block: first) == nil)
+        #expect(manager.currentMacrocycle?.status == .active)
+
+        let onTheLast = macrocycle.keeping(first).goingOn(to: 1, now: start.addingTimeInterval(60))
+        let completed = try #require(await manager.completeIfFinished(onTheLast, block: block("meso-2")))
+        #expect(completed.status == .completed)
+        #expect(completed.finishedBlocks?.map(\.mesocycleId) == ["meso-1", "meso-2"])
+        #expect(await TestManagers.eventually { manager.currentMacrocycle?.status == .completed })
     }
 
-    @Test("Test Finishing The Last Mesocycle Completes The Macrocycle And Repeat Starts Over")
-    func testFinishingTheLastMesocycleCompletesTheMacrocycle() async throws {
+    @Test("Test A Macrocycle Put Away Schedules Nothing Until Another Starts")
+    func testAMacrocyclePutAwaySchedulesNothing() async throws {
         let manager = await TestManagers.signedInMacrocycleManager()
         let only = mesocycle("meso-1")
         let macrocycle = try await manager.startMacrocycle(authorId: "me", name: "Macro", mesocycleIds: [only.id], startedAt: start)
-        let progress = MesocycleSchedule.progress(of: MesocycleSchedule.Run(mesocycle: only, startedAt: start), sessions: [finished(only, at: start.addingTimeInterval(60))])
+        #expect(await TestManagers.eventually { manager.run(for: only, sessions: []) != nil })
 
-        let completed = try #require(await manager.advanceIfMesocycleComplete(macrocycle, progress: progress))
-        #expect(completed.status == .completed)
-        #expect(await TestManagers.eventually { manager.currentMacrocycle?.status == .completed })
+        try await manager.moveOn(macrocycle.stopped(now: start.addingTimeInterval(60)))
+        #expect(await TestManagers.eventually { manager.currentMacrocycle == nil })
+        #expect(manager.isPutAway(mesocycleId: only.id))
+        #expect(manager.run(for: only, sessions: []) == nil)
+        // A mesocycle that was never in a macrocycle is followed the old way.
+        #expect(manager.run(for: mesocycle("meso-2"), sessions: []) != nil)
 
-        let later = start.addingTimeInterval(600)
-        let repeated = try await manager.repeatMacrocycle(completed, now: later)
-        #expect(repeated.status == .active)
-        #expect(repeated.mesocycleIndex == 0)
-        #expect(repeated.mesocycleStartedAt == later)
-        #expect(repeated.iteration == 2)
-        #expect(repeated.skips.isEmpty)
+        try await manager.startMacrocycle(authorId: "me", name: "Again", mesocycleIds: [only.id], startedAt: start.addingTimeInterval(120))
+        #expect(await TestManagers.eventually { manager.run(for: only, sessions: []) != nil })
+    }
+
+    private func block(_ id: String) -> FinishedBlock {
+        FinishedBlock(
+            mesocycleId: id, name: id, iteration: 1, startedAt: start, endedAt: start.addingTimeInterval(30),
+            rounds: [FinishedRound(planned: 1, done: 1, skipped: 0, sets: 3)]
+        )
     }
 
     @Test("Test A Skip Is Recorded Against The Current Mesocycle")

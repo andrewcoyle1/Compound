@@ -25,6 +25,7 @@ struct WorkoutSessionDeleteFailureTests {
         var allExercises: [ExerciseModel] = []
         var gymProfiles: [GymProfileModel] = []
         var workoutGymProfile: GymProfileModel?
+        var endedBlock: EndedBlock?
         var allWorkoutTemplates: [WorkoutTemplateModel] = []
         var activeSession: WorkoutSessionModel?
         func deleteActiveSession() throws { }
@@ -52,6 +53,7 @@ struct WorkoutSessionDeleteFailureTests {
         private(set) var alertTitles: [String] = []
 
         func showDevSettingsView() { }
+        func showBlockEndView() { }
         func showWorkoutTrackerView() { }
         func showExercisesPickerView(delegate: ExercisesPickerDelegate) { }
         func showSessionStartTimeView(date: Binding<Date>, onSave: @escaping () -> Void) { }

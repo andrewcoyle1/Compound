@@ -21,8 +21,9 @@ class MesocycleLibraryPresenter {
         savedMesocycles.filter { $0.id != activeMesocycle?.id }
     }
     
+    /// An easy round belongs to the block it came after, so it is not a plan to pick.
     var savedMesocycles: [Mesocycle] {
-        interactor.mesocycles
+        interactor.mesocycles.filter { !Mesocycle.isEasyRound($0.id) }
     }
 
     var prebuiltMesocycles: [Mesocycle] {

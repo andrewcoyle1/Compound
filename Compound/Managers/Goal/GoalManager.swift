@@ -39,9 +39,10 @@ class GoalManager {
     
     /// Saves a goal and follows it. A different goal from the current one is a new document —
     /// the rules refuse rewriting a goal's figures, which is why setting a second goal used to
-    /// fail — so the listener moves to it and the one it replaces is marked abandoned, the only
+    /// fail — so the listener moves to it and the one it replaces is marked ended, the only
     /// change the rules allow to a written goal.
-    func saveGoal(_ goal: WeightGoal) async throws {
+    /// `status` is what becomes of the one it replaces: completed when it was reached.
+    func saveGoal(_ goal: WeightGoal, endingLastAs status: WeightGoal.GoalStatus = .abandoned) async throws {
         let replaced = currentGoal
         try await userGoalSyncEngine.saveDocument(goal)
         // Followed even with nothing replaced: a first goal has its own id too, and the listener
@@ -54,7 +55,7 @@ class GoalManager {
             // Best effort: the new goal stands either way.
             try? await userGoalSyncEngine.updateDocument(
                 id: replaced.id,
-                data: [WeightGoal.CodingKeys.status.rawValue: WeightGoal.GoalStatus.abandoned.rawValue]
+                data: [WeightGoal.CodingKeys.status.rawValue: status.rawValue]
             )
         }
     }
@@ -131,14 +132,12 @@ extension CoreInteractor {
         return goal.isReached(weighIns: bodyMeasurements)
     }
 
-    /// What calorie targets are worked out from. It used to be the goal itself, so somebody who had
-    /// reached it was still given a deficit, or a surplus, that took them past it.
-    var goalForCalories: WeightGoal? {
-        currentGoal?.forCalories(weighIns: bodyMeasurements)
-    }
-        
     func saveGoal(_ goal: WeightGoal) async throws {
         try await goalManager.saveGoal(goal)
+    }
+
+    func saveGoal(_ goal: WeightGoal, endingLastAs status: WeightGoal.GoalStatus) async throws {
+        try await goalManager.saveGoal(goal, endingLastAs: status)
     }
         
     @discardableResult

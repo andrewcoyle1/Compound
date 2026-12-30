@@ -36,6 +36,20 @@ class TrainingPresenter {
         interactor.activeMesocycle
     }
     
+    /// A block that is done: its card takes the schedule's place until something comes after it.
+    var endedBlock: EndedBlock? {
+        interactor.endedBlock
+    }
+
+    func onEndedBlockPressed() {
+        interactor.trackEvent(event: Event.endedBlockPressed)
+        router.showBlockEndView()
+    }
+
+    func onFinishedBlocksPressed() {
+        router.showFinishedBlocksView()
+    }
+
     var favouriteGymProfile: GymProfileModel? {
         interactor.favouriteGymProfile
     }
@@ -281,6 +295,7 @@ extension TrainingPresenter {
     enum Event: LoggableEvent {
         case onAppear(delegate: TrainingDelegate)
         case onDisappear(delegate: TrainingDelegate)
+        case endedBlockPressed
         case openCompletedSessionStart
         case openCompletedSessionSuccess
         case openCompletedSessionFail(error: Error)
@@ -293,6 +308,7 @@ extension TrainingPresenter {
             switch self {
             case .onAppear:                      return "TrainingView_Appear"
             case .onDisappear:                   return "TrainingView_Disappear"
+            case .endedBlockPressed:             return "TrainingView_EndedBlock_Press"
             case .openCompletedSessionStart:     return "TrainingView_OpenCompletedSession_Start"
             case .openCompletedSessionSuccess:   return "TrainingView_OpenCompletedSession_Success"
             case .openCompletedSessionFail:      return "TrainingView_OpenCompletedSession_Fail"

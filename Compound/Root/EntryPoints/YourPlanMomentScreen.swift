@@ -25,6 +25,10 @@ enum YourPlanMoment: String, CaseIterable {
     case hiddenGoal = "STARTSCREEN_YOUR_PLAN_HIDDEN_GOAL"
     case split = "STARTSCREEN_YOUR_PLAN_SPLIT"
     case days = "STARTSCREEN_YOUR_PLAN_DAYS"
+    case reached = "STARTSCREEN_GOAL_REACHED"
+    case reachedLower = "STARTSCREEN_GOAL_REACHED_LOWER"
+    case reachedSet = "STARTSCREEN_GOAL_REACHED_SET"
+    case reachedHidden = "STARTSCREEN_GOAL_REACHED_HIDDEN"
 
     fileprivate var part: YourPlanPart? {
         switch self {
@@ -35,7 +39,14 @@ enum YourPlanMoment: String, CaseIterable {
         }
     }
 
-    fileprivate var isWeightHidden: Bool { self == .hidden || self == .hiddenGoal }
+    fileprivate var isWeightHidden: Bool { self == .hidden || self == .hiddenGoal || self == .reachedHidden }
+
+    fileprivate var isReached: Bool {
+        switch self {
+        case .reached, .reachedLower, .reachedSet, .reachedHidden: return true
+        default: return false
+        }
+    }
 }
 
 struct YourPlanMomentScreen: View {
@@ -44,17 +55,32 @@ struct YourPlanMomentScreen: View {
     let moment: YourPlanMoment
 
     @State private var presenter: YourPlanPresenter?
+    @State private var reached: GoalReachedPresenter?
 
     var body: some View {
-        if let presenter {
+        if let reached {
+            GoalReachedView(presenter: reached)
+        } else if let presenter {
             if let part = moment.part {
                 YourPlanPartView(part: part, presenter: presenter)
             } else {
                 YourPlanView(presenter: presenter)
             }
         } else {
-            ProgressView().task { presenter = await open() }
+            ProgressView().task {
+                if moment.isReached { reached = await openReached() } else { presenter = await open() }
+            }
         }
+    }
+
+    private func openReached() async -> GoalReachedPresenter {
+        let presenter = GoalReachedPresenter(
+            interactor: YourPlanSample(base: builder.interactor, moment: moment),
+            router: CoreRouter(router: router, builder: builder)
+        )
+        if moment == .reachedLower { presenter.onChoicePressed(.loseWeight) }
+        if moment == .reachedSet { await presenter.onSetPressed() }
+        return presenter
     }
 
     private func open() async -> YourPlanPresenter {
@@ -80,7 +106,7 @@ struct YourPlanMomentScreen: View {
 
 /// The app's own interactor with somebody else's plan. Nothing is kept.
 @MainActor
-struct YourPlanSample: YourPlanInteractor {
+struct YourPlanSample: GoalReachedInteractor {
     let base: CoreInteractor
     let moment: YourPlanMoment
 
@@ -107,7 +133,18 @@ struct YourPlanSample: YourPlanInteractor {
         )
     }
 
-    var currentWeightKilograms: Double? { moment == .noWeight ? nil : 82.4 }
+    var currentWeightKilograms: Double? { moment == .noWeight ? nil : moment.isReached ? 80.9 : 82.4 }
+
+    /// Down from 85.5 kg over sixty days, to the goal in the last weeks.
+    var bodyMeasurements: [BodyMeasurementEntry] {
+        guard moment.isReached else { return [] }
+        return (0...60).map { day in
+            BodyMeasurementEntry(
+                id: "sample-\(day)", authorId: author, weightKg: max(80.6, 85.5 - Double(day) * 0.12) + (day % 3 == 0 ? 0.2 : -0.1),
+                date: Date().addingTimeInterval(Double(day - 60) * 86_400)
+            )
+        }
+    }
 
     var currentGoal: WeightGoal? {
         guard hasPlan else { return nil }
@@ -185,7 +222,8 @@ struct YourPlanSample: YourPlanInteractor {
     func saveWholeDietPlan(_ plan: DietPlan) async throws { }
     func dismissTargetProposal() { }
     func clearDismissedTargetProposal() { }
-    func saveGoal(_ goal: WeightGoal) async throws { }
+    var isCurrentGoalReached: Bool { moment.isReached }
+    func saveGoal(_ goal: WeightGoal, endingLastAs status: WeightGoal.GoalStatus) async throws { }
     @discardableResult
     func updateGoal(objective: OverarchingObjective, targetWeightKg: Double, weeklyChangeKg: Double) async throws -> WeightGoal {
         currentGoal ?? .mock()

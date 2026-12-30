@@ -29,6 +29,8 @@ protocol WorkoutSessionDetailInteractor: GlobalInteractor {
     var stravaIsConnected: Bool { get }
     /// The summary's Strava offer: whether the finished workout has saved, and the sign-in it runs.
     var workoutSessions: [WorkoutSessionModel] { get }
+    /// The block this workout was the last of.
+    var endedBlock: EndedBlock? { get }
     func stravaAuthenticate() async throws
     func stravaQueueBackfill() -> Int
     func stravaSyncPendingUploads() async

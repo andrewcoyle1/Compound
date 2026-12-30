@@ -32,7 +32,9 @@ protocol YourPlanInteractor: GlobalInteractor {
     func dismissTargetProposal()
     func clearDismissedTargetProposal()
 
-    func saveGoal(_ goal: WeightGoal) async throws
+    /// The goal's weight was reached, so another takes its place as one that was completed.
+    var isCurrentGoalReached: Bool { get }
+    func saveGoal(_ goal: WeightGoal, endingLastAs status: WeightGoal.GoalStatus) async throws
     @discardableResult
     func updateGoal(objective: OverarchingObjective, targetWeightKg: Double, weeklyChangeKg: Double) async throws -> WeightGoal
     func updateCurrentGoalId(goalId: String?) async throws

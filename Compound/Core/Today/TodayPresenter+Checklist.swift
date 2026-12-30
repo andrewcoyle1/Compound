@@ -60,9 +60,10 @@ extension TodayPresenter {
         )
     }
 
-    /// The active goal's weekly change, negative when losing; `nil` when maintaining or no goal.
+    /// The active goal's weekly change, negative when losing; `nil` when maintaining, once it is reached,
+    /// or with no goal.
     private var goalWeeklyChangeKg: Double? {
-        guard let goal = interactor.currentGoal, goal.status == .active else { return nil }
+        guard let goal = interactor.currentGoal, goal.status == .active, !goal.isReached(weighIns: interactor.bodyMeasurements) else { return nil }
         if goal.isLosing { return -abs(goal.weeklyChangeKg) }
         if goal.isGaining { return abs(goal.weeklyChangeKg) }
         return nil

@@ -374,6 +374,46 @@
         }
       }
     },
+    "%lld guesses to check" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld guess to check"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld guesses to check"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld estimación por revisar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld estimaciones por revisar"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld meals" : {
       "localizations" : {
         "en" : {
@@ -764,6 +804,16 @@
         }
       }
     },
+    "A guess you haven’t checked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una estimación que no has revisado"
+          }
+        }
+      }
+    },
     "A mesocycle is a block of training, usually a few weeks, that repeats the same days. Choose one to follow." : {
       "localizations" : {
         "es" : {
@@ -820,6 +870,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir una serie"
+          }
+        }
+      }
+    },
+    "Add All %lld Foods" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld Food"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add All %lld Foods"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Añadir %lld alimento"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Añadir los %lld alimentos"
+                }
+              }
+            }
           }
         }
       }
@@ -1524,6 +1614,16 @@
         }
       }
     },
+    "From Your Photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tu foto"
+          }
+        }
+      }
+    },
     "full weeks" : {
       "localizations" : {
         "es" : {
@@ -2024,6 +2124,46 @@
         }
       }
     },
+    "Log All %lld Foods" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Log %lld Food"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Log All %lld Foods"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Registrar %lld alimento"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Registrar los %lld alimentos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Log Drop" : {
       "localizations" : {
         "es" : {
@@ -2190,6 +2330,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrado en %@."
+          }
+        }
+      }
+    },
+    "Look for a Food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar un alimento"
           }
         }
       }
@@ -2600,6 +2750,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre sus cifras"
+          }
+        }
+      }
+    },
+    "Opens the foods seen in it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre los alimentos vistos en ella"
           }
         }
       }
@@ -3384,6 +3544,16 @@
         }
       }
     },
+    "The Whole Plate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo el plato"
+          }
+        }
+      }
+    },
     "The whole pot, cooked" : {
       "localizations" : {
         "es" : {
@@ -3400,6 +3570,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "luego %@"
+          }
+        }
+      }
+    },
+    "These are an AI’s guesses. Tap one to put it right, or log them as they are." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son estimaciones de una IA. Toca una para corregirla o regístralas tal cual."
           }
         }
       }
@@ -3470,6 +3650,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenado"
+          }
+        }
+      }
+    },
+    "Try the Photo Again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probar la foto otra vez"
           }
         }
       }

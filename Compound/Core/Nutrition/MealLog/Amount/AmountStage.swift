@@ -216,6 +216,8 @@ struct MacroFigures: View {
 /// What the day has left, over the main button: gray for what was eaten before, blue for this.
 struct DayLeftCard: View {
     let day: DayLeft
+    /// Inside a card already, it has none of its own.
+    var isInCard = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -234,8 +236,10 @@ struct DayLeftCard: View {
             }
             if let shares = day.shares { bar(shares.before, shares.adding) }
         }
-        .padding(PlateMetrics.padding)
-        .plateSurface()
+        .padding(isInCard ? 0 : PlateMetrics.padding)
+        .background {
+            if !isInCard { Color.clear.plateSurface() }
+        }
         .accessibilityElement(children: .combine)
     }
 

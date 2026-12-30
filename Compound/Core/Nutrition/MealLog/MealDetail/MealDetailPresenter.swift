@@ -191,7 +191,7 @@ class MealDetailPresenter {
         guard let openFood else { return }
         pick { [weak self] items in
             guard let self, let first = items.first else { return }
-            changes.swap(openFood.id, for: first)
+            changes.swap(openFood.id, for: first.atQuantity(of: openFood.item))
             changes.add(Array(items.dropFirst()))
             onMealPressed()
         }

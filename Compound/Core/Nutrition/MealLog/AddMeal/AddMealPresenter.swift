@@ -24,7 +24,7 @@ class AddMealPresenter {
     private(set) var mealLog: MealLogModel
     /// Foods that came from elsewhere than a tile: each has one of its own from then on, even once it is
     /// off the plate.
-    private(set) var brought: [MealItemModel]
+    var brought: [MealItemModel]
     /// The foods of the usual meals picked.
     private(set) var mealFoods: [MealItemModel] = []
     /// The foods of the usual meal picked last, which go on one just after another.
@@ -37,9 +37,10 @@ class AddMealPresenter {
 
     var isCameraShown = false
     var isPhotoLibraryShown = false
-    private(set) var photo: UIImage?
-    /// What the photo's foods are on the plate by, to take them off again for another photo.
-    private var seenInPhoto: [String] = []
+    /// The photo, and its foods as they are checked.
+    var photo: PhotoCheck?
+    /// Whether they are what the screen shows.
+    var isCheckingPhoto = false
 
     // MARK: Sheets
 
@@ -62,8 +63,8 @@ class AddMealPresenter {
     private var opensOn: AddMealStart?
     private let onLogged: ((String) -> Void)?
     private let onPicked: (([MealItemModel]) -> Void)?
-    private let isCameraSupported: Bool
-    private let defaults: UserDefaults
+    let isCameraSupported: Bool
+    let defaults: UserDefaults
 
     init(
         interactor: AddMealInteractor,
@@ -219,13 +220,13 @@ class AddMealPresenter {
     }
 
     /// Puts foods on the plate that no tile may be of.
-    private func bring(_ items: [MealItemModel]) {
+    func bring(_ items: [MealItemModel]) {
         guard !items.isEmpty else { return }
         brought = items.reduce(brought) { Tray.put($1, on: $0) }
         setItems(items.reduce(mealLog.items) { Tray.put($1, on: $0) })
     }
 
-    private func setItems(_ items: [MealItemModel]) {
+    func setItems(_ items: [MealItemModel]) {
         // An estimate can still come in while the logger closes: it would be a draft of a meal that is logged.
         guard !isLogged else { return }
         dealt = []
@@ -267,7 +268,7 @@ class AddMealPresenter {
     /// Foods from Open Food Facts that were picked, until the library has them.
     private var external: [String: FoodModel] = [:]
 
-    private func food(_ id: String) -> FoodModel? {
+    func food(_ id: String) -> FoodModel? {
         interactor.foods.first { $0.ingredientId == id } ?? external[id]
     }
 
@@ -309,74 +310,6 @@ class AddMealPresenter {
         guard !found.isEmpty else { return }
         bring(found)
         search.text = ""
-    }
-
-    // MARK: - Photo
-
-    /// Kept once the user has been told where a meal's photo goes.
-    static let photoDisclosedKey = "meal_photo_disclosed"
-
-    /// Straight to the camera, but for the first time, when it says where the photo goes.
-    func onPhotographPressed() {
-        guard !defaults.bool(forKey: Self.photoDisclosedKey) else {
-            Task { await openCamera() }
-            return
-        }
-        router.showPhotoDisclosure(
-            onTake: { [weak self] in
-                Task { @MainActor in
-                    self?.defaults.set(true, forKey: Self.photoDisclosedKey)
-                    await self?.openCamera()
-                }
-            },
-            onChoose: { [weak self] in
-                Task { @MainActor in
-                    self?.defaults.set(true, forKey: Self.photoDisclosedKey)
-                    self?.isPhotoLibraryShown = true
-                }
-            }
-        )
-    }
-
-    func onChoosePhotoPressed() {
-        isPhotoLibraryShown = true
-    }
-
-    private func openCamera() async {
-        let access = await interactor.resolveCameraAccess(isSupported: isCameraSupported)
-        if access == .authorized {
-            isCameraShown = true
-            return
-        }
-        let choose: @Sendable () -> Void = { [weak self] in
-            Task { @MainActor in self?.isPhotoLibraryShown = true }
-        }
-        let openSettings: @Sendable () -> Void = { [weak self] in
-            Task { @MainActor in self?.interactor.openAppSettings() }
-        }
-        router.showNoCamera(onChoose: choose, onOpenSettings: access == .denied ? openSettings : nil)
-    }
-
-    /// Another photo takes the last one's foods off the plate, and what is found in it goes on.
-    func onPhotoPicked(_ image: UIImage) async {
-        brought = seenInPhoto.reduce(brought) { Tray.without($0, $1) }
-        if !seenInPhoto.isEmpty {
-            setItems(seenInPhoto.reduce(mealLog.items) { Tray.without($0, $1) })
-        }
-        seenInPhoto = []
-        photo = image
-        let found = Tray.onceEach(await photoEstimate.items(in: image))
-        guard !found.isEmpty else { return }
-        seenInPhoto = found.map(\.foodKey)
-        bring(found)
-        interactor.playHaptic(option: .success)
-    }
-
-    func onPhotoUnreadable() {
-        router.showSimpleAlert(
-            title: String(localized: "Unable to Load Photo"),
-            subtitle: String(localized: "Please try again.")
-        )
     }
 
     // MARK: - The less usual ways

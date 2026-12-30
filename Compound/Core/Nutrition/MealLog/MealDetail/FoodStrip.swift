@@ -16,21 +16,18 @@ struct FoodStrip: View {
     let onFood: (MealChanges.Food) -> Void
     let onAdd: () -> Void
 
-    private static let height: CGFloat = 66
-    private static let width: CGFloat = 74
-
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal) {
                 HStack(spacing: Spacing.s) {
-                    tile(title, calories: calories, surface: .surface, action: onMeal)
+                    StripTile(name: title, calories: calories, action: onMeal)
                     Capsule()
                         .fill(.inkTertiary)
                         .frame(width: PlateMetrics.ring, height: PlateMetrics.target)
                         .accessibilityHidden(true)
                     ForEach(foods) { food in
-                        tile(
-                            food.item.displayName,
+                        StripTile(
+                            name: food.item.displayName,
                             calories: food.item.calories,
                             surface: food.isRemoved ? .missing : food.id == openId ? .picked : .surface,
                             isRemoved: food.isRemoved
@@ -38,16 +35,7 @@ struct FoodStrip: View {
                             .accessibilityAddTraits(food.id == openId ? .isSelected : [])
                             .id(food.id)
                     }
-                    Button(action: onAdd) {
-                        Image(systemName: Symbol.add)
-                            .plateFont(.action)
-                            .frame(width: PlateMetrics.target)
-                            .frame(minHeight: Self.height)
-                            .background { DashedOutline(radius: PlateMetrics.keyRadius) }
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.platePress)
-                    .accessibilityLabel("Add Food")
+                    StripAddButton(action: onAdd)
                 }
                 .foregroundStyle(.inkPrimary)
             }
@@ -61,14 +49,20 @@ struct FoodStrip: View {
         // A tile has room for a name and a figure, and no more.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
+}
 
-    private func tile(
-        _ name: String,
-        calories: Double?,
-        surface: PlateSurface,
-        isRemoved: Bool = false,
-        action: @escaping () -> Void
-    ) -> some View {
+/// One food of a strip: its name and its energy, black while it is open.
+struct StripTile: View {
+    static let height: CGFloat = 66
+    private static let width: CGFloat = 74
+
+    let name: String
+    let calories: Double?
+    var surface: PlateSurface = .surface
+    var isRemoved = false
+    let action: () -> Void
+
+    var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
                 Text(verbatim: name).plateFont(.noteStrong).strikethrough(isRemoved)
@@ -87,6 +81,23 @@ struct FoodStrip: View {
         }
         .buttonStyle(.platePress)
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct StripAddButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: Symbol.add)
+                .plateFont(.action)
+                .frame(width: PlateMetrics.target)
+                .frame(minHeight: StripTile.height)
+                .background { DashedOutline(radius: PlateMetrics.keyRadius) }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.platePress)
+        .accessibilityLabel("Add Food")
     }
 }
 

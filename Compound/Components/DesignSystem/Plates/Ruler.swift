@@ -133,8 +133,9 @@ struct Ruler: View {
                     context.draw(number, at: CGPoint(x: middle, y: size.height), anchor: .bottom)
                 }
             }
+            // One the scale doesn't reach has no place on it: a dot at its end would say something else.
             for (value, color) in [(protein, Color.protein), (lastTime, .doneMark)] {
-                guard let value else { continue }
+                guard let value, scale.range.contains(value) else { continue }
                 let middle = point(of: value, width: size.width)
                 let dot = CGRect(x: middle - Self.dot / 2, y: 0, width: Self.dot, height: Self.dot)
                 context.fill(Path(ellipseIn: dot), with: .color(color))

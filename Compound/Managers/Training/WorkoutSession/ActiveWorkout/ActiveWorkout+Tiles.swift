@@ -83,8 +83,12 @@ extension ActiveWorkout {
     }
 
     private static func tileLabel(of set: WorkoutSetModel, in exercise: WorkoutExerciseModel, members: [WorkoutExerciseModel]) -> String? {
-        if members.count > 1, !set.isSubSet { return memberLetter(of: exercise, in: members) }
-        if set.isWarmup { return String(localized: "W", comment: "A warm-up set, on its tile") }
+        let warmup = String(localized: "W", comment: "A warm-up set, on its tile")
+        if members.count > 1, !set.isSubSet {
+            let letter = memberLetter(of: exercise, in: members)
+            return set.isWarmup ? letter.map { "\($0)·\(warmup)" } : letter
+        }
+        if set.isWarmup { return warmup }
         guard let subKind = set.subSetKind else { return setNumberLabel(for: set, in: exercise) }
         return subKind == .drop ? String(localized: "Drop") : set.kind.pieceName
     }
@@ -174,9 +178,10 @@ extension ActiveWorkout {
         return nextLog(in: exercises, currentExerciseId: exercises[exerciseIndex].id)
     }
 
-    /// Working and warm-up sets still to log, a left/right pair counted once.
+    /// Working sets still to log, a left/right pair counted once. Warm-ups aren't counted, as they
+    /// aren't in what was done.
     static func setsLeft(in exercises: [WorkoutExerciseModel]) -> Int {
-        exercises.reduce(0) { $0 + $1.sets.filter { $0.completedAt == nil && !$0.isSubSet }.pairedSetCount }
+        exercises.reduce(0) { $0 + $1.sets.filter { $0.completedAt == nil && !$0.isSubSet && !$0.isWarmup }.pairedSetCount }
     }
 
     /// Moves a logged set, with its drops and mini-sets, onto another exercise measured the same

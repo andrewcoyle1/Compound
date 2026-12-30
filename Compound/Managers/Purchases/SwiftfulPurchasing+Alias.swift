@@ -48,8 +48,10 @@ extension CoreInteractor {
         purchaseManager.entitlements
     }
     
+    var isPaywallOn: Bool { PremiumAccess.isPaywallOn }
+
     var isPremium: Bool {
-        PremiumAccess.isPremium(
+        !isPaywallOn || PremiumAccess.isPremium(
             entitlements: entitlements,
             entitlementsAreResolved: premiumEntitlementResolution.isResolved,
             developmentOverride: PremiumOverride.isEnabled

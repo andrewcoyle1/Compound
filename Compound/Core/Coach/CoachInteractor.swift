@@ -8,6 +8,7 @@ import Foundation
 @MainActor
 protocol CoachInteractor: GlobalInteractor {
     var isPremium: Bool { get }
+    var isPaywallOn: Bool { get }
     var coachHasConsented: Bool { get }
     var coachChats: [CoachChat] { get }
     var coachRemainingToday: Int? { get }

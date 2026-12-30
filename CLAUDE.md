@@ -66,9 +66,9 @@ this app (see [Release](#release)).
 - **Behavior:** the Flutter code is the reference. Rules are pure functions beside their feature,
   with tests; time is always passed in.
 - **Checks:** `npm run typecheck` and `npm test` in `mobile/`. `.github/workflows/mobile.yml` runs
-  them on a PR that touches `mobile/`, runs the app in a simulator and attaches screenshots of the
-  screens it changed (the label `all-screens` asks for all). The native half is built only when a native
-  file changed (`mobile/scripts/native-key.ts`). It is not a required check yet.
+  them on a PR that touches `mobile/`, on Linux. It takes a Mac only when a label asks: `on-a-mac` runs the
+  app in a simulator and attaches screenshots of the screens the PR changed, `all-screens` of every screen.
+  It is not a required check.
 - **Flavors:** `mobile/app.config.ts` builds the development app unless `APP_FLAVOR=production` is in
   `mobile/.env.local`, which only the release writes (`scripts/mobile-config.mjs production`). It
   refuses a Firebase config for the other app, and production without one or without RevenueCat's key.
@@ -265,8 +265,8 @@ is only ever deployed by hand. In `functions/`:
 
 ## CI
 
-These workflows run on pull requests. `mobile.yml` is described under
-[React Native app](#react-native-app-mobile); it also runs on `development`, to keep a native build.
+These workflows run on pull requests, and none takes a Mac unless a label asks (owner, 30 Dec 2026).
+`mobile.yml` is described under [React Native app](#react-native-app-mobile).
 
 - **`.github/workflows/flutter.yml`** runs on every PR. Its `Flutter changes` job checks whether
   the PR touches `app/`, `scripts/flutter-ui-check.py`, `scripts/arb-spanish.py`, `scripts/data/` or

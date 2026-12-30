@@ -3,13 +3,14 @@ name: React Native
 # The React Native app in mobile/ (docs/specs/react-native/plan.md). Runs when a pull request
 # changes it. Not a required check yet.
 #
-# GitHub often has one Mac to give, so a pull request asks for one at most, once: the JavaScript is bundled on
-# Linux, the native half of the app is built only when a native file changed (mobile/scripts/native-key.ts), and
-# only the screens the change touches are photographed (mobile/scripts/screens.ts). The label `all-screens`
-# photographs every one, on iPhone and iPad: that takes five Macs more.
+# A pull request takes no Mac unless it is asked for with a label, because GitHub's are scarce and the SwiftUI app
+# is replacing this one. The label `on-a-mac` runs the app in a simulator and photographs the screens the change
+# touches (mobile/scripts/screens.ts). `all-screens` photographs every one, on iPhone and iPad: that takes five Macs
+# more. To run either again after a push, take the label off and put it back.
 #
-# A pull request can read the native app that `development` kept, and what it keeps itself only it can read, so a
-# stranger's cannot leave one for others. Nothing that is signed uses either (mobile-testflight.yml, release.yml).
+# The JavaScript is bundled on Linux, and the native half of the app is built only when the pull request has not
+# kept one already (mobile/scripts/native-key.ts). What it keeps only it can read, so a stranger's cannot leave one
+# for others. Nothing that is signed uses it (mobile-testflight.yml, release.yml).
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
@@ -20,20 +21,14 @@ on:
       - "app/lib/l10n/arb/**"
       - "scripts/mobile-strings.mjs"
       - ".github/workflows/mobile.yml"
-  # Keeps a native app for the pull requests that follow, when a merge changed it.
-  push:
-    branches: [development]
-    paths:
-      - "mobile/**"
-      - ".github/workflows/mobile.yml"
 
 permissions:
   contents: read
 
 concurrency:
   # Another label is a run of its own, which does nothing, rather than an end to the one under way.
-  group: mobile-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'all-screens' && github.run_id || '' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: mobile-${{ github.ref }}${{ github.event.action == 'labeled' && !contains(fromJSON('["on-a-mac", "all-screens"]'), github.event.label.name) && github.run_id || '' }}
+  cancel-in-progress: true
 
 defaults:
   run:
@@ -48,7 +43,7 @@ env:
 jobs:
   test:
     name: React Native unit tests
-    if: github.event.action != 'labeled' || github.event.label.name == 'all-screens'
+    if: github.event.action != 'labeled' || contains(fromJSON('["on-a-mac", "all-screens"]'), github.event.label.name)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -65,14 +60,13 @@ jobs:
   # All that needs no Mac: the JavaScript, and what is left for the Mac to do.
   plan:
     name: Bundle and choose screens
-    if: github.event.action != 'labeled' || github.event.label.name == 'all-screens'
+    if: github.event.action != 'labeled' || contains(fromJSON('["on-a-mac", "all-screens"]'), github.event.label.name)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       key: ${{ steps.plan.outputs.key }}
-      scenarios: ${{ github.event_name == 'pull_request' && steps.plan.outputs.scenarios || '' }}
-      native: ${{ steps.kept.outputs.cache-hit == 'true' && 'kept' || 'to build' }}
-      all: ${{ github.event.action == 'labeled' }}
+      scenarios: ${{ steps.plan.outputs.scenarios }}
+      all: ${{ github.event.action == 'labeled' && github.event.label.name == 'all-screens' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
@@ -85,12 +79,6 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - id: plan
         run: node scripts/plan.ts
-      - id: kept
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
-        with:
-          path: ${{ env.NATIVE_APP }}
-          key: ${{ steps.plan.outputs.key }}
-          lookup-only: true
       - run: npm ci
       - run: scripts/simulator-app.sh javascript "$RUNNER_TEMP/javascript.tar"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -99,11 +87,11 @@ jobs:
           path: ${{ runner.temp }}/javascript.tar
           retention-days: 3
 
-  # Builds the sample app for the iOS simulator and photographs it. No signing, no secrets.
+  # Builds the sample app for the iOS simulator and photographs it, when a label asks. No signing, no secrets.
   ios:
     name: iOS simulator
     needs: [test, plan]
-    if: needs.plan.outputs.native != 'kept' || needs.plan.outputs.scenarios != '' || needs.plan.outputs.all == 'true'
+    if: github.event.action == 'labeled'
     runs-on: xcode-27
     timeout-minutes: 75
     steps:

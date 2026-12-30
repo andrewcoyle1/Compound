@@ -565,6 +565,18 @@ struct MealDetailPresenterTests {
     private final class Interactor: SpyGlobalInteractor, MealDetailInteractor {
         private(set) var deletedMealIds: [String] = []
         var deleteError: Error?
+        var meals: [MealLogModel] = []
+        private(set) var addedMeals: [MealLogModel] = []
+
+        func getMeals(for dayKey: String) throws -> [MealLogModel] {
+            meals.filter { $0.dayKey == dayKey }
+        }
+
+        func addMeal(_ meal: MealLogModel) async throws {
+            addedMeals.append(meal)
+            meals.removeAll { $0.mealId == meal.mealId }
+            meals.append(meal)
+        }
 
         func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws {
             if let deleteError { throw deleteError }
@@ -574,6 +586,11 @@ struct MealDetailPresenterTests {
 
     private final class Router: MealDetailRouter {
         let router: AnyRouter = TestRouting.anyRouter
+        private(set) var amountDelegates: [MealItemAmountViewDelegate] = []
+
+        func showMealItemAmountViewView(delegate: MealItemAmountViewDelegate) {
+            amountDelegates.append(delegate)
+        }
 
         // Declared unguarded: the test target builds without -DDEV, so matching the protocol's
         // `#if` here would leave the conformance short of a requirement the app module compiled.
@@ -657,5 +674,67 @@ struct MealDetailPresenterTests {
         presenter.onViewAppear(delegate: MealDetailDelegate(meal: logged))
 
         #expect(interactor.trackedScreenEventNames == ["MealDetailView_Appear"])
+    }
+
+    // MARK: - Correcting it
+
+    /// What the amount screen confirms is written into the meal, and shown: the screen reads the meal as
+    /// it stands, not as it was opened.
+    @Test("Test Editing A Food Saves The New Amount")
+    func testEditingAFoodSavesTheNewAmount() async {
+        let interactor = Interactor()
+        let router = Router()
+        let presenter = MealDetailPresenter(interactor: interactor, router: router)
+        let rice = item(name: "Rice", calories: 200, protein: 4, carbs: 45, fat: 1)
+        let chicken = item(name: "Chicken", calories: 300, protein: 40, carbs: 0, fat: 8)
+        let delegate = MealDetailDelegate(meal: meal(items: [rice, chicken]))
+        interactor.meals = [delegate.meal]
+
+        presenter.onEditItemPressed(chicken, delegate: delegate)
+        router.amountDelegates.first?.onConfirm(MealItemModel(
+            itemId: chicken.itemId,
+            sourceType: chicken.sourceType,
+            sourceId: chicken.sourceId,
+            displayName: chicken.displayName,
+            amount: 250,
+            unit: "g",
+            resolvedGrams: 250,
+            nutrients: NutrientMap([.calories: 750])
+        ))
+        await TestManagers.eventually { !interactor.addedMeals.isEmpty }
+
+        #expect(interactor.addedMeals.first?.mealId == "meal-1")
+        #expect(presenter.meal(delegate).items.map(\.amount) == [100, 250])
+    }
+
+    @Test("Test Deleting One Food Keeps The Meal")
+    func testDeletingOneFoodKeepsTheMeal() async {
+        let interactor = Interactor()
+        let presenter = MealDetailPresenter(interactor: interactor, router: Router())
+        let rice = item(name: "Rice", calories: 200, protein: 4, carbs: 45, fat: 1)
+        let chicken = item(name: "Chicken", calories: 300, protein: 40, carbs: 0, fat: 8)
+        let delegate = MealDetailDelegate(meal: meal(items: [rice, chicken]))
+        interactor.meals = [delegate.meal]
+
+        presenter.onDeleteItemPressed(rice, delegate: delegate)
+        await TestManagers.eventually { !interactor.addedMeals.isEmpty }
+
+        #expect(presenter.meal(delegate).items.map(\.displayName) == ["Chicken"])
+        #expect(interactor.deletedMealIds.isEmpty)
+    }
+
+    /// An empty meal is not a thing to keep, so the last food asks before it takes the meal along.
+    @Test("Test Deleting The Last Food Never Saves An Empty Meal")
+    func testDeletingTheLastFoodNeverSavesAnEmptyMeal() {
+        let interactor = Interactor()
+        let presenter = MealDetailPresenter(interactor: interactor, router: Router())
+        let rice = item(name: "Rice", calories: 200, protein: 4, carbs: 45, fat: 1)
+        let delegate = MealDetailDelegate(meal: meal(items: [rice]))
+        interactor.meals = [delegate.meal]
+
+        presenter.onDeleteItemPressed(rice, delegate: delegate)
+
+        #expect(interactor.trackedEventNames.contains("MealDetailView_SaveMeal_Start") == false)
+        #expect(presenter.meal(delegate).items.count == 1)
     }
 }

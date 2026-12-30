@@ -131,14 +131,14 @@ struct SaveFailureAlertTests {
     @Test("Test Food Log Settings Reports A Failed Save")
     func testFoodLogSettingsReportsAFailedSave() async {
         await expectOneFailure("FoodLogSettingsView_Save_Fail") { interactor, router in
-            FoodLogSettingsPresenter(interactor: interactor, router: router).showOverages.toggle()
+            FoodLogSettingsPresenter(interactor: interactor, router: router).showBrandedFoods.toggle()
         }
     }
 
     @Test("Test Timeline Food Tiles Reports A Failed Save")
     func testTimelineFoodTilesReportsAFailedSave() async {
         await expectOneFailure("TimelineFoodTilesView_Save_Fail") { interactor, router in
-            TimelineFoodTilesPresenter(interactor: interactor, router: router).showFoodImageInTimeline.toggle()
+            TimelineFoodTilesPresenter(interactor: interactor, router: router).showCaloriesInTimeline.toggle()
         }
     }
 
@@ -153,13 +153,6 @@ struct SaveFailureAlertTests {
     func testLoggerBannerReportsAFailedSave() async {
         await expectOneFailure("LoggerBannerView_Save_Fail") { interactor, router in
             LoggerBannerPresenter(interactor: interactor, router: router).showProteinRing.toggle()
-        }
-    }
-
-    @Test("Test Food Log Auto-set Current Time Reports A Failed Save")
-    func testFoodLogAutoSetCurrentTimeReportsAFailedSave() async {
-        await expectOneFailure("FoodLogSettingsView_Save_Fail") { interactor, router in
-            FoodLogSettingsPresenter(interactor: interactor, router: router).autoSetCurrentTime.toggle()
         }
     }
 
@@ -209,7 +202,7 @@ struct SaveFailureAlertTests {
     @Test("Test Timeline Actions Reports A Failed Save")
     func testTimelineActionsReportsAFailedSave() async {
         await expectOneFailure("TimelineActionsView_Save_Fail") { interactor, router in
-            TimelineActionsPresenter(interactor: interactor, router: router).hideEmptyHours.toggle()
+            TimelineActionsPresenter(interactor: interactor, router: router).hideFoodDetails.toggle()
         }
     }
 }

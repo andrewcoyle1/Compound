@@ -9,9 +9,11 @@ import SwiftUI
 
 struct MealDetailDelegate {
     let meal: MealLogModel
+    /// Where the plate it grows out of is, if it does.
+    var namespace: Namespace.ID?
 }
 
-/// A read-only summary of a meal that has already been logged.
+/// A meal that has already been logged: what it came to, and its foods, whose amounts can be corrected.
 ///
 /// Deliberately not `AddMealView`: that screen is the in-progress plate editor, and every mutation
 /// to its `mealLog` autosaves to the *draft* meal. Editing a historical entry through it would
@@ -21,6 +23,8 @@ struct MealDetailView: View {
     @State var presenter: MealDetailPresenter
 
     let delegate: MealDetailDelegate
+
+    private var meal: MealLogModel { presenter.meal(delegate) }
 
     var body: some View {
         List {
@@ -42,20 +46,20 @@ struct MealDetailView: View {
     private var summarySection: some View {
         Section {
             HStack(alignment: .top) {
-                ForEach(presenter.macroSummary(for: delegate.meal)) { macro in
+                ForEach(presenter.macroSummary(for: meal)) { macro in
                     Stat(value: macro.value, label: macro.label, alignment: .center)
                         .frame(maxWidth: .infinity)
                 }
             }
             .padding(.vertical, Spacing.s)
         } header: {
-            Text(delegate.meal.date.formatted(date: .abbreviated, time: .shortened))
+            Text(meal.date.formatted(date: .abbreviated, time: .shortened))
         }
     }
 
     @ViewBuilder
     private var itemsSection: some View {
-        if delegate.meal.items.isEmpty {
+        if meal.items.isEmpty {
             Section {
                 ContentUnavailableView {
                     Label("No Items", systemImage: Symbol.meal)
@@ -65,12 +69,17 @@ struct MealDetailView: View {
             }
         } else {
             Section {
-                // Read-only here, so the rows carry no edit button.
-                ForEach(delegate.meal.items) { item in
+                ForEach(meal.items) { item in
                     MealItemRowView(
                         item: item,
-                        style: .mealDetail
+                        style: .mealDetail,
+                        onEditPressed: { presenter.onEditItemPressed($0, delegate: delegate) }
                     )
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        deleteButton(item)
+                    }
+                    // The same for anyone who cannot swipe.
+                    .contextMenu { deleteButton(item) }
                 }
             } header: {
                 Text("Items")
@@ -79,11 +88,17 @@ struct MealDetailView: View {
         }
     }
 
+    private func deleteButton(_ item: MealItemModel) -> some View {
+        Button("Delete", systemImage: Symbol.delete, role: .destructive) {
+            presenter.onDeleteItemPressed(item, delegate: delegate)
+        }
+    }
+
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Button(role: .destructive) {
-                presenter.onDeletePressed(meal: delegate.meal)
+                presenter.onDeletePressed(meal: meal)
             } label: {
                 Image(systemName: Symbol.delete)
             }
@@ -105,6 +120,7 @@ extension CoreRouter {
     func showMealDetailView(delegate: MealDetailDelegate) {
         router.showScreen(.push) { router in
             builder.mealDetailView(router: router, delegate: delegate)
+                .opensFromPlate(delegate.meal.mealId, in: delegate.namespace)
         }
     }
 }

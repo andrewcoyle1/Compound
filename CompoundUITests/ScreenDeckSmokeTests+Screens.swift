@@ -74,7 +74,7 @@ extension ScreenDeckSmokeTests {
 
     func testCreateFood() { smoke("STARTSCREEN_CREATE_FOOD") }
 
-    func testMealDescribe() { smoke("STARTSCREEN_MEAL_DESCRIBE") }
+    func testAddMeal() { smoke("STARTSCREEN_ADD_MEAL") }
 
     func testNutritionLibraryPicker() { smoke("STARTSCREEN_NUTRITION_LIBRARY_PICKER") }
 

@@ -41,7 +41,7 @@ struct SweepRing<Content: View>: View {
 
 struct DayRing: Identifiable, Equatable {
     let id: Date
-    /// Its first letter, "W".
+    /// Its first letter, "W", or its number once that no longer says which it is.
     let letter: String
     /// How VoiceOver says it: "Wednesday, December 30".
     let spoken: String
@@ -50,8 +50,11 @@ struct DayRing: Identifiable, Equatable {
     let fraction: Double
 }
 
-/// The last seven days, each a ring filled by how far it got. The picked one has a dot under it.
+/// Seven days, each a ring filled by how far it got. The picked one has a dot under it.
 struct DayRings: View {
+    /// A ring, its dot and the room between them.
+    static let height = PlateMetrics.dayRing + 2 * Spacing.xs + 1
+
     let days: [DayRing]
     @Binding var selection: Date
     var color: Color = .calories
@@ -152,9 +155,17 @@ struct MacroBars: View {
         var fat: Double = 0
     }
 
+    /// Which of the three there are.
+    struct Shown: Equatable {
+        var protein = true
+        var carbs = true
+        var fat = true
+    }
+
     let eaten: Amounts
     let targets: Amounts
     var adding = Amounts()
+    var shown = Shown()
     /// One under another, for a stage or large text.
     var isStacked = false
 
@@ -165,20 +176,34 @@ struct MacroBars: View {
             ? AnyLayout(VStackLayout(spacing: Spacing.l))
             : AnyLayout(HStackLayout(alignment: .top, spacing: PlateMetrics.padding))
         layout {
-            bar("Protein", .protein, \.protein)
-            bar("Carbs", .carbs, \.carbs)
-            bar("Fat", .fat, \.fat)
+            // Protein is the one to reach; the others are to stay near.
+            if shown.protein { bar("Protein", .protein, \.protein, isToReach: true) }
+            if shown.carbs { bar("Carbs", .carbs, \.carbs) }
+            if shown.fat { bar("Fat", .fat, \.fat) }
         }
     }
 
-    private func bar(_ name: LocalizedStringKey, _ color: Color, _ amount: KeyPath<Amounts, Double>) -> some View {
+    private func bar(
+        _ name: LocalizedStringKey,
+        _ color: Color,
+        _ amount: KeyPath<Amounts, Double>,
+        isToReach: Bool = false
+    ) -> some View {
         let target = targets[keyPath: amount]
         let now = eaten[keyPath: amount]
         let added = adding[keyPath: amount]
         let written = "\((now + added).formatted(.number.precision(.fractionLength(0))))/\(target.formatted(.number.precision(.fractionLength(0))))"
+        let isReached = isToReach && target > 0 && (now + added).rounded() >= target.rounded()
         return VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 Text(name).plateFont(.noteStrong)
+                if isReached {
+                    Image(systemName: Symbol.selected)
+                        .plateFont(.noteStrong)
+                        .foregroundStyle(Color.success)
+                        .transition(.scale(scale: 0.2).combined(with: .opacity))
+                        .accessibilityLabel("Goal met")
+                }
                 Spacer(minLength: 0)
                 Text(verbatim: isStacked ? "\(written) g" : written)
                     .plateFont(.note)
@@ -196,6 +221,7 @@ struct MacroBars: View {
                 height: PlateMetrics.macroBar
             )
         }
+        .reducedMotionAnimation(.plate, value: isReached)
         .accessibilityElement(children: .combine)
     }
 }

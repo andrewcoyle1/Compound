@@ -13,38 +13,10 @@ struct FoodLogSettingsView: View {
         List {
             Section {
                 ListRowToggle(
-                    title: String(localized: "Show Overages"),
-                    subtitle: presenter.showOveragesSubtitle,
-                    isOn: $presenter.showOverages
-                )
-            } header: {
-                Text("Nutrient Reporting")
-            }
-
-            Section {
-                // Inline pickers, not a sheet and an alert: each is a short choice.
-                hourPicker("Start Hour", selection: $presenter.startHour)
-                hourPicker("End Hour", selection: $presenter.endHour)
-                Picker("Timestamp Side", selection: $presenter.timestampSide) {
-                    Text("Left").tag(TimestampSide.left)
-                    Text("Right").tag(TimestampSide.right)
-                }
-                ListRowToggle(
-                    title: String(localized: "Add Foods to Hour"),
-                    subtitle: String(localized: "Show + button on each hour"),
-                    systemImage: Symbol.add,
-                    isOn: $presenter.showAddFoodsButton
-                )
-                ListRowToggle(
                     title: String(localized: "Food Timestamps"),
                     subtitle: String(localized: "Show timestamps"),
                     systemImage: Symbol.duration,
                     isOn: $presenter.showsFoodTimestamps
-                )
-                ListRowToggle(
-                    title: String(localized: "Hourly Macro Totals"),
-                    subtitle: nil,
-                    isOn: $presenter.showHourlyMacroTotals
                 )
                 ListRowToggle(
                     title: String(localized: "Calendar Week Banner"),
@@ -96,11 +68,6 @@ struct FoodLogSettingsView: View {
                 ) {
                     presenter.onLoggedBannerPressed()
                 }
-                ListRowToggle(
-                    title: String(localized: "Auto-set Current Time"),
-                    subtitle: String(localized: "Automatically set the time to now when logging a meal"),
-                    isOn: $presenter.autoSetCurrentTime
-                )
                 ListRowButton(
                     title: String(localized: "Favorite Measurements"),
                     subtitle: String(localized: "Select the measurements to pin to serving size selections.")
@@ -124,14 +91,6 @@ struct FoodLogSettingsView: View {
         }
         .onDisappear {
             presenter.onViewDisappear()
-        }
-    }
-
-    private func hourPicker(_ title: LocalizedStringKey, selection: Binding<Int>) -> some View {
-        Picker(title, selection: selection) {
-            ForEach(0..<24, id: \.self) { hour in
-                Text(FoodLogSettingsPresenter.hourLabel(hour)).tag(hour)
-            }
         }
     }
 }

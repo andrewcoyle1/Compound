@@ -38,6 +38,7 @@ enum PlateTiming {
     static let stagger = 0.042
     static let staggered = 12
     static let travel: CGFloat = 26
+    static let sideTravel: CGFloat = 80
     /// How long a screen waits before it shows that it is loading.
     static let waitBefore: Duration = .milliseconds(400)
     static let pressedScale: CGFloat = 0.95
@@ -51,14 +52,16 @@ enum PlateTiming {
 
 extension View {
     /// Rises into place when it is first put up, `index` places after the first. Once for the life of
-    /// the screen: coming back to a tab doesn't play it again.
-    func settles(_ index: Int = 0) -> some View {
-        modifier(SettleModifier(delay: PlateTiming.delay(index)))
+    /// the screen: coming back to a tab doesn't play it again. With `side` it slides in from there
+    /// instead: what comes after is to the right, what came before to the left.
+    func settles(_ index: Int = 0, from side: HorizontalEdge? = nil) -> some View {
+        modifier(SettleModifier(delay: PlateTiming.delay(index), side: side))
     }
 }
 
 private struct SettleModifier: ViewModifier {
     let delay: Double
+    let side: HorizontalEdge?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isIn = false
@@ -67,9 +70,17 @@ private struct SettleModifier: ViewModifier {
         content
             // Not quite clear at first: a clear view isn't drawn until it starts to show.
             .opacity(isIn ? 1 : 0.01)
-            .offset(y: isIn || reduceMotion ? 0 : PlateTiming.travel)
+            .offset(isIn || reduceMotion ? .zero : start)
             .reducedMotionAnimation(.settle.delay(delay), value: isIn)
             .onAppear { isIn = true }
+    }
+
+    private var start: CGSize {
+        switch side {
+        case .leading: return CGSize(width: -PlateTiming.sideTravel, height: 0)
+        case .trailing: return CGSize(width: PlateTiming.sideTravel, height: 0)
+        case nil: return CGSize(width: 0, height: PlateTiming.travel)
+        }
     }
 }
 

@@ -10,27 +10,24 @@ import Foundation
 import SwiftUI
 @testable import Compound
 
-/// The Nutrition tab — the day's timeline, its macro rings and the calendar strip above it.
+/// The Nutrition tab: the day's meals as plates, the meals it offers to log again, what is left to eat and
+/// the rings above it.
 ///
-/// Almost everything on this screen is derived rather than stored: the totals are a sum over the
-/// day's items, the target is a lookup into a seven-day plan, and the timeline is built from the
-/// user's own hour window. Each of those quietly returns something empty when its input is
-/// missing, so the tests below pin what the screen shows when there is nothing to show as closely
-/// as what it shows when there is.
+/// Almost everything on this screen is derived rather than stored, and each piece quietly returns
+/// something empty when its input is missing, so the tests below pin what the screen shows when there is
+/// nothing to show as closely as what it shows when there is.
 @MainActor
 struct NutritionPresenterTests {
 
     // MARK: - Doubles
 
-    private final class Interactor: SpyGlobalInteractor, NutritionInteractor {
+    final class Interactor: SpyGlobalInteractor, NutritionInteractor {
         var currentUser: UserModel? = UserModel(userId: "user-1")
         var userMeals: [MealLogModel] = []
         var draftMeal: MealLogModel?
         var currentDietPlan: DietPlan?
         var userImageUrl: String?
         var foodLogSettings = FoodLogSettings(authorId: "user-1")
-        var foods: [FoodModel] = []
-        var userRecipeTemplates: [RecipeTemplateModel] = []
 
         func canRequestHealthDataAuthorisation() -> Bool { false }
         func requestHealthKitAuthorisation(for scope: HealthDataScope) async throws { }
@@ -61,11 +58,11 @@ struct NutritionPresenterTests {
             return totals
         }
 
-        func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget? { nil }
-
         func addMeal(_ meal: MealLogModel) async throws {
             if let writeError { throw writeError }
             addedMeals.append(meal)
+            mealsByDayKey[meal.dayKey, default: []].append(meal)
+            userMeals.append(meal)
         }
 
         func deleteDraftMeal() throws { }
@@ -76,11 +73,10 @@ struct NutritionPresenterTests {
         }
     }
 
-    private final class Router: NutritionRouter {
+    final class Router: NutritionRouter {
         func showCoach(context: CoachContext) { }
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
-        private(set) var amountDelegates: [MealItemAmountViewDelegate] = []
 
         // The test target builds without -DDEV, so this cannot be wrapped in the same `#if` the
         // protocol declares it under — the conformance would be missing a requirement the app
@@ -88,9 +84,17 @@ struct NutritionPresenterTests {
         func showDevSettingsView() { shown.append("devSettings") }
 
         func showMealDetailView(delegate: MealDetailDelegate) { shown.append("mealDetail") }
-        func showMealItemAmountViewView(delegate: MealItemAmountViewDelegate) {
-            shown.append("mealItemAmount")
-            amountDelegates.append(delegate)
+        func showPreferredDietView(isFromSettings: Bool) { shown.append("preferredDiet") }
+        private(set) var calendarDelegate: CalendarDelegate?
+        func showCalendarViewZoom(
+            delegate: CalendarDelegate,
+            onDismiss: (() -> Void)?,
+            onDidDismiss: (() -> Void)?,
+            transitionId: String?,
+            namespace: Namespace.ID
+        ) {
+            shown.append("calendar")
+            calendarDelegate = delegate
         }
         func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID) { shown.append("profile") }
         func showTimelineActionsView(delegate: TimelineActionsDelegate) { shown.append("timelineActions") }
@@ -98,8 +102,6 @@ struct NutritionPresenterTests {
         func showNutritionOverviewView(delegate: NutritionOverviewDelegate) { shown.append("nutritionOverview") }
         func showFoodsView() { shown.append("foods") }
         func showRecipesView() { shown.append("recipes") }
-        func showFoodDetailView(delegate: FoodDetailDelegate) { shown.append("foodDetail") }
-        func showRecipeDetailView(delegate: RecipeDetailDelegate) { shown.append("recipeDetail") }
         private(set) var addMealDelegates: [AddMealDelegate] = []
         func showAddMealView(delegate: AddMealDelegate) {
             shown.append("addMeal")
@@ -107,7 +109,7 @@ struct NutritionPresenterTests {
         }
     }
 
-    private struct Screen {
+    struct Screen {
         let presenter: NutritionPresenter
         let interactor: Interactor
         let router: Router
@@ -196,7 +198,7 @@ struct NutritionPresenterTests {
         if let settings { interactor.foodLogSettings = settings }
 
         let router = Router()
-        let presenter = NutritionPresenter(interactor: interactor, router: router)
+        let presenter = NutritionPresenter(interactor: interactor, router: router, arrivalDelay: .milliseconds(20))
         presenter.selectedDate = day
         return Screen(presenter: presenter, interactor: interactor, router: router)
     }
@@ -223,12 +225,13 @@ struct NutritionPresenterTests {
         }
     }
 
-    /// Without a plan there is no target, so the rings have nothing to fill toward.
+    /// Without a plan there is no target, so there is only what was eaten to show.
     @Test("Test No Plan Means No Target")
     func testNoPlanMeansNoTarget() {
         let screen = makeScreen(plan: nil)
 
         #expect(screen.presenter.dailyTarget == nil)
+        #expect(screen.presenter.figure.kind == .eaten)
     }
 
     /// A plan short of seven days must not index past its own array.
@@ -242,199 +245,9 @@ struct NutritionPresenterTests {
         #expect(screen.presenter.dailyTarget == nil)
     }
 
-    // MARK: - Macro rings
+    // MARK: - The day
 
-    /// Each ring reports its own macro against its own target.
-    @Test("Test Rings Report Their Own Macro")
-    func testRingsReportTheirOwnMacro() {
-        let target = DailyMacroTarget(calories: 2000, proteinGrams: 100, carbGrams: 200, fatGrams: 50)
-        let logged = DailyMacroTarget(calories: 1000, proteinGrams: 25, carbGrams: 100, fatGrams: 25)
-        let screen = makeScreen(totals: logged, plan: plan(days: Array(repeating: target, count: 7)))
-
-        #expect(screen.presenter.caloriePercentage == 0.5)
-        #expect(screen.presenter.proteinPercentage == 0.25)
-        #expect(screen.presenter.carbsPercentage == 0.5)
-        #expect(screen.presenter.fatPercentage == 0.5)
-    }
-
-    /// With no target, a ring reads 0 rather than dividing by zero.
-    @Test("Test Rings Read Zero Without A Target")
-    func testRingsReadZeroWithoutATarget() {
-        let screen = makeScreen(totals: DailyMacroTarget(calories: 500, proteinGrams: 20, carbGrams: 50, fatGrams: 10))
-
-        #expect(screen.presenter.caloriePercentage == 0)
-        #expect(screen.presenter.proteinPercentage == 0)
-        #expect(screen.presenter.carbsPercentage == 0)
-        #expect(screen.presenter.fatPercentage == 0)
-    }
-
-    /// A target of zero is not a division — it is a day with no goal set.
-    @Test("Test A Zero Target Does Not Divide")
-    func testAZeroTargetDoesNotDivide() {
-        let zero = DailyMacroTarget(calories: 0, proteinGrams: 0, carbGrams: 0, fatGrams: 0)
-        let screen = makeScreen(
-            totals: DailyMacroTarget(calories: 500, proteinGrams: 20, carbGrams: 50, fatGrams: 10),
-            plan: plan(days: Array(repeating: zero, count: 7))
-        )
-
-        #expect(screen.presenter.caloriePercentage == 0)
-        #expect(screen.presenter.proteinPercentage == 0)
-    }
-
-    /// Logging past the goal keeps counting, so the ring can report an overage.
-    @Test("Test Going Over The Target Reports Over One")
-    func testGoingOverTheTargetReportsOverOne() {
-        let target = DailyMacroTarget(calories: 2000, proteinGrams: 100, carbGrams: 200, fatGrams: 50)
-        let logged = DailyMacroTarget(calories: 2500, proteinGrams: 100, carbGrams: 200, fatGrams: 50)
-        let screen = makeScreen(totals: logged, plan: plan(days: Array(repeating: target, count: 7)))
-
-        #expect(screen.presenter.caloriePercentage == 1.25)
-    }
-
-    /// A day whose totals cannot be read shows nothing logged rather than failing.
-    @Test("Test A Day With No Totals Reads Empty")
-    func testADayWithNoTotalsReadsEmpty() {
-        let target = DailyMacroTarget(calories: 2000, proteinGrams: 100, carbGrams: 200, fatGrams: 50)
-        let screen = makeScreen(totals: nil, plan: plan(days: Array(repeating: target, count: 7)))
-
-        #expect(screen.presenter.dailyTotals == nil)
-        #expect(screen.presenter.caloriePercentage == 0)
-    }
-
-    /// The header is handed the setting rather than reaching for it, so this is the one place it
-    /// can be dropped on the way through.
-    @Test("Test Show Overages Reaches The Macro Header")
-    func testShowOveragesReachesTheMacroHeader() {
-        #expect(makeScreen().presenter.showOverages == false)
-
-        var settings = FoodLogSettings(authorId: "user-1")
-        settings.showOverages = true
-        #expect(makeScreen(settings: settings).presenter.showOverages)
-    }
-
-    // MARK: - The timeline
-
-    /// The timeline spans the user's own window, one row per hour, ends included.
-    @Test("Test The Timeline Spans The Configured Hours")
-    func testTheTimelineSpansTheConfiguredHours() {
-        var settings = FoodLogSettings(authorId: "user-1")
-        settings.startHour = 8
-        settings.endHour = 11
-        settings.hideEmptyHours = false
-        let screen = makeScreen(settings: settings)
-
-        let hours = screen.presenter.timelineHours
-
-        #expect(hours.count == 4)
-        #expect(hours.map { Calendar.current.component(.hour, from: $0.hour) } == [8, 9, 10, 11])
-    }
-
-    /// A meal lands in the hour it was logged in, not the one before or after.
-    @Test("Test A Meal Lands In Its Own Hour")
-    func testAMealLandsInItsOwnHour() {
-        var settings = FoodLogSettings(authorId: "user-1")
-        settings.startHour = 8
-        settings.endHour = 11
-        let screen = makeScreen(meals: [meal(id: "m1", hour: 9)], settings: settings)
-
-        let hours = screen.presenter.timelineHours
-        let nine = hours.first { Calendar.current.component(.hour, from: $0.hour) == 9 }
-
-        #expect(nine?.meals.map(\.mealId) == ["m1"])
-        #expect(hours.filter { !$0.meals.isEmpty }.count == 1)
-    }
-
-    /// Several meals in one hour share its row.
-    @Test("Test Meals In The Same Hour Share A Row")
-    func testMealsInTheSameHourShareARow() {
-        var settings = FoodLogSettings(authorId: "user-1")
-        settings.startHour = 8
-        settings.endHour = 11
-        let screen = makeScreen(meals: [meal(id: "m1", hour: 9), meal(id: "m2", hour: 9)], settings: settings)
-
-        let nine = screen.presenter.timelineHours.first { Calendar.current.component(.hour, from: $0.hour) == 9 }
-
-        #expect(nine?.meals.count == 2)
-    }
-
-    /// With empty hours hidden, only the hours that hold something are drawn.
-    @Test("Test Hiding Empty Hours Leaves Only Logged Ones")
-    func testHidingEmptyHoursLeavesOnlyLoggedOnes() {
-        var settings = FoodLogSettings(authorId: "user-1")
-        settings.startHour = 8
-        settings.endHour = 20
-        settings.hideEmptyHours = true
-        let screen = makeScreen(meals: [meal(id: "m1", hour: 9), meal(id: "m2", hour: 13)], settings: settings)
-
-        let hours = screen.presenter.timelineHours
-
-        #expect(hours.count == 2)
-        #expect(hours.map { Calendar.current.component(.hour, from: $0.hour) } == [9, 13])
-    }
-
-    /// A window that ends before it starts has no hours in it, rather than looping forever.
-    @Test("Test An Inverted Window Produces No Hours")
-    func testAnInvertedWindowProducesNoHours() {
-        var settings = FoodLogSettings(authorId: "user-1")
-        settings.startHour = 20
-        settings.endHour = 8
-        let screen = makeScreen(settings: settings)
-
-        #expect(screen.presenter.timelineHours.isEmpty)
-    }
-
-    /// A meal logged outside the configured window is still shown, in its own hour.
-    ///
-    /// It counts toward the day's totals and marks the calendar either way, so leaving it off the
-    /// timeline made it unreachable: a 2am snack under the default 7–23 window could not be
-    /// edited or deleted from this screen.
-    @Test("Test A Meal Outside The Window Is Still Shown")
-    func testAMealOutsideTheWindowIsStillShown() {
-        var settings = FoodLogSettings(authorId: "user-1")
-        settings.startHour = 7
-        settings.endHour = 23
-        let snack = meal(id: "snack", hour: 2, calories: 400)
-        let screen = makeScreen(meals: [snack], settings: settings)
-
-        let hours = screen.presenter.timelineHours
-        let snackHour = hours.first { Calendar.current.component(.hour, from: $0.hour) == 2 }
-
-        #expect(snackHour?.meals.map(\.mealId) == ["snack"])
-        // It sorts ahead of the configured window rather than being appended after it.
-        #expect(hours.first?.id == snackHour?.id)
-        #expect(screen.presenter.mealsForSelectedDate.map(\.mealId) == ["snack"])
-    }
-
-    /// Out-of-window meals are shown with empty hours hidden too — that setting drops empty hours,
-    /// not logged ones.
-    @Test("Test Hiding Empty Hours Still Shows An Out Of Window Meal")
-    func testHidingEmptyHoursStillShowsAnOutOfWindowMeal() {
-        var settings = FoodLogSettings(authorId: "user-1")
-        settings.startHour = 7
-        settings.endHour = 23
-        settings.hideEmptyHours = true
-        let screen = makeScreen(meals: [meal(id: "snack", hour: 2), meal(id: "lunch", hour: 13)], settings: settings)
-
-        let hours = screen.presenter.timelineHours
-
-        #expect(hours.map { Calendar.current.component(.hour, from: $0.hour) } == [2, 13])
-    }
-
-    /// The window still governs the empty scaffolding: an hour with nothing in it outside the
-    /// window is not drawn.
-    @Test("Test Empty Hours Outside The Window Are Not Drawn")
-    func testEmptyHoursOutsideTheWindowAreNotDrawn() {
-        var settings = FoodLogSettings(authorId: "user-1")
-        settings.startHour = 8
-        settings.endHour = 10
-        let screen = makeScreen(meals: [meal(id: "snack", hour: 2)], settings: settings)
-
-        let hours = screen.presenter.timelineHours.map { Calendar.current.component(.hour, from: $0.hour) }
-
-        #expect(hours == [2, 8, 9, 10])
-    }
-
-    /// Only the selected day is shown; yesterday's meals belong to yesterday's timeline.
+    /// Only the selected day is shown; yesterday's meals belong to yesterday.
     @Test("Test Another Days Meals Are Not Shown")
     func testAnotherDaysMealsAreNotShown() {
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: monday)!
@@ -444,67 +257,7 @@ struct NutritionPresenterTests {
         #expect(screen.presenter.mealsForSelectedDate.map(\.mealId) == ["today"])
     }
 
-    // MARK: - Row style
-
-    /// Only a meal's first item prints a time, so items logged together read as one block.
-    @Test("Test Only The First Item In A Meal Carries A Time")
-    func testOnlyTheFirstItemInAMealCarriesATime() {
-        let first = item(id: "a", calories: 100)
-        let second = item(id: "b", calories: 200)
-        let logged = meal(id: "m1", at: monday, items: [first, second])
-        let screen = makeScreen()
-
-        #expect(screen.presenter.timestamp(for: first, in: logged) == logged.date)
-        #expect(screen.presenter.timestamp(for: second, in: logged) == nil)
-    }
-
-    /// Hiding food details collapses the row whatever the individual toggles say — otherwise the
-    /// master switch would be overridden by the settings beneath it.
-    @Test("Test Hiding Details Overrides The Individual Toggles")
-    func testHidingDetailsOverridesTheIndividualToggles() {
-        var settings = FoodLogSettings(authorId: "user-1")
-        settings.hideFoodDetails = true
-        settings.showFoodImageInTimeline = true
-        settings.showCaloriesInTimeline = true
-        settings.showMacrosInTimeline = true
-        let screen = makeScreen(settings: settings)
-
-        #expect(screen.presenter.showFoodImageInTimeline == false)
-        #expect(screen.presenter.showCaloriesInTimeline == false)
-        #expect(screen.presenter.showMacrosInTimeline == false)
-        #expect(screen.presenter.mealItemRowStyle.showsImage == false)
-    }
-
     // MARK: - Deleting
-
-    /// Removing one item of several rewrites the meal and keeps the rest.
-    @Test("Test Deleting One Item Keeps The Meal")
-    func testDeletingOneItemKeepsTheMeal() async {
-        let first = item(id: "a", calories: 100)
-        let second = item(id: "b", calories: 200)
-        let logged = meal(id: "m1", at: monday, items: [first, second])
-        let screen = makeScreen(meals: [logged])
-
-        screen.presenter.deleteMealItem(first, from: logged)
-        await TestManagers.eventually { !screen.interactor.addedMeals.isEmpty }
-
-        #expect(screen.interactor.deletedMealIds.isEmpty)
-        #expect(screen.interactor.addedMeals.first?.items.map(\.itemId) == ["b"])
-    }
-
-    /// Removing the last item removes the meal — an empty meal is not a thing to keep.
-    @Test("Test Deleting The Last Item Deletes The Meal")
-    func testDeletingTheLastItemDeletesTheMeal() async {
-        let only = item(id: "a", calories: 100)
-        let logged = meal(id: "m1", at: monday, items: [only])
-        let screen = makeScreen(meals: [logged])
-
-        screen.presenter.deleteMealItem(only, from: logged)
-        await TestManagers.eventually { !screen.interactor.deletedMealIds.isEmpty }
-
-        #expect(screen.interactor.deletedMealIds == ["m1"])
-        #expect(screen.interactor.addedMeals.isEmpty)
-    }
 
     /// Deleting a whole meal removes it outright.
     @Test("Test Deleting A Meal Removes It")
@@ -536,54 +289,6 @@ struct NutritionPresenterTests {
         #expect(screen.interactor.trackedEventNames.contains("NutritionView_SaveMeal_Fail"))
         #expect(screen.interactor.trackedEventNames.contains("NutritionView_SaveMeal_Success") == false)
         #expect(screen.interactor.deletedMealIds.isEmpty)
-    }
-
-    // MARK: - Editing
-
-    /// The pencil on a timeline row opens the amount screen, and what that screen confirms has to
-    /// be written into the meal. The closure handed over used to be empty: Save played the success
-    /// haptic, closed the screen and left the meal as it was.
-    @Test("Test Editing A Logged Item Saves The New Amount")
-    func testEditingALoggedItemSavesTheNewAmount() async {
-        let first = item(id: "a", calories: 100)
-        let second = item(id: "b", calories: 200)
-        let logged = meal(id: "m1", at: monday, items: [first, second])
-        let screen = makeScreen(meals: [logged])
-
-        screen.presenter.onEditMealItem(second, in: logged)
-        let corrected = MealItemModel(
-            itemId: second.itemId,
-            sourceType: second.sourceType,
-            sourceId: second.sourceId,
-            displayName: second.displayName,
-            amount: 250,
-            unit: second.unit,
-            resolvedGrams: 250,
-            nutrients: NutrientMap([.calories: 500])
-        )
-        screen.router.amountDelegates.first?.onConfirm(corrected)
-        await TestManagers.eventually { !screen.interactor.addedMeals.isEmpty }
-
-        let saved = screen.interactor.addedMeals.first
-        #expect(saved?.mealId == "m1")
-        #expect(saved?.items.map(\.itemId) == ["a", "b"])
-        #expect(saved?.items.map(\.amount) == [100, 250])
-    }
-
-    /// A failed save is reported, not swallowed.
-    @Test("Test A Failed Edit Is Reported")
-    func testAFailedEditIsReported() async {
-        let only = item(id: "a", calories: 100)
-        let logged = meal(id: "m1", at: monday, items: [only])
-        let screen = makeScreen(meals: [logged])
-        screen.interactor.writeError = URLError(.badServerResponse)
-
-        screen.presenter.onEditMealItem(only, in: logged)
-        screen.router.amountDelegates.first?.onConfirm(only)
-        await TestManagers.eventually { screen.interactor.trackedEventNames.contains("NutritionView_SaveMeal_Fail") }
-
-        #expect(screen.interactor.trackedEventNames.contains("NutritionView_SaveMeal_Fail"))
-        #expect(screen.interactor.addedMeals.isEmpty)
     }
 
     // MARK: - Calendar markers
@@ -640,7 +345,7 @@ struct NutritionPresenterTests {
         #expect(screen.router.shown == ["nutritionOverview", "timelineActions", "foodLogSettings", "mealDetail"])
     }
 
-    // MARK: - Log meal, library and search
+    // MARK: - Log meal and library
 
     /// The toolbar's Log Meal opens a meal on the day being looked at: now on today, midday on
     /// another day.
@@ -704,24 +409,120 @@ struct NutritionPresenterTests {
         #expect(screen.router.shown == ["foods", "recipes"])
     }
 
-    /// Foods and recipes match on name ignoring case and punctuation; recipes also on ingredients.
-    @Test("Test Search Matches Foods And Recipes")
-    func testSearchMatchesFoodsAndRecipes() {
+    // MARK: - The logger
+
+    /// The foot's scanner and camera open the logger where they say they do.
+    @Test("Test The Camera Opens The Logger On The Camera")
+    func testTheCameraOpensTheLoggerOnTheCamera() {
         let screen = makeScreen()
-        let oats = FoodModel(ingredientId: "oats", name: "Rolled Oats")
-        screen.interactor.foods = [oats, FoodModel(ingredientId: "egg", name: "Egg")]
-        screen.interactor.userRecipeTemplates = [
-            RecipeTemplateModel(id: "porridge", authorId: "user-1", name: "Porridge", dateCreated: .now, dateModified: .now)
-        ]
 
-        #expect(screen.presenter.isSearching == false)
-        screen.presenter.searchString = "  OATS! "
+        screen.presenter.onLogMealPressed(mode: .photo)
 
-        #expect(screen.presenter.isSearching)
-        #expect(screen.presenter.filteredFoods.map(\.id) == ["oats"])
-        #expect(screen.presenter.filteredRecipes.isEmpty)
+        #expect(screen.router.addMealDelegates.first?.opensOn == .photo)
+    }
 
-        screen.presenter.onFoodResultPressed(oats)
-        #expect(screen.router.shown == ["foodDetail"])
+    /// A meal from the logger is there at once, but its plate waits for the logger to be out of the way.
+    @Test("Test A Meal From The Logger Pours In Once The Logger Has Gone")
+    func testAMealFromTheLoggerPoursInOnceTheLoggerHasGone() async throws {
+        let screen = makeScreen(meals: [meal(id: "m1", hour: 9)])
+        screen.presenter.onLogMealPressed()
+
+        screen.router.addMealDelegates.first?.onLogged?("m1")
+        #expect(screen.presenter.plates.first?.isFilled == false)
+
+        #expect(await TestManagers.eventually { screen.presenter.plates.first?.isFilled == true })
+    }
+}
+
+/// What the day's grid holds, and what a tap on an offer in it does.
+@MainActor
+extension NutritionPresenterTests {
+
+    /// The meals go by the clock, whatever order they were logged in.
+    @Test("Test The Plates Are The Day's Meals In Order")
+    func testThePlatesAreTheDaysMealsInOrder() {
+        let screen = makeScreen(meals: [meal(id: "dinner", hour: 19), meal(id: "breakfast", hour: 8)])
+
+        #expect(screen.presenter.plates.map(\.id) == ["breakfast", "dinner"])
+        #expect(screen.presenter.plates.allSatisfy { $0.isFilled })
+    }
+
+    /// An empty day offers all of the day before, and copies it at the times it was eaten.
+    @Test("Test An Empty Day Offers The Day Before")
+    func testAnEmptyDayOffersTheDayBefore() async throws {
+        let screen = makeScreen()
+        let sunday = try #require(Calendar.current.date(byAdding: .day, value: -1, to: monday))
+        let eight = try #require(Calendar.current.date(bySettingHour: 8, minute: 15, second: 0, of: sunday))
+        let breakfast = meal(id: "sunday", at: eight, items: [item(id: "oats", calories: 400)])
+        screen.interactor.mealsByDayKey[sunday.dayKey] = [breakfast]
+
+        let offer = try #require(screen.presenter.plates.first?.offer)
+        #expect(screen.presenter.plates.count == 1)
+        screen.presenter.onOfferPressed(offer)
+        await TestManagers.eventually { !screen.interactor.addedMeals.isEmpty }
+
+        let copy = try #require(screen.interactor.addedMeals.first)
+        #expect(copy.mealId != "sunday")
+        #expect(copy.dayKey == monday.dayKey)
+        #expect(Calendar.current.dateComponents([.hour, .minute], from: copy.date) == DateComponents(hour: 8, minute: 15))
+        // Something is logged now, so there is nothing more to offer.
+        #expect(screen.presenter.plates.allSatisfy { $0.offer == nil })
+    }
+
+    /// The meal fills the plate that offered it, rather than a new one beside it: the id stays.
+    @Test("Test An Offered Meal Fills Its Own Plate")
+    func testAnOfferedMealFillsItsOwnPlate() async throws {
+        let screen = makeScreen(date: Date())
+        let lastWeek = try #require(Calendar.current.date(byAdding: .day, value: -7, to: Date()))
+        screen.interactor.userMeals = [meal(id: "last-week", at: lastWeek, items: [item(id: "oats", calories: 400)])]
+
+        let offered = try #require(screen.presenter.plates.first)
+        #expect(offered.isFilled == false)
+        let offer = try #require(offered.offer)
+        // A second tap while the first is being saved logs nothing more.
+        screen.presenter.onOfferPressed(offer)
+        screen.presenter.onOfferPressed(offer)
+        #expect(await TestManagers.eventually { screen.presenter.plates.first?.isFilled == true })
+
+        #expect(screen.presenter.plates.map(\.id) == [offered.id])
+        #expect(screen.interactor.addedMeals.count == 1)
+        #expect(screen.interactor.addedMeals.first?.dayKey == Date().dayKey)
+    }
+
+    /// Last week's meals are only offered today.
+    @Test("Test Another Day Offers No Meal From The Week Before")
+    func testAnotherDayOffersNoMealFromTheWeekBefore() throws {
+        let screen = makeScreen()
+        let lastWeek = try #require(Calendar.current.date(byAdding: .day, value: -7, to: Date()))
+        screen.interactor.userMeals = [meal(id: "last-week", at: lastWeek, items: [item(id: "oats", calories: 400)])]
+
+        #expect(screen.presenter.plates.isEmpty)
+    }
+
+    /// A later day comes in from the right, an earlier one from the left.
+    @Test("Test A Day Comes In From Its Own Side")
+    func testADayComesInFromItsOwnSide() throws {
+        let screen = makeScreen()
+        let calendar = Calendar.current
+
+        screen.presenter.onDayPicked(try #require(calendar.date(byAdding: .day, value: 2, to: monday)))
+        #expect(screen.presenter.side == .trailing)
+        screen.presenter.onDayPicked(monday)
+        #expect(screen.presenter.side == .leading)
+        screen.presenter.onDayPicked(Date())
+        #expect(screen.presenter.isToday)
+    }
+
+    /// Hiding food details leaves a plate its name and time, whatever the individual switches say.
+    @Test("Test Hiding Details Overrides The Individual Toggles")
+    func testHidingDetailsOverridesTheIndividualToggles() {
+        var settings = FoodLogSettings(authorId: "user-1")
+        settings.hideFoodDetails = true
+        settings.showCaloriesInTimeline = true
+        settings.showMacrosInTimeline = true
+
+        #expect(makeScreen(settings: settings).presenter.mealPlateShows == MealPlate.Shows(
+            time: true, foods: false, calories: false, macros: false
+        ))
     }
 }

@@ -6,9 +6,6 @@
 //
 
 @MainActor
-protocol NutritionLibraryPickerRouter: GlobalRouter {
-    func showIngredientAmountView(delegate: IngredientAmountDelegate)
-    func showRecipeAmountView(delegate: RecipeAmountDelegate)
-}
+protocol NutritionLibraryPickerRouter: GlobalRouter { }
 
 extension CoreRouter: NutritionLibraryPickerRouter { }

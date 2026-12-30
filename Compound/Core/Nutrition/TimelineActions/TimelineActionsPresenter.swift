@@ -28,11 +28,6 @@ class TimelineActionsPresenter {
         set { settings.hideFoodDetails = newValue; save() }
     }
 
-    var hideEmptyHours: Bool {
-        get { settings.hideEmptyHours }
-        set { settings.hideEmptyHours = newValue; save() }
-    }
-
     private func save() {
         Task {
             interactor.trackEvent(event: Event.saveStart)

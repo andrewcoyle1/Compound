@@ -72,9 +72,9 @@ struct FoodLogSettingsStaleSnapshotTests {
         interactor.foodLogSettings = changedElsewhere
 
         presenter.onViewAppear()
-        presenter.showFoodImageInTimeline = false
+        presenter.showCaloriesInTimeline = false
 
-        #expect(await TestManagers.eventually { interactor.foodLogSettings.showFoodImageInTimeline == false })
+        #expect(await TestManagers.eventually { interactor.foodLogSettings.showCaloriesInTimeline == false })
         #expect(interactor.foodLogSettings.favouriteFoodIds == ["food-1"])
     }
 
@@ -100,19 +100,6 @@ struct FoodLogSettingsStaleSnapshotTests {
         presenter.showProteinRing = false
 
         #expect(await TestManagers.eventually { interactor.foodLogSettings.showProteinRing == false })
-        #expect(interactor.foodLogSettings.favouriteFoodIds == ["food-1"])
-        #expect(interactor.foodLogSettings.startHour == 5)
-    }
-
-    @Test("Test Auto-set Current Time Does Not Revert Settings Changed Elsewhere")
-    func testAutoSetCurrentTimeDoesNotRevertSettingsChangedElsewhere() async {
-        let interactor = interactorWithChangeMadeElsewhere()
-        let presenter = FoodLogSettingsPresenter(interactor: interactor, router: Router())
-
-        presenter.onViewAppear()
-        presenter.autoSetCurrentTime = true
-
-        #expect(await TestManagers.eventually { interactor.foodLogSettings.autoSetCurrentTime })
         #expect(interactor.foodLogSettings.favouriteFoodIds == ["food-1"])
         #expect(interactor.foodLogSettings.startHour == 5)
     }
@@ -186,8 +173,8 @@ struct TimelineActionsStaleSnapshotTests {
         func showSimpleAlert(title: String, subtitle: String?) { }
     }
 
-    @Test("Test Hiding Empty Hours Does Not Revert Settings Changed Elsewhere")
-    func testHidingEmptyHoursDoesNotRevertSettingsChangedElsewhere() async {
+    @Test("Test Hiding Food Details Does Not Revert Settings Changed Elsewhere")
+    func testHidingFoodDetailsDoesNotRevertSettingsChangedElsewhere() async {
         let interactor = Interactor()
         let presenter = TimelineActionsPresenter(interactor: interactor, router: Router())
 
@@ -197,9 +184,9 @@ struct TimelineActionsStaleSnapshotTests {
         interactor.foodLogSettings = changedElsewhere
 
         presenter.onViewAppear(delegate: TimelineActionsDelegate())
-        presenter.hideEmptyHours = true
+        presenter.hideFoodDetails = true
 
-        #expect(await TestManagers.eventually { interactor.foodLogSettings.hideEmptyHours })
+        #expect(await TestManagers.eventually { interactor.foodLogSettings.hideFoodDetails })
         #expect(interactor.foodLogSettings.favouriteFoodIds == ["food-1"])
         #expect(interactor.foodLogSettings.showCaloriesRing == false)
     }

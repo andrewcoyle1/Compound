@@ -13,15 +13,43 @@ final class NutritionPresenter {
     private let interactor: NutritionInteractor
     private let router: NutritionRouter
    
-    var selectedDate: Date = Date()
-    
-    var draftMeal: MealLogModel? {
-        interactor.draftMeal
+    // MARK: - The day
+
+    /// The day picked. Nil is today, so that the screen moves on with it overnight.
+    private var picked: Date?
+
+    /// Where the new day's plates come in from: later days are to the right.
+    private(set) var side: HorizontalEdge?
+
+    var selectedDate: Date {
+        get { picked ?? Date() }
+        set {
+            let calendar = Calendar.current
+            let old = calendar.startOfDay(for: selectedDate)
+            let new = calendar.startOfDay(for: newValue)
+            picked = calendar.isDateInToday(newValue) ? nil : newValue
+            guard old != new else { return }
+            side = new > old ? .trailing : .leading
+            poured = nil
+        }
     }
 
+    var isToday: Bool { picked == nil }
+
+    var title: String {
+        MealDay.title(of: selectedDate, now: Date())
+    }
+
+    func onDayPicked(_ day: Date) {
+        interactor.trackEvent(event: Event.dayPicked)
+        selectedDate = day
+    }
+
+    var isOffline: Bool { interactor.isOffline }
+
     var mealsForSelectedDate: [MealLogModel] {
-        // Silent: computed local read; an empty timeline is the fallback.
-        (try? interactor.getMeals(for: selectedDate.dayKey)) ?? []
+        // Silent: computed local read; an empty day is the fallback.
+        ((try? interactor.getMeals(for: selectedDate.dayKey)) ?? []).sorted { $0.date < $1.date }
     }
 
     var dailyTotals: DailyMacroTarget? {
@@ -42,129 +70,154 @@ final class NutritionPresenter {
         return plan.days[dayIndex]
     }
 
-    /// One hour of the timeline: the hour itself, and the meals logged inside it.
-    struct TimelineHour: Identifiable {
-        let id: Date
-        var meals: [MealLogModel]
+    // MARK: - The plates
 
-        var hour: Date { id }
+    /// One place in the day's grid: a meal, or one that could be.
+    struct Plate: Identifiable {
+        let id: String
+        var meal: MealLogModel?
+        /// What is offered here, and what stays under a meal while it pours in over it.
+        var offer: Offer?
+        /// Logged, but the logger is still over it: it pours in once that has gone.
+        var isWaiting = false
+
+        var isFilled: Bool { meal != nil && !isWaiting }
     }
 
-    /// The whole timeline for the selected day, built in one pass.
-    ///
-    /// This replaces a `workingHours` array plus a `meals(inHour:)` lookup the view called per
-    /// section. Each of those filtered the full day, and `workingHours` called it once per hour
-    /// just to drop the empty ones, so a single body pass scanned the day's meals about thirty
-    /// times. Same fix as `CalendarHeaderPresenter.markersByDay` — group once, hand the view the
-    /// finished shape.
-    var timelineHours: [TimelineHour] {
-        let calendar = Calendar.current
-        let mealsByHour = Dictionary(grouping: mealsForSelectedDate) { meal in
-            calendar.dateInterval(of: .hour, for: meal.date)?.start ?? meal.date
+    enum Offer: Equatable {
+        /// The same meal as this day last week.
+        case mealAgain(MealDay.Repeat)
+        /// Everything from the day before.
+        case dayBefore([MealLogModel])
+    }
+
+    /// The offer just taken, so that its meal fills the very plate that offered it.
+    private var poured: Pour?
+
+    private struct Pour {
+        let mealId: String
+        let plateId: String
+        let offer: Offer
+    }
+
+    /// A meal the logger has just saved.
+    private var arrivingMealId: String?
+
+    var plates: [Plate] {
+        let meals = mealsForSelectedDate
+        var plates = meals.map { meal in
+            if let poured, poured.mealId == meal.mealId {
+                return Plate(id: poured.plateId, meal: meal, offer: poured.offer)
+            }
+            return Plate(id: meal.mealId, meal: meal, isWaiting: meal.mealId == arrivingMealId)
         }
+        if isToday, let again = MealDay.mealToRepeat(interactor.userMeals, now: Date()) {
+            plates.append(Plate(id: Self.plateId(again), offer: .mealAgain(again)))
+        }
+        if meals.isEmpty, !mealsOfDayBefore.isEmpty {
+            plates.append(Plate(id: "day-before", offer: .dayBefore(mealsOfDayBefore)))
+        }
+        return plates
+    }
 
-        // An hour holding food is always shown, in or out of the configured window. The window
-        // decides how much empty timeline to draw around the day, never whether something logged
-        // is reachable: a 2am snack under a 7-23 window used to count toward the day's totals and
-        // mark the calendar while appearing nowhere, so it could not be edited or deleted.
-        var shownHours = Set(mealsByHour.keys)
+    private static func plateId(_ again: MealDay.Repeat) -> String {
+        "again-\(again.meal.mealId)"
+    }
 
-        if !hideEmptyHours,
-           let start = calendar.date(bySettingHour: startHour, minute: 0, second: 0, of: selectedDate),
-           let end = calendar.date(bySettingHour: endHour, minute: 0, second: 0, of: selectedDate) {
-            var current = start
-            // Step through hour by hour until reaching the end.
-            while current <= end {
-                shownHours.insert(current)
-                guard let next = calendar.date(byAdding: .hour, value: 1, to: current) else { break }
-                current = next
+    /// The day before's meals. A day's total from Apple Health is not a meal to copy.
+    private var mealsOfDayBefore: [MealLogModel] {
+        guard let dayBefore = Calendar.current.date(byAdding: .day, value: -1, to: selectedDate) else { return [] }
+        // Silent: computed local read; nothing to copy is the fallback.
+        let meals = (try? interactor.getMeals(for: dayBefore.dayKey)) ?? []
+        return meals.filter { !$0.isHealthKitImport && !$0.items.isEmpty }.sorted { $0.date < $1.date }
+    }
+
+    /// "Last Tuesday's Breakfast".
+    func title(of again: MealDay.Repeat) -> String {
+        let weekday = again.meal.date.formatted(.dateTime.weekday(.wide))
+        return String(localized: "Last \(weekday)'s \(again.name.title)")
+    }
+
+    var dayBeforeTitle: String {
+        isToday ? String(localized: "All of Yesterday") : String(localized: "Copy Previous Day")
+    }
+
+    /// Set while an offer is being logged, so a second tap can't log it twice.
+    private var isTakingOffer = false
+
+    func onOfferPressed(_ offer: Offer) {
+        guard !isTakingOffer, let authorId = interactor.currentUser?.userId else { return }
+        let copies: [MealLogModel]
+        switch offer {
+        case .mealAgain(let again):
+            interactor.trackEvent(event: Event.repeatPressed)
+            let copy = again.meal.copied(to: again.time, authorId: authorId)
+            poured = Pour(mealId: copy.mealId, plateId: Self.plateId(again), offer: offer)
+            copies = [copy]
+        case .dayBefore(let meals):
+            interactor.trackEvent(event: Event.copyDayPressed(count: meals.count))
+            copies = meals.map { $0.copied(toDay: selectedDate, authorId: authorId) }
+        }
+        isTakingOffer = true
+        Task {
+            defer { isTakingOffer = false }
+            interactor.trackEvent(event: Event.saveMealStart)
+            do {
+                for copy in copies { try await interactor.addMeal(copy) }
+                interactor.trackEvent(event: Event.saveMealSuccess)
+                // One meal's plate gives its own tap as it fills.
+                if case .dayBefore = offer { interactor.playHaptic(option: .success) }
+            } catch {
+                poured = nil
+                interactor.playHaptic(option: .error)
+                router.showFailure(String(localized: "Unable to Log Meal"), error: error)
+                interactor.trackEvent(event: Event.saveMealFail(error: error))
             }
         }
-
-        return shownHours.sorted().map { hour in
-            TimelineHour(id: hour, meals: mealsByHour[hour] ?? [])
-        }
     }
 
-    /// How every row in the timeline is drawn, resolved from `FoodLogSettings` in one place
-    /// instead of five parameters at the call site.
-    var mealItemRowStyle: MealItemRowStyle {
-        MealItemRowStyle(
-            showsTimestampColumn: showsFoodTimestamps,
-            timestampSide: timestampSide,
-            showsImage: showFoodImageInTimeline,
-            showsCalories: showCaloriesInTimeline,
-            showsMacros: showMacrosInTimeline
+    /// What the settings leave on a meal's plate.
+    var mealPlateShows: MealPlate.Shows {
+        let settings = interactor.foodLogSettings
+        return MealPlate.Shows(
+            time: settings.showsFoodTimestamps,
+            foods: !settings.hideFoodDetails,
+            calories: !settings.hideFoodDetails && settings.showCaloriesInTimeline,
+            macros: !settings.hideFoodDetails && settings.showMacrosInTimeline
         )
     }
 
-    /// The gutter time for a row. Only a meal's first item carries one, so several items logged
-    /// together read as a single block rather than repeating the same time down the page.
-    ///
-    /// Compares ids, not whole items: two helpings of the same food at the same amount are equal
-    /// by value, and the second would then have printed the time as well.
-    func timestamp(for item: MealItemModel, in meal: MealLogModel) -> Date? {
-        item.id == meal.items.first?.id ? meal.date : nil
+    // MARK: - The foot
+
+    var figure: MealDay.Figure {
+        MealDay.figure(eaten: dailyTotals?.calories ?? 0, target: dailyTarget?.calories)
     }
 
-    var hideEmptyHours: Bool { interactor.foodLogSettings.hideEmptyHours }
+    var showsFigure: Bool { interactor.foodLogSettings.showCaloriesRing }
 
-    /// When on, timeline rows collapse to the food name alone, whatever the individual
-    /// image/calorie/macro toggles say.
-    var hideFoodDetails: Bool { interactor.foodLogSettings.hideFoodDetails }
-    
-    var caloriePercentage: Double {
-        guard let target = dailyTarget?.calories, target > 0 else { return 0 }
-        return (dailyTotals?.calories ?? 0) / target
-    }
-    
-    var proteinPercentage: Double {
-        guard let target = dailyTarget?.proteinGrams, target > 0 else { return 0 }
-        return (dailyTotals?.proteinGrams ?? 0) / target
-    }
-
-    var fatPercentage: Double {
-        guard let target = dailyTarget?.fatGrams, target > 0 else { return 0 }
-        return (dailyTotals?.fatGrams ?? 0) / target
-    }
-
-    var carbsPercentage: Double {
-        guard let target = dailyTarget?.carbGrams, target > 0 else { return 0 }
-        return (dailyTotals?.carbGrams ?? 0) / target
+    var macrosShown: MacroBars.Shown {
+        let settings = interactor.foodLogSettings
+        return MacroBars.Shown(protein: settings.showProteinRing, carbs: settings.showCarbsRing, fat: settings.showFatRing)
     }
 
     var showCalendarWeekBanner: Bool { interactor.foodLogSettings.showCalendarWeekBanner }
-    var showsFoodTimestamps: Bool { interactor.foodLogSettings.showsFoodTimestamps }
-    var startHour: Int { interactor.foodLogSettings.startHour }
-    var endHour: Int { interactor.foodLogSettings.endHour }
-    var timestampSide: TimestampSide { interactor.foodLogSettings.timestampSide }
-    var showCaloriesRing: Bool { interactor.foodLogSettings.showCaloriesRing }
-    var showProteinRing: Bool { interactor.foodLogSettings.showProteinRing }
-    var showFatRing: Bool { interactor.foodLogSettings.showFatRing }
-    var showCarbsRing: Bool { interactor.foodLogSettings.showCarbsRing }
-    var showOverages: Bool { interactor.foodLogSettings.showOverages }
-    var showFoodImageInTimeline: Bool { !hideFoodDetails && interactor.foodLogSettings.showFoodImageInTimeline }
-    var showCaloriesInTimeline: Bool { !hideFoodDetails && interactor.foodLogSettings.showCaloriesInTimeline }
-    var showMacrosInTimeline: Bool { !hideFoodDetails && interactor.foodLogSettings.showMacrosInTimeline }
 
-    var currentUser: UserModel? {
-        interactor.currentUser
-    }
+    var userImageUrl: String? { interactor.userImageUrl }
 
-    var userImageUrl: String? {
-        interactor.userImageUrl
-    }
+    var dayKey: String { selectedDate.dayKey }
 
-    var dayKey: String {
-        selectedDate.dayKey
-    }
-    
+    /// How long the logger takes to go, so that its meal pours in where it can be seen. Injectable so a
+    /// test need not wait it out.
+    private let arrivalDelay: Duration
+
     init(
         interactor: NutritionInteractor,
-        router: NutritionRouter
+        router: NutritionRouter,
+        arrivalDelay: Duration = .milliseconds(500)
     ) {
         self.interactor = interactor
         self.router = router
+        self.arrivalDelay = arrivalDelay
     }
 
     func onViewAppear(delegate: NutritionDelegate) {
@@ -190,31 +243,49 @@ final class NutritionPresenter {
         interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
     }
 
-    func onProfilePressed(transitionId: String, namespace: Namespace.ID) {
-        router.showProfileViewZoom(transitionId: transitionId, namespace: namespace)
+    // MARK: - A meal
+
+    func onViewMealPressed(_ meal: MealLogModel, namespace: Namespace.ID? = nil) {
+        router.showMealDetailView(delegate: MealDetailDelegate(meal: meal, namespace: namespace))
     }
 
-    func deleteMealItem(_ item: MealItemModel, from meal: MealLogModel) {
-        var updatedMeal = meal
-        updatedMeal.items.removeAll { $0.itemId == item.itemId }
+    /// Logs the same foods again as a new meal at the current time, from whichever day the
+    /// original is on. Copy Day does this for a whole day; most repeats are one meal.
+    func onLogAgainPressed(_ meal: MealLogModel) {
+        guard let authorId = interactor.currentUser?.userId else { return }
+        let copy = meal.copied(to: Date(), authorId: authorId)
         Task {
             interactor.trackEvent(event: Event.saveMealStart)
             do {
-                if updatedMeal.items.isEmpty {
-                    try await interactor.deleteMealAndSync(
-                        id: meal.mealId,
-                        dayKey: meal.dayKey,
-                        authorId: meal.authorId
-                    )
-                } else {
-                    try await interactor.addMeal(updatedMeal)
-                }
+                try await interactor.addMeal(copy)
                 interactor.trackEvent(event: Event.saveMealSuccess)
+                interactor.playHaptic(option: .success)
+                // From another day the copy lands out of sight, on today; say where it went.
+                if !Calendar.current.isDateInToday(selectedDate) {
+                    interactor.showAppToast(AppToast(style: .success, message: String(localized: "Logged again today.")))
+                }
             } catch {
-                router.showFailure(String(localized: "Unable to Remove Food"), error: error)
+                interactor.playHaptic(option: .error)
+                router.showFailure(String(localized: "Unable to Log Meal"), error: error)
                 interactor.trackEvent(event: Event.saveMealFail(error: error))
             }
         }
+    }
+
+    func onDeleteMealPressed(_ meal: MealLogModel) {
+        // Deleting a logged meal cannot be undone, so it is confirmed first.
+        router.showAlert(
+            title: String(localized: "Delete this meal?"),
+            subtitle: String(localized: "This cannot be undone."),
+            buttons: {
+                AnyView(
+                    Group {
+                        Button("Delete", role: .destructive) { self.deleteMeal(meal) }
+                        Button("Cancel", role: .cancel) { }
+                    }
+                )
+            }
+        )
     }
 
     func deleteMeal(_ meal: MealLogModel) {
@@ -234,74 +305,40 @@ final class NutritionPresenter {
         }
     }
 
-    /// Opens the amount screen for a logged item and writes the corrected item back into its meal.
-    /// The confirm closure used to be empty, so Save closed the screen and changed nothing.
-    func onEditMealItem(_ item: MealItemModel, in meal: MealLogModel) {
-        router.showMealItemAmountViewView(
-            delegate: MealItemAmountViewDelegate(
-                item: item,
-                onConfirm: { [weak self] updated in
-                    self?.saveEditedItem(updated, in: meal)
-                }
-            )
+    // MARK: - Going places
+
+    func onProfilePressed(transitionId: String, namespace: Namespace.ID) {
+        router.showProfileViewZoom(transitionId: transitionId, namespace: namespace)
+    }
+
+    func onCalendarPressed(transitionId: String, namespace: Namespace.ID) {
+        router.showCalendarViewZoom(
+            delegate: CalendarDelegate(
+                selectedDate: selectedDate,
+                onDateSelected: { [weak self] date, _ in self?.onDayPicked(date) },
+                markersByDay: { [weak self] in self?.calorieMarkersByDay() ?? [:] }
+            ),
+            onDismiss: nil,
+            onDidDismiss: nil,
+            transitionId: transitionId,
+            namespace: namespace
         )
-    }
-
-    private func saveEditedItem(_ item: MealItemModel, in meal: MealLogModel) {
-        guard let index = meal.items.firstIndex(where: { $0.itemId == item.itemId }) else { return }
-        var updatedMeal = meal
-        updatedMeal.items[index] = item
-        Task {
-            interactor.trackEvent(event: Event.saveMealStart)
-            do {
-                try await interactor.addMeal(updatedMeal)
-                interactor.trackEvent(event: Event.saveMealSuccess)
-            } catch {
-                interactor.playHaptic(option: .error)
-                router.showFailure(String(localized: "Unable to Update Food"), error: error)
-                interactor.trackEvent(event: Event.saveMealFail(error: error))
-            }
-        }
-    }
-
-    /// Logs the same foods again as a new meal at the current time, from whichever day the
-    /// original is on. Copy Day does this for a whole day; most repeats are one meal.
-    func onLogAgainPressed(_ meal: MealLogModel) {
-        guard let authorId = interactor.currentUser?.userId else { return }
-        let now = Date()
-        let copy = MealLogModel(authorId: authorId, dayKey: now.dayKey, date: now, items: meal.items, notes: meal.notes)
-        Task {
-            interactor.trackEvent(event: Event.saveMealStart)
-            do {
-                try await interactor.addMeal(copy)
-                interactor.trackEvent(event: Event.saveMealSuccess)
-                interactor.playHaptic(option: .success)
-                // From another day the copy lands out of sight, on today; say where it went.
-                if !Calendar.current.isDateInToday(selectedDate) {
-                    interactor.showAppToast(AppToast(style: .success, message: String(localized: "Logged again today.")))
-                }
-            } catch {
-                interactor.playHaptic(option: .error)
-                router.showFailure(String(localized: "Unable to Log Meal"), error: error)
-                interactor.trackEvent(event: Event.saveMealFail(error: error))
-            }
-        }
-    }
-
-    func onViewMealPressed(_ meal: MealLogModel) {
-        router.showMealDetailView(delegate: MealDetailDelegate(meal: meal))
     }
 
     func onTimelineActionsPressed() {
         router.showTimelineActionsView(delegate: TimelineActionsDelegate(date: selectedDate))
     }
-    
+
     func onCustomiseFoodLogPressed() {
         router.showFoodLogSettingsView(delegate: FoodLogSettingsDelegate())
     }
-    
+
     func onNutritionOverviewPressed() {
         router.showNutritionOverviewView(delegate: NutritionOverviewDelegate(dayKey: dayKey))
+    }
+
+    func onSetTargetsPressed() {
+        router.showPreferredDietView(isFromSettings: true)
     }
 
     func onFoodsPressed() {
@@ -314,22 +351,22 @@ final class NutritionPresenter {
 
     // MARK: - Log meal
 
-    /// The toolbar's Log Meal. Now on today; on a past or future day, midday, so the meal lands on
-    /// the day being looked at. The hour headers' own buttons log at their hour.
-    func onLogMealPressed() {
+    /// Now on today; on a past or future day, midday, so the meal lands on the day being looked at.
+    /// `mode` opens the logger straight on one way of adding food.
+    func onLogMealPressed(mode: AddMealStart? = nil) {
         guard let userId = interactor.currentUser?.userId else { return }
         let calendar = Calendar.current
-        let date = calendar.isDateInToday(selectedDate)
+        let date = isToday
             ? Date()
             : calendar.date(bySettingHour: 12, minute: 0, second: 0, of: selectedDate) ?? selectedDate
         let newMeal = MealLogModel(authorId: userId, dayKey: date.dayKey, date: date, items: [])
         guard let draft = interactor.draftMeal else {
-            router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal))
+            showLogger(newMeal, mode: mode)
             return
         }
         router.showDraftMealDialog(
             onContinue: { [weak self] in
-                Task { @MainActor in self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: draft)) }
+                Task { @MainActor in self?.showLogger(draft, mode: mode) }
             },
             onStartNew: { [weak self] in
                 Task { @MainActor in
@@ -338,40 +375,29 @@ final class NutritionPresenter {
                     } catch {
                         self?.interactor.trackEvent(event: Event.discardDraftFail(error: error))
                     }
-                    self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal))
+                    self?.showLogger(newMeal, mode: mode)
                 }
             }
         )
     }
 
-    // MARK: - Search
-
-    /// Nutrition's search field: the user's foods and recipes.
-    var searchString: String = ""
-
-    var isSearching: Bool {
-        SearchMatch.isSearching(searchString)
+    private func showLogger(_ meal: MealLogModel, mode: AddMealStart?) {
+        router.showAddMealView(delegate: AddMealDelegate(
+            mealLog: meal,
+            opensOn: mode,
+            onLogged: { [weak self] in self?.onMealLogged($0) }
+        ))
     }
 
-    var filteredFoods: [FoodModel] {
-        interactor.foods
-            .filter { SearchMatch.matches(searchString, [$0.name, $0.description]) }
-            .sortedByKeyPath(keyPath: \.name, ascending: true)
+    private func onMealLogged(_ mealId: String) {
+        arrivingMealId = mealId
+        Task {
+            try? await Task.sleep(for: arrivalDelay)
+            if arrivingMealId == mealId { arrivingMealId = nil }
+        }
     }
 
-    var filteredRecipes: [RecipeTemplateModel] {
-        interactor.userRecipeTemplates
-            .filter { SearchMatch.matches(searchString, [$0.name, $0.description] + $0.ingredients.map(\.name)) }
-            .sortedByKeyPath(keyPath: \.name, ascending: true)
-    }
-
-    func onFoodResultPressed(_ food: FoodModel) {
-        router.showFoodDetailView(delegate: FoodDetailDelegate(food: food))
-    }
-
-    func onRecipeResultPressed(_ recipe: RecipeTemplateModel) {
-        router.showRecipeDetailView(delegate: RecipeDetailDelegate(recipeTemplate: recipe))
-    }
+    // MARK: - The rings
 
     /// Going over the day's calorie goal by a little is not worth flagging, so the ring only
     /// reads as over once this allowance on top of the goal is used up too.
@@ -409,6 +435,9 @@ extension NutritionPresenter {
         case saveMealFail(error: Error)
         case healthAuthorisationFail(error: Error)
         case discardDraftFail(error: Error)
+        case dayPicked
+        case repeatPressed
+        case copyDayPressed(count: Int)
 
         var eventName: String {
             switch self {
@@ -419,6 +448,9 @@ extension NutritionPresenter {
             case .saveMealFail:     return "NutritionView_SaveMeal_Fail"
             case .healthAuthorisationFail:  return "NutritionView_HealthAuthorisation_Fail"
             case .discardDraftFail:         return "NutritionView_DiscardDraft_Fail"
+            case .dayPicked:                return "NutritionView_Day_Picked"
+            case .repeatPressed:            return "NutritionView_Repeat_Pressed"
+            case .copyDayPressed:           return "NutritionView_CopyDay_Pressed"
             }
         }
         
@@ -428,6 +460,8 @@ extension NutritionPresenter {
                 return delegate.eventParameters
             case .saveMealFail(error: let error), .healthAuthorisationFail(error: let error), .discardDraftFail(error: let error):
                 return error.eventParameters
+            case .copyDayPressed(count: let count):
+                return ["meal_count": count]
             default:
                 return nil
             }

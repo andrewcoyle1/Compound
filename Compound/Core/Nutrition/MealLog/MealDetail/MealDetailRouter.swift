@@ -6,6 +6,8 @@
 //
 
 @MainActor
-protocol MealDetailRouter: GlobalRouter { }
+protocol MealDetailRouter: GlobalRouter {
+    func showMealItemAmountViewView(delegate: MealItemAmountViewDelegate)
+}
 
 extension CoreRouter: MealDetailRouter { }

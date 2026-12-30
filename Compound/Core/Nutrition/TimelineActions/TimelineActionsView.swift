@@ -32,14 +32,6 @@ struct TimelineActionsView: View {
                         set: { presenter.hideFoodDetails = $0 }
                     )
                 )
-                ListRowToggle(
-                    title: String(localized: "Hide Empty Hours"),
-                    systemImage: "hourglass",
-                    isOn: Binding(
-                        get: { presenter.hideEmptyHours },
-                        set: { presenter.hideEmptyHours = $0 }
-                    )
-                )
             }
             .listSectionMargins(.vertical, 0)
         }

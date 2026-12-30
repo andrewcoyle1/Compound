@@ -1284,6 +1284,16 @@
         }
       }
     },
+    "%lld more is enough, with %@ left" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con %1$lld más basta, y quedan %2$@"
+          }
+        }
+      }
+    },
     "%lld more readings" : {
       "localizations" : {
         "en" : {
@@ -1694,6 +1704,46 @@
         }
       }
     },
+    "%lld short of the line" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld short of the line"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld short of the line"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faltó %lld para la línea"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faltaron %lld para la línea"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld skipped" : {
       "localizations" : {
         "en" : {
@@ -1784,7 +1834,7 @@
         }
       }
     },
-    "%lld weeks in a row at your goal" : {
+    "%lld weeks to the line in a row" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -1792,13 +1842,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld week at your goal"
+                  "value" : "%lld week to the line"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld weeks in a row at your goal"
+                  "value" : "%lld weeks to the line in a row"
                 }
               }
             }
@@ -1810,13 +1860,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld semana en tu objetivo"
+                  "value" : "%lld semana hasta la línea"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld semanas seguidas en tu objetivo"
+                  "value" : "%lld semanas seguidas hasta la línea"
                 }
               }
             }
@@ -2114,6 +2164,16 @@
         }
       }
     },
+    "14 in 3 weeks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "14 en 3 semanas"
+          }
+        }
+      }
+    },
     "3 Months" : {
       "localizations" : {
         "es" : {
@@ -2160,6 +2220,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "4 semanas"
+          }
+        }
+      }
+    },
+    "8 days in 10" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 días de cada 10"
           }
         }
       }
@@ -2294,6 +2364,16 @@
         }
       }
     },
+    "A missed day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día perdido"
+          }
+        }
+      }
+    },
     "A new day has started, so this is today's chat. Your question is still in the field." : {
       "localizations" : {
         "es" : {
@@ -2384,22 +2464,22 @@
         }
       }
     },
-    "A rest day is never a gap." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un día de descanso nunca es un hueco."
-          }
-        }
-      }
-    },
     "a rest day until you add an exercise" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "un día de descanso hasta que añadas un ejercicio"
+          }
+        }
+      }
+    },
+    "A run starts at the line" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una racha empieza en la línea"
           }
         }
       }
@@ -2414,12 +2494,32 @@
         }
       }
     },
+    "A trend needs a few" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una tendencia necesita unos cuantos"
+          }
+        }
+      }
+    },
     "a warm-up" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "un calentamiento"
+          }
+        }
+      }
+    },
+    "A week with nothing in it doesn't end a run. A short one does." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una semana sin nada no termina una racha. Una que se queda corta, sí."
           }
         }
       }
@@ -2630,6 +2730,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir la serie %lld"
+          }
+        }
+      }
+    },
+    "Add the Rest" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir el resto"
+          }
+        }
+      }
+    },
+    "add the rest of the day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "añade el resto del día"
           }
         }
       }
@@ -3124,6 +3244,16 @@
         }
       }
     },
+    "Back to This Week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a esta semana"
+          }
+        }
+      }
+    },
     "Beside Another" : {
       "localizations" : {
         "es" : {
@@ -3300,6 +3430,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambiar a %@"
+          }
+        }
+      }
+    },
+    "Change Your Workout Goal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar tu meta de entrenamientos"
           }
         }
       }
@@ -3500,6 +3640,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo obtener una respuesta nueva. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
+    "Count It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contarlo"
           }
         }
       }
@@ -3744,6 +3894,16 @@
         }
       }
     },
+    "done" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hecho"
+          }
+        }
+      }
+    },
     "done %lld times" : {
       "localizations" : {
         "en" : {
@@ -3830,6 +3990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descartarlos"
+          }
+        }
+      }
+    },
+    "Each one makes the app know you better." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con cada una, la app te conoce mejor."
           }
         }
       }
@@ -3980,6 +4150,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comido hoy"
+          }
+        }
+      }
+    },
+    "Enough to trust the figures, with room to miss." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suficiente para fiarse de las cifras, con margen para fallar."
+          }
+        }
+      }
+    },
+    "Enough, and %lld over" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suficiente, y %lld de más"
           }
         }
       }
@@ -4164,6 +4354,16 @@
         }
       }
     },
+    "Fewer days still help. The line says when the figures can be trusted, not whether you did well." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos días también ayudan. La línea dice cuándo puedes fiarte de las cifras, no si lo hiciste bien."
+          }
+        }
+      }
+    },
     "Fewest reps" : {
       "localizations" : {
         "es" : {
@@ -4320,6 +4520,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onzas líquidas"
+          }
+        }
+      }
+    },
+    "Food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida"
           }
         }
       }
@@ -4734,6 +4944,26 @@
         }
       }
     },
+    "Half days don't count" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los días a medias no cuentan"
+          }
+        }
+      }
+    },
+    "half logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "registrado a medias"
+          }
+        }
+      }
+    },
     "hard" : {
       "localizations" : {
         "es" : {
@@ -4904,6 +5134,16 @@
         }
       }
     },
+    "I ate more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comí más"
+          }
+        }
+      }
+    },
     "I didn't log" : {
       "localizations" : {
         "es" : {
@@ -4980,6 +5220,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En una porción"
+          }
+        }
+      }
+    },
+    "In a study of new habits, one missed chance made no real difference." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En un estudio sobre hábitos nuevos, fallar una vez no supuso una diferencia real."
           }
         }
       }
@@ -5124,12 +5374,32 @@
         }
       }
     },
+    "It uses the days you logged in full." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa los días que registraste por completo."
+          }
+        }
+      }
+    },
     "It waits for you" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te espera"
+          }
+        }
+      }
+    },
+    "it was a fast, count it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fue un ayuno, cuéntalo"
           }
         }
       }
@@ -5524,6 +5794,26 @@
         }
       }
     },
+    "leave it out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "déjalo fuera"
+          }
+        }
+      }
+    },
+    "Leave It Out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarlo fuera"
+          }
+        }
+      }
+    },
     "Leave Superset" : {
       "localizations" : {
         "es" : {
@@ -5854,12 +6144,12 @@
         }
       }
     },
-    "Logged Food" : {
+    "Log your food" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comida registrada"
+            "value" : "Registra tu comida"
           }
         }
       }
@@ -6424,6 +6714,16 @@
         }
       }
     },
+    "Next week is your first full one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La semana que viene es tu primera completa"
+          }
+        }
+      }
+    },
     "Next: %@, when you're ready" : {
       "localizations" : {
         "es" : {
@@ -6634,6 +6934,16 @@
         }
       }
     },
+    "Not logged in full" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está completo"
+          }
+        }
+      }
+    },
     "Not on all of your weight" : {
       "localizations" : {
         "es" : {
@@ -6674,12 +6984,32 @@
         }
       }
     },
+    "Nothing at all?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Nada de nada?"
+          }
+        }
+      }
+    },
     "Nothing else has a line in this time" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nada más tiene una línea en este periodo"
+          }
+        }
+      }
+    },
+    "nothing here yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún no hay nada"
           }
         }
       }
@@ -6734,6 +7064,16 @@
         }
       }
     },
+    "nothing logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nada registrado"
+          }
+        }
+      }
+    },
     "Nothing logged on %@. Did you fast?" : {
       "localizations" : {
         "es" : {
@@ -6780,6 +7120,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sin discos"
+          }
+        }
+      }
+    },
+    "Nothing this week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada esa semana"
           }
         }
       }
@@ -6854,7 +7204,7 @@
         }
       }
     },
-    "of %lld days" : {
+    "of %lld days of food" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -6862,13 +7212,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "of %lld day"
+                  "value" : "of %lld day of food"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "of %lld days"
+                  "value" : "of %lld days of food"
                 }
               }
             }
@@ -6880,13 +7230,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "de %lld día"
+                  "value" : "de %lld día de comida"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "de %lld días"
+                  "value" : "de %lld días de comida"
                 }
               }
             }
@@ -6927,6 +7277,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "de %lld levantamientos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "of %lld weigh-ins" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "of %lld weigh-in"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "of %lld weigh-ins"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "de %lld pesaje"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "de %lld pesajes"
                 }
               }
             }
@@ -7074,6 +7464,16 @@
         }
       }
     },
+    "On This Screen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En esta pantalla"
+          }
+        }
+      }
+    },
     "On Your Tab" : {
       "localizations" : {
         "es" : {
@@ -7110,6 +7510,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "uno cada vez"
+          }
+        }
+      }
+    },
+    "One missed day hardly moves it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día perdido apenas la mueve."
           }
         }
       }
@@ -7240,6 +7650,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "uno con menos entrenamientos por ronda"
+          }
+        }
+      }
+    },
+    "Only a full day of food counts." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cuenta un día completo de comida."
           }
         }
       }
@@ -8574,22 +8994,42 @@
         }
       }
     },
-    "so far this month" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "en lo que va de mes"
-          }
-        }
-      }
-    },
     "So it isn't in your trend. If the next one is like it, the trend follows." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por eso no cuenta en tu tendencia. Si el siguiente se le parece, la tendencia lo sigue."
+          }
+        }
+      }
+    },
+    "so your burn is measured" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para medir tu gasto"
+          }
+        }
+      }
+    },
+    "so your trend is real" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para que tu tendencia sea real"
+          }
+        }
+      }
+    },
+    "so your weights go up" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para que tus pesos suban"
           }
         }
       }
@@ -8830,6 +9270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objetivo de pasos: %@ al día"
+          }
+        }
+      }
+    },
+    "Step on the scale" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súbete a la báscula"
           }
         }
       }
@@ -9284,6 +9734,16 @@
         }
       }
     },
+    "That was everything" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eso fue todo"
+          }
+        }
+      }
+    },
     "That Was the Last One" : {
       "localizations" : {
         "es" : {
@@ -9300,6 +9760,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ese fue el último"
+          }
+        }
+      }
+    },
+    "That's enough" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con eso basta"
           }
         }
       }
@@ -9354,6 +9824,16 @@
         }
       }
     },
+    "The 5 and the 6 are Compound's own choices, and so are the 14 weigh-ins, the 80% and the half of a day they come from. No study sets them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El 5 y el 6 son decisiones propias de Compound, igual que los 14 pesajes, el 80% y la mitad de un día de los que salen. Ningún estudio los fija."
+          }
+        }
+      }
+    },
     "The clock and your rest have both stopped" : {
       "localizations" : {
         "es" : {
@@ -9370,6 +9850,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El entrenador aún no está disponible en esta cuenta."
+          }
+        }
+      }
+    },
+    "The dashed line is where a week holds enough: 5 days with a weigh-in, 6 days of food logged in full, or your own workout goal. The first two come from what Compound asks for before it trusts its measure of what you burn. A day of food counts when you logged at least half of what you burned, or said it was a fast. In a study of new habits, missing one chance made no real difference to forming the habit." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea discontinua marca cuándo una semana tiene suficiente: 5 días con pesaje, 6 días de comida registrada por completo o tu propia meta de entrenamientos. Las dos primeras salen de lo que Compound pide antes de fiarse de su medida de lo que gastas. Un día de comida cuenta cuando registraste al menos la mitad de lo que gastaste, o dijiste que fue un ayuno. En un estudio sobre hábitos nuevos, fallar una vez no cambió de verdad la formación del hábito."
+          }
+        }
+      }
+    },
+    "The default of 3 sessions a week and the 1–7 range are Compound's own choices, and so is passing over a week with no workouts. Only the floor of 2 days a week comes from the guidelines." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El valor inicial de 3 sesiones por semana y el rango de 1 a 7 son decisiones propias de Compound, igual que pasar por alto una semana sin entrenamientos. Solo el mínimo de 2 días por semana viene de las guías."
           }
         }
       }
@@ -9394,12 +9894,42 @@
         }
       }
     },
+    "The first two are our choice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las dos primeras son decisión nuestra"
+          }
+        }
+      }
+    },
+    "the goal you set" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la meta que fijaste"
+          }
+        }
+      }
+    },
     "the latest" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "lo último"
+          }
+        }
+      }
+    },
+    "The Line at Enough" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La línea de lo suficiente"
           }
         }
       }
@@ -9724,6 +10254,16 @@
         }
       }
     },
+    "They're where the app starts to trust your burn. No study sets them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es donde la app empieza a fiarse de tu gasto. Ningún estudio las fija."
+          }
+        }
+      }
+    },
     "Thinking…" : {
       "localizations" : {
         "es" : {
@@ -9824,6 +10364,46 @@
         }
       }
     },
+    "This week stays under the line" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta semana se queda por debajo de la línea"
+          }
+        }
+      }
+    },
+    "This Year" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este año"
+          }
+        }
+      }
+    },
+    "Three small things" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres cosas pequeñas"
+          }
+        }
+      }
+    },
+    "Three weeks of weigh-ins and full days turn it into a measurement." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tres semanas de pesajes y días completos lo convierten en una medida."
+          }
+        }
+      }
+    },
     "to %@" : {
       "localizations" : {
         "es" : {
@@ -9910,6 +10490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "para seguir como estás"
+          }
+        }
+      }
+    },
+    "to the line" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta la línea"
           }
         }
       }
@@ -10404,6 +10994,16 @@
         }
       }
     },
+    "Was that everything?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eso fue todo?"
+          }
+        }
+      }
+    },
     "We still use it to keep the plan right." : {
       "localizations" : {
         "es" : {
@@ -10430,6 +11030,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semana %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "week of %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "semana del %@"
           }
         }
       }
@@ -10474,6 +11084,16 @@
         }
       }
     },
+    "Weigh-Ins" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesajes"
+          }
+        }
+      }
+    },
     "Weigh-ins over the last 30 days" : {
       "localizations" : {
         "es" : {
@@ -10490,16 +11110,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesado"
-          }
-        }
-      }
-    },
-    "Weighed In" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pesaje hecho"
           }
         }
       }
@@ -10580,6 +11190,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo que cambió"
+          }
+        }
+      }
+    },
+    "what the line means" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "qué significa la línea"
+          }
+        }
+      }
+    },
+    "What the Line Means" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué significa la línea"
           }
         }
       }
@@ -10730,6 +11360,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Por qué %@ g de proteína?"
+          }
+        }
+      }
+    },
+    "Why %lld of 7?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué %lld de 7?"
           }
         }
       }
@@ -10994,6 +11634,16 @@
         }
       }
     },
+    "You logged %@, under half of what you burn." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registraste %@, menos de la mitad de lo que gastas."
+          }
+        }
+      }
+    },
     "You logged your last set %@ in. After that it just ran." : {
       "localizations" : {
         "es" : {
@@ -11050,6 +11700,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te saltaste %lld. No pasa nada, el bloque sigue contando."
+          }
+        }
+      }
+    },
+    "You took a break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te tomaste un descanso"
           }
         }
       }
@@ -11224,6 +11884,36 @@
         }
       }
     },
+    "Your burn is measured, not guessed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu gasto está medido, no estimado a ojo"
+          }
+        }
+      }
+    },
+    "Your burn is still a guess" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu gasto es todavía una aproximación"
+          }
+        }
+      }
+    },
+    "Your burn is worked out from full days only." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu gasto se calcula solo con días completos."
+          }
+        }
+      }
+    },
     "Your calorie target is your expenditure estimate plus the daily share of your goal's weekly change. Compound suggests a new target at most once a week, only once the estimate has finished calibrating, and only when the new figure differs from your current target by more than the estimate's own uncertainty (and at least 50 kcal). A single suggestion moves at most 150 kcal. There is no separate correction for being off your goal rate: the expenditure estimate already absorbs that, and adding it again would count it twice. Once your trend weight reaches your goal, nothing is suggested until you pick what comes next. If the target would come down but you have been eating more than 10% over it while losing slower than planned, the check-in talks about that instead of lowering a target you are not following. Your calorie floor always applies." : {
       "localizations" : {
         "es" : {
@@ -11374,6 +12064,16 @@
         }
       }
     },
+    "Your line gets steadier each week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu línea se vuelve más estable cada semana."
+          }
+        }
+      }
+    },
     "Your Lunches" : {
       "localizations" : {
         "es" : {
@@ -11474,6 +12174,16 @@
         }
       }
     },
+    "Your streak is the number of weeks you met your weekly session goal since the last week you fell short of it. The week still under way never breaks it. A week with no workouts at all, such as one spent away or ill, doesn't count and doesn't break it. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu racha es el número de semanas en que cumpliste tu meta semanal de sesiones desde la última semana en que te quedaste corto. La semana en curso nunca la rompe. Una semana sin ningún entrenamiento, por ejemplo de viaje o con una enfermedad, ni cuenta ni la rompe. La meta empieza en 3 sesiones por semana y puede fijarse entre 1 y 7. Las guías de la OMS y del ACSM recomiendan trabajo de fuerza al menos 2 días por semana. En la investigación sobre hábitos, perder una sola oportunidad no retrasó de forma apreciable la formación del hábito, y este siguió reforzándose durante unos dos meses."
+          }
+        }
+      }
+    },
     "Your target is waiting at %@, and we won't ask about food." : {
       "localizations" : {
         "es" : {
@@ -11510,6 +12220,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu entrenamiento"
+          }
+        }
+      }
+    },
+    "Your trend can be trusted" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu tendencia es fiable"
           }
         }
       }
@@ -25177,16 +25897,6 @@
       }
     },
     "Food Log" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registro de comidas"
-          }
-        }
-      }
-    },
-    "Food Logging" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -39080,16 +39790,6 @@
         }
       }
     },
-    "The default of 3 sessions a week and the 1–7 range are Compound's own choices. Only the floor of 2 days a week comes from the guidelines." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El valor predeterminado de 3 sesiones por semana y el rango de 1 a 7 son decisiones propias de Compound. Solo el mínimo de 2 días por semana procede de las directrices."
-          }
-        }
-      }
-    },
     "The defaults, the BMI 25 cut-off, the 0.75% warning, the 0.1% gain minimum and the 1.5 kg ceiling are Compound's choices." : {
       "localizations" : {
         "es" : {
@@ -45611,16 +46311,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus calorías en reposo se multiplican por un nivel de actividad física (NAF) elegido a partir de tu respuesta sobre actividad. Es la estimación inicial: en cuanto registras comida y te pesas, Compound la sustituye por una calculada con tus propios datos. Los niveles de actividad están dentro de los rangos medidos en adultos en su vida cotidiana, y tus entrenamientos forman parte de la respuesta sobre actividad en lugar de sumarse aparte, porque el gasto total no sigue aumentando en línea recta con el ejercicio."
-          }
-        }
-      }
-    },
-    "Your streak is the number of weeks in a row you met your weekly session goal. The week still under way never breaks it. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu racha es el número de semanas seguidas en las que cumpliste tu meta semanal de sesiones. La semana en curso nunca la rompe. La meta empieza en 3 sesiones por semana y puede ajustarse de 1 a 7. Las directrices de la OMS y del ACSM recomiendan ejercicios de fortalecimiento muscular al menos 2 días por semana. En la investigación sobre hábitos, saltarse una sola ocasión no retrasó de forma apreciable la formación del hábito, y este siguió reforzándose durante unos dos meses."
           }
         }
       }

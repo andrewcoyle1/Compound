@@ -3,11 +3,25 @@ import SwiftUI
 @MainActor
 protocol HabitsRouter: GlobalRouter {
     func showLogWeightView()
-    func showNutritionView()
     func showWorkoutsView(delegate: WorkoutsDelegate)
-    func showWeighInConsistencyView(delegate: WeighInConsistencyDelegate, themeColor: Color?)
-    func showWorkoutConsistencyView(delegate: WorkoutConsistencyDelegate, themeColor: Color?)
-    func showFoodLoggingConsistencyView(delegate: FoodLoggingConsistencyDelegate, themeColor: Color?)
+    func showAddMealView(delegate: AddMealDelegate)
+    func showWeeklyGoalView()
+    func showHabitDayView(presenter: HabitsPresenter)
+    func showHabitYearView(presenter: HabitsPresenter)
+    func showHabitLineView(presenter: HabitsPresenter)
 }
 
-extension CoreRouter: HabitsRouter { }
+extension CoreRouter: HabitsRouter {
+
+    func showHabitDayView(presenter: HabitsPresenter) {
+        router.showScreen(.push) { _ in HabitDayView(presenter: presenter) }
+    }
+
+    func showHabitYearView(presenter: HabitsPresenter) {
+        router.showScreen(.push) { _ in HabitYearView(presenter: presenter) }
+    }
+
+    func showHabitLineView(presenter: HabitsPresenter) {
+        router.showScreen(.push) { _ in HabitLineView(presenter: presenter) }
+    }
+}

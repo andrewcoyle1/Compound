@@ -9,15 +9,15 @@ import Foundation
 @MainActor
 class NutritionStrategySettingsManager {
 
-    private let settingsSyncEngine: DocumentSyncEngine<NutritionStrategySettings>
+    private let document: SettingsDocument<NutritionStrategySettings>
     private var userId: String?
 
     var nutritionStrategySettings: NutritionStrategySettings {
-        settingsSyncEngine.currentDocument ?? NutritionStrategySettings(authorId: userId ?? "")
+        document.current ?? NutritionStrategySettings(authorId: userId ?? "")
     }
 
     init(settingsSyncEngine: DocumentSyncEngine<NutritionStrategySettings>) {
-        self.settingsSyncEngine = settingsSyncEngine
+        document = SettingsDocument(syncEngine: settingsSyncEngine)
     }
 
     // MARK: - Public Methods
@@ -30,17 +30,17 @@ class NutritionStrategySettingsManager {
     func signIn(userId: String, isNewUser: Bool) async throws {
         self.userId = userId
         if isNewUser {
-            try await settingsSyncEngine.saveDocument(NutritionStrategySettings(authorId: userId))
+            try await document.create(NutritionStrategySettings(authorId: userId))
         }
-        try await settingsSyncEngine.startListening(documentId: "nutrition_strategy_settings")
+        try await document.startListening(documentId: "nutrition_strategy_settings")
     }
 
     func signOut() {
-        settingsSyncEngine.stopListening()
+        document.stopListening()
     }
 
     func saveSettings(_ settings: NutritionStrategySettings) async throws {
-        try await settingsSyncEngine.saveDocument(settings)
+        try await document.save(settings, defaults: NutritionStrategySettings(authorId: userId ?? ""))
     }
 }
 

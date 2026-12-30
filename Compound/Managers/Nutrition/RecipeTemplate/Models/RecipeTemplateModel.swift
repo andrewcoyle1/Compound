@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem {
+struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClearedFields {
     var id: String {
         recipeId
     }
@@ -72,7 +72,10 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem {
         self.imageURL = imageUrl
     }
     
-    enum CodingKeys: String, CodingKey {
+    /// Counted elsewhere.
+    static let fieldsKeptWhenNil: Set<CodingKeys> = [.clickCount, .bookmarkCount, .favouriteCount]
+
+    enum CodingKeys: String, CodingKey, CaseIterable {
         case recipeId = "recipe_id"
         case authorId = "author_id"
         case name = "name"

@@ -134,6 +134,9 @@ extension CoreInteractor {
 
     func deleteGymProfile(_ profileId: String) async throws {
         try await gymProfileManager.deleteGymProfile(profileId)
+        if currentUser?.submittedFavouriteGymProfileId == profileId {
+            try await updateFavouriteGymProfileId(profileId: nil)
+        }
     }
 
 }

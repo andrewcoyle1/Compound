@@ -4,15 +4,15 @@ import Foundation
 @MainActor
 class FoodLogSettingsManager {
 
-    private let foodLogSettingsSyncEngine: DocumentSyncEngine<FoodLogSettings>
+    private let document: SettingsDocument<FoodLogSettings>
     private var userId: String?
 
     var foodLogSettings: FoodLogSettings {
-        foodLogSettingsSyncEngine.currentDocument ?? FoodLogSettings(authorId: userId ?? "")
+        document.current ?? FoodLogSettings(authorId: userId ?? "")
     }
 
     init(foodLogSettingsSyncEngine: DocumentSyncEngine<FoodLogSettings>) {
-        self.foodLogSettingsSyncEngine = foodLogSettingsSyncEngine
+        document = SettingsDocument(syncEngine: foodLogSettingsSyncEngine)
     }
 
     // MARK: - Public Methods
@@ -32,17 +32,17 @@ class FoodLogSettingsManager {
     func signIn(userId: String, isNewUser: Bool) async throws {
         self.userId = userId
         if isNewUser {
-            try await foodLogSettingsSyncEngine.saveDocument(FoodLogSettings(authorId: userId))
+            try await document.create(FoodLogSettings(authorId: userId))
         }
-        try await foodLogSettingsSyncEngine.startListening(documentId: "food_log_settings")
+        try await document.startListening(documentId: "food_log_settings")
     }
 
     func signOut() {
-        foodLogSettingsSyncEngine.stopListening()
+        document.stopListening()
     }
 
     func saveSettings(_ settings: FoodLogSettings) async throws {
-        try await foodLogSettingsSyncEngine.saveDocument(settings)
+        try await document.save(settings, defaults: FoodLogSettings(authorId: userId ?? ""))
     }
 }
 

@@ -236,7 +236,8 @@ class HKWorkoutManager: NSObject {
 
     func discardWorkout() {
         logger.trackEvent(event: Event.discardWorkout)
-        isDiscarding = true
+        // Without a session nothing would clear this, and the next workout's would be discarded.
+        isDiscarding = session != nil
         session?.stopActivity(with: .now)
 
         builder = nil

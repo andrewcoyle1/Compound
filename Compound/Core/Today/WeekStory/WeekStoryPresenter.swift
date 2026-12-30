@@ -105,8 +105,7 @@ class WeekStoryPresenter {
             userId: user?.userId ?? "",
             goal: user.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
             templates: Dictionary(interactor.allExercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
-            targets: interactor.currentDietPlan?.days ?? [],
-            stravaActivities: interactor.stravaImportedActivities
+            targets: interactor.currentDietPlan?.days ?? []
         )
     }
 
@@ -463,8 +462,6 @@ class WeekStoryPresenter {
     }
 
     // MARK: - Sharing and the coach
-
-    var distanceUnit: DistanceUnitPreference { interactor.currentUser?.submittedDistanceUnitPreference ?? .kilometers }
 
     func onSharePressed() {
         guard let story else { return }

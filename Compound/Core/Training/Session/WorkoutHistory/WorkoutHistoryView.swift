@@ -72,7 +72,7 @@ struct WorkoutHistoryView: View {
                     monthPicker
                     calendar
                 }
-                ForEach(presenter.listed) { item in row(item) }
+                ForEach(presenter.listed) { row($0) }
                 if presenter.listed.isEmpty {
                     Text(presenter.searchText.isEmpty ? "No workouts this month" : "Nothing matches")
                         .plateFont(.body)
@@ -141,37 +141,21 @@ struct WorkoutHistoryView: View {
 
     // MARK: - A line
 
-    @ViewBuilder
-    private func row(_ item: PastWorkout) -> some View {
-        switch item {
-        case .workout(let session):
-            Button { presenter.onWorkoutSessionPressed(session: session, layoutMode: layoutMode) } label: { line(item, symbol: nil) }
-                .buttonStyle(.platePress)
-        case .strava(let activity):
-            if let url = activity.stravaURL {
-                // Strava's brand guidelines ask for this wording on a link to an activity.
-                Link(destination: url) { line(item, symbol: Symbol.openExternally) }
-                    .buttonStyle(.platePress)
-                    .accessibilityHint("View on Strava")
+    private func row(_ session: WorkoutSessionModel) -> some View {
+        Button { presenter.onWorkoutSessionPressed(session: session, layoutMode: layoutMode) } label: {
+            AdaptiveStack(spacing: Spacing.s) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: session.name).plateFont(.plateTitle).multilineTextAlignment(.leading)
+                    Text(verbatim: presenter.detail(of: session)).plateFont(.note).foregroundStyle(.inkSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: presenter.figure(of: session)).plateFont(.figureSmall)
             }
+            .padding(PlateMetrics.padding)
+            .plateSurface()
+            .accessibilityElement(children: .combine)
         }
-    }
-
-    private func line(_ item: PastWorkout, symbol: String?) -> some View {
-        AdaptiveStack(spacing: Spacing.s) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: item.name).plateFont(.plateTitle).multilineTextAlignment(.leading)
-                Text(verbatim: presenter.detail(of: item)).plateFont(.note).foregroundStyle(.inkSecondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: Spacing.s) {
-                Text(verbatim: presenter.figure(of: item)).plateFont(.figureSmall)
-                if let symbol { Image(systemName: symbol).plateFont(.detail).foregroundStyle(.inkSecondary) }
-            }
-        }
-        .padding(PlateMetrics.padding)
-        .plateSurface()
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.platePress)
     }
 }
 

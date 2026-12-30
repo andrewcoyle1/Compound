@@ -1,0 +1,66 @@
+# The plates style
+
+How the SwiftUI app's new screens are built. The drawings are the owner's approved artboards; this page says which
+part to use and what was decided in code. Screens not yet redrawn keep the older parts and tokens described in
+`docs/specs/ui-framework/CONTRACT.md`, and the two sets live side by side until the last screen is moved.
+
+Everything is in `Compound/Components/DesignSystem/Plates/`. To look at it all, open the previews in
+`PlateGallery.swift`, or launch the Mock scheme with `UI_TESTING STARTSCREEN_PLATES_CARDS` (also `_CHOICES`,
+`_FIGURES`, `_CHARTS`, `_RULER`, `_KEYPAD`, `_STATES`).
+
+## Rules
+
+- **Plates, not lists.** Things that are alike are plates in a `PlateGrid`, never rows.
+- **One figure leads.** It is rounded and heavy; everything else on the plate is small.
+- **Black is the one main action.** One `.platePrimary` button on a screen. The picked choice is black too.
+- **Color is data.** A hue belongs to one metric and is never decoration.
+- **Dashed means not there yet.** Never dash something that exists.
+- **Every screen moves**, through the parts below. Nothing waits for a motion, and nothing loops except loading plates.
+- **Empty, loading, offline and error** are built with the screen.
+- **Every calculated figure has its ⓘ** (`method:` on the parts that show one).
+
+## Parts
+
+| For | Use |
+|---|---|
+| A figure and what it means | `PlateCard`, with `surface: .hue(_:)` when the figure is a metric's own |
+| Something not there yet | `AddPlate`; `PouringPlate` when logging fills it in place; `EmptyPlate` for the first step |
+| Choosing | `ChoicePlate`, `SwitchPlate`, `FoodPlate` (can be left out), `SegmentPills` |
+| An amount | `StepperPlate` for a step either way, `Ruler` for the exact number, `Keypad` for typing it |
+| Going somewhere | `LinkPlate`, four across |
+| Words a person wrote | `NotePlate` |
+| The foot of a tab | `.footCard { FootFigure(…) }`; `.footAction(_:)` for a form |
+| Buttons | `.platePrimary`, `.plateQuiet`, `.plateRound`, and their `Stage` and `Wide` sizes |
+| Progress | `GrowBar`, `SweepRing`, `MacroBars`, `DayRings`, `RoundRings`, `GoalPath` |
+| Charts | `TrendPlate` and `TrendLine`, `WeekBars`, `BandBars`, `BandScale` |
+| States | `LoadingPlates`, `OfflineNote`, `ErrorPlate` |
+| An exercise's drawing | `ExerciseArt` |
+| Text | `.plateFont(_:)`, and `Figure` for a number with its unit |
+
+`Plate` is already a weight plate in the plate calculator, so the card is `PlateCard`.
+
+## Motion
+
+`PlateMotion.swift` lists the twelve motions and what each becomes with Reduce Motion. The parts already use the ones
+they need. A screen adds two things: `.settles(index)` on its plates, and `.plateZoom` in the environment with
+`opensFromPlate(_:in:)` on the screens its plates open.
+
+## Three things to judge on an iPhone
+
+Each is one line to change.
+
+| Question | Where | Now | The other choice |
+|---|---|---|---|
+| How the foot card meets the tab bar | `FootCardModifier` in `FootCard.swift` | The card runs on behind Apple's own bar | The system's slot above the bar, `tabViewBottomAccessory`. It is one low capsule, so the figure would shrink, and the workout under way already uses it |
+| Whether the small gray words are too faint | `Color.inkSecondary` in `PlateTokens.swift` | Apple's secondary label, 3.4:1 on white | The main ink at 72% |
+| Black barbells on dark cards | `ExerciseArt.darkRim` | A thin light edge round the drawing, in dark only | 0 takes it away |
+
+## Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 30 Dec 2026 | New tokens sit beside the old ones instead of replacing them | Changing a shared radius or font would change screens nobody has redrawn |
+| 30 Dec 2026 | Figures use their own point sizes, scaled with Dynamic Type | The drawings' 42, 60 and 104 points have no text style of their own |
+| 30 Dec 2026 | A stage's hero figure and poster title don't scale | They are already the largest thing on the screen and have to fit it |
+| 30 Dec 2026 | The ruler is a system scroll view that draws only the marks in sight | It gets Apple's own scrolling, and a range of thousands costs no more than one of ten |
+| 30 Dec 2026 | Trend lines use Swift Charts | Scrubbing works inside a scrolling page, and VoiceOver gets the system's audio graph |

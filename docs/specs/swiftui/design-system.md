@@ -16,7 +16,8 @@ Everything is in `Compound/Components/DesignSystem/Plates/`. To look at it all, 
   picked, and the rest is gray.
 - **Color is data.** A hue belongs to one metric and is never decoration.
 - **Dashed means not there yet.** Never dash something that exists.
-- **Every screen moves**, through the parts below. Nothing waits for a motion, and nothing loops except loading plates.
+- **Every screen moves**, through the parts below. Nothing waits for a motion, and nothing loops except loading plates
+  and the mark while something is worked out.
 - **Empty, loading, offline and error** are built with the screen.
 - **Every calculated figure has its ⓘ** (`method:` on the parts that show one).
 
@@ -35,6 +36,7 @@ Everything is in `Compound/Components/DesignSystem/Plates/`. To look at it all, 
 | Progress | `GrowBar`, `SweepRing`, `MacroBars`, `DayRings`, `RoundRings`, `GoalPath` |
 | Charts | `TrendPlate` and `TrendLine`, `WeekBars`, `BandBars`, `BandScale` |
 | States | `LoadingPlates`, `OfflineNote`, `ErrorPlate` |
+| A long wait | `MarkLoader` with words beside it: `.turn` for the coach, signing in and saving, `.eaten` for food being recognized. `LoadBar` where the parts are counted. Apple's `ProgressView` in a button, a search field and pull to refresh |
 | One big thing at the top of a screen | `StageScreen`, holding a `Stage` with a `StageTitle` or `StageFigure`, then `StageMessage`, `StageRows` or `StageMeter`. Every stage is the same height, so its button stays put |
 | The parts of a day, or of a story | `Ribbon` of `RibbonStop`s, with `.entersStage(from:)` on the stage under it |
 | An exercise's drawing | `ExerciseArt` |
@@ -47,6 +49,18 @@ Everything is in `Compound/Components/DesignSystem/Plates/`. To look at it all, 
 `PlateMotion.swift` lists the twelve motions and what each becomes with Reduce Motion. The parts already use the ones
 they need. A screen adds two things: `.settles(index)` on its plates, and `.plateZoom` in the environment with
 `opensFromPlate(_:in:)` on the screens its plates open.
+
+## The mark and the opening
+
+`Compound/Components/DesignSystem/Mark/` draws the icon's mark in code, from the numbers in `scripts/app-icon.py`.
+`MarkShapeTests` fails if the two part.
+
+- **The launch screen** (`LaunchScreen.storyboard`) is the plain surface color, light or dark, with no logo or words, as
+  [Apple asks](https://developer.apple.com/design/human-interface-guidelines/launching).
+- **The opening** (`LaunchOpening`) plays over the app on each cold launch, for 1.2 seconds, while the app loads
+  underneath: the plate appears, is bitten, and its hole opens onto the first screen. A tap skips to the opening. With
+  Reduce Motion the plain color fades. Coming back to the app doesn't play it.
+- UI tests don't play it, because they build their own root.
 
 ## Three things to judge on an iPhone
 
@@ -67,3 +81,5 @@ Each is one line to change.
 | 30 Dec 2026 | A stage's hero figure and poster title don't scale | They are already the largest thing on the screen and have to fit it |
 | 30 Dec 2026 | The ruler is a system scroll view that draws only the marks in sight | It gets Apple's own scrolling, and a range of thousands costs no more than one of ten |
 | 30 Dec 2026 | Trend lines use Swift Charts | Scrubbing works inside a scrolling page, and VoiceOver gets the system's audio graph |
+| 30 Dec 2026 | The opening plays on every cold launch (owner) | Apple's guidance favors an instant launch and a splash only at onboarding. The owner prefers the brand moment, so the launch screen follows the guidance, the app loads underneath, and a tap skips it |
+| 30 Dec 2026 | `LoadBar` is used for sending past workouts to Strava, not for importing a program | Reading a program file has no count to show; the Strava upload is long and counted |

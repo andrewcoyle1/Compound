@@ -327,7 +327,13 @@ struct GeneralSettingsIntegrationsTests {
             return backfillQueued
         }
 
-        func stravaSyncPendingUploads() async { syncCount += 1 }
+        /// What each send does, one step at a time.
+        var onSync: (@MainActor () async -> Void)?
+
+        func stravaSyncPendingUploads() async {
+            syncCount += 1
+            await onSync?()
+        }
 
         func stravaTestUpload() async throws {
             testUploadCount += 1
@@ -405,6 +411,26 @@ struct GeneralSettingsIntegrationsTests {
         #expect(screen.interactor.backfillQueued == 3)
         #expect(screen.interactor.shownToasts.map(\.style) == [.success])
         #expect(await TestManagers.eventually { screen.interactor.syncCount == 1 })
+    }
+
+    @Test("Test The Upload Of Past Workouts Reports How Far It Is, Then Stops")
+    func testTheUploadOfPastWorkoutsReportsHowFarItIsThenStops() async {
+        let screen = makeScreen()
+        screen.interactor.stravaBackfillCount = 5
+        screen.interactor.stravaPendingUploadCount = 5
+        var seen: [Int] = []
+        screen.interactor.onSync = { [interactor = screen.interactor, presenter = screen.presenter] in
+            seen.append(presenter.uploadProgress?.done ?? -1)
+            interactor.stravaPendingUploadCount = 2
+            seen.append(presenter.uploadProgress?.done ?? -1)
+        }
+
+        screen.presenter.onStravaBackfillPressed()
+        #expect(screen.presenter.uploadProgress?.total == 5)
+        #expect(await TestManagers.eventually { screen.presenter.uploadProgress == nil })
+
+        #expect(seen == [0, 3])
+        #expect(screen.presenter.pendingUploadsText == "2 workouts waiting to upload")
     }
 
     @Test("Test Pending Uploads Are Counted")

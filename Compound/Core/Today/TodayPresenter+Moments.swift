@@ -250,10 +250,13 @@ extension TodayPresenter {
 
     var followsNobody: Bool { interactor.followingUsers.isEmpty }
 
+    /// A date in last week.
+    var lastWeek: Date { Calendar.current.date(byAdding: .weekOfYear, value: -1, to: now()) ?? now() }
+
     /// "3 of 4 workouts · 2 PRs", what last week came to.
     var lastWeekText: String {
         let calendar = Calendar.current
-        let week = calendar.date(byAdding: .weekOfYear, value: -1, to: now()) ?? now()
+        let week = lastWeek
         let userId = interactor.userId ?? ""
         let sessions = WorkoutSessionHighlights.sessions(of: userId, inWeekOf: week, history: interactor.workoutSessions, calendar: calendar)
         let goal = interactor.currentUser.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal

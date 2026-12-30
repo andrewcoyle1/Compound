@@ -38,7 +38,7 @@ struct MomentStage<WorkoutStage: View>: View {
             StageTitle(title: String(localized: "Your Week"))
             StageMessage(String(localized: "What you trained, ate and weighed. Then set this week’s calories."))
         } actions: {
-            Button("Start", systemImage: Symbol.start) { presenter.onStartCheckInPressed() }
+            Button("Play", systemImage: Symbol.start) { presenter.onStartCheckInPressed() }
                 .buttonStyle(.platePrimaryStage)
             Button("Skip") { presenter.onSkipCheckInPressed() }
                 .buttonStyle(.plateQuietStage)

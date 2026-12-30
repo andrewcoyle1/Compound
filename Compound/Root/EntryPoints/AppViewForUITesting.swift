@@ -247,7 +247,10 @@ extension AppViewForUITesting {
             ("STARTSCREEN_PLATES_KEYPAD", { _ in Self.plates("keypad") }),
             ("STARTSCREEN_PLATES_STATES", { _ in Self.plates("states") }),
             // MARK: - WeeklyReview
-            ("STARTSCREEN_WEEKLY_REVIEW", { builder.weeklyReviewView(router: $0).any() }),
+            ("STARTSCREEN_YOUR_WEEKS", { builder.yourWeeksView(router: $0).any() }),
+            ("STARTSCREEN_WEEK_STORY", {
+                builder.weekStoryView(router: $0, delegate: WeekStoryDelegate(week: .checkIn(weekStart: .now))).any()
+            }),
             // MARK: - Muscle Balance
             ("STARTSCREEN_MUSCLE_BALANCE", { builder.muscleBalanceView(router: $0).any() })
         ]

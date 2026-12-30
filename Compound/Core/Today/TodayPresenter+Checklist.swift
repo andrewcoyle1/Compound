@@ -255,7 +255,7 @@ extension TodayPresenter {
             defaults.set(thisWeek.start.dayKey, forKey: Self.weeklyReviewOpenedKey(userId))
             defaultsRevision += 1
         }
-        router.showWeeklyReviewView()
+        router.showWeekStoryView(delegate: WeekStoryDelegate(week: .past(date: lastWeek)))
     }
 }
 

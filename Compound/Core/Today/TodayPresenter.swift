@@ -244,7 +244,7 @@ class TodayPresenter {
     func onStartCheckInPressed() {
         guard let weekStart = dueCheckInWeekStart else { return }
         interactor.trackEvent(event: Event.checkInStarted)
-        router.showCheckInView(delegate: CheckInDelegate(weekStart: weekStart))
+        router.showWeekStoryView(delegate: WeekStoryDelegate(week: .checkIn(weekStart: weekStart)))
     }
 
     /// Optimistic, and puts the card back if the write does not land: a card that vanished on a

@@ -109,8 +109,12 @@ struct TodayPresenterTests {
         func showLogWeightView() { shown.append("logWeight") }
         func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?) { shown.append("scaleWeight") }
         func showMealDetailView(delegate: MealDetailDelegate) { shown.append("mealDetail") }
-        func showCheckInView(delegate: CheckInDelegate) { shown.append("checkIn") }
-        func showWeeklyReviewView() { shown.append("weeklyReview") }
+        func showWeekStoryView(delegate: WeekStoryDelegate) {
+            switch delegate.week {
+            case .checkIn: shown.append("checkIn")
+            case .past: shown.append("weeklyReview")
+            }
+        }
         func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate) { shown.append("sessionDetail") }
         func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { shown.append("templateDetail") }
         func showStepsView(delegate: StepsDelegate, themeColor: Color?) { shown.append("steps") }

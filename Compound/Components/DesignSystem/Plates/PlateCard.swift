@@ -14,6 +14,8 @@ import SwiftUI
 enum PlateSurface: Equatable {
     /// White in light, dark gray in dark.
     case surface
+    /// The screen's gray, for a plate that is itself on a stage.
+    case canvas
     /// A metric's color, for a figure that is that metric. Never to decorate.
     case hue(Color)
     /// The picked one of a few: black in light, white in dark.
@@ -23,7 +25,7 @@ enum PlateSurface: Equatable {
 
     var ink: Color {
         switch self {
-        case .surface, .missing: return .inkPrimary
+        case .surface, .canvas, .missing: return .inkPrimary
         case .hue(let color): return color == Color.Metric.muscleGroups ? .onMuscle : .onMetric
         case .picked: return .onAccent
         }
@@ -31,7 +33,7 @@ enum PlateSurface: Equatable {
 
     var softInk: Color {
         switch self {
-        case .surface, .missing: return .inkSecondary
+        case .surface, .canvas, .missing: return .inkSecondary
         case .hue: return ink.opacity(0.75)
         case .picked: return ink.opacity(0.7)
         }
@@ -70,6 +72,7 @@ private struct PlateSurfaceModifier: ViewModifier {
     private var fill: some View {
         switch surface {
         case .surface: shape.fill(Color.surface)
+        case .canvas: shape.fill(Color.canvas)
         case .hue(let color): shape.fill(color)
         case .picked: shape.fill(.tint)
         case .missing: DashedOutline(radius: radius)
@@ -254,10 +257,14 @@ struct ChoicePlate: View {
     let title: String
     var detail: String?
     var symbol: String?
+    var isOnStage = false
     let isPicked: Bool
     let action: () -> Void
 
-    private var surface: PlateSurface { isPicked ? .picked : .surface }
+    private var surface: PlateSurface {
+        if isPicked { return .picked }
+        return isOnStage ? .canvas : .surface
+    }
 
     var body: some View {
         Button(action: action) {

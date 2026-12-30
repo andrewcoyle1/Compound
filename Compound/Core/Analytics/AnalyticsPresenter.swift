@@ -540,7 +540,7 @@ class AnalyticsPresenter {
     }
 
     func onWeeklyReviewPressed() {
-        router.showWeeklyReviewView()
+        router.showYourWeeksView()
     }
 
     func onLogWeightPressed() {

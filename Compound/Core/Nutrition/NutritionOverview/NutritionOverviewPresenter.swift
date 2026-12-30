@@ -96,7 +96,7 @@ class NutritionOverviewPresenter {
     func onStartCheckInPressed() {
         guard let weekStart = dueCheckInWeekStart else { return }
         interactor.trackEvent(event: Event.checkInStarted(weekStart: weekStart))
-        router.showCheckInView(delegate: CheckInDelegate(weekStart: weekStart))
+        router.showWeekStoryView(delegate: WeekStoryDelegate(week: .checkIn(weekStart: weekStart)))
     }
 
     /// Skipping is optimistic, and puts the card back if the write does not land — the same shape

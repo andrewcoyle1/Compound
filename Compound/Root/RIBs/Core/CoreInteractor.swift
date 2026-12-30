@@ -203,6 +203,12 @@ struct CoreInteractor: GlobalInteractor {
         // have started since the last finish.
         Task { await recordWeeklyStreak() }
 
+        // Signing out removed the token, and Firebase only announces one when it changes.
+        Task {
+            guard let token = await pushManager.currentToken(), auth?.uid == user.uid else { return }
+            try? await saveUserFCMToken(token: token)
+        }
+
         // A push tapped to launch the app waits for this point; see `PushManager.pendingDeepLink`.
         routePendingDeepLinkAfterLogIn()
 
@@ -225,16 +231,19 @@ struct CoreInteractor: GlobalInteractor {
     }
 
     func signOut() async throws {
+        // While the rules still let this account write.
+        if let token = pushManager.savedToken { try? await userManager.removeUserFCMToken(token) }
         try authManager.signOut()
+        leaveAccountOnDevice()
         // The connection stays with the account, on the server; this only forgets it here.
         stravaManager.signOut()
         coachManager.signOut()
-        try await purchaseManager.logOut()
         premiumEntitlementResolution.reset()
         userManager.signOut()
         stopListeningBeforeAccountDeletion()
         WidgetSnapshotStore.clear()
-        pushManager.setReadyForDeepLinks(false)
+        // Last, and not a failure to sign out: the account is already gone from the app.
+        try? await purchaseManager.logOut()
     }
     
     func deleteAccount() async throws {
@@ -254,9 +263,13 @@ struct CoreInteractor: GlobalInteractor {
             // Must run inside this closure, before Auth is revoked and the rules shut the user out.
             // Only the user document is deleted here; the onUserDeleted Cloud Function deletes the
             // rest, so every listener is stopped first rather than left watching it disappear.
+            leaveAccountOnDevice()
             stopListeningBeforeAccountDeletion()
             try await userManager.deleteCurrentUser(userId: auth.uid)
         }
+
+        workoutSessionManager.forgetDraft(userId: auth.uid)
+        mealLogManager.forgetDraft(userId: auth.uid)
 
         // onUserDeleted revokes Compound at Strava and deletes the connection.
         stravaManager.signOut()
@@ -270,6 +283,18 @@ struct CoreInteractor: GlobalInteractor {
         logManager.deleteUserProfile()
     }
     
+    /// Ends what the account left running on this device: its reminders, its push address and the
+    /// Apple Health session and Live Activity of a workout under way.
+    private func leaveAccountOnDevice() {
+        pushManager.signOut()
+        #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+        if let session = activeSession {
+            liveActivityManager.endLiveActivity(session: session, isCompleted: false)
+            hkWorkoutManager.discardWorkout()
+        }
+        #endif
+    }
+
     /// A template started on its own, outside any microcycle: the base targets.
     func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?) async throws {
         try await startWorkout(for: template, in: mesocycleId, microcycleIndex: nil)

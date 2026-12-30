@@ -173,6 +173,8 @@ struct StageTitle: View {
                         Text(verbatim: line)
                             .plateFont(index == 0 ? .action : .body)
                             .foregroundStyle(index == 0 ? .inkPrimary : .inkSecondary)
+                            // Wraps onto another line beside a picture, rather than ending in dots.
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }

@@ -12,7 +12,7 @@ enum MuscleTargetType: String, Codable {
     case secondary
 }
 
-struct ExerciseModel: DataSyncModelProtocol, SearchListItem, Hashable {
+struct ExerciseModel: DataSyncModelProtocol, SearchListItem, Hashable, ReplacesClearedFields {
     var id: String
     var authorId: String
     var name: String
@@ -35,7 +35,10 @@ struct ExerciseModel: DataSyncModelProtocol, SearchListItem, Hashable {
     var bookmarkCount: Int?
     var favouriteCount: Int?
 
-    enum CodingKeys: String, CodingKey {
+    /// The counts are kept elsewhere, and a type or laterality from a newer build reads as nil here.
+    static let fieldsKeptWhenNil: Set<CodingKeys> = [.type, .laterality, .clickCount, .bookmarkCount, .favouriteCount]
+
+    enum CodingKeys: String, CodingKey, CaseIterable {
         case id
         case authorId = "author_id"
         case name

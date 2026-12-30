@@ -9,15 +9,15 @@ import Foundation
 @MainActor
 class ShortcutSettingsManager {
 
-    private let settingsSyncEngine: DocumentSyncEngine<ShortcutSettings>
+    private let document: SettingsDocument<ShortcutSettings>
     private var userId: String?
 
     var shortcutSettings: ShortcutSettings {
-        settingsSyncEngine.currentDocument ?? ShortcutSettings(authorId: userId ?? "")
+        document.current ?? ShortcutSettings(authorId: userId ?? "")
     }
 
     init(settingsSyncEngine: DocumentSyncEngine<ShortcutSettings>) {
-        self.settingsSyncEngine = settingsSyncEngine
+        document = SettingsDocument(syncEngine: settingsSyncEngine)
     }
 
     // MARK: - Public Methods
@@ -30,17 +30,17 @@ class ShortcutSettingsManager {
     func signIn(userId: String, isNewUser: Bool) async throws {
         self.userId = userId
         if isNewUser {
-            try await settingsSyncEngine.saveDocument(ShortcutSettings(authorId: userId))
+            try await document.create(ShortcutSettings(authorId: userId))
         }
-        try await settingsSyncEngine.startListening(documentId: "shortcut_settings")
+        try await document.startListening(documentId: "shortcut_settings")
     }
 
     func signOut() {
-        settingsSyncEngine.stopListening()
+        document.stopListening()
     }
 
     func saveSettings(_ settings: ShortcutSettings) async throws {
-        try await settingsSyncEngine.saveDocument(settings)
+        try await document.save(settings, defaults: ShortcutSettings(authorId: userId ?? ""))
     }
 }
 

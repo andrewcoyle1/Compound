@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import FirebaseMessaging
 
 @Observable
 @MainActor
@@ -91,12 +90,6 @@ class AppPresenter {
                 // Log in
                 try await interactor.logIn(user: result.user, isNewUser: result.isNewUser)
                 onConnected()
-
-                // Save push token
-                if let token = try? await Messaging.messaging().token() {
-                    savePushToken(token: token)
-                }
-                
             } catch {
                 interactor.trackEvent(event: Event.anonAuthFail(error: error))
                 await retryAfterFailure(attempt: attempt)

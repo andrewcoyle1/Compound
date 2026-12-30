@@ -43,9 +43,9 @@ class SetTargetPresenter {
         self.settings = interactor.workoutSettings
     }
 
-    /// "Targets", or "From week 3" for a week's variation.
+    /// "Targets", or "From round 3" for a week's variation.
     var title: String {
-        if case .week(let week) = scope { return String(localized: "From week \(week)") }
+        if case .week(let week) = scope { return String(localized: "From round \(week)") }
         return String(localized: "Targets")
     }
 

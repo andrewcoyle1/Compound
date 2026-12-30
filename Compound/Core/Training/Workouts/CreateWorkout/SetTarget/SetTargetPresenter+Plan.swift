@@ -106,10 +106,10 @@ extension SetTargetPresenter {
 
     // MARK: - Weekly variation
 
-    /// "Week 1: 2 sets · From week 2: 3 sets", or that nothing varies.
+    /// "Week 1: 2 sets · From round 2: 3 sets", or that nothing varies.
     var variationSummary: String {
         SetTargetPlan.variationSummary(base: workingExercise.setTargets, overrides: workingExercise.setTargetsByMicrocycle)
-            ?? String(localized: "Same every week")
+            ?? String(localized: "Same every round")
     }
 
     func onVariesByWeekPressed() {

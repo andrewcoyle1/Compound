@@ -5,6 +5,8 @@ import SwiftUI
 protocol PlanEditorInteractor: GlobalInteractor {
     var userId: String? { get }
     var activeMesocycle: Mesocycle? { get }
+    var mesocycles: [Mesocycle] { get }
+    var currentGoal: WeightGoal? { get }
     var activeMesocycleRun: MesocycleSchedule.Run? { get }
     var workoutSessions: [WorkoutSessionModel] { get }
     var allExercises: [ExerciseModel] { get }

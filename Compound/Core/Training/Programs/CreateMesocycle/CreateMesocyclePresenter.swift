@@ -3,22 +3,101 @@ import SwiftUI
 @Observable
 @MainActor
 class CreateMesocyclePresenter {
-    
+
     private let interactor: CreateMesocycleInteractor
     private let router: CreateMesocycleRouter
-    
-    init(interactor: CreateMesocycleInteractor, router: CreateMesocycleRouter) {
+    /// Resumes onboarding, when the plan is made there.
+    private let onComplete: (@Sendable () -> Void)?
+
+    /// The workouts done lately, as a round. Read once, so that their new ids hold still.
+    let recent: [WorkoutTemplateModel]
+
+    init(interactor: CreateMesocycleInteractor, router: CreateMesocycleRouter, delegate: CreateMesocycleDelegate = CreateMesocycleDelegate(), now: Date = .now) {
         self.interactor = interactor
         self.router = router
+        self.onComplete = delegate.onComplete
+        let workouts = interactor.userId.map { userId in
+            PlanFromWorkouts.workouts(
+                sessions: interactor.workoutSessions,
+                templates: interactor.mesocycles.flatMap(\.workoutTemplates) + interactor.userWorkoutTemplates,
+                library: interactor.allExercises,
+                authorId: userId,
+                now: now
+            )
+        } ?? []
+        // One workout is not a round to follow.
+        recent = workouts.count > 1 ? workouts : []
     }
-    
-    func onViewAppear() {
-        interactor.trackScreenEvent(event: Event.onAppear)
+
+    func onViewAppear() { interactor.trackScreenEvent(event: Event.onAppear) }
+    func onViewDisappear() { interactor.trackEvent(event: Event.onDisappear) }
+
+    /// Onboarding has the system's back button.
+    var canClose: Bool { onComplete == nil }
+
+    func onClosePressed() { router.dismissEnvironment() }
+
+    // MARK: - What you've been doing
+
+    var recentArt: [String] { WorkoutTemplateModel.artNames(of: recent.compactMap(\.exercises.first)) }
+
+    func onRecentPressed() {
+        guard !recent.isEmpty, let userId = interactor.userId else { return }
+        open(Mesocycle(authorId: userId, name: "", icon: PlanLook.icon, colour: PlanLook.firstHex, workoutTemplates: recent), from: "recent")
     }
-    
-    func onViewDisappear() {
-        interactor.trackEvent(event: Event.onDisappear)
+
+    // MARK: - Another plan
+
+    var yours: [Mesocycle] {
+        // An easy round belongs to the block it came after, so it is not a plan to pick.
+        interactor.mesocycles.filter { !Mesocycle.isEasyRound($0.id) }
     }
+
+    func onReadyMadePressed() { router.showPlanPickView(delegate: PlanPickDelegate(kind: .readyMade, onComplete: onComplete)) }
+
+    func onYoursPressed() { router.showPlanPickView(delegate: PlanPickDelegate(kind: .yours, onComplete: onComplete)) }
+
+    /// A copy, so that the one it came from stays as it is.
+    func onYoursPicked(_ mesocycle: Mesocycle) {
+        guard let userId = interactor.userId else { return showSignedOut() }
+        var copy = MesocycleManager.copy(of: mesocycle, authorId: userId)
+        copy.name = PlanNames.unique(copy.name, taken: interactor.mesocycles.map(\.name))
+        open(copy, from: "own")
+    }
+
+    /// Previews the program, whose Start resumes onboarding once it is the active mesocycle.
+    func onProgramPressed(_ mesocycle: Mesocycle) {
+        interactor.trackEvent(event: Event.programPressed(mesocycleId: mesocycle.id, isRecommended: mesocycle.id == recommendedProgram?.id))
+        router.showPrebuiltMesocycleDetailView(
+            delegate: PrebuiltMesocycleDetailDelegate(mesocycle: mesocycle, isMakingAPlan: true, onStarted: onComplete)
+        )
+    }
+
+    // MARK: - A file, or nothing
+
+    /// What a file becomes is saved and not started, which leaves onboarding with nothing to follow.
+    var canImport: Bool { onComplete == nil }
+
+    func onImportPressed() {
+        router.showImportProgramView(delegate: ImportProgramDelegate { [weak self] _ in self?.router.dismissEnvironment() })
+    }
+
+    func onNothingPressed() {
+        guard let userId = interactor.userId else { return showSignedOut() }
+        open(MesocycleDesignDelegate.empty(authorId: userId).plan, from: "nothing")
+    }
+
+    private func open(_ plan: Mesocycle, from start: String) {
+        interactor.trackEvent(event: Event.started(from: start))
+        router.showMesocycleDesignView(delegate: MesocycleDesignDelegate(plan: plan, onComplete: onComplete))
+    }
+
+    /// Reachable: the account arrives on the sync engine's own task, and a button that does nothing looks broken.
+    private func showSignedOut() {
+        router.showSimpleAlert(title: String(localized: "Unable to Create Mesocycle"), subtitle: String(localized: "Please try again."))
+    }
+
+    // MARK: - The ready-made ones
 
     /// The program matched to how often the user said they exercise, shown first. Nil when they
     /// have not said, or it is not one of the shipped programs.
@@ -50,27 +129,11 @@ class CreateMesocyclePresenter {
         mesocycle.workoutTemplates.filter { !$0.exercises.isEmpty }.count
     }
 
-    /// "3 workouts a week · 8 weeks" for a seven-day microcycle, which all four programs are.
-    func summary(of mesocycle: Mesocycle) -> String {
-        let workouts = String(localized: "\(workoutsPerMicrocycle(of: mesocycle)) workouts")
-        guard mesocycle.workoutTemplates.count == 7 else {
-            let days = String(localized: "\(mesocycle.workoutTemplates.count) days")
-            return String(localized: "\(workouts) every \(days)")
-        }
-        let weeks = String(localized: "\(mesocycle.numMicrocycles) weeks")
-        return String(localized: "\(workouts) a week · \(weeks)")
-    }
-
-    /// Previews the program, whose Start resumes onboarding once it is the active mesocycle.
-    func onProgramPressed(_ mesocycle: Mesocycle, delegate: CreateMesocycleDelegate) {
-        interactor.trackEvent(event: Event.programPressed(mesocycleId: mesocycle.id, isRecommended: mesocycle.id == recommendedProgram?.id))
-        router.showPrebuiltMesocycleDetailView(mesocycle: mesocycle, onStarted: delegate.onComplete)
-    }
-
-    /// Build My Own: the name, icon and design steps, as before.
-    func onNextPressed(delegate: CreateMesocycleDelegate) {
-        interactor.trackEvent(event: Event.buildOwnPressed)
-        router.showNameMesocycleView(delegate: NameMesocycleDelegate(onComplete: delegate.onComplete))
+    /// "8 rounds, picked for how often you train"
+    func detail(of mesocycle: Mesocycle) -> String {
+        let rounds = String(localized: "\(mesocycle.numMicrocycles) rounds")
+        guard mesocycle.id == recommendedProgram?.id else { return rounds }
+        return String(localized: "\(rounds), picked for how often you train")
     }
 }
 
@@ -79,31 +142,26 @@ extension CreateMesocyclePresenter {
         case onAppear
         case onDisappear
         case programPressed(mesocycleId: String, isRecommended: Bool)
-        case buildOwnPressed
-        
+        case started(from: String)
+
         var eventName: String {
             switch self {
             case .onAppear: return "CreateProgramView_Appear"
             case .onDisappear: return "CreateProgramView_Disappear"
             case .programPressed: return "CreateProgramView_Program_Pressed"
-            case .buildOwnPressed: return "CreateProgramView_BuildOwn_Pressed"
+            case .started: return "CreateProgramView_Started"
             }
         }
-        
+
         var parameters: [String: Any]? {
             switch self {
             case .programPressed(let mesocycleId, let isRecommended):
                 return ["program_id": mesocycleId, "is_recommended": isRecommended]
-            default:
-                return nil
+            case .started(let from): return ["from": from]
+            default: return nil
             }
         }
-        
-        var type: LogType {
-            switch self {
-            default:
-                return .analytic
-            }
-        }
+
+        var type: LogType { .analytic }
     }
 }

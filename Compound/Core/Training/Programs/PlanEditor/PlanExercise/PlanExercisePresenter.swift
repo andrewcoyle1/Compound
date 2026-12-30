@@ -20,6 +20,7 @@ final class PlanExercisePresenter {
     private(set) var scope: PlanScope
     /// What the rounds the change doesn't reach go by.
     private var base: WorkoutTemplateExercise?
+    private var hasOpenedRounds = false
 
     init(interactor: PlanEditorInteractor, router: PlanEditorRouter, delegate: PlanExerciseDelegate) {
         self.interactor = interactor
@@ -32,7 +33,13 @@ final class PlanExercisePresenter {
         findBase()
     }
 
-    func onViewAppear() { interactor.trackScreenEvent(event: Event.onAppear) }
+    func onViewAppear() {
+        interactor.trackScreenEvent(event: Event.onAppear)
+        guard hasOpenedRounds else { return }
+        // They may have changed there, so what the other rounds go by has too.
+        hasOpenedRounds = false
+        findBase()
+    }
     func onViewDisappear() { interactor.trackEvent(event: Event.onDisappear) }
 
     /// The saved exercise, when what is here can be made from it by one change to its targets: then
@@ -176,6 +183,13 @@ final class PlanExercisePresenter {
 
     func onSwapPressed() {
         router.showPlanSwapView(delegate: PlanExerciseDelegate(editor: editor, dayId: dayId, slotId: slotId))
+    }
+
+    var hasRounds: Bool { editor.rounds > 1 }
+
+    func onRoundsPressed() {
+        hasOpenedRounds = true
+        router.showPlanRoundsView(delegate: PlanExerciseDelegate(editor: editor, dayId: dayId, slotId: slotId))
     }
 
     /// Each set by itself, its kind, warm-ups, rest, notes and later rounds.

@@ -5,14 +5,24 @@
 
 import SwiftUI
 
-/// Opens the editor on a plan being made: its last step, or onboarding's.
+/// Opens the editor on a plan being made. Nothing of it is saved yet.
 struct MesocycleDesignDelegate {
+    var plan: Mesocycle
+    /// Resumes onboarding once it is started.
     var onComplete: (@Sendable () -> Void)?
-    var id: String
-    var authorId: String
-    var name: String
-    var colour: Color
-    var icon: String
+    /// The first page of its sheet, which then needs a way to close.
+    var isFirst = false
+
+    /// One day to start from, and no name until there is something to name it after.
+    static func empty(authorId: String, onComplete: (@Sendable () -> Void)? = nil) -> MesocycleDesignDelegate {
+        MesocycleDesignDelegate(
+            plan: Mesocycle(
+                authorId: authorId, name: "", icon: PlanLook.icon, colour: PlanLook.firstHex,
+                workoutTemplates: [WorkoutTemplateModel(authorId: authorId, name: PlanDayNames.rest)]
+            ),
+            onComplete: onComplete
+        )
+    }
 }
 
 /// Opens the editor on a saved plan.
@@ -24,11 +34,12 @@ struct EditMesocycleDelegate {
 /// nothing is saved until Save.
 struct PlanView: View {
     @State var presenter: PlanPresenter
+    var isFirst = false
 
     private var editor: PlanEditor { presenter.editor }
 
     var body: some View {
-        PlanPage(title: editor.plan.name, subtitle: presenter.subtitle) {
+        PlanPage(title: editor.displayName, subtitle: presenter.subtitle) {
             if let saved = editor.lastSave {
                 PlanSavedCard(changes: saved.changes, detail: String(localized: "from your next workout on"), isBusy: editor.isSaving) {
                     Task { await presenter.onUndoSavePressed() }
@@ -218,8 +229,8 @@ struct PlanView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        // A plan being made keeps the system's back button, to step back to its icon.
-        if !editor.isNew {
+        // A plan being made keeps the system's back button, to step back to where it started from.
+        if !editor.isNew || isFirst {
             ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) { presenter.onClosePressed() }.accessibilityIdentifier("ProgramDesign.close")
             }
@@ -229,8 +240,7 @@ struct PlanView: View {
                 if presenter.canSaveWithoutStarting {
                     Button("Save Without Starting", systemImage: Symbol.selected) { Task { await presenter.onSaveWithoutStartingPressed() } }
                 }
-                Button("Rename", systemImage: Symbol.edit) { presenter.onRenamePressed() }
-                Button("Color & Icon", systemImage: editor.plan.icon) { presenter.onLookPressed() }
+                Button("Name and Color", systemImage: Symbol.edit) { presenter.onNamePressed() }
                 Button("Change the Order", systemImage: Symbol.swap) { presenter.onChangeOrderPressed() }
                     .disabled(!presenter.canTakeOut)
                 if presenter.earlierVersion != nil {
@@ -251,22 +261,16 @@ struct PlanView: View {
 extension CoreBuilder {
 
     func mesocycleDesignView(router: AnyRouter, delegate: MesocycleDesignDelegate) -> some View {
-        let plan = Mesocycle(
-            id: delegate.id,
-            authorId: delegate.authorId,
-            name: delegate.name,
-            icon: delegate.icon,
-            colour: delegate.colour.asHex(),
-            // One day to start from.
-            workoutTemplates: [WorkoutTemplateModel(authorId: delegate.authorId, name: PlanDayNames.rest)]
+        PlanView(
+            presenter: PlanPresenter(
+                interactor: interactor,
+                router: CoreRouter(router: router, builder: self),
+                plan: delegate.plan,
+                isNew: true,
+                onComplete: delegate.onComplete
+            ),
+            isFirst: delegate.isFirst
         )
-        return PlanView(presenter: PlanPresenter(
-            interactor: interactor,
-            router: CoreRouter(router: router, builder: self),
-            plan: plan,
-            isNew: true,
-            onComplete: delegate.onComplete
-        ))
     }
 
     func editMesocycleView(router: AnyRouter, delegate: EditMesocycleDelegate) -> some View {
@@ -283,6 +287,15 @@ extension CoreRouter {
 
     func showMesocycleDesignView(delegate: MesocycleDesignDelegate) {
         router.showScreen(.push) { router in
+            builder.mesocycleDesignView(router: router, delegate: delegate)
+        }
+    }
+
+    /// The same, on a page of its own over whatever is showing.
+    func showNewMesocycleView(delegate: MesocycleDesignDelegate) {
+        var delegate = delegate
+        delegate.isFirst = true
+        router.showScreen(.fullScreenCover) { [delegate] router in
             builder.mesocycleDesignView(router: router, delegate: delegate)
         }
     }
@@ -304,9 +317,6 @@ extension CoreRouter {
 #Preview("New") {
     let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
     RouterView { router in
-        builder.mesocycleDesignView(
-            router: router,
-            delegate: MesocycleDesignDelegate(id: "new", authorId: "user123", name: "My Plan", colour: .blue, icon: "pencil")
-        )
+        builder.mesocycleDesignView(router: router, delegate: .empty(authorId: "user123"))
     }
 }

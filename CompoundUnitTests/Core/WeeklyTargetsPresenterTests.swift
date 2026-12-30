@@ -29,7 +29,7 @@ struct MicrocycleVariationSummaryTests {
             MicrocycleSetTargets(fromMicrocycle: 2, setTargets: sets(3))
         ])
 
-        #expect(summary == "Week 1: 2 sets · Weeks 2–8: 3 sets · From week 9: 4 sets")
+        #expect(summary == "Round 1: 2 sets · Rounds 2–8: 3 sets · From round 9: 4 sets")
     }
 
     @Test("Test A Base Of Several Weeks And A One-Week Override Read As Ranges")
@@ -39,16 +39,16 @@ struct MicrocycleVariationSummaryTests {
             MicrocycleSetTargets(fromMicrocycle: 6, setTargets: sets(3))
         ])
 
-        #expect(summary == "Weeks 1–4: 3 sets · Week 5: 1 set · From week 6: 3 sets")
+        #expect(summary == "Rounds 1–4: 3 sets · Round 5: 1 set · From round 6: 3 sets")
     }
 
-    @Test("Test An Override From Week 1 Replaces The Base")
+    @Test("Test An Override From Round 1 Replaces The Base")
     func testOverrideFromWeekOne() {
         let summary = SetTargetPlan.variationSummary(base: sets(3), overrides: [
             MicrocycleSetTargets(fromMicrocycle: 1, setTargets: sets(2))
         ])
 
-        #expect(summary == "From week 1: 2 sets")
+        #expect(summary == "From round 1: 2 sets")
     }
 
     @Test("Test Links Are Saved Only As Web Addresses")
@@ -124,7 +124,7 @@ struct WeeklyTargetsPresenterTests {
         return Screen(presenter: presenter, interactor: interactor, router: router, changes: changes)
     }
 
-    @Test("Test The First Variation Starts At Week 2 As A Copy Of The Base With Fresh Sets")
+    @Test("Test The First Variation Starts At Round 2 As A Copy Of The Base With Fresh Sets")
     func testAddSeedsFromBase() throws {
         let screen = makeScreen(base: 2)
         let baseIds = Set(screen.presenter.targetsBinding(for: "none").wrappedValue.setTargets.map(\.id))
@@ -150,7 +150,7 @@ struct WeeklyTargetsPresenterTests {
         #expect(screen.presenter.variations[1].setTargets.map(\.minReps) == [6, 6, 6])
     }
 
-    @Test("Test Past Week 52 The First Free Week Is Used, And None Once Every Week Is Taken")
+    @Test("Test Past Round 52 The First Free Week Is Used, And None Once Every Week Is Taken")
     func testNextWeekWraps() {
         let screen = makeScreen(overrides: [MicrocycleSetTargets(fromMicrocycle: 52, setTargets: sets(1))])
         #expect(screen.presenter.nextWeek == 2)
@@ -170,7 +170,7 @@ struct WeeklyTargetsPresenterTests {
         ])
 
         #expect(screen.presenter.variations.map(\.fromMicrocycle) == [2, 9])
-        #expect(screen.presenter.weekTitle(screen.presenter.variations[1]) == "From week 9")
+        #expect(screen.presenter.weekTitle(screen.presenter.variations[1]) == "From round 9")
         #expect(screen.presenter.setsTitle(screen.presenter.variations[1]) == "4 sets")
     }
 
@@ -209,18 +209,18 @@ struct WeeklyTargetsPresenterTests {
         screen.presenter.onDeletePressed(screen.presenter.variations[0])
 
         #expect(screen.changes.last?.map(\.fromMicrocycle) == [9])
-        #expect(screen.presenter.summary == "Weeks 1–8: 2 sets · From week 9: 4 sets")
+        #expect(screen.presenter.summary == "Rounds 1–8: 2 sets · From round 9: 4 sets")
     }
 
     @Test("Test The Summary Reads Every Range")
     func testSummary() {
-        #expect(makeScreen().presenter.summary == "Same every week")
+        #expect(makeScreen().presenter.summary == "Same every round")
 
         let screen = makeScreen(overrides: [
             MicrocycleSetTargets(fromMicrocycle: 2, setTargets: sets(3)),
             MicrocycleSetTargets(fromMicrocycle: 9, setTargets: sets(4))
         ])
-        #expect(screen.presenter.summary == "Week 1: 2 sets · Weeks 2–8: 3 sets · From week 9: 4 sets")
+        #expect(screen.presenter.summary == "Round 1: 2 sets · Rounds 2–8: 3 sets · From round 9: 4 sets")
     }
 
     @Test("Test A Variation Opens The Set-Target Editor On Its Own Targets And Saves Back To It")
@@ -232,7 +232,7 @@ struct WeeklyTargetsPresenterTests {
         #expect(delegate.scope == .week(3))
 
         let editor = SetTargetPresenter(interactor: screen.interactor, router: screen.router, delegate: delegate)
-        #expect(editor.title == "From week 3")
+        #expect(editor.title == "From round 3")
         #expect(editor.workingExercise.setTargets.count == 2)
         editor.onAddSetPressed()
         editor.onSavePressed()

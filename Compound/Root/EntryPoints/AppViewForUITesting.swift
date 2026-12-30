@@ -152,6 +152,24 @@ extension AppViewForUITesting {
             ("STARTSCREEN_PROGRAM_LIBRARY", { builder.mesocycleLibraryView(router: $0).any() }),
             // Onboarding's program chooser, which only shows with onboarding's completion handler.
             ("STARTSCREEN_CHOOSE_PROGRAM", { builder.createMesocycleView(router: $0, delegate: CreateMesocycleDelegate(onComplete: { })).any() }),
+            ("STARTSCREEN_PLAN_ROUNDS", { router in
+                let editor = PlanEditor(interactor: interactor, plan: .mock, isNew: false)
+                let day = editor.plan.workoutTemplates.first { !$0.exercises.isEmpty }
+                let slot = day?.exercises.first
+                let delegate = PlanExerciseDelegate(editor: editor, dayId: day?.id ?? "", slotId: slot?.id ?? "")
+                let presenter = PlanRoundsPresenter(interactor: interactor, router: CoreRouter(router: router, builder: builder), delegate: delegate)
+                presenter.onAddAsYouGoPressed()
+                return PlanRoundsView(presenter: presenter).any()
+            }),
+            ("STARTSCREEN_PLAN_NAME", {
+                let editor = PlanEditor(interactor: interactor, plan: .mock, isNew: true)
+                return builder.planNameView(router: $0, delegate: PlanNameDelegate(editor: editor) { }).any()
+            }),
+            ("STARTSCREEN_READY_MADE_PLAN", {
+                let delegate = PrebuiltMesocycleDetailDelegate(mesocycle: PrebuiltSeedData.mesocycles.first ?? .mock)
+                return builder.prebuiltMesocycleDetailView(router: $0, delegate: delegate).any()
+            }),
+            ("STARTSCREEN_READY_MADE_PLANS", { builder.planPickView(router: $0, delegate: PlanPickDelegate(kind: .readyMade)).any() }),
             ("STARTSCREEN_MACROCYCLES", { builder.macrocyclesView(router: $0).any() }),
             ("STARTSCREEN_MACROCYCLE_DETAIL", {
                 builder.macrocycleDetailView(router: $0, delegate: MacrocycleDetailDelegate(macrocycle: .mock)).any()

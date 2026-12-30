@@ -21,6 +21,8 @@ struct LoadedBar: View {
     let plates: [Plate]
     var picked: Int?
     var height: CGFloat = 150
+    /// A plan's own color, which drops the numbers: black words can't be read on every one.
+    var colour: Color?
     var onPick: ((Int) -> Void)?
 
     private enum Metrics {
@@ -71,12 +73,14 @@ struct LoadedBar: View {
             .plateFont(.figureMini)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .foregroundStyle(isPicked ? Color.onAccent : plate.isMissed ? .inkSecondary : .inkPrimary)
+            .foregroundStyle(colour != nil ? .clear : isPicked ? Color.onAccent : plate.isMissed ? .inkSecondary : .inkPrimary)
             .frame(maxWidth: Metrics.widest)
             .frame(height: tall)
             .background {
                 let shape = RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous)
-                if isPicked {
+                if let colour {
+                    shape.fill(colour)
+                } else if isPicked {
                     shape.fill(.tint)
                 } else if plate.isMissed {
                     DashedOutline(radius: Metrics.radius)

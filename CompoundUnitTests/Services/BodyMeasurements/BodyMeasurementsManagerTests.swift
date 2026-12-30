@@ -163,6 +163,23 @@ struct BodyMeasurementsManagerTests {
         #expect(cleared)
     }
 
+    /// Health adding to a day the user deleted here used to write the day again.
+    @Test("Test A Day Deleted Here Stays Deleted When Apple Health Adds To It")
+    func testADayDeletedHereStaysDeleted() async {
+        let userId = UUID().uuidString
+        let id = "healthkit-\(userId)-\(Int(Self.healthDay.timeIntervalSince1970))"
+        let deleted = BodyMeasurementEntry(
+            id: id, authorId: userId, weightKg: 72.8, date: Self.healthDay, source: .healthkit, deletedAt: Date()
+        )
+        // The next day is imported last, so once it is here the deleted day has been dealt with.
+        let health = MockHealthKitWeightService(samples: [weighIn(72.4, hour: 20), weighIn(72.1, hour: 32)])
+        let manager = await signedInWithHealth(health, userId: userId, entries: [deleted])
+
+        #expect(await TestManagers.eventually { manager.bodyMeasurements.contains { $0.weightKg == 72.1 } })
+        #expect(manager.bodyMeasurements.first { $0.id == id }?.deletedAt != nil)
+        #expect(!manager.bodyMeasurements.contains { $0.weightKg == 72.4 })
+    }
+
     /// A weigh-in already logged in the app that day, as low or lower, is not doubled up.
     @Test("Test A Lower Weigh-In Logged Here Wins The Day")
     func testALowerWeighInLoggedHereWinsTheDay() async {

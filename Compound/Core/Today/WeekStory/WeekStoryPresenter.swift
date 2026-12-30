@@ -167,6 +167,13 @@ class WeekStoryPresenter {
         leave { self.show(picked) }
     }
 
+    /// A chapter's time is up. A tap may have turned to another in the same moment, which stays: only a tap
+    /// finishes the story.
+    func onTimePassed(on shown: WeekStory.Chapter) {
+        guard shown == chapter, turnsByItself else { return }
+        onNextPressed()
+    }
+
     func onNextPressed() {
         guard !isOnLastChapter else {
             onFinishPressed()

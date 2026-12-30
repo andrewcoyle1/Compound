@@ -142,6 +142,7 @@ struct TrendPlate: View {
             .padding([.horizontal, .top], Spacing.l)
             TrendLine(points: points, color: color, leastSpan: leastSpan, scrubbed: $scrubbed)
                 .frame(height: ChartHeight.regular)
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: title))
         }
         .plateSurface()

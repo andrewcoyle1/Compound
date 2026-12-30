@@ -243,6 +243,26 @@ struct WeekStoryTests {
         #expect(!past.isMovingOn)
     }
 
+    @Test("Test A Chapter's Time Running Out Never Turns The One A Tap Opened")
+    func testTimePassedAfterATap() {
+        let interactor = makeInteractor()
+        let past = start(interactor, past: true)
+        past.onNextPressed()
+        let shown = past.chapter
+        past.onTimePassed(on: .trained)
+        #expect(past.chapter == shown)
+        past.onTimePassed(on: shown)
+        #expect(past.chapter != shown)
+
+        // The last one was picked as the one before it ran out: the check-in is not finished by itself.
+        let checkIn = start(interactor)
+        checkIn.onChapterPicked(.target)
+        checkIn.onTimePassed(on: .weight)
+        checkIn.onTimePassed(on: .target)
+        #expect(checkIn.chapter == .target)
+        #expect(!checkIn.isSaving)
+    }
+
     // MARK: - The answers
 
     @Test("Test Only The Days That Changed Are Saved")

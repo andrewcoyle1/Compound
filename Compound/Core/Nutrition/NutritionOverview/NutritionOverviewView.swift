@@ -94,9 +94,10 @@ struct NutritionOverviewView: View {
             HStack(spacing: Spacing.m) {
                 Button(action: primary.1) {
                     Text(primary.0)
-                        .foregroundStyle(.onAccent)
+                        .foregroundStyle(.onAction)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(.action)
                 Button(secondary.0, action: secondary.1)
                     .buttonStyle(.bordered)
             }

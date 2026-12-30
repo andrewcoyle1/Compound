@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// The one black button: what this screen is for. One on a screen.
+/// The one orange button: what this screen is for. One on a screen.
 ///
 ///     Button("Start", systemImage: Symbol.start, action: start).buttonStyle(.platePrimary)
 struct PlatePrimaryStyle: ButtonStyle {
@@ -21,10 +21,10 @@ struct PlatePrimaryStyle: ButtonStyle {
                 .plateFont(.action)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .foregroundStyle(.onAccent)
+                .foregroundStyle(.onAction)
                 .padding(.horizontal, Spacing.xl)
                 .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
-                .background(.tint, in: .capsule)
+                .background(.action, in: .capsule)
                 .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
         }
     }

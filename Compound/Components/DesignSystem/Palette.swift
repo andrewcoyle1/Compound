@@ -7,8 +7,21 @@ import SwiftUI
 
 // MARK: - Accent
 //
-// The accent is the brand colour. Today it is monochrome: the `AccentColor` asset is `labelColor`,
-// and the `OnAccent` asset (text and glyphs drawn on an accent fill) is its inverse.
+// Orange leads (the owner's choice, 30 Dec 2026). Each color has one job:
+//
+// | Job | Token | Words on it |
+// |---|---|---|
+// | A screen's one main button | `action`, solid orange | `onAction`, black |
+// | Done, in a large area: a finished workout, resting, a set's pill | `doneArea` | `.primary` |
+// | Done, in a small mark or a training chart: a check, a ring, a dot, a bar | `doneMark` | `onDone`, black |
+// | Now, or picked: the current set, a chosen option, the latest bar | the accent (`.tint`) | `.onAccent` |
+// | Everything else, warm-up sets included | gray | |
+//
+// Done always comes with a check, a number or words as well.
+//
+// The accent itself stays black (white in dark), so the tab bar, toolbar symbols, text buttons and
+// alerts need nothing: the `AccentColor` asset is `labelColor`, and the `OnAccent` asset (text and
+// glyphs drawn on an accent fill) is its inverse. It is the app's tint, so it must never be the orange.
 //
 // **Change `AccentColor` and `OnAccent` together.** That one edit to two assets must recolour the
 // whole app, which only holds if code never bypasses them:
@@ -18,7 +31,7 @@ import SwiftUI
 //   are retired.
 // - Text on an accent fill uses `.onAccent` (generated from the asset), never `.white`, `.black`
 //   or `colorScheme.*`.
-// - Use the accent for primary buttons, selected state, non-data toggles/sliders/progress, links,
+// - Use the accent for selected state, non-data toggles/sliders/progress, links,
 //   the active tab, focus rings and the user's own goal progress. Never for data meaning, body
 //   text or surfaces, and never write its current value (`.primary`, `.black`, `labelColor`)
 //   where the accent is meant.
@@ -41,6 +54,32 @@ extension Color {
     /// The fill for tinted tiles, chips and badges.
     static func tintedSurface(_ color: Color) -> Color { color.opacity(0.15) }
 
+    /// A color with a light and a dark value, and other ones for Increase Contrast where it needs them.
+    fileprivate static func adaptive(light: Int, dark: Int, lightContrast: Int? = nil, darkContrast: Int? = nil) -> Color {
+        Color(uiColor: UIColor { traits in
+            let isHigh = traits.accessibilityContrast == .high
+            let hex = traits.userInterfaceStyle == .dark
+                ? (isHigh ? darkContrast : nil) ?? dark
+                : (isHigh ? lightContrast : nil) ?? light
+            return UIColor(
+                red: CGFloat((hex >> 16) & 0xFF) / 255,
+                green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255,
+                alpha: 1
+            )
+        })
+    }
+
+    // Orange
+    /// The one main button on a screen, and nothing else.
+    static let action = adaptive(light: 0xFF8D28, dark: 0xFF9230, lightContrast: 0xC55300, darkContrast: 0xFFA056)
+    static let onAction = Color.black
+    /// Behind something done, over a large area. Its words are `.primary`.
+    static let doneArea = adaptive(light: 0xFFE8D4, dark: 0x573B23)
+    /// A small mark of something done. Too faint for words, so never a text color.
+    static let doneMark = adaptive(light: 0xFFC694, dark: 0xA96529)
+    static let onDone = Color.black
+
     // Macros and nutrient categories
     static let calories = Color.blue
     static let protein = Color(red: 0.9, green: 0.4, blue: 0.3)
@@ -52,11 +91,14 @@ extension Color {
 
     // Status. Never colour alone: pair it with a symbol or text.
     static let success = Color.green
-    static let warning = Color.orange
+    /// Behind a black triangle (`WarningMark`), and always with words. Never a text color.
+    static let warning = adaptive(light: 0xFFCC00, dark: 0xFFD600)
+    static let onWarning = Color.black
     static let danger = Color.red
 
     // Workout set kinds and records
-    static let warmup = Color.orange
+    /// Always with its W, or the word.
+    static let warmup = adaptive(light: 0x5F5F66, dark: 0xA0A0A6)
     static let superset = Color.indigo
     static let personalRecord = Color.yellow
 
@@ -65,7 +107,7 @@ extension Color {
     ///
     /// | Metric | Hue | Was |
     /// |---|---|---|
-    /// | `workouts` | orange | orange |
+    /// | `workouts` | soft orange, `doneMark` | orange |
     /// | `steps` | mint | orange (clashed with workouts) |
     /// | `expenditure` | pink | pink |
     /// | `scaleWeight` | purple | green (scale weight) / purple (weight trend) |
@@ -77,7 +119,7 @@ extension Color {
     /// | `exercises` | cyan | cyan |
     /// | `habits` | magenta | green/orange/teal per card |
     enum Metric {
-        static let workouts = Color.orange
+        static let workouts = Color.doneMark
         static let steps = Color.mint
         static let expenditure = Color.pink
         static let scaleWeight = Color.purple
@@ -96,6 +138,11 @@ extension Color {
 extension ShapeStyle where Self == Color {
     static var surface: Color { Color.surface }
     static var canvas: Color { Color.canvas }
+    static var action: Color { Color.action }
+    static var onAction: Color { Color.onAction }
+    static var doneArea: Color { Color.doneArea }
+    static var doneMark: Color { Color.doneMark }
+    static var onDone: Color { Color.onDone }
     static var calories: Color { Color.calories }
     static var protein: Color { Color.protein }
     static var carbs: Color { Color.carbs }
@@ -105,6 +152,7 @@ extension ShapeStyle where Self == Color {
     static var otherNutrients: Color { Color.otherNutrients }
     static var success: Color { Color.success }
     static var warning: Color { Color.warning }
+    static var onWarning: Color { Color.onWarning }
     static var danger: Color { Color.danger }
     static var warmup: Color { Color.warmup }
     static var superset: Color { Color.superset }
@@ -140,9 +188,11 @@ private struct PalettePreview: View {
             Section("Accent") {
                 Text("Primary action")
                     .font(.sectionTitle)
-                    .foregroundStyle(.onAccent)
+                    .foregroundStyle(.onAction)
                     .frame(maxWidth: .infinity, minHeight: ControlSize.row)
-                    .background(.tint, in: .capsule)
+                    .background(.action, in: .capsule)
+                PaletteSwatch(name: "doneArea", color: .doneArea)
+                PaletteSwatch(name: "doneMark", color: .doneMark)
                 PaletteSwatch(name: "accentColor", color: .accentColor)
             }
             Section("Surfaces") {

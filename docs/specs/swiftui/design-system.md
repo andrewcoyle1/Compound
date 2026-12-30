@@ -12,7 +12,8 @@ Everything is in `Compound/Components/DesignSystem/Plates/`. To look at it all, 
 
 - **Plates, not lists.** Things that are alike are plates in a `PlateGrid`, never rows.
 - **One figure leads.** It is rounded and heavy; everything else on the plate is small.
-- **Black is the one main action.** One `.platePrimary` button on a screen. The picked choice is black too.
+- **Orange is the one main action.** One `.platePrimary` button on a screen. Soft orange is done, black is now or
+  picked, and the rest is gray.
 - **Color is data.** A hue belongs to one metric and is never decoration.
 - **Dashed means not there yet.** Never dash something that exists.
 - **Every screen moves**, through the parts below. Nothing waits for a motion, and nothing loops except loading plates.

@@ -81,7 +81,7 @@ private struct StatPreview: View {
                     Stat(value: "1,850", label: "Calories", size: .large)
                 }
                 HStack(alignment: .top, spacing: Spacing.xl) {
-                    Stat(value: "12", label: "Streak", systemImage: Symbol.streak, size: .small, tint: .warning)
+                    Stat(value: "12", label: "Streak", systemImage: Symbol.streak, size: .small)
                     Stat(value: "54:12", label: "Duration", systemImage: Symbol.duration, alignment: .center)
                     Stat(value: "4,210", label: "Volume", systemImage: Symbol.volume, size: .large, alignment: .trailing)
                 }

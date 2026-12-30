@@ -118,6 +118,8 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
                 } actions: {
                     Button("Set Goal") { self.onSetGoalPressed() }
                         .buttonStyle(.borderedProminent)
+                        .tint(.action)
+                        .foregroundStyle(.onAction)
                 }
             )
         }

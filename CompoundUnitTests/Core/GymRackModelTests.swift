@@ -135,7 +135,8 @@ struct GymRackModelTests {
 
     // MARK: - A weight that can't be made
 
-    private func unloadable(_ total: Double, _ ref: EquipmentRef, gym: GymProfileModel = RackFixtures.gym) -> UnloadableWeight? {
+    private func unloadable(_ total: Double, _ ref: EquipmentRef, gym: GymProfileModel? = nil) -> UnloadableWeight? {
+        let gym = gym ?? RackFixtures.gym
         let step = WeightStepper.steps(for: [ref], profile: gym, unit: .kilograms)
         return UnloadableWeight(total: total, step: step, equipment: [ref], gym: gym, unit: .kilograms)
     }

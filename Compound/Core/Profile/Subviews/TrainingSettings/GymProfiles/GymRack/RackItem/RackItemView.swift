@@ -91,8 +91,7 @@ extension CoreRouter {
     let builder = CoreBuilder(interactor: interactor)
     return RouterView { router in
         let host = GymProfilePresenter(interactor: interactor, router: CoreRouter(router: router, builder: builder), gymProfile: .mock)
-        if let item = GymProfileModel.mock.rack(.plate, unit: .kilograms).first {
-            builder.rackItemView(router: router, delegate: RackItemDelegate(host: host, item: item))
-        }
+        let item = GymProfileModel.mock.rack(.plate, unit: .kilograms).first
+        return item.map { builder.rackItemView(router: router, delegate: RackItemDelegate(host: host, item: $0)) }
     }
 }

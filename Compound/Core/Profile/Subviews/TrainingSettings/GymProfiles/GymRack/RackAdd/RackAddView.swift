@@ -243,7 +243,7 @@ private struct DumbbellRackGrid: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var frames: [Double: CGRect] = [:]
 
-    private static let space = "dumbbells"
+    nonisolated private static let space = "dumbbells"
 
     var body: some View {
         let columns = dynamicTypeSize.isAccessibilitySize ? 2 : 4
@@ -310,6 +310,6 @@ extension CoreRouter {
     let builder = CoreBuilder(interactor: interactor)
     return RouterView { router in
         let host = GymProfilePresenter(interactor: interactor, router: CoreRouter(router: router, builder: builder), gymProfile: .mock)
-        builder.rackAddView(router: router, delegate: RackAddDelegate(host: host, kind: .plate))
+        return builder.rackAddView(router: router, delegate: RackAddDelegate(host: host, kind: .plate))
     }
 }

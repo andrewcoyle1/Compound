@@ -90,6 +90,6 @@ extension CoreRouter {
     let builder = CoreBuilder(interactor: interactor)
     return RouterView { router in
         let host = GymProfilePresenter(interactor: interactor, router: CoreRouter(router: router, builder: builder), gymProfile: .mock)
-        builder.rackMachinesView(router: router, delegate: RackMachinesDelegate(host: host) { _, _ in })
+        return builder.rackMachinesView(router: router, delegate: RackMachinesDelegate(host: host) { _, _ in })
     }
 }

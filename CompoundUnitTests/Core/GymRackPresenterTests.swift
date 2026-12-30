@@ -48,8 +48,8 @@ struct GymRackPresenterTests {
     private let interactor = Interactor()
     private let router = Router()
 
-    private func makeHost(_ gym: GymProfileModel = RackFixtures.gym) -> GymProfilePresenter {
-        GymProfilePresenter(interactor: interactor, router: router, gymProfile: gym, saveDelay: .seconds(60))
+    private func makeHost(_ gym: GymProfileModel? = nil) -> GymProfilePresenter {
+        GymProfilePresenter(interactor: interactor, router: router, gymProfile: gym ?? RackFixtures.gym, saveDelay: .seconds(60))
     }
 
     // MARK: - Adding
@@ -242,7 +242,8 @@ struct GymRackPresenterTests {
         var gym = host.gymProfile
         gym.putOnRack(RackDraft(kind: .plate, weight: 15, unit: .kilograms))
 
-        try #require(router.list?.onEdited)(gym)
+        let onEdited = try #require(router.list?.onEdited)
+        onEdited(gym)
 
         #expect(rack.items(.plate).map(\.weight) == [20, 15, 10, 2.5])
         #expect(!host.hasUnsavedChanges)

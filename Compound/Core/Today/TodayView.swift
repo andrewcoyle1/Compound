@@ -114,7 +114,7 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
     }
 
     private var stravaPlate: some View {
-        TodayLinkPlate(title: TodayStarter.Step.strava.title, detail: String(localized: "Send your workouts, bring in runs and rides")) {
+        TodayLinkPlate(title: TodayStarter.Step.strava.title, detail: String(localized: "Send the workouts you finish")) {
             presenter.onStarterStepPressed(.strava)
         } leading: {
             TodayLinkSymbol(symbol: Symbol.cardio)

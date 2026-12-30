@@ -594,16 +594,6 @@
         }
       }
     },
-    "%@, only you see it" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, solo lo ves tú"
-          }
-        }
-      }
-    },
     "%@, set %lld" : {
       "localizations" : {
         "es" : {
@@ -8724,12 +8714,12 @@
         }
       }
     },
-    "Send your workouts, bring in runs and rides" : {
+    "Send the workouts you finish" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envía tus entrenamientos y trae tus carreras y salidas en bici"
+            "value" : "Envía los entrenamientos que termines"
           }
         }
       }
@@ -9390,16 +9380,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Detenida"
-          }
-        }
-      }
-    },
-    "Strava: %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strava: %@"
           }
         }
       }
@@ -38714,16 +38694,6 @@
         }
       }
     },
-    "Strava This Year" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Strava este año"
-          }
-        }
-      }
-    },
     "Streak at Risk" : {
       "localizations" : {
         "es" : {
@@ -45549,16 +45519,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamientos esta semana: tú %1$@, tu círculo %2$@."
-          }
-        }
-      }
-    },
-    "Workouts will stop uploading to Strava, and activities imported from it are removed." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los entrenamientos dejarán de subirse a Strava y se eliminarán las actividades importadas de allí."
           }
         }
       }

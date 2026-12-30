@@ -7,39 +7,6 @@
 
 import SwiftUI
 
-/// A line of the history: a workout, or a run or ride that came from Strava.
-enum PastWorkout: Identifiable, Equatable {
-    case workout(WorkoutSessionModel)
-    case strava(StravaImportedActivity)
-
-    var id: String {
-        switch self {
-        case .workout(let session): session.id
-        case .strava(let activity): "strava-\(activity.id)"
-        }
-    }
-
-    var name: String {
-        switch self {
-        case .workout(let session): session.name
-        case .strava(let activity): activity.name
-        }
-    }
-
-    var date: Date {
-        switch self {
-        case .workout(let session): session.dateCreated
-        case .strava(let activity): activity.startDate
-        }
-    }
-
-    func matches(_ search: String) -> Bool {
-        if name.localizedStandardContains(search) { return true }
-        guard case .workout(let session) = self else { return false }
-        return session.exercises.contains { $0.name.localizedStandardContains(search) }
-    }
-}
-
 @Observable
 @MainActor
 class WorkoutHistoryPresenter {
@@ -118,34 +85,25 @@ class WorkoutHistoryPresenter {
     // MARK: - The list
 
     /// The month's workouts, or every one whose name or exercises match a search.
-    var listed: [PastWorkout] {
+    var listed: [WorkoutSessionModel] {
         let search = searchText.trimmingCharacters(in: .whitespaces)
-        let workouts = workoutSessions.map(PastWorkout.workout)
-        let runs = interactor.stravaImportedActivities.map(PastWorkout.strava)
-        return (workouts + runs)
-            .filter { search.isEmpty ? calendar.isDate($0.date, equalTo: month.start, toGranularity: .month) : $0.matches(search) }
-            .sorted { $0.date > $1.date }
-    }
-
-    /// "4,300 kg", or the distance of a run.
-    func figure(of item: PastWorkout) -> String {
-        switch item {
-        case .workout(let session):
-            let kilograms = session.exercises.flatMap(\.loggedWorkingSets).compactMap(\.volumeKg).reduce(0, +)
-            let unit = interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms
-            guard kilograms > 0 else { return String(localized: "\(session.loggedSetCount) sets") }
-            return Format.weight(kg: kilograms, unit: unit, maximumFractionDigits: 0)
-        case .strava(let activity):
-            return Format.distance(meters: activity.distance, unit: interactor.currentUser?.submittedDistanceUnitPreference ?? .kilometers)
+        return workoutSessions.filter { session in
+            guard !search.isEmpty else { return calendar.isDate(session.dateCreated, equalTo: month.start, toGranularity: .month) }
+            return session.name.localizedStandardContains(search)
+                || session.exercises.contains { $0.name.localizedStandardContains(search) }
         }
     }
 
-    func detail(of item: PastWorkout) -> String {
-        let day = item.date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
-        switch item {
-        case .workout: return day
-        case .strava: return String(localized: "\(day), only you see it")
-        }
+    /// "4,300 kg", or the sets when nothing was lifted.
+    func figure(of session: WorkoutSessionModel) -> String {
+        let kilograms = session.exercises.flatMap(\.loggedWorkingSets).compactMap(\.volumeKg).reduce(0, +)
+        let unit = interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms
+        guard kilograms > 0 else { return String(localized: "\(session.loggedSetCount) sets") }
+        return Format.weight(kg: kilograms, unit: unit, maximumFractionDigits: 0)
+    }
+
+    func detail(of session: WorkoutSessionModel) -> String {
+        session.dateCreated.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
     }
 
     private func open(_ session: WorkoutSessionModel) {

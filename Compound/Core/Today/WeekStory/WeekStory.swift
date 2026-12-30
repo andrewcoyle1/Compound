@@ -110,7 +110,6 @@ struct WeekStory: Equatable {
         var templates: [String: ExerciseModel] = [:]
         /// The diet plan's days, Monday first.
         var targets: [DailyMacroTarget] = []
-        var stravaActivities: [StravaImportedActivity] = []
     }
 
     static let trendDays = 14
@@ -126,7 +125,6 @@ struct WeekStory: Equatable {
             goal: logs.goal,
             templates: logs.templates,
             dailyTargets: logs.targets,
-            stravaActivities: logs.stravaActivities,
             calendar: calendar
         )
         let sessions = WorkoutSessionHighlights.sessions(of: logs.userId, inWeekOf: date, history: logs.sessions, calendar: calendar)

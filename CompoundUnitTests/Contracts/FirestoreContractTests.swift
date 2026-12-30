@@ -64,7 +64,7 @@ struct FirestoreContractTests {
 
     private static func contracts() throws -> [Contract] {
         try userAndTrainingContracts() + nutritionContracts() + bodyAndGoalContracts() + libraryContracts()
-            + gymContracts() + programAndFoodContracts() + checkInContracts() + socialContracts() + coachContracts() + stravaContracts()
+            + gymContracts() + programAndFoodContracts() + checkInContracts() + socialContracts() + coachContracts()
     }
 
     private static func userAndTrainingContracts() throws -> [Contract] {

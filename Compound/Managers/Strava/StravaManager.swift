@@ -7,6 +7,7 @@
 //  device: signing out keeps it, and signing in on another phone finds it. The app holds only a
 //  short-lived access token, in memory.
 //
+//  Strava is only sent to: Compound posts workouts and imports nothing (owner, 30 Dec 2026).
 //  Uploads are in `StravaManager+Uploads.swift`.
 //
 
@@ -26,14 +27,9 @@ class StravaManager {
     let pollInterval: Duration
     let pollAttempts: Int
     private let clientId: String
-    private let activitySyncEngine: CollectionSyncEngine<StravaImportedActivity>
     private let contextProvider = StravaContextProvider()
     private var authSession: ASWebAuthenticationSession?
     private var cachedToken: StravaAccessToken?
-
-    /// The local-persistence name of the imported activities. Here rather than in `Keys` because
-    /// it is not a secret, and must stay stable like the others.
-    static let importedActivitiesManagerKey = "strava_imported_activities"
 
     /// The Strava account this Compound account is connected to, `nil` when it is not. Kept per
     /// account so the app knows at launch, and refreshed from the server at sign-in and whenever
@@ -47,13 +43,9 @@ class StravaManager {
     var pendingSessionIds: [String] = []
     var isSyncingUploads = false
 
-    /// Runs and rides from Strava, for this account's own screens only.
-    var importedActivities: [StravaImportedActivity] { activitySyncEngine.currentCollection }
-
     init(
         service: StravaService,
         clientId: String,
-        activitySyncEngine: CollectionSyncEngine<StravaImportedActivity>,
         sessions: WorkoutSessionManager,
         exercises: ExerciseModelManager,
         users: UserManager,
@@ -64,7 +56,6 @@ class StravaManager {
     ) {
         self.service = service
         self.clientId = clientId
-        self.activitySyncEngine = activitySyncEngine
         self.sessions = sessions
         self.exercises = exercises
         self.users = users
@@ -81,7 +72,6 @@ class StravaManager {
         self.userId = userId
         athlete = (defaults.data(forKey: Self.athleteKey(userId))).flatMap { try? JSONDecoder().decode(StravaAthlete.self, from: $0) }
         pendingSessionIds = defaults.stringArray(forKey: Self.pendingKey(userId)) ?? []
-        await activitySyncEngine.startListening()
         await migrateDeviceTokensIfNeeded()
         try? await refreshConnection()
         await syncPendingUploads()
@@ -89,7 +79,6 @@ class StravaManager {
 
     /// Forgets this account's state on the device. The connection itself stays with the account.
     func signOut() {
-        activitySyncEngine.stopListening()
         userId = nil
         athlete = nil
         cachedToken = nil
@@ -102,12 +91,14 @@ class StravaManager {
 
     // MARK: - Auth
 
-    func authenticate() async throws {
+    /// Strava's consent page. It asks to post activities and never to read them.
+    static func authorizationURL(clientId: String) -> URL? {
         let encodedClientId = clientId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? clientId
-        // Reading activities is asked for but not required: the athlete may untick it, and then
-        // nothing is imported.
-        let urlString = "https://www.strava.com/oauth/mobile/authorize?client_id=\(encodedClientId)&redirect_uri=compoundstrava://localhost/exchange_token&response_type=code&approval_prompt=auto&scope=activity:write,activity:read_all"
-        guard let authURL = URL(string: urlString) else {
+        return URL(string: "https://www.strava.com/oauth/mobile/authorize?client_id=\(encodedClientId)&redirect_uri=compoundstrava://localhost/exchange_token&response_type=code&approval_prompt=auto&scope=activity:write")
+    }
+
+    func authenticate() async throws {
+        guard let authURL = Self.authorizationURL(clientId: clientId) else {
             throw StravaError.invalidURL
         }
 
@@ -153,9 +144,9 @@ class StravaManager {
         return code
     }
 
-    /// Revokes Compound at Strava and deletes the connection and the imported activities on the
-    /// server. Nothing changes here unless that worked, so a failure leaves the account connected
-    /// rather than claiming otherwise.
+    /// Revokes Compound at Strava and deletes the connection on the server, with any activities an
+    /// older build imported. Nothing changes here unless that worked, so a failure leaves the
+    /// account connected rather than claiming otherwise.
     func disconnect() async throws {
         try await service.disconnect()
         setAthlete(nil)

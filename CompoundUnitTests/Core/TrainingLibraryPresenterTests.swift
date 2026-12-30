@@ -293,7 +293,6 @@ struct TrainingWorkoutHistoryPresenterTests {
     private final class Interactor: SpyGlobalInteractor, WorkoutHistoryInteractor {
         var currentUser: UserModel?
         var workoutSessions: [WorkoutSessionModel] = []
-        var stravaImportedActivities: [StravaImportedActivity] = []
         private(set) var saved: [WorkoutSessionModel] = []
         private(set) var syncCount = 0
 

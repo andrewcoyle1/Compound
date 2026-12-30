@@ -333,12 +333,6 @@ struct Dependencies {
             stravaManager = StravaManager(
                 service: MockStravaService(),
                 clientId: "",
-                activitySyncEngine: CollectionSyncEngine<StravaImportedActivity>(
-                    remote: MockRemoteCollectionService(collection: StravaImportedActivity.mocks),
-                    managerKey: StravaManager.importedActivitiesManagerKey,
-                    enableLocalPersistence: true,
-                    logger: logManager
-                ),
                 sessions: workoutSessionManager,
                 exercises: exerciseModelManager,
                 users: userManager,
@@ -702,17 +696,6 @@ struct Dependencies {
             stravaManager = StravaManager(
                 service: ProductionStravaService(),
                 clientId: Keys.stravaClientId,
-                activitySyncEngine: CollectionSyncEngine<StravaImportedActivity>(
-                    remote: FirebaseRemoteCollectionService(
-                        collectionPath: { [weak authManager] in
-                            guard let uid = authManager?.auth?.uid else { return nil }
-                            return "users/\(uid)/strava_activities"
-                        }
-                    ),
-                    managerKey: StravaManager.importedActivitiesManagerKey,
-                    enableLocalPersistence: true,
-                    logger: logManager
-                ),
                 sessions: workoutSessionManager,
                 exercises: exerciseModelManager,
                 users: userManager,
@@ -1075,17 +1058,6 @@ struct Dependencies {
             stravaManager = StravaManager(
                 service: ProductionStravaService(),
                 clientId: Keys.stravaClientId,
-                activitySyncEngine: CollectionSyncEngine<StravaImportedActivity>(
-                    remote: FirebaseRemoteCollectionService(
-                        collectionPath: { [weak authManager] in
-                            guard let uid = authManager?.auth?.uid else { return nil }
-                            return "users/\(uid)/strava_activities"
-                        }
-                    ),
-                    managerKey: StravaManager.importedActivitiesManagerKey,
-                    enableLocalPersistence: true,
-                    logger: logManager
-                ),
                 sessions: workoutSessionManager,
                 exercises: exerciseModelManager,
                 users: userManager,

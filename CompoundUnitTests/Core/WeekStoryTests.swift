@@ -21,7 +21,6 @@ struct WeekStoryTests {
         var bodyMeasurements: [BodyMeasurementEntry] = []
         var userMeals: [MealLogModel] = []
         var allExercises: [ExerciseModel] = []
-        var stravaImportedActivities: [StravaImportedActivity] = []
         var currentDietPlan: DietPlan?
         var currentGoal: WeightGoal?
         var nutritionStrategySettings = NutritionStrategySettings(authorId: "me")

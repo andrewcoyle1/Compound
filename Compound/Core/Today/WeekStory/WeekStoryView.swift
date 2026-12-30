@@ -124,7 +124,7 @@ struct WeekStoryView: View {
     @ViewBuilder
     private func content(_ story: WeekStory) -> some View {
         switch presenter.chapter {
-        case .trained: WeekStoryTrained(story: story, distanceUnit: presenter.distanceUnit)
+        case .trained: WeekStoryTrained(story: story)
         case .eaten: WeekStoryEaten(presenter: presenter, story: story)
         case .weight: WeekStoryWeight(presenter: presenter, story: story)
         case .together: WeekStoryTogether(story: story)

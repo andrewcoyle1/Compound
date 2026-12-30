@@ -197,13 +197,6 @@ struct MacroBars: View {
         return VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
                 Text(name).plateFont(.noteStrong)
-                if isReached {
-                    Image(systemName: Symbol.selected)
-                        .plateFont(.noteStrong)
-                        .foregroundStyle(Color.success)
-                        .transition(.scale(scale: 0.2).combined(with: .opacity))
-                        .accessibilityLabel("Goal met")
-                }
                 Spacer(minLength: 0)
                 Text(verbatim: isStacked ? "\(written) g" : written)
                     .plateFont(.note)
@@ -214,12 +207,23 @@ struct MacroBars: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            GrowBar(
-                fraction: target > 0 ? now / target : 0,
-                adding: target > 0 ? added / target : 0,
-                color: color,
-                height: PlateMetrics.macroBar
-            )
+            // The check goes at the bar's end: beside the name it left the figure too little room.
+            HStack(spacing: Spacing.xs) {
+                GrowBar(
+                    fraction: target > 0 ? now / target : 0,
+                    adding: target > 0 ? added / target : 0,
+                    color: color,
+                    height: PlateMetrics.macroBar
+                )
+                if isReached {
+                    Image(systemName: Symbol.selected)
+                        .plateFont(.noteStrong)
+                        .foregroundStyle(Color.success)
+                        .frame(height: PlateMetrics.macroBar)
+                        .transition(.scale(scale: 0.2).combined(with: .opacity))
+                        .accessibilityLabel("Goal met")
+                }
+            }
         }
         .reducedMotionAnimation(.plate, value: isReached)
         .accessibilityElement(children: .combine)

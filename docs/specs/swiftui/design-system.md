@@ -57,7 +57,7 @@ they need. A screen adds two things: `.settles(index)` on its plates, and `.plat
 
 - **The launch screen** (`LaunchScreen.storyboard`) is the whole plate, not yet bitten, on the surface color, light or
   dark. iOS shows it until the app can draw, and it cannot move. `scripts/app-icon.py` draws its picture, `LaunchMark`.
-- **The opening** (`LaunchOpening`) plays over the app on each cold launch, for a second, while the app loads
+- **The opening** (`LaunchOpening`) plays over the app on each cold launch, for 1.2 seconds, while the app loads
   underneath: it starts from that same plate, at the same size and place, which is bitten, and its hole opens onto the
   first screen. A tap skips to the opening. With Reduce Motion the plate fades. Coming back to the app doesn't play it.
 - The plate's size is in two places, `OpeningTimeline.plateShare` and the storyboard. A test holds them together.

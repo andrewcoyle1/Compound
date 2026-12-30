@@ -113,9 +113,10 @@ private struct LaunchOpening: View {
 
 /// Where the opening has got to, from the time since it began.
 struct OpeningTimeline {
-    static let bites = 0.15
-    static let opens = 0.57
-    static let ends = 0.99
+    /// iOS fades the launch screen out over about 0.3 s. A bite before that would show its whole plate behind it.
+    static let bites = 0.35
+    static let opens = 0.77
+    static let ends = 1.19
     /// The plate's width, as a share of the screen's narrow side. LaunchScreen.storyboard has the same number.
     static let plateShare = 0.37
     /// With Reduce Motion the whole plate only fades.

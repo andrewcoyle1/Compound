@@ -78,9 +78,11 @@ struct HabitsPresenterTests {
         return calendar.date(byAdding: .day, value: -daysAgo, to: midday) ?? midday
     }
 
-    private func session(id: String, daysAgo: Int, ended: Bool = true) -> WorkoutSessionModel {
+    private func session(
+        id: String, daysAgo: Int, ended: Bool = true, deleted: Bool = false, isRestDay: Bool = false
+    ) -> WorkoutSessionModel {
         let day = date(daysAgo)
-        return WorkoutSessionModel(
+        var session = WorkoutSessionModel(
             id: id,
             authorId: "author-1",
             name: "Push Day",
@@ -88,6 +90,9 @@ struct HabitsPresenterTests {
             endedAt: ended ? day : nil,
             exercises: []
         )
+        session.deletedAt = deleted ? day : nil
+        session.isRestDay = isRestDay
+        return session
     }
 
     private func weighIn(id: String, daysAgo: Int, weightKg: Double? = 72.0) -> BodyMeasurementEntry {
@@ -161,6 +166,33 @@ struct HabitsPresenterTests {
         screen.presenter.loadWorkoutData()
 
         #expect(screen.presenter.workoutCountLast30Days == 1)
+    }
+
+    @Test("Test Deleted Workouts And Rest Days Are Left Out")
+    func testDeletedWorkoutsAndRestDaysAreLeftOut() {
+        let screen = makeScreen(sessions: [
+            session(id: "deleted", daysAgo: 0, deleted: true),
+            session(id: "rest", daysAgo: 0, isRestDay: true)
+        ])
+
+        screen.presenter.loadWorkoutData()
+
+        #expect(screen.presenter.workoutCountThisWeek == 0)
+        #expect(screen.presenter.workoutContributionData.allSatisfy { $0 == 0 })
+    }
+
+    @Test("Test The Week Counts Days, Not Entries")
+    func testTheWeekCountsDays() {
+        let screen = makeScreen(
+            sessions: [session(id: "morning", daysAgo: 0), session(id: "evening", daysAgo: 0)],
+            weighIns: [weighIn(id: "morning", daysAgo: 0), weighIn(id: "evening", daysAgo: 0)]
+        )
+
+        screen.presenter.loadWorkoutData()
+        screen.presenter.loadWeighInData()
+
+        #expect(screen.presenter.workoutCountThisWeek == 1)
+        #expect(screen.presenter.weighInCountThisWeek == 1)
     }
 
     @Test("Test No Workouts Count As None")

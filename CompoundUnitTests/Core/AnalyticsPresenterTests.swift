@@ -266,16 +266,16 @@ struct AnalyticsPresenterTests {
         #expect(screen.presenter.macrosAverageCalories == 2100)
     }
 
-    /// Days with nothing logged are answered as zero, so an average over a part-logged week is
-    /// dragged down — that is the figure the card shows, and pinning it keeps the card and the
-    /// Energy Balance screen from disagreeing silently.
-    @Test("Test A Part-Logged Week Averages Over All Seven Days")
-    func testAPartLoggedWeekAveragesOverAllSevenDays() {
+    /// Days with nothing logged are answered as zero, and are left out: they are days nothing is
+    /// known about, as on the Energy Balance screen.
+    @Test("Test A Part-Logged Week Averages Over Its Logged Days")
+    func testAPartLoggedWeekAveragesOverItsLoggedDays() {
         let screen = makeScreen(logged: [0: 2100, 1: 2100])
 
         screen.presenter.loadMacrosData()
 
-        #expect(screen.presenter.macrosAverageCalories == 600)
+        #expect(screen.presenter.macrosAverageCalories == 2100)
+        #expect(screen.presenter.macrosSubtitle == "Last 7 Days \u{00B7} 2 logged")
     }
 
     @Test("Test Nothing Logged Averages To Nothing")
@@ -283,6 +283,8 @@ struct AnalyticsPresenterTests {
         let screen = makeScreen()
 
         #expect(screen.presenter.macrosAverageCalories == 0)
+        #expect(screen.presenter.macrosAverageText == Format.placeholder)
+        #expect(screen.presenter.macrosSubtitle == "No Data")
         #expect(screen.presenter.proteinCurrent == 0)
     }
 

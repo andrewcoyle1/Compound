@@ -14,29 +14,21 @@ extension AnalyticsPresenter {
         let startOfToday = calendar.startOfDay(for: now)
         let startOf30DaysAgo = calendar.startOfDay(for: thirtyDaysAgo)
         let completedSessions = workoutSessions.filter { session in
-            guard let endedAt = session.endedAt else { return false }
+            guard session.isFinishedWorkout, let endedAt = session.endedAt else { return false }
             let sessionDate = calendar.startOfDay(for: endedAt)
             return sessionDate >= startOf30DaysAgo && sessionDate <= startOfToday
         }
         workoutCountThisWeek = workoutCountThisWeek(from: completedSessions)
         workoutContributionData = workoutContributionData(from: completedSessions)
         let completed = workoutSessions
-            .filter { $0.endedAt != nil }
+            .filter(\.isFinishedWorkout)
             .sorted { ($0.endedAt ?? .distantPast) > ($1.endedAt ?? .distantPast) }
         workoutLast7Sessions = Array(completed.prefix(7))
             .sorted { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }
     }
     
     func workoutCountThisWeek(from completedSessions: [WorkoutSessionModel]) -> Int {
-        let now = Date()
-        guard let weekInterval = calendar.dateInterval(of: .weekOfYear, for: now) else { return 0 }
-        let weekStart = calendar.startOfDay(for: weekInterval.start)
-        let weekEnd = calendar.startOfDay(for: weekInterval.end)
-        return completedSessions.filter { session in
-            guard let endedAt = session.endedAt else { return false }
-            let sessionDate = calendar.startOfDay(for: endedAt)
-            return sessionDate >= weekStart && sessionDate < weekEnd
-        }.count
+        HabitDays.countThisWeek(completedSessions.compactMap(\.endedAt), now: Date(), calendar: calendar)
     }
     
     func workoutContributionData(from completedSessions: [WorkoutSessionModel]) -> [Double] {
@@ -141,17 +133,7 @@ extension AnalyticsPresenter {
             return entryDate >= startOf30DaysAgo && entryDate <= startOfToday
         }
 
-        let countThisWeek: Int
-        if let weekInterval = calendar.dateInterval(of: .weekOfYear, for: now) {
-            let weekStart = calendar.startOfDay(for: weekInterval.start)
-            let weekEnd = calendar.startOfDay(for: weekInterval.end)
-            countThisWeek = weightEntries.filter { entry in
-                let entryDate = calendar.startOfDay(for: entry.date)
-                return entryDate >= weekStart && entryDate < weekEnd
-            }.count
-        } else {
-            countThisWeek = 0
-        }
+        let countThisWeek = HabitDays.countThisWeek(weightEntries.map(\.date), now: now, calendar: calendar)
 
         var contributionData = Array(repeating: 0.0, count: 30)
         let weighInDates = Set(weightEntries.map { calendar.startOfDay(for: $0.date) })

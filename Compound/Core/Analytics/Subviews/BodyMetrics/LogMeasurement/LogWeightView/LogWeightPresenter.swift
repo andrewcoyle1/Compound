@@ -86,8 +86,12 @@ class LogWeightPresenter {
             let entry = BodyMeasurementEntry(authorId: user.userId, weightKg: weightKg, date: selectedDate)
             try await interactor.saveBodyMeasurement(bodyMeasurement: entry)
 
-            // Update user's current weight
-            try await interactor.updateWeight(userId: user.userId, weight: weightKg, weightUnitPreference: unit == .kilograms ? .kilograms : .pounds)
+            // The profile keeps the latest weigh-in: one logged for an earlier day is history, not
+            // what the user weighs now.
+            let later = weightHistory
+                .filter { $0.id != entry.id && $0.deletedAt == nil && $0.weightKg != nil && $0.date > entry.date }
+                .max { $0.date < $1.date }
+            try await interactor.updateWeight(userId: user.userId, weight: later?.weightKg ?? weightKg, weightUnitPreference: unit == .kilograms ? .kilograms : .pounds)
             interactor.trackEvent(event: Event.saveSuccess)
 
             interactor.playHaptic(option: .success)

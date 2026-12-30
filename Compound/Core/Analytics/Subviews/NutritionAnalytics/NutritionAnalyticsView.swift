@@ -56,8 +56,8 @@ struct NutritionAnalyticsView: View {
         return breakdownSection(header: String(localized: "Calories & Macros")) {
             AnalyticsCard(
                 title: String(localized: "Macros"),
-                subtitle: presenter.macrosLast7Days.isEmpty ? String(localized: "No Data") : String(localized: "Last 7 Days"),
-                value: presenter.macrosLast7Days.isEmpty ? Format.placeholder : presenter.macrosAverageCalories.formatted(.number.precision(.fractionLength(0))),
+                subtitle: presenter.macrosSubtitle,
+                value: presenter.macrosAverageText,
                 unit: "kcal",
                 themeColor: macrosColor,
                 chartConfiguration: .compact,

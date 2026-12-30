@@ -444,7 +444,7 @@ extension NutritionPresenterTests {
         let screen = makeScreen(meals: [meal(id: "dinner", hour: 19), meal(id: "breakfast", hour: 8)])
 
         #expect(screen.presenter.plates.map(\.id) == ["breakfast", "dinner"])
-        #expect(screen.presenter.plates.allSatisfy(\.isFilled))
+        #expect(screen.presenter.plates.allSatisfy { $0.isFilled })
     }
 
     /// An empty day offers all of the day before, and copies it at the times it was eaten.

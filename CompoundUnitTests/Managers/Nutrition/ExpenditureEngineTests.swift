@@ -561,3 +561,23 @@ struct ExpenditureEngineTests {
         #expect(current == history(samples).last)
     }
 }
+
+/// Which expenditure a new calorie target is worked out from, as `planExpenditure` in the React
+/// Native app decides it.
+struct PlanningExpenditureTests {
+
+    private func estimate(isProvisional: Bool) -> ExpenditureEstimate {
+        ExpenditureEstimate(
+            day: Date(), kcal: 2700, source: isProvisional ? .prior : .adaptive, isProvisional: isProvisional, trendWeightKg: 80,
+            weeklyTrendChangeKg: 0, loggedDays: 14, weighInCount: 10, windowDays: 21, stepAdjustmentKcal: 0
+        )
+    }
+
+    @Test("Test It Trusts The Logs, Then The Last Plan, Then The Formula")
+    func testWhichFigureIsUsed() {
+        #expect(estimate(isProvisional: false).planningKcal(planKcal: 2500, formulaKcal: 2400, isFixed: false) == 2700)
+        #expect(estimate(isProvisional: false).planningKcal(planKcal: 2500, formulaKcal: 2400, isFixed: true) == 2500)
+        #expect(estimate(isProvisional: true).planningKcal(planKcal: 2500, formulaKcal: 2400, isFixed: false) == 2500)
+        #expect(estimate(isProvisional: true).planningKcal(planKcal: nil, formulaKcal: 2400, isFixed: false) == 2400)
+    }
+}

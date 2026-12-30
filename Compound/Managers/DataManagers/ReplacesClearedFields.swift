@@ -132,7 +132,7 @@ struct FirestoreWriter: FirestoreWriting {
     /// Set once by `Dependencies`.
     static var reportRefusal: (@MainActor (Error) -> Void)?
 
-    private nonisolated static let completion: @Sendable (Error?) -> Void = { error in
+    fileprivate nonisolated static let reportingRefusal: @Sendable (Error?) -> Void = { error in
         guard let error else { return }
         Task { @MainActor in reportRefusal?(error) }
     }
@@ -143,18 +143,18 @@ struct FirestoreWriter: FirestoreWriting {
 
     func set(_ data: [String: Any], mergeFields: [String]?, path: String, id: String) {
         if let mergeFields {
-            reference(path, id).setData(data, mergeFields: mergeFields, completion: Self.completion)
+            reference(path, id).setData(data, mergeFields: mergeFields, completion: Self.reportingRefusal)
         } else {
-            reference(path, id).setData(data, merge: true, completion: Self.completion)
+            reference(path, id).setData(data, merge: true, completion: Self.reportingRefusal)
         }
     }
 
     func update(_ data: [String: Any], path: String, id: String) {
-        reference(path, id).updateData(data, completion: Self.completion)
+        reference(path, id).updateData(data, completion: Self.reportingRefusal)
     }
 
     func delete(path: String, id: String) {
-        reference(path, id).delete(completion: Self.completion)
+        reference(path, id).delete(completion: Self.reportingRefusal)
     }
 
     func deleteOnServer(path: String, id: String) async throws {
@@ -167,6 +167,18 @@ struct FirestoreWriter: FirestoreWriting {
         guard let fetched = try? await reference.getDocument(source: .server) else { return .unknown }
         return fetched.exists ? .present : .missing
     }
+}
+
+/// Writes made straight to Firestore, for the services that go round the sync engines. They return
+/// once the write is queued on the device, where Firestore's `async` forms wait for the server.
+extension DocumentReference {
+    func queueSet(_ data: [String: Any]) { setData(data, completion: FirestoreWriter.reportingRefusal) }
+    func queueUpdate(_ fields: [String: Any]) { updateData(fields, completion: FirestoreWriter.reportingRefusal) }
+    func queueDelete() { delete(completion: FirestoreWriter.reportingRefusal) }
+}
+
+extension WriteBatch {
+    func queueCommit() { commit(completion: FirestoreWriter.reportingRefusal) }
 }
 
 /// The writes both services below share.

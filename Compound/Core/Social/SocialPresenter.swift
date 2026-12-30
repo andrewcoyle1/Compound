@@ -40,7 +40,7 @@ class SocialPresenter {
         let combined = interactor.workoutSessions + interactor.followingWorkoutSessions
         let reader = interactor.currentUser
         return combined
-            .filter { $0.endedAt != nil && !$0.isRestDay && author(for: $0) != nil }
+            .filter { $0.isFinishedWorkout && author(for: $0) != nil }
             .filter { !(reader?.hasBlocked($0.authorId) ?? false) }
             .filter { !$0.isHidden(from: reader?.userId) }
             .sorted { $0.dateCreated > $1.dateCreated }

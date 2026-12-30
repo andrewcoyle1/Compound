@@ -69,7 +69,7 @@ class HabitsPresenter {
         let startOfToday = calendar.startOfDay(for: now)
         let startOf30DaysAgo = calendar.startOfDay(for: thirtyDaysAgo)
         let completedSessions = allWorkoutSessions.filter { session in
-            guard let endedAt = session.endedAt else { return false }
+            guard session.isFinishedWorkout, let endedAt = session.endedAt else { return false }
             let sessionDate = calendar.startOfDay(for: endedAt)
             return sessionDate >= startOf30DaysAgo && sessionDate <= startOfToday
         }
@@ -80,15 +80,7 @@ class HabitsPresenter {
     }
     
     private func workoutCountThisWeek(from completedSessions: [WorkoutSessionModel]) -> Int {
-        let now = Date()
-        guard let weekInterval = calendar.dateInterval(of: .weekOfYear, for: now) else { return 0 }
-        let weekStart = calendar.startOfDay(for: weekInterval.start)
-        let weekEnd = calendar.startOfDay(for: weekInterval.end)
-        return completedSessions.filter { session in
-            guard let endedAt = session.endedAt else { return false }
-            let sessionDate = calendar.startOfDay(for: endedAt)
-            return sessionDate >= weekStart && sessionDate < weekEnd
-        }.count
+        HabitDays.countThisWeek(completedSessions.compactMap(\.endedAt), now: Date(), calendar: calendar)
     }
     
     private func workoutContributionData(from completedSessions: [WorkoutSessionModel]) -> [Double] {
@@ -133,18 +125,7 @@ class HabitsPresenter {
             return entryDate >= startOf30DaysAgo && entryDate <= startOfToday
         }
         
-        // Count weigh-ins in current week
-        if let weekInterval = calendar.dateInterval(of: .weekOfYear, for: now) {
-            let weekStart = calendar.startOfDay(for: weekInterval.start)
-            let weekEnd = calendar.startOfDay(for: weekInterval.end)
-            
-            self.weighInCountThisWeek = weightEntries.filter { entry in
-                let entryDate = calendar.startOfDay(for: entry.date)
-                return entryDate >= weekStart && entryDate < weekEnd
-            }.count
-        } else {
-            self.weighInCountThisWeek = 0
-        }
+        weighInCountThisWeek = HabitDays.countThisWeek(weightEntries.map(\.date), now: now, calendar: calendar)
         
         // Generate contribution chart data (30 days, 3 rows × 10 columns)
         // Days now flow continuously from left to right, with each column containing 'rows' consecutive days

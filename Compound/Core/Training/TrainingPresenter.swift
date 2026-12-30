@@ -79,7 +79,7 @@ class TrainingPresenter {
     /// header used to ask for a count per visible day, and each answer filtered every session.
     func loggedWorkoutMarkersByDay() -> [Date: CalendarDayMarker] {
         let colours = Dictionary(interactor.mesocycles.map { ($0.id, $0.colour) }, uniquingKeysWith: { first, _ in first })
-        let byDay = Dictionary(grouping: workoutSessions.filter { $0.endedAt != nil && !$0.isRestDay }) {
+        let byDay = Dictionary(grouping: workoutSessions.filter(\.isFinishedWorkout)) {
             calendar.startOfDay(for: $0.dateCreated)
         }
         return byDay.mapValues { sessions in
@@ -143,7 +143,7 @@ class TrainingPresenter {
     
     private func sessionsForDate(_ date: Date) -> [WorkoutSessionModel] {
         interactor.workoutSessions.filter { session in
-            session.endedAt != nil && !session.isRestDay && calendar.isDate(session.dateCreated, inSameDayAs: date)
+            session.isFinishedWorkout && calendar.isDate(session.dateCreated, inSameDayAs: date)
         }
     }
         

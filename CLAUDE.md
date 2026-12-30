@@ -37,7 +37,8 @@ docs/                     # specs (docs/specs/swiftui/ for the app), research, r
 firestore.rules, storage.rules, firestore.indexes.json, firebase.json
 ```
 
-The React Native app's icons are in `mobile/assets/`. The old exercise source art (`AppIcons/`) and
+The SwiftUI app's icon is drawn by `scripts/app-icon.py`, which writes `Compound/SupportingFiles/AppIcon.icon` and
+the Development and Mock schemes' `AppIcon-dev.icon`. Change the script, not the files. The React Native app's icons are in `mobile/assets/`. The old exercise source art (`AppIcons/`) and
 `Dialed.icon` are only in tag `swift-final`.
 
 ## The SwiftUI app

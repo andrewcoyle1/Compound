@@ -14,7 +14,7 @@ import Foundation
 ///
 /// They share one hazard, so they share one double: because the whole document is written, a
 /// sub-screen that saved the copy it opened with would reset everything the parent screen and the
-/// other three sub-screens had changed. Every suite below pins that.
+/// other two sub-screens had changed. Every suite below pins that.
 @MainActor
 enum NutritionSettingsTileSupport {
 
@@ -22,8 +22,7 @@ enum NutritionSettingsTileSupport {
     final class Interactor: SpyGlobalInteractor,
                             TimelineFoodTilesInteractor,
                             LoggerFoodTilesInteractor,
-                            LoggerBannerInteractor,
-                            FavouriteMeasurementsInteractor {
+                            LoggerBannerInteractor {
         var foodLogSettings = FoodLogSettings(authorId: "user-1")
         private(set) var savedSettings: [FoodLogSettings] = []
 
@@ -33,13 +32,12 @@ enum NutritionSettingsTileSupport {
         }
     }
 
-    /// None of the four routers declares a requirement of its own, so a double is just the
+    /// None of the three routers declares a requirement of its own, so a double is just the
     /// `AnyRouter` `GlobalRouter` needs.
     @MainActor
     final class Router: TimelineFoodTilesRouter,
                         LoggerFoodTilesRouter,
-                        LoggerBannerRouter,
-                        FavouriteMeasurementsRouter {
+                        LoggerBannerRouter {
         let router: AnyRouter = TestRouting.anyRouter
     }
 
@@ -253,92 +251,72 @@ struct NutritionSettingsLoggerBannerTests {
 
 // MARK: - Favourite Measurements
 
-/// The units offered first when entering an amount. A list, so the hazard is the usual one for a
-/// list of selections: removing one losing the others.
+/// Which units a food's amount offers, kept on the device.
 @MainActor
-struct NutritionSettingsFavouriteUnitsTests {
+struct FoodUnitsPresenterTests {
 
-    private typealias Support = NutritionSettingsTileSupport
+    private final class Interactor: SpyGlobalInteractor, FoodUnitsInteractor { }
 
-    private func makePresenter(
-        _ configure: (inout FoodLogSettings) -> Void = { _ in }
-    ) -> (FavouriteMeasurementsPresenter, Support.Interactor) {
-        let interactor = Support.Interactor()
-        configure(&interactor.foodLogSettings)
-        return (FavouriteMeasurementsPresenter(interactor: interactor, router: Support.Router()), interactor)
+    @Test("Test A Choice Is Saved, And Keeps What A Food Remembered Since")
+    func testAChoiceIsSaved() throws {
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let interactor = Interactor()
+        let presenter = FoodUnitsPresenter(interactor: interactor, defaults: defaults)
+        #expect(presenter.units == FoodUnits())
+
+        var edit = AmountEdit(item: FoodModel.mockRolledOats.mealItem(amount: 40), food: .mockRolledOats, usual: nil, read: FoodUnits())
+        edit.count(as: .ounces)
+        FoodUnits.remember(edit, in: defaults)
+        presenter.onCupPressed(.metric)
+        presenter.onCupPressed(.metric)
+
+        let saved = FoodUnits.saved(in: defaults)
+        #expect(saved.cup == .metric)
+        #expect(saved.opensInOunces(edit.key))
+        #expect(interactor.trackedEventNames == ["FoodUnitsView_Change"])
     }
 
-    /// The defaults have to come up already ticked, or the screen reads as though the user has
-    /// never chosen anything and the list they actually get is a mystery.
-    @Test("Test The Stored Favourites Come Up Selected")
-    func testTheStoredFavouritesComeUpSelected() {
-        let (presenter, _) = makePresenter()
-
-        #expect(presenter.isSelected("g"))
-        #expect(presenter.isSelected("serving"))
-        #expect(!presenter.isSelected("tbsp"))
-    }
-
-    /// Every unit offered by the screen has to be one the list can hold — an option that cannot be
-    /// ticked is a dead row.
-    @Test("Test Every Offered Unit Can Be Selected")
-    func testEveryOfferedUnitCanBeSelected() async {
-        let (presenter, interactor) = makePresenter()
-
-        for measurement in presenter.allMeasurements where !presenter.isSelected(measurement) {
-            presenter.toggleMeasurement(measurement)
+    @Test("Test A Food Opens In Ounces Once It Was Read In Them")
+    func testAFoodOpensInOunces() throws {
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let item = FoodModel.mockChickenBreast.mealItem(amount: 200)
+        func open() -> AmountEdit {
+            AmountEdit(item: item, food: .mockChickenBreast, usual: nil, read: .saved(in: defaults))
         }
-        await TestManagers.eventually { !interactor.savedSettings.isEmpty }
+        var edit = open()
+        #expect(!edit.isImperial)
+        edit.count(as: .ounces)
+        FoodUnits.remember(edit, in: defaults)
+        #expect(open().choice == .ounces)
 
-        #expect(presenter.allMeasurements.allSatisfy { presenter.isSelected($0) })
+        var units = FoodUnits.saved(in: defaults)
+        units.system = .metric
+        units.save(in: defaults)
+        #expect(open().choice == .base("g"))
+        #expect(!open().choices.contains(.ounces))
+        units.system = .imperial
+        units.save(in: defaults)
+        #expect(open().choices.first == .ounces)
+        #expect(!open().choices.contains(.base("g")))
     }
 
-    /// Removing one unit must leave the rest of the list exactly as it was. This is the list
-    /// equivalent of one toggle undoing another.
-    @Test("Test Removing One Unit Keeps The Others")
-    func testRemovingOneUnitKeepsTheOthers() async {
-        let (presenter, interactor) = makePresenter()
-        let before = presenter.favouriteMeasurements
-
-        presenter.toggleMeasurement("oz")
-        await TestManagers.eventually { !interactor.savedSettings.isEmpty }
-
-        #expect(!presenter.isSelected("oz"))
-        #expect(presenter.favouriteMeasurements == before.filter { $0 != "oz" })
-        #expect(interactor.savedSettings.last?.favouriteMeasurements == before.filter { $0 != "oz" })
+    @Test("Test What Is Poured Has Spoons And Cups, And A Solid Only Its Own")
+    func testSpoonsAndCups() {
+        let oil = FoodModel(name: "Olive Oil", measurementMethod: .volume, nutrients: [.calories: 814, .fatTotal: 92])
+        #expect(oil.countingUnits(FoodUnits()).map(\.name) == ["tbsp", "tsp", "cup"])
+        #expect(oil.quickAddItem(lastLoggedIn: []).unit == "tbsp")
+        #expect(oil.quickAddItem(lastLoggedIn: []).resolvedMilliliters == 15)
+        // Its own cup is the one that counts.
+        #expect(FoodModel.mockWholeMilk.countingUnits(FoodUnits()).first { $0.name == "cup" }?.grams == 244)
+        #expect(FoodModel.mockRolledOats.countingUnits(FoodUnits()).map(\.name) == ["cup"])
     }
 
-    /// Unticking and re-ticking is how someone corrects a mistap, so it has to end where it
-    /// started rather than leaving a duplicate or a hole.
-    @Test("Test Unticking And Re-Ticking A Unit Restores The List")
-    func testUntickingAndReTickingAUnitRestoresTheList() async {
-        let (presenter, interactor) = makePresenter()
-        let before = presenter.favouriteMeasurements
-
-        presenter.toggleMeasurement("ml")
-        presenter.toggleMeasurement("ml")
-        await TestManagers.eventually { interactor.savedSettings.count == 2 }
-
-        #expect(presenter.favouriteMeasurements.sorted() == before.sorted())
-        #expect(Set(presenter.favouriteMeasurements).count == presenter.favouriteMeasurements.count)
-    }
-
-    @Test("Test Saving Keeps The Settings This Screen Does Not Show")
-    func testSavingKeepsTheSettingsThisScreenDoesNotShow() async {
-        let (presenter, interactor) = makePresenter(Support.untouchedFields)
-
-        presenter.toggleMeasurement("tbsp")
-        await TestManagers.eventually { !interactor.savedSettings.isEmpty }
-
-        Support.expectUntouchedFieldsSurvived(interactor.savedSettings.last)
-    }
-
-    @Test("Test Appearing Is Tracked As A Screen View")
-    func testAppearingIsTrackedAsAScreenView() {
-        let (presenter, interactor) = makePresenter()
-
-        presenter.onViewAppear()
-
-        #expect(interactor.trackedScreenEventNames == ["FavouriteMeasurementsView_Appear"])
+    @Test("Test In A Unit It Has Lost, It Is The Same Quantity Again")
+    func testAUnitItHasLost() {
+        let bread = FoodModel(name: "Bread", nutrients: [.calories: 250])
+        let last = bread.mealItem(amount: 2, unit: ServingUnit(name: "slice", grams: 40))
+        let again = bread.again(last)
+        #expect(again.unit == "g")
+        #expect(again.amount == 80)
     }
 }

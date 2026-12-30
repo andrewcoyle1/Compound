@@ -5,7 +5,7 @@ protocol FoodLogSettingsRouter: GlobalRouter {
     func showTimelineFoodTilesView(delegate: TimelineFoodTilesDelegate)
     func showLoggerFoodTilesView(delegate: LoggerFoodTilesDelegate)
     func showLoggerBannerView(delegate: LoggerBannerDelegate)
-    func showFavouriteMeasurementsView(delegate: FavouriteMeasurementsDelegate)
+    func showFoodUnitsView()
 }
 
 extension CoreRouter: FoodLogSettingsRouter {
@@ -28,9 +28,9 @@ extension CoreRouter: FoodLogSettingsRouter {
         }
     }
 
-    func showFavouriteMeasurementsView(delegate: FavouriteMeasurementsDelegate) {
+    func showFoodUnitsView() {
         router.showScreen(.push) { router in
-            builder.favouriteMeasurementsView(router: router, delegate: delegate)
+            builder.foodUnitsView(router: router)
         }
     }
 }

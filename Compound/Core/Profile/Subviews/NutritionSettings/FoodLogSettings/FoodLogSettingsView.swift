@@ -69,10 +69,10 @@ struct FoodLogSettingsView: View {
                     presenter.onLoggedBannerPressed()
                 }
                 ListRowButton(
-                    title: String(localized: "Favorite Measurements"),
-                    subtitle: String(localized: "Select the measurements to pin to serving size selections.")
+                    title: String(localized: "Food Units"),
+                    subtitle: String(localized: "Grams, ounces and how big a cup is")
                 ) {
-                    presenter.onFavouriteMeasurementsPressed()
+                    presenter.onFoodUnitsPressed()
                 }
                 ListRowToggle(
                     title: String(localized: "Quick Add"),

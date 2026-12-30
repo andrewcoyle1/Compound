@@ -50,7 +50,7 @@ struct LoggedBefore {
         switch pick {
         case .food(let food):
             guard let last, last.amount > 0 else { return food.mealItem(amount: food.defaultPortion.amount, unit: food.defaultPortion.unit) }
-            return food.mealItem(amount: last.amount, unit: food.servingUnits.first { $0.name == last.unit })
+            return food.again(last)
         case .recipe(let recipe):
             return recipe.mealItem(servings: last.map(\.amount).flatMap { $0 > 0 ? $0 : nil } ?? 1)
         }

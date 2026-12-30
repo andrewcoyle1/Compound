@@ -23,14 +23,12 @@ struct FoodItemQuickAddView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
-                TextField("What was it?", text: $presenter.quickAddName)
-                    .plateFont(.plateTitle)
-                    .submitLabel(.done)
-                    .padding(PlateMetrics.padding)
-                    .plateSurface()
-                    .accessibilityLabel("Name")
-                energy
-                macros
+                energy.settles(0)
+                if !presenter.repeats.isEmpty, presenter.typing == nil { repeats.settles(1) }
+                if canBeWholeDay { wholeDay.settles(1) }
+                macros.settles(2)
+                if !presenter.isWholeDay { drinks.settles(3) }
+                name.settles(4)
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
@@ -43,6 +41,16 @@ struct FoodItemQuickAddView: View {
         .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
         .safeAreaInset(edge: .bottom, spacing: 0) { foot }
+        .onAppear { presenter.onViewAppear(delegate: delegate) }
+    }
+
+    private var canBeWholeDay: Bool { presenter.canBeWholeDay(delegate: delegate) }
+
+    private func title(_ words: LocalizedStringKey) -> some View {
+        Text(words)
+            .plateFont(.detailStrong)
+            .foregroundStyle(.inkSecondary)
+            .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: - The energy
@@ -50,21 +58,28 @@ struct FoodItemQuickAddView: View {
     @ViewBuilder
     private var energy: some View {
         let shown = isTypingEnergy ? presenter.typing?.display() ?? "" : NutrientLine.whole(presenter.energyShown)
-        Button { presenter.onFieldPressed(.energy) } label: {
-            Figure(
-                shown,
-                unit: presenter.unitOfEnergy.acronym,
-                font: dynamicTypeSize.isAccessibilitySize ? .figureHuge : .hero,
-                unitColor: .inkPrimary
-            )
-            .contentShape(.rect)
+        HStack(alignment: .top) {
+            Button { presenter.onFieldPressed(.energy) } label: {
+                Figure(
+                    shown,
+                    unit: presenter.unitOfEnergy.acronym,
+                    font: dynamicTypeSize.isAccessibilitySize ? .figureHuge : .hero,
+                    unitColor: .inkPrimary
+                )
+                .contentShape(.rect)
+            }
+            .buttonStyle(.platePress)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Energy")
+            .accessibilityValue(Text(verbatim: "\(shown) \(presenter.unitOfEnergy.acronym)"))
+            .accessibilityHint("Opens the keypad")
+            .accessibilityAddTraits(.isButton)
+            Spacer(minLength: 0)
+            MethodInfoButton(.quickAdd, color: .inkSecondary)
         }
-        .buttonStyle(.platePress)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Energy")
-        .accessibilityValue(Text(verbatim: "\(shown) \(presenter.unitOfEnergy.acronym)"))
-        .accessibilityHint("Opens the keypad")
-        .accessibilityAddTraits(.isButton)
+        if presenter.unitOfEnergy == .kjoule, !isTypingEnergy {
+            Text(verbatim: Format.kcal(presenter.resolvedCalories)).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+        }
         if presenter.typing == nil, !dynamicTypeSize.isAccessibilitySize {
             Ruler(
                 String(localized: "Energy"),
@@ -75,11 +90,8 @@ struct FoodItemQuickAddView: View {
             .id("\(presenter.unitOfEnergy.rawValue) \(presenter.scale.range.upperBound)")
             .padding(.horizontal, -Spacing.l)
         }
-        if presenter.macrosDisagree {
-            Button("Macros add up to \(presenter.macroEnergyInSelectedUnit) \(presenter.unitOfEnergy.acronym)", action: presenter.onUseMacrosPressed)
-                .buttonStyle(PickStyle(isPicked: false))
-                .accessibilityHint("Uses this amount")
-        }
+        if !presenter.sizes.isEmpty, presenter.typing == nil { sizes }
+        if presenter.macrosDisagree { disagreement }
         PlateGrid(columns: 2) {
             ForEach(EnergyUnit.allCases, id: \.self) { unit in
                 Button(unit.name) { presenter.onEnergyUnitPressed(unit) }
@@ -88,11 +100,97 @@ struct FoodItemQuickAddView: View {
         }
     }
 
+    /// This person's own, at this time of day.
+    private var sizes: some View {
+        PlateGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : presenter.sizes.count) {
+            ForEach(presenter.sizes) { size in
+                Button(size.name.title) { presenter.onSizePressed(size) }
+                    .buttonStyle(PickStyle(isPicked: presenter.isPicked(size), isWide: true))
+                    .accessibilityValue(Text(verbatim: Format.kcal(size.calories)))
+            }
+        }
+    }
+
+    private var disagreement: some View {
+        let macros = "\(presenter.macroEnergyInSelectedUnit.formatted()) \(presenter.unitOfEnergy.acronym)"
+        return VStack(alignment: .leading, spacing: Spacing.s) {
+            Text("Your macros add up to \(macros)").plateFont(.plateTitle)
+            Text("Either can be right: labels round, and fiber counts for less. What you set is what is logged.")
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
+            Button("Use \(macros)", action: presenter.onUseMacrosPressed).buttonStyle(PlateCanvasStyle())
+        }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
+    }
+
+    // MARK: - What it can start from
+
+    private var repeats: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            title("You've had this before")
+            PlateGrid {
+                ForEach(presenter.repeats) { meal in
+                    ChoicePlate(
+                        title: meal.item.displayName,
+                        detail: String(localized: "\(Format.kcal(meal.calories)), \(meal.times) times"),
+                        isPicked: presenter.quickAddName == meal.item.displayName,
+                        action: { presenter.onRepeatPressed(meal) }
+                    )
+                }
+            }
+        }
+    }
+
+    private var wholeDay: some View {
+        SwitchPlate(
+            title: String(localized: "The Whole Day"),
+            detail: String(localized: "Everything you ate that day, in one figure"),
+            isOn: Binding(get: { presenter.isWholeDay }, set: { presenter.onWholeDayChanged($0) })
+        )
+    }
+
+    private var drinks: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            title("Or a drink")
+            PlateGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 3) {
+                ForEach(QuickDrink.allCases) { drink in
+                    let isPicked = presenter.drink == drink
+                    ChoicePlate(
+                        title: drink.title,
+                        detail: isPicked && presenter.glasses > 1
+                            ? String(localized: "\(presenter.glasses) of \(drink.milliliters) ml")
+                            : String(localized: "\(drink.milliliters) ml"),
+                        isPicked: isPicked,
+                        action: { presenter.onDrinkPressed(drink) }
+                    )
+                    .accessibilityHint(isPicked ? Text("Adds another") : Text(verbatim: ""))
+                }
+            }
+        }
+    }
+
+    private var name: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            title("A name, if you like")
+            TextField(
+                "Name",
+                text: $presenter.quickAddName,
+                prompt: Text(verbatim: presenter.mealName(delegate: delegate))
+            )
+            .plateFont(.plateTitle)
+            .submitLabel(.done)
+            .padding(PlateMetrics.padding)
+            .plateSurface()
+        }
+    }
+
     // MARK: - The macros
 
     private var macros: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("Add these if you know them").plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+            title("Only the calories is enough. Add these if you know them.")
             PlateGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2) {
                 macro(.protein, name: String(localized: "Protein"), color: .protein)
                 macro(.carbs, name: String(localized: "Carbs"), color: .carbs)

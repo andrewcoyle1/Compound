@@ -85,8 +85,8 @@ class FoodLogSettingsPresenter {
         router.showLoggerFoodTilesView(delegate: LoggerFoodTilesDelegate())
     }
 
-    func onFavouriteMeasurementsPressed() {
-        router.showFavouriteMeasurementsView(delegate: FavouriteMeasurementsDelegate())
+    func onFoodUnitsPressed() {
+        router.showFoodUnitsView()
     }
 }
 

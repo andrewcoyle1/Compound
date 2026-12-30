@@ -20,6 +20,7 @@ extension MethodInfo {
             thermicEffectOfFood,
             proteinTarget,
             macroSplit,
+            quickAdd,
             calorieFloor,
             calorieCycling,
             weightChangeRate,
@@ -79,6 +80,16 @@ extension MethodInfo {
         limitations: "The fat floor of 0.5 g/kg is expert opinion rather than a tested threshold. Carbohydrate has no floor because studies found it generally did not limit strength training, though endurance athletes may need more.",
         ownChoices: "The 30% balanced share and the 30 g keto default (inside the usual 20–50 g definition) are Compound's choices.",
         citations: [.iom2005, .thomas2016, .whittaker2021, .iraki2019, .feinman2015, .henselmans2022, .fao2003]
+    )
+
+    static let quickAdd = MethodInfo(
+        id: "quick-add",
+        title: "Quick Add",
+        summary: "The calories you set are the calories that are logged. Without any, they are added up from the macros you gave. Snack, Light, Usual and Big come from your own meals at that time of day over the last 90 days. A drink starts at the calories of a standard pour.",
+        formula: "calories = 4 × protein g + 4 × carbs g + 9 × fat g + 7 × alcohol g\nSnack, Light, Usual, Big = 10th, 25th, 50th and 90th percentile\n  of your meals at that time, to the nearest 10 kcal\nwine 150 ml 125 kcal, beer 360 ml 153 kcal, spirit 45 ml 97 kcal\n  each 14 g alcohol",
+        limitations: "A guess stays a guess. Labels round their figures and fiber gives less than 4 kcal a gram, so macros and calories on the same label often differ a little. Drinks vary with their strength and their size.",
+        ownChoices: "The four percentiles, the 90 days and needing at least five meals are Compound's choices. So is asking again about a meal more than twice as big as your biggest.",
+        citations: [.fao2003, .medlinePlusAlcohol, .niaaaStandardDrink]
     )
 
     static let calorieFloor = MethodInfo(

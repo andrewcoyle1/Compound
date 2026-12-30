@@ -244,6 +244,7 @@ class FoodAmountPresenter {
     /// Back to the list it was picked from, so a second tap on the row can't add another.
     func onAddPressed() {
         guard canLog, let onPick = delegate.onPick else { return }
+        FoodUnits.remember(edit)
         interactor.playHaptic(option: .success)
         onPick(item)
         router.dismissScreen()
@@ -251,6 +252,7 @@ class FoodAmountPresenter {
 
     func onLogPressed() {
         guard canLog else { return }
+        FoodUnits.remember(edit)
         guard let onPick = delegate.onPick else { return save() }
         let item = item
         if added?.foodKey != item.foodKey || added?.amount != item.amount || added?.unit != item.unit {

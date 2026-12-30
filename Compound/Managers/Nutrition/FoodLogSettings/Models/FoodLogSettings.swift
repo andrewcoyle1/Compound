@@ -48,6 +48,7 @@ struct FoodLogSettings: DataSyncModelProtocol {
     var autoSetCurrentTime: Bool = false
 
     // MARK: - Favourite Measurements
+    /// Nothing reads it: each food remembers its own unit (`FoodUnits`). Older apps still write it, so it stays.
     var favouriteMeasurements: [String] = ["g", "oz", "ml", "cup", "serving"]
 
     // MARK: - Favourites

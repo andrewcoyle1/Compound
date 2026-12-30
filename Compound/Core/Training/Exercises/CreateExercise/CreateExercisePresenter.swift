@@ -60,6 +60,21 @@ final class CreateExercisePresenter {
         interactor.playHaptic(option: .selection)
     }
 
+    /// By where they are on the body, as the exercise list's filters go.
+    static let muscles: [Muscles] = {
+        let order: [Muscles] = [
+            .chest, .lats, .upperBack, .lowerBack, .upperTraps, .frontDelts, .sideDelts, .rearDelts, .neck, .biceps, .triceps, .forearms,
+            .abs, .obliques, .serratus, .quads, .hamstrings, .glutes, .calves, .abductors, .adductors, .tibialis
+        ]
+        return order + Muscles.allCases.filter { !order.contains($0) }
+    }()
+
+    /// Said until the line under the figure does.
+    var musclesUnit: String? {
+        guard draft.missing != nil else { return nil }
+        return draft.muscles.count == 1 ? String(localized: "muscle") : String(localized: "muscles")
+    }
+
     /// "2 + 3": the muscles it trains, and those that help.
     var musclesText: String {
         let helpers = draft.count(.secondary)

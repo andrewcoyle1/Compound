@@ -30,8 +30,8 @@ extension MealItemModel {
         return parts.joined(separator: " · ")
     }
 
-    /// The logged amount in its own unit, "150 g" or "1.5 serving".
+    /// The logged amount in its own unit, "150 g" or "1.5 servings".
     var formattedAmount: String {
-        "\(amount.formatted(.number.precision(.fractionLength(0...2)))) \(unit)"
+        "\(amount.formatted(.number.precision(.fractionLength(0...2)))) \(AmountFigure.unit(unit, count: amount))"
     }
 }

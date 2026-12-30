@@ -255,7 +255,7 @@ private struct NewCountFoot: ViewModifier {
     func body(content: Content) -> some View {
         if count > 0 {
             content.footCard(phase: count) {
-                FootFigure(figure: count.formatted(), detail: String(localized: "new")) {
+                FootFigure(figure: count.formatted(), detail: String(localized: "unread")) {
                     Button("Mark as Read", systemImage: Symbol.selected, action: onMarkRead)
                         .buttonStyle(.platePrimary)
                 }

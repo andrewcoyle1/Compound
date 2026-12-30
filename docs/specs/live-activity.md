@@ -66,7 +66,7 @@ height is fixed at the default text size so the banner does not jump when a set 
 
 | Phase | Top | Bar | Small line |
 |---|---|---|---|
-| `.ready` | picture · `T-Bar Row · Set 2 of 3` over **60 kg × 10** · [✓ Done] | a mark for each set | `1 of 15 sets` · the set's kind · the clock |
+| `.ready` | picture · `T-Bar Row` over **60 kg × 10** · [✓ Done] | a mark for each set | `Set 2 of 3` · the set's kind · the clock |
 | `.resting` | `Rest` over the countdown · [+15] [Skip] | the rest draining | `Next: 60 kg × 10` (with the exercise's name when it changes) · `You did − 10 +` |
 | `.breathing` | `Breathe` over the next target · [Skip] | the breath filling | `Set 3 · Drop 1 of 2` |
 | `.restOver` | as `.ready` | as `.ready` | as `.ready`, with `Rest over` for the clock |
@@ -137,7 +137,7 @@ The island is always rendered on black.
 | Minimal | a dumbbell; a ring while resting; a check once every set is done; a pause mark while paused |
 | Compact leading | the same mark |
 | Compact trailing | `60 × 10` in `.ready`/`.restOver`, without the unit, which has no room; the countdown while resting; `Done` in `.allSetsDone` |
-| Expanded | the banner's content for the current phase, minus `.ended` (the island is dismissed on end) |
+| Expanded | the banner's content for the current phase, smaller and without the word `Rest`, since it starts below the camera; no `.ended` (the island is dismissed on end) |
 
 ## 6. Tests
 

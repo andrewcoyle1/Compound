@@ -71,6 +71,7 @@ extension WorkoutTrackerPresenter {
         case setPutBack
         case setMoved
         case lastTimeUsed
+        case rackItemAdded
         case workoutSettingsOpened
         case gymSettingsOpened
 
@@ -126,6 +127,7 @@ extension WorkoutTrackerPresenter {
             case .setPutBack:               return "WorkoutTracker_Set_PutBack"
             case .setMoved:                 return "WorkoutTracker_Set_Moved"
             case .lastTimeUsed:             return "WorkoutTracker_LastTime_Used"
+            case .rackItemAdded:            return "WorkoutTracker_RackItem_Added"
             case .workoutSettingsOpened:    return "WorkoutTracker_WorkoutSettings_Opened"
             case .gymSettingsOpened:        return "WorkoutTracker_GymSettings_Opened"
             }
@@ -192,7 +194,7 @@ extension WorkoutTrackerPresenter {
             case .restSkipped, .workoutPaused, .workoutResumed, .exerciseSelected, .progressionNoteAcknowledged,
                  .correctionUndo, .minimized, .finishPressed, .discardPressed, .workoutNotesSaved, .exerciseNotesSaved,
                  .mesocycleNoteSaved, .exerciseDeleted, .roundAdded, .workoutSettingsOpened, .gymSettingsOpened,
-                 .holdStarted, .adjustOpened, .listOpened, .fixOpened, .fixSaved, .keypadOpened, .setPutBack, .setMoved, .lastTimeUsed:
+                 .holdStarted, .adjustOpened, .listOpened, .fixOpened, .fixSaved, .keypadOpened, .setPutBack, .setMoved, .lastTimeUsed, .rackItemAdded:
                 return nil
             }
         }

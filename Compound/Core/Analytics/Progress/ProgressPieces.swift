@@ -42,7 +42,8 @@ struct ProgressStrip: View {
                 .padding(.horizontal, Spacing.l)
             }
             .scrollIndicators(.hidden)
-            .onAppear { proxy.scrollTo(items.first(where: \.isPicked)?.id, anchor: .center) }
+            // After the first layout: `onAppear` comes before there is anything to scroll.
+            .task { proxy.scrollTo(items.first(where: \.isPicked)?.id, anchor: .center) }
         }
         .padding(.horizontal, -Spacing.l)
         .sensoryFeedback(.selection, trigger: items.first(where: \.isPicked)?.id)

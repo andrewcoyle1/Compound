@@ -53,15 +53,14 @@ struct ArtPlate: View {
 
     @ViewBuilder
     private var art: some View {
-        let drawing = ExerciseArt(imageName: imageName)
         if surface == .picked, imageName != nil {
             // The drawing is black and gray, so it keeps a light plate on black.
-            drawing
+            ExerciseArt(imageName: imageName)
                 .padding(Spacing.xs)
                 .frame(width: Self.art, height: Self.art)
                 .background(Color.surface, in: .rect(cornerRadius: PlateMetrics.keyRadius, style: .continuous))
         } else {
-            drawing.frame(width: Self.art, height: Self.art)
+            ExerciseArtSpace(imageName: imageName).frame(width: Self.art, height: Self.art)
         }
     }
 }

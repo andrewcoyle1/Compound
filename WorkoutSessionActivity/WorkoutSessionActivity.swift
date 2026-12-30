@@ -50,11 +50,12 @@ struct WorkoutSessionActivity: Widget {
             phase: phase(context),
             state: context.state,
             workoutName: context.attributes.workoutName,
-            showsEnded: false
+            showsEnded: false,
+            isCompact: true
         )
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 4)
-        // The banner's ceiling: the expanded island has the same 160 pt to fit into.
+        // The banner's ceiling.
         .dynamicTypeSize(...LiveActivityLayout.maxDynamicTypeSize)
     }
 
@@ -124,9 +125,9 @@ struct WorkoutSessionActivity: Widget {
     }
 }
 
-private extension Text {
-    func compactFigure() -> Text {
-        font(.system(.subheadline, design: .rounded, weight: .heavy)).monospacedDigit()
+private extension View {
+    func compactFigure() -> some View {
+        heavyFigure(15, relativeTo: .subheadline)
     }
 }
 

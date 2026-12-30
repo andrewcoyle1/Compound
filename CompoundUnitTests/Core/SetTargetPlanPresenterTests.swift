@@ -413,19 +413,19 @@ extension SetTargetPlanPresenterTests {
         #expect(!editor(.session).showsPlan && editor(.session).showsRestTimers)
         #expect(!editor(.week(3)).showsPlan && !editor(.week(3)).showsRestTimers)
         #expect(editor(.session).title == "Targets")
-        #expect(editor(.week(3)).title == "From week 3")
+        #expect(editor(.week(3)).title == "From round 3")
     }
 
     @Test("Test Varies By Week Opens The Variations And Their Changes Are Saved")
     func testVariesByWeek() throws {
         let screen = makeScreen()
-        #expect(screen.editor.variationSummary == "Same every week")
+        #expect(screen.editor.variationSummary == "Same every round")
 
         screen.editor.onVariesByWeekPressed()
         let delegate = try #require(screen.router.variations.last)
         delegate.onChange([MicrocycleSetTargets(fromMicrocycle: 2, setTargets: [SetTarget(setNumber: 1), SetTarget(setNumber: 2)])])
 
-        #expect(screen.editor.variationSummary == "Week 1: 1 set · From week 2: 2 sets")
+        #expect(screen.editor.variationSummary == "Round 1: 1 set · From round 2: 2 sets")
         screen.editor.onSavePressed()
         #expect(screen.box.value.setTargetsByMicrocycle.map(\.fromMicrocycle) == [2])
     }

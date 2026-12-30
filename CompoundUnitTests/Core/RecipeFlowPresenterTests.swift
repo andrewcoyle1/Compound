@@ -59,12 +59,14 @@ struct CreateRecipePresenterTests {
         )
     }
 
-    @Test("Test A Recipe Cannot Be Saved Without A Name")
+    @Test("Test A Recipe Cannot Be Saved Without A Name Or Anything In It")
     func testARecipeCannotBeSavedWithoutAName() {
         let presenter = makeScreen().presenter
         presenter.draft.name = "   "
         #expect(!presenter.canSave)
         presenter.draft.name = "Chili"
+        #expect(!presenter.canSave)
+        presenter.draft.add([ingredient("Mince")])
         #expect(presenter.canSave)
     }
 
@@ -153,6 +155,7 @@ struct CreateRecipePresenterTests {
     @Test("Test A Failed Save Says So And Can Be Tried Again")
     func testAFailedSaveSaysSo() async {
         let screen = makeScreen(CreateRecipeDelegate(name: "Chili"))
+        screen.presenter.draft.add([ingredient("Beans")])
         screen.interactor.saveError = URLError(.unknown)
         screen.presenter.onSavePressed()
         await TestManagers.eventually { !screen.router.alertTitles.isEmpty && !screen.presenter.isSaving }

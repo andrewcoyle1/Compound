@@ -44,6 +44,14 @@ struct PlateLoading: Equatable {
             : String(localized: "\(plates) on each side + \(base) bar = \(total)")
     }
 
+    /// The rest of the sum, under a figure that already says the plates: "+ 20 kg bar = 70 kg".
+    var remainder: String {
+        guard !perSide.isEmpty else { return equation }
+        return sleeves == 1
+            ? String(localized: "+ \(amount(base)) base = \(amount(total))")
+            : String(localized: "+ \(amount(base)) bar = \(amount(total))")
+    }
+
     private func amount(_ value: Double) -> String {
         "\(WeightStepper.format(value)) \(unit.abbreviation)"
     }

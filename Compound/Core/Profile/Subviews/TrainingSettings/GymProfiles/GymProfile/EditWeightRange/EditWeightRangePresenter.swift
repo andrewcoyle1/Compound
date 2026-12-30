@@ -9,6 +9,7 @@ class EditWeightRangePresenter {
 
     private let rangeBinding: Binding<WeightStack>
     let equipmentName: String
+    let imageName: String?
 
     /// Edited here and written through to the machine. The sheet reads this copy rather than the
     /// binding, because a binding handed to a routed sheet keeps answering with its opening value,
@@ -34,6 +35,7 @@ class EditWeightRangePresenter {
         self.equipmentName = delegate.equipmentName
         self.stack = delegate.range.wrappedValue
         self.openingIncrement = delegate.range.wrappedValue.increment
+        self.imageName = delegate.machine.flatMap { MachineArt(exercises: interactor.allExercises).image(for: $0) }
     }
 
     func onViewAppear() {
@@ -48,6 +50,52 @@ class EditWeightRangePresenter {
     func onDismissPressed() {
         repairRange()
         router.dismissScreen()
+    }
+
+    // MARK: - The stack as it looks
+
+    /// The plate being changed, for a stack whose steps change part of the way down.
+    private(set) var pickedSlab: Int?
+
+    var slabs: [Double] { stack.pinPositions }
+
+    func onSlabPressed(_ index: Int) {
+        interactor.playHaptic(option: .selection)
+        pickedSlab = pickedSlab == index ? nil : index
+    }
+
+    func onTopPlateStepped(up isUp: Bool) {
+        guard let top = slabs.first else { return }
+        change { $0.setTopPlate(WeightStack.usualStep(from: top, up: isUp)) }
+    }
+
+    func onStepStepped(up isUp: Bool) {
+        change { $0.setStep(WeightStack.usualStep(from: $0.increment, up: isUp)) }
+    }
+
+    func onCountStepped(up isUp: Bool) {
+        change { $0.setSlabCount(slabs.count + (isUp ? 1 : -1)) }
+        if let pickedSlab, pickedSlab >= slabs.count { self.pickedSlab = nil }
+    }
+
+    /// The picked plate's step, and that of those under it.
+    func onSlabStepped(up isUp: Bool) {
+        guard let pickedSlab, let step = stack.step(at: pickedSlab) else { return }
+        change { $0.setStep(WeightStack.usualStep(from: step, up: isUp), from: pickedSlab) }
+    }
+
+    /// Back to one step all the way down.
+    func onEvenPressed() {
+        pickedSlab = nil
+        change { $0.setStep(openingIncrement > 0 ? openingIncrement : Self.fallbackIncrement(for: $0.unit)) }
+    }
+
+    private func change(_ edit: (inout WeightStack) -> Void) {
+        var changed = stack
+        edit(&changed)
+        guard changed != stack else { return }
+        interactor.playHaptic(option: .selection)
+        stack = changed
     }
 
     // MARK: - Add-ons

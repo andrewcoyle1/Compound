@@ -19,7 +19,7 @@ struct WorkoutView: View {
     var body: some View {
         let log = presenter.log
         let page = presenter.page(log)
-        PlanPage(title: String(localized: "Workouts"), subtitle: page.subtitle) {
+        PlanPage(title: String(localized: "Volume"), subtitle: page.subtitle) {
             SegmentPills(
                 options: LoadMeasure.allCases,
                 selection: Binding { presenter.measure } set: { presenter.onMeasurePicked($0) },
@@ -30,6 +30,13 @@ struct WorkoutView: View {
                 let isPicked = row.id == presenter.pickedId
                 WorkoutLoadRow(presenter: presenter, row: row, scale: page.scale, isPicked: isPicked)
                 if isPicked { PickedLoad(presenter: presenter, row: row, notes: presenter.notes(of: row, log: log)) }
+            }
+            if page.rows.isEmpty {
+                ProgressNote(
+                    symbol: Symbol.volume,
+                    title: String(localized: "Each workout gets a bar here"),
+                    detail: String(localized: "Loaded with its sets, beside what you usually do.")
+                )
             }
             if let note = presenter.note(page) {
                 ProgressNote(symbol: Symbol.volume, title: note.title, detail: note.detail)

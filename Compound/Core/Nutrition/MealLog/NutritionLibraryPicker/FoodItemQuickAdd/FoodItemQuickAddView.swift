@@ -190,7 +190,7 @@ struct FoodItemQuickAddView: View {
 
     private var macros: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            title("Only the calories is enough. Add these if you know them.")
+            title("The calories are enough. Add these if you know them.")
             PlateGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2) {
                 macro(.protein, name: String(localized: "Protein"), color: .protein)
                 macro(.carbs, name: String(localized: "Carbs"), color: .carbs)

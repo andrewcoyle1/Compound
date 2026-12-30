@@ -80,6 +80,9 @@ final class PlanPresenter {
         switch main {
         case .keepEditing: editor.keepEditing()
         case .save: await save()
+        // A new plan has a name by now, to keep or change on the way out.
+        case .start where editor.isNew:
+            router.showPlanNameView(delegate: PlanNameDelegate(editor: editor) { [weak self] in try await self?.startAndGoOn() })
         case .start: await start()
         case .add: onAddPressed()
         case .done: router.dismissEnvironment()
@@ -101,6 +104,15 @@ final class PlanPresenter {
     }
 
     private func start() async {
+        do {
+            try await startAndGoOn()
+        } catch {
+            router.showAlert(title: String(localized: "Unable to Activate Mesocycle"), error: error)
+        }
+    }
+
+    /// Throws to the page that asked, which is the one that can say so.
+    private func startAndGoOn() async throws {
         interactor.trackEvent(event: Event.activateStart)
         do {
             try await editor.start()
@@ -110,7 +122,7 @@ final class PlanPresenter {
         } catch {
             interactor.trackEvent(event: Event.activateFail(error: error))
             interactor.playHaptic(option: .error)
-            router.showAlert(title: String(localized: "Unable to Activate Mesocycle"), error: error)
+            throw error
         }
     }
 
@@ -214,20 +226,7 @@ final class PlanPresenter {
 
     func onRoundsPressed(_ step: Int) { editor.stepRounds(step) }
 
-    func onRenamePressed() {
-        router.showRenameWorkoutTemplateModelView(delegate: RenameWorkoutTemplateModelDelegate(initialName: editor.plan.name) { [editor] name in
-            editor.edit { $0.name = name }
-        })
-    }
-
-    func onLookPressed() {
-        router.showEditMesocycleColourIconView(colour: editor.plan.colour, icon: editor.plan.icon) { [editor] colour, icon in
-            editor.edit {
-                $0.colour = colour
-                $0.icon = icon
-            }
-        }
-    }
+    func onNamePressed() { router.showPlanNameView(delegate: PlanNameDelegate(editor: editor)) }
 
     /// The saved plan, not the changes still waiting.
     func onSharePressed() {

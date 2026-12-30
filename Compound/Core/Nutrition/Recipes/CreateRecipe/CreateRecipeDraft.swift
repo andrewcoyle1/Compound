@@ -34,7 +34,8 @@ struct CreateRecipeDraft {
         steps.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
     }
 
-    var canSave: Bool { !trimmedName.isEmpty && servings > 0 }
+    /// With nothing in it, a recipe would log as nothing.
+    var canSave: Bool { !trimmedName.isEmpty && !ingredients.isEmpty && servings > 0 }
 
     var isEmpty: Bool {
         trimmedName.isEmpty && ingredients.isEmpty && writtenSteps.isEmpty && trimmedLink.isEmpty

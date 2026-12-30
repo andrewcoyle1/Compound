@@ -115,11 +115,11 @@ private struct CoachSendStyle: ButtonStyle {
         configuration.label
             .labelStyle(.iconOnly)
             .plateFont(.action)
-            .foregroundStyle(isMain ? Color.onAction : .inkPrimary)
+            .foregroundStyle(!isEnabled ? Color.inkTertiary : isMain ? .onAction : .inkPrimary)
             .frame(width: PlateMetrics.actionStage, height: PlateMetrics.actionStage)
-            .background(isMain ? Color.action : .surface, in: .circle)
+            .background(isMain && isEnabled ? Color.action : .surface, in: .circle)
             .contentShape(.circle)
-            .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : PlateMetrics.leftOut)
+            .opacity(configuration.isPressed ? 0.6 : 1)
             .dynamicTypeSize(...DynamicTypeSize.xLarge)
             .accessibilityShowsLargeContentViewer { configuration.label }
     }

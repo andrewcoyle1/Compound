@@ -44,6 +44,8 @@ struct LiveActivityPhaseContent: View {
     let state: WorkoutActivityAttributes.ContentState
     let workoutName: String
     var showsEnded: Bool = true
+    /// In the island, whose content starts below the camera and so has less height than the banner.
+    var isCompact = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -84,31 +86,28 @@ struct LiveActivityPhaseContent: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) { top() }
-            Spacer(minLength: 8)
+            Spacer(minLength: isCompact ? 6 : 8)
             bar()
             HStack(spacing: 8) { foot() }
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(Color.activityQuiet)
-                .padding(.top, 6)
+                .padding(.top, isCompact ? 4 : 6)
         }
     }
+
+    private var pictureSize: CGFloat { isCompact ? 48 : LiveActivityLayout.pictureSize }
 
     // MARK: Stages
 
     private func setStage(target: LiveActivitySetTarget, position: SetPosition, isRestOver: Bool) -> some View {
         let label = target.label(weightUnit: state.weightUnit)
         return stage {
-            ExercisePicture(imageName: state.currentExerciseImageName, size: LiveActivityLayout.pictureSize)
+            ExercisePicture(imageName: state.currentExerciseImageName, size: pictureSize)
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 4) {
-                    // The name gives way: the set's number is not in the picture beside it.
-                    if label != nil, let name = state.currentExerciseName {
-                        Text(verbatim: name)
-                        Text(verbatim: "·")
-                    }
-                    Text(position.label).layoutPriority(1)
-                }
-                .stageDetail()
+                // Which set it is stands under the bar, where the name leaves no room for it.
+                Text(verbatim: label == nil ? position.label : state.currentExerciseName ?? workoutName)
+                    .stageDetail()
+                    .minimumScaleFactor(0.75)
                 Text(label ?? state.currentExerciseName ?? workoutName)
                     .stageFigure()
             }
@@ -125,7 +124,7 @@ struct LiveActivityPhaseContent: View {
             WorkoutBar(state: state)
         } foot: {
             if isRoomy {
-                setCount
+                if label == nil { setCount } else { Text(position.label).lineLimit(1) }
                 if let kind = state.targetKind { KindLabel(kind: kind) }
                 Spacer(minLength: 0)
                 if isRestOver {
@@ -140,8 +139,8 @@ struct LiveActivityPhaseContent: View {
     private func restStage(until: Date, next: LiveActivitySetTarget?, logged: LoggedSet?, nextExerciseName: String?) -> some View {
         stage {
             VStack(alignment: .leading, spacing: 0) {
-                if isRoomy { Text("Rest").stageDetail() }
-                RestCountdown(until: until)
+                if isRoomy, !isCompact { Text("Rest").stageDetail() }
+                RestCountdown(until: until, isCompact: isCompact)
             }
             Spacer(minLength: 0)
             Button(intent: AdjustRestTimerIntent(adjustment: 15)) {
@@ -187,7 +186,7 @@ struct LiveActivityPhaseContent: View {
 
     private var doneStage: some View {
         stage {
-            DoneMark()
+            DoneMark(size: pictureSize)
             VStack(alignment: .leading, spacing: 0) {
                 if let volume = state.volumeKg, volume > 0 {
                     Text("Every set done").stageDetail()
@@ -215,7 +214,7 @@ struct LiveActivityPhaseContent: View {
 
     private var pausedStage: some View {
         stage {
-            ExercisePicture(imageName: state.currentExerciseImageName, size: LiveActivityLayout.pictureSize)
+            ExercisePicture(imageName: state.currentExerciseImageName, size: pictureSize)
                 .opacity(0.6)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: state.currentExerciseName ?? workoutName).stageDetail()
@@ -232,7 +231,7 @@ struct LiveActivityPhaseContent: View {
 
     private func endedStage(_ summary: Summary) -> some View {
         stage {
-            DoneMark()
+            DoneMark(size: pictureSize)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: workoutName).stageDetail()
                 if let volume = summary.volumeKg, volume > 0 {
@@ -290,8 +289,7 @@ struct LiveActivityPhaseContent: View {
             if isRoomy { Text("You did").lineLimit(1) }
             repsButton(delta: -1, systemImage: "minus")
             Text(reps.formatted())
-                .font(.system(.body, design: .rounded, weight: .heavy))
-                .monospacedDigit()
+                .heavyFigure(17, relativeTo: .body)
                 .foregroundStyle(.white)
                 .contentTransition(.numericText())
             repsButton(delta: 1, systemImage: "plus")
@@ -324,8 +322,7 @@ private extension View {
     }
 
     func stageFigure() -> some View {
-        font(.system(.title, design: .rounded, weight: .heavy))
-            .monospacedDigit()
+        heavyFigure(28, relativeTo: .title)
             .foregroundStyle(.white)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -421,12 +418,13 @@ private struct RestBar: View {
 
 private struct RestCountdown: View {
     let until: Date
+    var isCompact = false
     /// Grows with the text size, to a ceiling that keeps the banner inside its 160 pt.
     @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 46
 
     var body: some View {
         Text(timerInterval: restRange(since: Date(), until: until), countsDown: true, showsHours: false)
-            .font(.system(size: min(size, 54), weight: .heavy, design: .rounded))
+            .font(.system(size: isCompact ? 38 : min(size, 54), weight: .heavy, design: .rounded))
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -504,10 +502,12 @@ struct ExercisePicture: View {
 }
 
 private struct DoneMark: View {
+    let size: CGFloat
+
     var body: some View {
         Circle()
             .fill(Color.activityMark)
-            .frame(width: LiveActivityLayout.pictureSize, height: LiveActivityLayout.pictureSize)
+            .frame(width: size, height: size)
             .overlay {
                 Image(systemName: "checkmark")
                     .font(.system(size: 28, weight: .heavy))

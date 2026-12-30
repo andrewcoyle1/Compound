@@ -74,14 +74,14 @@ final class OnboardingUITests: XCTestCase {
         app.waitFor(app.searchFields.firstMatch)
         app.tapWhenEnabled("Continue")
 
-        app.tap("CreateProgram.continue")
-        app.type(" Block", into: "NameProgram.name")
-        app.tap("NameProgram.continue")
-        app.tap("ProgramIcon.continue")
-        app.tap("DefineWorkout.addExercise")
+        app.tap("CreateProgram.nothing")
+        app.tap("ProgramDesign.day.1")
+        app.tap("PlanWorkout.main")
         app.tap("ExerciseList.Plank")
         app.tap("ExercisesPicker.confirm")
+        app.waitFor(app.navigationBars.buttons.firstMatch).tap()
         app.tapWhenEnabled("ProgramDesign.activate")
+        app.tap("Start This Plan")
     }
 
     private func setUpDiet(_ app: XCUIApplication) {

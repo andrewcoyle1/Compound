@@ -28,7 +28,6 @@ struct NotificationSettingsView: View {
                     friends
                 }
                 .disabled(!presenter.canChangeSwitches)
-                .opacity(presenter.canChangeSwitches ? 1 : PlateMetrics.leftOut)
             }
             .padding()
         }

@@ -294,7 +294,7 @@ struct WeeklyRingWidgetView: View {
                     .widgetAccentable()
                 VStack(spacing: 0) {
                     Text(sessions.formatted())
-                        .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                        .heavyFigure(34, relativeTo: .largeTitle)
                     Text("of \(goal)")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -343,4 +343,26 @@ struct WeeklyRingWidgetView: View {
     WeeklyRingWidget()
 } timeline: {
     WidgetSnapshotEntry(date: .now, snapshot: .placeholder())
+}
+
+// MARK: - Text
+
+/// Heavy rounded digits. A text style with a weight and a rounded design came out thin in widgets, so
+/// this asks for a size and grows it with the text size itself.
+private struct HeavyFigure: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+
+    init(size: CGFloat, relativeTo style: Font.TextStyle) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+    }
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: size, weight: .heavy, design: .rounded)).monospacedDigit()
+    }
+}
+
+extension View {
+    func heavyFigure(_ size: CGFloat, relativeTo style: Font.TextStyle) -> some View {
+        modifier(HeavyFigure(size: size, relativeTo: style))
+    }
 }

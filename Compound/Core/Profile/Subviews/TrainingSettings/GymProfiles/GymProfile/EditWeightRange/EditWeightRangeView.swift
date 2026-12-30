@@ -3,95 +3,181 @@ import SwiftUI
 struct EditWeightRangeDelegate {
     var equipmentName: String
     var range: Binding<WeightStack>
+    /// The machine it is on, for its picture.
+    var machine: EquipmentRef?
 }
 
-/// One stack of a cable or pin-loaded machine: its pins (an even grid, or an uneven list) and the
-/// add-on weights on top.
+/// A weight stack as it looks on the machine: its plates down the left, and what they go up by. Tap a
+/// plate where the steps change.
 struct EditWeightRangeView: View {
 
     @State var presenter: EditWeightRangePresenter
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private static let slab: CGFloat = 32
+    private static let art: CGFloat = 96
+
     var body: some View {
-        Form {
-            if !presenter.isUneven {
-                Section {
-                    WeightStackGridFields(stack: $presenter.stack)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                ScrollView {
+                    VStack(spacing: Spacing.s) {
+                        controls
+                        slabs
+                    }
+                    .padding(.horizontal, Spacing.l)
                 }
+            } else {
+                // Each scrolls alone, so the buttons stay beside a long stack.
+                HStack(alignment: .top, spacing: Spacing.s) {
+                    ScrollView { slabs }
+                    ScrollView { controls }
+                }
+                .padding(.horizontal, Spacing.l)
             }
-            unevenSection
-            addOnsSection
         }
         .scrollIndicators(.hidden)
-        .navigationTitle("Edit Range")
-        .navigationSubtitle(presenter.equipmentName)
+        .foregroundStyle(.inkPrimary)
+        .background(Color.canvas)
+        .navigationTitle(Text(verbatim: presenter.equipmentName))
+        .navigationSubtitle("read it off the stack")
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
+        .footAction(String(localized: "That’s the Stack"), symbol: Symbol.selected, action: presenter.onDismissPressed)
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
+    }
+
+    private var unit: ExerciseWeightUnit { presenter.stack.unit }
+
+    // MARK: - The plates
+
+    private var slabs: some View {
+        VStack(spacing: Spacing.xxs) {
+            ForEach(Array(presenter.slabs.enumerated()), id: \.offset) { index, weight in
+                let isPicked = presenter.pickedSlab == index
+                Button { presenter.onSlabPressed(index) } label: {
+                    HStack {
+                        Text(verbatim: WeightStepper.format(weight)).plateFont(.figureMini)
+                        if presenter.isUneven, index > 0, let step = presenter.stack.step(at: index) {
+                            Spacer(minLength: 0)
+                            Text(verbatim: "+\(WeightStepper.format(step))").plateFont(.note).opacity(0.75)
+                        }
+                    }
+                    .padding(.horizontal, Spacing.m)
+                    .frame(maxWidth: .infinity, minHeight: Self.slab)
+                    .plateSurface(isPicked ? .picked : .surface, radius: Radius.s)
+                }
+                .buttonStyle(.platePress)
+                .accessibilityLabel(Text(verbatim: GymEquipmentFormat.weight(weight, unit)))
+                .accessibilityHint("Changes the steps from here down")
+                .accessibilityAddTraits(isPicked ? .isSelected : [])
+            }
         }
-        .onDisappear {
-            presenter.onViewDisappear()
+        .padding(.vertical, Spacing.s)
+        .reducedMotionAnimation(.plate, value: presenter.slabs)
+    }
+
+    // MARK: - The steps
+
+    private var controls: some View {
+        VStack(spacing: Spacing.s) {
+            if presenter.imageName != nil {
+                ExerciseArt(imageName: presenter.imageName)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: Self.art)
+                    .padding(PlateMetrics.padding)
+                    .plateSurface()
+            }
+            if let index = presenter.pickedSlab, let step = presenter.stack.step(at: index) {
+                stepper(
+                    index == 0 ? String(localized: "Top plate") : String(localized: "From here, steps of"),
+                    figure: WeightStepper.format(step),
+                    unit: unit.abbreviation,
+                    onStep: presenter.onSlabStepped
+                )
+                note(String(localized: "Those under it follow."))
+            } else {
+                stepper(String(localized: "Top plate"), figure: WeightStepper.format(presenter.slabs.first ?? 0), unit: unit.abbreviation, onStep: presenter.onTopPlateStepped)
+                if !presenter.isUneven {
+                    stepper(
+                        String(localized: "Then steps of"),
+                        figure: WeightStepper.format(presenter.stack.increment),
+                        unit: unit.abbreviation,
+                        onStep: presenter.onStepStepped
+                    )
+                }
+                stepper(String(localized: "Plates"), figure: presenter.slabs.count.formatted(), unit: nil, onStep: presenter.onCountStepped)
+                note(String(localized: "Do the steps change? Tap the first plate that’s different."))
+            }
+            if presenter.isUneven {
+                Button("One Step All the Way", action: presenter.onEvenPressed).buttonStyle(PlateCanvasStyle())
+            }
+            addOns
         }
-        .toolbar {
-            toolbarContent
+        .padding(.vertical, Spacing.s)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(verbatim: text)
+            .plateFont(.note)
+            .foregroundStyle(.inkSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.xs)
+    }
+
+    private func stepper(_ title: String, figure: String, unit: String?, onStep: @escaping (_ isUp: Bool) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(verbatim: title).plateFont(.noteStrong).foregroundStyle(.inkSecondary)
+            HStack(spacing: 0) {
+                Button("Less", systemImage: Symbol.decrease) { onStep(false) }
+                Figure(figure, unit: unit, font: .figureSmall).frame(maxWidth: .infinity)
+                Button("More", systemImage: Symbol.add) { onStep(true) }
+            }
+            .buttonStyle(PlateRoundStyle(size: PlateMetrics.target))
+            .buttonRepeatBehavior(.enabled)
+        }
+        .padding(Spacing.m)
+        .plateSurface()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: title))
+        .accessibilityValue(Text(verbatim: [figure, unit].compactMap { $0 }.joined(separator: " ")))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: onStep(true)
+            case .decrement: onStep(false)
+            @unknown default: break
+            }
         }
     }
 
-    private var unit: String { presenter.stack.unit.abbreviation }
+    // MARK: - Add-ons
 
-    private var unevenSection: some View {
-        Section {
-            Toggle("Uneven stack", isOn: $presenter.isUneven)
-            if let weights = presenter.stack.weights {
-                ForEach(Array(weights.enumerated()), id: \.offset) { _, weight in
-                    Text(GymEquipmentFormat.weight(weight, presenter.stack.unit))
-                        .font(.rowTitle)
+    private var addOns: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text("Small weights on top").plateFont(.noteStrong)
+            ForEach(Array(presenter.stack.addOns.enumerated()), id: \.offset) { index, addOn in
+                HStack {
+                    Text(verbatim: "+" + GymEquipmentFormat.weight(addOn, unit)).plateFont(.figureMini)
+                    Spacer(minLength: 0)
+                    Button("Remove", systemImage: Symbol.close) { presenter.onDeleteAddOns(at: IndexSet(integer: index)) }
+                        .labelStyle(.iconOnly)
+                        .foregroundStyle(.inkSecondary)
+                        .frame(minWidth: PlateMetrics.target, minHeight: PlateMetrics.target)
                 }
-                .onDelete { presenter.onDeletePinWeights(at: $0) }
-                HStack(spacing: Spacing.s) {
-                    NumberField(String(localized: "Pin weight"), value: $presenter.newPinWeight, unit: unit)
-                    Button("Add") { presenter.onAddPinWeightPressed() }
-                        .buttonStyle(.borderless)
-                        .disabled(!presenter.canAddPinWeight)
-                }
-                if let message = presenter.pinWeightMessage {
-                    InlineMessage(.info, message)
-                }
+                .buttonStyle(.platePress)
             }
-        } footer: {
-            Text("For a stack whose plates are not all the same weight: list every weight the pin can select.")
-        }
-    }
-
-    private var addOnsSection: some View {
-        Section {
-            ForEach(Array(presenter.stack.addOns.enumerated()), id: \.offset) { _, addOn in
-                Text("+" + GymEquipmentFormat.weight(addOn, presenter.stack.unit))
-                    .font(.rowTitle)
-            }
-            .onDelete { presenter.onDeleteAddOns(at: $0) }
-            HStack(spacing: Spacing.s) {
-                NumberField(String(localized: "Add-on weight"), value: $presenter.newAddOn, unit: unit)
-                Button("Add") { presenter.onAddAddOnPressed() }
-                    .buttonStyle(.borderless)
-                    .disabled(!presenter.canAddAddOn)
-            }
+            NumberField(String(localized: "Weight"), value: $presenter.newAddOn, unit: unit.abbreviation, label: String(localized: "Add-on weight"))
+            Button("Add", action: presenter.onAddAddOnPressed)
+                .buttonStyle(PlateQuietStyle(isWide: true))
+                .disabled(!presenter.canAddAddOn)
             if let message = presenter.addOnMessage {
                 InlineMessage(.info, message)
             }
-        } header: {
-            Text("Add-on weights")
-        } footer: {
-            Text("Weights that go on top of the pin, each on or off, such as a 2 kg toggle. A lever with three positions is two equal add-ons.")
+            Text("Like a 2 kg toggle beside the pin.").plateFont(.note).foregroundStyle(.inkSecondary)
         }
-    }
-
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
-        }
+        .padding(Spacing.m)
+        .plateSurface()
     }
 }
 
@@ -111,7 +197,7 @@ extension CoreBuilder {
 extension CoreRouter {
 
     func showEditWeightRangeView(delegate: EditWeightRangeDelegate) {
-        router.showScreen(.sheetConfig(config: .half)) { router in
+        router.showScreen(.push) { router in
             builder.editWeightRangeView(router: router, delegate: delegate)
         }
     }

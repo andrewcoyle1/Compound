@@ -2,7 +2,7 @@ import SwiftUI
 
 struct CreateMesocycleDelegate {
     /// Set by onboarding, which pushes this flow and resumes when it finishes. Nil when the flow
-    /// is a cover, which opens on the name screen with its own close button.
+    /// is a cover, with a close button of its own.
     let onComplete: (@Sendable () -> Void)?
 
     init(onComplete: (@Sendable () -> Void)? = nil) {
@@ -10,108 +10,109 @@ struct CreateMesocycleDelegate {
     }
 }
 
+/// What a new plan starts from. Each choice opens it ready to change.
 struct CreateMesocycleView: View {
-    
+
     @State var presenter: CreateMesocyclePresenter
-    let delegate: CreateMesocycleDelegate
-    
-    /// Onboarding's training step. Building a mesocycle from nothing was the only way through,
-    /// four screens before the user had trained once; the shipped programs are now offered first,
-    /// with building one's own kept as the bottom button.
+
     var body: some View {
-        List {
-            Section {
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("Choose a Program")
-                        .font(.display)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("Start with a ready-made mesocycle, or build your own.")
-                        .font(.rowTitle)
-                        .foregroundStyle(.secondary)
+        PlanPage(title: String(localized: "A New Plan"), subtitle: "") {
+            Text("Start from…").plateFont(.figureLarge).accessibilityAddTraits(.isHeader)
+            if !presenter.recent.isEmpty { recent.settles(0) }
+            PlateGrid {
+                start("A Ready-Made Plan", "by days, for your gym", Symbol.library, id: "readyMade") { presenter.onReadyMadePressed() }
+                if !presenter.yours.isEmpty {
+                    start("One of Yours", "copy, then change", Symbol.duplicate, id: "yours") { presenter.onYoursPressed() }
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(.horizontal, 0)
-            }
-
-            if let recommended = presenter.recommendedProgram {
-                Section {
-                    programRow(recommended)
-                } header: {
-                    Text("Recommended for You")
-                } footer: {
-                    Text("Based on how often you said you exercise.")
+                if presenter.canImport {
+                    start("A File", "a spreadsheet, or a shared plan", Symbol.importFile, id: "file") { presenter.onImportPressed() }
                 }
+                start("Nothing", "one day at a time", Symbol.add, id: "nothing") { presenter.onNothingPressed() }
             }
-
-            if !presenter.otherPrograms.isEmpty {
-                Section(presenter.recommendedProgram == nil ? "Programs" : "More Programs") {
-                    ForEach(presenter.otherPrograms) { program in
-                        programRow(program)
-                    }
+            .settles(1)
+        }
+        .toolbar {
+            if presenter.canClose {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { presenter.onClosePressed() }.accessibilityIdentifier("CreateProgram.close")
                 }
             }
         }
-        .navigationTitle("Choose a Program")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(removing: .title)
-        .onAppear {
-            presenter.onViewAppear()
+        .footAction(mainTitle, symbol: presenter.recent.isEmpty ? Symbol.library : Symbol.selected) {
+            if presenter.recent.isEmpty { presenter.onReadyMadePressed() } else { presenter.onRecentPressed() }
         }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .bottomCTA {
-            CallToActionButton {
-                presenter.onNextPressed(delegate: delegate)
-            } label: {
-                Text("Build My Own")
-            }
-            .accessibilityIdentifier("CreateProgram.continue")
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 
-    private func programRow(_ program: Mesocycle) -> some View {
-        ListRowButton(
-            title: program.name,
-            subtitle: presenter.summary(of: program),
-            systemImage: program.icon,
-            tint: Color(hex: program.colour)
-        ) {
-            presenter.onProgramPressed(program, delegate: delegate)
+    private var mainTitle: String {
+        presenter.recent.isEmpty
+            ? String(localized: "See the Ready-Made Plans")
+            : String(localized: "Use My Last \(presenter.recent.count) Workouts")
+    }
+
+    private var recent: some View {
+        Button { presenter.onRecentPressed() } label: {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                HStack(spacing: Spacing.s) {
+                    ForEach(presenter.recentArt, id: \.self) { ExerciseArt(imageName: $0).frame(maxWidth: .infinity) }
+                }
+                .frame(height: PlateMetrics.ringSize)
+                Text("What you’ve been doing").plateFont(.title)
+                Text("Your last \(presenter.recent.count) different workouts, as a round").plateFont(.detail).foregroundStyle(.inkSecondary)
+                Text(verbatim: presenter.recent.map(\.name).formatted(.list(type: .and))).plateFont(.note).foregroundStyle(.inkSecondary)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(Spacing.l)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .plateSurface()
         }
-        .accessibilityIdentifier("CreateProgram.program.\(program.id)")
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func start(
+        _ title: LocalizedStringKey, _ detail: LocalizedStringKey, _ symbol: String, id: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(spacing: Spacing.xs) {
+                Image(systemName: symbol).plateFont(.title)
+                Text(title).plateFont(.plateTitle)
+                Text(detail).plateFont(.note).foregroundStyle(.inkSecondary)
+            }
+            .multilineTextAlignment(.center)
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.height, maxHeight: .infinity)
+            .plateSurface(.missing)
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("CreateProgram.\(id)")
     }
 }
 
 extension CoreBuilder {
-
-    /// From the library the cover opens straight on the name: the splash was a tap with nothing to
-    /// decide. Onboarding pushes the flow and keeps the splash, as the introduction to the
-    /// training part of setup.
-    @ViewBuilder
     func createMesocycleView(router: AnyRouter, delegate: CreateMesocycleDelegate) -> some View {
-        if delegate.onComplete == nil {
-            nameMesocycleView(router: router, delegate: NameMesocycleDelegate(showsCloseButton: true))
-        } else {
-            CreateMesocycleView(
-                presenter: CreateMesocyclePresenter(
-                    interactor: interactor,
-                    router: CoreRouter(router: router, builder: self)
-                ),
+        CreateMesocycleView(
+            presenter: CreateMesocyclePresenter(
+                interactor: interactor,
+                router: CoreRouter(router: router, builder: self),
                 delegate: delegate
             )
-        }
+        )
     }
 }
 
 extension CoreRouter {
-    
+
     func showCreateMesocycleView(delegate: CreateMesocycleDelegate) {
         router.showScreen(.fullScreenCover) { router in
             builder.createMesocycleView(router: router, delegate: delegate)
         }
     }
-    
+
     /// Reached from the goal summary's router once the gym profile step completes, which is
     /// two screens below the top. `.append` puts the flow on top of the stack; the default
     /// `.insert` would slot it in behind the gym screens.
@@ -120,27 +121,18 @@ extension CoreRouter {
             builder.createMesocycleView(router: router, delegate: delegate)
         }
     }
-
 }
 
-#Preview("Sheet presentations") {
-    let container = DevPreview.shared.container()
-    let builder = CoreBuilder(interactor: CoreInteractor(container: container))
-    let delegate = CreateMesocycleDelegate()
-    
-    return RouterView { router in
-        builder.createMesocycleView(router: router, delegate: delegate)
+#Preview("From the library") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.createMesocycleView(router: router, delegate: CreateMesocycleDelegate())
     }
-    
 }
 
-#Preview("Onboarding presentations") {
-    let container = DevPreview.shared.container()
-    let builder = CoreBuilder(interactor: CoreInteractor(container: container))
-    let delegate = CreateMesocycleDelegate(onComplete: { })
-    
-    return RouterView { router in
-        builder.createMesocycleView(router: router, delegate: delegate)
+#Preview("In onboarding") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.createMesocycleView(router: router, delegate: CreateMesocycleDelegate(onComplete: { }))
     }
-    
 }

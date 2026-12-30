@@ -223,16 +223,23 @@ struct DayLeftCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            let layout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.s))
-            layout {
-                Text(verbatim: day.title())
-                    .plateFont(.detailStrong)
-                    .foregroundStyle(.inkSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                part(day.energy)
-                if let protein = day.protein { part(protein) }
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 0) {
+                    title
+                    figures
+                }
+            } else {
+                // Its title goes above where the words are long.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                        title.frame(maxWidth: .infinity, alignment: .leading)
+                        figures
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        title
+                        HStack(alignment: .firstTextBaseline, spacing: Spacing.m) { figures }
+                    }
+                }
             }
             if let shares = day.shares { bar(shares.before, shares.adding) }
         }
@@ -241,6 +248,16 @@ struct DayLeftCard: View {
             if !isInCard { Color.clear.plateSurface() }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var title: some View {
+        Text(verbatim: day.title()).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+    }
+
+    @ViewBuilder
+    private var figures: some View {
+        part(day.energy)
+        if let protein = day.protein { part(protein) }
     }
 
     private func part(_ part: DayLeft.Part) -> some View {

@@ -50,7 +50,9 @@ final class GymEquipmentInteractor: SpyGlobalInteractor,
                                     EditStackMachineInteractor,
                                     EditPlateLoadedMachineInteractor,
                                     EditLoadableAccessoryInteractor,
-                                    EditWeightRangeInteractor { }
+                                    EditWeightRangeInteractor {
+    var allExercises: [ExerciseModel] = []
+}
 
 /// Records where a screen navigated to.
 ///

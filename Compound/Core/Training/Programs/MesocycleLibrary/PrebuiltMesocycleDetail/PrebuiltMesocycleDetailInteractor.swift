@@ -7,6 +7,7 @@
 
 @MainActor
 protocol PrebuiltMesocycleDetailInteractor: GlobalInteractor {
+    var userId: String? { get }
     func startPrebuiltMesocycle(_ mesocycle: Mesocycle) async throws -> Mesocycle
 }
 

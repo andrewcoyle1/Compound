@@ -62,13 +62,17 @@ struct PlanScreensTests {
         #expect(interactor.saved.isEmpty)
     }
 
-    @Test func startingANewPlanInOnboardingGoesOnThere() async {
+    /// It has a name by then, to keep or change, and starts from there.
+    @Test func startingANewPlanInOnboardingGoesOnThere() async throws {
         let interactor = SpyPlanInteractor()
         let flag = Flag()
         let presenter = planScreen(interactor, isNew: true, onComplete: { flag.raise() })
         #expect(presenter.main == .start)
         #expect(!presenter.canSaveWithoutStarting)
         await presenter.onMainPressed()
+        #expect(interactor.started.isEmpty)
+        let start = try #require(router.names.first?.onStart)
+        try await start()
         #expect(interactor.started == ["plan"])
         #expect(flag.isRaised)
     }

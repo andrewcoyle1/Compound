@@ -11,10 +11,14 @@ class GymProfilePresenter {
     var filter: ListFilter = .all
     var gymProfile: GymProfileModel {
         didSet {
+            guard !isTaking else { return }
             hasUnsavedChanges = true
+            onEdited?(gymProfile)
             scheduleSave()
         }
     }
+    /// The gym is being set to what another screen has already saved.
+    private var isTaking = false
     /// Set by any edit, including the equipment editors' bindings, and cleared by a save.
     private(set) var hasUnsavedChanges = false
     private var pendingSave: Task<Void, Never>?
@@ -23,6 +27,7 @@ class GymProfilePresenter {
     /// Only these items are listed: one variation's equipment (`GymProfileDelegate.equipment`).
     private let scope: Set<EquipmentRef>?
     private let onSaved: (@MainActor (GymProfileModel) -> Void)?
+    private let onEdited: (@MainActor (GymProfileModel) -> Void)?
     var searchQuery: String = ""
 
     var selectedPhotoItem: PhotosPickerItem?
@@ -43,7 +48,8 @@ class GymProfilePresenter {
         gymProfile: GymProfileModel,
         scope: Set<EquipmentRef>? = nil,
         saveDelay: Duration = .seconds(1),
-        onSaved: (@MainActor (GymProfileModel) -> Void)? = nil
+        onSaved: (@MainActor (GymProfileModel) -> Void)? = nil,
+        onEdited: (@MainActor (GymProfileModel) -> Void)? = nil
     ) {
         self.interactor = interactor
         self.router = router
@@ -51,6 +57,14 @@ class GymProfilePresenter {
         self.scope = scope
         self.saveDelay = saveDelay
         self.onSaved = onSaved
+        self.onEdited = onEdited
+    }
+
+    /// Shows the gym as another screen has it, which saves it itself.
+    func take(_ profile: GymProfileModel) {
+        isTaking = true
+        gymProfile = profile
+        isTaking = false
     }
     
     func onViewAppear() {
@@ -220,7 +234,7 @@ class GymProfilePresenter {
 
     /// Follows the item by id rather than position, since machines can now be inserted and
     /// deleted: a row mid-removal reads as it last was, and writing to it changes nothing.
-    private func binding<T: GymEquipmentItem>(
+    func binding<T: GymEquipmentItem>(
         for keyPath: WritableKeyPath<GymProfileModel, [T]>,
         id: String,
         fallback: T

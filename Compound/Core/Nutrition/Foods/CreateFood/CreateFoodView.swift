@@ -138,12 +138,14 @@ struct CreateFoodView: View {
 
     private func figure(_ field: CreateFoodPresenter.Field, name: String) -> some View {
         let isOpen = presenter.typing != nil && presenter.field == field
+        // These two have theirs at the corner, where it can be changed.
+        let hasUnitButton = field == .energy || field == .portion
         let known = presenter.value(of: field).map { $0.formatted(.number.precision(.fractionLength(0...1))) }
         let shown = isOpen ? presenter.typing?.display() : known
         return Button { presenter.onFieldPressed(field) } label: {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: name).plateFont(.plateTitle)
-                Figure(shown ?? "?", unit: shown == nil ? nil : presenter.unit(of: field))
+                Figure(shown ?? "?", unit: shown == nil || hasUnitButton ? nil : presenter.unit(of: field))
                     .foregroundStyle(shown == nil ? Color.inkTertiary : .inkPrimary)
             }
             .padding(PlateMetrics.padding)
@@ -227,7 +229,7 @@ struct CreateFoodView: View {
             } else {
                 row(
                     String(localized: "Photo"),
-                    detail: String(localized: "None"),
+                    detail: String(localized: "photo.none", defaultValue: "None"),
                     symbol: Symbol.photo,
                     action: presenter.onImageSelectorPressed
                 )

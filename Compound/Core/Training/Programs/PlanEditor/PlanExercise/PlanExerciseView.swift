@@ -84,6 +84,10 @@ struct PlanExerciseView: View {
     private var actions: some View {
         AdaptiveStack(spacing: Spacing.s) {
             Button("Swap", systemImage: Symbol.swap) { presenter.onSwapPressed() }
+            if presenter.hasRounds {
+                Button("Round by Round", systemImage: Symbol.library) { presenter.onRoundsPressed() }
+                    .accessibilityIdentifier("PlanExercise.rounds")
+            }
             Button("Each Set, Rest, Notes", systemImage: Symbol.plateCalculator) { presenter.onMorePressed() }
             Button("Take Out", systemImage: Symbol.delete, role: .destructive) { presenter.onTakeOutPressed() }
         }

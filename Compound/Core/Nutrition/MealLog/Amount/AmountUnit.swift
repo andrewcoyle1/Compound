@@ -139,6 +139,7 @@ enum AmountFigure {
         case "tbsp": return String(localized: "tbsp")
         case "tsp": return String(localized: "tsp")
         case "cup": return count > 0 && count <= 1 ? String(localized: "cup") : String(localized: "cups")
+        case "unit": return count > 0 && count <= 1 ? String(localized: "unit") : String(localized: "units")
         case "serving": break
         default: return name
         }

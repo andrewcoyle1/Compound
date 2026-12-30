@@ -41,6 +41,9 @@ class AddMealPresenter {
     var photo: PhotoCheck?
     /// Whether they are what the screen shows.
     var isCheckingPhoto = false
+    let keptPhotos: KeptMealPhotos
+    /// It waits on this phone for a signal.
+    var isPhotoKept = false
 
     // MARK: Sheets
 
@@ -63,6 +66,7 @@ class AddMealPresenter {
     private var opensOn: AddMealStart?
     private let onLogged: ((String) -> Void)?
     private let onPicked: (([MealItemModel]) -> Void)?
+    private let onGone: (() -> Void)?
     let isCameraSupported: Bool
     let defaults: UserDefaults
 
@@ -73,7 +77,8 @@ class AddMealPresenter {
         arrivalDelay: Duration = .milliseconds(550),
         searchDebounce: Duration = .milliseconds(700),
         isCameraSupported: Bool = UIImagePickerController.isSourceTypeAvailable(.camera),
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        keptPhotos: KeptMealPhotos? = nil
     ) {
         self.interactor = interactor
         self.router = router
@@ -90,6 +95,8 @@ class AddMealPresenter {
         self.arrivalDelay = arrivalDelay
         self.isCameraSupported = isCameraSupported
         self.defaults = defaults
+        self.onGone = delegate.onGone
+        self.keptPhotos = keptPhotos ?? KeptMealPhotos(userId: delegate.mealLog.authorId)
         refreshOffers()
     }
 
@@ -106,12 +113,14 @@ class AddMealPresenter {
                 #endif
             case .photo: onPhotographPressed()
             case .search: searchRequests += 1
+            case .kept(let photo): await onKeptPhotoOpened(photo)
             }
         }
     }
 
     func onViewDisappear() {
         search.cancel()
+        onGone?()
         interactor.trackEvent(event: Event.onDisappear)
     }
 
@@ -391,6 +400,7 @@ class AddMealPresenter {
                 let meal = mealLog
                 try await interactor.saveMeal(meal)
                 isLogged = true
+                forgetKeptPhoto()
                 // The meal is saved at this point. A draft that will not delete must not report
                 // the save as failed: the screen stayed open and a second Log saved it twice.
                 try? interactor.deleteDraftMeal()
@@ -465,5 +475,6 @@ class AddMealPresenter {
             notes: mealLog.notes
         )
         if !mealLog.items.isEmpty { saveDraft() }
+        if isPhotoKept { keepOrForgetPhoto() }
     }
 }

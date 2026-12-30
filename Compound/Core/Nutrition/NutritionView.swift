@@ -42,6 +42,13 @@ struct NutritionView: View {
                 if presenter.isOffline {
                     OfflineNote(text: String(localized: "Offline, and everything still works. What you log is saved on this iPhone and sent when you're back."))
                 }
+                ForEach(presenter.keptPhotosShown) { photo in
+                    KeptPhotoPlate(photo: photo, isOffline: presenter.isOffline) {
+                        presenter.onKeptPhotoPressed(photo)
+                    } onDelete: {
+                        presenter.onKeptPhotoDeleted(photo)
+                    }
+                }
                 day
                     // Another day is another grid, so that its plates come in from their side.
                     .id(presenter.dayKey)

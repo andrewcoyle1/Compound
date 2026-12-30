@@ -270,6 +270,7 @@ struct CoreInteractor: GlobalInteractor {
 
         workoutSessionManager.forgetDraft(userId: auth.uid)
         mealLogManager.forgetDraft(userId: auth.uid)
+        KeptMealPhotos(userId: auth.uid).removeAll()
         mesocycleManager.forgetEdits(userId: auth.uid)
         coachManager.forgetKeptQuestions(userId: auth.uid)
 

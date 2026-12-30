@@ -5494,6 +5494,16 @@
         }
       }
     },
+    "always on this iPhone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "siempre en este iPhone"
+          }
+        }
+      }
+    },
     "An account keeps what you logged if you lose it" : {
       "localizations" : {
         "es" : {
@@ -7644,6 +7654,16 @@
         }
       }
     },
+    "Delete Photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar foto"
+          }
+        }
+      }
+    },
     "Delete the Workout" : {
       "localizations" : {
         "es" : {
@@ -8364,6 +8384,16 @@
         }
       }
     },
+    "Estimated by AI from your photo. The photo is sent to Google's AI service for analysis and isn't stored by Compound. With no signal, it waits on this phone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado por IA a partir de tu foto. La foto se envía al servicio de IA de Google para su análisis y Compound no la almacena. Sin señal, espera en este teléfono."
+          }
+        }
+      }
+    },
     "Estimated one-rep max" : {
       "localizations" : {
         "es" : {
@@ -8860,6 +8890,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminarlo a las %@"
+          }
+        }
+      }
+    },
+    "Finish Later" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar después"
           }
         }
       }
@@ -16124,6 +16164,26 @@
         }
       }
     },
+    "Photo from %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto de las %@"
+          }
+        }
+      }
+    },
+    "Photo Kept" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto guardada"
+          }
+        }
+      }
+    },
     "photo, clock, colors, tiles, banner, diary, show, hide, size" : {
       "localizations" : {
         "es" : {
@@ -16850,6 +16910,16 @@
         }
       }
     },
+    "Reading it needs the internet. We’ll do it when you’re back. Until then it waits in Nutrition." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leerla requiere internet. Lo haremos cuando vuelvas a tener conexión. Hasta entonces espera en Nutrición."
+          }
+        }
+      }
+    },
     "Reading may be off in Health" : {
       "localizations" : {
         "es" : {
@@ -16936,6 +17006,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya preparados"
+          }
+        }
+      }
+    },
+    "Ready to read" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista para leer"
           }
         }
       }
@@ -22978,6 +23058,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "voz, oye, atajo, atajos, hablar"
+          }
+        }
+      }
+    },
+    "Waiting for a signal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando señal"
           }
         }
       }

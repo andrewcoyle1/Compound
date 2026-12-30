@@ -12,14 +12,19 @@ Tests: the full unit suite passed at `1289bef5`, 4,805 of 4,805. That commit is 
 
 ## A whole group is missing
 
-- [ ] **Runs and rides from Apple Health** in Past Workouts: the list, connecting, none yet, only you see them, a run
-  saved by two apps, one changed or deleted in Health, a lift the watch saved too, and whether runs count toward the
-  week. Strava's runs were taken out, and nothing reads workouts from Health yet.
+- [x] **Runs and rides from Apple Health** in Past Workouts: the list, connecting, none yet, only you see them, a run
+  saved by two apps, one changed or deleted in Health, and a lift the watch saved too. They are read from Health each
+  time and never stored or uploaded.
+- [ ] Runs that count toward the week's goal. This is a choice for the owner: the streak is saved with the account and
+  the server reads it for the reminder, so counting runs would tell the server how many there were, and a second phone
+  could count differently.
+- [ ] Runs in Volume, Habits and a finished workout.
 
 ## Cases missing that need nothing new from Firebase
 
 Nutrition
-- [ ] A meal photo taken with no signal, kept and read later (agreed on 30 December)
+- [x] A meal photo taken with no signal, kept and read later (agreed on 30 December). It is read by itself while its
+  screen is open, and otherwise when it is opened from Nutrition
 - [ ] The same meal logged twice: ask, and count the day once answered
 - [ ] A whole day in one quick add, and kilojoules outside the new food and quick add screens
 - [ ] A meal's wrong figures read from its label

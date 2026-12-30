@@ -176,6 +176,7 @@ struct AddMealPresenterTests {
         plan dietPlan: DietPlan? = nil,
         dayMeals: [MealLogModel] = [],
         opensOn: AddMealStart? = nil,
+        keptPhotos: KeptMealPhotos? = nil,
         setUp: (Interactor) -> Void = { _ in }
     ) -> Screen {
         let interactor = Interactor()
@@ -195,7 +196,8 @@ struct AddMealPresenterTests {
                 arrivalDelay: .zero,
                 searchDebounce: .milliseconds(10),
                 isCameraSupported: true,
-                defaults: defaults
+                defaults: defaults,
+                keptPhotos: keptPhotos ?? KeptMealPhotos(userId: "user-1", root: .temporaryDirectory.appending(path: UUID().uuidString))
             ),
             interactor: interactor,
             router: router

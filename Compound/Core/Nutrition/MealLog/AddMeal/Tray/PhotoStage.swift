@@ -43,8 +43,15 @@ struct PhotoStage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             picture
-            if presenter.photoItems.isEmpty { outcome } else { foods }
+            if presenter.isWaitingForSignal {
+                kept
+            } else if presenter.photoItems.isEmpty {
+                outcome
+            } else {
+                foods
+            }
         }
+        .task(id: presenter.isWaitingForSignal) { await presenter.readOnceOnline() }
         .onAppear {
             withReducedMotionAnimation(.settle) { isIn = true }
         }
@@ -115,6 +122,28 @@ struct PhotoStage: View {
         }
     }
 
+    // MARK: - No signal
+
+    @ViewBuilder
+    private var kept: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("Photo Kept").plateFont(.title).accessibilityAddTraits(.isHeader)
+            Text("Reading it needs the internet. We’ll do it when you’re back. Until then it waits in Nutrition.")
+                .plateFont(.body)
+                .foregroundStyle(.inkSecondary)
+        }
+        PlateGrid(columns: 2) {
+            ChoicePlate(
+                title: String(localized: "Your Foods"), detail: String(localized: "always on this iPhone"),
+                symbol: Symbol.food, isPicked: false, action: presenter.onPhotoDone
+            )
+            ChoicePlate(
+                title: String(localized: "Just Calories"), detail: String(localized: "one number, done"),
+                symbol: Symbol.calories, isPicked: false, action: presenter.onJustCaloriesPressed
+            )
+        }
+    }
+
     // MARK: - Nothing to show yet
 
     @ViewBuilder
@@ -176,6 +205,8 @@ struct PhotoFoot: View {
                     action: presenter.onGuessTyped
                 )
                 .buttonStyle(.platePrimaryWide)
+            } else if presenter.isWaitingForSignal, presenter.mealLog.items.isEmpty {
+                Button("Finish Later", action: presenter.onClosePressed).buttonStyle(.platePrimaryWide)
             } else {
                 DayLeftCard(day: presenter.dayLeft, isInCard: true)
                 let count = presenter.mealLog.items.count

@@ -9,10 +9,12 @@ import PhotosUI
 import SwiftUI
 
 /// The way of adding food the meal logger opens straight on, in place of its tiles.
-enum AddMealStart {
+enum AddMealStart: Equatable {
     case barcode
     case photo
     case search
+    /// A photo that waited for a signal.
+    case kept(KeptMealPhoto)
 }
 
 struct AddMealDelegate {
@@ -23,6 +25,8 @@ struct AddMealDelegate {
     /// Picks foods for something else, a meal that is already logged, in place of logging one. Nothing is
     /// saved here, and the draft of another meal is left alone.
     var onPicked: (([MealItemModel]) -> Void)?
+    /// Called as the logger goes, or something opens over it.
+    var onGone: (() -> Void)?
 }
 
 /// Builds a meal and logs it: whole meals the user has had before, then foods, all on one screen over what

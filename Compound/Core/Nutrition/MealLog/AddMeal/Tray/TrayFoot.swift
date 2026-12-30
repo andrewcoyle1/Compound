@@ -81,12 +81,13 @@ struct TrayFoot: View {
     }
 
     private var field: some View {
-        HStack(spacing: Spacing.s) {
+        @Bindable var search = presenter.search
+        return HStack(spacing: Spacing.s) {
             Image(systemName: Symbol.search)
                 .plateFont(.detail)
                 .foregroundStyle(.inkSecondary)
                 .accessibilityHidden(true)
-            TextField("Search or describe", text: $presenter.search.text)
+            TextField("Search or describe", text: $search.text)
                 .plateFont(.body)
                 .focused($isTyping)
                 .autocorrectionDisabled()

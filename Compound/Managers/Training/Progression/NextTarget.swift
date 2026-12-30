@@ -13,6 +13,7 @@ struct NextTarget: Equatable {
     /// "1 rep up", "2.5 kg up", "same again". Nil the first time.
     let change: String?
 
+    @MainActor
     init(planned: WorkoutExerciseModel, last: WorkoutExerciseModel?, preference: ExerciseUnitPreference) {
         var unit = preference
         // The unit the session will enter it in: the equipment's, unless the user chose.

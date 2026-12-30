@@ -245,7 +245,7 @@ extension ExerciseModelDetailPresenter {
         let performances = stats.performances.sorted { $0.date < $1.date }
         let isWeighted = performances.contains { $0.bestOneRMKg > 0 }
         let points = performances.compactMap { performance -> TrendPoint? in
-            let value = isWeighted ? weightInPreferredUnit(performance.bestOneRMKg) : Double(performance.totalReps)
+            let value = isWeighted ? UnitConversion.convertWeight(performance.bestOneRMKg, to: weightUnit) : Double(performance.totalReps)
             return value > 0 ? TrendPoint(date: performance.date, value: value) : nil
         }
         guard let last = points.last else { return nil }

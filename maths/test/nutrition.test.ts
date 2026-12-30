@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  type DietPlanInput, type ExpenditureEstimate, type Macros, type TargetInput, ZERO_MACROS, calorieFloor, checkInState, checkInWeekStart, comparedAverages, dailyCalories,
+  type DietPlanInput, type ExpenditureEstimate, type Macros, type TargetInput, ZERO_MACROS, calorieFloor, checkInState, checkInWeekStart, averageBalance, comparedAverages, dailyCalories,
   dailyMacros, dayOffsetInWeek, dietPlanDays, evaluateTarget, expenditureConfidence, expenditureOn, goalTargetKcal, highDayIndices, likelyRange, loggedAverage,
   macroProgress, macroRemaining, macroShare, planDayTarget, proposeTarget, proteinGrams, referenceWeightKg, signedWeeklyChangeKg, sumMacros,
 } from '../src/index.ts';
@@ -109,6 +109,26 @@ test("expenditure on a day: its estimate, the last after it, the formula before"
   const on = expenditureOn([{ day: '2026-03-02', kcal: 2400 }, { day: '2026-03-03', kcal: 2500 }], 2200);
   assert.deepEqual(['2026-03-01', '2026-03-02', '2026-03-03', '2026-03-09'].map(on), [2200, 2400, 2500, 2500]);
   assert.equal(expenditureOn([], 2200)('2026-03-09'), 2200);
+});
+
+test('a balance is the average of full days, and today is never one', () => {
+  const burned = 2500;
+  const days = [
+    { day: '2026-12-24', intake: 2100, burned },
+    { day: '2026-12-25', intake: 3100, burned },
+    // Under half of what was burned is a day half logged.
+    { day: '2026-12-26', intake: 1200, burned },
+    // Unless they said that was everything.
+    { day: '2026-12-27', intake: 0, burned, isFast: true },
+    { day: '2026-12-28', intake: 0, burned },
+    { day: '2026-12-29', intake: 2600, burned, isLeftOut: true },
+    { day: '2026-12-30', intake: 2600, burned },
+  ];
+  const balance = averageBalance(days, '2026-12-30');
+  assert.equal(balance?.days, 3);
+  assertClose(balance?.eaten, 5200 / 3);
+  assertClose(balance?.gap, 5200 / 3 - burned);
+  assert.equal(averageBalance(days.slice(6), '2026-12-30'), null);
 });
 
 test('averages skip the days nothing was logged', () => {

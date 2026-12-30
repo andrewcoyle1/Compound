@@ -265,7 +265,7 @@ extension ExerciseModelDetailPresenter {
             let digits = isWeighted ? 1 : 0
             let figure = (last.value - first.value)
                 .formatted(.number.precision(.fractionLength(0...digits)).sign(strategy: .always(includingZero: false)))
-            return (figure, "\(unit) \(String(localized: "in \(weeks) weeks"))")
+            return (figure, String(localized: "\(unit) in \(weeks) weeks"))
         }
     }
 

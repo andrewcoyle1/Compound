@@ -210,7 +210,7 @@ class WorkoutTemplateDetailPresenter {
     /// "sets, 5 exercises", after the large number of sets.
     func unitText(_ workout: WorkoutTemplateModel) -> String {
         let exercises = String(localized: "\(workout.exercises.count) exercises")
-        return "\(workout.plannedSets == 1 ? String(localized: "set") : String(localized: "sets")), \(exercises)"
+        return workout.plannedSets == 1 ? String(localized: "set, \(exercises)") : String(localized: "sets, \(exercises)")
     }
 
     func target(at place: Int) -> NextTarget? {

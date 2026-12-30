@@ -1,4 +1,4 @@
-import type { ExpenditureEstimate } from './expenditureEngine.ts';
+import { EXPENDITURE, type ExpenditureEstimate } from './expenditureEngine.ts';
 import { mean, roundHalfAway } from './numbers.ts';
 
 /** The two-sided 80% normal quantile: an 80% interval is the estimate ± 1.28 SD. */
@@ -45,4 +45,31 @@ export function comparedAverages(days: readonly { intake: number; comparison?: n
 export function loggedAverage(dailyCalories: readonly number[]): { meanKcal: number; days: number } | null {
   const logged = dailyCalories.filter((kcal) => kcal > 0);
   return logged.length === 0 ? null : { meanKcal: mean(logged), days: logged.length };
+}
+
+export interface BalanceDay {
+  day: string;
+  intake: number;
+  burned: number;
+  /** The user said it was a fast, with whatever was logged. */
+  isFast?: boolean;
+  /** The user said it isn't all there, or it is in a break from logging. */
+  isLeftOut?: boolean;
+}
+
+/**
+ * Whether a day says what was eaten: today never does, since it isn't over, nor one logged under half of what was burned.
+ */
+export function isFullDay({ day, intake, burned, isFast, isLeftOut }: BalanceDay, today: string): boolean {
+  if (day >= today || isLeftOut) return false;
+  return isFast === true || (intake > 0 && intake >= burned * EXPENDITURE.partialDayFraction);
+}
+
+/** A day's intake and expenditure on average over the full days, or `null` with none. Over is a positive gap. */
+export function averageBalance(days: readonly BalanceDay[], today: string): { eaten: number; burned: number; gap: number; days: number } | null {
+  const full = days.filter((day) => isFullDay(day, today));
+  if (full.length === 0) return null;
+  const eaten = mean(full.map((day) => day.intake));
+  const burned = mean(full.map((day) => day.burned));
+  return { eaten, burned, gap: eaten - burned, days: full.length };
 }

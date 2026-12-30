@@ -26,7 +26,7 @@ extension View {
 
     /// One thing to finish, across the foot of a form or a sheet.
     func footAction(_ title: String, symbol: String? = nil, isEnabled: Bool = true, action: @escaping () -> Void) -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) {
+        footActions {
             Button(action: action) {
                 HStack(spacing: Spacing.s) {
                     if let symbol { Image(systemName: symbol) }
@@ -35,8 +35,27 @@ extension View {
             }
             .buttonStyle(.platePrimaryWide)
             .disabled(!isEnabled)
-            .padding(.horizontal, Spacing.l)
-            .padding(.vertical, Spacing.s)
+        }
+    }
+
+    /// Buttons held at the foot of a form or a sheet, on the canvas's own color, so that what scrolls
+    /// under them fades out instead of showing through.
+    func footActions<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: Spacing.m, content: content)
+                .padding(.horizontal, Spacing.l)
+                .padding(.top, Spacing.l)
+                .padding(.bottom, Spacing.s)
+                .frame(maxWidth: .infinity)
+                .background {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [Color.canvas.opacity(0), .canvas], startPoint: .top, endPoint: .bottom)
+                            .frame(height: Spacing.l)
+                        Color.canvas
+                    }
+                    .ignoresSafeArea(edges: .bottom)
+                    .allowsHitTesting(false)
+                }
         }
     }
 }

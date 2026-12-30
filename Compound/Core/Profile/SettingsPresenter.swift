@@ -89,6 +89,9 @@ class SettingsPresenter {
         router.showNotificationSettingsView(delegate: NotificationSettingsDelegate())
     }
     
+    /// With the paywall off there is no subscription to show or manage.
+    var showsSubscription: Bool { interactor.isPaywallOn }
+
     /// What the user is paying for, shown on the Subscription row.
     ///
     /// The screen that used to state this read a stored property nothing ever assigned, so it said

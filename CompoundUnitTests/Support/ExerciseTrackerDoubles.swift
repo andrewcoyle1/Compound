@@ -72,7 +72,7 @@ final class ExerciseTrackerRouterDouble: ExerciseTrackerRouter {
         shown.append("setTarget")
     }
 
-    func showSwapExercisePickerView(alternativeIds: [String], onSelect: @escaping (ExerciseModel) -> Void) {
+    func showSwapExercisePickerView(delegate: SwapExerciseDelegate, onSelect: @escaping (ExerciseModel) -> Void) {
         shown.append("swapPicker")
         if let swapSelection {
             onSelect(swapSelection)

@@ -9,7 +9,7 @@ protocol PlanEditorRouter: GlobalRouter {
     func showPlanLengthView(delegate: PlanEditorDelegate)
     func showPlanAddDayView(delegate: PlanEditorDelegate)
     func showExercisesPickerView(delegate: ExercisesPickerDelegate)
-    func showSwapExercisePickerView(alternativeIds: [String], onSelect: @escaping (ExerciseModel) -> Void)
+    func showSwapExercisePickerView(delegate: SwapExerciseDelegate, onSelect: @escaping (ExerciseModel) -> Void)
     func showSetTargetView(delegate: SetTargetDelegate)
     func showRenameWorkoutTemplateModelView(delegate: RenameWorkoutTemplateModelDelegate)
     func showEditMesocycleColourIconView(colour: String, icon: String, onSave: @escaping (String, String) -> Void)

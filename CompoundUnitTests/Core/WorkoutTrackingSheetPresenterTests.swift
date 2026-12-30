@@ -278,6 +278,8 @@ struct SwapExercisePickerPresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, SwapExercisePickerInteractor {
         var allExercises: [ExerciseModel] = []
+        var workoutSessions: [WorkoutSessionModel] = []
+        var activeSession: WorkoutSessionModel?
     }
 
     /// `SwapExercisePickerRouter` adds nothing to `GlobalRouter`, so the dismissal both paths

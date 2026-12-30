@@ -61,7 +61,7 @@ final class SpyPlanRouter: SpyOnboardingRouter, PlanEditorRouter {
     func showPlanLengthView(delegate: PlanEditorDelegate) { record("length") }
     func showPlanAddDayView(delegate: PlanEditorDelegate) { record("addDay") }
     func showExercisesPickerView(delegate: ExercisesPickerDelegate) { pickers.append(delegate) }
-    func showSwapExercisePickerView(alternativeIds: [String], onSelect: @escaping (ExerciseModel) -> Void) { record("exercisePicker") }
+    func showSwapExercisePickerView(delegate: SwapExerciseDelegate, onSelect: @escaping (ExerciseModel) -> Void) { record("exercisePicker") }
     func showSetTargetView(delegate: SetTargetDelegate) { setTargets.append(delegate) }
     func showRenameWorkoutTemplateModelView(delegate: RenameWorkoutTemplateModelDelegate) { renames.append(delegate) }
     func showEditMesocycleColourIconView(colour: String, icon: String, onSave: @escaping (String, String) -> Void) { looks.append(onSave) }

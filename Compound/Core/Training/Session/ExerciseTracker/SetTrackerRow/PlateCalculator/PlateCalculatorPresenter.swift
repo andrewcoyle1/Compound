@@ -94,6 +94,28 @@ final class PlateCalculatorPresenter {
 
     var plateChoices: [PlateChoice] { gym.plateChoices(unit: unit) }
 
+    /// How many of it go on each side.
+    func count(of weight: Double) -> Int {
+        loading?.perSide.count { abs($0 - weight) < 0.001 } ?? 0
+    }
+
+    func colour(of weight: Double) -> String? {
+        let hex = step.plates.first { abs($0.weight - weight) < 0.001 }?.colour
+        return hex?.isEmpty == false ? hex : nil
+    }
+
+    func detail(of choice: PlateChoice) -> String {
+        guard choice.isOn else { return String(localized: "left out") }
+        let count = count(of: choice.weight)
+        guard count > 0 else { return String(localized: "in your gym") }
+        return loading?.sleeves == 1 ? String(localized: "× \(count)") : String(localized: "× \(count) a side")
+    }
+
+    /// "kg on each side"
+    var sideUnit: String {
+        loading?.sleeves == 1 ? String(localized: "\(unit.abbreviation) of plates") : String(localized: "\(unit.abbreviation) on each side")
+    }
+
     func onPlateToggled(_ choice: PlateChoice) {
         gym.setPlate(choice.weight, unit: unit, isOn: !choice.isOn)
         interactor.playHaptic(option: .selection)

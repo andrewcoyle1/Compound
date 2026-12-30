@@ -554,6 +554,16 @@
         }
       }
     },
+    "%@ on each side" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en cada lado"
+          }
+        }
+      }
+    },
     "%@ opens at %@." : {
       "localizations" : {
         "es" : {
@@ -3874,6 +3884,16 @@
         }
       }
     },
+    "Any Exercise" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier ejercicio"
+          }
+        }
+      }
+    },
     "Anything over that is a margin for people who train hard. How much to add is our choice, not a finding." : {
       "localizations" : {
         "es" : {
@@ -4400,6 +4420,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "cerca de tu límite"
+          }
+        }
+      }
+    },
+    "Closest" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más parecidos"
           }
         }
       }
@@ -5214,6 +5244,16 @@
         }
       }
     },
+    "Every round" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada ronda"
+          }
+        }
+      }
+    },
     "every set is done" : {
       "localizations" : {
         "es" : {
@@ -5230,6 +5270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos y cada uno"
+          }
+        }
+      }
+    },
+    "Every time" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siempre"
           }
         }
       }
@@ -6384,6 +6434,16 @@
         }
       }
     },
+    "in your gym" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en tu gimnasio"
+          }
+        }
+      }
+    },
     "In Your Plan" : {
       "localizations" : {
         "es" : {
@@ -6690,6 +6750,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo para que lo sepas"
+          }
+        }
+      }
+    },
+    "Just today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo hoy"
+          }
+        }
+      }
+    },
+    "just today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo hoy"
           }
         }
       }
@@ -7050,6 +7130,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "última vez"
+          }
+        }
+      }
+    },
+    "Last Time" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última vez"
           }
         }
       }
@@ -9834,6 +9924,16 @@
         }
       }
     },
+    "Plates" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discos"
+          }
+        }
+      }
+    },
     "Play" : {
       "localizations" : {
         "es" : {
@@ -11444,6 +11544,36 @@
         }
       }
     },
+    "stays in your plan" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se queda en tu plan"
+          }
+        }
+      }
+    },
+    "stays with the exercise" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se queda en el ejercicio"
+          }
+        }
+      }
+    },
+    "stays with this workout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "se queda en este entrenamiento"
+          }
+        }
+      }
+    },
     "steady" : {
       "localizations" : {
         "es" : {
@@ -11800,6 +11930,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca un disco para ver esa ronda"
+          }
+        }
+      }
+    },
+    "Tap a plate your gym doesn't have to leave it out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un disco que tu gimnasio no tenga para dejarlo fuera."
           }
         }
       }
@@ -14044,6 +14184,16 @@
         }
       }
     },
+    "Write a note" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe una nota"
+          }
+        }
+      }
+    },
     "Wrong Exercise" : {
       "localizations" : {
         "es" : {
@@ -15200,6 +15350,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tuyos"
+          }
+        }
+      }
+    },
+    "× %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "× %lld"
+          }
+        }
+      }
+    },
+    "× %lld a side" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "× %lld por lado"
           }
         }
       }

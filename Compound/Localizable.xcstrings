@@ -19436,6 +19436,16 @@
         }
       }
     },
+    "%lld+ reps" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld+ reps"
+          }
+        }
+      }
+    },
     "%lldC" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -34630,6 +34640,16 @@
         }
       }
     },
+    "No target set" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin objetivo"
+          }
+        }
+      }
+    },
     "No Thanks" : {
       "localizations" : {
         "es" : {
@@ -37033,6 +37053,16 @@
         }
       }
     },
+    "primary" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "principal"
+          }
+        }
+      }
+    },
     "Primary action" : {
       "shouldTranslate" : false
     },
@@ -39291,6 +39321,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscando…"
+          }
+        }
+      }
+    },
+    "secondary" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "secundario"
           }
         }
       }

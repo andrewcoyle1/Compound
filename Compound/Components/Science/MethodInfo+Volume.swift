@@ -40,7 +40,8 @@ extension MethodInfo {
         kilos = Σ weight × reps, warm-ups left out
         """,
         limitations: "It says how today compares with what you do, not how much you should do. Kilos can't be compared between different exercises, and the weight of your own body isn't in them. A clock that ran for over an hour after your last set, and a weight more than three times your heaviest before and over 100 kg above it, are left out until you fix them.",
-        ownChoices: "All of it is Compound's own choice: the middle, the six times, the two it takes, the 5%, the three weeks, and what is left out as a slip. No study sets them."
+        ownChoices: "All of it is Compound's own choice: the middle, the six times, the two it takes, the 5%, the three weeks, and what is left out as a slip. No study sets them.",
+        citations: []
     )
 
     static let weeklyVolumeTiers = MethodInfo(

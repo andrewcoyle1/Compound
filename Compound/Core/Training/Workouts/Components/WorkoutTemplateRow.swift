@@ -70,6 +70,37 @@ struct WorkoutTemplateRow: View {
     }
 }
 
+/// A muscle an exercise trains. Primary and secondary differ by fill, weight and the spoken label,
+/// so the difference never rests on colour alone.
+struct MuscleChip: View {
+    let muscle: Muscles
+    let target: MuscleTargetType
+
+    var body: some View {
+        Chip(muscle.name, tint: Color.Metric.muscleGroups, isSelected: target == .primary)
+            .fontWeight(target == .primary ? .semibold : .regular)
+            // Filled means primary here, not chosen.
+            .accessibilityRemoveTraits(.isSelected)
+            .accessibilityLabel("\(muscle.name), \(target == .primary ? String(localized: "primary") : String(localized: "secondary"))")
+    }
+}
+
+extension SetTarget {
+    /// "8–12 reps", "1–12 reps" when only a ceiling is set, "8+ reps" when only a floor is.
+    var repTargetDescription: String {
+        switch (minReps, maxReps) {
+        case let (min?, max?):
+            return String(localized: "\(Format.repRange(min, max)) reps")
+        case let (nil, max?):
+            return String(localized: "\(Format.repRange(1, max)) reps")
+        case let (min?, nil):
+            return String(localized: "\(min)+ reps")
+        case (nil, nil):
+            return String(localized: "No target set")
+        }
+    }
+}
+
 #Preview {
     List {
         WorkoutTemplateRow(workoutTemplate: .mock)

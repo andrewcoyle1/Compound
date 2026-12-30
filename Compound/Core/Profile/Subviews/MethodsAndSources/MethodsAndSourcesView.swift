@@ -20,20 +20,24 @@ struct MethodsAndSourcesView: View {
     @State private var selectedMethod: MethodInfo?
 
     var body: some View {
-        List {
-            Section {
+        PlanPage(title: String(localized: "Methods & Sources"), subtitle: "") {
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+                Text(presenter.sourceCount, format: .number).plateFont(.figureHuge)
+                Text("sources behind the figures").plateFont(.plateTitle)
+            }
+            .accessibilityElement(children: .combine)
+            PlateGrid {
                 ForEach(presenter.methods) { method in
-                    ListRowButton(title: String(localized: method.title), accessory: .chevron) {
+                    ChoicePlate(title: String(localized: method.title), isPicked: false) {
                         presenter.onMethodPressed(method)
                         selectedMethod = method
                     }
                 }
-            } footer: {
-                Text("Each figure Compound calculates for you has an \(Image(systemName: Symbol.info)) beside it that opens the same explanation.")
             }
+            Text("Each figure Compound calculates for you has an \(Image(systemName: Symbol.info)) beside it that opens the same explanation.")
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
         }
-        .navigationTitle("Methods & Sources")
-        .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selectedMethod) { method in
             MethodInfoSheet(info: method)
                 .presentationDetents([.medium, .large])

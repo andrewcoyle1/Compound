@@ -10,62 +10,10 @@ struct IntegrationsView: View {
     let delegate: IntegrationsDelegate
     
     var body: some View {
-        List {
-            Section {
-                ListRow(
-                    title: String(localized: "Strava"),
-                    subtitle: presenter.stravaSubtitle,
-                    systemImage: Symbol.cardio,
-                    tint: .orange,
-                    accessory: .custom(AnyView(stravaAction))
-                )
-                if presenter.stravaIsConnected {
-                    if presenter.backfillCount > 0 {
-                        ListRowButton(
-                            title: String(localized: "Upload Past Workouts"),
-                            subtitle: String(localized: "\(presenter.backfillCount) workouts not on Strava"),
-                            systemImage: Symbol.history,
-                            accessory: .none
-                        ) {
-                            presenter.onStravaBackfillPressed()
-                        }
-                    }
-                    if let progress = presenter.uploadProgress {
-                        VStack(spacing: Spacing.m) {
-                            LoadBar(done: progress.done, total: progress.total)
-                            Text("\(progress.done) of \(progress.total) workouts on Strava")
-                                .font(.rowDetail)
-                                .monospacedDigit()
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, Spacing.s)
-                        .accessibilityElement(children: .combine)
-                    } else if let pending = presenter.pendingUploadsText {
-                        ListRow(title: pending, systemImage: Symbol.duration)
-                    }
-                    #if DEV || MOCK
-                    // Posts a real activity to the person's Strava account, so development builds only.
-                    HStack {
-                        Spacer()
-                        if presenter.isTestingStravaUpload {
-                            ProgressView()
-                        } else {
-                            Button("Test Upload") { presenter.onStravaTestUploadPressed() }
-                                .font(.rowDetail)
-                                .foregroundStyle(.secondary)
-                                .buttonStyle(.borderless)
-                        }
-                    }
-                    #endif
-                    Button("Disconnect Strava", role: .destructive) { presenter.onStravaDisconnectPressed() }
-                        .disabled(presenter.isDisconnectingStrava)
-                }
-            } header: {
-                Text("Available Integrations")
-            }
+        PlanPage(title: String(localized: "Connections"), subtitle: "") {
+            strava
+            if presenter.stravaIsConnected { uploads }
         }
-        .navigationTitle("Integrations")
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             presenter.onViewAppear()
         }
@@ -74,16 +22,66 @@ struct IntegrationsView: View {
         }
     }
 
-    @ViewBuilder
-    private var stravaAction: some View {
-        if presenter.isConnectingStrava {
-            ProgressView()
-        } else if !presenter.stravaIsConnected {
-            // Borderless, so only the button responds rather than the whole row.
-            Button("Connect") { presenter.onStravaConnectPressed() }
-                .font(.rowDetail)
-                .buttonStyle(.borderless)
+    private var strava: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            HStack(spacing: Spacing.m) {
+                Image(systemName: Symbol.cardio).plateFont(.title).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("Strava").plateFont(.title)
+                    Text(verbatim: presenter.stravaSubtitle).plateFont(.detail).foregroundStyle(.inkSecondary)
+                }
+                Spacer(minLength: 0)
+                if presenter.isConnectingStrava { ProgressView() }
+            }
+            .accessibilityElement(children: .combine)
+            Text("Your finished workouts go up with their sets. Nothing is read from Strava.")
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
+            if presenter.stravaIsConnected {
+                Button("Disconnect Strava", role: .destructive) { presenter.onStravaDisconnectPressed() }
+                    .buttonStyle(.plateQuiet)
+                    .disabled(presenter.isDisconnectingStrava)
+            } else {
+                Button("Connect") { presenter.onStravaConnectPressed() }
+                    .buttonStyle(.platePrimary)
+                    .disabled(presenter.isConnectingStrava)
+            }
         }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
+    }
+
+    @ViewBuilder private var uploads: some View {
+        if presenter.backfillCount > 0 {
+            ChoiceRow(
+                title: String(localized: "Upload Past Workouts"),
+                detail: String(localized: "\(presenter.backfillCount) workouts not on Strava"),
+                symbol: Symbol.history, isPicked: false
+            ) {
+                presenter.onStravaBackfillPressed()
+            }
+        }
+        if let progress = presenter.uploadProgress {
+            VStack(spacing: Spacing.m) {
+                LoadBar(done: progress.done, total: progress.total)
+                Text("\(progress.done) of \(progress.total) workouts on Strava").plateFont(.detail).monospacedDigit()
+            }
+            .frame(maxWidth: .infinity)
+            .padding(PlateMetrics.padding)
+            .plateSurface()
+            .accessibilityElement(children: .combine)
+        } else if let pending = presenter.pendingUploadsText {
+            Label(pending, systemImage: Symbol.duration).plateFont(.note).foregroundStyle(.inkSecondary)
+        }
+        #if DEV || MOCK
+        // Posts a real activity to the person's Strava account, so development builds only.
+        if presenter.isTestingStravaUpload {
+            ProgressView()
+        } else {
+            Button("Test Upload") { presenter.onStravaTestUploadPressed() }.buttonStyle(.plateQuiet)
+        }
+        #endif
     }
 }
 

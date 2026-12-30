@@ -12,58 +12,45 @@ struct TimerDurationView: View {
     let delegate: TimerDurationDelegate
 
     var body: some View {
-        List {
-            Section {
-                ForEach(ExerciseType.allCases, id: \.self) { type in
-                    ListRowButton(
-                        title: type.name,
-                        subtitle: presenter.formattedDuration(for: type)
-                    ) {
-                        presenter.onEditPressed(type: type)
-                    }
-                }
-            } header: {
-                MethodInfoHeader(title: "Default Timers", info: .restIntervals)
-            } footer: {
-                Text("Until you set a time for a type, compound sets of 6 reps or fewer rest 3:00.")
-            }
-
-            // Its own section, styled as an action, and it asks first: it sat among the rows it
-            // resets, looked like them, and reset at once.
-            Section {
-                Button("Reset Default Timers", role: .destructive) {
-                    presenter.onResetDefaultsPressed()
-                }
-            }
-
-            Section {
-                ForEach(presenter.exerciseOverrides) { override in
-                    ListRowButton(
-                        title: override.name,
-                        subtitle: presenter.formattedDuration(seconds: override.seconds)
-                    ) {
-                        presenter.onEditExerciseOverridePressed(override)
-                    }
-                    .rowActions {
-                        Button("Remove", role: .destructive) {
-                            presenter.removeExerciseOverride(override)
+        PlanPage(title: String(localized: "Timer Duration"), subtitle: "") {
+            SettingSection(
+                title: "Default Timers", note: "Until you set a time for a type, compound sets of 6 reps or fewer rest 3:00.", method: .restIntervals
+            ) {
+                PlateGrid {
+                    ForEach(ExerciseType.allCases, id: \.self) { type in
+                        ChoicePlate(title: type.name, detail: presenter.formattedDuration(for: type), isPicked: false) {
+                            presenter.onEditPressed(type: type)
                         }
                     }
                 }
-                ListRowButton(
-                    title: String(localized: "Add Exercise Timer"),
-                    subtitle: String(localized: "Set timers for specific exercises")
+                // An action that asks first, set apart from the plates it resets.
+                Button("Reset Default Timers") { presenter.onResetDefaultsPressed() }
+                    .buttonStyle(.plateQuiet)
+            }
+            SettingSection(title: "Exercise Timers", note: "These take precedence over default timers") {
+                ForEach(presenter.exerciseOverrides) { override in
+                    HStack(spacing: Spacing.s) {
+                        ChoiceRow(
+                            title: override.name, detail: presenter.formattedDuration(seconds: override.seconds),
+                            symbol: Symbol.duration, isPicked: false
+                        ) {
+                            presenter.onEditExerciseOverridePressed(override)
+                        }
+                        Button { presenter.removeExerciseOverride(override) } label: {
+                            Image(systemName: Symbol.delete)
+                        }
+                        .buttonStyle(.plateRoundOnCanvas)
+                        .accessibilityLabel(Text("Remove \(override.name)"))
+                    }
+                }
+                ChoiceRow(
+                    title: String(localized: "Add Exercise Timer"), detail: String(localized: "Set timers for specific exercises"),
+                    symbol: Symbol.add, isPicked: false
                 ) {
                     presenter.onAddExerciseTimerPressed()
                 }
-            } header: {
-                Text("Exercise Timers")
-            } footer: {
-                Text("These take precedence over default timers")
             }
         }
-        .navigationTitle("Timer Duration")
-        .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $presenter.isEditingType) {
             if let type = presenter.editingType {
                 durationPicker(title: type.name, onSave: { presenter.saveEdit() })

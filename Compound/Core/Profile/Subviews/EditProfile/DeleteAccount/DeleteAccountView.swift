@@ -34,41 +34,45 @@ struct DeleteAccountView: View {
     }
 
     private var confirmationList: some View {
-        List {
-            Section {
-                Label("Your profile, username and photos", systemImage: Symbol.profile)
-                Label("Workouts, mesocycles, exercises and gym profiles", systemImage: Symbol.workout)
-                Label("Meals, foods and recipes", systemImage: Symbol.meal)
-                Label("Body measurements, goals and progress photos", systemImage: Symbol.measurement)
-                Label("Comments, likes and follows", systemImage: Symbol.friends)
-            } header: {
-                Text("What Is Deleted")
-            } footer: {
-                Text("Your account is closed straight away, and the rest of your data is removed from our servers within 30 days. This cannot be undone.")
+        PlanPage(title: String(localized: "Delete Account"), subtitle: "") {
+            Text("This can't be undone").plateFont(.title)
+            Text("Your account is closed straight away, and the rest of your data is removed from our servers within 30 days. This cannot be undone.")
+                .plateFont(.detail)
+                .foregroundStyle(.inkSecondary)
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                lost("Your profile, username and photos", symbol: Symbol.profile)
+                lost("Workouts, mesocycles, exercises and gym profiles", symbol: Symbol.workout)
+                lost("Meals, foods and recipes", symbol: Symbol.meal)
+                lost("Body measurements, goals and progress photos", symbol: Symbol.measurement)
+                lost("Comments, likes and follows", symbol: Symbol.friends)
             }
-
-            Section {
-                ListRowButton(title: String(localized: "Manage Subscription"), accessory: .none) {
-                    presenter.onManageSubscriptionPressed()
-                }
-            } header: {
-                Text("Subscription")
-            } footer: {
-                Text("Your subscription is billed by Apple and is not canceled by deleting your account. Cancel it here first if you do not want to be charged again.")
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .plateSurface()
+            ChoiceRow(
+                title: String(localized: "Manage Subscription"),
+                detail: String(localized: "Your subscription is billed by Apple and is not canceled by deleting your account. Cancel it here first if you do not want to be charged again."),
+                symbol: "tag", isPicked: false
+            ) {
+                presenter.onManageSubscriptionPressed()
             }
-
-            Section {
-                Button(role: .destructive) {
-                    presenter.onDeletePressed()
-                } label: {
-                    Text("Delete Account")
-                }
-                .disabled(presenter.isDeleting)
-            } footer: {
+        }
+        .footCard {
+            VStack(spacing: Spacing.s) {
+                Button("Delete Account", role: .destructive) { presenter.onDeletePressed() }
+                    .buttonStyle(.plateQuietWide)
+                    .disabled(presenter.isDeleting)
                 if presenter.asksToSignInAgain {
-                    Text("You'll be asked to sign in again to confirm.")
+                    Text("You'll be asked to sign in again to confirm.").plateFont(.note).foregroundStyle(.inkSecondary)
                 }
             }
+        }
+    }
+
+    private func lost(_ what: LocalizedStringKey, symbol: String) -> some View {
+        HStack(spacing: Spacing.m) {
+            Image(systemName: symbol).plateFont(.plateTitle).frame(width: ControlSize.icon).accessibilityHidden(true)
+            Text(what).plateFont(.detailStrong)
         }
     }
 

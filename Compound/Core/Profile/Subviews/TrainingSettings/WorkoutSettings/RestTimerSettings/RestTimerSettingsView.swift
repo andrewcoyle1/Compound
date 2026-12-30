@@ -12,17 +12,21 @@ struct RestTimerSettingsView: View {
     let delegate: RestTimerSettingsDelegate
 
     var body: some View {
-        List {
-            behaviourSection
-            notificationsSection
-            scalingSection
+        PlanPage(title: String(localized: "Rest Timer"), subtitle: "") {
+            SwitchPlate(title: String(localized: "Use Rest Timers"), detail: String(localized: "Rest timers will count down after each exercise set"), isOn: $presenter.useRestTimers)
+            ChoiceRow(
+                title: String(localized: "Timer Duration"), detail: String(localized: "how long, by the kind of lift"),
+                symbol: Symbol.duration, isPicked: false
+            ) {
+                presenter.onTimerDurationPressed()
+            }
+            when
+            scaling
             if presenter.plansSets {
-                withinASetSection
-                amrapSection
+                withinASet
+                failureSets
             }
         }
-        .navigationTitle("Rest Timer")
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             presenter.onViewAppear(delegate: delegate)
         }
@@ -31,155 +35,63 @@ struct RestTimerSettingsView: View {
         }
     }
 
-    // MARK: - Sections
-
-    private var behaviourSection: some View {
-        Section {
-            // The master switch, first rather than under Notifications.
-            ListRowToggle(
-                title: String(localized: "Use Rest Timers"),
-                subtitle: String(localized: "Rest timers will count down after each exercise set"),
-                systemImage: Symbol.rest,
-                isOn: $presenter.useRestTimers
-            )
-            ListRowButton(
-                title: String(localized: "Timer Duration"),
-                subtitle: String(localized: "Configure rest duration for different exercise types"),
-                systemImage: Symbol.duration
-            ) {
-                presenter.onTimerDurationPressed()
+    private var when: some View {
+        SettingSection(title: "When to Rest") {
+            PlateGrid {
+                SwitchPlate(title: String(localized: "Rest After Last Warm-Up Set"), detail: String(localized: "before the first working set"), isOn: $presenter.restAfterLastWarmUp)
+                SwitchPlate(title: String(localized: "Rest Between Exercises"), detail: String(localized: "on the way to the next one"), isOn: $presenter.restBetweenExercises)
+                SwitchPlate(title: String(localized: "Rest Between Left/Right Sets"), detail: String(localized: "before the other side"), isOn: $presenter.restBetweenSideSets)
             }
-            ListRowToggle(
-                title: String(localized: "Rest After Last Warm-Up Set"),
-                subtitle: String(localized: "Rest before the first working set. Warm-up sets never rest between themselves"),
-                systemImage: "flag",
-                isOn: $presenter.restAfterLastWarmUp
-            )
-            ListRowToggle(
-                title: String(localized: "Rest Between Exercises"),
-                subtitle: String(localized: "Use rest timers when moving between exercises"),
-                systemImage: "arrow.forward.circle",
-                isOn: $presenter.restBetweenExercises
-            )
-            ListRowToggle(
-                title: String(localized: "Rest Between Left/Right Sets"),
-                subtitle: String(localized: "Use rest timers in between left and right sets"),
-                systemImage: "signpost.right.and.left.fill",
-                isOn: $presenter.restBetweenSideSets
-            )
-        } header: {
-            Text("Behavior")
         }
     }
 
-    private var notificationsSection: some View {
-        Section {
-            ListRowToggle(
-                title: String(localized: "Play Sound"),
-                subtitle: String(localized: "Play sound when rest time is over"),
-                systemImage: "music.note",
-                isOn: $presenter.restTimerPlaySound
-            )
-            ListRowToggle(
-                title: String(localized: "Vibrate"),
-                subtitle: String(localized: "Vibrate when rest time is over"),
-                systemImage: "apple.haptics.and.exclamationmark.triangle",
-                isOn: $presenter.restTimerVibrate
-            )
-        } header: {
-            Text("Notifications")
-        }
-    }
-
-    private var scalingSection: some View {
-        Section {
+    private var scaling: some View {
+        SettingSection(title: "Rest Scaling", note: "How much of the normal rest each of these gets.") {
             ForEach(RestTimerSettingsPresenter.ScalingType.allCases) { type in
-                Picker(type.label, selection: Binding(
-                    get: { presenter.currentScaling(for: type) },
-                    set: { presenter.updateScaling(for: type, value: $0) }
-                )) {
-                    ForEach(RestTimerSettingsPresenter.scalingOptions, id: \.self) { option in
-                        Text(presenter.formattedScaling(option)).tag(option)
-                    }
-                }
+                SettingPicks(
+                    title: type.label, options: RestTimerSettingsPresenter.scalingOptions,
+                    selection: Binding(get: { presenter.currentScaling(for: type) }, set: { presenter.updateScaling(for: type, value: $0) }),
+                    name: presenter.formattedScaling
+                )
             }
-        } header: {
-            Text("Rest Scaling")
         }
     }
 
     // MARK: - Set Plan
 
-    private var withinASetSection: some View {
-        Section {
-            ListRow(
-                title: String(localized: "Drop set"),
-                subtitle: String(localized: "Change the weight and go"),
-                accessory: .value(String(localized: "None"))
-            )
+    private var withinASet: some View {
+        SettingSection(
+            title: "Within a Set",
+            note: "A set's normal rest follows its last piece. The Live Activity shows the short rest as a bar, not a countdown, and buzzes once."
+        ) {
             ForEach(RestTimerSettingsPresenter.IntraSetKind.allCases) { kind in
-                ListRow(
-                    title: kind.title,
-                    subtitle: kind.subtitle,
-                    accessory: .custom(AnyView(intraSetRestChips(for: kind)))
+                SettingPicks(
+                    title: kind.title, detail: kind.subtitle, options: kind.options,
+                    selection: Binding(get: { presenter.intraSetRest(for: kind) }, set: { presenter.onIntraSetRestSelected($0, for: kind) }),
+                    name: presenter.secondsTitle
                 )
             }
-        } header: {
-            Text("Within a Set")
-        } footer: {
-            Text("A set's normal rest follows its last piece. The Live Activity shows the short rest as a bar, not a countdown, and buzzes once.")
         }
     }
 
-    /// In a row while they fit unbroken, else one above the other.
-    private func intraSetRestChips(for kind: RestTimerSettingsPresenter.IntraSetKind) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: Spacing.xs) { intraSetRestOptions(for: kind) }
-            VStack(alignment: .leading, spacing: 0) { intraSetRestOptions(for: kind) }
-        }
-    }
-
-    private func intraSetRestOptions(for kind: RestTimerSettingsPresenter.IntraSetKind) -> some View {
-        ForEach(kind.options, id: \.self) { seconds in
-            Button {
-                presenter.onIntraSetRestSelected(seconds, for: kind)
-            } label: {
-                Chip(presenter.secondsTitle(seconds), isSelected: presenter.intraSetRest(for: kind) == seconds)
-                    .fixedSize()
-                    .chipTapTarget()
+    private var failureSets: some View {
+        SettingSection(title: "Failure Sets") {
+            PlateGrid {
+                SwitchPlate(title: String(localized: "Raise the Target"), detail: String(localized: "After beating it twice in a row"), isOn: $presenter.amrapRaisesTarget)
+                SwitchPlate(title: String(localized: "Add Weight Instead"), detail: presenter.amrapAddsWeightSubtitle, isOn: $presenter.amrapAddsWeight)
+                    // Without raising the target there is no ceiling to reach.
+                    .disabled(!presenter.amrapRaisesTarget)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(presenter.intraSetRestAccessibilityLabel(seconds, for: kind))
-        }
-    }
-
-    private var amrapSection: some View {
-        Section {
-            ListRowToggle(
-                title: String(localized: "Raise the Target"),
-                subtitle: String(localized: "After beating it twice in a row"),
-                systemImage: "arrow.up.right",
-                isOn: $presenter.amrapRaisesTarget
-            )
-            Group {
-                ListRowToggle(
-                    title: String(localized: "Add Weight Instead"),
-                    subtitle: presenter.amrapAddsWeightSubtitle,
-                    systemImage: Symbol.add,
-                    isOn: $presenter.amrapAddsWeight
-                )
-                if presenter.amrapAddsWeight {
-                    Stepper(value: $presenter.amrapWeightCeiling, in: presenter.amrapCeilingRange) {
-                        Text("Target \(presenter.amrapWeightCeiling)")
-                    }
-                    .accessibilityLabel("Target that adds weight")
-                    .accessibilityValue("\(presenter.amrapWeightCeiling)")
+            if presenter.amrapAddsWeight {
+                Stepper(value: $presenter.amrapWeightCeiling, in: presenter.amrapCeilingRange) {
+                    Text("Target \(presenter.amrapWeightCeiling)").plateFont(.plateTitle)
                 }
+                .padding(PlateMetrics.padding)
+                .plateSurface()
+                .disabled(!presenter.amrapRaisesTarget)
+                .accessibilityLabel("Target that adds weight")
+                .accessibilityValue("\(presenter.amrapWeightCeiling)")
             }
-            // Without raising the target there is no ceiling to reach.
-            .disabled(!presenter.amrapRaisesTarget)
-        } header: {
-            Text("Failure Sets")
         }
     }
 }

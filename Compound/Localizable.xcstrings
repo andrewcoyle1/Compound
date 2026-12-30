@@ -5394,6 +5394,16 @@
         }
       }
     },
+    "an edit goes to the sets like it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un cambio pasa a las series iguales"
+          }
+        }
+      }
+    },
     "An empty bar" : {
       "localizations" : {
         "es" : {
@@ -5450,6 +5460,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "y cómo se calcula"
+          }
+        }
+      }
+    },
+    "and in the Dynamic Island" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "y en la Dynamic Island"
           }
         }
       }
@@ -5760,6 +5780,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A %@"
+          }
+        }
+      }
+    },
+    "As You Log" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al registrar"
           }
         }
       }
@@ -6124,6 +6154,16 @@
         }
       }
     },
+    "Before It Has Learned" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de que aprenda"
+          }
+        }
+      }
+    },
     "Before it, %@" : {
       "localizations" : {
         "es" : {
@@ -6140,6 +6180,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Antes del primer número"
+          }
+        }
+      }
+    },
+    "before the first working set" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "antes de la primera serie efectiva"
+          }
+        }
+      }
+    },
+    "before the other side" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "antes del otro lado"
           }
         }
       }
@@ -6410,6 +6470,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "por nombre o @usuario"
+          }
+        }
+      }
+    },
+    "by the weight and how fresh you are" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "según el peso y lo descansado que estés"
           }
         }
       }
@@ -7750,6 +7820,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Descartarlos"
+          }
+        }
+      }
+    },
+    "drops, mini-sets and failure targets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "descendentes, miniseries y objetivos al fallo"
           }
         }
       }
@@ -9894,6 +9974,26 @@
         }
       }
     },
+    "how hard each set was" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuánto costó cada serie"
+          }
+        }
+      }
+    },
+    "How It Learns" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo aprende"
+          }
+        }
+      }
+    },
     "How It's Split" : {
       "localizations" : {
         "es" : {
@@ -9944,6 +10044,16 @@
         }
       }
     },
+    "how long you've been going" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuánto tiempo llevas"
+          }
+        }
+      }
+    },
     "how long, by the kind of lift" : {
       "localizations" : {
         "es" : {
@@ -9970,6 +10080,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuánto"
+          }
+        }
+      }
+    },
+    "How much of the normal rest each of these gets." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuánto del descanso normal recibe cada uno."
           }
         }
       }
@@ -10010,6 +10130,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cómo lo haces"
+          }
+        }
+      }
+    },
+    "How You Move" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo te mueves"
           }
         }
       }
@@ -10310,6 +10440,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "en el App Store"
+          }
+        }
+      }
+    },
+    "In Your Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu día"
           }
         }
       }
@@ -10894,6 +11034,16 @@
         }
       }
     },
+    "Just say it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo dilo"
+          }
+        }
+      }
+    },
     "Just so you know" : {
       "localizations" : {
         "es" : {
@@ -11440,6 +11590,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Última vez"
+          }
+        }
+      }
+    },
+    "Last Time Means" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última vez es"
           }
         }
       }
@@ -12840,6 +13000,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover a %@"
+          }
+        }
+      }
+    },
+    "move on when the rest ends" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avanza cuando acaba el descanso"
           }
         }
       }
@@ -14590,6 +14760,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya la tienes"
+          }
+        }
+      }
+    },
+    "On the Screen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la pantalla"
+          }
+        }
+      }
+    },
+    "on the way to the next one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de camino al siguiente"
           }
         }
       }
@@ -16448,6 +16638,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "recordar, recordatorio, insistir, notificacion, aviso, semana seguida, tarde, molesta"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar %@"
           }
         }
       }
@@ -18402,6 +18602,16 @@
         }
       }
     },
+    "sources behind the figures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fuentes detrás de las cifras"
+          }
+        }
+      }
+    },
     "Spirit" : {
       "localizations" : {
         "es" : {
@@ -19068,6 +19278,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El resumen del domingo"
+          }
+        }
+      }
+    },
+    "Supersets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superseries"
           }
         }
       }
@@ -20812,6 +21032,16 @@
         }
       }
     },
+    "This can't be undone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto no se puede deshacer"
+          }
+        }
+      }
+    },
     "This can’t be undone." : {
       "localizations" : {
         "es" : {
@@ -21268,6 +21498,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "hasta la línea"
+          }
+        }
+      }
+    },
+    "to the partner after each set" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a la pareja tras cada serie"
           }
         }
       }
@@ -22892,6 +23132,16 @@
         }
       }
     },
+    "What Progress Shows" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué muestra Progreso"
+          }
+        }
+      }
+    },
     "What the finished dish weighs, if you want to log it by weight." : {
       "localizations" : {
         "es" : {
@@ -22978,6 +23228,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo que gastas"
+          }
+        }
+      }
+    },
+    "What You Burn" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que quemas"
           }
         }
       }
@@ -23172,12 +23432,42 @@
         }
       }
     },
+    "When to Rest" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuándo descansar"
+          }
+        }
+      }
+    },
     "When was it?" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cuándo fue?"
+          }
+        }
+      }
+    },
+    "When You Add Food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al añadir comida"
+          }
+        }
+      }
+    },
+    "when you ate it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuándo lo comiste"
           }
         }
       }
@@ -24702,6 +24992,16 @@
         }
       }
     },
+    "Your finished workouts go up with their sets. Nothing is read from Strava." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus entrenamientos terminados se suben con sus series. No se lee nada de Strava."
+          }
+        }
+      }
+    },
     "Your First Day" : {
       "localizations" : {
         "es" : {
@@ -24998,6 +25298,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu propio objetivo es de %lld a la semana."
+          }
+        }
+      }
+    },
+    "your own weight in the figures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tu propio peso en las cifras"
           }
         }
       }
@@ -25358,6 +25668,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu semana está lista"
+          }
+        }
+      }
+    },
+    "your week over the day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tu semana encima del día"
           }
         }
       }
@@ -30176,16 +30496,6 @@
         }
       }
     },
-    "Add warm-up sets based on the weight and how fresh you are" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade series de calentamiento según el peso y lo descansado que estés"
-          }
-        }
-      }
-    },
     "Add weight" : {
       "localizations" : {
         "es" : {
@@ -31031,16 +31341,6 @@
         }
       }
     },
-    "Ask Siri" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pregunta a Siri"
-          }
-        }
-      }
-    },
     "Ask your coach" : {
       "localizations" : {
         "es" : {
@@ -31213,16 +31513,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Disponible"
-          }
-        }
-      }
-    },
-    "Available Integrations" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Integraciones disponibles"
           }
         }
       }
@@ -31929,16 +32219,6 @@
         }
       }
     },
-    "Branded Results" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resultados de marcas"
-          }
-        }
-      }
-    },
     "Breakfast" : {
       "localizations" : {
         "es" : {
@@ -32520,16 +32800,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambiar signo"
-          }
-        }
-      }
-    },
-    "Change the weight and go" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambia el peso y sigue"
           }
         }
       }
@@ -33242,36 +33512,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Decisiones propias de Compound"
-          }
-        }
-      }
-    },
-    "Configure rest duration for different exercise types" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configura la duración del descanso para distintos tipos de ejercicio"
-          }
-        }
-      }
-    },
-    "Configure rest timer settings" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configura el temporizador de descanso"
-          }
-        }
-      }
-    },
-    "Configure smart progression settings" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Configura la progresión inteligente"
           }
         }
       }
@@ -35179,16 +35419,6 @@
         }
       }
     },
-    "Display" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pantalla"
-          }
-        }
-      }
-    },
     "Display calorie count in search result rows" : {
       "localizations" : {
         "es" : {
@@ -35265,16 +35495,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra el tamaño de la porción en los resultados de búsqueda"
-          }
-        }
-      }
-    },
-    "Display scale weight and body weight contribution during workout sessions" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muestra el peso de la báscula y la contribución del peso corporal durante los entrenamientos"
           }
         }
       }
@@ -35417,16 +35637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hacer a continuación"
-          }
-        }
-      }
-    },
-    "Do You Work Out?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Haces ejercicio?"
           }
         }
       }
@@ -36780,26 +36990,6 @@
         }
       }
     },
-    "Expenditure Calculation" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cálculo del gasto"
-          }
-        }
-      }
-    },
-    "Expenditure Modifiers" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modificadores del gasto"
-          }
-        }
-      }
-    },
     "Expenditure V1" : {
       "localizations" : {
         "es" : {
@@ -37517,16 +37707,6 @@
         }
       }
     },
-    "Follow each workout on the Lock Screen and in the Dynamic Island" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sigue cada entrenamiento en la pantalla de bloqueo y en la Dynamic Island"
-          }
-        }
-      }
-    },
     "Follow Requests" : {
       "localizations" : {
         "es" : {
@@ -37614,26 +37794,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Opciones del alimento"
-          }
-        }
-      }
-    },
-    "Food Search" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Búsqueda de alimentos"
-          }
-        }
-      }
-    },
-    "Food Tiles" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mosaicos de alimentos"
           }
         }
       }
@@ -37838,16 +37998,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sexo"
-          }
-        }
-      }
-    },
-    "General" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "General"
           }
         }
       }
@@ -38928,16 +39078,6 @@
         }
       }
     },
-    "Initial Estimate" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimación inicial"
-          }
-        }
-      }
-    },
     "Initial log fill" : {
       "localizations" : {
         "es" : {
@@ -38954,16 +39094,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Análisis e información"
-          }
-        }
-      }
-    },
-    "Integrations" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Integraciones"
           }
         }
       }
@@ -40278,16 +40408,6 @@
         }
       }
     },
-    "Log how hard each set was, from RPE 6 to 10, on the reps keyboard" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra lo duro que fue cada serie, de RPE 6 a 10, en el teclado de repeticiones"
-          }
-        }
-      }
-    },
     "Log meal" : {
       "localizations" : {
         "es" : {
@@ -40570,16 +40690,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mosaicos de alimentos del registro"
-          }
-        }
-      }
-    },
-    "Logger Options" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opciones del registro"
           }
         }
       }
@@ -41551,16 +41661,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mover después"
-          }
-        }
-      }
-    },
-    "Move to the next exercise when its rest ends" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pasar al siguiente ejercicio cuando termine su descanso"
           }
         }
       }
@@ -43561,16 +43661,6 @@
         }
       }
     },
-    "Open Food Facts Results" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resultados de Open Food Facts"
-          }
-        }
-      }
-    },
     "Open Settings" : {
       "localizations" : {
         "es" : {
@@ -44255,16 +44345,6 @@
         }
       }
     },
-    "Plan drops, mini-sets and failure targets in your workouts" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planifica descensos, miniseries y objetivos al fallo en tus entrenamientos"
-          }
-        }
-      }
-    },
     "Plan Note" : {
       "localizations" : {
         "es" : {
@@ -44372,16 +44452,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reproducir sonido"
-          }
-        }
-      }
-    },
-    "Play sound when rest time is over" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reproducir un sonido cuando termine el descanso"
           }
         }
       }
@@ -44703,16 +44773,6 @@
         }
       }
     },
-    "Previous Reference" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Referencia anterior"
-          }
-        }
-      }
-    },
     "Previous values come from the last time you completed this workout within the current mesocycle. If there is none for an exercise, the last time you performed it anywhere is shown instead." : {
       "localizations" : {
         "es" : {
@@ -44775,16 +44835,6 @@
     },
     "Primary action" : {
       "shouldTranslate" : false
-    },
-    "Privacy" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacidad"
-          }
-        }
-      }
     },
     "Privacy Policy" : {
       "localizations" : {
@@ -45952,16 +46002,6 @@
         }
       }
     },
-    "Rest before the first working set. Warm-up sets never rest between themselves" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Descanso antes de la primera serie efectiva. Las series de calentamiento nunca descansan entre sí"
-          }
-        }
-      }
-    },
     "Rest Between Exercises" : {
       "localizations" : {
         "es" : {
@@ -46832,16 +46872,6 @@
         }
       }
     },
-    "Scroll automatically between superset exercises after set completion" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desplazar automáticamente entre los ejercicios de una superserie al completar una serie"
-          }
-        }
-      }
-    },
     "Search" : {
       "localizations" : {
         "es" : {
@@ -46925,16 +46955,6 @@
     },
     "Section title" : {
       "shouldTranslate" : false
-    },
-    "Sections" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Secciones"
-          }
-        }
-      }
     },
     "Sedentary" : {
       "localizations" : {
@@ -47831,16 +47851,6 @@
         }
       }
     },
-    "Show elapsed time during workout sessions" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar el tiempo transcurrido durante los entrenamientos"
-          }
-        }
-      }
-    },
     "Show fat ring in the logger banner" : {
       "localizations" : {
         "es" : {
@@ -47928,16 +47938,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra el anillo de proteína en el banner del registro"
-          }
-        }
-      }
-    },
-    "Show timestamps" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mostrar horas"
           }
         }
       }
@@ -48790,16 +48790,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Sigues entrenando?"
-          }
-        }
-      }
-    },
-    "Stop the screen locking during a workout" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Evita que la pantalla se bloquee durante un entrenamiento"
           }
         }
       }
@@ -50805,16 +50795,6 @@
         }
       }
     },
-    "Timeline Options" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opciones de la cronología"
-          }
-        }
-      }
-    },
     "TimelineActions" : {
       "comment" : "Title of a button that opens a menu of actions for the timeline.",
       "isCommentAutoGenerated" : true,
@@ -50921,16 +50901,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy"
-          }
-        }
-      }
-    },
-    "Today's Expenditure" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gasto de hoy"
           }
         }
       }
@@ -52828,16 +52798,6 @@
         }
       }
     },
-    "Unlock advanced exercises" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desbloquea ejercicios avanzados"
-          }
-        }
-      }
-    },
     "Unlog Set %@" : {
       "localizations" : {
         "es" : {
@@ -53211,26 +53171,6 @@
         }
       }
     },
-    "Use rest timers in between left and right sets" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar temporizadores de descanso entre las series izquierda y derecha"
-          }
-        }
-      }
-    },
-    "Use rest timers when moving between exercises" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar temporizadores de descanso al pasar de un ejercicio a otro"
-          }
-        }
-      }
-    },
     "Use these options to reset and re-seed system exercises, workouts and mesocycles. Useful for testing or if seeding failed." : {
       "localizations" : {
         "es" : {
@@ -53439,26 +53379,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muy alta"
-          }
-        }
-      }
-    },
-    "Vibrate" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vibrar"
-          }
-        }
-      }
-    },
-    "Vibrate when rest time is over" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vibrar cuando termine el descanso"
           }
         }
       }
@@ -54201,16 +54121,6 @@
         }
       }
     },
-    "Weight and rep edits will propagate to all sets with the same weight and reps" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los cambios de peso y repeticiones se aplicarán a todas las series con el mismo peso y repeticiones"
-          }
-        }
-      }
-    },
     "Weight must be a non-negative number" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -54412,16 +54322,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué icono usamos para mostrar este programa?"
-          }
-        }
-      }
-    },
-    "What Is Deleted" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qué se elimina"
           }
         }
       }

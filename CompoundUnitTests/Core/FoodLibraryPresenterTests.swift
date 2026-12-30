@@ -146,7 +146,7 @@ struct FoodLibraryPresenterTests {
     @Test("Test The Plus Puts A Food On The Plate And The Check Takes It Off")
     func testThePlusPutsAFoodOnThePlateAndTheCheckTakesItOff() throws {
         let oats = food("Oats")
-        let before = MealLogModel(authorId: "user-1", dayKey: Date.now.dayKey, date: .now, items: [oats.mealItem(amount: 75, unit: "g")])
+        let before = MealLogModel(authorId: "user-1", dayKey: Date.now.dayKey, date: .now, items: [oats.mealItem(amount: 75)])
         let screen = makeScreen(foods: [oats], meals: [before])
 
         let entry = try #require(screen.presenter.entries(on: []).first)
@@ -168,7 +168,7 @@ struct FoodLibraryPresenterTests {
     func testAFoodOnThePlateShowsTheAmountItHasThere() {
         let oats = food("Oats")
         let screen = makeScreen(foods: [oats])
-        screen.plate.items = [oats.mealItem(amount: 120, unit: "g")]
+        screen.plate.items = [oats.mealItem(amount: 120)]
 
         #expect(screen.presenter.entries(on: screen.plate.items).map(\.item.amount) == [120])
     }

@@ -138,7 +138,9 @@ struct PlateCard<Chart: View>: View {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: title)
                     .plateFont(.plateTitle)
-                    .lineLimit(2)
+                    // One long word gets smaller rather than breaking in two.
+                    .lineLimit(title.contains(" ") ? 2 : 1)
+                    .minimumScaleFactor(0.7)
                     .padding(.trailing, method == nil ? 0 : Spacing.xl)
                 if let figure {
                     Figure(figure, unit: unit, unitColor: surface.softInk)

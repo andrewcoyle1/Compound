@@ -117,6 +117,7 @@ struct SegmentPills<Option: Hashable>: View {
     let title: (Option) -> String
 
     @Namespace private var pills
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: Spacing.xs) {
@@ -125,7 +126,7 @@ struct SegmentPills<Option: Hashable>: View {
                 Button { selection = option } label: {
                     Text(verbatim: title(option))
                         .plateFont(.detailStrong)
-                        .lineLimit(1)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(isPicked ? Color.onAccent : .inkPrimary)
                         .padding(.horizontal, Spacing.s)

@@ -119,6 +119,7 @@ extension ActiveWorkout {
         switch exercise.trackingMode {
         case .weightReps:
             if set.subSetKind == .mini { return nil }
+            if let level = set.level { return isLong ? "\(level)" : set.levelText }
             guard let load = set.loadKg, load != 0 else { return set.bands?.first }
             guard isLong else { return Format.weight(kg: load, unit: units.weightUnit) }
             return WeightStepper.format(UnitConversion.convertWeight(load, to: units.weightUnit))

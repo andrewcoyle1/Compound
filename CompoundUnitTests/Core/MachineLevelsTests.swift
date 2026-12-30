@@ -49,6 +49,16 @@ struct MachineLevelsTests {
         #expect(session.loggedSetCount == 1)
     }
 
+    @Test("A set's tile says its level, and only the number once there are many")
+    func tiles() {
+        func details(_ count: Int) -> [String?] {
+            let press = exercise((1...count).map { set($0, level: 7) }, levels: 12)
+            return ActiveWorkout.tiles(for: [press], nowId: nil) { _ in ExerciseUnitPreference(exerciseModelId: "t") }.map(\.detail)
+        }
+        #expect(details(2) == ["Level 7", "Level 7"])
+        #expect(details(6).allSatisfy { $0 == "7" })
+    }
+
     @Test("A drop is a level down and a warm-up half, never below one")
     func pieces() {
         #expect(WorkoutSetModel.dropLevel(from: 7, by: 2) == 5)

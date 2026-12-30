@@ -29,14 +29,34 @@ struct WidgetSnapshotProvider: TimelineProvider {
     }
 }
 
+// MARK: - Shared look
+
+private extension Color {
+    /// A plate and the tile on it, as in the app: white on gray, near-black on black when dark.
+    static let widgetPlate = Color(uiColor: .secondarySystemGroupedBackground)
+    static let widgetTile = Color(uiColor: .systemGroupedBackground)
+}
+
+private extension View {
+    func widgetPlate(url: URL) -> some View {
+        containerBackground(Color.widgetPlate, for: .widget)
+            .widgetURL(url)
+    }
+
+    func eyebrow() -> some View {
+        font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+    }
+}
+
 // MARK: - Today's Workout
 
 struct TodaysWorkoutWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "TodaysWorkoutWidget", provider: WidgetSnapshotProvider()) { entry in
             TodaysWorkoutWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
-                .widgetURL(WidgetSnapshotStore.workoutURL)
+                .widgetPlate(url: WidgetSnapshotStore.workoutURL)
         }
         .configurationDisplayName("Today's Workout")
         .description("See today's session from your mesocycle.")
@@ -52,39 +72,132 @@ struct TodaysWorkoutWidgetView: View {
         entry.snapshot.todaysWorkout(on: entry.date)
     }
 
+    private var isOpen: Bool {
+        workout.map { !$0.isRestDay && !$0.isCompleted } ?? false
+    }
+
+    private var pictures: [String] {
+        (workout?.imageNames ?? []).compactMap(ExerciseArt.shipped)
+    }
+
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 4) {
-                Label("Today", systemImage: "dumbbell.fill")
-                    .font(.caption.bold())
-                    .foregroundStyle(.tint)
-                    .widgetAccentable()
-                Spacer(minLength: 0)
-                (workout.map { Text(verbatim: $0.name) } ?? Text("No workout planned"))
-                    .font(.headline)
-                    .lineLimit(2)
-                Text(detail)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        if family == .systemMedium { wide } else { small }
+    }
+
+    private var wide: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                heading
+                Text(detail).eyebrow()
+                Spacer(minLength: 4)
+                if isOpen {
+                    // Its own link: the rest of the widget opens the app without starting anything.
+                    Link(destination: WidgetSnapshotStore.startURL) {
+                        Label("Start", systemImage: "play.fill")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(Color(uiColor: .systemBackground))
+                            .padding(.horizontal, 18)
+                            .frame(height: 44)
+                            .background(Color.primary, in: .capsule)
+                    }
+                    .accessibilityLabel("Start Workout")
+                } else if workout?.isCompleted == true {
+                    doneMark
+                }
             }
-            if family == .systemMedium {
-                Spacer()
-                Image(systemName: workout?.isCompleted == true ? "checkmark.circle.fill" : "play.circle.fill")
-                    .font(.largeTitle)
-                    .imageScale(.large)
-                    .foregroundStyle(.tint)
-                    .widgetAccentable()
-                    .accessibilityHidden(true)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            if !pictures.isEmpty { pictureGrid }
+        }
+    }
+
+    private var small: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            heading
+            Spacer(minLength: 0)
+            if workout?.isCompleted == true {
+                doneMark
+            } else if let picture = pictures.first {
+                ExerciseArt(name: picture)
+                    .frame(maxWidth: .infinity)
+            } else {
+                Text(detail).eyebrow()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
+    @ViewBuilder
+    private var heading: some View {
+        eyebrowText.eyebrow()
+        title
+            .font(family == .systemMedium ? .title2.weight(.heavy) : .title3.weight(.heavy))
+            .lineLimit(2)
+            .minimumScaleFactor(0.7)
+    }
+
+    private var eyebrowText: Text {
+        isOpen ? Text("Next up") : Text("Today")
+    }
+
+    private var title: Text {
+        guard let workout else { return Text("No workout planned") }
+        return workout.isRestDay ? Text("Rest day") : Text(verbatim: workout.name)
+    }
+
+    /// Up to four, two by two.
+    private var pictureGrid: some View {
+        Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+            ForEach(Array(stride(from: 0, to: min(pictures.count, 4), by: 2)), id: \.self) { start in
+                GridRow {
+                    ForEach(start..<min(start + 2, pictures.count, 4), id: \.self) { index in
+                        ExerciseArt(name: pictures[index])
+                            .padding(6)
+                            .frame(width: 62, height: 62)
+                            .background(Color.widgetTile, in: .rect(cornerRadius: 16, style: .continuous))
+                    }
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var doneMark: some View {
+        Image(systemName: "checkmark.circle.fill")
+            .font(.largeTitle)
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(.black, .orange)
+            .widgetAccentable()
+            .accessibilityLabel("Done")
+    }
+
+    /// "15 sets, ~40 min"
     private var detail: String {
         guard let workout else { return String(localized: "Open to pick one") }
-        if workout.isRestDay { return String(localized: "Rest day") }
+        if workout.isRestDay { return String(localized: "Nothing planned today") }
         if workout.isCompleted { return String(localized: "Done") }
-        return String(localized: "\(workout.exerciseCount) exercises")
+        // A snapshot from before the sets were counted.
+        guard let sets = workout.setCount else { return String(localized: "\(workout.exerciseCount) exercises") }
+        return [String(localized: "\(sets) sets"), workout.minutes.map { String(localized: "~\($0) min") }]
+            .compactMap { $0 }
+            .joined(separator: ", ")
+    }
+}
+
+/// An exercise's picture, kept in color where the Home Screen is tinted.
+private struct ExerciseArt: View {
+    let name: String
+
+    var body: some View {
+        // Decorative: the workout's name says what it is.
+        Image(decorative: name)
+            .resizable()
+            .widgetAccentedRenderingMode(.fullColor)
+            .scaledToFit()
+    }
+
+    /// `name` when the extension's catalog has it. `Image` draws nothing for one it lacks.
+    static func shipped(_ name: String) -> String? {
+        UIImage(named: name) == nil ? nil : name
     }
 }
 
@@ -94,8 +207,7 @@ struct StreakWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "StreakWidget", provider: WidgetSnapshotProvider()) { entry in
             StreakWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
-                .widgetURL(WidgetSnapshotStore.trainingURL)
+                .widgetPlate(url: WidgetSnapshotStore.trainingURL)
         }
         .configurationDisplayName("Streak")
         .description("Weeks in a row you have hit your weekly goal.")
@@ -106,6 +218,9 @@ struct StreakWidget: Widget {
 struct StreakWidgetView: View {
     let entry: WidgetSnapshotEntry
     @Environment(\.widgetFamily) private var family
+    @ScaledMetric(relativeTo: .largeTitle) private var figureSize: CGFloat = 60
+
+    private var weeks: Int { entry.snapshot.currentStreak }
 
     var body: some View {
         if family == .accessoryCircular {
@@ -115,30 +230,32 @@ struct StreakWidgetView: View {
                     Image(systemName: "flame.fill")
                         .font(.caption)
                         .widgetAccentable()
-                    Text("\(entry.snapshot.currentStreak)")
+                    Text(weeks.formatted())
                         .font(.title3.bold())
                         .minimumScaleFactor(0.5)
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(entry.snapshot.currentStreak) week streak")
+            .accessibilityLabel("\(weeks) week streak")
         } else {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
                 Image(systemName: "flame.fill")
                     .font(.title2)
-                    .foregroundStyle(.orange)
+                    .foregroundStyle(weeks > 0 ? AnyShapeStyle(.orange) : AnyShapeStyle(.tertiary))
                     .widgetAccentable()
                 Spacer(minLength: 0)
-                Text("\(entry.snapshot.currentStreak)")
-                    .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                Text(weeks.formatted())
+                    .font(.system(size: min(figureSize, 72), weight: .heavy, design: .rounded))
+                    .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                // Two keys so Spanish can agree with the count ("semana" / "semanas"). English reads
-                // "week streak" for both: the catalog gives "weeks streak" that English value.
-                Text(entry.snapshot.currentStreak == 1 ? "week streak" : "weeks streak")
-                    .font(.caption)
+                Text(weeks == 1 ? "week in a row" : "weeks in a row")
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
     }
 }
@@ -149,8 +266,7 @@ struct WeeklyRingWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "WeeklyRingWidget", provider: WidgetSnapshotProvider()) { entry in
             WeeklyRingWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
-                .widgetURL(WidgetSnapshotStore.trainingURL)
+                .widgetPlate(url: WidgetSnapshotStore.trainingURL)
         }
         .configurationDisplayName("Weekly Goal")
         .description("Check this week's sessions against your goal.")
@@ -161,26 +277,35 @@ struct WeeklyRingWidget: Widget {
 struct WeeklyRingWidgetView: View {
     let entry: WidgetSnapshotEntry
 
+    private static let lineWidth: CGFloat = 13
+
     var body: some View {
         let sessions = entry.snapshot.sessionsThisWeek(on: entry.date)
         let goal = entry.snapshot.weeklyGoal
-        ZStack {
-            Circle()
-                .stroke(.tint.opacity(0.2), lineWidth: 12)
-            Circle()
-                .trim(from: 0, to: entry.snapshot.weeklyProgress(on: entry.date))
-                .stroke(.tint, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .widgetAccentable()
-            VStack(spacing: 0) {
-                Text("\(sessions)/\(goal)")
-                    .font(.title2.bold())
-                Text("this week")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 4) {
+            Text("This week").eyebrow()
+            ZStack {
+                Circle()
+                    .stroke(.quaternary, lineWidth: Self.lineWidth)
+                Circle()
+                    .trim(from: 0, to: entry.snapshot.weeklyProgress(on: entry.date))
+                    .stroke(.orange, style: StrokeStyle(lineWidth: Self.lineWidth, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .widgetAccentable()
+                VStack(spacing: 0) {
+                    Text(sessions.formatted())
+                        .font(.system(.largeTitle, design: .rounded, weight: .heavy))
+                    Text("of \(goal)")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(Self.lineWidth + 4)
             }
+            .padding(Self.lineWidth / 2)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .padding(4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(sessions) of \(goal) sessions this week")
     }
@@ -195,7 +320,20 @@ struct WeeklyRingWidgetView: View {
     WidgetSnapshotEntry(date: .now, snapshot: .empty())
 }
 
-#Preview("Streak", as: .accessoryCircular) {
+#Preview("Today, small", as: .systemSmall) {
+    TodaysWorkoutWidget()
+} timeline: {
+    WidgetSnapshotEntry(date: .now, snapshot: .placeholder())
+}
+
+#Preview("Streak", as: .systemSmall) {
+    StreakWidget()
+} timeline: {
+    WidgetSnapshotEntry(date: .now, snapshot: .placeholder())
+    WidgetSnapshotEntry(date: .now, snapshot: .empty())
+}
+
+#Preview("Streak, Lock Screen", as: .accessoryCircular) {
     StreakWidget()
 } timeline: {
     WidgetSnapshotEntry(date: .now, snapshot: .placeholder())

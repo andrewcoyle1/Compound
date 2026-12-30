@@ -2,12 +2,9 @@
 //  LiveActivityPhaseViews.swift
 //  WorkoutSessionActivity
 //
-//  The two rows each `LiveActivityPhase` renders (spec: docs/specs/live-activity.md §3).
-//
-//  The lock-screen banner wraps these in a container of at least a fixed height, with a progress line;
-//  the Dynamic Island's expanded region uses them as-is. Nothing in here reads the colour
-//  scheme: the one scheme-dependent value, the label colour on a `.borderedProminent`
-//  button, is passed in, because the island always renders on black.
+//  What each `LiveActivityPhase` draws (spec: docs/specs/live-activity.md §3): a figure with one
+//  button beside it, a bar, and a small line under that. The lock-screen banner and the Dynamic
+//  Island's expanded region share it. Both are drawn white on black, whatever the appearance.
 //
 
 import SwiftUI
@@ -19,440 +16,520 @@ import AppIntents
 // MARK: - Shared constants
 
 enum LiveActivityLayout {
-    /// One row of the banner. Two of these plus the spacing is the fixed banner height.
-    static let rowHeight: CGFloat = 38
-    static let rowSpacing: CGFloat = 6
-    static let contentHeight: CGFloat = rowHeight * 2 + rowSpacing
-    static let imageSize: CGFloat = 38
-    static let imageCornerRadius: CGFloat = 6
-    /// The largest text size the banner takes. The tallest phase is a headline and a subheadline
-    /// over a prominent button: by the HIG's leading at AX1 that is 34 + 31 pt, then 31 pt and the
-    /// button's insets, about 120 pt of rows and 145 with the margins and progress line, inside the
-    /// 160 pt the system allows. At AX2 it comes to about 163, so the rows would be cut off.
+    /// The banner's content at the default text size, the same in every phase so it does not jump
+    /// when a set is logged. With the 14-pt margins it is 156 pt of the 160 the system allows.
+    static let contentHeight: CGFloat = 128
+    static let pictureSize: CGFloat = 60
+    static let buttonHeight: CGFloat = 44
+    static let barHeight: CGFloat = 6
+    /// The largest text size taken. The small line goes from this size up (see `isRoomy`), which
+    /// is what keeps the taller figure inside the 160 pt.
     static let maxDynamicTypeSize = DynamicTypeSize.accessibility1
 }
 
-/// Rows and the container keep their fixed height up to the default text size, so the banner
-/// looks as it always has and does not jump between phases, and grow past it so larger text is
-/// not clipped.
-private struct LiveActivityMinimumHeight: ViewModifier {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let height: CGFloat
-
-    func body(content: Content) -> some View {
-        content.frame(minHeight: height, maxHeight: dynamicTypeSize > .large ? nil : height)
-    }
-}
-
-extension View {
-    func liveActivityRowHeight() -> some View {
-        modifier(LiveActivityMinimumHeight(height: LiveActivityLayout.rowHeight))
-    }
-
-    func liveActivityContentHeight() -> some View {
-        modifier(LiveActivityMinimumHeight(height: LiveActivityLayout.contentHeight))
-    }
+extension Color {
+    /// The accent, for what is done and for a rest's countdown.
+    static let activityMark = Color.orange
+    static let activityTrack = Color.white.opacity(0.2)
+    static let activityQuiet = Color.white.opacity(0.62)
 }
 
 // MARK: - Phase content
 
-/// The two rows for one phase. `.ended` renders its summary here too; the island passes
-/// `showsEnded: false` because it is dismissed when the workout ends.
+/// `.ended` draws its summary here too; the island passes `showsEnded: false` because it is
+/// dismissed when the workout ends.
 struct LiveActivityPhaseContent: View {
 
     let phase: LiveActivityPhase
     let state: WorkoutActivityAttributes.ContentState
     let workoutName: String
-    /// Foreground for labels sitting on a `.borderedProminent` button.
-    let prominentLabelColor: Color
     var showsEnded: Bool = true
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Whether the lines that only add detail fit.
+    private var isRoomy: Bool { !dynamicTypeSize.isAccessibilitySize }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: LiveActivityLayout.rowSpacing) {
-            switch phase {
-            case let .ready(target, position):
-                exerciseRow(detail: position.label, dimmed: false, kind: state.targetKind)
-                targetActionRow(target: target, prefix: nil)
-
-            case let .resting(until, next, logged, nextExerciseName):
-                restingCorrectionRow(logged: logged)
-                restingTimerRow(until: until, next: next, nextExerciseName: nextExerciseName)
-
-            case let .breathing(until, next, position):
-                exerciseRow(detail: position.label, dimmed: false, kind: state.targetKind)
-                breathRow(until: until, next: next)
-
-            case let .restOver(next):
-                exerciseRow(detail: currentPositionLabel, dimmed: false, kind: state.targetKind)
-                targetActionRow(target: next, prefix: "Rest over")
-
-            case .allSetsDone:
-                doneRow(text: Text("All sets complete"))
-                finishRow
-
-            case .paused:
-                exerciseRow(detail: nil, dimmed: true)
-                pausedRow(label: "Paused")
-
-            case .unknown:
-                exerciseRow(detail: nil, dimmed: true)
-                pausedRow(label: nil)
-
-            case let .ended(summary):
-                if showsEnded {
-                    doneRow(text: Text(verbatim: workoutName))
-                    summaryRow(summary)
-                }
-            }
-        }
-        // Medium, not regular: text on the Lock Screen is read at a glance, often mid-set.
-        .font(.subheadline.weight(.medium))
-        .frame(maxWidth: .infinity, alignment: .leading)
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundStyle(.white)
+            .environment(\.colorScheme, .dark)
     }
 
-    private var currentPositionLabel: String {
-        LiveActivityPhase.position(state).label
-    }
-
-    // MARK: Row 1 variants
-
-    /// `kind`, with the set plan on, is the target set's kind as a small label after its position.
-    private func exerciseRow(detail: String?, dimmed: Bool, kind: LiveActivitySetKind? = nil) -> some View {
-        HStack(spacing: 10) {
-            ExerciseImage(imageName: state.currentExerciseImageName)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(state.currentExerciseName ?? "")
-                    .font(.headline)
-                    .lineLimit(1)
-                    .foregroundStyle(dimmed ? Color.secondary : Color.primary)
-                if let detail {
-                    HStack(spacing: 6) {
-                        Text(detail)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                        if let kind {
-                            KindLabel(kind: kind)
-                        }
-                    }
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .opacity(dimmed ? 0.6 : 1)
-        .liveActivityRowHeight()
-    }
-
-    private func doneRow(text: Text) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.title3)
-                .foregroundStyle(.green)
-            text
-                .font(.headline)
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-            Spacer(minLength: 0)
-        }
-        .liveActivityRowHeight()
-    }
-
-    /// Row 1 while resting: the correction window. Without a logged set (the rest was
-    /// started from the app) it falls back to the exercise and its position.
     @ViewBuilder
-    private func restingCorrectionRow(logged: LoggedSet?) -> some View {
-        if let logged {
-            HStack(spacing: 8) {
-                Text("Logged \(logged.label(weightUnit: state.weightUnit) ?? String(localized: "set"))")
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                repsAdjustButton(delta: -1, systemImage: "minus")
-                repsAdjustButton(delta: 1, systemImage: "plus")
-            }
-            .liveActivityRowHeight()
-        } else {
-            exerciseRow(detail: currentPositionLabel, dimmed: false)
+    private var content: some View {
+        switch phase {
+        case let .ready(target, position):
+            setStage(target: target, position: position, isRestOver: false)
+        case let .restOver(next):
+            setStage(target: next, position: LiveActivityPhase.position(state), isRestOver: true)
+        case let .resting(until, next, logged, nextExerciseName):
+            restStage(until: until, next: next, logged: logged, nextExerciseName: nextExerciseName)
+        case let .breathing(until, next, position):
+            breathStage(until: until, next: next, position: position)
+        case .allSetsDone:
+            doneStage
+        case .paused, .unknown:
+            pausedStage
+        case let .ended(summary):
+            if showsEnded { endedStage(summary) }
         }
     }
 
-    private func repsAdjustButton(delta: Int, systemImage: String) -> some View {
+    private func stage(
+        @ViewBuilder top: () -> some View,
+        @ViewBuilder bar: () -> some View,
+        @ViewBuilder foot: () -> some View
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) { top() }
+            Spacer(minLength: 8)
+            bar()
+            HStack(spacing: 8) { foot() }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Color.activityQuiet)
+                .padding(.top, 6)
+        }
+    }
+
+    // MARK: Stages
+
+    private func setStage(target: LiveActivitySetTarget, position: SetPosition, isRestOver: Bool) -> some View {
+        let label = target.label(weightUnit: state.weightUnit)
+        return stage {
+            ExercisePicture(imageName: state.currentExerciseImageName, size: LiveActivityLayout.pictureSize)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 4) {
+                    // The name gives way: the set's number is not in the picture beside it.
+                    if label != nil, let name = state.currentExerciseName {
+                        Text(verbatim: name)
+                        Text(verbatim: "·")
+                    }
+                    Text(position.label).layoutPriority(1)
+                }
+                .stageDetail()
+                Text(label ?? state.currentExerciseName ?? workoutName)
+                    .stageFigure()
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            Button(intent: CompleteSetIntent()) {
+                Label("Done", systemImage: "checkmark")
+            }
+            .buttonStyle(ActivityPillStyle())
+            .accessibilityLabel("Complete Set")
+            // A set the app would refuse (no reps, no time) is entered in the app instead.
+            .disabled(state.targetSetId == nil || state.isProcessingIntent || !state.canComplete)
+        } bar: {
+            WorkoutBar(state: state)
+        } foot: {
+            if isRoomy {
+                setCount
+                if let kind = state.targetKind { KindLabel(kind: kind) }
+                Spacer(minLength: 0)
+                if isRestOver {
+                    Text("Rest over").foregroundStyle(Color.activityMark)
+                } else {
+                    WorkoutClock(startsAt: state.clockStartsAt)
+                }
+            }
+        }
+    }
+
+    private func restStage(until: Date, next: LiveActivitySetTarget?, logged: LoggedSet?, nextExerciseName: String?) -> some View {
+        stage {
+            VStack(alignment: .leading, spacing: 0) {
+                if isRoomy { Text("Rest").stageDetail() }
+                RestCountdown(until: until)
+            }
+            Spacer(minLength: 0)
+            Button(intent: AdjustRestTimerIntent(adjustment: 15)) {
+                Text(verbatim: "+15")
+            }
+            .buttonStyle(ActivityPillStyle(isQuiet: true))
+            .accessibilityLabel("Add 15 seconds")
+            .disabled(state.isProcessingIntent)
+            skipButton
+        } bar: {
+            RestBar(since: state.restStartedAt, until: until, countsDown: true)
+        } foot: {
+            nextLine(next, exerciseName: nextExerciseName)
+            Spacer(minLength: 0)
+            // A set timed or measured has no reps to correct.
+            if let reps = logged?.reps {
+                correction(reps: reps)
+            }
+        }
+    }
+
+    /// The short breath before a drop or mini-set, seconds long by design: the bar fills as it
+    /// passes, and there is nothing to add to it.
+    private func breathStage(until: Date, next: LiveActivitySetTarget?, position: SetPosition) -> some View {
+        stage {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Breathe").stageDetail()
+                Text(next?.label(weightUnit: state.weightUnit) ?? state.currentExerciseName ?? workoutName)
+                    .stageFigure()
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            skipButton
+        } bar: {
+            RestBar(since: state.restStartedAt, until: until, countsDown: false)
+        } foot: {
+            if isRoomy {
+                Text(position.label)
+                if let kind = state.targetKind { KindLabel(kind: kind) }
+            }
+        }
+    }
+
+    private var doneStage: some View {
+        stage {
+            DoneMark()
+            VStack(alignment: .leading, spacing: 0) {
+                if let volume = state.volumeKg, volume > 0 {
+                    Text("Every set done").stageDetail()
+                    Text(LiveActivitySummaryFormat.volume(volume, unit: state.weightUnit)).stageFigure()
+                } else {
+                    Text(verbatim: workoutName).stageDetail()
+                    Text("Every set done").stageFigure()
+                }
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+            Button(intent: CompleteWorkoutIntent()) { Text("Finish") }
+                .buttonStyle(ActivityPillStyle())
+                .disabled(state.isProcessingIntent)
+        } bar: {
+            WorkoutBar(state: state)
+        } foot: {
+            if isRoomy {
+                setCount
+                Spacer(minLength: 0)
+                WorkoutClock(startsAt: state.clockStartsAt)
+            }
+        }
+    }
+
+    private var pausedStage: some View {
+        stage {
+            ExercisePicture(imageName: state.currentExerciseImageName, size: LiveActivityLayout.pictureSize)
+                .opacity(0.6)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: state.currentExerciseName ?? workoutName).stageDetail()
+                if phase == .paused { Text("Paused").stageFigure() }
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+        } bar: {
+            WorkoutBar(state: state)
+        } foot: {
+            Text("Resume in the app")
+        }
+    }
+
+    private func endedStage(_ summary: Summary) -> some View {
+        stage {
+            DoneMark()
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: workoutName).stageDetail()
+                if let volume = summary.volumeKg, volume > 0 {
+                    Text(LiveActivitySummaryFormat.volume(volume, unit: state.weightUnit)).stageFigure()
+                } else {
+                    Text("Done").stageFigure()
+                }
+            }
+            .accessibilityElement(children: .combine)
+            Spacer(minLength: 0)
+        } bar: {
+            WorkoutBar(state: state)
+        } foot: {
+            if isRoomy {
+                setCount
+                Spacer(minLength: 0)
+                if let duration = summary.durationSeconds {
+                    Text(LiveActivitySummaryFormat.duration(duration)).activityNumber()
+                }
+            }
+        }
+    }
+
+    // MARK: Pieces
+
+    private var setCount: some View {
+        // The bar above says the same to VoiceOver.
+        Text("\(state.completedSetsCount) of \(state.totalSetsCount) sets")
+            .accessibilityHidden(true)
+    }
+
+    private var skipButton: some View {
+        Button(intent: SkipRestTimerIntent()) { Text("Skip") }
+            .buttonStyle(ActivityPillStyle())
+            .disabled(state.isProcessingIntent)
+    }
+
+    /// The exercise is named only when the rest leads into another one: "Next: 40 kg × 10" alone
+    /// would read as another set of the one just done.
+    @ViewBuilder
+    private func nextLine(_ next: LiveActivitySetTarget?, exerciseName: String?) -> some View {
+        let parts = [exerciseName, next?.label(weightUnit: state.weightUnit)].compactMap { $0 }
+        if !parts.isEmpty {
+            Text("Next: \(parts.joined(separator: ", "))")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+        }
+    }
+
+    /// Correcting the reps of the set just logged, for as long as its rest runs.
+    private func correction(reps: Int) -> some View {
+        HStack(spacing: 6) {
+            if isRoomy { Text("You did").lineLimit(1) }
+            repsButton(delta: -1, systemImage: "minus")
+            Text(reps.formatted())
+                .font(.system(.body, design: .rounded, weight: .heavy))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+                .contentTransition(.numericText())
+            repsButton(delta: 1, systemImage: "plus")
+        }
+        .fixedSize()
+    }
+
+    private func repsButton(delta: Int, systemImage: String) -> some View {
         Button(intent: AdjustLastSetRepsIntent(delta: delta)) {
             Image(systemName: systemImage)
-                .font(.footnote.weight(.semibold))
-                .padding(2)
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 32, height: 28)
+                .background(Color.activityTrack, in: .capsule)
         }
+        .buttonStyle(.plain)
         .accessibilityLabel(delta > 0 ? "Add a rep" : "Remove a rep")
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.circle)
-        .tint(.accent)
         .disabled(state.isProcessingIntent)
         .opacity(state.isProcessingIntent ? 0.5 : 1)
     }
+}
 
-    // MARK: Row 2 variants
+// MARK: - Text
 
-    private func targetActionRow(target: LiveActivitySetTarget, prefix: LocalizedStringKey?) -> some View {
-        HStack(spacing: 8) {
-            if let prefix {
-                Text(prefix)
-                    .foregroundStyle(.secondary)
-            }
-            if let label = target.label(weightUnit: state.weightUnit) {
-                Text(label)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 4)
-            Button(intent: CompleteSetIntent()) {
-                Label("Complete", systemImage: "checkmark")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(prominentLabelColor)
-                    .padding(2)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.accent)
-            // A set the app would refuse (no reps, no time) is entered in the app instead.
-            .disabled(state.targetSetId == nil || state.isProcessingIntent || !state.canComplete)
-        }
-        .liveActivityRowHeight()
+private extension View {
+    func stageDetail() -> some View {
+        font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.activityQuiet)
+            .lineLimit(1)
     }
 
-    /// Row 2 while resting. When the rest leads into a different exercise the name goes above
-    /// the target, because "Next 40 kg × 10" alone reads as another set of the one just done.
-    private func restingTimerRow(until: Date, next: LiveActivitySetTarget?, nextExerciseName: String?) -> some View {
-        HStack(spacing: 8) {
-            RestRing(until: until)
-            let label = next?.label(weightUnit: state.weightUnit)
-            if let nextExerciseName {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Next: \(nextExerciseName)")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    if let label {
-                        Text(label)
-                            .foregroundStyle(.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-                }
-            } else if let label {
-                Text("Next \(label)")
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            Spacer(minLength: 4)
-            Button(intent: AdjustRestTimerIntent(adjustment: 15)) {
-                Text("+15s")
-                    .font(.footnote.weight(.semibold))
-                    .padding(2)
-            }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .tint(.accent)
-            .disabled(state.isProcessingIntent)
-            .opacity(state.isProcessingIntent ? 0.5 : 1)
-            .accessibilityLabel("Add 15 seconds")
-
-            Button(intent: SkipRestTimerIntent()) {
-                Text("Skip")
-                    .font(.footnote.weight(.semibold))
-                    .padding(2)
-            }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .tint(.accent)
-            .disabled(state.isProcessingIntent)
-            .opacity(state.isProcessingIntent ? 0.5 : 1)
-        }
-        .liveActivityRowHeight()
+    func stageFigure() -> some View {
+        font(.system(.title, design: .rounded, weight: .heavy))
+            .monospacedDigit()
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .contentTransition(.numericText())
     }
 
-    /// Row 2 during the short breath before a drop or mini-set: a thin bar filling as it passes,
-    /// not the countdown ring, and Skip. No +15s: the breath is seconds long by design.
-    private func breathRow(until: Date, next: LiveActivitySetTarget?) -> some View {
-        HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 4) {
-                    Text("Breathe")
-                        .foregroundStyle(.primary)
-                    if let label = next?.label(weightUnit: state.weightUnit) {
-                        Text("Next \(label)")
-                            .foregroundStyle(.secondary)
-                            .minimumScaleFactor(0.8)
-                    }
-                }
-                .lineLimit(1)
-                ProgressView(timerInterval: Date()...max(until, Date()), countsDown: false) {
-                    EmptyView()
-                } currentValueLabel: {
-                    EmptyView()
-                }
-                .progressViewStyle(.linear)
-                .tint(.accent)
-            }
-            Spacer(minLength: 4)
-            Button(intent: SkipRestTimerIntent()) {
-                Text("Skip")
-                    .font(.footnote.weight(.semibold))
-                    .padding(2)
-            }
-            .buttonStyle(.bordered)
-            .buttonBorderShape(.capsule)
-            .tint(.accent)
-            .disabled(state.isProcessingIntent)
-            .opacity(state.isProcessingIntent ? 0.5 : 1)
-        }
-        .liveActivityRowHeight()
-    }
-
-    private var finishRow: some View {
-        HStack(spacing: 8) {
-            Spacer(minLength: 0)
-            Button(intent: CompleteWorkoutIntent()) {
-                Label("Finish", systemImage: "checkmark.circle.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(prominentLabelColor)
-                    .padding(2)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.accent)
-            .disabled(state.isProcessingIntent)
-        }
-        .liveActivityRowHeight()
-    }
-
-    private func pausedRow(label: LocalizedStringKey?) -> some View {
-        HStack(spacing: 6) {
-            if let label {
-                Text(label)
-                    .foregroundStyle(.primary)
-                Text("·")
-                    .foregroundStyle(.secondary)
-            }
-            Text("Resume in the app")
-                .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-        }
-        .liveActivityRowHeight()
-    }
-
-    private func summaryRow(_ summary: Summary) -> some View {
-        HStack(spacing: 14) {
-            if let duration = summary.durationSeconds {
-                summaryMetric(title: "Duration", value: LiveActivitySummaryFormat.duration(duration))
-            }
-            if let sets = summary.completedSetsCount {
-                summaryMetric(title: "Sets", value: sets.formatted())
-            }
-            if let volume = summary.volumeKg, volume > 0 {
-                summaryMetric(title: "Volume", value: LiveActivitySummaryFormat.volume(volume, unit: state.weightUnit))
-            }
-            Spacer(minLength: 0)
-        }
-        .liveActivityRowHeight()
-    }
-
-    private func summaryMetric(title: LocalizedStringKey, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(title)
-                .font(.caption2.weight(.medium))
-                .foregroundStyle(.secondary)
-            Text(value)
-                .font(.subheadline.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(.primary)
-        }
+    func activityNumber() -> some View {
+        font(.system(.footnote, design: .rounded, weight: .bold)).monospacedDigit()
     }
 }
 
-// MARK: - Pieces shared with the Dynamic Island
+/// White for the one thing to do next, gray for the button beside it.
+struct ActivityPillStyle: ButtonStyle {
+    var isQuiet = false
+    @Environment(\.isEnabled) private var isEnabled
 
-/// The exercise illustration, with the SF Symbol fallback the banner has always used.
-struct ExerciseImage: View {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.bold))
+            .lineLimit(1)
+            .foregroundStyle(isQuiet ? Color.white : Color.black)
+            .padding(.horizontal, 16)
+            .frame(minHeight: LiveActivityLayout.buttonHeight)
+            .background(isQuiet ? Color.activityTrack : Color.white, in: .capsule)
+            .fixedSize()
+            .opacity(isEnabled ? 1 : 0.5)
+    }
+}
 
-    let imageName: String?
-    var size: CGFloat = LiveActivityLayout.imageSize
+// MARK: - Bars and clocks
+
+/// How much of the workout is done, a mark for each set.
+struct WorkoutBar: View {
+
+    let state: WorkoutActivityAttributes.ContentState
 
     var body: some View {
-        if let imageName, !imageName.isEmpty {
-            // Decorative: the exercise name beside it says what it is, and `Image(_:)` would read
-            // the asset name ("BarbellBenchPress") to VoiceOver.
-            Image(decorative: imageName)
-                .renderingMode(.original)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: size, height: size)
-                .clipShape(RoundedRectangle(cornerRadius: LiveActivityLayout.imageCornerRadius))
-        } else {
-            Image(systemName: "figure.strengthtraining.traditional")
-                .font(.system(size: size * 0.63))
-                .foregroundStyle(.secondary)
-                .frame(width: size, height: size)
-                .accessibilityHidden(true)
+        Group {
+            if let marks = LiveActivityMarks(state: state)?.marks {
+                HStack(spacing: 3) {
+                    ForEach(marks) { mark in
+                        // Beside the marks rather than padding one, so they all stay one width.
+                        if mark.opensExercise { Color.clear.frame(width: 1) }
+                        HStack(spacing: 1) {
+                            ForEach(0..<mark.pieces, id: \.self) { piece in
+                                Capsule().fill(piece < mark.done ? Color.activityMark : Color.activityTrack)
+                            }
+                        }
+                    }
+                }
+            } else {
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.activityTrack)
+                        Capsule().fill(Color.activityMark)
+                            .frame(width: proxy.size.width * min(max(state.progress, 0), 1))
+                    }
+                }
+            }
         }
+        .frame(height: LiveActivityLayout.barHeight)
+        .accessibilityElement()
+        .accessibilityLabel("Workout progress")
+        .accessibilityValue("\(state.completedSetsCount) of \(state.totalSetsCount) sets")
     }
 }
 
-/// The rest countdown as a ring with the time left inside it.
-///
-/// The system circular style draws its own label at a size it picks, which at row height does
-/// not fit inside the ring, so the label is hidden and the countdown is drawn as an overlay
-/// scaled to the ring. `showsCountdown: false` gives the bare ring for the island's compact
-/// slots, where the trailing slot already shows the time.
-struct RestRing: View {
+/// The range a rest's timers draw: from when it began, or from now when that is not known, and
+/// never backwards, which would trap.
+private func restRange(since: Date?, until: Date) -> ClosedRange<Date> {
+    let start = since ?? Date()
+    return min(start, until)...until
+}
 
+/// A rest draining, or a breath filling. The system moves it, so it needs no updates.
+private struct RestBar: View {
+    let since: Date?
     let until: Date
-    var size: CGFloat = LiveActivityLayout.rowHeight
-    var showsCountdown: Bool = true
-
-    /// The countdown's font as a share of the ring: four monospaced digits and a colon at this
-    /// size sit inside the ring with the stroke clear on both sides.
-    private static let countdownScale: CGFloat = 0.3
-    /// The width the countdown may use inside the ring, inside the stroke.
-    private static let countdownWidthScale: CGFloat = 0.72
+    let countsDown: Bool
 
     var body: some View {
-        // The circular timer style draws its own countdown inside the ring and `.labelsHidden()`
-        // does not remove it, so the current-value label is given as empty and the time is
-        // drawn once, by the overlay.
-        ProgressView(timerInterval: Date()...max(until, Date()), countsDown: true) {
+        // Empty labels, not `.labelsHidden()`: the timer style draws its own countdown otherwise.
+        ProgressView(timerInterval: restRange(since: since, until: until), countsDown: countsDown) {
             EmptyView()
         } currentValueLabel: {
             EmptyView()
         }
-            .progressViewStyle(.circular)
-            .tint(.accent)
-            .frame(width: size, height: size)
-            .overlay {
-                if showsCountdown {
-                    Text(timerInterval: Date()...max(until, Date()), countsDown: true, showsHours: false)
-                        .font(.system(size: size * Self.countdownScale, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .multilineTextAlignment(.center)
-                        .frame(width: size * Self.countdownWidthScale)
-                }
-            }
+        .progressViewStyle(.linear)
+        .tint(Color.activityMark)
+        .accessibilityHidden(true)
     }
 }
 
-/// A set's kind as a small filled label: "Drop", "AMRAP".
+private struct RestCountdown: View {
+    let until: Date
+    /// Grows with the text size, to a ceiling that keeps the banner inside its 160 pt.
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 46
+
+    var body: some View {
+        Text(timerInterval: restRange(since: Date(), until: until), countsDown: true, showsHours: false)
+            .font(.system(size: min(size, 54), weight: .heavy, design: .rounded))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: 170, alignment: .leading)
+            .accessibilityLabel("Resting")
+    }
+}
+
+/// How long the workout has run, pauses left out.
+private struct WorkoutClock: View {
+    let startsAt: Date?
+
+    var body: some View {
+        if let startsAt {
+            Text(startsAt, style: .timer)
+                .activityNumber()
+                .multilineTextAlignment(.trailing)
+                // A timer takes all the width it is offered.
+                .frame(maxWidth: 70, alignment: .trailing)
+        }
+    }
+}
+
+/// A rest as a bare ring, for the island's smallest slots.
+struct RestRing: View {
+    let since: Date?
+    let until: Date
+    var size: CGFloat = 20
+
+    var body: some View {
+        ProgressView(timerInterval: restRange(since: since, until: until), countsDown: true) {
+            EmptyView()
+        } currentValueLabel: {
+            EmptyView()
+        }
+        .progressViewStyle(.circular)
+        .tint(Color.activityMark)
+        .frame(width: size, height: size)
+    }
+}
+
+// MARK: - Pictures
+
+/// The exercise's picture on a white tile, or a dumbbell when the extension does not have it (a
+/// picture the user added lives in the app).
+struct ExercisePicture: View {
+    let imageName: String?
+    let size: CGFloat
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
+            .fill(.white)
+            .frame(width: size, height: size)
+            .overlay {
+                if let imageName = Self.shipped(imageName) {
+                    // Decorative: the exercise's name beside it says what it is.
+                    Image(decorative: imageName)
+                        .resizable()
+                        .scaledToFit()
+                        .padding(size * 0.08)
+                } else {
+                    Image(systemName: "dumbbell.fill")
+                        .font(.system(size: size * 0.4))
+                        .foregroundStyle(.black)
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
+    /// `name` when the extension's catalog has it. `Image` draws nothing for one it lacks.
+    static func shipped(_ name: String?) -> String? {
+        guard let name, !name.isEmpty, UIImage(named: name) != nil else { return nil }
+        return name
+    }
+}
+
+private struct DoneMark: View {
+    var body: some View {
+        Circle()
+            .fill(Color.activityMark)
+            .frame(width: LiveActivityLayout.pictureSize, height: LiveActivityLayout.pictureSize)
+            .overlay {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 28, weight: .heavy))
+                    .foregroundStyle(.black)
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// A set's kind as a small filled label: "Drop", "Failure".
 struct KindLabel: View {
 
     let kind: LiveActivitySetKind
 
     var body: some View {
         Text(verbatim: kind.label)
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.white)
             .lineLimit(1)
-            .padding(.horizontal, 5)
+            .padding(.horizontal, 6)
             .padding(.vertical, 1)
-            .background(Color.secondary.opacity(0.2), in: RoundedRectangle(cornerRadius: 4))
+            .background(Color.activityTrack, in: .capsule)
             .fixedSize()
     }
 }
@@ -469,11 +546,10 @@ enum LiveActivitySummaryFormat {
         return Duration.seconds(whole).formatted(.time(pattern: pattern).locale(locale))
     }
 
-    /// "4.3K kg", "850 lb": compact, because the banner has a column's width for it.
+    /// "5,120 kg"
     static func volume(_ kilograms: Double, unit: LiveActivityWeightUnit, locale: Locale = .current) -> String {
         let value = unit.value(fromKilograms: kilograms)
-        let number = value.formatted(.number.notation(.compactName).precision(.fractionLength(0...1)).locale(locale))
-        return "\(number) \(unit.abbreviation)"
+        return "\(value.formatted(.number.precision(.fractionLength(0)).locale(locale))) \(unit.abbreviation)"
     }
 }
 

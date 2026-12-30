@@ -14,6 +14,7 @@ extension WidgetSnapshot {
 
     /// `sessions` is the reader's history, including a session that has just finished and may not
     /// have come back through the listener yet.
+    @MainActor
     static func make(
         userId: String,
         run: MesocycleSchedule.Run?,
@@ -24,12 +25,7 @@ extension WidgetSnapshot {
     ) -> WidgetSnapshot {
         func workout(on date: Date) -> TodaysWorkout? {
             MesocycleSchedule.todayItem(run: run, sessions: sessions, now: date, calendar: calendar).map {
-                TodaysWorkout(
-                    name: $0.dayPlan.name,
-                    exerciseCount: $0.dayPlan.exercises.count,
-                    isRestDay: $0.dayPlan.exercises.isEmpty,
-                    isCompleted: $0.isCompleted
-                )
+                TodaysWorkout(item: $0, mesocycle: run?.mesocycle, sessions: sessions)
             }
         }
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
@@ -41,6 +37,37 @@ extension WidgetSnapshot {
             sessionsThisWeek: CircleWeek.sessionCount(of: userId, inWeekOf: now, sessions: sessions, calendar: calendar),
             weeklyGoal: weeklyGoal,
             updatedAt: now
+        )
+    }
+}
+
+extension WidgetSnapshot.TodaysWorkout {
+
+    /// The sets are this microcycle's own, cut as a deload cuts them, so the count is the one the
+    /// tracker opens with.
+    @MainActor
+    init(item: MicrocycleWorkoutTemplateModelItem, mesocycle: Mesocycle?, sessions: [WorkoutSessionModel]) {
+        let exercises = item.dayPlan.exercises
+        let isDeload = item.cycleIndex.flatMap { cycle in
+            mesocycle.map { MesocycleSchedule.isDeload(cycleIndex: cycle, of: $0) }
+        } ?? false
+        let sets = exercises.reduce(0) { total, exercise in
+            let planned = max(exercise.setTargets(forMicrocycle: item.cycleIndex).count, 1)
+            return total + (isDeload ? MesocycleDeload.setCount(from: planned) : planned)
+        }
+        // A deload is shorter than the workouts before it, so its time comes from its sets.
+        let seconds = isDeload
+            ? Double(sets) * TodaysWorkoutCardPresenter.minutesPerWorkingSet * 60
+            : TodaysWorkoutCardPresenter.estimatedDuration(of: item.dayPlan, history: sessions)
+        self.init(
+            name: item.dayPlan.name,
+            exerciseCount: exercises.count,
+            isRestDay: exercises.isEmpty,
+            isCompleted: item.isCompleted,
+            setCount: exercises.isEmpty ? nil : sets,
+            minutes: exercises.isEmpty ? nil : TodaysWorkoutCardPresenter.aboutMinutes(seconds),
+            // Only pictures the app ships: the widget cannot fetch one.
+            imageNames: Array(exercises.compactMap(\.exercise.imageURL).filter { !$0.isEmpty && !$0.contains("/") }.prefix(4))
         )
     }
 }

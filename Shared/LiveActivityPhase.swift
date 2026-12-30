@@ -101,6 +101,13 @@ struct LiveActivitySetTarget: Equatable, Hashable, Sendable {
 
         return segments.isEmpty ? nil : segments.joined(separator: " ")
     }
+
+    /// "60 × 10" for the Dynamic Island's narrow slot, where the unit has no room; anything that is
+    /// not a weight for reps keeps its full label.
+    func compactLabel(weightUnit: LiveActivityWeightUnit) -> String? {
+        guard let weightKg, let reps, durationSec == nil, distanceMeters == nil else { return label(weightUnit: weightUnit) }
+        return "\(LiveActivityFormat.weightNumber(weightKg, unit: weightUnit)) × \(reps)"
+    }
 }
 
 /// "Set 2 of 4", or "Warmup 1 of 2" while the warm-ups are still going. `index` is 1-based and
@@ -255,8 +262,11 @@ enum LiveActivityFormat {
 
     /// `60 kg`, `62.5 kg`, `132.3 lb` — one decimal, trimmed when it is zero.
     static func weight(_ kilograms: Double, unit: LiveActivityWeightUnit) -> String {
-        let converted = unit.value(fromKilograms: kilograms)
-        return "\(number(converted)) \(unit.abbreviation)"
+        "\(weightNumber(kilograms, unit: unit)) \(unit.abbreviation)"
+    }
+
+    static func weightNumber(_ kilograms: Double, unit: LiveActivityWeightUnit) -> String {
+        number(unit.value(fromKilograms: kilograms))
     }
 
     /// `400 m`, or kilometres above 1000 m (`1.50 km`), matching `UnitConversion.formatDistance`.
@@ -280,6 +290,64 @@ enum LiveActivityFormat {
         return rounded.formatted(.number.precision(.fractionLength(0...1)).grouping(.never))
     }
 }
+
+// MARK: - Whole-workout progress
+
+/// One exercise's working sets, and how many of them are done.
+struct SetGroup: Codable, Equatable, Hashable, Sendable {
+    var total: Int
+    var completed: Int
+}
+
+/// The progress bar's marks: one for each working set, with a wider gap where an exercise starts.
+struct LiveActivityMarks: Equatable {
+
+    struct Mark: Identifiable, Equatable {
+        let id: Int
+        /// The set and its drops or mini-sets when it is the one under way with the set plan on, else 1.
+        var pieces: Int
+        var done: Int
+        /// The first set of any exercise but the first.
+        var opensExercise: Bool
+    }
+
+    /// Past this the marks are too thin to tell apart, and the bar is drawn in one piece.
+    static let most = 30
+
+    let marks: [Mark]
+
+    /// Nil with nothing to count, or too much to draw. `underWay` is the exercise `piece` belongs to.
+    init?(groups: [SetGroup], underWay: Int = 0, piece: SetPiece? = nil) {
+        let total = groups.reduce(0) { $0 + max($1.total, 0) }
+        guard (1...Self.most).contains(total) else { return nil }
+        var marks: [Mark] = []
+        for (groupIndex, group) in groups.enumerated() {
+            for set in 0..<max(group.total, 0) {
+                var mark = Mark(id: marks.count, pieces: 1, done: set < group.completed ? 1 : 0, opensExercise: set == 0 && !marks.isEmpty)
+                if let piece, piece.count > 1, groupIndex == underWay, set == group.completed {
+                    mark.pieces = piece.count
+                    mark.done = min(max(piece.index - 1, 0), piece.count)
+                }
+                marks.append(mark)
+            }
+        }
+        self.marks = marks
+    }
+}
+
+#if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+extension LiveActivityMarks {
+
+    /// A state from before the groups existed draws its sets as one run.
+    init?(state: WorkoutActivityAttributes.ContentState) {
+        self.init(
+            groups: state.setGroups ?? [SetGroup(total: state.totalSetsCount, completed: state.completedSetsCount)],
+            underWay: state.setGroups == nil ? 0 : state.currentExerciseIndex,
+            piece: state.targetPiece
+        )
+    }
+}
+#endif
 
 // MARK: - Phase
 

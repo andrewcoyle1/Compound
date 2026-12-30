@@ -32,6 +32,10 @@ enum DeepLink: Equatable {
     /// under way, otherwise Today, whose workout card starts one.
     case workout
 
+    /// `compound://workout/start`, from the wide widget's Start button. Begins today's workout and
+    /// opens the tracker on it.
+    case startWorkout
+
     /// The tab bar's roots, and the `TabView`'s selection. One job each: Today is what to do now,
     /// Training and Nutrition are the plan and the library for each, Progress is the trends, and
     /// Social is everyone else.
@@ -81,7 +85,7 @@ enum DeepLink: Equatable {
             return
         }
         if host == "workout" {
-            self = .workout
+            self = firstPath == "start" ? .startWorkout : .workout
             return
         }
         guard host == "tab" else { return nil }
@@ -110,11 +114,12 @@ enum DeepLink: Equatable {
             NotificationCenter.default.post(name: Constants.openNotifications, object: nil)
         case .join(let code):
             NotificationCenter.default.post(name: Constants.acceptInvite, object: nil, userInfo: ["code": code])
-        case .workout:
+        case .workout, .startWorkout:
+            let url = self == .workout ? WidgetSnapshotStore.workoutURL : WidgetSnapshotStore.startURL
             NotificationCenter.default.post(
                 name: Constants.selectTab,
                 object: nil,
-                userInfo: ["deep_link": WidgetSnapshotStore.workoutURL.absoluteString]
+                userInfo: ["deep_link": url.absoluteString]
             )
         }
     }

@@ -17,6 +17,11 @@ struct WidgetSnapshot: Codable, Equatable {
         var exerciseCount: Int
         var isRestDay: Bool
         var isCompleted: Bool
+        /// Working sets, about how many minutes, and the first four exercises' pictures. Optional so
+        /// a snapshot written before them still decodes.
+        var setCount: Int?
+        var minutes: Int?
+        var imageNames: [String]?
     }
 
     /// Today's day plan, for `day` only.
@@ -60,7 +65,15 @@ struct WidgetSnapshot: Codable, Equatable {
     /// Gallery and placeholder data.
     static func placeholder(now: Date = Date()) -> WidgetSnapshot {
         WidgetSnapshot(
-            todaysWorkout: TodaysWorkout(name: "Push Day", exerciseCount: 6, isRestDay: false, isCompleted: false),
+            todaysWorkout: TodaysWorkout(
+                name: "Push Day",
+                exerciseCount: 6,
+                isRestDay: false,
+                isCompleted: false,
+                setCount: 15,
+                minutes: 40,
+                imageNames: ["BarbellBenchPress", "BarbellInclineBenchPress", "AbWheelRollout", "45DegreeLegPress"]
+            ),
             upcomingWorkout: nil,
             day: now,
             currentStreak: 12,
@@ -79,6 +92,10 @@ enum WidgetSnapshotStore {
     /// `compound://workout`, which the tab bar turns into the tracker (or the Dashboard's today
     /// card when nothing is under way).
     static let workoutURL = URL(string: "compound://workout")!
+
+    /// `compound://workout/start`, the wide widget's Start button: today's workout begins and the
+    /// tracker opens on it.
+    static let startURL = URL(string: "compound://workout/start")!
 
     /// `compound://tab/training`, where the streak and the weekly goal are counted from.
     static let trainingURL = URL(string: "compound://tab/training")!

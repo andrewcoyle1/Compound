@@ -27,12 +27,11 @@ struct RunsMomentScreen: View {
 
     var body: some View {
         let coreRouter = CoreRouter(router: router, builder: builder)
-        Group {
-            if let runs {
-                WorkoutHistoryView(presenter: history(router: coreRouter), runs: runs)
-            }
+        if let runs {
+            WorkoutHistoryView(presenter: history(router: coreRouter), runs: runs)
+        } else {
+            ProgressView().task { await prepare(router: coreRouter) }
         }
-        .task { await prepare(router: coreRouter) }
     }
 
     private func history(router: CoreRouter) -> WorkoutHistoryPresenter {

@@ -12,7 +12,7 @@ import SwiftUI
 class WorkoutSessionManager {
 
     private let likeService: any WorkoutSessionLikeService
-    private let activeWorkoutSessionPersistence: any LocalDocumentPersistence<WorkoutSessionModel>
+    private let activeSessionDraft: AccountDraft<WorkoutSessionModel>
 
     private let userWorkoutSessionSyncEngine: CollectionSyncEngine<WorkoutSessionModel>
     private let followingWorkoutSessionSyncEngine: CollectionGroupSyncEngine<WorkoutSessionModel>
@@ -51,15 +51,20 @@ class WorkoutSessionManager {
         followingWorkoutSessionSyncEngine: CollectionGroupSyncEngine<WorkoutSessionModel>
     ) {
         self.likeService = likeService
-        self.activeWorkoutSessionPersistence = activeWorkoutSessionPersistence
+        self.activeSessionDraft = AccountDraft(
+            persistence: activeWorkoutSessionPersistence,
+            managerKey: Keys.activeWorkoutSessionManagerKey,
+            owner: \.authorId
+        )
         self.userWorkoutSessionSyncEngine = userWorkoutSessionSyncEngine
         self.followingWorkoutSessionSyncEngine = followingWorkoutSessionSyncEngine
-        self.activeSession = try? activeWorkoutSessionPersistence.getDocument(managerKey: Keys.activeWorkoutSessionManagerKey)
+        self.activeSession = activeSessionDraft.current
     }
     
     // MARK: - Lifecycle
 
     func signIn(userId: String, followingIds: [String] = []) async {
+        restoreActiveSession(userId: userId)
         async let userWorkoutsSignIn: () = userWorkoutSessionSyncEngine.startListening { query in
             query.where("author_id", isEqualTo: userId)
         }
@@ -80,14 +85,31 @@ class WorkoutSessionManager {
         hasLoadedFollowingSessions = true
     }
 
+    /// Assigned only when it differs, so a sign-in retried mid-workout does not disturb the tracker.
+    private func restoreActiveSession(userId: String) {
+        let session = activeSessionDraft.signIn(userId: userId)
+        if session != activeSession { activeSession = session }
+    }
+
+    /// The workout under way is put aside for this account's next sign-in.
     func signOut() {
+        activeSessionDraft.putAside()
+        activeSession = nil
+        lastFinishedSession = nil
+        idleReminderAnchor = nil
+        IdleWorkoutReminder.cancel()
         userWorkoutSessionSyncEngine.stopListening()
         followingWorkoutSessionSyncEngine.stopListening()
         hasLoadedFollowingSessions = false
     }
 
+    /// Removes what a deleted account left on this device.
+    func forgetDraft(userId: String) {
+        activeSessionDraft.forget(userId: userId)
+    }
+
     func updateActiveSession(_ session: WorkoutSessionModel) throws {
-        try activeWorkoutSessionPersistence.saveDocument(managerKey: Keys.activeWorkoutSessionManagerKey, session)
+        try activeSessionDraft.save(session)
         self.activeSession = session
         rescheduleIdleReminder(for: session)
     }
@@ -112,7 +134,7 @@ class WorkoutSessionManager {
     }
     
     private func clearActiveSession() throws {
-        try activeWorkoutSessionPersistence.saveDocument(managerKey: Keys.activeWorkoutSessionManagerKey, nil)
+        try activeSessionDraft.save(nil)
         self.activeSession = nil
         idleReminderAnchor = nil
         IdleWorkoutReminder.cancel()

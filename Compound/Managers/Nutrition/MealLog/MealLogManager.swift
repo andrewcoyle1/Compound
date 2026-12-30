@@ -11,7 +11,7 @@ import SwiftUI
 @MainActor
 class MealLogManager {
 
-    private let draftMealLogPersistence: any LocalDocumentPersistence<MealLogModel>
+    private let draft: AccountDraft<MealLogModel>
     private let mealLogSyncEngine: CollectionSyncEngine<MealLogModel>
 
     #if canImport(HealthKit)
@@ -38,13 +38,16 @@ class MealLogManager {
         mealLogSyncEngine: CollectionSyncEngine<MealLogModel>,
         healthKitService: (any HealthKitNutritionService)? = nil
     ) {
-        self.draftMealLogPersistence = draftMealLogPersistence
+        self.draft = AccountDraft(
+            persistence: draftMealLogPersistence,
+            managerKey: Keys.draftMealLogManagerKey,
+            owner: \.authorId
+        )
         self.mealLogSyncEngine = mealLogSyncEngine
         #if canImport(HealthKit)
         self.healthKit = healthKitService
         #endif
-        self.draftMeal = try? draftMealLogPersistence.getDocument(managerKey: Keys.draftMealLogManagerKey)
-
+        self.draftMeal = draft.current
     }
 
     // MARK: - Lifecycle
@@ -52,6 +55,7 @@ class MealLogManager {
     /// - Parameter importSince: food in Apple Health before this, usually the account's creation
     ///   date, is not imported. A year back when nil.
     func signIn(userId: String, importSince: Date? = nil) async {
+        draftMeal = draft.signIn(userId: userId)
         await mealLogSyncEngine.startListening { query in
             query.where("author_id", isEqualTo: userId)
         }
@@ -60,7 +64,10 @@ class MealLogManager {
         #endif
     }
 
+    /// The meal being put together is put aside for this account's next sign-in.
     func signOut() {
+        draft.putAside()
+        draftMeal = nil
         #if canImport(HealthKit)
         healthKitTask?.cancel()
         healthKitTask = nil
@@ -68,10 +75,15 @@ class MealLogManager {
         mealLogSyncEngine.stopListening()
     }
 
+    /// Removes what a deleted account left on this device.
+    func forgetDraft(userId: String) {
+        draft.forget(userId: userId)
+    }
+
     // MARK: - High-level API
 
     func updateDraftMeal(_ draftMeal: MealLogModel) throws {
-        try draftMealLogPersistence.saveDocument(managerKey: Keys.draftMealLogManagerKey, draftMeal)
+        try draft.save(draftMeal)
         self.draftMeal = draftMeal
     }
     
@@ -80,9 +92,8 @@ class MealLogManager {
     }
 
     private func clearDraftMeal() throws {
-        try draftMealLogPersistence.saveDocument(managerKey: Keys.draftMealLogManagerKey, nil)
+        try draft.save(nil)
         self.draftMeal = nil
-
     }
     
     func saveMeal(_ meal: MealLogModel) async throws {

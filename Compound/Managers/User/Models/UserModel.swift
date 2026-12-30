@@ -43,11 +43,11 @@ struct UserModel: DataSyncModelProtocol, Equatable {
     let submittedWeightUnitPreference: WeightUnitPreference?
     let submittedDistanceUnitPreference: DistanceUnitPreference?
     let submittedCurrentGoalId: String?
-    let submittedFavouriteGymProfileId: String?
+    var submittedFavouriteGymProfileId: String?
     let submittedActiveMesocycleId: String?
     /// Legacy: the token now lives in `PrivateUserSettings`. Still written for one release so the
     /// deployed Cloud Function keeps finding it; kept decodable so old documents parse.
-    let fcmToken: String?
+    var fcmToken: String?
     let blockedUserIds: [String]?
     let followingIds: [String]?
     /// A private profile must accept a follow request before anyone follows it, is left out of
@@ -384,7 +384,8 @@ struct UserModel: DataSyncModelProtocol, Equatable {
             return .healthDisclaimer
         }
         guard submittedCurrentGoalId != nil else { return .goalSetting }
-        guard submittedFavouriteGymProfileId != nil else { return .gymProfileSetup }
+        // Deleting the usual gym later clears it, which is not a reason to set up again.
+        guard submittedFavouriteGymProfileId != nil || didCompleteOnboarding else { return .gymProfileSetup }
         guard submittedActiveMesocycleId != nil else { return .mesocycleSetup }
         guard didCompleteOnboarding else { return .customiseProgram }
         return .complete

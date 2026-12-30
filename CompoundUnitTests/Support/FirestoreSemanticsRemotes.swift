@@ -12,15 +12,16 @@ import SwiftfulDataManagers
 
 /// Applies a save to the stored document as Firestore would: a `ReplacesClearedFields` model
 /// through the merge fields `FirestoreFieldWrite` asks for (a field it leaves out is deleted, a map
-/// replaced), anything else as `setData(merge: true)` (a nil field skipped, maps merged by key).
+/// replaced, a list others write left alone), anything else as `setData(merge: true)` (a nil field skipped, maps merged by key).
 enum FirestoreSaveSemantics {
 
-    static func apply<T: DataSyncModelProtocol>(_ model: T, onto stored: T?) throws -> T {
+    @MainActor
+    static func apply<T: DataSyncModelProtocol>(_ model: T, onto stored: T?) async throws -> T {
         guard let stored, stored.id == model.id else { return model }
         let saved = try json(model)
         var merged = try json(stored)
-        if let write = try FirestoreFieldWrite.replacing(model) {
-            for key in write.mergeFields {
+        if let write = try await FirestoreFieldWrite.replacing(model) {
+            for key in write.mergeFields where !write.untouchedLists.contains(key) || merged[key] == nil {
                 merged[key] = saved[key]
             }
         } else {
@@ -51,7 +52,7 @@ final class FirestoreSemanticsDocumentService<T: DataSyncModelProtocol>: RemoteD
 
     func saveDocument(_ model: T) async throws {
         let stored = try? await mock.getDocument(id: model.id)
-        try await mock.saveDocument(FirestoreSaveSemantics.apply(model, onto: stored))
+        try await mock.saveDocument(await FirestoreSaveSemantics.apply(model, onto: stored))
     }
 
     func getDocument(id: String) async throws -> T { try await mock.getDocument(id: id) }
@@ -70,7 +71,7 @@ final class FirestoreSemanticsCollectionService<T: DataSyncModelProtocol>: Remot
 
     func saveDocument(_ model: T) async throws {
         let stored = try? await mock.getDocument(id: model.id)
-        try await mock.saveDocument(FirestoreSaveSemantics.apply(model, onto: stored))
+        try await mock.saveDocument(await FirestoreSaveSemantics.apply(model, onto: stored))
     }
 
     func getCollection() async throws -> [T] { try await mock.getCollection() }

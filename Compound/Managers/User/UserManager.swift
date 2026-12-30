@@ -15,12 +15,12 @@ class UserManager {
     let queryService: any UserQueryService
     private let userSyncEngine: DocumentSyncEngine<UserModel>
     private let followingUsersSyncEngine: CollectionSyncEngine<UserModel>
-    private let privateSettingsSyncEngine: DocumentSyncEngine<PrivateUserSettings>
+    private let privateSettingsDocument: SettingsDocument<PrivateUserSettings>
 
     var currentUser: UserModel? { userSyncEngine.currentDocument }
 
     /// The owner-only settings document. A user who has never written it reads as all defaults.
-    var privateSettings: PrivateUserSettings { privateSettingsSyncEngine.currentDocument ?? PrivateUserSettings() }
+    var privateSettings: PrivateUserSettings { privateSettingsDocument.current ?? PrivateUserSettings() }
     /// Private profiles the reader has asked to follow and is waiting on. Requests live under their
     /// target, so this is kept here: seeded at sign-in, then changed by send and cancel.
     private(set) var sentFollowRequestIds: Set<String> = []
@@ -50,7 +50,8 @@ class UserManager {
         self.queryService = queryService
         self.userSyncEngine = userSyncEngine
         self.followingUsersSyncEngine = followingUsersSyncEngine
-        self.privateSettingsSyncEngine = privateSettingsSyncEngine
+        // Every field is optional, so any of them alone is a document every client reads.
+        self.privateSettingsDocument = SettingsDocument(syncEngine: privateSettingsSyncEngine, canStandAlone: true)
     }
     
     func signIn(auth: UserAuthInfo, isNewUser: Bool) async throws {
@@ -60,7 +61,7 @@ class UserManager {
             try await userSyncEngine.saveDocument(user)
         }
         try await userSyncEngine.startListening(documentId: auth.uid)
-        try await privateSettingsSyncEngine.startListening(documentId: PrivateUserSettings.documentId)
+        try await privateSettingsDocument.startListening(documentId: PrivateUserSettings.documentId)
         // Best effort: a failed read leaves the buttons on "Follow" and the list empty, which a
         // later fetch corrects.
         sentFollowRequestIds = Set((try? await queryService.fetchSentFollowRequestTargetIds(requesterId: auth.uid)) ?? [])
@@ -78,7 +79,7 @@ class UserManager {
     func signOut() {
         userSyncEngine.stopListening()
         followingUsersSyncEngine.stopListening()
-        privateSettingsSyncEngine.stopListening()
+        privateSettingsDocument.stopListening()
         sentFollowRequestIds = []
         stopListeningToFollowRequests()
         incomingFollowRequests = []
@@ -226,7 +227,9 @@ class UserManager {
     // MARK: Update Favourite Gym Profile
 
     func updateFavouriteGymProfileId(profileId: String?) async throws {
-        guard let favouriteGymProfileId = profileId else { return }
+        guard let favouriteGymProfileId = profileId else {
+            return try await clearProfile(.submittedFavouriteGymProfileId) { $0.submittedFavouriteGymProfileId = nil }
+        }
         try await userSyncEngine.updateDocument(data: [
             UserModel.CodingKeys.submittedFavouriteGymProfileId.rawValue: favouriteGymProfileId
         ])
@@ -240,18 +243,38 @@ class UserManager {
 
     // User FCM Token
     
-    /// Written to the owner-only private document, merged over what is there. `saveDocument` is a
-    /// merge, so this cannot fail on a document that does not exist yet the way an update would.
+    /// Written to the owner-only private document, which need not exist yet.
     func saveUserFCMToken(token: String) async throws {
         var settings = privateSettings
         settings.fcmToken = token
         settings.timezone = TimeZone.current.identifier
-        try await privateSettingsSyncEngine.saveDocument(settings)
+        try await privateSettingsDocument.save(settings, defaults: PrivateUserSettings())
         // ponytail: legacy public copy for the Cloud Function deployed before the private doc.
         // Drop this write one release after the functions deploy that reads users/{uid}/private/settings.
         try await userSyncEngine.updateDocument(data: [
             UserModel.CodingKeys.fcmToken.rawValue: token
         ])
+    }
+
+    /// Takes this device's token off the account, so its pushes stop coming here. Another device's,
+    /// saved since, is left alone.
+    func removeUserFCMToken(_ token: String) async throws {
+        if privateSettings.fcmToken == token {
+            try await updatePrivateSettings { $0.fcmToken = nil }
+        }
+        if currentUser?.fcmToken == token {
+            try await clearProfile(.fcmToken) { $0.fcmToken = nil }
+        }
+    }
+
+    /// Removes one optional field from the profile. An update can only set a value.
+    private func clearProfile(_ key: UserModel.CodingKeys, _ clear: (inout UserModel) -> Void) async throws {
+        guard var user = currentUser else { throw UserManagerError.noUserId }
+        clear(&user)
+        let changes = FieldChanges(fields: [key.rawValue], isLoaded: true, canStandAlone: false)
+        try await FirestoreFieldWrite.$changes.withValue(changes) {
+            try await userSyncEngine.saveDocument(user)
+        }
     }
 
     // MARK: - Goal Settings
@@ -312,7 +335,7 @@ class UserManager {
     }
 
     func updateSocialNotificationPreferences(type: ActivityNotificationModel.ActivityType, isEnabled: Bool) async throws {
-        try await privateSettingsSyncEngine.saveDocument(privateSettings.settingSocialPush(type, isEnabled: isEnabled))
+        try await updatePrivateSettings { $0 = $0.settingSocialPush(type, isEnabled: isEnabled) }
     }
 
     // MARK: - User Blocking
@@ -521,6 +544,7 @@ extension CoreInteractor {
     
     func saveUserFCMToken(token: String) async throws {
         try await userManager.saveUserFCMToken(token: token)
+        pushManager.didSaveToken(token)
     }
 
     // Update Metadata
@@ -700,7 +724,7 @@ extension UserManager {
     func updatePrivateSettings(_ change: (inout PrivateUserSettings) -> Void) async throws {
         var settings = privateSettings
         change(&settings)
-        try await privateSettingsSyncEngine.saveDocument(settings)
+        try await privateSettingsDocument.save(settings, defaults: PrivateUserSettings())
     }
 }
 

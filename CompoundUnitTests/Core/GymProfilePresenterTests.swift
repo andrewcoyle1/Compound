@@ -360,9 +360,8 @@ struct GymProfilePresenterTests {
         #expect(screen.presenter.hasUnsavedChanges)
     }
 
-    /// The equipment editors are pushed now, so this screen has already disappeared when they edit
-    /// it, and swiping the Profile sheet away from an editor would not save. Edits made under a
-    /// pushed editor save by themselves, quietly, and coming back stops that.
+    /// The equipment editors are pushed, so this screen has already disappeared when they edit it,
+    /// and swiping the Profile sheet away from an editor would not save. Edits save by themselves.
     @Test("Test Edits Under A Pushed Editor Save Without Leaving")
     func testEditsUnderAPushedEditorSaveWithoutLeaving() async throws {
         let screen = makeScreen(freeWeights: [freeWeight("Dumbbells")])
@@ -375,9 +374,28 @@ struct GymProfilePresenterTests {
         #expect(screen.interactor.savedProfiles.count == 1)
         #expect(screen.interactor.playedHaptics.isEmpty)
         #expect(!screen.presenter.hasUnsavedChanges)
+    }
 
+    /// Closing the app from this screen used to lose every edit: only leaving it saved.
+    @Test("Test An Edit On The Screen Itself Saves By Itself")
+    func testAnEditOnTheScreenItselfSavesByItself() async {
+        let screen = makeScreen(name: "Home Gym")
         screen.presenter.onViewAppear()
-        #expect(!screen.presenter.isEditorPushed)
+        screen.presenter.gymProfile.name = "Garage Gym"
+
+        #expect(await TestManagers.eventually(timeout: .seconds(10)) { screen.interactor.savedProfiles.map(\.name) == ["Garage Gym"] })
+        #expect(screen.interactor.playedHaptics.isEmpty)
+    }
+
+    @Test("Test An Edit Is Saved At Once When The App Leaves The Front")
+    func testAnEditIsSavedWhenTheAppLeavesTheFront() async {
+        let screen = makeScreen(name: "Home Gym")
+        screen.presenter.gymProfile.name = "Garage Gym"
+
+        screen.presenter.onAppInactive()
+        await settle()
+
+        #expect(screen.interactor.savedProfiles.map(\.name) == ["Garage Gym"])
     }
 
     /// Continuing through onboarding has the same failure: nothing is saved, nothing is routed to,
@@ -487,7 +505,6 @@ struct GymProfilePresenterTests {
         #expect(machine.typeId == Self.latPulldown)
         #expect(machine.isActive)
         #expect(screen.router.shown == ["addMachine", "editStackMachine"])
-        #expect(screen.presenter.isEditorPushed)
     }
 
     @Test("Test A Plate Loaded Machine Of Its Own Opens Its Editor")

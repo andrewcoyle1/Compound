@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct MealLogModel: DataSyncModelProtocol, Hashable {
+struct MealLogModel: DataSyncModelProtocol, Hashable, ReplacesClearedFields {
     var id: String { mealId }
     let mealId: String
     let authorId: String
@@ -53,7 +53,7 @@ struct MealLogModel: DataSyncModelProtocol, Hashable {
         self.notes = notes
     }
 
-    enum CodingKeys: String, CodingKey {
+    enum CodingKeys: String, CodingKey, CaseIterable {
         case mealId = "meal_id"
         case authorId = "author_id"
         case dayKey = "day_key"

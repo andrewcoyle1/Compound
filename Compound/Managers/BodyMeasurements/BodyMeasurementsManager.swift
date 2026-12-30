@@ -122,7 +122,7 @@ class BodyMeasurementsManager {
 
         let calendar = Calendar.current
         let entriesByDay = Dictionary(
-            grouping: bodyMeasurements.filter { $0.authorId == userId && $0.deletedAt == nil }
+            grouping: bodyMeasurements.filter { $0.authorId == userId }
         ) { calendar.startOfDay(for: $0.date) }
         let deletedDays = bodyMeasurements
             .filter { $0.source == .healthkit && $0.healthKitUUID.map(changes.deletedUUIDs.contains) == true }
@@ -157,7 +157,8 @@ class BodyMeasurementsManager {
         }
     }
 
-    /// The day's Health entry as it should now read, or nil when nothing needs writing.
+    /// The day's Health entry as it should now read, or nil when nothing needs writing. `dayEntries`
+    /// includes deleted ones: a day the user deleted stays deleted, whatever Health adds to it.
     private func healthKitEntry(
         userId: String,
         day: Date,
@@ -166,6 +167,7 @@ class BodyMeasurementsManager {
         bodyFat: HealthKitBodyFatSample?
     ) -> BodyMeasurementEntry? {
         let existing = dayEntries.first { $0.source == .healthkit }
+        guard existing?.deletedAt == nil else { return nil }
         guard let weight else {
             // Every weigh-in that day was deleted from Health: clear it here too, keeping any
             // measurements added to the entry in the app.
@@ -176,7 +178,7 @@ class BodyMeasurementsManager {
             return entry
         }
         // A weigh-in logged here that day already reads as low or lower.
-        if existing == nil, dayEntries.contains(where: { ($0.weightKg ?? .infinity) <= weight.weightKg }) {
+        if existing == nil, dayEntries.contains(where: { $0.deletedAt == nil && ($0.weightKg ?? .infinity) <= weight.weightKg }) {
             return nil
         }
         // The id is derived from the day, so a run that cannot yet see the previous run's write,

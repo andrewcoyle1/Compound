@@ -36,7 +36,16 @@ class ExerciseSettingsManager {
     func setNote(_ note: String?, for exerciseId: String) async throws {
         var doc = settings(for: exerciseId) ?? ExerciseSettingsModel(id: exerciseId, authorId: userId ?? "")
         doc.note = (note?.isEmpty == true) ? nil : note
-        try await syncEngine.saveDocument(doc)
+        try await save(doc, changing: .note)
+    }
+
+    /// One field, so that a note added before the settings have loaded does not remove a rest
+    /// override that was never seen here.
+    private func save(_ settings: ExerciseSettingsModel, changing key: ExerciseSettingsModel.CodingKeys) async throws {
+        let fields = Set([ExerciseSettingsModel.CodingKeys.id, .authorId, key].map(\.rawValue))
+        try await FirestoreFieldWrite.$changes.withValue(FieldChanges(fields: fields, isLoaded: false, canStandAlone: true)) {
+            try await syncEngine.saveDocument(settings)
+        }
     }
 
     func restOverride(for exerciseId: String) -> Int? {
@@ -46,7 +55,7 @@ class ExerciseSettingsManager {
     func setRestOverride(_ seconds: Int?, for exerciseId: String) async throws {
         var doc = settings(for: exerciseId) ?? ExerciseSettingsModel(id: exerciseId, authorId: userId ?? "")
         doc.restDurationOverride = seconds
-        try await syncEngine.saveDocument(doc)
+        try await save(doc, changing: .restDurationOverride)
     }
 }
 

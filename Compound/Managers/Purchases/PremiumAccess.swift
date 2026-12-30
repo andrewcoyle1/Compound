@@ -16,6 +16,11 @@ import Foundation
 /// ships alongside a deliberate escape hatch rather than no check at all.
 enum PremiumAccess {
 
+    /// The one switch for the paywall. Off until the app is close to an App Store release (owner,
+    /// 30 Dec 2026): everyone counts as a subscriber and no screen sells or mentions a plan.
+    /// The server's coach check does not read it.
+    static let isPaywallOn = false
+
     /// Whether the user should be treated as a subscriber.
     ///
     /// Deliberately a pure function of its inputs rather than a read of ``PremiumOverride``:

@@ -27,7 +27,8 @@ extension TodayPresenter {
                 hasSetUp: setUp != nil,
                 hasCheckIn: dueCheckInWeekStart != nil,
                 isOnBreak: interactor.openLoggingBreak != nil,
-                offersHealth: showsStarter && !starter.done.contains(.appleHealth)
+                offersHealth: showsStarter && !starter.done.contains(.appleHealth),
+                isTrainingOnly: isTrainingOnly
             ),
             now: now()
         )

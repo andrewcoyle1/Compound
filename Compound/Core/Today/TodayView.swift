@@ -79,6 +79,18 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
                 .padding(.horizontal, PlateMetrics.padding)
                 .settles(0)
         }
+        if presenter.showsFoodOff {
+            TodayLinkPlate(title: String(localized: "Food is off"), detail: String(localized: "Turn it on in Settings any day")) {
+                presenter.onFoodOffPressed()
+            } leading: {
+                TodayLinkSymbol(symbol: Symbol.meal)
+            }
+            .contextMenu {
+                Button("Hide", systemImage: Symbol.close) { presenter.onFoodOffHidden() }
+            }
+            .accessibilityAction(named: Text("Hide")) { presenter.onFoodOffHidden() }
+            .settles(0)
+        }
         if presenter.offersAccount {
             TodayLinkPlate(
                 title: String(localized: "Only on this phone"),
@@ -162,11 +174,13 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
         // The same quick actions the other tabs keep behind their add button.
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                Button("Log Meal", systemImage: Symbol.meal) {
-                    presenter.onLogMealPressed()
-                }
-                Button("Log Weight", systemImage: Symbol.scaleWeight) {
-                    presenter.onLogWeightPressed()
+                if !presenter.isTrainingOnly {
+                    Button("Log Meal", systemImage: Symbol.meal) {
+                        presenter.onLogMealPressed()
+                    }
+                    Button("Log Weight", systemImage: Symbol.scaleWeight) {
+                        presenter.onLogWeightPressed()
+                    }
                 }
                 Button("Start Empty Workout", systemImage: Symbol.workout) {
                     presenter.onStartEmptyWorkoutPressed()

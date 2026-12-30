@@ -33,6 +33,8 @@ protocol TodayInteractor: ReminderOfferInteractor {
     /// What was picked on the first screen, once.
     func takeFirstLog() -> FirstLog?
     func saveOnboardingComplete() async throws
+    var isTrainingOnly: Bool { get }
+    func setTrainingOnly(_ isOn: Bool) async
 
     // MARK: - Checklist
     var userMeals: [MealLogModel] { get }

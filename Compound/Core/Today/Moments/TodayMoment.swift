@@ -87,6 +87,8 @@ struct TodayMoments: Equatable {
         var isOnBreak = false
         /// Apple Health isn't connected, and the offer hasn't been hidden.
         var offersHealth = false
+        /// Only here to train: nothing about food or weight is asked for.
+        var isTrainingOnly = false
     }
 
     // What follows is Compound's own choice, not a finding.
@@ -143,26 +145,21 @@ struct TodayMoments: Equatable {
         if input.hasCheckIn { others.append(TodayMoment(id: "checkIn", kind: .checkIn)) }
 
         let weighedAt = input.weighInTimes.filter { calendar.isDate($0, inSameDayAs: now) }.max()
-        others.append(TodayMoment(
-            id: "weighIn",
-            kind: .weighIn,
-            isDone: weighedAt != nil,
-            time: weighedAt ?? ahead(plannedTime(input.weighInTimes, now: now, calendar: calendar))
-        ))
+        if weighedAt != nil || !input.isTrainingOnly {
+            others.append(TodayMoment(
+                id: "weighIn",
+                kind: .weighIn,
+                isDone: weighedAt != nil,
+                time: weighedAt ?? ahead(plannedTime(input.weighInTimes, now: now, calendar: calendar))
+            ))
+        }
 
         if case .planned = input.training { planned["workout"] = plannedTime(input.workoutTimes, now: now, calendar: calendar) }
         others.append(trainingMoment(input, time: ahead(planned["workout"])))
 
-        if input.isOnBreak {
-            others.append(TodayMoment(id: "break", kind: .loggingBreak))
-        } else if !input.isFoodDone {
-            let expected = expectedMeals(input.meals, now: now, calendar: calendar)
-            if expected.isEmpty { others.append(TodayMoment(id: "nextMeal", kind: .nextMeal(nil, isLast: true))) }
-            for (index, meal) in expected.enumerated() {
-                let id = "next-\(meal.name.rawValue)"
-                planned[id] = meal.time
-                others.append(TodayMoment(id: id, kind: .nextMeal(meal.name, isLast: index == expected.count - 1), time: ahead(meal.time)))
-            }
+        for food in foodMoments(input, now: now, calendar: calendar) {
+            planned[food.id] = food.time
+            others.append(TodayMoment(id: food.id, kind: food.kind, time: ahead(food.time)))
         }
 
         if let steps = input.steps {
@@ -174,6 +171,18 @@ struct TodayMoments: Equatable {
         let eaten = input.meals.filter { $0.dayKey == now.dayKey }.sorted { $0.date < $1.date }
         let everything = others + mealMoments(eaten, room: max(1, most - others.count))
         return TodayMoments(all: ordered(everything, planned: planned, now: now, calendar: calendar))
+    }
+
+    /// Food still to log, each at its planned time.
+    private static func foodMoments(_ input: Input, now: Date, calendar: Calendar) -> [TodayMoment] {
+        if input.isTrainingOnly { return [] }
+        if input.isOnBreak { return [TodayMoment(id: "break", kind: .loggingBreak)] }
+        if input.isFoodDone { return [] }
+        let expected = expectedMeals(input.meals, now: now, calendar: calendar)
+        guard !expected.isEmpty else { return [TodayMoment(id: "nextMeal", kind: .nextMeal(nil, isLast: true))] }
+        return expected.enumerated().map { index, meal in
+            TodayMoment(id: "next-\(meal.name.rawValue)", kind: .nextMeal(meal.name, isLast: index == expected.count - 1), time: meal.time)
+        }
     }
 
     /// `time` is the planned one, while that is still ahead.

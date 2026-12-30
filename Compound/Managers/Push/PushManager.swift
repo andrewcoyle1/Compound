@@ -300,7 +300,7 @@ extension CoreInteractor {
     func applyLocalReminderSettings() async {
         let settings = privateUserSettings
         await pushManager.scheduleComeBackReminders(isEnabled: settings.isComeBackRemindersEnabled)
-        try? await pushManager.setMealReminders(isEnabled: settings.isMealRemindersEnabled)
+        try? await pushManager.setMealReminders(isEnabled: settings.isMealRemindersEnabled && !isTrainingOnly)
         await refreshWeighInReminder()
         await forgetVisitedGyms()
     }
@@ -308,7 +308,7 @@ extension CoreInteractor {
     /// Nutrition calls this on its first visit. Meal reminders are off unless chosen, so it only
     /// keeps the device in step with the switch; the offer is `ReminderOfferFlow`'s.
     func scheduleMealReminderNotifications() async throws {
-        try await pushManager.setMealReminders(isEnabled: privateUserSettings.isMealRemindersEnabled)
+        try await pushManager.setMealReminders(isEnabled: privateUserSettings.isMealRemindersEnabled && !isTrainingOnly)
     }
 
     func setComeBackReminders(isEnabled: Bool) async throws {
@@ -320,6 +320,7 @@ extension CoreInteractor {
     /// next sign-in once notifications are allowed.
     func setMealReminders(isEnabled: Bool) async throws {
         try await updatePrivateUserSettings { $0.pushMealReminders = isEnabled }
+        if isEnabled { endTrainingOnly() }
         try? await pushManager.setMealReminders(isEnabled: isEnabled)
     }
 

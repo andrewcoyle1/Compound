@@ -25,6 +25,8 @@ class WorkoutSettingsManager {
         try await document.startListening(documentId: "workout_settings")
     }
 
+    var hasRead: Bool { document.current != nil }
+
     func signOut() {
         document.stopListening()
     }
@@ -42,6 +44,8 @@ extension CoreInteractor {
     }
 
     func saveWorkoutSettings(_ settings: WorkoutSettings) async throws {
+        let own = ownSettings { $0.workout = settings }
         try await workoutSettingsManager.saveSettings(settings)
+        own?.keep()
     }
 }

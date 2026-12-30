@@ -25,6 +25,17 @@ struct EditUsernameView: View {
             .padding(PlateMetrics.padding)
             .plateSurface()
             statusLabel.plateFont(.note)
+            ForEach(presenter.suggestions, id: \.self) { handle in
+                ChoiceRow(title: "@\(handle)", detail: String(localized: "free"), symbol: "at", isPicked: false) {
+                    presenter.onSuggestionPressed(handle)
+                }
+            }
+            if presenter.currentUsername != nil {
+                ProgressNote(
+                    symbol: Symbol.friends, title: String(localized: "Friends keep following you"),
+                    detail: String(localized: "Somebody else can take the old one once you change it.")
+                )
+            }
         }
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {

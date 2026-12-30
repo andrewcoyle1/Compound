@@ -58,11 +58,10 @@ Your own equipment
 - [ ] A machine marked in levels (needs a new saved field, which is the owner's decision)
 
 First run and Settings
-- [ ] Only here to train, with food and weight off
-- [ ] Logging with no signal before the first sign-in exists
-- [ ] Settings: Health sends nothing, Strava let go, a page of unsent work, settings that can't be read, changed on
+- [x] Only here to train, with food and weight off
+- [x] Settings: Health sends nothing, Strava let go, a page of unsent work, settings that can't be read, changed on
   another device, free usernames, and what the coach may read
-- [ ] Something a friend no longer shares
+- [x] Something a friend no longer shares
 
 ## Missing, and each needs a new field, a new rule or a server change
 
@@ -70,6 +69,7 @@ First run and Settings
   you share, send your weights with a plan
 - [ ] Take your data out as files, and see your profile as a friend does
 - [ ] A coach answer that failed not using up a message
+- [ ] Logging with no signal before the very first sign-in: there is no account yet for the logs to belong to
 
 ## Built more simply than drawn
 

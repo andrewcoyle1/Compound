@@ -97,6 +97,39 @@ struct TodaySetUpTests {
         #expect(screen.presenter.setUp?.done.contains(.food) == true)
     }
 
+    // MARK: - Only here to train
+
+    @Test("Test Only Here To Train Leaves Food And Weight Out Of The Day")
+    func testTrainingOnly() async {
+        let screen = makeScreen()
+        #expect(screen.presenter.offersTrainingOnly(on: .you))
+        #expect(!screen.presenter.offersTrainingOnly(on: .gym))
+
+        screen.presenter.onTrainingOnlyPressed()
+        #expect(await TestManagers.eventually { screen.interactor.isTrainingOnly })
+
+        #expect(screen.presenter.setUp?.offered == [.gym, .plan])
+        #expect(screen.presenter.setUp?.next == .gym)
+        let kinds = screen.presenter.moments.all.map(\.kind)
+        let asksForFood = kinds.contains { kind in
+            if case .nextMeal = kind { true } else { false }
+        }
+        #expect(!kinds.contains(.weighIn) && !asksForFood)
+        #expect(!screen.presenter.checklist.items.contains { $0.kind == .nutrition || $0.kind == .weighIn })
+        #expect(screen.presenter.dueCheckInWeekStart == nil)
+
+        #expect(screen.presenter.showsFoodOff)
+        screen.presenter.onFoodOffHidden()
+        #expect(!screen.presenter.showsFoodOff)
+    }
+
+    @Test("Test A Weigh-In Made Anyway Still Shows")
+    func testWeighInAnyway() {
+        let now = Date()
+        let input = TodayMoments.Input(weighInTimes: [now], isTrainingOnly: true)
+        #expect(TodayMoments.build(input, now: now).all.contains { $0.kind == .weighIn && $0.isDone })
+    }
+
     // MARK: - On the day
 
     @Test("Test A New Account's Day Opens On Setting Up, A Workout Under Way Before It")

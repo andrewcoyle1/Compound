@@ -11,7 +11,8 @@ struct IntegrationsView: View {
     
     var body: some View {
         PlanPage(title: String(localized: "Connections"), subtitle: "") {
-            strava
+            health
+            if let letGoAt = presenter.stravaLetGoAt { stravaLetGo(letGoAt) } else { strava }
             if presenter.stravaIsConnected { uploads }
         }
         .onAppear {
@@ -19,6 +20,79 @@ struct IntegrationsView: View {
         }
         .onDisappear {
             presenter.onViewDisappear()
+        }
+    }
+
+    // MARK: - Apple Health
+
+    @ViewBuilder private var health: some View {
+        switch presenter.health {
+        case .silent(let since):
+            plate {
+                heading(String(localized: "Health sends nothing"), presenter.since(since), symbol: Symbol.warning)
+                Text("It may be switched off in Health itself. We are not told.").plateFont(.detail)
+                ProgressNote(
+                    symbol: Symbol.info, title: String(localized: "In the Health app"),
+                    detail: String(localized: "Sharing, Apps, Compound, Turn On All.")
+                )
+                FlowLayout(spacing: Spacing.s) {
+                    Button("Open Health") { presenter.onOpenHealthPressed() }.buttonStyle(.platePrimary)
+                    Button("Weigh In by Hand") { presenter.onWeighInPressed() }.buttonStyle(.plateQuiet)
+                }
+            }
+        case .sending:
+            plate { heading(String(localized: "Apple Health"), String(localized: "Steps are coming in"), symbol: Symbol.steps) }
+        case .never:
+            plate {
+                heading(String(localized: "Apple Health"), String(localized: "Not connected"), symbol: Symbol.steps)
+                Text("Your steps come in by themselves.").plateFont(.note).foregroundStyle(.inkSecondary)
+                Button("Connect Apple Health") { presenter.onHealthConnectPressed() }.buttonStyle(.plateQuiet)
+            }
+        }
+    }
+
+    private func heading(_ title: String, _ detail: String, symbol: String) -> some View {
+        HStack(spacing: Spacing.m) {
+            Image(systemName: symbol).plateFont(.title).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(verbatim: title).plateFont(.title)
+                Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func plate(@ViewBuilder _ content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m, content: content)
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .plateSurface()
+    }
+
+    // MARK: - Strava
+
+    private func stravaLetGo(_ date: Date) -> some View {
+        plate {
+            heading(String(localized: "Strava let go"), presenter.since(date), symbol: Symbol.cardio)
+            Text("Nothing you logged is lost.").plateFont(.detail)
+            if presenter.pendingCount > 0 {
+                ProgressNote(
+                    symbol: Symbol.duration, title: String(localized: "\(presenter.pendingCount) workouts wait"),
+                    detail: String(localized: "They go up once you connect.")
+                )
+            }
+            if presenter.postedCount > 0 {
+                ProgressNote(
+                    symbol: Symbol.selected, title: String(localized: "\(presenter.postedCount) stay on Strava"),
+                    detail: String(localized: "What we sent before.")
+                )
+            }
+            Button { presenter.onStravaConnectPressed() } label: {
+                if presenter.isConnectingStrava { ProgressView() } else { Text("Connect Again") }
+            }
+            .buttonStyle(.platePrimary)
+            .disabled(presenter.isConnectingStrava)
         }
     }
 

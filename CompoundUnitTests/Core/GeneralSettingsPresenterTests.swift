@@ -155,6 +155,12 @@ struct GeneralSettingsIntegrationsTests {
         var stravaAthlete: StravaAthlete?
         var stravaPendingUploadCount = 0
         var stravaBackfillCount = 0
+        var stravaLetGoAt: Date?
+        var stravaPostedCount = 0
+        var stepsHistory: [StepsModel] = []
+        func syncStepsFromHealthKit(fromScratch: Bool) async { }
+        func canRequestHealthDataAuthorisation() -> Bool { false }
+        func requestHealthKitAuthorisation(for scope: HealthDataScope) async throws { }
         private(set) var didDisconnect = false
         private(set) var authenticateCount = 0
         private(set) var testUploadCount = 0
@@ -206,6 +212,7 @@ struct GeneralSettingsIntegrationsTests {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var alerts: [String] = []
         private(set) var dialogs: [String] = []
+        func showLogWeightView() { }
 
         func showSimpleAlert(title: String, subtitle: String?) {
             alerts.append(title)
@@ -230,6 +237,40 @@ struct GeneralSettingsIntegrationsTests {
             interactor: interactor,
             router: router
         )
+    }
+
+    @Test("Test Health Is Silent Only After Steps Came And Stopped")
+    func testHealthIsSilentOnlyAfterStepsCameAndStopped() {
+        let screen = makeScreen()
+        #expect(screen.presenter.health == .never)
+
+        func steps(daysAgo: Double, source: StepsSource) -> StepsModel {
+            StepsModel(authorId: "me", number: 5_000, date: Date().addingTimeInterval(-daysAgo * 86_400), source: source)
+        }
+        screen.interactor.stepsHistory = [steps(daysAgo: 0, source: .manual)]
+        #expect(screen.presenter.health == .never)
+
+        let recent = steps(daysAgo: 1, source: .healthkit)
+        screen.interactor.stepsHistory = [recent, steps(daysAgo: 9, source: .healthkit)]
+        #expect(screen.presenter.health == .sending(last: recent.date))
+
+        let old = steps(daysAgo: 4, source: .healthkit)
+        screen.interactor.stepsHistory = [old, steps(daysAgo: 0, source: .manual)]
+        #expect(screen.presenter.health == .silent(since: old.date))
+    }
+
+    @Test("Test Connecting Again Sends What Waited")
+    func testConnectingAgainSendsWhatWaited() async {
+        let screen = makeScreen()
+        screen.interactor.stravaLetGoAt = Date()
+        screen.interactor.stravaPendingUploadCount = 3
+        #expect(screen.presenter.stravaLetGoAt != nil)
+
+        screen.presenter.onStravaConnectPressed()
+        await TestManagers.eventually { !screen.presenter.isConnectingStrava }
+
+        #expect(screen.interactor.syncCount == 1)
+        #expect(screen.presenter.stravaLetGoAt == nil)
     }
 
     @Test("Test Connecting Strava Reports The Connection")

@@ -73,6 +73,8 @@ struct TodayPresenterTests {
         }
 
         // MARK: - Setting up
+        var isTrainingOnly = false
+        func setTrainingOnly(_ isOn: Bool) async { isTrainingOnly = isOn }
         var firstLog: FirstLog?
         func takeFirstLog() -> FirstLog? {
             defer { firstLog = nil }
@@ -134,6 +136,7 @@ struct TodayPresenterTests {
         func showAboutYouView() { shown.append("aboutYou") }
         func showGymPickView() { shown.append("gymPick") }
         func showAuthView() { shown.append("auth") }
+        func showTrainingOnlyView() { shown.append("trainingOnly") }
         private(set) var planDelegates: [YourPlanDelegate] = []
         func showYourPlanView(delegate: YourPlanDelegate) { planDelegates.append(delegate) }
         func showIntegrationsView(delegate: IntegrationsDelegate) { shown.append("integrations") }

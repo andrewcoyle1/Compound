@@ -425,6 +425,28 @@ struct StravaManagerTests {
         #expect(service.uploaded.isEmpty)
     }
 
+    /// Strava ends a connection without telling anybody, and what is finished after that must not be missed.
+    @Test("Test Workouts Wait After Strava Lets Go, Not After Disconnecting")
+    func testWorkoutsWaitAfterStravaLetsGo() async throws {
+        let fixture = await makeFixture()
+        fixture.service.athlete = nil
+        try await fixture.manager.refreshConnection()
+        #expect(fixture.manager.letGoAt != nil)
+
+        let session = StravaFixture.session()
+        await fixture.manager.queueUpload(session)
+        #expect(fixture.manager.pendingSessionIds == [session.id])
+        #expect(fixture.service.uploaded.isEmpty)
+
+        fixture.service.athlete = StravaAthlete(id: 7, firstname: "Alex", lastname: "Runner", profile: nil)
+        try await fixture.manager.refreshConnection()
+        #expect(fixture.manager.letGoAt == nil)
+        #expect(fixture.manager.pendingSessionIds == [session.id])
+
+        try await fixture.manager.disconnect()
+        #expect(fixture.manager.letGoAt == nil)
+    }
+
     // MARK: - Past workouts
 
     /// Finished, own, not rest days, not deleted, not already on Strava, with something to send —

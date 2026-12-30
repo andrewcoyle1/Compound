@@ -1134,6 +1134,13 @@ struct Dependencies {
         container.register(ActivityNotificationManager.self, service: activityNotificationManager)
         container.register(StravaManager.self, service: stravaManager)
         container.register(CoachManager.self, service: coachManager)
+        let phoneCopyService: PhoneCopyService
+        if case .mock = config {
+            phoneCopyService = MockPhoneCopyService()
+        } else {
+            phoneCopyService = FirebasePhoneCopyService()
+        }
+        container.register(PhoneCopyManager.self, service: PhoneCopyManager(service: phoneCopyService))
         container.register(OpenFoodFactsServiceContainer.self, service: OpenFoodFactsServiceContainer(openFoodFactsService))
 
         // MARK: - Sharing

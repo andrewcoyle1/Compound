@@ -36,6 +36,8 @@ class TodayPresenter {
     var picked: PickedMoment?
     /// The plate tapped while setting up; nil shows the next one.
     var pickedPlate: SetUpPlate?
+    /// Food and weight are off. Held, because Observation can't see where it is kept.
+    var isTrainingOnly: Bool
 
     init(
         interactor: TodayInteractor,
@@ -47,6 +49,7 @@ class TodayPresenter {
         self.router = router
         self.defaults = defaults
         self.now = now
+        self.isTrainingOnly = interactor.isTrainingOnly
         self.reminderOfferFlow = ReminderOfferFlow(interactor: interactor, router: router)
     }
 
@@ -62,6 +65,7 @@ class TodayPresenter {
     func onViewAppear(delegate: TodayDelegate, isOpeningDone: Bool = true) {
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
         checkInState = interactor.checkInState
+        isTrainingOnly = interactor.isTrainingOnly
         loadNutritionTarget()
         // Health only hands over new steps when asked; a connected account is asked on each visit.
         if !interactor.stepsHistory.isEmpty {
@@ -232,7 +236,7 @@ class TodayPresenter {
     /// The week the check-in is for, or nil when none is waiting. There is nothing to review before a
     /// diet plan has run for part of an earlier week.
     var dueCheckInWeekStart: Date? {
-        guard case .due(let weekStart) = checkInState,
+        guard !isTrainingOnly, case .due(let weekStart) = checkInState,
               let plan = interactor.currentDietPlan, plan.createdAt < weekStart else { return nil }
         return weekStart
     }

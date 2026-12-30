@@ -64,6 +64,9 @@ enum SetUpPlate: Int, CaseIterable, Identifiable {
         }
     }
 
+    /// What somebody who is only here to train sets up.
+    static let forTraining: [SetUpPlate] = [.gym, .plan]
+
     /// Its height on the bar.
     var share: Double { 1 - Double(rawValue - 1) * 0.14 }
 }
@@ -71,31 +74,35 @@ enum SetUpPlate: Int, CaseIterable, Identifiable {
 /// Which plates are on, read from what is saved: another phone shows the same.
 struct SetUpProgress: Equatable {
     let done: Set<SetUpPlate>
+    let offered: [SetUpPlate]
 
-    init(done: Set<SetUpPlate>) { self.done = done }
+    init(done: Set<SetUpPlate>, offered: [SetUpPlate] = SetUpPlate.allCases) {
+        self.done = done.intersection(offered)
+        self.offered = offered
+    }
 
-    init(user: UserModel, hasGoal: Bool, hasPlan: Bool, hasPickedFood: Bool) {
+    init(user: UserModel, hasGoal: Bool, hasPlan: Bool, hasPickedFood: Bool, isTrainingOnly: Bool = false) {
         var done = Set<SetUpPlate>()
         if user.hasBodyDetails { done.insert(.you) }
         if hasGoal { done.insert(.goal) }
         if user.submittedFavouriteGymProfileId != nil { done.insert(.gym) }
         if hasPlan { done.insert(.plan) }
         if hasPickedFood { done.insert(.food) }
-        self.done = done
+        self.init(done: done, offered: isTrainingOnly ? SetUpPlate.forTraining : SetUpPlate.allCases)
     }
 
-    var isLoaded: Bool { done.count == SetUpPlate.allCases.count }
-    var next: SetUpPlate? { SetUpPlate.allCases.first { !done.contains($0) } }
+    var isLoaded: Bool { done.count == offered.count }
+    var next: SetUpPlate? { offered.first { !done.contains($0) } }
 
     /// "3 of 5, set up when you like"
     var words: String {
-        let left = SetUpPlate.allCases.count - done.count
+        let left = offered.count - done.count
         if left > 0, left <= 2 { return left == 1 ? String(localized: "One plate to go") : String(localized: "Two plates to go") }
-        return String(localized: "\(done.count) of \(SetUpPlate.allCases.count), set up when you like")
+        return String(localized: "\(done.count) of \(offered.count), set up when you like")
     }
 
     var plates: [LoadedBar.Plate] {
-        SetUpPlate.allCases.map { plate in
+        offered.map { plate in
             let isDone = done.contains(plate)
             return LoadedBar.Plate(
                 id: plate.id,

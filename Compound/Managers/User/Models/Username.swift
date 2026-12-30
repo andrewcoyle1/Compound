@@ -50,6 +50,13 @@ enum Username {
         return .valid
     }
 
+    /// Like it, for when somebody else has it. Never anything personal, such as a birth year.
+    static func alternatives(to handle: String) -> [String] {
+        let bare = String(handle.drop { $0 == "." }).trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        guard !bare.isEmpty else { return [] }
+        return ["\(bare).lifts", "\(bare)lifts", "\(bare)_lifts", "the\(bare)", "\(bare)_"].filter { isValid($0) && $0 != handle }
+    }
+
     static func isValid(_ handle: String) -> Bool {
         validate(handle) == .valid
     }

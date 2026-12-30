@@ -36,6 +36,8 @@ class StravaManager {
     /// Integrations opens.
     private(set) var athlete: StravaAthlete?
     var isConnected: Bool { athlete != nil }
+    /// When the connection ended without being asked to here. What is finished since waits for the next one.
+    private(set) var letGoAt: Date?
     private(set) var userId: String?
 
     /// Sessions waiting to go to Strava, oldest first: kept per account across launches and sent
@@ -72,6 +74,7 @@ class StravaManager {
         self.userId = userId
         athlete = (defaults.data(forKey: Self.athleteKey(userId))).flatMap { try? JSONDecoder().decode(StravaAthlete.self, from: $0) }
         pendingSessionIds = defaults.stringArray(forKey: Self.pendingKey(userId)) ?? []
+        letGoAt = defaults.object(forKey: Self.letGoKey(userId)) as? Date
         await migrateDeviceTokensIfNeeded()
         try? await refreshConnection()
         await syncPendingUploads()
@@ -81,6 +84,7 @@ class StravaManager {
     func signOut() {
         userId = nil
         athlete = nil
+        letGoAt = nil
         cachedToken = nil
         pendingSessionIds = []
     }
@@ -150,6 +154,7 @@ class StravaManager {
     func disconnect() async throws {
         try await service.disconnect()
         setAthlete(nil)
+        setLetGo(nil)
         pendingSessionIds = []
         savePendingUploads()
     }
@@ -209,7 +214,20 @@ class StravaManager {
     static func athleteKey(_ userId: String) -> String { "strava_athlete_\(userId)" }
     static func pendingKey(_ userId: String) -> String { "strava_pending_uploads_\(userId)" }
 
+    static func letGoKey(_ userId: String) -> String { "strava_let_go_\(userId)" }
+
+    private func setLetGo(_ date: Date?) {
+        letGoAt = date
+        guard let userId else { return }
+        defaults.set(date, forKey: Self.letGoKey(userId))
+    }
+
     private func setAthlete(_ athlete: StravaAthlete?) {
+        if athlete != nil {
+            setLetGo(nil)
+        } else if self.athlete != nil {
+            setLetGo(Date())
+        }
         self.athlete = athlete
         if athlete == nil { cachedToken = nil }
         guard let userId else { return }

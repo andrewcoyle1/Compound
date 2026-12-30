@@ -17,6 +17,14 @@ struct SettingsView: View {
 
     var body: some View {
         PlanPage(title: String(localized: "Settings"), subtitle: "") {
+            if presenter.cantReadSettings {
+                ErrorPlate(
+                    title: String(localized: "We can't read your settings"),
+                    detail: String(localized: "The app runs on the usual ones for now. Yours are safe."),
+                    isRetrying: presenter.isReloading, failures: presenter.reloadFailures
+                ) { presenter.onReloadPressed() }
+            }
+            ForEach(presenter.elsewhere) { change in elsewhere(change) }
             headline
             groups
             if presenter.group == .yours {
@@ -38,6 +46,37 @@ struct SettingsView: View {
         }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
+    }
+
+    private func elsewhere(_ change: SettingElsewhere) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("Changed somewhere else").plateFont(.plateTitle)
+                Text(verbatim: change.key.title).plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
+            HStack(alignment: .top, spacing: Spacing.m) {
+                side(String(localized: "Now"), change.key.text(change.now), String(localized: "from your other device"))
+                side(String(localized: "Before"), change.key.text(change.before), String(localized: "from this phone"))
+            }
+            HStack(spacing: Spacing.s) {
+                Button("Keep It") { presenter.onKeepElsewherePressed(change) }
+                Button("Change It Back", systemImage: Symbol.undo) { presenter.onBackFromElsewherePressed(change) }
+            }
+            .buttonStyle(.plateQuiet)
+        }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
+    }
+
+    private func side(_ title: String, _ value: String, _ detail: String) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Text(verbatim: title).plateFont(.note).foregroundStyle(.inkSecondary)
+            Text(verbatim: value).plateFont(.figureSmall)
+            Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     private var headline: some View {

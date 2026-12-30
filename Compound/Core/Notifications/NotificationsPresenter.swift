@@ -196,11 +196,42 @@ class NotificationsPresenter {
                 }
             } catch {
                 interactor.trackEvent(event: Event.openNotificationFail(type: notification.type, error: error))
+                if Self.isGone(error), await showGone(notification) { return }
                 router.showSimpleAlert(title: String(localized: "Unable to Open"), subtitle: String(localized: "It may have been deleted. Please try again."))
             }
         }
     }
     
+    /// The server answered that it isn't there, or that the reader may no longer see it.
+    private static func isGone(_ error: Error) -> Bool {
+        if case DecodingError.valueNotFound = error { return true }
+        if (error as? URLError)?.code == .fileDoesNotExist { return true }
+        // Firestore's codes for not found and permission denied.
+        let error = error as NSError
+        return error.domain == "FIRFirestoreErrorDomain" && [5, 7].contains(error.code)
+    }
+
+    /// Whether there was a page to show: only a workout or something shared can be taken back.
+    private func showGone(_ notification: ActivityNotificationModel) async -> Bool {
+        // With no signal nothing is found, which says nothing about whether it is still there.
+        guard !interactor.isOffline else { return false }
+        let ownerId: String
+        switch notification.type {
+        case .like, .comment, .mention: ownerId = notification.sessionAuthorId
+        case .share: ownerId = notification.actorId
+        case .follow, .followAccepted, .nudge, .challengeComplete: return false
+        }
+        guard ownerId != interactor.currentUser?.userId else {
+            router.showGoneView(delegate: GoneDelegate())
+            return true
+        }
+        guard let owner = try? await interactor.getUser(userId: ownerId) else { return false }
+        router.showGoneView(delegate: GoneDelegate(owner: owner, isPlan: notification.type == .share, onSeeOthers: { [weak self] in
+            self?.router.showSocialProfileView(delegate: SocialProfileDelegate(user: owner))
+        }))
+        return true
+    }
+
     func onNotificationSettingsPressed() {
         router.showNotificationSettingsView(delegate: NotificationSettingsDelegate())
     }

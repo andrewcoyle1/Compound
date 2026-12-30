@@ -54,17 +54,23 @@ class DevPreview {
         container.register(StravaManager.self, service: stravaManager)
         container.register(CoachManager.self, service: coachManager)
         container.register(OpenFoodFactsServiceContainer.self, service: OpenFoodFactsServiceContainer(openFoodFactsService))
-        container.register(ShareManager.self, service: ShareManager(service: MockShareService()))
-        // MARK: - Challenges
-        container.register(ChallengeManager.self, service: ChallengeManager(service: MockChallengeService()))
-        // MARK: - Invites
-        container.register(InviteManager.self, service: InviteManager(service: MockInviteService()))
+        registerWithoutState(in: container)
         // MARK: - ProgressPhotos
         container.register(ProgressPhotoManager.self, service: progressPhotoManager)
         // `CoreInteractor.init` resolves every manager, and this one had never been registered here.
         container.register(NutritionStrategyManager.self, service: nutritionStrategyManager)
 
         return container
+    }
+
+    /// Those with nothing a preview needs to hold on to.
+    private func registerWithoutState(in container: DependencyContainer) {
+        container.register(PhoneCopyManager.self, service: PhoneCopyManager(service: MockPhoneCopyService()))
+        container.register(ShareManager.self, service: ShareManager(service: MockShareService()))
+        // MARK: - Challenges
+        container.register(ChallengeManager.self, service: ChallengeManager(service: MockChallengeService()))
+        // MARK: - Invites
+        container.register(InviteManager.self, service: InviteManager(service: MockInviteService()))
     }
 
     let authManager: AuthManager

@@ -95,26 +95,6 @@ class UserManager {
         }
     }
     
-//    /// Log In
-//    func logIn(auth: UserAuthInfo, isNewUser: Bool) async throws {
-//        if isNewUser {
-//            // New user: create their Firestore document from auth data.
-//            let user = UserModel(auth: auth, creationVersion: Utilities.appVersion)
-//            logManager?.trackEvent(event: Event.logInStart(user: user))
-//            try await remote.saveUser(user: user)
-//            logManager?.trackEvent(event: Event.logInSuccess(user: user))
-//        } else {
-//            // Returning user: fetch their existing document so currentUser is correct
-//            // before any routing decisions are made. Writing an auth-only stub would
-//            // overwrite non-optional fields like didCompleteOnboarding with defaults.
-//            logManager?.trackEvent(event: Event.logInStart(user: currentUser))
-//            let storedUser = try await remote.getUser(userId: auth.uid)
-//            logManager?.trackEvent(event: Event.logInSuccess(user: storedUser))
-//        }
-//
-//        addCurrentUserListener(userId: auth.uid)
-//    }
-
     // MARK: - Personal Info
     
     func updateUser(data: [String: any DMCodableSendable]) async throws {
@@ -507,7 +487,9 @@ extension CoreInteractor {
     }
     
     func updateWeight(userId: String, weight: Double, weightUnitPreference: WeightUnitPreference) async throws {
+        let own = ownSettings { $0.units.weight = weightUnitPreference }
         try await userManager.updateUserWeight(weightInKilograms: weight, weightUnitPreference: weightUnitPreference)
+        own?.keep()
     }
 
     func updateUnitPreferences(
@@ -515,11 +497,20 @@ extension CoreInteractor {
         weight: WeightUnitPreference,
         distance: DistanceUnitPreference
     ) async throws {
+        let own = ownSettings { $0.units = SettingUnits(weight: weight, height: length, distance: distance) }
         try await userManager.updateUnitPreferences(length: length, weight: weight, distance: distance)
+        own?.keep()
     }
     
     func saveUserCompleteAccountSetup(input: [String: any DMCodableSendable]) async throws {
+        let own = ownSettings { values in
+            let weight = input[UserModel.CodingKeys.submittedWeightUnitPreference.rawValue] as? String
+            let height = input[UserModel.CodingKeys.submittedLengthUnitPreference.rawValue] as? String
+            values.units.weight = weight.flatMap(WeightUnitPreference.init(rawValue:)) ?? values.units.weight
+            values.units.height = height.flatMap(LengthUnitPreference.init(rawValue:)) ?? values.units.height
+        }
         try await userManager.saveUserCompleteAccountSetup(input: input)
+        own?.keep()
     }
     
     // Image URL
@@ -725,6 +716,13 @@ extension UserManager {
         var settings = privateSettings
         change(&settings)
         try await privateSettingsDocument.save(settings, defaults: PrivateUserSettings())
+    }
+
+    var hasReadPrivateSettings: Bool { privateSettingsDocument.current != nil }
+
+    func reloadPrivateSettings() async throws {
+        privateSettingsDocument.stopListening()
+        try await privateSettingsDocument.startListening(documentId: PrivateUserSettings.documentId)
     }
 }
 

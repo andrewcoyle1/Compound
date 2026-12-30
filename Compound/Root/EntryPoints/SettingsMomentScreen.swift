@@ -33,6 +33,13 @@ enum SettingsMoment: String, CaseIterable {
     case methods = "STARTSCREEN_SET_METHODS"
     case connections = "STARTSCREEN_SET_CONNECTIONS"
     case progress = "STARTSCREEN_SET_PROGRESS"
+    case elsewhere = "STARTSCREEN_SET_ELSEWHERE"
+    case unreadable = "STARTSCREEN_SET_UNREADABLE"
+    case unsent = "STARTSCREEN_SET_UNSENT"
+    case healthSilent = "STARTSCREEN_SET_HEALTH_SILENT"
+    case letGo = "STARTSCREEN_SET_STRAVA_LET_GO"
+    case foodOff = "STARTSCREEN_SET_FOOD_OFF"
+    case gone = "STARTSCREEN_SET_GONE"
 }
 
 struct SettingsMomentScreen: View {
@@ -44,7 +51,7 @@ struct SettingsMomentScreen: View {
         let sample = SettingsSample(base: builder.interactor, moment: moment)
         let coreRouter = CoreRouter(router: router, builder: builder)
         switch moment {
-        case .yours, .untouched, .train, .account:
+        case .yours, .untouched, .train, .account, .elsewhere, .unreadable:
             SettingsView(presenter: home(sample, router: coreRouter))
         case .rest:
             page(.rest, sample: sample, router: coreRouter)
@@ -72,12 +79,20 @@ struct SettingsMomentScreen: View {
         case .burn: builder.expenditureSettingsView(router: router, delegate: ExpenditureSettingsDelegate())
         case .methods: builder.methodsAndSourcesView(router: router, delegate: MethodsAndSourcesDelegate())
         case .connections: builder.integrationsView(router: router, delegate: IntegrationsDelegate())
+        case .healthSilent, .letGo:
+            IntegrationsView(
+                presenter: IntegrationsPresenter(interactor: ConnectionsSample(moment: moment), router: CoreRouter(router: router, builder: builder)),
+                delegate: IntegrationsDelegate()
+            )
+        case .unsent: builder.unsentWorkView(delegate: UnsentWorkDelegate(work: .mock, onSignOut: { }))
+        case .foodOff: TrainingOnlyView(presenter: TrainingOnlyPresenter(interactor: SettingsSample(base: builder.interactor, moment: moment)))
+        case .gone: GoneView(delegate: GoneDelegate(owner: .mock, onSeeOthers: { }), onClose: { })
         default: builder.customiseAnalyticsView(router: router, delegate: CustomiseAnalyticsDelegate())
         }
     }
 
     private func home(_ sample: SettingsSample, router: CoreRouter) -> SettingsPresenter {
-        let presenter = SettingsPresenter(interactor: sample, router: router)
+        let presenter = SettingsPresenter(interactor: sample, router: router, defaults: sample.defaults)
         if moment == .train { presenter.group = .train }
         if moment == .account { presenter.group = .you }
         return presenter
@@ -103,8 +118,10 @@ struct SettingsMomentScreen: View {
 
 @Observable
 @MainActor
-final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesInteractor {
+final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesInteractor, TrainingOnlyInteractor {
     private let base: CoreInteractor
+    private let moment: SettingsMoment
+    let defaults: UserDefaults
 
     var currentUser: UserModel?
     var workoutSettings = WorkoutSettings(authorId: "me")
@@ -116,13 +133,21 @@ final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesIn
 
     init(base: CoreInteractor, moment: SettingsMoment) {
         self.base = base
+        self.moment = moment
         isAuthorised = moment == .reminders ? .denied : .authorized
         let defaults = UserDefaults(suiteName: "settings-moment") ?? .standard
+        // What an earlier picture left would read as a change made elsewhere.
+        defaults.removePersistentDomain(forName: "settings-moment")
+        self.defaults = defaults
         log = JustNowLog(defaults: defaults)
         let blocked = moment == .whoSees ? UserModel.mocks.prefix(1).map(\.userId) : []
         currentUser = Self.user(units: SettingUnits(weight: moment == .untouched ? .kilograms : .pounds, height: .centimeters, distance: .kilometers), blocked: blocked)
         guard moment != .untouched else { return }
         workoutSettings.restTimes.heavy = 240
+        if moment == .elsewhere {
+            SeenSettings(userId: "me", defaults: defaults).keep(.rest(workoutSettings.restTimes), for: .rest)
+            workoutSettings.restTimes.heavy = 210
+        }
         privateUserSettings.socialPushStreakReminder = true
         guard moment == .justNow else { return }
         log.add(.keptScreenOn, at: .now.addingTimeInterval(-1_800))
@@ -148,6 +173,12 @@ final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesIn
     var isPaywallOn: Bool { false }
     var activityNotifications: [ActivityNotificationModel] { ActivityNotificationModel.mocks }
     func signOut() async throws { }
+    func unsentWork() async -> UnsentWork { UnsentWork() }
+    var hasReadSettings: Bool { moment != .unreadable }
+    func hasUnreadableSettings() async -> Bool { moment == .unreadable }
+    func reloadSettings() async { }
+    var isTrainingOnly: Bool { moment == .foodOff }
+    func setTrainingOnly(_ isOn: Bool) async { }
     func myInvite() async throws -> InviteModel { try await base.myInvite() }
     func updatePrivacy(isPrivate: Bool) async throws { currentUser = Self.user(units: units, blocked: currentUser?.blockedUserIds ?? [], isPrivate: isPrivate) }
     func fetchUsers(userIds: [String]) async throws -> [UserModel] { UserModel.mocks.filter { userIds.contains($0.userId) } }
@@ -170,6 +201,45 @@ final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesIn
     }
 
     // MARK: - Shared by every screen
+
+    var isOffline: Bool { false }
+    func trackEvent(eventName: String, parameters: [String: Any]?, type: LogType) { }
+    func trackEvent(event: AnyLoggableEvent) { }
+    func trackEvent(event: LoggableEvent) { }
+    func trackScreenEvent(event: LoggableEvent) { }
+    func playHaptic(option: HapticOption) { }
+    func showAppToast(_ toast: AppToast) { }
+}
+
+/// Apple Health and Strava after each stopped.
+@MainActor
+final class ConnectionsSample: IntegrationsInteractor {
+    private let moment: SettingsMoment
+
+    init(moment: SettingsMoment) { self.moment = moment }
+
+    var stravaAthlete: StravaAthlete? {
+        moment == .letGo ? nil : StravaAthlete(id: 1, firstname: "Alex", lastname: "Runner", profile: nil)
+    }
+    var stravaPendingUploadCount: Int { moment == .letGo ? 3 : 0 }
+    var stravaBackfillCount: Int { 0 }
+    var stravaLetGoAt: Date? { moment == .letGo ? Date().addingTimeInterval(-3 * 86_400) : nil }
+    var stravaPostedCount: Int { 34 }
+    var stepsHistory: [StepsModel] {
+        let date = Date().addingTimeInterval(moment == .healthSilent ? -4 * 86_400 : 0)
+        return [StepsModel(
+            id: "steps", authorId: "me", number: 6_200, date: date, source: .healthkit, dateCreated: date, dateModified: date, deletedAt: nil, healthKitId: nil
+        )]
+    }
+    func stravaAuthenticate() async throws { }
+    func stravaDisconnect() async throws { }
+    func stravaRefreshConnection() async { }
+    func stravaQueueBackfill() -> Int { 0 }
+    func stravaSyncPendingUploads() async { }
+    func stravaTestUpload() async throws { }
+    func syncStepsFromHealthKit(fromScratch: Bool) async { }
+    func canRequestHealthDataAuthorisation() -> Bool { false }
+    func requestHealthKitAuthorisation(for scope: HealthDataScope) async throws { }
 
     var isOffline: Bool { false }
     func trackEvent(eventName: String, parameters: [String: Any]?, type: LogType) { }

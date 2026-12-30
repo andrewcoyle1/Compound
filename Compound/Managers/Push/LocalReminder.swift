@@ -133,6 +133,7 @@ extension CoreInteractor {
 
     func setWeighInReminder(_ reminder: WeighInReminder) async {
         reminderStore?.weighIn = reminder
+        if reminder.isOn { endTrainingOnly() }
         await pushManager.setReminders(weighInReminders(reminder), replacing: LocalReminder.weighInIds)
     }
 
@@ -140,7 +141,7 @@ extension CoreInteractor {
     func refreshWeighInReminder() async {
         let reminder = weighInReminder
         guard reminder.isOn else { return }
-        await pushManager.setReminders(weighInReminders(reminder), replacing: LocalReminder.weighInIds)
+        await pushManager.setReminders(isTrainingOnly ? [] : weighInReminders(reminder), replacing: LocalReminder.weighInIds)
     }
 
     private func weighInReminders(_ reminder: WeighInReminder) -> [LocalReminder] {

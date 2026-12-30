@@ -56,6 +56,7 @@ struct CoreInteractor: GlobalInteractor {
     let activityNotificationManager: ActivityNotificationManager
     let stravaManager: StravaManager
     let coachManager: CoachManager
+    let phoneCopyManager: PhoneCopyManager
     let openFoodFactsService: any OpenFoodFactsService
     let appState: AppState
     let premiumEntitlementResolution: PremiumEntitlementResolution
@@ -111,6 +112,7 @@ struct CoreInteractor: GlobalInteractor {
         self.activityNotificationManager = container.resolve(ActivityNotificationManager.self)!
         self.stravaManager = container.resolve(StravaManager.self)!
         self.coachManager = container.resolve(CoachManager.self)!
+        self.phoneCopyManager = container.resolve(PhoneCopyManager.self)!
         self.openFoodFactsService = container.resolve(OpenFoodFactsServiceContainer.self)!.service
         self.appState = container.resolve(AppState.self)!
         self.premiumEntitlementResolution = container.resolve(PremiumEntitlementResolution.self)!

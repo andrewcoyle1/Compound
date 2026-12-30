@@ -37,6 +37,8 @@ class FoodLogSettingsManager {
         try await document.startListening(documentId: "food_log_settings")
     }
 
+    var hasRead: Bool { document.current != nil }
+
     func signOut() {
         document.stopListening()
     }
@@ -54,7 +56,9 @@ extension CoreInteractor {
     }
 
     func saveFoodLogSettings(_ settings: FoodLogSettings) async throws {
+        let own = ownSettings { $0.food = settings }
         try await foodLogSettingsManager.saveSettings(settings)
+        own?.keep()
     }
 
     // MARK: Favourites

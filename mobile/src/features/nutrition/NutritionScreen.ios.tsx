@@ -35,7 +35,7 @@ import { useMealDraft } from './mealDraft';
 import { GhostPlate, MealPlate } from './Plates';
 import { dayTitle, foodNames, lastWeekTitle } from './text';
 import { useFoodLog } from './useFoodLog';
-import { useLogMeal } from './useLogMeal';
+import { type AddMode, useLogMeal } from './useLogMeal';
 import { useMealActions } from './useMealActions';
 
 /** The Nutrition tab: a day's meals as cards, over what the day has left and the ways to log. */
@@ -120,6 +120,7 @@ function NutritionContent({ now, today, day, from, onDayChange, isCalendarOpen, 
     setPoured(mealId);
     void log(copied(again.meal, mealId, again.at));
   };
+  const add = (adds?: AddMode) => logMeal(timeOnDay(day, scenarioTime(new Date())), undefined, adds);
   useTour('nutritionMotion', [
     [9000, () => change(addDays(today, -1))],
     [11_500, () => change(today)],
@@ -127,7 +128,7 @@ function NutritionContent({ now, today, day, from, onDayChange, isCalendarOpen, 
     [17_000, () => onDay[1] && push({ screen: 'mealDetail', mealId: onDay[1].mealId, opensFrom: 'plate' })],
     [20_000, pop],
   ]);
-  useTour('logMealMotion', [[9000, () => logMeal(timeOnDay(day, scenarioTime(new Date())))]]);
+  useTour('logMealMotion', [[9000, () => add()]]);
 
   const status = statusOf(logged, plan);
   if (status === 'failed') return <LoadFailure title={t('nutritionDayLoadFailed')} />;
@@ -166,7 +167,7 @@ function NutritionContent({ now, today, day, from, onDayChange, isCalendarOpen, 
       }>
       <PlatesScreen
         page={day}
-        foot={<DayFoot day={day} eaten={totalsOf(onDay)} target={target?.calories ? target : undefined} settings={settings} onLog={(adds) => logMeal(timeOnDay(day, scenarioTime(new Date())), undefined, adds)} />}>
+        foot={<DayFoot day={day} eaten={totalsOf(onDay)} target={target?.calories ? target : undefined} settings={settings} onLog={add} />}>
         {draft ? (
           <Rows>
             <ListRowButton

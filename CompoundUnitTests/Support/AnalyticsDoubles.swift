@@ -71,7 +71,7 @@ final class AnalyticsRouterDouble: AnalyticsRouter, ProgressMetricRouter, Progre
     func showThisWeekView() { shown.append("thisWeek") }
     func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?) { shown.append("scaleWeight") }
     func showGoalProgressView(delegate: GoalProgressDelegate, themeColor: Color?) { shown.append("goalProgress") }
-    func showEnergyBalanceView(delegate: EnergyBalanceDelegate, themeColor: Color?) { shown.append("energyBalance") }
+    func showEnergyBalanceView(delegate: EnergyBalanceDelegate) { shown.append("energyBalance") }
     func showWorkoutView(delegate: WorkoutDelegate, themeColor: Color?) { shown.append("workout") }
     func showExpenditureDetailView(delegate: ExpenditureDetailDelegate, themeColor: Color?) { shown.append("expenditure") }
     func showStepsView(delegate: StepsDelegate, themeColor: Color?) { shown.append("steps") }

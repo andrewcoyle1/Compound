@@ -16,7 +16,7 @@ extension CoreInteractor: ProgressLibraryInteractor { }
 protocol ProgressLibraryRouter: GlobalRouter {
     func showProgressMetricView(delegate: ProgressMetricDelegate)
     func showGoalProgressView(delegate: GoalProgressDelegate, themeColor: Color?)
-    func showEnergyBalanceView(delegate: EnergyBalanceDelegate, themeColor: Color?)
+    func showEnergyBalanceView(delegate: EnergyBalanceDelegate)
     func showWorkoutView(delegate: WorkoutDelegate, themeColor: Color?)
     func showHabitsView(delegate: HabitsDelegate)
     func showNutritionAnalyticsView(delegate: NutritionAnalyticsDelegate)
@@ -137,7 +137,7 @@ final class ProgressLibraryPresenter {
         case .thisWeek: router.showThisWeekView()
         case .weeks: router.showYourWeeksView()
         case .goal: router.showGoalProgressView(delegate: GoalProgressDelegate(), themeColor: Color.Metric.goalProgress)
-        case .energy: router.showEnergyBalanceView(delegate: EnergyBalanceDelegate(), themeColor: nil)
+        case .energy: router.showEnergyBalanceView(delegate: EnergyBalanceDelegate())
         default: open(overview)
         }
     }

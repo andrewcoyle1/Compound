@@ -110,14 +110,14 @@ enum ProgressCarouselMetrics {
 
     struct EnergyDay: Equatable {
         let date: Date
-        /// Calories logged; zero when nothing was.
+        /// Calories eaten; zero for a day that doesn't say (`FoodDays`).
         let intake: Double
         let expenditure: Double
         /// The diet plan's calories for the day, nil without a plan.
         let target: Double?
     }
 
-    /// Average intake and comparison over the days something was logged. An unlogged day is not
+    /// Average intake and comparison over the days logged in full. An unlogged day is not
     /// a day of eating nothing, so counting it would invent a deficit.
     static func averages(_ days: [EnergyDay], comparison: (EnergyDay) -> Double?) -> (intake: Double, comparison: Double)? {
         let logged = days.filter { $0.intake > 0 }

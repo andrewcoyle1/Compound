@@ -7,168 +7,158 @@
 
 import SwiftUI
 
+/// Eaten and burned on a beam: a week, seven weeks or three months, or one of their days or weeks.
 @Observable
 @MainActor
 class EnergyBalancePresenter {
 
+    enum Span: String, CaseIterable, Hashable {
+        case days, weeks, months
+
+        var name: String {
+            switch self {
+            case .days: return String(localized: "7 Days")
+            case .weeks: return String(localized: "7 Weeks")
+            case .months: return String(localized: "3 Months")
+            }
+        }
+
+        var bars: Int { self == .months ? 13 : 7 }
+        var dayCount: Int { self == .days ? bars : bars * 7 }
+    }
+
     private let interactor: EnergyBalanceInteractor
     private let router: EnergyBalanceRouter
-    private let calendar = Calendar.current
+    let calendar: Calendar
+    private let now: Date
 
-    private(set) var cachedEntries: [EnergyBalanceEntry] = []
-    private(set) var cachedExpenditure: TimeSeries = TimeSeries(name: "Expenditure", data: [])
-    private(set) var cachedIntake: TimeSeries = TimeSeries(name: "Intake", data: [])
+    private(set) var log: BalanceLog
+    private(set) var estimate: ExpenditureEstimate
+    private(set) var disagreement: ScaleDisagreement?
+    private(set) var span = Span.days
+    /// The first day of the bar that is read out.
+    private(set) var picked: Date?
+    /// The first of the seven days, where they are a week gone by.
+    private(set) var weekStart: Date?
 
-    var currentUser: UserModel? {
-        interactor.currentUser
-    }
-    
-    var draftMeal: MealLogModel? {
-        interactor.draftMeal
-    }
-    
-    init(interactor: EnergyBalanceInteractor, router: EnergyBalanceRouter) {
+    init(interactor: EnergyBalanceInteractor, router: EnergyBalanceRouter, now: Date = Date(), calendar: Calendar = .current) {
         self.interactor = interactor
         self.router = router
-        rebuildCaches()
+        self.now = now
+        self.calendar = calendar
+        log = BalanceLog(food: interactor.foodDays, plan: interactor.currentDietPlan, now: now, calendar: calendar)
+        estimate = interactor.currentExpenditure
+        loadData()
     }
 
+    /// Whatever was logged from here, or on another device.
     func loadData() {
-        rebuildCaches()
+        log = BalanceLog(food: interactor.foodDays, plan: interactor.currentDietPlan, now: now, calendar: calendar)
+        estimate = interactor.currentExpenditure
+        disagreement = isLearning
+            ? nil
+            : ScaleDisagreement(log: log, history: interactor.expenditureHistory, kcalPerKg: interactor.expenditureKcalPerKg)
     }
 
-    func onAddMealPressed() {
-        guard let userId = currentUser?.userId else { return }
-        if let meal = interactor.draftMeal {
-            router.showDraftMealDialog(
-                onContinue: {
-                    Task { @MainActor in
-                        self.router.showAddMealView(delegate: AddMealDelegate(mealLog: meal))
-                    }
-                },
-                onStartNew: {
-                    Task { @MainActor in
-                        self.router.showAddMealView(
-                            delegate: AddMealDelegate(
-                                mealLog: MealLogModel(
-                                    authorId: userId,
-                                    dayKey: Date().dayKey,
-                                    date: Date(),
-                                    items: []
-                                )
-                            )
-                        )
-                    }
-                }
-            )
-        } else {
-            self.router.showAddMealView(
-                delegate: AddMealDelegate(
-                    mealLog: MealLogModel(
-                        authorId: userId,
-                        dayKey: Date().dayKey,
-                        date: Date(),
-                        items: []
-                    )
-                )
-            )
-        }
+    // MARK: - The days
+
+    /// Every day on the screen, oldest first.
+    var days: [Date] {
+        if span == .days, let weekStart { return log.days(from: weekStart, count: Span.days.dayCount) }
+        return log.lastDays(span.dayCount)
     }
 
-    func onDismissPressed() {
-        router.dismissScreen()
+    /// A bar's days.
+    var bars: [[Date]] {
+        let days = days
+        guard span != .days else { return days.map { [$0] } }
+        return stride(from: 0, to: days.count, by: 7).map { Array(days[$0..<min($0 + 7, days.count)]) }
     }
 
-    private func rebuildCaches() {
-        let expenditure = EnergyBalanceSummary.expenditureLookup(
-            history: interactor.expenditureHistory,
-            formulaKcal: interactor.estimateTDEE(user: interactor.currentUser),
-            calendar: calendar
-        )
-        let now = Date()
-        let startOfToday = calendar.startOfDay(for: now)
-        guard let startDate = calendar.date(byAdding: .day, value: -89, to: startOfToday) else {
-            return
-        }
-        let startDayKey = startDate.dayKey
-        let endDayKey = startOfToday.dayKey
+    var pickedDays: [Date]? { picked.flatMap { picked in bars.first { $0.first == picked } } }
 
-        // Local read for a chart; no data draws an empty chart, so a failure is logged but not shown.
-        let totalsData: [(dayKey: String, totals: DailyMacroTarget)]
-        do {
-            totalsData = try interactor.getDailyTotals(startDayKey: startDayKey, endDayKey: endDayKey)
-        } catch {
-            interactor.trackEvent(event: Event.loadFail(error: error))
-            totalsData = []
-        }
-
-        var entries: [EnergyBalanceEntry] = []
-        var expenditureData: [TimeSeriesDatapoint] = []
-        var intakeData: [TimeSeriesDatapoint] = []
-
-        let dateKeys = Date.dayKeys(from: startDate, to: startOfToday)
-        for (index, dayKey) in dateKeys.enumerated() {
-            guard let date = Date(dayKey: dayKey) else { continue }
-
-            // Expenditure is known for every day, so the line runs unbroken across the range. It is
-            // the adaptive estimate, not the static formula, so the balance is against what the
-            // logs and the scale say the body spends.
-            let tdee = expenditure(date)
-            expenditureData.append(TimeSeriesDatapoint(id: "exp-\(index)", date: date, value: tdee))
-
-            // `getDailyTotals` answers for every day in the range, totalling zero where nothing was
-            // logged, so a day only counts as eaten on if it has calories against it. Without this
-            // every unlogged day was an intake of 0 kcal: a bar at the floor of the chart, a row in
-            // All Recorded Data reading "3,180 deficit", and a daily average near zero.
-            let totals = totalsData.first { $0.dayKey == dayKey }?.totals
-            guard let intake = totals?.calories, intake > 0 else { continue }
-
-            entries.append(
-                EnergyBalanceEntry(id: dayKey, date: date, expenditure: tdee, intake: intake)
-            )
-            intakeData.append(TimeSeriesDatapoint(id: "intake-\(index)", date: date, value: intake))
-        }
-
-        cachedEntries = entries.reversed()
-        cachedExpenditure = TimeSeries(name: "Expenditure", data: expenditureData)
-        cachedIntake = TimeSeries(name: "Intake", data: intakeData)
-    }
-}
-
-extension EnergyBalancePresenter: @MainActor MetricDetailPresenter {
-    typealias Entry = EnergyBalanceEntry
-
-    var entries: [EnergyBalanceEntry] {
-        cachedEntries
+    /// A bar says nothing from fewer days than it needs.
+    func stretch(ofBar days: [Date]) -> BalanceStretch? {
+        guard let stretch = log.stretch(days), days.count == 1 || stretch.counted >= BalanceLog.enough else { return nil }
+        return stretch
     }
 
-    var methodInfo: MethodInfo? {
-        .energyBalance
+    var fullDays: Int { log.stretch(days)?.counted ?? 0 }
+
+    /// The whole of it, or nil while there are too few full days. Where a new goal began in it, only since then.
+    var whole: BalanceStretch? { stretch(ofBar: split?.after ?? days) }
+
+    /// The days before and after a goal that began in here, when each side has enough to say.
+    var split: (before: [Date], after: [Date])? {
+        guard span != .days, let goal else { return nil }
+        let begun = calendar.startOfDay(for: goal.createdAt)
+        let sides = (before: days.filter { $0 < begun }, after: days.filter { $0 >= begun })
+        guard stretch(ofBar: sides.before) != nil, sides.before.count > 1, sides.after.count > 1, stretch(ofBar: sides.after) != nil else { return nil }
+        return sides
     }
 
-    /// Intake first: it is the series the chart's bars and its Latest row describe, and the combo
-    /// chart draws the bar series before the line.
-    var timeSeries: [TimeSeries] {
-        [cachedIntake, cachedExpenditure]
+    /// What the beam shows.
+    var shown: BalanceStretch? {
+        guard let pickedDays else { return whole }
+        return stretch(ofBar: pickedDays)
     }
 
-    var configuration: MetricConfiguration {
-        MetricConfiguration(
-            title: String(localized: "Energy Balance"),
-            analyticsName: "EnergyBalanceView",
-            yAxisSuffix: " kcal",
-            seriesNames: ["Intake", "Expenditure"],
-            showsAddButton: true,
-            sectionHeader: "Daily Balance",
-            emptyStateMessage: "No data for the last 90 days",
-            chartColor: EnergyBalanceChart.intakeColor,
-            chartType: .combo,
-            lineSeriesNames: ["Expenditure"],
-            lineSeriesColor: EnergyBalanceChart.expenditureColor
-        )
+    var isOneDay: Bool { pickedDays?.count == 1 }
+
+    var breakDays: Int { days.count(where: log.food.isInBreak) }
+
+    var isTodayWaiting: Bool {
+        guard span == .days, weekStart == nil else { return false }
+        return log.food.loggedDays.contains(log.today)
     }
+
+    // MARK: - What it stands against
+
+    /// Still the formula, until there are weigh-ins and full days enough to measure it.
+    var isLearning: Bool { estimate.isProvisional }
+
+    /// What the burn may be off by either way.
+    var giveOrTake: Double? { estimate.likelyRange.map { ($0.upperBound - $0.lowerBound) / 2 } }
+
+    func isAboutEven(_ stretch: BalanceStretch) -> Bool {
+        guard let giveOrTake else { return abs(stretch.gap.rounded()) < 1 }
+        return abs(stretch.gap) <= giveOrTake
+    }
+
+    var goal: WeightGoal? { interactor.currentGoal.flatMap { $0.status == .active ? $0 : nil } }
+
+    var isOnPlan: Bool {
+        guard let whole, let planned = whole.planned else { return false }
+        return abs(whole.gap - planned) <= giveOrTake ?? 0
+    }
+
+    /// The app's own floor for them, which no plan of its goes under.
+    var floorKcal: Double { CalorieFloor.standard.minimumValue(for: interactor.currentUser?.submittedGender) }
+
+    /// A week that averaged less than any plan would ask for.
+    var isFarUnder: Bool {
+        guard span == .days, picked == nil, let whole, whole.gap < 0 else { return false }
+        return whole.eaten < floorKcal
+    }
+
+    var isWeightHidden: Bool { interactor.analyticsSettings.isWeightHidden }
+
+    /// What the gap comes to on the scale, on paper.
+    var weeklyKg: Double? {
+        let kcalPerKg = interactor.expenditureKcalPerKg
+        guard let whole, !isLearning, !isWeightHidden, !isAboutEven(whole), kcalPerKg > 0 else { return nil }
+        return whole.gap * 7 / kcalPerKg
+    }
+
+    var weightUnit: WeightUnitPreference { interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms }
+
+    /// The day that kept the week off its plan.
+    var tippingDay: Date? { giveOrTake.flatMap { log.dayThatTippedIt(days, giveOrTake: $0) } }
+
+    // MARK: - Actions
 
     func onViewAppear() {
+        loadData()
         interactor.trackScreenEvent(event: Event.onAppear)
     }
 
@@ -176,52 +166,117 @@ extension EnergyBalancePresenter: @MainActor MetricDetailPresenter {
         interactor.trackEvent(event: Event.onDisappear)
     }
 
-    func onAppear() async {
-        loadData()
+    func onSpanPicked(_ span: Span) {
+        guard span != self.span || weekStart != nil else { return }
+        self.span = span
+        picked = nil
+        weekStart = nil
+        interactor.trackEvent(event: Event.spanPicked(span))
     }
 
-    func onAddPressed() {
-        onAddMealPressed()
+    /// A second press lets go of it.
+    func onBarPressed(_ first: Date) {
+        picked = picked == first ? nil : first
+        guard picked != nil else { return }
+        interactor.trackEvent(event: Event.barPicked(span))
     }
 
+    /// The picked week's own seven days.
+    func onItsDaysPressed() {
+        guard span != .days, let picked else { return }
+        weekStart = picked
+        self.picked = nil
+        span = .days
+    }
+
+    func onThisWeekPressed() {
+        weekStart = nil
+        picked = nil
+    }
+
+    /// Whether anything can be said about the picked day.
+    var canAskAboutPicked: Bool {
+        guard isOneDay, let picked, !log.food.isInBreak(picked) else { return false }
+        if case .full = log.food.day(picked) { return false }
+        return true
+    }
+
+    func onAskPressed() {
+        guard canAskAboutPicked, let picked else { return }
+        router.showFoodDayView(day: picked)
+    }
+
+    var weighsIn: Bool {
+        isLearning && !interactor.bodyMeasurements.contains {
+            $0.deletedAt == nil && $0.weightKg != nil && calendar.isDate($0.date, inSameDayAs: now)
+        }
+    }
+
+    func onActionPressed() {
+        if weighsIn { router.showLogWeightView() } else { onAddMealPressed() }
+    }
+
+    /// A meal already begun is offered rather than thrown away.
+    func onAddMealPressed() {
+        guard let userId = interactor.currentUser?.userId else { return }
+        let new = MealLogModel(authorId: userId, dayKey: now.dayKey, date: now, items: [])
+        router.showAddMealView(delegate: AddMealDelegate(mealLog: interactor.draftMeal ?? new))
+    }
+
+    func onYourPlanPressed() {
+        router.showYourPlanView(delegate: YourPlanDelegate())
+    }
+
+    func onGoalPressed() {
+        router.showYourPlanView(delegate: YourPlanDelegate(opensGoal: true))
+    }
+
+    func onAgainstPlanPressed() {
+        router.showBalancePlanView(presenter: self)
+    }
+
+    func onDisagreementPressed() {
+        router.showBalanceScaleView(presenter: self)
+    }
+
+    /// From the page about the scale, back to the weeks behind it.
+    func onWeeksPressed() {
+        onSpanPicked(.weeks)
+        router.dismissScreen()
+    }
+
+    func onDonePressed() {
+        router.dismissScreen()
+    }
+
+    func onAskCoachPressed() {
+        router.showCoach(context: CoachContext(kind: .expenditure, title: String(localized: "Energy Balance")))
+    }
 }
 
 extension EnergyBalancePresenter {
     enum Event: LoggableEvent {
         case onAppear
         case onDisappear
-        case loadFail(error: Error)
+        case spanPicked(Span)
+        case barPicked(Span)
 
         var eventName: String {
             switch self {
             case .onAppear: return "EnergyBalanceView_Appear"
             case .onDisappear: return "EnergyBalanceView_Disappear"
-            case .loadFail: return "EnergyBalanceView_Load_Fail"
+            case .spanPicked: return "EnergyBalanceView_Span_Picked"
+            case .barPicked: return "EnergyBalanceView_Bar_Picked"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
-            case .loadFail(let error):
-                return error.eventParameters
-            default:
-                return nil
+            case .spanPicked(let span), .barPicked(let span): return ["span": span.rawValue]
+            case .onAppear, .onDisappear: return nil
             }
         }
 
-        var type: LogType {
-            switch self {
-            case .loadFail: return .warning
-            default: return .analytic
-            }
-        }
-    }
-}
-
-// MARK: - Coach
-
-extension EnergyBalancePresenter {
-    func onAskCoachPressed() {
-        router.showCoach(context: CoachContext(kind: .expenditure, title: String(localized: "Energy Balance")))
+        var type: LogType { .analytic }
     }
 }

@@ -12,8 +12,7 @@ protocol ProgressCarouselInteractor: GlobalInteractor {
     var workoutSessions: [WorkoutSessionModel] { get }
     var allExercises: [ExerciseModel] { get }
     var activeMesocycle: Mesocycle? { get }
-    var expenditureHistory: [ExpenditureEstimate] { get }
-    func estimateTDEE(user: UserModel?) -> Double
+    var foodDays: FoodDays { get }
     func getPreference(templateId: String) -> ExerciseUnitPreference
     func getDailyTotals(dayKey: String) throws -> DailyMacroTarget
     func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget?

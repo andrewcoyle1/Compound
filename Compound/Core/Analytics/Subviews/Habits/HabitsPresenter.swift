@@ -261,14 +261,20 @@ class HabitsPresenter {
 
     func onDayPressed(_ day: Date) {
         guard canAsk(about: day) else { return }
-        asked = day
+        ask(about: day)
+        interactor.trackEvent(event: Event.dayOpened)
+        router.showHabitDayView(presenter: self)
+    }
+
+    /// The question about one day of food. The energy balance asks it too.
+    func ask(about day: Date) {
+        habit = .loggedFood
+        asked = calendar.startOfDay(for: day)
         switch log.foodDay(day) {
         case .fast: answer = .wasEverything
         case .leftOut: answer = .notInFull
         case .half, .nothing, .full: answer = .ateMore
         }
-        interactor.trackEvent(event: Event.dayOpened)
-        router.showHabitDayView(presenter: self)
     }
 
     /// The week the day asked about is in.

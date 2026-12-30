@@ -53,6 +53,8 @@ struct ProgressReader {
     var meals: [MealLogModel] = []
     var steps: [StepsModel] = []
     var expenditure: [ExpenditureEstimate] = []
+    /// Which days say what was eaten. Without it, any with calories do.
+    var food: FoodDays?
 
     /// This long with nothing logged is drawn as time away.
     static let gapDays = 21
@@ -246,8 +248,7 @@ struct ProgressReader {
         var protein = 0.0
     }
 
-    /// The days with any calories logged (`EnergyBalanceSummary.loggedAverage`), as far back as the range
-    /// is compared with.
+    /// The days logged in full (`FoodDays`), as far back as the range is compared with.
     private var mealDays: [Date: MealTotals] {
         let earliest = day(-range.days, from: start).dayKey
         var byKey: [String: MealTotals] = [:]
@@ -258,7 +259,9 @@ struct ProgressReader {
         var byDay: [Date: MealTotals] = [:]
         for (key, totals) in byKey where totals.kcal > 0 {
             guard let date = Date(dayKey: key) else { continue }
-            byDay[calendar.startOfDay(for: date)] = totals
+            let day = calendar.startOfDay(for: date)
+            if let food, !food.day(day).counts { continue }
+            byDay[day] = totals
         }
         return byDay
     }

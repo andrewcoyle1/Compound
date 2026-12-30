@@ -37,9 +37,9 @@ struct MarkShapeTests {
         let drawn = name == "Plate" ? MarkShape.plate : MarkShape.middle
         var inside = 0
         var different = 0
-        for x in stride(from: 100.0, to: 924, by: 8) {
-            for y in stride(from: 100.0, to: 924, by: 8) {
-                let point = CGPoint(x: x, y: y)
+        for across in stride(from: 100.0, to: 924, by: 8) {
+            for down in stride(from: 100.0, to: 924, by: 8) {
+                let point = CGPoint(x: across, y: down)
                 let isInIcon = icon.contains(point, eoFill: true)
                 if isInIcon { inside += 1 }
                 if isInIcon != drawn.contains(point) { different += 1 }

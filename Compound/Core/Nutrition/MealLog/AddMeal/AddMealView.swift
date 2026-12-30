@@ -20,6 +20,9 @@ struct AddMealDelegate {
     var opensOn: AddMealStart?
     /// Called with the meal's id once it is logged, just before the logger closes.
     var onLogged: ((String) -> Void)?
+    /// Picks foods for something else, a meal that is already logged, in place of logging one. Nothing is
+    /// saved here, and the draft of another meal is left alone.
+    var onPicked: (([MealItemModel]) -> Void)?
 }
 
 /// Builds a meal and logs it: whole meals the user has had before, then foods, all on one screen over what
@@ -177,15 +180,18 @@ struct AddMealView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                presenter.onEditMealTimePressed()
-            } label: {
-                Text(presenter.mealLog.date, format: .dateTime.hour().minute())
+        // Foods for a logged meal are eaten when it was.
+        if !presenter.isPicking {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    presenter.onEditMealTimePressed()
+                } label: {
+                    Text(presenter.mealLog.date, format: .dateTime.hour().minute())
+                }
+                .accessibilityLabel("Meal time")
+                .accessibilityValue(Text(presenter.mealLog.date, format: .dateTime.day().month().hour().minute()))
+                .accessibilityHint("Changes when this meal was eaten")
             }
-            .accessibilityLabel("Meal time")
-            .accessibilityValue(Text(presenter.mealLog.date, format: .dateTime.day().month().hour().minute()))
-            .accessibilityHint("Changes when this meal was eaten")
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {

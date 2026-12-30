@@ -61,6 +61,7 @@ class AddMealPresenter {
     private let arrivalDelay: Duration
     private var opensOn: AddMealStart?
     private let onLogged: ((String) -> Void)?
+    private let onPicked: (([MealItemModel]) -> Void)?
     private let isCameraSupported: Bool
     private let defaults: UserDefaults
 
@@ -84,6 +85,7 @@ class AddMealPresenter {
         self.brought = meal.items
         self.opensOn = delegate.opensOn
         self.onLogged = delegate.onLogged
+        self.onPicked = delegate.onPicked
         self.arrivalDelay = arrivalDelay
         self.isCameraSupported = isCameraSupported
         self.defaults = defaults
@@ -112,6 +114,8 @@ class AddMealPresenter {
         interactor.trackEvent(event: Event.onDisappear)
     }
 
+    /// Whether its foods go somewhere else in place of being logged here.
+    var isPicking: Bool { onPicked != nil }
     var settings: FoodLogSettings { interactor.foodLogSettings }
     var mealName: MealName { MealName(at: mealLog.date) }
 
@@ -433,6 +437,12 @@ class AddMealPresenter {
 
     private func saveMeal(thenDismiss dismiss: @escaping () -> Void) {
         guard !isSaving, !isLogged, !mealLog.items.isEmpty else { return }
+        if let onPicked {
+            isLogged = true
+            onPicked(mealLog.items)
+            dismiss()
+            return
+        }
         isSaving = true
         Task {
             defer { isSaving = false }
@@ -463,6 +473,7 @@ class AddMealPresenter {
 
     /// The draft is either a meal worth coming back to or gone.
     private func saveDraft() {
+        guard !isPicking else { return }
         guard !mealLog.items.isEmpty else {
             deleteDraft()
             return
@@ -484,7 +495,7 @@ class AddMealPresenter {
     }
 
     func onClosePressed() {
-        if mealLog.items.isEmpty { deleteDraft() }
+        if mealLog.items.isEmpty, !isPicking { deleteDraft() }
         router.dismissScreen()
     }
 

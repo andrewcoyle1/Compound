@@ -202,27 +202,6 @@ struct SetFigures: View {
     }
 }
 
-/// One of a few, picked or not: black when it is.
-struct PickStyle: ButtonStyle {
-    let isPicked: Bool
-    var isWide = false
-    var isOnCanvas = true
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .plateFont(.detailStrong)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .foregroundStyle(isPicked ? Color.onAccent : .inkPrimary)
-            .padding(.horizontal, Spacing.m)
-            .frame(maxWidth: isWide ? .infinity : nil, minHeight: PlateMetrics.target)
-            .background(isPicked ? Color.accentColor : isOnCanvas ? .surface : .quietFill, in: .capsule)
-            .contentShape(.capsule)
-            .opacity(configuration.isPressed ? 0.6 : 1)
-            .accessibilityAddTraits(isPicked ? .isSelected : [])
-    }
-}
-
 private extension View {
     /// The figure being typed, ringed.
     func plateSurfaceTyping(_ isOn: Bool) -> some View {

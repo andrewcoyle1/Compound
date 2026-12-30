@@ -1,0 +1,146 @@
+//
+//  FoodStrip.swift
+//  Compound
+//
+//  The meal and each of its foods, across the top while one is open. The first tile is the whole meal.
+//
+
+import SwiftUI
+
+struct FoodStrip: View {
+    let title: String
+    let calories: Double
+    let foods: [MealChanges.Food]
+    let openId: String?
+    let onMeal: () -> Void
+    let onFood: (MealChanges.Food) -> Void
+    let onAdd: () -> Void
+
+    private static let height: CGFloat = 66
+    private static let width: CGFloat = 74
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal) {
+                HStack(spacing: Spacing.s) {
+                    tile(title, calories: calories, surface: .surface, action: onMeal)
+                    Capsule()
+                        .fill(.inkTertiary)
+                        .frame(width: PlateMetrics.ring, height: PlateMetrics.target)
+                        .accessibilityHidden(true)
+                    ForEach(foods) { food in
+                        tile(
+                            food.item.displayName,
+                            calories: food.item.calories,
+                            surface: food.isRemoved ? .missing : food.id == openId ? .picked : .surface,
+                            isRemoved: food.isRemoved
+                        ) { onFood(food) }
+                            .accessibilityAddTraits(food.id == openId ? .isSelected : [])
+                            .id(food.id)
+                    }
+                    Button(action: onAdd) {
+                        Image(systemName: Symbol.add)
+                            .plateFont(.action)
+                            .frame(width: PlateMetrics.target)
+                            .frame(minHeight: Self.height)
+                            .background { DashedOutline(radius: PlateMetrics.keyRadius) }
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.platePress)
+                    .accessibilityLabel("Add Food")
+                }
+                .foregroundStyle(.inkPrimary)
+            }
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
+            .onAppear { proxy.scrollTo(openId, anchor: .center) }
+            .onChange(of: openId) { _, id in
+                withReducedMotionAnimation(.plate) { proxy.scrollTo(id, anchor: .center) }
+            }
+        }
+        // A tile has room for a name and a figure, and no more.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+
+    private func tile(
+        _ name: String,
+        calories: Double?,
+        surface: PlateSurface,
+        isRemoved: Bool = false,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(spacing: 0) {
+                Text(verbatim: name).plateFont(.noteStrong).strikethrough(isRemoved)
+                if isRemoved {
+                    Text("Put Back").plateFont(.noteStrong)
+                } else {
+                    Text(verbatim: calories.map(NutrientLine.whole) ?? "?")
+                        .plateFont(.figureMini)
+                        .contentTransition(.numericText())
+                }
+            }
+            .lineLimit(1)
+            .padding(.horizontal, Spacing.s)
+            .frame(minWidth: Self.width, maxWidth: 2 * Self.width, minHeight: Self.height)
+            .plateSurface(surface, radius: PlateMetrics.keyRadius)
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A food of a logged meal: its name, how much of it and what that came to.
+struct LoggedFoodTile: View {
+    let food: MealChanges.Food
+    /// How much of it was eaten, while only part of the meal is counted.
+    var part: MealItemModel?
+    let isCompact: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let item = part ?? food.item
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(verbatim: item.displayName)
+                    .plateFont(isCompact ? .detailStrong : .plateTitle)
+                    .strikethrough(food.isRemoved)
+                    .lineLimit(2)
+                Spacer(minLength: 0)
+                if food.isRemoved {
+                    Text("Put Back").plateFont(.detailStrong)
+                } else {
+                    amounts(item)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: isCompact ? 84 : 100, maxHeight: .infinity, alignment: .topLeading)
+            .plateSurface(food.isRemoved ? .missing : .surface)
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func amounts(_ item: MealItemModel) -> some View {
+        let calories = item.calories.map(Format.kcal) ?? String(localized: "? kcal")
+        let layout = isCompact
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))
+        layout {
+            Text(verbatim: AmountFigure.text(of: item)).plateFont(isCompact ? .figureMini : .figureSmall)
+            if !isCompact { Spacer(minLength: 0) }
+            Text(verbatim: calories).plateFont(.note).monospacedDigit().foregroundStyle(.inkSecondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        if part != nil {
+            Text("of \(AmountFigure.text(of: food.item))").plateFont(.note).foregroundStyle(.inkSecondary)
+        } else if food.isAdded {
+            Text("not saved yet").plateFont(.note).foregroundStyle(.inkSecondary)
+        } else if food.isChanged, let logged = food.logged {
+            Text("was \(AmountFigure.text(of: logged))").plateFont(.note).foregroundStyle(.inkSecondary)
+        }
+    }
+}

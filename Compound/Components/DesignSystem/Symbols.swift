@@ -130,6 +130,8 @@ enum Symbol {
     /// A menu that picks one of several, such as which microcycle of a mesocycle to show.
     static let choose = "chevron.up.chevron.down"
     static let repeatMacrocycle = "arrow.counterclockwise"
+    /// Some of it was eaten.
+    static let part = "chart.pie"
     static let logAgain = "arrow.counterclockwise"
     /// The set keypad's key to the row's next field.
     static let nextField = "arrow.right"

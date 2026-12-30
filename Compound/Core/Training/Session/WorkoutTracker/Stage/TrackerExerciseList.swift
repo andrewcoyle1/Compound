@@ -186,22 +186,6 @@ struct TrackerExerciseList: View {
     }
 }
 
-/// White on the canvas, over or beside the orange button.
-struct PlateCanvasStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .plateFont(.action)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
-            .padding(.horizontal, Spacing.m)
-            .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionStage)
-            .background(Color.surface, in: .capsule)
-            .contentShape(.capsule)
-            .opacity(configuration.isPressed ? 0.6 : 1)
-    }
-}
-
 #Preview("All exercises") {
     let item = { (id: String, name: String, logged: Int) in
         TrackerExerciseList.Item(id: id, name: name, imageName: nil, figure: "55 kg × 10", sets: 3, logged: logged, letter: nil, block: 1, blocks: 4)

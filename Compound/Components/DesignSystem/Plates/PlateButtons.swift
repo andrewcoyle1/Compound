@@ -146,3 +146,40 @@ struct SegmentPills<Option: Hashable>: View {
         .sensoryFeedback(.selection, trigger: selection)
     }
 }
+
+/// White on the canvas, over or beside the orange button.
+struct PlateCanvasStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .plateFont(.action)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
+            .padding(.horizontal, Spacing.m)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionStage)
+            .background(Color.surface, in: .capsule)
+            .contentShape(.capsule)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// One of a few, picked or not: black when it is.
+struct PickStyle: ButtonStyle {
+    let isPicked: Bool
+    var isWide = false
+    var isOnCanvas = true
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .plateFont(.detailStrong)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(isPicked ? Color.onAccent : .inkPrimary)
+            .padding(.horizontal, Spacing.m)
+            .frame(maxWidth: isWide ? .infinity : nil, minHeight: PlateMetrics.target)
+            .background(isPicked ? Color.accentColor : isOnCanvas ? .surface : .quietFill, in: .capsule)
+            .contentShape(.capsule)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .accessibilityAddTraits(isPicked ? .isSelected : [])
+    }
+}

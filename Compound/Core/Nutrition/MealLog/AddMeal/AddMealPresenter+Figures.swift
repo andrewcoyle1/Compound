@@ -37,11 +37,7 @@ extension AddMealPresenter {
     }
 
     var dailyTarget: DailyMacroTarget? {
-        guard let plan = interactor.currentDietPlan else { return nil }
-        let weekday = Calendar.current.component(.weekday, from: mealLog.date)
-        let index = (weekday + 5) % 7 // Sun=1..Sat=7 → Mon=0..Sun=6
-        guard plan.days.indices.contains(index), plan.days[index].calories > 0 else { return nil }
-        return plan.days[index]
+        interactor.currentDietPlan?.target(on: mealLog.date)
     }
 
     var macrosShown: MacroBars.Shown {

@@ -142,7 +142,7 @@ struct CreateWorkoutPresenterTests {
         screen.presenter.onAddPressed()
 
         let delegate = try #require(screen.router.pickers.first)
-        delegate.addedExercises.wrappedValue.append(flowTemplateExercise(id: "new", exercise: flowExercise(id: "new"), setCount: 0))
+        delegate.addedExercises.wrappedValue.append(flowTemplateExercise(id: "new", exercise: flowExercise(id: "new")))
 
         #expect(screen.presenter.exercises.map(\.id) == ["new"])
         #expect(screen.presenter.exercises[0].setTargets.count == 3)

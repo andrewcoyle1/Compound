@@ -131,6 +131,8 @@ struct WeekStoryTests {
 
     private func start(_ interactor: Interactor, router: Router? = nil, past: Bool = false) -> WeekStoryPresenter {
         let now = now
+        // Looking back goes by calendar week, which the fixture's seven days only fill when the week starts with them.
+        let calendar = past ? WeekStory.finishedDays(before: now, calendar: calendar).calendar : calendar
         let presenter = WeekStoryPresenter(interactor: interactor, router: router ?? Router(), calendar: calendar, now: { now })
         presenter.onViewAppear(delegate: WeekStoryDelegate(week: past ? .past(date: day(28)) : .checkIn(weekStart: weekStart)))
         return presenter

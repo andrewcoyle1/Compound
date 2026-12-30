@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import SwiftfulDataManagers
 
 /// Unfinished work kept on this device, such as a workout under way, and whose it is.
 ///

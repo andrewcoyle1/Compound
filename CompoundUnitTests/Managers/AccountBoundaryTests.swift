@@ -4,6 +4,7 @@
 //
 
 import Foundation
+import SwiftfulDataManagers
 import Testing
 @testable import Compound
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Screenshot deck: launches the Mock build on every STARTSCREEN_* argument in
-# AppViewForUITesting.swift and TrackerMomentScreen.swift, in light and dark, and writes Screenshots/<ARG>-<light|dark>.jpg
+# AppViewForUITesting.swift, TrackerMomentScreen.swift and FoodMomentScreen.swift, in light and dark, and writes Screenshots/<ARG>-<light|dark>.jpg
 # plus a contact sheet at Screenshots/index.html.
 #
 # Usage: scripts/screenshots.sh [simulator-udid]
@@ -15,7 +15,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DERIVED="${DERIVED:-$HOME/.dd-screenshots}"
 BUNDLE_ID="com.andrewcoyle.compound.mock"
 OUT="${OUT:-$ROOT/Screenshots}"
-SOURCES=("$ROOT/Compound/Root/EntryPoints/AppViewForUITesting.swift" "$ROOT/Compound/Root/EntryPoints/TrackerMomentScreen.swift")
+SOURCES=("$ROOT/Compound/Root/EntryPoints/AppViewForUITesting.swift" "$ROOT/Compound/Root/EntryPoints/TrackerMomentScreen.swift" "$ROOT/Compound/Root/EntryPoints/FoodMomentScreen.swift")
 START=$(date +%s)
 
 UDID="${1:-}"

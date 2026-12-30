@@ -48,9 +48,10 @@ struct CoachView: View {
                 presenter.onSeePlansPressed()
             } label: {
                 Text("See Plans")
-                    .foregroundStyle(.onAccent)
+                    .foregroundStyle(.onAction)
             }
             .buttonStyle(.borderedProminent)
+            .tint(.action)
         }
     }
 

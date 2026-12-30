@@ -134,7 +134,7 @@ struct Ribbon: View {
 
     private var nowDot: some View {
         Circle()
-            .fill(Color.Metric.workouts)
+            .fill(.tint)
             .frame(width: Metrics.now, height: Metrics.now)
             .offset(x: -Metrics.now / 2, y: (Metrics.circle - Metrics.now) / 2)
             .accessibilityHidden(true)

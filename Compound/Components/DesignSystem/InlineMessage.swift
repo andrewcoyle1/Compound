@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// A one-line status message inside a form, sheet or scanner: a symbol and text in the kind's
-/// colour, read by VoiceOver as one element ("Error, …"). Use it in place of raw red or orange
+/// colour (a warning's is on its symbol only), read by VoiceOver as one element ("Error, …"). Use it in place of raw red or orange
 /// `Text`.
 struct InlineMessage: View {
 
@@ -24,7 +24,8 @@ struct InlineMessage: View {
         var color: Color {
             switch self {
             case .error: return .danger
-            case .warning: return .warning
+            // Yellow words can't be read, so the color is only behind the triangle.
+            case .warning: return .primary
             case .info: return .secondary
             }
         }
@@ -53,12 +54,16 @@ struct InlineMessage: View {
         self.text = Text(text)
     }
 
+    @ViewBuilder
+    private var icon: some View {
+        if kind == .warning { WarningMark() } else { Image(systemName: kind.symbol) }
+    }
+
     var body: some View {
         Label {
             text
         } icon: {
-            Image(systemName: kind.symbol)
-                .accessibilityLabel(kind.accessibilityName)
+            icon.accessibilityLabel(kind.accessibilityName)
         }
         .font(.rowDetail)
         .foregroundStyle(kind.color)

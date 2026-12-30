@@ -38,8 +38,7 @@ struct InlineRestTimerRow: View {
         Label {
             Text("Ready")
         } icon: {
-            Image(systemName: Symbol.success)
-                .foregroundStyle(.success)
+            DoneMark()
         }
         .font(.label.weight(.semibold))
         .frame(maxWidth: .infinity, alignment: .leading)

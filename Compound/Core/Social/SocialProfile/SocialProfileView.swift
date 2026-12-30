@@ -109,7 +109,7 @@ struct SocialProfileView<WorkoutSessionRow: View>: View {
                             Label("\(streak)-week streak", systemImage: Symbol.streak)
                                 .font(.label)
                                 .fontWeight(.medium)
-                                .foregroundStyle(Color.Metric.workouts)
+                                .foregroundStyle(.primary)
                         }
                         if let mesocycleName = presenter.mesocycleName {
                             Text("Following \(mesocycleName)")

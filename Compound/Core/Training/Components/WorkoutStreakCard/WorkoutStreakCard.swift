@@ -46,7 +46,7 @@ struct WorkoutStreakCard: View {
     private func stateLabel(_ state: WeeklyStreak.State) -> some View {
         switch state {
         case .atRisk:
-            Label("At Risk", systemImage: Symbol.warning)
+            Label { Text("At Risk") } icon: { WarningMark() }
                 .plateFont(.noteStrong)
         case .met:
             Label("Goal Met", systemImage: Symbol.selected)

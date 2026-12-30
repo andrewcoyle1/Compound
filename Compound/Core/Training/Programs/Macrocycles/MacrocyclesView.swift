@@ -33,9 +33,10 @@ struct MacrocyclesView: View {
                         presenter.onNewMacrocyclePressed()
                     } label: {
                         Text("New Macrocycle")
-                            .foregroundStyle(.onAccent)
+                            .foregroundStyle(.onAction)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(.action)
                     Button("Import Program…") {
                         presenter.onImportProgramPressed()
                     }

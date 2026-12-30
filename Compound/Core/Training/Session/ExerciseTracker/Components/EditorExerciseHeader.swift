@@ -67,13 +67,12 @@ struct EditorExerciseHeader: View {
         let isDone = exercise.loggedSetCount == exercise.workingSetCount
         return HStack(spacing: Spacing.xs) {
             if isDone {
-                Image(systemName: Symbol.success)
-                    .accessibilityHidden(true)
+                DoneMark().accessibilityHidden(true)
             }
             Text("Set \(min(exercise.loggedSetCount + 1, exercise.workingSetCount))/\(exercise.workingSetCount)")
         }
         .font(.label)
-        .foregroundStyle(isDone ? AnyShapeStyle(.success) : AnyShapeStyle(.secondary))
+        .foregroundStyle(isDone ? .primary : .secondary)
         .accessibilityElement(children: .combine)
         .accessibilityValue(isDone ? String(localized: "All sets done") : "")
     }

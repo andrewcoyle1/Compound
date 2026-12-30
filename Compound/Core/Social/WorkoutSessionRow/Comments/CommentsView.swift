@@ -68,7 +68,7 @@ struct CommentsView: View {
                                     } label: {
                                         Label("Report", systemImage: "flag.fill")
                                     }
-                                    .tint(.warning)
+                                    .tint(Color.secondary)
                                 }
                             }
                     }

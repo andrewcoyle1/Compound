@@ -255,9 +255,10 @@ struct ExerciseListBuilderView: View {
                         presenter.onAddExercisePressed()
                     } label: {
                         Text("Create Exercise")
-                            .foregroundStyle(.onAccent)
+                            .foregroundStyle(.onAction)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(.action)
                 }
             }
         } header: {

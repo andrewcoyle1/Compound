@@ -146,8 +146,9 @@ struct SocialView<WorkoutSessionRow: View>: View {
                         presenter.onFindPeoplePressed()
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(.action)
                     // The label is drawn on the accent, so it needs onAccent, not the accent's own colour.
-                    .foregroundStyle(.onAccent)
+                    .foregroundStyle(.onAction)
                 }
                 suggestedPeopleRows
             } else {

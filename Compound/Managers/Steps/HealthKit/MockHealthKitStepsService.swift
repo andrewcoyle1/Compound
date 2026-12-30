@@ -19,6 +19,8 @@ class MockHealthKitStepsService: HealthKitStepsService {
     /// When set, each read takes this long and, like a HealthKit query, throws if cancelled
     /// meanwhile.
     var readDelay: Duration?
+    /// Called once, after the next daily read has taken its figures and before it returns them.
+    var onNextDailyRead: (() -> Void)?
 
     init(samples: [MockStepsSample] = []) {
         samples.forEach { add($0) }
@@ -53,6 +55,11 @@ class MockHealthKitStepsService: HealthKitStepsService {
 
     func dailySteps(from start: Date, to end: Date) async throws -> [Date: Int] {
         if let errorToThrow { throw errorToThrow }
+        defer {
+            let action = onNextDailyRead
+            onNextDailyRead = nil
+            action?()
+        }
         return Dictionary(
             samples.filter { $0.date >= start && $0.date < end }.map { (Calendar.current.startOfDay(for: $0.date), $0.steps) },
             uniquingKeysWith: +

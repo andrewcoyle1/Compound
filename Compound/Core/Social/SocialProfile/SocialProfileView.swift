@@ -26,6 +26,9 @@ struct SocialProfileView: View {
                     counts
                     if presenter.isOwnProfile { ownActions }
                     steady
+                    if presenter.isOwnProfile, presenter.rackedWorkouts > 0 {
+                        YourRack(workouts: presenter.rackedWorkouts, weeks: presenter.bestStreak)
+                    }
                     workouts
                 }
             }

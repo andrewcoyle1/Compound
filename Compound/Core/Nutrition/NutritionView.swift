@@ -84,7 +84,8 @@ struct NutritionView: View {
             EmptyPlate(
                 title: String(localized: "Nothing Logged"),
                 detail: String(localized: "Meals you log for this day appear here."),
-                actionTitle: String(localized: "Log Meal")
+                actionTitle: String(localized: "Log Meal"),
+                scene: .dish
             ) {
                 presenter.onLogMealPressed()
             }

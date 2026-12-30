@@ -57,6 +57,7 @@ struct ExercisesView: View {
         ExerciseTile(
             name: exercise.name,
             imageName: Constants.exerciseImageName(for: exercise),
+            focus: MuscleFocus(exercise),
             figure: presenter.estimatedMax(of: exercise)
         ) {
             list.onExercisePressed(exercise: exercise, onExerciseSelectionChanged: presenter.onExercisePressed)

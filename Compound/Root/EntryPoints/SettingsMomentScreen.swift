@@ -24,6 +24,15 @@ enum SettingsMoment: String, CaseIterable {
     case closest = "STARTSCREEN_SET_CLOSEST"
     case all = "STARTSCREEN_SET_ALL"
     case whoSees = "STARTSCREEN_SET_WHO_SEES"
+    case workoutScreen = "STARTSCREEN_SET_WORKOUT"
+    case restMore = "STARTSCREEN_SET_REST_MORE"
+    case restLengths = "STARTSCREEN_SET_REST_LENGTHS"
+    case progression = "STARTSCREEN_SET_PROGRESSION"
+    case foodLog = "STARTSCREEN_SET_FOOD_LOG"
+    case burn = "STARTSCREEN_SET_BURN"
+    case methods = "STARTSCREEN_SET_METHODS"
+    case connections = "STARTSCREEN_SET_CONNECTIONS"
+    case progress = "STARTSCREEN_SET_PROGRESS"
 }
 
 struct SettingsMomentScreen: View {
@@ -47,6 +56,23 @@ struct SettingsMomentScreen: View {
             FindSettingView(presenter: find(sample, router: coreRouter), delegate: FindSettingDelegate())
         case .whoSees:
             WhoSeesView(presenter: WhoSeesPresenter(interactor: sample, router: coreRouter))
+        default:
+            ownPage
+        }
+    }
+
+    /// The pages that look after their own settings, on the Mock app's.
+    @ViewBuilder private var ownPage: some View {
+        switch moment {
+        case .workoutScreen: builder.workoutSettingsView(router: router, delegate: WorkoutSettingsDelegate())
+        case .restMore: builder.restTimerSettingsView(router: router, delegate: RestTimerSettingsDelegate())
+        case .restLengths: builder.timerDurationView(router: router, delegate: TimerDurationDelegate())
+        case .progression: builder.smartProgressionSettingsView(router: router, delegate: SmartProgressionSettingsDelegate())
+        case .foodLog: builder.foodLogSettingsView(router: router, delegate: FoodLogSettingsDelegate())
+        case .burn: builder.expenditureSettingsView(router: router, delegate: ExpenditureSettingsDelegate())
+        case .methods: builder.methodsAndSourcesView(router: router, delegate: MethodsAndSourcesDelegate())
+        case .connections: builder.integrationsView(router: router, delegate: IntegrationsDelegate())
+        default: builder.customiseAnalyticsView(router: router, delegate: CustomiseAnalyticsDelegate())
         }
     }
 

@@ -57,10 +57,21 @@ struct EmptyPlate: View {
     let title: String
     let detail: String
     let actionTitle: String
+    var scene: Scene?
     let action: () -> Void
+
+    /// What waits to be filled.
+    enum Scene {
+        case bar, dish
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
+            switch scene {
+            case .bar: EmptyBar().frame(maxWidth: .infinity).padding(.bottom, Spacing.m)
+            case .dish: EmptyDish().frame(maxWidth: .infinity).padding(.bottom, Spacing.m)
+            case nil: EmptyView()
+            }
             Text(verbatim: title).plateFont(.title)
             Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary)
             Button(actionTitle, action: action)

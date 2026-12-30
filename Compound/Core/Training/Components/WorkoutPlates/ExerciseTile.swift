@@ -9,6 +9,7 @@ import SwiftUI
 struct ExerciseTile: View {
     let name: String
     let imageName: String?
+    var focus: MuscleFocus?
     var figure: String?
     /// Ringed, with a check.
     var isPicked = false
@@ -23,7 +24,7 @@ struct ExerciseTile: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                ExerciseArtSpace(imageName: imageName).frame(maxWidth: .infinity).frame(height: Self.art)
+                ExerciseArtSpace(imageName: imageName, focus: focus).frame(maxWidth: .infinity).frame(height: Self.art)
                 Text(verbatim: name)
                     .plateFont(.noteStrong)
                     .lineLimit(2, reservesSpace: true)

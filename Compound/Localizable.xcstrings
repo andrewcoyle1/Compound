@@ -3214,6 +3214,16 @@
         }
       }
     },
+    "%lld weeks in a row" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld semanas seguidas"
+          }
+        }
+      }
+    },
     "%lld weeks to the line in a row" : {
       "localizations" : {
         "en" : {
@@ -7944,6 +7954,16 @@
         }
       }
     },
+    "Earned" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conseguido"
+          }
+        }
+      }
+    },
     "Easy" : {
       "localizations" : {
         "es" : {
@@ -9804,6 +9824,16 @@
         }
       }
     },
+    "Helped" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayudaron"
+          }
+        }
+      }
+    },
     "Helpful" : {
       "localizations" : {
         "es" : {
@@ -10900,6 +10930,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No entra en la media y nunca se cuenta como cero."
+          }
+        }
+      }
+    },
+    "It's on your rack, on your profile." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está en tu soporte, en tu perfil."
           }
         }
       }
@@ -22722,6 +22762,16 @@
         }
       }
     },
+    "WEEKS" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SEMANAS"
+          }
+        }
+      }
+    },
     "weeks in a row" : {
       "localizations" : {
         "es" : {
@@ -23832,6 +23882,16 @@
         }
       }
     },
+    "WORKOUT" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENTRENO"
+          }
+        }
+      }
+    },
     "workout is only on this phone" : {
       "localizations" : {
         "es" : {
@@ -23858,6 +23918,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "entrenamientos"
+          }
+        }
+      }
+    },
+    "WORKOUTS" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ENTRENOS"
           }
         }
       }
@@ -25022,6 +25092,16 @@
         }
       }
     },
+    "Your first workout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu primer entrenamiento"
+          }
+        }
+      }
+    },
     "Your Foods" : {
       "localizations" : {
         "es" : {
@@ -25408,6 +25488,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu pregunta va contigo"
+          }
+        }
+      }
+    },
+    "Your Rack" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu soporte"
           }
         }
       }

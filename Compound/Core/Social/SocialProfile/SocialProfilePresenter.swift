@@ -428,6 +428,11 @@ extension SocialProfilePresenter {
         return (thisWeekWorkouts.formatted(), String(localized: "of \(goal) this week"))
     }
 
+    var rackedWorkouts: Int { sessions.count }
+
+    /// The longest run of weeks any workout was stamped with.
+    var bestStreak: Int { sessions.compactMap(\.weekStreakCount).max() ?? 0 }
+
     /// "today", "yesterday", "Friday", "December 12"
     func when(_ session: WorkoutSessionModel) -> String {
         if Calendar.current.isDateInToday(session.dateCreated) { return String(localized: "today") }

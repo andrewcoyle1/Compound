@@ -4,16 +4,13 @@ struct MuscleGroupsDelegate {
 
 }
 
-/// Every muscle's hard sets in the last seven days, each as large as its share.
+/// Every muscle's hard sets in the last seven days, on a drawing of the body.
 struct MuscleGroupsView: View {
 
     @State var presenter: MuscleGroupsPresenter
     let delegate: MuscleGroupsDelegate
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    /// Smaller than this many sets and a tile couldn't hold its name.
-    private static let smallestTile = 3.0
+    private static let widest: CGFloat = 360
 
     var body: some View {
         ScrollView {
@@ -22,7 +19,8 @@ struct MuscleGroupsView: View {
                     EmptyPlate(
                         title: String(localized: "Nothing in 7 Days"),
                         detail: String(localized: "Finish a workout and each muscle it trains shows here."),
-                        actionTitle: String(localized: "Start Workout")
+                        actionTitle: String(localized: "Start Workout"),
+                        scene: .bar
                     ) {
                         presenter.onStartWorkoutPressed()
                     }
@@ -67,43 +65,30 @@ struct MuscleGroupsView: View {
         .onDisappear { presenter.onViewDisappear() }
     }
 
-    @ViewBuilder
+    /// The body with this week on it, then every muscle in a plate, which is also what VoiceOver reads.
     private var muscles: some View {
-        let trained = presenter.trained
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(spacing: Spacing.s) {
-                ForEach(trained) { load in
-                    tile(load).frame(minHeight: PlateMetrics.height)
-                }
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            MuscleMap(shades: presenter.shades, onPick: presenter.onMusclePressed)
+                .frame(maxWidth: Self.widest)
+                .frame(maxWidth: .infinity)
+                .settles(0)
+            legend
+            PlateGrid(columns: 3) {
+                ForEach(presenter.trained) { tile($0) }
             }
-        } else {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                TreemapLayout(values: trained.map { max($0.sets, Self.smallestTile) }) {
-                    ForEach(trained) { tile($0) }
-                }
-                .frame(height: min(480, 64 * CGFloat(trained.count) + 64))
-                legend
-            }
-            // The tiles share the screen, so their type can only grow so far.
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
     }
 
     private func tile(_ load: MuscleLoad) -> some View {
         Button { presenter.onMusclePressed(load.muscle) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: load.muscle.name)
-                    .plateFont(.detailStrong)
-                    .lineLimit(2)
-                Spacer(minLength: 0)
-                Text(load.sets, format: .number.precision(.fractionLength(0...1)))
-                    .plateFont(.figureSmall)
-                    .lineLimit(1)
+                Text(verbatim: load.muscle.name).plateFont(.noteStrong).lineLimit(2, reservesSpace: true)
+                Text(load.sets, format: .number.precision(.fractionLength(0...1))).plateFont(.figureSmall).lineLimit(1)
             }
-            .minimumScaleFactor(0.6)
+            .minimumScaleFactor(0.7)
             .multilineTextAlignment(.leading)
-            .padding(Spacing.s)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .padding(Spacing.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .plateSurface(surface(load.tier), radius: Radius.l)
         }
         .buttonStyle(.platePress)

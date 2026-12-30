@@ -45,6 +45,7 @@ struct SwapExercisePickerView: View {
                             title: choice.exercise.name,
                             detail: choice.detail,
                             imageName: Constants.exerciseImageName(for: choice.exercise),
+                            focus: MuscleFocus(choice.exercise),
                             surface: isPicked ? .picked : .surface,
                             isWarned: choice.isInWorkout
                         )

@@ -13,6 +13,8 @@ struct ArtPlate: View {
     var unit: String?
     var detail: String?
     let imageName: String?
+    /// What an exercise works, drawn when there is no picture of it.
+    var focus: MuscleFocus?
     var surface: PlateSurface = .surface
     /// Its place in the order, while that is being changed.
     var place: Int?
@@ -60,7 +62,7 @@ struct ArtPlate: View {
                 .frame(width: Self.art, height: Self.art)
                 .background(Color.surface, in: .rect(cornerRadius: PlateMetrics.keyRadius, style: .continuous))
         } else {
-            ExerciseArtSpace(imageName: imageName).frame(width: Self.art, height: Self.art)
+            ExerciseArtSpace(imageName: imageName, focus: surface == .picked ? nil : focus).frame(width: Self.art, height: Self.art)
         }
     }
 }

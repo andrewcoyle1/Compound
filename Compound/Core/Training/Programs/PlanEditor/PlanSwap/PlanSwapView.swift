@@ -23,6 +23,7 @@ struct PlanSwapView: View {
                             figure: presenter.targets,
                             detail: choice.detail,
                             imageName: Constants.exerciseImageName(for: choice.exercise),
+                            focus: MuscleFocus(choice.exercise),
                             surface: isPicked ? .picked : .surface,
                             isWarned: choice.isInWorkout
                         )

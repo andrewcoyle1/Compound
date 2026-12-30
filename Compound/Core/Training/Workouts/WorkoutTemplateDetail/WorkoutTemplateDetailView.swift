@@ -72,6 +72,9 @@ struct WorkoutTemplateDetailView: View {
                 MethodInfoButton(.plannedSetsPerMuscle, color: .inkSecondary)
             }
             MuscleSplit(muscles: WorkoutMuscle.top(of: workout))
+            MuscleMap(shades: WorkoutMuscle.shades(of: workout))
+                .frame(maxWidth: 240)
+                .frame(maxWidth: .infinity)
         }
         .padding(Spacing.l)
         .plateSurface()
@@ -84,7 +87,8 @@ struct WorkoutTemplateDetailView: View {
                 title: exercise.exercise.name,
                 figure: presenter.target(at: place)?.figure,
                 detail: presenter.detail(of: exercise, at: place),
-                imageName: Constants.exerciseImageName(for: exercise.exercise)
+                imageName: Constants.exerciseImageName(for: exercise.exercise),
+                focus: MuscleFocus(exercise.exercise)
             )
         }
         .buttonStyle(.platePress)

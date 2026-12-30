@@ -73,8 +73,9 @@ final class YourPlanPresenter {
         self.delegate = delegate
         self.calendar = calendar
         self.now = now
-        start = YourPlanDraft(goal: nil, plan: nil, weightKg: 0)
-        draft = start
+        let empty = YourPlanDraft(goal: nil, plan: nil, weightKg: 0)
+        start = empty
+        draft = empty
         firstWeight = interactor.currentUser?.submittedWeightUnitPreference == .pounds ? 175 : 80
         load()
     }

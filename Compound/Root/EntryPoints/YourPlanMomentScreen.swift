@@ -138,9 +138,13 @@ struct YourPlanSample: GoalReachedInteractor {
     /// Down from 85.5 kg over sixty days, to the goal in the last weeks.
     var bodyMeasurements: [BodyMeasurementEntry] {
         guard moment.isReached else { return [] }
-        return (0...60).map { day in
-            BodyMeasurementEntry(
-                id: "sample-\(day)", authorId: author, weightKg: max(80.6, 85.5 - Double(day) * 0.12) + (day % 3 == 0 ? 0.2 : -0.1),
+        return (0...60).map { (day: Int) -> BodyMeasurementEntry in
+            let trend: Double = max(80.6, 85.5 - Double(day) * 0.12)
+            let wobble: Double = day.isMultiple(of: 3) ? 0.2 : -0.1
+            return BodyMeasurementEntry(
+                id: "sample-\(day)",
+                authorId: author,
+                weightKg: trend + wobble,
                 date: Date().addingTimeInterval(Double(day - 60) * 86_400)
             )
         }

@@ -133,7 +133,7 @@ struct BigWorkoutPlate<Middle: View>: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private enum Metrics {
-        static let art = CGSize(width: 150, height: 132)
+        static var art: CGSize { CGSize(width: 150, height: 132) }
     }
 
     var body: some View {
@@ -297,8 +297,8 @@ struct SmallWorkoutPlate<Foot: View>: View {
     @ViewBuilder var foot: Foot
 
     private enum Metrics {
-        static let badge: CGFloat = 22
-        static let art: CGFloat = 56
+        static var badge: CGFloat { 22 }
+        static var art: CGFloat { 56 }
     }
 
     var body: some View {

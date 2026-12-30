@@ -124,6 +124,18 @@ extension CoreInteractor {
     var currentGoal: WeightGoal? {
         goalManager.currentGoal
     }
+
+    /// Whether the user's trend weight has got to an active goal's target (`WeightGoal.isReached`).
+    var isCurrentGoalReached: Bool {
+        guard let goal = currentGoal, goal.status == .active else { return false }
+        return goal.isReached(weighIns: bodyMeasurements)
+    }
+
+    /// What calorie targets are worked out from. It used to be the goal itself, so somebody who had
+    /// reached it was still given a deficit, or a surplus, that took them past it.
+    var goalForCalories: WeightGoal? {
+        currentGoal?.forCalories(weighIns: bodyMeasurements)
+    }
         
     func saveGoal(_ goal: WeightGoal) async throws {
         try await goalManager.saveGoal(goal)

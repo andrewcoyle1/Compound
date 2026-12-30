@@ -88,9 +88,11 @@ enum WeightTrendCalculator {
     ///   - data: Weigh-ins sorted by date. Only the first of each calendar day moves the trend;
     ///     later ones that day get the same value.
     ///   - calendar: Decides which readings share a day and how many days lie between them.
+    ///   - isSmoothed: False for what the trend read on each date, before anything after it was known.
     static func trend(
         data: [(date: Date, value: Double)],
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        isSmoothed: Bool = true
     ) -> [(date: Date, value: Double)] {
         guard let first = data.first else { return [] }
         let firstDay = calendar.startOfDay(for: first.date)
@@ -98,8 +100,8 @@ enum WeightTrendCalculator {
             calendar.dateComponents([.day], from: firstDay, to: calendar.startOfDay(for: entry.date)).day ?? 0
         }
         let values = data.map(\.value)
-        let levels = smoothedLevels(values: values, dayIndex: dayIndex)
-        return zip(data, levels).map { (date: $0.0.date, value: $0.1) }
+        let weights = levels(values: values, dayIndex: dayIndex, isSmoothed: isSmoothed)
+        return zip(data, weights).map { (date: $0.0.date, value: $0.1) }
     }
 
     /// Kept for the callers written against the old moving average: it now returns `trend(data:)`.
@@ -120,9 +122,9 @@ enum WeightTrendCalculator {
         var pbb: Double
     }
 
-    /// Filters forward, then smooths backward. `dayIndex` is each value's day, counted from the
+    /// Filters forward, then smooths backward unless told not to. `dayIndex` is each value's day, counted from the
     /// first; equal neighbours are the same day.
-    static func smoothedLevels(values: [Double], dayIndex: [Int]) -> [Double] {
+    private static func levels(values: [Double], dayIndex: [Int], isSmoothed: Bool) -> [Double] {
         let count = min(values.count, dayIndex.count)
         guard count > 0 else { return [] }
         let isFirstOfDay: (Int) -> Bool = { index in index == 0 || dayIndex[index] != dayIndex[index - 1] }
@@ -155,6 +157,7 @@ enum WeightTrendCalculator {
             filtered.append(state)
         }
 
+        guard isSmoothed else { return filtered.map(\.level) }
         return rauchTungStriebel(filtered: filtered, predicted: predicted, gaps: gaps)
     }
 

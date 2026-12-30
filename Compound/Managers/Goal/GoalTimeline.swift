@@ -71,25 +71,69 @@ enum GoalTimeline {
 
     // MARK: - Trend weight
 
-    /// Every live weigh-in with its smoothed trend value, oldest first (`WeightTrendCalculator`).
-    static func trend(of entries: [BodyMeasurementEntry]) -> [(entry: BodyMeasurementEntry, trendKg: Double)] {
+    /// Every live weigh-in with its trend value, oldest first (`WeightTrendCalculator`): smoothed with
+    /// the readings after it, or as it read that day.
+    static func trend(of entries: [BodyMeasurementEntry], isSmoothed: Bool = true) -> [(entry: BodyMeasurementEntry, trendKg: Double)] {
         let weighIns = entries
             .filter { entry in
                 guard entry.deletedAt == nil, let weightKg = entry.weightKg else { return false }
                 return weightKg.isFinite && weightKg > 0
             }
             .sorted { $0.date < $1.date }
-        let smoothed = WeightTrendCalculator.exponentialMovingAverage(
+        let trend = WeightTrendCalculator.trend(
             data: weighIns.compactMap { entry -> (date: Date, value: Double)? in
                 guard let weightKg = entry.weightKg else { return nil }
                 return (date: entry.date, value: weightKg)
-            }
+            },
+            isSmoothed: isSmoothed
         )
-        return zip(weighIns, smoothed).map { (entry: $0, trendKg: $1.value) }
+        return zip(weighIns, trend).map { (entry: $0, trendKg: $1.value) }
     }
 
     /// The trend weight at the latest weigh-in, or nil with none logged.
     static func latestTrendWeightKg(of entries: [BodyMeasurementEntry]) -> Double? {
         trend(of: entries).last?.trendKg
+    }
+}
+
+// MARK: - Reaching the goal
+
+extension WeightGoal {
+
+    /// How far the trend may drift back from a target it has reached before the goal's rate applies
+    /// again: the maintenance band in docs/research/algorithms-evidence.md, max(0.7 kg, 1% of body
+    /// weight). Compound's own choice. Without it, a trend hovering at the target would turn the
+    /// calorie target around every week.
+    static let maintenanceBandKg: Double = 0.7
+    static let maintenanceBandShare: Double = 0.01
+
+    /// Whether the trend weight has got to the target since the goal was set, and not gone back out
+    /// of the band around it. Never for a goal to maintain, which has nowhere to get to.
+    func isReached(weighIns: [BodyMeasurementEntry], calendar: Calendar = .current) -> Bool {
+        guard signedWeeklyChangeKg != 0 else { return false }
+        let start = calendar.startOfDay(for: createdAt)
+        // How far short of the target the trend read on each day; zero or less is there or past it.
+        // As it read then: smoothing with what came later would undo reaching it for a few days.
+        let short = GoalTimeline.trend(of: weighIns, isSmoothed: false)
+            .filter { $0.entry.date >= start }
+            .map { signedWeeklyChangeKg < 0 ? $0.trendKg - targetWeightKg : targetWeightKg - $0.trendKg }
+        guard let latest = short.last, short.contains(where: { $0 <= 0 }) else { return false }
+        return latest <= max(Self.maintenanceBandKg, Self.maintenanceBandShare * targetWeightKg)
+    }
+
+    /// The goal to work calories out from: this one, or staying at its target once it is reached.
+    /// Only for the sums. The stored goal does not change until its owner sets another.
+    func forCalories(weighIns: [BodyMeasurementEntry], calendar: Calendar = .current) -> WeightGoal {
+        guard status == .active, isReached(weighIns: weighIns, calendar: calendar) else { return self }
+        return WeightGoal(
+            userId: userId,
+            objective: .maintain,
+            startingWeightKg: targetWeightKg,
+            targetWeightKg: targetWeightKg,
+            weeklyChangeKg: 0,
+            createdAt: createdAt,
+            status: status,
+            id: id
+        )
     }
 }

@@ -99,6 +99,15 @@ struct AppViewForUITesting: View {
 /// new entry here (or a new branch above) is picked up by the next run without touching the script.
 extension AppViewForUITesting {
 
+    /// The gallery isn't in a release build, though this file is.
+    private static func plates(_ page: String) -> AnyView {
+        #if MOCK || DEBUG
+        PlateGallery(page: PlateGallery.Page(rawValue: page) ?? .cards).any()
+        #else
+        EmptyView().any()
+        #endif
+    }
+
     private var screenDeckScreen: ((AnyRouter) -> AnyView)? {
         let arguments = ProcessInfo.processInfo.arguments
         return screenDeck.first { arguments.contains($0.argument) }?.screen
@@ -223,6 +232,15 @@ extension AppViewForUITesting {
                     .task { try? interactor.updateDraftMeal(.mock) }
                     .any()
             }),
+            // MARK: - Plates
+            // The plates style's shared parts, a page each.
+            ("STARTSCREEN_PLATES_CARDS", { _ in Self.plates("cards") }),
+            ("STARTSCREEN_PLATES_CHOICES", { _ in Self.plates("choices") }),
+            ("STARTSCREEN_PLATES_FIGURES", { _ in Self.plates("figures") }),
+            ("STARTSCREEN_PLATES_CHARTS", { _ in Self.plates("charts") }),
+            ("STARTSCREEN_PLATES_RULER", { _ in Self.plates("ruler") }),
+            ("STARTSCREEN_PLATES_KEYPAD", { _ in Self.plates("keypad") }),
+            ("STARTSCREEN_PLATES_STATES", { _ in Self.plates("states") }),
             // MARK: - WeeklyReview
             ("STARTSCREEN_WEEKLY_REVIEW", { builder.weeklyReviewView(router: $0).any() }),
             // MARK: - Muscle Balance

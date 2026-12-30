@@ -24,6 +24,7 @@ struct PlatePrimaryStyle: ButtonStyle {
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(isEnabled ? Color.onAction : .inkSecondary)
                 .padding(.horizontal, Spacing.xl)
+                .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                 .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
                 // Gray while it can't be pressed: faded orange loses its black words in the dark.
                 .background(isEnabled ? Color.action : .quietFill, in: .capsule)
@@ -47,6 +48,7 @@ struct PlateQuietStyle: ButtonStyle {
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
                 .padding(.horizontal, Spacing.xl)
+                .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                 .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
                 .background(.quietFill, in: .capsule)
                 .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
@@ -66,6 +68,7 @@ struct PlateDoneStyle: ButtonStyle {
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(.inkPrimary)
                 .padding(.horizontal, Spacing.xl)
+                .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                 .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionWide)
                 .background(.doneArea, in: .capsule)
         }

@@ -39,7 +39,7 @@ struct MarkPose: Equatable {
     // MARK: - Loading
 
     static let turnLength = 1.5
-    static let eatenLength = 2.8
+    static let eatenLength = 2.45
 
     /// The middle goes once round, then rests lined up before it goes again.
     static func turning(at time: Double) -> MarkPose {

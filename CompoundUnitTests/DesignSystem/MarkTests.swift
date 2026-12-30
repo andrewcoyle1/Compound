@@ -67,7 +67,7 @@ struct MarkPoseTests {
 
     @Test func thePlateIsEatenThenFresh() {
         #expect(MarkPose.eaten(at: 0.5).bites == [nil, nil, nil, nil, nil])
-        #expect(MarkPose.eaten(at: 2.5).bites == [0, 0, 0, 0, 0])
+        #expect(MarkPose.eaten(at: 2.4).bites == [0, 0, 0, 0, 0])
         #expect(MarkPose.eaten(at: MarkPose.eatenLength + 0.5).bites == [nil, nil, nil, nil, nil])
     }
 }

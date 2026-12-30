@@ -12,117 +12,192 @@ struct NotificationsView: View {
     @State var presenter: NotificationsPresenter
 
     var body: some View {
-        Group {
-            if presenter.isLoading {
-                ProgressView()
-            } else {
-                content
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.xl) {
+                if !presenter.incomingFollowRequests.isEmpty { followRequests }
+                if presenter.isLoading {
+                    LoadingPlates()
+                } else if presenter.loadFailed && presenter.activityNotifications.isEmpty {
+                    ErrorPlate(
+                        title: String(localized: "Unable to Load Notifications"),
+                        detail: String(localized: "Check your connection and try again."),
+                        onRetry: presenter.onRetryLoadPressed
+                    )
+                } else if presenter.activityNotifications.isEmpty {
+                    empty
+                } else {
+                    if presenter.loadFailed { OfflineNote(text: String(localized: "This is what loaded last time.")) }
+                    groups
+                }
             }
+            .padding()
         }
+        .scrollIndicators(.hidden)
+        .background(.canvas)
+        .modifier(NewCountFoot(count: presenter.isLoading ? 0 : presenter.newGroups.count, onMarkRead: presenter.onMarkReadPressed))
         .navigationTitle("Notifications")
         .navigationBarTitleDisplayMode(.inline)
-        .scrollIndicators(.hidden)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(role: .close) {
-                    presenter.onDismissPressed()
-                }
+                Button(role: .close) { presenter.onDismissPressed() }
             }
             // The close button owns the leading edge, so settings sit apart from it on the trailing one.
             ToolbarItem(placement: .primaryAction) {
-                Button {
-                    presenter.onNotificationSettingsPressed()
-                } label: {
-                    Image(systemName: Symbol.settings)
-                }
-                .accessibilityLabel("Notification Settings")
+                Button("Notification Settings", systemImage: Symbol.settings) { presenter.onNotificationSettingsPressed() }
+                    .labelStyle(.iconOnly)
             }
         }
-        .task {
-            await presenter.loadNotifications()
-        }
+        .task { await presenter.loadNotifications() }
         .refreshable { await presenter.onPullToRefresh() }
     }
-    
-    @ViewBuilder
-    private var content: some View {
-        List {
-            if !presenter.incomingFollowRequests.isEmpty {
-                followRequestsSection
-            }
-            if presenter.loadFailed {
-                loadFailedContent
-            } else if presenter.activityNotifications.isEmpty {
-                emptyStateContent
-            } else {
-                groupedNotificationsList
-            }
+
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("No Notifications").plateFont(.title)
+            Text("You don't have any notifications yet. When you receive notifications, they'll appear here.")
+                .plateFont(.detail)
+                .foregroundStyle(.inkSecondary)
         }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface(.missing)
+        .accessibilityElement(children: .combine)
     }
 
-    private var followRequestsSection: some View {
-        Section {
-            ForEach(presenter.incomingFollowRequests) { request in
-                // Buttons move under the name at accessibility sizes, where beside it they
-                // wrapped "Accept" a letter per line.
-                AdaptiveStack(spacing: Spacing.m) {
-                    HStack(spacing: Spacing.m) {
-                        UserAvatarView(imageUrl: request.requesterImageUrl, size: ControlSize.thumbnail)
+    // MARK: - Follow requests
 
-                        // Name and verb on their own lines: on one line the two buttons truncated it.
-                        VStack(alignment: .leading, spacing: Spacing.xxs) {
-                            Text(request.requesterName)
-                                .font(.rowTitle)
-                                .fontWeight(.medium)
-                                .lineLimit(1)
-                            Text("Wants to follow you")
-                                .font(.rowDetail)
-                                .foregroundStyle(.secondary)
-                        }
+    private var followRequests: some View {
+        section(String(localized: "Follow Requests")) {
+            ForEach(Array(presenter.incomingFollowRequests.enumerated()), id: \.element.id) { index, request in
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    UserAvatarView(imageUrl: request.requesterImageUrl, size: PlateMetrics.dayRing)
+                        .accessibilityHidden(true)
+                    Spacer(minLength: 0)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text(verbatim: request.requesterName).plateFont(.plateTitle).lineLimit(2)
+                        Text("Wants to follow you").plateFont(.note).foregroundStyle(.inkSecondary)
                     }
                     .accessibilityElement(children: .combine)
-
-                    Spacer(minLength: 0)
-
-                    // Side by side while both fit, one above the other once they do not.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: Spacing.m) { followRequestButtons(request) }
-                        VStack(alignment: .leading, spacing: Spacing.s) { followRequestButtons(request) }
-                    }
-                    .lineLimit(1)
-                    // Small, so both fit beside the name at the default size; each label's
-                    // `tapTarget()` keeps the hit area at 44 pt.
-                    .controlSize(.small)
+                    Button("Accept") { presenter.onAcceptRequestPressed(request) }
+                        .buttonStyle(PickStyle(isPicked: true, isWide: true))
+                        .accessibilityRemoveTraits(.isSelected)
+                    Button("Decline") { presenter.onDeclineRequestPressed(request) }
+                        .buttonStyle(PickStyle(isPicked: false, isWide: true, isOnCanvas: false))
                 }
+                .padding(PlateMetrics.padding)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .plateSurface()
+                .settles(index)
             }
-        } header: {
-            Text("Follow Requests")
         }
     }
 
-    @ViewBuilder
-    private func followRequestButtons(_ request: FollowRequestModel) -> some View {
-        Button {
-            presenter.onAcceptRequestPressed(request)
-        } label: {
-            Text("Accept").tapTarget()
-        }
-        .buttonStyle(.borderedProminent)
-        // The label is drawn on the accent, so it needs onAccent, not the accent's own colour.
-        .foregroundStyle(.onAccent)
+    // MARK: - What happened
 
-        Button {
-            presenter.onDeclineRequestPressed(request)
-        } label: {
-            Text("Decline").tapTarget()
+    @ViewBuilder
+    private var groups: some View {
+        if !presenter.newGroups.isEmpty {
+            section(String(localized: "New")) { plates(presenter.newGroups) }
         }
-        .buttonStyle(.bordered)
+        if !presenter.earlierGroups.isEmpty {
+            section(String(localized: "Earlier")) { plates(presenter.earlierGroups) }
+        }
+        if presenter.canLoadMore {
+            Button("Load more") { presenter.onLoadMorePressed() }
+                .buttonStyle(PlateCanvasStyle())
+        }
+    }
+
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(verbatim: title)
+                .plateFont(.title)
+                .accessibilityAddTraits(.isHeader)
+            PlateGrid(content: content)
+        }
+    }
+
+    private func plates(_ groups: [NotificationGroup]) -> some View {
+        ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
+            plate(group).settles(index)
+        }
+    }
+
+    /// The words are one button, and so one VoiceOver stop reading the title, the time and whether it is
+    /// new; Follow Back sits under them rather than inside, so it stays a stop of its own.
+    private func plate(_ group: NotificationGroup) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Button {
+                presenter.onGroupPressed(group)
+            } label: {
+                VStack(alignment: .leading, spacing: Spacing.s) {
+                    HStack(alignment: .top) {
+                        if presenter.loadingNotificationId == group.newest.id {
+                            ProgressView().frame(width: PlateMetrics.dayRing, height: PlateMetrics.dayRing)
+                        } else {
+                            stackedAvatars(group.avatarUrls)
+                        }
+                        Spacer(minLength: 0)
+                        if !group.isRead {
+                            Circle().fill(.tint).frame(width: Spacing.s, height: Spacing.s).accessibilityHidden(true)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text(verbatim: group.groupedTitle ?? activityNotificationTitle(group.newest))
+                            .plateFont(.detailStrong)
+                            .multilineTextAlignment(.leading)
+                        Text(verbatim: group.newest.dateCreated.formatted(.relative(presentation: .named)))
+                            .plateFont(.note)
+                            .foregroundStyle(.inkSecondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.platePress)
+            .disabled(presenter.loadingNotificationId != nil)
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(group.isRead ? "" : "Unread")
+
+            if presenter.showsFollowBack(for: group.newest) {
+                let state = presenter.followBackState(for: group.newest)
+                Button(followTitle(state)) { presenter.onFollowBackPressed(group.newest) }
+                    .buttonStyle(PickStyle(isPicked: state == .follow, isWide: true, isOnCanvas: false))
+                    // Black here says what to do, not what is picked.
+                    .accessibilityRemoveTraits(.isSelected)
+                    .accessibilityHint(state == .requested ? "Cancels your follow request" : "")
+            }
+        }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, minHeight: PlateMetrics.height, maxHeight: .infinity, alignment: .topLeading)
+        .plateSurface()
+        .contextMenu {
+            Button("Delete", systemImage: Symbol.delete, role: .destructive) { presenter.onGroupDeleted(group) }
+        }
+        .accessibilityAction(named: "Delete") { presenter.onGroupDeleted(group) }
+    }
+
+    private func followTitle(_ state: FollowState) -> String {
+        switch state {
+        case .follow: return String(localized: "Follow Back")
+        case .following: return String(localized: "Following")
+        case .requested: return String(localized: "Requested")
+        }
+    }
+
+    /// Up to three overlapping avatars, the most recent actor on top. Decorative: the title names them.
+    private func stackedAvatars(_ urls: [String?]) -> some View {
+        HStack(spacing: -Spacing.m) {
+            ForEach(Array(urls.enumerated()), id: \.offset) { index, url in
+                UserAvatarView(imageUrl: url, size: PlateMetrics.dayRing)
+                    .overlay(Circle().stroke(.surface, lineWidth: PlateMetrics.ring))
+                    .zIndex(Double(urls.count - index))
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     private func activityNotificationTitle(_ notification: ActivityNotificationModel) -> String {
@@ -170,27 +245,24 @@ struct NotificationsView: View {
         }
         return String(localized: "You finished \(commentText)")
     }
+}
 
-    private var loadFailedContent: some View {
-        ContentUnavailableView {
-            Label("Unable to Load Notifications", systemImage: Symbol.warning)
-        } description: {
-            Text("Check your connection and try again.")
-        } actions: {
-            Button("Try Again") {
-                presenter.onRetryLoadPressed()
+/// How many are new, and the button that says they were read. Gone when none is.
+private struct NewCountFoot: ViewModifier {
+    let count: Int
+    let onMarkRead: () -> Void
+
+    func body(content: Content) -> some View {
+        if count > 0 {
+            content.footCard(phase: count) {
+                FootFigure(figure: count.formatted(), detail: String(localized: "new")) {
+                    Button("Mark as Read", systemImage: Symbol.selected, action: onMarkRead)
+                        .buttonStyle(.platePrimary)
+                }
             }
+        } else {
+            content
         }
-        .padding(.vertical, Spacing.xxl)
-    }
-
-    private var emptyStateContent: some View {
-        ContentUnavailableView(
-            "No Notifications",
-            systemImage: "bell.slash",
-            description: Text("You don't have any notifications yet. When you receive notifications, they'll appear here.")
-        )
-        .padding(.vertical, Spacing.xxl)
     }
 }
 
@@ -221,85 +293,4 @@ extension CoreRouter {
         builder.notificationsView(router: router)
     }
     
-}
-
-// MARK: - GroupedNotifications
-
-extension NotificationsView {
-    @ViewBuilder
-    var groupedNotificationsList: some View {
-        ForEach(presenter.notificationGroups) { group in
-            groupedNotificationRow(group)
-                .rowActions {
-                    Button(role: .destructive) {
-                        presenter.onGroupDeleted(group)
-                    } label: {
-                        Label("Delete", systemImage: Symbol.delete)
-                    }
-                }
-        }
-        if presenter.canLoadMore {
-            Button("Load more") {
-                presenter.onLoadMorePressed()
-            }
-            .frame(maxWidth: .infinity)
-        }
-    }
-
-    /// The text is one button, and so one VoiceOver stop reading the title, the time and whether
-    /// it is unread; the follow-back button sits beside it rather than inside it, so it stays a
-    /// stop of its own instead of a button nested in a button.
-    private func groupedNotificationRow(_ group: NotificationGroup) -> some View {
-        AdaptiveStack(spacing: Spacing.m) {
-            Button {
-                presenter.onGroupPressed(group)
-            } label: {
-                HStack(spacing: Spacing.m) {
-                    if presenter.loadingNotificationId == group.newest.id {
-                        ProgressView()
-                            .frame(width: Spacing.xxl, height: Spacing.xxl)
-                    } else {
-                        stackedAvatars(group.avatarUrls)
-                    }
-
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text(group.groupedTitle ?? activityNotificationTitle(group.newest))
-                            .font(.rowTitle)
-                            .fontWeight(group.isRead ? .regular : .semibold)
-                            .foregroundStyle(group.isRead ? .secondary : .primary)
-
-                        Text(group.newest.dateCreated.formatted(date: .abbreviated, time: .shortened))
-                            .font(.label)
-                            .foregroundStyle(.tertiary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .disabled(presenter.loadingNotificationId != nil)
-            .accessibilityElement(children: .combine)
-            // Read and unread differ only by text colour on screen.
-            .accessibilityValue(group.isRead ? "" : "Unread")
-
-            if presenter.showsFollowBack(for: group.newest) {
-                FollowButton(state: presenter.followBackState(for: group.newest)) {
-                    presenter.onFollowBackPressed(group.newest)
-                }
-            }
-        }
-        .padding(.vertical, Spacing.xs)
-    }
-
-    /// Up to three overlapping avatars, the most recent actor on top. Decorative: the title names them.
-    private func stackedAvatars(_ urls: [String?]) -> some View {
-        HStack(spacing: -Spacing.m) {
-            ForEach(Array(urls.enumerated()), id: \.offset) { index, url in
-                UserAvatarView(imageUrl: url, size: Spacing.xxl)
-                    .overlay(Circle().stroke(.surface, lineWidth: 2))
-                    .zIndex(Double(urls.count - index))
-            }
-        }
-        .accessibilityHidden(true)
-    }
 }

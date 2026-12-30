@@ -165,7 +165,7 @@ final class PlanWorkoutPresenter {
 
     /// The picker adds an exercise with one set. In a plan it starts with three, like one added to a
     /// workout under way.
-    private static func filled(_ exercises: [WorkoutTemplateExercise], before: [WorkoutTemplateExercise]) -> [WorkoutTemplateExercise] {
+    static func filled(_ exercises: [WorkoutTemplateExercise], before: [WorkoutTemplateExercise]) -> [WorkoutTemplateExercise] {
         exercises.map { exercise in
             guard !before.contains(where: { $0.id == exercise.id }), exercise.setTargets.count == 1 else { return exercise }
             var result = exercise

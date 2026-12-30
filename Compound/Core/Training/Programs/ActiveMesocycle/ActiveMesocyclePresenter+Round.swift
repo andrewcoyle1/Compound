@@ -69,7 +69,12 @@ extension ActiveMesocyclePresenter {
             case .open where MesocycleSchedule.isDeload(cycleIndex: index + 1, of: mesocycle): kind = .easy
             case .open, .beforeStart: kind = .open
             }
-            marks[slot.position, default: []].append(RoundMark(id: index + 1, kind: kind, isShown: index == displayedCycleIndex))
+            marks[slot.position, default: []].append(RoundMark(
+                id: index + 1,
+                kind: kind,
+                isShown: index == displayedCycleIndex,
+                isUnderWay: kind == .next && activeSession?.workoutTemplateId == slot.dayPlan.id
+            ))
         }
         return marks
     }

@@ -167,24 +167,28 @@ extension CoreRouter {
     }
 }
 
-#Preview {
-    let container = DevPreview.shared.container()
-    let interactor = CoreInteractor(container: container)
-    let builder = CoreBuilder(interactor: interactor)
-    List {
-        Text("Hello")
+extension WorkoutNotesDelegate {
+    /// For previews and screenshots: all three notes of one exercise.
+    static var sample: WorkoutNotesDelegate {
+        WorkoutNotesDelegate(
+            tabs: [
+                NoteTab(
+                    kind: .session, title: String(localized: "Just today"),
+                    text: .constant(""), hint: "Left shoulder tight, stopped at 8."
+                ),
+                NoteTab(kind: .exercise, title: String(localized: "Every time"), text: .constant("Feet flat. Pause on the chest.")),
+                NoteTab(kind: .mesocycle, title: String(localized: "Every round"), text: .constant("Last set to failure."))
+            ],
+            selectedTab: .session,
+            onSave: { },
+            title: "Bench Press"
+        )
     }
-    .sheet(isPresented: .constant(true)) {
-        RouterView { router in
-            builder.workoutNotesView(
-                router: router,
-                delegate: WorkoutNotesDelegate(
-                    notes: Binding.constant(""),
-                    onSave: {
-                        
-                    }
-                )
-            )
-        }
+}
+
+#Preview {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.workoutNotesView(router: router, delegate: .sample)
     }
 }

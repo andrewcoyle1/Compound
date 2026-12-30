@@ -23,9 +23,12 @@ struct ExercisesView: View {
                 ExerciseFilterBar(presenter: list).padding(.horizontal, -Spacing.l)
             }
             if exercises.isEmpty {
-                nothingFound
+                NoExercisesFound(
+                    onClear: list.filters.isActive ? { list.onResetFiltersPressed() } : nil,
+                    onNew: { presenter.onNewPressed() }
+                )
             } else {
-                LazyVGrid(columns: columns, spacing: PlateMetrics.gap) {
+                LazyVGrid(columns: ExerciseTile.columns(dynamicTypeSize), spacing: PlateMetrics.gap) {
                     ForEach(exercises) { tile($0) }
                 }
             }
@@ -50,10 +53,6 @@ struct ExercisesView: View {
         .onDisappear { presenter.onViewDisappear() }
     }
 
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: PlateMetrics.gap, alignment: .top), count: dynamicTypeSize.isAccessibilitySize ? 1 : 3)
-    }
-
     private func tile(_ exercise: ExerciseModel) -> some View {
         ExerciseTile(
             name: exercise.name,
@@ -63,53 +62,6 @@ struct ExercisesView: View {
             list.onExercisePressed(exercise: exercise, onExerciseSelectionChanged: presenter.onExercisePressed)
         }
         .accessibilityIdentifier("ExerciseList.\(exercise.name)")
-    }
-
-    private var nothingFound: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("No Matching Exercises").plateFont(.title).accessibilityAddTraits(.isHeader)
-            Text("Try another word, or make it yourself.").plateFont(.detail).foregroundStyle(.inkSecondary)
-            AdaptiveStack(spacing: Spacing.s) {
-                if list.filters.isActive {
-                    Button("Clear Filters") { list.onResetFiltersPressed() }.buttonStyle(.plateQuiet)
-                }
-                Button("New Exercise") { presenter.onNewPressed() }.buttonStyle(.plateQuiet)
-            }
-        }
-        .padding(Spacing.l)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .plateSurface()
-    }
-}
-
-/// An exercise in the library, three across.
-private struct ExerciseTile: View {
-    let name: String
-    let imageName: String?
-    let figure: String?
-    let action: () -> Void
-
-    private static let art: CGFloat = 72
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                ExerciseArt(imageName: imageName).frame(maxWidth: .infinity).frame(height: Self.art)
-                Text(verbatim: name)
-                    .plateFont(.noteStrong)
-                    .lineLimit(2, reservesSpace: true)
-                    .minimumScaleFactor(0.8)
-                    .multilineTextAlignment(.leading)
-                // Kept for one with no figure too, so that a row stays level.
-                Text(verbatim: figure ?? " ").plateFont(.figureMini).accessibilityHidden(figure == nil)
-            }
-            .padding(Spacing.m)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .plateSurface()
-        }
-        .buttonStyle(.platePress)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
     }
 }
 

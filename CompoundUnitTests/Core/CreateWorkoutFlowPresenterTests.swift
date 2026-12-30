@@ -66,486 +66,244 @@ private func flowTemplateExercise(
     )
 }
 
-// MARK: - Step 2: naming it
+// MARK: - The page
 
-/// Naming the workout. The name typed here is the one the workout is saved under three screens
-/// later, so it has to travel intact, and whitespace alone must not become a nameless workout in
-/// the user's library.
+/// A workout on one page. What the user chose, its name, gym and exercises, all has to reach the
+/// saved template.
 @MainActor
-struct WorkoutBuildNamePresenterTests {
+struct CreateWorkoutPresenterTests {
 
-    private final class Interactor: SpyGlobalInteractor, NameWorkoutInteractor {
-        var gymProfiles: [GymProfileModel] = []
-    }
-
-    private final class Router: NameWorkoutRouter {
-        let router: AnyRouter = TestRouting.anyRouter
-        private(set) var gymDelegates: [ChooseGymProfileDelegate] = []
-        private(set) var defineDelegates: [DefineWorkoutWrapperDelegate] = []
-
-        func showChooseGymProfileView(delegate: ChooseGymProfileDelegate) {
-            gymDelegates.append(delegate)
-        }
-
-        func showDefineWorkoutWrapperView(delegate: DefineWorkoutWrapperDelegate) {
-            defineDelegates.append(delegate)
-        }
-    }
-
-    private func makeScreen(gyms: [GymProfileModel] = [], workoutName: String = "") -> (NameWorkoutPresenter, Router) {
-        let router = Router()
-        let interactor = Interactor()
-        interactor.gymProfiles = gyms
-        return (NameWorkoutPresenter(interactor: interactor, router: router, workoutName: workoutName), router)
-    }
-
-    @Test("Test A Workout Cannot Be Named Nothing")
-    func testAWorkoutCannotBeNamedNothing() {
-        let (presenter, _) = makeScreen()
-
-        presenter.workoutName = "   \n "
-        #expect(!presenter.canSave)
-
-        presenter.workoutName = "Push Day"
-        #expect(presenter.canSave)
-    }
-
-    @Test("Test The Typed Name Reaches The Gym Step")
-    func testTheTypedNameReachesTheGymStep() {
-        let (presenter, router) = makeScreen()
-        presenter.workoutName = "Push Day"
-
-        presenter.onContinuePressed(delegate: NameWorkoutDelegate())
-
-        #expect(router.gymDelegates.first?.name == "Push Day")
-    }
-
-    @Test("Test The Name Is Trimmed Before It Travels")
-    func testTheNameIsTrimmedBeforeItTravels() {
-        let (presenter, router) = makeScreen()
-        presenter.workoutName = "  Push Day \n"
-
-        presenter.onContinuePressed(delegate: NameWorkoutDelegate())
-
-        #expect(router.gymDelegates.first?.name == "Push Day")
-    }
-
-    @Test("Test Editing Opens With The Existing Name")
-    func testEditingOpensWithTheExistingName() {
-        let (presenter, _) = makeScreen(workoutName: "Leg Day")
-
-        #expect(presenter.workoutName == "Leg Day")
-    }
-
-    /// A template being edited already has a gym, so the chooser is skipped and the template goes
-    /// straight to the define step where the save keeps its id.
-    @Test("Test Editing Skips The Gym Step When The Gym Still Exists")
-    func testEditingSkipsTheGymStepWhenTheGymStillExists() {
-        let gym = GymProfileModel(id: "gym-1", authorId: "user-1", name: "Home Gym")
-        let (presenter, router) = makeScreen(gyms: [gym], workoutName: "Leg Day")
-        let template = WorkoutTemplateModel(id: "wt-1", authorId: "user-1", name: "Leg Day", gymProfileId: "gym-1")
-
-        presenter.onContinuePressed(delegate: NameWorkoutDelegate(workoutTemplate: template))
-
-        #expect(router.gymDelegates.isEmpty)
-        #expect(router.defineDelegates.first?.workoutTemplate?.id == "wt-1")
-        #expect(router.defineDelegates.first?.gymProfile.id == "gym-1")
-    }
-
-    /// The gym may have been deleted since the template was made, so the chooser is shown again
-    /// but the template still travels.
-    /// With one gym there is nothing to choose, so the chooser is skipped for that gym.
-    @Test("Test A Single Gym Skips The Gym Step")
-    func testASingleGymSkipsTheGymStep() {
-        let gym = GymProfileModel(id: "gym-1", authorId: "user-1", name: "Home Gym")
-        let (presenter, router) = makeScreen(gyms: [gym], workoutName: "Push Day")
-
-        presenter.onContinuePressed(delegate: NameWorkoutDelegate())
-
-        #expect(router.gymDelegates.isEmpty)
-        #expect(router.defineDelegates.first?.gymProfile.id == "gym-1")
-        #expect(router.defineDelegates.first?.name == "Push Day")
-    }
-
-    @Test("Test Several Gyms Ask Which One")
-    func testSeveralGymsAskWhichOne() {
-        let gyms = [
-            GymProfileModel(id: "gym-1", authorId: "user-1", name: "Home Gym"),
-            GymProfileModel(id: "gym-2", authorId: "user-1", name: "Commercial")
-        ]
-        let (presenter, router) = makeScreen(gyms: gyms, workoutName: "Push Day")
-
-        presenter.onContinuePressed(delegate: NameWorkoutDelegate())
-
-        #expect(router.defineDelegates.isEmpty)
-        #expect(router.gymDelegates.count == 1)
-    }
-
-    /// Return on the keyboard continues, but not past an empty name.
-    @Test("Test Return Continues Only With A Name")
-    func testReturnContinuesOnlyWithAName() {
-        let (presenter, router) = makeScreen()
-
-        presenter.onNameSubmitted(delegate: NameWorkoutDelegate())
-        #expect(router.gymDelegates.isEmpty)
-
-        presenter.workoutName = "Push Day"
-        presenter.onNameSubmitted(delegate: NameWorkoutDelegate())
-        #expect(router.gymDelegates.first?.name == "Push Day")
-    }
-
-    @Test("Test Editing Asks For A Gym When The Old One Is Gone")
-    func testEditingAsksForAGymWhenTheOldOneIsGone() {
-        let (presenter, router) = makeScreen(workoutName: "Leg Day")
-        let template = WorkoutTemplateModel(id: "wt-1", authorId: "user-1", name: "Leg Day", gymProfileId: "gym-gone")
-
-        presenter.onContinuePressed(delegate: NameWorkoutDelegate(workoutTemplate: template))
-
-        #expect(router.defineDelegates.isEmpty)
-        #expect(router.gymDelegates.first?.workoutTemplate?.id == "wt-1")
-    }
-}
-
-// MARK: - Step 3: choosing where it will be done
-
-/// Choosing which gym the workout belongs to. The screen only lists what the interactor holds, so
-/// the risk is all in the hop: the name from the previous step, the gym just picked and the
-/// creation callback have to arrive together at the define step.
-@MainActor
-struct WorkoutBuildGymChoicePresenterTests {
-
-    private final class Interactor: SpyGlobalInteractor, ChooseGymProfileInteractor {
-        var userId: String? = "user-1"
+    private final class Interactor: SpyGlobalInteractor, CreateWorkoutInteractor {
         var currentUser: UserModel? = UserModel(userId: "user-1")
-        var favouriteGymProfile: GymProfileModel?
         var gymProfiles: [GymProfileModel] = []
-        private(set) var deletedProfileIds: [String] = []
+        var favouriteGymProfile: GymProfileModel?
+        var workoutSessions: [WorkoutSessionModel] = []
+        var saveError: Error?
+        private(set) var saved: [WorkoutTemplateModel] = []
 
-        func deleteGymProfile(_ profileId: String) async throws {
-            deletedProfileIds.append(profileId)
+        func saveWorkoutTemplate(workoutTemplate: WorkoutTemplateModel, image: PlatformImage?) async throws {
+            await Task.yield()
+            if let saveError { throw saveError }
+            saved.append(workoutTemplate)
         }
     }
 
-    private final class Router: ChooseGymProfileRouter {
-        let router: AnyRouter = TestRouting.anyRouter
-        private(set) var defineDelegates: [DefineWorkoutWrapperDelegate] = []
-        private(set) var createGymProfileCount = 0
+    private final class Router: CreateWorkoutRouter {
+        let router = TestRouting.anyRouter
+        private(set) var pickers: [ExercisesPickerDelegate] = []
+        private(set) var targets: [SetTargetDelegate] = []
+        private(set) var newGyms: [CreateGymProfileDelegate] = []
+        private(set) var dismissals = 0
+        private(set) var dialogs: [String] = []
 
-        func showDefineWorkoutWrapperView(delegate: DefineWorkoutWrapperDelegate) {
-            defineDelegates.append(delegate)
-        }
-
-        func showCreateGymProfileView(delegate: CreateGymProfileDelegate) {
-            createGymProfileCount += 1
-        }
+        func showExercisesPickerView(delegate: ExercisesPickerDelegate) { pickers.append(delegate) }
+        func showSetTargetView(delegate: SetTargetDelegate) { targets.append(delegate) }
+        func showCreateGymProfileView(delegate: CreateGymProfileDelegate) { newGyms.append(delegate) }
+        func dismissScreen() { dismissals += 1 }
+        func showConfirmationDialog(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { dialogs.append(title) }
     }
 
     private struct Screen {
-        let presenter: ChooseGymProfilePresenter
+        let presenter: CreateWorkoutPresenter
         let interactor: Interactor
         let router: Router
     }
 
-    private func makeScreen() -> Screen {
+    private func screen(editing template: WorkoutTemplateModel? = nil, _ change: (Interactor) -> Void = { _ in }) -> Screen {
         let interactor = Interactor()
+        change(interactor)
         let router = Router()
         return Screen(
-            presenter: ChooseGymProfilePresenter(interactor: interactor, router: router),
+            presenter: CreateWorkoutPresenter(interactor: interactor, router: router, template: template),
             interactor: interactor,
             router: router
         )
     }
 
-    private func profile(_ id: String, name: String) -> GymProfileModel {
-        GymProfileModel(id: id, authorId: "user-1", name: name)
+    private func gym(_ name: String) -> GymProfileModel { GymProfileModel(id: name, authorId: "user-1", name: name) }
+
+    private var bench: WorkoutTemplateExercise { flowTemplateExercise(id: "bench", exercise: flowExercise(id: "bench"), setCount: 3) }
+    private var row: WorkoutTemplateExercise {
+        flowTemplateExercise(id: "row", exercise: flowExercise(id: "row", name: "Row", muscles: [.lats: .primary]), setCount: 2)
     }
 
-    @Test("Test The Gyms On File Are Listed")
-    func testTheGymsOnFileAreListed() {
-        let screen = makeScreen()
-        screen.interactor.gymProfiles = [profile("gym-1", name: "Home Gym"), profile("gym-2", name: "Commercial")]
-
-        #expect(screen.presenter.gymProfiles.map(\.name) == ["Home Gym", "Commercial"])
-        #expect(screen.presenter.numGyms == 2)
-    }
-
-    /// The favourite is read off the stored profile rather than off the list, so it has to keep
-    /// pointing at the gym the user actually favourited.
-    @Test("Test The Favourite Gym Is Taken From The Profile")
-    func testTheFavouriteGymIsTakenFromTheProfile() {
-        let screen = makeScreen()
-        screen.interactor.currentUser = UserModel(userId: "user-1", submittedFavouriteGymProfileId: "gym-2")
-        screen.interactor.favouriteGymProfile = profile("gym-2", name: "Commercial")
-
-        #expect(screen.presenter.favouriteGymProfileId == "gym-2")
-        #expect(screen.presenter.favouriteGymProfile?.name == "Commercial")
-    }
-
-    /// The name has come two screens by now and is not shown on this one, which is exactly what
-    /// makes it easy to drop here.
-    @Test("Test The Name And Gym Reach The Define Step")
-    func testTheNameAndGymReachTheDefineStep() {
-        let screen = makeScreen()
-
-        screen.presenter.onGymProfilePressed(
-            name: "Push Day",
-            profile: profile("gym-1", name: "Home Gym"),
-            delegate: ChooseGymProfileDelegate(name: "Push Day")
+    private func template(_ exercises: [WorkoutTemplateExercise], gymId: String? = nil) -> WorkoutTemplateModel {
+        WorkoutTemplateModel(
+            id: "push", authorId: "coach", name: "Push", description: "Heavy", gymProfileId: gymId, imageURL: "https://example.com/a.png",
+            dateCreated: Date(timeIntervalSince1970: 1_000), dateModified: Date(timeIntervalSince1970: 1_000), exercises: exercises
         )
-
-        #expect(screen.router.defineDelegates.first?.name == "Push Day")
-        #expect(screen.router.defineDelegates.first?.gymProfile.id == "gym-1")
     }
 
-    @Test("Test The Template Being Edited Reaches The Define Step")
-    func testTheTemplateBeingEditedReachesTheDefineStep() {
-        let screen = makeScreen()
-        let template = WorkoutTemplateModel(id: "wt-1", authorId: "user-1", name: "Push Day")
+    // MARK: Its exercises
 
-        screen.presenter.onGymProfilePressed(
-            name: "Push Day",
-            profile: profile("gym-1", name: "Home Gym"),
-            delegate: ChooseGymProfileDelegate(name: "Push Day", workoutTemplate: template)
-        )
+    @Test("What the picker adds joins the workout, each with sets to do")
+    func adding() throws {
+        let screen = screen()
+        screen.presenter.onAddPressed()
 
-        #expect(screen.router.defineDelegates.first?.workoutTemplate?.id == "wt-1")
+        let delegate = try #require(screen.router.pickers.first)
+        delegate.addedExercises.wrappedValue.append(flowTemplateExercise(id: "new", exercise: flowExercise(id: "new"), setCount: 0))
+
+        #expect(screen.presenter.exercises.map(\.id) == ["new"])
+        #expect(screen.presenter.exercises[0].setTargets.count == 3)
+        #expect(screen.presenter.canSave)
     }
 
-    /// With no gyms on file the list was empty and the wizard could not continue.
-    @Test("Test An Empty List Offers To Create A Gym")
-    func testAnEmptyListOffersToCreateAGym() {
-        let screen = makeScreen()
+    @Test("A tap opens an exercise's targets, and what is set there is kept")
+    func targets() throws {
+        let screen = screen(editing: template([bench, row]))
+        screen.presenter.onExercisePressed(row)
 
-        screen.presenter.onCreateGymProfilePressed()
+        let delegate = try #require(screen.router.targets.first)
+        #expect(delegate.exercise.wrappedValue.id == "row")
+        delegate.exercise.wrappedValue.setTargets = []
 
-        #expect(screen.router.createGymProfileCount == 1)
+        #expect(screen.presenter.exercises[1].setTargets.isEmpty)
+        #expect(screen.presenter.exercises[0].setTargets.count == 3)
     }
 
-    @Test("Test Appearing Is Tracked As A Screen View")
-    func testAppearingIsTrackedAsAScreenView() {
-        let screen = makeScreen()
+    @Test("The arrows move the picked exercise and stop at the ends")
+    func moving() {
+        let screen = screen(editing: template([bench, row]))
+        screen.presenter.onMovePressed(bench)
+        screen.presenter.onStepPressed(1)
+        #expect(screen.presenter.exercises.map(\.id) == ["row", "bench"])
 
-        screen.presenter.onViewAppear()
-        screen.presenter.onViewDisappear()
+        screen.presenter.onStepPressed(1)
+        #expect(screen.presenter.exercises.map(\.id) == ["row", "bench"])
 
-        #expect(screen.interactor.trackedScreenEventNames == ["ChooseGymProfileView_Appear"])
-        #expect(screen.interactor.trackedEventNames == ["ChooseGymProfileView_Disappear"])
-    }
-}
-
-// MARK: - Step 4: the exercises and their targets
-
-/// The screen where the workout is assembled: exercises added, removed and given set targets,
-/// with a volume summary per muscle. The list is mirrored out of a `Binding` so SwiftUI notices
-/// edits, and a one-way mirror would silently lose what the user added. The summary is the only
-/// arithmetic here — it tells the user whether the workout is balanced, so an assisting muscle
-/// counted as a worked one makes the workout read harder than it is.
-@MainActor
-struct WorkoutBuildDefinePresenterTests {
-
-    private final class Interactor: SpyGlobalInteractor, DefineWorkoutInteractor {
-        var currentUser: UserModel? = UserModel(userId: "user-1")
-
-        func saveWorkoutTemplate(workoutTemplate: WorkoutTemplateModel, image: PlatformImage?) async throws { }
+        screen.presenter.onModeDone()
+        screen.presenter.onDropped("bench", on: row)
+        #expect(screen.presenter.exercises.map(\.id) == ["bench", "row"])
     }
 
-    private final class Router: DefineWorkoutRouter {
-        let router: AnyRouter = TestRouting.anyRouter
-        private(set) var pickerDelegates: [ExercisesPickerDelegate] = []
-        private(set) var setTargetDelegates: [SetTargetDelegate] = []
+    @Test("Two exercises become a superset, and taking one out ends it")
+    func supersets() {
+        let screen = screen(editing: template([bench, row]))
+        screen.presenter.onPairPressed(bench)
+        screen.presenter.onPairConfirmed()
+        #expect(screen.presenter.mode == .pairing(["bench"]))
 
-        func showExercisesPickerView(delegate: ExercisesPickerDelegate) {
-            pickerDelegates.append(delegate)
+        screen.presenter.onExercisePressed(row)
+        screen.presenter.onPairConfirmed()
+        #expect(screen.presenter.mode == .opening)
+        #expect(screen.presenter.exercises.allSatisfy { $0.supersetGroupId != nil })
+        #expect(screen.presenter.detail(screen.presenter.exercises[0])?.contains("Superset A") == true)
+
+        screen.presenter.onTakeOutPressed(row)
+        #expect(screen.presenter.exercises.map(\.id) == ["bench"])
+        #expect(screen.presenter.exercises[0].supersetGroupId == nil)
+    }
+
+    // MARK: Its gym
+
+    @Test("It opens on its own gym, else the favorite, and never on a deleted one")
+    func gyms() {
+        var gone = gym("gone")
+        gone.deletedAt = .now
+        let all = [gone, gym("home"), gym("work")]
+        func opened(_ gymId: String?, favorite: GymProfileModel?) -> String? {
+            screen(editing: template([bench], gymId: gymId)) {
+                $0.gymProfiles = all
+                $0.favouriteGymProfile = favorite
+            }.presenter.gymId
         }
 
-        func showSetTargetView(delegate: SetTargetDelegate) {
-            setTargetDelegates.append(delegate)
-        }
+        #expect(opened("work", favorite: all[1]) == "work")
+        #expect(opened("gone", favorite: all[2]) == "work")
+        #expect(opened(nil, favorite: gone) == "home")
     }
 
-    private struct Screen {
-        let presenter: DefineWorkoutPresenter
-        let interactor: Interactor
-        let router: Router
-        let box: CreateWorkoutFlowExerciseBox
+    @Test("A first gym made from here is used")
+    func newGym() throws {
+        let screen = screen()
+        #expect(screen.presenter.gymId == nil)
+        screen.presenter.onNewGymPressed()
+        screen.interactor.gymProfiles = [gym("home")]
+        try #require(screen.router.newGyms.first).onComplete?()
+        #expect(screen.presenter.gymId == "home")
     }
 
-    private func makeScreen(exercises: [WorkoutTemplateExercise] = []) -> Screen {
-        let interactor = Interactor()
-        let router = Router()
-        let box = CreateWorkoutFlowExerciseBox(exercises)
-        return Screen(
-            presenter: DefineWorkoutPresenter(interactor: interactor, router: router, exercises: box.binding),
-            interactor: interactor,
-            router: router,
-            box: box
-        )
+    // MARK: Saving
+
+    @Test("A new one is saved under the user, with the gym and the name typed, and the page closes")
+    func savesNew() async throws {
+        let screen = screen { $0.gymProfiles = [self.gym("home")] }
+        screen.presenter.onAddPressed()
+        screen.router.pickers[0].addedExercises.wrappedValue = [bench]
+        screen.presenter.name = "  Chest day "
+        screen.presenter.onSavePressed()
+        // A second tap while it saves is refused.
+        #expect(!screen.presenter.canSave)
+        screen.presenter.onSavePressed()
+
+        #expect(await TestManagers.eventually { screen.router.dismissals == 1 })
+        let saved = try #require(screen.interactor.saved.first)
+        #expect(screen.interactor.saved.count == 1)
+        #expect(saved.name == "Chest day")
+        #expect(saved.authorId == "user-1")
+        #expect(saved.gymProfileId == "home")
+        #expect(saved.exercises.map(\.id) == ["bench"])
     }
 
-    // MARK: The list and the binding behind it
-
-    /// The parent owns the list, and a mirror that never writes back means the user removes an
-    /// exercise, watches it disappear, and finds it again in the workout that gets saved. The same
-    /// exercise can also appear twice in a workout — rows are told apart by their own id rather
-    /// than by the exercise they hold — so removing one copy leaves the other standing.
-    @Test("Test Removing An Exercise Reaches The Parent")
-    func testRemovingAnExerciseReachesTheParent() {
-        let bench = flowExercise(id: "bench", name: "Bench Press")
-        let screen = makeScreen(exercises: [
-            flowTemplateExercise(id: "a", exercise: bench),
-            flowTemplateExercise(id: "b", exercise: bench),
-            flowTemplateExercise(id: "c", exercise: flowExercise(name: "Row"))
-        ])
-
-        screen.presenter.removeExercise(exercise: screen.presenter.exercises[0])
-
-        #expect(screen.presenter.exercises.map(\.id) == ["b", "c"])
-        #expect(screen.box.value.map(\.id) == ["b", "c"])
+    @Test("Left without a name, it is named after what it trains")
+    func suggestedName() async {
+        let screen = screen()
+        screen.presenter.onAddPressed()
+        screen.router.pickers[0].addedExercises.wrappedValue = [bench]
+        #expect(screen.presenter.suggestedName == Muscles.chest.name)
+        screen.presenter.onSavePressed()
+        #expect(await TestManagers.eventually { screen.interactor.saved.first?.name == Muscles.chest.name })
     }
 
-    // MARK: Adding exercises
+    @Test("An edited one keeps its id, author, picture, description and date")
+    func savesEdited() async throws {
+        let original = template([bench, row], gymId: "elsewhere")
+        let screen = screen(editing: original)
+        screen.presenter.name = "Push A"
+        screen.presenter.onSavePressed()
 
-    /// The picker writes through a binding into this screen's list: what is ticked there has to
-    /// land in the workout and in the parent behind it, alongside what was already in it.
-    @Test("Test Exercises Picked In The Picker Land In The Workout")
-    func testExercisesPickedInThePickerLandInTheWorkout() {
-        let bench = flowTemplateExercise(exercise: flowExercise(name: "Bench Press"))
-        let screen = makeScreen(exercises: [bench])
-
-        screen.presenter.onAddExercisePressed()
-        screen.router.pickerDelegates.first?.addedExercises.wrappedValue.append(
-            flowTemplateExercise(exercise: flowExercise(name: "Squat"))
-        )
-
-        #expect(screen.presenter.exercises.map(\.exercise.name) == ["Bench Press", "Squat"])
-        #expect(screen.box.value.map(\.exercise.name) == ["Bench Press", "Squat"])
+        #expect(await TestManagers.eventually { !screen.interactor.saved.isEmpty })
+        let saved = screen.interactor.saved[0]
+        #expect(saved.id == original.id)
+        #expect(saved.name == "Push A")
+        #expect(saved.authorId == "coach")
+        #expect(saved.description == "Heavy")
+        #expect(saved.imageURL == original.imageURL)
+        #expect(saved.gymProfileId == "elsewhere")
+        #expect(saved.dateCreated == original.dateCreated)
+        #expect(saved.dateModified > original.dateModified)
     }
 
-    /// A new workout opens the picker by itself, the first time only: closing it leaves the user
-    /// on an empty list they chose.
-    @Test("Test An Empty New Workout Opens The Picker Once")
-    func testAnEmptyNewWorkoutOpensThePickerOnce() {
-        let screen = makeScreen()
+    @Test("Nothing is saved without an exercise or a signed-in user, and a failure keeps the page")
+    func refused() async {
+        let empty = screen()
+        empty.presenter.onSavePressed()
+        #expect(!empty.presenter.isSaving)
 
-        screen.presenter.onViewAppear(autoOpensPicker: true)
-        screen.presenter.onViewAppear(autoOpensPicker: true)
+        let signedOut = screen(editing: template([bench])) { $0.currentUser = nil }
+        signedOut.presenter.onSavePressed()
+        #expect(!signedOut.presenter.isSaving)
 
-        #expect(screen.router.pickerDelegates.count == 1)
+        let failing = screen(editing: template([bench])) { $0.saveError = URLError(.unknown) }
+        failing.presenter.onSavePressed()
+        #expect(await TestManagers.eventually { !failing.presenter.isSaving })
+        #expect(failing.interactor.saved.isEmpty)
+        #expect(failing.router.dismissals == 0)
+        #expect(failing.presenter.canSave)
     }
 
-    @Test("Test A Workout With Exercises Does Not Open The Picker")
-    func testAWorkoutWithExercisesDoesNotOpenThePicker() {
-        let screen = makeScreen(exercises: [flowTemplateExercise(exercise: flowExercise())])
+    @Test("Closing asks only when something would be lost")
+    func closing() {
+        let screen = screen(editing: template([bench, row]))
+        #expect(!screen.presenter.hasUnsavedChanges)
+        screen.presenter.onClosePressed()
+        #expect(screen.router.dismissals == 1)
 
-        screen.presenter.onViewAppear(autoOpensPicker: true)
-
-        #expect(screen.router.pickerDelegates.isEmpty)
-    }
-
-    /// A mesocycle day with no exercises is a rest day, so nothing opens there.
-    @Test("Test A Rest Day Does Not Open The Picker")
-    func testARestDayDoesNotOpenThePicker() {
-        let screen = makeScreen()
-
-        screen.presenter.onViewAppear(autoOpensPicker: false)
-
-        #expect(screen.router.pickerDelegates.isEmpty)
-    }
-
-    // MARK: Editing an exercise's targets
-
-    /// The set-target sheet edits through the binding it is handed, so that binding has to point
-    /// at the row that was tapped — otherwise the targets land on a different exercise.
-    @Test("Test Set Targets Written By The Sheet Reach The Tapped Exercise")
-    func testSetTargetsWrittenByTheSheetReachTheTappedExercise() {
-        let bench = flowTemplateExercise(id: "a", exercise: flowExercise(name: "Bench Press"))
-        let screen = makeScreen(exercises: [bench])
-        let box = CreateWorkoutFlowExerciseBox([bench])
-
-        screen.presenter.onExercisePressed(exercise: Binding(
-            get: { MainActor.assumeIsolated { box.value[0] } },
-            set: { newValue in MainActor.assumeIsolated { box.value[0] = newValue } }
-        ))
-        screen.router.setTargetDelegates.first?.exercise.wrappedValue.setTargets = [
-            SetTarget(setNumber: 1, minReps: 6, maxReps: 8),
-            SetTarget(setNumber: 2, minReps: 6, maxReps: 8)
-        ]
-
-        #expect(box.value[0].setTargets.map(\.setNumber) == [1, 2])
-        #expect(box.value[0].setTargets.first?.minReps == 6)
-    }
-
-    // MARK: The muscle summary
-
-    /// Three sets of an exercise that works the chest directly is three chest sets; a muscle that
-    /// only assists counts half, which is what stops an accessory-heavy workout reading as if it
-    /// trained everything hard.
-    @Test("Test Worked Muscles Count Whole Sets And Assisting Ones Half")
-    func testWorkedMusclesCountWholeSetsAndAssistingOnesHalf() {
-        let exercise = flowExercise(muscles: [.chest: .primary, .triceps: .secondary])
-        let screen = makeScreen(exercises: [flowTemplateExercise(exercise: exercise, setCount: 3)])
-
-        let chest = screen.presenter.targetMuscleSummaries.first { $0.muscle == .chest }
-        let triceps = screen.presenter.targetMuscleSummaries.first { $0.muscle == .triceps }
-        #expect(chest?.weightedTargetSets == 3)
-        #expect(chest?.exerciseCount == 1)
-        #expect(triceps?.weightedTargetSets == 1.5)
-        #expect(triceps?.exerciseCount == 1)
-    }
-
-    /// Volume for a muscle is the sum across every exercise that hits it, weighted per exercise
-    /// rather than for the workout as a whole.
-    @Test("Test Volume Adds Up Across Exercises")
-    func testVolumeAddsUpAcrossExercises() {
-        let press = flowExercise(id: "press", muscles: [.chest: .primary, .triceps: .secondary])
-        let dip = flowExercise(id: "dip", muscles: [.chest: .secondary, .triceps: .primary])
-        let screen = makeScreen(exercises: [
-            flowTemplateExercise(exercise: press, setCount: 4),
-            flowTemplateExercise(exercise: dip, setCount: 2)
-        ])
-
-        let chest = screen.presenter.targetMuscleSummaries.first { $0.muscle == .chest }
-        let triceps = screen.presenter.targetMuscleSummaries.first { $0.muscle == .triceps }
-        #expect(chest?.weightedTargetSets == 5)
-        #expect(chest?.exerciseCount == 2)
-        #expect(triceps?.weightedTargetSets == 4)
-        #expect(triceps?.exerciseCount == 2)
-    }
-
-    /// An exercise with no targets yet trains nothing, so it must inflate neither the set count
-    /// nor the number of exercises credited to the muscle.
-    @Test("Test An Exercise With No Targets Adds No Volume")
-    func testAnExerciseWithNoTargetsAddsNoVolume() {
-        let exercise = flowExercise(muscles: [.chest: .primary])
-        var empty = flowTemplateExercise(exercise: exercise)
-        empty.setTargets = []
-        let screen = makeScreen(exercises: [flowTemplateExercise(exercise: exercise, setCount: 2), empty])
-
-        let chest = screen.presenter.targetMuscleSummaries.first { $0.muscle == .chest }
-        #expect(chest?.weightedTargetSets == 2)
-        #expect(chest?.exerciseCount == 1)
-    }
-
-    /// The summary is a horizontal strip, so the same workout must not shuffle its muscles
-    /// between redraws just because a dictionary was iterated.
-    @Test("Test The Summary Is Ordered By Muscle Name")
-    func testTheSummaryIsOrderedByMuscleName() {
-        let exercise = flowExercise(muscles: [.triceps: .secondary, .chest: .primary, .frontDelts: .secondary])
-        let screen = makeScreen(exercises: [flowTemplateExercise(exercise: exercise, setCount: 2)])
-
-        #expect(screen.presenter.targetMuscleSummaries.map(\.muscle.name) == ["Chest", "Front Delts", "Triceps"])
-    }
-
-    /// Built inline by the wrapper and the mesocycle designer, which log the screen; logging here
-    /// too counted every visit twice.
-    @Test("Test Appearing Logs No Screen Event")
-    func testAppearingLogsNoScreenEvent() {
-        let screen = makeScreen()
-
-        screen.presenter.onViewAppear()
-
-        #expect(screen.interactor.trackedScreenEventNames.isEmpty)
-        #expect(screen.interactor.trackedEventNames.isEmpty)
+        screen.presenter.onTakeOutPressed(row)
+        screen.presenter.onClosePressed()
+        #expect(screen.router.dismissals == 1)
+        #expect(screen.router.dialogs == ["Discard Changes?"])
     }
 }
 

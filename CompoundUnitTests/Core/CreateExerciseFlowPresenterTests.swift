@@ -10,49 +10,176 @@ import Foundation
 import SwiftUI
 @testable import Compound
 
-// MARK: - Create Exercise
+private let lifted = EquipmentRef(kind: .freeWeight, id: "dumbbell")
+private let bench = EquipmentRef(kind: .supportEquipment, id: "bench")
+private let straps = EquipmentRef(kind: .accessoryEquipment, id: "straps")
 
-/// Step one of building a custom exercise: its name, the one or two metrics it is logged against,
-/// and optionally its type and laterality.
-///
-/// Nothing is saved here. The risk is the gate — an exercise with no name or no metric is unusable
-/// downstream — and the delegate opening the next step, which is assembled field by field.
+/// What a new exercise holds before it is made.
+@MainActor
+struct ExerciseDraftTests {
+
+    @Test func itStartsWithWeightAndReps() {
+        let draft = ExerciseDraft()
+        #expect(draft.log == .weightReps)
+        #expect(draft.metrics == [.weight, .reps])
+    }
+
+    @Test func aPickSetsWhatEachSetWritesDown() {
+        var draft = ExerciseDraft()
+        draft.log = .time
+        #expect(draft.metrics == [.duration])
+        draft.log = .other
+        #expect(draft.log == .other)
+        #expect(draft.metrics == [.duration])
+        draft.secondMetric = .distanceShort
+        #expect(draft.metrics == [.duration, .distanceShort])
+        // Taking the first away leaves the second in its place, not a hole.
+        draft.firstMetric = nil
+        #expect(draft.metrics == [.distanceShort])
+        #expect(draft.secondMetric == nil)
+        draft.log = .reps
+        #expect(draft.log == .reps)
+    }
+
+    @Test func theSameMetricTwiceIsOne() {
+        var draft = ExerciseDraft()
+        draft.log = .other
+        draft.firstMetric = .reps
+        #expect(draft.metrics == [.reps])
+    }
+
+    /// A weight and "just your body" can't both be true.
+    @Test func theLastPickedOfAWeightAndTheBodyWins() {
+        var draft = ExerciseDraft()
+        draft.setBodyweight(true)
+        #expect(draft.metrics == [.reps])
+        #expect(draft.bodyShare == ExerciseDefinitionRules.bodyweightContributionPreset)
+        draft.log = .weightReps
+        #expect(!draft.isBodyweight)
+        #expect(draft.bodyShare == 0)
+    }
+
+    /// An assisted pull-up takes weight away, so it is still the body.
+    @Test func assistanceKeepsTheBody() {
+        var draft = ExerciseDraft()
+        draft.setBodyweight(true)
+        draft.log = .other
+        draft.secondMetric = .weightPerSideAssistance
+        #expect(draft.isBodyweight)
+    }
+
+    @Test func whatSteadiesYouIsKeptApartFromWhatYouLift() throws {
+        var draft = ExerciseDraft()
+        let id = try #require(draft.ways.first?.id)
+        draft.setEquipment([bench, lifted, straps], ofWay: id)
+        #expect(draft.ways[0].resistanceEquipment == [lifted])
+        #expect(draft.ways[0].supportEquipment == [bench, straps])
+        #expect(draft.equipment(ofWay: id) == [lifted, bench, straps])
+    }
+
+    @Test func theLastWayStays() {
+        var draft = ExerciseDraft()
+        let first = draft.ways[0].id
+        draft.removeWay(first)
+        #expect(draft.ways.count == 1)
+        draft.ways.append(EquipmentVariation())
+        draft.removeWay(first)
+        #expect(draft.ways.count == 1)
+        #expect(draft.ways[0].id != first)
+    }
+
+    @Test func aMuscleTrainsThenHelpsThenNeither() {
+        var draft = ExerciseDraft()
+        draft.tap(.chest)
+        #expect(draft.muscles[.chest] == .primary)
+        draft.tap(.chest)
+        #expect(draft.muscles[.chest] == .secondary)
+        draft.tap(.chest)
+        #expect(draft.muscles.isEmpty)
+    }
+
+    /// Something that only steadies you is not something to lift, so a bench alone isn't enough.
+    @Test func itSaysWhatIsMissing() {
+        var draft = ExerciseDraft()
+        draft.name = "   "
+        #expect(draft.missing == .name)
+        draft.name = "Row"
+        #expect(draft.missing == .equipment)
+        draft.setEquipment([bench], ofWay: draft.ways[0].id)
+        #expect(draft.missing == .equipment)
+        draft.setEquipment([bench, lifted], ofWay: draft.ways[0].id)
+        #expect(draft.missing == nil)
+        draft.log = .other
+        draft.firstMetric = nil
+        draft.firstMetric = nil
+        #expect(draft.missing == .metric)
+    }
+
+    @Test func everythingReachesTheExercise() {
+        var draft = ExerciseDraft()
+        draft.name = "  Bench Press "
+        draft.setEquipment([lifted, bench], ofWay: draft.ways[0].id)
+        draft.ways.append(EquipmentVariation())
+        draft.tap(.chest)
+        draft.tap(.triceps)
+        draft.tap(.triceps)
+        draft.type = .compoundUpper
+        draft.laterality = .bilateral
+        draft.rangeOfMotion = 4
+        draft.stability = 2
+        draft.bodyShare = 10
+        draft.otherNames = "Flat Bench, , Press "
+        draft.notes = "Press the bar off the chest."
+        let model = draft.model(authorId: "user-42")
+        #expect(model.name == "Bench Press")
+        #expect(model.authorId == "user-42")
+        #expect(!model.isSystemExercise)
+        #expect(model.trackableMetrics == [.weight, .reps])
+        #expect(model.muscleGroups == [.chest: .primary, .triceps: .secondary])
+        #expect(model.type == .compoundUpper)
+        #expect(model.laterality == .bilateral)
+        #expect(model.rangeOfMotion == 4)
+        #expect(model.stability == 2)
+        #expect(model.bodyWeightContribution == 10)
+        #expect(model.alternateNames == ["Flat Bench", "Press"])
+        #expect(model.description == "Press the bar off the chest.")
+        // The empty way is dropped: it would count as possible in every gym.
+        #expect(model.equipmentVariations.map(\.resistanceEquipment) == [[lifted]])
+        #expect(model.equipmentVariations.map(\.supportEquipment) == [[bench]])
+    }
+}
+
 @MainActor
 struct CreateExercisePresenterTests {
 
-    private final class Interactor: SpyGlobalInteractor, CreateExerciseInteractor { }
+    private final class Interactor: SpyGlobalInteractor, CreateExerciseInteractor {
+        var currentUser: UserModel?
+        var allEquipmentTypes: [AnyEquipment] = GymProfileModel.allEquipmentCatalog
+        var saveError: Error?
+        var saveDelay: Duration = .zero
+        private(set) var saved: [ExerciseModel] = []
 
-    /// `showDevSettingsView()` is declared unguarded: the test target builds without `-DDEV`, so a
-    /// double that guards it the way the router does would not satisfy the protocol.
+        func saveExerciseModel(exercise: ExerciseModel, image: PlatformImage?) async throws {
+            try? await Task.sleep(for: saveDelay)
+            if let saveError { throw saveError }
+            saved.append(exercise)
+        }
+    }
+
     private final class Router: CreateExerciseRouter {
         let router: AnyRouter = TestRouting.anyRouter
-        private(set) var muscleGroupDelegates: [MuscleGroupPickerDelegate] = []
-
-        func showDevSettingsView() { }
-
-        func showMuscleGroupPickerView(delegate: MuscleGroupPickerDelegate) {
-            muscleGroupDelegates.append(delegate)
-        }
-
+        private(set) var pickers: [EquipmentPickerDelegate] = []
+        private(set) var dismissals = 0
         private(set) var dialogTitles: [String] = []
+
+        func showEquipmentPickerView(delegate: EquipmentPickerDelegate) { pickers.append(delegate) }
+        func dismissScreen() { dismissals += 1 }
         func showConfirmationDialog(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) {
             dialogTitles.append(title)
         }
     }
 
-    /// Close on a blank form leaves at once; once anything is typed or picked it asks first.
-    @Test("Test Closing After Typing Asks Before Discarding")
-    func testClosingAfterTypingAsksBeforeDiscarding() {
-        let blank = makeScreen()
-        blank.presenter.exerciseName = "   "
-        blank.presenter.onCancelPressed()
-        #expect(blank.router.dialogTitles.isEmpty)
-
-        let filled = makeScreen()
-        filled.presenter.laterality = .unilateral
-        filled.presenter.onCancelPressed()
-        #expect(filled.router.dialogTitles == ["Discard Changes?"])
-    }
+    private struct SaveFailure: Error { }
 
     private struct Screen {
         let presenter: CreateExercisePresenter
@@ -60,228 +187,112 @@ struct CreateExercisePresenterTests {
         let router: Router
     }
 
-    private func makeScreen() -> Screen {
+    private func makeScreen(user: UserModel? = UserModel(userId: "user-1"), isFilled: Bool = false) -> Screen {
         let interactor = Interactor()
+        interactor.currentUser = user
         let router = Router()
-        return Screen(presenter: CreateExercisePresenter(interactor: interactor, router: router), interactor: interactor, router: router)
-    }
-
-    /// A screen filled in the way a user would have left it, with the name padded the way a
-    /// keyboard leaves it.
-    private func filledScreen() -> Screen {
-        let screen = makeScreen()
-        screen.presenter.exerciseName = "  Bench Press  "
-        screen.presenter.trackableMetricA = .reps
-        screen.presenter.trackableMetricB = .weight
-        screen.presenter.exerciseType = .compoundUpper
-        screen.presenter.laterality = .bilateral
-        return screen
-    }
-
-    /// An exercise with no trackable metric has nothing to log against it, so it is not usable
-    /// however well named; and a name of nothing but spaces is not a name.
-    @Test("Test A Name And A Metric Are Both Required")
-    func testANameAndAMetricAreBothRequired() {
-        let noName = makeScreen()
-        noName.presenter.exerciseName = "   "
-        noName.presenter.trackableMetricA = .reps
-        #expect(!noName.presenter.canSave)
-
-        let noMetric = makeScreen()
-        noMetric.presenter.exerciseName = "Bench Press"
-        #expect(!noMetric.presenter.canSave)
-    }
-
-    @Test("Test The Second Metric Alone Is Enough To Continue")
-    func testTheSecondMetricAloneIsEnoughToContinue() {
-        let screen = makeScreen()
-        screen.presenter.exerciseName = "Bench Press"
-        screen.presenter.trackableMetricB = .weight
-    }
-
-    @Test("Test Nothing Opens Until The Gate Is Passed")
-    func testNothingOpensUntilTheGateIsPassed() {
-        let noName = makeScreen()
-        noName.presenter.trackableMetricA = .reps
-        noName.presenter.onNextPressed()
-        #expect(noName.router.muscleGroupDelegates.isEmpty)
-
-        let noMetric = makeScreen()
-        noMetric.presenter.exerciseName = "Bench Press"
-        noMetric.presenter.onNextPressed()
-        #expect(noMetric.router.muscleGroupDelegates.isEmpty)
-    }
-
-    /// The next step's delegate insists on a first metric, so filling only the second box has to be
-    /// promoted rather than dropped — otherwise the user picks a metric and Next appears to do
-    /// nothing at all.
-    @Test("Test Filling Only The Second Metric Promotes It To The First")
-    func testFillingOnlyTheSecondMetricPromotesItToTheFirst() {
-        let screen = makeScreen()
-        screen.presenter.exerciseName = "Plank"
-        screen.presenter.trackableMetricB = .duration
-        screen.presenter.onNextPressed()
-        #expect(screen.presenter.trackableMetricA == .duration)
-        #expect(screen.presenter.trackableMetricB == nil)
-        #expect(screen.router.muscleGroupDelegates.first?.trackableMetricA == .duration)
-        #expect(screen.router.muscleGroupDelegates.first?.trackableMetricB == nil)
-    }
-
-    @Test("Test The Typed Fields Reach The Muscle Group Step")
-    func testTheTypedFieldsReachTheMuscleGroupStep() {
-        let screen = filledScreen()
-        screen.presenter.onNextPressed()
-        let delegate = screen.router.muscleGroupDelegates.first
-        #expect(delegate?.name == "Bench Press")
-        #expect(delegate?.trackableMetricA == .reps)
-        #expect(delegate?.trackableMetricB == .weight)
-        #expect(delegate?.exerciseType == .compoundUpper)
-        #expect(delegate?.laterality == .bilateral)
-    }
-
-    /// Type and laterality are both optional, and leaving them alone must carry nothing rather than
-    /// inventing a default the user never chose.
-    @Test("Test The Optional Details Are Carried As Unset")
-    func testTheOptionalDetailsAreCarriedAsUnset() {
-        let screen = makeScreen()
-        screen.presenter.exerciseName = "Bench Press"
-        screen.presenter.trackableMetricA = .reps
-        screen.presenter.onNextPressed()
-        #expect(screen.router.muscleGroupDelegates.first?.exerciseType == nil)
-        #expect(screen.router.muscleGroupDelegates.first?.laterality == nil)
-    }
-
-    // The metric, type and laterality sheets became in-row menu pickers bound straight to these
-    // fields, so the tests of what each sheet was opened with went with them.
-
-    @Test("Test Appearing Is Tracked As A Screen View")
-    func testAppearingIsTrackedAsAScreenView() {
-        let screen = makeScreen()
-        screen.presenter.onViewAppear()
-        screen.presenter.onViewDisappear()
-        #expect(screen.interactor.trackedScreenEventNames == ["CreateExerciseView_Appear"])
-        #expect(screen.interactor.trackedEventNames == ["CreateExerciseView_Disappear"])
-    }
-}
-
-// MARK: - Muscle Group Picker
-
-/// Step two: which muscles the exercise trains, and how hard.
-///
-/// Each muscle is a three-state control rather than a checkbox — untouched, primary, secondary —
-/// and the cycle has to come back round to untouched or a mis-tap can never be undone. The step is
-/// also skippable, so it must be able to hand on an empty selection.
-@MainActor
-struct MuscleGroupPickerPresenterTests {
-
-    private final class Interactor: SpyGlobalInteractor, MuscleGroupPickerInteractor { }
-
-    private final class Router: MuscleGroupPickerRouter {
-        private(set) var equipmentDelegates: [ExerciseEquipmentDelegate] = []
-        func showExerciseEquipmentView(delegate: ExerciseEquipmentDelegate) {
-            equipmentDelegates.append(delegate)
+        let presenter = CreateExercisePresenter(interactor: interactor, router: router)
+        if isFilled {
+            presenter.draft.name = "Pike Push Up"
+            presenter.onBodyweightPressed()
         }
+        return Screen(presenter: presenter, interactor: interactor, router: router)
     }
 
-    private struct Screen {
-        let presenter: MuscleGroupPickerPresenter
-        let interactor: Interactor
-        let router: Router
+    /// Close on a blank page leaves at once; once anything is typed or picked it asks first.
+    @Test func closingAsksOnlyWhenThereIsSomethingToLose() {
+        let blank = makeScreen()
+        blank.presenter.draft.name = "   "
+        blank.presenter.onAddWayPressed()
+        blank.presenter.onCancelPressed()
+        #expect(blank.router.dialogTitles.isEmpty)
+        #expect(blank.router.dismissals == 1)
+
+        let filled = makeScreen()
+        filled.presenter.draft.laterality = .unilateral
+        filled.presenter.onCancelPressed()
+        #expect(filled.router.dialogTitles == ["Discard Changes?"])
+        #expect(filled.router.dismissals == 0)
     }
 
-    private func makeScreen() -> Screen {
-        let interactor = Interactor()
-        let router = Router()
-        return Screen(presenter: MuscleGroupPickerPresenter(interactor: interactor, router: router), interactor: interactor, router: router)
-    }
-
-    private func delegate() -> MuscleGroupPickerDelegate {
-        MuscleGroupPickerDelegate(
-            name: "Bench Press",
-            trackableMetricA: .reps,
-            trackableMetricB: .weight,
-            exerciseType: .compoundUpper,
-            laterality: .bilateral
-        )
-    }
-
-    /// The screen shows two lists and nothing else, so every muscle has to appear in exactly one of
-    /// them or it is unreachable.
-    @Test("Test Every Muscle Appears In Exactly One Section")
-    func testEveryMuscleAppearsInExactlyOneSection() {
-        let presenter = makeScreen().presenter
-        let upper = Set(presenter.upperMuscles)
-        let lower = Set(presenter.lowerMuscles)
-        #expect(upper.isDisjoint(with: lower))
-        #expect(upper.union(lower) == Set(Muscles.allCases))
-    }
-
-    @Test("Test Pressing A Muscle Cycles Primary Secondary And Off")
-    func testPressingAMuscleCyclesPrimarySecondaryAndOff() {
+    /// The picker writes into the way it was opened from.
+    @Test func thePickerFillsTheWayItWasOpenedFrom() throws {
         let screen = makeScreen()
-        let presenter = screen.presenter
-        presenter.onMuscleGroupPressed(muscle: .chest)
-        #expect(presenter.selectedMuscleGroups[.chest] == .primary)
-        presenter.onMuscleGroupPressed(muscle: .chest)
-        #expect(presenter.selectedMuscleGroups[.chest] == .secondary)
-        presenter.onMuscleGroupPressed(muscle: .chest)
-        #expect(presenter.selectedMuscleGroups[.chest] == nil)
-        #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["selection", "selection", "selection"])
+        screen.presenter.onAddWayPressed()
+        let item = try #require(screen.interactor.allEquipmentTypes.first { $0.ref.kind == .freeWeight })
+        screen.presenter.onPickEquipmentPressed(screen.presenter.draft.ways[1])
+        let picker = try #require(screen.router.pickers.first)
+        #expect(picker.items == screen.interactor.allEquipmentTypes)
+        picker.chosenItem.wrappedValue = [item.ref]
+        #expect(screen.presenter.draft.ways[0].resistanceEquipment.isEmpty)
+        #expect(screen.presenter.draft.ways[1].resistanceEquipment == [item.ref])
+        #expect(screen.presenter.equipment(of: screen.presenter.draft.ways[1]).map(\.name) == [item.name])
     }
 
-    /// The footer counts what has been chosen, and the two weights are counted separately.
-    @Test("Test The Counts Split Primary From Secondary")
-    func testTheCountsSplitPrimaryFromSecondary() {
-        let presenter = makeScreen().presenter
-        presenter.onMuscleGroupPressed(muscle: .chest)
-        presenter.onMuscleGroupPressed(muscle: .triceps)
-        presenter.onMuscleGroupPressed(muscle: .triceps)
-        presenter.onMuscleGroupPressed(muscle: .frontDelts)
-        presenter.onMuscleGroupPressed(muscle: .frontDelts)
-        #expect(presenter.primaryCount == 1)
-        #expect(presenter.secondaryCount == 2)
+    @Test func theFootCountsTheMuscles() {
+        let screen = makeScreen(isFilled: true)
+        #expect(screen.presenter.musclesText == "0")
+        screen.presenter.onMusclePressed(.chest)
+        #expect(screen.presenter.musclesText == "1")
+        #expect(screen.presenter.footText == "main muscles")
+        screen.presenter.onMusclePressed(.triceps)
+        screen.presenter.onMusclePressed(.triceps)
+        #expect(screen.presenter.musclesText == "1 + 1")
+        #expect(screen.presenter.footText == "main muscles, and helpers")
     }
 
-    @Test("Test Reset Clears Every Selection")
-    func testResetClearsEverySelection() {
-        let presenter = makeScreen().presenter
-        presenter.onMuscleGroupPressed(muscle: .chest)
-        presenter.onMuscleGroupPressed(muscle: .quads)
-        presenter.onResetPressed()
-        #expect(presenter.selectedMuscleGroups.isEmpty)
-    }
-
-    @Test("Test The Chosen Muscles And Everything Before Them Reach The Equipment Step")
-    func testTheChosenMusclesAndEverythingBeforeThemReachTheEquipmentStep() {
+    @Test func theFootSaysWhatIsMissing() {
         let screen = makeScreen()
-        screen.presenter.onMuscleGroupPressed(muscle: .chest)
-        screen.presenter.onMuscleGroupPressed(muscle: .triceps)
-        screen.presenter.onMuscleGroupPressed(muscle: .triceps)
-        screen.presenter.onNextPressed(delegate: delegate())
-        let passed = screen.router.equipmentDelegates.first
-        #expect(passed?.name == "Bench Press")
-        #expect(passed?.trackableMetricA == .reps)
-        #expect(passed?.trackableMetricB == .weight)
-        #expect(passed?.exerciseType == .compoundUpper)
-        #expect(passed?.laterality == .bilateral)
-        #expect(passed?.muscleGroups == [.chest: .primary, .triceps: .secondary])
+        #expect(!screen.presenter.canCreate)
+        #expect(screen.presenter.footText == "Give it a name")
+        screen.presenter.onCreatePressed()
+        #expect(screen.interactor.trackedEventNames.isEmpty)
     }
 
-    /// The button reads "Skip" when nothing is chosen, so continuing with an empty selection is a
-    /// supported route rather than a dead end.
-    @Test("Test The Step Can Be Skipped Entirely")
-    func testTheStepCanBeSkippedEntirely() {
+    @Test func otherNamesStopAtTheirLimit() {
         let screen = makeScreen()
-        screen.presenter.onNextPressed(delegate: delegate())
-        #expect(screen.router.equipmentDelegates.first?.muscleGroups.isEmpty == true)
+        screen.presenter.onOtherNamesChanged(String(repeating: "a", count: 400))
+        #expect(screen.presenter.draft.otherNames.count == ExerciseDraft.otherNamesLimit)
     }
 
-    @Test("Test Appearing Is Tracked As A Screen View")
-    func testAppearingIsTrackedAsAScreenView() {
-        let screen = makeScreen()
-        screen.presenter.onViewAppear()
-        screen.presenter.onViewDisappear()
-        #expect(screen.interactor.trackedScreenEventNames == ["MuscleGroupPickerView_Appear"])
-        #expect(screen.interactor.trackedEventNames == ["MuscleGroupPickerView_Disappear"])
+    @Test func bodyShareReadsInTheUsersWeight() {
+        let screen = makeScreen(user: UserModel(userId: "user-1", submittedWeightKilograms: 80), isFilled: true)
+        #expect(screen.presenter.bodyShareText.contains("60"))
+    }
+
+    @Test func creatingSavesItAndLeaves() async {
+        let screen = makeScreen(isFilled: true)
+        screen.presenter.onCreatePressed()
+        #expect(await TestManagers.eventually { screen.router.dismissals == 1 })
+        #expect(screen.interactor.saved.map(\.name) == ["Pike Push Up"])
+        #expect(screen.interactor.saved.first?.authorId == "user-1")
+        #expect(screen.interactor.trackedEventNames == ["CreateExercise_Start", "CreateExercise_Success"])
+    }
+
+    @Test func aSecondTapDuringASaveStoresNothingExtra() async {
+        let screen = makeScreen(isFilled: true)
+        screen.interactor.saveDelay = .milliseconds(100)
+        screen.presenter.onCreatePressed()
+        #expect(screen.presenter.isSaving)
+        screen.presenter.onCreatePressed()
+        #expect(await TestManagers.eventually { screen.router.dismissals == 1 })
+        #expect(screen.interactor.saved.count == 1)
+    }
+
+    @Test func aFailedSaveKeepsThePageAndReportsIt() async {
+        let screen = makeScreen(isFilled: true)
+        screen.interactor.saveError = SaveFailure()
+        screen.presenter.onCreatePressed()
+        #expect(await TestManagers.eventually { screen.interactor.trackedEventNames == ["CreateExercise_Start", "CreateExercise_Fail"] })
+        #expect(await TestManagers.eventually { !screen.presenter.isSaving })
+        #expect(screen.router.dismissals == 0)
+        #expect(screen.presenter.draft.name == "Pike Push Up")
+    }
+
+    @Test func nobodySignedInStoresNothingAndReportsIt() {
+        let screen = makeScreen(user: nil, isFilled: true)
+        screen.presenter.onCreatePressed()
+        #expect(screen.interactor.saved.isEmpty)
+        #expect(screen.interactor.trackedEventNames == ["CreateExercise_Start", "CreateExercise_Fail"])
     }
 }

@@ -148,19 +148,26 @@ extension CoreRouter {
     }
 }
 
+extension PlateCalculatorDelegate {
+    /// For previews and screenshots.
+    static var sample: PlateCalculatorDelegate {
+        PlateCalculatorDelegate(
+            gym: .mock,
+            equipment: EquipmentRef(kind: .loadableBar, id: "barbell"),
+            unit: .kilograms,
+            total: 70,
+            onSave: { _ in }
+        )
+    }
+}
+
 #Preview {
     let container = DevPreview.shared.container()
     let builder = CoreBuilder(interactor: CoreInteractor(container: container))
     return RouterView { router in
         builder.plateCalculatorView(
             router: router,
-            delegate: PlateCalculatorDelegate(
-                gym: .mock,
-                equipment: EquipmentRef(kind: .loadableBar, id: "barbell"),
-                unit: .kilograms,
-                total: 70,
-                onSave: { _ in }
-            )
+            delegate: .sample
         )
     }
 }

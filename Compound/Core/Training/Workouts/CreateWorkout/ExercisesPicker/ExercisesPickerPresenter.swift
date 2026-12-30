@@ -17,6 +17,9 @@ class ExercisesPickerPresenter {
     private let excludedExerciseIds: Set<String>
     private(set) var workingExercises: [WorkoutTemplateExercise] = []
 
+    var area: BodyArea = .all
+    var showsFilters = false
+
     init(
         interactor: ExercisesPickerInteractor,
         router: ExercisesPickerRouter,
@@ -38,10 +41,20 @@ class ExercisesPickerPresenter {
         !workingExercises.isEmpty
     }
 
-    /// Exercises already in the workout show as ticked, beside the ones picked here.
-    var selectedExercises: [ExerciseModel] {
-        committedExercises.wrappedValue.map(\.exercise) + workingExercises.map(\.exercise)
+    func isPicked(_ exercise: ExerciseModel) -> Bool {
+        isInWorkout(exercise) || workingExercises.contains { $0.exercise.id == exercise.id }
     }
+
+    /// Already in the workout, or not one that can be picked here.
+    func isLocked(_ exercise: ExerciseModel) -> Bool {
+        isInWorkout(exercise) || excludedExerciseIds.contains(exercise.id)
+    }
+
+    private func isInWorkout(_ exercise: ExerciseModel) -> Bool {
+        committedExercises.wrappedValue.contains { $0.exercise.id == exercise.id }
+    }
+
+    func shown(_ exercises: [ExerciseModel]) -> [ExerciseModel] { exercises.filter { area.trains($0) } }
 
     func onDismissPressed() {
         guard hasUnsavedChanges else {
@@ -65,8 +78,7 @@ class ExercisesPickerPresenter {
     /// An exercise already in the workout stays ticked: it used to count as picked and then add
     /// nothing. An excluded one cannot be ticked.
     func onExercisePressed(exercise: ExerciseModel) {
-        guard !excludedExerciseIds.contains(exercise.id),
-              !committedExercises.wrappedValue.contains(where: { $0.exercise.id == exercise.id }) else { return }
+        guard !isLocked(exercise) else { return }
         if let index = workingExercises.firstIndex(where: { $0.exercise.id == exercise.id }) {
             workingExercises.remove(at: index)
         } else {

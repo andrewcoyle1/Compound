@@ -18,6 +18,8 @@ protocol WorkoutTemplateDetailInteractor: GlobalInteractor, WorkoutStartInteract
     func deleteWorkoutTemplate(id: String) async throws
     var gymProfiles: [GymProfileModel] { get }
     func trainingGym(for template: WorkoutTemplateModel) -> GymProfileModel?
+    var standIns: [StandIn] { get }
+    func dropStandIns(_ ids: [String])
     func setTodaysGym(_ gymId: String?)
     func standingIn(_ template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) -> WorkoutTemplateModel
     func getPreference(templateId: String) -> ExerciseUnitPreference

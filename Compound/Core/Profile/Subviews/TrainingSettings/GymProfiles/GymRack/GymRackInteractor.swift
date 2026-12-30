@@ -5,6 +5,8 @@ protocol GymRackInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
     /// For each machine's picture: an exercise done on it.
     var allExercises: [ExerciseModel] { get }
+    var gymProfiles: [GymProfileModel] { get }
+    func saveGymProfile(profile: GymProfileModel, image: PlatformImage?) async throws
 }
 
 extension CoreInteractor: GymRackInteractor { }

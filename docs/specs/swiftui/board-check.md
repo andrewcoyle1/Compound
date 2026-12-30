@@ -54,7 +54,8 @@ Habits and endings
 - [x] Something hurts, stopping a plan early, a break with one reminder, and a last workout that was deleted
 
 Your own equipment
-- [ ] Broken today, a gym you visit once, a bag of your own plates, a machine marked in levels, and a bar with no number
+- [x] Broken today, a gym you visit once, a bag of your own plates, and a bar with no number
+- [ ] A machine marked in levels (needs a new saved field, which is the owner's decision)
 
 First run and Settings
 - [ ] Only here to train, with food and weight off

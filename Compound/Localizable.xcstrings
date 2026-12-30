@@ -514,6 +514,16 @@
         }
       }
     },
+    "%@ is out of order" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no funciona"
+          }
+        }
+      }
+    },
     "%@ is over" : {
       "localizations" : {
         "es" : {
@@ -950,6 +960,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ subió %2$@"
+          }
+        }
+      }
+    },
+    "%@ works here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se puede hacer aquí"
           }
         }
       }
@@ -2134,6 +2154,46 @@
         }
       }
     },
+    "%lld exercises can't be done here" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercise can't be done here"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld exercises can't be done here"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ejercicio no se puede hacer aquí"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ejercicios no se pueden hacer aquí"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld exercises swapped for today" : {
       "localizations" : {
         "en" : {
@@ -2990,6 +3050,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo han logrado %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld exercises get swapped." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se cambian %1$lld de %2$lld ejercicios."
           }
         }
       }
@@ -4470,6 +4540,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "una vibración del teléfono"
+          }
+        }
+      }
+    },
+    "A Cable" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una polea"
           }
         }
       }
@@ -6384,6 +6464,16 @@
         }
       }
     },
+    "Another Gym" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro gimnasio"
+          }
+        }
+      }
+    },
     "Another Measure" : {
       "localizations" : {
         "es" : {
@@ -7080,6 +7170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "detrás de cada cifra"
+          }
+        }
+      }
+    },
+    "Bench" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banco"
           }
         }
       }
@@ -9894,6 +9994,16 @@
         }
       }
     },
+    "first time here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "primera vez aquí"
+          }
+        }
+      }
+    },
     "First time, so there’s nothing to copy" : {
       "localizations" : {
         "es" : {
@@ -10230,6 +10340,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para tus récords y tu semana, en el día en que lo hiciste."
+          }
+        }
+      }
+    },
+    "Forget this gym after" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olvidar este gimnasio después"
           }
         }
       }
@@ -11494,6 +11614,16 @@
         }
       }
     },
+    "I can't weigh it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No puedo pesarla"
+          }
+        }
+      }
+    },
     "I didn't log" : {
       "localizations" : {
         "es" : {
@@ -11704,6 +11834,16 @@
         }
       }
     },
+    "In a week. Your sets stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En una semana. Tus series se quedan."
+          }
+        }
+      }
+    },
     "in a year" : {
       "localizations" : {
         "es" : {
@@ -11740,6 +11880,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En kilos"
+          }
+        }
+      }
+    },
+    "In my bag" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mi mochila"
           }
         }
       }
@@ -11840,6 +11990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iOS no nos lo dice."
+          }
+        }
+      }
+    },
+    "Is %@ back?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ya funciona %@?"
           }
         }
       }
@@ -12364,6 +12524,16 @@
         }
       }
     },
+    "It's %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesa %@"
+          }
+        }
+      }
+    },
     "It's been three days" : {
       "localizations" : {
         "es" : {
@@ -12404,6 +12574,16 @@
         }
       }
     },
+    "It's Out of Order" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No funciona"
+          }
+        }
+      }
+    },
     "Its chat is saved. Go on in today's." : {
       "localizations" : {
         "es" : {
@@ -12420,6 +12600,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "su color y su icono"
+          }
+        }
+      }
+    },
+    "Its name, if you like" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su nombre, si quieres"
           }
         }
       }
@@ -12580,6 +12770,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "solo hoy"
+          }
+        }
+      }
+    },
+    "Just Today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo hoy"
           }
         }
       }
@@ -13070,6 +13270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se guarda con la receta, para volver a su origen."
+          }
+        }
+      }
+    },
+    "Kettlebells" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesas rusas"
           }
         }
       }
@@ -13780,6 +13990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar miniserie"
+          }
+        }
+      }
+    },
+    "log only the plates" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "registrar solo los discos"
           }
         }
       }
@@ -14854,6 +15074,16 @@
         }
       }
     },
+    "Neither number goes in your weight." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno de los dos números va a tu peso."
+          }
+        }
+      }
+    },
     "never done" : {
       "localizations" : {
         "es" : {
@@ -15210,6 +15440,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin músculos elegidos, así que sus series no contarán para ninguno"
+          }
+        }
+      }
+    },
+    "no number on it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sin número"
           }
         }
       }
@@ -15834,6 +16074,16 @@
         }
       }
     },
+    "not yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aún no"
+          }
+        }
+      }
+    },
     "Nothing" : {
       "localizations" : {
         "es" : {
@@ -15910,6 +16160,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay nada en Apple Health o el acceso está desactivado."
+          }
+        }
+      }
+    },
+    "Nothing gets swapped." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se cambia nada."
           }
         }
       }
@@ -16694,6 +16954,16 @@
         }
       }
     },
+    "on the rack of each of your gyms" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en el equipo de cada uno de tus gimnasios"
+          }
+        }
+      }
+    },
     "On the Screen" : {
       "localizations" : {
         "es" : {
@@ -17190,6 +17460,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo cuenta un día completo de comida."
+          }
+        }
+      }
+    },
+    "Only at %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en %@"
+          }
+        }
+      }
+    },
+    "only its plates are logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo se registran sus discos"
           }
         }
       }
@@ -18416,6 +18706,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proteína de hoy"
+          }
+        }
+      }
+    },
+    "Pull-Up Bar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barra de dominadas"
           }
         }
       }
@@ -20792,6 +21092,16 @@
         }
       }
     },
+    "since %@, tap when it works again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "desde el %@, toca cuando vuelva a funcionar"
+          }
+        }
+      }
+    },
     "since your new goal" : {
       "localizations" : {
         "es" : {
@@ -21092,6 +21402,16 @@
         }
       }
     },
+    "Somewhere New" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un sitio nuevo"
+          }
+        }
+      }
+    },
     "Sound when rest ends" : {
       "localizations" : {
         "es" : {
@@ -21128,6 +21448,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dividido donde cambió tu meta"
+          }
+        }
+      }
+    },
+    "Stand on your scale with it, then without." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súbete a la báscula con ella y luego sin ella."
           }
         }
       }
@@ -22418,6 +22748,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "toca dos veces si solo ayuda"
+          }
+        }
+      }
+    },
+    "Tap what you see. Skip the rest." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca lo que veas. Ignora el resto."
           }
         }
       }
@@ -23852,6 +24192,16 @@
         }
       }
     },
+    "There's No Number on It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tiene número"
+          }
+        }
+      }
+    },
     "There's no password. You sign in with Apple or Google, and they keep it." : {
       "localizations" : {
         "es" : {
@@ -24228,6 +24578,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aquí empieza lo habitual en ti"
+          }
+        }
+      }
+    },
+    "This isn't a weigh-in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto no es un pesaje"
           }
         }
       }
@@ -24762,6 +25122,16 @@
         }
       }
     },
+    "Train Here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenar aquí"
+          }
+        }
+      }
+    },
     "Train on another day? Move the bigger one" : {
       "localizations" : {
         "es" : {
@@ -24942,6 +25312,16 @@
         }
       }
     },
+    "Two Numbers Needed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan los dos números"
+          }
+        }
+      }
+    },
     "Two of you?" : {
       "localizations" : {
         "es" : {
@@ -25098,6 +25478,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo guardar el alimento"
+          }
+        }
+      }
+    },
+    "Unable to Save This Gym" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar este gimnasio"
           }
         }
       }
@@ -25328,6 +25718,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sin leer"
+          }
+        }
+      }
+    },
+    "Until I Say So" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que yo diga"
           }
         }
       }
@@ -25832,6 +26232,16 @@
         }
       }
     },
+    "We ask again in a week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volvemos a preguntar en una semana."
+          }
+        }
+      }
+    },
     "We ask only if you haven't yet." : {
       "localizations" : {
         "es" : {
@@ -26048,6 +26458,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Te pesas?"
+          }
+        }
+      }
+    },
+    "Weigh it yourself" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pésala tú"
+          }
+        }
+      }
+    },
+    "weigh it yourself" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pésala tú"
           }
         }
       }
@@ -26662,6 +27092,16 @@
         }
       }
     },
+    "What's here?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué hay aquí?"
+          }
+        }
+      }
+    },
     "What's Next" : {
       "localizations" : {
         "es" : {
@@ -27142,6 +27582,16 @@
         }
       }
     },
+    "With It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con ella"
+          }
+        }
+      }
+    },
     "with nothing on it" : {
       "localizations" : {
         "es" : {
@@ -27168,6 +27618,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "con lo que hay en %@"
+          }
+        }
+      }
+    },
+    "Without" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin ella"
           }
         }
       }

@@ -302,6 +302,7 @@ extension CoreInteractor {
         await pushManager.scheduleComeBackReminders(isEnabled: settings.isComeBackRemindersEnabled)
         try? await pushManager.setMealReminders(isEnabled: settings.isMealRemindersEnabled)
         await refreshWeighInReminder()
+        await forgetVisitedGyms()
     }
 
     /// Nutrition calls this on its first visit. Meal reminders are off unless chosen, so it only

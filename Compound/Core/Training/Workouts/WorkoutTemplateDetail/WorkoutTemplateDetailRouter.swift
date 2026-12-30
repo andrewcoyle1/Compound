@@ -16,6 +16,7 @@ protocol WorkoutTemplateDetailRouter: GlobalRouter {
     func showWorkoutTrackerView()
     func showExerciseModelDetailView(delegate: ExerciseModelDetailDelegate)
     func showShareToFollowerView(delegate: ShareToFollowerDelegate)
+    func showVisitGymView(delegate: VisitGymDelegate)
     func showEditMesocycleView(delegate: EditMesocycleDelegate)
 }
 

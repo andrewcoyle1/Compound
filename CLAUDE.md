@@ -284,7 +284,7 @@ document and cannot show the bug.
 
 ### Onboarding Flow
 
-Nothing has to be answered before logging (`docs/specs/swiftui/`, "Load Your Bar"). The first screen
+Nothing has to be answered before logging. The first screen
 (`Core/Onboarding/0 - WelcomeView`) asks what to log first and goes straight in on an anonymous account:
 `AppState.firstLog` carries the pick, and Today opens it once.
 

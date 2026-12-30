@@ -28,6 +28,16 @@ struct CoachTests {
         var allExercises: [ExerciseModel] = []
         var activeSession: WorkoutSessionModel?
         var draftMeal: MealLogModel?
+        var coachKeptQuestions: [KeptQuestion] = []
+
+        func coachKeepQuestion(_ text: String) {
+            guard !coachKeptQuestions.contains(where: { $0.text == text }) else { return }
+            coachKeptQuestions.append(KeptQuestion(text: text, keptAt: .now))
+        }
+
+        func coachDropKeptQuestion(_ text: String) {
+            coachKeptQuestions.removeAll { $0.text == text }
+        }
 
         var events: [CoachStreamEvent] = [
             .text("Hello "), .text("there"), .finished(CoachAnswer(messageId: "a1", text: "Hello there", remainingToday: 49))
@@ -352,18 +362,28 @@ struct CoachTests {
         let presenter = CoachPresenter(interactor: interactor, router: Router(), delegate: CoachDelegate(), now: { now })
         now = Date()
         presenter.onQuestionPressed("hi")
-        #expect(await TestManagers.eventually { presenter.conversation.hasNewDay })
+        #expect(presenter.pause == .dayEnded)
+        #expect(interactor.asked.isEmpty)
+        presenter.onGoOnInTodaysChatPressed()
         #expect(presenter.draft == "hi")
+        #expect(presenter.messages.isEmpty)
         interactor.askError = nil
         presenter.onSendPressed()
-        #expect(await TestManagers.eventually { interactor.asked.count == 2 })
+        #expect(await TestManagers.eventually { interactor.asked.count == 1 })
         #expect(interactor.asked.last?.chatId == now.dayKey)
     }
 
     @Test("Test The Few Messages Left Are Shown")
     func testRemaining() {
-        #expect(makeScreen { $0.coachRemainingToday = 11 }.presenter.remainingText == nil)
-        #expect(makeScreen { $0.coachRemainingToday = 3 }.presenter.remainingText == "3 coach messages left today")
+        #expect(makeScreen().presenter.footnote == "Can be wrong, not medical advice.")
+        #expect(makeScreen { $0.coachRemainingToday = 38 }.presenter.footnote == "38 left today. Can be wrong, not medical advice.")
+
+        // Drawn only when few are left, and only once something was said.
+        let said = CoachChat(id: Date().dayKey, title: "t", createdAt: .now, updatedAt: .now, contextKind: nil, messages: CoachChat.mocks[1].messages, day: Date().dayKey)
+        #expect(makeScreen { $0.coachRemainingToday = 6; $0.coachChats = [said] }.presenter.fewLeft == nil)
+        #expect(makeScreen { $0.coachRemainingToday = 3; $0.coachChats = [said] }.presenter.fewLeft == 3)
+        #expect(makeScreen { $0.coachRemainingToday = 3 }.presenter.fewLeft == nil)
+        #expect(makeScreen { $0.coachRemainingToday = 0; $0.coachChats = [said] }.presenter.fewLeft == nil)
     }
 
     /// The conversation is health data; analytics gets the context and nothing of the text.

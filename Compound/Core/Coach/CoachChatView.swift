@@ -25,12 +25,15 @@ struct CoachChatView: View {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 messageList
                 if let answering = presenter.answering { answer(answering) }
+                if let pause = presenter.pause {
+                    CoachPausePlates(
+                        pause: pause, question: presenter.pausedQuestion ?? "", untilMidnight: presenter.untilMidnight,
+                        figures: presenter.figuresNow, day: presenter.chatDayName
+                    ) { presenter.onFiguresPressed($0) }
+                }
+                if let left = presenter.fewLeft { CoachFewLeftPlate(left: left) }
+                if let kept = presenter.kept { CoachKeptPlates(presenter: presenter, kept: kept) }
                 offers
-                Text("Answers come from your logs and can be wrong. Not medical advice.")
-                    .font(.label)
-                    .foregroundStyle(.tertiary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
             }
             .padding()
         }
@@ -58,14 +61,11 @@ struct CoachChatView: View {
             if run != nil { scrollToLatest() }
         }
         .background(.canvas)
-        .safeAreaBar(edge: .bottom) {
-            VStack(spacing: Spacing.s) {
-                if isBehind { jumpToLatest }
-                if presenter.isReadOnly { dayEnded } else { CoachComposer(presenter: presenter) }
-            }
-            .padding(.horizontal)
-            .padding(.vertical, Spacing.s)
+        .footActions {
+            if isBehind { jumpToLatest }
+            CoachFoot(presenter: presenter)
         }
+        .onChange(of: presenter.pause) { scrollToLatest() }
     }
 
     private func scrollToLatest() {
@@ -78,17 +78,28 @@ struct CoachChatView: View {
     @ViewBuilder
     private var messageList: some View {
         let messages = presenter.messages
-        if messages.isEmpty && !presenter.isReadOnly {
-            Text("Ask about your training, food and progress. Answers come from what you've logged.")
-                .font(.rowDetail)
-                .foregroundStyle(.secondary)
+        if messages.isEmpty && !presenter.isReadOnly && presenter.kept == nil {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Ask about your training, food or progress")
+                    .font(.display)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Answers come from what you've logged.")
+                    .plateFont(.body)
+                    .foregroundStyle(.inkSecondary)
+            }
+            .padding(.bottom, Spacing.s)
         }
         ForEach(messages) { message in
             VStack(alignment: .leading, spacing: Spacing.m) {
-                CoachBubble(text: message.text, isUser: message.role == .user)
+                // Out of messages, the question is on the plate that says it is safe.
+                if !(presenter.pause == .outForToday && message.id == messages.last?.id) {
+                    CoachBubble(text: message.text, isUser: message.role == .user)
+                }
                 blocks(message.blocks ?? [], canAsk: !presenter.isReadOnly)
                 if message.id == messages.last?.id && presenter.canAskAgain { answerButtons }
-                if let why = presenter.conversation.unanswered[message.id] { unanswered(message, why: why) }
+                if let why = presenter.conversation.unanswered[message.id], message.id != messages.last?.id || presenter.pause == nil {
+                    unanswered(message, why: why)
+                }
             }
         }
     }
@@ -115,8 +126,8 @@ struct CoachChatView: View {
                 HStack(spacing: Spacing.s) {
                     MarkLoader()
                     Text(verbatim: CoachWords.reading(answering.tool))
-                        .font(.rowDetail)
-                        .foregroundStyle(.secondary)
+                        .plateFont(.detail)
+                        .foregroundStyle(.inkSecondary)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -124,7 +135,7 @@ struct CoachChatView: View {
     }
 
     private var answerButtons: some View {
-        HStack(spacing: Spacing.xl) {
+        HStack(spacing: Spacing.s) {
             Button("Regenerate", systemImage: Symbol.regenerate) { presenter.onRegeneratePressed() }
             Group {
                 Button("Helpful", systemImage: Symbol.helpful) { presenter.onFeedbackPressed(isHelpful: true) }
@@ -132,9 +143,7 @@ struct CoachChatView: View {
             }
             .labelStyle(.iconOnly)
         }
-        .font(.rowDetail)
-        .buttonStyle(.borderless)
-        .frame(minHeight: ControlSize.row)
+        .buttonStyle(PickStyle(isPicked: false))
     }
 
     /// Why a question has no answer, with another go at it where that could help.
@@ -143,10 +152,12 @@ struct CoachChatView: View {
             switch why {
             case .stopped: InlineMessage(.info, "Stopped")
             case .failed(let error): InlineMessage(.warning, error.localizedDescription)
+            // One of these is always the last question's, and has its own plates.
+            case .waiting, .noSignal, .urgent: EmptyView()
             }
             if why.canRetry {
                 Button("Retry") { presenter.onRetryPressed(question) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(PickStyle(isPicked: false))
                     .disabled(presenter.answering != nil)
             }
         }
@@ -160,10 +171,16 @@ struct CoachChatView: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 if let title = presenter.delegate.context.title {
                     Text(verbatim: title)
-                        .font(.sectionTitle)
+                        .plateFont(.title)
+                        .accessibilityAddTraits(.isHeader)
                 }
-                ForEach(questions, id: \.self) { question in
-                    CoachQuestionButton(question: question) { presenter.onQuestionPressed(question) }
+                PlateGrid {
+                    ForEach(Array(questions.enumerated()), id: \.element) { index, question in
+                        CoachQuestionPlate(question: question, symbol: presenter.delegate.context.symbol(ofQuestion: index)) {
+                            presenter.onQuestionPressed(question)
+                        }
+                        .settles(index)
+                    }
                 }
             }
         }
@@ -176,19 +193,6 @@ struct CoachChatView: View {
             .labelStyle(.iconOnly)
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
-    }
-
-    private var dayEnded: some View {
-        VStack(spacing: Spacing.s) {
-            Text("This day has ended.")
-                .font(.label)
-                .foregroundStyle(.secondary)
-            CallToActionButton(isPrimaryAction: false) {
-                presenter.onAskInTodaysChatPressed()
-            } label: {
-                Text("Ask in Today's Chat")
-            }
-        }
     }
 }
 
@@ -209,63 +213,53 @@ private struct CoachBubble: View {
         HStack(spacing: 0) {
             if isUser { Spacer(minLength: Spacing.xxl) }
             Text(isUser ? AttributedString(text) : CoachMarkdown.text(text, isStreaming: isStreaming))
-                .font(.rowTitle)
+                .plateFont(.body)
                 .textSelection(.enabled)
-                .padding(Spacing.m)
-                .background(
-                    isUser ? Color.tintedSurface(.accentColor) : Color.surface,
-                    in: RoundedRectangle(cornerRadius: Radius.l, style: .continuous)
-                )
-            if !isUser { Spacer(minLength: Spacing.xxl) }
+                .padding(.horizontal, isUser ? Spacing.l : Spacing.xs)
+                .padding(.vertical, isUser ? Spacing.m : 0)
+                .background {
+                    // The answer has none: it reads as the page's own words.
+                    if isUser { RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).fill(.quietFill) }
+                }
+            if !isUser { Spacer(minLength: 0) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isUser ? Text("You: \(text)") : Text("Coach: \(CoachMarkdown.plainText(text))"))
     }
 }
 
-/// The field at the foot. While the coach answers, Send is Stop.
-private struct CoachComposer: View {
-
-    @Bindable var presenter: CoachPresenter
+/// A question to begin with, by what it is about.
+private struct CoachQuestionPlate: View {
+    let question: String
+    let symbol: String
+    let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            if presenter.conversation.hasNewDay {
-                InlineMessage(.info, "A new day has started, so this is today's chat. Your question is still in the field.")
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                Image(systemName: symbol)
+                    .plateFont(.plateTitle)
+                    .frame(width: PlateMetrics.dayRing, height: PlateMetrics.dayRing)
+                    .background(.quietFill, in: .circle)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+                Text(verbatim: question)
+                    .plateFont(.plateTitle)
+                    .multilineTextAlignment(.leading)
             }
-            if let remaining = presenter.remainingText {
-                Text(verbatim: remaining)
-                    .font(.label)
-                    .foregroundStyle(.secondary)
-            }
-            HStack(alignment: .bottom, spacing: Spacing.s) {
-                TextField("Ask your coach", text: $presenter.draft, axis: .vertical)
-                    .lineLimit(1...5)
-                    .submitLabel(.send)
-                    .onSubmit { presenter.onSendPressed() }
-                    .padding(.horizontal, Spacing.m)
-                    .padding(.vertical, Spacing.s)
-                    .frame(minHeight: ControlSize.row)
-                    .background(.surface, in: RoundedRectangle(cornerRadius: Radius.l, style: .continuous))
-                if presenter.answering == nil {
-                    Button("Send", systemImage: Symbol.send) { presenter.onSendPressed() }
-                        .disabled(!presenter.canSend)
-                } else {
-                    Button("Stop", systemImage: Symbol.stop) { presenter.onStopPressed() }
-                }
-            }
-            .labelStyle(CoachRoundButtonLabel())
-            .buttonStyle(.borderless)
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.height, maxHeight: .infinity, alignment: .topLeading)
+            .plateSurface()
         }
+        .buttonStyle(.platePress)
     }
 }
 
-/// The symbol alone, at the size of a row, with its words kept for VoiceOver.
-private struct CoachRoundButtonLabel: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Label(configuration)
-            .labelStyle(.iconOnly)
-            .iconSize(.large)
-            .tapTarget()
+private extension CoachContext {
+    /// Today's questions are about training, food and the goal, in that order.
+    func symbol(ofQuestion index: Int) -> String {
+        guard kind == .today else { return Symbol.question }
+        let symbols = [Symbol.workout, Symbol.meal, Symbol.goal]
+        return symbols.indices.contains(index) ? symbols[index] : Symbol.question
     }
 }

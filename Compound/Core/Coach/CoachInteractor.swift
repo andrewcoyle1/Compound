@@ -20,6 +20,11 @@ protocol CoachInteractor: GlobalInteractor {
     func coachDeleteChat(id: String) async throws
     func coachAsk(_ question: CoachQuestion) -> AsyncThrowingStream<CoachStreamEvent, Error>
 
+    /// Questions that wait on this phone, oldest first.
+    var coachKeptQuestions: [KeptQuestion] { get }
+    func coachKeepQuestion(_ text: String)
+    func coachDropKeptQuestion(_ text: String)
+
     // MARK: - The buttons under an answer
     var currentUser: UserModel? { get }
     var allExercises: [ExerciseModel] { get }
@@ -35,6 +40,15 @@ extension CoreInteractor: CoachInteractor {
     var coachHasConsented: Bool { coachManager.hasConsented }
     var coachChats: [CoachChat] { coachManager.chats }
     var coachRemainingToday: Int? { coachManager.remainingToday }
+    var coachKeptQuestions: [KeptQuestion] { coachManager.keptQuestions }
+
+    func coachKeepQuestion(_ text: String) {
+        coachManager.keepQuestion(text)
+    }
+
+    func coachDropKeptQuestion(_ text: String) {
+        coachManager.dropKeptQuestion(text)
+    }
 
     func coachSetIsOn(_ isOn: Bool) async throws {
         try await coachManager.setIsOn(isOn)

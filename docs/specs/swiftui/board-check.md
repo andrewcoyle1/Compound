@@ -1,0 +1,70 @@
+# Approved boards against the app
+
+Checked on 30 December 2026 against `development` at `b83664d8`. Every approved iPhone board on the Today, Nutrition,
+Training, New screens and Settings canvases was compared by its words with the app's strings, and each mismatch was
+looked up in the code. This finds what is missing. It doesn't judge the look: the simulator pictures do that.
+
+Not counted: iPad, the dark boards put off for later, the exercise art, subscribing (off for now), and boards that a
+later choice replaced.
+
+Tests: the full unit suite passed at `1289bef5`, 4,805 of 4,805. That commit is before the new food library
+(PR 372) was merged in.
+
+## A whole group is missing
+
+- [ ] **Runs and rides from Apple Health** in Past Workouts: the list, connecting, none yet, only you see them, a run
+  saved by two apps, one changed or deleted in Health, a lift the watch saved too, and whether runs count toward the
+  week. Strava's runs were taken out, and nothing reads workouts from Health yet.
+
+## Cases missing that need nothing new from Firebase
+
+Nutrition
+- [ ] A meal photo taken with no signal, kept and read later (agreed on 30 December)
+- [ ] The same meal logged twice: ask, and count the day once answered
+- [ ] A whole day in one quick add, and kilojoules outside the new food and quick add screens
+- [ ] A meal's wrong figures read from its label
+
+Goal and diet
+- [ ] Your own numbers, calories only, a goal by a date, one bigger day, a break from losing, and a long way in stages
+
+Plans and workouts
+- [ ] Swaps used only at one gym, and swaps for one round
+- [ ] Ways to shorten a workout that runs too long
+- [ ] A plan says which muscles it leaves out, and Muscles suggests what fills a gap
+- [ ] An imported plan's guesses, shown to be checked
+- [ ] A workout used by two plans says so before it is changed
+- [ ] A workout for someone who has never lifted, and a photo of a plan
+
+Fixing a finished workout
+- [ ] Pounds typed in a kilo gym, the same workout twice, one split in two, and putting back a deleted workout
+- [ ] What a fix does to the next weight, to the week it counts in and to Strava's copy
+
+Habits and endings
+- [ ] A reminder that stops once the week has enough, the day that is always missed, a weigh-in read from Health for a
+  missed day, and a week that starts on Sunday
+- [ ] Something hurts, stopping a plan early, a break with one reminder, and a last workout that was deleted
+
+Your own equipment
+- [ ] Broken today, a gym you visit once, a bag of your own plates, a machine marked in levels, and a bar with no number
+
+First run and Settings
+- [ ] Only here to train, with food and weight off
+- [ ] Logging with no signal before the first sign-in exists
+- [ ] Settings: Health sends nothing, Strava let go, a page of unsent work, settings that can't be read, changed on
+  another device, free usernames, and what the coach may read
+- [ ] Something a friend no longer shares
+
+## Missing, and each needs a new field, a new rule or a server change
+
+- [ ] Social: keep one workout to yourself, take a break, mute someone, choose who is on the bar, what is shared before
+  you share, send your weights with a plan
+- [ ] Take your data out as files, and see your profile as a friend does
+- [ ] A coach answer that failed not using up a message
+
+## Built more simply than drawn
+
+- Volume has no by-muscle board and no "Lifts +3%", which has no published method behind it.
+- Nutrients aren't measured against what you need: the app holds no published targets.
+- The plate calculator has no weight ruler, and a new exercise has no photo.
+- Pointing at a setting works on small copies of the screens, not on the live ones.
+- A finished block can't be paused, and Steps has no goal button.

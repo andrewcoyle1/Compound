@@ -164,6 +164,13 @@ kcalPerStepPerKg × trend weight`, capped at ±300 kcal, added for display and p
 equation, R21, at 1,300–1,400 steps/km — the step length is an assumption); 0.0005 was roughly the
 gross figure.
 
+### 3.8 What counts as a change (`RealChange`, `maths/src/realChange.ts`)
+
+Progress says a figure moved only when `|last − first| > 1.28·√(SD_first² + SD_last²)`, the 80% range of the
+difference. Expenditure uses the filter's own SD at each end. The weight trend uses one weigh-in's noise (§3.1) at
+each end, which is stricter than the trend needs: Compound's own choice. Anything smaller is "level". Lifts, tape
+measurements and steps have no published noise in the app, so their change is shown with no verdict.
+
 ## 4. Proposal (`TargetProposal`)
 
 Propose-and-confirm is unchanged: the estimate never rewrites a `DietPlan` by itself. The

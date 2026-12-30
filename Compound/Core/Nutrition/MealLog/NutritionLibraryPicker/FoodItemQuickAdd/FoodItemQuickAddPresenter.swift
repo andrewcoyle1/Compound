@@ -14,20 +14,23 @@ class FoodItemQuickAddPresenter {
     var proteinValue: Double?
     var carbsValue: Double?
     var fatsValue: Double?
-    var weightUnit: NutritionWeightUnit = .grams
-    
     var alcoholValue: Double?
     
-    /// Atwater factors. The macro fields can be entered in ounces, so they are converted to grams
-    /// first — otherwise the sum silently under-reports by a factor of 28.
-    var computedTotalEnergy: Int {
-        let protein: Double = gramsValue(self.proteinValue ?? 0.0)
-        let carbs: Double = gramsValue(self.carbsValue ?? 0.0)
-        let fats: Double = gramsValue(self.fatsValue ?? 0.0)
-        let alcohol: Double = gramsValue(self.alcoholValue ?? 0.0)
-        let totalEnergy: Double = (protein * 4.0) + (carbs * 4.0) + (fats * 9.0) + (alcohol * 7.0)
+    /// What the keypad is setting.
+    enum Field: Hashable, CaseIterable {
+        case energy, protein, carbs, fat, alcohol
+    }
 
-        return Int(totalEnergy.rounded())
+    private(set) var field: Field = .energy
+    var typing: KeypadEntry?
+
+    /// Atwater factors.
+    var computedTotalEnergy: Int {
+        let protein = (proteinValue ?? 0) * 4
+        let carbs = (carbsValue ?? 0) * 4
+        let fats = (fatsValue ?? 0) * 9
+        let alcohol = (alcoholValue ?? 0) * 7
+        return Int((protein + carbs + fats + alcohol).rounded())
     }
     
     init(interactor: FoodItemQuickAddInteractor, router: FoodItemQuickAddRouter) {
@@ -50,10 +53,92 @@ class FoodItemQuickAddPresenter {
         return unitOfEnergy == .kjoule ? energyValue / Self.kilojoulesPerKilocalorie : energyValue
     }
 
-    /// Nothing is worth logging without a name and some energy behind it.
-    var canSubmit: Bool {
-        !quickAddName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && resolvedCalories > 0
+    /// Nothing is worth logging without some energy behind it. A name can wait.
+    var canSubmit: Bool { resolvedCalories > 0 }
+
+    // MARK: - Setting it
+
+    func amount(of field: Field) -> Double? {
+        switch field {
+        case .energy: energyValue
+        case .protein: proteinValue
+        case .carbs: carbsValue
+        case .fat: fatsValue
+        case .alcohol: alcoholValue
+        }
     }
+
+    /// The energy in the unit picked, from the macros until one is set.
+    var energyShown: Double {
+        unitOfEnergy == .kjoule ? resolvedCalories * Self.kilojoulesPerKilocalorie : resolvedCalories
+    }
+
+    /// The marks are Compound's own choice: fifty kilocalories is as near as a guess gets.
+    var scale: RulerScale {
+        let isKilojoules = unitOfEnergy == .kjoule
+        let reach = isKilojoules ? 12_000.0 : 3_000
+        return RulerScale(range: 0...max(reach, (energyShown / 1_000).rounded(.up) * 1_000), step: isKilojoules ? 200 : 50, marksPerNumber: 5)
+    }
+
+    /// The macros say something else than the energy that was set.
+    var macrosDisagree: Bool {
+        guard let energyValue, energyValue > 0, computedTotalEnergy > 0 else { return false }
+        return abs(Double(computedTotalEnergy) - resolvedCalories) >= 1
+    }
+
+    func onEnergyChanged(_ value: Double) {
+        energyValue = value
+    }
+
+    func onUseMacrosPressed() {
+        interactor.playHaptic(option: .selection)
+        energyValue = nil
+    }
+
+    func onEnergyUnitPressed(_ unit: EnergyUnit) {
+        guard unit != unitOfEnergy else { return }
+        interactor.playHaptic(option: .selection)
+        let calories = resolvedCalories
+        let isSet = (energyValue ?? 0) > 0
+        unitOfEnergy = unit
+        if isSet { energyValue = (unit == .kjoule ? calories * Self.kilojoulesPerKilocalorie : calories).rounded() }
+        typing = nil
+    }
+
+    func onFieldPressed(_ field: Field) {
+        guard typing == nil || field != self.field else {
+            typing = nil
+            return
+        }
+        self.field = field
+        let value = field == .energy ? energyShown : amount(of: field) ?? 0
+        typing = KeypadEntry(value, fractionDigits: field == .energy ? 0 : 1, wholeDigits: field == .energy ? 5 : 4)
+    }
+
+    /// Nothing is no figure, not a zero.
+    func onTypedPressed() {
+        guard let typing else { return }
+        self.typing = nil
+        let value = typing.value > 0 ? typing.value : nil
+        switch field {
+        case .energy: energyValue = value
+        case .protein: proteinValue = value
+        case .carbs: carbsValue = value
+        case .fat: fatsValue = value
+        case .alcohol: alcoholValue = value
+        }
+    }
+
+    // MARK: - Its day
+
+    func dayLeft(delegate: FoodItemQuickAddDelegate) -> DayLeft {
+        let date = delegate.plateDate ?? .now
+        // Silent: a local read; empty is the fallback.
+        let meals = (try? interactor.getMeals(for: date.dayKey)) ?? []
+        return .after(quickAddItem(), plate: delegate.plate, on: date, meals: meals, plan: interactor.currentDietPlan)
+    }
+
+    // MARK: - Logging it
 
     private static let kilojoulesPerKilocalorie: Double = 4.184
 
@@ -83,7 +168,8 @@ class FoodItemQuickAddPresenter {
     }
 
     private var trimmedName: String {
-        quickAddName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = quickAddName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? String(localized: "Quick Add") : name
     }
 
     /// Unlike every other mode there is no food behind this item, so the values are absolute
@@ -106,17 +192,11 @@ class FoodItemQuickAddPresenter {
     /// `computedTotalEnergy` rather than stored in its own right.
     private var quickAddNutrients: NutrientMap {
         var nutrients = NutrientMap([.calories: resolvedCalories])
-        if let proteinValue, proteinValue > 0 { nutrients[.protein] = gramsValue(proteinValue) }
-        if let carbsValue, carbsValue > 0 { nutrients[.carbs] = gramsValue(carbsValue) }
-        if let fatsValue, fatsValue > 0 { nutrients[.fatTotal] = gramsValue(fatsValue) }
+        if let proteinValue, proteinValue > 0 { nutrients[.protein] = proteinValue }
+        if let carbsValue, carbsValue > 0 { nutrients[.carbs] = carbsValue }
+        if let fatsValue, fatsValue > 0 { nutrients[.fatTotal] = fatsValue }
         return nutrients
     }
-
-    private func gramsValue(_ value: Double) -> Double {
-        weightUnit == .ounces ? value * Self.gramsPerOunce : value
-    }
-
-    private static let gramsPerOunce: Double = 28.349523125
 }
 
 extension FoodItemQuickAddPresenter {

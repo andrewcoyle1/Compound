@@ -25,6 +25,7 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
     @State private var session: WorkoutSessionModel
     /// Every exercise opens expanded for editing; these are the ones the user folded away.
     @State private var collapsedExerciseIds: Set<String> = []
+    @Environment(\.openURL) private var openURL
 
     let delegate: WorkoutSessionDetailDelegate
 
@@ -45,19 +46,20 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         self.exerciseEditor = exerciseEditor
     }
     
+    private var isAuthor: Bool { presenter.isAuthor(sessionAuthorId: session.authorId) }
+
     var body: some View {
-        List {
-            authorHeaderSection
-            workoutDetailsSection
-            exerciseDetailsSection
+        Group {
+            if presenter.isEditMode { editor } else { finished }
         }
         .navigationTitle(session.name)
-        .navigationSubtitle(session.dateCreated.formatted(date: .long, time: .shortened))
+        .navigationSubtitle(Text(verbatim: presenter.whenText(session: session)))
         .navigationBarTitleDisplayMode(.inline)
         .scrollIndicators(.hidden)
         .toolbar {
             toolbarContent
         }
+        .sheet(item: $presenter.fixing.sheet, onDismiss: presenter.onFixSheetDismissed) { fixSheet($0) }
         // Back cannot be intercepted, so while editing it is hidden and the close button ends the
         // edit, asking first when anything changed.
         .navigationBarBackButtonHidden(delegate.isWorkoutSummary || presenter.isEditMode)
@@ -71,38 +73,139 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
         .onChange(of: presenter.selectedExerciseModels) { _, newValue in
             guard !newValue.isEmpty else { return }
-            presenter.addSelectedExercises(session: $session)
+            presenter.onExercisesPicked(session: $session)
+        }
+    }
+
+    // MARK: - Finished
+
+    private var finished: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                if let author = presenter.author, !isAuthor {
+                    authorHeader(AuthorHeaderDelegate(author: author, date: session.dateCreated))
+                }
+                FinishedTotal(
+                    figure: presenter.volumeFigure(session: session),
+                    unit: presenter.volumeUnit,
+                    detail: presenter.totalDetail(session: session)
+                )
+                if presenter.looksLeftRunning(session) { leftRunningCard }
+                if let notes = session.notes, !notes.isEmpty { noteCard(notes) }
+                PlateGrid {
+                    ForEach(session.exercises) { exercise in plate(exercise) }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+        }
+        .foregroundStyle(.inkPrimary)
+        .background(Color.canvas)
+        .footCard(phase: presenter.fixing.done == nil) { foot }
+    }
+
+    private var leftRunningCard: some View {
+        Button { presenter.onLeftRunningPressed() } label: {
+            ProgressNote(
+                symbol: Symbol.duration,
+                title: String(localized: "\(WorkoutSessionDetailPresenter.lengthText(session.activeDuration ?? 0))?"),
+                detail: String(localized: "It ran on after your last set. Tap to put the time right."),
+                isWarning: true
+            )
+        }
+        .buttonStyle(.platePress)
+    }
+
+    @ViewBuilder
+    private func noteCard(_ notes: String) -> some View {
+        let card = ProgressNote(symbol: Symbol.note, title: notes)
+        if isAuthor {
+            Button { presenter.onNotePressed() } label: { card }.buttonStyle(.platePress).accessibilityHint("Changes the note")
+        } else {
+            card
+        }
+    }
+
+    private func plate(_ exercise: WorkoutExerciseModel) -> some View {
+        FinishedExercisePlate(
+            name: exercise.name,
+            imageName: presenter.imageName(for: exercise),
+            note: exercise.notes,
+            rows: presenter.loggedSets(of: exercise).map { set in
+                FinishedExercisePlate.Row(
+                    id: set.id,
+                    figures: presenter.shortFigures(set, of: exercise),
+                    spoken: "\(presenter.setTitle(set, of: exercise)), \(presenter.spokenFigures(set, of: exercise))",
+                    isWarmup: set.isWarmup,
+                    isSubSet: set.isSubSet,
+                    side: set.side == .both ? nil : set.side?.initial,
+                    isFixed: presenter.fixing.done?.setId == set.id
+                )
+            },
+            canFix: isAuthor,
+            onSet: { id in
+                if let set = exercise.sets.first(where: { $0.id == id }) { presenter.onSetPressed(set, in: exercise.id) }
+            },
+            onAction: { action in
+                switch action {
+                case .addSet: presenter.onForgottenSetPressed(session: session, exerciseId: exercise.id)
+                case .wrongExercise: presenter.onWrongExercisePressed(exercise.id)
+                case .note: presenter.onNotePressed(exerciseId: exercise.id)
+                }
+            }
+        )
+    }
+
+    /// What the screen is for: closing the workout just finished, or doing this one again.
+    private var foot: some View {
+        VStack(spacing: Spacing.s) {
+            if presenter.fixing.done != nil {
+                Button("Fixed. Put It Back", systemImage: Symbol.undo) { presenter.onPutBackPressed(session: $session) }
+                    .buttonStyle(.plateQuietWide)
+                    .accessibilityIdentifier("SessionDetail.putBack")
+            }
+            if presenter.fixing.done == nil || delegate.isWorkoutSummary {
+                HStack(spacing: Spacing.s) {
+                    if delegate.isWorkoutSummary {
+                        Button("Done", systemImage: Symbol.selected) { presenter.onDonePressed() }.buttonStyle(.platePrimaryWide)
+                    } else {
+                        Button("Do It Again", systemImage: Symbol.logAgain) { presenter.onDoItAgainPressed(session: session) }
+                            .buttonStyle(.platePrimaryWide)
+                            .disabled(presenter.templateToRepeat(session) == nil)
+                    }
+                    if isAuthor {
+                        Button("Add a Forgotten Set", systemImage: Symbol.add) { presenter.onForgottenSetPressed(session: session) }
+                            .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide))
+                    }
+                }
+            }
         }
     }
 
     @ViewBuilder
-    private var authorHeaderSection: some View {
-        if let author = presenter.author {
-            Section {
-                authorHeader(AuthorHeaderDelegate(author: author, date: session.dateCreated))
+    private func fixSheet(_ sheet: WorkoutFixSheet) -> some View {
+        switch sheet {
+        case .set: FixSetSheet(presenter: presenter, session: $session)
+        case .forgotten: FixForgottenSheet(presenter: presenter, session: $session)
+        case .exercise: FixExerciseSheet(presenter: presenter, session: $session)
+        case .time:
+            FixTimeSheet(name: session.name, start: session.dateCreated, duration: session.activeDuration ?? 0) { start, duration in
+                presenter.onSaveTimePressed(start: start, duration: duration, session: $session)
             }
-            .listSectionMargins(.top, 0)
+        case .leftRunning: FixLeftRunningSheet(presenter: presenter, session: $session)
+        case .note: FixNoteSheet(presenter: presenter, session: $session)
+        case .delete: FixDeleteSheet(presenter: presenter, session: session, isEmpty: false)
+        case .nothingLeft: FixDeleteSheet(presenter: presenter, session: session, isEmpty: true)
         }
     }
-    
-    private var workoutDetailsSection: some View {
-        Section {
-            HStack(spacing: Spacing.s) {
-                ListRow(
-                    title: String(localized: "Volume"),
-                    systemImage: Symbol.volume,
-                    accessory: .value(presenter.volumeFormatted(session: session))
-                )
-                MethodInfoButton(.tonnage)
-            }
-            if presenter.isAuthor(sessionAuthorId: session.authorId) {
-                if presenter.canAskCoach(session: session) && !presenter.isEditMode {
-                    CoachEntry {
-                        ListRowButton(title: String(localized: "Ask Coach About This Workout"), systemImage: Symbol.coach) {
-                            presenter.onAskCoachPressed(session: session)
-                        }
-                    }
-                }
+
+    // MARK: - Order, supersets and everything else
+
+    /// The tracker's own rows, for what a tap on a number can't change.
+    private var editor: some View {
+        List {
+            Section {
                 ListRowButton(
                     title: String(localized: "Start Time"),
                     subtitle: session.dateCreated.formatted(date: .long, time: .shortened),
@@ -119,56 +222,11 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                         presenter.onEditDurationPressed(session: $session)
                     }
                 }
-                // Edits in place rather than opening a screen: no chevron.
-                if !presenter.isEditMode {
-                    ListRowButton(title: String(localized: "Edit Workout"), systemImage: Symbol.edit, accessory: .none) {
-                        presenter.enterEditMode(session: session)
-                    }
-                    .accessibilityIdentifier("SessionDetail.edit")
-                }
-                stravaRow
-            } else {
-                ListRow(
-                    title: String(localized: "Start Time"),
-                    subtitle: session.dateCreated.formatted(date: .long, time: .shortened),
-                    systemImage: Symbol.calendar
-                )
-                if let duration = session.activeDuration {
-                    ListRow(title: String(localized: "Duration"), subtitle: Format.duration(duration), systemImage: Symbol.duration)
-                }
+                notesEditor
+            } header: {
+                Text("Workout Details")
             }
-
-            notesEditor()
-        } header: {
-            Text("Workout Details")
-        }
-    }
-
-    /// Strava's brand guidelines ask for this wording on a link to an activity.
-    @ViewBuilder
-    private var stravaRow: some View {
-        if let url = presenter.stravaLink(session: session) {
-            Link(destination: url) {
-                ListRow(title: String(localized: "View on Strava"), systemImage: Symbol.openExternally, accessory: .custom(AnyView(
-                    Image(systemName: "arrow.up.right")
-                        .font(.label)
-                        .foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
-                )))
-            }
-            .foregroundStyle(.primary)
-            .simultaneousGesture(TapGesture().onEnded {
-                presenter.onViewOnStravaPressed(session: session)
-            })
-        }
-    }
-
-    @ViewBuilder
-    private var exerciseDetailsSection: some View {
-        if presenter.isEditMode {
             exerciseEditorSection
-        } else {
-            exerciseReadSection
         }
     }
 
@@ -219,37 +277,6 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         }
     }
 
-    private var exerciseReadSection: some View {
-        Section {
-            ForEach(session.exercises) { exercise in
-                DisclosureGroup {
-                    if let note = exercise.notes {
-                        Label(note, systemImage: Symbol.note)
-                            .font(.rowDetail)
-                    }
-                    ForEach(exercise.workingSets, id: \.id) { set in
-                        SetDetailRow(
-                            set: set,
-                            index: exercise.workingSetNumber(for: set),
-                            trackingMode: exercise.trackingMode,
-                            weightUnit: presenter.weightUnit(for: exercise.templateId),
-                            distanceUnit: presenter.distanceUnit(for: exercise.templateId)
-                        )
-                    }
-                } label: {
-                    ListRow(
-                        title: exercise.name,
-                        subtitle: presenter.exerciseSummary(exercise),
-                        imageName: presenter.imageName(for: exercise),
-                        initialsWhenMissing: true
-                    )
-                }
-            }
-        } header: {
-            Text("Exercise Details")
-        }
-    }
-
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         
@@ -261,24 +288,6 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
             }
         }
 
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                ForEach(WorkoutShareCardView.Format.allCases, id: \.self) { format in
-                    Button(format.title) {
-                        presenter.onShareImagePressed(session: session, format: format)
-                    }
-                }
-                if let link = presenter.webLink(session: session) {
-                    // No icon, like the formats above it: a menu group has icons on all or none.
-                    Button("Copy Link") {
-                        presenter.onCopyLinkPressed(link, session: session)
-                    }
-                }
-            } label: {
-                Label("Share Image", systemImage: Symbol.share)
-            }
-        }
-
         if presenter.isEditMode {
             ToolbarItem(placement: .confirmationAction) {
                 Button(role: .confirm) {
@@ -287,53 +296,67 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                 .accessibilityIdentifier("SessionDetail.save")
                 .disabled(presenter.isLoading || !presenter.hasUnsavedChanges(session: delegate.initialSession, editedSession: session))
             }
-        } else if delegate.isWorkoutSummary {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(role: .confirm) {
-                    presenter.onDonePressed()
-                }
-            }
-        }
-
-        if !presenter.isEditMode, presenter.isAuthor(sessionAuthorId: session.authorId) {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button {
-                        presenter.enterEditMode(session: session)
-                    } label: {
-                        Label("Edit Workout", systemImage: Symbol.edit)
-                    }
-
-                    Button(role: .destructive) {
-                        presenter.onDeletePressed(session: session)
-                    } label: {
-                        Label("Delete", systemImage: Symbol.delete)
-                    }
-                } label: {
-                    Label("More", systemImage: Symbol.more)
-                }
-            }
+        } else {
+            ToolbarItem(placement: .topBarTrailing) { shareMenu }
+            if isAuthor { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
         }
     }
-    
-    @ViewBuilder
-    private func notesEditor() -> some View {
-        if presenter.isEditMode {
-            TextField(
-                "Workout notes",
-                text: Binding(
-                    get: { session.notes ?? "" },
-                    set: { newValue in session.notes = newValue.isEmpty ? nil : newValue }
-                ),
-                prompt: Text("Add notes here..."),
-                axis: .vertical
-            )
-            .lineLimit(3...)
-            .textInputAutocapitalization(.sentences)
-        } else if let notes = session.notes, !notes.isEmpty {
-            Label(notes, systemImage: Symbol.note)
-                .font(.rowTitle)
+
+    private var shareMenu: some View {
+        Menu {
+            ForEach(WorkoutShareCardView.Format.allCases, id: \.self) { format in
+                Button(format.title) { presenter.onShareImagePressed(session: session, format: format) }
+            }
+            if let link = presenter.webLink(session: session) {
+                // No icon, like the formats above it: a menu group has icons on all or none.
+                Button("Copy Link") { presenter.onCopyLinkPressed(link, session: session) }
+            }
+        } label: {
+            Label("Share Image", systemImage: Symbol.share)
         }
+    }
+
+    private var moreMenu: some View {
+        Menu {
+            Section {
+                Button("When It Was", systemImage: Symbol.calendar) { presenter.onTimePressed() }
+                Button(session.notes == nil ? "Add a Note" : "Change the Note", systemImage: Symbol.note) { presenter.onNotePressed() }
+                Button("Order and Supersets", systemImage: Symbol.set) { presenter.enterEditMode(session: session) }
+                    .accessibilityIdentifier("SessionDetail.edit")
+            }
+            if presenter.canAskCoach(session: session) {
+                CoachEntry {
+                    Button("Ask Coach About This Workout", systemImage: Symbol.coach) { presenter.onAskCoachPressed(session: session) }
+                }
+            }
+            // Strava's brand guidelines ask for this wording on a link to an activity.
+            if let url = presenter.stravaLink(session: session) {
+                Button("View on Strava", systemImage: Symbol.openExternally) {
+                    presenter.onViewOnStravaPressed(session: session)
+                    openURL(url)
+                }
+            }
+            Section {
+                Button("Delete", systemImage: Symbol.delete, role: .destructive) { presenter.onDeleteAsked() }
+            }
+        } label: {
+            Label("More", systemImage: Symbol.more)
+        }
+        .accessibilityIdentifier("SessionDetail.more")
+    }
+
+    private var notesEditor: some View {
+        TextField(
+            "Workout notes",
+            text: Binding(
+                get: { session.notes ?? "" },
+                set: { newValue in session.notes = newValue.isEmpty ? nil : newValue }
+            ),
+            prompt: Text("Add notes here..."),
+            axis: .vertical
+        )
+        .lineLimit(3...)
+        .textInputAutocapitalization(.sentences)
     }
 }
 

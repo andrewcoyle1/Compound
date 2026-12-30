@@ -20,11 +20,14 @@ struct AmountEdit {
     let base: String
 
     private(set) var unit: ServingUnit?
+    /// Read in ounces. What is stored stays grams or milliliters, which every version of the app knows.
+    private(set) var isImperial = false
     private(set) var value: Double
     /// What is in the field. It follows `value`, except while someone types.
     private(set) var text: String
 
-    init(item: MealItemModel, food: FoodModel?, usual: MealItemModel?) {
+    /// - Parameter current: the amount it has been changed to since, to carry on from.
+    init(item: MealItemModel, food: FoodModel?, usual: MealItemModel?, current: MealItemModel? = nil) {
         original = item
         self.food = food
         self.usual = usual
@@ -40,15 +43,33 @@ struct AmountEdit {
         }
         value = item.amount
         text = Self.text(item.amount)
+        if let current, current.unit == base || units.contains(where: { $0.name == current.unit }) {
+            unit = units.first { $0.name == current.unit }
+            set(current.amount)
+        }
     }
 
     var key: String { original.foodKey }
     var unitName: String { unit?.name ?? base }
 
-    /// The food at the amount as it stands: worked out again in another unit, else the one there scaled.
+    /// The food at the amount as it stands, scaled from the one there. So a meal keeps the figures it was
+    /// logged with, in whatever unit it is counted, even once the food's own have been changed.
     var item: MealItemModel {
         guard unitName != original.unit, let food else { return original.with(amount: value) }
-        return food.mealItem(amount: value, unit: unit)
+        let quantity = NutritionScaling.baseAmount(value, in: unit)
+        let item = food.mealItem(amount: value, unit: unit)
+        let logged = original.resolvedGrams ?? original.resolvedMilliliters ?? 0
+        return MealItemModel(
+            itemId: original.itemId,
+            sourceType: item.sourceType,
+            sourceId: item.sourceId,
+            displayName: original.displayName,
+            amount: item.amount,
+            unit: item.unit,
+            resolvedGrams: item.resolvedGrams,
+            resolvedMilliliters: item.resolvedMilliliters,
+            nutrients: logged > 0 ? original.nutrients.scaled(by: quantity / logged) : item.nutrients
+        )
     }
 
     var isUsual: Bool {
@@ -69,6 +90,7 @@ struct AmountEdit {
     mutating func count(in name: String) {
         guard name != unitName else { return }
         let quantity = NutritionScaling.baseAmount(value, in: unit)
+        isImperial = false
         unit = units.first { $0.name == name }
         set(unit == nil ? NutritionScaling.rounded(quantity) : 1)
     }
@@ -76,12 +98,30 @@ struct AmountEdit {
     mutating func useUsual() {
         guard let usual else { return }
         unit = units.first { $0.name == usual.unit }
+        isImperial = isImperial && unit == nil
         set(usual.amount)
     }
 
-    private mutating func set(_ newValue: Double) {
+    /// An amount in the unit it is counted in.
+    mutating func set(_ newValue: Double) {
         value = newValue
         text = Self.text(newValue)
+    }
+
+    /// Counts it as another choice, at the same quantity of food: a whole number of halves of a piece.
+    mutating func count(as choice: AmountUnit) {
+        guard choice != self.choice else { return }
+        let quantity = NutritionScaling.baseAmount(value, in: unit)
+        isImperial = choice == .ounces
+        switch choice {
+        case .base, .ounces:
+            unit = nil
+            set(NutritionScaling.rounded(quantity))
+        case .serving(let name):
+            guard let serving = units.first(where: { $0.name == name }), serving.grams > 0 else { return }
+            unit = serving
+            set(quantity > 0 ? max(0.5, (quantity / serving.grams * 2).rounded() / 2) : 0)
+        }
     }
 
     private static func text(_ value: Double) -> String {

@@ -14,6 +14,7 @@ class MesocycleManager {
     private let mesocycleSyncEngine: CollectionSyncEngine<Mesocycle>
     private let systemMesocyclePersistence: any LocalCollectionPersistence<Mesocycle>
     private let logManager: LogManager
+    private let edits: PlanEditStore
 
     /// Injectable only so a test can point the seeding flags at storage of its own; the app
     /// always uses `.standard`, which is where the developer menu reads and clears the same keys.
@@ -46,12 +47,14 @@ class MesocycleManager {
         mesocycleSyncEngine: CollectionSyncEngine<Mesocycle>,
         systemMesocyclePersistence: any LocalCollectionPersistence<Mesocycle>,
         logManager: LogManager,
-        userDefaults: UserDefaults = .standard
+        userDefaults: UserDefaults = .standard,
+        edits: PlanEditStore = PlanEditStore()
     ) {
         self.mesocycleSyncEngine = mesocycleSyncEngine
         self.systemMesocyclePersistence = systemMesocyclePersistence
         self.logManager = logManager
         self.userDefaults = userDefaults
+        self.edits = edits
     }
 
     func signIn(userId: String) async {
@@ -94,6 +97,46 @@ class MesocycleManager {
             logManager.trackEvent(event: Event.deleteFail(mesocycleId: mesocycleId, error: error))
             throw error
         }
+    }
+}
+
+// MARK: - Editing
+
+extension MesocycleManager {
+
+    /// Changes to a plan left waiting on this iPhone.
+    func planDraft(planId: String, userId: String) -> PlanDraft? {
+        edits.draft(planId: planId, userId: userId)
+    }
+
+    func keepPlanDraft(_ draft: PlanDraft?, planId: String, userId: String) {
+        do {
+            try edits.keep(draft, planId: planId, userId: userId)
+        } catch {
+            logManager.trackEvent(event: Event.keepEditFail(mesocycleId: planId, error: error))
+        }
+    }
+
+    /// The plan as it was before its last save, for thirty days.
+    func planVersion(planId: String, userId: String) -> PlanVersion? {
+        edits.version(planId: planId, userId: userId)
+    }
+
+    func keepPlanVersion(_ version: PlanVersion?, planId: String, userId: String) {
+        do {
+            try edits.keep(version, planId: planId, userId: userId)
+        } catch {
+            logManager.trackEvent(event: Event.keepEditFail(mesocycleId: planId, error: error))
+        }
+    }
+
+    func forgetEdits(planId: String, userId: String) {
+        edits.forget(planId: planId, userId: userId)
+    }
+
+    /// For a deleted account.
+    func forgetEdits(userId: String) {
+        edits.forget(userId: userId)
     }
 }
 
@@ -195,6 +238,7 @@ extension MesocycleManager {
         case bulkLoadEmpty(userId: String)
         case saveFail(mesocycleId: String, error: Error)
         case deleteFail(mesocycleId: String, error: Error)
+        case keepEditFail(mesocycleId: String, error: Error)
 
         var eventName: String {
             switch self {
@@ -203,6 +247,7 @@ extension MesocycleManager {
             case .bulkLoadEmpty:    return "training_program_bulkLoad_empty"
             case .saveFail:         return "training_program_save_fail"
             case .deleteFail:       return "training_program_delete_fail"
+            case .keepEditFail:     return "training_program_keepEdit_fail"
             }
         }
 
@@ -220,7 +265,7 @@ extension MesocycleManager {
                     "error_description": "\(error)",
                     "error_localized": error.localizedDescription
                 ]
-            case .deleteFail(let mesocycleId, let error):
+            case .deleteFail(let mesocycleId, let error), .keepEditFail(let mesocycleId, let error):
                 return [
                     "program_id": mesocycleId,
                     "error_description": "\(error)",
@@ -231,7 +276,7 @@ extension MesocycleManager {
 
         var type: LogType {
             switch self {
-            case .saveFail, .deleteFail:    return .severe
+            case .saveFail, .deleteFail, .keepEditFail: return .severe
             case .bulkLoadEmpty:            return .severe
             default:                        return .analytic
             }
@@ -256,6 +301,25 @@ extension CoreInteractor {
 
     func deleteMesocycle(mesocycleId: String) async throws {
         try await mesocycleManager.deleteMesocycle(mesocycleId: mesocycleId)
+        if let userId { mesocycleManager.forgetEdits(planId: mesocycleId, userId: userId) }
+    }
+
+    func planDraft(planId: String) -> PlanDraft? {
+        userId.flatMap { mesocycleManager.planDraft(planId: planId, userId: $0) }
+    }
+
+    func keepPlanDraft(_ draft: PlanDraft?, planId: String) {
+        guard let userId else { return }
+        mesocycleManager.keepPlanDraft(draft, planId: planId, userId: userId)
+    }
+
+    func planVersion(planId: String) -> PlanVersion? {
+        userId.flatMap { mesocycleManager.planVersion(planId: planId, userId: $0) }
+    }
+
+    func keepPlanVersion(_ version: PlanVersion?, planId: String) {
+        guard let userId else { return }
+        mesocycleManager.keepPlanVersion(version, planId: planId, userId: userId)
     }
 
     var prebuiltMesocycles: [Mesocycle] {

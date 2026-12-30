@@ -293,7 +293,11 @@ struct TrainingWorkoutHistoryPresenterTests {
     private final class Interactor: SpyGlobalInteractor, WorkoutHistoryInteractor {
         var currentUser: UserModel?
         var workoutSessions: [WorkoutSessionModel] = []
+        var stravaImportedActivities: [StravaImportedActivity] = []
+        private(set) var saved: [WorkoutSessionModel] = []
         private(set) var syncCount = 0
+
+        func saveWorkoutSession(_ session: WorkoutSessionModel) async throws { saved.append(session) }
 
         func syncAllRemoteDataIfLoggedIn() async { syncCount += 1 }
     }
@@ -395,6 +399,28 @@ struct TrainingWorkoutHistoryPresenterTests {
         #expect(screen.presenter.selectedSession?.id == "s1")
     }
 
+    @Test("Test A Missed Workout Is Saved On Its Day And Opens")
+    func testAMissedWorkoutIsSavedOnItsDayAndOpens() async {
+        let last = TrainingTabFixture.session(id: "s1", name: "Push", on: TrainingTabFixture.date(day: 11))
+        let screen = makeScreen(sessions: [last])
+        let day = TrainingTabFixture.date(day: 9)
+
+        await screen.presenter.onMissedPicked(last, at: day, isFilled: true)
+
+        #expect(screen.interactor.saved.map(\.name) == ["Push"])
+        #expect(screen.interactor.saved.first?.dateCreated == day)
+        #expect(screen.interactor.saved.first?.id != "s1")
+        #expect(screen.router.sessionDetailDelegates.count == 1)
+    }
+
+    @Test("Test The List Holds The Month Shown Until Something Is Searched")
+    func testTheListHoldsTheMonthShownUntilSomethingIsSearched() {
+        let screen = makeScreen(sessions: [TrainingTabFixture.session(id: "old", name: "Push", on: TrainingTabFixture.date(day: 9))])
+        #expect(screen.presenter.listed.isEmpty)
+        screen.presenter.searchText = "pus"
+        #expect(screen.presenter.listed.map(\.id) == ["old"])
+    }
+
     /// Reload is the empty state's retry. Sessions arrive through a live listener, so it re-runs
     /// the remote sync and reports both ends of it.
     @Test("Test Reload Re-Runs The Remote Sync")
@@ -480,7 +506,6 @@ struct MesocycleManagementPresenterTests {
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
 
         func showDevSettingsView() { shown.append("devSettings") }
-        func showMesocycleSettingsView(mesocycle: Binding<Mesocycle>) { shown.append("programSettings") }
         func showCreateMesocycleView(delegate: CreateMesocycleDelegate) { shown.append("createProgram") }
         func showPrebuiltMesocycleDetailView(mesocycle: Mesocycle) { shown.append("prebuilt:\(mesocycle.id)") }
         func showImportProgramView() { shown.append("importProgram") }

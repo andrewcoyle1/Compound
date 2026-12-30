@@ -55,32 +55,33 @@ class FoodLibraryPresenter {
         return filtered.sorted { name($0) < name($1) }
     }
     
-    /// Same destination the search and barcode tabs use, so a favourite is logged with the amount
-    /// step rather than being added at some assumed quantity — unless Quick Add is on, in which
-    /// case it takes the same shortcut those tabs take.
-    func onFavouriteFoodPressed(_ food: FoodModel, onPick: ((MealItemModel) -> Void)?, onLog: (() -> Void)? = nil) {
-        if interactor.foodLogSettings.quickAddEnabled {
+    /// To its amount, like any other food, unless Quick Add is on: then at the amount last logged.
+    func onFavouriteFoodPressed(_ food: FoodModel, delegate: FoodLibraryDelegate) {
+        if interactor.foodLogSettings.quickAddEnabled, let onPick = delegate.onItemPick {
             interactor.playHaptic(option: .success)
-            onPick?(food.quickAddItem(lastLoggedIn: interactor.userMeals))
+            onPick(food.quickAddItem(lastLoggedIn: interactor.userMeals))
             return
         }
-        router.showIngredientAmountView(
-            delegate: IngredientAmountDelegate(
-                ingredient: food,
-                onPick: { item in onPick?(item) },
-                onLog: onLog
-            )
-        )
+        showAmount(of: .food(food), delegate: delegate)
     }
 
-    /// While logging, a favourite recipe goes to its servings, as every other recipe row does;
-    /// it used to open the recipe's page, which has no way to log it. Elsewhere, the page.
-    func onFavouriteRecipePressed(_ recipe: RecipeTemplateModel, onPick: ((MealItemModel) -> Void)? = nil, onLog: (() -> Void)? = nil) {
-        guard let onPick else {
+    /// While logging, a favourite recipe goes to its amount, as every other recipe row does. Elsewhere, to its page.
+    func onFavouriteRecipePressed(_ recipe: RecipeTemplateModel, delegate: FoodLibraryDelegate) {
+        guard delegate.onItemPick != nil else {
             router.showRecipeDetailView(delegate: RecipeDetailDelegate(recipeTemplate: recipe))
             return
         }
-        router.showRecipeAmountView(delegate: RecipeAmountDelegate(recipe: recipe, onPick: onPick, onLog: onLog))
+        showAmount(of: .recipe(recipe), delegate: delegate)
+    }
+
+    private func showAmount(of pick: RecentPick, delegate: FoodLibraryDelegate) {
+        router.showFoodAmountView(delegate: FoodAmountDelegate(
+            pick: pick,
+            plate: delegate.mealItems.wrappedValue,
+            plateDate: delegate.plateDate,
+            onPick: delegate.onItemPick,
+            onLog: delegate.onLog
+        ))
     }
 
     /// The prompt and the list both change with the tab; a stale query would filter the new list

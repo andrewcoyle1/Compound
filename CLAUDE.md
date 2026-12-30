@@ -365,7 +365,7 @@ cannot apply. If a rule fires, use the token; do not suppress it.
   No client may write to a collection whose model fails it. A client silently drops a document it
   cannot decode, so the shapes stay **frozen**: new fields optional, nothing renamed or retyped. `docs/specs/flutter/firestore-contract.md` has the rules.
 - `contracts/fixtures/` holds the parity fixtures the Swift app recorded (`coach`, `nutrition`,
-  `progression`, `tracker`, `program`) and the program-import samples. `maths/` is the source of
+  `progression`, `tracker`, `program`, and `progress` from `maths/`) and the program-import samples. `maths/` is the source of
   truth: change an expected value only with a deliberate change to a calculation. The Swift tests read these files. The Dart packages
   test against their own frozen copies in `test/fixtures/`.
 - `contracts/catalogue/` holds the bundled `Prebuilt*.json`. The SwiftUI app's copies in
@@ -417,6 +417,7 @@ The maths live in `maths/`, for the React Native app and the functions. The Swif
 | Formula expenditure | RMR × FAO/WHO/UNU 2004 PAL band (1.4 / 1.55 / 1.7 / 1.85 / 2.0), no exercise-frequency add-on, TEF shown as 10% | same |
 | kcal per kg | `energyDensityKcalPerKg`: Forbes/Hall partition when body fat is known, else 7,700. The only conversion | same |
 | Weight trend and expenditure | One Kalman filter (`ExpenditureFilter`, `weightTrend`): trend weight, intake, expenditure, with an SD and a calibrating state | same |
+| A real change | `isRealWeightChange`, `isRealChange`: the change against 1.28 × both ends' SD. Weight and expenditure only; nothing else gets a verdict | `docs/specs/adaptive-expenditure.md` |
 | Calorie target | Deadband controller (`evaluateTarget`, `proposeTarget`), at most weekly and ±150 kcal, adherence checked before lowering | same, and `docs/specs/weekly-check-in.md` |
 | Nutrition targets | `proteinGrams`, `dailyMacros`, `calorieFloor`: protein tiers on a reference weight at BMI ≥ 30, fat floor, keto 30 g, sex-specific floors, rates as % of body weight | `docs/specs/adaptive-expenditure.md` |
 | Strength | `estimatedOneRepMax` (Epley on reps + RIR, none past ten), `LoadIncrement`, `MesocycleDeload`, tapered warm-ups, rest by exercise type | `docs/specs/smart-progression.md` |

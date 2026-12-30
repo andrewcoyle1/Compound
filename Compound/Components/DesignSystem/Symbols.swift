@@ -73,6 +73,8 @@ enum Symbol {
     static let meal = "fork.knife"
     static let food = "basket"
     static let recipe = "book.closed"
+    /// The pot a recipe was cooked in.
+    static let pot = "frying.pan"
     static let calories = "flame"
     static let protein = "bolt"
     static let carbs = "carrot"
@@ -132,11 +134,17 @@ enum Symbol {
     static let search = "magnifyingglass"
     static let filter = "line.3.horizontal.decrease"
     static let more = "ellipsis"
+    static let favorite = "star"
+    static let favoriteOn = "star.fill"
     /// Skipping a planned workout so the next one moves up.
     static let skip = "forward.end"
     /// A menu that picks one of several, such as which microcycle of a mesocycle to show.
     static let choose = "chevron.up.chevron.down"
     static let repeatMacrocycle = "arrow.counterclockwise"
+    /// Some of it was eaten.
+    static let part = "chart.pie"
+    /// Out of one meal and into another.
+    static let move = "arrow.turn.up.right"
     static let logAgain = "arrow.counterclockwise"
     /// The set keypad's key to the row's next field.
     static let nextField = "arrow.right"
@@ -162,6 +170,9 @@ enum Symbol {
     /// Mini-sets, with a few breaths between.
     static let miniSets = "repeat"
     static let back = "chevron.left"
+    /// A figure put out of sight, and back in it.
+    static let hidden = "eye.slash"
+    static let shown = "eye"
 
     // Status
     static let info = "info.circle"

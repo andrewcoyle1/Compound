@@ -59,7 +59,12 @@ struct TrayFoot: View {
         let isEmpty = presenter.mealLog.items.isEmpty
         return Button { presenter.onLogPressed() } label: {
             Group {
-                if isEmpty { Text("Log") } else { Text("Log \(calories)") }
+                switch (presenter.isPicking, isEmpty) {
+                case (true, true): Text("Add")
+                case (true, false): Text("Add \(calories)")
+                case (false, true): Text("Log")
+                case (false, false): Text("Log \(calories)")
+                }
             }
             .monospacedDigit()
             .contentTransition(.numericText())
@@ -67,7 +72,12 @@ struct TrayFoot: View {
         }
         .buttonStyle(.platePrimary)
         .disabled(isEmpty || presenter.isSaving)
-        .accessibilityLabel(isEmpty ? Text("Log Meal") : Text("Log this meal, \(calories) kcal"))
+        .accessibilityLabel(spokenLog(calories, isEmpty: isEmpty))
+    }
+
+    private func spokenLog(_ calories: String, isEmpty: Bool) -> Text {
+        if presenter.isPicking { return isEmpty ? Text("Add to Meal") : Text("Add to the meal, \(calories) kcal") }
+        return isEmpty ? Text("Log Meal") : Text("Log this meal, \(calories) kcal")
     }
 
     private var field: some View {

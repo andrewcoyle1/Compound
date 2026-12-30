@@ -12,6 +12,8 @@ struct NutritionLibraryPickerDelegate {
     var opensOn: NutritionPickerMode
     /// The plate as it stands, read fresh each time.
     var plate: () -> [MealItemModel]
+    /// When the plate is eaten.
+    var plateDate: Date?
     var onPick: (MealItemModel) -> Void
     /// A food found by its barcode, for the plate to take at its usual amount.
     var onFoodScanned: (FoodModel) -> Void = { _ in }
@@ -58,13 +60,19 @@ struct NutritionLibraryPickerView<
                 }, isEmbedded: true))
 #endif
             case .quickAdd:
-                foodQuickAdd(FoodItemQuickAddDelegate(onPick: delegate.onPick, onLog: delegate.onLog))
+                foodQuickAdd(FoodItemQuickAddDelegate(
+                    plate: plate,
+                    plateDate: delegate.plateDate,
+                    onPick: delegate.onPick,
+                    onLog: delegate.onLog
+                ))
             case .library:
                 foodLibrary(
                     FoodLibraryDelegate(
                         mealItems: plateBinding,
                         onItemPick: delegate.onPick,
-                        onLog: delegate.onLog
+                        onLog: delegate.onLog,
+                        plateDate: delegate.plateDate
                     )
                 )
             }
@@ -88,7 +96,8 @@ struct NutritionLibraryPickerView<
         // Log logs the plate without going back to it first. Pinned to the bottom rather than in
         // the toolbar, which search hides while it is active — right when "+" has just added.
         .bottomCTA {
-            if !plate.isEmpty {
+            // Quick Add has its own, which logs what is typed there too.
+            if !plate.isEmpty, presenter.mode != .quickAdd {
                 CallToActionButton {
                     delegate.onLog()
                 } label: {

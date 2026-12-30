@@ -117,16 +117,38 @@ enum MesocycleSchedule {
 
         for skip in run.skips where cycles.indices.contains(skip.cycleIndex) {
             let slots = cycles[skip.cycleIndex]
-            guard slots.indices.contains(skip.position), slots[skip.position].dayPlan.id == skip.templateId else { continue }
-            cycles[skip.cycleIndex][skip.position].state = .skipped
+            let isInPlace = slots.indices.contains(skip.position) && slots[skip.position].dayPlan.id == skip.templateId
+            // The days may have been put in another order since.
+            guard let position = isInPlace ? skip.position : slots.firstIndex(where: { $0.dayPlan.id == skip.templateId }) else { continue }
+            cycles[skip.cycleIndex][position].state = .skipped
         }
 
         for (session, endedAt) in counted(sessions, in: run) {
             guard let (cycle, position) = firstOpenSlot(for: session, in: cycles) else { continue }
             cycles[cycle][position].state = .done(sessionId: session.id, completedAt: endedAt)
         }
+        passOverAddedDays(&cycles)
         fillRestDays(&cycles, run: run, sessions: sessions, now: now)
         return Progress(cycles: cycles)
+    }
+
+    /// A workout added to a plan under way is first done in the round it was added in. The rounds
+    /// finished before it existed had no such day, so they don't get a gap that puts the user back in
+    /// round 1. A round was finished when every other workout in it is done or skipped, the last of
+    /// them before the day was made, by days that were in the plan by then.
+    private static func passOverAddedDays(_ cycles: inout [[Slot]]) {
+        for cycle in cycles.indices {
+            let workouts = cycles[cycle].filter { !$0.isRest }
+            guard let finishedAt = workouts.compactMap(\.completedAt).max() else { continue }
+            let isAdded = { (slot: Slot) in slot.isOpenWorkout && slot.dayPlan.dateCreated > finishedAt }
+            let others = workouts.filter { !isAdded($0) }
+            guard others.allSatisfy({ slot in
+                !slot.isOpenWorkout && slot.completedAt.map { slot.dayPlan.dateCreated <= $0 } != false
+            }) else { continue }
+            for position in cycles[cycle].indices where isAdded(cycles[cycle][position]) {
+                cycles[cycle][position].state = .beforeStart
+            }
+        }
     }
 
     /// Each rest-day session fills the first open rest day with its plan after the workout done

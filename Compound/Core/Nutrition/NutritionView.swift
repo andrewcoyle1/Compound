@@ -100,6 +100,12 @@ struct NutritionView: View {
                     .settles(index, from: presenter.side)
                 }
             }
+            if !presenter.deletedToday.isEmpty {
+                Text("The space closes when you leave this screen.")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
     }
 
@@ -133,6 +139,8 @@ struct NutritionView: View {
                 presenter.onOfferPressed(offer)
             }
             .accessibilityHint(Text("Log \(again.name.title)"))
+        case .putBack(let meal):
+            PutBackPlate(name: meal.plateTitle) { presenter.onOfferPressed(offer) }
         case .dayBefore(let meals):
             AddPlate(
                 title: presenter.dayBeforeTitle,

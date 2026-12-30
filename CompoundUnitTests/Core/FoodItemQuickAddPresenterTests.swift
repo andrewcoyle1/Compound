@@ -13,15 +13,18 @@ import SwiftUI
 /// Quick Add: macros typed straight in, with no food behind them.
 ///
 /// Every other way into the log scales a stored food per 100g. This one is absolute — what is
-/// typed is what is stored — and it is the only screen that accepts two different units for the
-/// same figure and derives energy from the rest. That makes the arithmetic the substance: Atwater
-/// factors, kilojoules, and ounces that must reach grams before anything is multiplied by four.
+/// typed is what is stored — and it derives energy from the macros. That makes the arithmetic the
+/// substance: Atwater factors and kilojoules.
 @MainActor
 struct FoodItemQuickAddPresenterTests {
 
     // MARK: - Doubles
 
-    private final class Interactor: SpyGlobalInteractor, FoodItemQuickAddInteractor { }
+    private final class Interactor: SpyGlobalInteractor, FoodItemQuickAddInteractor {
+        var currentDietPlan: DietPlan?
+        var meals: [MealLogModel] = []
+        func getMeals(for dayKey: String) throws -> [MealLogModel] { meals.filter { $0.dayKey == dayKey } }
+    }
 
     /// `dismissScreen()` is a `GlobalRouter` extension and cannot be observed.
     private final class Router: FoodItemQuickAddRouter {
@@ -104,17 +107,6 @@ struct FoodItemQuickAddPresenterTests {
         #expect(screen.presenter.computedTotalEnergy == 70)
     }
 
-    /// The macro fields accept ounces, so they have to reach grams before the Atwater factors are
-    /// applied — multiplying ounces by four under-reports the entry by a factor of 28.
-    @Test("Test Macros In Ounces Reach Grams Before The Factors")
-    func testMacrosInOuncesReachGramsBeforeTheFactors() {
-        let screen = filledScreen(protein: 1, carbs: 0, fats: 0)
-        screen.presenter.weightUnit = .ounces
-
-        // 1oz is 28.35g, so 28.35 * 4 = 113 to the nearest whole calorie.
-        #expect(screen.presenter.computedTotalEnergy == 113)
-    }
-
     /// The footer shows the macro sum in the unit the energy field is set to.
     @Test("Test The Macro Sum Follows The Energy Unit")
     func testTheMacroSumFollowsTheEnergyUnit() {
@@ -181,13 +173,6 @@ struct FoodItemQuickAddPresenterTests {
 
     // MARK: - What can be submitted
 
-    @Test("Test Nothing Can Be Submitted Without A Name")
-    func testNothingCanBeSubmittedWithoutAName() {
-        let screen = filledScreen(name: "   ")
-
-        #expect(!screen.presenter.canSubmit)
-    }
-
     @Test("Test Nothing Can Be Submitted Without Any Energy")
     func testNothingCanBeSubmittedWithoutAnyEnergy() {
         let screen = filledScreen(protein: nil, carbs: nil, fats: nil)
@@ -205,11 +190,65 @@ struct FoodItemQuickAddPresenterTests {
     /// The guard is on the action too, not only on the button's disabled state.
     @Test("Test Submitting An Incomplete Entry Does Nothing")
     func testSubmittingAnIncompleteEntryDoesNothing() {
-        let screen = filledScreen(name: "")
+        let screen = filledScreen(protein: nil, carbs: nil, fats: nil)
 
         screen.presenter.onQuickAddPressed(delegate: screen.delegate)
 
         #expect(screen.box.picked.isEmpty)
+    }
+
+    @Test("Test Without A Name It Is Called Quick Add")
+    func testWithoutAName() {
+        let screen = filledScreen(name: "   ")
+        screen.presenter.onQuickAddPressed(delegate: screen.delegate)
+        #expect(screen.box.picked.first?.displayName == "Quick Add")
+    }
+
+    // MARK: - Setting it
+
+    @Test("Test The Keypad Sets What Was Tapped, And Nothing Clears It")
+    func testKeypad() {
+        let screen = makeScreen()
+        screen.presenter.onFieldPressed(.protein)
+        screen.presenter.typing?.press(.digit(3))
+        screen.presenter.typing?.press(.digit(0))
+        screen.presenter.onTypedPressed()
+        #expect(screen.presenter.proteinValue == 30)
+        #expect(screen.presenter.energyShown == 120)
+
+        screen.presenter.onFieldPressed(.protein)
+        screen.presenter.typing?.press(.digit(0))
+        screen.presenter.onTypedPressed()
+        #expect(screen.presenter.proteinValue == nil)
+    }
+
+    @Test("Test Another Unit Keeps The Same Energy")
+    func testUnitKeepsTheEnergy() {
+        let screen = makeScreen()
+        screen.presenter.onEnergyChanged(500)
+        screen.presenter.onEnergyUnitPressed(.kjoule)
+        #expect(screen.presenter.energyValue == 2_092)
+        #expect(abs(screen.presenter.resolvedCalories - 500) < 0.0001)
+    }
+
+    @Test("Test Macros That Say Something Else Can Be Used Instead")
+    func testMacrosDisagree() {
+        let screen = filledScreen(protein: 10, carbs: 20, fats: 5)
+        #expect(!screen.presenter.macrosDisagree)
+        screen.presenter.onEnergyChanged(400)
+        #expect(screen.presenter.macrosDisagree)
+        screen.presenter.onUseMacrosPressed()
+        #expect(screen.presenter.resolvedCalories == 165)
+    }
+
+    @Test("Test The Day Counts The Plate And This")
+    func testTheDay() {
+        let screen = filledScreen(protein: 10, carbs: 20, fats: 5)
+        var delegate = screen.delegate
+        delegate.plate = [FoodModel(name: "Oats", nutrients: NutrientMap([.calories: 380])).mealItem(amount: 100)]
+        let day = screen.presenter.dayLeft(delegate: delegate)
+        #expect(day.before.calories == 380)
+        #expect(day.adding.calories == 165)
     }
 
     // MARK: - Handing the item back to the picker
@@ -254,19 +293,6 @@ struct FoodItemQuickAddPresenterTests {
         #expect(item?.nutrients[.protein] == 10)
         #expect(item?.nutrients[.carbs] == 20)
         #expect(item?.nutrients[.fatTotal] == 5)
-    }
-
-    /// A macro typed in ounces is converted before it is stored, so the entry does not read as 1g
-    /// of protein when an ounce was meant.
-    @Test("Test Macros Entered In Ounces Are Stored As Grams")
-    func testMacrosEnteredInOuncesAreStoredAsGrams() {
-        let screen = filledScreen(protein: 1, carbs: 0, fats: 0)
-        screen.presenter.weightUnit = .ounces
-
-        screen.presenter.onQuickAddPressed(delegate: screen.delegate)
-
-        let stored = screen.box.picked.first?.nutrients[.protein] ?? 0
-        #expect(abs(stored - 28.349523125) < 0.0001)
     }
 
     /// A macro nobody entered is absent, not zero — the same rule the food form follows.

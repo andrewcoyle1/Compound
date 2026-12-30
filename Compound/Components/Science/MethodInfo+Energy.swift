@@ -2,9 +2,9 @@
 //  MethodInfo+Energy.swift
 //  Compound
 //
-//  The weight trend, adaptive expenditure, the energy in a kilogram, the energy balance, the
+//  The weight trend, what counts as a real change, adaptive expenditure, the energy in a kilogram, the energy balance, the
 //  calorie-target proposal and the weekly check-in's rules. The code they describe is
-//  `WeightTrendCalculator`, `ExpenditureFilter`, `ExpenditureEngine`, `EnergyDensity`,
+//  `WeightTrendCalculator`, `RealChange`, `ExpenditureFilter`, `ExpenditureEngine`, `EnergyDensity`,
 //  `EnergyBalanceSummary`, `TargetProposal` and `WeekStoryPresenter`.
 //
 
@@ -14,7 +14,7 @@ import Foundation
 // swiftlint:disable line_length
 extension MethodInfo {
     static var allEnergy: [MethodInfo] {
-        [weightTrend, adaptiveExpenditure, energyDensity, energyBalance, targetProposal, checkInRules]
+        [weightTrend, realChange, adaptiveExpenditure, energyDensity, energyBalance, targetProposal, checkInRules]
     }
 
     static let weightTrend = MethodInfo(
@@ -36,6 +36,20 @@ extension MethodInfo {
         limitations: "Body weight also follows a weekly rhythm (higher after weekends) and, for some people, the menstrual cycle; the filter does not model either, so the trend can drift a little with them. The 0.5% noise figure comes from a long series of daily weighings in one person, so your own scale and routine may be noisier or quieter.",
         ownChoices: "The 0.3 kg noise floor, the 0.05 kg/day level noise, the 0.004 kg/day slope noise, the 2.5 robust threshold, the max(3 kg, 4%) hold rule, the median-of-three start and using the first weigh-in of the day are Compound's own choices, to be tuned on real histories.",
         citations: [.schneditz2023, .orsama2014, .turicchi2020, .walker, .rauch1965]
+    )
+
+    static let realChange = MethodInfo(
+        id: "real-change",
+        title: "Real Change",
+        summary: "Every estimate can be off by a little either way. Compound only says that your weight or your expenditure really moved when the change is bigger than that. It compares where the figure stood at the start and at the end of the time you picked, and how unsure it was at each end. Anything smaller is called level. Lifts, measurements and steps show their change with no such verdict.",
+        formula: """
+        moved when |last − first| > 1.28·√(SD_first² + SD_last²)
+        weight:       SD = max(0.005·weight, 0.3 kg), one weigh-in's noise
+        expenditure:  SD = √P_TT, from Adaptive Expenditure
+        """,
+        limitations: "One time in five, a figure that didn't change will still be called moved, and a real change can be too small to tell. The two ends are treated as independent, which they are not quite when they are close together.",
+        ownChoices: "Using the 80% range, and holding the weight trend to the noise of a single weigh-in, which is stricter than the trend itself needs, are Compound's own choices.",
+        citations: [.schneditz2023]
     )
 
     static let adaptiveExpenditure = MethodInfo(

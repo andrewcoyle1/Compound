@@ -16,6 +16,7 @@ final class EditWorkoutSessionUITests: XCTestCase {
     /// Save starts disabled, an added set enables it, and saving leaves edit mode.
     func testAnAddedSetCanBeSaved() {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_SESSION_DETAIL")
+        app.tap("SessionDetail.more")
         app.tap("SessionDetail.edit")
 
         let save = app.waitFor(app.button("SessionDetail.save"))
@@ -25,6 +26,6 @@ final class EditWorkoutSessionUITests: XCTestCase {
         XCTAssertTrue(save.isEnabled)
 
         save.tap()
-        app.waitFor(app.button("SessionDetail.edit"))
+        app.waitFor(app.button("SessionDetail.more"))
     }
 }

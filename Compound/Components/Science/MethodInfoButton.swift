@@ -88,9 +88,11 @@ struct MethodInfoSheet: View {
                             .font(.rowDetail)
                     }
                 }
-                Section("Sources") {
-                    ForEach(info.citations) { citation in
-                        CitationRow(citation: citation)
+                if !info.citations.isEmpty {
+                    Section("Sources") {
+                        ForEach(info.citations) { citation in
+                            CitationRow(citation: citation)
+                        }
                     }
                 }
             }

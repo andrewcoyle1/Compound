@@ -122,6 +122,7 @@ struct MealPlate: View {
 /// Where a meal's energy came from, as one bar in three parts: protein, carbs, fat.
 struct EnergyBar: View {
     let shares: [Double]
+    var height = PlateMetrics.macroBar
 
     @State private var isGrown = false
 
@@ -138,7 +139,7 @@ struct EnergyBar: View {
                 Rectangle().frame(width: isGrown ? geometry.size.width : 0)
             }
         }
-        .frame(height: PlateMetrics.macroBar)
+        .frame(height: height)
         .onAppear {
             withReducedMotionAnimation(.grow) { isGrown = true }
         }

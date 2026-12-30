@@ -23,20 +23,15 @@ struct FoodLibraryPresenterTests {
 
     private final class Router: FoodLibraryRouter {
         let router: AnyRouter = TestRouting.anyRouter
-        private(set) var amountDelegates: [IngredientAmountDelegate] = []
+        private(set) var amountDelegates: [FoodAmountDelegate] = []
         private(set) var recipeDetailDelegates: [RecipeDetailDelegate] = []
 
-        func showIngredientAmountView(delegate: IngredientAmountDelegate) {
+        func showFoodAmountView(delegate: FoodAmountDelegate) {
             amountDelegates.append(delegate)
         }
 
         func showRecipeDetailView(delegate: RecipeDetailDelegate) {
             recipeDetailDelegates.append(delegate)
-        }
-
-        private(set) var recipeAmountDelegates: [RecipeAmountDelegate] = []
-        func showRecipeAmountView(delegate: RecipeAmountDelegate) {
-            recipeAmountDelegates.append(delegate)
         }
     }
 
@@ -168,6 +163,10 @@ struct FoodLibraryPresenterTests {
 
     // MARK: - Opening a favourite
 
+    private func delegate(onPick: ((MealItemModel) -> Void)? = nil, onLog: (() -> Void)? = nil) -> FoodLibraryDelegate {
+        FoodLibraryDelegate(mealItems: .constant([]), onItemPick: onPick, onLog: onLog)
+    }
+
     /// The default. A favourite goes through the amount step like anything else, because adding
     /// it at some assumed quantity would log a number the user never chose.
     @Test("Test A Favourite Food Opens The Amount Step")
@@ -176,10 +175,10 @@ struct FoodLibraryPresenterTests {
         #expect(screen.interactor.foodLogSettings.quickAddEnabled == false)
 
         var picked: [MealItemModel] = []
-        screen.presenter.onFavouriteFoodPressed(food("Oats"), onPick: { picked.append($0) })
+        screen.presenter.onFavouriteFoodPressed(food("Oats"), delegate: delegate(onPick: { picked.append($0) }))
 
         #expect(screen.router.amountDelegates.count == 1)
-        #expect(screen.router.amountDelegates.first?.ingredient.name == "Oats")
+        #expect(screen.router.amountDelegates.first?.pick.foodKey == RecentPick.food(food("Oats")).foodKey)
         #expect(picked.isEmpty)
     }
 
@@ -191,7 +190,7 @@ struct FoodLibraryPresenterTests {
         let oats = FoodModel(ingredientId: "oats", name: "Oats", servingWeight: 40)
 
         var picked: [MealItemModel] = []
-        screen.presenter.onFavouriteFoodPressed(oats, onPick: { picked.append($0) })
+        screen.presenter.onFavouriteFoodPressed(oats, delegate: delegate(onPick: { picked.append($0) }))
 
         #expect(screen.router.amountDelegates.isEmpty)
         let item = try #require(picked.first)
@@ -204,7 +203,7 @@ struct FoodLibraryPresenterTests {
     func testAFavouriteRecipeOpensItsDetail() {
         let screen = makeScreen()
 
-        screen.presenter.onFavouriteRecipePressed(recipe("Chilli"))
+        screen.presenter.onFavouriteRecipePressed(recipe("Chilli"), delegate: delegate())
 
         #expect(screen.router.recipeDetailDelegates.first?.recipeTemplate.name == "Chilli")
     }
@@ -216,11 +215,12 @@ struct FoodLibraryPresenterTests {
         let screen = makeScreen()
         var logged = 0
 
-        screen.presenter.onFavouriteRecipePressed(recipe("Chilli"), onPick: { _ in }, onLog: { logged += 1 })
-        screen.router.recipeAmountDelegates.first?.onLog?()
+        let chilli = recipe("Chilli")
+        screen.presenter.onFavouriteRecipePressed(chilli, delegate: delegate(onPick: { _ in }, onLog: { logged += 1 }))
+        screen.router.amountDelegates.first?.onLog?()
 
         #expect(screen.router.recipeDetailDelegates.isEmpty)
-        #expect(screen.router.recipeAmountDelegates.first?.recipe.name == "Chilli")
+        #expect(screen.router.amountDelegates.first?.pick.foodKey == RecentPick.recipe(chilli).foodKey)
         #expect(logged == 1)
     }
 
@@ -333,22 +333,23 @@ struct FoodsPresenterTests {
 
     /// `FoodsRouter` does not extend `GlobalRouter`, so this double needs only its two methods.
     private final class Router: FoodsRouter {
-        private(set) var foodDetailDelegates: [FoodDetailDelegate] = []
+        private(set) var amountDelegates: [FoodAmountDelegate] = []
 
-        func showFoodDetailView(delegate: FoodDetailDelegate) {
-            foodDetailDelegates.append(delegate)
+        func showFoodAmountView(delegate: FoodAmountDelegate) {
+            amountDelegates.append(delegate)
         }
 
         func showSimpleAlert(title: String, subtitle: String?) { }
     }
 
-    @Test("Test Pressing A Food Opens Its Detail")
-    func testPressingAFoodOpensItsDetail() {
+    @Test("Test Pressing A Food Opens Its Amount")
+    func testPressingAFoodOpensItsAmount() {
         let router = Router()
         let presenter = FoodsPresenter(interactor: Interactor(), router: router)
 
         presenter.onIngredientPressed(ingredient: FoodModel(ingredientId: "f1", name: "Oats"))
 
-        #expect(router.foodDetailDelegates.first?.food.name == "Oats")
+        #expect(router.amountDelegates.first?.pick.foodKey == "ingredient f1")
+        #expect(router.amountDelegates.first?.onPick == nil)
     }
 }

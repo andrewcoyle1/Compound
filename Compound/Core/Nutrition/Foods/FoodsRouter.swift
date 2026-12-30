@@ -7,7 +7,7 @@
 
 @MainActor
 protocol FoodsRouter {
-    func showFoodDetailView(delegate: FoodDetailDelegate)
+    func showFoodAmountView(delegate: FoodAmountDelegate)
     func showSimpleAlert(title: String, subtitle: String?)
 }
 

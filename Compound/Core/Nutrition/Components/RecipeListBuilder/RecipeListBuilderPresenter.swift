@@ -53,8 +53,10 @@ class RecipeListBuilderPresenter {
     }
 
     func navToRecipeAmountView(recipe: RecipeTemplateModel, delegate: RecipeListBuilderDelegate) {
-        router.showRecipeAmountView(delegate: RecipeAmountDelegate(
-            recipe: recipe,
+        router.showFoodAmountView(delegate: FoodAmountDelegate(
+            pick: .recipe(recipe),
+            plate: delegate.mealItems?.wrappedValue ?? [],
+            plateDate: delegate.plateDate,
             onPick: { delegate.onMealItemConfirmed?($0) },
             onLog: delegate.onLog
         ))

@@ -98,7 +98,7 @@ struct RecipeDetailView: View {
             Button {
                 presenter.onFavouritePressed(delegate: delegate)
             } label: {
-                Image(systemName: presenter.isFavourited ? "heart.fill" : "heart")
+                Image(systemName: presenter.isFavourited ? Symbol.favoriteOn : Symbol.favorite)
             }
             .accessibilityLabel(presenter.isFavourited ? String(localized: "Remove from favorites") : String(localized: "Add to favorites"))
         }

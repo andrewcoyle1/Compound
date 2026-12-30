@@ -207,9 +207,9 @@ struct IngredientListBuilderPresenterTests {
         private(set) var shown: [String] = []
 
         func showCreateFoodView(delegate: CreateFoodDelegate) { shown.append("createFood") }
-        private(set) var amountDelegates: [IngredientAmountDelegate] = []
-        func showIngredientAmountView(delegate: IngredientAmountDelegate) {
-            shown.append("ingredientAmount")
+        private(set) var amountDelegates: [FoodAmountDelegate] = []
+        func showFoodAmountView(delegate: FoodAmountDelegate) {
+            shown.append("foodAmount")
             amountDelegates.append(delegate)
         }
         func showRecipeIngredientAmountView(delegate: RecipeIngredientAmountDelegate) { shown.append("recipeIngredientAmount") }
@@ -261,7 +261,7 @@ struct IngredientListBuilderPresenterTests {
         )
         screen.router.amountDelegates.first?.onLog?()
 
-        #expect(screen.router.shown == ["ingredientAmount"])
+        #expect(screen.router.shown == ["foodAmount"])
         #expect(logged == 1)
     }
 

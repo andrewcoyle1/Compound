@@ -8,27 +8,18 @@
 import Foundation
 
 @MainActor
-protocol AnalyticsInteractor: GlobalInteractor {
-    /// Which sections the tab shows — see `CustomiseAnalyticsView`.
-    var analyticsSettings: AnalyticsSettings { get }
+protocol AnalyticsInteractor: GlobalInteractor, ProgressReading {
     var userImageUrl: String? { get }
-    var activeTests: ActiveABTests { get }
-    var userId: String? { get }
-    var currentUser: UserModel? { get }
-    var bodyMeasurements: [BodyMeasurementEntry] { get }
     var currentGoal: WeightGoal? { get }
-    var auth: UserAuthInfo? { get }
-    var workoutSessions: [WorkoutSessionModel] { get }
-    var allExercises: [ExerciseModel] { get }
-    var systemExercises: [ExerciseModel] { get }
-    var userExercises: [ExerciseModel] { get }
-    func getPreference(templateId: String) -> ExerciseUnitPreference
-    func getDailyTotals(dayKey: String) throws -> DailyMacroTarget
-    func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget?
-    func estimateTDEE(user: UserModel?) -> Double
-    var stepsHistory: [StepsModel] { get }
+    var openLoggingBreak: LoggingBreak? { get }
+    func endLoggingBreak() async throws
+    func saveAnalyticsSettings(_ settings: AnalyticsSettings) async throws
     func syncStepsFromHealthKit(fromScratch: Bool) async
-    var expenditureHistory: [ExpenditureEstimate] { get }
+
+    // MARK: - Beginning something
+    var activeSession: WorkoutSessionModel? { get }
+    func startBlankWorkout() async throws
+    var draftMeal: MealLogModel? { get }
 }
 
 extension CoreInteractor: AnalyticsInteractor { }

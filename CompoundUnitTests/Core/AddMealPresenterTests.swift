@@ -85,6 +85,8 @@ struct AddMealPresenterTests {
             shown.append("picker")
             pickerDelegate = delegate
         }
+        private(set) var pickers: [AddMealDelegate] = []
+        func showAddMealView(delegate: AddMealDelegate) { pickers.append(delegate) }
         private(set) var onChoosePhoto: (@Sendable () -> Void)?
         func showPhotoDisclosure(onTake: @escaping @Sendable () -> Void, onChoose: @escaping @Sendable () -> Void) {
             shown.append("photoDisclosure")
@@ -386,7 +388,7 @@ struct AddMealPresenterTests {
         #expect(screen.presenter.wordsEstimate.state == .found(0))
     }
 
-    private static func estimate(of name: String) -> String {
+    static func estimate(of name: String) -> String {
         #"{"items": [{"id": "1", "name": "\#(name)", "amountGrams": 60, "calories": 150, "ingredientId": "\#(name)"}]}"#
     }
 

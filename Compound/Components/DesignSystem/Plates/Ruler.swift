@@ -17,6 +17,8 @@ struct Ruler: View {
     let scale: RulerScale
     /// Last time's value, as an orange dot over its mark.
     var lastTime: Double?
+    /// A value that meets the day's protein, as a dot of its color.
+    var protein: Double?
     /// The values aimed for, shaded.
     var aim: ClosedRange<Double>?
     /// How far apart the marks are.
@@ -38,7 +40,7 @@ struct Ruler: View {
     private static let dot: CGFloat = 12
 
     /// The room a dot over the marks needs.
-    private var fullHeight: CGFloat { lastTime == nil ? Self.height : Self.height + Self.dot }
+    private var fullHeight: CGFloat { lastTime == nil && protein == nil ? Self.height : Self.height + Self.dot }
 
     init(
         _ title: String,
@@ -46,6 +48,7 @@ struct Ruler: View {
         scale: RulerScale,
         gap: CGFloat = 11,
         lastTime: Double? = nil,
+        protein: Double? = nil,
         aim: ClosedRange<Double>? = nil,
         label: ((Double) -> String)? = nil,
         spoken: @escaping (Double) -> String
@@ -55,6 +58,7 @@ struct Ruler: View {
         self.scale = scale
         self.gap = gap
         self.lastTime = lastTime
+        self.protein = protein
         self.aim = aim
         self.label = label
         self.spoken = spoken
@@ -130,10 +134,11 @@ struct Ruler: View {
                 }
             }
             // One the scale doesn't reach has no place on it: a dot at its end would say something else.
-            if let lastTime, scale.range.contains(lastTime) {
-                let middle = point(of: lastTime, width: size.width)
+            for (value, color) in [(protein, Color.protein), (lastTime, .doneMark)] {
+                guard let value, scale.range.contains(value) else { continue }
+                let middle = point(of: value, width: size.width)
                 let dot = CGRect(x: middle - Self.dot / 2, y: 0, width: Self.dot, height: Self.dot)
-                context.fill(Path(ellipseIn: dot), with: .color(.doneMark))
+                context.fill(Path(ellipseIn: dot), with: .color(color))
             }
         }
         // The numbers have the room between two marks and no more.

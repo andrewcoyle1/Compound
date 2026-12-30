@@ -9,6 +9,8 @@ struct IngredientListBuilderDelegate {
     var onRecipeIngredientConfirmed: ((RecipeIngredientModel) -> Void)?
     /// The plate's Log, handed on to the amount screen.
     var onLog: (() -> Void)?
+    /// When the plate is eaten.
+    var plateDate: Date?
     /// Optional list of ingredient templates that should display as "selected" in the UI.
     /// If `nil`, no selection state is shown.
     var selectedFoods: [FoodModel]?
@@ -26,6 +28,7 @@ struct IngredientListBuilderDelegate {
         selectedFoods: [FoodModel]? = nil,
         searchText: String? = nil,
         onLog: (() -> Void)? = nil,
+        plateDate: Date? = nil,
         isEmbedded: Bool = false
     ) {
         self.mealItems = mealItems
@@ -35,6 +38,7 @@ struct IngredientListBuilderDelegate {
         self.selectedFoods = selectedFoods
         self.searchText = searchText
         self.onLog = onLog
+        self.plateDate = plateDate
         self.isEmbedded = isEmbedded
     }
 }

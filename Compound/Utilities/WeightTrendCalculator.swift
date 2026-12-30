@@ -94,14 +94,8 @@ enum WeightTrendCalculator {
         calendar: Calendar = .current,
         isSmoothed: Bool = true
     ) -> [(date: Date, value: Double)] {
-        guard let first = data.first else { return [] }
-        let firstDay = calendar.startOfDay(for: first.date)
-        let dayIndex = data.map { entry in
-            calendar.dateComponents([.day], from: firstDay, to: calendar.startOfDay(for: entry.date)).day ?? 0
-        }
-        let values = data.map(\.value)
-        let weights = levels(values: values, dayIndex: dayIndex, isSmoothed: isSmoothed)
-        return zip(data, weights).map { (date: $0.0.date, value: $0.1) }
+        let days = dayIndexes(of: data.map(\.date), calendar: calendar)
+        return zip(data, levels(values: data.map(\.value), dayIndex: days, isSmoothed: isSmoothed)).map { (date: $0.0.date, value: $0.1) }
     }
 
     /// Kept for the callers written against the old moving average: it now returns `trend(data:)`.
@@ -122,11 +116,42 @@ enum WeightTrendCalculator {
         var pbb: Double
     }
 
-    /// Filters forward, then smooths backward unless told not to. `dayIndex` is each value's day, counted from the
-    /// first; equal neighbours are the same day.
+    /// What the forward pass did with one weigh-in.
+    private enum Reading {
+        case used, held, confirmed
+    }
+
+    private struct Pass {
+        var filtered: [State] = []
+        var predicted: [State] = []
+        var gaps: [Double] = []
+        /// The readings held as probable errors that no later one agreed with.
+        var held: Set<Int> = []
+    }
+
+    /// Filters forward, then smooths backward unless told not to. `dayIndex` is each value's day, counted
+    /// from the first; equal neighbours are the same day.
     private static func levels(values: [Double], dayIndex: [Int], isSmoothed: Bool) -> [Double] {
+        let pass = filter(values: values, dayIndex: dayIndex)
+        guard isSmoothed else { return pass.filtered.map(\.level) }
+        return rauchTungStriebel(filtered: pass.filtered, predicted: pass.predicted, gaps: pass.gaps)
+    }
+
+    /// The readings the trend leaves out: so far from it that they are more likely a typo, with no
+    /// second one off the same way. Indexes into `data`, which is sorted by date.
+    static func heldOut(data: [(date: Date, value: Double)], calendar: Calendar = .current) -> Set<Int> {
+        filter(values: data.map(\.value), dayIndex: dayIndexes(of: data.map(\.date), calendar: calendar)).held
+    }
+
+    private static func dayIndexes(of dates: [Date], calendar: Calendar) -> [Int] {
+        guard let first = dates.first else { return [] }
+        let firstDay = calendar.startOfDay(for: first)
+        return dates.map { calendar.dateComponents([.day], from: firstDay, to: calendar.startOfDay(for: $0)).day ?? 0 }
+    }
+
+    private static func filter(values: [Double], dayIndex: [Int]) -> Pass {
         let count = min(values.count, dayIndex.count)
-        guard count > 0 else { return [] }
+        guard count > 0 else { return Pass() }
         let isFirstOfDay: (Int) -> Bool = { index in index == 0 || dayIndex[index] != dayIndex[index - 1] }
 
         let seed = (0..<count).filter(isFirstOfDay).prefix(WeighInNoise.seedWeighIns).map { values[$0] }
@@ -139,26 +164,30 @@ enum WeightTrendCalculator {
             pbb: initialSlopeSDKgPerDay * initialSlopeSDKgPerDay
         )
 
-        var filtered: [State] = []
-        var predicted: [State] = []
-        var gaps: [Double] = []
+        var pass = Pass()
         var held: Double?
+        var heldIndex: Int?
         var lastDay = dayIndex[0]
 
         for index in 0..<count {
             let gap = Double(dayIndex[index] - lastDay)
             lastDay = dayIndex[index]
             state = predict(state, gap: gap)
-            predicted.append(state)
-            gaps.append(gap)
+            pass.predicted.append(state)
+            pass.gaps.append(gap)
             if index > 0 && isFirstOfDay(index) {
-                observe(values[index], state: &state, predicted: &predicted[index], held: &held)
+                switch observe(values[index], state: &state, predicted: &pass.predicted[index], held: &held) {
+                case .used: break
+                case .held:
+                    pass.held.insert(index)
+                    heldIndex = index
+                case .confirmed:
+                    if let heldIndex { pass.held.remove(heldIndex) }
+                }
             }
-            filtered.append(state)
+            pass.filtered.append(state)
         }
-
-        guard isSmoothed else { return filtered.map(\.level) }
-        return rauchTungStriebel(filtered: filtered, predicted: predicted, gaps: gaps)
+        return pass
     }
 
     /// L ← L + b·Δt; P ← F·P·Fᵀ + Q(Δt).
@@ -176,9 +205,10 @@ enum WeightTrendCalculator {
     }
 
     /// One weigh-in: a robust update, or held as a probable error until the next one agrees.
-    private static func observe(_ weight: Double, state: inout State, predicted: inout State, held: inout Double?) {
+    private static func observe(_ weight: Double, state: inout State, predicted: inout State, held: inout Double?) -> Reading {
         let innovation = weight - state.level
         let noise: Double
+        var reading = Reading.used
         if !WeighInNoise.isGrossError(innovation: innovation, levelKg: state.level) {
             held = nil
             noise = WeighInNoise.robustVariance(innovation: innovation, predictedVariance: state.pLL, levelKg: state.level)
@@ -187,12 +217,13 @@ enum WeightTrendCalculator {
             // than usual). Open the level up to it as process noise, so the smoother does not drag
             // earlier points across the step.
             held = nil
+            reading = .confirmed
             state.pLL += innovation * innovation
             predicted = state
             noise = WeighInNoise.variance(levelKg: state.level)
         } else {
             held = innovation
-            return
+            return .held
         }
         let total = state.pLL + noise
         let levelGain = state.pLL / total
@@ -204,6 +235,7 @@ enum WeightTrendCalculator {
             pLb: (1 - levelGain) * state.pLb,
             pbb: state.pbb - slopeGain * state.pLb
         )
+        return reading
     }
 
     /// The backward pass: x(k|n) = x(k|k) + C·(x(k+1|n) − x(k+1|k)), C = P(k|k)·Fᵀ·P(k+1|k)⁻¹.

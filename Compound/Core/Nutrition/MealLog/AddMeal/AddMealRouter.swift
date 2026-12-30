@@ -10,6 +10,8 @@ import SwiftUI
 @MainActor
 protocol AddMealRouter: GlobalRouter {
     func showNutritionLibraryPickerView(delegate: NutritionLibraryPickerDelegate)
+    /// To pick a food for something else: what a photo got wrong or missed.
+    func showAddMealView(delegate: AddMealDelegate)
     /// Before the first photo: where it goes, and whether to take one or choose one.
     func showPhotoDisclosure(onTake: @escaping @Sendable () -> Void, onChoose: @escaping @Sendable () -> Void)
     /// The camera is off, or there is none. Without `onOpenSettings` there is nothing to turn on.

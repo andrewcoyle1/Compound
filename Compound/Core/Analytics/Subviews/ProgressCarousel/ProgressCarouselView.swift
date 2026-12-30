@@ -127,6 +127,21 @@ struct CarouselToggle<Value: Hashable>: View {
     }
 }
 
+extension CoreRouter {
+    /// The week against its targets, today's food, the energy balance, the week's training and the
+    /// latest records, a page each.
+    func showThisWeekView() {
+        router.showScreen(.push) { router in
+            ScrollView {
+                builder.progressCarouselView(router: router)
+            }
+            .background(Color.canvas)
+            .navigationTitle("This Week")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
 extension CoreBuilder {
     func progressCarouselView(router: AnyRouter) -> some View {
         ProgressCarouselView(presenter: ProgressCarouselPresenter(interactor: interactor)) {

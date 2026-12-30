@@ -245,7 +245,13 @@ struct BodyMeasurementEntry: DataSyncModelProtocol, Equatable, ReplacesClearedFi
         )
     }
 
+    /// A copy with another weight, and everything else measured that day kept.
+    func withWeight(_ kilograms: Double) -> BodyMeasurementEntry {
+        copy(newWeightKg: kilograms)
+    }
+
     private func copy(
+        newWeightKg: Double? = nil,
         clearWeightKg: Bool = false,
         clearBodyFatPercentage: Bool = false,
         clearNeckCircumference: Bool = false,
@@ -270,7 +276,7 @@ struct BodyMeasurementEntry: DataSyncModelProtocol, Equatable, ReplacesClearedFi
         BodyMeasurementEntry(
             id: id,
             authorId: authorId,
-            weightKg: clearWeightKg ? nil : weightKg,
+            weightKg: clearWeightKg ? nil : newWeightKg ?? weightKg,
             bodyFatPercentage: clearBodyFatPercentage ? nil : bodyFatPercentage,
             neckCircumference: clearNeckCircumference ? nil : neckCircumference,
             shoulderCircumference: clearShoulderCircumference ? nil : shoulderCircumference,

@@ -70,6 +70,7 @@ struct NutritionPresenterTests {
         func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws {
             if let writeError { throw writeError }
             deletedMealIds.append(id)
+            mealsByDayKey[dayKey]?.removeAll { $0.mealId == id }
         }
     }
 
@@ -269,6 +270,40 @@ struct NutritionPresenterTests {
         await TestManagers.eventually { !screen.interactor.deletedMealIds.isEmpty }
 
         #expect(screen.interactor.deletedMealIds == ["m1"])
+    }
+
+    /// Its space stays where it was, and gives the very meal back.
+    @Test("Test A Deleted Meal Can Be Put Back")
+    func testADeletedMealCanBePutBack() async throws {
+        let first = meal(id: "m1", hour: 9)
+        let screen = makeScreen(meals: [first, meal(id: "m2", hour: 13)])
+
+        screen.presenter.onDeleteMealPressed(first)
+        await TestManagers.eventually { !screen.presenter.deletedToday.isEmpty }
+
+        let space = try #require(screen.presenter.plates.first)
+        #expect(space.id == "m1")
+        #expect(space.offer == .putBack(first))
+        #expect(!space.isFilled)
+
+        screen.presenter.onOfferPressed(.putBack(first))
+        await TestManagers.eventually { !screen.interactor.addedMeals.isEmpty }
+
+        #expect(screen.interactor.addedMeals == [first])
+        #expect(screen.presenter.deletedToday.isEmpty)
+        #expect(screen.presenter.plates.first?.isFilled == true)
+    }
+
+    @Test("Test Leaving Closes The Space")
+    func testLeavingClosesTheSpace() async {
+        let logged = meal(id: "m1", hour: 9)
+        let screen = makeScreen(meals: [logged])
+        screen.presenter.onDeleteMealPressed(logged)
+        await TestManagers.eventually { !screen.presenter.deletedToday.isEmpty }
+
+        screen.presenter.onViewDisappear(delegate: NutritionDelegate())
+
+        #expect(screen.presenter.deletedToday.isEmpty)
     }
 
     /// A failed delete is reported rather than swallowed, and the meal stays put.

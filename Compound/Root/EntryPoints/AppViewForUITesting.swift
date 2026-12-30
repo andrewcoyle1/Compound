@@ -69,7 +69,7 @@ struct AppViewForUITesting: View {
         } else if let screen = challengesScreen {
             // MARK: - Challenges
             startScreen { screen($0) }
-        } else if let screen = trackerMomentScreen {
+        } else if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen ?? planMomentScreen ?? finishedMomentScreen {
             startScreen { screen($0) }
         } else if let screen = progressPhotosScreen {
             // MARK: - ProgressPhotos
@@ -192,7 +192,7 @@ extension AppViewForUITesting {
                 builder.recipeDetailView(router: $0, delegate: RecipeDetailDelegate(recipeTemplate: .mock)).any()
             }),
             ("STARTSCREEN_FOODS", { builder.foodsView(router: $0).any() }),
-            ("STARTSCREEN_FOOD_DETAIL", { builder.foodDetailView(router: $0, delegate: FoodDetailDelegate(food: .mock)).any() }),
+            ("STARTSCREEN_FOOD_AMOUNT", { builder.foodAmountView(router: $0, delegate: FoodAmountDelegate(pick: .food(.mockChickenBreast))).any() }),
             ("STARTSCREEN_CREATE_FOOD", { builder.createFoodView(router: $0, delegate: CreateFoodDelegate()).any() }),
             // One item already on the plate, so the "N on plate" toolbar text and a quick-add
             // checkmark have something to show.
@@ -203,8 +203,12 @@ extension AppViewForUITesting {
                 ).any()
             }),
             ("STARTSCREEN_ANALYTICS", { builder.analyticsView(delegate: AnalyticsDelegate(), router: $0).any() }),
+            ("STARTSCREEN_EVERYTHING_YOU_TRACK", { builder.progressLibraryView(router: $0).any() }),
             ("STARTSCREEN_BODY_METRICS", { builder.bodyMetricsView(router: $0, delegate: BodyMetricsDelegate()).any() }),
             ("STARTSCREEN_SCALE_WEIGHT", { builder.scaleWeightView(router: $0, delegate: ScaleWeightDelegate()).any() }),
+            ("STARTSCREEN_MEASURE", { builder.measureView(router: $0, delegate: MeasureDelegate()).any() }),
+            ("STARTSCREEN_MUSCLE_GROUPS", { builder.muscleGroupsView(router: $0, delegate: MuscleGroupsDelegate()).any() }),
+            ("STARTSCREEN_HABITS", { builder.habitsView(router: $0, delegate: HabitsDelegate()).any() }),
             ("STARTSCREEN_MEASUREMENT_DETAIL", { builder.bodyMeasurementDetailView(router: $0, kind: .waist).any() }),
             ("STARTSCREEN_LOG_WEIGHT", { builder.logWeightView(router: $0).any() }),
             ("STARTSCREEN_LOG_MEASUREMENT", { builder.logMeasurementView(router: $0, kind: .waist).any() }),
@@ -335,5 +339,37 @@ extension AppViewForUITesting {
         guard let moment = TrackerMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
         let builder = builder
         return { TrackerMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// The food screens at one of theirs.
+    private var foodMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = FoodMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { FoodMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// Progress for one person at one moment.
+    private var progressMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = ProgressMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { ProgressMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// The plan editor at one moment.
+    private var planMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = PlanMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { PlanMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// A finished workout being put right.
+    private var finishedMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = FinishedMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { FinishedMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 }

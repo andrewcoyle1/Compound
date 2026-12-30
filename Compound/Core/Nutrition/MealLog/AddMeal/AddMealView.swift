@@ -20,6 +20,9 @@ struct AddMealDelegate {
     var opensOn: AddMealStart?
     /// Called with the meal's id once it is logged, just before the logger closes.
     var onLogged: ((String) -> Void)?
+    /// Picks foods for something else, a meal that is already logged, in place of logging one. Nothing is
+    /// saved here, and the draft of another meal is left alone.
+    var onPicked: (([MealItemModel]) -> Void)?
 }
 
 /// Builds a meal and logs it: whole meals the user has had before, then foods, all on one screen over what
@@ -37,10 +40,11 @@ struct AddMealView: View {
     private var isSearching: Bool { isTyping || !presenter.search.text.isEmpty }
 
     /// What the foot holds, so that the card springs to each one's height.
-    private enum Phase { case tray, search, amount }
+    private enum Phase { case tray, search, amount, photo }
 
     private var phase: Phase {
         if presenter.editing != nil { return .amount }
+        if presenter.isCheckingPhoto, presenter.photo != nil { return .photo }
         return isSearching ? .search : .tray
     }
 
@@ -49,6 +53,8 @@ struct AddMealView: View {
             VStack(alignment: .leading, spacing: Spacing.xl) {
                 if phase == .search {
                     TraySearch(presenter: presenter)
+                } else if phase == .photo, let photo = presenter.photo {
+                    PhotoStage(presenter: presenter, photo: photo)
                 } else {
                     offered
                 }
@@ -61,7 +67,8 @@ struct AddMealView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(Color.canvas)
-        .navigationTitle(Text(verbatim: presenter.mealName.title))
+        .navigationTitle(phase == .photo ? Text("From Your Photo") : Text(verbatim: presenter.mealName.title))
+        .navigationSubtitle(phase == .photo && presenter.guessCount > 0 ? Text("\(presenter.guessCount) guesses to check") : Text(verbatim: ""))
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar { toolbarContent }
         .footCard(phase: phase) { foot }
@@ -79,6 +86,9 @@ struct AddMealView: View {
             AmountFoot(presenter: presenter, edit: edit, start: amountStart)
                 .id(edit.key)
                 .transition(.opacity)
+        } else if phase == .photo {
+            PhotoFoot(presenter: presenter)
+                .transition(.opacity)
         } else {
             TrayFoot(presenter: presenter, isTyping: $isTyping, isSearching: isSearching)
                 .transition(.opacity)
@@ -90,12 +100,7 @@ struct AddMealView: View {
     @ViewBuilder
     private var offered: some View {
         if let photo = presenter.photo {
-            TrayPhoto(
-                photo: photo,
-                state: presenter.photoEstimate.state,
-                onRetake: presenter.onPhotographPressed,
-                onChoose: presenter.onChoosePhotoPressed
-            )
+            TrayPhoto(photo: photo.image, onOpen: presenter.onPhotoPressed)
         }
         let brought = presenter.broughtTiles
         if !brought.isEmpty {
@@ -177,15 +182,23 @@ struct AddMealView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                presenter.onEditMealTimePressed()
-            } label: {
-                Text(presenter.mealLog.date, format: .dateTime.hour().minute())
+        if phase == .photo {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("The Whole Plate", systemImage: Symbol.back, action: presenter.onPhotoDone)
             }
-            .accessibilityLabel("Meal time")
-            .accessibilityValue(Text(presenter.mealLog.date, format: .dateTime.day().month().hour().minute()))
-            .accessibilityHint("Changes when this meal was eaten")
+        }
+        // Foods for a logged meal are eaten when it was.
+        if !presenter.isPicking {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    presenter.onEditMealTimePressed()
+                } label: {
+                    Text(presenter.mealLog.date, format: .dateTime.hour().minute())
+                }
+                .accessibilityLabel("Meal time")
+                .accessibilityValue(Text(presenter.mealLog.date, format: .dateTime.day().month().hour().minute()))
+                .accessibilityHint("Changes when this meal was eaten")
+            }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {

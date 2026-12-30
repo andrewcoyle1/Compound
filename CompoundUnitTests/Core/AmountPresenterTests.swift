@@ -188,196 +188,9 @@ struct PortionDefinitionPresenterTests {
     }
 }
 
-/// Correcting the amount of a food already logged. It works from figures already scaled to the
-/// old amount, which the delegate divides back down to one unit, so the scale is the amount
-/// itself, not the amount over a hundred as when a food is added from its per-100g figures.
+/// Adding a food to a recipe. It scales from per-100g figures and must pick the right unit for the food.
 @MainActor
-struct MealItemAmountPresenterTests {
-
-    private final class Interactor: SpyGlobalInteractor, MealItemAmountViewInteractor { }
-
-    private final class Router: MealItemAmountViewRouter {
-        let router: AnyRouter = TestRouting.anyRouter
-    }
-
-    /// Main-actor isolated so it is `Sendable` for the confirm closure.
-    @MainActor
-    private final class ItemBox {
-        var item: MealItemModel?
-    }
-
-    /// An item already logged: 50g of the food above, so its stored figures are half the per-100g.
-    private func loggedItem(amount: Double = 50, calories: Double = 190) -> MealItemModel {
-        MealItemModel(
-            itemId: "item-1",
-            sourceType: .ingredient,
-            sourceId: "food-1",
-            displayName: "Oats",
-            amount: amount,
-            unit: "g",
-            resolvedGrams: amount,
-            nutrients: NutrientMap([.calories: calories])
-        )
-    }
-
-    private struct Screen {
-        let presenter: MealItemAmountViewPresenter
-        let box: ItemBox
-        let delegate: MealItemAmountViewDelegate
-        let interactor: Interactor
-    }
-
-    private func makeScreen(item: MealItemModel) -> Screen {
-        let box = ItemBox()
-        let delegate = MealItemAmountViewDelegate(item: item, onConfirm: { box.item = $0 })
-        let interactor = Interactor()
-        return Screen(
-            presenter: MealItemAmountViewPresenter(
-                interactor: interactor,
-                router: Router(),
-                delegate: delegate
-            ),
-            box: box,
-            delegate: delegate,
-            interactor: interactor
-        )
-    }
-
-    @Test("Test Confirming Plays A Success Haptic")
-    func testConfirmingPlaysASuccessHaptic() {
-        let screen = makeScreen(item: loggedItem())
-
-        screen.presenter.onConfirmPressed(delegate: screen.delegate)
-
-        #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["success"])
-    }
-
-    /// `Double("nan")` and `Double("inf")` both parse, so a text field is a few letters away from
-    /// a figure that is not a number — and this screen writes both the amount and the nutrients
-    /// scaled from it straight onto the meal item, where the meal-log rows later print them
-    /// through `Int(_:)`. There was no floor here at all to be fooled by NaN; the parse simply
-    /// took whatever came back.
-    @Test("Test An Amount That Is Not A Number Confirms Finite Figures")
-    func testAnAmountThatIsNotANumberConfirmsFiniteFigures() {
-        for typed in ["nan", "inf", "-inf", "1e400"] {
-            let screen = makeScreen(item: loggedItem())
-            screen.presenter.amountText = typed
-
-            #expect(screen.presenter.calories.isFinite, "\(typed) should not survive as an amount")
-
-            screen.presenter.onConfirmPressed(delegate: screen.delegate)
-
-            #expect(screen.box.item?.amount.isFinite == true)
-            #expect(screen.box.item?.nutrients.allSatisfy { $0.value.isFinite } == true)
-        }
-    }
-
-    // MARK: - Editing an amount
-
-    /// The delegate divides the stored figures back to one unit, so the presenter multiplies by
-    /// the amount rather than by the amount over a hundred. Doubling 50g to 100g doubles the
-    /// calories — it does not multiply them by a hundred.
-    @Test("Test Editing Scales From The Stored Amount")
-    func testEditingScalesFromTheStoredAmount() {
-        let screen = makeScreen(item: loggedItem(amount: 50, calories: 190))
-        let presenter = screen.presenter
-        presenter.amountText = "100"
-
-        #expect(presenter.calories == 380)
-    }
-
-    @Test("Test Editing Keeps The Item It Is Editing")
-    func testEditingKeepsTheItemItIsEditing() {
-        let screen = makeScreen(item: loggedItem())
-        let presenter = screen.presenter
-        let box = screen.box
-        let delegate = screen.delegate
-        presenter.amountText = "75"
-
-        presenter.onConfirmPressed(delegate: delegate)
-
-        // The same row, changed — not a new one, which would leave the old amount logged too.
-        #expect(box.item?.itemId == "item-1")
-        #expect(box.item?.displayName == "Oats")
-        #expect(box.item?.unit == "g")
-        #expect(box.item?.amount == 75)
-    }
-
-    /// The resolved weight has to move with the amount, or the row would read 75g while still
-    /// resolving to the 50g it was.
-    @Test("Test Editing Moves The Resolved Weight With The Amount")
-    func testEditingMovesTheResolvedWeightWithTheAmount() {
-        let screen = makeScreen(item: loggedItem(amount: 50))
-        let presenter = screen.presenter
-        let box = screen.box
-        let delegate = screen.delegate
-        presenter.amountText = "100"
-
-        presenter.onConfirmPressed(delegate: delegate)
-
-        #expect(box.item?.resolvedGrams == 100)
-    }
-
-    /// An item logged with no amount cannot be divided back to a unit figure, so there is nothing
-    /// to scale up from and its nutrients drop out entirely rather than becoming infinity.
-    ///
-    /// Absent, not zero — which is the right call. A zero would claim this row contributes no
-    /// calories, while absent says only that nothing is known, and the row still shows the amount
-    /// the user typed so it can be corrected.
-    @Test("Test Editing An Item With No Amount Does Not Blow Up")
-    func testEditingAnItemWithNoAmountDoesNotBlowUp() {
-        let screen = makeScreen(item: loggedItem(amount: 0, calories: 100))
-        let presenter = screen.presenter
-        let box = screen.box
-        let delegate = screen.delegate
-        presenter.amountText = "50"
-
-        presenter.onConfirmPressed(delegate: delegate)
-
-        #expect(box.item?.nutrients[.calories] == nil)
-        #expect(box.item?.amount == 50)
-        #expect(box.item?.resolvedGrams == 0)
-    }
-
-    // MARK: - What is typed
-
-    /// The field is free text, so anything unparseable reads as zero rather than crashing or
-    /// carrying the last good value.
-    @Test("Test Unparseable Text Reads As Zero")
-    func testUnparseableTextReadsAsZero() {
-        let screen = makeScreen(item: loggedItem())
-        let presenter = screen.presenter
-        presenter.amountText = "abc"
-
-        #expect(presenter.amountValue == 0)
-        #expect(presenter.calories == 0)
-    }
-
-    @Test("Test Editing Opens On The Amount Already Logged")
-    func testEditingOpensOnTheAmountAlreadyLogged() {
-        let screen = makeScreen(item: loggedItem(amount: 75))
-        let presenter = screen.presenter
-
-        #expect(presenter.amountText == "75")
-    }
-}
-
-/// The two ingredient-amount screens: one adds a food to the plate, the other adds it to a recipe.
-/// Both scale from per-100g figures and both must pick the right unit for the food.
-///
-/// Named for the ingredient rather than the recipe — `RecipeAmountPresenterTests` covers the
-/// screen that logs servings of a finished recipe.
-@MainActor
-struct IngredientAmountPresenterTests {
-
-    private final class IngredientInteractor: SpyGlobalInteractor, IngredientAmountInteractor { }
-    /// Declared unguarded: the test target builds without `-DDEV`, so guarding it the way the
-    /// router does would leave the protocol unsatisfied.
-    private final class IngredientRouter: IngredientAmountRouter {
-        let router: AnyRouter = TestRouting.anyRouter
-
-        func showDevSettingsView() { }
-    }
+struct RecipeIngredientAmountPresenterTests {
 
     private final class RecipeInteractor: SpyGlobalInteractor, RecipeIngredientAmountInteractor { }
     private final class RecipeRouter: RecipeIngredientAmountRouter {
@@ -386,7 +199,6 @@ struct IngredientAmountPresenterTests {
 
     @MainActor
     private final class ItemBox {
-        var item: MealItemModel?
         var ingredient: RecipeIngredientModel?
     }
 
@@ -399,110 +211,16 @@ struct IngredientAmountPresenterTests {
         )
     }
 
-    private func ingredientPresenter() -> IngredientAmountPresenter {
-        IngredientAmountPresenter(interactor: IngredientInteractor(), router: IngredientRouter())
-    }
-
     private func recipePresenter() -> RecipeIngredientAmountPresenter {
         RecipeIngredientAmountPresenter(interactor: RecipeInteractor(), router: RecipeRouter())
     }
 
-    // MARK: - Adding an ingredient to the plate
-
-    /// An amount handed in, such as an AI estimate, is what the screen opens on. The food's
-    /// default portion used to overwrite it on appear, so a 250 g estimate showed 100 g.
-    @Test("Test A Prefilled Amount Survives Appearing")
-    func testAPrefilledAmountSurvivesAppearing() {
-        let presenter = ingredientPresenter()
-
-        presenter.onViewAppear(ingredient: food(), initialAmountText: "250")
-
-        #expect(presenter.amountText == "250")
-        #expect(presenter.selectedUnit == nil)
-
-        let plain = ingredientPresenter()
-        plain.onViewAppear(ingredient: food())
-        #expect(plain.amountText != "250")
-    }
-
-    @Test("Test Logging An Ingredient Or Adding It To A Recipe Plays A Success Haptic")
-    func testLoggingAnIngredientOrAddingItToARecipePlaysASuccessHaptic() {
-        let ingredientInteractor = IngredientInteractor()
-        IngredientAmountPresenter(interactor: ingredientInteractor, router: IngredientRouter())
-            .add(ingredient: food()) { _ in }
-        #expect(ingredientInteractor.playedHaptics.map { "\($0)" } == ["success"])
-
+    @Test("Test Adding An Ingredient To A Recipe Plays A Success Haptic")
+    func testAddingAnIngredientToARecipePlaysASuccessHaptic() {
         let recipeInteractor = RecipeInteractor()
         RecipeIngredientAmountPresenter(interactor: recipeInteractor, router: RecipeRouter())
             .confirm(delegate: RecipeIngredientAmountDelegate(food: food(), onConfirm: { _ in }))
         #expect(recipeInteractor.playedHaptics.map { "\($0)" } == ["success"])
-    }
-
-    @Test("Test An Ingredient Amount Scales From Per 100g")
-    func testAnIngredientAmountScalesFromPer100g() {
-        let presenter = ingredientPresenter()
-        presenter.amountText = "50"
-
-        #expect(presenter.calories(ingredient: food()) == 190)
-        #expect(presenter.protein(ingredient: food()) == 6.5)
-    }
-
-    @Test("Test The Ingredient Unit Follows The Foods Measurement")
-    func testTheIngredientUnitFollowsTheFoodsMeasurement() {
-        let presenter = ingredientPresenter()
-
-        #expect(presenter.unitLabel(ingredient: food(method: .weight)) == "g")
-        #expect(presenter.unitLabel(ingredient: food(method: .volume)) == "ml")
-    }
-
-    @Test("Test Adding An Ingredient Builds A Scaled Item")
-    func testAddingAnIngredientBuildsAScaledItem() {
-        let presenter = ingredientPresenter()
-        presenter.amountText = "200"
-        let box = ItemBox()
-
-        presenter.add(ingredient: food()) { box.item = $0 }
-
-        #expect(box.item?.nutrients[.calories] == 760)
-        #expect(box.item?.amount == 200)
-        #expect(box.item?.resolvedGrams == 200)
-        #expect(box.item?.resolvedMilliliters == nil)
-    }
-
-    /// Log adds the food and logs the plate. A second Log, after a save that failed, logs again
-    /// without putting the food on the plate twice.
-    @Test("Test Logging Adds The Food Once And Logs Each Time")
-    func testLoggingAddsTheFoodOnceAndLogsEachTime() {
-        let presenter = ingredientPresenter()
-        presenter.amountText = "200"
-        var added = 0
-        var logged = 0
-
-        presenter.log(ingredient: food(), onConfirm: { _ in added += 1 }, onLog: { logged += 1 })
-        presenter.log(ingredient: food(), onConfirm: { _ in added += 1 }, onLog: { logged += 1 })
-
-        #expect(added == 1)
-        #expect(logged == 2)
-    }
-
-    /// A negative amount would otherwise subtract food from the day.
-    @Test("Test A Negative Amount Scales To Nothing")
-    func testANegativeAmountScalesToNothing() {
-        let presenter = ingredientPresenter()
-        presenter.amountText = "-50"
-
-        #expect(presenter.scale == 0)
-        #expect(presenter.calories(ingredient: food()) == 0)
-    }
-
-    /// A food with no figure for a nutrient has none after scaling either — zero would assert the
-    /// food contains none of it.
-    @Test("Test A Missing Nutrient Stays Missing After Scaling")
-    func testAMissingNutrientStaysMissingAfterScaling() {
-        let presenter = ingredientPresenter()
-        let bare = FoodModel(name: "Water", nutrients: NutrientMap())
-
-        #expect(presenter.calories(ingredient: bare) == nil)
     }
 
     // MARK: - Adding an ingredient to a recipe
@@ -548,24 +266,6 @@ struct IngredientAmountPresenterTests {
 
     // MARK: - Amounts that are not numbers
 
-    /// The unparseable text that does parse. `Double("nan")`, `Double("inf")` and `Double("-inf")`
-    /// all succeed, and `Double("1e400")` overflows to infinity, so a text field is a few letters
-    /// away from a value that is not a number. The `max(amountValue, 0)` that used to floor
-    /// `scale` caught none of them: `max` is `y >= x ? y : x`, every comparison against NaN is
-    /// false so the NaN came back instead of the floor, and an infinity was above the floor
-    /// already. Both screens then print `calories * scale` through `Int(_:)` from the view body,
-    /// which traps rather than showing a wrong number.
-    @Test("Test An Ingredient Amount That Is Not A Number Scales To Nothing")
-    func testAnIngredientAmountThatIsNotANumberScalesToNothing() {
-        for typed in ["nan", "NaN", "inf", "-inf", "infinity", "1e400"] {
-            let presenter = ingredientPresenter()
-            presenter.amountText = typed
-
-            #expect(presenter.scale == 0, "\(typed) should not survive as an amount")
-            #expect(presenter.calories(ingredient: food()) == 0)
-        }
-    }
-
     @Test("Test A Recipe Ingredient Amount That Is Not A Number Scales To Nothing")
     func testARecipeIngredientAmountThatIsNotANumberScalesToNothing() {
         for typed in ["nan", "inf", "-inf", "1e400"] {
@@ -590,22 +290,6 @@ struct IngredientAmountPresenterTests {
             presenter.confirm(delegate: delegate)
 
             #expect(box.ingredient?.amount.isFinite == true)
-        }
-    }
-
-    /// The same for the plate: a NaN calorie figure logged here is printed through `Int(_:)` by
-    /// the meal-log rows long after the screen that made it has gone.
-    @Test("Test An Ingredient Is Logged With Finite Nutrients")
-    func testAnIngredientIsLoggedWithFiniteNutrients() {
-        for typed in ["nan", "inf", "1e400"] {
-            let presenter = ingredientPresenter()
-            presenter.amountText = typed
-            let box = ItemBox()
-
-            presenter.add(ingredient: food()) { box.item = $0 }
-
-            #expect(box.item?.amount.isFinite == true)
-            #expect(box.item?.nutrients.allSatisfy { $0.value.isFinite } == true)
         }
     }
 }

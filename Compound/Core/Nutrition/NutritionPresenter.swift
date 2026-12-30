@@ -89,6 +89,17 @@ final class NutritionPresenter {
         case mealAgain(MealDay.Repeat)
         /// Everything from the day before.
         case dayBefore([MealLogModel])
+        /// One just deleted, in the space it left.
+        case putBack(MealLogModel)
+    }
+
+    /// What has been deleted since this screen was opened. Leaving it closes their spaces.
+    private(set) var deleted: [MealLogModel] = []
+
+    /// The deleted meals of the day on show. One that is logged again, here or on another device, isn't.
+    var deletedToday: [MealLogModel] {
+        let there = Set(mealsForSelectedDate.map(\.mealId))
+        return deleted.filter { $0.dayKey == dayKey && !there.contains($0.mealId) }
     }
 
     /// The offer just taken, so that its meal fills the very plate that offered it.
@@ -105,7 +116,11 @@ final class NutritionPresenter {
 
     var plates: [Plate] {
         let meals = mealsForSelectedDate
-        var plates = meals.map { meal in
+        let gone = deletedToday
+        var plates = (meals + gone).sorted { $0.date < $1.date }.map { meal in
+            if gone.contains(where: { $0.mealId == meal.mealId }) {
+                return Plate(id: meal.mealId, offer: .putBack(meal))
+            }
             if let poured, poured.mealId == meal.mealId {
                 return Plate(id: poured.plateId, meal: meal, offer: poured.offer)
             }
@@ -157,6 +172,9 @@ final class NutritionPresenter {
         case .dayBefore(let meals):
             interactor.trackEvent(event: Event.copyDayPressed(count: meals.count))
             copies = meals.map { $0.copied(toDay: selectedDate, authorId: authorId) }
+        case .putBack(let meal):
+            // The very meal, not a copy of it.
+            copies = [meal]
         }
         isTakingOffer = true
         Task {
@@ -249,13 +267,18 @@ final class NutritionPresenter {
     }
 
     func onViewDisappear(delegate: NutritionDelegate) {
+        deleted = []
         interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
     }
 
     // MARK: - A meal
 
     func onViewMealPressed(_ meal: MealLogModel, namespace: Namespace.ID? = nil) {
-        router.showMealDetailView(delegate: MealDetailDelegate(meal: meal, namespace: namespace))
+        router.showMealDetailView(delegate: MealDetailDelegate(
+            meal: meal,
+            namespace: namespace,
+            onDeleted: { [weak self] in self?.onMealDeleted($0) }
+        ))
     }
 
     /// Logs the same foods again as a new meal at the current time, from whichever day the
@@ -281,20 +304,9 @@ final class NutritionPresenter {
         }
     }
 
+    /// Nothing to ask first: its space stays, to put it back from.
     func onDeleteMealPressed(_ meal: MealLogModel) {
-        // Deleting a logged meal cannot be undone, so it is confirmed first.
-        router.showAlert(
-            title: String(localized: "Delete this meal?"),
-            subtitle: String(localized: "This cannot be undone."),
-            buttons: {
-                AnyView(
-                    Group {
-                        Button("Delete", role: .destructive) { self.deleteMeal(meal) }
-                        Button("Cancel", role: .cancel) { }
-                    }
-                )
-            }
-        )
+        deleteMeal(meal)
     }
 
     func deleteMeal(_ meal: MealLogModel) {
@@ -306,12 +318,20 @@ final class NutritionPresenter {
                     dayKey: meal.dayKey,
                     authorId: meal.authorId
                 )
+                onMealDeleted(meal)
                 interactor.trackEvent(event: Event.saveMealSuccess)
             } catch {
                 router.showFailure(String(localized: "Unable to Delete Meal"), error: error)
                 interactor.trackEvent(event: Event.saveMealFail(error: error))
             }
         }
+    }
+
+    /// A day's total from Apple Health comes back by itself, so it leaves no space.
+    private func onMealDeleted(_ meal: MealLogModel) {
+        guard !meal.isHealthKitImport else { return }
+        deleted.removeAll { $0.mealId == meal.mealId }
+        deleted.append(meal)
     }
 
     // MARK: - Going places

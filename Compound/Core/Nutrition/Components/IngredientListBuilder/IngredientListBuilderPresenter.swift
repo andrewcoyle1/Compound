@@ -72,10 +72,10 @@ class IngredientListBuilderPresenter {
                 onConfirm: recipeCallback
             ))
         } else if delegate.onMealItemConfirmed != nil {
-            // The amount screen search and the barcode use, with Log beside Add to Plate. This
-            // opened a different one, in grams rather than the food's portion and with no Log.
-            router.showIngredientAmountView(delegate: IngredientAmountDelegate(
-                ingredient: food,
+            router.showFoodAmountView(delegate: FoodAmountDelegate(
+                pick: .food(food),
+                plate: delegate.mealItems?.wrappedValue ?? [],
+                plateDate: delegate.plateDate,
                 onPick: { item in delegate.onMealItemConfirmed?(item) },
                 onLog: delegate.onLog
             ))

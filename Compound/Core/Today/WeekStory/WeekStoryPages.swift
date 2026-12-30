@@ -115,7 +115,8 @@ struct WeekStoryEaten: View {
                 method: .proteinTarget
             )
         } else {
-            StageFigure(value: story.loggedDays.count.formatted(), label: String(localized: "\(story.loggedDays.count) days logged"))
+            let logged = story.loggedDays.count
+            StageFigure(value: logged.formatted(), label: logged == 1 ? String(localized: "day logged") : String(localized: "days logged"))
         }
         bars
         if let question = presenter.incompleteQuestion {

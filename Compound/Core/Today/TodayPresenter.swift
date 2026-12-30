@@ -52,6 +52,11 @@ class TodayPresenter {
         interactor.userImageUrl
     }
 
+    /// Read each time Today is drawn, which is at least once a minute.
+    var isOffline: Bool { interactor.isOffline }
+
+    var bestStreak: Int { interactor.weeklyStreak.best }
+
     func onViewAppear(delegate: TodayDelegate) {
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
         checkInState = interactor.checkInState
@@ -301,6 +306,7 @@ extension TodayPresenter {
         case proteinGapLogMealPressed
         case socialPulsePressed
         case momentPicked(name: String)
+        case notTodayPressed
         case endBreakPressed
         case endBreakSuccess
         case endBreakFail(error: Error)
@@ -338,6 +344,7 @@ extension TodayPresenter {
             case .proteinGapLogMealPressed: return "TodayView_ProteinGap_LogMeal_Press"
             case .socialPulsePressed:       return "TodayView_SocialPulse_Press"
             case .momentPicked:             return "TodayView_Moment_Press"
+            case .notTodayPressed:          return "TodayView_NotToday_Press"
             case .endBreakPressed:          return "TodayView_EndBreak_Start"
             case .endBreakSuccess:          return "TodayView_EndBreak_Success"
             case .endBreakFail:             return "TodayView_EndBreak_Fail"

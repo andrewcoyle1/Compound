@@ -12,6 +12,8 @@ struct TodaysWorkoutCardDelegate {
     var session: WorkoutSessionModel?
     /// Everything today asked for is done, and the title says so.
     var isDayComplete = false
+    /// What "Not Today" does after a long gap. Nil when there wasn't one, or it was already said.
+    var onNotToday: (() -> Void)?
 }
 
 struct TodaysWorkoutStage: View {
@@ -25,6 +27,8 @@ struct TodaysWorkoutStage: View {
                 doneStage(session)
             } else if presenter.isTodayRestDay {
                 restStage
+            } else if let onNotToday = delegate.onNotToday, presenter.canStart, !presenter.isUnderWay {
+                comebackStage(onNotToday)
             } else {
                 startStage
             }
@@ -69,6 +73,58 @@ struct TodaysWorkoutStage: View {
                 .accessibilityHint("Counts this workout as done and moves the next one up")
             }
         }
+    }
+
+    // MARK: - After a long gap
+
+    private func comebackStage(_ onNotToday: @escaping () -> Void) -> some View {
+        Stage {
+            Button {
+                presenter.onTodaysWorkoutPressed()
+            } label: {
+                StageTitle(
+                    title: String(localized: "Good to See You"),
+                    lines: [presenter.todaysWorkoutTemplate?.name ?? "", String(localized: "where you left it")],
+                    imageName: presenter.stageImageName,
+                    isShort: true
+                )
+            }
+            .buttonStyle(.platePress)
+            .accessibilityHint("Opens today's workout")
+        } actions: {
+            VStack(spacing: Spacing.m) {
+                if presenter.offersSmallStart {
+                    HStack(spacing: Spacing.s) {
+                        ChoicePlate(
+                            title: String(localized: "Just a Start"),
+                            detail: presenter.smallStartText,
+                            isOnStage: true,
+                            isPicked: presenter.startsSmall
+                        ) { presenter.startsSmall = true }
+                        ChoicePlate(
+                            title: String(localized: "All of It"),
+                            detail: presenter.wholeWorkoutText,
+                            isOnStage: true,
+                            isPicked: !presenter.startsSmall
+                        ) { presenter.startsSmall = false }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(spacing: Spacing.s) {
+                    Button(comebackStartTitle, systemImage: Symbol.start) {
+                        presenter.onComebackStartPressed()
+                    }
+                    .buttonStyle(.platePrimaryStage)
+                    .accessibilityHint(presenter.offersSmallStart && presenter.startsSmall ? Text("Does the first set of each exercise") : Text(verbatim: ""))
+                    Button("Not Today", action: onNotToday)
+                        .buttonStyle(.plateQuietStage)
+                }
+            }
+        }
+    }
+
+    private var comebackStartTitle: String {
+        presenter.offersSmallStart && presenter.startsSmall ? String(localized: "Start Small") : String(localized: "Start Workout")
     }
 
     // MARK: - Done
@@ -158,6 +214,17 @@ extension CoreBuilder {
         StageScreen {
             builder.todaysWorkoutStage(router: router, delegate: TodaysWorkoutCardDelegate())
         } under: { }
+    }
+}
+
+#Preview("After ten days") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        StageScreen {
+            builder.todaysWorkoutStage(router: router, delegate: TodaysWorkoutCardDelegate(onNotToday: { }))
+        } under: {
+            ComebackPlate(comeback: .mock, bestStreak: 9)
+        }
     }
 }
 

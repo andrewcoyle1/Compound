@@ -171,6 +171,14 @@ struct TodayMomentsTests {
         #expect(opens(input { $0.training = .nothingPlanned; $0.isOnBreak = true }) == "logging_break")
     }
 
+    @Test("Test After A Long Gap The Workout Comes First")
+    func testOpensOnAComeback() {
+        let day = TodayMoments.build(input { $0.hasCheckIn = true }, now: at(26, 6))
+        #expect(day.opening(isUnderWay: false, isComplete: false, isNew: false, isBack: true, now: at(26, 6))?.kind == .workout)
+        let rest = TodayMoments.build(input { $0.hasCheckIn = true; $0.training = .restDay }, now: at(26, 6))
+        #expect(rest.opening(isUnderWay: false, isComplete: false, isNew: false, isBack: true, now: at(26, 6))?.kind == .checkIn)
+    }
+
     // MARK: - Names
 
     @Test("Test A Moment Is Captioned By Its Time, Else By Its Name")
@@ -328,5 +336,64 @@ struct TodayStageTests {
         #expect(screen.presenter.title == "Your First Day")
         screen.interactor.workoutSessions = [DashboardFixture.session(id: "s", on: now.addingTimeInterval(-3 * 24 * 3600))]
         #expect(screen.presenter.title == "Saturday")
+    }
+
+    @Test("Test Only The Account's First Day Is Called That")
+    func testAnOldAccountOnANewPhone() {
+        let screen = makeScreen()
+        screen.interactor.currentUser = UserModel(userId: "me", creationDate: now.addingTimeInterval(-90 * 24 * 3600))
+        #expect(screen.presenter.title == "Saturday")
+        screen.interactor.currentUser = UserModel(userId: "me", creationDate: now)
+        #expect(screen.presenter.title == "Your First Day")
+    }
+
+    @Test("Test Not Today Ends The Hello Until Tomorrow")
+    func testNotToday() {
+        let screen = makeScreen()
+        screen.interactor.workoutSessions = [DashboardFixture.session(id: "s", on: now.addingTimeInterval(-11 * 24 * 3600))]
+        #expect(screen.presenter.comeback?.daysOff == 10)
+        #expect(screen.presenter.greetsBack)
+
+        screen.presenter.onNotTodayPressed()
+
+        #expect(!screen.presenter.greetsBack)
+        #expect(screen.presenter.picked != nil)
+        #expect(screen.presenter.comeback != nil)
+        screen.clock.time = now.addingTimeInterval(24 * 3600)
+        #expect(screen.presenter.greetsBack)
+    }
+
+    @Test("Test The Fan Leaves Out What There Is Nothing To Show For")
+    func testWeekFan() {
+        let screen = makeScreen()
+        screen.interactor.currentDietPlan = nil
+        #expect(screen.presenter.weekFan.protein == nil)
+        #expect(screen.presenter.weekFan.weight == nil)
+        #expect(screen.presenter.weekFan.workouts.hasPrefix("0 of "))
+    }
+}
+
+/// How long a gap has to be, and the squares that show it.
+struct TodayComebackTests {
+
+    private let calendar = Calendar.current
+
+    private func at(_ day: Int, _ hour: Int = 18) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour)) ?? .distantPast
+    }
+
+    @Test("Test Ten Whole Days Off Count As A Gap")
+    func testTheGap() {
+        #expect(TodayComeback.make(workoutTimes: [at(15)], now: at(26, 7))?.daysOff == 10)
+        #expect(TodayComeback.make(workoutTimes: [at(16)], now: at(26, 23)) == nil)
+        #expect(TodayComeback.make(workoutTimes: [at(1), at(26, 6)], now: at(26, 7)) == nil)
+        #expect(TodayComeback.make(workoutTimes: [], now: at(26)) == nil)
+    }
+
+    @Test("Test The Squares End Today")
+    func testTheSquares() {
+        let days = TodayComeback.make(workoutTimes: [at(13), at(15), at(15, 20)], now: at(26))?.days ?? []
+        #expect(days.count == TodayComeback.daysShown)
+        #expect(days.filter(\.hasTrained).map(\.id) == [0, 2])
     }
 }

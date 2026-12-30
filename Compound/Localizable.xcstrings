@@ -284,6 +284,46 @@
         }
       }
     },
+    "%lld days off" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day off"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days off"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día de descanso"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días de descanso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld meals" : {
       "localizations" : {
         "en" : {
@@ -444,6 +484,16 @@
         }
       }
     },
+    "All of It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo"
+          }
+        }
+      }
+    },
     "All your short days were days you trained. Plan dinner for those." : {
       "localizations" : {
         "es" : {
@@ -524,6 +574,16 @@
         }
       }
     },
+    "Does the first set of each exercise" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hace la primera serie de cada ejercicio"
+          }
+        }
+      }
+    },
     "Eaten" : {
       "localizations" : {
         "es" : {
@@ -584,6 +644,16 @@
         }
       }
     },
+    "Good to See You" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué bueno verte"
+          }
+        }
+      }
+    },
     "Health" : {
       "localizations" : {
         "es" : {
@@ -610,6 +680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayuné"
+          }
+        }
+      }
+    },
+    "Just a Start" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo empezar"
           }
         }
       }
@@ -804,6 +884,16 @@
         }
       }
     },
+    "Not Today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy no"
+          }
+        }
+      }
+    },
     "Nothing logged on %@. Did you fast?" : {
       "localizations" : {
         "es" : {
@@ -860,6 +950,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Offline, and everything still works. What you log is saved on this iPhone and sent when you're back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin conexión, y todo sigue funcionando. Lo que registres se guarda en este iPhone y se envía cuando vuelvas a conectarte."
           }
         }
       }
@@ -1000,6 +1100,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tentempié"
+          }
+        }
+      }
+    },
+    "Start Small" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar con poco"
           }
         }
       }
@@ -1214,6 +1324,16 @@
         }
       }
     },
+    "where you left it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "donde lo dejaste"
+          }
+        }
+      }
+    },
     "You averaged %@." : {
       "localizations" : {
         "es" : {
@@ -1280,6 +1400,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alcanzaste tu proteína los días que entrenaste."
+          }
+        }
+      }
+    },
+    "Your best streak is still %lld weeks" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your best streak is still %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your best streak is still %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu mejor racha sigue siendo de %lld semana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu mejor racha sigue siendo de %lld semanas"
+                }
+              }
+            }
           }
         }
       }
@@ -29031,12 +29191,12 @@
         }
       }
     },
-    "The four tiers and the reference-weight formula, max(BMI 30 weight, goal weight), are Compound's choices. No guideline recommends 2.6 g/kg for everyone; it is offered for lean people cutting hard." : {
+    "The four tiers and the reference-weight formula, max(BMI 30 weight, goal weight), are Compound's choices. No guideline recommends 2.6 g/kg for everyone; it is offered for lean people cutting hard. The week's story counts a day at 90% of the target as reaching it, which is also Compound's choice." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los cuatro niveles y la fórmula del peso de referencia, máx(peso con IMC 30, peso objetivo), son elecciones de Compound. Ninguna directriz recomienda 2,6 g/kg para todo el mundo; se ofrece para personas delgadas en una definición agresiva."
+            "value" : "Los cuatro niveles y la fórmula del peso de referencia, máx(peso con IMC 30, peso objetivo), son elecciones de Compound. Ninguna directriz recomienda 2,6 g/kg para todo el mundo; se ofrece para personas delgadas en una definición agresiva. En el resumen de la semana, un día con el 90 % del objetivo cuenta como alcanzado, lo que también es una elección de Compound."
           }
         }
       }

@@ -125,6 +125,43 @@ struct TodaysWorkoutCardPresenterTests {
         return Screen(presenter: TodaysWorkoutCardPresenter(interactor: interactor, router: router), interactor: interactor, router: router)
     }
 
+    /// After a long gap: the first set of each exercise, with its warm-ups, or the whole workout.
+    @Test("Test A Small Start Keeps Each Exercise's First Set")
+    func testASmallStart() async throws {
+        let screen = makeScreen()
+        let sets = (1...4).map { index in
+            WorkoutSetModel(id: "s\(index)", authorId: "author-1", index: index, reps: 8, weightKg: 100, isWarmup: index == 1, dateCreated: Date())
+        }
+        screen.interactor.plannedExercises = ["Bench Press", "Row"].enumerated().map { index, name in
+            WorkoutExerciseModel(
+                id: name, authorId: "author-1", templateId: name, name: name, trackingMode: .weightReps, index: index + 1, sets: sets
+            )
+        }
+        #expect(!screen.presenter.offersSmallStart)
+        await screen.presenter.loadTargets()
+        #expect(screen.presenter.setCounts == TodaysWorkoutCardPresenter.SetCounts(all: 6, small: 2))
+        #expect(screen.presenter.offersSmallStart)
+        #expect(screen.presenter.smallStartText == "2 sets, ~5 min")
+
+        screen.presenter.onComebackStartPressed()
+
+        #expect(await TestManagers.eventually { screen.router.shown == ["tracker"] })
+        let session = try #require(screen.interactor.activeSession)
+        #expect(session.exercises.map { $0.sets.map(\.id) } == [["s1", "s2"], ["s1", "s2"]])
+        #expect(session.exercises.first?.sets.last?.weightKg == 100)
+    }
+
+    @Test("Test The Whole Workout Keeps Its Sets")
+    func testTheWholeWorkoutAfterAGap() async {
+        let screen = makeScreen()
+        await screen.presenter.loadTargets()
+        // One set is already as small as it gets.
+        #expect(!screen.presenter.offersSmallStart)
+        screen.presenter.onComebackStartPressed()
+        #expect(await TestManagers.eventually { screen.router.shown == ["tracker"] })
+        #expect(screen.interactor.activeSession?.exercises.first?.sets.count == 1)
+    }
+
     /// On a rest day the card offers the workout after it, for a user who would rather train.
     @Test("Test A Rest Day Offers The Next Workout")
     func testARestDayOffersTheNextWorkout() async {

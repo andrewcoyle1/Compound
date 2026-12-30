@@ -23,6 +23,31 @@ extension TodaysWorkoutCardPresenter {
         }
     }
 
+    // MARK: - After a long gap
+
+    /// Whether a small start is any smaller than the workout.
+    var offersSmallStart: Bool {
+        guard let counts = setCounts else { return false }
+        return counts.small > 0 && counts.small < counts.all
+    }
+
+    /// "5 sets, ~15 min"
+    var smallStartText: String {
+        let sets = setCounts?.small ?? 0
+        return [Format.sets(Double(sets)), Self.aboutText(Double(sets) * Self.minutesPerWorkingSet * 60)].joined(separator: ", ")
+    }
+
+    /// "15 sets, ~40 min"
+    var wholeWorkoutText: String {
+        [setCounts.map { Format.sets(Double($0.all)) }, estimatedDurationText].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    func onComebackStartPressed() {
+        onStartPressed(isSmall: offersSmallStart && startsSmall)
+    }
+
+    // MARK: - The stage
+
     /// "Week 3 of 5", "5 exercises", "~40 min", as many as are known.
     var stageLines: [String] {
         guard let template = todaysWorkoutTemplate else { return [] }

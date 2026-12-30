@@ -5,6 +5,11 @@ Status: specification for implementation. Written 2026-09-22. Gives meaning to t
 `partialLoggingEnabled`, `weighInEnabled`, `fastingEnabled`, `loggingBreakEnabled`) and builds on
 `docs/specs/adaptive-expenditure.md` (the engine and `TargetProposal`).
 
+**SwiftUI, 30 Dec 2026:** the separate check-in screens are gone. The questions below are asked inside the
+week's story (`Compound/Core/Today/WeekStory/`), each in the chapter it is about: partial logging and fasting in
+Eaten, the weigh-in in Weight, the program update and the logging break in Target. The models, the engine rules and
+when a check-in is due are unchanged.
+
 ## 1. Purpose
 
 Once a week, on the user's chosen weekday, walk them through a short flow that cleans up the

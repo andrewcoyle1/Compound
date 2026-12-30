@@ -72,6 +72,11 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
 
     @ViewBuilder
     private var underneath: some View {
+        if presenter.isOffline {
+            OfflineNote(text: String(localized: "Offline, and everything still works. What you log is saved on this iPhone and sent when you're back."))
+                .padding(.horizontal, PlateMetrics.padding)
+                .settles(0)
+        }
         if presenter.showsWeeklyReviewCard {
             TodayLinkPlate(title: String(localized: "Last Week"), detail: presenter.lastWeekText) {
                 presenter.onWeeklyReviewPressed()
@@ -99,7 +104,9 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
         if presenter.showsStarter, !presenter.starter.done.contains(.strava) {
             stravaPlate.settles(2)
         }
-        if !presenter.isNew {
+        if let comeback = presenter.comeback {
+            ComebackPlate(comeback: comeback, bestStreak: presenter.bestStreak).settles(3)
+        } else if !presenter.isNew {
             weekCard(WorkoutStreakDelegate()).settles(3)
         }
     }

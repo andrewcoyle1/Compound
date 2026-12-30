@@ -344,6 +344,13 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable {
         }
     }
 
+    /// A small start after a long gap: each exercise's warm-ups and first working set, at the planned weight.
+    mutating func keepFirstSets() {
+        for index in exercises.indices {
+            exercises[index].sets = MesocycleDeload.keptSets(exercises[index].sets, count: { min($0, 1) })
+        }
+    }
+
     /// A planned drop: `percent` off the piece before, on a weight `rounding` allows (the unit's
     /// half kilogram or pound where nothing constrains it), and lighter than that piece even where
     /// the nearest weight is the piece's own. Assistance and no weight are left as they are.

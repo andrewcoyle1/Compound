@@ -20,7 +20,8 @@ struct MomentStage<WorkoutStage: View>: View {
         case .workout, .rest:
             workoutStage(TodaysWorkoutCardDelegate(
                 session: moment.kind == .workout && moment.isDone ? presenter.sessionFinishedToday : nil,
-                isDayComplete: presenter.checklist.isComplete
+                isDayComplete: presenter.checklist.isComplete,
+                onNotToday: presenter.greetsBack ? { presenter.onNotTodayPressed() } : nil
             ))
         case .meals(let meals): logged(meals)
         case .nextMeal(let meal, let isLast): food(next: meal, isLast: isLast)
@@ -36,6 +37,12 @@ struct MomentStage<WorkoutStage: View>: View {
     private var checkIn: some View {
         Stage {
             StageTitle(title: String(localized: "Your Week"))
+                .frame(maxWidth: StageMetrics.beside, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: StageMetrics.art.height, alignment: .topLeading)
+                .background(alignment: .topTrailing) {
+                    WeekFan(content: presenter.weekFan)
+                        .offset(x: StageMetrics.padding)
+                }
             StageMessage(String(localized: "What you trained, ate and weighed. Then set this week’s calories."))
         } actions: {
             Button("Play", systemImage: Symbol.start) { presenter.onStartCheckInPressed() }

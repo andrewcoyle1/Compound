@@ -19,6 +19,16 @@ class TodaysWorkoutCardPresenter {
     /// The first exercise and its first working set, once it is known what it opens at.
     private(set) var opening: (exercise: String, detail: String)?
 
+    /// How many sets today's workout has, and how many a small start keeps. Nil until it is known.
+    private(set) var setCounts: SetCounts?
+    /// After a long gap, whether to do only the first set of each exercise.
+    var startsSmall = true
+
+    struct SetCounts: Equatable {
+        let all: Int
+        let small: Int
+    }
+
     init(interactor: TodaysWorkoutCardInteractor, router: TodaysWorkoutCardRouter) {
         self.interactor = interactor
         self.router = router
@@ -53,7 +63,7 @@ class TodaysWorkoutCardPresenter {
     }
 
     /// Start on the card: straight into the tracker, skipping the preview the card itself opens.
-    func onStartPressed() {
+    func onStartPressed(isSmall: Bool = false) {
         guard let slot = startableSlot else { return }
         interactor.trackEvent(event: Event.startPressed)
         let mesocycleId = interactor.activeMesocycle?.id
@@ -71,17 +81,23 @@ class TodaysWorkoutCardPresenter {
                         } catch {
                             self?.interactor.trackEvent(event: Event.deleteActiveSessionFail(error: error))
                         }
-                        await self?.start(slot.dayPlan, in: mesocycleId, microcycleIndex: microcycle, isDeloadCycle: isDeload)
+                        await self?.start(slot.dayPlan, in: mesocycleId, microcycleIndex: microcycle, isDeloadCycle: isDeload, isSmall: isSmall)
                     }
                 }
             )
         } else {
-            Task { await start(slot.dayPlan, in: mesocycleId, microcycleIndex: microcycle, isDeloadCycle: isDeload) }
+            Task { await start(slot.dayPlan, in: mesocycleId, microcycleIndex: microcycle, isDeloadCycle: isDeload, isSmall: isSmall) }
         }
     }
 
     /// `microcycleIndex` is the slot's 1-based microcycle, whose targets the session takes.
-    private func start(_ template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int, isDeloadCycle: Bool) async {
+    private func start(
+        _ template: WorkoutTemplateModel,
+        in mesocycleId: String?,
+        microcycleIndex: Int,
+        isDeloadCycle: Bool,
+        isSmall: Bool
+    ) async {
         interactor.trackEvent(event: Event.startStart)
         do {
             try await interactor.startWorkout(
@@ -90,6 +106,11 @@ class TodaysWorkoutCardPresenter {
                 microcycleIndex: microcycleIndex,
                 isDeloadCycle: isDeloadCycle
             )
+            if isSmall, var session = interactor.activeSession {
+                session.keepFirstSets()
+                // It has started either way; a failed cut leaves the whole workout, not none.
+                try? interactor.updateActiveSession(session)
+            }
             interactor.trackEvent(event: Event.startSuccess)
             router.showWorkoutTrackerView()
         } catch {
@@ -179,6 +200,7 @@ class TodaysWorkoutCardPresenter {
         guard let slot = todaysOpenSlot else {
             targets = []
             opening = nil
+            setCounts = nil
             return
         }
         do {
@@ -188,6 +210,12 @@ class TodaysWorkoutCardPresenter {
                 microcycleIndex: slot.cycleIndex + 1
             )
             if isTodayDeload { session.applyDeload { interactor.deloadRounding(for: $0) } }
+            var small = session
+            small.keepFirstSets()
+            setCounts = SetCounts(
+                all: session.exercises.reduce(0) { $0 + $1.workingSets.pairedSetCount },
+                small: small.exercises.reduce(0) { $0 + $1.workingSets.pairedSetCount }
+            )
             let details = session.exercises.prefix(4).map { exercise -> (exercise: String, detail: String?) in
                 var unit = interactor.getPreference(templateId: exercise.templateId)
                 // The unit the session will enter it in: the equipment's, unless the user chose.
@@ -204,6 +232,7 @@ class TodaysWorkoutCardPresenter {
             // The card works without targets; they preview the workout, they are not the workout.
             targets = []
             opening = nil
+            setCounts = nil
             interactor.trackEvent(event: Event.loadTargetsFail(error: error))
         }
     }
@@ -264,7 +293,11 @@ class TodaysWorkoutCardPresenter {
     var estimatedDurationText: String? {
         guard let template = todaysOpenSlot?.dayPlan else { return nil }
         let seconds = Self.estimatedDuration(of: template, history: interactor.workoutSessions)
-        guard seconds > 0 else { return nil }
+        return seconds > 0 ? Self.aboutText(seconds) : nil
+    }
+
+    /// "~55 min", to the nearest five minutes.
+    static func aboutText(_ seconds: TimeInterval) -> String {
         let minutes = max(5, Int((seconds / 300).rounded()) * 5)
         return String(localized: "~\(minutes) min")
     }

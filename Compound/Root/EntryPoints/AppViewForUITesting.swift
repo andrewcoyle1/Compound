@@ -123,6 +123,13 @@ extension AppViewForUITesting {
             ("STARTSCREEN_TODAY_STEPS", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { $0 == .steps })).any() }),
             ("STARTSCREEN_TODAY_MEAL", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { if case .meals = $0 { true } else { false } })).any() }),
             ("STARTSCREEN_TODAY_FOOD", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { if case .nextMeal = $0 { true } else { false } })).any() }),
+            ("STARTSCREEN_TODAY_BACK", { router in
+                StageScreen {
+                    builder.todaysWorkoutStage(router: router, delegate: TodaysWorkoutCardDelegate(onNotToday: { }))
+                } under: {
+                    ComebackPlate(comeback: .mock, bestStreak: 9)
+                }.any()
+            }),
             ("STARTSCREEN_SOCIAL", { builder.socialView(router: $0, delegate: SocialDelegate()).any() }),
             ("STARTSCREEN_TRAINING", { builder.trainingView(delegate: TrainingDelegate(), router: $0).any() }),
             ("STARTSCREEN_WORKOUT_TRACKER", { router in

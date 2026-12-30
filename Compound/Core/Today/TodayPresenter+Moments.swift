@@ -40,7 +40,13 @@ extension TodayPresenter {
         if picked == nil, let opensOn = delegate.opensOn, let moment = moments.all.first(where: { opensOn($0.kind) }) {
             return moment
         }
-        return moments.opening(isUnderWay: isTodaysWorkoutUnderWay, isComplete: checklist.isComplete, isNew: isNew, now: now())
+        return moments.opening(
+            isUnderWay: isTodaysWorkoutUnderWay,
+            isComplete: checklist.isComplete,
+            isNew: isNew,
+            isBack: greetsBack,
+            now: now()
+        )
     }
 
     func onMomentPicked(_ id: String, from shown: TodayMoment, in moments: TodayMoments) {
@@ -52,7 +58,7 @@ extension TodayPresenter {
 
     /// The day's name, or what the first day is called while nothing was ever logged.
     var title: String {
-        guard !isNew else { return String(localized: "Your First Day") }
+        guard !isFirstDay else { return String(localized: "Your First Day") }
         let day = now().formatted(.dateTime.weekday(.wide))
         return day.prefix(1).localizedUppercase + day.dropFirst()
     }
@@ -60,6 +66,84 @@ extension TodayPresenter {
     /// Nothing was ever logged.
     var isNew: Bool {
         starter.done.isDisjoint(with: [.firstWorkout, .firstMeal, .firstWeighIn])
+    }
+
+    /// The day the account was made, with nothing logged yet. On a new phone the logs of an old account take a
+    /// moment to arrive, and it must not be told it is new.
+    private var isFirstDay: Bool {
+        guard isNew else { return false }
+        guard let created = interactor.currentUser?.creationDate else { return true }
+        return Calendar.current.isDate(created, inSameDayAs: now())
+    }
+
+    // MARK: - After a long gap
+
+    var comeback: TodayComeback? {
+        TodayComeback.make(workoutTimes: ownFinishedSessions.map(\.dateCreated), now: now())
+    }
+
+    /// Said until it is answered with "Not Today", or a workout is done.
+    var greetsBack: Bool {
+        guard comeback != nil, let userId = interactor.userId else { return false }
+        _ = defaultsRevision
+        return defaults.string(forKey: Self.notTodayKey(userId)) != now().dayKey
+    }
+
+    static func notTodayKey(_ userId: String) -> String { "today_comeback_not_today_\(userId)" }
+
+    /// Goes on to whatever else there is to do. The workout stays on the ribbon, without the hello.
+    func onNotTodayPressed() {
+        guard let userId = interactor.userId else { return }
+        interactor.trackEvent(event: Event.notTodayPressed)
+        defaults.set(now().dayKey, forKey: Self.notTodayKey(userId))
+        defaultsRevision += 1
+        let next = moments.all.first { moment in
+            guard !moment.isDone else { return false }
+            switch moment.kind {
+            case .checkIn, .weighIn, .nextMeal, .loggingBreak: return true
+            default: return false
+            }
+        }
+        guard let next else { return }
+        picked = PickedMoment(dayKey: now().dayKey, id: next.id, isLater: true)
+    }
+
+    // MARK: - The week that is ready
+
+    /// What the story is about to show.
+    var weekFan: WeekFan.Content {
+        let days = WeekStory.finishedDays(before: now())
+        let user = interactor.currentUser
+        let story = WeekStory.build(WeekStory.Logs(
+            sessions: interactor.workoutSessions,
+            measurements: interactor.bodyMeasurements,
+            meals: interactor.userMeals,
+            userId: interactor.userId ?? "",
+            goal: user.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
+            targets: interactor.currentDietPlan?.days ?? []
+        ), week: days.week, calendar: days.calendar)
+        var content = WeekFan.Content(
+            workouts: String(localized: "\(story.review.sessionCount) of \(story.review.goal)"),
+            imageName: Constants.exerciseImageName(for: "Barbell Bench Press")
+        )
+        if story.hasProteinTarget, !story.loggedDays.isEmpty {
+            content.protein = WeekFan.Content.Protein(
+                days: story.enoughProteinDays,
+                shares: story.days.map { day in
+                    guard let target = day.target?.proteinGrams, target > 0 else { return 0 }
+                    return min(1, day.proteinGrams / target)
+                },
+                isEnough: story.days.map(\.hasEnoughProtein)
+            )
+        }
+        if let change = story.review.weightChangeKg, story.trend.count > 1 {
+            content.weight = WeekFan.Content.Weight(
+                change: inUnit(change).formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false))),
+                unit: weightUnit.abbreviation,
+                points: story.trend
+            )
+        }
+        return content
     }
 
     private var isTodaysWorkoutUnderWay: Bool {

@@ -216,10 +216,19 @@ struct TodayMoments: Equatable {
 
     // MARK: What the screen opens on
 
-    /// What is next, or what the day came to.
-    func opening(isUnderWay: Bool, isComplete: Bool, isNew: Bool, now: Date, calendar: Calendar = .current) -> TodayMoment? {
+    /// What is next, or what the day came to. `isBack` is after a long gap.
+    func opening(
+        isUnderWay: Bool,
+        isComplete: Bool,
+        isNew: Bool,
+        isBack: Bool = false,
+        now: Date,
+        calendar: Calendar = .current
+    ) -> TodayMoment? {
         let find = { (kinds: [TodayMoment.Kind]) in all.first { kinds.contains($0.kind) } }
         if isUnderWay { return find([.workout]) ?? find([.program]) ?? all.first }
+        // After a long gap, hello comes before anything there is to settle.
+        if isBack, let workout = find([.workout]), !workout.isDone { return workout }
         if let checkIn = find([.checkIn]) { return checkIn }
         if isComplete { return find([.workout, .rest]) ?? (behind > 0 ? all[behind - 1] : all.first) }
 

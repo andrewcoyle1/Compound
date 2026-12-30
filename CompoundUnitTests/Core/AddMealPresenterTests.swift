@@ -85,6 +85,8 @@ struct AddMealPresenterTests {
             shown.append("picker")
             pickerDelegate = delegate
         }
+        private(set) var created: [CreateFoodDelegate] = []
+        func showCreateFoodView(delegate: CreateFoodDelegate) { created.append(delegate) }
         private(set) var pickers: [AddMealDelegate] = []
         func showAddMealView(delegate: AddMealDelegate) { pickers.append(delegate) }
         private(set) var onChoosePhoto: (@Sendable () -> Void)?

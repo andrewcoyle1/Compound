@@ -15,6 +15,15 @@ class StepsPresenter {
     private let router: StepsRouter
     private let calendar = Calendar.current
 
+    var range = DayRange.week {
+        didSet {
+            guard range != oldValue else { return }
+            interactor.trackEvent(event: Event.rangePicked(range: range))
+        }
+    }
+    var isChangingGoal = false
+    private(set) var isSyncing = false
+
     init(interactor: StepsInteractor, router: StepsRouter) {
         self.interactor = interactor
         self.router = router
@@ -32,6 +41,59 @@ class StepsPresenter {
         await interactor.syncStepsFromHealthKit(fromScratch: false)
     }
 
+    // MARK: - The page
+
+    struct Page {
+        let figures: DailyFigures
+        let goal: Int
+        let daysAtGoal: Int
+    }
+
+    /// Read once for each drawing of the screen: it goes through every day.
+    var page: Page {
+        let amounts = Dictionary(
+            Self.consolidateStepsByDay(ownHistory).map { (calendar.startOfDay(for: $0.date), Double($0.number)) },
+            uniquingKeysWith: max
+        )
+        func reading(_ date: Date) -> DailyFigures.Reading {
+            // A day the phone counted nothing on is a day it wasn't carried.
+            guard let amount = amounts[date], amount > 0 else { return .missing }
+            return .counted(amount)
+        }
+        let figures = DailyFigures(range: range, now: Date(), calendar: calendar, reading: reading)
+        return Page(figures: figures, goal: stepGoal, daysAtGoal: figures.days(reaching: Double(stepGoal), reading: reading))
+    }
+
+    private var ownHistory: [StepsModel] {
+        let userId = interactor.userId
+        return interactor.stepsHistory.filter { $0.deletedAt == nil && (userId == nil || $0.authorId == userId) }
+    }
+
+    /// The person's own goal, else the one for their age. The same as Today's.
+    var stepGoal: Int {
+        interactor.analyticsSettings.dailyStepGoal
+            ?? TodayChecklist.ageAdjustedStepGoal(dateOfBirth: interactor.currentUser?.submittedDateOfBirth)
+    }
+
+    func onChangeGoalPressed() {
+        isChangingGoal = true
+    }
+
+    func onGoalSaved(_ goal: Int) async {
+        isChangingGoal = false
+        var settings = interactor.analyticsSettings
+        guard goal > 0, settings.dailyStepGoal != goal else { return }
+        settings.dailyStepGoal = goal
+        interactor.trackEvent(event: Event.goalChanged(goal: goal))
+        do {
+            try await interactor.saveAnalyticsSettings(settings)
+            interactor.playHaptic(option: .success)
+        } catch {
+            interactor.trackEvent(event: Event.goalSaveFail(error: error))
+            router.showFailure(String(localized: "Unable to Save Step Goal"), error: error)
+        }
+    }
+
     /// The last 90 days, one per day. Read live, so steps imported from Apple Health appear
     /// while the screen is open.
     private var last90Days: [StepsModel] {
@@ -42,9 +104,7 @@ class StepsPresenter {
         // altogether — the screen was always a day behind.
         let endOfToday = calendar.date(byAdding: .day, value: 1, to: startOfToday) ?? now
         guard let startDate = calendar.date(byAdding: .day, value: -89, to: startOfToday) else { return [] }
-        let userId = interactor.userId
-        let last90 = interactor.stepsHistory
-            .filter { $0.deletedAt == nil && $0.date >= startDate && $0.date < endOfToday && (userId == nil || $0.authorId == userId) }
+        let last90 = ownHistory.filter { $0.date >= startDate && $0.date < endOfToday }
         return Self.consolidateStepsByDay(last90)
     }
 
@@ -102,7 +162,10 @@ extension StepsPresenter: @MainActor MetricDetailPresenter {
     /// the authorisation request were already on the interactor with no caller on this screen, so
     /// an empty step history had nothing the user could do about it.
     func onAddPressed() {
+        guard !isSyncing else { return }
+        isSyncing = true
         Task {
+            defer { isSyncing = false }
             interactor.trackEvent(event: Event.syncStart)
             if interactor.canRequestHealthDataAuthorisation() {
                 do {
@@ -131,6 +194,9 @@ extension StepsPresenter {
         case syncStart
         case syncSuccess
         case syncFail(error: Error)
+        case rangePicked(range: DayRange)
+        case goalChanged(goal: Int)
+        case goalSaveFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -140,13 +206,18 @@ extension StepsPresenter {
             case .syncStart: return "StepsView_Sync_Start"
             case .syncSuccess: return "StepsView_Sync_Success"
             case .syncFail: return "StepsView_Sync_Fail"
+            case .rangePicked: return "StepsView_Range_Picked"
+            case .goalChanged: return "StepsView_Goal_Changed"
+            case .goalSaveFail: return "StepsView_Goal_Save_Fail"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
-            case .loadAuthorisationFail(let error), .syncFail(let error):
+            case .loadAuthorisationFail(let error), .syncFail(let error), .goalSaveFail(let error):
                 return error.eventParameters
+            case .rangePicked(let range): return ["range": range.rawValue]
+            case .goalChanged(let goal): return ["step_goal": goal]
             default:
                 return nil
             }
@@ -154,7 +225,7 @@ extension StepsPresenter {
 
         var type: LogType {
             switch self {
-            case .syncFail: return .severe
+            case .syncFail, .goalSaveFail: return .severe
             case .loadAuthorisationFail: return .warning
             default: return .analytic
             }

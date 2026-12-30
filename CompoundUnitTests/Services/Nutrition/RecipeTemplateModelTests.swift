@@ -217,7 +217,7 @@ struct RecipeTemplateModelTests {
         return try decoder.decode(RecipeIngredientModel.self, from: encoder.encode(ingredient))
     }
 
-    /// `RecipeDetailView` and `RecipeStartView` both print the amount through `Int(_:)` while
+    /// The recipe screens have printed the amount through `Int(_:)` while
     /// drawing, which traps on a NaN, and a recipe saved before the entry fields were sanitised can
     /// carry one.
     @Test("Test A Stored Non Finite Ingredient Amount Reads As Zero")

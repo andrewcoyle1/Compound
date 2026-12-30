@@ -324,32 +324,3 @@ struct NutritionPickerPresenterTests {
         #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["success"])
     }
 }
-
-/// The foods list.
-@MainActor
-struct FoodsPresenterTests {
-
-    private final class Interactor: SpyGlobalInteractor, FoodsInteractor { }
-
-    /// `FoodsRouter` does not extend `GlobalRouter`, so this double needs only its two methods.
-    private final class Router: FoodsRouter {
-        private(set) var amountDelegates: [FoodAmountDelegate] = []
-
-        func showFoodAmountView(delegate: FoodAmountDelegate) {
-            amountDelegates.append(delegate)
-        }
-
-        func showSimpleAlert(title: String, subtitle: String?) { }
-    }
-
-    @Test("Test Pressing A Food Opens Its Amount")
-    func testPressingAFoodOpensItsAmount() {
-        let router = Router()
-        let presenter = FoodsPresenter(interactor: Interactor(), router: router)
-
-        presenter.onIngredientPressed(ingredient: FoodModel(ingredientId: "f1", name: "Oats"))
-
-        #expect(router.amountDelegates.first?.pick.foodKey == "ingredient f1")
-        #expect(router.amountDelegates.first?.onPick == nil)
-    }
-}

@@ -250,6 +250,10 @@ extension AppViewForUITesting {
             ("STARTSCREEN_FOODS", { builder.foodsView(router: $0).any() }),
             ("STARTSCREEN_FOOD_AMOUNT", { builder.foodAmountView(router: $0, delegate: FoodAmountDelegate(pick: .food(.mockChickenBreast))).any() }),
             ("STARTSCREEN_CREATE_FOOD", { builder.createFoodView(router: $0, delegate: CreateFoodDelegate()).any() }),
+            ("STARTSCREEN_CREATE_FOOD_LABEL", {
+                builder.createFoodView(router: $0, delegate: CreateFoodDelegate(label: .mockGreekYogurt)).any()
+            }),
+            ("STARTSCREEN_CREATE_RECIPE", { builder.createRecipeView(router: $0, delegate: CreateRecipeDelegate(name: "Chicken Chili")).any() }),
             // One item already on the plate, so the "N on plate" toolbar text and a quick-add
             // checkmark have something to show.
             ("STARTSCREEN_NUTRITION_LIBRARY_PICKER", { router in
@@ -271,6 +275,28 @@ extension AppViewForUITesting {
             ("STARTSCREEN_NUTRITION_ANALYTICS", {
                 builder.nutritionAnalyticsView(router: $0, delegate: NutritionAnalyticsDelegate()).any()
             }),
+            ("STARTSCREEN_CALORIES", {
+                builder.nutritionMetricDetailView(router: $0, metric: .calories, delegate: NutritionMetricDetailDelegate()).any()
+            }),
+            ("STARTSCREEN_STEPS", { builder.stepsView(router: $0, delegate: StepsDelegate()).any() }),
+            ("STARTSCREEN_PHOTOS_COMPARED", { _ in
+                let photos = ProgressPhotoModel.mocks
+                let figures = ProgressFigures(weightUnit: .kilograms, lengthUnit: .centimeters, loadUnit: { _ in .kilograms })
+                let pair = PhotoPair(before: photos[0], after: photos[1], figures: figures)
+                return ProgressPhotoCompareView(delegate: ProgressPhotoCompareDelegate(pair: pair, onShare: { })).any()
+            }),
+            ("STARTSCREEN_COACH", { builder.coachView(router: $0, delegate: CoachDelegate()).any() }),
+            ("STARTSCREEN_COACH_CHAT", { builder.coachView(router: $0, delegate: CoachDelegate(chatId: CoachChat.mocks[0].id)).any() }),
+            ("STARTSCREEN_COACH_CHATS", { builder.coachChatsView(router: $0, delegate: CoachChatsDelegate()).any() }),
+            ("STARTSCREEN_COACH_SETTINGS", { builder.coachSettingsView(router: $0).any() }),
+            ("STARTSCREEN_COACH_CONSENT", { _ in CoachConsentView(isSaving: false, onAllow: { }, onDecline: { }).any() }),
+            ("STARTSCREEN_SCANNER", {
+                builder.nutritionLibraryPickerView(
+                    router: $0,
+                    delegate: NutritionLibraryPickerDelegate(opensOn: .barcode, plate: { [] }, onPick: { _ in })
+                ).any()
+            }),
+            ("STARTSCREEN_FOOD_UNITS", { builder.foodUnitsView(router: $0).any() }),
             ("STARTSCREEN_SETTINGS", { builder.settingsView(router: $0).any() }),
             ("STARTSCREEN_EDIT_PROFILE", { builder.editProfileView(router: $0, delegate: EditProfileDelegate()).any() }),
             ("STARTSCREEN_DELETE_ACCOUNT", { builder.deleteAccountView(router: $0).any() }),

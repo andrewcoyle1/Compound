@@ -44,8 +44,12 @@ class RecipeListBuilderPresenter {
         self.router = router
     }
     
-    func onAddRecipePressed() {
-        router.showCreateRecipeView()
+    /// Logging, the new recipe goes on the plate, a serving of it.
+    func onAddRecipePressed(delegate: RecipeListBuilderDelegate) {
+        let onSaved = delegate.onMealItemConfirmed.map { confirm in
+            { (recipe: RecipeTemplateModel) in confirm(recipe.mealItem(servings: 1)) }
+        }
+        router.showCreateRecipeView(delegate: CreateRecipeDelegate(name: searchText, onSaved: onSaved))
     }
 
     func onRecipePressed(recipe: RecipeTemplateModel, onRecipePressed: ((RecipeTemplateModel) -> Void)? = nil) {

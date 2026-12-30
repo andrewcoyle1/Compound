@@ -5,8 +5,7 @@
 //  Created by Andrew Coyle on 30/09/2025.
 //
 //  The Dynamic Island (spec: docs/specs/live-activity.md §5). Every region switches on the
-//  same `LiveActivityPhase` the banner uses. The island always renders on black, so it uses
-//  semantic colours and never reads the colour scheme.
+//  same `LiveActivityPhase` the banner uses.
 //
 
 import SwiftUI
@@ -16,10 +15,6 @@ import AppIntents
 
 #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
 struct WorkoutSessionActivity: Widget {
-
-    /// The widget's accent is `labelColor`; on the island's black background that resolves
-    /// light, so a label on a `.borderedProminent` button is drawn dark.
-    private static let islandProminentLabelColor = Color.black
 
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
@@ -38,7 +33,7 @@ struct WorkoutSessionActivity: Widget {
             }
             // The same link as the banner: a tap opens the tracker, not wherever the app was left.
             .widgetURL(WidgetSnapshotStore.workoutURL)
-            .keylineTint(Color.accentColor)
+            .keylineTint(Color.activityMark)
         }
     }
 
@@ -48,38 +43,26 @@ struct WorkoutSessionActivity: Widget {
 
     // MARK: - Expanded
 
-    /// The banner's two rows for the current phase, minus the progress line and minus
-    /// `.ended` — the island is dismissed when the workout ends.
+    /// The banner's content for the current phase, minus `.ended`: the island is dismissed when the
+    /// workout ends.
     private func expandedContent(context: ActivityViewContext<WorkoutActivityAttributes>) -> some View {
         LiveActivityPhaseContent(
             phase: phase(context),
             state: context.state,
             workoutName: context.attributes.workoutName,
-            prominentLabelColor: Self.islandProminentLabelColor,
-            showsEnded: false
+            showsEnded: false,
+            isCompact: true
         )
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 4)
-        // The banner's ceiling: the expanded island has the same 160 pt to fit into.
+        // The banner's ceiling.
         .dynamicTypeSize(...LiveActivityLayout.maxDynamicTypeSize)
     }
 
     // MARK: - Compact and minimal
 
-    @ViewBuilder
     private func compactLeading(context: ActivityViewContext<WorkoutActivityAttributes>) -> some View {
-        switch phase(context) {
-        case let .resting(until, _, _, _):
-            RestRing(until: until, size: 18, showsCountdown: false)
-                .accessibilityLabel("Resting")
-        default:
-            ExerciseImage(imageName: context.state.currentExerciseImageName, size: 20)
-                .accessibilityLabel(exerciseLabel(context))
-        }
-    }
-
-    /// What VoiceOver hears for the island's image, which is the only content when minimal.
-    private func exerciseLabel(_ context: ActivityViewContext<WorkoutActivityAttributes>) -> Text {
-        context.state.currentExerciseName.map { Text(verbatim: $0) } ?? Text("Workout")
+        mark(context)
     }
 
     @ViewBuilder
@@ -90,45 +73,61 @@ struct WorkoutSessionActivity: Widget {
         case let .restOver(next):
             compactTargetLabel(next, unit: context.state.weightUnit)
         case let .resting(until, _, _, _), let .breathing(until, _, _):
-            Text(timerInterval: Date()...max(until, Date()), countsDown: true)
-                .monospacedDigit()
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.primary)
-                .frame(maxWidth: 44)
+            Text(timerInterval: Date()...max(until, Date()), countsDown: true, showsHours: false)
+                .compactFigure()
+                .foregroundStyle(Color.activityMark)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 48, alignment: .trailing)
         case .allSetsDone:
             Text("Done")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.green)
-        default:
+                .compactFigure()
+                .foregroundStyle(Color.activityMark)
+        case .paused, .ended, .unknown:
             EmptyView()
         }
     }
 
     @ViewBuilder
     private func compactTargetLabel(_ target: LiveActivitySetTarget, unit: LiveActivityWeightUnit) -> some View {
-        if let label = target.label(weightUnit: unit) {
+        if let label = target.compactLabel(weightUnit: unit) {
             Text(label)
-                .font(.caption.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(.primary)
-                .lineLimit(1)
+                .compactFigure()
+                .foregroundStyle(.white)
+                // The slot has no room for the unit; VoiceOver does.
+                .accessibilityLabel(target.label(weightUnit: unit) ?? label)
         }
     }
 
-    @ViewBuilder
     private func minimal(context: ActivityViewContext<WorkoutActivityAttributes>) -> some View {
+        mark(context)
+    }
+
+    /// A dumbbell while there is a set to do, a ring while resting, a check once every set is done.
+    @ViewBuilder
+    private func mark(_ context: ActivityViewContext<WorkoutActivityAttributes>) -> some View {
         switch phase(context) {
-        case let .resting(until, _, _, _):
-            RestRing(until: until, size: 18, showsCountdown: false)
+        case let .resting(until, _, _, _), let .breathing(until, _, _):
+            RestRing(since: context.state.restStartedAt, until: until)
                 .accessibilityLabel("Resting")
-        case .allSetsDone:
+        case .allSetsDone, .ended:
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(.green)
-                .accessibilityLabel("All sets complete")
-        default:
-            ExerciseImage(imageName: context.state.currentExerciseImageName, size: 18)
-                .accessibilityLabel(exerciseLabel(context))
+                .foregroundStyle(Color.activityMark)
+                .accessibilityLabel("Every set done")
+        case .paused:
+            Image(systemName: "pause.fill")
+                .foregroundStyle(Color.activityMark)
+                .accessibilityLabel("Paused")
+        case .ready, .restOver, .unknown:
+            Image(systemName: "dumbbell.fill")
+                .foregroundStyle(Color.activityMark)
+                .accessibilityLabel(context.state.currentExerciseName.map { Text(verbatim: $0) } ?? Text("Workout"))
         }
+    }
+}
+
+private extension View {
+    func compactFigure() -> some View {
+        heavyFigure(15, relativeTo: .subheadline)
     }
 }
 
@@ -144,8 +143,41 @@ extension WorkoutActivityAttributes.ContentState {
 
     /// Mid-workout on the third set of bench press, then whatever `phase` needs changed.
     static func preview(_ phase: PreviewPhase) -> WorkoutActivityAttributes.ContentState {
-        var state = WorkoutActivityAttributes.ContentState(
-            isActive: phase != .paused,
+        var state = midWorkout
+        state.isActive = phase != .paused
+        switch phase {
+        case .ready, .paused:
+            break
+        case .resting:
+            state.restStartedAt = Date().addingTimeInterval(-44)
+            state.restEndsAt = Date().addingTimeInterval(106)
+            state.lastLoggedSetId = "set-2"
+            state.lastLoggedReps = 8
+            state.lastLoggedWeightKg = 100
+        case .restOver:
+            state.restEndsAt = Date().addingTimeInterval(-5)
+        case .allSetsDone:
+            state.completedSetsCount = 12
+            state.currentExerciseCompletedSetsCount = 4
+            state.targetSetId = nil
+            state.progress = 1
+            state.isAllSetsComplete = true
+            state.volumeKg = 5_120
+            state.setGroups = [3, 4, 3, 2].map { SetGroup(total: $0, completed: $0) }
+        case .drop, .breathing:
+            state.planPreview(isDrop: phase == .drop)
+        case .ended:
+            state.isWorkoutEnded = true
+            state.finalDurationSeconds = 52 * 60
+            state.finalVolumeKg = 4_250
+            state.finalCompletedSetsCount = 12
+        }
+        return state
+    }
+
+    private static var midWorkout: WorkoutActivityAttributes.ContentState {
+        WorkoutActivityAttributes.ContentState(
+            isActive: true,
             completedSetsCount: 5,
             totalSetsCount: 12,
             currentExerciseName: "Bench Press",
@@ -166,33 +198,11 @@ extension WorkoutActivityAttributes.ContentState {
             finalVolumeKg: nil,
             finalCompletedSetsCount: nil,
             isProcessingIntent: false,
-            isAllSetsComplete: false
+            isAllSetsComplete: false,
+            startedAt: Date().addingTimeInterval(-372),
+            volumeKg: 2_150,
+            setGroups: [SetGroup(total: 3, completed: 3), SetGroup(total: 4, completed: 2), SetGroup(total: 3, completed: 0), SetGroup(total: 2, completed: 0)]
         )
-        switch phase {
-        case .ready, .paused:
-            break
-        case .resting:
-            state.restEndsAt = Date().addingTimeInterval(45)
-            state.lastLoggedSetId = "set-2"
-            state.lastLoggedReps = 8
-            state.lastLoggedWeightKg = 100
-        case .restOver:
-            state.restEndsAt = Date().addingTimeInterval(-5)
-        case .allSetsDone:
-            state.completedSetsCount = 12
-            state.currentExerciseCompletedSetsCount = 4
-            state.targetSetId = nil
-            state.progress = 1
-            state.isAllSetsComplete = true
-        case .drop, .breathing:
-            state.planPreview(isDrop: phase == .drop)
-        case .ended:
-            state.isWorkoutEnded = true
-            state.finalDurationSeconds = 52 * 60
-            state.finalVolumeKg = 4_250
-            state.finalCompletedSetsCount = 12
-        }
-        return state
     }
 
     /// Set plan: drop 1 of 2 to log, or the breath before mini-set 3 of 4.

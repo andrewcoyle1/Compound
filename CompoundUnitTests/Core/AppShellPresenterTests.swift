@@ -372,6 +372,8 @@ struct AppShellTabBarPresenterTests {
         /// The real one is `PushManager`; its gating is covered in `PushPendingDeepLinkTests`.
         var pendingDeepLink: DeepLink?
 
+        func startTodaysWorkout() async throws -> Bool { false }
+
         func consumePendingDeepLink() -> DeepLink? {
             defer { pendingDeepLink = nil }
             return pendingDeepLink

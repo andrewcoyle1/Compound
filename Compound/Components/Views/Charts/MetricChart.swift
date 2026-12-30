@@ -31,48 +31,7 @@ struct MetricChart: View {
     }
 }
 
-/// The rows under `MetricChart`, like the ones under Health's charts. Tapping one marks its day's
-/// readings on the chart. The screen shows `latest`; the Show More sheet shows every row.
-struct MetricChartRows: View {
-    let readings: MetricChartReadings
-    /// Adds Highest, Lowest and Average to Latest, for the Show More sheet.
-    var showsAll = false
-
-    var body: some View {
-        if let latest = readings.latest {
-            row("Latest: \(latest.dateText)", day: latest)
-        }
-        if showsAll {
-            // With every day alike, these would only repeat Latest.
-            if readings.hasSpread {
-                if let highest = readings.highest {
-                    row("Highest: \(highest.dateText)", day: highest)
-                }
-                if let lowest = readings.lowest {
-                    row("Lowest: \(lowest.dateText)", day: lowest)
-                }
-            }
-            if let average = readings.average {
-                ChartValueRow(
-                    readings.isTotal ? "Daily Average" : "Average",
-                    value: average.formatted(readings.valueFormat),
-                    unit: readings.unit
-                )
-            }
-        }
-    }
-
-    private func row(_ title: LocalizedStringKey, day: MetricChartReadings.Day) -> some View {
-        ChartValueRow(
-            title,
-            value: day.value.formatted(readings.valueFormat),
-            unit: readings.unit,
-            highlight: ChartHighlight(points: day.points, color: readings.highlightColor)
-        )
-    }
-}
-
-/// A metric's readings by day, for `MetricChartRows`. Every metric has at most one reading a day per
+/// A metric's readings by day, for the plates under `MetricChart`. Every metric has at most one reading a day per
 /// series, so a day's readings are exactly what the chart plots at its W and M ranges.
 ///
 /// A day's value is its total across the series for bars (the macros' grams), and the first series'
@@ -83,8 +42,6 @@ struct MetricChartReadings {
         let date: Date
         /// The day's total across the series, or the first series' reading.
         let value: Double
-        /// The readings making up `value`, by series, for the chart to mark.
-        let points: [String: [TimeSeriesDatapoint]]
 
         /// "Today", "Yesterday", "12 Sep", or "12 Sep 2025" outside this year.
         var dateText: String {
@@ -103,8 +60,6 @@ struct MetricChartReadings {
     let isTotal: Bool
     let unit: String
     let valueFormat: FloatingPointFormatStyle<Double>
-    /// The selected row's fill: the chart's (first) series colour.
-    let highlightColor: Color
 
     var latest: Day? { days.last }
     /// Ties go to the most recent day.
@@ -117,8 +72,8 @@ struct MetricChartReadings {
     }
 
     @MainActor
-    init(series: [TimeSeries], configuration: MetricConfiguration, color: Color?) {
-        let chartConfiguration = configuration.quickChartsConfiguration(color: color)
+    init(series: [TimeSeries], configuration: MetricConfiguration) {
+        let chartConfiguration = configuration.quickChartsConfiguration(color: nil)
         let isTotal = configuration.isTotalChart
         let calendar = Calendar.current
 
@@ -131,17 +86,16 @@ struct MetricChartReadings {
         let primary = series.first?.name
         self.days = readingsByDay.compactMap { date, points in
             if isTotal {
-                return Day(date: date, value: points.values.joined().map(\.value).reduce(0, +), points: points)
+                return Day(date: date, value: points.values.joined().map(\.value).reduce(0, +))
             }
             // A day with only derived readings isn't a reading day.
             guard let primary, let readings = points[primary], !readings.isEmpty else { return nil }
-            return Day(date: date, value: readings.map(\.value).reduce(0, +) / Double(readings.count), points: points)
+            return Day(date: date, value: readings.map(\.value).reduce(0, +) / Double(readings.count))
         }
         .sorted { $0.date < $1.date }
         self.isTotal = isTotal
         self.unit = chartConfiguration.unit
         self.valueFormat = configuration.valueFormat
-        self.highlightColor = chartConfiguration.seriesColors.first ?? .accentColor
     }
 }
 

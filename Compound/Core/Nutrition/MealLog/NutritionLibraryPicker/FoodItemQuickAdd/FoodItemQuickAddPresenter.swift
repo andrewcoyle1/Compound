@@ -9,7 +9,7 @@ class FoodItemQuickAddPresenter {
     
     var quickAddName: String = ""
     var energyValue: Double?
-    var unitOfEnergy: EnergyUnit = .kcal
+    var unitOfEnergy: EnergyUnit
     
     var proteinValue: Double?
     var carbsValue: Double?
@@ -33,11 +33,81 @@ class FoodItemQuickAddPresenter {
         return Int((protein + carbs + fats + alcohol).rounded())
     }
     
-    init(interactor: FoodItemQuickAddInteractor, router: FoodItemQuickAddRouter) {
+    /// Everything eaten that day, in one figure.
+    private(set) var isWholeDay = false
+    private(set) var drink: QuickDrink?
+    private(set) var glasses = 0
+
+    private let defaults: UserDefaults
+    static let energyUnitKey = "quick_add_energy_unit"
+
+    init(interactor: FoodItemQuickAddInteractor, router: FoodItemQuickAddRouter, defaults: UserDefaults = .standard) {
         self.interactor = interactor
         self.router = router
+        self.defaults = defaults
+        // The unit the last label was in.
+        unitOfEnergy = defaults.string(forKey: Self.energyUnitKey).flatMap(EnergyUnit.init) ?? .kcal
     }
-    
+
+    func onViewAppear(delegate: FoodItemQuickAddDelegate) {
+        history = QuickAddHistory(meals: interactor.userMeals, at: delegate.plateDate ?? .now)
+    }
+
+    // MARK: - What it can start from
+
+    private(set) var history = QuickAddHistory(meals: [], at: .now)
+
+    var sizes: [QuickAddHistory.Size] { isWholeDay ? [] : history.sizes }
+    var repeats: [QuickAddHistory.Repeat] { isWholeDay ? [] : history.repeats }
+
+    func onSizePressed(_ size: QuickAddHistory.Size) {
+        interactor.playHaptic(option: .selection)
+        set(calories: size.calories)
+    }
+
+    func isPicked(_ size: QuickAddHistory.Size) -> Bool {
+        (energyValue ?? 0) > 0 && abs(resolvedCalories - size.calories) < 0.5
+    }
+
+    func onRepeatPressed(_ meal: QuickAddHistory.Repeat) {
+        interactor.playHaptic(option: .selection)
+        let nutrients = meal.item.nutrients
+        quickAddName = meal.item.displayName
+        set(calories: meal.calories)
+        proteinValue = nutrients[.protein]
+        carbsValue = nutrients[.carbs]
+        fatsValue = nutrients[.fatTotal]
+        alcoholValue = nutrients[.alcohol]
+    }
+
+    /// Once more is another glass.
+    func onDrinkPressed(_ pressed: QuickDrink) {
+        interactor.playHaptic(option: .selection)
+        glasses = pressed == drink ? glasses + 1 : 1
+        drink = pressed
+        set(calories: pressed.calories * Double(glasses))
+        alcoholValue = QuickDrink.alcoholGrams * Double(glasses)
+    }
+
+    private func set(calories: Double) {
+        typing = nil
+        energyValue = unitOfEnergy == .kjoule ? (calories * Self.kilojoulesPerKilocalorie).rounded() : calories
+    }
+
+    // MARK: - A whole day
+
+    /// A day gone by with nothing logged can be put down as one figure.
+    func canBeWholeDay(delegate: FoodItemQuickAddDelegate) -> Bool {
+        guard let date = delegate.plateDate, !Calendar.current.isDateInToday(date), date < .now, delegate.plate.isEmpty else { return false }
+        // Silent: a local read; empty is the fallback.
+        return ((try? interactor.getMeals(for: date.dayKey)) ?? []).isEmpty
+    }
+
+    func onWholeDayChanged(_ isOn: Bool) {
+        interactor.playHaptic(option: .selection)
+        isWholeDay = isOn
+    }
+
     /// The macro sum in the unit the energy field is showing, for the footer under it. It printed
     /// the kcal figure beside whichever unit was picked, so in kilojoules it was 4.2 times low.
     var macroEnergyInSelectedUnit: Int {
@@ -83,7 +153,9 @@ class FoodItemQuickAddPresenter {
     /// The macros say something else than the energy that was set.
     var macrosDisagree: Bool {
         guard let energyValue, energyValue > 0, computedTotalEnergy > 0 else { return false }
-        return abs(Double(computedTotalEnergy) - resolvedCalories) >= 1
+        // A drink has more in it than its alcohol, and nobody was asked for the rest.
+        guard drink == nil else { return false }
+        return abs(Double(computedTotalEnergy) - resolvedCalories) >= max(1, resolvedCalories * 0.05)
     }
 
     func onEnergyChanged(_ value: Double) {
@@ -103,6 +175,7 @@ class FoodItemQuickAddPresenter {
         unitOfEnergy = unit
         if isSet { energyValue = (unit == .kjoule ? calories * Self.kilojoulesPerKilocalorie : calories).rounded() }
         typing = nil
+        defaults.set(unit.rawValue, forKey: Self.energyUnitKey)
     }
 
     func onFieldPressed(_ field: Field) {
@@ -135,7 +208,7 @@ class FoodItemQuickAddPresenter {
         let date = delegate.plateDate ?? .now
         // Silent: a local read; empty is the fallback.
         let meals = (try? interactor.getMeals(for: date.dayKey)) ?? []
-        return .after(quickAddItem(), plate: delegate.plate, on: date, meals: meals, plan: interactor.currentDietPlan)
+        return .after(quickAddItem(delegate: delegate), plate: delegate.plate, on: date, meals: meals, plan: interactor.currentDietPlan)
     }
 
     // MARK: - Logging it
@@ -146,9 +219,13 @@ class FoodItemQuickAddPresenter {
     /// keep adding. This is the same hand-back every other picker mode performs.
     func onQuickAddPressed(delegate: FoodItemQuickAddDelegate) {
         guard canSubmit else { return }
-        interactor.trackEvent(event: Event.onQuickAdd(name: trimmedName))
+        checked(delegate: delegate) { [weak self] in self?.add(delegate: delegate) }
+    }
+
+    private func add(delegate: FoodItemQuickAddDelegate) {
+        interactor.trackEvent(event: Event.onQuickAdd(name: trimmedName(delegate: delegate)))
         interactor.playHaptic(option: .success)
-        delegate.onPick(quickAddItem())
+        delegate.onPick(quickAddItem(delegate: delegate))
         router.dismissScreen()
     }
 
@@ -157,29 +234,71 @@ class FoodItemQuickAddPresenter {
     private var hasAddedForLog = false
 
     /// Adds the typed macros and logs the plate; logging closes the logger with the picker in it.
-    func onLogPressed(delegate: FoodItemQuickAddDelegate, onLog: () -> Void) {
+    func onLogPressed(delegate: FoodItemQuickAddDelegate, onLog: @escaping () -> Void) {
         guard canSubmit else { return }
+        checked(delegate: delegate) { [weak self] in self?.log(delegate: delegate, onLog: onLog) }
+    }
+
+    private func log(delegate: FoodItemQuickAddDelegate, onLog: () -> Void) {
         if !hasAddedForLog {
             hasAddedForLog = true
-            interactor.trackEvent(event: Event.onQuickAdd(name: trimmedName))
-            delegate.onPick(quickAddItem())
+            interactor.trackEvent(event: Event.onQuickAdd(name: trimmedName(delegate: delegate)))
+            delegate.onPick(quickAddItem(delegate: delegate))
         }
         onLog()
     }
 
-    private var trimmedName: String {
+    // MARK: - A zero too many
+
+    /// What `6,500` was most likely meant to be.
+    var withoutAZero: Double { (resolvedCalories / 10).rounded() }
+
+    private func looksMistyped(delegate: FoodItemQuickAddDelegate) -> Bool {
+        // A whole day can well be more than any one meal.
+        isWholeDay ? resolvedCalories > 10_000 : history.looksMistyped(resolvedCalories)
+    }
+
+    private func checked(delegate: FoodItemQuickAddDelegate, then submit: @escaping @MainActor @Sendable () -> Void) {
+        guard looksMistyped(delegate: delegate) else { return submit() }
+        let typed = Format.kcal(resolvedCalories)
+        let meant = withoutAZero
+        router.showConfirmationDialog(
+            title: String(localized: "\(typed) for \(mealName(delegate: delegate))?"),
+            subtitle: history.biggest.map { String(localized: "Your biggest was \(Format.kcal($0)).") },
+            buttons: {
+                AnyView(Group {
+                    Button("It Was \(Format.kcal(meant))") {
+                        self.set(calories: meant)
+                        submit()
+                    }
+                    Button("Log \(typed)", action: submit)
+                    Button("Cancel", role: .cancel) { }
+                })
+            }
+        )
+    }
+
+    // MARK: - Its name
+
+    /// What it is logged as when nobody names it.
+    func mealName(delegate: FoodItemQuickAddDelegate) -> String {
+        if isWholeDay { return String(localized: "Whole Day") }
+        return drink?.title ?? MealName(at: delegate.plateDate ?? .now).title
+    }
+
+    private func trimmedName(delegate: FoodItemQuickAddDelegate) -> String {
         let name = quickAddName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? String(localized: "Quick Add") : name
+        return name.isEmpty ? mealName(delegate: delegate) : name
     }
 
     /// Unlike every other mode there is no food behind this item, so the values are absolute
     /// rather than per 100g and go through unscaled.
-    private func quickAddItem() -> MealItemModel {
+    private func quickAddItem(delegate: FoodItemQuickAddDelegate) -> MealItemModel {
         MealItemModel(
             itemId: UUID().uuidString,
             sourceType: .quickAdd,
             sourceId: UUID().uuidString,
-            displayName: trimmedName,
+            displayName: trimmedName(delegate: delegate),
             amount: 1,
             unit: "serving",
             resolvedGrams: nil,
@@ -188,13 +307,13 @@ class FoodItemQuickAddPresenter {
         )
     }
 
-    /// Alcohol has no `NutrientKey`, so it is folded into the calorie figure by
-    /// `computedTotalEnergy` rather than stored in its own right.
+    /// Only what was given: energy the macros don't explain stays unexplained.
     private var quickAddNutrients: NutrientMap {
         var nutrients = NutrientMap([.calories: resolvedCalories])
         if let proteinValue, proteinValue > 0 { nutrients[.protein] = proteinValue }
         if let carbsValue, carbsValue > 0 { nutrients[.carbs] = carbsValue }
         if let fatsValue, fatsValue > 0 { nutrients[.fatTotal] = fatsValue }
+        if let alcoholValue, alcoholValue > 0 { nutrients[.alcohol] = alcoholValue }
         return nutrients
     }
 }

@@ -384,13 +384,21 @@ struct StepsPresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, StepsInteractor {
         var userId: String? = "author-1"
+        var currentUser: UserModel?
         var stepsHistory: [StepsModel] = []
+        var analyticsSettings = AnalyticsSettings(authorId: "author-1")
+        var saveError: Error?
         var canRequestAuthorisation = false
         private(set) var didBackfill = false
         private(set) var didRequestAuthorisation = false
 
         func syncStepsFromHealthKit(fromScratch: Bool) async {
             didBackfill = true
+        }
+
+        func saveAnalyticsSettings(_ settings: AnalyticsSettings) async throws {
+            if let saveError { throw saveError }
+            analyticsSettings = settings
         }
 
         func canRequestHealthDataAuthorisation() -> Bool {
@@ -431,6 +439,40 @@ struct StepsPresenterTests {
             presenter: StepsPresenter(interactor: interactor, router: Router()),
             interactor: interactor
         )
+    }
+
+    // MARK: - The goal
+
+    @Test("Test Days At The Goal Leave Today Out Until It Is Over")
+    func testDaysAtTheGoal() {
+        let screen = makeScreen([
+            steps(id: "today", number: 12_000, daysAgo: 0),
+            steps(id: "d1", number: 9_000, daysAgo: 1),
+            steps(id: "d2", number: 8_000, daysAgo: 2),
+            steps(id: "d3", number: 4_000, daysAgo: 3)
+        ])
+        screen.interactor.analyticsSettings.dailyStepGoal = 8_000
+
+        let page = screen.presenter.page
+
+        #expect(page.goal == 8_000)
+        #expect(page.daysAtGoal == 2)
+        #expect(page.figures.average == 7_000)
+        #expect(page.figures.missingDays.count == 4)
+    }
+
+    @Test("Test A New Goal Is Saved With The Other Settings Kept")
+    func testANewGoalIsSaved() async {
+        let screen = makeScreen([])
+        screen.interactor.analyticsSettings.isWeightHidden = true
+
+        screen.presenter.onChangeGoalPressed()
+        await screen.presenter.onGoalSaved(9_500)
+
+        #expect(!screen.presenter.isChangingGoal)
+        #expect(screen.interactor.analyticsSettings.dailyStepGoal == 9_500)
+        #expect(screen.interactor.analyticsSettings.isWeightHidden)
+        #expect(screen.interactor.trackedEventNames.contains("StepsView_Goal_Changed"))
     }
 
     // MARK: - Consolidating a day

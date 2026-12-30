@@ -71,43 +71,50 @@ struct MetricDetailView<Presenter: MetricDetailPresenter>: View {
     var body: some View {
         let configuration = presenter.configuration
         let timeSeries = presenter.timeSeries
-        let entries = presenter.entries
-        let readings = MetricChartReadings(series: timeSeries, configuration: configuration, color: themeColor)
+        let isEmpty = presenter.entries.isEmpty
 
-        // A Health-style screen: the chart edge to edge at the top, its background carried up behind
-        // the navigation bar, and the entries in inset sections below. `ChartScreen` sets the title.
-        Group {
-            // Only QuickCharts' own charts can mark a row's readings, so the contribution grid and
-            // the custom charts go without rows.
-            if usesMetricChart, !readings.days.isEmpty {
-                ChartScreen(title: configuration.title) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                if isEmpty {
+                    empty(configuration: configuration)
+                } else {
                     chart(configuration: configuration, series: timeSeries)
-                } accessories: {
-                    MetricChartRows(readings: readings)
-                } moreRows: {
-                    MetricChartRows(readings: readings, showsAll: true)
-                } sections: {
-                    listSection(configuration: configuration, entries: entries)
-                }
-            } else {
-                ChartScreen(title: configuration.title) {
-                    chart(configuration: configuration, series: timeSeries)
-                } sections: {
-                    listSection(configuration: configuration, entries: entries)
+                        .padding(Spacing.l)
+                        .plateSurface()
+                        .settles(0)
+                    if usesMetricChart {
+                        MetricReadingPlates(readings: MetricChartReadings(series: timeSeries, configuration: configuration))
+                    }
+                    if let summary = presenter.summarySection {
+                        VStack(alignment: .leading, spacing: Spacing.s) { summary }
+                            .plateFont(.detail)
+                            .padding(Spacing.l)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .plateSurface()
+                            .settles(2)
+                    }
+                    AllEntriesPlate(presenter: presenter).settles(3)
                 }
             }
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
         }
         .scrollIndicators(.hidden)
+        .foregroundStyle(.inkPrimary)
+        .background(Color.canvas)
+        .navigationTitle(Text(verbatim: configuration.title))
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             toolbarContent
         }
+        .modifier(MetricAddFoot(configuration: configuration, isShown: configuration.showsAddButton && !isEmpty) { presenter.onAddPressed() })
         .onFirstTask {
             await presenter.onAppear()
         }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }
-    
+
     /// Whether the chart is `MetricChart`, rather than the contribution grid or a custom chart.
     private var usesMetricChart: Bool {
         presenter.contributionSeries == nil && presenter.customChartView == nil
@@ -153,59 +160,78 @@ struct MetricDetailView<Presenter: MetricDetailPresenter>: View {
                 MethodInfoButton(info)
             }
         }
-
-        if presenter.configuration.showsAddButton {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    presenter.onAddPressed()
-                } label: {
-                    Image(systemName: presenter.configuration.addActionSystemImage)
-                }
-                .accessibilityLabel(presenter.configuration.addActionTitle)
-            }
-        }
     }
-    
-    /// The entries themselves live one push away, on All Recorded Data, as in Health: listing them
-    /// all here buried everything below the chart under months of rows.
+
+    /// The shortest way to begin, so that an empty metric is not a dead end.
     @ViewBuilder
-    private func listSection(configuration: MetricConfiguration, entries: [Presenter.Entry]) -> some View {
-        if entries.isEmpty {
-            emptySection(configuration: configuration)
+    private func empty(configuration: MetricConfiguration) -> some View {
+        if configuration.showsAddButton {
+            EmptyPlate(
+                title: String(localized: "Nothing here yet"),
+                detail: configuration.emptyStateMessage,
+                actionTitle: configuration.addActionTitle
+            ) { presenter.onAddPressed() }
         } else {
-            if let summary = presenter.summarySection {
-                summary
-            }
-            Section {
-                // Pushed with the sheet's own router rather than through each of the thirty-odd
-                // presenters that share this view, which would each need the same route.
-                RouterReader { router in
-                    ListRowButton(title: String(localized: "Show All Data")) {
-                        router.showScreen(.push) { _ in
-                            MetricAllDataView(presenter: presenter)
-                        }
-                    }
-                }
+            ProgressNote(title: String(localized: "Nothing here yet"), detail: configuration.emptyStateMessage)
+        }
+    }
+}
+
+/// The latest reading, and the highest and the lowest where the days differ. The chart says the average.
+private struct MetricReadingPlates: View {
+    let readings: MetricChartReadings
+
+    var body: some View {
+        PlateGrid(columns: 3) {
+            if let latest = readings.latest { plate(String(localized: "Latest"), latest).settles(1) }
+            if readings.hasSpread {
+                if let highest = readings.highest { plate(String(localized: "Highest"), highest).settles(2) }
+                if let lowest = readings.lowest { plate(String(localized: "Lowest"), lowest).settles(3) }
             }
         }
     }
 
-    /// An empty metric screen offers the same Add action as the toolbar, so it is not a dead end.
-    private func emptySection(configuration: MetricConfiguration) -> some View {
-        Section {
-            ContentUnavailableView {
-                Label(configuration.title, systemImage: Symbol.analytics)
-            } description: {
-                Text(configuration.emptyStateMessage)
-            } actions: {
-                if configuration.showsAddButton {
-                    Button(configuration.addActionTitle) {
-                        presenter.onAddPressed()
-                    }
+    private func plate(_ title: String, _ day: MetricChartReadings.Day) -> some View {
+        PlateCard(title: title, figure: day.value.formatted(readings.valueFormat), unit: readings.unit, detail: day.dateText)
+    }
+}
+
+private struct MetricAddFoot: ViewModifier {
+    let configuration: MetricConfiguration
+    let isShown: Bool
+    let action: () -> Void
+
+    func body(content: Content) -> some View {
+        if isShown {
+            content.footAction(configuration.addActionTitle, symbol: configuration.addActionSystemImage, action: action)
+        } else {
+            content
+        }
+    }
+}
+
+/// The way to every entry, on a page of its own: listing them under the chart buried what is below it.
+struct AllEntriesPlate<Presenter: MetricDetailPresenter>: View {
+    let presenter: Presenter
+
+    var body: some View {
+        // Pushed with the page's own router rather than through each of the thirty-odd presenters that
+        // share this view, which would each need the same route.
+        RouterReader { router in
+            Button {
+                router.showScreen(.push) { _ in
+                    MetricAllDataView(presenter: presenter)
                 }
+            } label: {
+                HStack(spacing: Spacing.s) {
+                    Text("Every Entry").plateFont(.plateTitle).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(presenter.entries.count, format: .number).plateFont(.figureSmall)
+                }
+                .padding(Spacing.l)
+                .plateSurface()
             }
-        } header: {
-            Text(configuration.sectionHeader)
+            .buttonStyle(.platePress)
+            .accessibilityElement(children: .combine)
         }
     }
 }

@@ -14,11 +14,14 @@ class ExerciseDetailPresenter {
     private let interactor: ExerciseDetailInteractor
     private let router: ExerciseDetailRouter
     private let templateId: String
-    private let name: String
+    let name: String
     private let calendar = Calendar.current
 
     private(set) var cachedEntries: [ExerciseDetailEntry] = []
     private(set) var cachedTimeSeries: [TimeSeries] = []
+    /// Every finished workout with this lift in it, newest first.
+    private(set) var workouts: [LiftWorkout] = []
+    private(set) var hasLoaded = false
 
     var workoutSessions: [WorkoutSessionModel] {
         interactor.workoutSessions
@@ -36,11 +39,8 @@ class ExerciseDetailPresenter {
             .sorted { ($0.endedAt ?? .distantPast) > ($1.endedAt ?? .distantPast) }
         let oneRMByDay = computeOneRMByDay(from: completed)
         applyCachedData(oneRMByDay: oneRMByDay)
-    }
-
-    private func clearCachedData() {
-        cachedEntries = []
-        cachedTimeSeries = []
+        workouts = completed.compactMap { LiftWorkout(session: $0, templateId: templateId) }
+        hasLoaded = true
     }
 
     private func applyCachedData(oneRMByDay: [Date: Double]) {
@@ -84,6 +84,55 @@ class ExerciseDetailPresenter {
             }
         }
         return oneRMByDay
+    }
+
+    // MARK: - The page
+
+    var bests: [LiftBest] { LiftBest.bests(in: workouts) }
+
+    /// The latest estimate for one rep, in the exercise's own unit.
+    var latestText: String? {
+        cachedEntries.first.map { displayValue(for: $0) }
+    }
+
+    var unitText: String { weightUnit.abbreviation }
+
+    var points: [TrendPoint] {
+        cachedTimeSeries.first?.data.map { TrendPoint(date: $0.date, value: $0.value) } ?? []
+    }
+
+    func weightText(_ kilograms: Double) -> String {
+        UnitConversion.formatWeight(kilograms, unit: weightUnit)
+    }
+
+    /// "80 × 8", as short as says it.
+    func setText(_ set: WorkoutSetModel, of exercise: WorkoutExerciseModel) -> String {
+        switch exercise.trackingMode {
+        case .weightReps:
+            let load = Format.load(set.loadKg.map(weightText), bands: set.bands)
+            return [load, set.reps?.formatted()].compactMap { $0 }.joined(separator: " × ")
+        case .repsOnly:
+            return set.reps?.formatted() ?? Format.placeholder
+        case .timeOnly, .distanceTime:
+            return spokenText(set, of: exercise)
+        }
+    }
+
+    /// "80 kg × 8 reps", for VoiceOver.
+    func spokenText(_ set: WorkoutSetModel, of exercise: WorkoutExerciseModel) -> String {
+        let units = exercise.units(interactor.getPreference(templateId: exercise.templateId))
+        return SetDetailRow(
+            set: set,
+            index: 0,
+            trackingMode: exercise.trackingMode,
+            weightUnit: units.weightUnit,
+            distanceUnit: units.distanceUnit
+        ).valueText ?? Format.placeholder
+    }
+
+    func onWorkoutPressed(_ workout: LiftWorkout) {
+        interactor.trackEvent(event: Event.workoutPressed(templateId: templateId))
+        router.showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate(workoutSession: workout.session))
     }
 
     func onDismissPressed() {
@@ -152,17 +201,19 @@ extension ExerciseDetailPresenter {
     enum Event: LoggableEvent {
         case onAppear(templateId: String)
         case onDisappear(templateId: String)
+        case workoutPressed(templateId: String)
 
         var eventName: String {
             switch self {
             case .onAppear: return "ExerciseDetailView_Appear"
             case .onDisappear: return "ExerciseDetailView_Disappear"
+            case .workoutPressed: return "ExerciseDetailView_Workout_Pressed"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
-            case .onAppear(let templateId), .onDisappear(let templateId):
+            case .onAppear(let templateId), .onDisappear(let templateId), .workoutPressed(let templateId):
                 return ["exercise_template_id": templateId]
             }
         }

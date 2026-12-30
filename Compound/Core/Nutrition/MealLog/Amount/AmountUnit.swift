@@ -23,7 +23,7 @@ enum AmountUnit: Hashable {
 }
 
 extension AmountEdit {
-    private var isWeighed: Bool { base == "g" || base == "ml" }
+    var isWeighed: Bool { base == "g" || base == "ml" }
     private var inOunce: Double { base == "ml" ? AmountUnit.millilitersInFluidOunce : AmountUnit.gramsInOunce }
 
     var choice: AmountUnit {
@@ -32,7 +32,16 @@ extension AmountEdit {
     }
 
     var choices: [AmountUnit] {
-        (isWeighed ? [.base(base), .ounces] : [.base(base)]) + units.map { .serving($0.name) }
+        weighed + units.map { .serving($0.name) }
+    }
+
+    private var weighed: [AmountUnit] {
+        guard isWeighed else { return [.base(base)] }
+        switch system {
+        case .both: return [.base(base), .ounces]
+        case .metric: return [.base(base)]
+        case .imperial: return [.ounces]
+        }
     }
 
     func title(of choice: AmountUnit) -> String {
@@ -40,6 +49,9 @@ extension AmountEdit {
         case .base("g"): String(localized: "Grams")
         case .base("ml"): String(localized: "Milliliters")
         case .base("serving"): String(localized: "Servings")
+        case .serving("tbsp"): String(localized: "Tablespoons")
+        case .serving("tsp"): String(localized: "Teaspoons")
+        case .serving("cup"): String(localized: "Cups")
         case .base(let name), .serving(let name): name.prefix(1).uppercased() + name.dropFirst()
         case .ounces where base == "ml": String(localized: "Fluid Ounces")
         case .ounces: String(localized: "Ounces")
@@ -121,9 +133,16 @@ enum AmountFigure {
         return "\(text(item.amount, isInParts: !isWeighed)) \(unit(item.unit, count: item.amount))"
     }
 
-    /// Only "serving" is Compound's own word. A food's units are named by whoever made it.
+    /// Servings, spoons and cups are Compound's own words. A food's other units are named by whoever made it.
     static func unit(_ name: String, count: Double) -> String {
-        guard name == "serving" else { return name }
+        switch name {
+        case "tbsp": return String(localized: "tbsp")
+        case "tsp": return String(localized: "tsp")
+        case "cup": return count > 0 && count <= 1 ? String(localized: "cup") : String(localized: "cups")
+        case "unit": return count > 0 && count <= 1 ? String(localized: "unit") : String(localized: "units")
+        case "serving": break
+        default: return name
+        }
         return count > 0 && count <= 1 ? String(localized: "serving") : String(localized: "servings")
     }
 }

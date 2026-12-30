@@ -6,8 +6,7 @@
 //
 
 @MainActor
-protocol RecipeDetailInteractor: GlobalInteractor {
-    var currentUser: UserModel? { get }
+protocol RecipeDetailInteractor: LogsFoodInteractor {
     func isFavouriteRecipe(id: String) -> Bool
     func setFavouriteRecipe(id: String, isFavourite: Bool) async throws
     func deleteRecipeTemplate(id: String) async throws

@@ -31,6 +31,7 @@ struct TraySearch: View {
                 nothingFound
             }
             section("Not Listed?") { estimate }
+            others
         }
     }
 
@@ -99,6 +100,30 @@ struct TraySearch: View {
             .contentShape(.rect)
         }
         .buttonStyle(.platePress)
+    }
+
+    /// The other ways to a food that isn't there.
+    private var others: some View {
+        PlateGrid {
+            SheetTile(
+                title: "Take a Photo",
+                detail: String(localized: "of your plate"),
+                symbol: Symbol.camera,
+                action: presenter.onPhotographPressed
+            )
+            SheetTile(
+                title: "Create a Food",
+                detail: String(localized: "if you know the figures"),
+                symbol: Symbol.food,
+                action: presenter.onCreateFoodPressed
+            )
+            SheetTile(
+                title: "Just Calories",
+                detail: String(localized: "one number, done"),
+                symbol: Symbol.calories,
+                action: presenter.onJustCaloriesPressed
+            )
+        }
     }
 
     // MARK: - Pieces

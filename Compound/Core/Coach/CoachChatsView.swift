@@ -34,6 +34,18 @@ class CoachChatsPresenter {
         Date(dayKey: day.day)?.formatted(date: .long, time: .omitted) ?? day.day
     }
 
+    /// What it was opened from, where that says what it is about.
+    func symbol(of chat: CoachChat) -> String {
+        switch chat.contextKind.flatMap(CoachContext.Kind.init(rawValue:)) {
+        case .weightTrend: return Symbol.scaleWeight
+        case .exercise, .session, .muscleGroup, .mesocycle: return Symbol.workout
+        case .nutritionDay: return Symbol.meal
+        case .expenditure: return Symbol.expenditure
+        case .checkIn, .weeklyReview: return Symbol.week
+        case .today, nil: return Symbol.question
+        }
+    }
+
     var hasConsented: Bool { interactor.coachHasConsented }
 
     func onViewAppear() {
@@ -141,43 +153,67 @@ struct CoachChatsView: View {
     @State var presenter: CoachChatsPresenter
 
     var body: some View {
-        List {
-            if presenter.days.isEmpty {
-                Section {
-                    ContentUnavailableView("No Chats Yet", systemImage: Symbol.coach, description: Text("Your conversations with the coach appear here."))
-                }
-            }
-            ForEach(presenter.days) { day in
-                Section(presenter.title(of: day)) {
-                    ForEach(day.chats) { chat in
-                        ListRowButton(title: chat.title, systemImage: Symbol.coach) {
-                            presenter.onChatPressed(chat)
-                        }
-                        .swipeActions {
-                            Button("Delete", systemImage: Symbol.delete, role: .destructive) {
-                                presenter.onDelete(chat)
-                            }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.l) {
+                if chats.isEmpty {
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        Text("No Chats Yet").plateFont(.title)
+                        Text("Your conversations with the coach appear here.").plateFont(.detail).foregroundStyle(.inkSecondary)
+                    }
+                    .padding(Spacing.l)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .plateSurface(.missing)
+                } else {
+                    Text("Touch and hold to delete")
+                        .plateFont(.detail)
+                        .foregroundStyle(.inkSecondary)
+                        .accessibilityHidden(true)
+                    PlateGrid {
+                        ForEach(Array(chats.enumerated()), id: \.element.chat.id) { index, item in
+                            plate(item.chat, day: item.day).settles(index)
                         }
                     }
                 }
+                if presenter.hasConsented { permission }
             }
-            if presenter.hasConsented {
-                Section {
-                    Button("Withdraw Permission and Delete Chats", role: .destructive) {
-                        presenter.onWithdrawPressed()
-                    }
-                    .disabled(presenter.isWithdrawing)
-                } header: {
-                    Text("Data Sharing")
-                } footer: {
-                    Text("The coach reads your workouts, nutrition, body data and steps to answer, through Google's Gemini model in the EU. It never reads progress photos, people you follow, or Strava activities.")
-                }
-            }
+            .padding()
         }
-        .navigationTitle("Coach Chats")
+        .background(.canvas)
+        .navigationTitle("Your Chats")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
+    }
+
+    private var chats: [(chat: CoachChat, day: String)] {
+        presenter.days.flatMap { day in day.chats.map { ($0, presenter.title(of: day)) } }
+    }
+
+    private func plate(_ chat: CoachChat, day: String) -> some View {
+        ChoicePlate(title: chat.title, detail: day, symbol: presenter.symbol(of: chat), isPicked: false) {
+            presenter.onChatPressed(chat)
+        }
+        .contextMenu {
+            Button("Delete", systemImage: Symbol.delete, role: .destructive) { presenter.onDelete(chat) }
+        }
+        .accessibilityAction(named: "Delete") { presenter.onDelete(chat) }
+    }
+
+    private var permission: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("The coach can read your logs").plateFont(.plateTitle)
+                Text("The coach reads your workouts, nutrition, body data and steps to answer, through Google's Gemini model in the EU. It never reads progress photos, people you follow, or Strava activities.")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+            }
+            Button("Withdraw Permission and Delete Chats", role: .destructive) { presenter.onWithdrawPressed() }
+                .buttonStyle(.plateQuietWide)
+                .disabled(presenter.isWithdrawing)
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
     }
 }
 
@@ -196,5 +232,12 @@ extension CoreRouter {
         router.showScreen(.push) { router in
             builder.coachChatsView(router: router, delegate: delegate)
         }
+    }
+}
+
+#Preview {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.coachChatsView(router: router, delegate: CoachChatsDelegate())
     }
 }

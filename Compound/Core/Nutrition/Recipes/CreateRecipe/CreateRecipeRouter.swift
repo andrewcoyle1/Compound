@@ -7,8 +7,7 @@
 
 @MainActor
 protocol CreateRecipeRouter: GlobalRouter {
-    func showIngredientListBuilderView(delegate: IngredientListBuilderDelegate)
-    func showRecipePreparationView(delegate: RecipePreparationDelegate)
+    func showAddMealView(delegate: AddMealDelegate)
 }
 
 extension CoreRouter: CreateRecipeRouter { }

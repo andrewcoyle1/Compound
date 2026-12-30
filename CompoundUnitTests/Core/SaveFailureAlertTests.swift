@@ -26,7 +26,6 @@ struct SaveFailureAlertTests {
                                     TimelineFoodTilesInteractor,
                                     LoggerFoodTilesInteractor,
                                     LoggerBannerInteractor,
-                                    FavouriteMeasurementsInteractor,
                                     WorkoutSettingsInteractor,
                                     SmartProgressionSettingsInteractor,
                                     RestTimerSettingsInteractor,
@@ -61,7 +60,6 @@ struct SaveFailureAlertTests {
                                 TimelineFoodTilesRouter,
                                 LoggerFoodTilesRouter,
                                 LoggerBannerRouter,
-                                FavouriteMeasurementsRouter,
                                 WorkoutSettingsRouter,
                                 SmartProgressionSettingsRouter,
                                 RestTimerSettingsRouter,
@@ -77,7 +75,7 @@ struct SaveFailureAlertTests {
         func showTimelineFoodTilesView(delegate: TimelineFoodTilesDelegate) { }
         func showLoggerFoodTilesView(delegate: LoggerFoodTilesDelegate) { }
         func showLoggerBannerView(delegate: LoggerBannerDelegate) { }
-        func showFavouriteMeasurementsView(delegate: FavouriteMeasurementsDelegate) { }
+        func showFoodUnitsView() { }
         func showRestTimerSettingsView(delegate: RestTimerSettingsDelegate) { }
         func showSmartProgressionSettingsView(delegate: SmartProgressionSettingsDelegate) { }
         func showExerciseAssessmentView(delegate: ExerciseAssessmentDelegate) { }
@@ -153,13 +151,6 @@ struct SaveFailureAlertTests {
     func testLoggerBannerReportsAFailedSave() async {
         await expectOneFailure("LoggerBannerView_Save_Fail") { interactor, router in
             LoggerBannerPresenter(interactor: interactor, router: router).showProteinRing.toggle()
-        }
-    }
-
-    @Test("Test Favourite Measurements Reports A Failed Save")
-    func testFavouriteMeasurementsReportsAFailedSave() async {
-        await expectOneFailure("FavouriteMeasurementsView_Save_Fail") { interactor, router in
-            FavouriteMeasurementsPresenter(interactor: interactor, router: router).toggleMeasurement("tbsp")
         }
     }
 

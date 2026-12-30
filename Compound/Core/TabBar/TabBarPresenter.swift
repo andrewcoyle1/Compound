@@ -39,6 +39,8 @@ class TabBarPresenter {
     /// title key never matched "Dashboard" and links selected nothing.
     var selectedTab: DeepLink.Tab = .today
 
+    private var isStartingWorkout = false
+
     /// Applies a destination arriving from outside the app.
     func handle(_ deepLink: DeepLink) {
         switch deepLink {
@@ -82,10 +84,41 @@ class TabBarPresenter {
                 parameters: ["has_active_session": activeSession != nil],
                 type: .analytic
             )
-            if activeSession != nil {
-                router.showWorkoutTrackerView()
-            } else {
-                selectedTab = .today
+            openWorkout()
+        case .startWorkout:
+            interactor.trackEvent(
+                eventName: "TabBarView_DeepLink_StartWorkout",
+                parameters: ["has_active_session": activeSession != nil],
+                type: .analytic
+            )
+            startTodaysWorkout()
+        }
+    }
+
+    private func openWorkout() {
+        if activeSession != nil {
+            router.showWorkoutTrackerView()
+        } else {
+            selectedTab = .today
+        }
+    }
+
+    /// A workout under way is opened, never replaced. With nothing to begin (a rest day, or the plan
+    /// not read yet on a cold launch) Today is showing, whose card has its own Start.
+    private func startTodaysWorkout() {
+        guard activeSession == nil else {
+            router.showWorkoutTrackerView()
+            return
+        }
+        selectedTab = .today
+        guard !isStartingWorkout else { return }
+        isStartingWorkout = true
+        Task {
+            defer { isStartingWorkout = false }
+            do {
+                if try await interactor.startTodaysWorkout() { router.showWorkoutTrackerView() }
+            } catch {
+                router.showAlert(error: error)
             }
         }
     }

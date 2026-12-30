@@ -55,7 +55,7 @@ struct CoachConversationTests {
 
     @Test func aStoppedQuestionStaysAndIsAskedAgainAsTheNewest() {
         var state = asking()
-        #expect(state.fail(.unavailable, run: 1, today: today) == .kept)
+        #expect(state.fail(.unavailable, run: 1) == .kept)
         #expect(state.unanswered == ["q2": .failed(.unavailable)])
 
         state = asking()
@@ -64,7 +64,7 @@ struct CoachConversationTests {
         // What still arrives goes nowhere.
         let stopped = state
         state.receive(finished, run: 1, now: now)
-        #expect(state.fail(.failed, run: 1, today: today) == .ignored)
+        #expect(state.fail(.failed, run: 1) == .ignored)
         #expect(state == stopped)
 
         state.ask(said("q3", .user, "How?"), run: 2, saved: before, retries: "q2")
@@ -74,19 +74,42 @@ struct CoachConversationTests {
 
     @Test func aRefusedQuestionGoesBackInTheField() {
         var state = asking()
-        #expect(state.fail(.consentRequired, run: 1, today: today) == .returned("How?"))
+        #expect(state.fail(.consentRequired, run: 1) == .returned("How?"))
         #expect(state.gate == .consent)
         #expect(ids(state) == ["q1", "a1"])
         state.passGate()
         #expect(state.gate == nil)
     }
 
-    @Test func aDayOldChatMovesToTheNewDay() {
+    /// The question stays in the old day's chat until the person goes on in today's.
+    @Test func aQuestionInADayOldChatWaitsThere() {
         var state = asking(chatId: "2026-12-26")
-        #expect(state.fail(.pastDay, run: 1, today: today) == .returned("How?"))
-        #expect(state.chatId == today)
-        #expect(state.hasNewDay)
-        #expect(state.turns.isEmpty)
+        #expect(state.fail(.pastDay, run: 1) == .kept)
+        #expect(state.unanswered == ["q2": .failed(.pastDay)])
+        state.takeBack("q2")
+        #expect(ids(state) == ["q1", "a1"])
+        #expect(state.unanswered.isEmpty)
+    }
+
+    @Test func aQuestionIsHeldWithoutBeingAsked() {
+        var state = CoachConversation(chatId: today)
+        state.hold(said("q2", .user), why: .noSignal)
+        #expect(ids(state) == ["q1", "a1", "q2"])
+        #expect(state.answering == nil)
+        #expect(!state.hasAsked)
+        // Held again, it is still there once.
+        state.hold(said("q3", .user), why: .noSignal, retries: "q2")
+        #expect(ids(state) == ["q1", "a1", "q3"])
+        #expect(state.unanswered == ["q3": .noSignal])
+        // Only a question with no answer can be taken back.
+        state.takeBack("a1")
+        #expect(ids(state) == ["q1", "a1", "q3"])
+    }
+
+    @Test func whatTheAppKnowsSaysMoreThanTheError() {
+        var state = asking()
+        #expect(state.fail(.unavailable, run: 1, why: .noSignal) == .kept)
+        #expect(state.unanswered == ["q2": .noSignal])
     }
 
     @Test func anotherAnswerTakesTheOldOnesPlace() {
@@ -103,7 +126,7 @@ struct CoachConversationTests {
         asked.askAgain(before[0], inPlaceOf: "a1", run: 1, saved: before)
 
         var failed = asked
-        #expect(failed.fail(.unavailable, run: 1, today: today) == .oldAnswerKept)
+        #expect(failed.fail(.unavailable, run: 1) == .oldAnswerKept)
         #expect(ids(failed) == ["q1", "a1"])
         #expect(failed.unanswered.isEmpty)
 
@@ -113,7 +136,7 @@ struct CoachConversationTests {
         #expect(stopped.unanswered.isEmpty)
 
         var refused = asked
-        #expect(refused.fail(.premiumRequired, run: 1, today: today) == .gated)
+        #expect(refused.fail(.premiumRequired, run: 1) == .gated)
         #expect(refused.gate == .premium)
     }
 

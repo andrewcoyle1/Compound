@@ -418,5 +418,21 @@ extension Citation {
         url: "https://iris.who.int/handle/10665/44583"
     )
 
+    /// R114
+    static let medlinePlusAlcohol = Citation(
+        reportNumber: 114,
+        reference: "MedlinePlus Medical Encyclopedia, US National Library of Medicine (reviewed 2026). Calorie count – Alcoholic beverages.",
+        url: "https://medlineplus.gov/ency/patientinstructions/000886.htm",
+        isPeerReviewed: false
+    )
+
+    /// R115
+    static let niaaaStandardDrink = Citation(
+        reportNumber: 115,
+        reference: "National Institute on Alcohol Abuse and Alcoholism. What is a standard drink?",
+        url: "https://www.niaaa.nih.gov/alcohols-effects-health/what-standard-drink",
+        isPeerReviewed: false
+    )
+
 }
 // swiftlint:enable line_length

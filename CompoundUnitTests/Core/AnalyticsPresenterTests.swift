@@ -172,13 +172,13 @@ struct AnalyticsPresenterTests {
         #expect(router.shown == [screen])
     }
 
-    @Test("Test Steps Have Nothing To Add")
+    @Test("Test Steps Open Their Goal, And A Tape Measures Again")
     func testActions() {
         let presenter = makeMetric(.steps)
-        #expect(presenter.action(for: presenter.page.series) == nil)
+        presenter.action(for: presenter.page.series)?.perform()
         let waist = makeMetric(.tape(.waist))
         waist.action(for: waist.page.series)?.perform()
-        #expect(router.shown == ["measure-waist"])
+        #expect(router.shown == ["steps", "measure-waist"])
     }
 
     // MARK: - Two beside each other

@@ -1,12 +1,6 @@
 import SwiftUI
 import PhotosUI
 
-struct ProgressPhotoSection: Identifiable {
-    let date: Date
-    let photos: [ProgressPhotoModel]
-    var id: Date { date }
-}
-
 @Observable
 @MainActor
 class ProgressPhotosPresenter {
@@ -14,8 +8,10 @@ class ProgressPhotosPresenter {
     private let interactor: ProgressPhotosInteractor
     private let router: ProgressPhotosRouter
 
-    /// In the order they were tapped; at most two.
+    /// In the order they were tapped; at most two. Until two are tapped the first and the latest show.
     private(set) var selectedIds: [String] = []
+    /// Nil until one is picked: the pose of the latest photo shows.
+    private var pickedPose: ProgressPhotoModel.Pose?
     private(set) var isUploading = false
     private(set) var pendingImage: PlatformImage?
     var isCameraPresented = false
@@ -33,29 +29,41 @@ class ProgressPhotosPresenter {
         interactor.progressPhotos
     }
 
-    /// One section per day, newest first.
-    var sections: [ProgressPhotoSection] {
-        let calendar = Calendar.current
-        let byDay = Dictionary(grouping: photos) { calendar.startOfDay(for: $0.date) }
-        return byDay.keys.sorted(by: >).map { day in
-            ProgressPhotoSection(date: day, photos: byDay[day, default: []].sorted { $0.date > $1.date })
-        }
+    var figures: ProgressFigures {
+        ProgressFigures(
+            weightUnit: interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms,
+            lengthUnit: interactor.currentUser?.submittedLengthUnitPreference ?? .centimeters,
+            loadUnit: { _ in .kilograms }
+        )
     }
 
-    var canCompare: Bool {
-        selectedIds.count == 2
+    var pose: ProgressPhotoModel.Pose {
+        pickedPose ?? photos.max { $0.date < $1.date }?.pose ?? .front
+    }
+
+    /// The pose's photos, newest first.
+    var posePhotos: [ProgressPhotoModel] {
+        photos.filter { $0.pose == pose }.sorted { $0.date > $1.date }
+    }
+
+    /// The two on the stage, the older first whichever order they were tapped in.
+    var pair: PhotoPair? {
+        let shown = posePhotos
+        guard shown.count > 1, let latest = shown.first, let first = shown.last else { return nil }
+        let picked = selectedIds.compactMap { id in shown.first { $0.id == id } }
+        let two = (picked.count == 2 ? picked : [first, latest]).sorted { $0.date < $1.date }
+        return PhotoPair(before: two[0], after: two[1], figures: figures)
     }
 
     func isSelected(_ photo: ProgressPhotoModel) -> Bool {
-        selectedIds.contains(photo.id)
+        guard let pair else { return false }
+        return pair.before.id == photo.id || pair.after.id == photo.id
     }
 
-    func caption(for photo: ProgressPhotoModel) -> String {
-        let date = photo.date.formatted(date: .abbreviated, time: .omitted)
-        guard let weightKg = photo.weightKg else { return date }
-        let unit = interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms
-        let weight = UnitConversion.convertWeight(weightKg, to: unit).formatted(.number.precision(.fractionLength(1)))
-        return "\(date) · \(weight) \(unit.abbreviation)"
+    func onPosePicked(_ pose: ProgressPhotoModel.Pose) {
+        guard pose != self.pose else { return }
+        pickedPose = pose
+        selectedIds = []
     }
 
     // MARK: Lifecycle
@@ -135,6 +143,10 @@ class ProgressPhotosPresenter {
         do {
             try await interactor.addProgressPhoto(image: image, pose: pose)
             interactor.trackEvent(event: Event.addSuccess(pose: pose))
+            interactor.playHaptic(option: .success)
+            // The new photo is the one to look at.
+            pickedPose = pose
+            selectedIds = []
         } catch {
             interactor.trackEvent(event: Event.addFail(error: error))
             router.showAlert(title: String(localized: "Unable to Add Photo"), error: error)
@@ -143,47 +155,36 @@ class ProgressPhotosPresenter {
 
     // MARK: Select and compare
 
-    /// Toggles the photo. A third selection drops the earliest one, so two are always the latest
-    /// two tapped.
+    /// The photo takes the place of the one tapped longest ago, so the two showing are always the
+    /// latest two tapped. The first tap keeps the latest photo, to set that day beside now.
     func onPhotoPressed(_ photo: ProgressPhotoModel) {
-        if let index = selectedIds.firstIndex(of: photo.id) {
-            selectedIds.remove(at: index)
-            return
-        }
-        selectedIds.append(photo.id)
-        if selectedIds.count > 2 {
-            selectedIds.removeFirst()
-        }
+        guard let pair, !isSelected(photo) else { return }
+        let shown = [pair.before.id, pair.after.id]
+        let kept = selectedIds.last { shown.contains($0) } ?? pair.after.id
+        selectedIds = [kept, photo.id]
     }
 
-    /// Older photo on the left, newer on the right, whichever order they were tapped in.
     func onComparePressed() {
-        let chosen = photos.filter { selectedIds.contains($0.id) }.sorted { $0.date < $1.date }
-        guard chosen.count == 2 else { return }
+        guard let pair else { return }
         interactor.trackEvent(event: Event.compare)
         router.showProgressPhotoCompareView(
-            delegate: ProgressPhotoCompareDelegate(
-                before: chosen[0],
-                after: chosen[1],
-                beforeCaption: caption(for: chosen[0]),
-                afterCaption: caption(for: chosen[1])
-            )
+            delegate: ProgressPhotoCompareDelegate(pair: pair, onShare: { [weak self] in await self?.onSharePressed(pair) })
         )
     }
 
+    func onSharePressed(_ pair: PhotoPair) async {
+        interactor.trackEvent(event: Event.share)
+        guard let picture = await PhotoPairCard.render(pair) else {
+            router.showSimpleAlert(
+                title: String(localized: "Unable to Load Photo"),
+                subtitle: String(localized: "Check your connection and try again.")
+            )
+            return
+        }
+        router.showShareSheet(items: [picture])
+    }
+
     // MARK: Delete
-
-    /// Delete used to live only in the photo's context menu, which the HIG asks not to rely on —
-    /// tapping a single photo to select it now also enables this toolbar action for it.
-    var selectedPhotoForDelete: ProgressPhotoModel? {
-        guard selectedIds.count == 1 else { return nil }
-        return photos.first { $0.id == selectedIds[0] }
-    }
-
-    func onDeleteToolbarPressed() {
-        guard let photo = selectedPhotoForDelete else { return }
-        onDeletePressed(photo)
-    }
 
     func onDeletePressed(_ photo: ProgressPhotoModel) {
         photoPendingDelete = photo
@@ -213,6 +214,7 @@ extension ProgressPhotosPresenter {
         case addSuccess(pose: ProgressPhotoModel.Pose)
         case addFail(error: Error)
         case compare
+        case share
         case deleteStart
         case deleteSuccess
         case deleteFail(error: Error)
@@ -226,6 +228,7 @@ extension ProgressPhotosPresenter {
             case .addSuccess:    return "ProgressPhotosView_Add_Success"
             case .addFail:       return "ProgressPhotosView_Add_Fail"
             case .compare:       return "ProgressPhotosView_Compare"
+            case .share:         return "ProgressPhotosView_Share"
             case .deleteStart:   return "ProgressPhotosView_Delete_Start"
             case .deleteSuccess: return "ProgressPhotosView_Delete_Success"
             case .deleteFail:    return "ProgressPhotosView_Delete_Fail"

@@ -11,7 +11,6 @@ import SwiftUI
 protocol CreateFoodInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
     func saveFood(_ ingredient: FoodModel, image: PlatformImage?) async throws
-    func generateImage(input: String) async throws -> UIImage
 }
 
 extension CoreInteractor: CreateFoodInteractor { }

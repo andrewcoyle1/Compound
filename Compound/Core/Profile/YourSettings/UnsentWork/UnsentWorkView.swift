@@ -150,12 +150,10 @@ extension CoreRouter {
 }
 
 extension UnsentWork {
-    static var mock: UnsentWork {
-        UnsentWork(workouts: [
-            Workout(id: "1", name: "Pull Day A", date: .now.addingTimeInterval(-7_200)),
-            Workout(id: "2", name: "Legs", date: .now.addingTimeInterval(-180_000))
-        ], meals: 3)
-    }
+    static let mock = UnsentWork(workouts: [
+        Workout(id: "1", name: "Pull Day A", date: .now.addingTimeInterval(-7_200)),
+        Workout(id: "2", name: "Legs", date: .now.addingTimeInterval(-180_000))
+    ], meals: 3)
 }
 
 #Preview {

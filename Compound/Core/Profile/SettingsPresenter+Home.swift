@@ -110,7 +110,7 @@ extension SettingsPresenter {
 
     /// What was logged with no signal goes up only while the account is signed in.
     private func askToSignOut() {
-        Task {
+        Task { [self] in
             let unsent = await unsentWork()
             guard unsent.isEmpty else {
                 router.showUnsentWorkView(delegate: UnsentWorkDelegate(work: unsent, onSignOut: { [weak self] in self?.onSignOutPressed() }))

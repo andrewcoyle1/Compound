@@ -109,6 +109,18 @@ struct ActiveWorkoutTilesTests {
         #expect(ActiveWorkout.setsLeft(in: [exercise("a", sets)]) == 2)
     }
 
+    /// What is left and what was done are counted the same way.
+    @Test func warmUpsAreNotAmongTheSetsLeft() {
+        #expect(ActiveWorkout.setsLeft(in: [exercise("a", [set("w", warmup: true), set("1")])]) == 1)
+    }
+
+    @Test func aWarmUpInASupersetSaysWhoseItIsAndThatItIsOne() {
+        let members = [exercise("a", [set("w", warmup: true), set("1")], group: "g"), exercise("b", [set("b1")], group: "g")]
+        let tiles = tiles(members, now: nil)
+        #expect(tiles.first { $0.id == "w" }?.label == "A·W")
+        #expect(tiles.first { $0.id == "1" }?.label == "A")
+    }
+
     // MARK: - Moving a set
 
     /// It goes after what is logged there and takes an open set's place, so nothing is lost and the

@@ -7,6 +7,8 @@ struct RecipeListBuilderDelegate {
     var onLog: (() -> Void)?
     /// The plate, so a row can show how many of this recipe are on it.
     var mealItems: Binding<[MealItemModel]>?
+    /// When the plate is eaten.
+    var plateDate: Date?
     /// Optional list of recipe templates that should display as "selected" in the UI.
     /// If `nil`, no selection state is shown.
     var selectedRecipeTemplates: [RecipeTemplateModel]?

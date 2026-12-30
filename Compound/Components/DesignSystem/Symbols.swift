@@ -73,6 +73,8 @@ enum Symbol {
     static let meal = "fork.knife"
     static let food = "basket"
     static let recipe = "book.closed"
+    /// The pot a recipe was cooked in.
+    static let pot = "frying.pan"
     static let calories = "flame"
     static let protein = "bolt"
     static let carbs = "carrot"
@@ -125,6 +127,8 @@ enum Symbol {
     static let search = "magnifyingglass"
     static let filter = "line.3.horizontal.decrease"
     static let more = "ellipsis"
+    static let favorite = "star"
+    static let favoriteOn = "star.fill"
     /// Skipping a planned workout so the next one moves up.
     static let skip = "forward.end"
     /// A menu that picks one of several, such as which microcycle of a mesocycle to show.

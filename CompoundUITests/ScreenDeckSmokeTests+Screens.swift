@@ -70,7 +70,7 @@ extension ScreenDeckSmokeTests {
 
     func testFoods() { smoke("STARTSCREEN_FOODS") }
 
-    func testFoodDetail() { smoke("STARTSCREEN_FOOD_DETAIL") }
+    func testFoodAmount() { smoke("STARTSCREEN_FOOD_AMOUNT") }
 
     func testCreateFood() { smoke("STARTSCREEN_CREATE_FOOD") }
 

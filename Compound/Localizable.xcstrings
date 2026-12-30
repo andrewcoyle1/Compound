@@ -1054,6 +1054,16 @@
         }
       }
     },
+    "Changes when this was eaten" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia cuándo se comió"
+          }
+        }
+      }
+    },
     "changing a later set" : {
       "localizations" : {
         "es" : {
@@ -1070,6 +1080,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conecta Apple Salud y tus pasos aparecerán aquí solos."
+          }
+        }
+      }
+    },
+    "Cooked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocinado"
+          }
+        }
+      }
+    },
+    "Cooking changes a food’s weight, so raw and cooked are two foods." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cocinar cambia el peso de un alimento, así que crudo y cocinado son dos alimentos."
           }
         }
       }
@@ -1554,6 +1584,16 @@
         }
       }
     },
+    "Goes in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va en %@"
+          }
+        }
+      }
+    },
     "Good to See You" : {
       "localizations" : {
         "es" : {
@@ -2004,6 +2044,16 @@
         }
       }
     },
+    "Log It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar"
+          }
+        }
+      }
+    },
     "Log It Again" : {
       "localizations" : {
         "es" : {
@@ -2124,6 +2174,16 @@
         }
       }
     },
+    "Logged in %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado en %@."
+          }
+        }
+      }
+    },
     "Look for Another" : {
       "localizations" : {
         "es" : {
@@ -2180,6 +2240,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más: %@"
+          }
+        }
+      }
+    },
+    "My Plate’s Weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso de mi plato"
           }
         }
       }
@@ -2350,6 +2420,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ahora"
+          }
+        }
+      }
+    },
+    "now, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ahora, %@"
           }
         }
       }
@@ -2670,6 +2750,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo deja como estaba"
+          }
+        }
+      }
+    },
+    "Raw" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crudo"
           }
         }
       }
@@ -3224,6 +3314,16 @@
         }
       }
     },
+    "Tap the star on a food or recipe to keep it here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca la estrella de un alimento o una receta para guardarlo aquí."
+          }
+        }
+      }
+    },
     "That %@" : {
       "localizations" : {
         "es" : {
@@ -3270,6 +3370,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Igual"
+          }
+        }
+      }
+    },
+    "The whole pot, cooked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toda la olla, cocinada"
           }
         }
       }
@@ -3394,6 +3504,16 @@
         }
       }
     },
+    "Unable to Log Food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo registrar el alimento"
+          }
+        }
+      }
+    },
     "Use %@" : {
       "localizations" : {
         "es" : {
@@ -3494,6 +3614,16 @@
         }
       }
     },
+    "Weighed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesado"
+          }
+        }
+      }
+    },
     "What did you eat?" : {
       "localizations" : {
         "es" : {
@@ -3570,6 +3700,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué ejercicio era?"
+          }
+        }
+      }
+    },
+    "with %lld foods, %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "with %1$lld food, %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "with %1$lld foods, %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "con %1$lld alimento, %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "con %1$lld alimentos, %2$@"
+                }
+              }
+            }
           }
         }
       }
@@ -3830,6 +4000,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tu plan, de %1$lld a %2$lld"
+          }
+        }
+      }
+    },
+    "Your plate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plato"
+          }
+        }
+      }
+    },
+    "Your recipe, makes %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu receta, rinde %@"
           }
         }
       }
@@ -30908,16 +31098,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca Editar para reordenar o eliminar."
-          }
-        }
-      }
-    },
-    "Tap the heart on a food or recipe to keep it here." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toca el corazón de un alimento o una receta para guardarlo aquí."
           }
         }
       }

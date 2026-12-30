@@ -30,7 +30,7 @@ class FoodsPresenter {
     }
 
     func onIngredientPressed(ingredient: FoodModel) {
-        router.showFoodDetailView(delegate: FoodDetailDelegate(food: ingredient))
+        router.showFoodAmountView(delegate: FoodAmountDelegate(pick: .food(ingredient)))
     }
 }
 

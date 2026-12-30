@@ -53,7 +53,7 @@ private struct MealMoreSheet: View {
 }
 
 /// When a meal was eaten. The meal keeps its own time until Save.
-private struct MealTimeSheet: View {
+struct MealTimeSheet: View {
     @State var date: Date
     let onDone: (Date) -> Void
 

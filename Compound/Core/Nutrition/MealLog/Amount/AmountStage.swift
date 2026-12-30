@@ -15,6 +15,8 @@ struct AmountStage: View {
     var protein: Double?
     /// Set while the amount is typed: what is on the keypad.
     var typing: KeypadEntry?
+    /// Off where something else picks what it is counted in.
+    var showsUnits = true
     let onChange: ((inout AmountEdit) -> Void) -> Void
     let onFigure: () -> Void
     /// Puts a logged amount back. `nil` when it is the one there.
@@ -46,7 +48,7 @@ struct AmountStage: View {
                 }
                 if typing == nil { ruler }
             }
-            if typing == nil, edit.choices.count > 1 { units }
+            if showsUnits, typing == nil, edit.choices.count > 1 { units }
         }
     }
 

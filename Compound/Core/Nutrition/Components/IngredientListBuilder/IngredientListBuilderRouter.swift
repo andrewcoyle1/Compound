@@ -3,7 +3,7 @@ import SwiftUI
 @MainActor
 protocol IngredientListBuilderRouter: GlobalRouter {
     func showCreateFoodView(delegate: CreateFoodDelegate)
-    func showIngredientAmountView(delegate: IngredientAmountDelegate)
+    func showFoodAmountView(delegate: FoodAmountDelegate)
     func showRecipeIngredientAmountView(delegate: RecipeIngredientAmountDelegate)
 }
 

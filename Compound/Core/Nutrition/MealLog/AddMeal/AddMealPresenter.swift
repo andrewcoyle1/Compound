@@ -388,6 +388,7 @@ class AddMealPresenter {
         router.showNutritionLibraryPickerView(delegate: NutritionLibraryPickerDelegate(
             opensOn: mode,
             plate: { [weak self] in self?.mealLog.items ?? [] },
+            plateDate: mealLog.date,
             onPick: { [weak self] in self?.bring([$0]) },
             onFoodScanned: { [weak self] in self?.onFoodScanned($0) },
             onLog: { [weak self] in self?.logFromPicker() },

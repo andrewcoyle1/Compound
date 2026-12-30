@@ -4,7 +4,7 @@ import SwiftUI
 protocol RecipeListBuilderRouter: GlobalRouter {
     func showRecipeDetailView(delegate: RecipeDetailDelegate)
     func showCreateRecipeView()
-    func showRecipeAmountView(delegate: RecipeAmountDelegate)
+    func showFoodAmountView(delegate: FoodAmountDelegate)
 }
 
 extension CoreRouter: RecipeListBuilderRouter { }

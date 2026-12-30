@@ -6,15 +6,19 @@ struct FoodLibraryDelegate {
     let onItemPick: ((MealItemModel) -> Void)?
     /// The plate's Log, handed on to the amount screens.
     let onLog: (() -> Void)?
+    /// When the plate is eaten.
+    let plateDate: Date?
 
     init(
         mealItems: Binding<[MealItemModel]>,
         onItemPick: ((MealItemModel) -> Void)? = nil,
-        onLog: (() -> Void)? = nil
+        onLog: (() -> Void)? = nil,
+        plateDate: Date? = nil
     ) {
         self.mealItems = mealItems
         self.onItemPick = onItemPick
         self.onLog = onLog
+        self.plateDate = plateDate
     }
     
 }
@@ -34,9 +38,9 @@ struct FoodLibraryView<
     private var favouritesList: some View {
         if !presenter.hasFavourites {
             ContentUnavailableView {
-                Label("No Favorites", systemImage: "heart")
+                Label("No Favorites", systemImage: Symbol.favorite)
             } description: {
-                Text("Tap the heart on a food or recipe to keep it here.")
+                Text("Tap the star on a food or recipe to keep it here.")
             }
         } else {
             List {
@@ -44,7 +48,7 @@ struct FoodLibraryView<
                     Section {
                         ForEach(presenter.favouriteRecipes) { recipe in
                             Button {
-                                presenter.onFavouriteRecipePressed(recipe, onPick: delegate.onItemPick, onLog: delegate.onLog)
+                                presenter.onFavouriteRecipePressed(recipe, delegate: delegate)
                             } label: {
                                 ListRow(title: recipe.name, subtitle: recipe.description, imageName: recipe.imageURL, accessory: .chevron)
                                     .contentShape(.rect)
@@ -59,7 +63,7 @@ struct FoodLibraryView<
                     Section {
                         ForEach(presenter.favouriteFoods) { food in
                             Button {
-                                presenter.onFavouriteFoodPressed(food, onPick: delegate.onItemPick, onLog: delegate.onLog)
+                                presenter.onFavouriteFoodPressed(food, delegate: delegate)
                             } label: {
                                 ListRow(title: food.name, subtitle: food.description, imageName: food.imageURL, accessory: .chevron)
                                     .contentShape(.rect)
@@ -83,6 +87,7 @@ struct FoodLibraryView<
                         onMealItemConfirmed: { item in delegate.onItemPick?(item) },
                         onLog: delegate.onLog,
                         mealItems: delegate.mealItems,
+                        plateDate: delegate.plateDate,
                         searchText: presenter.searchText
                     )
                 )
@@ -93,6 +98,7 @@ struct FoodLibraryView<
                         onMealItemConfirmed: { item in delegate.onItemPick?(item) },
                         searchText: presenter.searchText,
                         onLog: delegate.onLog,
+                        plateDate: delegate.plateDate,
                         isEmbedded: true
                     )
                 )

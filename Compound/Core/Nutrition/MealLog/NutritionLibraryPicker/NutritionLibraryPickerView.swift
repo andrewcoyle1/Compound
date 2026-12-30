@@ -12,6 +12,8 @@ struct NutritionLibraryPickerDelegate {
     var opensOn: NutritionPickerMode
     /// The plate as it stands, read fresh each time.
     var plate: () -> [MealItemModel]
+    /// When the plate is eaten.
+    var plateDate: Date?
     var onPick: (MealItemModel) -> Void
     /// A food found by its barcode, for the plate to take at its usual amount.
     var onFoodScanned: (FoodModel) -> Void = { _ in }
@@ -64,7 +66,8 @@ struct NutritionLibraryPickerView<
                     FoodLibraryDelegate(
                         mealItems: plateBinding,
                         onItemPick: delegate.onPick,
-                        onLog: delegate.onLog
+                        onLog: delegate.onLog,
+                        plateDate: delegate.plateDate
                     )
                 )
             }

@@ -15,6 +15,15 @@ scripts/with-build-lock.sh xcodebuild test -project Compound.xcodeproj -scheme '
 Use a worktree, a simulator and a `-derivedDataPath` of your own, never the owner's checkout. Reuse them between
 runs, because the first build is the slow one. Put what ran, its counts and the Xcode version in the pull request.
 
+Measured there on 30 Dec 2026 (M4 Pro, 24 GB, Xcode 27.3, scheme `Compound - Mock`), with nothing else building:
+
+| Run | Time |
+|---|---|
+| Clean build for testing | 3 min |
+| Full unit suite, 4,808 tests on one simulator | 10 min |
+| One suite, already built | about 25 s |
+| `swiftlint --strict` | 3 s |
+
 A GitHub Mac does the same work when the pull request gets the label `on-a-mac` (`.github/workflows/swift.yml`).
 
 ## Tests

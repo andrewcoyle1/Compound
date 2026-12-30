@@ -90,6 +90,17 @@ struct StepsManagerTests {
         #expect(manager.stepsHistory.count == 1)
     }
 
+    /// The import listens before its first read, so steps that arrive during that read still count.
+    @Test("Test Steps Added During The First Read Are Imported")
+    func testStepsAddedDuringTheFirstReadAreImported() async {
+        let health = MockHealthKitStepsService(samples: [walk(2_000, on: Self.today)])
+        health.onNextDailyRead = { health.add(walk(1_500, on: Self.today, hour: 15)) }
+
+        let manager = await signedInWithHealth(health)
+
+        #expect(await TestManagers.eventually { total(manager, on: Self.today) == 3_500 })
+    }
+
     /// A late sync for an earlier day, the Watch catching up say, still reaches that day.
     @Test("Test Steps Synced Late For An Earlier Day Are Imported")
     func testStepsSyncedLateForAnEarlierDayAreImported() async {

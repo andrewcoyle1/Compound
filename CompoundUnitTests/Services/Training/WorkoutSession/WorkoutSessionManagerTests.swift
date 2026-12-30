@@ -335,4 +335,19 @@ struct WorkoutSessionManagerTests {
         #expect(logged)
         #expect(manager.activeSession == nil)
     }
+
+    /// A deleted workout stays as a document marked deleted. No screen counts it, so the interactor
+    /// they all read leaves it out.
+    @Test("Test Screens Do Not See Deleted Sessions")
+    func testScreensDoNotSeeDeletedSessions() async {
+        var deleted = session(id: "deleted")
+        deleted.deletedAt = Date()
+        let container = DevPreview().container()
+        container.register(
+            WorkoutSessionManager.self,
+            service: await TestManagers.signedInWorkoutSessionManager(sessions: [session(id: "kept"), deleted])
+        )
+
+        #expect(CoreInteractor(container: container).workoutSessions.map(\.id) == ["kept"])
+    }
 }

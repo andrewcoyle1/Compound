@@ -177,8 +177,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/andrewcoyle1/QuickCharts",
       "state" : {
-        "revision" : "8c11255457012c8f2c7c913ae8fe0ca5290d3cf7",
-        "version" : "0.7.1"
+        "revision" : "612220fb9173ec61b26931b2b3b99e2ff68890be",
+        "version" : "0.7.2"
       }
     },
     {

@@ -263,7 +263,7 @@ class WorkoutSessionManager {
     ) async throws -> [WorkoutSessionModel] {
         // Check the already-loaded collection first (current user's sessions)
         let cached = userWorkoutSessionSyncEngine.currentCollection
-            .filter { $0.workoutTemplateId == templateId && $0.endedAt != nil }
+            .filter { $0.workoutTemplateId == templateId && $0.endedAt != nil && $0.deletedAt == nil }
             .filter { inMesocycleId == nil || $0.mesocycleId == inMesocycleId }
             .sorted { ($0.endedAt ?? .distantPast) > ($1.endedAt ?? .distantPast) }
 
@@ -283,7 +283,7 @@ class WorkoutSessionManager {
         limit: Int = 3
     ) async throws -> [WorkoutSessionModel] {
         let cached = userWorkoutSessionSyncEngine.currentCollection
-            .filter { $0.endedAt != nil }
+            .filter { $0.endedAt != nil && $0.deletedAt == nil }
             .filter { $0.exercises.contains(where: { $0.templateId == exerciseTemplateId }) }
             .filter { inMesocycleId == nil || $0.mesocycleId == inMesocycleId }
             .sorted { ($0.endedAt ?? .distantPast) > ($1.endedAt ?? .distantPast) }
@@ -303,12 +303,14 @@ extension CoreInteractor {
         try workoutSessionManager.updateActiveSession(session)
     }
 
+    /// The user's sessions, without the ones they deleted: a deleted workout is kept as a document
+    /// marked `deletedAt`, and no screen counts it.
     var workoutSessions: [WorkoutSessionModel] {
-        workoutSessionManager.workoutSessions
+        workoutSessionManager.workoutSessions.filter { $0.deletedAt == nil }
     }
 
     var followingWorkoutSessions: [WorkoutSessionModel] {
-        workoutSessionManager.followingWorkoutSessions
+        workoutSessionManager.followingWorkoutSessions.filter { $0.deletedAt == nil }
     }
 
     var hasLoadedFollowingSessions: Bool {

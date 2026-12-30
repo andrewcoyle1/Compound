@@ -9,7 +9,7 @@
 protocol WeightRateInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
     var currentWeightKilograms: Double? { get }
-    func estimateTDEE(user: UserModel?) -> Double
+    var planningExpenditureKcal: Double { get }
 }
 
 extension CoreInteractor: WeightRateInteractor { }

@@ -103,6 +103,14 @@ struct WorkoutPresenterTests {
         #expect(presenter.timeSeries.first?.data.isEmpty == true)
     }
 
+    @Test("Test Deleted Sessions Are Left Out")
+    func testDeletedSessionsAreLeftOut() {
+        var deleted = session(id: "deleted")
+        deleted.deletedAt = start
+
+        #expect(makePresenter([deleted, session(id: "done", daysAgo: 1)]).entries.map(\.id) == ["done"])
+    }
+
     // MARK: - Counting sets
 
     /// Warm-ups are not training volume. Counting them would make a session look bigger for being
@@ -144,6 +152,18 @@ struct WorkoutPresenterTests {
 
         // 640 + 540
         #expect(try #require(presenter.entries.first).volumeKg == 1180)
+    }
+
+    @Test("Test Volume Reads In The Unit The Session Was Lifted In")
+    func testVolumeReadsInTheUnitTheSessionWasLiftedIn() throws {
+        var pounds = set(index: 1, reps: 10, weightKg: UnitConversion.lbsToKg(100))
+        pounds.weightUnit = .pounds
+
+        let inPounds = try #require(makePresenter([session(id: "lb", sets: [pounds])]).entries.first)
+        let inKilograms = try #require(makePresenter([session(id: "kg", sets: [set(index: 1, reps: 10, weightKg: 45)])]).entries.first)
+
+        #expect(inPounds.displayValue.hasSuffix(Format.weight(kg: inPounds.volumeKg, unit: ExerciseWeightUnit.pounds)))
+        #expect(inKilograms.displayValue.hasSuffix(Format.weight(kg: 450, unit: ExerciseWeightUnit.kilograms)))
     }
 
     @Test("Test Warm-Up Volume Is Excluded")

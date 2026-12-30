@@ -379,6 +379,12 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
         exercises.reduce(0) { $0 + $1.loggedSetCount }
     }
 
+    /// A workout that was done: finished, not deleted, and not a rest day, which a mesocycle writes
+    /// ahead of time as a session already ended.
+    var isFinishedWorkout: Bool {
+        endedAt != nil && deletedAt == nil && !isRestDay
+    }
+
     /// The unit the author lifted in, for what followers read of the session: the unit most of
     /// its logged sets were entered in (`WorkoutSetModel.weightUnit`), else kilograms.
     var authorWeightUnit: ExerciseWeightUnit {

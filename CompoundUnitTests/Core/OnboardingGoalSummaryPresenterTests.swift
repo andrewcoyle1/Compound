@@ -114,9 +114,10 @@ struct OnboardingGoalSummaryPresenterTests {
     private func delegate(
         _ objective: OverarchingObjective = .loseWeight,
         target: Double = 70,
-        rate: Double = 0.5
+        rate: Double = 0.5,
+        editing: WeightGoal? = nil
     ) -> GoalSummaryDelegate {
-        GoalSummaryDelegate(overarchingObjective: objective, targetWeight: target, weightChangeRate: rate)
+        GoalSummaryDelegate(overarchingObjective: objective, targetWeight: target, weightChangeRate: rate, editingGoal: editing)
     }
 
     // MARK: - The distance to the goal
@@ -215,6 +216,43 @@ struct OnboardingGoalSummaryPresenterTests {
         #expect(goal?.weeklyChangeKg == 0.5)
         #expect(goal?.objective == .loseWeight)
         #expect(goal?.status == .active)
+    }
+
+    /// Editing keeps where the goal started, as long as it still points the way it did.
+    @Test("Editing within the same direction keeps the goal")
+    func testEditingWithinTheSameDirectionKeepsTheGoal() async {
+        let screen = makeScreen(user: summaryUser(weightKg: 77, goalId: "goal-1"))
+
+        screen.presenter.onContinuePressed(delegate: delegate(target: 72, editing: goal(start: 80, target: 75)))
+        await TestManagers.eventually { !screen.interactor.goalEdits.isEmpty }
+
+        #expect(screen.interactor.goalEdits == [72])
+        #expect(screen.interactor.savedGoals.isEmpty)
+    }
+
+    /// A goal's direction is read from its two weights, so turning a goal round, or aiming past
+    /// where it began, starts a new one from today's weight.
+    @Test("Changing a goal's direction starts from today's weight", arguments: [
+        (OverarchingObjective.gainWeight, 85.0),
+        (OverarchingObjective.gainWeight, 79.0),
+        (OverarchingObjective.loseWeight, 81.0)
+    ])
+    func testChangingAGoalsDirectionStartsFromTodaysWeight(objective: OverarchingObjective, target: Double) async {
+        let screen = makeScreen(user: summaryUser(weightKg: 77, goalId: "goal-1"))
+
+        screen.presenter.onContinuePressed(delegate: delegate(objective, target: target, editing: goal(start: 80, target: 75)))
+        await TestManagers.eventually { !screen.interactor.savedGoalIds.isEmpty }
+
+        #expect(screen.interactor.goalEdits.isEmpty)
+        #expect(screen.interactor.savedGoals.map(\.startingWeightKg) == [77])
+        #expect(screen.interactor.savedGoals.first?.id != "goal-1")
+        #expect(screen.interactor.savedGoalIds == [screen.interactor.savedGoals.first?.id])
+    }
+
+    private func goal(start: Double, target: Double) -> WeightGoal {
+        WeightGoal(
+            userId: "user-1", objective: .loseWeight, startingWeightKg: start, targetWeightKg: target, weeklyChangeKg: 0.5, id: "goal-1"
+        )
     }
 
     /// Maintaining reaches this screen by the other route — no target screen, no rate screen — and

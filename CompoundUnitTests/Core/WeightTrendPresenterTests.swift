@@ -104,6 +104,23 @@ struct WeightTrendPresenterTests {
         #expect(screen.presenter.timeSeries.map(\.name) == ["Scale Weight", "Trend Weight"])
     }
 
+    /// The axis is labeled in the user's unit, so the points have to be in it too.
+    @Test("Test The Chart Plots The Unit It Is Labeled In")
+    func testTheChartPlotsTheUnitItIsLabeledIn() async throws {
+        let screen = makeScreen([
+            entry(id: "e1", weightKg: 80, daysAgo: 2),
+            entry(id: "e2", weightKg: 80, daysAgo: 1)
+        ])
+        screen.interactor.currentUser = UserModel(userId: "author-1", submittedWeightUnitPreference: .pounds)
+        await screen.presenter.onAppear()
+
+        #expect(screen.presenter.configuration.yAxisSuffix == " lb")
+        for series in screen.presenter.timeSeries {
+            let last = try #require(series.data.last)
+            #expect(abs(last.value - UnitConversion.kgToLbs(80)) < 0.01, "\(series.name)")
+        }
+    }
+
     /// One reading is not a trend, so the line is left off rather than drawn through a single point.
     @Test("Test One Weigh-In Gets No Trend Line")
     func testOneWeighInGetsNoTrendLine() {

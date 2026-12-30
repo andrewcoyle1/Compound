@@ -29,6 +29,10 @@ class AddMealPresenter {
     /// Injectable so a test need not wait it out.
     private let pickerDelay: Duration
 
+    /// What the picker opens on the first time. After that it opens on search, as it always has.
+    private var pickerMode: NutritionPickerMode?
+    private let onLogged: ((String) -> Void)?
+
     init(
         interactor: AddMealInteractor,
         router: AddMealRouter,
@@ -38,6 +42,8 @@ class AddMealPresenter {
         self.interactor = interactor
         self.router = router
         self.mealLog = delegate.mealLog
+        self.pickerMode = delegate.opensOn
+        self.onLogged = delegate.onLogged
         self.pickerDelay = pickerDelay
     }
     
@@ -48,7 +54,7 @@ class AddMealPresenter {
     /// A new meal opens straight on the picker: an empty plate has nothing to do but add food.
     func onViewAppear() {
         interactor.trackEvent(event: Event.onAppear)
-        guard !hasOpenedPicker, mealLog.items.isEmpty else { return }
+        guard !hasOpenedPicker, mealLog.items.isEmpty || pickerMode != nil else { return }
         hasOpenedPicker = true
         Task {
             try? await Task.sleep(for: pickerDelay)
@@ -89,7 +95,10 @@ class AddMealPresenter {
     }
 
     func onShowPickerPressed() {
+        let opensOn = pickerMode
+        pickerMode = nil
         let delegate = NutritionLibraryPickerDelegate(
+            opensOn: opensOn,
             plate: { self.mealLog.items },
             onPick: { newItem in
                 self.mealLog.items.append(newItem)
@@ -164,6 +173,7 @@ class AddMealPresenter {
                 try? interactor.deleteDraftMeal()
                 interactor.trackEvent(event: Event.saveMealSuccess)
                 interactor.playHaptic(option: .success)
+                onLogged?(mealLog.mealId)
                 dismiss()
             } catch {
                 interactor.trackEvent(event: Event.saveMealFail(error: error))

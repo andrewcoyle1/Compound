@@ -185,6 +185,9 @@ extension PlateCard where Chart == EmptyView {
 /// A dashed outline the size of a plate: something that is not there yet. Always the last in its grid.
 struct AddPlate: View {
     let title: String
+    /// What it would come to, when that is known.
+    var figure: String?
+    var unit: String?
     var detail: String?
     var symbol: String = Symbol.add
     let action: () -> Void
@@ -193,8 +196,14 @@ struct AddPlate: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: title).plateFont(.plateTitle)
+                if let figure {
+                    Figure(figure, unit: unit, font: .figure).foregroundStyle(.inkSecondary)
+                }
                 if let detail {
-                    Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary)
+                    Text(verbatim: detail)
+                        .plateFont(.note)
+                        .foregroundStyle(.inkSecondary)
+                        .lineLimit(3)
                 }
                 Spacer(minLength: Spacing.s)
                 Image(systemName: symbol)

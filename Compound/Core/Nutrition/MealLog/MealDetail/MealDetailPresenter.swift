@@ -29,6 +29,63 @@ class MealDetailPresenter {
         interactor.trackEvent(event: Event.onDisappear)
     }
 
+    /// The meal as it stands now, which an edit here or on another device moves on from the one it was
+    /// opened with.
+    func meal(_ delegate: MealDetailDelegate) -> MealLogModel {
+        // Silent: computed local read; the meal it was opened with is the fallback.
+        let meals = (try? interactor.getMeals(for: delegate.meal.dayKey)) ?? []
+        return meals.first { $0.mealId == delegate.meal.mealId } ?? delegate.meal
+    }
+
+    // MARK: - Its foods
+
+    /// Opens the amount screen for a food and writes the corrected one back into the meal.
+    func onEditItemPressed(_ item: MealItemModel, delegate: MealDetailDelegate) {
+        router.showMealItemAmountViewView(
+            delegate: MealItemAmountViewDelegate(
+                item: item,
+                onConfirm: { [weak self] updated in
+                    self?.save(updated, delegate: delegate)
+                }
+            )
+        )
+    }
+
+    private func save(_ item: MealItemModel, delegate: MealDetailDelegate) {
+        var updated = meal(delegate)
+        guard let index = updated.items.firstIndex(where: { $0.itemId == item.itemId }) else { return }
+        updated.items[index] = item
+        save(updated, failureTitle: String(localized: "Unable to Update Food"))
+    }
+
+    /// Takes a food out. A meal with none left is not a thing to keep, so the last one takes it along,
+    /// asking first.
+    func onDeleteItemPressed(_ item: MealItemModel, delegate: MealDetailDelegate) {
+        var updated = meal(delegate)
+        updated.items.removeAll { $0.itemId == item.itemId }
+        guard !updated.items.isEmpty else {
+            onDeletePressed(meal: updated)
+            return
+        }
+        save(updated, failureTitle: String(localized: "Unable to Remove Food"))
+    }
+
+    private func save(_ meal: MealLogModel, failureTitle: String) {
+        Task {
+            interactor.trackEvent(event: Event.saveMealStart)
+            do {
+                try await interactor.addMeal(meal)
+                interactor.trackEvent(event: Event.saveMealSuccess)
+            } catch {
+                interactor.playHaptic(option: .error)
+                router.showFailure(failureTitle, error: error)
+                interactor.trackEvent(event: Event.saveMealFail(error: error))
+            }
+        }
+    }
+
+    // MARK: - The meal
+
     /// Item nutrients are stored at the amount logged, so a meal's totals are a plain sum — no
     /// scaling, and no need to resolve the underlying foods.
     func macroSummary(for meal: MealLogModel) -> [MacroSummaryItem] {
@@ -96,6 +153,9 @@ extension MealDetailPresenter {
         case onDeleteStart
         case onDeleteSuccess
         case onDeleteFail(error: Error)
+        case saveMealStart
+        case saveMealSuccess
+        case saveMealFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -104,6 +164,9 @@ extension MealDetailPresenter {
             case .onDeleteStart:    return "MealDetailView_Delete_Start"
             case .onDeleteSuccess:  return "MealDetailView_Delete_Success"
             case .onDeleteFail:     return "MealDetailView_Delete_Fail"
+            case .saveMealStart:    return "MealDetailView_SaveMeal_Start"
+            case .saveMealSuccess:  return "MealDetailView_SaveMeal_Success"
+            case .saveMealFail:     return "MealDetailView_SaveMeal_Fail"
             }
         }
 
@@ -111,7 +174,7 @@ extension MealDetailPresenter {
             switch self {
             case .onAppear(itemCount: let count):
                 return ["item_count": count]
-            case .onDeleteFail(error: let error):
+            case .onDeleteFail(error: let error), .saveMealFail(error: let error):
                 return error.eventParameters
             default:
                 return nil
@@ -120,7 +183,7 @@ extension MealDetailPresenter {
 
         var type: LogType {
             switch self {
-            case .onDeleteFail:
+            case .onDeleteFail, .saveMealFail:
                 return .severe
             default:
                 return .analytic

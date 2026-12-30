@@ -13,12 +13,14 @@ class NutritionLibraryPickerPresenter {
     private let interactor: NutritionLibraryPickerInteractor
     private let router: NutritionLibraryPickerRouter
 
-    private(set) var mode: NutritionPickerMode = .search
-    
+    private(set) var mode: NutritionPickerMode
+
     init(
         interactor: NutritionLibraryPickerInteractor,
-        router: NutritionLibraryPickerRouter
+        router: NutritionLibraryPickerRouter,
+        mode: NutritionPickerMode? = nil
     ) {
+        self.mode = mode ?? .search
         self.interactor = interactor
         self.router = router
     }

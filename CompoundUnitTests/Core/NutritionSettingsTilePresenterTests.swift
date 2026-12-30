@@ -62,7 +62,7 @@ enum NutritionSettingsTileSupport {
 
 // MARK: - Timeline Food Tiles
 
-/// What each logged food shows on the timeline: its picture, its calories, its macros.
+/// What each logged food shows on the Nutrition tab: its calories, its macros.
 @MainActor
 struct NutritionSettingsTimelineTilesTests {
 
@@ -76,19 +76,17 @@ struct NutritionSettingsTimelineTilesTests {
         return (TimelineFoodTilesPresenter(interactor: interactor, router: Support.Router()), interactor)
     }
 
-    /// Three toggles, one document. Turning the picture off and then the macros off has to leave
+    /// Two toggles, one document. Turning the calories off and then the macros off has to leave
     /// both off — the second save carrying the first change rather than the opening snapshot.
     @Test("Test Turning Off One Tile Detail Does Not Bring Back Another")
     func testTurningOffOneTileDetailDoesNotBringBackAnother() async {
         let (presenter, interactor) = makePresenter()
 
-        presenter.showFoodImageInTimeline = false
         presenter.showCaloriesInTimeline = false
         presenter.showMacrosInTimeline = false
-        await TestManagers.eventually { interactor.savedSettings.count == 3 }
+        await TestManagers.eventually { interactor.savedSettings.count == 2 }
 
         let saved = interactor.savedSettings.last
-        #expect(saved?.showFoodImageInTimeline == false)
         #expect(saved?.showCaloriesInTimeline == false)
         #expect(saved?.showMacrosInTimeline == false)
     }

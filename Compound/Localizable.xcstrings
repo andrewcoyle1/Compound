@@ -364,6 +364,46 @@
         }
       }
     },
+    "%lld more foods" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more food"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more foods"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alimento más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alimentos más"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld workouts" : {
       "localizations" : {
         "en" : {
@@ -494,6 +534,16 @@
         }
       }
     },
+    "All of Yesterday" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo de ayer"
+          }
+        }
+      }
+    },
     "All your short days were days you trained. Plan dinner for those." : {
       "localizations" : {
         "es" : {
@@ -544,6 +594,16 @@
         }
       }
     },
+    "Copy Previous Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar el día anterior"
+          }
+        }
+      }
+    },
     "Count Your Steps" : {
       "localizations" : {
         "es" : {
@@ -560,6 +620,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuenta como 0 kcal"
+          }
+        }
+      }
+    },
+    "Delete Meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar comida"
           }
         }
       }
@@ -734,6 +804,16 @@
         }
       }
     },
+    "kcal eaten" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal consumidas"
+          }
+        }
+      }
+    },
     "kcal in %lld meals" : {
       "localizations" : {
         "en" : {
@@ -784,6 +864,16 @@
         }
       }
     },
+    "kcal left" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal restantes"
+          }
+        }
+      }
+    },
     "kcal left for dinner" : {
       "localizations" : {
         "es" : {
@@ -814,6 +904,16 @@
         }
       }
     },
+    "kcal over" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal de más"
+          }
+        }
+      }
+    },
     "kcal over today's target" : {
       "localizations" : {
         "es" : {
@@ -824,12 +924,32 @@
         }
       }
     },
+    "kcal to eat" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal por comer"
+          }
+        }
+      }
+    },
     "Keep %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener %@"
+          }
+        }
+      }
+    },
+    "Last %@'s %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ del %1$@ pasado"
           }
         }
       }
@@ -860,6 +980,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "levantados"
+          }
+        }
+      }
+    },
+    "Log %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar %@"
           }
         }
       }
@@ -974,6 +1104,16 @@
         }
       }
     },
+    "Photograph a Meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografiar una comida"
+          }
+        }
+      }
+    },
     "Play" : {
       "localizations" : {
         "es" : {
@@ -990,6 +1130,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelve a mostrar esa semana"
+          }
+        }
+      }
+    },
+    "Protein %@, carbs %@, fat %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteínas %1$@, carbohidratos %2$@, grasas %3$@"
           }
         }
       }
@@ -1080,6 +1230,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envía tus entrenamientos y trae tus carreras y salidas en bici"
+          }
+        }
+      }
+    },
+    "Set Targets" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijar objetivos"
+          }
+        }
+      }
+    },
+    "Set targets to see what is left." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fija objetivos para ver lo que te queda."
           }
         }
       }
@@ -1464,6 +1634,16 @@
         }
       }
     },
+    "Your Foods" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus alimentos"
+          }
+        }
+      }
+    },
     "Your goal pace is %@ a week." : {
       "localizations" : {
         "es" : {
@@ -1480,6 +1660,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El último fue el %@. Uno nuevo mantiene bien tu tendencia y el objetivo de esta semana."
+          }
+        }
+      }
+    },
+    "Your Recipes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus recetas"
           }
         }
       }

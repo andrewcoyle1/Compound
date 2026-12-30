@@ -9,6 +9,10 @@ import SwiftUI
 
 struct AddMealDelegate {
     let mealLog: MealLogModel
+    /// The way of adding food to open on: the scanner, or the camera. Nil is search.
+    var opensOn: NutritionPickerMode?
+    /// Called with the meal's id once it is logged, just before the logger closes.
+    var onLogged: ((String) -> Void)?
 }
 
 struct AddMealView: View {

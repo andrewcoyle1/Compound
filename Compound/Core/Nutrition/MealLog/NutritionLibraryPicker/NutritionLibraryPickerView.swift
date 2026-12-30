@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct NutritionLibraryPickerDelegate {
+    /// The way of adding food to open on. Nil is search.
+    var opensOn: NutritionPickerMode?
     /// The plate as it stands, read fresh each time.
     var plate: () -> [MealItemModel]
     var onPick: (MealItemModel) -> Void
@@ -157,10 +159,18 @@ struct NutritionLibraryPickerView<
 }
 
 extension CoreBuilder {
+    private func nutritionLibraryPickerPresenter(router: AnyRouter, opensOn: NutritionPickerMode?) -> NutritionLibraryPickerPresenter {
+        NutritionLibraryPickerPresenter(
+            interactor: interactor,
+            router: CoreRouter(router: router, builder: self),
+            mode: opensOn
+        )
+    }
+
     func nutritionLibraryPickerView(router: AnyRouter, delegate: NutritionLibraryPickerDelegate) -> some View {
 #if !targetEnvironment(macCatalyst)
         NutritionLibraryPickerView(
-            presenter: NutritionLibraryPickerPresenter(interactor: interactor, router: CoreRouter(router: router, builder: self)),
+            presenter: nutritionLibraryPickerPresenter(router: router, opensOn: delegate.opensOn),
             delegate: delegate,
             barcodeScanner: { scannerDelegate in
                 self.barcodeScannerView(router: router, delegate: scannerDelegate)
@@ -183,7 +193,7 @@ extension CoreBuilder {
         )
         #else
         NutritionLibraryPickerView(
-            presenter: NutritionLibraryPickerPresenter(interactor: interactor, router: CoreRouter(router: router, builder: self)),
+            presenter: nutritionLibraryPickerPresenter(router: router, opensOn: delegate.opensOn),
             delegate: delegate,
             barcodeScanner: { _ in
                 EmptyView()

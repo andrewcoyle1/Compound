@@ -15,6 +15,14 @@ struct Ruler: View {
     let title: String
     @Binding var value: Double
     let scale: RulerScale
+    /// Last time's value, as an orange dot over its mark.
+    var lastTime: Double?
+    /// The values aimed for, shaded.
+    var aim: ClosedRange<Double>?
+    /// How far apart the marks are.
+    let gap: CGFloat
+    /// What a number under a mark reads, where it isn't the number itself: "1:50", "body".
+    var label: ((Double) -> String)?
     /// What a value is written as for VoiceOver: "82.4 kg".
     let spoken: (Double) -> String
 
@@ -24,17 +32,33 @@ struct Ruler: View {
     /// Only a finger, or the glide after it, sets the value. Following a value set elsewhere must not.
     @State private var isTouched = false
 
-    private static let gap: CGFloat = 11
     private static let height: CGFloat = 62
     private static let markHeight: CGFloat = 40
     private static let base: CGFloat = 20
+    private static let dot: CGFloat = 12
 
-    init(_ title: String, value: Binding<Double>, scale: RulerScale, spoken: @escaping (Double) -> String) {
+    /// The room a dot over the marks needs.
+    private var fullHeight: CGFloat { lastTime == nil ? Self.height : Self.height + Self.dot }
+
+    init(
+        _ title: String,
+        value: Binding<Double>,
+        scale: RulerScale,
+        gap: CGFloat = 11,
+        lastTime: Double? = nil,
+        aim: ClosedRange<Double>? = nil,
+        label: ((Double) -> String)? = nil,
+        spoken: @escaping (Double) -> String
+    ) {
         self.title = title
         _value = value
         self.scale = scale
+        self.gap = gap
+        self.lastTime = lastTime
+        self.aim = aim
+        self.label = label
         self.spoken = spoken
-        let start = CGFloat(scale.mark(for: value.wrappedValue)) * Self.gap
+        let start = CGFloat(scale.mark(for: value.wrappedValue)) * gap
         _position = State(initialValue: ScrollPosition(x: start))
         _offset = State(initialValue: start)
     }
@@ -43,16 +67,16 @@ struct Ruler: View {
         GeometryReader { geometry in
             ScrollView(.horizontal) {
                 // The first mark is under the middle at the start, and the last one at the end.
-                Color.clear.frame(width: geometry.size.width + CGFloat(scale.lastMark) * Self.gap, height: Self.height)
+                Color.clear.frame(width: geometry.size.width + CGFloat(scale.lastMark) * gap, height: fullHeight)
             }
             .scrollIndicators(.hidden)
             .scrollPosition($position)
-            .scrollTargetBehavior(MarkTargetBehavior(gap: Self.gap, glides: !reduceMotion))
+            .scrollTargetBehavior(MarkTargetBehavior(gap: gap, glides: !reduceMotion))
             .background { marks.allowsHitTesting(false) }
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.x } action: { _, new in
                 offset = new
                 guard isTouched else { return }
-                let settled = scale.value(at: Int((new / Self.gap).rounded()))
+                let settled = scale.value(at: Int((new / gap).rounded()))
                 if settled != value { value = settled }
             }
             .onScrollPhaseChange { _, phase in
@@ -63,7 +87,7 @@ struct Ruler: View {
                 }
             }
         }
-        .frame(height: Self.height)
+        .frame(height: fullHeight)
         .overlay(alignment: .bottom) {
             Capsule()
                 .fill(.tint)
@@ -73,7 +97,7 @@ struct Ruler: View {
         }
         .onChange(of: value) { _, new in
             guard !isTouched else { return }
-            withReducedMotionAnimation(.plate) { position.scrollTo(x: CGFloat(scale.mark(for: new)) * Self.gap) }
+            withReducedMotionAnimation(.plate) { position.scrollTo(x: CGFloat(scale.mark(for: new)) * gap) }
         }
         .sensoryFeedback(trigger: scale.mark(for: value)) { _, _ in isTouched ? .selection : nil }
         .accessibilityElement()
@@ -91,22 +115,46 @@ struct Ruler: View {
 
     private var marks: some View {
         Canvas { context, size in
-            for mark in scale.visibleMarks(offset: offset, width: size.width, gap: Self.gap) {
-                let middle = size.width / 2 + CGFloat(mark) * Self.gap - offset
+            draw(aim, in: &context, size: size)
+            for mark in scale.visibleMarks(offset: offset, width: size.width, gap: gap) {
+                let middle = size.width / 2 + CGFloat(mark) * gap - offset
                 let isNumbered = scale.isNumbered(mark)
                 let height: CGFloat = isNumbered ? 26 : 14
                 let tick = CGRect(x: middle - 1, y: size.height - Self.base - height, width: 2, height: height)
                 context.fill(Path(roundedRect: tick, cornerRadius: 1), with: .color(.inkTertiary))
                 if isNumbered {
-                    let number = Text(scale.value(at: mark), format: .number.precision(.fractionLength(0...2)))
+                    let number = Text(verbatim: name(of: scale.value(at: mark)))
                         .font(.system(.footnote, design: .rounded, weight: .medium))
                         .foregroundStyle(.inkSecondary)
                     context.draw(number, at: CGPoint(x: middle, y: size.height), anchor: .bottom)
                 }
             }
+            if let lastTime {
+                let middle = point(of: lastTime, width: size.width)
+                let dot = CGRect(x: middle - Self.dot / 2, y: 0, width: Self.dot, height: Self.dot)
+                context.fill(Path(ellipseIn: dot), with: .color(.doneMark))
+            }
         }
         // The numbers have the room between two marks and no more.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+}
+
+private extension Ruler {
+    func name(of value: Double) -> String {
+        label?(value) ?? value.formatted(.number.precision(.fractionLength(0...2)))
+    }
+
+    func point(of value: Double, width: CGFloat) -> CGFloat {
+        width / 2 + CGFloat(scale.position(of: value)) * gap - offset
+    }
+
+    func draw(_ aim: ClosedRange<Double>?, in context: inout GraphicsContext, size: CGSize) {
+        guard let aim else { return }
+        let left = point(of: aim.lowerBound, width: size.width) - Spacing.s
+        let right = point(of: aim.upperBound, width: size.width) + Spacing.s
+        let band = CGRect(x: left, y: size.height - Self.base - 32, width: right - left, height: 34)
+        context.fill(Path(roundedRect: band, cornerRadius: Radius.s), with: .color(.doneArea))
     }
 }
 

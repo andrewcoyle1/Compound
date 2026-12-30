@@ -112,9 +112,15 @@ class WorkoutTrackerPresenter {
     @ObservationIgnored var pendingEdit: WorkoutSetModel?
     /// The `keyboardDidHideNotification` observer, kept to remove it on disappear.
     @ObservationIgnored var keyboardObserver: NSObjectProtocol?
-    /// The bottom button's state, kept for its rules (see `+LogButton`): the end of a rest that
-    /// ran out on its own, held through its grace, and the action last seen and when it changed.
-    var expiredRestEnd: Date?
+    /// What the screen shows beyond the session itself. See `+Stage`.
+    var stage = TrackerStage()
+    /// The timed set being held, kept in the screen state so that leaving doesn't stop its clock.
+    var hold: ActiveWorkoutHold? {
+        didSet { saveScreenState() }
+    }
+    /// For the bottom button's rules (see `+LogButton`): when a set was last logged with it, the
+    /// action last seen, and when that changed.
+    @ObservationIgnored var lastLogAt: Date?
     @ObservationIgnored var lastSlotAction: ActiveWorkout.SlotAction?
     @ObservationIgnored var lastSlotActionChangeAt: Date?
 
@@ -146,6 +152,7 @@ class WorkoutTrackerPresenter {
         self.customRestSeconds = screenState.customRestSeconds
         self.acknowledgedProgressionNotes = screenState.acknowledgedNoteTemplateIds
         self.progressionBaseline = screenState.progressionBaseline
+        self.hold = screenState.hold
         if progressionBaseline.isEmpty {
             // Before anything the user does, so an edited set can be told from a filled-in one.
             captureProgressionBaseline()
@@ -181,7 +188,8 @@ class WorkoutTrackerPresenter {
             acknowledgedNoteTemplateIds: acknowledgedProgressionNotes,
             progressionBaseline: progressionBaseline,
             customRestSeconds: customRestSeconds,
-            lastSeenSetCompletion: lastSeenSetCompletion
+            lastSeenSetCompletion: lastSeenSetCompletion,
+            hold: hold
         ))
     }
     

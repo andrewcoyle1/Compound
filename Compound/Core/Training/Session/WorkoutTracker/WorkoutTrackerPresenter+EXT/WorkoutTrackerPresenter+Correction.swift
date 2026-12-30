@@ -12,61 +12,32 @@ import SwiftUI
 
 extension WorkoutTrackerPresenter {
 
-    // MARK: - Correction bar
+    // MARK: - The set just logged
 
-    /// The set just logged, while the rest it started runs: the bar over the log button, named
-    /// for its exercise as it sits apart from the card. `nil` outside a rest.
-    var restCorrection: (exerciseId: String, correction: SetCorrection)? {
-        guard primarySlotRestEnd != nil,
-              let latest = ActiveWorkout.latestCompletedSet(in: workoutSession.exercises),
-              let exercise = workoutSession.exercises.first(where: { $0.sets.contains { $0.id == latest.id } }),
-              let correction = correction(for: exercise) else { return nil }
-        return (exercise.id, SetCorrection(
-            setId: correction.setId,
-            title: "\(exercise.name) · \(correction.title)",
-            spokenLabel: "\(exercise.name), \(correction.spokenLabel)",
-            correctsReps: correction.correctsReps,
-            canRemoveRep: correction.canRemoveRep,
-            showsRIR: correction.showsRIR,
-            selectedRIR: correction.selectedRIR
-        ))
+    /// The set logged last, which can be corrected while the next one is waited for.
+    var lastLogged: StageSet? {
+        guard let latest = ActiveWorkout.latestCompletedSet(in: workoutSession.exercises),
+              let exercise = workoutSession.exercises.first(where: { $0.sets.contains { $0.id == latest.id } }) else { return nil }
+        return StageSet(exercise: exercise, set: latest)
     }
 
-    /// A tap on the correction bar, for the set it shows.
-    func onRestCorrection(_ action: SetCorrectionAction) {
-        guard let rest = restCorrection else { return }
-        onCorrection(action, setId: rest.correction.setId, in: rest.exerciseId)
+    func onCorrectRepsPressed(by delta: Int) {
+        guard let last = lastLogged else { return }
+        correctReps(by: delta, setId: last.set.id, in: last.exercise.id)
     }
 
-    /// What the correction bar offers for the latest set logged on `exercise`, or `nil` when there
-    /// is nothing to correct on it.
-    func correction(for exercise: WorkoutExerciseModel) -> SetCorrection? {
-        let latest = ActiveWorkout.latestCompletedSet(in: workoutSession.exercises)
-        guard let setId = ActiveWorkout.correctionTarget(in: exercise, latestLogged: latest),
-              let set = exercise.sets.first(where: { $0.id == setId }) else { return nil }
-        let units = units(for: exercise)
-        let countsReps = exercise.trackingMode == .weightReps || exercise.trackingMode == .repsOnly
-        return SetCorrection(
-            setId: setId,
-            title: ActiveWorkout.correctionTitle(for: set, in: exercise, unit: units.weightUnit, distanceUnit: units.distanceUnit),
-            spokenLabel: ActiveWorkout.correctionSpokenLabel(for: set, in: exercise, unit: units.weightUnit, distanceUnit: units.distanceUnit),
-            correctsReps: countsReps && set.reps != nil,
-            canRemoveRep: (set.reps ?? 0) > 1,
-            showsRIR: countsReps && showRIRTracking,
-            selectedRIR: ActiveWorkout.rirChip(forRPE: set.rpe)
-        )
+    func onRepsLeftPressed(_ reps: Int) {
+        guard let last = lastLogged else { return }
+        setRIR(reps, setId: last.set.id, in: last.exercise.id)
     }
 
-    func onCorrection(_ action: SetCorrectionAction, setId: String, in exerciseId: String) {
-        switch action {
-        case .reps(let delta):
-            correctReps(by: delta, setId: setId, in: exerciseId)
-        case .rir(let chip):
-            setRIR(chip, setId: setId, in: exerciseId)
-        case .undo:
-            interactor.trackEvent(event: Event.correctionUndo)
-            unlog(setId, in: exerciseId)
-        }
+    func onUndoLogPressed() {
+        guard let last = lastLogged else { return }
+        interactor.trackEvent(event: Event.correctionUndo)
+        unlog(last.set.id, in: last.exercise.id)
+        // The set is next again, on the exercise it belongs to.
+        setFocus(last.exercise.id, reason: .undo)
+        stage.isAdjusting = true
     }
 
     /// A rep off or on, after the set: the remaining sets are suggested again from what was done.

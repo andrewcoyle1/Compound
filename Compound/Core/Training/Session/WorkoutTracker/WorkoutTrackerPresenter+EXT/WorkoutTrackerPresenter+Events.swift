@@ -62,6 +62,15 @@ extension WorkoutTrackerPresenter {
         case exerciseSwapped(keptLoggedSets: Bool)
         case supersetChanged(joined: Bool)
         case roundAdded
+        case holdStarted
+        case adjustOpened
+        case listOpened
+        case fixOpened
+        case fixSaved
+        case keypadOpened
+        case setPutBack
+        case setMoved
+        case lastTimeUsed
         case workoutSettingsOpened
         case gymSettingsOpened
 
@@ -108,6 +117,15 @@ extension WorkoutTrackerPresenter {
             case .exerciseSwapped:          return "WorkoutTracker_Exercise_Swapped"
             case .supersetChanged:          return "WorkoutTracker_Superset_Changed"
             case .roundAdded:               return "WorkoutTracker_Round_Added"
+            case .holdStarted:              return "WorkoutTracker_Hold_Started"
+            case .adjustOpened:             return "WorkoutTracker_Adjust_Opened"
+            case .listOpened:               return "WorkoutTracker_List_Opened"
+            case .fixOpened:                return "WorkoutTracker_Fix_Opened"
+            case .fixSaved:                 return "WorkoutTracker_Fix_Saved"
+            case .keypadOpened:             return "WorkoutTracker_Keypad_Opened"
+            case .setPutBack:               return "WorkoutTracker_Set_PutBack"
+            case .setMoved:                 return "WorkoutTracker_Set_Moved"
+            case .lastTimeUsed:             return "WorkoutTracker_LastTime_Used"
             case .workoutSettingsOpened:    return "WorkoutTracker_WorkoutSettings_Opened"
             case .gymSettingsOpened:        return "WorkoutTracker_GymSettings_Opened"
             }
@@ -173,7 +191,8 @@ extension WorkoutTrackerPresenter {
                 return ["joined": joined]
             case .restSkipped, .workoutPaused, .workoutResumed, .exerciseSelected, .progressionNoteAcknowledged,
                  .correctionUndo, .minimized, .finishPressed, .discardPressed, .workoutNotesSaved, .exerciseNotesSaved,
-                 .mesocycleNoteSaved, .exerciseDeleted, .roundAdded, .workoutSettingsOpened, .gymSettingsOpened:
+                 .mesocycleNoteSaved, .exerciseDeleted, .roundAdded, .workoutSettingsOpened, .gymSettingsOpened,
+                 .holdStarted, .adjustOpened, .listOpened, .fixOpened, .fixSaved, .keypadOpened, .setPutBack, .setMoved, .lastTimeUsed:
                 return nil
             }
         }

@@ -46,15 +46,14 @@ extension WorkoutTrackerPresenter {
     func handleWorkoutSessionChange(from oldSession: WorkoutSessionModel) {
         guard !isProcessingUpdateSet else { return }
         recordUndo(from: oldSession)
+        noteRemovedSets(comparedTo: oldSession)
         notePendingEdit(comparedTo: oldSession)
         cancelRestIfUndone(comparedTo: oldSession)
         reloadSuggestionsForChangedEquipment(comparedTo: oldSession)
         guard let setId = firstNewlyCompletedSetId(comparedTo: oldSession) else { return }
 
-        // A set logged from the Live Activity or a widget intent lands here rather than in
-        // `updateSet`, and moves focus the same way.
-        moveFocus(afterLogging: setId)
-
+        // A set logged from the Lock Screen lands here rather than in `updateSet`. It never moves
+        // the exercise that is open: whoever is looking at the screen did not ask for that.
         // Logged elsewhere and adopted here, smart progression re-suggests what is left as it
         // does for a set logged on this screen. Only an adopted save equals the saved session: a
         // write from this screen waits out the save's debounce.

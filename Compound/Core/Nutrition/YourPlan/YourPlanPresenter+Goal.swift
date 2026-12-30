@@ -183,14 +183,17 @@ extension YourPlanPresenter {
 
     var proteinPerKg: Double { NutritionTargets.proteinGramsPerKg(draft.protein) }
 
-    /// The weight protein is worked out on, which above a BMI of 30 is less than the person's own.
+    /// The weight protein is worked out on, which above a BMI of 30 is less than the person's own. It starts
+    /// from the profile's weight, as the plan does.
     var proteinWeightKg: Double {
         NutritionTargets.referenceWeightKg(
-            weightKg: weightKg ?? 70,
+            weightKg: bodyWeightKg,
             heightCm: interactor.currentUser?.submittedHeightCentimeters,
             goalWeightKg: draftGoal?.targetWeightKg
         )
     }
 
-    var isProteinOnLessWeight: Bool { proteinWeightKg < (weightKg ?? 70) - 0.1 }
+    private var bodyWeightKg: Double { interactor.currentUser?.submittedWeightKilograms ?? weightKg ?? 70 }
+
+    var isProteinOnLessWeight: Bool { proteinWeightKg < bodyWeightKg - 0.1 }
 }

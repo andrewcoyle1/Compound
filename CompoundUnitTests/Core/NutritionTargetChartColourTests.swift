@@ -54,7 +54,7 @@ struct NutritionTargetChartSelectionTests {
 
     private final class Router: NutritionTargetChartRouter {
         let router: AnyRouter = TestRouting.anyRouter
-        func showPreferredDietView(isFromSettings: Bool) { }
+        func showYourPlanView(delegate: YourPlanDelegate) { }
     }
 
     private let logged = [1.0, 2, 3, 4, 5, 6, 7]

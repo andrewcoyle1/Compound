@@ -8,14 +8,13 @@
 import SwiftUI
 
 @MainActor
-protocol AnalyticsRouter: GlobalRouter, AskCoachRouter {
+protocol AnalyticsRouter: GlobalRouter, AskCoachRouter, YourPlanEntryRouter {
     func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID)
     func showProgressMetricView(delegate: ProgressMetricDelegate)
     func showProgressLibraryView()
     func showLogWeightView()
     func showMeasureView(delegate: MeasureDelegate)
     func showProgressPhotosView()
-    func showWeightGoalFlow(editing: WeightGoal?)
     func showStrategySettingsView(delegate: StrategySettingsDelegate)
     func showIntegrationsView(delegate: IntegrationsDelegate)
     func showWorkoutTrackerView()

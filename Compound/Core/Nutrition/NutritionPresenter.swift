@@ -362,7 +362,7 @@ final class NutritionPresenter {
     }
 
     func onSetTargetsPressed() {
-        router.showPreferredDietView(isFromSettings: true)
+        router.showYourPlanView(delegate: YourPlanDelegate())
     }
 
     func onFoodsPressed() {

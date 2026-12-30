@@ -46,11 +46,7 @@ struct SettingsPresenterTests {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
 
-        private(set) var editedGoals: [WeightGoal?] = []
-        func showWeightGoalFlow(editing: WeightGoal?) {
-            shown.append("weightGoal")
-            editedGoals.append(editing)
-        }
+        func showYourPlanView(delegate: YourPlanDelegate) { shown.append(delegate.opensGoal ? "yourPlan-goal" : "yourPlan") }
         func switchToOnboardingModule() { shown.append("onboarding") }
         func showAuthView() { shown.append("auth") }
         func showDeleteAccountView() { shown.append("deleteAccount") }
@@ -71,7 +67,6 @@ struct SettingsPresenterTests {
         func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate) { shown.append("foodLogSettings") }
         func showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate) { shown.append("expenditureSettings") }
         func showStrategySettingsView(delegate: StrategySettingsDelegate) { shown.append("strategySettings") }
-        func showPreferredDietView(isFromSettings: Bool) { shown.append("preferredDiet-\(isFromSettings)") }
         func showShareSheet(items: [Any]) { shown.append("share: \(items.first as? String ?? "")") }
         func showSimpleAlert(title: String, subtitle: String?) { shown.append("alert: \(title)") }
         func showConfirmationDialog(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { shown.append("dialog: \(title)") }
@@ -149,16 +144,13 @@ struct SettingsPresenterTests {
 
     // MARK: - Nutrition Plan
 
-    /// The diet flow is the only way to change calories and macros once onboarding is over, and the
-    /// row that opened it lived on a screen nothing navigated to. It has to be entered with
-    /// `isFromSettings` true: false sends the user on to the Strava step of onboarding after saving.
-    @Test("Test The Nutrition Plan Row Opens The Diet Flow In Settings Mode")
-    func testTheNutritionPlanRowOpensTheDietFlowInSettingsMode() {
+    @Test("Test The Nutrition Plan Row Opens Your Plan")
+    func testTheNutritionPlanRowOpensYourPlan() {
         let screen = makeScreen()
 
         screen.presenter.onNutritionPlanPressed()
 
-        #expect(screen.router.shown == ["preferredDiet-true"])
+        #expect(screen.router.shown == ["yourPlan"])
         #expect(screen.interactor.trackedEventNames == ["ProfileView_NutritionPlan_Press"])
     }
 
@@ -177,7 +169,7 @@ struct SettingsPresenterTests {
             "foodLogSettings",
             "expenditureSettings",
             "strategySettings",
-            "preferredDiet-true"
+            "yourPlan"
         ])
     }
 
@@ -334,17 +326,16 @@ struct SettingsPresenterTests {
 
     // MARK: - Weight goal
 
-    /// No goal: straight into setting one. A goal running: the choice to edit it or start fresh.
-    @Test("Test The Weight Goal Row Sets One Or Offers Edit And A Fresh Start")
+    /// The goal is a page of Your Plan, whether there is one or not.
+    @Test("Test The Weight Goal Row Opens Your Plan On The Goal")
     func testWeightGoalRow() {
         let none = makeScreen()
         none.presenter.onWeightGoalPressed()
-        #expect(none.router.shown == ["weightGoal"])
-        #expect(none.router.editedGoals.first == .some(nil))
+        #expect(none.router.shown == ["yourPlan-goal"])
 
         let running = makeScreen()
         running.interactor.currentGoal = WeightGoal(userId: "user-1", objective: .loseWeight, startingWeightKg: 80.6, targetWeightKg: 75, weeklyChangeKg: 0.5)
         running.presenter.onWeightGoalPressed()
-        #expect(running.router.shown == ["dialog: Weight Goal"])
+        #expect(running.router.shown == ["yourPlan-goal"])
     }
 }

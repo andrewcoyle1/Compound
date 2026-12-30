@@ -61,7 +61,7 @@ final class AnalyticsRouterDouble: AnalyticsRouter, ProgressMetricRouter, Progre
     func showMeasureView(delegate: MeasureDelegate) { shown.append("measure-\(delegate.kind?.rawValue ?? "all")") }
     func showProgressCompareView(delegate: ProgressCompareDelegate) { shown.append("compare-\(delegate.first.id)") }
     func showProgressPhotosView() { shown.append("photos") }
-    func showWeightGoalFlow(editing: WeightGoal?) { shown.append("goalFlow") }
+    func showYourPlanView(delegate: YourPlanDelegate) { shown.append(delegate.opensGoal ? "goal" : "yourPlan") }
     func showStrategySettingsView(delegate: StrategySettingsDelegate) { shown.append("strategy") }
     func showIntegrationsView(delegate: IntegrationsDelegate) { shown.append("integrations") }
     func showWorkoutTrackerView() { shown.append("tracker") }

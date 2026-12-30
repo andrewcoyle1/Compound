@@ -27,9 +27,9 @@ struct GoalProgressPresenterTests {
     private final class Router: GoalProgressRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var didShowLogWeight = false
-        private(set) var didShowWeightGoalFlow = false
+        private(set) var didShowGoal = false
 
-        func showWeightGoalFlow(editing: WeightGoal?) { didShowWeightGoalFlow = true }
+        func showYourPlanView(delegate: YourPlanDelegate) { didShowGoal = delegate.opensGoal }
 
         func showLogWeightView() {
             didShowLogWeight = true

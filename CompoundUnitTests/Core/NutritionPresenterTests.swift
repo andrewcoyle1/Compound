@@ -85,7 +85,7 @@ struct NutritionPresenterTests {
         func showDevSettingsView() { shown.append("devSettings") }
 
         func showMealDetailView(delegate: MealDetailDelegate) { shown.append("mealDetail") }
-        func showPreferredDietView(isFromSettings: Bool) { shown.append("preferredDiet") }
+        func showYourPlanView(delegate: YourPlanDelegate) { shown.append("yourPlan") }
         private(set) var calendarDelegate: CalendarDelegate?
         func showCalendarViewZoom(
             delegate: CalendarDelegate,

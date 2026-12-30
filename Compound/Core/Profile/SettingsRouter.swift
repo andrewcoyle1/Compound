@@ -6,7 +6,7 @@
 //
 
 @MainActor
-protocol SettingsRouter: GlobalRouter, ShareSheetRouter, WeightGoalFlowRouter {
+protocol SettingsRouter: GlobalRouter, ShareSheetRouter, YourPlanEntryRouter {
     func showCoachSettingsView()
     func switchToOnboardingModule()
     /// For upgrading an anonymous account — the same screen onboarding uses.
@@ -29,7 +29,6 @@ protocol SettingsRouter: GlobalRouter, ShareSheetRouter, WeightGoalFlowRouter {
     func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate)
     func showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate)
     func showStrategySettingsView(delegate: StrategySettingsDelegate)
-    func showPreferredDietView(isFromSettings: Bool)
 }
 
 extension CoreRouter: SettingsRouter { }

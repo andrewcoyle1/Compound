@@ -144,7 +144,7 @@ class NutritionTargetChartPresenter {
 
     func onCreatePlanPressed() {
         interactor.trackEvent(event: Event.createPlanPressed)
-        router.showPreferredDietView(isFromSettings: true)
+        router.showYourPlanView(delegate: YourPlanDelegate())
     }
 
     enum Metric: String, CaseIterable, Hashable {

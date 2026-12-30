@@ -268,7 +268,7 @@ extension CoachPresenter {
         case .startWorkout: startWorkout()
         case .openCheckIn:
             router.showWeekStoryView(delegate: WeekStoryDelegate(week: .checkIn(weekStart: CheckInSchedule.weekStart(for: now(), calendar: .current))))
-        case .openDietPlan: router.showPreferredDietView(isFromSettings: true)
+        case .openDietPlan: router.showYourPlanView(delegate: YourPlanDelegate())
         case .openExercise(let id, let name): showExercise(id: id, name: name)
         case .openMetric(let metric): showMetric(metric)
         }

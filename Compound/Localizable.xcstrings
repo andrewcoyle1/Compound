@@ -134,6 +134,16 @@
         }
       }
     },
+    "%@ g for each kg" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g por cada kg"
+          }
+        }
+      }
+    },
     "%@ goes from %lld to %lld sets" : {
       "localizations" : {
         "es" : {
@@ -204,6 +214,36 @@
         }
       }
     },
+    "%@ is the lowest we go" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es lo más bajo a lo que llegamos"
+          }
+        }
+      }
+    },
+    "%@ is where underweight ends for your height." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ es donde termina el bajo peso para tu altura."
+          }
+        }
+      }
+    },
+    "%@ less than before" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ menos que antes"
+          }
+        }
+      }
+    },
     "%@ less than last week." : {
       "localizations" : {
         "es" : {
@@ -220,6 +260,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ más"
+          }
+        }
+      }
+    },
+    "%@ more than before" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ más que antes"
           }
         }
       }
@@ -1814,6 +1864,16 @@
         }
       }
     },
+    "30 g of carbs" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 g de carbohidratos"
+          }
+        }
+      }
+    },
     "4 or more left" : {
       "localizations" : {
         "es" : {
@@ -1850,6 +1910,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "? kcal"
+          }
+        }
+      }
+    },
+    "a bit of both" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un poco de ambos"
           }
         }
       }
@@ -1984,6 +2054,36 @@
         }
       }
     },
+    "a new start from %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "un nuevo comienzo desde %@"
+          }
+        }
+      }
+    },
+    "A New Target" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nuevo objetivo"
+          }
+        }
+      }
+    },
+    "A quarter less is the most we take off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cuarto menos es lo máximo que quitamos"
+          }
+        }
+      }
+    },
     "A Quiet Week" : {
       "localizations" : {
         "es" : {
@@ -2050,6 +2150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "hacia el %@"
+          }
+        }
+      }
+    },
+    "about %@ a week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unos %@ por semana"
           }
         }
       }
@@ -2474,6 +2584,16 @@
         }
       }
     },
+    "And eat more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Y come más:"
+          }
+        }
+      }
+    },
     "and your goal is to gain." : {
       "localizations" : {
         "es" : {
@@ -2530,6 +2650,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otro sitio"
+          }
+        }
+      }
+    },
+    "Anything over that is a margin for people who train hard. How much to add is our choice, not a finding." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que pase de ahí es un margen para quien entrena duro. Cuánto añadir es decisión nuestra, no un hallazgo."
+          }
+        }
+      }
+    },
+    "Around %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alrededor del %@"
           }
         }
       }
@@ -2774,6 +2914,16 @@
         }
       }
     },
+    "Change the Goal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar la meta"
+          }
+        }
+      }
+    },
     "Change the Note" : {
       "localizations" : {
         "es" : {
@@ -2804,12 +2954,42 @@
         }
       }
     },
+    "Changes how it is split" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia cómo se reparte"
+          }
+        }
+      }
+    },
     "changes start next workout" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "los cambios empiezan en el próximo entrenamiento"
+          }
+        }
+      }
+    },
+    "Changes the days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia los días"
+          }
+        }
+      }
+    },
+    "Changes the goal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia la meta"
           }
         }
       }
@@ -3050,6 +3230,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "días con tu proteína"
+          }
+        }
+      }
+    },
+    "Days gone by keep the target they had" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los días pasados conservan el objetivo que tenían"
           }
         }
       }
@@ -3314,6 +3504,36 @@
         }
       }
     },
+    "Eat" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come"
+          }
+        }
+      }
+    },
+    "Eat %@, from Tomorrow" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comer %@ desde mañana"
+          }
+        }
+      }
+    },
+    "Eat less by" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come menos:"
+          }
+        }
+      }
+    },
     "Eaten" : {
       "localizations" : {
         "es" : {
@@ -3404,6 +3624,16 @@
         }
       }
     },
+    "Every Day the Same" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los días igual"
+          }
+        }
+      }
+    },
     "Every Entry" : {
       "localizations" : {
         "es" : {
@@ -3460,6 +3690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos los entrenos"
+          }
+        }
+      }
+    },
+    "Everything here is worked out from it. An old figure will do to start." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo se calcula a partir de ahí. Un dato antiguo sirve para empezar."
           }
         }
       }
@@ -3624,6 +3864,16 @@
         }
       }
     },
+    "First, what do you weigh?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero, ¿cuánto pesas?"
+          }
+        }
+      }
+    },
     "Fix Its Figures" : {
       "localizations" : {
         "es" : {
@@ -3764,12 +4014,52 @@
         }
       }
     },
+    "from size and activity" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "según tu tamaño y actividad"
+          }
+        }
+      }
+    },
     "From the plan’s first round." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desde la primera ronda del plan."
+          }
+        }
+      }
+    },
+    "from this week's weigh-ins and food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "según los pesajes y la comida de esta semana"
+          }
+        }
+      }
+    },
+    "from what you told us" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "según lo que nos contaste"
+          }
+        }
+      }
+    },
+    "from your last 4 weeks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "según tus últimas 4 semanas"
           }
         }
       }
@@ -3834,6 +4124,16 @@
         }
       }
     },
+    "g for each kg" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "g por cada kg"
+          }
+        }
+      }
+    },
     "g protein" : {
       "localizations" : {
         "es" : {
@@ -3874,12 +4174,52 @@
         }
       }
     },
+    "Gain" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganar"
+          }
+        }
+      }
+    },
+    "gentle" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "suave"
+          }
+        }
+      }
+    },
     "Getting closer to your target will do more than lowering it." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Acercarte a tu objetivo ayudará más que bajarlo."
+          }
+        }
+      }
+    },
+    "Give or take %@ for now. That's how far off a formula can be." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con un margen de %@ por ahora. Es lo que puede fallar una fórmula."
+          }
+        }
+      }
+    },
+    "Go Gentler" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ir más suave"
           }
         }
       }
@@ -3924,6 +4264,16 @@
         }
       }
     },
+    "Got It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendido"
+          }
+        }
+      }
+    },
     "Grams" : {
       "localizations" : {
         "es" : {
@@ -3940,6 +4290,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La mitad"
+          }
+        }
+      }
+    },
+    "hard" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "exigente"
           }
         }
       }
@@ -4004,6 +4364,26 @@
         }
       }
     },
+    "How fast" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A qué ritmo"
+          }
+        }
+      }
+    },
+    "How It's Split" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo se reparte"
+          }
+        }
+      }
+    },
     "how its sets are done" : {
       "localizations" : {
         "es" : {
@@ -4060,6 +4440,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayuné"
+          }
+        }
+      }
+    },
+    "If eating or your weight worries you, a doctor can help." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si te preocupa la comida o tu peso, un médico puede ayudarte."
+          }
+        }
+      }
+    },
+    "If you keep to it. We check every week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si lo sigues. Lo revisamos cada semana."
           }
         }
       }
@@ -4150,6 +4550,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Va después de %@."
+          }
+        }
+      }
+    },
+    "It comes to about %@ a week, not %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son unos %1$@ por semana, no %2$@."
           }
         }
       }
@@ -4984,6 +5394,26 @@
         }
       }
     },
+    "Lose" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perder"
+          }
+        }
+      }
+    },
+    "Losing isn't offered" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perder peso no se ofrece"
+          }
+        }
+      }
+    },
     "Make a Recipe" : {
       "localizations" : {
         "es" : {
@@ -5000,6 +5430,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hacer una superserie"
+          }
+        }
+      }
+    },
+    "Make It %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarlo en %@"
           }
         }
       }
@@ -5050,6 +5490,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se mide de otra forma"
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Media"
           }
         }
       }
@@ -5120,6 +5570,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más: %@"
+          }
+        }
+      }
+    },
+    "more carbs to train on" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "más carbohidratos para entrenar"
+          }
+        }
+      }
+    },
+    "more fat, fewer carbs" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "más grasa, menos carbohidratos"
+          }
+        }
+      }
+    },
+    "More on %lld days" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "More on %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "More on %lld days"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Más en %lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Más en %lld días"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Most" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máxima"
+          }
+        }
+      }
+    },
+    "Most people level off at about 1.6 g" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mayoría deja de mejorar en torno a 1,6 g"
           }
         }
       }
@@ -5354,6 +5884,16 @@
         }
       }
     },
+    "No date to give" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin fecha que dar"
+          }
+        }
+      }
+    },
     "No foods recognized. Retake the photo in good light, or use Search or Describe." : {
       "localizations" : {
         "es" : {
@@ -5464,6 +6004,16 @@
         }
       }
     },
+    "Not %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No el %@"
+          }
+        }
+      }
+    },
     "Not Helpful" : {
       "localizations" : {
         "es" : {
@@ -5490,6 +6040,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿No aparece?"
+          }
+        }
+      }
+    },
+    "Not on all of your weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sobre todo tu peso"
           }
         }
       }
@@ -5604,6 +6164,16 @@
         }
       }
     },
+    "Nothing off" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada menos"
+          }
+        }
+      }
+    },
     "nothing on it" : {
       "localizations" : {
         "es" : {
@@ -5640,6 +6210,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No quedaría nada"
+          }
+        }
+      }
+    },
+    "Nothing you hit turns into a miss." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que cumpliste pasa a ser un fallo."
           }
         }
       }
@@ -5794,6 +6374,16 @@
         }
       }
     },
+    "off your pace" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fuera de tu ritmo"
+          }
+        }
+      }
+    },
     "Offline, and everything still works. What you log is saved on this iPhone and sent when you're back." : {
       "localizations" : {
         "es" : {
@@ -5840,6 +6430,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otro día"
+          }
+        }
+      }
+    },
+    "on pace" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a buen ritmo"
           }
         }
       }
@@ -6154,6 +6754,16 @@
         }
       }
     },
+    "or more when you train" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "o más cuando entrenas"
+          }
+        }
+      }
+    },
     "Or Pick Foods" : {
       "localizations" : {
         "es" : {
@@ -6180,6 +6790,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onzas"
+          }
+        }
+      }
+    },
+    "Over a BMI of 30, your whole weight would ask for more protein than you need." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con un IMC superior a 30, tu peso completo pediría más proteína de la que necesitas."
           }
         }
       }
@@ -6574,6 +7194,26 @@
         }
       }
     },
+    "same calories, other days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "las mismas calorías, otros días"
+          }
+        }
+      }
+    },
+    "same calories, split another way" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "las mismas calorías, repartidas de otra forma"
+          }
+        }
+      }
+    },
     "Save %@ of It" : {
       "localizations" : {
         "es" : {
@@ -6734,6 +7374,16 @@
         }
       }
     },
+    "Save, from Tomorrow" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar desde mañana"
+          }
+        }
+      }
+    },
     "Save, Then %@" : {
       "localizations" : {
         "es" : {
@@ -6754,6 +7404,16 @@
         }
       }
     },
+    "Saved for tomorrow" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado para mañana"
+          }
+        }
+      }
+    },
     "saved just now" : {
       "localizations" : {
         "es" : {
@@ -6770,6 +7430,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardada en tus recetas."
+          }
+        }
+      }
+    },
+    "Saved, from today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardado, desde hoy"
           }
         }
       }
@@ -7064,6 +7734,16 @@
         }
       }
     },
+    "Shows how it is worked out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cómo se calcula"
+          }
+        }
+      }
+    },
     "Shows the coach on Today and Ask Coach on other screens. Turning it off keeps your chats." : {
       "localizations" : {
         "es" : {
@@ -7144,6 +7824,16 @@
         }
       }
     },
+    "Start Again from Today's Weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo desde el peso de hoy"
+          }
+        }
+      }
+    },
     "Start it earlier, or make it shorter." : {
       "localizations" : {
         "es" : {
@@ -7194,12 +7884,32 @@
         }
       }
     },
+    "Start Today Instead" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar hoy"
+          }
+        }
+      }
+    },
     "Start Training" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empieza a entrenar"
+          }
+        }
+      }
+    },
+    "Start with" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza con"
           }
         }
       }
@@ -7214,12 +7924,52 @@
         }
       }
     },
+    "Start with This" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar con esto"
+          }
+        }
+      }
+    },
     "Starts the workout with it" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empieza el entrenamiento con él"
+          }
+        }
+      }
+    },
+    "Stay" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantener"
+          }
+        }
+      }
+    },
+    "staying around %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "manteniéndote en torno a %@"
+          }
+        }
+      }
+    },
+    "steady" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "constante"
           }
         }
       }
@@ -7514,6 +8264,16 @@
         }
       }
     },
+    "Tap a day to give it more, or to take it back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un día para darle más, o para quitárselo."
+          }
+        }
+      }
+    },
     "Tap a food you finished." : {
       "localizations" : {
         "es" : {
@@ -7604,6 +8364,16 @@
         }
       }
     },
+    "Target weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peso objetivo"
+          }
+        }
+      }
+    },
     "Thanks for the feedback" : {
       "localizations" : {
         "es" : {
@@ -7664,6 +8434,16 @@
         }
       }
     },
+    "That's Me" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es mi peso"
+          }
+        }
+      }
+    },
     "The %lld sets of %@ move with it." : {
       "localizations" : {
         "en" : {
@@ -7720,6 +8500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El entrenador aún no está disponible en esta cuenta."
+          }
+        }
+      }
+    },
+    "The easiest to keep to. Pick Training Days to eat more when you train." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo más fácil de seguir. Elige Días de entrenamiento para comer más cuando entrenas."
           }
         }
       }
@@ -7814,6 +8604,16 @@
         }
       }
     },
+    "The rest" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El resto"
+          }
+        }
+      }
+    },
     "the right" : {
       "localizations" : {
         "es" : {
@@ -7840,6 +8640,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Igual"
+          }
+        }
+      }
+    },
+    "the same as before" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "igual que antes"
+          }
+        }
+      }
+    },
+    "The same every day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo mismo cada día"
           }
         }
       }
@@ -7890,6 +8710,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Como era antes"
+          }
+        }
+      }
+    },
+    "the week adds up the same" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la semana suma lo mismo"
           }
         }
       }
@@ -8064,12 +8894,32 @@
         }
       }
     },
+    "to %@, around %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta %1$@, alrededor del %2$@"
+          }
+        }
+      }
+    },
     "To Failure" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al fallo"
+          }
+        }
+      }
+    },
+    "to gain %@ a week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para ganar %@ por semana"
           }
         }
       }
@@ -8084,12 +8934,42 @@
         }
       }
     },
+    "to lose %@ a week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para perder %@ por semana"
+          }
+        }
+      }
+    },
+    "To pick a weight to aim for, show it again in Progress." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para elegir un peso objetivo, vuelve a mostrarlo en Progreso."
+          }
+        }
+      }
+    },
     "to reach 10" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "para llegar a 10"
+          }
+        }
+      }
+    },
+    "to stay as you are" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para seguir como estás"
           }
         }
       }
@@ -8114,6 +8994,16 @@
         }
       }
     },
+    "Today stays at %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy se queda en %@."
+          }
+        }
+      }
+    },
     "Together" : {
       "localizations" : {
         "es" : {
@@ -8134,12 +9024,32 @@
         }
       }
     },
+    "Train on another day? Move the bigger one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Entrenas otro día? Mueve el día de más"
+          }
+        }
+      }
+    },
     "Trained" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenado"
+          }
+        }
+      }
+    },
+    "Training Days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días de entrenamiento"
           }
         }
       }
@@ -8244,6 +9154,16 @@
         }
       }
     },
+    "Unable to Save Your Plan" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar tu plan"
+          }
+        }
+      }
+    },
     "Under 10 for %lld weeks" : {
       "localizations" : {
         "en" : {
@@ -8300,6 +9220,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deshacer está aquí hasta que salgas. Después, encontrarás cómo era en el botón …."
+          }
+        }
+      }
+    },
+    "Until it's yours, not an average" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta que sea el tuyo, no una media"
           }
         }
       }
@@ -8494,6 +9424,16 @@
         }
       }
     },
+    "We still use it to keep the plan right." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo seguimos usando para ajustar el plan."
+          }
+        }
+      }
+    },
     "Week %lld of %lld" : {
       "localizations" : {
         "es" : {
@@ -8570,6 +9510,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesaje hecho"
+          }
+        }
+      }
+    },
+    "weight is hidden" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el peso está oculto"
           }
         }
       }
@@ -8744,6 +9694,16 @@
         }
       }
     },
+    "Why %@ g of protein?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué %@ g de proteína?"
+          }
+        }
+      }
+    },
     "with %lld foods, %@" : {
       "localizations" : {
         "en" : {
@@ -8844,6 +9804,36 @@
         }
       }
     },
+    "You burn" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas"
+          }
+        }
+      }
+    },
+    "You burn %@, and that limit is our own choice." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas %@, y ese límite es decisión nuestra."
+          }
+        }
+      }
+    },
+    "You burn %@, so %@ is as low as is sensible without a doctor." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas %1$@, así que %2$@ es lo mínimo sensato sin un médico."
+          }
+        }
+      }
+    },
     "You burn about %@ a day, and your target moves by %@ at most each week." : {
       "localizations" : {
         "es" : {
@@ -8864,12 +9854,72 @@
         }
       }
     },
+    "You burn less than we thought, so reaching %@ takes a little less." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas menos de lo que pensábamos, así que llegar a %@ requiere comer un poco menos."
+          }
+        }
+      }
+    },
+    "You burn less than we thought, so staying on plan takes a little less." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas menos de lo que pensábamos, así que seguir el plan requiere comer un poco menos."
+          }
+        }
+      }
+    },
+    "You burn more than we thought, so you can eat more and stay on plan." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas más de lo que pensábamos, así que puedes comer más y seguir el plan."
+          }
+        }
+      }
+    },
+    "You burn more than we thought, so you can eat more and still reach %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas más de lo que pensábamos, así que puedes comer más y aun así llegar a %@."
+          }
+        }
+      }
+    },
+    "You burn, about" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas, más o menos"
+          }
+        }
+      }
+    },
     "You can go back for 30 days" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puedes volver atrás durante 30 días"
+          }
+        }
+      }
+    },
+    "You eat what you burn. If your weight drifts, we say so and suggest a small change." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comes lo que gastas. Si tu peso se desvía, te lo decimos y sugerimos un pequeño cambio."
           }
         }
       }
@@ -8950,6 +10000,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alcanzaste tu proteína los días que entrenaste."
+          }
+        }
+      }
+    },
+    "you weigh %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pesas %@"
           }
         }
       }
@@ -9164,6 +10224,16 @@
         }
       }
     },
+    "Your goal hasn't changed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu meta no ha cambiado"
+          }
+        }
+      }
+    },
     "Your goal pace is %@ a week." : {
       "localizations" : {
         "es" : {
@@ -9230,6 +10300,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus almuerzos"
+          }
+        }
+      }
+    },
+    "Your Plan" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan"
           }
         }
       }
@@ -9420,6 +10500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu peso está subiendo"
+          }
+        }
+      }
+    },
+    "Your weight isn't shown here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peso no se muestra aquí"
           }
         }
       }

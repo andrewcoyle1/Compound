@@ -136,7 +136,7 @@ class AnalyticsPresenter {
     }
 
     func onPickGoalPressed() {
-        router.showWeightGoalFlow(editing: nil)
+        router.showYourPlanView(delegate: YourPlanDelegate(opensGoal: true))
     }
 
     /// The screen where the calorie target is looked at and changed.

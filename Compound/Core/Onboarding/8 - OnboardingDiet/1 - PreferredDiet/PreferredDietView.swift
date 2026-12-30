@@ -51,12 +51,6 @@ extension CoreRouter {
             builder.preferredDietView(router: router)
         }
     }
-
-    func showPreferredDietView(isFromSettings: Bool) {
-        router.showScreen(.push) { router in
-            builder.preferredDietView(router: router, isFromSettings: isFromSettings)
-        }
-    }
 }
 
 #Preview {

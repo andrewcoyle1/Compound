@@ -130,14 +130,18 @@ struct PlateGallery: View {
             detail: "0.4 kg down this week",
             method: .weightTrend,
             zoomID: "weight",
-            action: { }
-        ) {
-            TrendLine(points: Self.trend, color: Color.Metric.scaleWeight, lineWidth: 3).frame(height: 64)
-        }
+            action: { },
+            chart: { TrendLine(points: Self.trend, color: Color.Metric.scaleWeight, lineWidth: 3).frame(height: 64) }
+        )
         .settles(0)
-        PlateCard(title: "Goal", figure: "61", unit: "%", detail: "1.4 kg to go", action: { }) {
-            GrowBar(fraction: 0.61, height: PlateMetrics.ringStroke).padding(PlateMetrics.padding)
-        }
+        PlateCard(
+            title: "Goal",
+            figure: "61",
+            unit: "%",
+            detail: "1.4 kg to go",
+            action: { },
+            chart: { GrowBar(fraction: 0.61, height: PlateMetrics.ringStroke).padding(PlateMetrics.padding) }
+        )
         .settles(1)
     }
 

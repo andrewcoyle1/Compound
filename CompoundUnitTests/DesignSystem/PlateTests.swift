@@ -98,8 +98,10 @@ struct KeypadEntryTests {
 
     @Test func aKeyThatDoesNothingSaysSo() {
         var entry = typing([.digit(1), .point])
-        #expect(entry.press(.point) == false)
-        #expect(entry.press(.digit(5)))
+        let second = entry.press(.point)
+        let five = entry.press(.digit(5))
+        #expect(!second)
+        #expect(five)
     }
 
     @Test func writesTheLocalesPoint() {

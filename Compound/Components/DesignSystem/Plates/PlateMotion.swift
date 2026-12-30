@@ -293,7 +293,7 @@ private struct ShakeModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .keyframeAnimator(initialValue: 0.0, trigger: count) { view, offset in
+            .keyframeAnimator(initialValue: 0.0, trigger: count) { [reduceMotion] view, offset in
                 view.offset(x: reduceMotion ? 0 : offset)
             } keyframes: { _ in
                 KeyframeTrack {

@@ -48,6 +48,7 @@ struct FoodSearchTests {
         }
     }
 
+    @MainActor
     private struct Screen {
         let search: FoodSearch
         let interactor: Interactor

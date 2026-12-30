@@ -4834,6 +4834,16 @@
         }
       }
     },
+    "A jump from one day to the next is mostly water and food. The line barely moved." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un salto de un día para otro es sobre todo agua y comida. La línea apenas se movió."
+          }
+        }
+      }
+    },
     "A jump from one day to the next is mostly water and food. The line moved by %@." : {
       "localizations" : {
         "es" : {

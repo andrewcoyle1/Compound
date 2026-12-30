@@ -133,7 +133,7 @@ struct CreateExerciseView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             PlateGrid(columns: Self.across) {
-                ForEach(Muscles.allCases, id: \.self) { muscle($0) }
+                ForEach(CreateExercisePresenter.muscles, id: \.self) { muscle($0) }
             }
         }
         .padding(.top, Spacing.s)
@@ -248,7 +248,7 @@ struct CreateExerciseView: View {
     }
 
     private var foot: some View {
-        FootFigure(figure: presenter.musclesText, detail: presenter.footText) {
+        FootFigure(figure: presenter.musclesText, unit: presenter.musclesUnit, detail: presenter.footText) {
             Button("Create") { presenter.onCreatePressed() }
                 .buttonStyle(.platePrimary)
                 .disabled(!presenter.canCreate)

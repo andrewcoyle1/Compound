@@ -87,7 +87,7 @@ class EditStackMachinePresenter<Machine: StackMachine> {
     }
 
     func onEditRangePressed(range: Binding<WeightStack>) {
-        router.showEditWeightRangeView(delegate: EditWeightRangeDelegate(equipmentName: machine.name, range: range))
+        router.showEditWeightRangeView(delegate: EditWeightRangeDelegate(equipmentName: machine.name, range: range, machine: machine.equipmentRef))
     }
 
     func onAddPressed() {

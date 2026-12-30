@@ -295,4 +295,46 @@ struct WorkoutTrackerStageTests {
         #expect(choices.map(\.id) == ["planned", "done", "same"])
         #expect(choices.map { $0.last != nil } == [false, true, false])
     }
+
+    // MARK: - A weight that can't be loaded
+
+    private func makeBarScreen() throws -> WorkoutTrackerTypingScreen {
+        let screen = try makeScreen([80, 80])
+        screen.interactor.favouriteGymProfile = RackFixtures.gym
+        screen.presenter.workoutSession.exercises[0].equipmentVariations = [
+            EquipmentVariation(id: "bar", resistanceEquipment: [RackFixtures.barbell])
+        ]
+        return screen
+    }
+
+    @Test func aWeightThatCannotBeLoadedIsSaidOnceTyped() throws {
+        let screen = try makeBarScreen()
+        #expect(screen.presenter.unloadable == nil)
+
+        let ruler = try #require(screen.presenter.rulers.first { $0.metric == .weight })
+        screen.presenter.onFigurePressed(ruler)
+        screen.presenter.onKeypadChanged(KeypadEntry(81, fractionDigits: 2))
+        #expect(screen.presenter.unloadable == nil)
+        screen.presenter.onKeypadDone()
+
+        #expect(screen.presenter.unloadable?.below == 80)
+        #expect(screen.presenter.unloadable?.above == 85)
+
+        screen.presenter.onLoadablePressed(85)
+        #expect(sets(screen.presenter)[0].weightKg == 85)
+        #expect(screen.presenter.unloadable == nil)
+    }
+
+    @Test func theMissingPlateGoesOnTheRackAndTheWeightStays() async throws {
+        let screen = try makeBarScreen()
+        screen.presenter.setFigure(.weight, to: 81)
+        let missing = try #require(screen.presenter.unloadable?.missing)
+
+        screen.presenter.onAddMissingPressed(missing)
+        #expect(await TestManagers.eventually { !screen.interactor.savedGyms.isEmpty })
+
+        #expect(screen.interactor.savedGyms.last?.rack(.plate, unit: .kilograms).last?.weight == 0.5)
+        #expect(sets(screen.presenter)[0].weightKg == 81)
+        #expect(screen.presenter.unloadable == nil)
+    }
 }

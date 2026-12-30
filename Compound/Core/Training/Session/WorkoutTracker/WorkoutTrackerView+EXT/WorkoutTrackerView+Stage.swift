@@ -148,6 +148,16 @@ extension WorkoutTrackerView {
             // Each set has its own rulers, which start on its figures.
             .id(item.set.id)
             .transition(.opacity)
+            if let weight = presenter.unloadable {
+                UnloadableCard(
+                    weight: weight,
+                    gymName: presenter.workoutGymName,
+                    text: presenter.loadText,
+                    onPick: presenter.onLoadablePressed,
+                    onAdd: presenter.onAddMissingPressed
+                )
+                .padding(.top, Spacing.s)
+            }
             if let contribution = presenter.bodyweightContribution(for: item.exercise) {
                 BodyweightContributionBadge(contribution: contribution)
                     .padding(.top, Spacing.s)

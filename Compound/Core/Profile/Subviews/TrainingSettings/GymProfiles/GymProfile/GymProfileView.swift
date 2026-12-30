@@ -38,22 +38,28 @@ struct GymProfileDelegate {
     var title: String?
     /// After each save, with the gym as saved.
     var onSaved: (@MainActor (GymProfileModel) -> Void)?
+    /// After each edit, before it is saved: the rack under the list, which shows the same gym.
+    var onEdited: (@MainActor (GymProfileModel) -> Void)?
 
     init(
         onCompleted: (() -> Void)? = nil,
         gymProfile: GymProfileModel,
         equipment: Set<EquipmentRef>? = nil,
         title: String? = nil,
-        onSaved: (@MainActor (GymProfileModel) -> Void)? = nil
+        onSaved: (@MainActor (GymProfileModel) -> Void)? = nil,
+        onEdited: (@MainActor (GymProfileModel) -> Void)? = nil
     ) {
         self.onCompleted = onCompleted
         self.gymProfile = gymProfile
         self.equipment = equipment
         self.title = title
         self.onSaved = onSaved
+        self.onEdited = onEdited
     }
 
     var isScoped: Bool { equipment != nil }
+    /// The whole gym, opened on its own: its rack. Onboarding and a workout's one exercise keep the list.
+    var opensRack: Bool { !isScoped && onCompleted == nil }
 }
 
 struct GymProfileView: View {
@@ -573,7 +579,8 @@ extension CoreBuilder {
                 router: CoreRouter(router: router, builder: self),
                 gymProfile: delegate.gymProfile,
                 scope: delegate.equipment,
-                onSaved: delegate.onSaved
+                onSaved: delegate.onSaved,
+                onEdited: delegate.onEdited
             ),
             delegate: delegate
         )
@@ -584,6 +591,12 @@ extension CoreBuilder {
 extension CoreRouter {
     
     func showGymProfileView(delegate: GymProfileDelegate) {
+        guard !delegate.opensRack else { return showGymRackView(delegate: delegate) }
+        showGymEquipmentListView(delegate: delegate)
+    }
+
+    /// Every item the catalogue has, with its switch.
+    func showGymEquipmentListView(delegate: GymProfileDelegate) {
         router.showScreen(.push) { router in
             builder.gymProfileView(router: router, delegate: delegate)
         }

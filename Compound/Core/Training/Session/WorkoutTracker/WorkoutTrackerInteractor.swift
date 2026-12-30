@@ -25,6 +25,8 @@ protocol WorkoutTrackerInteractor: GlobalInteractor, PreviousWorkoutReferenceRes
     var workoutGymProfile: GymProfileModel? { get }
 
     func setActiveWorkoutGymProfile(_ profile: GymProfileModel?)
+    /// The workout's gym, changed from inside the workout.
+    func saveWorkoutGymProfile(_ profile: GymProfileModel) async throws
 
     func getGymProfile(gymProfileId: String) async throws -> GymProfileModel
 

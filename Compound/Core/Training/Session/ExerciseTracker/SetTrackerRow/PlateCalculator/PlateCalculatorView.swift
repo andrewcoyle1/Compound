@@ -49,7 +49,7 @@ struct PlateCalculatorView: View {
                 BarSleeveDiagram(perSide: loading.perSide, plates: presenter.step.plates)
                     .frame(height: ChartHeight.compact)
                     .accessibilityHidden(true)
-                Text(verbatim: loading.equation).plateFont(.detail).foregroundStyle(.inkSecondary)
+                Text(verbatim: loading.remainder).plateFont(.detail).foregroundStyle(.inkSecondary)
             } else if let text = presenter.notLoadableText {
                 Label(text, systemImage: Symbol.warning).plateFont(.plateTitle)
             }

@@ -208,6 +208,33 @@ extension AppViewForUITesting {
                 builder.workoutSessionDetailView(router: $0, delegate: WorkoutSessionDetailDelegate(workoutSession: Self.sessionDetailMock)).any()
             }),
             ("STARTSCREEN_GYM_PROFILES", { builder.gymProfilesView(router: $0).any() }),
+            ("STARTSCREEN_GYM_RACK", { builder.gymRackView(router: $0, delegate: GymProfileDelegate(gymProfile: Self.rackGym)).any() }),
+            ("STARTSCREEN_RACK_ADD", { builder.rackAddView(router: $0, delegate: RackAddDelegate(host: rackHost($0), kind: .plate)).any() }),
+            ("STARTSCREEN_RACK_ADD_DUMBBELLS", { router in
+                let coreRouter = CoreRouter(router: router, builder: builder)
+                let delegate = RackAddDelegate(host: rackHost(router), kind: .dumbbell)
+                let presenter = RackAddPresenter(interactor: interactor, router: coreRouter, delegate: delegate)
+                presenter.onManyPicked(true)
+                for weight in [27.5, 30, 32.5] { presenter.onRackWeightPressed(weight) }
+                return RackAddView(presenter: presenter).any()
+            }),
+            ("STARTSCREEN_RACK_ITEM", { router in
+                let host = rackHost(router)
+                let item = host.gymProfile.rack(.plate, unit: .kilograms).first
+                return item.map { builder.rackItemView(router: router, delegate: RackItemDelegate(host: host, item: $0)).any() } ?? EmptyView().any()
+            }),
+            ("STARTSCREEN_RACK_MACHINES", {
+                builder.rackMachinesView(router: $0, delegate: RackMachinesDelegate(host: rackHost($0)) { _, _ in }).any()
+            }),
+            ("STARTSCREEN_WEIGHT_STACK", { router in
+                let machine = CableMachine.catalogue.first { !$0.ranges.isEmpty }
+                var stack = machine?.ranges.first ?? WeightStack(id: "1", name: "Stack", minWeight: 5, maxWeight: 75, increment: 5, unit: .kilograms, isActive: true)
+                stack.setSlabCount(12)
+                return builder.editWeightRangeView(
+                    router: router,
+                    delegate: EditWeightRangeDelegate(equipmentName: machine?.name ?? "", range: .constant(stack), machine: machine?.equipmentRef)
+                ).any()
+            }),
             ("STARTSCREEN_NUTRITION", { builder.nutritionView(delegate: NutritionDelegate(), router: $0).any() }),
             ("STARTSCREEN_ADD_MEAL", {
                 builder.addMealView(router: $0, delegate: AddMealDelegate(mealLog: Self.newDinner)).any()
@@ -302,6 +329,21 @@ extension AppViewForUITesting {
             // MARK: - Muscle Balance
             ("STARTSCREEN_MUSCLE_BALANCE", { builder.muscleBalanceView(router: $0).any() })
         ]
+    }
+}
+
+extension AppViewForUITesting {
+
+    /// A gym with something on every shelf.
+    private static var rackGym: GymProfileModel {
+        var gym = GymProfileModel.mock
+        for weight in [10.0, 12.5, 15, 20, 25] { gym.putOnRack(RackDraft(kind: .dumbbell, weight: weight, unit: .kilograms)) }
+        gym.putOnRack(RackDraft(kind: .band, weight: 20, unit: .kilograms, name: "Green Band", colour: Color.green.asHex()))
+        return gym
+    }
+
+    private func rackHost(_ router: AnyRouter) -> GymProfilePresenter {
+        GymProfilePresenter(interactor: interactor, router: CoreRouter(router: router, builder: builder), gymProfile: Self.rackGym)
     }
 }
 

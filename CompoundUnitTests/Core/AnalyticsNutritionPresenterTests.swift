@@ -19,6 +19,7 @@ import SwiftUI
 final class AnalyticsNutritionInteractorDouble: SpyGlobalInteractor, NutritionAnalyticsInteractor {
     var userId: String? = "user-1"
     var draftMeal: MealLogModel?
+    var foodDays = FoodDays(meals: [], expenditure: { _ in 2_000 })
     var totalsByDay: [String: DailyMacroTarget] = [:]
     var breakdownByDay: [String: DailyNutritionBreakdown] = [:]
     var target: DailyMacroTarget?
@@ -416,6 +417,46 @@ struct AnalyticsNutritionMetricDetailTests {
         let entry = try #require(screen.presenter.entries.first)
 
         #expect(entry.displayValue == "\(Format.grams(148)) P · \(Format.grams(214)) C · \(Format.grams(69.7)) F")
+    }
+
+    // MARK: - The page
+
+    private func meal(_ daysAgo: Int, kcal: Double) -> MealLogModel {
+        let key = dayKey(daysAgo)
+        return MealLogModel(
+            authorId: "user-1",
+            dayKey: key,
+            date: Date(dayKey: key) ?? Date(),
+            items: [MealItemModel(
+                itemId: "item-\(daysAgo)",
+                sourceType: .ingredient,
+                sourceId: "food",
+                displayName: "Food",
+                amount: 1,
+                unit: "serving",
+                nutrients: NutrientMap([.calories: kcal])
+            )]
+        )
+    }
+
+    /// One coffee is not a day of food, and today isn't over.
+    @Test("Test The Mean Is Over Whole Days, Against The Plan")
+    func testTheMeanIsOverWholeDays() async {
+        let screen = makeScreen(metric: .calories)
+        let eaten: [Int: Double] = [0: 500, 1: 2_000, 2: 2_400, 3: 90]
+        screen.interactor.totalsByDay = Dictionary(uniqueKeysWithValues: eaten.map { (dayKey($0.key), totals(calories: $0.value, protein: 100)) })
+        screen.interactor.foodDays = FoodDays(meals: eaten.map { meal($0.key, kcal: $0.value) }, expenditure: { _ in 2_500 })
+        screen.interactor.target = totals(calories: 2_300)
+
+        await screen.presenter.onAppear()
+        let page = screen.presenter.page
+
+        #expect(page.figures.average == 2_200)
+        #expect(page.fromTarget == -100)
+        #expect(page.figures.leftOutDays.count == 1)
+        #expect(page.figures.missingDays.count == 4)
+        #expect(page.macros?.proteinGrams == 100)
+        #expect(page.figures.bars.count == 8, "the seven days that are over, and today")
     }
 
     // MARK: - Single metrics

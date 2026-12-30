@@ -310,7 +310,10 @@ struct AnalyticsExerciseDetailTests {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var didShowWorkouts = false
 
+        private(set) var openedSessions: [String] = []
+
         func showWorkoutsView(delegate: WorkoutsDelegate) { didShowWorkouts = true }
+        func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate) { openedSessions.append(delegate.initialSession.id) }
     }
 
     private struct Screen {
@@ -486,6 +489,52 @@ struct AnalyticsExerciseDetailTests {
 
         #expect(try #require(screen.presenter.timeSeries.first?.data.first).value == 100)
         #expect(screen.presenter.configuration.yAxisSuffix == " kg")
+    }
+
+    // MARK: - Every set
+
+    @Test("Test Every Logged Set Is Under Its Workout, Newest First")
+    func testEverySetIsUnderItsWorkout() async throws {
+        let screen = makeScreen(sessions: [
+            benchSession(id: "older", day: 4, sets: [AnalyticsExerciseFixture.set(id: "a", reps: 5, weightKg: 90)]),
+            benchSession(id: "newer", day: 11, sets: [
+                AnalyticsExerciseFixture.set(id: "w", reps: 10, weightKg: 40, isWarmup: true),
+                AnalyticsExerciseFixture.set(id: "b", reps: 5, weightKg: 100),
+                AnalyticsExerciseFixture.set(id: "c", reps: 4, weightKg: 100),
+                AnalyticsExerciseFixture.set(id: "skipped", reps: 5, weightKg: 100, completed: false)
+            ])
+        ])
+
+        await screen.presenter.loadData()
+
+        #expect(screen.presenter.workouts.map(\.id) == ["newer", "older"])
+        let newest = try #require(screen.presenter.workouts.first)
+        #expect(newest.sets.map(\.id) == ["w", "b", "c"])
+        #expect(newest.best?.id == "b")
+
+        screen.presenter.onWorkoutPressed(newest)
+        #expect(screen.router.openedSessions == ["newer"])
+    }
+
+    /// The bests are weights that were lifted, on the day each was first lifted.
+    @Test("Test Bests Are The Heaviest For At Least So Many Reps")
+    func testBestsAreWhatWasLifted() async {
+        let screen = makeScreen(sessions: [
+            benchSession(id: "first", day: 4, sets: [
+                AnalyticsExerciseFixture.set(id: "a", reps: 1, weightKg: 110),
+                AnalyticsExerciseFixture.set(id: "b", reps: 6, weightKg: 95)
+            ]),
+            benchSession(id: "second", day: 11, sets: [
+                AnalyticsExerciseFixture.set(id: "warm", reps: 12, weightKg: 120, isWarmup: true),
+                AnalyticsExerciseFixture.set(id: "c", reps: 5, weightKg: 95)
+            ])
+        ])
+
+        await screen.presenter.loadData()
+
+        #expect(screen.presenter.bests.map(\.reps) == [1, 5], "nothing was lifted for eight")
+        #expect(screen.presenter.bests.map(\.kilograms) == [110, 95])
+        #expect(screen.presenter.bests.last?.date == AnalyticsExerciseFixture.date(day: 4))
     }
 
     /// The screen names the exercise it is showing.

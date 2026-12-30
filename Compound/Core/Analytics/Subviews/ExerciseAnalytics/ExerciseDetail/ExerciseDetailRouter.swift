@@ -10,6 +10,7 @@ import SwiftUI
 @MainActor
 protocol ExerciseDetailRouter: GlobalRouter {
     func showWorkoutsView(delegate: WorkoutsDelegate)
+    func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate)
 }
 
 extension CoreRouter: ExerciseDetailRouter { }

@@ -88,6 +88,33 @@ extension MealLogModel {
     }
 }
 
+extension FoodModel {
+
+    /// The foods of the logged week as the user's library holds them, so that what was eaten can be offered
+    /// again.
+    static var loggedMocks: [FoodModel] {
+        let items = MealLogModel.mockWeekMealsByDay.values
+            .flatMap { $0 }
+            .flatMap(\.items)
+            .filter { $0.sourceType == .ingredient && $0.amount > 0 }
+        let once = Dictionary(items.map { ($0.sourceId, $0) }, uniquingKeysWith: { first, _ in first })
+        return once.values.sorted { $0.sourceId < $1.sourceId }.map { item in
+            let base = item.resolvedGrams ?? item.resolvedMilliliters ?? 100
+            let isCounted = item.unit != "g" && item.unit != "ml"
+            return FoodModel(
+                ingredientId: item.sourceId,
+                authorId: UserModel.mock.userId,
+                name: item.displayName,
+                measurementMethod: item.resolvedMilliliters == nil ? .weight : .volume,
+                nutrients: item.nutrients.scaled(by: 100 / base),
+                servingWeight: isCounted ? base / item.amount : nil,
+                portionSize: isCounted ? 1 : nil,
+                portionName: isCounted ? item.unit : nil
+            )
+        }
+    }
+}
+
 // MARK: - Library
 
 /// The foods and meals the mock logs are built from.

@@ -6,13 +6,10 @@
 //
 
 @MainActor
-protocol NutritionLibraryPickerInteractor: GlobalInteractor {
-    var foodLogSettings: FoodLogSettings { get }
-    var userMeals: [MealLogModel] { get }
-    func saveExternalFood(_ food: FoodModel) async
-}
+protocol NutritionLibraryPickerInteractor: GlobalInteractor { }
 
 extension CoreInteractor: NutritionLibraryPickerInteractor {
+    /// Takes a food from Open Food Facts into the user's own library.
     func saveExternalFood(_ food: FoodModel) async {
         guard let uid = userId else { return }
         let owned = food.withAuthorId(uid)

@@ -132,7 +132,7 @@ struct TimelineActionsPresenterTests {
 
     // MARK: - The display toggles
 
-    /// The toggles write straight through. They change how the timeline behind the sheet draws,
+    /// The toggle writes straight through. It changes how the meals behind the sheet draw,
     /// so a flick that is not persisted reverts the moment the screen is rebuilt.
     @Test("Test Toggling Hide Food Details Saves It")
     func testTogglingHideFoodDetailsSavesIt() async {
@@ -145,33 +145,6 @@ struct TimelineActionsPresenterTests {
         #expect(screen.interactor.savedSettings.last?.hideFoodDetails == true)
     }
 
-    @Test("Test Toggling Hide Empty Hours Saves It")
-    func testTogglingHideEmptyHoursSavesIt() async {
-        let screen = makeScreen()
-
-        screen.presenter.hideEmptyHours = true
-
-        #expect(screen.presenter.hideEmptyHours)
-        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
-        #expect(screen.interactor.savedSettings.last?.hideEmptyHours == true)
-    }
-
-    /// The presenter holds its own copy of the settings, so the second toggle has to carry the
-    /// first one's value with it rather than saving a settings object that undoes it.
-    @Test("Test One Toggle Does Not Undo The Other")
-    func testOneToggleDoesNotUndoTheOther() async {
-        let screen = makeScreen()
-
-        screen.presenter.hideFoodDetails = true
-        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
-        screen.presenter.hideEmptyHours = true
-        await TestManagers.eventually { screen.interactor.savedSettings.count >= 2 }
-
-        let saved = screen.interactor.savedSettings.last
-        #expect(saved?.hideFoodDetails == true)
-        #expect(saved?.hideEmptyHours == true)
-    }
-
     /// The settings carry every other preference on the screen too, so a save must not reset the
     /// ones this sheet does not show.
     @Test("Test Saving A Toggle Leaves The Other Settings Alone")
@@ -181,7 +154,7 @@ struct TimelineActionsPresenterTests {
         screen.interactor.foodLogSettings.endHour = 21
         let presenter = TimelineActionsPresenter(interactor: screen.interactor, router: screen.router)
 
-        presenter.hideEmptyHours = true
+        presenter.hideFoodDetails = true
         await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
 
         #expect(screen.interactor.savedSettings.last?.startHour == 5)

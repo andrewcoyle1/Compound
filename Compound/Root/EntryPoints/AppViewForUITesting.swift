@@ -16,6 +16,12 @@ struct AppViewForUITesting: View {
     /// rebuilt on every redraw, so the session being edited never matched the one it started from
     /// and Save was enabled before anything changed.
     private static let sessionDetailMock = WorkoutSessionModel.mock
+
+    /// An empty plate at dinner time, whenever the test runs.
+    private static let newDinner: MealLogModel = {
+        let date = Calendar.current.date(bySettingHour: 19, minute: 0, second: 0, of: .now) ?? .now
+        return MealLogModel(authorId: UserModel.mock.userId, dayKey: date.dayKey, date: date, items: [])
+    }()
     
     var container: DependencyContainer
     
@@ -172,6 +178,12 @@ extension AppViewForUITesting {
             }),
             ("STARTSCREEN_GYM_PROFILES", { builder.gymProfilesView(router: $0).any() }),
             ("STARTSCREEN_NUTRITION", { builder.nutritionView(delegate: NutritionDelegate(), router: $0).any() }),
+            ("STARTSCREEN_ADD_MEAL", {
+                builder.addMealView(router: $0, delegate: AddMealDelegate(mealLog: Self.newDinner)).any()
+            }),
+            ("STARTSCREEN_ADD_MEAL_SEARCH", {
+                builder.addMealView(router: $0, delegate: AddMealDelegate(mealLog: Self.newDinner, opensOn: .search)).any()
+            }),
             ("STARTSCREEN_MEAL_DETAIL", { builder.mealDetailView(router: $0, delegate: MealDetailDelegate(meal: .mock)).any() }),
             ("STARTSCREEN_RECIPES", { builder.recipesView(router: $0).any() }),
             ("STARTSCREEN_RECIPE_DETAIL", {
@@ -180,13 +192,12 @@ extension AppViewForUITesting {
             ("STARTSCREEN_FOODS", { builder.foodsView(router: $0).any() }),
             ("STARTSCREEN_FOOD_DETAIL", { builder.foodDetailView(router: $0, delegate: FoodDetailDelegate(food: .mock)).any() }),
             ("STARTSCREEN_CREATE_FOOD", { builder.createFoodView(router: $0, delegate: CreateFoodDelegate()).any() }),
-            ("STARTSCREEN_MEAL_DESCRIBE", { builder.mealDescribeView(router: $0, delegate: MealDescribeDelegate(onPick: { _ in })).any() }),
             // One item already on the plate, so the "N on plate" toolbar text and a quick-add
             // checkmark have something to show.
             ("STARTSCREEN_NUTRITION_LIBRARY_PICKER", { router in
                 builder.nutritionLibraryPickerView(
                     router: router,
-                    delegate: NutritionLibraryPickerDelegate(plate: { [.mock] }, onPick: { _ in })
+                    delegate: NutritionLibraryPickerDelegate(opensOn: .library, plate: { [.mock] }, onPick: { _ in })
                 ).any()
             }),
             ("STARTSCREEN_ANALYTICS", { builder.analyticsView(delegate: AnalyticsDelegate(), router: $0).any() }),

@@ -1,289 +1,216 @@
 //
-//  AddMeal.swift
+//  AddMealView.swift
 //  Compound
 //
 //  Created by Andrew Coyle on 13/10/2025.
 //
 
+import PhotosUI
 import SwiftUI
+
+/// The way of adding food the meal logger opens straight on, in place of its tiles.
+enum AddMealStart {
+    case barcode
+    case photo
+    case search
+}
 
 struct AddMealDelegate {
     let mealLog: MealLogModel
+    var opensOn: AddMealStart?
+    /// Called with the meal's id once it is logged, just before the logger closes.
+    var onLogged: ((String) -> Void)?
 }
 
+/// Builds a meal and logs it: whole meals the user has had before, then foods, all on one screen over what
+/// the day would have left.
 struct AddMealView: View {
 
     @State var presenter: AddMealPresenter
-
     let delegate: AddMealDelegate
 
+    @FocusState private var isTyping: Bool
+    @State private var pickedPhoto: PhotosPickerItem?
+    /// Where the amount being changed was tapped.
+    @State private var amountStart: CGPoint?
+
+    private var isSearching: Bool { isTyping || !presenter.search.text.isEmpty }
+
+    /// What the foot holds, so that the card springs to each one's height.
+    private enum Phase { case tray, search, amount }
+
+    private var phase: Phase {
+        if presenter.editing != nil { return .amount }
+        return isSearching ? .search : .tray
+    }
+
     var body: some View {
-        List {
-            yourPlateSection
-            nutritionSection
-
-            DisclosureGroup {
-                ForEach(Macros.allCases, id: \.self) { category in
-                    breakdownSection(for: category)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.xl) {
+                if phase == .search {
+                    TraySearch(presenter: presenter)
+                } else {
+                    offered
                 }
-            } label: {
-                ListRow(title: String(localized: "Show all nutrients"), systemImage: Symbol.nutrition)
             }
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .frame(maxWidth: ContentWidth.readable)
+            .frame(maxWidth: .infinity)
         }
-        .navigationTitle("Add Meal")
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $presenter.isEditingMealTime) {
-            mealTimeSheet
-        }
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .onChange(of: presenter.nutritionScope) {
-            presenter.onNutritionScopeChanged()
-        }
-        .toolbar {
-            toolbarContent
-        }
-        .bottomCTA {
-            CallToActionButton(isLoading: presenter.isSaving) {
-                presenter.saveMeal()
-            } label: {
-                Text("Log")
-            }
-            .disabled(presenter.mealLog.items.isEmpty)
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color.canvas)
+        .navigationTitle(Text(verbatim: presenter.mealName.title))
+        .toolbarTitleDisplayMode(.inlineLarge)
+        .toolbar { toolbarContent }
+        .footCard(phase: phase) { foot }
+        .modifier(AddMealSheets(presenter: presenter, pickedPhoto: $pickedPhoto))
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
+        .onChange(of: presenter.offersKey) { presenter.refreshOffers() }
+        .onChange(of: presenter.search.text) { presenter.onSearchTextChanged() }
+        .onChange(of: presenter.searchRequests) { isTyping = true }
+    }
+
+    @ViewBuilder
+    private var foot: some View {
+        if let edit = presenter.editing {
+            AmountFoot(presenter: presenter, edit: edit, start: amountStart)
+                .id(edit.key)
+                .transition(.opacity)
+        } else {
+            TrayFoot(presenter: presenter, isTyping: $isTyping, isSearching: isSearching)
+                .transition(.opacity)
         }
     }
 
-    /// A native sheet, because the picker edits the presenter's meal through a binding.
-    private var mealTimeSheet: some View {
-        NavigationStack {
-            VStack {
-                DatePicker(
-                    "Logged at",
-                    selection: Binding(
-                        get: { presenter.mealLog.date },
-                        set: { presenter.updateMealTime($0) }
-                    ),
-                    displayedComponents: [.date, .hourAndMinute]
-                )
-                .datePickerStyle(.graphical)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal)
-            .navigationTitle("Meal Time")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .cancel) { presenter.onMealTimeCancelled() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { presenter.isEditingMealTime = false }
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-    }
+    // MARK: - What there is to pick
 
-    private var yourPlateSection: some View {
-        Section {
-            if presenter.mealLog.items.isEmpty {
-                ContentUnavailableView {
-                    Label("Your Plate Is Empty", systemImage: Symbol.meal)
-                } description: {
-                    Text("Add foods using Search, Scan or AI.")
-                } actions: {
-                    Button {
-                        presenter.onShowPickerPressed()
-                    } label: {
-                        Text("Add Food")
-                            .foregroundStyle(.onAccent)
-                    }
-                    .buttonStyle(.borderedProminent)
-                }
-            } else {
-                ForEach(presenter.mealLog.items) { mealItem in
-                    plateRow(mealItem)
-                }
-                ListRowButton(title: String(localized: "Add Food"), systemImage: Symbol.add, accessory: .none) {
-                    presenter.onShowPickerPressed()
-                }
-            }
-        } header: {
-            Text("Your Plate")
-        }
-    }
-
-    private func plateRow(_ mealItem: MealItemModel) -> some View {
-        ListRow(
-            title: mealItem.displayName,
-            subtitle: mealItem.macroSummary,
-            accessory: .value(mealItem.formattedAmount)
-        )
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button(role: .destructive) {
-                presenter.onDeleteMealItem(mealItem)
-            } label: {
-                Label("Delete", systemImage: Symbol.delete)
-            }
-            .accessibilityLabel("Delete \(mealItem.displayName)")
-            Button {
-                presenter.onEditMealItem(mealItem)
-            } label: {
-                Label("Edit", systemImage: Symbol.edit)
-            }
-            .accessibilityLabel("Edit \(mealItem.displayName)")
-
-        }
-        // The same action for anyone who cannot swipe.
-        .contextMenu {
-            Button {
-                presenter.onEditMealItem(mealItem)
-            } label: {
-                Label("Edit", systemImage: Symbol.edit)
-            }
-            Button(role: .destructive) {
-                presenter.onDeleteMealItem(mealItem)
-            } label: {
-                Label("Delete", systemImage: Symbol.delete)
-            }
-        }
-    }
-
-    /// Not tappable, so no chevrons.
-    private var nutritionSection: some View {
-        Section {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 100)), count: 2)) {
-                macroCard(
-                    title: String(localized: "Calories"),
-                    value: presenter.displayCalories.formatted(.number.precision(.fractionLength(0))),
-                    unit: "kcal",
-                    symbol: Symbol.calories,
-                    color: .calories,
-                    current: presenter.displayCalories,
-                    target: presenter.targetCalories
-                )
-                macroCard(
-                    title: String(localized: "Protein"),
-                    value: presenter.displayProtein.formatted(.number.precision(.fractionLength(1))),
-                    unit: "g",
-                    symbol: Symbol.protein,
-                    color: .protein,
-                    current: presenter.displayProtein,
-                    target: presenter.targetProtein
-                )
-                macroCard(
-                    title: String(localized: "Fat"),
-                    value: presenter.displayFat.formatted(.number.precision(.fractionLength(1))),
-                    unit: "g",
-                    symbol: Symbol.fat,
-                    color: .fat,
-                    current: presenter.displayFat,
-                    target: presenter.targetFat
-                )
-                macroCard(
-                    title: String(localized: "Carbs"),
-                    value: presenter.displayCarbs.formatted(.number.precision(.fractionLength(1))),
-                    unit: "g",
-                    symbol: Symbol.carbs,
-                    color: .carbs,
-                    current: presenter.displayCarbs,
-                    target: presenter.targetCarbs
-                )
-            }
-            .removeListRowFormatting()
-        } header: {
-            HStack {
-                Text("Nutrition")
-                Spacer()
-                Picker("Scope", selection: $presenter.nutritionScope) {
-                    ForEach(NutritionScope.allCases) { scope in
-                        Text(scope.title)
-                            .tag(scope)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-        }
-    }
-
-    // swiftlint:disable:next function_parameter_count
-    private func macroCard(title: String, value: String, unit: String, symbol: String, color: Color, current: Double, target: Double) -> some View {
-        AnalyticsCard(
-            title: title,
-            subtitle: presenter.scopeLabel,
-            value: value,
-            unit: unit,
-            systemImage: symbol,
-            themeColor: color,
-            showsChevron: false
-        ) {
-            MacroProgressChart(
-                current: current,
-                target: target,
-                maxValue: max(target * 1.2, current + 1),
-                color: color
+    @ViewBuilder
+    private var offered: some View {
+        if let photo = presenter.photo {
+            TrayPhoto(
+                photo: photo,
+                state: presenter.photoEstimate.state,
+                onRetake: presenter.onPhotographPressed,
+                onChoose: presenter.onChoosePhotoPressed
             )
         }
-    }
-
-    /// One section per nutrient category, driven by `Macros.details`.
-    ///
-    /// This replaces six hand-written sections that were byte-for-byte identical: every one of them
-    /// showed the same four hardcoded cards ("791 kcal in plate", a half-filled bar), so "Carb
-    /// Breakdown" did not show carbs and none of the numbers came from the plate.
-    ///
-    /// Values only, no progress bars. The diet plan sets targets for the four macros and nothing
-    /// else, so a bar for saturated fat or selenium would have to invent the target it fills — which
-    /// is the problem these sections already had.
-    @ViewBuilder
-    private func breakdownSection(for category: Macros) -> some View {
-        Section {
-            let nutrients = presenter.breakdown(for: category)
-            if nutrients.isEmpty {
-                Text("None of the foods on this plate record \(category.name.lowercased()) data.")
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
-            } else {
-                ForEach(nutrients) { nutrient in
-                    LabeledContent(nutrient.name, value: presenter.formatted(nutrient))
-                }
+        let brought = presenter.broughtTiles
+        if !brought.isEmpty {
+            section("Added") { tiles(brought) }
+        }
+        let meals = presenter.offers.usualMeals
+        if !meals.isEmpty {
+            section(presenter.mealName.usualTitle) { usualMeals(meals) }
+        }
+        let usual = presenter.usualTiles
+        if !usual.isEmpty {
+            section(meals.isEmpty ? "Pick Foods" : "Or Pick Foods") { tiles(usual, after: meals.count) }
+        }
+        let lately = presenter.latelyTiles
+        if !lately.isEmpty {
+            section("Eaten Lately") { tiles(lately, after: meals.count + usual.count) }
+        }
+        if presenter.isNew {
+            ContentUnavailableView {
+                Label("What did you eat?", systemImage: Symbol.meal)
+            } description: {
+                Text("Search, scan a barcode, photograph it or describe it. What you eat often shows up here to add with one tap.")
             }
-        } header: {
-            Text(category.name)
         }
     }
+
+    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(title).plateFont(.title).accessibilityAddTraits(.isHeader)
+            content()
+        }
+    }
+
+    private func usualMeals(_ meals: [Tray.UsualMeal]) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: PlateMetrics.gap) {
+                ForEach(Array(meals.enumerated()), id: \.element.id) { index, meal in
+                    UsualMealPlate(
+                        meal: meal,
+                        isOn: presenter.isTaken(meal),
+                        showsCalories: presenter.settings.showCaloriesInLogger,
+                        showsMacros: presenter.settings.showMacrosInLogger
+                    ) {
+                        presenter.onUsualMealPressed(meal)
+                    }
+                    .settles(index)
+                }
+            }
+            // As tall as the tallest of them.
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
+    }
+
+    private func tiles(_ items: [MealItemModel], after: Int = 0) -> some View {
+        PlateGrid {
+            ForEach(Array(items.enumerated()), id: \.element.foodKey) { index, item in
+                let plated = presenter.onPlate(item)
+                FoodTile(
+                    item: plated ?? item,
+                    isOn: plated != nil,
+                    delay: Double(presenter.dealt.firstIndex(of: item.foodKey) ?? 0) * TrayMetrics.deal,
+                    showsCalories: presenter.settings.showCaloriesInLogger,
+                    showsAmount: presenter.settings.showPortionInLogger,
+                    onToggle: { presenter.onTilePressed(item) },
+                    onNudge: { presenter.onNudged(item, isUp: $0) },
+                    onEdit: { center in
+                        amountStart = center
+                        presenter.onAmountPressed(item)
+                    }
+                )
+                .settles(after + index)
+            }
+        }
+    }
+
+    // MARK: - Toolbar
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            Button(role: .close) {
-                presenter.dismissScreen()
-            }
-        }
-
-        ToolbarItem(placement: .subtitle) {
+        ToolbarItem(placement: .topBarTrailing) {
             Button {
                 presenter.onEditMealTimePressed()
             } label: {
-                // A menu-style label, not an underlined numeric date that read as a web link.
-                HStack(spacing: Spacing.xxs) {
-                    Text(presenter.mealLog.date.formatted(.dateTime.day().month().hour().minute()))
-                    Image(systemName: "chevron.down")
-                        .font(.caption2.weight(.semibold))
-                        .accessibilityHidden(true)
-                }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                Text(presenter.mealLog.date, format: .dateTime.hour().minute())
             }
             .accessibilityLabel("Meal time")
-            .accessibilityValue(presenter.mealLog.date.formatted(date: .abbreviated, time: .shortened))
+            .accessibilityValue(Text(presenter.mealLog.date, format: .dateTime.day().month().hour().minute()))
             .accessibilityHint("Changes when this meal was eaten")
+        }
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Button("Library", systemImage: Symbol.library) { presenter.onPickerPressed(.library) }
+                Button("Quick Add", systemImage: Symbol.calories) { presenter.onPickerPressed(.quickAdd) }
+                Button("All Nutrients", systemImage: Symbol.nutrition) { presenter.isShowingNutrients = true }
+            } label: {
+                Image(systemName: Symbol.more)
+            }
+            .accessibilityLabel("More")
+        }
+        ToolbarSpacer(.fixed, placement: .topBarTrailing)
+        ToolbarItem(placement: .topBarTrailing) {
+            Button(role: .close) { presenter.onClosePressed() }
+        }
+    }
+}
+
+private extension MealName {
+    var usualTitle: LocalizedStringKey {
+        switch self {
+        case .breakfast: return "Your Breakfasts"
+        case .lunch: return "Your Lunches"
+        case .dinner: return "Your Dinners"
+        case .snack: return "Your Snacks"
         }
     }
 }
@@ -312,13 +239,19 @@ extension CoreRouter {
     }
 }
 
-#Preview {
+#Preview("With Food") {
     let container = DevPreview.shared.container()
-    let interactor = CoreInteractor(container: container)
-    let builder = CoreBuilder(interactor: interactor)
-    let delegate = AddMealDelegate(mealLog: MealLogModel.mock)
+    let builder = CoreBuilder(interactor: CoreInteractor(container: container))
     RouterView { router in
-        builder.addMealView(router: router, delegate: delegate)
+        builder.addMealView(router: router, delegate: AddMealDelegate(mealLog: MealLogModel.mock))
     }
-    
+}
+
+#Preview("Empty") {
+    let container = DevPreview.shared.container()
+    let builder = CoreBuilder(interactor: CoreInteractor(container: container))
+    let meal = MealLogModel(authorId: "user-1", dayKey: Date().dayKey, date: Date(), items: [])
+    RouterView { router in
+        builder.addMealView(router: router, delegate: AddMealDelegate(mealLog: meal))
+    }
 }

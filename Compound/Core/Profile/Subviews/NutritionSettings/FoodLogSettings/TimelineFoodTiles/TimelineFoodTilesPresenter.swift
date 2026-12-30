@@ -9,11 +9,6 @@ class TimelineFoodTilesPresenter {
 
     private var settings: FoodLogSettings
 
-    var showFoodImageInTimeline: Bool {
-        get { settings.showFoodImageInTimeline }
-        set { settings.showFoodImageInTimeline = newValue; save() }
-    }
-
     var showCaloriesInTimeline: Bool {
         get { settings.showCaloriesInTimeline }
         set { settings.showCaloriesInTimeline = newValue; save() }

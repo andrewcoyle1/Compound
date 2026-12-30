@@ -13,12 +13,14 @@ class NutritionLibraryPickerPresenter {
     private let interactor: NutritionLibraryPickerInteractor
     private let router: NutritionLibraryPickerRouter
 
-    private(set) var mode: NutritionPickerMode = .search
-    
+    private(set) var mode: NutritionPickerMode
+
     init(
         interactor: NutritionLibraryPickerInteractor,
-        router: NutritionLibraryPickerRouter
+        router: NutritionLibraryPickerRouter,
+        mode: NutritionPickerMode
     ) {
+        self.mode = mode
         self.interactor = interactor
         self.router = router
     }
@@ -38,45 +40,11 @@ class NutritionLibraryPickerPresenter {
         interactor.trackEvent(event: Event.tabSelected(mode: mode))
     }
     
-    /// A row tap: the amount screen, unless the Quick Add setting asks for the one-tap add here
-    /// too. `onLog` is the plate's Log, so the amount screen can log the meal as it adds.
-    func navToIngredientAmount(
-        _ ingredient: FoodModel,
-        onPick: @escaping (MealItemModel) -> Void,
-        onLog: @escaping () -> Void
-    ) {
-        if interactor.foodLogSettings.quickAddEnabled {
-            quickAdd(ingredient, onPick: onPick)
-            return
-        }
-        if ingredient.authorId == nil {
-            Task { await interactor.saveExternalFood(ingredient) }
-        }
-        router.showIngredientAmountView(delegate: IngredientAmountDelegate(ingredient: ingredient, onPick: onPick, onLog: onLog))
-    }
-
-    /// A row's "+": straight onto the plate at the amount last logged, without the amount screen.
-    /// The picker stays open, so the next food is one tap away too.
-    func quickAdd(_ ingredient: FoodModel, onPick: (MealItemModel) -> Void) {
-        if ingredient.authorId == nil {
-            Task { await interactor.saveExternalFood(ingredient) }
-        }
+    /// A scanned food goes on the plate, and the picker goes, so that its amount can be changed there.
+    func onFoodScanned(_ food: FoodModel, delegate: NutritionLibraryPickerDelegate) {
         interactor.playHaptic(option: .success)
-        onPick(ingredient.quickAddItem(lastLoggedIn: interactor.userMeals))
-    }
-
-    func navToRecipeAmount(
-        _ recipe: RecipeTemplateModel,
-        onPick: @escaping (MealItemModel) -> Void,
-        onLog: (() -> Void)? = nil
-    ) {
-        router.showRecipeAmountView(delegate: RecipeAmountDelegate(recipe: recipe, onPick: onPick, onLog: onLog))
-    }
-
-    /// A recipe row's "+": the servings last logged, without the amount screen.
-    func quickAdd(_ recipe: RecipeTemplateModel, onPick: (MealItemModel) -> Void) {
-        interactor.playHaptic(option: .success)
-        onPick(recipe.quickAddItem(lastLoggedIn: interactor.userMeals))
+        delegate.onFoodScanned(food)
+        router.dismissScreen()
     }
 
     func dismissScreen() {
@@ -120,22 +88,16 @@ enum NutritionPickerMode: String, CaseIterable, DataSyncModelProtocol {
 #if !targetEnvironment(macCatalyst)
     case barcode
 #endif
-    case search
-    case aiScanner
-    case quickAdd
     case library
-    case describe
+    case quickAdd
     
     var title: String {
         switch self {
 #if !targetEnvironment(macCatalyst)
         case .barcode: return String(localized: "Barcode")
 #endif
-        case .search: return String(localized: "Search")
-        case .aiScanner: return String(localized: "AI")
         case .quickAdd: return String(localized: "Quick Add")
         case .library: return String(localized: "Library")
-        case .describe: return String(localized: "Describe")
         }
     }
     
@@ -144,11 +106,8 @@ enum NutritionPickerMode: String, CaseIterable, DataSyncModelProtocol {
 #if !targetEnvironment(macCatalyst)
         case .barcode: return Symbol.barcode
 #endif
-        case .search: return Symbol.search
-        case .aiScanner: return Symbol.camera
         case .quickAdd: return "hare"
         case .library: return Symbol.library
-        case .describe: return "text.bubble"
         }
     }
 }

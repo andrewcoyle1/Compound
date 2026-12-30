@@ -89,6 +89,8 @@ struct FootFigure<Actions: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: Spacing.s) { actions }
+                // The buttons take their width first: the figure can shrink, and "Log" can't.
+                .layoutPriority(1)
         }
     }
 }

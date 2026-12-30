@@ -248,7 +248,7 @@ class DevPreview {
         gymProfileManager = GymProfileManager(gymProfileSyncEngine: gymProfileSyncEngine)
 
         let foodSyncEngine = CollectionSyncEngine<FoodModel>(
-            remote: MockRemoteCollectionService(collection: FoodModel.mocks),
+            remote: MockRemoteCollectionService(collection: FoodModel.mocks + FoodModel.loggedMocks),
             managerKey: Keys.foodManagerKey,
             enableLocalPersistence: false,
             logger: logManager

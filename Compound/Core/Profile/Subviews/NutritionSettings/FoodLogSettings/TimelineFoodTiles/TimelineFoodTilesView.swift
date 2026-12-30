@@ -11,11 +11,6 @@ struct TimelineFoodTilesView: View {
         List {
             Section {
                 ListRowToggle(
-                    title: String(localized: "Show Food Image"),
-                    subtitle: String(localized: "Display food image in timeline rows"),
-                    isOn: $presenter.showFoodImageInTimeline
-                )
-                ListRowToggle(
                     title: String(localized: "Show Calories"),
                     subtitle: String(localized: "Display calorie count in timeline rows"),
                     isOn: $presenter.showCaloriesInTimeline

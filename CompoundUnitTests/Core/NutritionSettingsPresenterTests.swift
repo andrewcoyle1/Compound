@@ -11,7 +11,7 @@ import Foundation
 
 // MARK: - Food Log Settings
 
-/// The Food Log Settings screen: thirteen preferences edited in place, plus four rows that push a
+/// The Food Log Settings screen: six preferences edited in place, plus four rows that push a
 /// sub-screen editing the *same* settings document.
 ///
 /// Every one of these presenters holds a copy of the stored settings and writes the whole document
@@ -31,8 +31,7 @@ struct NutritionSettingsFoodLogTests {
     }
 
     /// `FoodLogSettingsRouter` requires only the four sub-screen destinations, so those are the only
-    /// calls a double sees. The alignment picker goes out through `showAlert(title:subtitle:buttons:)`,
-    /// a `GlobalRouter` extension that dispatches statically — see the alignment test.
+    /// calls a double sees.
     private final class Router: FoodLogSettingsRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
@@ -80,16 +79,14 @@ struct NutritionSettingsFoodLogTests {
         let screen = makeScreen()
 
         screen.presenter.showsFoodTimestamps = false
-        screen.presenter.showHourlyMacroTotals = false
         screen.presenter.showCalendarWeekBanner = false
-        screen.presenter.showAddFoodsButton = false
-        await TestManagers.eventually { screen.interactor.savedSettings.count == 4 }
+        screen.presenter.showBrandedFoods = false
+        await TestManagers.eventually { screen.interactor.savedSettings.count == 3 }
 
         let saved = screen.interactor.savedSettings.last
         #expect(saved?.showsFoodTimestamps == false)
-        #expect(saved?.showHourlyMacroTotals == false)
         #expect(saved?.showCalendarWeekBanner == false)
-        #expect(saved?.showAddFoodsButton == false)
+        #expect(saved?.showBrandedFoods == false)
     }
 
     /// The document also holds the user's favourited foods and recipes, written from the nutrition
@@ -101,24 +98,11 @@ struct NutritionSettingsFoodLogTests {
             settings.favouriteRecipeIds = ["recipe-1"]
         }
 
-        screen.presenter.showOverages = true
+        screen.presenter.showCalendarWeekBanner = false
         await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
 
         #expect(screen.interactor.savedSettings.last?.favouriteFoodIds == ["food-1", "food-2"])
         #expect(screen.interactor.savedSettings.last?.favouriteRecipeIds == ["recipe-1"])
-    }
-
-    /// The Show Overages row described the opposite of its own state: on, it said no negative
-    /// numbers would be used. Each half now says what that state actually does.
-    @Test("Test The Show Overages Subtitle Describes The State It Is In")
-    func testTheShowOveragesSubtitleDescribesTheStateItIsIn() {
-        let screen = makeScreen()
-
-        #expect(screen.presenter.showOverages == false)
-        #expect(screen.presenter.showOveragesSubtitle.hasPrefix("No negative numbers"))
-
-        screen.presenter.showOverages = true
-        #expect(screen.presenter.showOveragesSubtitle.hasPrefix("Negative numbers will be used"))
     }
 
     /// Four rows on this screen push a sub-screen that edits the same document. Coming back and
@@ -146,76 +130,23 @@ struct NutritionSettingsFoodLogTests {
 
     // MARK: Logger switches
 
-    /// Auto-set Current Time and Quick Add used to sit alone on their own pushed screens. Both are
-    /// now switches here, so each has to save in both directions without touching the other.
-    @Test("Test The Logger Switches Are Saved Both Ways")
-    func testTheLoggerSwitchesAreSavedBothWays() async {
+    /// Quick Add used to sit alone on its own pushed screen. It is a switch here now, so it has to save
+    /// in both directions without touching the favorites in the same document.
+    @Test("Test Quick Add Is Saved Both Ways")
+    func testQuickAddIsSavedBothWays() async {
         let screen = makeScreen { settings in
             settings.favouriteFoodIds = ["food-1"]
         }
 
-        screen.presenter.autoSetCurrentTime = true
         screen.presenter.quickAddEnabled = true
-        await TestManagers.eventually { screen.interactor.savedSettings.count == 2 }
-        #expect(screen.interactor.savedSettings.last?.autoSetCurrentTime == true)
-        #expect(screen.interactor.savedSettings.last?.quickAddEnabled == true)
-
-        screen.presenter.autoSetCurrentTime = false
-        await TestManagers.eventually { screen.interactor.savedSettings.count == 3 }
-        #expect(screen.presenter.autoSetCurrentTime == false)
-        #expect(screen.interactor.savedSettings.last?.autoSetCurrentTime == false)
+        await TestManagers.eventually { screen.interactor.savedSettings.count == 1 }
         #expect(screen.interactor.savedSettings.last?.quickAddEnabled == true)
 
         screen.presenter.quickAddEnabled = false
-        await TestManagers.eventually { screen.interactor.savedSettings.count == 4 }
+        await TestManagers.eventually { screen.interactor.savedSettings.count == 2 }
+        #expect(screen.presenter.quickAddEnabled == false)
         #expect(screen.interactor.savedSettings.last?.quickAddEnabled == false)
         #expect(screen.interactor.savedSettings.last?.favouriteFoodIds == ["food-1"])
-    }
-
-    // MARK: Timeline hours
-
-    /// The hour range is what the timeline draws between, so both ends have to persist. Saving only
-    /// one would leave the timeline half-moved.
-    @Test("Test Both Ends Of The Hour Range Are Saved")
-    func testBothEndsOfTheHourRangeAreSaved() async {
-        let screen = makeScreen()
-
-        screen.presenter.startHour = 5
-        screen.presenter.endHour = 21
-        await TestManagers.eventually { screen.interactor.savedSettings.count == 2 }
-
-        #expect(screen.interactor.savedSettings.last?.startHour == 5)
-        #expect(screen.interactor.savedSettings.last?.endHour == 21)
-    }
-
-    /// Midnight and midday are where a naive 12-hour conversion produces "0 AM" and "0 PM".
-    /// Formatted by the system, so a 24-hour region gets a 24-hour clock.
-    @Test("Test Hours Read In The Region's Clock")
-    func testHoursReadInTheRegionsClock() {
-        let american = Locale(identifier: "en_US")
-        let usLabels = [0, 7, 12, 23].map {
-            FoodLogSettingsPresenter.hourLabel($0, locale: american).replacingOccurrences(of: "\u{202F}", with: " ")
-        }
-        #expect(usLabels == ["12 AM", "7 AM", "12 PM", "11 PM"])
-
-        let german = FoodLogSettingsPresenter.hourLabel(23, locale: Locale(identifier: "de_DE"))
-        #expect(german.contains("23"))
-        #expect(!german.contains("PM"))
-    }
-
-    // MARK: Alignment
-
-    /// The side the timestamp sits on, chosen with an inline picker bound to this property.
-    @Test("Test The Timestamp Side Is Saved")
-    func testTheTimestampSideIsSaved() async {
-        let screen = makeScreen()
-        #expect(screen.presenter.timestampSide == .left)
-
-        screen.presenter.timestampSide = .right
-        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
-
-        #expect(screen.presenter.timestampSide == .right)
-        #expect(screen.interactor.savedSettings.last?.timestampSide == .right)
     }
 
     // MARK: Search sources

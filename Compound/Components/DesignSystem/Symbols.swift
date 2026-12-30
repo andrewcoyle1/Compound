@@ -81,6 +81,7 @@ enum Symbol {
     static let strategy = "arrow.triangle.branch"
     static let barcode = "barcode.viewfinder"
     static let camera = "camera"
+    static let photo = "photo"
 
     // Body and progress
     static let steps = "figure.walk"

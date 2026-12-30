@@ -131,8 +131,7 @@ class const Macrocycle({
         CycleSkip.fromFirestore(readMap(skip)),
     ],
     iteration: readInt(data[MacrocycleKeys.iteration]),
-    finishedBlocks:
-        data[MacrocycleKeys.finishedBlocks] as List<Object?>?,
+    finishedBlocks: data[MacrocycleKeys.finishedBlocks] as List<Object?>?,
     dateCreated: data[MacrocycleKeys.dateCreated]! as DateTime,
     dateModified: data[MacrocycleKeys.dateModified]! as DateTime,
   );

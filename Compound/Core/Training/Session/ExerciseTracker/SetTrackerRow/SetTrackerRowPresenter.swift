@@ -265,13 +265,6 @@ extension SetTrackerRowPresenter {
         keyboard.open(field, set: delegate.set, context: keyboardContext(delegate: delegate))
     }
 
-    /// `STARTSCREEN_SET_KEYBOARD` (UI tests): the first open weight field opens its keyboard.
-    func onFieldAppeared(_ field: SetKeyboardField, delegate: SetTrackerRowDelegate) {
-        guard field == .weight, delegate.set.wrappedValue.completedAt == nil, SetKeyboardLaunch.isPending else { return }
-        SetKeyboardLaunch.isPending = false
-        onKeyboardFieldBegan(.weight, delegate: delegate)
-    }
-
     /// The keypad's ✓ on the row's last field logs the set as its Done column does. A logged set
     /// only closes; one missing what its tracking mode needs stays open, with an error haptic.
     func onKeyboardDone() -> Bool {

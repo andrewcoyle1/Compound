@@ -69,6 +69,8 @@ struct AppViewForUITesting: View {
         } else if let screen = challengesScreen {
             // MARK: - Challenges
             startScreen { screen($0) }
+        } else if let screen = trackerMomentScreen {
+            startScreen { screen($0) }
         } else if let screen = progressPhotosScreen {
             // MARK: - ProgressPhotos
             startScreen { screen($0) }
@@ -228,11 +230,6 @@ extension AppViewForUITesting {
                     }
                     .any()
             }),
-            // MARK: - Keyboards
-            // The tracker with the first set's weight keyboard open; `SetKeyboardLaunch` opens it.
-            ("STARTSCREEN_SET_KEYBOARD", { router in
-                ActiveSessionScreen(interactor: interactor) { try? builder.workoutTrackerView(router: router) }.any()
-            }),
             // MARK: - Tab bar accessory
             // The whole tab bar, so the accessory above it is in the shot: a workout, a workout
             // resting, and a draft meal.
@@ -289,71 +286,10 @@ private struct ActiveSessionScreen<Content: View>: View {
         } else {
             ProgressView()
                 .task {
-                    let plansSets = ProcessInfo.processInfo.arguments.contains("UI_TEST_SET_PLAN")
-                    try? await interactor.startWorkout(for: plansSets ? Self.setPlanTemplate : .mock, in: nil)
-                    if plansSets { await seedSetPlan() }
-                    if ProcessInfo.processInfo.arguments.contains("UI_TEST_SUPERSET") { seedSuperset() }
-                    if ProcessInfo.processInfo.arguments.contains("UI_TEST_PLAN_NOTES") { seedPlanNotes() }
+                    try? await interactor.startWorkout(for: .mock, in: nil)
                     isReady = true
                 }
         }
-    }
-
-    /// `UI_TEST_SET_PLAN`: Workout Settings › Set Plan on, and the first exercise's working sets laid
-    /// out by the plan through the path session creation takes with the switch on. Laid out here
-    /// rather than left to creation, because the settings engine applies the switch only when its
-    /// listener next emits, which can be after the session is made; the tracker reads it live.
-    private func seedSetPlan() async {
-        if var session = interactor.activeSession, var exercise = session.exercises.first,
-           !exercise.sets.contains(where: \.isSubSet) {
-            let working = WorkoutSessionModel.applyingSetPlan(
-                to: exercise.sets.filter { !$0.isWarmup },
-                setTargets: exercise.setTargets,
-                authorId: session.authorId
-            )
-            exercise.sets = (exercise.sets.filter(\.isWarmup) + working).enumerated().map { index, set in
-                var set = set
-                set.index = index + 1
-                return set
-            }
-            session.exercises[0] = exercise
-            try? interactor.updateActiveSession(session)
-        }
-        var settings = interactor.workoutSettings
-        settings.setPlanning = true
-        try? await interactor.saveWorkoutSettings(settings)
-    }
-
-    /// `UI_TEST_SET_PLAN`: the mock template with its first exercise planned as a drop set with
-    /// two drops, then an AMRAP set aiming for 8.
-    private static var setPlanTemplate: WorkoutTemplateModel {
-        var template = WorkoutTemplateModel.mock
-        guard !template.exercises.isEmpty else { return template }
-        template.exercises[0].setTargets = [
-            SetTarget(setNumber: 1, minReps: 8, maxReps: 8, setType: .drop, dropCount: 2),
-            SetTarget(setNumber: 2, setType: .amrap, amrapTargetReps: 8)
-        ]
-        return template
-    }
-
-    /// `UI_TEST_PLAN_NOTES`: the first exercise carries a plan's notes and video link, as a session
-    /// started from a planned template does.
-    private func seedPlanNotes() {
-        guard var session = interactor.activeSession, !session.exercises.isEmpty else { return }
-        session.exercises[0].planNotes = "Pause one second at the chest. Keep the shoulder blades pinned throughout every rep."
-        session.exercises[0].linkURL = "https://example.com/bench-press"
-        try? interactor.updateActiveSession(session)
-    }
-
-    /// `UI_TEST_SUPERSET`: the first two exercises as one superset, without their warm-ups, so a
-    /// UI test logs A1 and then B1 straight from the log button.
-    private func seedSuperset() {
-        guard var session = interactor.activeSession, session.exercises.count > 1 else { return }
-        for index in 0..<2 {
-            session.exercises[index].supersetGroupId = "ui-test-superset"
-            session.exercises[index].sets.removeAll { $0.isWarmup }
-        }
-        try? interactor.updateActiveSession(session)
     }
 }
 
@@ -386,5 +322,18 @@ extension AppViewForUITesting {
         guard ProcessInfo.processInfo.arguments.contains("STARTSCREEN_PROGRESS_PHOTOS") else { return nil }
         let builder = builder
         return { builder.progressPhotosView(router: $0).any() }
+    }
+}
+
+// MARK: - The active workout
+
+extension AppViewForUITesting {
+
+    /// `STARTSCREEN_TRACKER_*` opens the active workout at one of its moments.
+    private var trackerMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = TrackerMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { TrackerMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Screenshot deck: launches the Mock build on every STARTSCREEN_* argument in
-# AppViewForUITesting.swift, in light and dark, and writes Screenshots/<ARG>-<light|dark>.jpg
+# AppViewForUITesting.swift and TrackerMomentScreen.swift, in light and dark, and writes Screenshots/<ARG>-<light|dark>.jpg
 # plus a contact sheet at Screenshots/index.html.
 #
 # Usage: scripts/screenshots.sh [simulator-udid]
@@ -15,7 +15,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DERIVED="${DERIVED:-$HOME/.dd-screenshots}"
 BUNDLE_ID="com.andrewcoyle.compound.mock"
 OUT="${OUT:-$ROOT/Screenshots}"
-SOURCE="$ROOT/Compound/Root/EntryPoints/AppViewForUITesting.swift"
+SOURCES=("$ROOT/Compound/Root/EntryPoints/AppViewForUITesting.swift" "$ROOT/Compound/Root/EntryPoints/TrackerMomentScreen.swift")
 START=$(date +%s)
 
 UDID="${1:-}"
@@ -34,7 +34,7 @@ echo "Simulator: $UDID"
 
 # Read at run time so arguments added by other branches are covered without editing this script.
 ARGS=()
-while IFS= read -r arg; do ARGS+=("$arg"); done < <(grep -o '"STARTSCREEN_[A-Z0-9_]*"' "$SOURCE" | tr -d '"' | awk '!seen[$0]++')
+while IFS= read -r arg; do ARGS+=("$arg"); done < <(grep -oh '"STARTSCREEN_[A-Z0-9_]*"' "${SOURCES[@]}" | tr -d '"' | awk '!seen[$0]++')
 echo "${#ARGS[@]} screens"
 
 if [[ "${SKIP_BUILD:-0}" != 1 ]]; then

@@ -254,10 +254,6 @@ struct SetTrackerRowView: View {
                     .strokeBorder(.tint, lineWidth: 2)
             }
         }
-        // UI tests: `STARTSCREEN_SET_KEYBOARD` opens the first open weight field's keyboard.
-        .task {
-            presenter.onFieldAppeared(field, delegate: delegate)
-        }
     }
 
     // MARK: - Done

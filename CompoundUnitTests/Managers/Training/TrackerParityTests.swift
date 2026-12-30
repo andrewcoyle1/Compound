@@ -5,7 +5,7 @@
 //  The Flutter app's `training_session` package ports `WeightStepper` (an exercise's equipment in a
 //  gym, resolved to a `WeightStep`) and the session a template starts (`WorkoutSessionModel`'s
 //  template initializer, with `SessionLoadChoice`, `WorkingSetPrefill`, the set plan and the
-//  warm-ups). CompoundUnitTests/Fixtures/tracker-parity.json holds deterministic cases built here,
+//  warm-ups). contracts/fixtures/tracker-parity.json holds deterministic cases built here,
 //  with what the Swift answers for each: every item of the contract's full gym in both units, and
 //  sessions built from templates over that gym. This side checks the fixture still matches the
 //  Swift; the Dart side checks its port against the same file.
@@ -25,8 +25,9 @@ import FirebaseFirestore
 struct TrackerParityTests {
 
     private static let fixtureURL = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("Fixtures/tracker-parity.json")
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("contracts/fixtures/tracker-parity.json")
 
     private static var isRecording: Bool {
         ProcessInfo.processInfo.environment["RECORD_PARITY"] == "1"

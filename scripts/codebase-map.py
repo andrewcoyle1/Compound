@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Regenerates docs/codebase-map.md from the tree. Run from the repo root:
+"""Writes docs/codebase-map.md, a map of the SwiftUI app, from the tree. Run from the repo root:
 
     python3 scripts/codebase-map.py
+
+The file is gitignored: when it was committed, almost every branch changed it and conflicted.
 
 Everything under the generated marker is derived from file names and a few grep-shaped
 regexes, so it never drifts from the tree; the prose above the marker is hand-written and
@@ -23,7 +25,7 @@ PROLOGUE = """# Compound codebase map
 
 Read this before searching. The tree is regular enough that most paths can be **predicted**
 from a name, and the tables below list every screen, manager, model, Cloud Function,
-Firestore path and test suite with its file. Regenerate after moving or adding files:
+Firestore path and test suite with its file. This file is not committed. Write it again after moving or adding files:
 
 ```bash
 python3 scripts/codebase-map.py

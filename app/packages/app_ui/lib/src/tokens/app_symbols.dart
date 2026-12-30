@@ -402,6 +402,25 @@ abstract final class AppSymbols {
   /// Sending a comment.
   static const IconData send = Icons.send_outlined;
 
+  /// Stopping an answer while it streams in.
+  static const IconData stop = Icons.stop_rounded;
+
+  /// Scrolling a conversation down to its newest message.
+  static const IconData jumpToLatest = Icons.arrow_downward_rounded;
+
+  /// Asking again for a new answer to the same question (Swift
+  /// `arrow.clockwise`).
+  static const IconData regenerate = Icons.refresh_rounded;
+
+  /// Copying text to the clipboard.
+  static const IconData copy = Icons.content_copy_outlined;
+
+  /// Rating an answer as helpful.
+  static const IconData helpful = Icons.thumb_up_alt_outlined;
+
+  /// Rating an answer as not helpful.
+  static const IconData notHelpful = Icons.thumb_down_alt_outlined;
+
   /// A username: the `@` handle.
   static const IconData username = Icons.alternate_email_outlined;
 
@@ -420,6 +439,9 @@ abstract final class AppSymbols {
 
   /// The leader of the week.
   static const IconData leader = Icons.workspace_premium_outlined;
+
+  /// A challenge among the circle (`flag.pattern.checkered`).
+  static const IconData challenge = Icons.sports_score_outlined;
 
   // Status
 

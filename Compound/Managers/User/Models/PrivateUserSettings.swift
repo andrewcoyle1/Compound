@@ -51,6 +51,9 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
     var coachConsent: Bool?
     /// When it was last given, kept for the record.
     var coachConsentAt: Date?
+    /// Whether the coach shows in the app at all. Absent means on. Written by the React Native app;
+    /// kept here so a save from this one does not lose it.
+    var coachEnabled: Bool?
 
     enum CodingKeys: String, CodingKey {
         case fcmToken = "fcm_token"
@@ -79,6 +82,7 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
         // MARK: - Coach
         case coachConsent = "coach_consent"
         case coachConsentAt = "coach_consent_at"
+        case coachEnabled = "coach_enabled"
     }
 
     var eventParameters: [String: Any] {

@@ -1,5 +1,8 @@
 # M3: first writes, slice plan
 
+> **The Flutter app is deprecated (29 Dec 2026).** The app is the React Native one in `mobile/`; its plan,
+> rules and decisions are in `docs/specs/react-native/`. This page is kept for reference.
+
 Researched on 15 Oct 2026; paths are relative to `Compound/`. M3 is the first milestone that
 **writes** to Firestore. Every model written must pass its contract on both sides first
 (`firestore-contract.md`). Writes merge, as Swift's do, and partial updates take field names only

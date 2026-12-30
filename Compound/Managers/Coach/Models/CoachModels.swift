@@ -16,9 +16,11 @@ struct CoachChat: DataSyncModelProtocol, Equatable {
     let updatedAt: Date
     let contextKind: String?
     let messages: [CoachMessage]
+    /// The day a Today chat is about, as `yyyy-MM-dd`. Only the function writes it.
+    var day: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, title, messages
+        case id, title, messages, day
         case createdAt = "created_at"
         case updatedAt = "updated_at"
         case contextKind = "context_kind"

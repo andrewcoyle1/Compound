@@ -4,7 +4,7 @@
 //
 //  The Flutter app's compound_maths package ports the nutrition rules: NutritionTargets and the
 //  plan assembly in NutritionManager.computeDietPlan, TargetProposal, CheckInSchedule and the
-//  macro header's remaining figure. CompoundUnitTests/Fixtures/nutrition-parity.json holds the
+//  macro header's remaining figure. contracts/fixtures/nutrition-parity.json holds the
 //  cases both sides check: this suite builds every case's input here, runs the real Swift on it
 //  and requires the fixture to say the same, and app/packages/compound_maths/test/
 //  nutrition_parity_test.dart runs the Dart on the same inputs.
@@ -24,8 +24,9 @@ import Foundation
 struct NutritionParityTests {
 
     private static let fixtureURL = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("Fixtures/nutrition-parity.json")
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("contracts/fixtures/nutrition-parity.json")
 
     @Test("Test The Nutrition Rules Match The Fixture")
     func testTheNutritionRulesMatchTheFixture() throws {

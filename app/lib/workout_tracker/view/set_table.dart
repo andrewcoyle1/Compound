@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app_ui/app_ui.dart';
 import 'package:compound/l10n/l10n.dart';
+import 'package:compound/tips/feature_tips.dart';
 import 'package:compound/workout_tracker/cubit/active_workout_cubit.dart'
     show TrackerExercise;
 import 'package:compound/workout_tracker/logic/set_keypad.dart';
@@ -104,9 +105,7 @@ class SetTableHeadings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final style = AppTextStyles.label.copyWith(
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
-    );
+    final style = AppTextStyles.label.secondary(context);
     final mode = member.exercise.trackingMode;
     // A heading that opens its unit's menu is underlined.
     Widget heading(SetField field, {bool menu = false}) => Text(
@@ -300,7 +299,6 @@ class SetTableRow extends StatelessWidget {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final scheme = Theme.of(context).colorScheme;
-    final colors = context.appColors;
     final cubit = actions;
     final exercise = member.exercise;
     final isLogged = set.completedAt != null;
@@ -324,9 +322,7 @@ class SetTableRow extends StatelessWidget {
                 distanceUnit: member.distanceUnit,
               ) ??
               AppFormat.placeholder;
-    final secondary = AppTextStyles.rowDetail.copyWith(
-      color: scheme.onSurfaceVariant,
-    );
+    final secondary = AppTextStyles.rowDetail.secondary(context);
     final logLabel = TrackerText.logTitle(l10n, set, exercise, locale: locale);
     final fields = SetField.of(set, exercise.trackingMode);
     Widget cell(SetField field) => _Cell(
@@ -350,26 +346,30 @@ class SetTableRow extends StatelessWidget {
       ),
       // A tap copies last time's figures into an open set
       // (`SetColumnValue`'s fill).
-      last: Semantics(
-        label: '${l10n.trackerColumnLast}, $lastText',
-        hint: canFill ? l10n.trackerFillsSet : null,
-        button: canFill,
-        excludeSemantics: true,
-        onTap: canFill ? () => fill(set.id) : null,
-        child: InkWell(
-          key: ValueKey('last-${set.id}'),
+      last: _lastTip(
+        l10n,
+        canFill: canFill,
+        child: Semantics(
+          label: '${l10n.trackerColumnLast}, $lastText',
+          hint: canFill ? l10n.trackerFillsSet : null,
+          button: canFill,
+          excludeSemantics: true,
           onTap: canFill ? () => fill(set.id) : null,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              minHeight: AppControlSize.row - 8,
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                lastText,
-                style: secondary,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+          child: AppPressable(
+            key: ValueKey('last-${set.id}'),
+            onTap: canFill ? () => fill(set.id) : null,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: AppControlSize.row - 8,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  lastText,
+                  style: secondary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ),
@@ -400,16 +400,19 @@ class SetTableRow extends StatelessWidget {
         label: isLogged ? l10n.trackerLoggedValue : logLabel,
         excludeSemantics: true,
         // A bare glyph, as Swift's circle: a 44 pt target with no fill.
-        child: InkResponse(
+        child: AppPressable(
+          shape: const CircleBorder(),
           key: ValueKey('done-${set.id}'),
           onTap: () => cubit.toggleSet(set.id),
           child: SizedBox.square(
             dimension: AppControlSize.row,
-            child: Icon(
-              isLogged ? AppSymbols.success : AppSymbols.choiceUnselected,
-              size: AppIconSize.medium.of(context),
-              color: isLogged ? colors.success : scheme.onSurfaceVariant,
-            ),
+            child: isLogged
+                ? const AppDoneMark()
+                : Icon(
+                    AppSymbols.choiceUnselected,
+                    size: AppIconSize.medium.of(context),
+                    color: scheme.onSurfaceVariant,
+                  ),
           ),
         ),
       ),
@@ -417,7 +420,7 @@ class SetTableRow extends StatelessWidget {
     // Swift's swipe actions, neither on a full swipe: the rest timer
     // leading (live tracker only), delete trailing. The long press offers
     // the same.
-    return AppSwipeActions(
+    final row = AppSwipeActions(
       leading: [
         if (onCustomRest != null)
           AppSwipeAction(
@@ -437,7 +440,8 @@ class SetTableRow extends StatelessWidget {
       ],
       leadingFullSwipe: false,
       trailingFullSwipe: false,
-      child: GestureDetector(
+      child: AppPressable(
+        onTap: null,
         onLongPress: () => unawaited(_menu(context, badge)),
         child: ColoredBox(
           color: isNext
@@ -456,7 +460,30 @@ class SetTableRow extends StatelessWidget {
         ),
       ),
     );
+    // The rest timer has only the swipe and the long press.
+    return onCustomRest == null
+        ? row
+        : AppTip(
+            id: FeatureTips.setSwipe,
+            title: l10n.tipSetSwipeTitle,
+            message: l10n.tipSetSwipeMessage,
+            child: row,
+          );
   }
+
+  /// The tip on last time's figures, where a tap fills the set.
+  Widget _lastTip(
+    AppLocalizations l10n, {
+    required bool canFill,
+    required Widget child,
+  }) => canFill && onCustomRest != null
+      ? AppTip(
+          id: FeatureTips.setFillLast,
+          title: l10n.tipSetFillLastTitle,
+          message: l10n.tipSetFillLastMessage,
+          child: child,
+        )
+      : child;
 
   /// The live text while the keypad types into the cell, else the stored
   /// value; empty shows the placeholder.
@@ -562,16 +589,17 @@ class _Cell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Semantics(
       button: true,
       selected: isActive,
       label: label,
       value: text,
       excludeSemantics: true,
-      child: InkWell(
+      child: AppPressable(
         onTap: onTap,
-        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.s)),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.s)),
+        ),
         child: Container(
           constraints: const BoxConstraints(minHeight: AppControlSize.row - 8),
           alignment: Alignment.center,
@@ -584,17 +612,14 @@ class _Cell extends StatelessWidget {
                 Radius.circular(AppRadius.s),
               ),
               side: isActive
-                  ? BorderSide(color: scheme.primary, width: 2)
+                  ? BorderSide(color: context.appColors.accentInk, width: 2)
                   : BorderSide.none,
             ),
           ),
           child: Text(
             text,
             textAlign: TextAlign.center,
-            style: AppTextStyles.rowTitle.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: scheme.onSurface,
-            ),
+            style: AppTextStyles.rowTitle.tabular,
           ),
         ),
       ),

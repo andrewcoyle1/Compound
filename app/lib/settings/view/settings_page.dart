@@ -16,6 +16,7 @@ import 'package:compound/onboarding/view/onboarding_labels.dart';
 import 'package:compound/paywall/paywall.dart';
 import 'package:compound/review/review_moment.dart';
 import 'package:compound/settings/account/view/delete_account_page.dart';
+import 'package:compound/settings/account/view/edit_profile_page.dart';
 import 'package:compound/settings/account/view/save_account_page.dart';
 import 'package:compound/settings/cubit/settings_cubit.dart';
 import 'package:compound/settings/dev/dev_settings_page.dart';
@@ -31,9 +32,11 @@ import 'package:compound/settings/nutrition/view/food_log_settings_page.dart';
 import 'package:compound/settings/nutrition/view/strategy_settings_page.dart';
 import 'package:compound/settings/training/view/workout_settings_page.dart';
 import 'package:compound/social/invite/invite_cubit.dart';
+import 'package:compound/social/view/people_widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:social_repository/social_repository.dart';
 
 /// Where the Support row sends people (Swift `Constants.supportEmail`).
 const supportEmail = 'andrewcoyle.1@outlook.com';
@@ -101,11 +104,13 @@ class _SettingsViewState extends State<SettingsView> {
         );
       },
       child: AppScaffold(
-        appBar: AppBar(title: Text(l10n.settingsTitle)),
+        largeTitle: l10n.settingsTitle,
         body: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(AppSpacing.l),
             children: [
+              _AccountCard(state: state),
+              const SizedBox(height: AppSpacing.xl),
               AppSection(
                 header: l10n.settingsGeneralHeader,
                 children: [
@@ -144,12 +149,6 @@ class _SettingsViewState extends State<SettingsView> {
                     icon: AppSymbols.integrations,
                     onPressed: () => _open(IntegrationsPage.name),
                   ),
-                  // The coach's chats and the permission behind them.
-                  AppListRowButton(
-                    title: l10n.coachTitle,
-                    icon: AppSymbols.coach,
-                    onPressed: () => _open(CoachChatsPage.name),
-                  ),
                   AppListRowButton(
                     title: l10n.settingsUnits,
                     icon: AppSymbols.measurement,
@@ -169,6 +168,8 @@ class _SettingsViewState extends State<SettingsView> {
                     ),
                 ],
               ),
+              const SizedBox(height: AppSpacing.xl),
+              const _CoachSection(),
               const SizedBox(height: AppSpacing.xl),
               AppSection(
                 header: l10n.settingsNutritionHeader,
@@ -300,6 +301,40 @@ class _SettingsViewState extends State<SettingsView> {
   }
 }
 
+/// Who is signed in, at the top as iOS Settings puts the account: the
+/// photo, the name in the display face, the handle and whether they have
+/// Premium. Opens Edit Profile.
+class _AccountCard extends StatelessWidget {
+  const new({required this.state});
+
+  final AppAuthenticated state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final profile = state.profile;
+    final username = profile?.username;
+    return AppSummaryCard(
+      title: l10n.profileTitle,
+      icon: AppSymbols.profile,
+      value: profile == null ? null : fullNameOf(profile),
+      trailing: AppChip(
+        label: state.isPremium
+            ? l10n.settingsCoachPremium
+            : l10n.settingsAccountFree,
+        icon: AppSymbols.subscription,
+      ),
+      chart: UserAvatar(
+        imageUrl: profile == null ? null : profileImageOf(profile),
+        size: AppControlSize.cta,
+      ),
+      chartBeside: true,
+      footer: username == null || username.isEmpty ? null : '@$username',
+      onTap: () => unawaited(context.pushNamed(EditProfilePage.name)),
+    );
+  }
+}
+
 /// The weight goal's objective, or "Not Set", which is the cue to set one
 /// (`SettingsPresenter.weightGoalStatus`); pressing it edits or replaces
 /// the goal. Follows the goal the profile names.
@@ -390,12 +425,53 @@ class _SecuritySection extends StatelessWidget {
         AppListRowButton(
           title: l10n.settingsDeleteAccount,
           accessory: null,
-          tint: Theme.of(context).colorScheme.error,
+          destructive: true,
           onPressed: () {
             cubit.deleteAccountPressed();
             unawaited(context.pushNamed(DeleteAccountPage.name));
           },
         ),
+      ],
+    );
+  }
+}
+
+/// The coach's switch, and while it is on its chats (with the permission
+/// behind them). The coach is premium only: without premium the row offers
+/// the plans instead of a switch.
+class _CoachSection extends StatelessWidget {
+  const new();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final access = context.watch<CoachAccessCubit>().state;
+    return AppSection(
+      header: l10n.settingsCoachHeader,
+      footer: l10n.settingsCoachFooter,
+      children: [
+        if (access.premium)
+          AppListRowToggle(
+            title: l10n.settingsCoachToggle,
+            icon: AppSymbols.coach,
+            value: access.enabled,
+            onChanged: (enabled) => unawaited(
+              context.read<CoachAccessCubit>().enabledChanged(enabled: enabled),
+            ),
+          )
+        else
+          AppListRowButton(
+            title: l10n.settingsCoachToggle,
+            icon: AppSymbols.coach,
+            accessory: AppListRowValue(l10n.settingsCoachPremium),
+            onPressed: () => unawaited(context.pushNamed(PaywallPage.name)),
+          ),
+        if (access.isOn)
+          AppListRowButton(
+            title: l10n.coachChats,
+            icon: AppSymbols.history,
+            onPressed: () => unawaited(context.pushNamed(CoachChatsPage.name)),
+          ),
       ],
     );
   }

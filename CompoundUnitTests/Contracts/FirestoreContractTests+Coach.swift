@@ -23,7 +23,7 @@ extension FirestoreContractTests {
             try contract(
                 CoachChat.self, directory: "coach_chat",
                 full: Samples.fullCoachChat, minimal: Samples.minimalCoachChat,
-                namedFields: ([.id, .title, .createdAt, .updatedAt, .contextKind, .messages] as [CoachChat.CodingKeys])
+                namedFields: ([.id, .title, .createdAt, .updatedAt, .contextKind, .messages, .day] as [CoachChat.CodingKeys])
                     .map(\.rawValue)
             )
         ]
@@ -55,7 +55,8 @@ extension Samples {
                 text: "You averaged 2,310 kcal against an estimated 2,290 kcal, so you've been at maintenance.",
                 createdAt: date("2026-10-12T08:16:02.500Z")
             )
-        ]
+        ],
+        day: "2026-10-12"
     )
 
     static let minimalCoachChat = CoachChat(

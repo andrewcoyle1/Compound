@@ -14568,16 +14568,6 @@
     "%@ · %@" : {
       "shouldTranslate" : false
     },
-    "%@ · %@ · top %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ · %2$@ · máx. %3$@"
-          }
-        }
-      }
-    },
     "%@ · %@ volume" : {
       "localizations" : {
         "es" : {
@@ -14899,16 +14889,6 @@
         }
       }
     },
-    "%@ complete" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ completado"
-          }
-        }
-      }
-    },
     "%@ completed" : {
       "localizations" : {
         "es" : {
@@ -14925,16 +14905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ consumidas"
-          }
-        }
-      }
-    },
-    "%@ deficit" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ de déficit"
           }
         }
       }
@@ -15107,32 +15077,12 @@
         }
       }
     },
-    "%@ kcal deficit" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ kcal de déficit"
-          }
-        }
-      }
-    },
     "%@ kcal logged" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ kcal registradas"
-          }
-        }
-      }
-    },
-    "%@ kcal surplus" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ kcal de superávit"
           }
         }
       }
@@ -15501,16 +15451,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ pasos"
-          }
-        }
-      }
-    },
-    "%@ surplus" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ de superávit"
           }
         }
       }
@@ -17863,16 +17803,6 @@
         }
       }
     },
-    "1RM" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1RM"
-          }
-        }
-      }
-    },
     "2.0 g per kg a day: a margin above that for people who train hard." : {
       "localizations" : {
         "es" : {
@@ -18622,16 +18552,6 @@
         }
       }
     },
-    "Achieved on %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logrado el %@"
-          }
-        }
-      }
-    },
     "Activate Mesocycle" : {
       "localizations" : {
         "es" : {
@@ -18669,16 +18589,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estilo de vida activo, movimiento frecuente, trabajo manual"
-          }
-        }
-      }
-    },
-    "Active Mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mesociclo activo"
           }
         }
       }
@@ -18739,16 +18649,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actividades importadas de Strava"
-          }
-        }
-      }
-    },
-    "Activity" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Actividad"
           }
         }
       }
@@ -18871,16 +18771,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir un perfil de gimnasio"
-          }
-        }
-      }
-    },
-    "Add a mesocycle to start compounding." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade un mesociclo para empezar a progresar."
           }
         }
       }
@@ -19214,16 +19104,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir comida"
-          }
-        }
-      }
-    },
-    "Add mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir mesociclo"
           }
         }
       }
@@ -19592,16 +19472,6 @@
         }
       }
     },
-    "Add workout" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir entrenamiento"
-          }
-        }
-      }
-    },
     "Add-on weight" : {
       "localizations" : {
         "es" : {
@@ -19957,16 +19827,6 @@
         }
       }
     },
-    "All-Time Stats" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estadísticas históricas"
-          }
-        }
-      }
-    },
     "Allow and Continue" : {
       "localizations" : {
         "es" : {
@@ -20075,16 +19935,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nombres alternativos: "
-          }
-        }
-      }
-    },
-    "Alternatives" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alternativas"
           }
         }
       }
@@ -20436,16 +20286,6 @@
         }
       }
     },
-    "Are you sure you want to delete your active mesocycle? This cannot be undone." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Seguro que quieres eliminar tu mesociclo activo? Esta acción no se puede deshacer."
-          }
-        }
-      }
-    },
     "Are you sure you want to delete your comment? This cannot be undone." : {
       "localizations" : {
         "es" : {
@@ -20658,16 +20498,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Info. de autenticación"
-          }
-        }
-      }
-    },
-    "Author ID" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID del autor"
           }
         }
       }
@@ -21354,16 +21184,6 @@
         }
       }
     },
-    "Body" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuerpo"
-          }
-        }
-      }
-    },
     "Body & Nutrition" : {
       "localizations" : {
         "es" : {
@@ -21455,16 +21275,6 @@
         }
       }
     },
-    "Bodyweight" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peso corporal"
-          }
-        }
-      }
-    },
     "Bodyweight contribution" : {
       "localizations" : {
         "es" : {
@@ -21491,16 +21301,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ejercicio con peso corporal"
-          }
-        }
-      }
-    },
-    "Bookmark Count" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Número de marcadores"
           }
         }
       }
@@ -22252,16 +22052,6 @@
         }
       }
     },
-    "Charts" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gráficos"
-          }
-        }
-      }
-    },
     "Chats" : {
       "localizations" : {
         "es" : {
@@ -22509,16 +22299,6 @@
         }
       }
     },
-    "Choose microcycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir microciclo"
-          }
-        }
-      }
-    },
     "Choose one" : {
       "localizations" : {
         "es" : {
@@ -22640,16 +22420,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Borra todos los datos locales y cierra la sesión. Tu cuenta de Firebase se mantiene intacta."
-          }
-        }
-      }
-    },
-    "Click Count" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Número de clics"
           }
         }
       }
@@ -23609,16 +23379,6 @@
         }
       }
     },
-    "Counting any day with calories logged as a logged day is Compound's own choice." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Contar como registrado cualquier día con calorías registradas es una decisión propia de Compound."
-          }
-        }
-      }
-    },
     "Counts this workout as done and moves the next one up" : {
       "localizations" : {
         "es" : {
@@ -23813,16 +23573,6 @@
         }
       }
     },
-    "Create your first mesocycle to get started." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea tu primer mesociclo para empezar."
-          }
-        }
-      }
-    },
     "Create your first training program to get started" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -23851,16 +23601,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actual"
-          }
-        }
-      }
-    },
-    "Current Microcycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Microciclo actual"
           }
         }
       }
@@ -23932,16 +23672,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recetas personalizadas"
-          }
-        }
-      }
-    },
-    "Custom Templates" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plantillas personalizadas"
           }
         }
       }
@@ -24250,26 +23980,6 @@
         }
       }
     },
-    "Date Created" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fecha de creación"
-          }
-        }
-      }
-    },
-    "Date Modified" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fecha de modificación"
-          }
-        }
-      }
-    },
     "Date of birth" : {
       "localizations" : {
         "es" : {
@@ -24388,16 +24098,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Días registrados"
-          }
-        }
-      }
-    },
-    "Days of this mesocycle. Change them by editing the mesocycle." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Días de este mesociclo. Cámbialos editando el mesociclo."
           }
         }
       }
@@ -26262,16 +25962,6 @@
         }
       }
     },
-    "Energy balance compares what you ate with what your body spent. Expenditure is your adaptive estimate for each day (the formula figure while it calibrates, and held where it was during a logging break). Intake is averaged only over the days you logged: a day with nothing logged is a day the app knows nothing about, not a day you ate nothing, so it is left out and the card says how many days it used." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El balance energético compara lo que comiste con lo que gastó tu cuerpo. El gasto es tu estimación adaptativa de cada día (la cifra de la fórmula mientras se calibra, y mantenida donde estaba durante una pausa en el registro). La ingesta se promedia solo sobre los días que registraste: un día sin nada registrado es un día del que la app no sabe nada, no un día en el que no comiste nada, así que se deja fuera y la tarjeta indica cuántos días ha usado."
-          }
-        }
-      }
-    },
     "Energy balance, last %lld days" : {
       "localizations" : {
         "es" : {
@@ -26932,16 +26622,6 @@
         }
       }
     },
-    "Exercise ID" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ID del ejercicio"
-          }
-        }
-      }
-    },
     "Exercise info" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -27388,16 +27068,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Favorito"
-          }
-        }
-      }
-    },
-    "Favorite Count" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Número de favoritos"
           }
         }
       }
@@ -28596,16 +28266,6 @@
         }
       }
     },
-    "Goals" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objetivos"
-          }
-        }
-      }
-    },
     "Google" : {
       "localizations" : {
         "es" : {
@@ -29322,16 +28982,6 @@
     },
     "Icon sizes" : {
       "shouldTranslate" : false
-    },
-    "Image URL" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "URL de la imagen"
-          }
-        }
-      }
     },
     "Imperial" : {
       "localizations" : {
@@ -31910,24 +31560,6 @@
         }
       }
     },
-    "Meso %@/%@ · %@" : {
-      "comment" : "The text for the header of the microcycle view. The first argument is the number of the microcycle within the mesocycle. The second argument is the number of the mesocycle. The third argument is the string “Micro %1$arg/%2$arg”.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Meso %1$@/%2$@ · %3$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meso %1$@/%2$@ · %3$@"
-          }
-        }
-      }
-    },
     "Mesocycle" : {
       "localizations" : {
         "es" : {
@@ -32029,16 +31661,6 @@
         }
       }
     },
-    "Metadata" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Metadatos"
-          }
-        }
-      }
-    },
     "Meters" : {
       "localizations" : {
         "es" : {
@@ -32122,24 +31744,6 @@
     "Metrics" : {
       "shouldTranslate" : false
     },
-    "Micro %@/%@" : {
-      "comment" : "The header for a microcycle. The first argument is the cycle number. The second argument is the total number of cycles.",
-      "isCommentAutoGenerated" : true,
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Micro %1$@/%2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Micro %1$@/%2$@"
-          }
-        }
-      }
-    },
     "Microcycle" : {
       "localizations" : {
         "es" : {
@@ -32167,16 +31771,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Microciclo %lld"
-          }
-        }
-      }
-    },
-    "Microcycle %lld (Current)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Microciclo %lld (actual)"
           }
         }
       }
@@ -32515,16 +32109,6 @@
         }
       }
     },
-    "Movement Quality" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calidad del movimiento"
-          }
-        }
-      }
-    },
     "Moving Time" : {
       "localizations" : {
         "es" : {
@@ -32809,16 +32393,6 @@
         }
       }
     },
-    "New Mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo mesociclo"
-          }
-        }
-      }
-    },
     "New Recipe" : {
       "localizations" : {
         "es" : {
@@ -32995,16 +32569,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin pesos %@"
-          }
-        }
-      }
-    },
-    "No Active Mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay mesociclo activo"
           }
         }
       }
@@ -33292,16 +32856,6 @@
         }
       }
     },
-    "No Goal Set" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin objetivo"
-          }
-        }
-      }
-    },
     "No Gym Profiles" : {
       "localizations" : {
         "es" : {
@@ -33378,16 +32932,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay ejercicios que coincidan"
-          }
-        }
-      }
-    },
-    "No Mesocycles" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay mesociclos"
           }
         }
       }
@@ -33489,16 +33033,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay récords"
-          }
-        }
-      }
-    },
-    "No records yet." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay registros."
           }
         }
       }
@@ -33698,16 +33232,6 @@
         }
       }
     },
-    "No working sets logged yet." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no se han registrado series efectivas."
-          }
-        }
-      }
-    },
     "No workout" : {
       "localizations" : {
         "es" : {
@@ -33734,16 +33258,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ningún entrenamiento en curso"
-          }
-        }
-      }
-    },
-    "No Workouts" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin entrenamientos"
           }
         }
       }
@@ -33876,16 +33390,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se puede cargar: %@ %@"
-          }
-        }
-      }
-    },
-    "Not Logged Yet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún sin registrar"
           }
         }
       }
@@ -35288,16 +34792,6 @@
         }
       }
     },
-    "Performed %@ %@ · last %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Realizado %1$@ %2$@ · última vez %3$@"
-          }
-        }
-      }
-    },
     "Performed with bodyweight. Add any equipment it needs, such as a pull-up bar." : {
       "localizations" : {
         "es" : {
@@ -35325,16 +34819,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Periodización"
-          }
-        }
-      }
-    },
-    "Personal Best" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récord personal"
           }
         }
       }
@@ -35621,16 +35105,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nota del plan"
-          }
-        }
-      }
-    },
-    "Plan notes" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notas del plan"
           }
         }
       }
@@ -35985,16 +35459,6 @@
         }
       }
     },
-    "Pre-Built Templates" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plantillas predefinidas"
-          }
-        }
-      }
-    },
     "Pre-log meals before eating" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -36258,16 +35722,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rango productivo: %@ series a la semana"
-          }
-        }
-      }
-    },
-    "Professional workout templates designed for common training programs." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plantillas de entrenamiento profesionales diseñadas para los programas de entrenamiento más comunes."
           }
         }
       }
@@ -36833,16 +36287,6 @@
         }
       }
     },
-    "Records" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récords"
-          }
-        }
-      }
-    },
     "Recovery is part of the process." : {
       "localizations" : {
         "es" : {
@@ -37278,16 +36722,6 @@
         }
       }
     },
-    "Reps Per Session" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repeticiones por sesión"
-          }
-        }
-      }
-    },
     "Reps Per Side" : {
       "localizations" : {
         "es" : {
@@ -37456,16 +36890,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Equipo de resistencia"
-          }
-        }
-      }
-    },
-    "Resistance:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resistencia:"
           }
         }
       }
@@ -38368,16 +37792,6 @@
         }
       }
     },
-    "Saved Mesocycles" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mesociclos guardados"
-          }
-        }
-      }
-    },
     "Saved to your library. Point camera at another label." : {
       "localizations" : {
         "es" : {
@@ -38550,16 +37964,6 @@
         }
       }
     },
-    "Search workouts" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscar entrenamientos"
-          }
-        }
-      }
-    },
     "Searching..." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -38607,16 +38011,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Segundos"
-          }
-        }
-      }
-    },
-    "Section" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sección"
           }
         }
       }
@@ -38838,16 +38232,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selenio"
-          }
-        }
-      }
-    },
-    "Self-reported intake usually runs below what was really eaten, sometimes by a lot, so a logged deficit can be larger than the real one. The expenditure estimate is learned from the same logs, so the two errors partly cancel, but only if you log consistently." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La ingesta que se registra uno mismo suele quedarse por debajo de lo que realmente se comió, a veces por mucho, así que un déficit registrado puede ser mayor que el real. La estimación del gasto se aprende de los mismos registros, así que los dos errores se compensan en parte, pero solo si registras de forma constante."
           }
         }
       }
@@ -40578,16 +39962,6 @@
         }
       }
     },
-    "Starting a template saves your own copy and makes it your active mesocycle." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al empezar una plantilla se guarda tu propia copia y se convierte en tu mesociclo activo."
-          }
-        }
-      }
-    },
     "Static hold" : {
       "localizations" : {
         "es" : {
@@ -41105,16 +40479,6 @@
         }
       }
     },
-    "Support:" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apoyo:"
-          }
-        }
-      }
-    },
     "Support: %@" : {
       "localizations" : {
         "es" : {
@@ -41175,16 +40539,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alterna entre la última sesión y la progresión inteligente"
-          }
-        }
-      }
-    },
-    "System Exercise" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ejercicio del sistema"
           }
         }
       }
@@ -41535,26 +40889,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuéntanos qué pasa."
-          }
-        }
-      }
-    },
-    "Template" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plantilla"
-          }
-        }
-      }
-    },
-    "Templates" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plantillas"
           }
         }
       }
@@ -42355,16 +41689,6 @@
         }
       }
     },
-    "These are saved mesocycle designs. Start one from a template to generate a schedule." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estos son diseños de mesociclo guardados. Empieza uno a partir de una plantilla para generar un calendario."
-          }
-        }
-      }
-    },
     "These take precedence over default timers" : {
       "localizations" : {
         "es" : {
@@ -42970,16 +42294,6 @@
         }
       }
     },
-    "times" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "veces"
-          }
-        }
-      }
-    },
     "Timestamp Side" : {
       "localizations" : {
         "es" : {
@@ -43150,16 +42464,6 @@
         }
       }
     },
-    "Top Set" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serie máxima"
-          }
-        }
-      }
-    },
     "Total" : {
       "localizations" : {
         "es" : {
@@ -43180,26 +42484,6 @@
         }
       }
     },
-    "Total Reps" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Repeticiones totales"
-          }
-        }
-      }
-    },
-    "Total Sets" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Series totales"
-          }
-        }
-      }
-    },
     "Total Sugars" : {
       "comment" : "A label for the total sugars in a food.",
       "isCommentAutoGenerated" : true,
@@ -43208,16 +42492,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Azúcares totales"
-          }
-        }
-      }
-    },
-    "Total Volume" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volumen total"
           }
         }
       }
@@ -43238,16 +42512,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamientos totales"
-          }
-        }
-      }
-    },
-    "Toward Target" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hacia el objetivo"
           }
         }
       }
@@ -43434,16 +42698,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Métrica registrable: "
-          }
-        }
-      }
-    },
-    "Trackable Metrics" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Métricas registrables"
           }
         }
       }
@@ -47904,16 +47158,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No tienes ejercicios personalizados."
-          }
-        }
-      }
-    },
-    "You have not logged this exercise yet." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no has registrado este ejercicio."
           }
         }
       }

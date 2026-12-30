@@ -10,8 +10,11 @@ import SwiftUI
 @Observable
 @MainActor
 class WorkoutSessionDetailPresenter {
-    private let interactor: WorkoutSessionDetailInteractor
-    private let router: WorkoutSessionDetailRouter
+    let interactor: WorkoutSessionDetailInteractor
+    let router: WorkoutSessionDetailRouter
+
+    /// What is open over the workout while a number in it is put right (`+Fix`).
+    var fixing = WorkoutFixState()
 
     private(set) var isEditMode = false
 
@@ -41,6 +44,9 @@ class WorkoutSessionDetailPresenter {
     /// it opened with.
     private var lastSavedSession: WorkoutSessionModel?
 
+    /// A fix saves the whole workout, so the screen has nothing unsaved after one.
+    func noteSaved(_ session: WorkoutSessionModel) { lastSavedSession = session }
+
     func hasUnsavedChanges(session: WorkoutSessionModel, editedSession: WorkoutSessionModel) -> Bool {
         editedSession != (lastSavedSession ?? session)
     }
@@ -48,8 +54,8 @@ class WorkoutSessionDetailPresenter {
     /// The last page of the workout tracker rather than a screen browsed to: leaving it closes the
     /// tracker's cover, not just this page.
     private let isWorkoutSummary: Bool
-    /// Where the Strava offer's answer is kept (`StravaOffer.answeredKey`).
-    private let defaults: UserDefaults
+    /// Where the Strava offer's answer is kept (`StravaOffer.answeredKey`), and which long workouts really took that long.
+    let defaults: UserDefaults
 
     init(
         interactor: WorkoutSessionDetailInteractor,
@@ -157,6 +163,8 @@ class WorkoutSessionDetailPresenter {
     /// friend's session from the feed could rewrite its start, duration or notes.
     func enterEditMode(session: WorkoutSessionModel) {
         guard isAuthor(sessionAuthorId: session.authorId) else { return }
+        fixing.done = nil
+        fixing.isPickingExercise = false
         isEditMode = true
     }
         
@@ -383,21 +391,6 @@ class WorkoutSessionDetailPresenter {
     
     // MARK: - Delete Session
     
-    func onDeletePressed(session: WorkoutSessionModel) {
-        router.showAlert(
-            title: String(localized: "Delete Workout?"),
-            subtitle: String(localized: "Are you sure you want to delete this workout? This cannot be undone.")) {
-                AnyView(
-                    HStack {
-                        Button(role: .cancel) { }
-                        Button(role: .destructive) {
-                            self.deleteSession(session: session)
-                        }
-                    }
-                )
-            }
-    }
-
     /// Dismisses only once the delete has landed, so a failure can still be shown on this screen.
     func deleteSession(session: WorkoutSessionModel) {
         Task {
@@ -475,7 +468,7 @@ class WorkoutSessionDetailPresenter {
     }
 
     /// Best-effort: the edit is saved in Compound either way, and Strava keeps the old description.
-    private func pushToStrava(_ session: WorkoutSessionModel) {
+    func pushToStrava(_ session: WorkoutSessionModel) {
         guard interactor.stravaIsConnected, let activityId = storedStravaActivityId(session) else { return }
         Task {
             do {

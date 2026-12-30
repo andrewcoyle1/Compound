@@ -13,9 +13,10 @@ struct ExpenditureDetailView: View {
 
     @State var presenter: ExpenditureDetailPresenter
     let delegate: ExpenditureDetailDelegate
+    var themeColor: Color?
 
     var body: some View {
-        MetricDetailView(presenter: presenter)
+        MetricDetailView(presenter: presenter, themeColor: themeColor)
             .toolbar {
                 AskCoachToolbarItem { presenter.onAskCoachPressed() }
             }
@@ -37,11 +38,12 @@ struct ExpenditureDetailView: View {
 extension CoreBuilder {
 
     func expenditureView(router: AnyRouter, delegate: ExpenditureDetailDelegate, themeColor: Color? = nil) -> some View {
-        MetricDetailView(
+        ExpenditureDetailView(
             presenter: ExpenditureDetailPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, builder: self)
             ),
+            delegate: delegate,
             themeColor: themeColor
         )
     }

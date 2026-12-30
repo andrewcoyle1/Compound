@@ -94,6 +94,7 @@ struct AnalyticsWeighInConsistencyTests {
             saved.append(bodyMeasurement)
         }
 
+        func updateWeight(userId: String, weight: Double, weightUnitPreference: WeightUnitPreference) async throws { }
         func syncWeightFromHealthKit() async { }
     }
 

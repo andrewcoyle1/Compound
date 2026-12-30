@@ -12,6 +12,7 @@ protocol WorkoutSessionDetailRouter: ShareSheetRouter, AskCoachRouter {
 #if DEV || MOCK
 func showDevSettingsView()
 #endif
+    func showWorkoutTrackerView()
     func showExercisesPickerView(delegate: ExercisesPickerDelegate)
     func showSessionStartTimeView(date: Binding<Date>, onSave: @escaping () -> Void)
     func showSessionDurationView(hours: Binding<Int>, minutes: Binding<Int>, onSave: @escaping () -> Void)

@@ -349,6 +349,7 @@ struct BodyMeasurementDetailPresenterTests {
         func showVisualBodyFatView(delegate: VisualBodyFatDelegate, themeColor: Color?) { }
         func showBodyRatioView(delegate: BodyRatioDelegate, themeColor: Color?) { }
         func showBodyMeasurementDetailView(kind: BodyMeasurementKind, themeColor: Color?) { }
+        func showMeasureView(delegate: MeasureDelegate) { }
         func showLogMeasurementView(kind: BodyMeasurementKind) { loggedKinds.append(kind) }
         func showProgressPhotosView() { }
     }

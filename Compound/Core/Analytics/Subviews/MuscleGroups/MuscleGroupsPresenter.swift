@@ -8,70 +8,43 @@ class MuscleGroupsPresenter {
     private let router: MuscleGroupsRouter
     private let calendar = Calendar.current
 
-    private(set) var muscleSetsData: [Muscles: (last7Days: [Double], total: Double)] = [:]
-
-    var upperMuscles: [Muscles] {
-        Muscles.allCases.filter { $0.bodyRegion == .upperBody }
-    }
-
-    var lowerMuscles: [Muscles] {
-        Muscles.allCases.filter { $0.bodyRegion == .lowerBody }
-    }
-    
-    var workoutSessions: [WorkoutSessionModel] {
-        interactor.workoutSessions
-    }
-    
-    var allExercises: [ExerciseModel] {
-        interactor.allExercises
-    }
+    private(set) var loads: [MuscleLoad] = []
 
     init(interactor: MuscleGroupsInteractor, router: MuscleGroupsRouter) {
         self.interactor = interactor
         self.router = router
     }
 
+    /// Those with a set in the last seven days, the most trained first.
+    var trained: [MuscleLoad] { loads.filter { $0.sets > 0 } }
+
+    /// The names of the rest: "Neck, Obliques".
+    var restingNames: String? {
+        let names = loads.filter { $0.sets == 0 }.map(\.muscle.name)
+        return names.isEmpty ? nil : names.formatted(.list(type: .and, width: .narrow))
+    }
+
+    var underBandCount: Int { trained.count(where: \.isUnderBand) }
+
     func onViewAppear() {
+        loads = MuscleLoad.all(sessions: interactor.workoutSessions, exercises: interactor.allExercises, calendar: calendar)
         interactor.trackScreenEvent(event: Event.onAppear)
     }
-    
+
     func onViewDisappear() {
         interactor.trackEvent(event: Event.onDisappear)
     }
 
-    func loadData() {
-
-        let completed = workoutSessions.filter { $0.endedAt != nil }
-        
-        let templateIds = Set(completed.flatMap { $0.exercises.map(\.templateId) })
-        let templates: [String: ExerciseModel]
-        if templateIds.isEmpty {
-            templates = [:]
-        } else {
-            templates = Dictionary(uniqueKeysWithValues: allExercises.map { ($0.id, $0) })
-        }
-        
-        muscleSetsData = MuscleGroupSetsAggregator.aggregate(
-            sessions: completed,
-            templates: templates,
-            calendar: calendar
-        )
-    }
-
-    func setsData(for muscle: Muscles) -> (last7Days: [Double], total: Double) {
-        muscleSetsData[muscle] ?? (Array(repeating: 0, count: 7).map(Double.init), 0.0)
-    }
-
-    func onMusclePressed(muscle: Muscles, themeColor: Color?) {
-        router.showMuscleGroupDetailView(muscle: muscle, delegate: MuscleGroupDetailDelegate(), themeColor: themeColor)
+    func onMusclePressed(_ muscle: Muscles) {
+        router.showMuscleView(delegate: MuscleDelegate(muscle: muscle))
     }
 
     func onMuscleBalancePressed() {
         router.showMuscleBalanceView()
     }
 
-    func onDismissPressed() {
-        router.dismissScreen()
+    func onStartWorkoutPressed() {
+        router.showWorkoutsView(delegate: WorkoutsDelegate())
     }
 }
 
@@ -86,20 +59,8 @@ extension MuscleGroupsPresenter {
             case .onDisappear: return "MuscleGroupsView_Disappear"
             }
         }
-        
-        var parameters: [String: Any]? {
-            switch self {
-            default:
-                return nil
-            }
-        }
-        
-        var type: LogType {
-            switch self {
-            default:
-                return .analytic
-                
-            }
-        }
+
+        var parameters: [String: Any]? { nil }
+        var type: LogType { .analytic }
     }
 }

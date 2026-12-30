@@ -32,6 +32,13 @@ struct WorkoutSessionDetailPresenterTests {
 
         func stravaSyncPendingUploads() async { }
         var allExercises: [ExerciseModel] = []
+        var gymProfiles: [GymProfileModel] = []
+        var workoutGymProfile: GymProfileModel?
+        var allWorkoutTemplates: [WorkoutTemplateModel] = []
+        var activeSession: WorkoutSessionModel?
+        func deleteActiveSession() throws { }
+        private(set) var startedTemplates: [WorkoutTemplateModel] = []
+        func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?) async throws { startedTemplates.append(template) }
         var workoutSettings = WorkoutSettings(authorId: "author-1")
         var currentWeightKilograms: Double?
         var currentUser: UserModel? = UserModel(userId: "author-1")
@@ -83,6 +90,7 @@ struct WorkoutSessionDetailPresenterTests {
         // Unguarded on purpose — see `AnalyticsRouterDouble`. The test target has no `-DDEV`, so a
         // `#if DEV || MOCK` stub disappears while the protocol requirement stays.
         func showDevSettingsView() { shown.append("devSettings") }
+        func showWorkoutTrackerView() { shown.append("tracker") }
         func showExercisesPickerView(delegate: ExercisesPickerDelegate) { shown.append("exercisesPicker") }
         private(set) var startTimeDate: Binding<Date>?
         private(set) var startTimeSave: (() -> Void)?

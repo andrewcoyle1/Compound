@@ -14,9 +14,10 @@ struct EnergyBalanceView: View {
 
     @State var presenter: EnergyBalancePresenter
     let delegate: EnergyBalanceDelegate
+    var themeColor: Color?
 
     var body: some View {
-        MetricDetailView(presenter: presenter)
+        MetricDetailView(presenter: presenter, themeColor: themeColor)
             .toolbar {
                 AskCoachToolbarItem { presenter.onAskCoachPressed() }
             }
@@ -38,11 +39,12 @@ struct EnergyBalanceView: View {
 extension CoreBuilder {
 
     func energyBalanceView(router: AnyRouter, delegate: EnergyBalanceDelegate, themeColor: Color? = nil) -> some View {
-        MetricDetailView(
+        EnergyBalanceView(
             presenter: EnergyBalancePresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, builder: self)
             ),
+            delegate: delegate,
             themeColor: themeColor
         )
     }

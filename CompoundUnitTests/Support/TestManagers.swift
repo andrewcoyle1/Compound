@@ -290,7 +290,8 @@ enum TestManagers {
             mesocycleSyncEngine: collectionEngine(mesocycles, key: "training-programs"),
             systemMesocyclePersistence: MockLocalCollectionPersistence(collection: prebuilt),
             logManager: logManager ?? LogManager(services: []),
-            userDefaults: userDefaults
+            userDefaults: userDefaults,
+            edits: .temporary()
         )
     }
 

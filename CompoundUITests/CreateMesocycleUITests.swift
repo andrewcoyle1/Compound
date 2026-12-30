@@ -23,14 +23,17 @@ final class CreateMesocycleUITests: XCTestCase {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_PROGRAM")
         reachTheDesignStep(app)
 
-        XCTAssertFalse(app.waitFor(app.button("ProgramDesign.save")).isEnabled)
+        XCTAssertFalse(app.waitFor(app.button("ProgramDesign.activate")).isEnabled)
 
-        app.tap("DefineWorkout.addExercise")
+        app.tap("ProgramDesign.day.1")
+        app.tap("PlanWorkout.main")
         app.tap("ExerciseList.Plank")
         app.tap("ExercisesPicker.confirm")
 
-        app.tap("ProgramDesign.save")
-        app.assertDismissed("ProgramDesign.save")
+        app.waitFor(app.navigationBars.buttons.firstMatch).tap()
+        app.tap("ProgramDesign.more")
+        app.tap("Save Without Starting")
+        app.assertDismissed("ProgramDesign.activate")
     }
 
     /// Opened as a cover the first screen, the name, has a close button, which used to be

@@ -163,6 +163,9 @@ enum Symbol {
     /// Mini-sets, with a few breaths between.
     static let miniSets = "repeat"
     static let back = "chevron.left"
+    /// A figure put out of sight, and back in it.
+    static let hidden = "eye.slash"
+    static let shown = "eye"
 
     // Status
     static let info = "info.circle"

@@ -239,7 +239,7 @@ struct Dependencies {
                 enableLocalPersistence: true,
                 logger: logManager
             )
-            mesocycleManager = MesocycleManager(mesocycleSyncEngine: mesocycleSyncEngine, systemMesocyclePersistence: MockLocalCollectionPersistence(collection: PrebuiltSeedData.mesocycles), logManager: logManager)
+            mesocycleManager = MesocycleManager(mesocycleSyncEngine: mesocycleSyncEngine, systemMesocyclePersistence: MockLocalCollectionPersistence(collection: PrebuiltSeedData.mesocycles), logManager: logManager, edits: .temporary())
             macrocycleManager = MacrocycleManager(
                 macrocycleSyncEngine: CollectionSyncEngine<Macrocycle>(
                     remote: MockRemoteCollectionService(collection: []),

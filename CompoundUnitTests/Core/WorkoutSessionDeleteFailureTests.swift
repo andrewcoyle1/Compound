@@ -23,6 +23,12 @@ struct WorkoutSessionDeleteFailureTests {
 
         func stravaSyncPendingUploads() async { }
         var allExercises: [ExerciseModel] = []
+        var gymProfiles: [GymProfileModel] = []
+        var workoutGymProfile: GymProfileModel?
+        var allWorkoutTemplates: [WorkoutTemplateModel] = []
+        var activeSession: WorkoutSessionModel?
+        func deleteActiveSession() throws { }
+        func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?) async throws { }
         var workoutSettings = WorkoutSettings(authorId: "author-1")
         var currentWeightKilograms: Double?
         var currentUser: UserModel? = UserModel(userId: "author-1")
@@ -46,6 +52,7 @@ struct WorkoutSessionDeleteFailureTests {
         private(set) var alertTitles: [String] = []
 
         func showDevSettingsView() { }
+        func showWorkoutTrackerView() { }
         func showExercisesPickerView(delegate: ExercisesPickerDelegate) { }
         func showSessionStartTimeView(date: Binding<Date>, onSave: @escaping () -> Void) { }
         func showSessionDurationView(hours: Binding<Int>, minutes: Binding<Int>, onSave: @escaping () -> Void) { }

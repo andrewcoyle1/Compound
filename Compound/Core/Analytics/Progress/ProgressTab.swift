@@ -1,0 +1,113 @@
+//
+//  ProgressTab.swift
+//  Compound
+//
+//  What the Progress tab shows for the time picked: the goal's figure at the top, and the plates under it.
+//
+
+import Foundation
+
+struct ProgressTab {
+    /// The big place at the top.
+    enum Lead {
+        case weight(ProgressSeries, WeightState)
+        /// The goal's weight is the trend's, or past it.
+        case reached(ProgressSeries, WeightGoal)
+        /// They train and don't weigh in: how many lifts went up.
+        case lifts(risen: Int, compared: Int)
+        /// There is nothing to compare yet.
+        case nothing
+    }
+
+    enum WeightState: Equatable {
+        case plain
+        /// It moved, and away from the goal.
+        case wrongWay
+        /// The latest weigh-in ended a time with none.
+        case back
+        /// One weigh-in is a figure and not a change.
+        case first
+    }
+
+    /// Something to begin, drawn dashed.
+    enum Starter: String, CaseIterable, Identifiable {
+        case weighIn, train, food, measure, photo, health
+        var id: String { rawValue }
+    }
+
+    let lead: Lead
+    /// Two across, with their lines.
+    var big: [ProgressSeries] = []
+    /// Three across.
+    var small: [ProgressSeries] = []
+    var starters: [Starter] = []
+
+    static let bigPlaces = 2
+    static let smallPlaces = 3
+
+    init(reader: ProgressReader, goal: WeightGoal?, isHidden: (ProgressMetric) -> Bool = { _ in false }) {
+        let weight = reader.weight
+        let lifts = reader.lifts
+        lead = Self.lead(weight: weight, lifts: lifts, goal: goal, now: reader.now, calendar: reader.calendar)
+
+        let tapes = reader.tapes.map { reader.tape($0) }
+        // The lift trained most and the waist first: the two that say what a change in weight was.
+        var bigOnes: [ProgressSeries] = []
+        for index in 0..<Self.bigPlaces {
+            if index < lifts.count { bigOnes.append(lifts[index]) }
+            if index < tapes.count { bigOnes.append(tapes[index]) }
+        }
+        big = Array(bigOnes.filter { !isHidden($0.metric) }.prefix(Self.bigPlaces))
+
+        let rest: [ProgressMetric] = [.expenditure, .steps, .bodyFat, .eaten, .protein]
+        small = Array(rest.filter { !isHidden($0) }.map(reader.series).filter { !$0.isEmpty }.prefix(Self.smallPlaces))
+        starters = Self.starters(self, weight: weight, hasFood: !reader.meals.isEmpty, hasTape: !tapes.isEmpty)
+    }
+
+    private static func lead(
+        weight: ProgressSeries,
+        lifts: [ProgressSeries],
+        goal: WeightGoal?,
+        now: Date,
+        calendar: Calendar
+    ) -> Lead {
+        guard let latest = weight.points.last else {
+            let changes = lifts.compactMap(\.change)
+            if !changes.isEmpty { return .lifts(risen: changes.count { $0 > 0 }, compared: changes.count) }
+            // Weigh-ins from before the range still say where they stand.
+            return weight.isEmpty ? .nothing : .weight(weight, .first)
+        }
+        if let goal, Self.isReached(goal, trendKg: latest.value) { return .reached(weight, goal) }
+        guard let change = weight.change else { return .weight(weight, .first) }
+        if let gap = weight.gap, gap.upperBound == latest.date { return .weight(weight, .back) }
+        if let goal, weight.verdict == .moved, (goal.isLosing && change > 0) || (goal.isGaining && change < 0) {
+            return .weight(weight, .wrongWay)
+        }
+        return .weight(weight, .plain)
+    }
+
+    static func isReached(_ goal: WeightGoal, trendKg: Double) -> Bool {
+        (goal.isLosing && trendKg <= goal.targetWeightKg) || (goal.isGaining && trendKg >= goal.targetWeightKg)
+    }
+
+    private static func starters(_ tab: ProgressTab, weight: ProgressSeries, hasFood: Bool, hasTape: Bool) -> [Starter] {
+        let hasLifts = tab.big.contains { if case .lift = $0.metric { return true } else { return false } }
+        if case .nothing = tab.lead, tab.big.isEmpty, tab.small.isEmpty { return Starter.allCases }
+        // Beside plates there is only room to offer what would fill the grid.
+        var offers: [Starter] = []
+        if weight.isEmpty { offers.append(.weighIn) }
+        if !hasLifts { offers.append(.train) }
+        if !hasTape { offers.append(.measure) }
+        if !hasFood { offers.append(.food) }
+        return Array(offers.prefix(bigPlaces - tab.big.count))
+    }
+
+    /// About when the goal is reached at its own rate (`MethodInfo.goalTimeline`), or nil when there is
+    /// nowhere left to go or no rate to go at.
+    static func goalDate(_ goal: WeightGoal, trendKg: Double, now: Date, calendar: Calendar) -> Date? {
+        guard !goal.isMaintaining, !isReached(goal, trendKg: trendKg) else { return nil }
+        let weeks = GoalTimeline.weeks(distanceKg: goal.targetWeightKg - trendKg, weeklyRateKg: goal.weeklyChangeKg)
+        guard weeks > 0 else { return nil }
+        return calendar.date(byAdding: .day, value: 7 * weeks, to: now)
+    }
+}

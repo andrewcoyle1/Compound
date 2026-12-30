@@ -21,7 +21,7 @@ struct CustomiseAnalyticsView: View {
             } header: {
                 Text("Sections")
             } footer: {
-                Text("Turn a section off to hide it from the Analytics tab. Everything stays reachable from the More list at the bottom of the tab.")
+                Text("Turn a section off to keep its figures off the Progress tab. They stay under Everything You Track.")
             }
 
             if presenter.hiddenCount > 0 {

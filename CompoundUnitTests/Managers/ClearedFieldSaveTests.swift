@@ -17,16 +17,17 @@ struct ClearedFieldSaveTests {
     // MARK: - The write itself
 
     @Test("Test A Cleared Field Is Written As A Delete And Every Declared Field Is Replaced")
-    func testWriteDeletesClearedFields() throws {
-        let write = try #require(try FirestoreFieldWrite.replacing(LoggingBreak(authorId: "user-1", startDate: Date(), endDate: nil)))
+    func testWriteDeletesClearedFields() async throws {
+        let write = try #require(try await FirestoreFieldWrite.replacing(LoggingBreak(authorId: "user-1", startDate: Date(), endDate: nil)))
 
         #expect((write.data["end_date"] as? FieldValue) == FieldValue.delete())
         #expect(Set(write.mergeFields) == Set(LoggingBreak.CodingKeys.allCases.map(\.stringValue)))
     }
 
     @Test("Test A Model That Has Not Opted In Keeps The Merge Save")
-    func testOtherModelsKeepTheMerge() throws {
-        #expect(try FirestoreFieldWrite.replacing(CheckInRecord(authorId: "user-1")) == nil)
+    func testOtherModelsKeepTheMerge() async throws {
+        let write = try await FirestoreFieldWrite.replacing(CheckInRecord(authorId: "user-1"))
+        #expect(write == nil)
     }
 
     // MARK: - 1. Goals

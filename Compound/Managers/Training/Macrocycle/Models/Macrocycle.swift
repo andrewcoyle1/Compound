@@ -10,7 +10,7 @@
 
 import Foundation
 
-struct Macrocycle: DataSyncModelProtocol, Hashable {
+struct Macrocycle: DataSyncModelProtocol, Hashable, ReplacesClearedFields {
 
     enum Status: String, Codable, Sendable {
         /// Saved but never followed.
@@ -68,7 +68,7 @@ struct Macrocycle: DataSyncModelProtocol, Hashable {
         self.dateModified = dateModified
     }
 
-    enum CodingKeys: String, CodingKey {
+    enum CodingKeys: String, CodingKey, CaseIterable {
         case id
         case authorId = "author_id"
         case name

@@ -51,13 +51,14 @@ enum TestManagers {
     static func userManager(
         user: UserModel?,
         following: [UserModel] = [],
-        privateSettings: PrivateUserSettings? = nil
+        privateSettings: PrivateUserSettings? = nil,
+        firestoreSaves: Bool = false
     ) -> UserManager {
         UserManager(
             queryService: MockUserQueryService(),
-            userSyncEngine: documentEngine(user, key: "user"),
+            userSyncEngine: documentEngine(user, key: "user", firestoreSaves: firestoreSaves),
             followingUsersSyncEngine: collectionEngine(following, key: "following-users"),
-            privateSettingsSyncEngine: documentEngine(privateSettings, key: "private-user-settings")
+            privateSettingsSyncEngine: documentEngine(privateSettings, key: "private-user-settings", firestoreSaves: firestoreSaves)
         )
     }
 
@@ -94,8 +95,8 @@ enum TestManagers {
     /// A `UserManager` already listening, so `currentUser` is `user`. Anything reading the signed-in
     /// user's preferences needs this rather than `userManager(user:)`, whose engine holds nothing
     /// until it starts listening.
-    static func signedInUserManager(_ user: UserModel?) async throws -> UserManager {
-        let manager = userManager(user: user)
+    static func signedInUserManager(_ user: UserModel?, firestoreSaves: Bool = false) async throws -> UserManager {
+        let manager = userManager(user: user, firestoreSaves: firestoreSaves)
         try await manager.signIn(auth: UserAuthInfo(uid: user?.userId ?? "test-user"), isNewUser: false)
         if user != nil {
             // Named here rather than left to whichever assertion reads `currentUser` next, so a

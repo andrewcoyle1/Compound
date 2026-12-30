@@ -125,6 +125,22 @@ struct StepsManagerTests {
         #expect(await TestManagers.eventually { total(manager, on: Self.today) == 5_000 })
     }
 
+    /// Health adding to a day the user deleted here used to write the day again, as a new entry.
+    @Test("Test A Day Deleted Here Stays Deleted When Apple Health Adds To It")
+    func testADayDeletedHereStaysDeleted() async {
+        let userId = UUID().uuidString
+        let id = "healthkit-steps-\(Int(Self.today.timeIntervalSince1970))"
+        let deleted = StepsModel(id: id, authorId: userId, number: 4_000, date: Self.today, source: .healthkit, deletedAt: .now)
+        let health = MockHealthKitStepsService(samples: [walk(6_000, on: Self.today), walk(3_000, on: Self.yesterday)])
+        let manager = await signedInWithHealth(health, userId: userId, entries: [deleted])
+
+        #expect(await TestManagers.eventually { total(manager, on: Self.yesterday) == 3_000 })
+        _ = await TestManagers.eventually(timeout: .milliseconds(500)) { total(manager, on: Self.today) == 6_000 }
+
+        #expect(manager.stepsHistory.first { $0.id == id }?.deletedAt != nil)
+        #expect(total(manager, on: Self.today) == 4_000)
+    }
+
     @Test("Test Steps Before The Import Start Are Left Out")
     func testStepsBeforeTheImportStartAreLeftOut() async {
         let health = MockHealthKitStepsService(samples: [walk(3_000, on: Self.yesterday), walk(9_000, on: Self.today)])

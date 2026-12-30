@@ -91,7 +91,14 @@ struct OnboardingStepInferenceTests {
 
     @Test("Test No Gym Resumes At Gym Profile Setup")
     func testNoGymResumesAtGymProfileSetup() {
-        #expect(user(gymProfileId: nil).inferredOnboardingStep == .gymProfileSetup)
+        #expect(user(gymProfileId: nil, finished: false).inferredOnboardingStep == .gymProfileSetup)
+    }
+
+    /// Deleting the usual gym clears it from the profile. Somebody who finished onboarding is not
+    /// sent back to set one up.
+    @Test("Test Deleting The Usual Gym Does Not Reopen Onboarding")
+    func testDeletingTheUsualGymDoesNotReopenOnboarding() {
+        #expect(user(gymProfileId: nil).inferredOnboardingStep == .complete)
     }
 
     @Test("Test No Programme Resumes At Training Programme Setup")
@@ -151,7 +158,7 @@ struct OnboardingStepInferenceTests {
     @Test("Test A Later Step Does Not Skip An Earlier One")
     func testALaterStepDoesNotSkipAnEarlierOne() {
         // Everything done except the gym, including the programme that comes after it.
-        #expect(user(gymProfileId: nil, mesocycleId: "program-1").inferredOnboardingStep == .gymProfileSetup)
+        #expect(user(gymProfileId: nil, mesocycleId: "program-1", finished: false).inferredOnboardingStep == .gymProfileSetup)
     }
 
     /// Account setup outranks everything: a profile complete in every other respect but missing a

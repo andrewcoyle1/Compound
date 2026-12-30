@@ -9,15 +9,15 @@ import Foundation
 @MainActor
 class AnalyticsSettingsManager {
 
-    private let settingsSyncEngine: DocumentSyncEngine<AnalyticsSettings>
+    private let document: SettingsDocument<AnalyticsSettings>
     private var userId: String?
 
     var analyticsSettings: AnalyticsSettings {
-        settingsSyncEngine.currentDocument ?? AnalyticsSettings(authorId: userId ?? "")
+        document.current ?? AnalyticsSettings(authorId: userId ?? "")
     }
 
     init(settingsSyncEngine: DocumentSyncEngine<AnalyticsSettings>) {
-        self.settingsSyncEngine = settingsSyncEngine
+        document = SettingsDocument(syncEngine: settingsSyncEngine)
     }
 
     // MARK: - Public Methods
@@ -30,17 +30,17 @@ class AnalyticsSettingsManager {
     func signIn(userId: String, isNewUser: Bool) async throws {
         self.userId = userId
         if isNewUser {
-            try await settingsSyncEngine.saveDocument(AnalyticsSettings(authorId: userId))
+            try await document.create(AnalyticsSettings(authorId: userId))
         }
-        try await settingsSyncEngine.startListening(documentId: "analytics_settings")
+        try await document.startListening(documentId: "analytics_settings")
     }
 
     func signOut() {
-        settingsSyncEngine.stopListening()
+        document.stopListening()
     }
 
     func saveSettings(_ settings: AnalyticsSettings) async throws {
-        try await settingsSyncEngine.saveDocument(settings)
+        try await document.save(settings, defaults: AnalyticsSettings(authorId: userId ?? ""))
     }
 }
 

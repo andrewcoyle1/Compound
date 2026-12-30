@@ -20,38 +20,182 @@ import SwiftfulDataManagersFirebase
 /// decoding. A conforming model's save lists each of its `CodingKeys` as a merge field instead.
 /// Fields it does not declare, such as one only another client writes, are still left alone.
 ///
-/// Adopt it only where the app owns every declared field: a model holding a field somebody else
-/// writes (likes, counts, a profile created at sign-in from partial data) would delete theirs when
-/// its own copy is nil.
+/// A declared field somebody else writes too (likes, counts, a moderation flag, a field stamped on
+/// its own later) has to be named in `fieldsKeptWhenNil` or `listsOthersWrite`, or this device's copy,
+/// read before theirs arrived, would delete or replace what they wrote. So does one that decodes to
+/// nil when this build cannot read its value. A profile, created at sign-in from partial data, should
+/// not adopt this at all.
 protocol ReplacesClearedFields {
-    associatedtype CodingKeys: CodingKey & CaseIterable
+    associatedtype CodingKeys: CodingKey & CaseIterable & Hashable
+
+    /// Left as stored when nil here, rather than deleted.
+    static var fieldsKeptWhenNil: Set<CodingKeys> { get }
+
+    /// Lists a save never changes: it makes an empty one where there is none, since the model needs
+    /// the field to decode, and otherwise leaves the stored one alone.
+    static var listsOthersWrite: Set<CodingKeys> { get }
+}
+
+extension ReplacesClearedFields {
+    static var fieldsKeptWhenNil: Set<CodingKeys> { [] }
+    static var listsOthersWrite: Set<CodingKeys> { [] }
 }
 
 enum FirestoreFieldWrite {
 
+    struct Replacement {
+        var data: [String: Any]
+        var untouchedLists: Set<String> = []
+        var mergeFields: [String] { Array(data.keys) }
+    }
+
+    /// Narrows the save made inside `withValue` to these fields: see `FieldChanges`. Task-local
+    /// because the save reaches the services here through the package's sync engines, which pass on
+    /// the model alone.
+    @TaskLocal static var changes: FieldChanges?
+
     /// The data and merge fields for saving `model`, or nil when it keeps the package's merge.
-    static func replacing<T: Encodable>(_ model: T) throws -> (data: [String: Any], mergeFields: [String])? {
-        guard let owned = model as? any ReplacesClearedFields else { return nil }
-        var data = try Firestore.Encoder().encode(model)
-        for key in declaredFields(of: owned) where data[key] == nil {
-            data[key] = FieldValue.delete()
+    /// `stored` is asked only when the answer matters: a narrowed save whose document has not loaded.
+    @MainActor
+    static func replacing<T: Encodable>(
+        _ model: T,
+        stored: () async -> StoredDocument = { .present }
+    ) async throws -> Replacement? {
+        if let changes, try await isNarrowed(changes, stored: stored) {
+            let encoded = try Firestore.Encoder().encode(model)
+            return Replacement(data: Dictionary(uniqueKeysWithValues: changes.fields.map { ($0, encoded[$0] ?? FieldValue.delete()) }))
         }
-        return (data, Array(data.keys))
+        guard let owned = model as? any ReplacesClearedFields else { return nil }
+        return replacement(for: owned, data: try Firestore.Encoder().encode(model))
     }
 
-    private static func declaredFields<M: ReplacesClearedFields>(of _: M) -> [String] {
-        M.CodingKeys.allCases.map(\.stringValue)
+    @MainActor
+    private static func isNarrowed(_ changes: FieldChanges, stored: () async -> StoredDocument) async throws -> Bool {
+        guard !changes.isLoaded, !changes.canStandAlone else { return true }
+        switch await stored() {
+        case .present: return true
+        // Every client needs the required fields to read a new document, so it is written whole.
+        case .missing: return false
+        case .unknown: throw NotLoadedError()
+        }
     }
 
-    /// Saves a conforming model, returning false for any other so the caller merges it as before.
-    /// Synchronous, as the package's `setData(from:merge:)` is: it does not wait for the server, so
-    /// an offline save still lands in the local cache and syncs later.
-    static func saveReplacing<T: DataSyncModelProtocol>(_ model: T, collectionPath: String?) throws -> Bool {
-        guard let write = try replacing(model) else { return false }
-        guard let collectionPath else { throw FirebaseServiceError.collectionPathNotAvailable }
-        Firestore.firestore().collection(collectionPath).document(model.id)
-            .setData(write.data, mergeFields: write.mergeFields)
-        return true
+    private static func replacement<M: ReplacesClearedFields>(for _: M, data encoded: [String: Any]) -> Replacement {
+        var data = encoded
+        for key in M.CodingKeys.allCases where data[key.stringValue] == nil && !M.fieldsKeptWhenNil.contains(key) {
+            data[key.stringValue] = FieldValue.delete()
+        }
+        for key in M.listsOthersWrite {
+            data[key.stringValue] = FieldValue.arrayUnion([])
+        }
+        return Replacement(data: data, untouchedLists: Set(M.listsOthersWrite.map(\.stringValue)))
+    }
+
+    /// What this device knows of a document.
+    enum StoredDocument {
+        case present, missing, unknown
+    }
+
+    struct NotLoadedError: LocalizedError {
+        var errorDescription: String? { String(localized: "Please check your internet connection and try again.") }
+    }
+}
+
+/// The fields one save writes, leaving the rest of the stored document alone. For a document that is
+/// edited one setting at a time: saving it whole wrote defaults over everything else whenever the
+/// stored one had not loaded, or could not be read.
+struct FieldChanges {
+    var fields: Set<String>
+    /// The stored document was read, so it exists.
+    var isLoaded: Bool
+    /// The fields make a readable document by themselves, so they are written without knowing
+    /// whether one is stored.
+    var canStandAlone: Bool
+}
+
+/// Queues Firestore writes on the device. None of them waits for the server, which offline would be
+/// for ever; a write the server later refuses goes to `reportRefusal`.
+@MainActor
+protocol FirestoreWriting {
+    func set(_ data: [String: Any], mergeFields: [String]?, path: String, id: String)
+    func update(_ data: [String: Any], path: String, id: String)
+    func delete(path: String, id: String)
+    /// Returns once the server has deleted it.
+    func deleteOnServer(path: String, id: String) async throws
+    /// From the device's own copy, or the server when the device has never read it.
+    func stored(path: String, id: String) async -> FirestoreFieldWrite.StoredDocument
+}
+
+@MainActor
+struct FirestoreWriter: FirestoreWriting {
+
+    /// Set once by `Dependencies`.
+    static var reportRefusal: (@MainActor (Error) -> Void)?
+
+    private nonisolated static let completion: @Sendable (Error?) -> Void = { error in
+        guard let error else { return }
+        Task { @MainActor in reportRefusal?(error) }
+    }
+
+    private func reference(_ path: String, _ id: String) -> DocumentReference {
+        Firestore.firestore().collection(path).document(id)
+    }
+
+    func set(_ data: [String: Any], mergeFields: [String]?, path: String, id: String) {
+        if let mergeFields {
+            reference(path, id).setData(data, mergeFields: mergeFields, completion: Self.completion)
+        } else {
+            reference(path, id).setData(data, merge: true, completion: Self.completion)
+        }
+    }
+
+    func update(_ data: [String: Any], path: String, id: String) {
+        reference(path, id).updateData(data, completion: Self.completion)
+    }
+
+    func delete(path: String, id: String) {
+        reference(path, id).delete(completion: Self.completion)
+    }
+
+    func deleteOnServer(path: String, id: String) async throws {
+        try await reference(path, id).delete()
+    }
+
+    func stored(path: String, id: String) async -> FirestoreFieldWrite.StoredDocument {
+        let reference = reference(path, id)
+        if let kept = try? await reference.getDocument(source: .cache) { return kept.exists ? .present : .missing }
+        guard let fetched = try? await reference.getDocument(source: .server) else { return .unknown }
+        return fetched.exists ? .present : .missing
+    }
+}
+
+/// The writes both services below share.
+@MainActor
+private struct FirestoreWrites {
+    let writer: any FirestoreWriting
+    let collectionPath: () -> String?
+
+    private func path() throws -> String {
+        guard let path = collectionPath() else { throw FirebaseServiceError.collectionPathNotAvailable }
+        return path
+    }
+
+    func save<T: DataSyncModelProtocol>(_ model: T) async throws {
+        let path = try path()
+        if let write = try await FirestoreFieldWrite.replacing(model, stored: { await writer.stored(path: path, id: model.id) }) {
+            writer.set(write.data, mergeFields: write.mergeFields, path: path, id: model.id)
+        } else {
+            writer.set(try Firestore.Encoder().encode(model), mergeFields: nil, path: path, id: model.id)
+        }
+    }
+
+    func update(id: String, data: [String: any DMCodableSendable]) throws {
+        writer.update(data.mapValues { $0 as Any }, path: try path(), id: id)
+    }
+
+    func delete(id: String, waitsForServer: Bool = false) async throws {
+        guard waitsForServer else { return writer.delete(path: try path(), id: id) }
+        try await writer.deleteOnServer(path: try path(), id: id)
     }
 }
 
@@ -59,29 +203,24 @@ enum FirestoreFieldWrite {
 final class FirestoreCollectionService<T: DataSyncModelProtocol>: RemoteCollectionService {
 
     private let base: SwiftfulDataManagersFirebase.FirebaseRemoteCollectionService<T>
-    private let collectionPath: () -> String?
+    private let writes: FirestoreWrites
 
-    init(collectionPath: @escaping () -> String?) {
+    init(collectionPath: @escaping () -> String?, writer: any FirestoreWriting = FirestoreWriter()) {
         self.base = .init(collectionPath: collectionPath)
-        self.collectionPath = collectionPath
+        self.writes = FirestoreWrites(writer: writer, collectionPath: collectionPath)
     }
 
-    func saveDocument(_ model: T) async throws {
-        guard try FirestoreFieldWrite.saveReplacing(model, collectionPath: collectionPath()) else {
-            return try await base.saveDocument(model)
-        }
-    }
-
+    func saveDocument(_ model: T) async throws { try await writes.save(model) }
     func getCollection() async throws -> [T] { try await base.getCollection() }
     func getDocument(id: String) async throws -> T { try await base.getDocument(id: id) }
     func streamDocument(id: String) -> AsyncThrowingStream<T?, Error> { base.streamDocument(id: id) }
-    func updateDocument(id: String, data: [String: any DMCodableSendable]) async throws { try await base.updateDocument(id: id, data: data) }
+    func updateDocument(id: String, data: [String: any DMCodableSendable]) async throws { try writes.update(id: id, data: data) }
     func streamCollection() -> AsyncThrowingStream<[T], Error> { base.streamCollection() }
     func streamCollection(query: QueryBuilder) -> AsyncThrowingStream<[T], Error> { base.streamCollection(query: query) }
     func streamCollectionUpdates() -> (updates: AsyncThrowingStream<T, Error>, deletions: AsyncThrowingStream<String, Error>) { base.streamCollectionUpdates() }
     func streamCollectionUpdates(query: QueryBuilder) -> (updates: AsyncThrowingStream<T, Error>, deletions: AsyncThrowingStream<String, Error>) { base.streamCollectionUpdates(query: query) }
     func streamCollectionChanges(query: QueryBuilder?) -> AsyncThrowingStream<CollectionChanges<T>, Error> { base.streamCollectionChanges(query: query) }
-    func deleteDocument(id: String) async throws { try await base.deleteDocument(id: id) }
+    func deleteDocument(id: String) async throws { try await writes.delete(id: id) }
     func getDocuments(query: QueryBuilder) async throws -> [T] { try await base.getDocuments(query: query) }
 }
 
@@ -89,21 +228,20 @@ final class FirestoreCollectionService<T: DataSyncModelProtocol>: RemoteCollecti
 struct FirestoreDocumentService<T: DataSyncModelProtocol>: RemoteDocumentService {
 
     private let base: SwiftfulDataManagersFirebase.FirebaseRemoteDocumentService<T>
-    private let collectionPath: () -> String?
+    private let writes: FirestoreWrites
+    private let deletesOnServer: Bool
 
-    init(collectionPath: @escaping () -> String?) {
+    /// `deletesOnServer` makes a delete wait until the server has done it: the profile's, because
+    /// the account is deleted next, and a delete still queued then would never be allowed.
+    init(collectionPath: @escaping () -> String?, deletesOnServer: Bool = false, writer: any FirestoreWriting = FirestoreWriter()) {
         self.base = .init(collectionPath: collectionPath)
-        self.collectionPath = collectionPath
+        self.writes = FirestoreWrites(writer: writer, collectionPath: collectionPath)
+        self.deletesOnServer = deletesOnServer
     }
 
-    func saveDocument(_ model: T) async throws {
-        guard try FirestoreFieldWrite.saveReplacing(model, collectionPath: collectionPath()) else {
-            return try await base.saveDocument(model)
-        }
-    }
-
+    func saveDocument(_ model: T) async throws { try await writes.save(model) }
     func getDocument(id: String) async throws -> T { try await base.getDocument(id: id) }
-    func updateDocument(id: String, data: [String: any DMCodableSendable]) async throws { try await base.updateDocument(id: id, data: data) }
+    func updateDocument(id: String, data: [String: any DMCodableSendable]) async throws { try writes.update(id: id, data: data) }
     func streamDocument(id: String) -> AsyncThrowingStream<T?, Error> { base.streamDocument(id: id) }
-    func deleteDocument(id: String) async throws { try await base.deleteDocument(id: id) }
+    func deleteDocument(id: String) async throws { try await writes.delete(id: id, waitsForServer: deletesOnServer) }
 }

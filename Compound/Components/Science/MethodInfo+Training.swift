@@ -12,7 +12,7 @@ import Foundation
 // swiftlint:disable line_length
 extension MethodInfo {
     static var allTraining: [MethodInfo] {
-        [estimatedOneRepMax, smartProgression, mesocycleDeload, warmupSets, restIntervals, tonnage]
+        [estimatedOneRepMax, smartProgression, mesocycleDeload, warmupSets, restIntervals, tonnage, workoutLength]
     }
 
     static let estimatedOneRepMax = MethodInfo(
@@ -110,6 +110,19 @@ extension MethodInfo {
         limitations: "Tonnage is a rough measure of work: it treats a heavy triple and a light set of fifteen alike, and it uses today's bodyweight, so older workouts change with the scale.",
         ownChoices: "The bodyweight shares in the exercise library (dips 100%, pull-ups 95%, squats and lunges 85%, hinges 60%) and the 75% starting value for a new bodyweight exercise are Compound's own choices. Only the push-up figures are measured.",
         citations: [.ebben2011, .suprak2011]
+    )
+
+    static let workoutLength = MethodInfo(
+        id: "training.workoutLength",
+        title: "About How Long",
+        summary: "How long a workout takes is the middle one of its last five times, from start to finish, without the time it was paused. A workout you haven't done yet counts two and a half minutes for each working set, rest included. When you change its sets, the time moves by the same two and a half minutes a set. It is shown to the nearest five minutes.",
+        formula: """
+        minutes = median of the last 5 times + 2.5 × (sets now − sets before)
+        minutes = 2.5 × sets   (never done)
+        """,
+        limitations: "Long rests, warm-ups and a busy gym all change it. It is a guide for planning, not a promise.",
+        ownChoices: "The two and a half minutes for a set, the last five times and the rounding to five minutes are Compound's own choices. No study sets them.",
+        citations: []
     )
 }
 // swiftlint:enable line_length

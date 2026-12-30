@@ -373,6 +373,19 @@ struct CheckInPresenterTests {
         #expect(presenter.trendChangeDescription == "holding steady")
     }
 
+    @Test("Test The Trend Line Reads In The User's Unit")
+    func testTheTrendLineReadsInTheUsersUnit() {
+        let interactor = makeInteractor()
+        interactor.currentExpenditure = ExpenditureEstimate(
+            day: Date(), kcal: 2500, source: .adaptive, isProvisional: false, trendWeightKg: 80, weeklyTrendChangeKg: -0.5,
+            loggedDays: 14, weighInCount: 10, windowDays: 21, stepAdjustmentKcal: 0
+        )
+        #expect(start(interactor).trendChangeDescription == "down 0.5 kg")
+
+        interactor.currentUser = UserModel(userId: "user-1", submittedWeightUnitPreference: .pounds)
+        #expect(start(interactor).trendChangeDescription == "down 1.1 lb")
+    }
+
     /// Once the estimate is adaptive it comes with its 80% interval; while calibrating it says so.
     @Test("Test The Expenditure Line Shows Its Interval Or That It Is Calibrating")
     func testTheExpenditureLineShowsItsIntervalOrThatItIsCalibrating() {

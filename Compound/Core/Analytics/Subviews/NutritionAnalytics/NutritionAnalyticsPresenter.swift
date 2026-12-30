@@ -118,10 +118,21 @@ class NutritionAnalyticsPresenter {
         return max(carbsCurrent, target * 1.2)
     }
     
-    /// Average daily calories over last 7 days (the Macros card's value)
+    /// Mean calories over the logged days of the last seven (the Macros card's value). An unlogged
+    /// day is not a day of eating nothing.
     var macrosAverageCalories: Double {
-        guard !macrosLast7Days.isEmpty else { return 0 }
-        return macrosLast7Days.map(\.calories).reduce(0, +) / Double(macrosLast7Days.count)
+        EnergyBalanceSummary.loggedAverage(macrosLast7Days.map(\.calories))?.meanKcal ?? 0
+    }
+
+    /// Whether the Macros card has an average to show, and over how many days it was taken.
+    var macrosSubtitle: String {
+        let days = EnergyBalanceSummary.loggedAverage(macrosLast7Days.map(\.calories))?.days
+        return days == nil ? String(localized: "No Data") : EnergyBalanceSummary.loggedDaysSubtitle(days: days)
+    }
+
+    var macrosAverageText: String {
+        let average = macrosAverageCalories
+        return average > 0 ? average.formatted(.number.precision(.fractionLength(0))) : Format.placeholder
     }
     
     // MARK: - Breakdown helpers (for cards without targets)

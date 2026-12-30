@@ -323,6 +323,16 @@ struct WeeklyReviewTests {
         #expect(presenter.review.sessionsText == "2 of 2")
     }
 
+    @Test("Test Body Weight Reads In The User's Unit")
+    func testBodyWeightReadsInTheUsersUnit() {
+        let interactor = Interactor()
+        interactor.currentUser = UserModel(userId: "me", submittedWeightUnitPreference: .pounds)
+        interactor.bodyMeasurements = [weighIn(80, day: 17)]
+        let presenter = WeeklyReviewPresenter(interactor: interactor, router: Router(), calendar: Self.calendar, now: { Self.date(day: 18) })
+
+        #expect(presenter.review.weightText == "176.4 lb")
+    }
+
     @Test("Test Share Renders An Image Into The Share Sheet")
     func testShare() {
         let router = Router()

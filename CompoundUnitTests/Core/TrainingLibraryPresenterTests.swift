@@ -370,6 +370,18 @@ struct TrainingWorkoutHistoryPresenterTests {
         #expect(screen.presenter.workoutSessions.map(\.id) == ["done"])
     }
 
+    @Test("Test Deleted Workouts Are Not In The History")
+    func testDeletedWorkoutsAreNotInTheHistory() {
+        var deleted = TrainingTabFixture.session(id: "deleted", on: TrainingTabFixture.date(day: 12))
+        deleted.deletedAt = TrainingTabFixture.date(day: 13)
+        let screen = makeScreen(sessions: [
+            TrainingTabFixture.session(id: "done", on: TrainingTabFixture.date(day: 11)),
+            deleted
+        ])
+
+        #expect(screen.presenter.workoutSessions.map(\.id) == ["done"])
+    }
+
     @Test("Test Pressing A Workout Opens It")
     func testPressingAWorkoutOpensIt() {
         let screen = makeScreen()

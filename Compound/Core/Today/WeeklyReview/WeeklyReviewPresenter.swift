@@ -44,6 +44,7 @@ class WeeklyReviewPresenter {
             templates: Dictionary(interactor.allExercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
             dailyTargets: interactor.currentDietPlan?.days ?? [],
             stravaActivities: interactor.stravaImportedActivities,
+            bodyWeightUnit: user?.submittedWeightUnitPreference ?? .kilograms,
             calendar: calendar
         )
     }

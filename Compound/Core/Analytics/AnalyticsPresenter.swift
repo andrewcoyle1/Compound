@@ -65,9 +65,20 @@ class AnalyticsPresenter {
     // MARK: - Nutrition (today's totals from macrosLast7Days.last)
     private var dailyTotals: DailyMacroTarget? { macrosLast7Days.last }
 
+    /// Mean calories over the logged days of the week. An unlogged day is not a day of eating nothing.
     var macrosAverageCalories: Double {
-        guard !macrosLast7Days.isEmpty else { return 0 }
-        return macrosLast7Days.map(\.calories).reduce(0, +) / Double(macrosLast7Days.count)
+        EnergyBalanceSummary.loggedAverage(macrosLast7Days.map(\.calories))?.meanKcal ?? 0
+    }
+
+    /// Whether the Macros card has an average to show, and over how many days it was taken.
+    var macrosSubtitle: String {
+        let days = EnergyBalanceSummary.loggedAverage(macrosLast7Days.map(\.calories))?.days
+        return days == nil ? String(localized: "No Data") : EnergyBalanceSummary.loggedDaysSubtitle(days: days)
+    }
+
+    var macrosAverageText: String {
+        let average = macrosAverageCalories
+        return average > 0 ? average.formatted(.number.precision(.fractionLength(0))) : Format.placeholder
     }
 
     var proteinCurrent: Double { dailyTotals?.proteinGrams ?? 0 }

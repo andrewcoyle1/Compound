@@ -213,9 +213,10 @@ class CheckInPresenter {
     /// "down 0.4 kg" — the trend's movement, or nil while the estimate is still provisional.
     var trendChangeDescription: String? {
         guard let weekly = interactor.currentExpenditure.weeklyTrendChangeKg else { return nil }
-        let rounded = (weekly * 10).rounded() / 10
+        let unit = interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms
+        let rounded = (UnitConversion.convertWeight(weekly, to: unit) * 10).rounded() / 10
         if rounded == 0 { return "holding steady" }
-        return String(localized: "\(rounded < 0 ? String(localized: "down") : String(localized: "up")) \(String(describing: abs(rounded))) kg")
+        return "\(rounded < 0 ? String(localized: "down") : String(localized: "up")) \(Format.weight(kg: abs(weekly), unit: unit))"
     }
 
     /// "2450 kcal a day", with the 80% interval once the estimate is adaptive and has one, or a

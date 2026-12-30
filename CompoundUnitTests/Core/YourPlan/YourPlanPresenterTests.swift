@@ -470,6 +470,18 @@ struct YourPlanPresenterTests {
         #expect(screen.interactor.savedPlans.last?.spells == nil)
     }
 
+    @Test("Test A Break Under Way Is What The Page Leads With")
+    func testBreakUnderWay() {
+        var onBreak = plan()
+        let days = onBreak.days.map { $0.moved(to: 2_600) }
+        onBreak.spells = [DietPlan.Spell(kind: DietPlan.SpellKind.rest.rawValue, startsOn: "2026-10-12", endsOn: "2026-10-18", days: days)]
+        #expect(makeScreen(goal: goal(), plan: onBreak).presenter.breakDay?.calories == 2_600)
+
+        // One that starts tomorrow doesn't lead yet.
+        onBreak.spells = [DietPlan.Spell(kind: DietPlan.SpellKind.rest.rawValue, startsOn: tomorrow, endsOn: "2026-10-28", days: days)]
+        #expect(makeScreen(goal: goal(), plan: onBreak).presenter.breakDay == nil)
+    }
+
     @Test("Test A Bigger Day Leaves The Seven Days Adding Up To The Same")
     func testBiggerDay() async throws {
         let screen = makeScreen(goal: goal(), plan: plan())

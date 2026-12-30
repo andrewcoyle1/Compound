@@ -7,67 +7,28 @@
 
 import SwiftUI
 
+/// A weigh-in, on the ruler that starts from the last one.
 struct LogWeightView: View {
 
     @State var presenter: LogWeightPresenter
-    
+
     var body: some View {
-        Form {
-            dateSection
-                .removeListRowFormatting()
-            WeightPickerInput(
-                unit: $presenter.unit,
-                selectedKilograms: $presenter.selectedKilograms,
-                selectedKilogramsTenths: $presenter.selectedKilogramsTenths,
-                selectedPounds: $presenter.selectedPounds,
-                selectedPoundsTenths: $presenter.selectedPoundsTenths
-            )
-        }
-        .navigationTitle("Log Weight")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            toolbarContent
-        }
-        .task {
-            await presenter.loadInitialData()
-        }
+        DatedReading(
+            title: String(localized: "Log Weight"),
+            units: [UnitOfWeight.kilograms, .pounds],
+            unitName: presenter.name(of:),
+            scale: presenter.scale,
+            lastTime: presenter.lastTime,
+            isSaving: presenter.isLoading,
+            value: $presenter.value,
+            unit: $presenter.unit,
+            date: $presenter.selectedDate,
+            onClose: { presenter.onDismissPressed() },
+            onSave: { Task { await presenter.saveWeight() } }
+        )
+        .task { await presenter.loadInitialData() }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
-    }
-    
-    // The picker's own "Date" label already says what the row is; a header and footer that both
-    // repeated it added nothing.
-    private var dateSection: some View {
-        Section {
-            DatePicker(
-                "Date",
-                selection: $presenter.selectedDate,
-                in: ...Date(),
-                displayedComponents: [.date]
-            )
-            .datePickerStyle(.compact)
-        }
-    }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
-        }
-        
-        ToolbarItem(placement: .confirmationAction) {
-            if presenter.isLoading {
-                ProgressView()
-            } else {
-                Button(role: .confirm) {
-                    Task {
-                        await presenter.saveWeight()
-                    }
-                }
-            }
-        }
     }
 }
 

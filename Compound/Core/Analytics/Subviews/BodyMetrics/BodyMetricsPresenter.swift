@@ -123,6 +123,27 @@ class BodyMetricsPresenter {
         ]
     }
 
+    // MARK: - What there is a figure for
+
+    var measuredSections: [BodyMetricsSection] {
+        sections.compactMap { section in
+            let cards = section.cards.filter { !$0.sparklineData.isEmpty }
+            return cards.isEmpty ? nil : BodyMetricsSection(id: section.id, header: section.header, cards: cards)
+        }
+    }
+
+    var measuredRatios: [BodyRatioCardModel] { ratioCards.filter { !$0.sparklineData.isEmpty } }
+
+    var unmeasured: [BodyMetricType] {
+        sections.flatMap(\.cards).filter(\.sparklineData.isEmpty).map(\.id)
+    }
+
+    /// A place goes straight to the tape. Weight and body fat go to their own screens, which can add one.
+    func onUnmeasuredPressed(_ type: BodyMetricType) {
+        guard let kind = type.measurementKind else { return onMeasurementPressed(type, themeColor: type.color) }
+        router.showMeasureView(delegate: MeasureDelegate(kind: kind))
+    }
+
     var weightUnit: WeightUnitPreference {
         interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms
     }

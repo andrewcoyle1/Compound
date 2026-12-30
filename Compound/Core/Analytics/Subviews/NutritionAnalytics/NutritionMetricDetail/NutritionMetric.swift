@@ -160,6 +160,9 @@ enum NutritionMetric {
         }
     }
 
+    /// "kcal", "g", "mg" or "mcg".
+    var unit: String { yAxisSuffix.trimmingCharacters(in: .whitespaces) }
+
     @MainActor
     var chartColor: Color {
         switch self {

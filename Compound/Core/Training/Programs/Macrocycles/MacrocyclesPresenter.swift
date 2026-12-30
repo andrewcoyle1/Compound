@@ -33,12 +33,12 @@ class MacrocyclesPresenter {
     }
 
     func subtitle(for macrocycle: Macrocycle) -> String {
-        let count = String(localized: "\(macrocycle.mesocycleIds.count) mesocycles")
+        let count = String(localized: "\(macrocycle.mesocycleIds.count) blocks")
         let status: String
         switch macrocycle.status {
         case .active:
-            status = String(localized: "Mesocycle \(macrocycle.mesocycleIndex + 1) of \(macrocycle.mesocycleIds.count)")
-        case .completed:  status = String(localized: "Complete")
+            status = String(localized: "Block \(macrocycle.mesocycleIndex + 1) of \(macrocycle.mesocycleIds.count)")
+        case .completed:  status = String(localized: "Finished")
         case .notStarted: status = String(localized: "Not started")
         case .ended:      status = String(localized: "Ended")
         }

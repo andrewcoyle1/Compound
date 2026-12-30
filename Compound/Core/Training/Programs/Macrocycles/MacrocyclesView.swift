@@ -5,70 +5,58 @@
 
 import SwiftUI
 
+/// The seasons: the one being followed, then the rest.
 struct MacrocyclesView: View {
 
     @State var presenter: MacrocyclesPresenter
 
     var body: some View {
-        List {
-            if let current = presenter.current {
-                Section("Following") {
-                    row(current)
+        PlanPage(title: String(localized: "Seasons"), subtitle: String(localized: "blocks, one after another")) {
+            if presenter.isEmpty {
+                EmptyPlate(
+                    title: String(localized: "No Seasons Yet"),
+                    detail: String(localized: "A season runs your blocks one after another."),
+                    actionTitle: String(localized: "New Season"),
+                    scene: .bar
+                ) {
+                    presenter.onNewMacrocyclePressed()
                 }
+            }
+            if let current = presenter.current {
+                LibraryHeading(title: String(localized: "Following"))
+                row(current, isPicked: true)
             }
             if !presenter.others.isEmpty {
-                Section("Saved") {
-                    ForEach(presenter.others) { row($0) }
-                }
+                LibraryHeading(title: String(localized: "Saved"), count: presenter.others.count)
+                ForEach(presenter.others) { row($0, isPicked: false) }
             }
         }
-        .overlay {
-            if presenter.isEmpty {
-                ContentUnavailableView {
-                    Label("No Macrocycles", systemImage: Symbol.macrocycle)
-                } description: {
-                    Text("A macrocycle runs your mesocycles one after another.")
-                } actions: {
-                    Button {
-                        presenter.onNewMacrocyclePressed()
-                    } label: {
-                        Text("New Macrocycle")
-                            .foregroundStyle(.onAction)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.action)
-                    Button("Import Program…") {
-                        presenter.onImportProgramPressed()
-                    }
-                }
-            }
-        }
-        .navigationTitle("Macrocycles")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("New Macrocycle", systemImage: Symbol.macrocycle) {
-                        presenter.onNewMacrocyclePressed()
-                    }
-                    Button("Import Program…", systemImage: "square.and.arrow.down") {
-                        presenter.onImportProgramPressed()
-                    }
+                    Button("Import a Program", systemImage: Symbol.importFile) { presenter.onImportProgramPressed() }
                 } label: {
-                    Image(systemName: Symbol.add)
+                    Image(systemName: Symbol.more)
                 }
-                .accessibilityLabel("Add macrocycle")
+                .accessibilityLabel("More")
+            }
+        }
+        .footCard(phase: presenter.isEmpty) {
+            if !presenter.isEmpty {
+                Button("New Season", systemImage: Symbol.add) { presenter.onNewMacrocyclePressed() }
+                    .buttonStyle(.platePrimaryWide)
             }
         }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }
 
-    private func row(_ macrocycle: Macrocycle) -> some View {
-        ListRowButton(
+    private func row(_ macrocycle: Macrocycle, isPicked: Bool) -> some View {
+        ChoiceRow(
             title: macrocycle.name,
-            subtitle: presenter.subtitle(for: macrocycle),
-            systemImage: Symbol.macrocycle
+            detail: presenter.subtitle(for: macrocycle),
+            symbol: Symbol.macrocycle,
+            isPicked: isPicked
         ) {
             presenter.onMacrocyclePressed(macrocycle)
         }

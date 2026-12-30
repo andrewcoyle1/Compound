@@ -1,105 +1,74 @@
 import SwiftUI
 
-/// Weekly hard sets per muscle against the volume tiers, as a heatmap grid. Each tile carries its
-/// tier as a colour, an icon and a word, so it never rests on colour alone.
+/// Each muscle's hard sets this week against the range for growth. Its tier is the plate's color and a
+/// word, never the color alone.
 struct MuscleBalanceView: View {
 
     @State var presenter: MuscleBalancePresenter
 
     var body: some View {
-        List {
-            Group {
-                ForEach(presenter.regions, id: \.self) { region in
-                    section(region)
-                }
+        PlanPage(title: String(localized: "Muscle Balance"), subtitle: String(localized: "hard sets in the last 7 days")) {
+            ForEach(presenter.regions, id: \.self) { region in
+                section(region)
             }
-            .listSectionMargins(.horizontal, 0)
-            .listRowSeparator(.hidden)
         }
-        .navigationTitle("Muscle Balance")
-        .navigationBarTitleDisplayMode(.inline)
-        .scrollIndicators(.hidden)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                MethodInfoButton(.weeklyVolumeTiers)
-            }
+            ToolbarItem(placement: .topBarTrailing) { MethodInfoButton(.weeklyVolumeTiers) }
         }
-        .onFirstAppear {
-            presenter.loadData()
-        }
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .onFirstAppear { presenter.loadData() }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 
+    @ViewBuilder
     private func section(_ region: BodyRegion) -> some View {
         let rows = presenter.rows(for: region)
-        return Section {
-            AnalyticsCardGrid {
-                ForEach(rows) { row in
-                    tile(row)
-                }
-            }
-            if let selected = presenter.selectedRow, rows.contains(selected) {
-                trend(selected)
-                    .padding(.horizontal)
-                    .removeListRowFormatting()
-            }
-        } header: {
-            SectionHeaderView(title: presenter.header(for: region))
-        } footer: {
-            if presenter.showsFooter(for: region) {
-                HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                    Text("Hard sets in the last 7 days. A muscle an exercise only assists counts half a set. Tap a muscle for its 12-week trend.")
-                    MethodInfoButton(.weeklyHardSets)
-                }
-                .padding(.horizontal)
-            }
+        LibraryHeading(title: presenter.header(for: region))
+        PlateGrid(columns: 3) {
+            ForEach(rows) { tile($0) }
+        }
+        if let selected = presenter.selectedRow, rows.contains(selected) { trend(selected) }
+        if presenter.showsFooter(for: region) {
+            ProgressNote(
+                title: String(localized: "What counts"),
+                detail: String(localized: "Hard sets in the last 7 days. A muscle an exercise only assists counts half a set. Tap a muscle for its 12-week trend."),
+                method: .weeklyHardSets
+            )
         }
     }
 
     private func tile(_ row: MuscleBalanceRow) -> some View {
-        let color = row.status.color
-        let isSelected = presenter.selectedMuscle == row.muscle
-        let sets = Format.sets(row.currentSets)
-        return Stat.tile(
-            value: sets,
-            label: "\(row.muscle.name) · \(row.status.label)",
-            systemImage: row.status.systemImage,
-            tint: color
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: Radius.l, style: .continuous)
-                .strokeBorder(color, lineWidth: isSelected ? 2 : 0)
+        let isPicked = presenter.selectedMuscle == row.muscle
+        let surface: PlateSurface = isPicked ? .picked : row.status.surface
+        return Button { presenter.onMusclePressed(row.muscle) } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: row.muscle.name).plateFont(.noteStrong).lineLimit(2, reservesSpace: true)
+                Text(row.currentSets, format: .number.precision(.fractionLength(0...1))).plateFont(.figureSmall).lineLimit(1)
+                Text(verbatim: row.status.label).plateFont(.note).foregroundStyle(surface.softInk).lineLimit(2, reservesSpace: true)
+            }
+            .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.leading)
+            .padding(Spacing.m)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .plateSurface(surface, radius: Radius.l)
         }
-        // The reference pattern: one element, the muscle and its status first, the target after.
+        .buttonStyle(.platePress)
+        // One element: the muscle and its tier first, the range after.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(row.muscle.name), \(sets), \(row.status.label)")
+        .accessibilityLabel("\(row.muscle.name), \(Format.sets(row.currentSets)), \(row.status.label)")
         .accessibilityValue("Productive range \(rangeText(row.range)) sets a week")
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .anyButton(.press) {
-            presenter.onMusclePressed(row.muscle)
-        }
+        .accessibilityAddTraits(isPicked ? [.isButton, .isSelected] : .isButton)
     }
 
     private func trend(_ row: MuscleBalanceRow) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("\(row.muscle.name) · last 12 weeks")
-                .font(.sectionTitle)
-            SparklineChart(
-                data: presenter.sparklineData(for: row),
-                color: row.status.color,
-                height: ChartHeight.compact / 2
+        PlateCard(title: String(localized: "\(row.muscle.name) · last 12 weeks"), detail: row.status.explanation) {
+            TrendLine(
+                points: presenter.sparklineData(for: row).map { TrendPoint(date: $0.date, value: $0.value) },
+                color: .Metric.muscleGroups
             )
-            Text(row.status.explanation)
-                .font(.label)
-                .foregroundStyle(.secondary)
+            .frame(height: ChartHeight.compact)
+            .accessibilityHidden(true)
         }
-        .padding(Spacing.m)
-        .cardSurface(.tile)
     }
 
     private func rangeText(_ range: ClosedRange<Double>) -> String {
@@ -107,14 +76,14 @@ struct MuscleBalanceView: View {
     }
 }
 
+@MainActor
 extension MuscleBalanceStatus {
-    var color: Color {
+    /// The same colors as the drawing on Muscles: solid from ten sets, pale from four, dashed under that.
+    var surface: PlateSurface {
         switch self {
-        // Below maintenance and high are both "attention": the symbol and the word tell them apart.
-        case .belowMaintenance: return .warning
-        case .maintaining:      return .secondary
-        case .productive:       return .success
-        case .high:             return .warning
+        case .productive, .high: return .hue(Color.Metric.muscleGroups)
+        case .maintaining: return .hue(.muscleSoft)
+        case .belowMaintenance: return .missing
         }
     }
 }

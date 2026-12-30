@@ -41,7 +41,7 @@ class MacrocycleDetailPresenter {
     var isNew: Bool { existing == nil }
 
     var title: String {
-        isNew ? String(localized: "New Macrocycle") : name
+        isNew ? String(localized: "New Season") : name
     }
 
     /// The macrocycle being followed right now, so starting it again means starting over.
@@ -51,7 +51,7 @@ class MacrocycleDetailPresenter {
     }
 
     var startButtonTitle: String {
-        isFollowing ? String(localized: "Restart Macrocycle") : String(localized: "Start Macrocycle")
+        isFollowing ? String(localized: "Start Over") : String(localized: "Start Season")
     }
 
     var entries: [(index: Int, mesocycle: Mesocycle)] {
@@ -67,6 +67,21 @@ class MacrocycleDetailPresenter {
     var startMicrocycleCount: Int {
         let id = mesocycleIds.indices.contains(startMesocycleIndex) ? mesocycleIds[startMesocycleIndex] : nil
         return max(interactor.mesocycles.first { $0.id == id }?.numMicrocycles ?? 1, 1)
+    }
+
+    /// "3 blocks, 14 rounds"
+    var summary: String {
+        guard !entries.isEmpty else { return String(localized: "blocks, one after another") }
+        let blocks = String(localized: "\(entries.count) blocks")
+        let rounds = String(localized: "\(entries.map { max($0.mesocycle.numMicrocycles, 1) }.reduce(0, +)) rounds")
+        return "\(blocks), \(rounds)"
+    }
+
+    /// "4 rounds, 3 workouts each"
+    func detail(of mesocycle: Mesocycle) -> String {
+        let rounds = String(localized: "\(mesocycle.numMicrocycles) rounds")
+        let workouts = String(localized: "\(mesocycle.workoutTemplates.count { !$0.exercises.isEmpty }) workouts")
+        return String(localized: "\(rounds), \(workouts) each")
     }
 
     var canSave: Bool {
@@ -91,14 +106,27 @@ class MacrocycleDetailPresenter {
         interactor.playHaptic(option: .selection)
     }
 
-    func onMoveMesocycles(from source: IndexSet, to destination: Int) {
-        mesocycleIds.move(fromOffsets: source, toOffset: destination)
-        clampStartPoint()
+    /// One block to another place. The start stays on the block it was on.
+    func onBlockMoved(from source: Int, to destination: Int) {
+        guard source != destination, mesocycleIds.indices.contains(source), mesocycleIds.indices.contains(destination) else { return }
+        var places = Array(mesocycleIds.indices)
+        places.insert(places.remove(at: source), at: destination)
+        let ids = mesocycleIds
+        mesocycleIds = places.map { ids[$0] }
+        let round = startMicrocycleIndex
+        startMesocycleIndex = places.firstIndex(of: startMesocycleIndex) ?? 0
+        startMicrocycleIndex = round
+        interactor.playHaptic(option: .selection)
     }
 
+    /// The start stays on its block, or goes to the one that takes its place.
     func onDeleteMesocycles(at offsets: IndexSet) {
+        let before = offsets.count { $0 < startMesocycleIndex }
+        if offsets.contains(startMesocycleIndex) { startMicrocycleIndex = 0 }
+        let round = startMicrocycleIndex
         mesocycleIds.remove(atOffsets: offsets)
-        clampStartPoint()
+        startMesocycleIndex = min(startMesocycleIndex - before, max(mesocycleIds.count - 1, 0))
+        startMicrocycleIndex = min(round, startMicrocycleCount - 1)
     }
 
     func onSavePressed() {
@@ -118,7 +146,7 @@ class MacrocycleDetailPresenter {
         let confirmTitle = startButtonTitle
         router.showAlert(
             title: isFollowing ? String(localized: "Restart \(current.name)?") : String(localized: "Replace \(current.name)?"),
-            subtitle: String(localized: "Progress in the macrocycle you're following stops counting. Your workout history is kept."),
+            subtitle: String(localized: "Progress in the season you're following stops counting. Your workout history is kept."),
             buttons: {
                 AnyView(
                     Group {
@@ -134,7 +162,7 @@ class MacrocycleDetailPresenter {
         guard let existing else { return }
         router.showAlert(
             title: String(localized: "Delete \(existing.name)?"),
-            subtitle: String(localized: "The mesocycles in it are kept. This can't be undone."),
+            subtitle: String(localized: "The blocks in it are kept. This can't be undone."),
             buttons: {
                 AnyView(
                     Group {
@@ -190,10 +218,6 @@ class MacrocycleDetailPresenter {
         macrocycle.name = trimmedName
         macrocycle.mesocycleIds = mesocycleIds
         return macrocycle
-    }
-
-    private func clampStartPoint() {
-        startMesocycleIndex = min(startMesocycleIndex, max(mesocycleIds.count - 1, 0))
     }
 }
 

@@ -32,6 +32,41 @@ class LogWeightPresenter {
         }
     }
 
+    // MARK: - The ruler
+
+    /// What the ruler says, in the unit on show. The other unit follows, so that switching keeps the weight.
+    var value: Double {
+        get {
+            unit == .kilograms
+                ? DecimalWheelValue.combine(whole: selectedKilograms, tenths: selectedKilogramsTenths)
+                : DecimalWheelValue.combine(whole: selectedPounds, tenths: selectedPoundsTenths)
+        }
+        set {
+            let kilograms = unit == .kilograms ? newValue : UnitConversion.lbsToKg(newValue)
+            (selectedKilograms, selectedKilogramsTenths) = DecimalWheelValue.split(kilograms)
+            let pounds = unit == .pounds ? newValue : UnitConversion.kgToLbs(newValue)
+            (selectedPounds, selectedPoundsTenths) = DecimalWheelValue.split(pounds)
+        }
+    }
+
+    var scale: RulerScale { unit == .kilograms ? .bodyWeight : .bodyWeightPounds }
+
+    /// The latest weigh-in, in the unit on show.
+    var lastTime: Double? {
+        latestWeighIn.map { unit == .kilograms ? $0 : UnitConversion.kgToLbs($0) }
+    }
+
+    func name(of unit: UnitOfWeight) -> String {
+        (unit == .kilograms ? WeightUnitPreference.kilograms : .pounds).abbreviation
+    }
+
+    private var latestWeighIn: Double? {
+        weightHistory
+            .filter { $0.deletedAt == nil && $0.weightKg != nil }
+            .max { $0.date < $1.date }?
+            .weightKg
+    }
+
     var weightHistory: [BodyMeasurementEntry] {
         interactor.bodyMeasurements
     }
@@ -63,13 +98,9 @@ class LogWeightPresenter {
         }
 
         // Start from the latest weigh-in, which is what Today and the charts show, and fall back to
-        // the weight given at onboarding. That profile weight alone used to open the wheel on a
+        // the weight given at onboarding. That profile weight alone used to open the ruler on a
         // number days or weeks old. A whole-number entry saved before the tenths wheel existed
         // splits to a tenths digit of 0.
-        let latestWeighIn = interactor.bodyMeasurements
-            .filter { $0.deletedAt == nil && $0.weightKg != nil }
-            .max { $0.date < $1.date }?
-            .weightKg
         if let currentWeight = latestWeighIn ?? user.submittedWeightKilograms {
             (selectedKilograms, selectedKilogramsTenths) = DecimalWheelValue.split(currentWeight)
             (selectedPounds, selectedPoundsTenths) = DecimalWheelValue.split(UnitConversion.kgToLbs(currentWeight))

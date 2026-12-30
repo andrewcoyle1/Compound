@@ -89,21 +89,13 @@ struct MuscleGroupsView: View {
             .multilineTextAlignment(.leading)
             .padding(Spacing.m)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .plateSurface(surface(load.tier), radius: Radius.l)
+            .plateSurface(load.tier.surface, radius: Radius.l)
         }
         .buttonStyle(.platePress)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: load.muscle.name))
         .accessibilityValue(Text(verbatim: "\(Format.sets(load.sets)), \(load.tier.label)"))
         .accessibilityAddTraits(.isButton)
-    }
-
-    private func surface(_ tier: MuscleBalanceStatus) -> PlateSurface {
-        switch tier {
-        case .productive, .high: return .hue(Color.Metric.muscleGroups)
-        case .maintaining: return .hue(.muscleSoft)
-        case .belowMaintenance: return .missing
-        }
     }
 
     private var legend: some View {

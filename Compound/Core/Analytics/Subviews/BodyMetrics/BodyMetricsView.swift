@@ -6,94 +6,109 @@ struct BodyMetricsDelegate {
     var isPushed = false
 }
 
+/// Every place there is a figure for, with its line, and what hasn't been measured in one row at the end.
 struct BodyMetricsView: View {
 
     @State var presenter: BodyMetricsPresenter
     let delegate: BodyMetricsDelegate
 
-    /// The ratios are derived from the circumferences, so they share their colour.
-    private let ratiosColor = Color.Metric.measurements
-
     var body: some View {
-        List {
-            Group {
-                // `presenter.sections` is a computed list; four hardcoded subscripts here traded a
-                // crash for every section the presenter might ever add or drop.
-                ForEach(presenter.sections) { section in
-                    dataDrivenSection(section)
-                }
-                ratiosSection
-            }
-            .listSectionMargins(.horizontal, 0)
-            .listRowSeparator(.hidden)
-            // A plain inset row, so it keeps the List's own margins.
-            progressPhotosSection
-        }
-        .navigationTitle("Body Metrics")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .scrollIndicators(.hidden)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Measure", systemImage: Symbol.measurement) { presenter.onMeasurePressed() }
-            }
-            if delegate.isPushed == false {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(role: .close) {
-                        presenter.onDismissPressed()
-                    }
-                }
-            }
-        }
-    }
-
-    private func dataDrivenSection(_ section: BodyMetricsSection) -> some View {
-        Section {
-            AnalyticsCardGrid {
-                ForEach(section.cards) { card in
-                    BodyMetricCardView(card: card, themeColor: card.id.color) {
-                        presenter.onMeasurementPressed(card.id, themeColor: card.id.color)
-                    }
-                }
-            }
-        } header: {
-            SectionHeaderView(title: section.header)
-        }
-    }
-
-    private var progressPhotosSection: some View {
-        Section {
-            ListRowButton(title: String(localized: "Progress Photos"), systemImage: "photo.stack") {
-                presenter.onProgressPhotosPressed()
-            }
-        } header: {
-            SectionHeaderView(title: String(localized: "Photos"))
-        }
-    }
-
-    /// Waist-to-height and waist-to-hip, both computed from logged measurements. Tapping opens the
-    /// ratio's history on the shared `MetricDetailView`, the same as every measured card here.
-    private var ratiosSection: some View {
-        Section {
-            AnalyticsCardGrid {
-                if presenter.ratioCards.isEmpty {
-                    AnalyticsEmptyCard(message: String(localized: "Log a waist measurement to see your body ratios."))
-                } else {
-                    ForEach(presenter.ratioCards) { card in
-                        BodyRatioCardView(card: card, themeColor: ratiosColor) {
-                            presenter.onRatioPressed(card.id, themeColor: ratiosColor)
+        PlanPage(title: String(localized: "Body Metrics"), subtitle: String(localized: "the latest of each")) {
+            ForEach(presenter.measuredSections) { section in
+                LibraryHeading(title: section.header)
+                PlateGrid {
+                    ForEach(section.cards) { card in
+                        plate(Reading(card)) {
+                            presenter.onMeasurementPressed(card.id, themeColor: card.id.color)
                         }
                     }
                 }
             }
-        } header: {
-            SectionHeaderView(title: String(localized: "Ratios"))
+            ratios
+            unmeasured
+            ChoiceRow(title: String(localized: "Progress Photos"), symbol: Symbol.camera, isPicked: false) {
+                presenter.onProgressPhotosPressed()
+            }
+            .padding(.top, Spacing.s)
         }
+        .footAction(String(localized: "Measure"), symbol: Symbol.measurement) { presenter.onMeasurePressed() }
+        .toolbar {
+            if delegate.isPushed == false {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(role: .close) { presenter.onDismissPressed() }
+                }
+            }
+        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
+    }
+
+    /// Waist-to-height and waist-to-hip, worked out from what was measured.
+    @ViewBuilder
+    private var ratios: some View {
+        let cards = presenter.measuredRatios
+        if !cards.isEmpty {
+            LibraryHeading(title: String(localized: "Ratios"))
+            PlateGrid {
+                ForEach(cards) { card in
+                    plate(Reading(card)) {
+                        presenter.onRatioPressed(card.id, themeColor: .Metric.measurements)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var unmeasured: some View {
+        let types = presenter.unmeasured
+        if !types.isEmpty {
+            LibraryHeading(title: String(localized: "Not measured yet"))
+            FlowLayout(spacing: Spacing.s) {
+                ForEach(types, id: \.self) { type in
+                    Button(type.displayTitle, systemImage: Symbol.add) { presenter.onUnmeasuredPressed(type) }
+                        .buttonStyle(PickStyle(isPicked: false))
+                }
+            }
+        }
+    }
+
+    private func plate(_ reading: Reading, action: @escaping () -> Void) -> some View {
+        PlateCard(title: reading.title, figure: reading.figure, unit: reading.unit, detail: reading.day, action: action) {
+            if reading.points.count > 1 {
+                TrendLine(points: reading.points, color: reading.color, leastSpan: 0)
+                    .frame(height: ChartHeight.spark)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+/// What a plate says, of a measurement or of a ratio.
+@MainActor
+private struct Reading {
+    let title: String
+    let figure: String
+    var unit: String?
+    let color: Color
+    let points: [TrendPoint]
+
+    /// The day of the latest one.
+    var day: String? { points.last?.date.formatted(.dateTime.month(.abbreviated).day()) }
+
+    init(_ card: BodyMetricCardModel) {
+        title = card.title
+        figure = card.latestValueText
+        unit = card.unitText
+        color = card.id.color
+        points = card.sparklineData.map { TrendPoint(date: $0.date, value: $0.value) }
+    }
+
+    init(_ card: BodyRatioCardModel) {
+        title = card.title
+        figure = card.latestValueText
+        color = Color.Metric.measurements
+        points = card.sparklineData.map { TrendPoint(date: $0.date, value: $0.value) }
     }
 }
 

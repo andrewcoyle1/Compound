@@ -14,6 +14,9 @@ struct PlanSwapView: View {
             title: String(localized: "Swap \(presenter.exercise?.exercise.name ?? "")"),
             subtitle: String(localized: "in \(presenter.day?.name ?? "")")
         ) {
+            if presenter.offersOneRound {
+                SegmentPills(options: PlanSwapPresenter.Lasting.allCases, selection: $presenter.lasting, title: presenter.title)
+            }
             PlateGrid {
                 ForEach(presenter.choices) { choice in
                     let isPicked = choice.id == presenter.pickedId

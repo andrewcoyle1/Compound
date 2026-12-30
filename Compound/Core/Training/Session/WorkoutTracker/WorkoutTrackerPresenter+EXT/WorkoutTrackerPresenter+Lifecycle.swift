@@ -41,11 +41,11 @@ extension WorkoutTrackerPresenter {
         #endif
     }
 
-    /// The gym this workout was written for, so the rows' steps and plates and progression's
+    /// The gym this workout was started at, or else the one it was written for, so the rows' steps and plates and progression's
     /// rounding follow it. Without one, `workoutGymProfile` falls back to the favourite.
     func loadWorkoutGymProfile() async {
-        guard let templateId = workoutSession.workoutTemplateId,
-              let gymProfileId = interactor.getWorkoutTemplate(id: templateId)?.gymProfileId else { return }
+        let written = workoutSession.workoutTemplateId.flatMap { interactor.getWorkoutTemplate(id: $0)?.gymProfileId }
+        guard let gymProfileId = workoutSession.gymProfileId ?? written else { return }
         do {
             interactor.setActiveWorkoutGymProfile(try await interactor.getGymProfile(gymProfileId: gymProfileId))
         } catch {

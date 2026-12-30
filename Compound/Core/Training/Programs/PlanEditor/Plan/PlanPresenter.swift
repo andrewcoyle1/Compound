@@ -19,7 +19,17 @@ final class PlanPresenter {
     /// The workout being moved, while the order is being changed.
     private(set) var movingId: String?
 
-    init(interactor: PlanEditorInteractor, router: PlanEditorRouter, plan: Mesocycle, isNew: Bool, onComplete: (@Sendable () -> Void)? = nil) {
+    private let meantGaps: MeantGaps
+
+    init(
+        interactor: PlanEditorInteractor,
+        router: PlanEditorRouter,
+        plan: Mesocycle,
+        isNew: Bool,
+        onComplete: (@Sendable () -> Void)? = nil,
+        defaults: UserDefaults = .standard
+    ) {
+        self.meantGaps = MeantGaps(defaults: defaults)
         self.interactor = interactor
         self.router = router
         self.onComplete = onComplete
@@ -56,6 +66,18 @@ final class PlanPresenter {
         if next.dayPlan.id == day.id { return String(localized: "next up") }
         return editor.round(of: day.id) > editor.currentRound ? String(localized: "done this round") : nil
     }
+
+    /// "Calves and Abs are left out"
+    var gapsText: String? {
+        guard movingId == nil else { return nil }
+        let names = meantGaps.leftOut(of: editor.plan).map(\.name)
+        guard !names.isEmpty else { return nil }
+        return names.count > 3
+            ? String(localized: "\(names.count) muscles are left out")
+            : String(localized: "Left out: \(names.formatted(.list(type: .and)))")
+    }
+
+    func onGapsPressed() { router.showPlanGapsView(delegate: PlanEditorDelegate(editor: editor)) }
 
     // MARK: - The one thing to do
 

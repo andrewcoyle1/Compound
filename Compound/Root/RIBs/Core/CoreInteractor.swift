@@ -329,6 +329,8 @@ struct CoreInteractor: GlobalInteractor {
             }
             return templateExercise
         }
+        let gym = trainingGym(for: template)
+        template = standingIn(template, in: mesocycleId, microcycleIndex: microcycleIndex)
         // The planner reads each exercise's base targets, so it is handed the week's: a set the
         // plan adds in week 2 gets a suggestion like the others.
         var week = template
@@ -343,8 +345,6 @@ struct CoreInteractor: GlobalInteractor {
             unitPreferences[exerciseModel.exercise.id] = preference
         }
         let previousSession = try await self.workoutSessionManager.getLastWorkoutSessionForTemplate(templateId: template.id)
-        // The gym the template was written for, else the favourite (`workoutGymProfile`).
-        let gym = template.gymProfileId.flatMap { id in gymProfiles.first { $0.id == id } } ?? workoutGymProfile
         let prefill = await sessionPrefill(
             for: week,
             authorId: userId,

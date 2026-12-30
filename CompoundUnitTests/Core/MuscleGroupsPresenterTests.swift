@@ -16,6 +16,8 @@ struct MuscleGroupsPresenterTests {
         var workoutSessions: [WorkoutSessionModel] = []
         var allExercises: [ExerciseModel] = []
         var currentUser: UserModel?
+        var activeMesocycle: Mesocycle?
+        var favouriteGymProfile: GymProfileModel?
     }
 
     private final class Router: MuscleGroupsRouter {
@@ -29,6 +31,7 @@ struct MuscleGroupsPresenterTests {
         }
         func showMuscleBalanceView() { shown.append("balance") }
         func showWorkoutsView(delegate: WorkoutsDelegate) { shown.append("workouts") }
+        func showEditMesocycleView(delegate: EditMesocycleDelegate) { shown.append("plan") }
         func showDevSettingsView() { }
     }
 
@@ -58,6 +61,19 @@ struct MuscleGroupsPresenterTests {
         let presenter = MusclePresenter(interactor: interactor, router: router, delegate: MuscleDelegate(muscle: muscle))
         presenter.onViewAppear()
         return presenter
+    }
+
+    // MARK: - What would fit the plan
+
+    @Test("Test A Muscle Short Of Sets Says What Would Fit The Plan Under Way")
+    func testPlanFill() {
+        interactor.workoutSessions = [session("row", sets: 3, daysAgo: 2)]
+        #expect(makeMuscle(.upperBack).planFill == nil)
+        interactor.activeMesocycle = PlanFixtures.plan()
+        let presenter = makeMuscle(.upperBack)
+        #expect(presenter.planFill?.exercise.id == "row")
+        presenter.onPlanFillPressed()
+        #expect(router.shown == ["plan"])
     }
 
     // MARK: - Every muscle

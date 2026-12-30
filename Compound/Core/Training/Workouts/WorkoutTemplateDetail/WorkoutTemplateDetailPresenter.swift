@@ -187,7 +187,27 @@ class WorkoutTemplateDetailPresenter {
 
     /// The workout as its round trains it.
     func planned(_ delegate: WorkoutTemplateDetailDelegate) -> WorkoutTemplateModel {
-        delegate.workoutTemplate.trained(inRound: delegate.microcycleIndex, isEasy: delegate.isDeloadCycle)
+        interactor.standingIn(delegate.workoutTemplate, in: delegate.mesocycleId, microcycleIndex: delegate.microcycleIndex)
+            .trained(inRound: delegate.microcycleIndex, isEasy: delegate.isDeloadCycle)
+    }
+
+    // MARK: - Where
+
+    /// Offered once there is more than one to choose from.
+    var gyms: [GymProfileModel] { interactor.gymProfiles.count > 1 ? interactor.gymProfiles : [] }
+
+    func gym(_ delegate: WorkoutTemplateDetailDelegate) -> GymProfileModel? { interactor.trainingGym(for: delegate.workoutTemplate) }
+
+    /// What is swapped there, "2 swapped here", so that a changed exercise isn't a surprise.
+    func gymDetail(_ delegate: WorkoutTemplateDetailDelegate) -> String {
+        let now = planned(delegate).exercises
+        let swapped = zip(delegate.workoutTemplate.exercises, now).filter { $0.exercise.id != $1.exercise.id }.count
+        return swapped == 0 ? String(localized: "tap to train somewhere else today") : String(localized: "\(swapped) exercises swapped for today")
+    }
+
+    func onGymPicked(_ gym: GymProfileModel) {
+        interactor.setTodaysGym(gym.id)
+        interactor.playHaptic(option: .selection)
     }
 
     /// What the tracker would start each exercise at. The page works without them.

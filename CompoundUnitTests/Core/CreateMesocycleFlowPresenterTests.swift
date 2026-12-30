@@ -43,6 +43,9 @@ struct CreateMesocycleFlowTests {
         func showPrebuiltMesocycleDetailView(delegate: PrebuiltMesocycleDetailDelegate) { previews.append(delegate) }
         func showMesocycleDesignView(delegate: MesocycleDesignDelegate) { designs.append(delegate) }
         func showImportProgramView(delegate: ImportProgramDelegate) { imports.append(delegate) }
+        private(set) var workouts: [WorkoutTemplateDetailDelegate] = []
+        func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { workouts.append(delegate) }
+        func showWorkoutTrackerView() { record("tracker") }
     }
 
     private let interactor = Interactor()
@@ -60,6 +63,25 @@ struct CreateMesocycleFlowTests {
             id: "\(name)-\(daysAgo)", authorId: "me", name: name, workoutTemplateId: template, mesocycleId: nil,
             dateCreated: date, endedAt: date.addingTimeInterval(2_400), exercises: []
         )
+    }
+
+    // MARK: - Never lifted
+
+    /// Three machines, offered until a first workout is done.
+    @Test func aFirstDayIsOfferedUntilThereHasBeenOne() throws {
+        interactor.allExercises = PrebuiltSeedData.exercises
+        let presenter = screen()
+        presenter.onFirstDayPressed()
+        let workout = try #require(router.workouts.first?.workoutTemplate)
+        #expect(workout.exercises.count == 3)
+        #expect(workout.exercises.allSatisfy { $0.setTargets.count == 3 && $0.setTargets[0].rirTarget == 3 })
+        interactor.workoutSessions = [session("Push", daysAgo: 1, template: nil)]
+        #expect(presenter.firstDay == nil)
+    }
+
+    @Test func aPhotoOpensTheImporterOnItsCamera() {
+        screen().onPhotoPressed()
+        #expect(router.imports.map(\.isPhoto) == [true])
     }
 
     // MARK: - What you've been doing

@@ -16,6 +16,10 @@ protocol WorkoutTemplateDetailInteractor: GlobalInteractor, WorkoutStartInteract
     func saveWorkoutTemplate(workoutTemplate: WorkoutTemplateModel, image: PlatformImage?) async throws
     func deleteActiveSession() throws
     func deleteWorkoutTemplate(id: String) async throws
+    var gymProfiles: [GymProfileModel] { get }
+    func trainingGym(for template: WorkoutTemplateModel) -> GymProfileModel?
+    func setTodaysGym(_ gymId: String?)
+    func standingIn(_ template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) -> WorkoutTemplateModel
     func getPreference(templateId: String) -> ExerciseUnitPreference
 }
 

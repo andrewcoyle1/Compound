@@ -17,6 +17,9 @@ final class PlanSwapPresenter {
 
     private(set) var choices: [PlanSwapChoice] = []
     private(set) var pickedId: String?
+    /// How long it is swapped for.
+    enum Lasting: Hashable, CaseIterable { case forGood, oneRound }
+    var lasting: Lasting = .forGood
 
     init(interactor: PlanEditorInteractor, router: PlanEditorRouter, delegate: PlanExerciseDelegate) {
         self.interactor = interactor
@@ -40,6 +43,18 @@ final class PlanSwapPresenter {
         exercise.map { PlanTargets.text($0.setTargets(forMicrocycle: editor.round(of: dayId))) } ?? ""
     }
 
+    var round: Int { editor.round(of: dayId) }
+
+    /// One round of a plan being followed can differ. The swap is for the saved exercise, so one changed
+    /// here and not saved has nothing to go back to.
+    var offersOneRound: Bool {
+        editor.isActive && !editor.isNew && editor.savedDay(dayId)?.exercises.first { $0.id == slotId }?.exercise.id == exercise?.exercise.id
+    }
+
+    func title(_ lasting: Lasting) -> String {
+        lasting == .forGood ? String(localized: "From Now On") : String(localized: "Only Round \(round)")
+    }
+
     func onPicked(_ choice: PlanSwapChoice) {
         pickedId = choice.id
         interactor.playHaptic(option: .selection)
@@ -59,8 +74,22 @@ final class PlanSwapPresenter {
 
     func onSwapPressed() {
         guard let picked else { return }
-        swap(to: picked.exercise)
+        if lasting == .oneRound, offersOneRound {
+            standIn(picked.exercise)
+        } else {
+            swap(to: picked.exercise)
+        }
         router.dismissScreen()
+    }
+
+    /// It holds straight away: the plan itself doesn't change, so there is nothing to save.
+    private func standIn(_ replacement: ExerciseModel) {
+        guard let exercise else { return }
+        interactor.trackEvent(event: Event.swappedForARound)
+        interactor.keepStandIns([
+            StandIn(exerciseId: exercise.exercise.id, replacementId: replacement.id, planId: editor.plan.id, slotId: slotId, round: round)
+        ])
+        interactor.playHaptic(option: .success)
     }
 
     /// Any exercise in the library. It joins the choices, picked, so its effect is read before it goes in.
@@ -91,11 +120,13 @@ extension PlanSwapPresenter {
     enum Event: LoggableEvent {
         case onAppear
         case swapped
+        case swappedForARound
 
         var eventName: String {
             switch self {
             case .onAppear: return "PlanSwapView_Appear"
             case .swapped: return "PlanSwapView_Swapped"
+            case .swappedForARound: return "PlanSwapView_SwappedForARound"
             }
         }
 

@@ -35,12 +35,13 @@ Goal and diet
   the older apps and the coach don't read: during a break they still show the usual target
 
 Plans and workouts
-- [ ] Swaps used only at one gym, and swaps for one round
-- [ ] Ways to shorten a workout that runs too long
-- [ ] A plan says which muscles it leaves out, and Muscles suggests what fills a gap
-- [ ] An imported plan's guesses, shown to be checked
-- [ ] A workout used by two plans says so before it is changed
-- [ ] A workout for someone who has never lifted, and a photo of a plan
+- [x] Swaps used only at one gym, and swaps for one round. They are kept on the phone only, and the plan isn't changed
+- [x] Ways to shorten a workout that runs too long
+- [x] A plan says which muscles it leaves out, and Muscles suggests what fills a gap
+- [x] An imported plan's guesses, shown to be checked. The note about percentages of a max is left out: the file reader
+  doesn't keep them
+- [x] A workout used by two plans says so before it is changed
+- [x] A workout for someone who has never lifted, and a photo of a plan (read on the phone)
 
 Fixing a finished workout
 - [x] Pounds typed in a kilo gym, the same workout twice, one split in two, and putting back a deleted workout (for 30

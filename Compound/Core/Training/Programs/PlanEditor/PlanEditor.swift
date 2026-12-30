@@ -17,6 +17,8 @@ final class PlanEditor {
     struct Saved: Equatable {
         let changes: Int
         let before: Mesocycle
+        /// Other plans it changed too, as they were.
+        var others: [Mesocycle] = []
 
         static func == (lhs: Saved, rhs: Saved) -> Bool { lhs.changes == rhs.changes && lhs.before.id == rhs.before.id }
     }
@@ -35,6 +37,9 @@ final class PlanEditor {
     private(set) var waitingSince: Date?
     private(set) var lastSave: Saved?
     private(set) var isSaving = false
+    /// Where else the exercises changed here are, and the places picked to change with them.
+    private(set) var twins: [PlanTwin] = []
+    private(set) var pickedTwins: Set<String> = []
 
     /// Whether the plan is the one being followed, so that it has rounds behind it.
     var isActive: Bool { interactor.activeMesocycle?.id == plan.id }
@@ -112,6 +117,8 @@ final class PlanEditor {
         progress = progress(of: plan)
         savedWorkoutsToGo = Self.workoutsToGo(isNew ? progress : progress(of: saved))
         changes = isNew ? [] : PlanChanges.changes(from: saved, to: plan, round: round(of:))
+        twins = Self.twins(of: changes, in: plan, saved: saved, others: interactor.mesocycles.filter { $0.id != plan.id }, round: round(of:))
+        pickedTwins.formIntersection(twins.map(\.id))
     }
 
     private func progress(of plan: Mesocycle) -> MesocycleSchedule.Progress {
@@ -126,6 +133,10 @@ final class PlanEditor {
             ),
             sessions: run == nil ? [] : interactor.workoutSessions
         )
+    }
+
+    func onTwinPressed(_ twin: PlanTwin) {
+        if pickedTwins.remove(twin.id) == nil { pickedTwins.insert(twin.id) }
     }
 
     private static func workoutsToGo(_ progress: MesocycleSchedule.Progress) -> Int {
@@ -151,15 +162,27 @@ final class PlanEditor {
         isSaving = true
         defer { isSaving = false }
         try await interactor.saveMesocycle(mesocycle: plan)
+        let others = try await saveTwins()
         interactor.keepPlanDraft(nil, planId: plan.id)
         if !isNew, !changes.isEmpty {
             interactor.keepPlanVersion(PlanVersion(plan: saved, replacedAt: .now), planId: plan.id)
-            lastSave = Saved(changes: changes.count, before: saved)
+            lastSave = Saved(changes: changes.count, before: saved, others: others)
         }
         isNew = false
         saved = plan
         waitingSince = nil
         refresh()
+    }
+
+    /// The other plans as they were.
+    private func saveTwins() async throws -> [Mesocycle] {
+        let picked = twins.filter { pickedTwins.contains($0.id) }
+        let others = interactor.mesocycles.filter { other in picked.contains { $0.planId == other.id } }
+        for other in others {
+            let changed = picked.filter { $0.planId == other.id }.reduce(other) { $0.taking($1) }
+            try await interactor.saveMesocycle(mesocycle: changed)
+        }
+        return others
     }
 
     /// Takes back the last save, all of it.
@@ -168,6 +191,7 @@ final class PlanEditor {
         isSaving = true
         defer { isSaving = false }
         try await interactor.saveMesocycle(mesocycle: before)
+        for other in lastSave?.others ?? [] { try await interactor.saveMesocycle(mesocycle: other) }
         interactor.keepPlanVersion(nil, planId: plan.id)
         lastSave = nil
         saved = before
@@ -243,8 +267,11 @@ final class PlanEditor {
 
     /// "~40 min", or nil for a rest day.
     func minutes(_ day: WorkoutTemplateModel) -> String? {
-        guard !day.exercises.isEmpty else { return nil }
+        day.exercises.isEmpty ? nil : TodaysWorkoutCardPresenter.aboutText(seconds(day))
+    }
+
+    func seconds(_ day: WorkoutTemplateModel) -> TimeInterval {
         let before = savedDay(day.id).map { $0.asTrained(inRound: round(of: day.id)) }
-        return PlanMinutes.text(of: next(day), saved: before?.exercises.isEmpty == true ? nil : before, history: interactor.workoutSessions)
+        return PlanMinutes.seconds(of: next(day), saved: before?.exercises.isEmpty == true ? nil : before, history: interactor.workoutSessions)
     }
 }

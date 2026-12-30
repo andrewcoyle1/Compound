@@ -14,6 +14,9 @@ protocol PlanEditorRouter: GlobalRouter {
     func showRenameWorkoutTemplateModelView(delegate: RenameWorkoutTemplateModelDelegate)
     func showPlanNameView(delegate: PlanNameDelegate)
     func showPlanRoundsView(delegate: PlanExerciseDelegate)
+    func showPlanGymView(delegate: PlanGymDelegate)
+    func showPlanTimeView(delegate: PlanWorkoutDelegate)
+    func showPlanGapsView(delegate: PlanEditorDelegate)
     func showShareToFollowerView(delegate: ShareToFollowerDelegate)
 }
 

@@ -22,6 +22,9 @@ enum PlanMoment: String, CaseIterable {
     case changes = "STARTSCREEN_PLAN_CHANGES"
     case length = "STARTSCREEN_PLAN_LENGTH"
     case addDay = "STARTSCREEN_PLAN_ADD_DAY"
+    case gym = "STARTSCREEN_PLAN_GYM"
+    case time = "STARTSCREEN_PLAN_TIME"
+    case gaps = "STARTSCREEN_PLAN_GAPS"
 }
 
 struct PlanMomentScreen: View {
@@ -58,6 +61,13 @@ struct PlanMomentScreen: View {
         case .changes: PlanChangesView(presenter: PlanChangesPresenter(interactor: sample, router: coreRouter, delegate: whole))
         case .length: PlanLengthView(presenter: PlanLengthPresenter(interactor: sample, router: coreRouter, delegate: whole))
         case .addDay: PlanAddDayView(presenter: PlanAddDayPresenter(interactor: sample, router: coreRouter, delegate: whole))
+        case .gym: PlanGymView(presenter: PlanGymPresenter(
+            interactor: sample, router: coreRouter, delegate: PlanGymDelegate(editor: sample.editor, dayId: "pull", gym: PlanSample.hotel)
+        ))
+        case .time: PlanTimeView(presenter: PlanTimePresenter(
+            interactor: sample, router: coreRouter, delegate: PlanWorkoutDelegate(editor: sample.editor, dayId: "pull")
+        ))
+        case .gaps: PlanGapsView(presenter: PlanGapsPresenter(interactor: sample, router: coreRouter, delegate: whole))
         default: PlanStart(sample: sample, router: coreRouter, moment: moment)
         }
     }
@@ -186,6 +196,19 @@ final class PlanSample: PlanEditorInteractor {
     func keepPlanDraft(_ draft: PlanDraft?, planId: String) { self.draft = draft }
     func planVersion(planId: String) -> PlanVersion? { planId == plan.id ? version : nil }
     func keepPlanVersion(_ version: PlanVersion?, planId: String) { self.version = version }
+    /// Free weights and nothing else.
+    static var hotel: GymProfileModel {
+        var gym = GymProfileModel(id: "sample-hotel", authorId: "sample", name: "Hotel Gym")
+        for index in gym.cableMachines.indices { gym.cableMachines[index].isActive = false }
+        for index in gym.pinLoadedMachines.indices { gym.pinLoadedMachines[index].isActive = false }
+        for index in gym.plateLoadedMachines.indices { gym.plateLoadedMachines[index].isActive = false }
+        return gym
+    }
+    var gymProfiles: [GymProfileModel] { [Self.hotel] }
+    var favouriteGymProfile: GymProfileModel? { nil }
+    private(set) var standIns: [StandIn] = []
+    func keepStandIns(_ new: [StandIn]) { standIns = new.reduce(standIns) { StandIns.adding($1, to: $0) } }
+    func dropStandIns(_ ids: [String]) { standIns.removeAll { ids.contains($0.id) } }
     func setActiveMesocycle(mesocycleId: String) async throws { }
     func saveMesocycle(mesocycle: Mesocycle) async throws { plan = mesocycle }
     func deleteMesocycle(mesocycleId: String) async throws { }

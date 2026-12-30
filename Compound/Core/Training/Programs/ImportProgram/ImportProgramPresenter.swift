@@ -7,12 +7,15 @@
 //  the macrocycle (not started).
 //
 
+import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
 /// What the screen that opened the importer hears when a program is saved: the macrocycle it
 /// became, after the importer has dismissed itself.
 struct ImportProgramDelegate {
+    /// Opens on taking a photo of a plan rather than picking a file.
+    var isPhoto = false
     var onImported: (@MainActor (Macrocycle) -> Void)?
 }
 
@@ -65,9 +68,21 @@ class ImportProgramPresenter {
     let contentTypes: [UTType] = [UTType(filenameExtension: "xlsx"), .commaSeparatedText, .json].compactMap { $0 }
 
     private let delegate: ImportProgramDelegate
+    private let reader: PhotoReader
 
-    init(interactor: ImportProgramInteractor, router: ImportProgramRouter, delegate: ImportProgramDelegate = ImportProgramDelegate()) {
+    var isCameraPresented = false
+    var photoItem: PhotosPickerItem?
+    /// The unmatched name being asked about.
+    private(set) var askedName: String?
+
+    init(
+        interactor: ImportProgramInteractor,
+        router: ImportProgramRouter,
+        delegate: ImportProgramDelegate = ImportProgramDelegate(),
+        reader: PhotoReader = PhotoReader()
+    ) {
         self.delegate = delegate
+        self.reader = reader
         self.interactor = interactor
         self.router = router
     }
@@ -133,9 +148,93 @@ class ImportProgramPresenter {
         }
     }
 
+    // MARK: - A photo
+
+    var isPhoto: Bool { delegate.isPhoto }
+
+    func onPhotoItemPicked() async {
+        guard let item = photoItem else { return }
+        photoItem = nil
+        // Silent: a photo that can't be opened has no words in it, and the page says that.
+        let data = try? await item.loadTransferable(type: Data.self)
+        await readPhoto(data.flatMap(PlatformImage.init(data:)))
+    }
+
+    /// Read on this iPhone. What it says goes through the same check as a file.
+    func readPhoto(_ image: PlatformImage?) async {
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+        let text: String?
+        if let image { text = await reader.rows(image) } else { text = nil }
+        do {
+            try load(.sheet(PlanTextParser.parse(text ?? "")), fileName: String(localized: "My Plan"))
+            interactor.trackEvent(event: Event.fileLoaded(format: "photo", unmatched: reviewNames.count))
+        } catch {
+            file = nil
+            summary = nil
+            reviewNames = []
+            errorMessage = String(localized: "No exercises with sets and reps could be read in that photo. Try again closer, in good light.")
+            interactor.trackEvent(event: Event.fileFailed(error: error))
+        }
+    }
+
+    // MARK: - Checking
+
+    /// "2 names need you"
+    var checkTitle: String {
+        unmappedNames.isEmpty ? String(localized: "Everything has its exercise") : String(localized: "\(unmappedNames.count) names need you")
+    }
+
+    /// The name asked about: the one tapped, else the first still open.
+    var asked: String? {
+        if let askedName, mappings[askedName] == nil { return askedName }
+        return unmappedNames.first
+    }
+
+    func onNamePressed(_ name: String) {
+        askedName = name
+        interactor.playHaptic(option: .selection)
+    }
+
+    /// The nearest in the library, shown as a guess and never taken without a yes.
+    func guess(for name: String) -> ExerciseModel? { suggestions(for: name).first }
+
+    var mainTitle: String {
+        guard let asked else { return String(localized: "Save Program") }
+        return guess(for: asked).map { String(localized: "Yes, \($0.name)") } ?? String(localized: "Find It")
+    }
+
+    func onMainPressed() {
+        guard let asked else { return onSavePressed() }
+        if let guess = guess(for: asked) {
+            onSuggestionPressed(name: asked, exercise: guess)
+        } else {
+            onChooseFromLibraryPressed(name: asked)
+        }
+    }
+
+    struct Day: Identifiable, Equatable {
+        /// Its place, for two days may share a name.
+        let id: Int
+        let name: String
+        let matched: Int
+        let total: Int
+    }
+
+    /// The first week's days, each with how many of its exercises have been matched.
+    var days: [Day] {
+        guard case .sheet(let sheet) = file else { return [] }
+        let open = Set(unmappedNames)
+        return sheet.blocks.flatMap { $0.weeks.first?.days ?? [] }.filter { !$0.isRest }.enumerated().map { place, day in
+            Day(id: place, name: day.name, matched: day.rows.filter { !open.contains($0.exerciseName) }.count, total: day.rows.count)
+        }
+    }
+
     private func load(_ file: ProgramFile, fileName: String) throws {
         matcher = ExerciseNameMatcher(library: interactor.allExercises)
         mappings = [:]
+        askedName = nil
         switch file {
         case .sheet(let sheet):
             reviewNames = ProgramImporter.unmatchedNames(in: sheet, resolve: matcher.match)

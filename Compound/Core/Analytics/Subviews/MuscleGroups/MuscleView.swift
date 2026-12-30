@@ -70,6 +70,20 @@ class MusclePresenter {
         ))
     }
 
+    /// What would fit the plan under way, while the muscle gets fewer than its 10 sets.
+    var planFill: PlanGapFill? {
+        guard load?.isUnderBand == true, let plan = interactor.activeMesocycle else { return nil }
+        return PlanGaps.fill(
+            muscle: muscle, days: plan.workoutTemplates, library: interactor.allExercises, sessions: interactor.workoutSessions,
+            gym: interactor.favouriteGymProfile
+        )
+    }
+
+    func onPlanFillPressed() {
+        guard let plan = interactor.activeMesocycle else { return }
+        router.showEditMesocycleView(delegate: EditMesocycleDelegate(mesocycle: plan))
+    }
+
     func onMusclePicked(_ muscle: Muscles) {
         guard muscle != self.muscle else { return }
         self.muscle = muscle
@@ -141,6 +155,14 @@ struct MuscleView: View {
                         detail: recommendation.action.detail,
                         method: .volumeRecommendation
                     )
+                }
+                if let fill = presenter.planFill {
+                    ChoiceRow(
+                        title: fill.exercise.name,
+                        detail: String(localized: "would fit in \(fill.dayName). Open your plan to add it."),
+                        symbol: Symbol.add,
+                        isPicked: false
+                    ) { presenter.onPlanFillPressed() }
                 }
             }
             .padding(.horizontal, Spacing.l)

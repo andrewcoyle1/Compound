@@ -50,11 +50,12 @@ struct WorkoutTemplateDetailView: View {
                     plate(exercise, at: place).settles(place + 1)
                 }
             }
+            if delegate.allowsStart, !presenter.gyms.isEmpty { place }
             planNotes
         }
         .toolbar { toolbarContent }
         .footCard { foot }
-        .task { await presenter.onTargetsTask(delegate: delegate) }
+        .task(id: presenter.gym(delegate)?.id) { await presenter.onTargetsTask(delegate: delegate) }
         .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
     }
@@ -79,6 +80,29 @@ struct WorkoutTemplateDetailView: View {
         .padding(Spacing.l)
         .plateSurface()
         .settles(0)
+    }
+
+    /// The gym today's workout is at, with the way to another.
+    private var place: some View {
+        let gym = presenter.gym(delegate)
+        return Menu {
+            ForEach(presenter.gyms) { other in
+                Button(other.name, systemImage: other.id == gym?.id ? Symbol.selected : Symbol.gym) { presenter.onGymPicked(other) }
+            }
+        } label: {
+            HStack(spacing: Spacing.m) {
+                Image(systemName: Symbol.gym).plateFont(.title).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: gym?.name ?? String(localized: "Where are you training?")).plateFont(.plateTitle)
+                    Text(verbatim: presenter.gymDetail(delegate)).plateFont(.detail).foregroundStyle(.inkSecondary)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(Spacing.l)
+            .plateSurface()
+        }
+        .buttonStyle(.platePress)
     }
 
     private func plate(_ exercise: WorkoutTemplateExercise, at place: Int) -> some View {

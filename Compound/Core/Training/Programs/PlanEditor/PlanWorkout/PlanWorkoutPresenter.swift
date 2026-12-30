@@ -65,6 +65,7 @@ final class PlanWorkoutPresenter {
     func detail(_ exercise: WorkoutTemplateExercise) -> String? {
         let subject = PlanChange.Subject.exercise(dayId: dayId, slotId: exercise.id)
         if let change = editor.changes.first(where: { $0.subject == subject }) { return change.detail }
+        if let name = standInName(exercise) { return String(localized: "\(name) in round \(round)") }
         if let letter = exercise.supersetGroupId.flatMap({ DefineWorkoutRules.supersetLetters(exercises)[$0] }) {
             return String(localized: "Superset \(letter)")
         }
@@ -86,6 +87,47 @@ final class PlanWorkoutPresenter {
         }
         return String(localized: "sets, \(minutes)")
     }
+
+    // MARK: - Only sometimes
+
+    /// What takes its place in the round shown, and only then.
+    private func standIn(_ exercise: WorkoutTemplateExercise) -> StandIn? {
+        interactor.standIns.first {
+            $0.planId == editor.plan.id && $0.slotId == exercise.id && $0.exerciseId == exercise.exercise.id && $0.round == round
+        }
+    }
+
+    func standInName(_ exercise: WorkoutTemplateExercise) -> String? {
+        standIn(exercise).flatMap { found in interactor.allExercises.first { $0.id == found.replacementId }?.name }
+    }
+
+    func onDropStandInPressed(_ exercise: WorkoutTemplateExercise) {
+        guard let found = standIn(exercise) else { return }
+        interactor.dropStandIns([found.id])
+        interactor.playHaptic(option: .selection)
+    }
+
+    /// The gyms that can't do all of it. A plan never saved has no place to keep a swap for.
+    var gymNotes: [PlanGymNote] {
+        guard !editor.isNew, let day else { return [] }
+        return Array(PlanGymNote.notes(
+            for: day, planId: editor.plan.id, gyms: interactor.gymProfiles, usualId: interactor.favouriteGymProfile?.id, standIns: interactor.standIns
+        ).prefix(3))
+    }
+
+    func onGymPressed(_ note: PlanGymNote) {
+        router.showPlanGymView(delegate: PlanGymDelegate(editor: editor, dayId: dayId, gym: note.gym))
+    }
+
+    /// "20 min over your usual 45", when it is well over and something would help.
+    var overText: String? {
+        guard let day, !day.exercises.isEmpty, let usual = PlanTime.usualMinutes(interactor.workoutSessions) else { return nil }
+        let over = TodaysWorkoutCardPresenter.aboutMinutes(editor.seconds(day)) - usual
+        guard over >= PlanTime.overBy, !PlanTime.ways(for: dayId, in: editor.plan, seconds: editor.seconds).isEmpty else { return nil }
+        return String(localized: "\(over) min over your usual \(usual)")
+    }
+
+    func onOverPressed() { router.showPlanTimeView(delegate: PlanWorkoutDelegate(editor: editor, dayId: dayId)) }
 
     // MARK: - The one thing to do
 

@@ -15,6 +15,8 @@ class MesocycleManager {
     private let systemMesocyclePersistence: any LocalCollectionPersistence<Mesocycle>
     private let logManager: LogManager
     private let edits: PlanEditStore
+    /// Read from the phone once for each account, and kept here so that screens follow a change.
+    private var standInsByUser: [String: [StandIn]] = [:]
 
     /// Injectable only so a test can point the seeding flags at storage of its own; the app
     /// always uses `.standard`, which is where the developer menu reads and clears the same keys.
@@ -130,13 +132,30 @@ extension MesocycleManager {
         }
     }
 
+    /// The exercises standing in for others, without those that are over.
+    func standIns(userId: String) -> [StandIn] {
+        StandIns.current(standInsByUser[userId] ?? edits.standIns(userId: userId))
+    }
+
+    func keepStandIns(_ standIns: [StandIn], userId: String) {
+        standInsByUser[userId] = standIns
+        do {
+            try edits.keep(StandIns.current(standIns), userId: userId)
+        } catch {
+            logManager.trackEvent(event: Event.keepEditFail(mesocycleId: "", error: error))
+        }
+    }
+
     func forgetEdits(planId: String, userId: String) {
         edits.forget(planId: planId, userId: userId)
+        let kept = standIns(userId: userId).filter { $0.planId != planId }
+        keepStandIns(kept, userId: userId)
     }
 
     /// For a deleted account.
     func forgetEdits(userId: String) {
         edits.forget(userId: userId)
+        standInsByUser[userId] = nil
     }
 }
 

@@ -94,7 +94,7 @@ full list on the device.
 | Permission | Purpose string key | Used for |
 |---|---|---|
 | Health (read / write) | `NSHealthShareUsageDescription`, `NSHealthUpdateUsageDescription` | Weight, steps, workouts with heart rate and active energy, daily calorie and macro totals (read only) |
-| Camera | `NSCameraUsageDescription` | Barcode scanning, food photo recognition |
+| Camera | `NSCameraUsageDescription` | Barcode scanning, food photo recognition, progress photos, reading a workout plan from a photo (on the device; the photo is not kept) |
 | Photo library (add only) | `NSPhotoLibraryAddUsageDescription` | Saving share cards and images. Picking photos uses `PhotosPicker`, which needs no permission |
 | Notifications | none | Pushes for nudges, follows and mentions |
 | App Group | entitlement | Widgets and Live Activity read the workout snapshot |

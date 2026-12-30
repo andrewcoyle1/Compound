@@ -418,6 +418,12 @@ struct TrainingTemplateDetailPresenterTests {
             return planned
         }
 
+        var gymProfiles: [GymProfileModel] = []
+        private(set) var gymOfTheDay: String?
+        func trainingGym(for template: WorkoutTemplateModel) -> GymProfileModel? { gymProfiles.first { $0.id == gymOfTheDay } }
+        func setTodaysGym(_ gymId: String?) { gymOfTheDay = gymId }
+        func standingIn(_ template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) -> WorkoutTemplateModel { template }
+
         var currentUser: UserModel?
         var activeSession: WorkoutSessionModel?
         var mesocycles: [Mesocycle] = []

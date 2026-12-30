@@ -74,7 +74,7 @@ extension WorkoutSessionDetailPresenter {
             return String(localized: "\(totalSets(session: session)) sets")
         }
         guard let before = fixing.done?.before else { return String(localized: "Tap any number to fix it") }
-        return change(from: before, to: session) ?? String(localized: "Fixed")
+        return change(from: before, to: session) ?? String(localized: "It’s fixed")
     }
 
     /// "was 4,300, 160 less"; `nil` when the total is what it was.

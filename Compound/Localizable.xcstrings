@@ -414,6 +414,16 @@
         }
       }
     },
+    "%@, set %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, serie %2$lld"
+          }
+        }
+      }
+    },
     "%@, warm-up" : {
       "localizations" : {
         "es" : {
@@ -450,6 +460,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: siguen siendo %2$@ series por ronda"
+          }
+        }
+      }
+    },
+    "%@?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿%@?"
           }
         }
       }
@@ -4030,6 +4050,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "su color y su icono"
+          }
+        }
+      }
+    },
+    "It’s fixed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corregido"
           }
         }
       }

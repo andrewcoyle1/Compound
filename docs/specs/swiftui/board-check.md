@@ -41,8 +41,9 @@ Plans and workouts
 - [ ] A workout for someone who has never lifted, and a photo of a plan
 
 Fixing a finished workout
-- [ ] Pounds typed in a kilo gym, the same workout twice, one split in two, and putting back a deleted workout
-- [ ] What a fix does to the next weight, to the week it counts in and to Strava's copy
+- [x] Pounds typed in a kilo gym, the same workout twice, one split in two, and putting back a deleted workout (for 30
+  days, on the phone that deleted it: the account forgets it at once)
+- [x] What a fix does to the next weight, to the week it counts in and to Strava's copy
 
 Habits and endings
 - [ ] A reminder that stops once the week has enough, the day that is always missed, a weigh-in read from Health for a

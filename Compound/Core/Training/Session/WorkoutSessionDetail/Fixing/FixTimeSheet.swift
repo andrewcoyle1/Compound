@@ -57,6 +57,8 @@ struct FixTimeSheet: View {
     let name: String
     let start: Date
     let duration: TimeInterval
+    /// What moving it to another week does to both.
+    let weekMove: (Date) -> WorkoutSessionDetailPresenter.WeekMove?
     let onSave: (Date, TimeInterval) -> Void
 
     @State private var newStart: Date
@@ -67,7 +69,14 @@ struct FixTimeSheet: View {
 
     private static let hourLabel: CGFloat = 52
 
-    init(name: String, start: Date, duration: TimeInterval, onSave: @escaping (Date, TimeInterval) -> Void) {
+    init(
+        name: String,
+        start: Date,
+        duration: TimeInterval,
+        weekMove: @escaping (Date) -> WorkoutSessionDetailPresenter.WeekMove?,
+        onSave: @escaping (Date, TimeInterval) -> Void
+    ) {
+        self.weekMove = weekMove
         self.name = name
         self.start = start
         self.duration = duration
@@ -106,6 +115,9 @@ struct FixTimeSheet: View {
                 .plateFont(.plateTitle)
                 .padding(Spacing.l)
                 .plateSurface()
+            if let move = weekMove(newStart) {
+                ProgressNote(symbol: Symbol.week, title: move.title, detail: move.detail)
+            }
             if !isPossible {
                 ProgressNote(
                     symbol: Symbol.warning,
@@ -222,5 +234,5 @@ struct FixTimeSheet: View {
 }
 
 #Preview("When it was") {
-    FixTimeSheet(name: "Push Day A", start: Date().addingTimeInterval(-26 * 3600), duration: 42 * 60) { _, _ in }
+    FixTimeSheet(name: "Push Day A", start: Date().addingTimeInterval(-26 * 3600), duration: 42 * 60, weekMove: { _ in nil }, onSave: { _, _ in })
 }

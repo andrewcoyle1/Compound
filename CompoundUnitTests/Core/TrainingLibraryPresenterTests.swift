@@ -297,6 +297,7 @@ struct TrainingWorkoutHistoryPresenterTests {
         private(set) var syncCount = 0
 
         func saveWorkoutSession(_ session: WorkoutSessionModel) async throws { saved.append(session) }
+        func deleteWorkoutSession(id: String) async throws { }
 
         func syncAllRemoteDataIfLoggedIn() async { syncCount += 1 }
     }

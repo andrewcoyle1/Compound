@@ -56,6 +56,8 @@ struct WorkoutHistoryView: View {
                 presenter.isAddingMissed = false
             }
         }
+        .sheet(item: $presenter.openPair) { WorkoutPairSheet(presenter: presenter, pair: $0) }
+        .sheet(isPresented: $presenter.isShowingDeleted) { DeletedWorkoutsSheet(presenter: presenter) }
         .sheet(isPresented: $runs.isShowingWhoSees) { RunsWhoSeesSheet() }
         // Read once the tab is opened, and again when Health is connected.
         .task(id: presenter.tab == .runs && runs.isConnected) {
@@ -78,6 +80,7 @@ struct WorkoutHistoryView: View {
             Text("Complete your first workout to see it here.")
         } actions: {
             Button("Reload") { presenter.onReloadPressed() }.buttonStyle(.bordered)
+            if !presenter.deleted.isEmpty { deletedButton }
         }
     }
 
@@ -85,6 +88,7 @@ struct WorkoutHistoryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 if presenter.searchText.isEmpty {
+                    if let pair = presenter.pair { pairPlate(pair) }
                     monthPicker
                     calendar
                 }
@@ -96,6 +100,7 @@ struct WorkoutHistoryView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, Spacing.l)
                 }
+                if presenter.searchText.isEmpty, !presenter.deleted.isEmpty { deletedButton }
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
@@ -104,6 +109,22 @@ struct WorkoutHistoryView: View {
         .foregroundStyle(.inkPrimary)
         .searchable(text: $presenter.searchText, prompt: Text("Workout or exercise"))
         .footAction(String(localized: "Add One You Missed"), symbol: Symbol.add) { presenter.onAddMissedPressed() }
+    }
+
+    private func pairPlate(_ pair: WorkoutPair) -> some View {
+        Button { presenter.onPairPressed(pair) } label: {
+            ProgressNote(
+                symbol: Symbol.question,
+                title: presenter.pairTitle(pair),
+                detail: "\(presenter.detail(of: pair.first)). \(presenter.pairDetail(pair))"
+            )
+        }
+        .buttonStyle(.platePress)
+    }
+
+    private var deletedButton: some View {
+        Button("\(presenter.deleted.count) deleted workouts", systemImage: Symbol.undo) { presenter.onDeletedPressed() }
+            .buttonStyle(.plateQuietWide)
     }
 
     // MARK: - Runs and rides

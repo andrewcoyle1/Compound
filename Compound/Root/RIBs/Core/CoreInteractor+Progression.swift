@@ -84,6 +84,30 @@ extension CoreInteractor {
         )
     }
 
+    /// The first set's weight next time `exercise` is done in its workout, were `session` saved as it is here.
+    /// `nil` where the app suggests none.
+    func nextWeightKg(of exercise: WorkoutExerciseModel, with session: WorkoutSessionModel) async -> Double? {
+        guard workoutSettings.smartProgressionInitialLogFill == .smartProgression,
+              let user = currentUser, user.hasAcceptedHealthNotice, user.userId == session.authorId,
+              let template = allWorkoutTemplates.first(where: { $0.id == session.workoutTemplateId }),
+              let planned = template.exercises.first(where: { $0.exercise.id == exercise.templateId }) else { return nil }
+        let context = ProgressionPlanner.ExerciseContext(
+            templateExercise: planned,
+            preferredWeightUnit: exercise.weightUnit ?? getPreference(templateId: exercise.templateId).weightUnit,
+            resistanceEquipment: exercise.activeVariation?.resistanceEquipment,
+            occurrence: session.occurrence(of: exercise)
+        )
+        let suggested = await suggestions(
+            for: [context],
+            workoutTemplateId: template.id,
+            authorId: session.authorId,
+            mesocycleId: session.mesocycleId,
+            gymProfile: workoutGymProfile,
+            replacing: session
+        )
+        return suggested[context.historyKey]?.sets.first?.weightKg
+    }
+
     /// What a deload's lighter weights round to for `exercise` (`WorkoutStartInteractor`): the
     /// equipment chosen for it in the workout's gym, in the exercise's unit, as the keyboard steps.
     func deloadRounding(for exercise: WorkoutExerciseModel) -> (Double) -> Double {
@@ -110,7 +134,8 @@ extension CoreInteractor {
         workoutTemplateId: String?,
         authorId: String,
         mesocycleId: String?,
-        gymProfile: GymProfileModel?
+        gymProfile: GymProfileModel?,
+        replacing changed: WorkoutSessionModel? = nil
     ) async -> [String: ProgressionSuggestion] {
         var result: [String: ProgressionSuggestion] = [:]
 
@@ -124,6 +149,7 @@ extension CoreInteractor {
                 // kind of load are passed over (`ProgressionPlanner.history`).
                 limit: 10
             )
+            .map { $0.id == changed?.id ? changed ?? $0 : $0 }
             let suggestion = ProgressionPlanner.suggestions(
                 for: [context],
                 history: history,

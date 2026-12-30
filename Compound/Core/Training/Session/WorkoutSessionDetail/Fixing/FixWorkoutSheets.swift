@@ -147,7 +147,7 @@ struct FixDeleteSheet: View {
         SheetFrame {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(isEmpty ? "Nothing Would Be Left" : "Delete This Workout?").plateFont(.title).accessibilityAddTraits(.isHeader)
-                Text(isEmpty ? "This is the only set in the workout." : "This can’t be undone.")
+                Text(isEmpty ? "This is the only set in the workout." : "You can put it back for 30 days, from Past Workouts on this phone.")
                     .plateFont(.body)
                     .foregroundStyle(.inkSecondary)
             }

@@ -28,6 +28,12 @@ struct WorkoutSessionDetailPresenterTests {
 
         func stravaAuthenticate() async throws { }
 
+        /// The next weight for a first set of this many reps.
+        var nextWeights: [Int: Double] = [:]
+        func nextWeightKg(of exercise: WorkoutExerciseModel, with session: WorkoutSessionModel) async -> Double? {
+            session.exercises.first { $0.id == exercise.id }?.sets.first?.reps.flatMap { nextWeights[$0] }
+        }
+
         func stravaQueueBackfill() -> Int { 0 }
 
         func stravaSyncPendingUploads() async { }

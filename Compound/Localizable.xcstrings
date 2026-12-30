@@ -924,12 +924,62 @@
         }
       }
     },
+    "%@, %@. Tap to put it right." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@. Toca para corregirlo."
+          }
+        }
+      }
+    },
     "%@, %@. Your best yet." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@. Tu mejor marca."
+          }
+        }
+      }
+    },
+    "%@, %lld days left" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, %2$lld day left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, %2$lld days left"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, queda %2$lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, quedan %2$lld días"
+                }
+              }
+            }
           }
         }
       }
@@ -1897,6 +1947,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld días de descanso"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld deleted workouts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deleted workout"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld deleted workouts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entrenamiento eliminado"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entrenamientos eliminados"
                 }
               }
             }
@@ -5884,6 +5974,16 @@
         }
       }
     },
+    "as it is" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "como está"
+          }
+        }
+      }
+    },
     "as many as you can" : {
       "localizations" : {
         "es" : {
@@ -7114,6 +7214,16 @@
         }
       }
     },
+    "Cheers don’t come back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los ánimos no vuelven"
+          }
+        }
+      }
+    },
     "Choose a Photo" : {
       "localizations" : {
         "es" : {
@@ -7664,6 +7774,16 @@
         }
       }
     },
+    "Delete the second part there." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elimina allí la segunda parte."
+          }
+        }
+      }
+    },
     "Delete the Workout" : {
       "localizations" : {
         "es" : {
@@ -7700,6 +7820,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminada"
+          }
+        }
+      }
+    },
+    "Deleted Workouts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamientos eliminados"
           }
         }
       }
@@ -10934,6 +11064,26 @@
         }
       }
     },
+    "It moves to another week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasa a otra semana"
+          }
+        }
+      }
+    },
+    "It moves to last week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasa a la semana pasada"
+          }
+        }
+      }
+    },
     "It needs a connection the first time." : {
       "localizations" : {
         "es" : {
@@ -11094,6 +11244,16 @@
         }
       }
     },
+    "It waits in Past Workouts on this phone for 30 days." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espera 30 días en Entrenamientos anteriores, en este teléfono."
+          }
+        }
+      }
+    },
     "It Was %@" : {
       "localizations" : {
         "es" : {
@@ -11250,6 +11410,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya está en tu gimnasio, así que no hay nada que añadir."
+          }
+        }
+      }
+    },
+    "Join Them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unirlos"
           }
         }
       }
@@ -11644,6 +11814,46 @@
         }
       }
     },
+    "Keep %@, %lld sets" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep %1$@, %2$lld set"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Keep %1$@, %2$lld sets"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Conservar %1$@, %2$lld serie"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Conservar %1$@, %2$lld series"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Keep building" : {
       "localizations" : {
         "es" : {
@@ -11720,6 +11930,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conservar la serie"
+          }
+        }
+      }
+    },
+    "Keep Them Apart" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejarlos separados"
           }
         }
       }
@@ -13560,6 +13780,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siguiente ejercicio"
+          }
+        }
+      }
+    },
+    "Next time: %@, was %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próxima vez: %1$@, antes %2$@"
           }
         }
       }
@@ -15574,6 +15804,16 @@
         }
       }
     },
+    "One Workout?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Un solo entrenamiento?"
+          }
+        }
+      }
+    },
     "Only a full day of food counts." : {
       "localizations" : {
         "es" : {
@@ -16010,6 +16250,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De más hoy"
+          }
+        }
+      }
+    },
+    "Part 1" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte 1"
+          }
+        }
+      }
+    },
+    "Part 2" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parte 2"
           }
         }
       }
@@ -19682,12 +19942,32 @@
         }
       }
     },
+    "Strava gets the change too" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strava también recibe el cambio"
+          }
+        }
+      }
+    },
     "Strava gets workouts, that’s all" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strava recibe entrenamientos, nada más"
+          }
+        }
+      }
+    },
+    "Strava has both" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strava tiene los dos"
           }
         }
       }
@@ -20372,6 +20652,16 @@
         }
       }
     },
+    "that is %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "son %@"
+          }
+        }
+      }
+    },
     "That is a start, not a verdict" : {
       "localizations" : {
         "es" : {
@@ -20448,6 +20738,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ese fue el último"
+          }
+        }
+      }
+    },
+    "That week comes to %lld of %lld. The one it leaves goes down to %lld of %lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa semana llega a %1$lld de %2$lld. La que deja baja a %3$lld de %4$lld."
           }
         }
       }
@@ -20538,6 +20838,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Así es la pila"
+          }
+        }
+      }
+    },
+    "The %@ between don’t count." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los %@ entre medio no cuentan."
           }
         }
       }
@@ -20992,6 +21302,16 @@
         }
       }
     },
+    "The other one can come back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El otro puede volver"
+          }
+        }
+      }
+    },
     "The Rest" : {
       "localizations" : {
         "es" : {
@@ -21098,6 +21418,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Igual en cada ronda"
+          }
+        }
+      }
+    },
+    "The Same One Twice?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿El mismo dos veces?"
           }
         }
       }
@@ -21532,6 +21862,16 @@
         }
       }
     },
+    "They overlap by %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coinciden durante %@."
+          }
+        }
+      }
+    },
     "They sit beside your workouts, for you only." : {
       "localizations" : {
         "es" : {
@@ -21562,6 +21902,36 @@
         }
       }
     },
+    "They wait on this phone, and go for good after 30 days." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperan en este teléfono y se borran del todo a los 30 días."
+          }
+        }
+      }
+    },
+    "They Were Kilograms" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eran kilos"
+          }
+        }
+      }
+    },
+    "They Were Pounds" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eran libras"
+          }
+        }
+      }
+    },
     "They're where the app starts to trust your burn. No study sets them." : {
       "localizations" : {
         "es" : {
@@ -21588,6 +21958,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son dos carreras"
+          }
+        }
+      }
+    },
+    "They’re Two Workouts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son dos entrenamientos"
           }
         }
       }
@@ -22148,6 +22528,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En conjunto"
+          }
+        }
+      }
+    },
+    "Together: %lld sets, %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Together: %1$lld set, %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Together: %1$lld sets, %2$@"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Juntos: %1$lld serie, %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Juntos: %1$lld series, %2$@"
+                }
+              }
+            }
           }
         }
       }
@@ -23562,6 +23982,16 @@
         }
       }
     },
+    "Were These Pounds?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eran libras?"
+          }
+        }
+      }
+    },
     "what a hard set is" : {
       "localizations" : {
         "es" : {
@@ -24862,6 +25292,16 @@
         }
       }
     },
+    "You can put it back for 30 days, from Past Workouts on this phone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes recuperarlo durante 30 días, desde Entrenamientos anteriores en este teléfono."
+          }
+        }
+      }
+    },
     "You can see this now" : {
       "localizations" : {
         "es" : {
@@ -24888,6 +25328,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comes lo que gastas. Si tu peso se desvía, te lo decimos y sugerimos un pequeño cambio."
+          }
+        }
+      }
+    },
+    "You finished %@, then started again %@ later." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminaste %1$@ y volviste a empezar %2$@ después."
           }
         }
       }
@@ -24978,6 +25428,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registras"
+          }
+        }
+      }
+    },
+    "You logged %@ for %@. Your best before was %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registraste %1$@ en %2$@. Tu mejor marca era %3$@."
           }
         }
       }

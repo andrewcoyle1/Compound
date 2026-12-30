@@ -10,8 +10,8 @@ import SwiftUI
 @Observable
 @MainActor
 class WorkoutHistoryPresenter {
-    private let interactor: WorkoutHistoryInteractor
-    private let router: WorkoutHistoryRouter
+    let interactor: WorkoutHistoryInteractor
+    let router: WorkoutHistoryRouter
 
     private(set) var isLoading = false
     
@@ -42,6 +42,14 @@ class WorkoutHistoryPresenter {
     /// When the missed one was, where a watch saved it.
     private(set) var missedStart: Date?
     var tab: Tab = .workouts
+    /// Two that look like one, being asked about (`+Pairs`).
+    var openPair: WorkoutPair?
+    /// Deleted in the last thirty days, on this phone.
+    var deleted: [DeletedWorkout] = []
+    var isShowingDeleted = false
+    /// Which pairs were said to be two workouts.
+    let defaults: UserDefaults
+    let deletedRoot: URL
 
     enum Tab: CaseIterable {
         case workouts, runs
@@ -58,8 +66,12 @@ class WorkoutHistoryPresenter {
         interactor: WorkoutHistoryInteractor,
         router: WorkoutHistoryRouter,
         now: Date = Date(),
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        defaults: UserDefaults = .standard,
+        deletedRoot: URL = .applicationSupportDirectory
     ) {
+        self.defaults = defaults
+        self.deletedRoot = deletedRoot
         self.interactor = interactor
         self.router = router
         self.now = now
@@ -158,6 +170,7 @@ class WorkoutHistoryPresenter {
     
     func onViewAppear() {
         interactor.trackScreenEvent(event: Event.onAppear)
+        refreshDeleted()
     }
     
     func onViewDisappear() {

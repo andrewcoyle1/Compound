@@ -11,6 +11,7 @@ protocol WorkoutHistoryInteractor: GlobalInteractor {
     var workoutSessions: [WorkoutSessionModel] { get }
 
     func saveWorkoutSession(_ session: WorkoutSessionModel) async throws
+    func deleteWorkoutSession(id: String) async throws
     func syncAllRemoteDataIfLoggedIn() async
 }
 

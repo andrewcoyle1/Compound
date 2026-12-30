@@ -19,6 +19,8 @@ struct WorkoutSessionDeleteFailureTests {
 
         func stravaAuthenticate() async throws { }
 
+        func nextWeightKg(of exercise: WorkoutExerciseModel, with session: WorkoutSessionModel) async -> Double? { nil }
+
         func stravaQueueBackfill() -> Int { 0 }
 
         func stravaSyncPendingUploads() async { }
@@ -65,7 +67,8 @@ struct WorkoutSessionDeleteFailureTests {
     func testAFailedDeleteAlertsOnce() async {
         let interactor = Interactor()
         let router = Router()
-        let presenter = WorkoutSessionDetailPresenter(interactor: interactor, router: router)
+        let root = URL.temporaryDirectory.appending(path: "deleted-\(UUID().uuidString)")
+        let presenter = WorkoutSessionDetailPresenter(interactor: interactor, router: router, deletedRoot: root)
 
         presenter.deleteSession(session: WorkoutSessionModel(id: "session-1", authorId: "author-1", name: "Push Day", dateCreated: Date(), exercises: []))
 
@@ -73,5 +76,7 @@ struct WorkoutSessionDeleteFailureTests {
         for _ in 0..<10 { await Task.yield() }
         #expect(router.alertTitles == ["Unable to Delete Workout"])
         #expect(interactor.trackedEventNames == ["WorkoutSessionDetailView_DeleteSession_Start", "WorkoutSessionDetailView_DeleteSession_Fail"])
+        // It is still there, so it doesn't wait to be put back.
+        #expect(DeletedWorkouts(userId: "author-1", root: root).all().isEmpty)
     }
 }

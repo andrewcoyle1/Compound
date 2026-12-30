@@ -56,13 +56,17 @@ class WorkoutSessionDetailPresenter {
     private let isWorkoutSummary: Bool
     /// Where the Strava offer's answer is kept (`StravaOffer.answeredKey`), and which long workouts really took that long.
     let defaults: UserDefaults
+    /// Where a deleted workout waits (`DeletedWorkouts`).
+    private let deletedRoot: URL
 
     init(
         interactor: WorkoutSessionDetailInteractor,
         router: WorkoutSessionDetailRouter,
         isWorkoutSummary: Bool = false,
-        defaults: UserDefaults = .standard
+        defaults: UserDefaults = .standard,
+        deletedRoot: URL = .applicationSupportDirectory
     ) {
+        self.deletedRoot = deletedRoot
         self.interactor = interactor
         self.router = router
         self.isWorkoutSummary = isWorkoutSummary
@@ -395,7 +399,10 @@ class WorkoutSessionDetailPresenter {
     func deleteSession(session: WorkoutSessionModel) {
         Task {
             interactor.trackEvent(event: Event.deleteSessionStart)
+            let deleted = DeletedWorkouts(userId: session.authorId, root: deletedRoot)
             do {
+                // First, so that it can always be put back.
+                try deleted.keep(newestCopy(of: session))
                 try await interactor.deleteWorkoutSession(id: session.id)
                 interactor.trackEvent(event: Event.deleteSessionSuccess)
                 if isWorkoutSummary {
@@ -404,6 +411,7 @@ class WorkoutSessionDetailPresenter {
                     router.dismissScreen()
                 }
             } catch {
+                deleted.remove(id: session.id)
                 interactor.trackEvent(event: Event.deleteSessionFail(error: error))
                 interactor.playHaptic(option: .error)
                 router.showSimpleAlert(title: String(localized: "Unable to Delete Workout"), subtitle: String(localized: "Please try again."))

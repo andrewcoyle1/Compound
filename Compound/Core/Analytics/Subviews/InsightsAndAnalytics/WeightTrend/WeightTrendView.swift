@@ -14,9 +14,10 @@ struct WeightTrendView: View {
 
     @State var presenter: WeightTrendPresenter
     let delegate: WeightTrendDelegate
+    var themeColor: Color?
 
     var body: some View {
-        MetricDetailView(presenter: presenter)
+        MetricDetailView(presenter: presenter, themeColor: themeColor)
             .toolbar {
                 AskCoachToolbarItem { presenter.onAskCoachPressed() }
             }
@@ -38,11 +39,12 @@ struct WeightTrendView: View {
 extension CoreBuilder {
 
     func weightTrendView(router: AnyRouter, delegate: WeightTrendDelegate, themeColor: Color? = nil) -> some View {
-        MetricDetailView(
+        WeightTrendView(
             presenter: WeightTrendPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, builder: self)
             ),
+            delegate: delegate,
             themeColor: themeColor
         )
     }

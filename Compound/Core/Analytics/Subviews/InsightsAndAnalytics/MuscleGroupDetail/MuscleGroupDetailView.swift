@@ -14,9 +14,10 @@ struct MuscleGroupDetailView: View {
 
     @State var presenter: MuscleGroupDetailPresenter
     let delegate: MuscleGroupDetailDelegate
+    var themeColor: Color?
 
     var body: some View {
-        MetricDetailView(presenter: presenter)
+        MetricDetailView(presenter: presenter, themeColor: themeColor)
             .toolbar {
                 AskCoachToolbarItem { presenter.onAskCoachPressed() }
             }
@@ -38,12 +39,13 @@ struct MuscleGroupDetailView: View {
 extension CoreBuilder {
 
     func muscleGroupDetailView(router: AnyRouter, delegate: MuscleGroupDetailDelegate, muscle: Muscles, themeColor: Color? = nil) -> some View {
-        MetricDetailView(
+        MuscleGroupDetailView(
             presenter: MuscleGroupDetailPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, builder: self),
                 muscle: muscle
             ),
+            delegate: delegate,
             themeColor: themeColor
         )
     }

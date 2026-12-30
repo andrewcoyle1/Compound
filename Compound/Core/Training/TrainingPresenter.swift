@@ -46,13 +46,8 @@ class TrainingPresenter {
         router.showBlockEndView()
     }
 
-    func onFinishedBlocksPressed() {
-        router.showFinishedBlocksView()
-    }
-
-    var favouriteGymProfile: GymProfileModel? {
-        interactor.favouriteGymProfile
-    }
+    /// Without a plan, the workout tapped to be the big one; nil is the one left longest.
+    var pickedWorkoutId: String?
     
     init(
         interactor: TrainingInteractor,
@@ -88,19 +83,6 @@ class TrainingPresenter {
         router.showProfileViewZoom(transitionId: transitionId, namespace: namespace)
     }
     
-    /// Finished workouts grouped by day in one pass, each in its mesocycle's colour and in the
-    /// order they were done. Rest days are not workouts, so they leave the day blank. The calendar
-    /// header used to ask for a count per visible day, and each answer filtered every session.
-    func loggedWorkoutMarkersByDay() -> [Date: CalendarDayMarker] {
-        let colours = Dictionary(interactor.mesocycles.map { ($0.id, $0.colour) }, uniquingKeysWith: { first, _ in first })
-        let byDay = Dictionary(grouping: workoutSessions.filter(\.isFinishedWorkout)) {
-            calendar.startOfDay(for: $0.dateCreated)
-        }
-        return byDay.mapValues { sessions in
-            .sessions(colours: sessions.sorted { $0.dateCreated < $1.dateCreated }.map { $0.mesocycleId.flatMap { colours[$0] } })
-        }
-    }
-        
     func onStartEmptyWorkoutPressed() {
         startAfterActiveSessionCheck { [weak self] in
             try await self?.interactor.startBlankWorkout()
@@ -161,11 +143,6 @@ class TrainingPresenter {
         }
     }
         
-    private func resumeActiveWorkout() {
-        guard activeSession != nil else { return }
-        router.showWorkoutTrackerView()
-    }
-    
     private func openCompletedSession(sessionId: String) {
         interactor.trackEvent(event: Event.openCompletedSessionStart)
         guard let session = workoutSessions.first(where: { $0.id == sessionId }) else {
@@ -205,10 +182,6 @@ class TrainingPresenter {
     
     func onMesocycleLibraryView() {
         router.showMesocycleLibraryView()
-    }
-
-    func onMacrocyclesPressed() {
-        router.showMacrocyclesView()
     }
 
     func onNewMacrocyclePressed() {

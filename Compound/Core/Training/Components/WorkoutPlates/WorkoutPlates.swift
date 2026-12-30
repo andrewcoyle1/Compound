@@ -47,6 +47,24 @@ struct WorkoutMuscle: Identifiable, Equatable {
     }
 }
 
+/// What a workout came to, short enough for a pill.
+enum LiftedWeight {
+    /// "6.1 t", or thousands of pounds, "13.4k". Nil when it was next to nothing.
+    static func short(_ kilograms: Double, isPounds: Bool) -> String? {
+        let thousands = (isPounds ? UnitConversion.kgToLbs(kilograms) : kilograms) / 1_000
+        guard thousands >= 0.1 else { return nil }
+        let figure = thousands.formatted(.number.precision(.fractionLength(1)))
+        return isPounds ? "\(figure)k" : "\(figure)\u{00A0}t"
+    }
+}
+
+extension WorkoutTemplateModel {
+    /// The first of its exercises that has a picture.
+    var plateImageName: String? {
+        exercises.lazy.compactMap { Constants.exerciseImageName(for: $0.exercise) }.first
+    }
+}
+
 /// The big one: what it is, what it trains, and how it has gone each round.
 struct BigWorkoutPlate<Middle: View>: View {
     /// "Next up"

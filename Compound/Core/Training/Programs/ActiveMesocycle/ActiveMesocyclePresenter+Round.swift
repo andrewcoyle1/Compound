@@ -74,13 +74,8 @@ extension ActiveMesocyclePresenter {
         return marks
     }
 
-    /// "6.1 t", or thousands of pounds, "13.4k". Nil when it was next to nothing.
     func lifted(_ kilograms: Double) -> String? {
-        let isPounds = currentUser?.submittedWeightUnitPreference == .pounds
-        let thousands = (isPounds ? UnitConversion.kgToLbs(kilograms) : kilograms) / 1_000
-        guard thousands >= 0.1 else { return nil }
-        let figure = thousands.formatted(.number.precision(.fractionLength(1)))
-        return isPounds ? "\(figure)k" : "\(figure)\u{00A0}t"
+        LiftedWeight.short(kilograms, isPounds: currentUser?.submittedWeightUnitPreference == .pounds)
     }
 
     // MARK: - The big one
@@ -145,7 +140,13 @@ extension ActiveMesocyclePresenter {
             return [Format.sets(Double(session.loggedSetCount)), lifted(session.loggedVolumeKg)].compactMap { $0 }.joined(separator: ", ")
         }
         let sets = Format.sets(Double(planned(item).plannedSets))
-        return "\(sets), \(String(localized: "round \(displayedCycleIndex + 1) of \(cycleCount)"))"
+        let phase: String? = switch periodisationPhase {
+        case .hypertrophy: String(localized: "hypertrophy")
+        case .strength: String(localized: "strength")
+        case .power: String(localized: "power")
+        case nil: nil
+        }
+        return [sets, String(localized: "round \(displayedCycleIndex + 1) of \(cycleCount)"), phase].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// Only a workout of the round under way can be started.

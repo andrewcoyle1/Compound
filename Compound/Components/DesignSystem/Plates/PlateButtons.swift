@@ -127,9 +127,9 @@ struct SegmentPills<Option: Hashable>: View {
                     Text(verbatim: title(option))
                         .plateFont(.detailStrong)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                        .minimumScaleFactor(0.7)
+                        .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.5 : 0.7)
                         .foregroundStyle(isPicked ? Color.onAccent : .inkPrimary)
-                        .padding(.horizontal, Spacing.s)
+                        .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? Spacing.xs : Spacing.s)
                         .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
                         .background {
                             if isPicked {

@@ -167,8 +167,7 @@ extension AppViewForUITesting {
                 ).any()
             }),
             ("STARTSCREEN_ACTIVE_PROGRAM", { router in
-                // A List section, so it needs the List the Training tab gives it.
-                List { builder.activeMesocycleView(router: router, delegate: ActiveMesocycleDelegate(mesocycle: .mock)) }.any()
+                builder.activeMesocycleView(router: router, delegate: ActiveMesocycleDelegate(mesocycle: .mock)).any()
             }),
             ("STARTSCREEN_EXERCISE_DETAIL", {
                 builder.exerciseModelDetailView(router: $0, delegate: ExerciseModelDetailDelegate(exerciseModel: .mock)).any()

@@ -56,7 +56,6 @@ class ActiveMesocyclePresenter {
 
     var isDeloadCycle: Bool = false
     var periodisationPhase: PeriodisationPhase?
-    var microcycleHeaderText: String = "Current Microcycle"
     /// The workout tapped to be the big one; nil follows the next.
     private(set) var pickedItemId: String?
 
@@ -104,13 +103,6 @@ class ActiveMesocyclePresenter {
         MesocycleSchedule.progress(of: run(for: mesocycle), sessions: workoutSessions)
     }
 
-    func cycleMenuTitle(_ index: Int) -> String {
-        let number = index + 1
-        return index == currentCycleIndex
-            ? String(localized: "Microcycle \(number) (Current)")
-            : String(localized: "Microcycle \(number)")
-    }
-
     /// `cycleIndex` is 1-based, as the header shows it.
     func isCurrentCycleDeload(cycleIndex: Int, mesocycle: Mesocycle) -> Bool {
         MesocycleSchedule.isDeload(cycleIndex: cycleIndex, of: mesocycle)
@@ -130,7 +122,6 @@ class ActiveMesocyclePresenter {
     /// Today card reads. Also sets the header, deload and phase for that microcycle.
     func microcycleItems(mesocycle: Mesocycle) -> [MicrocycleItem] {
         guard !mesocycle.workoutTemplates.isEmpty else {
-            microcycleHeaderText = String(localized: "Current Microcycle")
             return []
         }
 
@@ -145,14 +136,6 @@ class ActiveMesocyclePresenter {
         let cycleNumber = shown + 1
         isDeloadCycle = isCurrentCycleDeload(cycleIndex: cycleNumber, mesocycle: mesocycle)
         periodisationPhase = currentPeriodisationPhase(cycleIndex: cycleNumber, mesocycle: mesocycle)
-        let microcycleText = String(localized: "Micro \(String(describing: cycleNumber))/\(String(describing: cycleCount))")
-        if let plan = interactor.currentMacrocycle, plan.mesocycleIds.count > 1, plan.currentMesocycleId == mesocycle.id {
-            let blockNumber = plan.mesocycleIndex + 1
-            let blockCount = plan.mesocycleIds.count
-            microcycleHeaderText = String(localized: "Meso \(String(describing: blockNumber))/\(String(describing: blockCount)) · \(microcycleText)")
-        } else {
-            microcycleHeaderText = microcycleText
-        }
 
         let today = MesocycleSchedule.todayItem(run: run, sessions: workoutSessions)
         let nextSlotId = progress.next?.id
@@ -320,34 +303,6 @@ class ActiveMesocyclePresenter {
         )
     }
 
-    func onMesocycleDeletePressed(mesocycle: Mesocycle) {
-        router.showAlert(
-            title: String(localized: "Delete Mesocycle"),
-            subtitle: String(localized: "Are you sure you want to delete your active mesocycle? This cannot be undone."),
-            buttons: {
-                AnyView(
-                    HStack {
-                        Button(role: .destructive) {
-                            Task { await self.deleteMesocycle(mesocycleId: mesocycle.id) }
-                        }
-                        Button(role: .cancel) { }
-                    }
-                )
-            }
-        )
-    }
-
-    func deleteMesocycle(mesocycleId: String) async {
-        interactor.trackEvent(event: Event.deleteMesocycleStart)
-        do {
-            try await interactor.deleteMesocycle(mesocycleId: mesocycleId)
-            interactor.trackEvent(event: Event.deleteMesocycleSuccess)
-        } catch {
-            interactor.trackEvent(event: Event.deleteMesocycleFail(error: error))
-            router.showSimpleAlert(title: String(localized: "Unable to Delete Mesocycle"), subtitle: String(localized: "Please try again."))
-        }
-    }
-
     // MARK: - Active Workout Safeguard
 
     /// The shared prompt, so both start buttons ask the same question with the same answers.
@@ -381,9 +336,6 @@ extension ActiveMesocyclePresenter {
         case openCompletedSessionStart
         case openCompletedSessionSuccess
         case openCompletedSessionFail(error: Error)
-        case deleteMesocycleStart
-        case deleteMesocycleSuccess
-        case deleteMesocycleFail(error: Error)
         case deleteActiveSessionFail(error: Error)
         case startWorkoutStart
         case startWorkoutSuccess
@@ -397,9 +349,6 @@ extension ActiveMesocyclePresenter {
 
         var eventName: String {
             switch self {
-            case .deleteMesocycleStart:          return "ActiveTrainingProgramView_DeleteProgram_Start"
-            case .deleteMesocycleSuccess:        return "ActiveTrainingProgramView_DeleteProgram_Success"
-            case .deleteMesocycleFail:           return "ActiveTrainingProgramView_DeleteProgram_Fail"
             case .deleteActiveSessionFail:       return "ActiveTrainingProgramView_DeleteActiveSession_Fail"
             case .startWorkoutStart:             return "ActiveTrainingProgramView_StartWorkout_Start"
             case .startWorkoutSuccess:           return "ActiveTrainingProgramView_StartWorkout_Success"
@@ -418,7 +367,7 @@ extension ActiveMesocyclePresenter {
 
         var parameters: [String: Any]? {
             switch self {
-            case .deleteMesocycleFail(error: let error), .skipFail(error: let error), .deleteActiveSessionFail(error: let error),
+            case .skipFail(error: let error), .deleteActiveSessionFail(error: let error),
                  .toggleRestFail(error: let error), .startWorkoutFail(error: let error):
                 return error.eventParameters
             case .toggleRestStart(ticking: let ticking), .toggleRestSuccess(ticking: let ticking):
@@ -432,7 +381,7 @@ extension ActiveMesocyclePresenter {
 
         var type: LogType {
             switch self {
-            case .deleteMesocycleFail, .skipFail, .toggleRestFail, .startWorkoutFail: return .severe
+            case .skipFail, .toggleRestFail, .startWorkoutFail: return .severe
             case .openCompletedSessionFail:
                 return .severe
             case .deleteActiveSessionFail:

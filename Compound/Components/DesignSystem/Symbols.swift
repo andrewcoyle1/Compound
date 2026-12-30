@@ -125,6 +125,8 @@ enum Symbol {
     static let add = "plus"
     /// Starting a workout now, as opposed to building one.
     static let start = "play"
+    /// Starting an empty workout, with nothing planned.
+    static let quickStart = "bolt.fill"
     static let edit = "pencil"
     static let delete = "trash"
     static let duplicate = "plus.square.on.square"

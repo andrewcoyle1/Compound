@@ -70,26 +70,37 @@ struct ProgressHeadline: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-            : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: Spacing.s))
-        layout {
-            HeadlineFigure(value: figure, unit: unit)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if side != nil || sideDetail != nil {
-                VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
-                    if let side {
-                        Text(verbatim: side).plateFont(.figureSmall).contentTransition(.numericText())
-                    }
-                    if let sideDetail {
-                        Text(verbatim: sideDetail).plateFont(.detail).foregroundStyle(.inkSecondary)
-                    }
+        // Long words go under the figure instead of shrinking it.
+        ViewThatFits(in: .horizontal) {
+            if !dynamicTypeSize.isAccessibilitySize {
+                HStack(alignment: .lastTextBaseline, spacing: Spacing.s) {
+                    HeadlineFigure(value: figure, unit: unit).frame(maxWidth: .infinity, alignment: .leading)
+                    against(alignment: .trailing)
                 }
-                .lineLimit(1)
-                .fixedSize()
             }
+            VStack(alignment: .leading, spacing: 0) {
+                HeadlineFigure(value: figure, unit: unit)
+                against(alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func against(alignment: HorizontalAlignment) -> some View {
+        if side != nil || sideDetail != nil {
+            VStack(alignment: alignment, spacing: 0) {
+                if let side {
+                    Text(verbatim: side).plateFont(.figureSmall).contentTransition(.numericText())
+                }
+                if let sideDetail {
+                    Text(verbatim: sideDetail).plateFont(.detail).foregroundStyle(.inkSecondary)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+        }
     }
 }
 

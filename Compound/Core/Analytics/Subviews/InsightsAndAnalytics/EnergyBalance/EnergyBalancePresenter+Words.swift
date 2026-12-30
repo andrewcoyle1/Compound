@@ -10,7 +10,7 @@ import Foundation
 extension EnergyBalancePresenter {
 
     struct Note: Identifiable {
-        let symbol: String
+        var symbol: String?
         let title: String
         var detail: String?
         var method: MethodInfo?

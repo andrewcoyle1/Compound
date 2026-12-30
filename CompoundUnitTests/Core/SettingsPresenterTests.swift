@@ -32,6 +32,7 @@ struct SettingsPresenterTests {
         var currentGoal: WeightGoal?
         var currentDietPlan: DietPlan?
         var isPremium: Bool = false
+        var isPaywallOn = true
         var invite = InviteModel(code: "PUSH2345", inviterId: "me")
         var inviteFails = false
         func myInvite() async throws -> InviteModel {
@@ -121,6 +122,15 @@ struct SettingsPresenterTests {
 
         #expect(screen.router.shown.isEmpty)
         #expect(screen.presenter.isManageSubscriptionsPresented)
+    }
+
+    @Test("Test The Subscription Row Is Hidden While The Paywall Is Off")
+    func testTheSubscriptionRowIsHiddenWhileThePaywallIsOff() {
+        let screen = makeScreen()
+        #expect(screen.presenter.showsSubscription)
+
+        screen.interactor.isPaywallOn = false
+        #expect(!screen.presenter.showsSubscription)
     }
 
     /// The status told every user they were FREE, because the only screen that showed it read a

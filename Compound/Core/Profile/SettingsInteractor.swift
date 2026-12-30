@@ -13,6 +13,7 @@ protocol SettingsInteractor: GlobalInteractor, InviteLinkInteractor {
     func signOut() async throws
     var currentDietPlan: DietPlan? { get }
     var isPremium: Bool { get }
+    var isPaywallOn: Bool { get }
 }
 
 extension CoreInteractor: SettingsInteractor { }

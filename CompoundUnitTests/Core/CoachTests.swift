@@ -26,6 +26,7 @@ struct CoachTests {
 
     final class Interactor: SpyGlobalInteractor, CoachInteractor {
         var isPremium = true
+        var isPaywallOn = true
         var coachHasConsented = true
         var coachChats: [CoachChat] = []
         var coachRemainingToday: Int?
@@ -193,6 +194,15 @@ struct CoachTests {
         premium.presenter.draft = "hi"
         premium.presenter.onSendPressed()
         #expect(await TestManagers.eventually { premium.presenter.gate == .premium })
+    }
+
+    @Test("Test A Premium Refusal Offers No Plans While The Paywall Is Off")
+    func testPremiumRefusalWithThePaywallOff() async {
+        let screen = makeScreen { $0.sendError = CoachError.premiumRequired; $0.isPaywallOn = false }
+        screen.presenter.draft = "hi"
+        screen.presenter.onSendPressed()
+        #expect(await TestManagers.eventually { screen.presenter.errorMessage == CoachError.unavailable.localizedDescription })
+        #expect(screen.presenter.gate != .premium)
     }
 
     @Test("Test Suggested Questions Show Until The First Message And Send When Tapped")

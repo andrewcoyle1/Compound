@@ -149,7 +149,9 @@ class CoachPresenter {
         interactor.playHaptic(option: .error)
         switch error as? CoachError {
         case .consentRequired: gate = .consent
-        case .premiumRequired: gate = .premium
+        case .premiumRequired where interactor.isPaywallOn: gate = .premium
+        // The server still asks for a subscription, and there is none to offer.
+        case .premiumRequired: errorMessage = CoachError.unavailable.localizedDescription
         default: errorMessage = (error as? CoachError ?? .unavailable).localizedDescription
         }
     }

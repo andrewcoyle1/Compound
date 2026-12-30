@@ -34,8 +34,10 @@ struct SettingsView: View {
     
     private var generalSection: some View {
         Section {
-            ListRowButton(title: String(localized: "Subscription"), systemImage: "tag", accessory: .value(presenter.subscriptionStatus)) {
-                presenter.onSubscriptionPressed()
+            if presenter.showsSubscription {
+                ListRowButton(title: String(localized: "Subscription"), systemImage: "tag", accessory: .value(presenter.subscriptionStatus)) {
+                    presenter.onSubscriptionPressed()
+                }
             }
             ListRowButton(title: String(localized: "Notification Settings"), systemImage: Symbol.notifications) {
                 presenter.onNotificationSettingsPressed()

@@ -10,7 +10,7 @@ import Foundation
 import SwiftUI
 @testable import Compound
 
-/// The library tab: recipes, foods, and the favourites of both.
+/// The meal logger's Library: foods, recipes, and the favourites of both.
 @MainActor
 struct FoodLibraryPresenterTests {
 
@@ -24,14 +24,26 @@ struct FoodLibraryPresenterTests {
     private final class Router: FoodLibraryRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var amountDelegates: [FoodAmountDelegate] = []
-        private(set) var recipeDetailDelegates: [RecipeDetailDelegate] = []
+        private(set) var createdFoods: [CreateFoodDelegate] = []
+        private(set) var createdRecipes: [CreateRecipeDelegate] = []
 
-        func showFoodAmountView(delegate: FoodAmountDelegate) {
-            amountDelegates.append(delegate)
-        }
+        func showFoodAmountView(delegate: FoodAmountDelegate) { amountDelegates.append(delegate) }
+        func showCreateFoodView(delegate: CreateFoodDelegate) { createdFoods.append(delegate) }
+        func showCreateRecipeView(delegate: CreateRecipeDelegate) { createdRecipes.append(delegate) }
+    }
 
-        func showRecipeDetailView(delegate: RecipeDetailDelegate) {
-            recipeDetailDelegates.append(delegate)
+    /// The meal being filled.
+    private final class Plate {
+        var items: [MealItemModel] = []
+        var logs = 0
+
+        var delegate: FoodLibraryDelegate {
+            FoodLibraryDelegate(
+                plate: items,
+                onPick: { self.items = Tray.put($0, on: self.items) },
+                onTakeOff: { self.items = Tray.without(self.items, $0.foodKey) },
+                onLog: { self.logs += 1 }
+            )
         }
     }
 
@@ -39,200 +51,165 @@ struct FoodLibraryPresenterTests {
         let presenter: FoodLibraryPresenter
         let interactor: Interactor
         let router: Router
+        let plate = Plate()
+
+        @MainActor var names: [String] { presenter.entries(on: plate.items).map(\.name) }
     }
 
-    private func makeScreen(quickAdd: Bool = false, favouriteFoodIds: [String] = []) -> Screen {
+    private func makeScreen(
+        foods: [FoodModel] = [],
+        recipes: [RecipeTemplateModel] = [],
+        favourites: [String] = [],
+        meals: [MealLogModel] = []
+    ) -> Screen {
         let interactor = Interactor()
-        interactor.foodLogSettings.quickAddEnabled = quickAdd
-        interactor.foodLogSettings.favouriteFoodIds = favouriteFoodIds
+        interactor.foods = foods
+        interactor.userRecipeTemplates = recipes
+        interactor.userMeals = meals
+        interactor.foodLogSettings.favouriteFoodIds = favourites
         let router = Router()
-        return Screen(
-            presenter: FoodLibraryPresenter(interactor: interactor, router: router),
-            interactor: interactor,
-            router: router
-        )
+        return Screen(presenter: FoodLibraryPresenter(interactor: interactor, router: router), interactor: interactor, router: router)
     }
 
-    private func food(_ name: String) -> FoodModel {
-        FoodModel(ingredientId: name, name: name)
+    private func food(_ name: String, brand: String? = nil) -> FoodModel {
+        FoodModel(ingredientId: name, name: name, brandName: brand, servingWeight: 40)
     }
 
     private func recipe(_ name: String) -> RecipeTemplateModel {
         RecipeTemplateModel.newRecipeTemplate(name: name, authorId: "user-1")
     }
 
-    // MARK: - Tabs
+    // MARK: - What it lists
 
-    /// Favourites are what gets logged again and again, so the library opens on them once there
-    /// are any, and on Recipes until then.
+    /// Favourites are what gets logged again and again, so the library opens on them once there are any.
     @Test("Test The Library Opens On Favourites When There Are Any")
     func testTheLibraryOpensOnFavouritesWhenThereAreAny() {
-        #expect(makeScreen().presenter.foodLibraryOption == .recipes)
-        #expect(makeScreen(favouriteFoodIds: ["Oats"]).presenter.foodLibraryOption == .favourites)
+        #expect(makeScreen().presenter.option == .foods)
+        #expect(makeScreen(favourites: ["Oats"]).presenter.option == .favourites)
     }
 
-    @Test("Test Changing Tab Clears The Search And Plays A Selection Haptic")
-    func testChangingTabClearsTheSearchAndPlaysASelectionHaptic() {
+    @Test("Test Each Heading Lists Its Own, By Name")
+    func testEachHeadingListsItsOwnByName() {
+        let screen = makeScreen(foods: [food("Oats"), food("Milk")], recipes: [recipe("Chilli")], favourites: ["Oats"])
+        screen.interactor.foodLogSettings.favouriteRecipeIds = screen.interactor.userRecipeTemplates.map(\.id)
+
+        #expect(screen.names == ["Chilli", "Oats"])
+        screen.presenter.option = .foods
+        #expect(screen.names == ["Milk", "Oats"])
+        screen.presenter.option = .recipes
+        #expect(screen.names == ["Chilli"])
+    }
+
+    /// A favourite whose food has since been deleted is dropped rather than drawn as a blank plate.
+    @Test("Test A Favourite Whose Food Is Gone Is Dropped")
+    func testAFavouriteWhoseFoodIsGoneIsDropped() {
+        #expect(makeScreen(foods: [food("Oats")], favourites: ["Oats", "Deleted"]).names == ["Oats"])
+    }
+
+    @Test("Test Foods With A Brand Stay Out When The Settings Leave Them Out")
+    func testFoodsWithABrandStayOutWhenTheSettingsLeaveThemOut() {
+        let screen = makeScreen(foods: [food("Oats"), food("Bar", brand: "Acme")])
+        #expect(screen.names == ["Bar", "Oats"])
+
+        screen.interactor.foodLogSettings.showBrandedFoods = false
+        #expect(screen.names == ["Oats"])
+    }
+
+    @Test("Test The Search Matches Part Of A Name Regardless Of Case")
+    func testTheSearchMatchesPartOfANameRegardlessOfCase() {
+        let screen = makeScreen(foods: [food("Oat Milk"), food("Whole Milk"), food("Apples")])
+
+        screen.presenter.searchText = "MILK"
+        #expect(screen.names == ["Oat Milk", "Whole Milk"])
+        screen.presenter.searchText = "   "
+        #expect(screen.names.count == 3)
+        screen.presenter.searchText = "bread"
+        #expect(screen.names.isEmpty)
+        #expect(!screen.presenter.isEmpty)
+    }
+
+    @Test("Test Changing Heading Clears The Search And Plays A Selection Haptic")
+    func testChangingHeadingClearsTheSearchAndPlaysASelectionHaptic() {
         let screen = makeScreen()
         screen.presenter.searchText = "oat"
 
-        screen.presenter.foodLibraryOption = .foods
-        screen.presenter.onLibraryOptionChanged()
+        screen.presenter.option = .recipes
+        screen.presenter.onOptionChanged()
 
         #expect(screen.presenter.searchText.isEmpty)
         #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["selection"])
     }
 
-    // MARK: - Favourites
+    // MARK: - The plate
 
-    @Test("Test Favourite Foods Are Resolved From Their Ids")
-    func testFavouriteFoodsAreResolvedFromTheirIds() {
-        let screen = makeScreen()
-        screen.interactor.foods = [food("Oats"), food("Milk"), food("Honey")]
-        screen.interactor.foodLogSettings.favouriteFoodIds = ["Oats", "Honey"]
+    /// The + adds the amount last logged, and what takes its place takes the food off again.
+    @Test("Test The Plus Puts A Food On The Plate And The Check Takes It Off")
+    func testThePlusPutsAFoodOnThePlateAndTheCheckTakesItOff() throws {
+        let oats = food("Oats")
+        let before = MealLogModel(authorId: "user-1", dayKey: Date.now.dayKey, date: .now, items: [oats.mealItem(amount: 75, unit: "g")])
+        let screen = makeScreen(foods: [oats], meals: [before])
 
-        #expect(screen.presenter.favouriteFoods.map(\.name) == ["Honey", "Oats"])
-    }
+        let entry = try #require(screen.presenter.entries(on: []).first)
+        #expect(!entry.isOnPlate)
+        screen.presenter.onTogglePressed(entry, delegate: screen.plate.delegate)
+        #expect(screen.plate.items.map(\.amount) == [75])
+        #expect(screen.plate.items.first?.id != before.items.first?.id)
 
-    /// A favourite whose food has since been deleted is dropped rather than drawn as a blank row
-    /// the user cannot open or remove.
-    @Test("Test A Favourite Whose Food Is Gone Is Dropped")
-    func testAFavouriteWhoseFoodIsGoneIsDropped() {
-        let screen = makeScreen()
-        screen.interactor.foods = [food("Oats")]
-        screen.interactor.foodLogSettings.favouriteFoodIds = ["Oats", "Deleted"]
-
-        #expect(screen.presenter.favouriteFoods.map(\.name) == ["Oats"])
-    }
-
-    @Test("Test Favourites Are Sorted By Name")
-    func testFavouritesAreSortedByName() {
-        let screen = makeScreen()
-        screen.interactor.foods = [food("Yoghurt"), food("Apples"), food("Milk")]
-        screen.interactor.foodLogSettings.favouriteFoodIds = ["Yoghurt", "Apples", "Milk"]
-
-        #expect(screen.presenter.favouriteFoods.map(\.name) == ["Apples", "Milk", "Yoghurt"])
-    }
-
-    /// The filter is a contains match and ignores case, which is what a user typing three letters
-    /// into a filter box expects.
-    @Test("Test The Filter Matches Part Of A Name Regardless Of Case")
-    func testTheFilterMatchesPartOfANameRegardlessOfCase() {
-        let screen = makeScreen()
-        screen.interactor.foods = [food("Oat Milk"), food("Whole Milk"), food("Apples")]
-        screen.interactor.foodLogSettings.favouriteFoodIds = ["Oat Milk", "Whole Milk", "Apples"]
-
-        screen.presenter.searchText = "MILK"
-
-        #expect(screen.presenter.favouriteFoods.map(\.name) == ["Oat Milk", "Whole Milk"])
-    }
-
-    @Test("Test An Empty Filter Shows Everything")
-    func testAnEmptyFilterShowsEverything() {
-        let screen = makeScreen()
-        screen.interactor.foods = [food("Oats"), food("Milk")]
-        screen.interactor.foodLogSettings.favouriteFoodIds = ["Oats", "Milk"]
-
-        screen.presenter.searchText = "   "
-
-        #expect(screen.presenter.favouriteFoods.count == 2)
-    }
-
-    @Test("Test Favourite Recipes Are Resolved And Filtered The Same Way")
-    func testFavouriteRecipesAreResolvedAndFilteredTheSameWay() {
-        let screen = makeScreen()
-        let chilli = recipe("Chilli")
-        let curry = recipe("Curry")
-        screen.interactor.userRecipeTemplates = [chilli, curry]
-        screen.interactor.foodLogSettings.favouriteRecipeIds = [chilli.id, curry.id]
-
-        screen.presenter.searchText = "chil"
-
-        #expect(screen.presenter.favouriteRecipes.map(\.name) == ["Chilli"])
-    }
-
-    @Test("Test Having No Favourites Is Reported")
-    func testHavingNoFavouritesIsReported() {
-        let screen = makeScreen()
-
-        #expect(!screen.presenter.hasFavourites)
-
-        screen.interactor.foodLogSettings.favouriteFoodIds = ["Oats"]
-        #expect(screen.presenter.hasFavourites)
-    }
-
-    // MARK: - Opening a favourite
-
-    private func delegate(onPick: ((MealItemModel) -> Void)? = nil, onLog: (() -> Void)? = nil) -> FoodLibraryDelegate {
-        FoodLibraryDelegate(mealItems: .constant([]), onItemPick: onPick, onLog: onLog)
-    }
-
-    /// The default. A favourite goes through the amount step like anything else, because adding
-    /// it at some assumed quantity would log a number the user never chose.
-    @Test("Test A Favourite Food Opens The Amount Step")
-    func testAFavouriteFoodOpensTheAmountStep() {
-        let screen = makeScreen()
-        #expect(screen.interactor.foodLogSettings.quickAddEnabled == false)
-
-        var picked: [MealItemModel] = []
-        screen.presenter.onFavouriteFoodPressed(food("Oats"), delegate: delegate(onPick: { picked.append($0) }))
-
-        #expect(screen.router.amountDelegates.count == 1)
-        #expect(screen.router.amountDelegates.first?.pick.foodKey == RecentPick.food(food("Oats")).foodKey)
-        #expect(picked.isEmpty)
-    }
-
-    /// Quick Add is the user asking for that assumed quantity: the food's own portion, logged
-    /// without the amount step.
-    @Test("Test Quick Add Logs A Favourite Without The Amount Step")
-    func testQuickAddLogsAFavouriteWithoutTheAmountStep() throws {
-        let screen = makeScreen(quickAdd: true)
-        let oats = FoodModel(ingredientId: "oats", name: "Oats", servingWeight: 40)
-
-        var picked: [MealItemModel] = []
-        screen.presenter.onFavouriteFoodPressed(oats, delegate: delegate(onPick: { picked.append($0) }))
-
+        let added = try #require(screen.presenter.entries(on: screen.plate.items).first)
+        #expect(added.isOnPlate)
+        screen.presenter.onTogglePressed(added, delegate: screen.plate.delegate)
+        #expect(screen.plate.items.isEmpty)
         #expect(screen.router.amountDelegates.isEmpty)
-        let item = try #require(picked.first)
-        #expect(item.displayName == "Oats")
-        #expect(item.amount == 40)
+        #expect(screen.interactor.trackedEventNames == ["FoodLibraryView_Item_Selected"])
     }
 
-    /// Browsing, a favourite recipe opens its page.
-    @Test("Test A Favourite Recipe Opens Its Detail")
-    func testAFavouriteRecipeOpensItsDetail() {
-        let screen = makeScreen()
+    /// Its figures are for what is on the meal, not for what it was the last time.
+    @Test("Test A Food On The Plate Shows The Amount It Has There")
+    func testAFoodOnThePlateShowsTheAmountItHasThere() {
+        let oats = food("Oats")
+        let screen = makeScreen(foods: [oats])
+        screen.plate.items = [oats.mealItem(amount: 120, unit: "g")]
 
-        screen.presenter.onFavouriteRecipePressed(recipe("Chilli"), delegate: delegate())
-
-        #expect(screen.router.recipeDetailDelegates.first?.recipeTemplate.name == "Chilli")
+        #expect(screen.presenter.entries(on: screen.plate.items).map(\.item.amount) == [120])
     }
 
-    /// Logging, a favourite recipe goes to its servings with the plate's Log, like every other
-    /// recipe row. It used to open the recipe's page, which cannot log it.
-    @Test("Test A Favourite Recipe Picked While Logging Opens Its Servings")
-    func testAFavouriteRecipePickedWhileLoggingOpensItsServings() {
-        let screen = makeScreen()
-        var logged = 0
-
+    @Test("Test The Rest Of A Plate Opens Its Amount With The Meal's Log")
+    func testTheRestOfAPlateOpensItsAmountWithTheMealsLog() throws {
         let chilli = recipe("Chilli")
-        screen.presenter.onFavouriteRecipePressed(chilli, delegate: delegate(onPick: { _ in }, onLog: { logged += 1 }))
-        screen.router.amountDelegates.first?.onLog?()
+        let screen = makeScreen(recipes: [chilli])
+        screen.presenter.option = .recipes
 
-        #expect(screen.router.recipeDetailDelegates.isEmpty)
-        #expect(screen.router.amountDelegates.first?.pick.foodKey == RecentPick.recipe(chilli).foodKey)
-        #expect(logged == 1)
+        let entry = try #require(screen.presenter.entries(on: []).first)
+        screen.presenter.onEntryPressed(entry, delegate: screen.plate.delegate)
+
+        let amount = try #require(screen.router.amountDelegates.first)
+        #expect(amount.pick.foodKey == RecentPick.recipe(chilli).foodKey)
+        amount.onLog?()
+        #expect(screen.plate.logs == 1)
+        #expect(screen.plate.items.isEmpty)
     }
 
-    @Test("Test The Search Prompt Follows The Tab")
-    func testTheSearchPromptFollowsTheTab() {
+    /// One made while logging was made for this meal.
+    @Test("Test What Is Made Here Goes On The Plate")
+    func testWhatIsMadeHereGoesOnThePlate() {
         let screen = makeScreen()
+        screen.presenter.searchText = " Rye Bread "
 
-        screen.presenter.foodLibraryOption = .recipes
-        #expect(screen.presenter.searchPrompt == "Filter Recipes")
+        screen.presenter.onCreateFoodPressed(delegate: screen.plate.delegate)
+        #expect(screen.router.createdFoods.first?.name == "Rye Bread")
+        screen.router.createdFoods.first?.onSaved?(food("Rye Bread"))
+        screen.presenter.onCreateRecipePressed(delegate: screen.plate.delegate)
+        screen.router.createdRecipes.first?.onSaved?(recipe("Stew"))
 
-        screen.presenter.foodLibraryOption = .favourites
-        #expect(screen.presenter.searchPrompt == "Filter Favorites")
+        #expect(screen.plate.items.map(\.displayName) == ["Rye Bread", "Stew"])
+    }
+
+    @Test("Test The Two Ways To Pick Are Told Apart")
+    func testTheTwoWaysToPickAreToldApart() {
+        let item = food("Oats").quickAddItem(lastLoggedIn: [])
+
+        #expect(FoodLibraryPresenter.Event.itemSelected(item, method: "amount").parameters?["method"] as? String == "amount")
+        #expect(FoodLibraryPresenter.Event.optionChanged(.recipes).parameters?["option"] as? String == "recipes")
     }
 }
 

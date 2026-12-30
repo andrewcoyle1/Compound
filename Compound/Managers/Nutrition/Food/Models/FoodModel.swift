@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct FoodModel: DataSyncModelProtocol, SearchListItem, FoodItem, ReplacesClearedFields {
+struct FoodModel: DataSyncModelProtocol, SearchListItem, ReplacesClearedFields {
 
     var id: String { ingredientId }
 

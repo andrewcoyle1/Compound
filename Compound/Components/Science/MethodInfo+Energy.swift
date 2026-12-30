@@ -5,7 +5,7 @@
 //  The weight trend, adaptive expenditure, the energy in a kilogram, the energy balance, the
 //  calorie-target proposal and the weekly check-in's rules. The code they describe is
 //  `WeightTrendCalculator`, `ExpenditureFilter`, `ExpenditureEngine`, `EnergyDensity`,
-//  `EnergyBalanceSummary`, `TargetProposal` and `CheckInPresenter`.
+//  `EnergyBalanceSummary`, `TargetProposal` and `WeekStoryPresenter`.
 //
 
 import Foundation

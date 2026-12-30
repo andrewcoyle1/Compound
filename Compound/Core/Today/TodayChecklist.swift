@@ -164,15 +164,21 @@ struct TodayChecklist: Equatable {
     // MARK: - Weight trend
 
     /// The latest weigh-in and its change from the last one at least a week earlier. `nil` change
-    /// with no weigh-in that far back.
+    /// with no weigh-in that far back or, given `now`, when the latest is itself a week old: that change
+    /// is not this week's.
     static func weightTrend(
         _ measurements: [BodyMeasurementEntry],
+        now: Date? = nil,
         calendar: Calendar = .current
     ) -> (latest: BodyMeasurementEntry?, weekChangeKg: Double?) {
         let weighIns = measurements
             .filter { $0.deletedAt == nil && $0.weightKg != nil }
             .sorted { $0.date < $1.date }
         guard let latest = weighIns.last, let latestKg = latest.weightKg else { return (nil, nil) }
+        if let now, let weekAgo = calendar.date(byAdding: .day, value: -7, to: calendar.startOfDay(for: now)),
+           calendar.startOfDay(for: latest.date) <= weekAgo {
+            return (latest, nil)
+        }
         guard let weekBefore = calendar.date(byAdding: .day, value: -7, to: latest.date),
               let baseline = weighIns.last(where: { $0.date <= weekBefore })?.weightKg else {
             return (latest, nil)
@@ -224,13 +230,23 @@ enum TodaySocialPulse {
         }
     }
 
-    /// The people followed who finished a workout today, in the order they finished.
+    /// What to call the people followed who finished a workout today, in the order they finished.
     static func namesTrainedToday(
         sessions: [WorkoutSessionModel],
         following: [UserModel],
         calendar: Calendar = .current,
         now: Date = .now
     ) -> [String] {
+        trainedToday(sessions: sessions, following: following, calendar: calendar, now: now)
+            .compactMap { $0.firstNameCalculated ?? $0.displayNameCalculated }
+    }
+
+    static func trainedToday(
+        sessions: [WorkoutSessionModel],
+        following: [UserModel],
+        calendar: Calendar = .current,
+        now: Date = .now
+    ) -> [UserModel] {
         let people = Dictionary(following.map { ($0.userId, $0) }, uniquingKeysWith: { first, _ in first })
         var seen = Set<String>()
         return sessions
@@ -239,9 +255,9 @@ enum TodaySocialPulse {
                 return !session.isRestDay && session.deletedAt == nil && calendar.isDate(ended, inSameDayAs: now)
             }
             .sorted { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }
-            .compactMap { session -> String? in
+            .compactMap { session -> UserModel? in
                 guard let person = people[session.authorId], seen.insert(session.authorId).inserted else { return nil }
-                return person.firstNameCalculated ?? person.displayNameCalculated
+                return person
             }
     }
 }

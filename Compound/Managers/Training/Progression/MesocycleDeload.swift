@@ -48,7 +48,8 @@ enum MesocycleDeload {
     /// `sets` with only the first `setCount(from:)` working sets left, re-numbered from one. A set
     /// is counted as `pairedSetCount` counts it: its drops and mini-sets go with it, and the right
     /// half of a left/right pair goes with the left. Warm-ups are all kept.
-    static func keptSets(_ sets: [WorkoutSetModel]) -> [WorkoutSetModel] {
+    /// `count` turns how many there are into how many to keep.
+    static func keptSets(_ sets: [WorkoutSetModel], count: (Int) -> Int = MesocycleDeload.setCount(from:)) -> [WorkoutSetModel] {
         var groups: [Int] = []
         var group = -1
         var previousSide: SetSide?
@@ -64,7 +65,7 @@ enum MesocycleDeload {
             groups.append(group)
         }
 
-        let keep = setCount(from: group + 1)
+        let keep = count(group + 1)
         let kept = zip(sets, groups).filter { $0.1 < keep }.map { $0.0 }
         return kept.enumerated().map { offset, set in
             var set = set

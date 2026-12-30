@@ -34,6 +34,8 @@ Everything is in `Compound/Components/DesignSystem/Plates/`. To look at it all, 
 | Progress | `GrowBar`, `SweepRing`, `MacroBars`, `DayRings`, `RoundRings`, `GoalPath` |
 | Charts | `TrendPlate` and `TrendLine`, `WeekBars`, `BandBars`, `BandScale` |
 | States | `LoadingPlates`, `OfflineNote`, `ErrorPlate` |
+| One big thing at the top of a screen | `StageScreen`, holding a `Stage` with a `StageTitle` or `StageFigure`, then `StageMessage`, `StageRows` or `StageMeter`. Every stage is the same height, so its button stays put |
+| The parts of a day, or of a story | `Ribbon` of `RibbonStop`s, with `.entersStage(from:)` on the stage under it |
 | An exercise's drawing | `ExerciseArt` |
 | Text | `.plateFont(_:)`, and `Figure` for a number with its unit |
 

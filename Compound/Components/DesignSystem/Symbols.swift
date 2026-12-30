@@ -92,6 +92,9 @@ enum Symbol {
     static let habits = "repeat"
     static let analytics = "chart.xyaxis.line"
     static let calendar = "calendar"
+    /// The week's story, on Today.
+    static let week = "rectangle.stack.fill"
+    static let health = "heart"
 
     // App and profile
     static let settings = "gearshape"

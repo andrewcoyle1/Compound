@@ -38,6 +38,20 @@ class WorkoutStreakPresenter {
         String(localized: "\(streak.sessionsThisWeek) of \(streak.goal) this week")
     }
 
+    /// "of 4 workouts", after the figure.
+    var ofGoalText: String {
+        String(localized: "of \(streak.goal) workouts")
+    }
+
+    /// "6-week streak · Best 9 weeks · 214 workouts"
+    var recordText: String {
+        [
+            String(localized: "\(streak.weeks)-week streak"),
+            String(localized: "Best \(bestText)"),
+            String(localized: "\(totalWorkouts) workouts")
+        ].joined(separator: " · ")
+    }
+
     var totalWorkouts: Int {
         interactor.workoutSessions.filter { $0.endedAt != nil && !$0.isRestDay && $0.deletedAt == nil }.count
     }

@@ -105,7 +105,7 @@ struct AllDoneStage: View {
                         HStack(spacing: Spacing.s) {
                             ExerciseArt(imageName: exercise.imageName).frame(width: 52, height: 52)
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(verbatim: exercise.name).plateFont(.noteStrong).lineLimit(3)
+                                Text(verbatim: exercise.name).plateFont(.noteStrong).lineLimit(4).minimumScaleFactor(0.8)
                                 HStack(spacing: Spacing.xs) {
                                     Text(verbatim: exercise.figure).plateFont(.figureMini).lineLimit(1).minimumScaleFactor(0.7)
                                     Image(systemName: Symbol.selected).plateFont(.noteStrong)

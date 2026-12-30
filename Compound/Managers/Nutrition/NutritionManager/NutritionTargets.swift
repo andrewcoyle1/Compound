@@ -145,13 +145,16 @@ enum NutritionTargets {
     /// same. The mesocycle is a queue rather than a calendar, so the high days cannot be pinned to
     /// the days the user will actually train; they are spread out instead, and the copy says so.
     /// The bonus shrinks when there are many training days so the rest never fall below 85%.
+    /// `highDays`, Monday = 0, says which days are high when somebody has picked them.
     static func dailyCalories(
         target: Double,
         floor: Double,
         distribution: CalorieDistribution,
-        trainingDaysPerWeek: Int
+        trainingDaysPerWeek: Int,
+        highDays picked: [Int]? = nil
     ) -> [Double] {
-        let highDays = min(max(trainingDaysPerWeek, 0), 7)
+        let pickedDays = picked.map { Set($0.filter { (0..<7).contains($0) }) }
+        let highDays = pickedDays?.count ?? min(max(trainingDaysPerWeek, 0), 7)
         guard distribution == .varied, highDays > 0, highDays < 7 else {
             return Array(repeating: max(target, floor), count: 7)
         }
@@ -159,7 +162,7 @@ enum NutritionTargets {
         let bonus = min(highDayBonus, (1 - lowestDayShare) * Double(restDays) / Double(highDays))
         let high = target * (1 + bonus)
         let low = target * (1 - bonus * Double(highDays) / Double(restDays))
-        let highIndices = Set(highDayIndices(count: highDays))
+        let highIndices = pickedDays ?? Set(highDayIndices(count: highDays))
         return (0..<7).map { max(highIndices.contains($0) ? high : low, floor) }
     }
 

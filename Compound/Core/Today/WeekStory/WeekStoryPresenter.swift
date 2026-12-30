@@ -74,10 +74,10 @@ class WeekStoryPresenter {
         case .checkIn(let weekStart):
             checkInWeekStart = weekStart
             let days = WeekStory.finishedDays(before: now(), calendar: calendar)
-            story = WeekStory.build(logs, week: days.week, calendar: days.calendar)
+            story = WeekStory.build(logs(week: days.week, calendar: days.calendar), week: days.week, calendar: days.calendar)
             loadAnswers()
         case .past(let date):
-            story = WeekStory.build(logs, week: date, calendar: calendar)
+            story = WeekStory.build(logs(week: date, calendar: calendar), week: date, calendar: calendar)
         }
         chapters = settledChapters
         chapter = opening
@@ -96,7 +96,7 @@ class WeekStoryPresenter {
 
     var isCheckIn: Bool { checkInWeekStart != nil }
 
-    private var logs: WeekStory.Logs {
+    private func logs(week: Date, calendar: Calendar) -> WeekStory.Logs {
         let user = interactor.currentUser
         return WeekStory.Logs(
             sessions: interactor.workoutSessions,
@@ -105,7 +105,7 @@ class WeekStoryPresenter {
             userId: user?.userId ?? "",
             goal: user.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
             templates: Dictionary(interactor.allExercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
-            targets: interactor.currentDietPlan?.days ?? [],
+            targets: interactor.currentDietPlan?.week(of: week, calendar: calendar) ?? [],
             stravaActivities: interactor.stravaImportedActivities
         )
     }

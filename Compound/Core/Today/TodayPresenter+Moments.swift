@@ -120,7 +120,7 @@ extension TodayPresenter {
             meals: interactor.userMeals,
             userId: interactor.userId ?? "",
             goal: user.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
-            targets: interactor.currentDietPlan?.days ?? []
+            targets: interactor.currentDietPlan?.week(of: days.week, calendar: days.calendar) ?? []
         ), week: days.week, calendar: days.calendar)
         var content = WeekFan.Content(
             workouts: String(localized: "\(story.review.sessionCount) of \(story.review.goal)"),

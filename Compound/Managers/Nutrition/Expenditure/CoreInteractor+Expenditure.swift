@@ -207,7 +207,8 @@ extension DietPlanDelegate {
             calorieFloor: CalorieFloor(rawValue: plan.calorieFloor) ?? .standard,
             calorieDistribution: CalorieDistribution(rawValue: plan.calorieDistribution) ?? .even,
             proteinIntake: ProteinIntake(rawValue: plan.proteinIntake) ?? .moderate,
-            isFromSettings: true
+            isFromSettings: true,
+            highDays: plan.highDays
         )
     }
 }

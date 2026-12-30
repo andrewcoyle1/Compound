@@ -70,6 +70,14 @@ extension Samples {
         days: [
             fullDailyMacroTarget, minimalDailyMacroTarget, fullDailyMacroTarget, minimalDailyMacroTarget,
             fullDailyMacroTarget, minimalDailyMacroTarget, minimalDailyMacroTarget
+        ],
+        highDays: [0, 2, 4],
+        startsOn: "2026-09-29",
+        earlier: [
+            DietPlan.EarlierTarget(startsOn: "2026-09-21", days: [
+                fullDailyMacroTarget, minimalDailyMacroTarget, fullDailyMacroTarget, minimalDailyMacroTarget,
+                fullDailyMacroTarget, minimalDailyMacroTarget, minimalDailyMacroTarget
+            ])
         ]
     )
 

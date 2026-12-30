@@ -48,7 +48,13 @@ class NutritionManager {
         dietPlanSyncEngine.stopListening()
     }
 
-    func saveDietPlan(_ plan: DietPlan) async throws {
+    /// Saves a plan that begins today, or on `start`. The days before it keep the targets they had.
+    func saveDietPlan(_ plan: DietPlan, startingOn start: Date = Date()) async throws {
+        try await dietPlanSyncEngine.saveDocument(plan.replacing(currentDietPlan, from: start.dayKey))
+    }
+
+    /// Puts back a plan as it was, with its own beginning and what came before it.
+    func restoreDietPlan(_ plan: DietPlan) async throws {
         try await dietPlanSyncEngine.saveDocument(plan)
     }
     
@@ -58,21 +64,7 @@ class NutritionManager {
 
     /// Get daily macro target for a specific date from the current diet plan
     func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget? {
-        guard let plan = currentDietPlan else {
-            return nil
-        }
-
-        // Calculate day of week (Monday = 0, Sunday = 6)
-        let calendar = Calendar.current
-        let weekday = calendar.component(.weekday, from: date) // Sunday = 1
-        let dayIndex = (weekday + 5) % 7 // Convert to Monday = 0
-
-        // Return the corresponding day's target from the 7-day plan
-        guard dayIndex < plan.days.count else {
-            return nil
-        }
-
-        return plan.days[dayIndex]
+        currentDietPlan?.day(on: date)
     }
 
     // MARK: - Core logic
@@ -138,7 +130,8 @@ class NutritionManager {
             target: targetCalories,
             floor: minimumCalories,
             distribution: delegate.calorieDistribution,
-            trainingDaysPerWeek: trainingDaysPerWeek
+            trainingDaysPerWeek: trainingDaysPerWeek,
+            highDays: delegate.highDays
         )
 
         let dailyMacros = dailyCalories.map { calories in
@@ -173,7 +166,8 @@ class NutritionManager {
             trainingType: trainingTypeDescription,
             calorieDistribution: delegate.calorieDistribution.rawValue,
             proteinIntake: delegate.proteinIntake.rawValue,
-            days: dailyMacros
+            days: dailyMacros,
+            highDays: delegate.calorieDistribution == .varied ? delegate.highDays : nil
         )
     }
 
@@ -275,6 +269,26 @@ extension CoreInteractor {
 
     func saveDietPlan(_ plan: DietPlan) async throws {
         try await nutritionManager.saveDietPlan(plan)
+    }
+
+    func saveDietPlan(_ plan: DietPlan, startingOn start: Date) async throws {
+        try await nutritionManager.saveDietPlan(plan, startingOn: start)
+    }
+
+    func restoreDietPlan(_ plan: DietPlan) async throws {
+        try await nutritionManager.restoreDietPlan(plan)
+    }
+
+    /// The plan these choices make for a goal that needn't be the saved one, on the expenditure given.
+    func computeDietPlan(delegate: DietPlanDelegate, goal: WeightGoal?, expenditureKcal: Double, targetKcal: Double?) -> DietPlan {
+        nutritionManager.computeDietPlan(
+            user: currentUser,
+            delegate: delegate,
+            mesocycle: activeMesocycle,
+            expenditureKcal: expenditureKcal,
+            targetKcal: targetKcal,
+            goal: goal
+        )
     }
 
     func deleteDietPlan() async throws {

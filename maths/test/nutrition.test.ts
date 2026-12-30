@@ -61,6 +61,13 @@ test('a varied week totals seven times the target', () => {
   assertClose(week.reduce((a, b) => a + b), 14000);
 });
 
+test('the days picked are the high ones, and the week still adds up', () => {
+  const week = dailyCalories({ target: 2000, floor: 1200, distribution: 'varied', trainingDaysPerWeek: 3, highDays: [1, 5, 5, 9] });
+  assert.deepEqual(week.map(Math.round), [1920, 2200, 1920, 1920, 1920, 2200, 1920]);
+  assertClose(week.reduce((a, b) => a + b), 14000);
+  assert.deepEqual(dailyCalories({ target: 2000, floor: 1200, distribution: 'varied', trainingDaysPerWeek: 3, highDays: [] }), Array(7).fill(2000));
+});
+
 test('a figure that is not finite moves no target', () => {
   const estimate = { day: '2026-06-15', kcal: Infinity, source: 'adaptive', isProvisional: false, sdKcal: 100, recentIntakeKcal: null, weeklyTrendChangeKg: null } as const;
   assert.equal(proposeTarget({ estimate, plan: { dayCalories: [2000], createdDay: '2026-05-01' } })?.proposedTargetKcal, 2000);

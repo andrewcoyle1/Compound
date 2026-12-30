@@ -106,8 +106,8 @@ struct FirestoreContractTests {
         ]
     }
 
-    /// `MealItemModel`, `DailyMacroTarget` and `DietPlan` have no CodingKeys, so
-    /// their keys are the camelCase property names, spelled out here.
+    /// `MealItemModel` and `DailyMacroTarget` have no CodingKeys, and `DietPlan`'s repeat its
+    /// property names, so their keys are the camelCase property names, spelled out here.
     private static func nutritionContracts() throws -> [Contract] {
         [
             try contract(

@@ -15,6 +15,7 @@ and the middle as a second, smaller one. This script is its source: change the n
 
 import json
 import math
+import struct
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -115,15 +116,61 @@ def png(path, size, ground, plate_color, middle_color):
     image.resize((size, size), Image.LANCZOS).save(path, optimize=True)
 
 
+def display_p3(color):
+    """An sRGB color's own numbers in Display P3."""
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (v / 255 for v in color)]
+    rows = ((0.8224620, 0.1775380, 0), (0.0331942, 0.9668058, 0), (0.0170826, 0.0723974, 0.9105199))
+    mixed = [sum(a * b for a, b in zip(row, linear)) for row in rows]
+    return tuple(round(255 * (12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055)) for c in mixed)
+
+
+def display_p3_profile():
+    """A small ICC profile: Display P3's primaries, as seen in ICC's own D50 light, with sRGB's curve."""
+
+    def fixed(*values):
+        return b"".join(struct.pack(">i", round(v * 65536)) for v in values)
+
+    def words(text):
+        return b"mluc" + struct.pack(">4xII4sII", 1, 12, b"enUS", 2 * len(text), 28) + text.encode("utf-16-be")
+
+    curve = b"para" + struct.pack(">4xHH", 3, 0) + fixed(2.4, 1 / 1.055, 0.055 / 1.055, 1 / 12.92, 0.04045)
+    tags = {
+        b"desc": words("Display P3"),
+        b"cprt": words("Public domain"),
+        b"wtpt": b"XYZ \0\0\0\0" + fixed(0.96420, 1, 0.82491),
+        b"chad": b"sf32\0\0\0\0"
+        + fixed(1.04788, 0.02292, -0.05020, 0.02959, 0.99048, -0.01706, -0.00923, 0.01508, 0.75168),
+        b"rXYZ": b"XYZ \0\0\0\0" + fixed(0.51512, 0.24120, -0.00105),
+        b"gXYZ": b"XYZ \0\0\0\0" + fixed(0.29198, 0.69225, 0.04189),
+        b"bXYZ": b"XYZ \0\0\0\0" + fixed(0.15710, 0.06657, 0.78407),
+        b"rTRC": curve,
+        b"gTRC": curve,
+        b"bTRC": curve,
+    }
+    table, body, start = b"", b"", 128 + 4 + 12 * len(tags)
+    for name, data in tags.items():
+        table += name + struct.pack(">II", start + len(body), len(data))
+        body += data + bytes(-len(data) % 4)
+    header = struct.pack(">I4xI4s4s4s", start + len(body), 0x04000000, b"mntr", b"RGB ", b"XYZ ")
+    header += struct.pack(">6H", 2026, 12, 30, 0, 0, 0) + b"acsp" + bytes(28) + fixed(0.96420, 1, 0.82491)
+    return header + bytes(128 - len(header)) + struct.pack(">I", len(tags)) + table + body
+
+
 def launch_mark():
-    """The whole plate, cut to its own edge and clear around it. LaunchOpening draws the same one over it."""
+    """The whole plate, cut to its own edge and clear around it. LaunchOpening draws the same one over it.
+
+    iOS shows a launch picture's numbers as they are, with no color matching, and every screen the app runs on is a
+    Display P3 one. So the orange is written in Display P3's numbers, or it would be stronger there than in the app.
+    """
     folder = ASSETS / "LaunchMark.imageset"
     folder.mkdir(exist_ok=True)
     whole = shapes(Polygon())
+    profile = display_p3_profile()
     images = []
     # Large enough for the widest screen of its kind: the plate is 0.37 of the narrow side.
     for idiom, scale, pixels in (("iphone", 2, 326), ("iphone", 3, 489), ("ipad", 2, 768)):
         for look, (_, *colors) in (("light", LIGHT), ("dark", NIGHT)):
+            colors = [display_p3(color) for color in colors]
             unit = pixels * 8 / (2 * PLATE)
             big = Image.new("RGBA", (pixels * 8, pixels * 8), (*colors[0], 0))
             for shape, color in zip(whole, colors):
@@ -131,10 +178,11 @@ def launch_mark():
                 draw = ImageDraw.Draw(mask)
                 for part in parts(shape):
                     for ring, fill in ((part.exterior, 255), *((hole, 0) for hole in part.interiors)):
-                        draw.polygon([((x - CENTER[0] + PLATE) * unit, (y - CENTER[1] + PLATE) * unit) for x, y in ring.coords], fill=fill)
+                        points = [((x - CENTER[0] + PLATE) * unit, (y - CENTER[1] + PLATE) * unit) for x, y in ring.coords]
+                        draw.polygon(points, fill=fill)
                 big.paste((*color, 255), mask=mask)
             name = f"LaunchMark-{idiom}-{look}@{scale}x.png"
-            big.resize((pixels, pixels), Image.LANCZOS).save(folder / name, optimize=True)
+            big.resize((pixels, pixels), Image.LANCZOS).save(folder / name, optimize=True, icc_profile=profile)
             image = {"filename": name, "idiom": idiom, "scale": f"{scale}x"}
             if look == "dark":
                 image["appearances"] = [{"appearance": "luminosity", "value": "dark"}]

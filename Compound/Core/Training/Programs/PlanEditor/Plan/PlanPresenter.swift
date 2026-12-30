@@ -180,15 +180,15 @@ final class PlanPresenter {
 
     func onDropped(_ draggedId: String, on day: WorkoutTemplateModel) {
         let days = editor.plan.workoutTemplates
-        guard let from = days.firstIndex(where: { $0.id == draggedId }), let to = days.firstIndex(where: { $0.id == day.id }) else { return }
-        move(from: from, to: to)
+        guard let from = days.firstIndex(where: { $0.id == draggedId }), let target = days.firstIndex(where: { $0.id == day.id }) else { return }
+        move(from: from, to: target)
     }
 
-    private func move(from: Int, to: Int) {
-        guard editor.plan.workoutTemplates.indices.contains(to) else { return }
+    private func move(from: Int, to target: Int) {
+        guard editor.plan.workoutTemplates.indices.contains(target) else { return }
         editor.edit { plan in
             let day = plan.workoutTemplates.remove(at: from)
-            plan.workoutTemplates.insert(day, at: to)
+            plan.workoutTemplates.insert(day, at: target)
         }
         interactor.playHaptic(option: .selection)
     }

@@ -480,7 +480,6 @@ struct MesocycleManagementPresenterTests {
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
 
         func showDevSettingsView() { shown.append("devSettings") }
-        func showMesocycleSettingsView(mesocycle: Binding<Mesocycle>) { shown.append("programSettings") }
         func showCreateMesocycleView(delegate: CreateMesocycleDelegate) { shown.append("createProgram") }
         func showPrebuiltMesocycleDetailView(mesocycle: Mesocycle) { shown.append("prebuilt:\(mesocycle.id)") }
         func showImportProgramView() { shown.append("importProgram") }

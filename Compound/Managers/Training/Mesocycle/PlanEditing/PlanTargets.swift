@@ -113,6 +113,15 @@ enum PlanTargets {
         return result
     }
 
+    /// The same sets as sets of their own.
+    static func withNewIds(_ targets: [SetTarget]) -> [SetTarget] {
+        targets.map { target in
+            var result = target
+            result.id = UUID().uuidString
+            return result
+        }
+    }
+
     static func withReps(_ reps: ClosedRange<Int>, _ targets: [SetTarget]) -> [SetTarget] {
         targets.map { target in
             var result = target

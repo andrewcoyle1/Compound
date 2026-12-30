@@ -29,6 +29,8 @@ final class PlanEditor {
     private(set) var isNew: Bool
     private(set) var changes: [PlanChange] = []
     private(set) var progress: MesocycleSchedule.Progress
+    /// How many workouts the saved plan has left.
+    private(set) var savedWorkoutsToGo = 0
     /// When the changes found waiting were made; nil once they are being edited again.
     private(set) var waitingSince: Date?
     private(set) var lastSave: Saved?
@@ -104,8 +106,14 @@ final class PlanEditor {
     }
 
     private func refresh() {
+        progress = progress(of: plan)
+        savedWorkoutsToGo = Self.workoutsToGo(isNew ? progress : progress(of: saved))
+        changes = isNew ? [] : PlanChanges.changes(from: saved, to: plan, round: round(of:))
+    }
+
+    private func progress(of plan: Mesocycle) -> MesocycleSchedule.Progress {
         let run = interactor.activeMesocycleRun.flatMap { $0.mesocycle.id == plan.id ? $0 : nil }
-        progress = MesocycleSchedule.progress(
+        return MesocycleSchedule.progress(
             of: MesocycleSchedule.Run(
                 mesocycle: plan,
                 // Not followed, so nothing in it has been done.
@@ -115,7 +123,10 @@ final class PlanEditor {
             ),
             sessions: run == nil ? [] : interactor.workoutSessions
         )
-        changes = isNew ? [] : PlanChanges.changes(from: saved, to: plan, round: round(of:))
+    }
+
+    private static func workoutsToGo(_ progress: MesocycleSchedule.Progress) -> Int {
+        progress.cycles.joined().filter(\.isOpenWorkout).count
     }
 
     private func keep() {
@@ -183,7 +194,7 @@ final class PlanEditor {
         return cycle.map { $0 + 1 } ?? min(currentRound + 1, rounds)
     }
 
-    var workoutsToGo: Int { progress.cycles.joined().filter(\.isOpenWorkout).count }
+    var workoutsToGo: Int { Self.workoutsToGo(progress) }
 
     func isEasy(_ round: Int) -> Bool { MesocycleSchedule.isDeload(cycleIndex: round, of: plan) }
 

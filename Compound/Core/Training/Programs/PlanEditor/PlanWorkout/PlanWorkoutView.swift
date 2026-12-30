@@ -92,8 +92,9 @@ struct PlanWorkoutView: View {
                 title: presenter.main == .save ? String(localized: "Save \(editor.changes.count) Changes") : String(localized: "Add an Exercise"),
                 symbol: presenter.main == .save ? Symbol.selected : Symbol.add,
                 isEnabled: presenter.isMainEnabled,
-                identifier: "PlanWorkout.main"
-            ) { Task { await presenter.onMainPressed() } }
+                identifier: "PlanWorkout.main",
+                action: { Task { await presenter.onMainPressed() } }
+            )
         case .moving:
             let place = presenter.movingPlace ?? 0
             VStack(spacing: Spacing.m) {

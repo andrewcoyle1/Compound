@@ -5,6 +5,13 @@
 
 import Foundation
 
+/// A muscle's sets a round, before and after a swap.
+struct PlanSwapEffect: Equatable {
+    let muscle: Muscles
+    let before: Double
+    let after: Double
+}
+
 /// What could take an exercise's place in a plan, and what each would mean. Pure.
 struct PlanSwapChoice: Identifiable, Equatable {
     let exercise: ExerciseModel
@@ -56,7 +63,7 @@ enum PlanSwap {
     }
 
     /// The main muscle of either exercise whose sets a round change most, or the first when none do.
-    static func muscleSets(in days: [WorkoutTemplateModel], slotId: String, to exercise: ExerciseModel) -> (muscle: Muscles, before: Double, after: Double)? {
+    static func muscleSets(in days: [WorkoutTemplateModel], slotId: String, to exercise: ExerciseModel) -> PlanSwapEffect? {
         let after = days.map { day in
             var result = day
             for index in result.exercises.indices where result.exercises[index].id == slotId {
@@ -67,7 +74,7 @@ enum PlanSwap {
         guard let old = days.lazy.flatMap(\.exercises).first(where: { $0.id == slotId })?.exercise else { return nil }
         let setsBefore = sets(days), setsAfter = sets(after)
         let muscles = mainMuscles(old).union(mainMuscles(exercise)).sorted { $0.rawValue < $1.rawValue }
-        let changes = muscles.map { (muscle: $0, before: setsBefore[$0, default: 0], after: setsAfter[$0, default: 0]) }
+        let changes = muscles.map { PlanSwapEffect(muscle: $0, before: setsBefore[$0, default: 0], after: setsAfter[$0, default: 0]) }
         return changes.enumerated().max {
             (abs($0.element.before - $0.element.after), -$0.offset) < (abs($1.element.before - $1.element.after), -$1.offset)
         }?.element

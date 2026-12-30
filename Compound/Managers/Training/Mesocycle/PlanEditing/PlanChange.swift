@@ -79,13 +79,8 @@ enum PlanChanges {
             result.workoutTemplates = copyingDay(dayId, from: source.workoutTemplates, to: result.workoutTemplates)
         case .dayOrder:
             result.workoutTemplates = ordered(result.workoutTemplates, like: source.workoutTemplates)
-        case .rounds: result.numMicrocycles = source.numMicrocycles
-        case .easyRound: result.deload = source.deload
-        case .phases: result.periodisation = source.periodisation
-        case .name: result.name = source.name
-        case .look:
-            result.icon = source.icon
-            result.colour = source.colour
+        case .rounds, .easyRound, .phases, .name, .look:
+            copyPlan(subject, from: source, to: &result)
         }
         return result
     }
@@ -243,6 +238,19 @@ private extension PlanChanges {
 // MARK: - Copying
 
 private extension PlanChanges {
+
+    static func copyPlan(_ subject: PlanChange.Subject, from source: Mesocycle, to target: inout Mesocycle) {
+        switch subject {
+        case .rounds: target.numMicrocycles = source.numMicrocycles
+        case .easyRound: target.deload = source.deload
+        case .phases: target.periodisation = source.periodisation
+        case .name: target.name = source.name
+        case .look:
+            target.icon = source.icon
+            target.colour = source.colour
+        case .exercise, .order, .day, .dayOrder: break
+        }
+    }
 
     static func copying(_ slotId: String, from source: [WorkoutTemplateExercise], to target: [WorkoutTemplateExercise]) -> [WorkoutTemplateExercise] {
         var result = target

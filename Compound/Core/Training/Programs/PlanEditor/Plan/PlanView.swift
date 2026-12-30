@@ -189,8 +189,9 @@ struct PlanView: View {
                 title: mainTitle,
                 symbol: mainSymbol,
                 isEnabled: presenter.isMainEnabled,
-                identifier: presenter.main == .start ? "ProgramDesign.activate" : presenter.main == .save ? "ProgramDesign.save" : "ProgramDesign.main"
-            ) { Task { await presenter.onMainPressed() } }
+                identifier: presenter.main == .start ? "ProgramDesign.activate" : presenter.main == .save ? "ProgramDesign.save" : "ProgramDesign.main",
+                action: { Task { await presenter.onMainPressed() } }
+            )
         }
     }
 
@@ -255,7 +256,9 @@ extension CoreBuilder {
             authorId: delegate.authorId,
             name: delegate.name,
             icon: delegate.icon,
-            colour: delegate.colour.asHex()
+            colour: delegate.colour.asHex(),
+            // One day to start from.
+            workoutTemplates: [WorkoutTemplateModel(authorId: delegate.authorId, name: PlanDayNames.rest)]
         )
         return PlanView(presenter: PlanPresenter(
             interactor: interactor,

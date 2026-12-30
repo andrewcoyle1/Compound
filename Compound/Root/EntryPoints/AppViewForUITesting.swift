@@ -69,7 +69,7 @@ struct AppViewForUITesting: View {
         } else if let screen = challengesScreen {
             // MARK: - Challenges
             startScreen { screen($0) }
-        } else if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen {
+        } else if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen ?? planMomentScreen {
             startScreen { screen($0) }
         } else if let screen = progressPhotosScreen {
             // MARK: - ProgressPhotos
@@ -355,5 +355,13 @@ extension AppViewForUITesting {
         guard let moment = ProgressMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
         let builder = builder
         return { ProgressMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// The plan editor at one moment.
+    private var planMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = PlanMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { PlanMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 }

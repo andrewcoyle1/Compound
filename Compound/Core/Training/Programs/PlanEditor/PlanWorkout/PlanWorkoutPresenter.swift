@@ -201,15 +201,15 @@ final class PlanWorkoutPresenter {
     }
 
     func onDropped(_ draggedId: String, on exercise: WorkoutTemplateExercise) {
-        guard let from = exercises.firstIndex(where: { $0.id == draggedId }), let to = exercises.firstIndex(where: { $0.id == exercise.id }) else { return }
-        move(from: from, to: to)
+        guard let from = exercises.firstIndex(where: { $0.id == draggedId }), let target = exercises.firstIndex(where: { $0.id == exercise.id }) else { return }
+        move(from: from, to: target)
     }
 
     /// A superset moves as one, and nothing lands inside another (`DefineWorkoutRules.moving`).
-    private func move(from: Int, to: Int) {
-        guard exercises.indices.contains(to), from != to else { return }
+    private func move(from: Int, to target: Int) {
+        guard exercises.indices.contains(target), from != target else { return }
         editor.edit(day: dayId) { day in
-            day.exercises = DefineWorkoutRules.moving(day.exercises, from: IndexSet(integer: from), to: to > from ? to + 1 : to)
+            day.exercises = DefineWorkoutRules.moving(day.exercises, from: IndexSet(integer: from), to: target > from ? target + 1 : target)
         }
         interactor.playHaptic(option: .selection)
     }

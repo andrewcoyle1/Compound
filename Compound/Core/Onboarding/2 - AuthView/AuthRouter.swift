@@ -8,12 +8,11 @@
 import SwiftUI
 
 @MainActor
-protocol AuthRouter: OnboardingStepRouter {
+protocol AuthRouter: GlobalRouter {
 #if DEV || MOCK
 func showDevSettingsView()
 #endif
     
-    func showPaywall(isOnboarding: Bool)
     func showSubscriptionView()
     func switchToCoreModule()
 }

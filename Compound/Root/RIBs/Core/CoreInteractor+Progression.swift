@@ -33,6 +33,9 @@ extension CoreInteractor {
             return .previousValues
         case .empty:
             return .empty
+        case .smartProgression where currentUser?.hasAcceptedHealthNotice == false:
+            // Last time's weights are a log; a suggested one is advice, which the health notice comes before.
+            return .previousValues
         case .smartProgression:
             let contexts = template.exercises.enumerated().map { index, templateExercise in
                 ProgressionPlanner.ExerciseContext(
@@ -60,7 +63,8 @@ extension CoreInteractor {
         for session: WorkoutSessionModel,
         gymProfile: GymProfileModel?
     ) async -> [String: ProgressionSuggestion] {
-        guard let authorId = currentUser?.userId else { return [:] }
+        guard let user = currentUser, user.hasAcceptedHealthNotice else { return [:] }
+        let authorId = user.userId
 
         let contexts = session.exercises.map { exercise in
             ProgressionPlanner.ExerciseContext(

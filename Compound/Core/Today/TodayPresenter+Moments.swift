@@ -24,6 +24,7 @@ extension TodayPresenter {
                 trainedAt: sessionFinishedToday?.dateCreated,
                 isFoodDone: checklist.items.first { $0.kind == .nutrition }?.isDone ?? false,
                 steps: steps.map { ($0.isDone, stepGoal > 0 ? min(1, Double(stepsToday) / Double(stepGoal)) : 0) },
+                hasSetUp: setUp != nil,
                 hasCheckIn: dueCheckInWeekStart != nil,
                 isOnBreak: interactor.openLoggingBreak != nil,
                 offersHealth: showsStarter && !starter.done.contains(.appleHealth)
@@ -45,6 +46,7 @@ extension TodayPresenter {
             isComplete: checklist.isComplete,
             isNew: isNew,
             isBack: greetsBack,
+            opensSetUp: opensSetUp,
             now: now()
         )
     }
@@ -364,6 +366,7 @@ extension TodayMoment {
     /// Its name for analytics.
     var eventName: String {
         switch kind {
+        case .setUp: return "set_up"
         case .checkIn: return "check_in"
         case .weighIn: return "weigh_in"
         case .workout: return "workout"

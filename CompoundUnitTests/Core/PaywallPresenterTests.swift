@@ -87,13 +87,7 @@ struct PaywallPurchasePresenterTests {
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
 
-        func showNamePhotoView() { shown.append("namePhoto") }
-        func showHealthDisclaimerView() { shown.append("healthDisclaimer") }
-        func showOverarchingObjectiveView() { shown.append("objective") }
-        func showCreateGymProfileView(delegate: CreateGymProfileDelegate) { shown.append("gymProfileSetup") }
-        func showOnboardingMesocycleView(delegate: CreateMesocycleDelegate) { shown.append("trainingProgramSetup") }
-        func showCustomisingDietProgramView() { shown.append("customisingDietProgram") }
-        func showOnboardingCompletedView() { shown.append("onboardingCompleted") }
+        func switchToCoreModule() { shown.append("coreModule") }
         func showEditProfileView(delegate: EditProfileDelegate) { shown.append("account") }
         func switchToOnboardingModule() { shown.append("onboardingModule") }
     }
@@ -104,8 +98,6 @@ struct PaywallPurchasePresenterTests {
         let router: Router
     }
 
-    /// A user who has answered nothing, so `inferredOnboardingStep` is `.completeAccountSetup` and
-    /// "was the user moved on?" reads as one unambiguous destination.
     private func makeScreen(
         isOnboarding: Bool = true,
         user: UserModel? = UserModel(userId: "user-1")
@@ -244,7 +236,7 @@ struct PaywallPurchasePresenterTests {
 
         screen.presenter.onPurchaseProductPressed(product: product())
 
-        #expect(await TestManagers.eventually { screen.router.shown == ["namePhoto"] })
+        #expect(await TestManagers.eventually { screen.router.shown == ["coreModule"] })
         #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["success"])
         #expect(screen.interactor.purchasedProductIds == ["monthly"])
         #expect(screen.interactor.trackedEventNames.contains("PaywallView_Purchase_Success"))
@@ -306,7 +298,7 @@ struct PaywallPurchasePresenterTests {
 
         screen.presenter.onPurchaseProductPressed(product: product())
 
-        #expect(await TestManagers.eventually { screen.router.shown == ["namePhoto"] })
+        #expect(await TestManagers.eventually { screen.router.shown == ["coreModule"] })
         #expect(screen.interactor.restoreCount == 1)
         #expect(screen.router.alertedErrors.isEmpty)
         #expect(screen.interactor.trackedEventNames.contains("PaywallView_Purchase_AlreadyOwned"))
@@ -320,7 +312,7 @@ struct PaywallPurchasePresenterTests {
 
         screen.presenter.onRevenueCatPurchaseCompleted(hasActiveEntitlement: true)
 
-        #expect(screen.router.shown == ["namePhoto"])
+        #expect(screen.router.shown == ["coreModule"])
     }
 
     /// RevenueCat's paywall explains an empty restore itself, so the presenter adds no second alert.
@@ -394,7 +386,7 @@ struct PaywallPurchasePresenterTests {
 
         screen.presenter.onRestorePurchasePressed()
 
-        #expect(await TestManagers.eventually { screen.router.shown == ["namePhoto"] })
+        #expect(await TestManagers.eventually { screen.router.shown == ["coreModule"] })
         #expect(screen.interactor.restoreCount == 1)
         #expect(screen.interactor.trackedEventNames.contains("PaywallView_Restore_Start"))
     }
@@ -409,7 +401,7 @@ struct PaywallPurchasePresenterTests {
 
         screen.presenter.onRestorePurchasePressed()
 
-        #expect(await TestManagers.eventually { screen.router.shown == ["namePhoto"] })
+        #expect(await TestManagers.eventually { screen.router.shown == ["coreModule"] })
     }
 
     /// Restore is the obvious way to try to get in for free, so a restore that finds nothing
@@ -467,69 +459,6 @@ struct PaywallPurchasePresenterTests {
         #expect(await TestManagers.eventually {
             screen.interactor.trackedEventNames.contains("PaywallView_Purchase_Success")
         })
-        #expect(screen.router.shown.isEmpty)
-    }
-
-    /// During onboarding the paywall hands back to the step the profile says is next, so a user who
-    /// has already answered the questionnaire is not made to answer it again.
-    @Test("Test Onboarding Resumes At The Step The Profile Implies")
-    func testOnboardingResumesAtTheStepTheProfileImplies() {
-        let screen = makeScreen(
-            isOnboarding: true,
-            user: UserModel(
-                userId: "user-1",
-                submittedDateOfBirth: Date(timeIntervalSince1970: 0),
-                submittedGender: .male,
-                submittedHeightCentimeters: 180,
-                submittedWeightKilograms: 80,
-                submittedExerciseFrequency: .threeToFour,
-                submittedDailyActivityLevel: .moderate,
-                submittedCardioFitnessLevel: .intermediate,
-                acceptedHealthDisclaimerVersion: UserModel.currentHealthDisclaimerVersion
-            )
-        )
-
-        screen.presenter.handleNavigation()
-
-        #expect(screen.router.shown == ["objective"])
-    }
-
-    /// A user whose profile is complete is shown the finish line rather than being dropped back
-    /// into a step they have already done.
-    @Test("Test A Complete Profile Goes To The End Of Onboarding")
-    func testACompleteProfileGoesToTheEndOfOnboarding() {
-        let screen = makeScreen(
-            isOnboarding: true,
-            user: UserModel(
-                userId: "user-1",
-                submittedDateOfBirth: Date(timeIntervalSince1970: 0),
-                submittedGender: .female,
-                submittedHeightCentimeters: 165,
-                submittedWeightKilograms: 60,
-                submittedExerciseFrequency: .threeToFour,
-                submittedDailyActivityLevel: .moderate,
-                submittedCardioFitnessLevel: .intermediate,
-                submittedCurrentGoalId: "goal-1",
-                submittedActiveMesocycleId: "program-1",
-                submittedFavouriteGymProfileId: "gym-1",
-                didCompleteOnboarding: true,
-                acceptedHealthDisclaimerVersion: UserModel.currentHealthDisclaimerVersion
-            )
-        )
-
-        screen.presenter.handleNavigation()
-
-        #expect(screen.router.shown == ["onboardingCompleted"])
-    }
-
-    /// If the profile has not arrived yet there is nothing to infer a step from, so the paywall
-    /// stays put rather than guessing at a destination.
-    @Test("Test No Profile Yet Means No Guess At A Destination")
-    func testNoProfileYetMeansNoGuessAtADestination() {
-        let screen = makeScreen(isOnboarding: true, user: nil)
-
-        screen.presenter.handleNavigation()
-
         #expect(screen.router.shown.isEmpty)
     }
 

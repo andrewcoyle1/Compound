@@ -8,6 +8,10 @@ import SwiftUI
 struct YourPlanDelegate {
     /// Opens on the goal, with the plan behind it.
     var opensGoal = false
+    /// A goal is saved even when it is to hold, for somebody who has none.
+    var needsGoal = false
+    /// Opens on protein, carbs and fat, with the plan behind it.
+    var opensSplit = false
 }
 
 /// What can be changed on a page of its own.
@@ -63,13 +67,15 @@ extension CoreRouter: YourPlanRouter, YourPlanEntryRouter { }
 
 extension CoreBuilder {
     func yourPlanView(router: AnyRouter, delegate: YourPlanDelegate) -> some View {
-        YourPlanView(
-            presenter: YourPlanPresenter(
-                interactor: interactor,
-                router: CoreRouter(router: router, builder: self),
-                delegate: delegate
+        afterAboutYou(router: router) {
+            YourPlanView(
+                presenter: YourPlanPresenter(
+                    interactor: interactor,
+                    router: CoreRouter(router: router, builder: self),
+                    delegate: delegate
+                )
             )
-        )
+        }
     }
 }
 

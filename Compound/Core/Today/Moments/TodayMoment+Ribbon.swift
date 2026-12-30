@@ -11,6 +11,7 @@ extension TodayMoment {
 
     var name: String {
         switch kind {
+        case .setUp: return String(localized: "Set up")
         case .checkIn: return String(localized: "Your week")
         case .weighIn: return String(localized: "Weigh-in")
         case .meals(let meals):
@@ -27,6 +28,7 @@ extension TodayMoment {
 
     var symbol: String {
         switch kind {
+        case .setUp: return Symbol.equipment
         case .checkIn: return Symbol.week
         case .weighIn: return Symbol.scaleWeight
         case .meals, .nextMeal: return Symbol.meal

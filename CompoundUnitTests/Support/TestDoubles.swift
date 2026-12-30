@@ -72,12 +72,9 @@ class SpyGlobalInteractor: GlobalInteractor {
     var isOffline = false
 }
 
-/// The onboarding destinations, recorded rather than shown.
-///
-/// `OnboardingStepRouter` is adopted by six screens that can resume onboarding, and its nine
-/// methods are the same nine every time. Subclass this and add the screen's own destinations.
+/// Destinations and alerts, recorded rather than shown. Subclass this and add the screen's own.
 @MainActor
-class SpyOnboardingRouter: OnboardingStepRouter {
+class SpyScreenRouter: GlobalRouter {
     let router: AnyRouter = TestRouting.anyRouter
     private(set) var shown: [String] = []
 
@@ -113,14 +110,6 @@ class SpyOnboardingRouter: OnboardingStepRouter {
     func record(_ destination: String) {
         shown.append(destination)
     }
-
-    func showNamePhotoView() { record("namePhoto") }
-    func showHealthDisclaimerView() { record("healthDisclaimer") }
-    func showOverarchingObjectiveView() { record("objective") }
-    func showCreateGymProfileView(delegate: CreateGymProfileDelegate) { record("gymProfileSetup") }
-    func showOnboardingMesocycleView(delegate: CreateMesocycleDelegate) { record("trainingProgramSetup") }
-    func showCustomisingDietProgramView() { record("customisingDietProgram") }
-    func showOnboardingCompletedView() { record("onboardingCompleted") }
 }
 
 extension WeeklyStreak {

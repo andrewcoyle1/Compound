@@ -7,18 +7,19 @@
 
 import Foundation
 
+/// The first screen: what to do first, and straight in. The app signs in without a name behind it, so an
+/// account comes later, once there is something to lose.
 @Observable
 @MainActor
 class WelcomePresenter {
     private let interactor: WelcomeInteractor
     private let router: WelcomeRouter
 
-    var imageName: String = "SplashScreen"
+    private(set) var picked: FirstLog = .workout
+    /// Pressed before the app had signed in, which the very first start needs a signal for.
+    private(set) var isWaiting = false
+    private var hasLeft = false
 
-    var currentUser: UserModel? {
-        interactor.currentUser
-    }
-    
     init(
         interactor: WelcomeInteractor,
         router: WelcomeRouter
@@ -26,98 +27,96 @@ class WelcomePresenter {
         self.interactor = interactor
         self.router = router
     }
-    
+
+    var userId: String? { interactor.currentUser?.userId }
+
+    var isOffline: Bool { interactor.isOffline }
+
+    /// Somebody already signed in isn't asked whether they have an account.
+    var canSignIn: Bool { interactor.currentUser?.isAnonymous != false }
+
     func onViewAppear(delegate: WelcomeDelegate) {
+        hasLeft = false
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
     }
-    
+
     func onViewDisappear(delegate: WelcomeDelegate) {
         interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
     }
 
-    func onContinuePressed() {
-        // Get Started goes straight to sign-in: the "Why Compound?" pitch that sat between them
-        // was one more Continue before anything happened.
-        guard let user = currentUser else {
-            router.showAuthView()
-            return
-        }
-
-        // isAnonymous is Bool? — treat nil (unset) the same as true
-        if user.isAnonymous != false {
-            router.showAuthView()
-            return
-        }
-
-        if user.didCompleteOnboarding {
-            if interactor.isPremium {
-                router.switchToCoreModule()
-            } else {
-                // "Why Subscribe?" first, as after signing in: it says a subscription is required
-                // and offers Sign Out and Account to someone who will not subscribe.
-                router.showSubscriptionView()
-            }
-            return
-        }
-
-        route(to: user.inferredOnboardingStep)
+    func onPicked(_ log: FirstLog) {
+        picked = log
     }
 
-    // MARK: Handle Navigation
-    func handleNavigation() {
-        // Navigate based on user's inferred onboarding step
-        if let currentUser = interactor.currentUser {
-            let step = currentUser.inferredOnboardingStep
-            interactor.trackEvent(event: Event.navigate)
-            route(to: step)
+    func onStartPressed() {
+        interactor.trackEvent(event: Event.start(log: picked))
+        guard interactor.currentUser != nil else {
+            isWaiting = true
+            return
+        }
+        start()
+    }
+
+    /// The profile landed after the screen did. Someone with an account has nothing to pick: straight in.
+    func onUserArrived() {
+        guard let user = interactor.currentUser else { return }
+        if isWaiting {
+            start()
+        } else if user.isAnonymous == false {
+            enter()
         }
     }
 
-    private func route(to step: OnboardingStep) {
-        // Welcome is the one entry point that can still send someone to auth or the paywall;
-        // every later step is the shared onboarding routing.
-        switch step {
-        case .auth:
-            router.showAuthView()
+    private func start() {
+        interactor.setFirstLog(picked)
+        enter()
+    }
 
-        case .subscription:
+    private func enter() {
+        guard !hasLeft else { return }
+        hasLeft = true
+        isWaiting = false
+        if interactor.isPremium {
+            router.switchToCoreModule()
+        } else {
             router.showSubscriptionView()
-
-        default:
-            router.routeToOnboardingStep(step, onComplete: handleNavigation)
         }
+    }
+
+    func onSignInPressed() {
+        interactor.trackEvent(event: Event.signIn)
+        router.showAuthView(delegate: AuthDelegate(isWelcome: true))
     }
 }
 
 extension WelcomePresenter {
-    
+
     enum Event: LoggableEvent {
         case onAppear(delegate: WelcomeDelegate)
         case onDisappear(delegate: WelcomeDelegate)
-        case navigate
+        case start(log: FirstLog)
+        case signIn
 
         var eventName: String {
             switch self {
             case .onAppear:     return "WelcomeView_Appear"
             case .onDisappear:  return "WelcomeView_Disappear"
-            case .navigate:     return "WelcomeView_Navigate"
+            case .start:        return "WelcomeView_Start_Pressed"
+            case .signIn:       return "WelcomeView_SignIn_Pressed"
             }
         }
-        
+
         var parameters: [String: Any]? {
             switch self {
             case .onAppear(delegate: let delegate), .onDisappear(delegate: let delegate):
                 return delegate.eventParameters
-            case .navigate:
+            case .start(log: let log):
+                return ["first_log": log.rawValue]
+            case .signIn:
                 return nil
             }
         }
-        
-        var type: LogType {
-            switch self {
-            default:
-                return .analytic
-            }
-        }
+
+        var type: LogType { .analytic }
     }
 }

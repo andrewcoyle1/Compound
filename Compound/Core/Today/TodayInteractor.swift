@@ -29,6 +29,11 @@ protocol TodayInteractor: ReminderOfferInteractor {
     var openLoggingBreak: LoggingBreak? { get }
     func endLoggingBreak() async throws
 
+    // MARK: - Setting up
+    /// What was picked on the first screen, once.
+    func takeFirstLog() -> FirstLog?
+    func saveOnboardingComplete() async throws
+
     // MARK: - Checklist
     var userMeals: [MealLogModel] { get }
     var currentGoal: WeightGoal? { get }

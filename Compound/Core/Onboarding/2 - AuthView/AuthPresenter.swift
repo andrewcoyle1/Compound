@@ -12,7 +12,10 @@ import SwiftUI
 class AuthPresenter {
     private let interactor: AuthInteractor
     private let router: AuthRouter
+    private let delegate: AuthDelegate
 
+    /// What this phone holds that the account signed in to doesn't.
+    private var phoneLogs: PhoneLogs?
     private(set) var didTriggerLogin: Bool = false
     private(set) var currentAuthTask: Task<Void, Never>?
     
@@ -22,10 +25,20 @@ class AuthPresenter {
 
     init(
         interactor: AuthInteractor,
-        router: AuthRouter
+        router: AuthRouter,
+        delegate: AuthDelegate = AuthDelegate()
     ) {
         self.interactor = interactor
         self.router = router
+        self.delegate = delegate
+    }
+
+    /// Opened from the first screen, by someone who says they have an account.
+    var isWelcome: Bool { delegate.isWelcome }
+
+    /// The latest first.
+    var workouts: [WorkoutSessionModel] {
+        interactor.workoutSessions.filter(\.isFinishedWorkout).sorted { $0.dateCreated > $1.dateCreated }
     }
 
     func onViewAppear() {
@@ -141,36 +154,27 @@ class AuthPresenter {
             
             // Begin user login
             interactor.trackEvent(event: Event.userLoginStart)
+            keepPhoneLogs()
+            // Linked to the account this phone already had, which keeps its id and everything in it.
+            // Firebase may still call it new, and a new profile would be written over the old one.
+            let isLinked = currentUser?.userId == user.uid
             do {
-                // Log in user (anonymous account migration and cleanup handled inside logIn)
-                try await interactor.logIn(user: user, isNewUser: isNewUser)
+                try await interactor.logIn(user: user, isNewUser: isNewUser && !isLinked)
                 interactor.trackEvent(event: Event.userLoginSuccess)
-                
+                if isLinked { await saveIdentity(user) }
+
                 // The profile lands when the sync engine's listener next emits, not when `logIn`
                 // returns, so this can lose the race. Returning silently left the user on the auth
                 // screen after a *successful* login, with a Success event and no destination — the
                 // one shape analytics could not tell from a user who simply stopped here.
-                guard let user = currentUser else {
+                guard currentUser != nil else {
                     interactor.trackEvent(event: Event.userLoginNoCurrentUser)
                     return
                 }
-                // The subscription gate comes first, ahead of every other destination. This is a
-                // premium app: a user without a subscription is shown the subscription page no
-                // matter how far through onboarding they are. It used to sit after the returning
-                // user branch below, which meant anyone who had finished onboarding and then
-                // lapsed went straight into the app for free on every sign-in.
-                if interactor.isPremium == false {
-                    interactor.trackEvent(event: Event.paywallShownAfterLogin)
-                    router.showSubscriptionView()
-                } else if !isNewUser && user.didCompleteOnboarding {
-                    // Returning subscriber with a full account — go straight to core
-                    router.switchToCoreModule()
-                } else if user.inferredOnboardingStep != .complete {
-                    // Premium but onboarding not finished — resume from inferred step
-                    handleNavigation()
+                if let phoneLogs, !phoneLogs.isEmpty, phoneLogs.userId != user.uid {
+                    askAboutPhoneLogs(phoneLogs, userId: user.uid)
                 } else {
-                    // Premium + onboarding complete (e.g. restored purchase on new device)
-                    router.switchToCoreModule()
+                    leave()
                 }
             } catch {
                 interactor.trackEvent(event: Event.userLoginFail(error: error))
@@ -196,20 +200,78 @@ class AuthPresenter {
         }
     }
     
-    // MARK: Handle Navigation
-    func handleNavigation() {
-        // Navigate based on user's inferred onboarding step
-        if let currentUser = interactor.currentUser {
-            let step = currentUser.inferredOnboardingStep
-            interactor.trackEvent(event: Event.navigate)
-            route(to: step)
+    // MARK: Afterwards
+
+    /// Everything can be logged before there is an account, so nothing is left to ask: straight in.
+    private func leave() {
+        if !interactor.isPremium {
+            interactor.trackEvent(event: Event.paywallShownAfterLogin)
+            router.showSubscriptionView()
+        } else if isWelcome {
+            router.switchToCoreModule()
+        } else {
+            router.dismissScreen()
         }
     }
 
-    private func route(to step: OnboardingStep) {
-        router.routeToOnboardingStep(step, onComplete: handleNavigation)
+    /// The profile was written before there was a name behind it.
+    private func saveIdentity(_ user: UserAuthInfo) async {
+        var data: [String: any DMCodableSendable] = [
+            UserModel.CodingKeys.isAnonymous.rawValue: user.isAnonymous,
+            UserModel.CodingKeys.authProviders.rawValue: user.authProviders.map(\.rawValue)
+        ]
+        data[UserModel.CodingKeys.email.rawValue] = user.email
+        data[UserModel.CodingKeys.displayName.rawValue] = user.displayName
+        data[UserModel.CodingKeys.firstName.rawValue] = user.firstName
+        data[UserModel.CodingKeys.lastName.rawValue] = user.lastName
+        do {
+            try await interactor.updateUser(data: data)
+        } catch {
+            interactor.trackEvent(event: Event.saveIdentityFail(error: error))
+        }
     }
-            
+
+    /// Before the switch, while they can still be read. A second try keeps what the first one read.
+    private func keepPhoneLogs() {
+        guard phoneLogs == nil, let user = currentUser, user.isAnonymous != false else { return }
+        phoneLogs = PhoneLogs(
+            userId: user.userId,
+            workouts: interactor.workoutSessions,
+            meals: interactor.userMeals,
+            weighIns: interactor.bodyMeasurements
+        )
+    }
+
+    private func askAboutPhoneLogs(_ logs: PhoneLogs, userId: String) {
+        router.showAlert(
+            title: String(localized: "Two of you?"),
+            subtitle: String(localized: "This account has its own data. Before you signed in, you logged \(logs.words) on this phone. Add them to it?"),
+            buttons: {
+                AnyView(
+                    HStack {
+                        Button("Leave Them", role: .cancel) { self.leave() }
+                        Button("Add Them") { Task { await self.bringAlong(logs, userId: userId) } }
+                    }
+                )
+            }
+        )
+    }
+
+    func bringAlong(_ logs: PhoneLogs, userId: String) async {
+        do {
+            let copies = try logs.copies(for: userId)
+            for workout in copies.workouts { try await interactor.saveWorkoutSession(workout) }
+            for meal in copies.meals { try await interactor.saveMeal(meal) }
+            for weighIn in copies.weighIns { try await interactor.saveBodyMeasurement(bodyMeasurement: weighIn) }
+            interactor.trackEvent(event: Event.phoneLogsSuccess)
+            phoneLogs = nil
+            leave()
+        } catch {
+            interactor.trackEvent(event: Event.phoneLogsFail(error: error))
+            router.showAlert(title: String(localized: "Couldn't add everything"), error: error)
+        }
+    }
+
     // MARK: Cleanup Tasks
     func cleanUp() {
         currentAuthTask?.cancel()
@@ -241,8 +303,10 @@ func onDevSettingsPressed() {
         case userLoginFail(error: Error)
         case userLoginNoCurrentUser
 
-        case navigate
         case paywallShownAfterLogin
+        case saveIdentityFail(error: Error)
+        case phoneLogsSuccess
+        case phoneLogsFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -258,14 +322,17 @@ func onDevSettingsPressed() {
             case .userLoginSuccess:  return "Auth_UserLogin_Success"
             case .userLoginFail:     return "Auth_UserLogin_Fail"
             case .userLoginNoCurrentUser: return "Auth_UserLogin_NoCurrentUser"
-            case .navigate:          return "Auth_Navigate"
+            case .saveIdentityFail:  return "Auth_SaveIdentity_Fail"
+            case .phoneLogsSuccess:  return "Auth_PhoneLogs_Success"
+            case .phoneLogsFail:     return "Auth_PhoneLogs_Fail"
             case .paywallShownAfterLogin: return "Auth_PaywallShownAfterLogin"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
-            case .appleAuthFail(error: let error), .googleAuthFail(error: let error), .userLoginFail(error: let error):
+            case .appleAuthFail(error: let error), .googleAuthFail(error: let error), .userLoginFail(error: let error),
+                 .saveIdentityFail(error: let error), .phoneLogsFail(error: let error):
                 return error.eventParameters
             default:
                 return nil
@@ -274,9 +341,9 @@ func onDevSettingsPressed() {
 
         var type: LogType {
             switch self {
-            case .appleAuthFail, .googleAuthFail, .userLoginFail, .userLoginNoCurrentUser:
+            case .appleAuthFail, .googleAuthFail, .userLoginFail, .userLoginNoCurrentUser, .saveIdentityFail, .phoneLogsFail:
                 return LogType.severe
-            case .navigate, .paywallShownAfterLogin:
+            case .paywallShownAfterLogin:
                 return LogType.info
             default:
                 return LogType.analytic

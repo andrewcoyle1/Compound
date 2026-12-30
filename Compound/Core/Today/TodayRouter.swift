@@ -6,7 +6,7 @@
 import SwiftUI
 
 @MainActor
-protocol TodayRouter: AskCoachRouter, BlockEndEntryRouter {
+protocol TodayRouter: AskCoachRouter, BlockEndEntryRouter, YourPlanEntryRouter {
     #if DEV || MOCK
     func showDevSettingsView()
     #endif
@@ -21,6 +21,9 @@ protocol TodayRouter: AskCoachRouter, BlockEndEntryRouter {
     func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate)
     func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate)
     func showStepsView(delegate: StepsDelegate, themeColor: Color?)
+    func showAboutYouView()
+    func showGymPickView()
+    func showAuthView()
     func showIntegrationsView(delegate: IntegrationsDelegate)
 }
 

@@ -25,7 +25,7 @@ enum DashboardFixture {
     }
 
     static func user(_ id: String, firstName: String? = nil) -> UserModel {
-        UserModel(userId: id, submittedFirstName: firstName ?? id)
+        UserModel(userId: id, submittedFirstName: firstName ?? id, didCompleteOnboarding: true)
     }
 
     /// A finished, non-rest session unless told otherwise — the only shape Social is meant to show.

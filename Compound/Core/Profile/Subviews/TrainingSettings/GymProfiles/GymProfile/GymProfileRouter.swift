@@ -1,7 +1,7 @@
 import SwiftUI
 
 @MainActor
-protocol GymProfileRouter: OnboardingStepRouter {
+protocol GymProfileRouter: GlobalRouter {
     func showEditFreeWeightView(freeWeight: Binding<FreeWeights>)
     func showEditLoadableBarView(loadableBar: Binding<LoadableBars>)
     func showEditFixedWeightBarView(fixedWeightBar: Binding<FixedWeightBars>)

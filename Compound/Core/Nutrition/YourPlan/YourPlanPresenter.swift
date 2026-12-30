@@ -60,6 +60,8 @@ final class YourPlanPresenter {
     var firstWeight: Double
     var isWhyProteinShown = false
     private var hasOpened = false
+    /// The goal page was opened to choose a first goal, so what it says counts even when it is to hold.
+    private var choosesFirstGoal = false
 
     init(
         interactor: YourPlanInteractor,
@@ -95,6 +97,7 @@ final class YourPlanPresenter {
     func settle() {
         start = YourPlanDraft(goal: goal, plan: plan, weightKg: weightKg ?? 0)
         draft = start
+        choosesFirstGoal = false
         redraft()
     }
 
@@ -130,8 +133,8 @@ final class YourPlanPresenter {
 
     // MARK: - Where it stands
 
-    var isChanged: Bool { draft != start }
-    var hasOtherGoal: Bool { draft.hasOtherGoal(than: start) }
+    var isChanged: Bool { draft != start || choosesFirstGoal }
+    var hasOtherGoal: Bool { draft.hasOtherGoal(than: start) || choosesFirstGoal }
 
     var stage: Stage {
         if weightKg == nil { return .noWeight }
@@ -194,7 +197,16 @@ final class YourPlanPresenter {
         }
         hasOpened = true
         interactor.trackScreenEvent(event: Event.onAppear(stage: stage))
-        if delegate.opensGoal, weightKg != nil { onPartPressed(.goal) }
+        guard weightKg != nil else { return }
+        if delegate.opensGoal {
+            if delegate.needsGoal, goal == nil {
+                choosesFirstGoal = true
+                redraft()
+            }
+            onPartPressed(.goal)
+        } else if delegate.opensSplit {
+            onPartPressed(.split)
+        }
     }
 
     func onPartPressed(_ part: YourPlanPart) {

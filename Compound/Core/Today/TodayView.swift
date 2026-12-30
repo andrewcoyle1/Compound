@@ -79,6 +79,21 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
                 .padding(.horizontal, PlateMetrics.padding)
                 .settles(0)
         }
+        if presenter.offersAccount {
+            TodayLinkPlate(
+                title: String(localized: "Only on this phone"),
+                detail: String(localized: "An account keeps what you logged if you lose it")
+            ) {
+                presenter.onAccountOfferPressed()
+            } leading: {
+                TodayLinkSymbol(symbol: Symbol.profile)
+            }
+            .contextMenu {
+                Button("Hide", systemImage: Symbol.close) { presenter.onAccountOfferDismissed() }
+            }
+            .accessibilityAction(named: Text("Hide")) { presenter.onAccountOfferDismissed() }
+            .settles(0)
+        }
         if presenter.showsWeeklyReviewCard {
             TodayLinkPlate(title: String(localized: "Last Week"), detail: presenter.lastWeekText) {
                 presenter.onWeeklyReviewPressed()

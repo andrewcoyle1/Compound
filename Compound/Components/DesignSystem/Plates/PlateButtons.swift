@@ -21,11 +21,11 @@ struct PlatePrimaryStyle: ButtonStyle {
                 .plateFont(.action)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .foregroundStyle(.onAction)
+                .foregroundStyle(isEnabled ? Color.onAction : .inkSecondary)
                 .padding(.horizontal, Spacing.xl)
                 .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
-                .background(.action, in: .capsule)
-                .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
+                // Gray while it can't be pressed: faded orange loses its black words in the dark.
+                .background(isEnabled ? Color.action : .quietFill, in: .capsule)
         }
     }
 }
@@ -81,9 +81,9 @@ struct PlateRoundStyle: ButtonStyle {
             configuration.label
                 .labelStyle(.iconOnly)
                 .plateFont(.action)
-                .foregroundStyle(isMain ? Color.onAction : .inkPrimary)
+                .foregroundStyle(isMain && isEnabled ? Color.onAction : .inkPrimary)
                 .frame(width: size, height: size)
-                .background(isMain ? Color.action : isOnCanvas ? .surface : .quietFill, in: .circle)
+                .background(isMain && isEnabled ? Color.action : isOnCanvas ? .surface : .quietFill, in: .circle)
                 .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
         }
         // The circle can't grow in the foot, so holding it shows it large.

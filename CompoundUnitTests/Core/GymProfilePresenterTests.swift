@@ -38,7 +38,7 @@ struct GymProfilePresenterTests {
         }
     }
 
-    private final class Router: SpyOnboardingRouter, GymProfileRouter {
+    private final class Router: SpyScreenRouter, GymProfileRouter {
         func showEditFreeWeightView(freeWeight: Binding<FreeWeights>) { record("editFreeWeight") }
         func showEditLoadableBarView(loadableBar: Binding<LoadableBars>) { record("editLoadableBar") }
         func showEditFixedWeightBarView(fixedWeightBar: Binding<FixedWeightBars>) { record("editFixedWeightBar") }
@@ -427,24 +427,18 @@ struct GymProfilePresenterTests {
         #expect(screen.interactor.favouritedIds == ["gym-1"])
     }
 
-    /// With no user to ask, there is no onboarding step to infer, so nothing is routed to.
-    @Test("Test Navigation Needs A User")
-    func testNavigationNeedsAUser() {
-        let screen = makeScreen(user: nil)
+    /// Whoever asked for the gym moves on from here, even when the favourite couldn't be saved.
+    @Test("Test Continuing Hands Back To Whoever Asked For The Gym")
+    func testContinuingHandsBack() async {
+        let screen = makeScreen(user: UserModel(userId: "user-1"))
+        var completions = 0
 
-        screen.presenter.handleNavigation()
+        screen.presenter.onContinuePressed(delegate: GymProfileDelegate(
+            onCompleted: { completions += 1 }, gymProfile: screen.presenter.gymProfile
+        ))
+        await settle()
 
-        #expect(screen.router.shown.isEmpty)
-    }
-
-    @Test("Test Navigation Follows The User's Inferred Step")
-    func testNavigationFollowsTheUsersInferredStep() {
-        let user = UserModel(userId: "user-1")
-        let screen = makeScreen(user: user)
-
-        screen.presenter.handleNavigation()
-
-        #expect(screen.router.shown.count == 1)
+        #expect(completions == 1)
     }
 
     // MARK: - The image picker

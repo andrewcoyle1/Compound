@@ -34,6 +34,18 @@ struct OnboardingAuthPresenterTests {
         var googleResult: Result<(user: UserAuthInfo, isNewUser: Bool), Error> = .success((UserAuthInfo(uid: "user-1"), false))
         var logInError: Error?
 
+        var workoutSessions: [WorkoutSessionModel] = []
+        var userMeals: [MealLogModel] = []
+        var bodyMeasurements: [BodyMeasurementEntry] = []
+        private(set) var updates: [[String: any DMCodableSendable]] = []
+        private(set) var savedWorkouts: [WorkoutSessionModel] = []
+        private(set) var savedMeals: [MealLogModel] = []
+        private(set) var savedWeighIns: [BodyMeasurementEntry] = []
+        func updateUser(data: [String: any DMCodableSendable]) async throws { updates.append(data) }
+        func saveWorkoutSession(_ session: WorkoutSessionModel) async throws { savedWorkouts.append(session) }
+        func saveMeal(_ meal: MealLogModel) async throws { savedMeals.append(meal) }
+        func saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry) async throws { savedWeighIns.append(bodyMeasurement) }
+
         private(set) var logInCalls: [(uid: String, isNewUser: Bool)] = []
 
         func signInApple() async throws -> (user: UserAuthInfo, isNewUser: Bool) {
@@ -53,17 +65,14 @@ struct OnboardingAuthPresenterTests {
         }
     }
 
-    /// Auth can reach every onboarding step as well as its own three destinations.
-    ///
-    /// The alerts are recorded by `SpyOnboardingRouter`, which is where the `GlobalRouter`
+    /// The alerts are recorded by `SpyScreenRouter`, which is where the `GlobalRouter`
     /// conformance is declared and therefore the only place they can be intercepted.
     /// `showLoadingModal` and `dismissModal` are extension-only and dispatch statically, so the
     /// spinner is not observable — these tests assert where the user ended up instead.
-    private final class Router: SpyOnboardingRouter, AuthRouter {
+    private final class Router: SpyScreenRouter, AuthRouter {
         // The test target builds without `-DDEV`, but the app module it imports does not, so the
         // requirement is present and has to be satisfied unguarded.
         func showDevSettingsView() { record("devSettings") }
-        func showPaywall(isOnboarding: Bool) { record("paywall(onboarding: \(isOnboarding))") }
         func showSubscriptionView() { record("subscription") }
         func switchToCoreModule() { record("coreModule") }
     }
@@ -74,11 +83,11 @@ struct OnboardingAuthPresenterTests {
         let router: Router
     }
 
-    private func makeScreen() -> Screen {
+    private func makeScreen(isWelcome: Bool = true) -> Screen {
         let interactor = Interactor()
         let router = Router()
         return Screen(
-            presenter: AuthPresenter(interactor: interactor, router: router),
+            presenter: AuthPresenter(interactor: interactor, router: router, delegate: AuthDelegate(isWelcome: isWelcome)),
             interactor: interactor,
             router: router
         )
@@ -264,20 +273,6 @@ struct OnboardingAuthPresenterTests {
         #expect(screen.interactor.trackedEventNames.contains("Auth_PaywallShownAfterLogin"))
     }
 
-    /// Someone who subscribed and then quit half way through the questions comes back to the
-    /// question they stopped at — not to the beginning, and not into an app they have not set up.
-    @Test("A subscriber mid onboarding resumes at their step")
-    func testASubscriberMidOnboardingResumesAtTheirStep() async {
-        let screen = makeScreen()
-        screen.interactor.isPremium = true
-        screen.interactor.userAfterLogin = onboardingStageUser(upTo: .gymProfileSetup)
-
-        screen.presenter.handleOnAuthSuccess(user: UserAuthInfo(uid: "user-1"), isNewUser: false)
-
-        #expect(await TestManagers.eventually { !screen.router.shown.isEmpty })
-        #expect(screen.router.shown == ["gymProfileSetup"])
-    }
-
     /// Reinstalling on a new device restores the purchase but arrives as a "new" account to the
     /// auth layer. The stored profile is what decides, so this user is not made to redo anything.
     @Test("A restored subscriber with a finished profile reaches the app")
@@ -354,16 +349,91 @@ struct OnboardingAuthPresenterTests {
         #expect(screen.presenter.currentAuthTask == nil)
     }
 
-    /// The gym and training-mesocycle steps hand `handleNavigation` back as their completion
-    /// callback, so it is called again after the user has moved on and must cope with there being
-    /// nobody signed in.
-    @Test("Re-navigating without a signed-in user does nothing")
-    func testReNavigatingWithoutAUserDoesNothing() {
-        let screen = makeScreen()
+    // MARK: - An account for what is on the phone
 
-        screen.presenter.handleNavigation()
+    private let phoneUser = UserModel(userId: "user-1", isAnonymous: true)
 
+    /// Firebase calls a freshly linked account new. Writing a new profile would lose the one there.
+    @Test("Test Linking Keeps The Profile, Names It And Goes Back")
+    func testLinking() async {
+        let screen = makeScreen(isWelcome: false)
+        screen.interactor.isPremium = true
+        screen.interactor.currentUser = phoneUser
+        screen.interactor.userAfterLogin = phoneUser
+        screen.interactor.workoutSessions = [DashboardFixture.session(id: "a", author: "user-1", on: .now)]
+
+        screen.presenter.handleOnAuthSuccess(user: UserAuthInfo(uid: "user-1", email: "a@b.c"), isNewUser: true)
+
+        #expect(await TestManagers.eventually { !screen.interactor.updates.isEmpty })
+        #expect(await TestManagers.eventually { screen.presenter.currentAuthTask == nil })
+        #expect(screen.interactor.logInCalls.first?.isNewUser == false)
+        #expect(screen.interactor.updates.first?[UserModel.CodingKeys.email.rawValue] as? String == "a@b.c")
+        #expect(screen.router.alertTitles.isEmpty)
+        // Dismissed, not sent into the app it is already in.
         #expect(screen.router.shown.isEmpty)
-        #expect(screen.interactor.trackedEventNames.isEmpty)
+    }
+
+    @Test("Test Signing In To Another Account Asks About What Is On The Phone")
+    func testTwoOfYou() async {
+        let screen = makeScreen()
+        screen.interactor.isPremium = true
+        screen.interactor.currentUser = phoneUser
+        screen.interactor.userAfterLogin = onboardingStageUser(upTo: .complete, userId: "user-2")
+        screen.interactor.workoutSessions = [DashboardFixture.session(id: "a", author: "user-1", on: .now)]
+
+        screen.presenter.handleOnAuthSuccess(user: UserAuthInfo(uid: "user-2"), isNewUser: false)
+
+        #expect(await TestManagers.eventually { !screen.router.alertTitles.isEmpty })
+        #expect(screen.router.alertTitles == ["Two of you?"])
+        #expect(screen.router.shown.isEmpty)
+        #expect(screen.interactor.savedWorkouts.isEmpty)
+    }
+
+    @Test("Test Nothing On The Phone Is Nothing To Ask About")
+    func testNothingToBring() async {
+        let screen = makeScreen()
+        screen.interactor.isPremium = true
+        screen.interactor.currentUser = phoneUser
+        screen.interactor.userAfterLogin = onboardingStageUser(upTo: .complete, userId: "user-2")
+
+        screen.presenter.handleOnAuthSuccess(user: UserAuthInfo(uid: "user-2"), isNewUser: false)
+
+        #expect(await TestManagers.eventually { !screen.router.shown.isEmpty })
+        #expect(screen.router.shown == ["coreModule"])
+        #expect(screen.router.alertTitles.isEmpty)
+    }
+
+    private var logs: PhoneLogs {
+        PhoneLogs(
+            userId: "user-1",
+            workouts: [
+                DashboardFixture.session(id: "a", author: "user-1", on: .now),
+                DashboardFixture.session(id: "b", author: "user-1", on: .now, finished: false),
+                DashboardFixture.session(id: "c", author: "somebody", on: .now)
+            ],
+            meals: [],
+            weighIns: [BodyMeasurementEntry(authorId: "user-1", weightKg: 80, date: .now)]
+        )
+    }
+
+    @Test("Test What Is Brought Along Is The Other Account's Own, As New Documents")
+    func testCopies() throws {
+        #expect(logs.workouts.map(\.id) == ["a"])
+        let copies = try logs.copies(for: "user-2")
+        #expect(copies.workouts.map(\.authorId) == ["user-2"])
+        #expect(copies.workouts.first?.id != "a")
+        #expect(copies.workouts.first?.name == "Push Day")
+        #expect(copies.weighIns.map(\.authorId) == ["user-2"])
+        #expect(copies.weighIns.first?.weightKg == 80)
+    }
+
+    @Test("Test Bringing Them Along Saves Them And Goes In")
+    func testBringAlong() async {
+        let screen = makeScreen()
+        screen.interactor.isPremium = true
+        await screen.presenter.bringAlong(logs, userId: "user-2")
+        #expect(screen.interactor.savedWorkouts.map(\.authorId) == ["user-2"])
+        #expect(screen.interactor.savedWeighIns.map(\.weightKg) == [80])
+        #expect(screen.router.shown == ["coreModule"])
     }
 }

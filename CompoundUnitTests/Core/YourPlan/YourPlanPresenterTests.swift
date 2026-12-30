@@ -118,6 +118,8 @@ struct YourPlanPresenterTests {
         goal: WeightGoal?,
         plan: DietPlan?,
         opensGoal: Bool = false,
+        needsGoal: Bool = false,
+        opensSplit: Bool = false,
         _ set: (Interactor) -> Void = { _ in }
     ) -> Screen {
         let interactor = Interactor()
@@ -129,7 +131,7 @@ struct YourPlanPresenterTests {
         set(interactor)
         let router = Router()
         let presenter = YourPlanPresenter(
-            interactor: interactor, router: router, delegate: YourPlanDelegate(opensGoal: opensGoal), now: { Self.now }
+            interactor: interactor, router: router, delegate: YourPlanDelegate(opensGoal: opensGoal, needsGoal: needsGoal, opensSplit: opensSplit), now: { Self.now }
         )
         return Screen(presenter: presenter, interactor: interactor, router: router)
     }
@@ -167,6 +169,22 @@ struct YourPlanPresenterTests {
         screen.presenter.onViewAppear()
         screen.presenter.onViewAppear()
         #expect(screen.router.parts == [.goal])
+    }
+
+    @Test("Test Setting Up Food Opens On Protein, Carbs And Fat")
+    func testOpensOnTheSplit() {
+        let screen = makeScreen(goal: nil, plan: nil, opensSplit: true)
+        screen.presenter.onViewAppear()
+        #expect(screen.router.parts == [.split])
+    }
+
+    @Test("Test A First Goal To Hold Is Saved As One")
+    func testFirstGoalToHold() async {
+        let screen = makeScreen(goal: nil, plan: nil, opensGoal: true, needsGoal: true)
+        screen.presenter.onViewAppear()
+        await screen.presenter.onSavePressed()
+        #expect(screen.interactor.savedGoals.map(\.objective) == [.maintain])
+        #expect(!screen.presenter.isChanged)
     }
 
     // MARK: - Saving

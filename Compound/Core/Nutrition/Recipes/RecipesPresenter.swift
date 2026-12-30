@@ -22,7 +22,7 @@ class RecipesPresenter {
         var title: String {
             switch self {
             case .all: String(localized: "recipes.all", defaultValue: "All")
-            case .favourites: String(localized: "Favorites")
+            case .favourites: String(localized: "recipes.favorites", defaultValue: "Favorites")
             case .quickest: String(localized: "Quickest")
             }
         }

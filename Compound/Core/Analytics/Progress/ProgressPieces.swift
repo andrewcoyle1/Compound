@@ -43,7 +43,11 @@ struct ProgressStrip: View {
             }
             .scrollIndicators(.hidden)
             // After the first layout: `onAppear` comes before there is anything to scroll.
-            .task { proxy.scrollTo(items.first(where: \.isPicked)?.id, anchor: .center) }
+            .task {
+                // Unwrapped: an optional id never equals a chip's own.
+                guard let picked = items.first(where: \.isPicked)?.id else { return }
+                proxy.scrollTo(picked, anchor: .center)
+            }
         }
         .padding(.horizontal, -Spacing.l)
         .sensoryFeedback(.selection, trigger: items.first(where: \.isPicked)?.id)

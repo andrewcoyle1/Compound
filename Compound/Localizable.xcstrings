@@ -40408,6 +40408,22 @@
         }
       }
     },
+    "recipes.favorites" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoritas"
+          }
+        }
+      }
+    },
     "Recommended %@ sets a week" : {
       "extractionState" : "stale",
       "localizations" : {

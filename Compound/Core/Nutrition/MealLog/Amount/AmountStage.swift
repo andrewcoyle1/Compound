@@ -158,14 +158,21 @@ struct NutrientLine: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
-            : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: Spacing.l))
-        layout {
-            Figure(nutrients[.calories].map(Self.whole) ?? "?", unit: "kcal", font: .footFigure)
-                .accessibilityValue(nutrients[.calories] == nil ? Text("not known") : Text(verbatim: ""))
-            MacroFigures(items: [nutrients], font: .figure)
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Spacing.s) { figures }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .lastTextBaseline, spacing: Spacing.l) { figures }
+                VStack(alignment: .leading, spacing: Spacing.s) { figures }
+            }
         }
+    }
+
+    @ViewBuilder
+    private var figures: some View {
+        Figure(nutrients[.calories].map(Self.whole) ?? "?", unit: "kcal", font: .footFigure)
+            .accessibilityValue(nutrients[.calories] == nil ? Text("not known") : Text(verbatim: ""))
+        MacroFigures(items: [nutrients], font: .figure)
     }
 
     static func whole(_ value: Double) -> String {
@@ -233,7 +240,8 @@ struct DayLeftCard: View {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
                         title.frame(maxWidth: .infinity, alignment: .leading)
-                        figures
+                        // Or they shrink to an equal share while the title has room to spare.
+                        Group { figures }.fixedSize()
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         title

@@ -345,6 +345,27 @@ struct EditUsernamePresenterTests {
         #expect(!presenter.canSave)
     }
 
+    @Test("Test A Taken Handle Offers Two Free Ones Like It")
+    func testATakenHandleOffersTwoFreeOnes() async {
+        let screen = makeScreen()
+        screen.interactor.taken = ["andrew", "andrewlifts"]
+
+        type("andrew", into: screen.presenter)
+        #expect(await TestManagers.eventually { screen.presenter.suggestions.count == EditUsernamePresenter.suggestionsShown })
+        #expect(screen.presenter.suggestions == ["andrew.lifts", "andrew_lifts"])
+
+        screen.presenter.onSuggestionPressed("andrew.lifts")
+        screen.presenter.onTextChanged()
+        #expect(screen.presenter.suggestions.isEmpty)
+        #expect(await TestManagers.eventually { screen.presenter.status == .available })
+    }
+
+    @Test("Test Every Alternative Is A Handle The Rules Take", arguments: ["abc", "a.b", "twenty_letters_long_", "x__"])
+    func testAlternatives(handle: String) {
+        let others = Username.alternatives(to: handle)
+        #expect(others.allSatisfy { Username.isValid($0) && $0 != handle })
+    }
+
     @Test("Test An Invalid Handle Is Flagged Without A Check")
     func testAnInvalidHandleIsFlaggedWithoutACheck() async {
         let screen = makeScreen()

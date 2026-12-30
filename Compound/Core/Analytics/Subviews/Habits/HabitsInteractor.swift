@@ -8,6 +8,8 @@ protocol HabitsInteractor: GlobalInteractor {
     var foodDays: FoodDays { get }
     var weeklyStreak: WeeklyStreak { get }
     var currentExpenditure: ExpenditureEstimate { get }
+    var weighInReminder: WeighInReminder { get }
+    var foodDayOff: Int? { get }
     var draftMeal: MealLogModel? { get }
     var analyticsSettings: AnalyticsSettings { get }
     func saveAnalyticsSettings(_ settings: AnalyticsSettings) async throws

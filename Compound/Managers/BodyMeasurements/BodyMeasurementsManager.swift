@@ -240,6 +240,7 @@ extension CoreInteractor {
             await requestBodyMeasurementHealthAccess()
         }
         try await bodyMeasurementsManager.saveBodyMeasurement(bodyMeasurement: bodyMeasurement)
+        await refreshWeighInReminder()
     }
 
     /// Asks for Apple Health access to weight when weight is first logged or its history first
@@ -255,6 +256,7 @@ extension CoreInteractor {
     /// DELETE
     func deleteWeightEntry(entryId: String) async throws {
         try await bodyMeasurementsManager.deleteWeightEntry(entryId: entryId)
+        await refreshWeighInReminder()
     }
 
     /// Asks for access if not yet asked, then restarts the import so it runs with that access.

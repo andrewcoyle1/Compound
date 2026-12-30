@@ -23,7 +23,7 @@ extension CoreRouter: AddMealRouter {
     func showPhotoDisclosure(onTake: @escaping @Sendable () -> Void, onChoose: @escaping @Sendable () -> Void) {
         showAlert(
             title: String(localized: "Photograph a Meal"),
-            subtitle: String(localized: "Estimated by AI from your photo. The photo is sent to Google's AI service for analysis and isn't stored by Compound."),
+            subtitle: String(localized: "Estimated by AI from your photo. The photo is sent to Google's AI service for analysis and isn't stored by Compound. With no signal, it waits on this phone."),
             buttons: {
                 AnyView(VStack {
                     Button("Take Photo", action: onTake)

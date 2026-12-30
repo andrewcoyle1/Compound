@@ -126,6 +126,26 @@ struct SetUpPresenterTests {
         #expect((presenter.burnKcal ?? 0) > 2_000)
     }
 
+    @Test("Test Answers That Aren't Saved Stay, And Can Be Saved Again")
+    func testAnswersFail() async {
+        interactor.currentUser = UserModel(
+            userId: "me", submittedDateOfBirth: Date(timeIntervalSince1970: 0), submittedGender: .female, submittedHeightCentimeters: 165
+        )
+        interactor.currentWeightKilograms = 61.4
+        interactor.saveError = URLError(.cannotWriteToFile)
+        let presenter = aboutYou()
+        presenter.onDayPicked(.light)
+        await presenter.onNextPressed()
+        #expect(router.alerts == ["Unable to Save Profile"])
+        #expect(presenter.stage == .asking(.day))
+        #expect(presenter.day == .light)
+
+        interactor.saveError = nil
+        await presenter.onNextPressed()
+        #expect(interactor.inputs.count == 1)
+        #expect(presenter.stage == .notice)
+    }
+
     @Test("Test What Was Answered Before Is Kept")
     func testAnsweredBefore() {
         interactor.currentUser = UserModel(userId: "me", submittedGender: .female, submittedHeightCentimeters: 165)

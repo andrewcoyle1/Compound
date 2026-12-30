@@ -15,6 +15,11 @@ protocol PlanEditorInteractor: GlobalInteractor {
     func keepPlanDraft(_ draft: PlanDraft?, planId: String)
     func planVersion(planId: String) -> PlanVersion?
     func keepPlanVersion(_ version: PlanVersion?, planId: String)
+    var gymProfiles: [GymProfileModel] { get }
+    var favouriteGymProfile: GymProfileModel? { get }
+    var standIns: [StandIn] { get }
+    func keepStandIns(_ new: [StandIn])
+    func dropStandIns(_ ids: [String])
     func setActiveMesocycle(mesocycleId: String) async throws
     func saveMesocycle(mesocycle: Mesocycle) async throws
     func deleteMesocycle(mesocycleId: String) async throws

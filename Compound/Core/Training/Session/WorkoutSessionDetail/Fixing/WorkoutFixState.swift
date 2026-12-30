@@ -18,6 +18,8 @@ enum WorkoutFixSheet: String, Identifiable {
     case time
     /// The clock ran on after the last set.
     case leftRunning
+    /// Weights that look like pounds.
+    case pounds
     case note
     case delete
     /// The last set is being taken out.
@@ -52,6 +54,8 @@ struct WorkoutFixState {
     var typing: Typing?
     /// Save was pressed on a weight far past anything lifted before; it asks once.
     var isAskingAboutSlip = false
+    /// What saving the draft does to the weight suggested next time.
+    var next: NextWeightChange?
     /// The exercise whose note is open, or whose sets are moving; `nil` is the workout's own note.
     var exerciseId: String?
     /// What the exercise picker chooses takes the place of `exerciseId` rather than joining the workout.

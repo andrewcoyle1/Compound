@@ -129,9 +129,14 @@ extension AddMealPresenter {
         guard let image = photo?.image else { return }
         isCheckingPhoto = true
         let found = Tray.onceEach(await photoEstimate.items(in: image))
-        guard !found.isEmpty, photo?.image === image else { return }
+        guard photo?.image === image else { return }
+        guard !found.isEmpty else {
+            keepOrForgetPhoto()
+            return
+        }
         photo?.foods = found.map(\.foodKey)
         bring(found)
+        keepOrForgetPhoto()
         interactor.playHaptic(option: .success)
     }
 

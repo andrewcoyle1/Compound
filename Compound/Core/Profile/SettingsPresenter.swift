@@ -26,10 +26,20 @@ class SettingsPresenter {
         interactor.currentDietPlan
     }
 
+    /// Changed on another device since this phone last showed them.
+    private(set) var elsewhere: [SettingElsewhere] = []
+    private let defaults: UserDefaults
+
+    private var isUnreadable = false
+    private(set) var isReloading = false
+    private(set) var reloadFailures = 0
+
     init(
         interactor: SettingsInteractor,
-        router: SettingsRouter
+        router: SettingsRouter,
+        defaults: UserDefaults = .standard
     ) {
+        self.defaults = defaults
         self.interactor = interactor
         self.router = router
         changer = SettingChanger(interactor: interactor, router: router)
@@ -40,7 +50,51 @@ class SettingsPresenter {
     func onViewAppear() {
         changer.onAppear()
         interactor.trackScreenEvent(event: Event.onAppear)
+        lookElsewhere()
+        Task { isUnreadable = await interactor.hasUnreadableSettings() }
     }
+
+    // MARK: - Changed somewhere else
+
+    private var seen: SeenSettings? { interactor.currentUser.map { SeenSettings(userId: $0.userId, defaults: defaults) } }
+
+    private func lookElsewhere() {
+        guard let seen, interactor.hasReadSettings else { return }
+        elsewhere = seen.elsewhere(now: changer.value, ours: changer.ours)
+    }
+
+    func onKeepElsewherePressed(_ change: SettingElsewhere) {
+        settle(change, as: change.now)
+    }
+
+    func onBackFromElsewherePressed(_ change: SettingElsewhere) {
+        changer.set(change.key, to: change.before)
+        settle(change, as: change.before)
+    }
+
+    private func settle(_ change: SettingElsewhere, as value: SettingValue) {
+        seen?.keep(value, for: change.key)
+        elsewhere.removeAll { $0.key == change.key }
+    }
+
+    // MARK: - Settings that don't open
+
+    /// Goes by itself if they turn up.
+    var cantReadSettings: Bool { isUnreadable && !interactor.hasReadSettings }
+
+    func onReloadPressed() {
+        guard !isReloading else { return }
+        isReloading = true
+        interactor.trackEvent(eventName: "Settings_Reload", parameters: nil, type: .analytic)
+        Task {
+            await interactor.reloadSettings()
+            isUnreadable = await interactor.hasUnreadableSettings()
+            if cantReadSettings { reloadFailures += 1 }
+            isReloading = false
+        }
+    }
+
+    func unsentWork() async -> UnsentWork { await interactor.unsentWork() }
 
     func onViewDisappear() {
         interactor.trackEvent(event: Event.onDisappear)

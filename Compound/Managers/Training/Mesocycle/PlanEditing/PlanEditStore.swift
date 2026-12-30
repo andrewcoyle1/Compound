@@ -63,6 +63,18 @@ struct PlanEditStore {
         try write(version, to: file("before", planId, userId))
     }
 
+    func standIns(userId: String) -> [StandIn] {
+        read(standInsFile(userId)) ?? []
+    }
+
+    func keep(_ standIns: [StandIn], userId: String) throws {
+        try write(standIns.isEmpty ? nil : standIns, to: standInsFile(userId))
+    }
+
+    private func standInsFile(_ userId: String) -> URL {
+        folder.appending(path: safe(userId)).appending(path: "stand-ins.json")
+    }
+
     /// For a deleted plan.
     func forget(planId: String, userId: String) {
         try? FileManager.default.removeItem(at: file("draft", planId, userId))

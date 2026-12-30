@@ -24,6 +24,8 @@ struct WorkoutSessionAuthorTests {
 
         func stravaAuthenticate() async throws { }
 
+        func nextWeightKg(of exercise: WorkoutExerciseModel, with session: WorkoutSessionModel) async -> Double? { nil }
+
         func stravaQueueBackfill() -> Int { 0 }
 
         func stravaSyncPendingUploads() async { }

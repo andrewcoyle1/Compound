@@ -114,6 +114,7 @@ extension MealDetailPresenter {
     func onFixFiguresPressed() {
         guard let openFigures else { return }
         figures = openFigures
+        labelNote = nil
         sheet = .figures
     }
 
@@ -126,6 +127,36 @@ extension MealDetailPresenter {
         interactor.playHaptic(option: .selection)
         figures?.reach = reach
     }
+
+    #if !targetEnvironment(macCatalyst)
+    func onReadLabelPressed() {
+        interactor.playHaptic(option: .selection)
+        isReadingLabel = true
+        sheet = nil
+    }
+
+    /// One sheet has to be away before the next can open.
+    func onSheetDismissed() {
+        guard isReadingLabel else { return }
+        isReadingLabel = false
+        router.showBarcodeScannerView(delegate: BarcodeScannerDelegate(
+            onLabelRead: { [weak self] in self?.onLabelRead($0) },
+            onDidDismiss: { [weak self] in self?.sheet = .figures }
+        ))
+    }
+
+    func onLabelRead(_ label: FoodModel) {
+        guard let figures else { return }
+        guard figures.canRead(label) else {
+            labelNote = figures.isLiquid
+                ? String(localized: "That label is by weight, and this is counted in milliliters.")
+                : String(localized: "That label is in milliliters, and this is counted by weight.")
+            return
+        }
+        labelNote = nil
+        self.figures?.read(label)
+    }
+    #endif
 
     func onSaveFiguresPressed() {
         guard !isSaving, let figures, figures.hasChanges else { return }

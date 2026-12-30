@@ -18,6 +18,7 @@ struct MockHealthService: HealthService {
     var sex: Gender?
     var heightCentimeters: Double?
     var weightKilograms: Double?
+    var activities: [HealthActivity] = []
 
     init(delay: Double = 0.0, showError: Bool = false, canRequestAuthorisation: Bool = true) {
         self.delay = delay
@@ -52,5 +53,10 @@ struct MockHealthService: HealthService {
     func readSex() -> Gender? { sex }
     func readLatestHeightCentimeters() async -> Double? { heightCentimeters }
     func readLatestWeightKilograms() async -> Double? { weightKilograms }
+    func readActivities() async throws -> [HealthActivity] {
+        try tryShowError()
+        return activities
+    }
+    func activityChanges() -> AsyncStream<Void> { AsyncStream { $0.finish() } }
 }
 #endif

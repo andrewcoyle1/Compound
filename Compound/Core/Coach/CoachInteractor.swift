@@ -51,7 +51,9 @@ extension CoreInteractor: CoachInteractor {
     }
 
     func coachSetIsOn(_ isOn: Bool) async throws {
+        let own = ownSettings { $0.alerts.coachEnabled = isOn }
         try await coachManager.setIsOn(isOn)
+        own?.keep()
     }
 
     func coachChat(id: String) -> CoachChat? {

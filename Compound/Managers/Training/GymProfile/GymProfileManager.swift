@@ -7,6 +7,11 @@
 
 import Foundation
 
+struct GymVisit: Codable, Sendable {
+    let gymId: String
+    let day: Date
+}
+
 @Observable
 @MainActor
 class GymProfileManager {
@@ -19,8 +24,27 @@ class GymProfileManager {
 
     var activeWorkoutGymProfile: GymProfileModel?
 
-    init(gymProfileSyncEngine: CollectionSyncEngine<GymProfileModel>) {
+    /// Where the user said they are training today, on this iPhone only.
+    private var visit: GymVisit?
+    private let userDefaults: UserDefaults
+    static let visitKey = "gym_of_the_day"
+
+    init(gymProfileSyncEngine: CollectionSyncEngine<GymProfileModel>, userDefaults: UserDefaults = .standard) {
         self.gymProfileSyncEngine = gymProfileSyncEngine
+        self.userDefaults = userDefaults
+        visit = userDefaults.data(forKey: Self.visitKey).flatMap { try? JSONDecoder().decode(GymVisit.self, from: $0) }
+    }
+
+    /// The gym picked for today; nil on any other day, or once it is deleted.
+    var todaysGymProfile: GymProfileModel? {
+        guard let visit, Calendar.current.isDateInToday(visit.day) else { return nil }
+        return gymProfiles.first { $0.id == visit.gymId }
+    }
+
+    /// Nil goes back to the usual gym.
+    func setTodaysGym(_ gymId: String?) {
+        visit = gymId.map { GymVisit(gymId: $0, day: Date()) }
+        userDefaults.set(visit.flatMap { try? JSONEncoder().encode($0) }, forKey: Self.visitKey)
     }
     
     func signIn() async {
@@ -33,6 +57,7 @@ class GymProfileManager {
         // Left set, it is the previous account's gym, and the next sign-in reads it as the
         // current user's own.
         activeWorkoutGymProfile = nil
+        setTodaysGym(nil)
     }
 
     // MARK: WRITE
@@ -94,7 +119,7 @@ extension CoreInteractor {
     }
 
     var workoutGymProfile: GymProfileModel? {
-        gymProfileManager.activeWorkoutGymProfile ?? favouriteGymProfile
+        gymProfileManager.activeWorkoutGymProfile ?? gymProfileManager.todaysGymProfile ?? favouriteGymProfile
     }
 
     func setActiveWorkoutGymProfile(_ profile: GymProfileModel?) {

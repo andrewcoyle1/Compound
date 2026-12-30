@@ -21,6 +21,12 @@ class RackAddPresenter {
     /// The weights being picked from a rack of dumbbells; `nil` for one at a time.
     private(set) var picked: Set<Double>?
     var typing: KeypadEntry?
+    /// What travels between gyms goes on the rack of each.
+    var isInBag = false
+    /// A bar with no number, on the scale and off it.
+    private(set) var weighing = BarWeighing()
+    /// It couldn't be weighed, so its weight is left out.
+    private(set) var isUnweighed = false
 
     init(interactor: GymRackInteractor, router: GymRackRouter, delegate: RackAddDelegate) {
         self.interactor = interactor
@@ -116,7 +122,7 @@ class RackAddPresenter {
 
     var canAdd: Bool {
         if let picked { return !picked.isEmpty }
-        return weight > 0 && !isRepeat
+        return (weight > 0 || (kind == .bar && isUnweighed)) && !isRepeat
     }
 
     // MARK: - Changing it
@@ -145,11 +151,13 @@ class RackAddPresenter {
     private func reset() {
         weight = Self.start(kind, unit)
         typing = nil
+        isUnweighed = false
         if picked != nil { picked = kind == .dumbbell ? [] : nil }
     }
 
     func onWeightChanged(_ weight: Double) {
         self.weight = weight
+        isUnweighed = false
     }
 
     func onBarPicked(_ id: String) { barTypeId = id }
@@ -167,6 +175,55 @@ class RackAddPresenter {
     func onTyped(_ entry: KeypadEntry) {
         typing = entry
         weight = entry.value
+        isUnweighed = false
+    }
+
+    // MARK: - A bar with no number
+
+    func onNoNumberPressed() {
+        typing = nil
+        weighing = BarWeighing()
+        router.showBarWeighView(presenter: self)
+    }
+
+    func onWeighed(_ weighing: BarWeighing) { self.weighing = weighing }
+
+    /// Half a kilogram is as near as a bathroom scale gets.
+    var weighed: Double? { weighing.bar(step: unit == .kilograms ? 0.5 : 1) }
+
+    func onWeighedPressed() {
+        guard let weighed else { return }
+        onWeightChanged(weighed)
+        interactor.playHaptic(option: .success)
+        router.dismissScreen()
+    }
+
+    func onCantWeighPressed() {
+        weight = 0
+        isUnweighed = true
+        interactor.playHaptic(option: .selection)
+        router.dismissScreen()
+    }
+
+    // MARK: - Where it is
+
+    /// The gyms it would go to besides this one.
+    var otherGyms: [GymProfileModel] { interactor.gymProfiles.filter { $0.id != host.gymProfile.id } }
+
+    private func putInOtherGyms(_ drafts: [RackDraft]) {
+        let gyms = otherGyms.map { gym in
+            var gym = gym
+            for draft in drafts { gym.putOnRack(draft) }
+            return gym
+        }
+        Task {
+            do {
+                for gym in gyms { try await interactor.saveGymProfile(profile: gym, image: nil) }
+            } catch {
+                interactor.trackEvent(event: Event.bagFail(error))
+                router.showAlert(error: error)
+            }
+        }
     }
 
     func onSlipPressed() {
@@ -209,13 +266,11 @@ class RackAddPresenter {
 
     func onAddPressed() {
         guard canAdd else { return }
+        let drafts = picked.map { $0.sorted().map { RackDraft(kind: .dumbbell, weight: $0, unit: unit) } } ?? [draft]
         var gym = host.gymProfile
-        if let picked {
-            for weight in picked.sorted() { gym.putOnRack(RackDraft(kind: .dumbbell, weight: weight, unit: unit)) }
-        } else {
-            gym.putOnRack(draft)
-        }
+        for draft in drafts { gym.putOnRack(draft) }
         host.gymProfile = gym
+        if isInBag { putInOtherGyms(drafts) }
         interactor.trackEvent(event: Event.added(kind: kind, count: picked?.count ?? 1))
         interactor.playHaptic(option: .success)
         router.dismissScreen()
@@ -240,11 +295,13 @@ extension RackAddPresenter {
     enum Event: LoggableEvent {
         case onAppear
         case added(kind: RackKind, count: Int)
+        case bagFail(Error)
 
         var eventName: String {
             switch self {
             case .onAppear: "RackAddView_Appear"
             case .added: "RackAddView_Added"
+            case .bagFail: "RackAddView_Bag_Fail"
             }
         }
 
@@ -252,9 +309,26 @@ extension RackAddPresenter {
             switch self {
             case .onAppear: nil
             case let .added(kind, count): ["kind": String(describing: kind), "count": count]
+            case let .bagFail(error): error.eventParameters
             }
         }
 
-        var type: LogType { .analytic }
+        var type: LogType {
+            if case .bagFail = self { return .severe }
+            return .analytic
+        }
+    }
+}
+
+/// A bar weighed on a bathroom scale: standing on it with the bar, then without.
+struct BarWeighing: Equatable {
+    var with = 0.0
+    var without = 0.0
+
+    /// Nil until both are in and make sense for a bar.
+    func bar(step: Double) -> Double? {
+        guard without > 0, with > without else { return nil }
+        let weight = ((with - without) / step).rounded() * step
+        return weight > 0 ? weight : nil
     }
 }

@@ -185,6 +185,9 @@ struct BlockSample: BlockEndInteractor {
     func startAfterBlock(_ choice: BlockEndChoice, now: Date) async throws -> Macrocycle? {
         endedBlock.flatMap { ended in ended.nextIndex.map { ended.macrocycle.keeping(ended.block).goingOn(to: $0, now: now) } }
     }
+    var planBreakUntil: Date? { nil }
+    func allowsReminders() async -> Bool { true }
+    func startPlanBreak(until date: Date, next: String?) async { }
     func putBackMacrocycle(_ before: Macrocycle) async throws { }
 
     func getPreference(templateId: String) -> ExerciseUnitPreference { ExerciseUnitPreference(exerciseModelId: templateId) }

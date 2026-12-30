@@ -459,6 +459,7 @@ struct DevToolsNotificationsPresenterTests {
         func showWorkoutSessionThreadPushed(delegate: WorkoutSessionDetailDelegate) { }
         func showSocialProfileView(delegate: SocialProfileDelegate) { }
         func showSharedItemView(delegate: SharedItemDelegate) { }
+        func showGoneView(delegate: GoneDelegate) { }
         func showChallengeDetailView(delegate: ChallengeDetailDelegate) { }
         func showNotificationSettingsView(delegate: NotificationSettingsDelegate) { }
     }

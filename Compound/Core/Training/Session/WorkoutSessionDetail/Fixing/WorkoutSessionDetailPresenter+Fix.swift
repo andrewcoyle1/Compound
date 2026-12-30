@@ -442,7 +442,7 @@ extension WorkoutSessionDetailPresenter {
 
     /// Changes the newest copy of the workout and saves it on this device. The screen shows it at
     /// once; a save that fails puts the old one back.
-    private func apply(
+    func apply(
         setId: String? = nil,
         to session: Binding<WorkoutSessionModel>,
         _ change: (inout WorkoutSessionModel) -> Void
@@ -463,7 +463,7 @@ extension WorkoutSessionDetailPresenter {
         write(after, over: before, to: session, done: nil)
     }
 
-    private func newestCopy(of session: WorkoutSessionModel) -> WorkoutSessionModel {
+    func newestCopy(of session: WorkoutSessionModel) -> WorkoutSessionModel {
         interactor.workoutSessions(authoredBy: session.authorId).first { $0.id == session.id } ?? session
     }
 

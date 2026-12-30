@@ -43,6 +43,9 @@ struct FixFigures: View {
 struct FixEffects: View {
     let total: String?
     let best: WorkoutBestChange?
+    /// "Next time: 80 kg, was 82.5 kg"
+    var next: String?
+    var isOnStrava = false
 
     private var isFalling: Bool {
         if case .falls? = best { return true }
@@ -54,11 +57,14 @@ struct FixEffects: View {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 if let total { line(total, symbol: Symbol.volume) }
                 if let best { line(best.text, symbol: Symbol.personalRecord) }
+                if let next { line(next, symbol: Symbol.goHigher) }
+                if isOnStrava { line(String(localized: "Strava gets the change too"), symbol: Symbol.sendUp) }
             }
             .padding(Spacing.l)
             .frame(maxWidth: .infinity, alignment: .leading)
             .plateSurface()
             .reducedMotionAnimation(.plate, value: best)
+            .reducedMotionAnimation(.plate, value: next)
         }
     }
 
@@ -87,11 +93,14 @@ struct FixSetSheet: View {
                         total: presenter.change(from: session, to: after).map {
                             String(localized: "\(presenter.volumeFigure(session: after)) \(presenter.volumeUnit) lifted, \($0)")
                         },
-                        best: presenter.bestChange(in: session)
+                        best: presenter.bestChange(in: session),
+                        next: presenter.nextText(in: session),
+                        isOnStrava: presenter.isOnStrava(session) && presenter.hasDraftChanges(in: session)
                     )
                 }
             }
         }
+        .task(id: presenter.fixing.draft) { await presenter.readNextWeight(in: session) }
         .footActions {
             FixSaveButtons(presenter: presenter, session: $session, title: String(localized: "Save the Change"), symbol: Symbol.selected) {
                 Button("Delete Set", systemImage: Symbol.delete, role: .destructive) { presenter.onRemoveSetPressed(session: $session) }

@@ -11,12 +11,23 @@ protocol IntegrationsInteractor: GlobalInteractor {
     func stravaQueueBackfill() -> Int
     func stravaSyncPendingUploads() async
     func stravaTestUpload() async throws
+    var stravaLetGoAt: Date? { get }
+    /// Workouts that are on Strava.
+    var stravaPostedCount: Int { get }
+
+    // MARK: - Apple Health
+    var stepsHistory: [StepsModel] { get }
+    func syncStepsFromHealthKit(fromScratch: Bool) async
+    func canRequestHealthDataAuthorisation() -> Bool
+    func requestHealthKitAuthorisation(for scope: HealthDataScope) async throws
 }
 
 extension CoreInteractor: IntegrationsInteractor {
     var stravaIsConnected: Bool { stravaManager.isConnected }
     var stravaAthlete: StravaAthlete? { stravaManager.athlete }
     var stravaPendingUploadCount: Int { stravaManager.pendingSessionIds.count }
+    var stravaLetGoAt: Date? { stravaManager.letGoAt }
+    var stravaPostedCount: Int { workoutSessions.count { $0.stravaActivityId != nil } }
     var stravaBackfillCount: Int { stravaManager.backfillCandidates.count }
 
     func stravaAuthenticate() async throws {

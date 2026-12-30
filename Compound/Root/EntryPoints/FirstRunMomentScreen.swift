@@ -21,6 +21,7 @@ enum FirstRunMoment: String, CaseIterable {
     case gym = "STARTSCREEN_FIRST_GYM"
     case signIn = "STARTSCREEN_FIRST_SIGN_IN"
     case keep = "STARTSCREEN_FIRST_KEEP"
+    case trainingOnly = "STARTSCREEN_FIRST_TRAINING_ONLY"
 }
 
 struct FirstRunMomentScreen: View {
@@ -34,7 +35,7 @@ struct FirstRunMomentScreen: View {
         switch moment {
         case .welcome:
             WelcomeView(presenter: WelcomePresenter(interactor: sample, router: coreRouter), delegate: WelcomeDelegate())
-        case .empty, .half, .loaded:
+        case .empty, .half, .loaded, .trainingOnly:
             TodayView(
                 presenter: TodayPresenter(interactor: sample, router: coreRouter, defaults: sample.defaults),
                 delegate: TodayDelegate(opensOn: { $0 == .setUp }),
@@ -125,6 +126,8 @@ extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor
     func setFirstLog(_ log: FirstLog) { }
     func takeFirstLog() -> FirstLog? { nil }
     func saveOnboardingComplete() async throws { }
+    var isTrainingOnly: Bool { moment == .trainingOnly }
+    func setTrainingOnly(_ isOn: Bool) async { }
     func saveUserCompleteAccountSetup(input: [String: any DMCodableSendable]) async throws { }
     func readSexFromAppleHealth() async -> Gender? { nil }
     func readDateOfBirthFromAppleHealth() async -> Date? { nil }

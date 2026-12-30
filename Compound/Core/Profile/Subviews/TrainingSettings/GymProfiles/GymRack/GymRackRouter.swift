@@ -3,6 +3,8 @@ import SwiftUI
 @MainActor
 protocol GymRackRouter: GlobalRouter {
     func showRackAddView(delegate: RackAddDelegate)
+    /// A bar with no number on it, on the same presenter.
+    func showBarWeighView(presenter: RackAddPresenter)
     func showRackItemView(delegate: RackItemDelegate)
     func showRackMachinesView(delegate: RackMachinesDelegate)
     func showGymEquipmentListView(delegate: GymProfileDelegate)

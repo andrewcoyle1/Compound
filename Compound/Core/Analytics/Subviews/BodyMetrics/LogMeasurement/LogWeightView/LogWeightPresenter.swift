@@ -13,7 +13,7 @@ class LogWeightPresenter {
     private let interactor: LogWeightInteractor
     private let router: LogWeightRouter
 
-    var selectedDate = Date()
+    var selectedDate: Date
     var selectedKilograms: Int = 70
     var selectedKilogramsTenths: Int = 0
     var selectedPounds: Int = 154
@@ -38,8 +38,10 @@ class LogWeightPresenter {
 
     init(
         interactor: LogWeightInteractor,
-        router: LogWeightRouter
+        router: LogWeightRouter,
+        date: Date = Date()
     ) {
+        selectedDate = date
         self.interactor = interactor
         self.router = router
     }

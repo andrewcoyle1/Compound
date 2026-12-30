@@ -187,7 +187,52 @@ class WorkoutTemplateDetailPresenter {
 
     /// The workout as its round trains it.
     func planned(_ delegate: WorkoutTemplateDetailDelegate) -> WorkoutTemplateModel {
-        delegate.workoutTemplate.trained(inRound: delegate.microcycleIndex, isEasy: delegate.isDeloadCycle)
+        interactor.standingIn(delegate.workoutTemplate, in: delegate.mesocycleId, microcycleIndex: delegate.microcycleIndex)
+            .trained(inRound: delegate.microcycleIndex, isEasy: delegate.isDeloadCycle)
+    }
+
+    // MARK: - Where
+
+    var gyms: [GymProfileModel] { interactor.gymProfiles }
+
+    /// A machine out of order at this gym that one of these exercises needs.
+    struct Repair: Identifiable {
+        let id: String
+        let name: String
+        let since: Date
+        /// It has been a week.
+        let isAsking: Bool
+    }
+
+    func repairs(_ delegate: WorkoutTemplateDetailDelegate, now: Date = Date()) -> [Repair] {
+        guard let gym = gym(delegate) else { return [] }
+        return delegate.workoutTemplate.exercises.compactMap { slot in
+            interactor.standIns.first { $0.isRepair && $0.until == nil && $0.gymId == gym.id && $0.exerciseId == slot.exercise.id }
+                .map { Repair(id: $0.id, name: slot.exercise.name, since: $0.madeAt, isAsking: ($0.asksAt ?? .distantFuture) <= now) }
+        }
+    }
+
+    func onRepairedPressed(_ repair: Repair) {
+        interactor.dropStandIns([repair.id])
+        interactor.playHaptic(option: .success)
+    }
+
+    func onNewPlacePressed(_ delegate: WorkoutTemplateDetailDelegate) {
+        router.showVisitGymView(delegate: VisitGymDelegate(template: delegate.workoutTemplate, mesocycleId: delegate.mesocycleId))
+    }
+
+    func gym(_ delegate: WorkoutTemplateDetailDelegate) -> GymProfileModel? { interactor.trainingGym(for: delegate.workoutTemplate) }
+
+    /// What is swapped there, "2 swapped here", so that a changed exercise isn't a surprise.
+    func gymDetail(_ delegate: WorkoutTemplateDetailDelegate) -> String {
+        let now = planned(delegate).exercises
+        let swapped = zip(delegate.workoutTemplate.exercises, now).filter { $0.exercise.id != $1.exercise.id }.count
+        return swapped == 0 ? String(localized: "tap to train somewhere else today") : String(localized: "\(swapped) exercises swapped for today")
+    }
+
+    func onGymPicked(_ gym: GymProfileModel) {
+        interactor.setTodaysGym(gym.id)
+        interactor.playHaptic(option: .selection)
     }
 
     /// What the tracker would start each exercise at. The page works without them.

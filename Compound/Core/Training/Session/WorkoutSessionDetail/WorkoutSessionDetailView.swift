@@ -95,6 +95,7 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                     detail: presenter.totalDetail(session: session)
                 )
                 if presenter.looksLeftRunning(session) { leftRunningCard }
+                if let slip = presenter.poundsSlip(in: session) { poundsCard(slip) }
                 if delegate.isWorkoutSummary, let ended = presenter.blockEnded(by: session) {
                     BlockDoneCard(ended: ended, title: String(localized: "That was the last one")) { presenter.onEndedBlockPressed() }
                 }
@@ -120,6 +121,18 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                 symbol: Symbol.duration,
                 title: String(localized: "\(WorkoutSessionDetailPresenter.lengthText(session.activeDuration ?? 0))?"),
                 detail: String(localized: "It ran on after your last set. Tap to put the time right."),
+                isWarning: true
+            )
+        }
+        .buttonStyle(.platePress)
+    }
+
+    private func poundsCard(_ slip: PoundsSlip) -> some View {
+        Button { presenter.onPoundsPressed() } label: {
+            ProgressNote(
+                symbol: Symbol.warning,
+                title: String(localized: "Were These Pounds?"),
+                detail: String(localized: "\(slip.exerciseName), \(Format.weight(kg: slip.typed, unit: .kilograms)). Tap to put it right."),
                 isWarning: true
             )
         }
@@ -201,10 +214,13 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         case .forgotten: FixForgottenSheet(presenter: presenter, session: $session)
         case .exercise: FixExerciseSheet(presenter: presenter, session: $session)
         case .time:
-            FixTimeSheet(name: session.name, start: session.dateCreated, duration: session.activeDuration ?? 0) { start, duration in
-                presenter.onSaveTimePressed(start: start, duration: duration, session: $session)
-            }
+            FixTimeSheet(
+                name: session.name, start: session.dateCreated, duration: session.activeDuration ?? 0,
+                weekMove: { presenter.weekMove(of: session, to: $0) },
+                onSave: { presenter.onSaveTimePressed(start: $0, duration: $1, session: $session) }
+            )
         case .leftRunning: FixLeftRunningSheet(presenter: presenter, session: $session)
+        case .pounds: FixPoundsSheet(presenter: presenter, session: $session)
         case .note: FixNoteSheet(presenter: presenter, session: $session)
         case .delete: FixDeleteSheet(presenter: presenter, session: session, isEmpty: false)
         case .nothingLeft: FixDeleteSheet(presenter: presenter, session: session, isEmpty: true)

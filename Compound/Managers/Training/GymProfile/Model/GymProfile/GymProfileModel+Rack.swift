@@ -81,7 +81,8 @@ extension GymProfileModel {
     }
 
     mutating func putOnRack(_ draft: RackDraft) {
-        guard draft.weight > 0, rackItem(like: draft) == nil else { return }
+        // A bar that can't be weighed counts nothing: only its plates are logged.
+        guard draft.weight > 0 || (draft.kind == .bar && draft.weight == 0), rackItem(like: draft) == nil else { return }
         switch draft.kind {
         case .plate: putFreeWeight(draft, in: plateOwner)
         case .dumbbell: putFreeWeight(draft, in: freeWeights.firstIndex { $0.typeId == Self.dumbbellsId })

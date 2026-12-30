@@ -19,12 +19,22 @@ struct CreateMesocycleView: View {
         PlanPage(title: String(localized: "A New Plan"), subtitle: "") {
             Text("Start from…").plateFont(.figureLarge).accessibilityAddTraits(.isHeader)
             if !presenter.recent.isEmpty { recent.settles(0) }
+            if presenter.firstDay != nil {
+                ChoiceRow(
+                    title: String(localized: "Never lifted?"),
+                    detail: String(localized: "Three lifts are plenty for the first day."),
+                    symbol: Symbol.workout,
+                    isPicked: false
+                ) { presenter.onFirstDayPressed() }
+                .settles(0)
+            }
             PlateGrid {
                 start("A Ready-Made Plan", "by days, for your gym", Symbol.library, id: "readyMade") { presenter.onReadyMadePressed() }
                 if !presenter.yours.isEmpty {
                     start("One of Yours", "copy, then change", Symbol.duplicate, id: "yours") { presenter.onYoursPressed() }
                 }
                 if presenter.canImport {
+                    start("A Photo of It", "a notebook, or a screenshot", Symbol.camera, id: "photo") { presenter.onPhotoPressed() }
                     start("A File", "a spreadsheet, or a shared plan", Symbol.importFile, id: "file") { presenter.onImportPressed() }
                 }
                 start("Nothing", "one day at a time", Symbol.add, id: "nothing") { presenter.onNothingPressed() }

@@ -53,6 +53,10 @@ class MealDetailPresenter {
     var recipe: RecipeDraft?
     /// The figures of the food that is open, while they are put right.
     var figures: FoodFigures?
+    /// The figures' sheet makes room for the camera, and comes back after it.
+    var isReadingLabel = false
+    /// Why a label wasn't used.
+    var labelNote: String?
     /// The star of the food that is open.
     var isFavourite = false
 

@@ -86,6 +86,7 @@ extension SettingsPresenter {
         case .plan: onNutritionPlanPressed()
         case .goal: onWeightGoalPressed()
         case .burn: onExpenditureSettingsPressed()
+        case .foodOff: router.showTrainingOnlyView()
         default: onWorkoutSettingsPressed()
         }
     }
@@ -109,6 +110,17 @@ extension SettingsPresenter {
 
     /// What was logged with no signal goes up only while the account is signed in.
     private func askToSignOut() {
+        Task { [self] in
+            let unsent = await unsentWork()
+            guard unsent.isEmpty else {
+                router.showUnsentWorkView(delegate: UnsentWorkDelegate(work: unsent, onSignOut: { [weak self] in self?.onSignOutPressed() }))
+                return
+            }
+            confirmSignOut()
+        }
+    }
+
+    private func confirmSignOut() {
         let subtitle = isOffline
             ? String(localized: "You're offline, so what you logged since hasn't been sent yet. Sign out once you're back online to be sure it's kept.")
             : String(localized: "Your workouts and food stay in your account.")

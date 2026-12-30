@@ -227,4 +227,93 @@ struct ImportProgramPresenterTests {
 
         #expect(screen.interactor.saves == ["exercise:Calf Raise", "mesocycle:Build", "mesocycle:Peak", "macrocycle:sample-program"])
     }
+
+    // MARK: - A guess, and a photo
+
+    @Test("Test A Guess Is Taken Only With A Yes, One Name At A Time")
+    func testGuesses() async throws {
+        let screen = makeScreen()
+        await screen.presenter.importFile(at: ProgramFixtures.url("sample-program.csv"))
+        let first = try #require(screen.presenter.asked)
+        #expect(first == screen.presenter.reviewNames.first)
+        #expect(screen.presenter.mappings.isEmpty)
+        screen.presenter.onNamePressed("Leg Press")
+        #expect(screen.presenter.asked == "Leg Press")
+        screen.presenter.onMainPressed()
+        if screen.presenter.guess(for: "Leg Press") == nil {
+            #expect(screen.router.pickerNames == ["Leg Press"])
+        } else {
+            #expect(screen.presenter.mappings["Leg Press"] != nil)
+        }
+        screen.presenter.onCreatePressed(name: "Leg Press")
+        screen.presenter.onCreatePressed(name: "Row")
+        #expect(screen.presenter.asked == nil)
+        #expect(screen.presenter.days.allSatisfy { $0.matched == $0.total })
+    }
+
+    @Test("Test A Photo's Words Go Through The Same Check")
+    func testPhoto() async {
+        let interactor = Interactor()
+        interactor.allExercises = ["Bench Press", "Squat"].map { ProgramFixtures.exercise($0) }
+        var reader = PhotoReader()
+        reader.rows = { _ in "Push\nBench Press 3 x 8-12\nLegs\nSquat 5x5\nMystery Lift 3x10" }
+        let presenter = ImportProgramPresenter(interactor: interactor, router: Router(), delegate: ImportProgramDelegate(isPhoto: true), reader: reader)
+        await presenter.readPhoto(PlatformImage())
+        #expect(presenter.days.map(\.name) == ["Push", "Legs"])
+        #expect(presenter.days.map(\.matched) == [1, 1])
+        #expect(presenter.days.map(\.total) == [1, 2])
+        #expect(presenter.reviewNames == ["Mystery Lift"])
+    }
+
+    @Test("Test A Photo With No Plan In It Says So")
+    func testPhotoOfNothing() async {
+        var reader = PhotoReader()
+        reader.rows = { _ in "Happy birthday" }
+        let presenter = ImportProgramPresenter(interactor: Interactor(), router: Router(), reader: reader)
+        await presenter.readPhoto(PlatformImage())
+        #expect(presenter.errorMessage != nil)
+        #expect(!presenter.hasFile)
+    }
+}
+
+/// A plan written the ways people write one.
+struct PlanTextParserTests {
+
+    private func days(_ text: String) throws -> [[String]] {
+        try PlanTextParser.parse(text).blocks[0].weeks[0].days.map { day in
+            [day.name] + day.rows.map { "\($0.exerciseName) \($0.workingSets)x\(Int($0.reps?.low ?? 0))-\(Int($0.reps?.high ?? 0))" }
+        }
+    }
+
+    @Test func setsBeforeOrAfterTheName() throws {
+        let text = """
+        Day 1: Push
+        1. Bench Press 3 x 8-12
+        3x10 Lateral Raise
+        • Dips 3 sets of 8 reps @ BW
+
+        Monday
+        Squat 5×5 100kg
+        """
+        #expect(try days(text) == [
+            ["Day 1: Push", "Bench Press 3x8-12", "Lateral Raise 3x10-10", "Dips 3x8-8"], ["Monday", "Squat 5x5-5"]
+        ])
+    }
+
+    @Test func aNameWithItsSetsBelowAndNoDayAtAll() throws {
+        #expect(try days("Bench Press\n3 x 8\nRow\n4 x 10").flatMap { $0.dropFirst() } == ["Bench Press 3x8-8", "Row 4x10-10"])
+    }
+
+    @Test func aDateIsNotAnExercise() {
+        #expect(throws: ProgramImportError.noExercises) { try PlanTextParser.parse("12 x 2026\nShopping list") }
+    }
+
+    @Test func aColumnOfSetsIsReadWithItsNames() {
+        let pieces = [
+            TextPiece(text: "3x8", frame: CGRect(x: 0.7, y: 0.80, width: 0.1, height: 0.04)),
+            TextPiece(text: "Bench Press", frame: CGRect(x: 0.1, y: 0.81, width: 0.3, height: 0.04)),
+            TextPiece(text: "Row", frame: CGRect(x: 0.1, y: 0.70, width: 0.3, height: 0.04))
+        ]
+        #expect(TextPiece.lines(pieces) == ["Bench Press 3x8", "Row"])
+    }
 }

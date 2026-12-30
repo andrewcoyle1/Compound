@@ -36,6 +36,11 @@ final class SpyPlanInteractor: SpyGlobalInteractor, PlanEditorInteractor {
     func keepPlanDraft(_ draft: PlanDraft?, planId: String) { drafts[planId] = draft }
     func planVersion(planId: String) -> PlanVersion? { versions[planId] }
     func keepPlanVersion(_ version: PlanVersion?, planId: String) { versions[planId] = version }
+    var gymProfiles: [GymProfileModel] = []
+    var favouriteGymProfile: GymProfileModel?
+    var standIns: [StandIn] = []
+    func keepStandIns(_ new: [StandIn]) { standIns = new.reduce(standIns) { StandIns.adding($1, to: $0) } }
+    func dropStandIns(_ ids: [String]) { standIns.removeAll { ids.contains($0.id) } }
     func setActiveMesocycle(mesocycleId: String) async throws { started.append(mesocycleId) }
     func deleteMesocycle(mesocycleId: String) async throws { deleted.append(mesocycleId) }
 
@@ -69,6 +74,9 @@ final class SpyPlanRouter: SpyScreenRouter, PlanEditorRouter {
     func showRenameWorkoutTemplateModelView(delegate: RenameWorkoutTemplateModelDelegate) { renames.append(delegate) }
     func showPlanNameView(delegate: PlanNameDelegate) { names.append(delegate) }
     func showPlanRoundsView(delegate: PlanExerciseDelegate) { rounds.append(delegate) }
+    func showPlanGymView(delegate: PlanGymDelegate) { record("gym") }
+    func showPlanTimeView(delegate: PlanWorkoutDelegate) { record("time") }
+    func showPlanGapsView(delegate: PlanEditorDelegate) { record("gaps") }
     func showShareToFollowerView(delegate: ShareToFollowerDelegate) { record("share") }
 }
 

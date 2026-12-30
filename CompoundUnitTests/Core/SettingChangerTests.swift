@@ -33,6 +33,8 @@ struct SettingChangerTests {
         func showCustomiseAnalyticsView(delegate: CustomiseAnalyticsDelegate) { record("progress") }
         func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate) { record("food") }
         func showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate) { record("burn") }
+        func showTrainingOnlyView() { record("trainingOnly") }
+        func showUnsentWorkView(delegate: UnsentWorkDelegate) { record("unsent") }
         func showYourPlanView(delegate: YourPlanDelegate) { record("plan") }
         func showShareSheet(items: [Any]) { record("share") }
     }
@@ -144,6 +146,63 @@ struct SettingChangerTests {
         await changer.finishSaving()
         #expect(changer.changed.isEmpty)
         #expect(interactor.privateUserSettings.isSocialPushEnabled(for: .like))
+    }
+
+    // MARK: - Units
+
+    /// All three are written together, so changing one has to carry the other two as they now stand.
+    @Test("Changing One Unit Does Not Reset The Others")
+    func testUnitsStayTogether() async {
+        let changer = makeChanger()
+        changer.set(.height, to: .option(LengthUnitPreference.inches.rawValue))
+        changer.set(.weight, to: .option(WeightUnitPreference.pounds.rawValue))
+        changer.set(.distance, to: .option(DistanceUnitPreference.miles.rawValue))
+        await changer.finishSaving()
+        #expect(interactor.currentUser?.submittedLengthUnitPreference == .inches)
+        #expect(interactor.currentUser?.submittedWeightUnitPreference == .pounds)
+        #expect(interactor.currentUser?.submittedDistanceUnitPreference == .miles)
+
+        changer.set(.weight, to: .option(WeightUnitPreference.kilograms.rawValue))
+        await changer.finishSaving()
+        #expect(interactor.currentUser?.submittedLengthUnitPreference == .inches)
+        #expect(interactor.currentUser?.submittedWeightUnitPreference == .kilograms)
+        #expect(interactor.currentUser?.submittedDistanceUnitPreference == .miles)
+    }
+
+    /// Showing a default over a stored choice would save the default the next time any unit changes.
+    @Test("Units Open On What Is Stored, And On The Region Without It")
+    func testUnitsOpenOnWhatIsStored() {
+        let metric = Locale(identifier: "fr_FR")
+        let stored = SettingUnits(user: UserModel(
+            userId: "user-1", submittedLengthUnitPreference: .inches,
+            submittedWeightUnitPreference: .pounds, submittedDistanceUnitPreference: .kilometers
+        ), locale: metric)
+        #expect(stored.height == .inches)
+        #expect(stored.weight == .pounds)
+        #expect(stored.distance == .kilometers)
+
+        // Profiles from before distance had its own choice follow the length one.
+        let older = SettingUnits(user: UserModel(userId: "user-1", submittedLengthUnitPreference: .inches), locale: metric)
+        #expect(older.distance == .miles)
+
+        #expect(SettingUnits(user: nil, locale: metric).weight == .kilograms)
+        #expect(SettingUnits(user: nil, locale: Locale(identifier: "en_US")).weight == .pounds)
+    }
+
+    /// Another screen saves the same document while this one is still open behind it.
+    @Test("A Change Keeps What Another Screen Saved Meanwhile")
+    func testChangedElsewhere() async {
+        let changer = makeChanger()
+        #expect(changer.changed.isEmpty)
+        interactor.nutritionStrategySettings.bmrEquation = .cunningham
+        interactor.nutritionStrategySettings.stepInformedUpdates = true
+
+        let isFast = interactor.nutritionStrategySettings.fastCheckIn
+        changer.set(.straightToTarget, to: .flag(!isFast))
+        await changer.finishSaving()
+        #expect(interactor.nutritionStrategySettings.fastCheckIn == !isFast)
+        #expect(interactor.nutritionStrategySettings.bmrEquation == .cunningham)
+        #expect(interactor.nutritionStrategySettings.stepInformedUpdates)
     }
 
     @Test("Just Now Shows What We Did And What Friends Did, And Stops It")

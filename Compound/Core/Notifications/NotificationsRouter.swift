@@ -12,6 +12,7 @@ protocol NotificationsRouter: GlobalRouter {
     func showSocialProfileView(delegate: SocialProfileDelegate)
     // MARK: - Sharing
     func showSharedItemView(delegate: SharedItemDelegate)
+    func showGoneView(delegate: GoneDelegate)
     // MARK: - Challenges
     func showChallengeDetailView(delegate: ChallengeDetailDelegate)
 

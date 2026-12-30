@@ -35,6 +35,8 @@ class NutritionStrategySettingsManager {
         try await document.startListening(documentId: "nutrition_strategy_settings")
     }
 
+    var hasRead: Bool { document.current != nil }
+
     func signOut() {
         document.stopListening()
     }
@@ -52,6 +54,8 @@ extension CoreInteractor {
     }
 
     func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws {
+        let own = ownSettings { $0.week = settings }
         try await nutritionStrategySettingsManager.saveSettings(settings)
+        own?.keep()
     }
 }

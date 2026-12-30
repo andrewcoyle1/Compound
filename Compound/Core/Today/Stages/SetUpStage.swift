@@ -49,11 +49,24 @@ struct SetUpStage: View {
                     .buttonStyle(.platePrimaryStage)
                     .accessibilityIdentifier("SetUp.\(plate.eventName)")
                 }
-                Button("Not Now") { presenter.onSetUpLaterPressed() }
-                    .buttonStyle(PlateCanvasStyle())
-                    .accessibilityIdentifier("SetUp.later")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: Spacing.s) { others(plate) }
+                    VStack(spacing: Spacing.s) { others(plate) }
+                }
             }
         }
+    }
+
+    @ViewBuilder private func others(_ plate: SetUpPlate) -> some View {
+        if presenter.offersTrainingOnly(on: plate) {
+            Button("I Only Train") { presenter.onTrainingOnlyPressed() }
+                .buttonStyle(PlateCanvasStyle())
+                .accessibilityHint("Turns food and weight off")
+                .accessibilityIdentifier("SetUp.trainingOnly")
+        }
+        Button("Not Now") { presenter.onSetUpLaterPressed() }
+            .buttonStyle(PlateCanvasStyle())
+            .accessibilityIdentifier("SetUp.later")
     }
 
     private func loaded(_ setUp: SetUpProgress) -> some View {

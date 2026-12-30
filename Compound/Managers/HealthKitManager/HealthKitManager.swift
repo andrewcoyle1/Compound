@@ -69,6 +69,12 @@ class HealthKitManager {
         return await service.readLatestWeightKilograms()
     }
 
+    // MARK: - Runs and rides
+
+    func readActivities() async throws -> [HealthActivity] { try await service.readActivities() }
+
+    func activityChanges() -> AsyncStream<Void> { service.activityChanges() }
+
     private func requestIfPossible(_ scope: HealthDataScope) async -> Bool {
         guard service.canRequestAuthorisation() else { return false }
         return (try? await service.requestAuthorisation(for: scope)) != nil
@@ -95,6 +101,14 @@ extension CoreInteractor {
     
     func getHealthStore() -> HKHealthStore {
         healthKitManager.getHealthStore()
+    }
+
+    func readHealthActivities() async throws -> [HealthActivity] {
+        try await healthKitManager.readActivities()
+    }
+
+    func healthActivityChanges() -> AsyncStream<Void> {
+        healthKitManager.activityChanges()
     }
 
     func readDateOfBirthFromAppleHealth() async -> Date? {

@@ -14,6 +14,7 @@ struct PlanChangesView: View {
     var body: some View {
         PlanPage(title: String(localized: "What Changes"), subtitle: String(localized: "nothing is saved yet")) {
             ForEach(editor.changes) { change in row(change) }
+            PlanTwinRows(editor: editor)
             ProgressNote(
                 symbol: Symbol.duration,
                 title: presenter.startText,

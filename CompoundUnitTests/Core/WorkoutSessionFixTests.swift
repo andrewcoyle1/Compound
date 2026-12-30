@@ -148,4 +148,41 @@ struct WorkoutSessionFixTests {
 
         #expect(await TestManagers.eventually { interactor.startedTemplates.map(\.id) == [own.id] })
     }
+
+    // MARK: - What else it changes
+
+    @Test("Test A Fix Says What It Does To Next Time")
+    func testNextWeight() async {
+        let (presenter, interactor) = screen()
+        interactor.nextWeights = [8: 82.5, 6: 80, 7: 82.5]
+        presenter.onSetPressed(workout.exercises[0].sets[0], in: "e")
+        await presenter.readNextWeight(in: workout)
+        #expect(presenter.nextText(in: workout) == nil)
+
+        presenter.setFigure(.reps, to: 6, in: workout)
+        await presenter.readNextWeight(in: workout)
+        #expect(presenter.nextText(in: workout) == "Next time: 80 kg, was 82.5 kg")
+
+        // The same next time isn't news.
+        presenter.setFigure(.reps, to: 7, in: workout)
+        await presenter.readNextWeight(in: workout)
+        #expect(presenter.nextText(in: workout) == nil)
+    }
+
+    @Test("Test Moving It To Another Week Says What Both Come To")
+    func testWeekMove() throws {
+        let (presenter, interactor) = screen()
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .gmt
+        let other = WorkoutSessionModel(
+            id: "other", authorId: "author-1", name: "Pull", dateCreated: start.addingTimeInterval(-7 * 86_400),
+            endedAt: start.addingTimeInterval(-7 * 86_400 + 60), exercises: []
+        )
+        interactor.storedSessions = [workout, other]
+        #expect(presenter.weekMove(of: workout, to: start.addingTimeInterval(-3_600), now: start, calendar: calendar) == nil)
+        let move = try #require(presenter.weekMove(of: workout, to: start.addingTimeInterval(-7 * 86_400 - 60), now: start, calendar: calendar))
+        #expect(move.joinedCount == 2)
+        #expect(move.leftCount == 0)
+        #expect(move.isToLastWeek)
+    }
 }

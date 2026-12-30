@@ -28,6 +28,8 @@ struct FoodFigures {
     var reach: Reach = .mealToo
     private(set) var open: NutrientKey?
     private(set) var entry: KeypadEntry?
+    /// How many figures the label changed.
+    private(set) var fromLabel = 0
 
     /// `nil` for what has no weight: a recipe, a quick add, or a count of something with no size known.
     init?(item: MealItemModel, foods: [FoodModel], userId: String?) {
@@ -65,6 +67,22 @@ struct FoodFigures {
         self.entry = entry
         let isSame = original[open].map { KeypadEntry($0, fractionDigits: entry.fractionDigits).text == entry.text } ?? false
         changed[open] = isSame ? nil : entry.value
+    }
+
+    // MARK: - Read
+
+    /// A label measured in the other way, by weight for a drink, would be taken for the wrong amount.
+    func canRead(_ label: FoodModel) -> Bool { (label.measurementMethod == .volume) == isLiquid }
+
+    /// Every figure on a label, in 100 g or 100 ml. What it doesn't say stays.
+    mutating func read(_ label: FoodModel) {
+        close()
+        let differ = NutrientKey.allCases.filter { key in
+            guard let value = label.nutrients[key] else { return false }
+            return abs(value - (original[key] ?? -1)) > 0.05
+        }
+        for key in differ { changed[key] = label.nutrients[key] }
+        fromLabel = differ.count
     }
 
     // MARK: - Made

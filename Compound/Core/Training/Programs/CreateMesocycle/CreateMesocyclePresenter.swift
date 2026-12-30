@@ -82,6 +82,31 @@ class CreateMesocyclePresenter {
         router.showImportProgramView(delegate: ImportProgramDelegate { [weak self] _ in self?.router.dismissEnvironment() })
     }
 
+    /// Read on the phone, then checked like a file.
+    func onPhotoPressed() {
+        router.showImportProgramView(delegate: ImportProgramDelegate(isPhoto: true) { [weak self] _ in self?.router.dismissEnvironment() })
+    }
+
+    // MARK: - Never lifted
+
+    /// A first day of three machines, for someone who hasn't trained with the app yet.
+    var firstDay: WorkoutTemplateModel? {
+        guard !interactor.workoutSessions.contains(where: \.isFinishedWorkout) else { return nil }
+        return FirstDay.workout(library: interactor.allExercises)
+    }
+
+    func onFirstDayPressed() {
+        guard let firstDay else { return }
+        interactor.trackEvent(event: Event.started(from: "first_day"))
+        router.showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate(
+            workoutTemplate: firstDay,
+            mesocycleId: nil,
+            onStartWorkoutPressed: { [weak self] in
+                Task { @MainActor in self?.router.showWorkoutTrackerView() }
+            }
+        ))
+    }
+
     func onNothingPressed() {
         guard let userId = interactor.userId else { return showSignedOut() }
         open(MesocycleDesignDelegate.empty(authorId: userId).plan, from: "nothing")

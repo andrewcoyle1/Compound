@@ -92,12 +92,15 @@ struct TodayChecklist: Equatable {
         weighIn: WeighIn,
         steps: Steps,
         weightUnit: WeightUnitPreference,
+        isTrainingOnly: Bool = false,
         locale: Locale = .autoupdatingCurrent
     ) -> TodayChecklist {
         var items: [Item] = []
         if let item = trainingItem(training) { items.append(item) }
-        items.append(nutritionItem(nutrition, locale: locale))
-        items.append(weighInItem(weighIn, weightUnit: weightUnit))
+        if !isTrainingOnly {
+            items.append(nutritionItem(nutrition, locale: locale))
+            items.append(weighInItem(weighIn, weightUnit: weightUnit))
+        }
         if steps.hasStepData {
             items.append(Item(
                 kind: .steps,

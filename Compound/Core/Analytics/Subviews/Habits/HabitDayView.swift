@@ -126,6 +126,11 @@ struct HabitLineView: View {
                 detail: String(localized: "In a study of new habits, one missed chance made no real difference."),
                 method: .habitLine
             )
+            ProgressNote(
+                symbol: Symbol.calendar,
+                title: String(localized: "Weeks start on \(Self.weekStart)"),
+                detail: String(localized: "It follows your iPhone: Settings, General, Language & Region.")
+            )
             ChoiceRow(
                 title: String(localized: "Change Your Workout Goal"),
                 detail: String(localized: "\(presenter.log.workoutGoal) a week"),
@@ -134,6 +139,10 @@ struct HabitLineView: View {
             ) { presenter.onGoalPressed() }
         }
         .footAction(String(localized: "Got It"), symbol: Symbol.selected) { presenter.onDonePressed() }
+    }
+
+    private static var weekStart: String {
+        Calendar.current.weekdaySymbols[Calendar.current.firstWeekday - 1]
     }
 
     private func line(_ habit: Habit, _ detail: String) -> some View {

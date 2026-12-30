@@ -88,6 +88,7 @@ struct NotificationTapThroughTests {
             pushedDelegates.append(!delegate.isWorkoutSummary)
         }
         func showSocialProfileView(delegate: SocialProfileDelegate) { shown.append("profile:\(delegate.user.userId)") }
+        func showGoneView(delegate: GoneDelegate) { shown.append("gone:\(delegate.owner?.userId ?? "mine")") }
         func showSharedItemView(delegate: SharedItemDelegate) {
             shown.append("share:\(delegate.share.id)|\(delegate.senderName)")
             pushedDelegates.append(delegate.isPushed)
@@ -195,17 +196,28 @@ struct NotificationTapThroughTests {
         #expect(screen.router.pushedDelegates == [true])
     }
 
-    @Test("Test A Share That Cannot Be Read Alerts")
-    func testAShareThatCannotBeReadAlerts() async {
+    @Test("Test A Share That Was Taken Back Says Whose It Was")
+    func testAShareThatWasTakenBackSaysWhoseItWas() async {
         let screen = makeScreen()
         var share = notification(.share)
         share.shareId = "gone"
 
         screen.presenter.onNotificationPressed(share)
-        await TestManagers.eventually { !screen.router.alertTitles.isEmpty }
+        await TestManagers.eventually { !screen.router.shown.isEmpty }
 
-        #expect(screen.router.alertTitles == ["Unable to Open"])
-        #expect(screen.router.shown.isEmpty)
+        #expect(screen.router.shown == ["gone:fan"])
+        #expect(screen.router.alertTitles.isEmpty)
+    }
+
+    @Test("Test A Workout The Reader Deleted Is Their Own")
+    func testAWorkoutTheReaderDeletedIsTheirOwn() async {
+        let screen = makeScreen()
+        screen.interactor.currentUser = UserModel(userId: "author")
+
+        screen.presenter.onNotificationPressed(notification(.like, sessionId: "deleted"))
+        await TestManagers.eventually { !screen.router.shown.isEmpty }
+
+        #expect(screen.router.shown == ["gone:mine"])
     }
 
     // MARK: - GroupedNotifications

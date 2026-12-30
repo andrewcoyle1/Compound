@@ -15,13 +15,16 @@ struct YourPlanPartView: View {
         case .goal: YourPlanGoalView(presenter: presenter)
         case .split: YourPlanSplitView(presenter: presenter)
         case .days: YourPlanDaysView(presenter: presenter)
+        case .rest: YourPlanBreakView(presenter: presenter)
+        case .bigger: YourPlanBiggerDayView(presenter: presenter)
+        case .own: YourPlanOwnView(presenter: presenter)
         }
     }
 }
 
 extension View {
     /// The canvas, the title and what is under it, for each part.
-    fileprivate func planPart(_ title: LocalizedStringKey, _ subtitle: String) -> some View {
+    func planPart(_ title: LocalizedStringKey, _ subtitle: String) -> some View {
         scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
             .foregroundStyle(.inkPrimary)
@@ -49,7 +52,13 @@ struct YourPlanGoalView: View {
                     hiddenPace
                 } else {
                     target
-                    rate
+                    if presenter.canPickDate {
+                        SegmentPills(options: [false, true], selection: $presenter.isByDate) {
+                            $0 ? String(localized: "By a Day") : String(localized: "How Fast")
+                        }
+                    }
+                    if presenter.isByDate, presenter.canPickDate { byDate } else { rate }
+                    if let first = presenter.firstStopKg { firstStop(first) }
                 }
                 if presenter.draft.objective != .maintain { when }
                 if let limit = presenter.limit { warning(limit) }
@@ -107,6 +116,36 @@ struct YourPlanGoalView: View {
                 "\(presenter.rateFigure(value)) \(presenter.unit.abbreviation)"
             }
             .id(presenter.draft.objective)
+        }
+    }
+
+    private var byDate: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: presenter.arrival.map(presenter.day) ?? "").plateFont(.figureSmall)
+            Text("That takes \(presenter.rateFigure(presenter.rate)) \(presenter.unit.abbreviation) a week.")
+                .plateFont(.detail)
+                .foregroundStyle(.inkSecondary)
+            Ruler(
+                String(localized: "The day"),
+                value: $presenter.weeksAway,
+                scale: presenter.weeksScale,
+                gap: 26,
+                label: { presenter.dayName(weeksAway: $0) },
+                spoken: { presenter.dayName(weeksAway: $0) }
+            )
+            .id(presenter.draft.targetKg)
+        }
+    }
+
+    private func firstStop(_ kilograms: Double) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            ProgressNote(
+                symbol: Symbol.finish,
+                title: String(localized: "A long way? \(presenter.weight(kilograms)) first"),
+                detail: String(localized: "About 5% at a time. We ask at each stop if you want to go on, stay or rest.")
+            )
+            Button("Start with \(presenter.weight(kilograms))", systemImage: Symbol.finish) { presenter.onFirstStopPressed() }
+                .buttonStyle(PlateCanvasStyle())
         }
     }
 

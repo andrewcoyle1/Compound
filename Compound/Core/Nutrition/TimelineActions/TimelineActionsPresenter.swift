@@ -69,7 +69,7 @@ class TimelineActionsPresenter {
             defer { isWorking = false }
             do {
                 for meal in meals {
-                    try await interactor.saveMeal(copy(of: meal, to: destination, authorId: authorId))
+                    try await interactor.saveMeal(meal.copied(toDay: destination, authorId: authorId))
                 }
                 interactor.trackEvent(event: Event.copyDaySuccess(count: meals.count))
                 interactor.playHaptic(option: .success)
@@ -91,25 +91,6 @@ class TimelineActionsPresenter {
             interactor.trackEvent(event: Event.getMealsFail(error: error))
             return []
         }
-    }
-
-    private func copy(of meal: MealLogModel, to destination: Date, authorId: String) -> MealLogModel {
-        let calendar = Calendar.current
-        let time = calendar.dateComponents([.hour, .minute], from: meal.date)
-        let date = calendar.date(
-            bySettingHour: time.hour ?? 0,
-            minute: time.minute ?? 0,
-            second: 0,
-            of: destination
-        ) ?? destination
-
-        return MealLogModel(
-            authorId: authorId,
-            dayKey: date.dayKey,
-            date: date,
-            items: meal.items,
-            notes: meal.notes
-        )
     }
 
     func onClearDayPressed(delegate: TimelineActionsDelegate) {

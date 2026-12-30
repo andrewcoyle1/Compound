@@ -4,12 +4,15 @@ import SwiftUI
 @MainActor
 class IntegrationsPresenter {
     
-    private let interactor: IntegrationsInteractor
-    private let router: IntegrationsRouter
+    let interactor: IntegrationsInteractor
+    let router: IntegrationsRouter
     
-    init(interactor: IntegrationsInteractor, router: IntegrationsRouter) {
+    let now: () -> Date
+
+    init(interactor: IntegrationsInteractor, router: IntegrationsRouter, now: @escaping () -> Date = { Date() }) {
         self.interactor = interactor
         self.router = router
+        self.now = now
     }
 
     var isConnectingStrava: Bool = false
@@ -17,6 +20,11 @@ class IntegrationsPresenter {
     var isTestingStravaUpload: Bool = false
 
     var stravaIsConnected: Bool { interactor.stravaAthlete != nil }
+
+    /// Nil while connected, and when it was disconnected on purpose.
+    var stravaLetGoAt: Date? { stravaIsConnected ? nil : interactor.stravaLetGoAt }
+    var pendingCount: Int { interactor.stravaPendingUploadCount }
+    var postedCount: Int { interactor.stravaPostedCount }
 
     var stravaSubtitle: String {
         guard let athlete = interactor.stravaAthlete else { return String(localized: "Not connected") }
@@ -44,6 +52,7 @@ class IntegrationsPresenter {
         interactor.trackScreenEvent(event: Event.onAppear)
         // The connection can change elsewhere: another phone, or revoking Compound on strava.com.
         Task { await interactor.stravaRefreshConnection() }
+        if health != .never { Task { await interactor.syncStepsFromHealthKit(fromScratch: false) } }
     }
 
     func onViewDisappear() {
@@ -59,6 +68,8 @@ class IntegrationsPresenter {
                 try await interactor.stravaAuthenticate()
                 interactor.trackEvent(event: Event.stravaConnectSuccess)
                 offerBackfill()
+                // What waited since Strava let go.
+                if interactor.stravaPendingUploadCount > 0 { await interactor.stravaSyncPendingUploads() }
             } catch where SignInCancellation.isCancellation(error) {
                 // Closing Strava's sign-in page is a choice, not a failed connection.
                 interactor.trackEvent(event: Event.stravaConnectCancelled)
@@ -170,6 +181,7 @@ extension IntegrationsPresenter {
         case stravaTestUploadStart
         case stravaTestUploadSuccess
         case stravaTestUploadFail(error: Error)
+        case healthConnectFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -184,13 +196,14 @@ extension IntegrationsPresenter {
             case .stravaBackfill: return "IntegrationsView_StravaBackfill"
             case .stravaTestUploadStart: return "IntegrationsView_StravaTestUpload_Start"
             case .stravaTestUploadSuccess: return "IntegrationsView_StravaTestUpload_Success"
+            case .healthConnectFail: return "IntegrationsView_HealthConnect_Fail"
             case .stravaTestUploadFail: return "IntegrationsView_StravaTestUpload_Fail"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
-            case .stravaConnectFail(let error), .stravaTestUploadFail(let error), .stravaDisconnectFail(let error):
+            case .stravaConnectFail(let error), .stravaTestUploadFail(let error), .stravaDisconnectFail(let error), .healthConnectFail(let error):
                 return error.eventParameters
             case .stravaBackfill(let count):
                 return ["count": count]
@@ -203,6 +216,8 @@ extension IntegrationsPresenter {
             switch self {
             case .stravaConnectFail, .stravaTestUploadFail, .stravaDisconnectFail:
                 return .severe
+            case .healthConnectFail:
+                return .warning
             default:
                 return .analytic
             }

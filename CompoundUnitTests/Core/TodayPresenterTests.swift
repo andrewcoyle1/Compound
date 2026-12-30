@@ -73,13 +73,17 @@ struct TodayPresenterTests {
         }
 
         // MARK: - Setting up
+        var isTrainingOnly = false
+        func setTrainingOnly(_ isOn: Bool) async { isTrainingOnly = isOn }
         var firstLog: FirstLog?
         func takeFirstLog() -> FirstLog? {
             defer { firstLog = nil }
             return firstLog
         }
         private(set) var setUpCompleteCount = 0
+        var setUpError: Error?
         func saveOnboardingComplete() async throws {
+            if let setUpError { throw setUpError }
             setUpCompleteCount += 1
             currentUser?.markDidCompleteOnboarding()
         }
@@ -132,6 +136,7 @@ struct TodayPresenterTests {
         func showAboutYouView() { shown.append("aboutYou") }
         func showGymPickView() { shown.append("gymPick") }
         func showAuthView() { shown.append("auth") }
+        func showTrainingOnlyView() { shown.append("trainingOnly") }
         private(set) var planDelegates: [YourPlanDelegate] = []
         func showYourPlanView(delegate: YourPlanDelegate) { planDelegates.append(delegate) }
         func showIntegrationsView(delegate: IntegrationsDelegate) { shown.append("integrations") }
@@ -139,6 +144,7 @@ struct TodayPresenterTests {
             shown.append("addMeal")
             addMealDelegates.append(delegate)
         }
+        func showAlert(title: String, error: Error) { alertTitles.append(title) }
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
         func showConfirmationDialog(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }

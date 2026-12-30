@@ -16,6 +16,7 @@ struct WorkoutHistoryView: View {
     @Environment(\.layoutMode) private var layoutMode
 
     @State var presenter: WorkoutHistoryPresenter
+    @State var runs: PastRunsPresenter
     @State private var missed: MissedChoice?
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 7)
@@ -29,21 +30,38 @@ struct WorkoutHistoryView: View {
 
     var body: some View {
         Group {
-            if presenter.workoutSessions.isEmpty {
+            if presenter.tab == .runs {
+                pastRuns
+            } else if presenter.workoutSessions.isEmpty {
                 if presenter.isLoading { ProgressView().controlSize(.large) } else { emptyState }
             } else {
                 history
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if runs.isOffered {
+                SegmentPills(options: WorkoutHistoryPresenter.Tab.allCases, selection: $presenter.tab, title: \.title)
+                    .padding(.horizontal, Spacing.l)
+                    .padding(.vertical, Spacing.xs)
+                    .background(Color.canvas)
+            }
+        }
         .background(Color.canvas)
         .navigationTitle("Past Workouts")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $presenter.isAddingMissed, onDismiss: addMissed) {
-            MissedWorkoutSheet(workouts: presenter.usualWorkouts) { last, start, isFilled in
+            MissedWorkoutSheet(workouts: presenter.usualWorkouts, start: presenter.missedStart) { last, start, isFilled in
                 missed = MissedChoice(last: last, start: start, isFilled: isFilled)
                 presenter.isAddingMissed = false
             }
+        }
+        .sheet(item: $presenter.openPair) { WorkoutPairSheet(presenter: presenter, pair: $0) }
+        .sheet(isPresented: $presenter.isShowingDeleted) { DeletedWorkoutsSheet(presenter: presenter) }
+        .sheet(isPresented: $runs.isShowingWhoSees) { RunsWhoSeesSheet() }
+        // Read once the tab is opened, and again when Health is connected.
+        .task(id: presenter.tab == .runs && runs.isConnected) {
+            if presenter.tab == .runs { await runs.follow() }
         }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
@@ -62,6 +80,7 @@ struct WorkoutHistoryView: View {
             Text("Complete your first workout to see it here.")
         } actions: {
             Button("Reload") { presenter.onReloadPressed() }.buttonStyle(.bordered)
+            if !presenter.deleted.isEmpty { deletedButton }
         }
     }
 
@@ -69,6 +88,7 @@ struct WorkoutHistoryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 if presenter.searchText.isEmpty {
+                    if let pair = presenter.pair { pairPlate(pair) }
                     monthPicker
                     calendar
                 }
@@ -80,6 +100,7 @@ struct WorkoutHistoryView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, Spacing.l)
                 }
+                if presenter.searchText.isEmpty, !presenter.deleted.isEmpty { deletedButton }
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
@@ -88,6 +109,56 @@ struct WorkoutHistoryView: View {
         .foregroundStyle(.inkPrimary)
         .searchable(text: $presenter.searchText, prompt: Text("Workout or exercise"))
         .footAction(String(localized: "Add One You Missed"), symbol: Symbol.add) { presenter.onAddMissedPressed() }
+    }
+
+    private func pairPlate(_ pair: WorkoutPair) -> some View {
+        Button { presenter.onPairPressed(pair) } label: {
+            ProgressNote(
+                symbol: Symbol.question,
+                title: presenter.pairTitle(pair),
+                detail: "\(presenter.detail(of: pair.first)). \(presenter.pairDetail(pair))"
+            )
+        }
+        .buttonStyle(.platePress)
+    }
+
+    private var deletedButton: some View {
+        Button("\(presenter.deleted.count) deleted workouts", systemImage: Symbol.undo) { presenter.onDeletedPressed() }
+            .buttonStyle(.plateQuietWide)
+    }
+
+    // MARK: - Runs and rides
+
+    private var pastRuns: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                if runs.stage == .list {
+                    monthPicker
+                    PastRunsList(presenter: runs, month: presenter.month.start, onAddLift: addLift)
+                } else {
+                    PastRunsState(presenter: runs)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+        }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
+        .foregroundStyle(.inkPrimary)
+        .footActions {
+            if runs.stage == .connect {
+                Button("Use Apple Health") { Task { await runs.onConnectPressed() } }
+                    .buttonStyle(.platePrimaryWide)
+                    .disabled(runs.isConnecting)
+            }
+        }
+    }
+
+    /// Filled in from a usual workout, so there has to be one.
+    private var addLift: ((Date) -> Void)? {
+        guard !presenter.usualWorkouts.isEmpty else { return nil }
+        return { presenter.onAddMissedPressed(start: $0) }
     }
 
     // MARK: - The month
@@ -165,7 +236,8 @@ extension CoreBuilder {
             presenter: WorkoutHistoryPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, builder: self)
-            )
+            ),
+            runs: PastRunsPresenter(interactor: interactor, router: CoreRouter(router: router, builder: self))
         )
     }
 }

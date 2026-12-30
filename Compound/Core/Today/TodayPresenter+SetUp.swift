@@ -20,7 +20,8 @@ extension TodayPresenter {
             user: user,
             hasGoal: interactor.currentGoal?.status == .active,
             hasPlan: interactor.activeMesocycle != nil,
-            hasPickedFood: interactor.currentDietPlan != nil && defaults.bool(forKey: SetUpProgress.foodKey(user.userId))
+            hasPickedFood: interactor.currentDietPlan != nil && defaults.bool(forKey: SetUpProgress.foodKey(user.userId)),
+            isTrainingOnly: isTrainingOnly
         )
     }
 
@@ -41,7 +42,7 @@ extension TodayPresenter {
     }
 
     /// The one asked about: tapped, else the next.
-    func shownPlate(of setUp: SetUpProgress) -> SetUpPlate { pickedPlate ?? setUp.next ?? .you }
+    func shownPlate(of setUp: SetUpProgress) -> SetUpPlate { pickedPlate ?? setUp.next ?? setUp.offered.first ?? .you }
 
     func onPlatePicked(_ id: Int) { pickedPlate = SetUpPlate(rawValue: id) }
 
@@ -73,7 +74,38 @@ extension TodayPresenter {
         defaultsRevision += 1
     }
 
-    /// All five are on.
+    // MARK: - Only here to train
+
+    /// The plates that are about food and weight, and nothing else.
+    func offersTrainingOnly(on plate: SetUpPlate) -> Bool { !isTrainingOnly && !SetUpPlate.forTraining.contains(plate) }
+
+    func onTrainingOnlyPressed() {
+        interactor.trackEvent(eventName: "TodayView_TrainingOnly_On", parameters: nil, type: .analytic)
+        isTrainingOnly = true
+        pickedPlate = nil
+        picked = nil
+        interactor.playHaptic(option: .selection)
+        Task { await interactor.setTrainingOnly(true) }
+    }
+
+    static func foodOffHiddenKey(_ userId: String) -> String { "today_food_off_hidden_\(userId)" }
+
+    /// Says where food went, until it is hidden.
+    var showsFoodOff: Bool {
+        guard isTrainingOnly, let userId = interactor.userId else { return false }
+        _ = defaultsRevision
+        return !defaults.bool(forKey: Self.foodOffHiddenKey(userId))
+    }
+
+    func onFoodOffPressed() { router.showTrainingOnlyView() }
+
+    func onFoodOffHidden() {
+        guard let userId = interactor.userId else { return }
+        defaults.set(true, forKey: Self.foodOffHiddenKey(userId))
+        defaultsRevision += 1
+    }
+
+    /// Every plate there is to put on is on.
     func onSetUpDonePressed() async {
         do {
             try await interactor.saveOnboardingComplete()
@@ -89,7 +121,7 @@ extension TodayPresenter {
     /// What the bar now does: today's calories, and the next workout.
     var loadedRows: [StageRows.Row] {
         var rows: [StageRows.Row] = []
-        if let calories = nutritionTarget?.calories, calories > 0 {
+        if !isTrainingOnly, let calories = nutritionTarget?.calories, calories > 0 {
             rows.append(StageRows.Row(id: 0, name: String(localized: "Eat today"), value: Format.kcal(calories)))
         }
         if let workout = todaysWorkoutTemplate {

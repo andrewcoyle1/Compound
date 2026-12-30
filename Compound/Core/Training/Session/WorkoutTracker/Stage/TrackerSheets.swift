@@ -223,16 +223,32 @@ private struct SheetFoot: View {
     }
 }
 
+/// How long a machine is out of order.
+enum RepairLength: CaseIterable {
+    case today, untilBack
+
+    var title: String {
+        switch self {
+        case .today: return String(localized: "Just Today")
+        case .untilBack: return String(localized: "Until I Say So")
+        }
+    }
+}
+
 /// Another exercise for the sets still to do. What is logged stays where it was done.
 struct SwapSheet: View {
     let exerciseName: String
     let setsLeft: Int
     let keptSets: Int
     let choices: [UsualExercise]
-    let onSwap: (ExerciseModel) -> Void
+    /// Where it can be out of order; nil when no gym is known.
+    let gymName: String?
+    let onSwap: (ExerciseModel, RepairLength?) -> Void
     let onSearch: () -> Void
 
     @State private var pickedId: String?
+    /// Set while the swap is because the machine is out of order.
+    @State private var repair: RepairLength?
 
     private var picked: UsualExercise? { choices.first { $0.id == pickedId } ?? choices.first }
 
@@ -247,6 +263,7 @@ struct SwapSheet: View {
             PlateGrid {
                 ForEach(choices) { choice in card(choice) }
             }
+            if let gymName { outOfOrder(at: gymName) }
             if keptSets > 0 {
                 Text("Your \(keptSets) sets stay with \(exerciseName).").plateFont(.body).foregroundStyle(.inkSecondary)
             }
@@ -254,8 +271,29 @@ struct SwapSheet: View {
         .footActions {
             Button("Look for Another", systemImage: Symbol.search, action: onSearch).buttonStyle(PlateCanvasStyle())
             if let picked {
-                Button("Swap In \(picked.model.name)", systemImage: Symbol.swap) { onSwap(picked.model) }
+                Button("Swap In \(picked.model.name)", systemImage: Symbol.swap) { onSwap(picked.model, repair) }
                     .buttonStyle(.platePrimaryWide)
+            }
+        }
+    }
+
+    /// Said once, it is swapped here in every workout until it is over.
+    @ViewBuilder
+    private func outOfOrder(at gymName: String) -> some View {
+        ChoiceRow(
+            title: String(localized: "It's Out of Order"),
+            detail: String(localized: "at \(gymName)"),
+            symbol: Symbol.warning,
+            isPicked: repair != nil
+        ) { repair = repair == nil ? .today : nil }
+        if let repair {
+            SegmentPills(
+                options: RepairLength.allCases,
+                selection: Binding { repair } set: { self.repair = $0 },
+                title: \.title
+            )
+            if repair == .untilBack {
+                Text("We ask again in a week.").plateFont(.detail).foregroundStyle(.inkSecondary)
             }
         }
     }

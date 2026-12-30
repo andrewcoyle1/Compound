@@ -46,7 +46,10 @@ struct TrainingView: View {
         } else if let ended = presenter.endedBlock {
             page { waitingBlock(ended) }
         } else if let mesocycle = presenter.activeMesocycle {
-            page { ActiveMesocycleView(presenter: plan, mesocycle: mesocycle) }
+            page {
+                undone
+                ActiveMesocycleView(presenter: plan, mesocycle: mesocycle)
+            }
                 .footCard(phase: plan.pickedItemId) {
                     ActiveMesocycleFoot(presenter: plan, mesocycle: mesocycle) { presenter.onStartEmptyWorkoutPressed() }
                 }
@@ -84,6 +87,31 @@ struct TrainingView: View {
         .buttonStyle(.plateQuietWide)
     }
 
+    @ViewBuilder
+    private var undone: some View {
+        if let undone = presenter.undoneBlock {
+            ChoiceRow(
+                title: String(localized: "One left after all"),
+                detail: String(localized: "You deleted \(undone.open.dayPlan.name) from \(undone.mesocycle.name)."),
+                symbol: Symbol.undo,
+                isPicked: false
+            ) { presenter.onUndoneBlockPressed() }
+        }
+    }
+
+    /// The plan that was put away, one tap from going on.
+    @ViewBuilder
+    private var paused: some View {
+        if let paused = presenter.pausedPlan {
+            ChoiceRow(
+                title: String(localized: "Go On with \(paused.mesocycle.name)"),
+                detail: String(localized: "It waits at round \(paused.round). Nothing was lost."),
+                symbol: Symbol.start,
+                isPicked: false
+            ) { Task { await presenter.onCarryOnPressed() } }
+        }
+    }
+
     // MARK: - Without a plan
 
     @ViewBuilder
@@ -91,6 +119,7 @@ struct TrainingView: View {
         let recent = presenter.recentWorkouts()
         if let picked = presenter.picked(in: recent) {
             page {
+                paused
                 DayRings(
                     days: presenter.lastSevenDays(),
                     selection: Binding(
@@ -111,7 +140,10 @@ struct TrainingView: View {
                 }
             }
         } else {
-            page { emptyBar }
+            page {
+                paused
+                emptyBar
+            }
                 .footCard {
                     HStack(spacing: Spacing.s) {
                         Button("Start Empty Workout", systemImage: Symbol.quickStart) { presenter.onStartEmptyWorkoutPressed() }
@@ -282,6 +314,8 @@ struct TrainingView: View {
                 Button("Skip \(next.workoutTemplate.name)", systemImage: Symbol.skip) { plan.onSkipPressed(next) }
             }
             Button("Edit Plan", systemImage: Symbol.edit) { plan.onMesocyclePressed(mesocycle: mesocycle) }
+            Button("Something Hurts", systemImage: Symbol.health) { presenter.onStopPressed(.hurt) }
+            Button("Stop This Plan", systemImage: Symbol.pause) { presenter.onStopPressed(.enough) }
             CoachEntry {
                 Button("Ask Coach", systemImage: Symbol.coach) { plan.onAskCoachPressed(mesocycle: mesocycle) }
             }

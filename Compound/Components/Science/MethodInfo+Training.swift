@@ -115,13 +115,14 @@ extension MethodInfo {
     static let workoutLength = MethodInfo(
         id: "training.workoutLength",
         title: "About How Long",
-        summary: "How long a workout takes is the middle one of its last five times, from start to finish, without the time it was paused. A workout you haven't done yet counts two and a half minutes for each working set, rest included. When you change its sets, the time moves by the same two and a half minutes a set. It is shown to the nearest five minutes.",
+        summary: "How long a workout takes is the middle one of its last five times, from start to finish, without the time it was paused. A workout you haven't done yet counts two and a half minutes for each working set, rest included. When you change its sets, the time moves by the same two and a half minutes a set. When you change its rests, it moves by the rests, and two sets done as a superset save a minute and a half. It is shown to the nearest five minutes.",
         formula: """
         minutes = median of the last 5 times + 2.5 × (sets now − sets before)
-        minutes = 2.5 × sets   (never done)
+                  − 1.5 × sets newly paired + the change in rest
+        minutes = 2.5 × sets − 1.5 × sets paired   (never done)
         """,
         limitations: "Long rests, warm-ups and a busy gym all change it. It is a guide for planning, not a promise.",
-        ownChoices: "The two and a half minutes for a set, the last five times and the rounding to five minutes are Compound's own choices. No study sets them.",
+        ownChoices: "The two and a half minutes for a set, the minute and a half a pair saves, the last five times and the rounding to five minutes are Compound's own choices. No study sets them.",
         citations: []
     )
 }

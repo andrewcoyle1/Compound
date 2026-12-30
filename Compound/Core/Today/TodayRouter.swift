@@ -24,6 +24,7 @@ protocol TodayRouter: AskCoachRouter, BlockEndEntryRouter, YourPlanEntryRouter {
     func showAboutYouView()
     func showGymPickView()
     func showAuthView()
+    func showTrainingOnlyView()
     func showIntegrationsView(delegate: IntegrationsDelegate)
 }
 

@@ -30,6 +30,13 @@ struct YourPlanView: View {
         .navigationTitle(Text(verbatim: presenter.title))
         .navigationSubtitle(Text(verbatim: presenter.subtitle))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if presenter.stage == .plan || presenter.stage == .first {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu { more } label: { Image(systemName: Symbol.more) }.accessibilityLabel("More")
+                }
+            }
+        }
         .footCard(phase: presenter.stage) { foot.disabled(presenter.isSaving) }
         .reducedMotionAnimation(.plate, value: presenter.stage)
         .onAppear { presenter.onViewAppear() }
@@ -41,16 +48,18 @@ struct YourPlanView: View {
     private func content(_ sum: YourPlanSum) -> some View {
         headline(sum)
         if presenter.stage == .saved { savedNote }
+        if presenter.spell != nil, presenter.stage != .saved { spellNote }
+        if presenter.isOwn {
+            row(String(localized: "Your own numbers"), detail: String(localized: "Only you change them."), symbol: Symbol.edit) {
+                presenter.onPartPressed(.own)
+            }
+        }
         terms(sum)
         if presenter.stage == .proposal {
             ProgressNote(title: presenter.proposalTitle, detail: presenter.proposalDetail, method: .targetProposal)
         }
-        Button { presenter.onPartPressed(.split) } label: {
-            MacroShare(day: sum.day).padding(PlateMetrics.padding).plateSurface()
-        }
-        .buttonStyle(.platePress)
-        .accessibilityHint("Changes how it is split")
-        if presenter.stage != .proposal { daysRow }
+        split(sum)
+        if presenter.stage != .proposal, !presenter.isOwn { daysRow }
         if presenter.stage == .saved {
             ProgressNote(
                 symbol: Symbol.history,
@@ -66,6 +75,69 @@ struct YourPlanView: View {
                 title: String(localized: "Your weight isn't shown here"),
                 detail: String(localized: "We still use it to keep the plan right.")
             )
+        }
+    }
+
+    @ViewBuilder
+    private func split(_ sum: YourPlanSum) -> some View {
+        if presenter.isCaloriesOnly {
+            row(String(localized: "Show Protein, Carbs and Fat"), detail: String(localized: "They're still worked out."), symbol: Symbol.nutrition) {
+                Task { await presenter.onCaloriesOnlyPressed() }
+            }
+        } else {
+            Button { presenter.onPartPressed(presenter.isOwn ? .own : .split) } label: {
+                MacroShare(day: sum.day).padding(PlateMetrics.padding).plateSurface()
+            }
+            .buttonStyle(.platePress)
+            .accessibilityHint("Changes how it is split")
+        }
+    }
+
+    private func row(_ title: String, detail: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.m) {
+                Image(systemName: symbol).plateFont(.title).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: title).plateFont(.plateTitle)
+                    Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(PlateMetrics.padding)
+            .plateSurface()
+        }
+        .buttonStyle(.platePress)
+    }
+
+    private var spellNote: some View {
+        HStack(spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: presenter.spellTitle).plateFont(.plateTitle)
+                Text(verbatim: presenter.spellDetail).plateFont(.detail)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            Button("End It") { Task { await presenter.onEndSpellPressed() } }
+                .buttonStyle(PickStyle(isPicked: false))
+                .disabled(presenter.isSaving)
+        }
+        .padding(PlateMetrics.padding)
+        .plateSurface(.done)
+    }
+
+    /// What few people need, and nobody has to look for twice.
+    @ViewBuilder
+    private var more: some View {
+        if presenter.canHaveBiggerDay {
+            Button("One Bigger Day", systemImage: Symbol.meal) { presenter.onPartPressed(.bigger) }
+        }
+        if presenter.canTakeBreak {
+            Button("A Break from Losing", systemImage: Symbol.pause) { presenter.onPartPressed(.rest) }
+        }
+        Button("Your Own Numbers", systemImage: Symbol.edit) { presenter.onPartPressed(.own) }
+        Button(presenter.isCaloriesOnly ? "Show Protein, Carbs and Fat" : "Calories Only", systemImage: Symbol.calories) {
+            Task { await presenter.onCaloriesOnlyPressed() }
         }
     }
 

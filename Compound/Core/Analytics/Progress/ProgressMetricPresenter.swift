@@ -156,7 +156,9 @@ final class ProgressMetricPresenter {
             let moved = last.value - series.points[series.points.count - 2].value
             return Note(
                 title: String(localized: "The scale said \(figures.figure(reading.value, .bodyWeight))"),
-                detail: String(localized: "A jump from one day to the next is mostly water and food. The line moved by \(weightText(moved))."),
+                detail: figures.figure(abs(moved), .bodyWeight) == figures.figure(0, .bodyWeight)
+                    ? String(localized: "A jump from one day to the next is mostly water and food. The line barely moved.")
+                    : String(localized: "A jump from one day to the next is mostly water and food. The line moved by \(weightText(moved))."),
                 method: .weightTrend
             )
         }

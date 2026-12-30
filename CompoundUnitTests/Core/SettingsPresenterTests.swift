@@ -32,6 +32,12 @@ struct SettingsPresenterTests {
         var currentDietPlan: DietPlan?
         var isPremium: Bool = false
         var isPaywallOn = true
+        var unsent = UnsentWork()
+        func unsentWork() async -> UnsentWork { unsent }
+        var hasReadSettings = true
+        func hasUnreadableSettings() async -> Bool { !hasReadSettings }
+        var readsAfterReload = false
+        func reloadSettings() async { hasReadSettings = readsAfterReload }
         var invite = InviteModel(code: "PUSH2345", inviterId: "me")
         var inviteFails = false
         func myInvite() async throws -> InviteModel {
@@ -66,6 +72,8 @@ struct SettingsPresenterTests {
         func showCustomiseAnalyticsView(delegate: CustomiseAnalyticsDelegate) { shown.append("customiseAnalytics") }
         func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate) { shown.append("foodLogSettings") }
         func showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate) { shown.append("expenditureSettings") }
+        func showTrainingOnlyView() { shown.append("trainingOnly") }
+        func showUnsentWorkView(delegate: UnsentWorkDelegate) { shown.append("unsent \(delegate.work.workouts.count)") }
         func showShareSheet(items: [Any]) { shown.append("share: \(items.first as? String ?? "")") }
         func showSimpleAlert(title: String, subtitle: String?) { shown.append("alert: \(title)") }
         func showConfirmationDialog(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { shown.append("dialog: \(title)") }
@@ -83,7 +91,7 @@ struct SettingsPresenterTests {
         interactor.auth = UserAuthInfo(uid: user?.userId ?? "user-1", isAnonymous: isAnonymous)
         let router = Router()
         return Screen(
-            presenter: SettingsPresenter(interactor: interactor, router: router),
+            presenter: SettingsPresenter(interactor: interactor, router: router, defaults: TestManagers.scratchDefaults("settings")),
             interactor: interactor,
             router: router
         )
@@ -178,6 +186,52 @@ struct SettingsPresenterTests {
         screen.presenter.onWorkoutSettingsPressed()
 
         #expect(screen.router.shown == ["gymProfiles", "workoutSettings"])
+    }
+
+    // MARK: - Not sent, not read, changed elsewhere
+
+    @Test("Test Signing Out With Something Unsent Says So First")
+    func testUnsentWork() async {
+        let screen = makeScreen()
+        screen.interactor.unsent = .mock
+        screen.presenter.onPlacePressed(.signOut)
+        await TestManagers.eventually { !screen.router.shown.isEmpty }
+        #expect(screen.router.shown == ["unsent 2"])
+    }
+
+    @Test("Test Settings That Don't Open Are Said, And Asked For Again")
+    func testUnreadable() async {
+        let screen = makeScreen()
+        screen.interactor.hasReadSettings = false
+        screen.presenter.onViewAppear()
+        #expect(await TestManagers.eventually { screen.presenter.cantReadSettings })
+
+        screen.presenter.onReloadPressed()
+        #expect(await TestManagers.eventually { screen.presenter.reloadFailures == 1 })
+        #expect(await TestManagers.eventually { !screen.presenter.isReloading })
+
+        screen.interactor.readsAfterReload = true
+        screen.presenter.onReloadPressed()
+        #expect(await TestManagers.eventually { !screen.presenter.cantReadSettings })
+    }
+
+    @Test("Test A Setting Changed On Another Device Is Pointed Out Until It Is Answered")
+    func testElsewhere() async {
+        let screen = makeScreen()
+        screen.interactor.workoutSettings.restTimes.heavy = 240
+        screen.presenter.onViewAppear()
+        #expect(screen.presenter.elsewhere.isEmpty)
+        let before = screen.presenter.changer.value(.rest)
+
+        screen.interactor.workoutSettings.restTimes.heavy = 210
+        screen.presenter.onViewAppear()
+        #expect(screen.presenter.elsewhere.map(\.key) == [.rest])
+        #expect(screen.presenter.elsewhere.first?.before == before)
+
+        if let change = screen.presenter.elsewhere.first { screen.presenter.onBackFromElsewherePressed(change) }
+        await screen.presenter.changer.finishSaving()
+        screen.presenter.onViewAppear()
+        #expect(screen.presenter.elsewhere.isEmpty)
     }
 
     // MARK: - Reachability

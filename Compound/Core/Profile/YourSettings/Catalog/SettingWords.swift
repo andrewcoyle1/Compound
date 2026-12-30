@@ -109,6 +109,7 @@ extension SettingPlace {
         case .foodLook: String(localized: "photo, clock, colors, tiles, banner, diary, show, hide, size", comment: "Search words for How your food looks, separated by commas.")
         case .plan: String(localized: "macros, target, diet, keto, budget, limit", comment: "Search words for Your plan, separated by commas.")
         case .goal: String(localized: "cut, bulk, maintain, diet, slim, muscle, target", comment: "Search words for Weight goal, separated by commas.")
+        case .foodOff: String(localized: "only training, only train, just training, hide food, hide weight, turn off, no calories, no weigh-in", comment: "Search words for Food and weight, separated by commas.")
         case .burn: String(localized: "tdee, bmr, metabolism, expenditure, steps, activity, calories out, formula", comment: "Search words for What you burn, separated by commas.")
         default: String(localized: "rpe, effort, previous, reference, warm-up, superset, scroll, clock, drop set, failure, bodyweight, tracker", comment: "Search words for The workout screen, separated by commas.")
         }

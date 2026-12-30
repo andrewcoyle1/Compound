@@ -28,6 +28,16 @@ struct RackAddView: View {
                 title: { $0.abbreviation }
             )
             notes
+            if presenter.kind == .bar {
+                ChoiceRow(
+                    title: String(localized: "There's No Number on It"),
+                    detail: presenter.isUnweighed ? String(localized: "only its plates are logged") : String(localized: "weigh it yourself"),
+                    symbol: Symbol.scaleWeight,
+                    isPicked: presenter.isUnweighed,
+                    action: presenter.onNoNumberPressed
+                )
+            }
+            if !presenter.otherGyms.isEmpty { whereItIs }
             ChoiceRow(
                 title: String(localized: "It’s a Machine"),
                 detail: String(localized: "find it by its picture"),
@@ -39,6 +49,19 @@ struct RackAddView: View {
         .footActions { foot }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
+    }
+
+    /// Small plates travel.
+    private var whereItIs: some View {
+        PlateGrid {
+            ChoicePlate(title: String(localized: "Only at \(presenter.gymName)"), symbol: Symbol.gym, isPicked: !presenter.isInBag) {
+                presenter.isInBag = false
+            }
+            ChoicePlate(
+                title: String(localized: "In my bag"), detail: String(localized: "on the rack of each of your gyms"),
+                symbol: "backpack", isPicked: presenter.isInBag
+            ) { presenter.isInBag = true }
+        }
     }
 
     // MARK: - One

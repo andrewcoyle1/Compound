@@ -25,6 +25,13 @@ class EditUsernamePresenter {
     var text: String
     private(set) var status: Status
     private(set) var isSaving = false
+    /// Free ones like the taken one.
+    private(set) var suggestions: [String] = []
+
+    static let suggestionsShown = 2
+
+    /// The one held now, which goes back to being free after a change.
+    var currentUsername: String? { interactor.currentUser?.username }
 
     var canSave: Bool {
         status == .available && !isSaving
@@ -51,6 +58,7 @@ class EditUsernamePresenter {
     /// Validates at once, then checks availability once typing has paused for `debounce`.
     func onTextChanged() {
         checkTask?.cancel()
+        suggestions = []
         let handle = Username.normalised(text)
         // Stored lowercase, so the field shows what will be stored. Setting it re-enters here with
         // the same value, which is harmless.
@@ -83,7 +91,9 @@ class EditUsernamePresenter {
             guard !Task.isCancelled else { return }
             switch available {
             case true?: status = .available
-            case false?: status = .taken
+            case false?:
+                status = .taken
+                await suggest(insteadOf: handle)
             case nil: status = .failed
             }
         }
@@ -99,6 +109,19 @@ class EditUsernamePresenter {
             }
             return nil
         }
+    }
+
+    private func suggest(insteadOf handle: String) async {
+        for other in Username.alternatives(to: handle) where suggestions.count < Self.suggestionsShown {
+            let isFree = await checkAvailability(other)
+            guard !Task.isCancelled else { return }
+            if isFree == true { suggestions.append(other) }
+        }
+    }
+
+    func onSuggestionPressed(_ handle: String) {
+        interactor.playHaptic(option: .selection)
+        text = handle
     }
 
     func onSavePressed() async {

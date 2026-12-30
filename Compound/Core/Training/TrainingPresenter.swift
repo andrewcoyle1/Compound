@@ -46,13 +46,41 @@ class TrainingPresenter {
         router.showBlockEndView()
     }
 
+    // MARK: - A plan left early
+
+    var pausedPlan: PausedPlan? { interactor.pausedPlan }
+
+    /// Not once it has been counted as done.
+    var undoneBlock: UndoneBlock? { interactor.undoneBlock.flatMap { counted.contains($0.block) ? nil : $0 } }
+
+    func onStopPressed(_ reason: PlanStopDelegate.Reason) {
+        router.showPlanStopView(delegate: PlanStopDelegate(reason: reason))
+    }
+
+    func onUndoneBlockPressed() { router.showUndoneBlockView() }
+
+    func onCarryOnPressed() async {
+        guard let pausedPlan else { return }
+        do {
+            try await interactor.carryOn(pausedPlan)
+            interactor.playHaptic(option: .success)
+        } catch {
+            interactor.trackEvent(event: Event.carryOnFail(error: error))
+            router.showAlert(title: String(localized: "Unable to Start"), error: error)
+        }
+    }
+
     /// Without a plan, the workout tapped to be the big one; nil is the one left longest.
     var pickedWorkoutId: String?
     
+    private let counted: CountedBlocks
+
     init(
         interactor: TrainingInteractor,
-        router: TrainingRouter
+        router: TrainingRouter,
+        defaults: UserDefaults = .standard
     ) {
+        counted = CountedBlocks(defaults: defaults)
         self.interactor = interactor
         self.router = router
     }
@@ -269,6 +297,7 @@ extension TrainingPresenter {
         case onAppear(delegate: TrainingDelegate)
         case onDisappear(delegate: TrainingDelegate)
         case endedBlockPressed
+        case carryOnFail(error: Error)
         case openCompletedSessionStart
         case openCompletedSessionSuccess
         case openCompletedSessionFail(error: Error)
@@ -281,6 +310,7 @@ extension TrainingPresenter {
             switch self {
             case .onAppear:                      return "TrainingView_Appear"
             case .onDisappear:                   return "TrainingView_Disappear"
+            case .carryOnFail:                   return "TrainingView_CarryOn_Fail"
             case .endedBlockPressed:             return "TrainingView_EndedBlock_Press"
             case .openCompletedSessionStart:     return "TrainingView_OpenCompletedSession_Start"
             case .openCompletedSessionSuccess:   return "TrainingView_OpenCompletedSession_Success"
@@ -296,7 +326,8 @@ extension TrainingPresenter {
             switch self {
             case .onAppear(delegate: let delegate), .onDisappear(delegate: let delegate):
                 return delegate.eventParameters
-            case .openCompletedSessionFail(error: let error), .startWorkoutFail(error: let error), .deleteActiveSessionFail(error: let error):
+            case .openCompletedSessionFail(error: let error), .startWorkoutFail(error: let error), .deleteActiveSessionFail(error: let error),
+                 .carryOnFail(error: let error):
                 return error.eventParameters
             default:
                 return nil
@@ -305,7 +336,7 @@ extension TrainingPresenter {
 
         var type: LogType {
             switch self {
-            case .openCompletedSessionFail, .startWorkoutFail:
+            case .openCompletedSessionFail, .startWorkoutFail, .carryOnFail:
                 return .severe
             case .deleteActiveSessionFail:
                 return .warning

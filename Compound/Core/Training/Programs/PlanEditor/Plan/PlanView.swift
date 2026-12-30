@@ -49,6 +49,12 @@ struct PlanView: View {
             }
             days
             rounds
+            if presenter.movingId == nil { PlanTwinRows(editor: editor) }
+            if let gaps = presenter.gapsText {
+                ChoiceRow(title: gaps, detail: String(localized: "see what each muscle gets"), symbol: Symbol.muscleGroup, isPicked: false) {
+                    presenter.onGapsPressed()
+                }
+            }
             if editor.lastSave != nil {
                 ProgressNote(
                     symbol: Symbol.history,

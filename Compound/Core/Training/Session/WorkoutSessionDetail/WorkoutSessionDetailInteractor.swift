@@ -35,6 +35,8 @@ protocol WorkoutSessionDetailInteractor: GlobalInteractor {
     func stravaQueueBackfill() -> Int
     func stravaSyncPendingUploads() async
     func stravaUpdateActivity(_ activityId: Int, from session: WorkoutSessionModel) async throws
+    /// The first set's weight next time `exercise` is done in this workout, were `session` saved as it is here.
+    func nextWeightKg(of exercise: WorkoutExerciseModel, with session: WorkoutSessionModel) async -> Double?
 }
 
 extension CoreInteractor: WorkoutSessionDetailInteractor {

@@ -56,6 +56,7 @@ struct CoreInteractor: GlobalInteractor {
     let activityNotificationManager: ActivityNotificationManager
     let stravaManager: StravaManager
     let coachManager: CoachManager
+    let phoneCopyManager: PhoneCopyManager
     let openFoodFactsService: any OpenFoodFactsService
     let appState: AppState
     let premiumEntitlementResolution: PremiumEntitlementResolution
@@ -111,6 +112,7 @@ struct CoreInteractor: GlobalInteractor {
         self.activityNotificationManager = container.resolve(ActivityNotificationManager.self)!
         self.stravaManager = container.resolve(StravaManager.self)!
         self.coachManager = container.resolve(CoachManager.self)!
+        self.phoneCopyManager = container.resolve(PhoneCopyManager.self)!
         self.openFoodFactsService = container.resolve(OpenFoodFactsServiceContainer.self)!.service
         self.appState = container.resolve(AppState.self)!
         self.premiumEntitlementResolution = container.resolve(PremiumEntitlementResolution.self)!
@@ -270,6 +272,8 @@ struct CoreInteractor: GlobalInteractor {
 
         workoutSessionManager.forgetDraft(userId: auth.uid)
         mealLogManager.forgetDraft(userId: auth.uid)
+        KeptMealPhotos(userId: auth.uid).removeAll()
+        DeletedWorkouts(userId: auth.uid).removeAll()
         mesocycleManager.forgetEdits(userId: auth.uid)
         coachManager.forgetKeptQuestions(userId: auth.uid)
 
@@ -327,6 +331,8 @@ struct CoreInteractor: GlobalInteractor {
             }
             return templateExercise
         }
+        let gym = trainingGym(for: template)
+        template = standingIn(template, in: mesocycleId, microcycleIndex: microcycleIndex)
         // The planner reads each exercise's base targets, so it is handed the week's: a set the
         // plan adds in week 2 gets a suggestion like the others.
         var week = template
@@ -341,8 +347,6 @@ struct CoreInteractor: GlobalInteractor {
             unitPreferences[exerciseModel.exercise.id] = preference
         }
         let previousSession = try await self.workoutSessionManager.getLastWorkoutSessionForTemplate(templateId: template.id)
-        // The gym the template was written for, else the favourite (`workoutGymProfile`).
-        let gym = template.gymProfileId.flatMap { id in gymProfiles.first { $0.id == id } } ?? workoutGymProfile
         let prefill = await sessionPrefill(
             for: week,
             authorId: userId,

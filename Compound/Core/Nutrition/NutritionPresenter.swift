@@ -222,12 +222,20 @@ final class NutritionPresenter {
     /// How long the logger takes to go, so that its meal pours in where it can be seen. Injectable so a
     /// test need not wait it out.
     private let arrivalDelay: Duration
+    private let photoRoot: URL
+    let defaults: UserDefaults
+    /// Read by the screen again after each answer (`+Twins`).
+    var answeredTwins = 0
 
     init(
         interactor: NutritionInteractor,
         router: NutritionRouter,
-        arrivalDelay: Duration = .milliseconds(500)
+        arrivalDelay: Duration = .milliseconds(500),
+        photoRoot: URL = .applicationSupportDirectory,
+        defaults: UserDefaults = .standard
     ) {
+        self.defaults = defaults
+        self.photoRoot = photoRoot
         self.interactor = interactor
         self.router = router
         self.arrivalDelay = arrivalDelay
@@ -235,6 +243,7 @@ final class NutritionPresenter {
 
     func onViewAppear(delegate: NutritionDelegate, isOpeningDone: Bool = true) {
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
+        refreshKeptPhotos()
         if isOpeningDone { offerMealReminders() }
         Task { await importFromAppleHealth() }
     }
@@ -373,6 +382,33 @@ final class NutritionPresenter {
         router.showRecipesView()
     }
 
+    // MARK: - Photos that wait for a signal
+
+    private var keptPhotos: [KeptMealPhoto] = []
+
+    /// Today shows every one, so that none is forgotten on the day it was taken.
+    var keptPhotosShown: [KeptMealPhoto] {
+        isToday ? keptPhotos : keptPhotos.filter { $0.date.dayKey == dayKey }
+    }
+
+    private var photoStore: KeptMealPhotos? {
+        interactor.currentUser.map { KeptMealPhotos(userId: $0.userId, root: photoRoot) }
+    }
+
+    func refreshKeptPhotos() { keptPhotos = photoStore?.all ?? [] }
+
+    func onKeptPhotoPressed(_ photo: KeptMealPhoto) {
+        guard let userId = interactor.currentUser?.userId else { return }
+        let meal = MealLogModel(mealId: photo.mealId, authorId: userId, dayKey: photo.date.dayKey, date: photo.date, items: [])
+        openLogger(meal, mode: .kept(photo))
+    }
+
+    func onKeptPhotoDeleted(_ photo: KeptMealPhoto) {
+        interactor.playHaptic(option: .selection)
+        photoStore?.remove(mealId: photo.mealId)
+        refreshKeptPhotos()
+    }
+
     // MARK: - Log meal
 
     /// Now on today; on a past or future day, midday, so the meal lands on the day being looked at.
@@ -383,14 +419,20 @@ final class NutritionPresenter {
         let date = isToday
             ? Date()
             : calendar.date(bySettingHour: 12, minute: 0, second: 0, of: selectedDate) ?? selectedDate
-        let newMeal = MealLogModel(authorId: userId, dayKey: date.dayKey, date: date, items: [])
-        guard let draft = interactor.draftMeal else {
-            showLogger(newMeal, mode: mode)
+        openLogger(MealLogModel(authorId: userId, dayKey: date.dayKey, date: date, items: []), mode: mode)
+    }
+
+    /// A meal that was begun is asked about first, but for the photo's own.
+    private func openLogger(_ newMeal: MealLogModel, mode: AddMealStart?) {
+        guard let draft = interactor.draftMeal, draft.mealId != newMeal.mealId else {
+            showLogger(interactor.draftMeal ?? newMeal, mode: mode)
             return
         }
+        // A kept photo is of another meal than the one begun.
+        let draftMode: AddMealStart? = if case .kept = mode { nil } else { mode }
         router.showDraftMealDialog(
             onContinue: { [weak self] in
-                Task { @MainActor in self?.showLogger(draft, mode: mode) }
+                Task { @MainActor in self?.showLogger(draft, mode: draftMode) }
             },
             onStartNew: { [weak self] in
                 Task { @MainActor in
@@ -409,7 +451,8 @@ final class NutritionPresenter {
         router.showAddMealView(delegate: AddMealDelegate(
             mealLog: meal,
             opensOn: mode,
-            onLogged: { [weak self] in self?.onMealLogged($0) }
+            onLogged: { [weak self] in self?.onMealLogged($0) },
+            onGone: { [weak self] in self?.refreshKeptPhotos() }
         ))
     }
 

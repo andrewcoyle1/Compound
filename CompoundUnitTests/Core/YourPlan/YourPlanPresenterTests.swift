@@ -22,6 +22,8 @@ struct YourPlanPresenterTests {
         var targetProposal: TargetProposal?
         var analyticsSettings = AnalyticsSettings(authorId: "user-1")
         var activeMesocycle: Mesocycle?
+        var foodLogSettings = FoodLogSettings(authorId: "user-1")
+        func saveFoodLogSettings(_ settings: FoodLogSettings) async throws { foodLogSettings = settings }
         var currentExpenditure = ExpenditureEstimate(
             day: YourPlanPresenterTests.now, kcal: 2_600, source: .adaptive, isProvisional: false, trendWeightKg: 80,
             weeklyTrendChangeKg: -0.4, loggedDays: 26, weighInCount: 20, windowDays: 28, stepAdjustmentKcal: 0
@@ -416,5 +418,107 @@ struct YourPlanPresenterTests {
         for words in [presenter.subtitle, presenter.lessDetail(sum), presenter.changeWords, presenter.limitDetail(limit)] {
             #expect(!words.contains("kg"))
         }
+    }
+
+    // MARK: - By a day, and a long way
+
+    @Test("Test Picking The Day Sets The Pace")
+    func testByADay() {
+        let screen = makeScreen(goal: goal(to: 76), plan: plan())
+        screen.presenter.isByDate = true
+
+        screen.presenter.weeksAway = 10
+
+        #expect(abs(screen.presenter.draft.rateKg - 0.4) < 0.001)
+        #expect(screen.presenter.weeksAway == 10)
+        // Another weight keeps the day.
+        screen.presenter.target = 77
+        #expect(screen.presenter.weeksAway == 10)
+        #expect(abs(screen.presenter.draft.rateKg - 0.3) < 0.001)
+        // Sooner than is sensible is the soonest.
+        screen.presenter.weeksAway = 1
+        #expect(screen.presenter.draft.rateKg <= 0.81)
+    }
+
+    @Test("Test A Long Way Has A First Stop")
+    func testFirstStop() {
+        let screen = makeScreen(goal: goal(to: 76), plan: plan())
+        #expect(screen.presenter.firstStopKg == nil)
+        screen.presenter.target = 65
+        #expect(screen.presenter.firstStopKg == 76)
+        screen.presenter.onFirstStopPressed()
+        #expect(screen.presenter.target == 76)
+        #expect(screen.presenter.firstStopKg == nil)
+    }
+
+    // MARK: - For a while
+
+    @Test("Test A Break Starts Tomorrow At What You Burn, And Ends By Itself")
+    func testBreak() async throws {
+        let screen = makeScreen(goal: goal(), plan: plan())
+
+        await screen.presenter.onTakeBreakPressed()
+
+        let saved = try #require(screen.interactor.savedPlans.last)
+        #expect(saved.days(on: today).first?.calories == 2_160)
+        #expect(saved.days(on: tomorrow).first?.calories == 2_600)
+        #expect(saved.days(on: "2026-10-28").first?.calories == 2_600)
+        #expect(saved.days(on: "2026-10-29").first?.calories == 2_160)
+        #expect(!screen.presenter.canTakeBreak)
+
+        await screen.presenter.onEndSpellPressed()
+        #expect(screen.interactor.savedPlans.last?.spells == nil)
+    }
+
+    @Test("Test A Bigger Day Leaves The Seven Days Adding Up To The Same")
+    func testBiggerDay() async throws {
+        let screen = makeScreen(goal: goal(), plan: plan())
+        // Saturday 17 October.
+        screen.presenter.onBiggerDayPicked(2)
+        screen.presenter.biggerValue = 2_760
+
+        await screen.presenter.onSaveBiggerDayPressed()
+
+        let saved = try #require(screen.interactor.savedPlans.last)
+        let week = saved.days(on: tomorrow).map(\.calories)
+        #expect(week[5] == 2_760)
+        #expect(abs(week[0] - 2_060) < 0.01)
+        #expect(abs(week.reduce(0, +) - 7 * 2_160) < 0.01)
+        #expect(saved.days(on: "2026-10-22").first?.calories == 2_160)
+    }
+
+    @Test("Test Your Own Numbers Outlast Another Goal")
+    func testOwnNumbers() async throws {
+        let screen = makeScreen(goal: goal(), plan: plan())
+        screen.presenter.onOwnOpened()
+        screen.presenter.own = OwnNumbers(protein: 180, carbs: 200, fat: 60)
+
+        await screen.presenter.onUseOwnPressed()
+
+        let saved = try #require(screen.interactor.savedPlans.last)
+        #expect(saved.isOwn == true)
+        #expect(saved.days.first?.calories == 2_060)
+        #expect(saved.startsOn == tomorrow)
+        screen.presenter.onPacePicked(.gentle)
+        #expect(screen.presenter.draftSum?.eatKcal == 2_060)
+    }
+
+    @Test("Test Your Own Numbers Can't Go Under The Floor")
+    func testOwnTooLow() async {
+        let screen = makeScreen(goal: goal(), plan: plan())
+        screen.presenter.own = OwnNumbers(protein: 100, carbs: 50, fat: 30)
+        await screen.presenter.onUseOwnPressed()
+        #expect(screen.presenter.isOwnTooLow)
+        #expect(screen.interactor.savedPlans.isEmpty)
+    }
+
+    @Test("Test Calories Only Hides The Rest Everywhere, And Brings It Back")
+    func testCaloriesOnly() async {
+        let screen = makeScreen(goal: goal(), plan: plan())
+        await screen.presenter.onCaloriesOnlyPressed()
+        #expect(screen.presenter.isCaloriesOnly)
+        #expect(!screen.interactor.foodLogSettings.showProteinRing)
+        await screen.presenter.onCaloriesOnlyPressed()
+        #expect(screen.interactor.foodLogSettings.showMacrosInLogger)
     }
 }

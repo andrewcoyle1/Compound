@@ -101,6 +101,16 @@ struct CoachSettingsView: View {
                         presenter.onChatsPressed()
                     }
                 }
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("What it may read").plateFont(.title).accessibilityAddTraits(.isHeader)
+                    Text("Only when you ask it something.").plateFont(.detail).foregroundStyle(.inkSecondary)
+                }
+                PlateGrid {
+                    reads(String(localized: "Your training"), symbol: Symbol.workout)
+                    reads(String(localized: "Your food"), symbol: Symbol.meal)
+                    reads(String(localized: "Your weight and steps"), symbol: Symbol.scaleWeight)
+                    reads(String(localized: "Photos, friends"), symbol: Symbol.hidden, isRead: false)
+                }
                 Text("Shows the coach on Today and Ask Coach on other screens. Turning it off keeps your chats.")
                     .plateFont(.note)
                     .foregroundStyle(.inkSecondary)
@@ -111,6 +121,21 @@ struct CoachSettingsView: View {
         .navigationTitle("Coach")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { presenter.onViewAppear() }
+    }
+}
+
+private extension CoachSettingsView {
+    func reads(_ title: String, symbol: String, isRead: Bool = true) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Image(systemName: symbol).plateFont(.plateTitle).accessibilityHidden(true)
+            Spacer(minLength: Spacing.s)
+            Text(isRead ? "Reads" : "Never").plateFont(.note).foregroundStyle(.inkSecondary)
+            Text(verbatim: title).plateFont(.plateTitle)
+        }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, minHeight: PlateMetrics.height, maxHeight: .infinity, alignment: .topLeading)
+        .plateSurface()
+        .accessibilityElement(children: .combine)
     }
 }
 

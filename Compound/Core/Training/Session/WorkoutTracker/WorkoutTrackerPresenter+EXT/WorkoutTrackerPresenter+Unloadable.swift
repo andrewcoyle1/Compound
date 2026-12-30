@@ -24,6 +24,12 @@ extension WorkoutTrackerPresenter {
         )
     }
 
+    /// A machine that is out of order here: every workout at this gym takes the other until it is back.
+    func keepRepair(of exercise: WorkoutExerciseModel, with replacement: ExerciseModel, for length: RepairLength, now: Date = Date()) {
+        guard let gym = interactor.workoutGymProfile else { return }
+        interactor.keepStandIns([.repair(of: exercise.templateId, with: replacement.id, gymId: gym.id, isTodayOnly: length == .today, now: now)])
+    }
+
     var workoutGymName: String? { interactor.workoutGymProfile?.name }
 
     private func equipment(of exercise: WorkoutExerciseModel) -> [EquipmentRef] {

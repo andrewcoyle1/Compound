@@ -29,7 +29,8 @@ extension TodayPresenter {
                 goal: stepGoal,
                 hasStepData: !interactor.stepsHistory.isEmpty
             ),
-            weightUnit: weightUnit
+            weightUnit: weightUnit,
+            isTrainingOnly: isTrainingOnly
         )
     }
 

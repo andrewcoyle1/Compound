@@ -119,4 +119,23 @@ struct DietPlanHistoryTests {
         let even = NutritionTargets.dailyCalories(target: 2_400, floor: 1_200, distribution: .even, trainingDaysPerWeek: 4, highDays: [5, 6])
         #expect(Set(even) == [2_400])
     }
+
+    /// Another target ends a break, and the days it already had stay as they were.
+    @Test("Test A New Target Ends A Break And Keeps Its Days")
+    func testNewTargetEndsABreak() throws {
+        let start = try #require(Date(dayKey: "2026-10-05"))
+        let first = plan(2_000)
+        let spell = try #require(first.restSpell(burnKcal: 2_503, from: start, weeks: 2))
+        let next = plan(2_100).replacing(first.adding(spell), from: "2026-10-12")
+        #expect(next.days(on: "2026-10-11").first?.calories == 2_500)
+        #expect(next.days(on: "2026-10-12").first?.calories == 2_100)
+    }
+
+    @Test("Test Nobody Is Taken Under The Floor For A Bigger Day")
+    func testBiggerDayKeepsTheFloor() throws {
+        let start = try #require(Date(dayKey: "2026-10-05"))
+        #expect(plan(1_500).biggerDaySpell(on: start, kcal: 2_500, from: start, floorKcal: 1_500) == nil)
+        let spell = try #require(plan(1_600).biggerDaySpell(on: start, kcal: 2_100, from: start, floorKcal: 1_500))
+        #expect(spell.days.allSatisfy { $0.calories >= 1_499.9 })
+    }
 }

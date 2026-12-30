@@ -62,7 +62,10 @@ extension YourPlanPresenter {
         get { limits.inUnit(draft.targetKg) }
         set {
             let kilograms = limits.inKg(newValue)
+            let weeks = weeksAway
             change { $0.targetKg = kilograms }
+            // Going by the day, the day stays and the pace gives way.
+            if isByDate, canPickDate { weeksAway = weeks }
         }
     }
 
@@ -73,6 +76,55 @@ extension YourPlanPresenter {
             let kilograms = limits.inKg(newValue)
             change { $0.rateKg = kilograms }
         }
+    }
+
+    // MARK: - By a day
+
+    private var distanceKg: Double { abs(draft.targetKg - (weightKg ?? draft.targetKg)) }
+
+    /// The whole weeks between the fastest pace on the ruler and the slowest, two years at most.
+    private var weeksRange: ClosedRange<Int>? {
+        guard draft.objective != .maintain, distanceKg > 0 else { return nil }
+        let pace = limits.rateScale(draft.objective).range
+        let soonest = GoalTimeline.weeks(distanceKg: distanceKg, weeklyRateKg: limits.inKg(pace.upperBound))
+        let latest = min(104, Int(distanceKg / limits.inKg(pace.lowerBound)))
+        return soonest > 0 && soonest < latest ? soonest...latest : nil
+    }
+
+    var canPickDate: Bool { weeksRange != nil }
+
+    var weeksScale: RulerScale {
+        let weeks = weeksRange ?? 1...2
+        return RulerScale(range: Double(weeks.lowerBound)...Double(weeks.upperBound), step: 1, marksPerNumber: 4)
+    }
+
+    /// Weeks until the goal at the pace chosen. Setting them sets the pace.
+    var weeksAway: Double {
+        get { Double(GoalTimeline.weeks(distanceKg: distanceKg, weeklyRateKg: draft.rateKg)) }
+        set {
+            guard let weeksRange, newValue.isFinite else { return }
+            let weeks = min(max(newValue.rounded(), Double(weeksRange.lowerBound)), Double(weeksRange.upperBound))
+            // A hair over, so that the weeks don't round up to one more.
+            let rate = distanceKg / weeks * (1 + 1e-9)
+            change { $0.rateKg = rate }
+        }
+    }
+
+    func dayName(weeksAway weeks: Double) -> String {
+        (calendar.date(byAdding: .day, value: Int(weeks) * 7, to: now()) ?? now()).formatted(.dateTime.month(.abbreviated).day())
+    }
+
+    // MARK: - A long way
+
+    /// Somewhere to stop first, when the goal is more than a tenth of your weight away. Compound's own choice.
+    var firstStopKg: Double? {
+        guard draft.objective == .loseWeight, let weightKg, distanceKg > weightKg * 0.1 else { return nil }
+        return limits.defaultTargetKg(.loseWeight)
+    }
+
+    func onFirstStopPressed() {
+        guard let firstStopKg else { return }
+        target = limits.inUnit(firstStopKg)
     }
 
     var pace: GoalLimits.Pace { limits.pace(draft.rateKg, draft.objective) }

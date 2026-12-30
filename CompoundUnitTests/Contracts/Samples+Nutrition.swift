@@ -78,7 +78,14 @@ extension Samples {
                 fullDailyMacroTarget, minimalDailyMacroTarget, fullDailyMacroTarget, minimalDailyMacroTarget,
                 fullDailyMacroTarget, minimalDailyMacroTarget, minimalDailyMacroTarget
             ])
-        ]
+        ],
+        spells: [
+            DietPlan.Spell(kind: "break", startsOn: "2026-09-29", endsOn: "2026-10-12", days: [
+                fullDailyMacroTarget, minimalDailyMacroTarget, fullDailyMacroTarget, minimalDailyMacroTarget,
+                fullDailyMacroTarget, minimalDailyMacroTarget, minimalDailyMacroTarget
+            ])
+        ],
+        isOwn: true
     )
 
     static let minimalDietPlan = DietPlan(

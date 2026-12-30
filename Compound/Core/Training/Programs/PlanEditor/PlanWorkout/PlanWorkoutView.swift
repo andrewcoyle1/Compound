@@ -20,12 +20,27 @@ struct PlanWorkoutView: View {
                 onPick: { presenter.onDayPicked($0) }
             )
             exercises
+            if presenter.mode == .opening { sometimes }
         }
         .toolbar { toolbar }
         .footCard(phase: presenter.mode) { foot }
         .reducedMotionAnimation(.plate, value: presenter.exercises.map(\.id))
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
+    }
+
+    // MARK: - Too long, or not at every gym
+
+    @ViewBuilder
+    private var sometimes: some View {
+        if let over = presenter.overText {
+            ChoiceRow(title: over, detail: String(localized: "ways to get it back"), symbol: Symbol.duration, isPicked: false) { presenter.onOverPressed() }
+        }
+        ForEach(presenter.gymNotes) { note in
+            ChoiceRow(title: note.title, detail: String(localized: "swap them only when you train there"), symbol: Symbol.gym, isPicked: false) {
+                presenter.onGymPressed(note)
+            }
+        }
     }
 
     // MARK: - Its exercises
@@ -70,6 +85,9 @@ struct PlanWorkoutView: View {
     private func menu(_ exercise: WorkoutTemplateExercise) -> some View {
         Button("Move", systemImage: Symbol.moveLater) { presenter.onMovePressed(exercise) }
         Button("Swap", systemImage: Symbol.swap) { presenter.onSwapPressed(exercise) }
+        if let name = presenter.standInName(exercise) {
+            Button("Not \(name) in Round \(presenter.round)", systemImage: Symbol.close) { presenter.onDropStandInPressed(exercise) }
+        }
         if exercise.supersetGroupId != nil {
             Button("Remove from superset", systemImage: Symbol.superset) { presenter.onUnpairPressed(exercise) }
         } else if presenter.canPair {

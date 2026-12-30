@@ -14,6 +14,11 @@ protocol BlockEndInteractor: GlobalInteractor {
     func startAfterBlock(_ choice: BlockEndChoice, now: Date) async throws -> Macrocycle?
     func putBackMacrocycle(_ before: Macrocycle) async throws
 
+    // A break before it.
+    var planBreakUntil: Date? { get }
+    func allowsReminders() async -> Bool
+    func startPlanBreak(until date: Date, next: String?) async
+
     // The first workout of what comes next.
     func getPreference(templateId: String) -> ExerciseUnitPreference
     func plannedSession(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws -> WorkoutSessionModel
@@ -32,8 +37,10 @@ protocol BlockEndEntryRouter: GlobalRouter {
 protocol BlockEndRouter: GlobalRouter {
     /// What comes next, on the same presenter.
     func showBlockNextView(presenter: BlockEndPresenter)
+    func showPlanBreakView(presenter: BlockEndPresenter)
     func showFinishedBlocksView()
     func showMesocycleLibraryView()
+    func dismissScreen()
 }
 
 extension CoreRouter: BlockEndRouter, BlockEndEntryRouter { }
@@ -58,6 +65,12 @@ extension CoreRouter {
     func showBlockNextView(presenter: BlockEndPresenter) {
         router.showScreen(.push) { _ in
             BlockNextView(presenter: presenter)
+        }
+    }
+
+    func showPlanBreakView(presenter: BlockEndPresenter) {
+        router.showScreen(.push) { _ in
+            PlanBreakView(presenter: presenter)
         }
     }
 

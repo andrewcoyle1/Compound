@@ -26,9 +26,9 @@ extension StravaManager {
     // MARK: - Queue
 
     /// Queues a finished workout and sends the queue. `session` is the one just saved, which the
-    /// session manager's copy may not have caught up with yet.
+    /// session manager's copy may not have caught up with yet. After Strava let go it only waits.
     func queueUpload(_ session: WorkoutSessionModel) async {
-        guard isConnected else { return }
+        guard isConnected || letGoAt != nil else { return }
         if !pendingSessionIds.contains(session.id) {
             pendingSessionIds.append(session.id)
             savePendingUploads()

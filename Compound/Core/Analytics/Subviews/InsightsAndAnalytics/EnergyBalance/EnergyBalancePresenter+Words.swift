@@ -10,7 +10,7 @@ import Foundation
 extension EnergyBalancePresenter {
 
     struct Note: Identifiable {
-        let symbol: String
+        var symbol: String?
         let title: String
         var detail: String?
         var method: MethodInfo?
@@ -125,7 +125,6 @@ extension EnergyBalancePresenter {
     var evenNote: Note? {
         guard let whole, !isLearning, let giveOrTake, isAboutEven(whole) else { return nil }
         return Note(
-            symbol: Symbol.info,
             title: String(localized: "Give or take \(self.whole(giveOrTake))"),
             detail: String(localized: "Your burn is an estimate, so small gaps mean nothing."),
             method: .adaptiveExpenditure

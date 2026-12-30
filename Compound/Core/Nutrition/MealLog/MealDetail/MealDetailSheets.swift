@@ -12,7 +12,7 @@ struct MealDetailSheets: ViewModifier {
     @Bindable var presenter: MealDetailPresenter
 
     func body(content: Content) -> some View {
-        content.sheet(item: $presenter.sheet) { sheet in
+        content.sheet(item: $presenter.sheet, onDismiss: onDismiss) { sheet in
             switch sheet {
             case .more: MealMoreSheet(presenter: presenter)
             case .time: MealTimeSheet(date: presenter.meal.date, onDone: presenter.onTimeChanged)
@@ -26,6 +26,12 @@ struct MealDetailSheets: ViewModifier {
             case .figures: FixFiguresSheet(presenter: presenter)
             }
         }
+    }
+
+    private func onDismiss() {
+        #if !targetEnvironment(macCatalyst)
+        presenter.onSheetDismissed()
+        #endif
     }
 }
 

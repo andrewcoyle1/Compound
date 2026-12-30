@@ -86,6 +86,10 @@ struct TrainingHomePresenterTests {
         var userImageUrl: String?
         var activeMesocycle: Mesocycle?
         var endedBlock: EndedBlock?
+        var pausedPlan: PausedPlan?
+        var undoneBlock: UndoneBlock?
+        private(set) var carriedOn = 0
+        func carryOn(_ paused: PausedPlan) async throws { carriedOn += 1 }
         var activeSession: WorkoutSessionModel?
         var workoutSessions: [WorkoutSessionModel] = []
         var allExercises: [ExerciseModel] = []
@@ -144,6 +148,8 @@ struct TrainingHomePresenterTests {
         func showDevSettingsView() { shown.append("devSettings") }
         func showMesocycleLibraryView() { shown.append("programLibrary") }
         func showBlockEndView() { shown.append("blockEnd") }
+        func showPlanStopView(delegate: PlanStopDelegate) { shown.append("stop-\(delegate.reason.rawValue)") }
+        func showUndoneBlockView() { shown.append("undone") }
         func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate) { shown.append("macrocycleDetail") }
         func showWorkoutsView(delegate: WorkoutsDelegate) { shown.append("workouts") }
         func showWorkoutHistoryView() { shown.append("history") }
@@ -418,6 +424,14 @@ struct TrainingTemplateDetailPresenterTests {
             return planned
         }
 
+        var gymProfiles: [GymProfileModel] = []
+        private(set) var gymOfTheDay: String?
+        func trainingGym(for template: WorkoutTemplateModel) -> GymProfileModel? { gymProfiles.first { $0.id == gymOfTheDay } }
+        func setTodaysGym(_ gymId: String?) { gymOfTheDay = gymId }
+        var standIns: [StandIn] = []
+        func dropStandIns(_ ids: [String]) { standIns.removeAll { ids.contains($0.id) } }
+        func standingIn(_ template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) -> WorkoutTemplateModel { template }
+
         var currentUser: UserModel?
         var activeSession: WorkoutSessionModel?
         var mesocycles: [Mesocycle] = []
@@ -463,6 +477,7 @@ struct TrainingTemplateDetailPresenterTests {
 
     final class Router: WorkoutTemplateDetailRouter {
         func showShareToFollowerView(delegate: ShareToFollowerDelegate) { }
+        func showVisitGymView(delegate: VisitGymDelegate) { }
         private(set) var editedMesocycleIds: [String] = []
         func showEditMesocycleView(delegate: EditMesocycleDelegate) { editedMesocycleIds.append(delegate.mesocycle.id) }
         let router: AnyRouter = TestRouting.anyRouter

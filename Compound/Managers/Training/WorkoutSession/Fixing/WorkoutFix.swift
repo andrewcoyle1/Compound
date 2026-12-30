@@ -158,3 +158,81 @@ enum WorkoutFix {
         if let duration = before.activeDuration, duration != session.activeDuration { session.updateDuration(duration) }
     }
 }
+
+// MARK: - One that was never logged
+
+extension WorkoutFix {
+
+    /// How long a workout is taken to be when there is nothing to go by.
+    static let usualDuration: TimeInterval = 45 * 60
+
+    /// A finished workout like `last`, done from `start`. `isFilled` gives it last time's sets to put
+    /// right; without it the exercises are left for the person to pick. Its own ids, no likes, no
+    /// Strava activity, and no place in a plan, which goes by what was logged at the time.
+    static func missed(like last: WorkoutSessionModel, at start: Date, isFilled: Bool) -> WorkoutSessionModel {
+        let duration = last.activeDuration ?? usualDuration
+        var missed = WorkoutSessionModel(
+            authorId: last.authorId,
+            name: last.name,
+            workoutTemplateId: last.workoutTemplateId,
+            dateCreated: start,
+            endedAt: start.addingTimeInterval(duration),
+            exercises: isFilled ? last.exercises.compactMap { again($0, from: last.dateCreated, to: start, within: duration) } : []
+        )
+        missed.gymProfileId = last.gymProfileId
+        return missed
+    }
+
+    private static func again(
+        _ exercise: WorkoutExerciseModel,
+        from old: Date,
+        to start: Date,
+        within duration: TimeInterval
+    ) -> WorkoutExerciseModel? {
+        let logged = exercise.sets.filter { $0.completedAt != nil }
+        guard !logged.isEmpty else { return nil }
+        let ids = Dictionary(logged.map { ($0.id, UUID().uuidString) }, uniquingKeysWith: { first, _ in first })
+        let sets = logged.enumerated().map { index, set in
+            let after = min(max(0, set.completedAt?.timeIntervalSince(old) ?? 0), duration)
+            var copy = WorkoutSetModel(
+                id: ids[set.id] ?? UUID().uuidString,
+                authorId: set.authorId,
+                index: index + 1,
+                reps: set.reps,
+                weightKg: set.weightKg,
+                durationSec: set.durationSec,
+                distanceMeters: set.distanceMeters,
+                side: set.side,
+                kind: set.kind,
+                parentSetId: set.parentSetId.flatMap { ids[$0] },
+                bands: set.bands,
+                isWarmup: set.isWarmup,
+                completedAt: start.addingTimeInterval(after),
+                dateCreated: start.addingTimeInterval(after)
+            )
+            copy.weightUnit = set.weightUnit
+            copy.loadCount = set.loadCount
+            copy.machineBaseKg = set.machineBaseKg
+            return copy
+        }
+        return WorkoutExerciseModel(
+            id: UUID().uuidString,
+            authorId: exercise.authorId,
+            templateId: exercise.templateId,
+            name: exercise.name,
+            trackingMode: exercise.trackingMode,
+            index: exercise.index,
+            imageName: exercise.imageName,
+            sets: sets,
+            chosenVariationId: exercise.chosenVariationId,
+            equipmentVariations: exercise.equipmentVariations,
+            supersetGroupId: exercise.supersetGroupId,
+            restSeconds: exercise.restSeconds,
+            linkURL: exercise.linkURL,
+            substituteExerciseIds: exercise.substituteExerciseIds,
+            weightUnit: exercise.weightUnit,
+            loadsPerSet: exercise.loadsPerSet,
+            machineBaseKg: exercise.machineBaseKg
+        )
+    }
+}

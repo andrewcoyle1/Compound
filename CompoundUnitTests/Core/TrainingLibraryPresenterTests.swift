@@ -293,7 +293,11 @@ struct TrainingWorkoutHistoryPresenterTests {
     private final class Interactor: SpyGlobalInteractor, WorkoutHistoryInteractor {
         var currentUser: UserModel?
         var workoutSessions: [WorkoutSessionModel] = []
+        var stravaImportedActivities: [StravaImportedActivity] = []
+        private(set) var saved: [WorkoutSessionModel] = []
         private(set) var syncCount = 0
+
+        func saveWorkoutSession(_ session: WorkoutSessionModel) async throws { saved.append(session) }
 
         func syncAllRemoteDataIfLoggedIn() async { syncCount += 1 }
     }

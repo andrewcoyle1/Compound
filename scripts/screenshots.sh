@@ -15,7 +15,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DERIVED="${DERIVED:-$HOME/.dd-screenshots}"
 BUNDLE_ID="com.andrewcoyle.compound.mock"
 OUT="${OUT:-$ROOT/Screenshots}"
-SOURCES=("$ROOT/Compound/Root/EntryPoints/AppViewForUITesting.swift" "$ROOT/Compound/Root/EntryPoints/TrackerMomentScreen.swift" "$ROOT/Compound/Root/EntryPoints/FoodMomentScreen.swift" "$ROOT/Compound/Root/EntryPoints/ProgressMomentScreen.swift" "$ROOT/Compound/Root/EntryPoints/PlanMomentScreen.swift")
+SOURCES=("$ROOT/Compound/Root/EntryPoints/AppViewForUITesting.swift" "$ROOT/Compound/Root/EntryPoints/TrackerMomentScreen.swift" "$ROOT/Compound/Root/EntryPoints/FoodMomentScreen.swift" "$ROOT/Compound/Root/EntryPoints/ProgressMomentScreen.swift" "$ROOT/Compound/Root/EntryPoints/PlanMomentScreen.swift" "$ROOT/Compound/Root/EntryPoints/FinishedMomentScreen.swift")
 START=$(date +%s)
 
 UDID="${1:-}"

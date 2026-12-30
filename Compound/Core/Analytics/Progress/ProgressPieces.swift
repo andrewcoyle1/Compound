@@ -42,8 +42,8 @@ struct ProgressStrip: View {
                 .padding(.horizontal, Spacing.l)
             }
             .scrollIndicators(.hidden)
-            // After the first layout: `onAppear` comes before there is anything to scroll.
-            .task {
+            // After the first layout, and again if the chips come later: before that there is nothing to scroll.
+            .task(id: items.isEmpty) {
                 // Unwrapped: an optional id never equals a chip's own.
                 guard let picked = items.first(where: \.isPicked)?.id else { return }
                 proxy.scrollTo(picked, anchor: .center)

@@ -241,11 +241,11 @@ class WeekStoryPresenter {
 
     /// Saves what has changed in the chapter on screen, then goes on. A failed save stays put, so nobody
     /// is left thinking an answer was kept that wasn't.
-    private func leave(then go: @escaping () -> Void) {
+    private func leave(then proceed: @escaping () -> Void) {
         guard !isSaving else { return }
         let changed = changedAnnotations
         guard !changed.isEmpty else {
-            go()
+            proceed()
             return
         }
         perform("save_annotations") {
@@ -253,7 +253,7 @@ class WeekStoryPresenter {
             self.savedIncompleteDays = self.incompleteDays
             self.savedFasts = self.fasts
         } then: {
-            go()
+            proceed()
         }
     }
 

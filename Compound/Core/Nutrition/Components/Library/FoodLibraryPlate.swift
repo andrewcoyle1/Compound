@@ -5,15 +5,25 @@
 
 import SwiftUI
 
-/// A food or a recipe of one's own: what it comes to, and a + that logs that much of it. The rest of the
-/// plate opens it.
+/// A food or a recipe of one's own: what it comes to, and a + that logs that much of it, or puts it on the
+/// meal being logged. The rest of the plate opens it.
 struct FoodLibraryPlate: View {
+    /// Which figures to show: the food log's settings choose them while a meal is logged.
+    struct Shows {
+        var calories = true
+        var macros = true
+        var amount = true
+    }
+
     let name: String
     var detail: String?
     var isFavourite = false
     /// What the figures are for, and what the + logs.
     let nutrients: NutrientMap
     let amount: String
+    /// Whether it is on the meal being logged, or `nil` where the + logs at once.
+    var isOnPlate: Bool?
+    var shows = Shows()
     let onOpen: () -> Void
     let onLog: () -> Void
 
@@ -49,37 +59,61 @@ struct FoodLibraryPlate: View {
                 Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary).lineLimit(1)
             }
             Spacer(minLength: Spacing.s)
-            Figure(nutrients[.calories].map(NutrientLine.whole) ?? "?", unit: "kcal", font: .figure)
-                .padding(.trailing, PlateMetrics.target)
-            Text("in \(amount)")
-                .plateFont(.note)
-                .foregroundStyle(.inkSecondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .padding(.trailing, PlateMetrics.target)
-            EnergyBar(shares: shares).opacity(shares.count == 3 ? 1 : 0).padding(.top, Spacing.s)
+            if shows.calories {
+                Figure(nutrients[.calories].map(NutrientLine.whole) ?? "?", unit: "kcal", font: .figure)
+                    .padding(.trailing, PlateMetrics.target)
+            }
+            if shows.amount {
+                (shows.calories ? Text("in \(amount)") : Text(verbatim: amount))
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.trailing, PlateMetrics.target)
+            }
+            EnergyBar(shares: shares).opacity(shows.macros && shares.count == 3 ? 1 : 0).padding(.top, Spacing.s)
         }
         .multilineTextAlignment(.leading)
         .padding(PlateMetrics.padding)
         .frame(maxWidth: .infinity, minHeight: PlateMetrics.height, maxHeight: .infinity, alignment: .topLeading)
-        .plateSurface()
+        .plateSurface(isRinged: isOnPlate == true)
         .accessibilityElement(children: .combine)
     }
 
     private var add: some View {
         Button(action: onLog) {
-            Image(systemName: Symbol.add)
+            Image(systemName: isOnPlate == true ? Symbol.selected : Symbol.add)
                 .plateFont(.detailStrong)
-                .foregroundStyle(.inkPrimary)
+                .contentTransition(.symbolEffect(.replace))
+                .foregroundStyle(isOnPlate == true ? Color.onAccent : .inkPrimary)
                 .frame(width: PlateMetrics.stepCircle, height: PlateMetrics.stepCircle)
-                .background(.quietFill, in: .circle)
+                .background(isOnPlate == true ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.quietFill), in: .circle)
+                .reducedMotionAnimation(.plate, value: isOnPlate)
                 .frame(width: PlateMetrics.target, height: PlateMetrics.target)
                 .contentShape(.rect)
         }
         .buttonStyle(.platePress)
         .padding(.trailing, Spacing.s)
         .padding(.bottom, Spacing.xl)
-        .accessibilityLabel(Text("Log \(name), \(amount)"))
+        .accessibilityLabel(addLabel)
+    }
+
+    private var addLabel: Text {
+        switch isOnPlate {
+        case nil: Text("Log \(name), \(amount)")
+        case false?: Text("Add \(name) to the plate, \(amount)")
+        case true?: Text("Take \(name) off the plate")
+        }
+    }
+}
+
+extension FoodLibraryPlate.Shows {
+    init(_ settings: FoodLogSettings) {
+        self.init(
+            calories: settings.showCaloriesInLogger,
+            macros: settings.showMacrosInLogger,
+            amount: settings.showPortionInLogger
+        )
     }
 }
 

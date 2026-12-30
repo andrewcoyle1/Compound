@@ -324,10 +324,15 @@ class AddMealPresenter {
             plate: { [weak self] in self?.mealLog.items ?? [] },
             plateDate: mealLog.date,
             onPick: { [weak self] in self?.bring([$0]) },
+            onTakeOff: { [weak self] in self?.takeOff($0) },
             onFoodScanned: { [weak self] in self?.onFoodScanned($0) },
             onLog: { [weak self] in self?.logFromPicker() },
             onDidDismiss: { [weak self] in self?.onPickerGone() }
         ))
+    }
+
+    private func takeOff(_ item: MealItemModel) {
+        setItems(Tray.without(mealLog.items, item.foodKey))
     }
 
     private func onFoodScanned(_ food: FoodModel) {

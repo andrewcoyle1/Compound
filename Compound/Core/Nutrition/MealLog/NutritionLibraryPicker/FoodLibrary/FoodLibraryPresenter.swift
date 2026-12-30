@@ -1,93 +1,188 @@
 import SwiftUI
 
+/// The user's own foods and recipes, for the meal being logged.
 @Observable
 @MainActor
 class FoodLibraryPresenter {
-    
+
     private let interactor: FoodLibraryInteractor
     private let router: FoodLibraryRouter
-    
-    var foodLibraryOption: FoodLibraryOption
 
-    /// The query in the library's search field. It filters the favourites drawn here and is handed
-    /// to the recipes and foods lists, which had no search of their own despite this comment
-    /// saying so.
-    var searchText: String = ""
+    /// A food or a recipe at the amount it has on the plate, or its + would put there.
+    struct Entry: Identifiable {
+        let pick: RecentPick
+        let item: MealItemModel
+        let isFavourite: Bool
+        let isOnPlate: Bool
+
+        var id: String { pick.id }
+
+        var name: String {
+            switch pick {
+            case .food(let food): food.name
+            case .recipe(let recipe): recipe.name
+            }
+        }
+
+        var detail: String? {
+            switch pick {
+            case .food(let food): food.brandName
+            case .recipe(let recipe): recipe.summary
+            }
+        }
+    }
+
+    var option: FoodLibraryOption
+    var searchText = ""
+    private var logged = LoggedBefore()
 
     init(interactor: FoodLibraryInteractor, router: FoodLibraryRouter) {
         self.interactor = interactor
         self.router = router
-        // Favourites are what the user keeps coming back to, so they open first once there are any.
+        // Favorites are what the user keeps coming back to, so they open first once there are any.
         let settings = interactor.foodLogSettings
-        self.foodLibraryOption = settings.favouriteFoodIds.isEmpty && settings.favouriteRecipeIds.isEmpty
-            ? .recipes
-            : .favourites
+        self.option = settings.favouriteFoodIds.isEmpty && settings.favouriteRecipeIds.isEmpty ? .foods : .favourites
+        refreshLogged()
     }
 
-    var searchPrompt: String {
-        switch foodLibraryOption {
-        case .recipes:      return String(localized: "Filter Recipes")
-        case .foods:        return String(localized: "Filter Foods")
-        case .favourites:   return String(localized: "Filter Favorites")
+    // MARK: - What it lists
+
+    var settings: FoodLogSettings { interactor.foodLogSettings }
+
+    /// Changes when what was logged may have.
+    var mealCount: Int { interactor.userMeals.reduce(0) { $0 + $1.items.count + 1 } }
+
+    func refreshLogged() {
+        logged = LoggedBefore(meals: interactor.userMeals)
+    }
+
+    /// Nothing under this heading, whatever is searched for.
+    var isEmpty: Bool { picks.isEmpty }
+
+    /// Everything under this heading. Foods with a brand stay out of Foods when the settings leave them out.
+    private var picks: [RecentPick] {
+        let settings = settings
+        switch option {
+        case .foods:
+            return interactor.foods.filter { settings.showBrandedFoods || $0.brandName == nil }.map(RecentPick.food)
+        case .recipes:
+            return interactor.userRecipeTemplates.map(RecentPick.recipe)
+        case .favourites:
+            return interactor.foods.filter { settings.favouriteFoodIds.contains($0.id) }.map(RecentPick.food)
+                + interactor.userRecipeTemplates.filter { settings.favouriteRecipeIds.contains($0.id) }.map(RecentPick.recipe)
         }
     }
 
-    /// Favourited recipes, resolved from the ids stored on the food log settings. Ids whose recipe
-    /// has since been deleted are dropped rather than shown as blank rows.
-    var favouriteRecipes: [RecipeTemplateModel] {
-        let ids = Set(interactor.foodLogSettings.favouriteRecipeIds)
-        return matching(interactor.userRecipeTemplates.filter { ids.contains($0.id) }) { $0.name }
+    func entries(on plate: [MealItemModel]) -> [Entry] {
+        let settings = settings
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return picks
+            .filter { query.isEmpty || Self.words(of: $0).contains { $0.localizedStandardContains(query) } }
+            .map { pick in
+                let onPlate = Tray.onPlate(plate, pick.foodKey)
+                let isFavourite = switch pick {
+                case .food(let food): settings.favouriteFoodIds.contains(food.id)
+                case .recipe(let recipe): settings.favouriteRecipeIds.contains(recipe.id)
+                }
+                return Entry(pick: pick, item: onPlate ?? logged.item(of: pick), isFavourite: isFavourite, isOnPlate: onPlate != nil)
+            }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    var favouriteFoods: [FoodModel] {
-        let ids = Set(interactor.foodLogSettings.favouriteFoodIds)
-        return matching(interactor.foods.filter { ids.contains($0.id) }) { $0.name }
-    }
-
-    var hasFavourites: Bool {
-        !interactor.foodLogSettings.favouriteRecipeIds.isEmpty
-            || !interactor.foodLogSettings.favouriteFoodIds.isEmpty
-    }
-
-    private func matching<T>(_ items: [T], name: (T) -> String) -> [T] {
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let filtered = query.isEmpty ? items : items.filter { name($0).lowercased().contains(query) }
-        return filtered.sorted { name($0) < name($1) }
-    }
-    
-    /// To its amount, like any other food, unless Quick Add is on: then at the amount last logged.
-    func onFavouriteFoodPressed(_ food: FoodModel, delegate: FoodLibraryDelegate) {
-        if interactor.foodLogSettings.quickAddEnabled, let onPick = delegate.onItemPick {
-            interactor.playHaptic(option: .success)
-            onPick(food.quickAddItem(lastLoggedIn: interactor.userMeals))
-            return
+    /// What a search looks through: a recipe is also found by what is in it.
+    private static func words(of pick: RecentPick) -> [String] {
+        switch pick {
+        case .food(let food): [food.name, food.brandName, food.description].compactMap { $0 }
+        case .recipe(let recipe): [recipe.name, recipe.description].compactMap { $0 } + recipe.ingredients.map(\.name)
         }
-        showAmount(of: .food(food), delegate: delegate)
     }
 
-    /// While logging, a favourite recipe goes to its amount, as every other recipe row does. Elsewhere, to its page.
-    func onFavouriteRecipePressed(_ recipe: RecipeTemplateModel, delegate: FoodLibraryDelegate) {
-        guard delegate.onItemPick != nil else {
-            router.showRecipeDetailView(delegate: RecipeDetailDelegate(recipeTemplate: recipe))
-            return
+    // MARK: - What a tap does
+
+    /// What was typed for one list would hide most of the next.
+    func onOptionChanged() {
+        interactor.playHaptic(option: .selection)
+        searchText = ""
+        interactor.trackEvent(event: Event.optionChanged(option))
+    }
+
+    /// The + puts it on the plate as last logged, and the check that takes its place takes it off again, as
+    /// the logger's own tiles do.
+    func onTogglePressed(_ entry: Entry, delegate: FoodLibraryDelegate) {
+        interactor.playHaptic(option: .selection)
+        if entry.isOnPlate {
+            delegate.onTakeOff(entry.item)
+        } else {
+            interactor.trackEvent(event: Event.itemSelected(entry.item, method: "quickAdd"))
+            delegate.onPick(entry.item.asNewItem())
         }
-        showAmount(of: .recipe(recipe), delegate: delegate)
     }
 
-    private func showAmount(of pick: RecentPick, delegate: FoodLibraryDelegate) {
+    /// The rest of the plate goes to its amount.
+    func onEntryPressed(_ entry: Entry, delegate: FoodLibraryDelegate) {
+        interactor.trackEvent(event: Event.itemSelected(entry.item, method: "amount"))
         router.showFoodAmountView(delegate: FoodAmountDelegate(
-            pick: pick,
-            plate: delegate.mealItems.wrappedValue,
+            pick: entry.pick,
+            plate: delegate.plate,
             plateDate: delegate.plateDate,
-            onPick: delegate.onItemPick,
+            onPick: delegate.onPick,
             onLog: delegate.onLog
         ))
     }
 
-    /// The prompt and the list both change with the tab; a stale query would filter the new list
-    /// by something the user typed for the old one.
-    func onLibraryOptionChanged() {
-        interactor.playHaptic(option: .selection)
-        searchText = ""
+    // MARK: - One it doesn't have
+
+    /// What was searched for is most likely its name. Once made, it goes on the plate.
+    func onCreateFoodPressed(delegate: FoodLibraryDelegate) {
+        router.showCreateFoodView(delegate: CreateFoodDelegate(name: typedName) { food in
+            delegate.onPick(food.quickAddItem(lastLoggedIn: []))
+        })
+    }
+
+    func onCreateRecipePressed(delegate: FoodLibraryDelegate) {
+        router.showCreateRecipeView(delegate: CreateRecipeDelegate(name: typedName) { recipe in
+            delegate.onPick(recipe.mealItem(servings: 1))
+        })
+    }
+
+    private var typedName: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+}
+
+extension FoodLibraryPresenter {
+    enum Event: LoggableEvent {
+        case optionChanged(FoodLibraryOption)
+        case itemSelected(MealItemModel, method: String)
+
+        var eventName: String {
+            switch self {
+            case .optionChanged: "FoodLibraryView_Option_Changed"
+            case .itemSelected:  "FoodLibraryView_Item_Selected"
+            }
+        }
+
+        var parameters: [String: Any]? {
+            switch self {
+            case .optionChanged(let option):
+                ["option": option.rawValue]
+            case .itemSelected(let item, method: let method):
+                ["item_key": item.foodKey, "item_name": item.displayName, "method": method]
+            }
+        }
+
+        var type: LogType { .analytic }
+    }
+}
+
+enum FoodLibraryOption: String, CaseIterable {
+    case foods
+    case recipes
+    case favourites
+
+    var title: String {
+        switch self {
+        case .foods: String(localized: "Foods")
+        case .recipes: String(localized: "Recipes")
+        case .favourites: String(localized: "Favorites")
+        }
     }
 }

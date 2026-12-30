@@ -332,7 +332,7 @@ extension RecipeTemplateModel: Hashable {
     }
 }
 
-extension RecipeTemplateModel: FoodItem {
+extension RecipeTemplateModel {
 
     var calories: Double? { NutritionScaling.perServing(self)[.calories] }
     var protein: Double? { NutritionScaling.perServing(self)[.protein] }

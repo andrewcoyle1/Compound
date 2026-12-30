@@ -644,6 +644,19 @@ struct AddMealPresenterTests {
         #expect(delegate?.plate().count == 1)
     }
 
+    @Test("Test The Picker Can Take A Food Off Again")
+    func testThePickerCanTakeAFoodOffAgain() {
+        let screen = makeScreen()
+        screen.presenter.onPickerPressed(.library)
+        let delegate = screen.router.pickerDelegate
+
+        delegate?.onPick(item(id: "a", calories: 100))
+        delegate?.onPick(item(id: "b", calories: 200))
+        delegate?.onTakeOff(item(id: "a", calories: 100))
+
+        #expect(delegate?.plate().map(\.itemId) == ["b"])
+    }
+
     /// A scanned food is on the plate at its usual amount, which can be changed once the scanner has gone.
     @Test("Test A Scanned Food Is On The Plate And Asks How Much")
     func testAScannedFoodIsOnThePlateAndAsksHowMuch() {

@@ -15,6 +15,8 @@ struct NutritionLibraryPickerDelegate {
     /// When the plate is eaten.
     var plateDate: Date?
     var onPick: (MealItemModel) -> Void
+    /// Takes a food off the plate again.
+    var onTakeOff: (MealItemModel) -> Void = { _ in }
     /// A food found by its barcode, for the plate to take at its usual amount.
     var onFoodScanned: (FoodModel) -> Void = { _ in }
     /// Logs the plate as it stands and closes the logger, from here or from an amount screen.
@@ -46,11 +48,8 @@ struct NutritionLibraryPickerView<
     }
 
     @ViewBuilder private var picker: some View {
-        // Read through the getter on every render. A Binding made once by Add Meal and stored in
-        // this delegate kept answering with the plate as it was when the sheet opened, so the
-        // count, the rows' checkmarks and Log never moved however much was added.
+        // Read on every render, so that the count, the plates' checks and Log follow what is added.
         let plate = delegate.plate()
-        let plateBinding = Binding(get: { delegate.plate() }, set: { _ in })
         Group {
             switch presenter.mode {
 #if !targetEnvironment(macCatalyst)
@@ -69,10 +68,11 @@ struct NutritionLibraryPickerView<
             case .library:
                 foodLibrary(
                     FoodLibraryDelegate(
-                        mealItems: plateBinding,
-                        onItemPick: delegate.onPick,
-                        onLog: delegate.onLog,
-                        plateDate: delegate.plateDate
+                        plate: plate,
+                        plateDate: delegate.plateDate,
+                        onPick: delegate.onPick,
+                        onTakeOff: delegate.onTakeOff,
+                        onLog: delegate.onLog
                     )
                 )
             }
@@ -96,8 +96,8 @@ struct NutritionLibraryPickerView<
         // Log logs the plate without going back to it first. Pinned to the bottom rather than in
         // the toolbar, which search hides while it is active — right when "+" has just added.
         .bottomCTA {
-            // Quick Add has its own, which logs what is typed there too.
-            if !plate.isEmpty, presenter.mode != .quickAdd {
+            // Quick Add has its own, which logs what is typed there too, and the Library's is under its search.
+            if !plate.isEmpty, presenter.mode != .quickAdd, presenter.mode != .library {
                 CallToActionButton {
                     delegate.onLog()
                 } label: {
@@ -198,9 +198,8 @@ extension CoreRouter {
     let delegate = NutritionLibraryPickerDelegate(
         opensOn: .library,
         plate: { items },
-        onPick: { item in
-            print(item.displayName)
-        }
+        onPick: { items = Tray.put($0, on: items) },
+        onTakeOff: { items = Tray.without(items, $0.foodKey) }
     )
     RouterView { router in
         builder.nutritionLibraryPickerView(router: router, delegate: delegate)

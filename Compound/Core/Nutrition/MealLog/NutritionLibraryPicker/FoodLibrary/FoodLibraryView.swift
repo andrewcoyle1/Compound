@@ -1,181 +1,165 @@
 import SwiftUI
 
 struct FoodLibraryDelegate {
-    
-    let mealItems: Binding<[MealItemModel]>
-    let onItemPick: ((MealItemModel) -> Void)?
-    /// The plate's Log, handed on to the amount screens.
-    let onLog: (() -> Void)?
+    /// The meal being filled, as it stands.
+    let plate: [MealItemModel]
     /// When the plate is eaten.
-    let plateDate: Date?
-
-    init(
-        mealItems: Binding<[MealItemModel]>,
-        onItemPick: ((MealItemModel) -> Void)? = nil,
-        onLog: (() -> Void)? = nil,
-        plateDate: Date? = nil
-    ) {
-        self.mealItems = mealItems
-        self.onItemPick = onItemPick
-        self.onLog = onLog
-        self.plateDate = plateDate
-    }
-    
+    var plateDate: Date?
+    let onPick: (MealItemModel) -> Void
+    let onTakeOff: (MealItemModel) -> Void
+    /// Logs the plate, from here or from an amount screen.
+    let onLog: () -> Void
 }
 
-struct FoodLibraryView<
-    RecipeList: View,
-    IngredientList: View
->: View {
-    
+/// The user's own foods and recipes while a meal is logged: the plates of Your Foods and Your Recipes, whose
+/// + puts one on the meal instead of logging it.
+struct FoodLibraryView: View {
+
     @State var presenter: FoodLibraryPresenter
     let delegate: FoodLibraryDelegate
-    
-    @ViewBuilder var recipeList: (RecipeListBuilderDelegate) -> RecipeList
-    @ViewBuilder var ingredientList: (IngredientListBuilderDelegate) -> IngredientList
-
-    @ViewBuilder
-    private var favouritesList: some View {
-        if !presenter.hasFavourites {
-            ContentUnavailableView {
-                Label("No Favorites", systemImage: Symbol.favorite)
-            } description: {
-                Text("Tap the star on a food or recipe to keep it here.")
-            }
-        } else {
-            List {
-                if !presenter.favouriteRecipes.isEmpty {
-                    Section {
-                        ForEach(presenter.favouriteRecipes) { recipe in
-                            Button {
-                                presenter.onFavouriteRecipePressed(recipe, delegate: delegate)
-                            } label: {
-                                ListRow(title: recipe.name, subtitle: recipe.description, imageName: recipe.imageURL, accessory: .chevron)
-                                    .contentShape(.rect)
-                            }
-                        }
-                    } header: {
-                        Text("Recipes")
-                    }
-                }
-
-                if !presenter.favouriteFoods.isEmpty {
-                    Section {
-                        ForEach(presenter.favouriteFoods) { food in
-                            Button {
-                                presenter.onFavouriteFoodPressed(food, delegate: delegate)
-                            } label: {
-                                ListRow(title: food.name, subtitle: food.description, imageName: food.imageURL, accessory: .chevron)
-                                    .contentShape(.rect)
-                            }
-                        }
-                    } header: {
-                        Text("Foods")
-                    }
-                }
-            }
-            .scrollIndicators(.hidden)
-        }
-    }
 
     var body: some View {
-        Group {
-            switch presenter.foodLibraryOption {
-            case .recipes:
-                recipeList(
-                    RecipeListBuilderDelegate(
-                        onMealItemConfirmed: { item in delegate.onItemPick?(item) },
-                        onLog: delegate.onLog,
-                        mealItems: delegate.mealItems,
-                        plateDate: delegate.plateDate,
-                        searchText: presenter.searchText
-                    )
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.l) {
+                SegmentPills(options: FoodLibraryOption.allCases, selection: $presenter.option, title: \.title)
+                library
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .frame(maxWidth: ContentWidth.readable)
+            .frame(maxWidth: .infinity)
+        }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .foregroundStyle(.inkPrimary)
+        .background(Color.canvas)
+        .modifier(FoodLibraryFoot(presenter: presenter, delegate: delegate))
+        .onChange(of: presenter.mealCount) { presenter.refreshLogged() }
+        .onChange(of: presenter.option) { presenter.onOptionChanged() }
+    }
+
+    @ViewBuilder
+    private var library: some View {
+        let entries = presenter.entries(on: delegate.plate)
+        if entries.isEmpty { nothing }
+        PlateGrid {
+            ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
+                FoodLibraryPlate(
+                    name: entry.name,
+                    detail: entry.detail,
+                    isFavourite: entry.isFavourite,
+                    nutrients: entry.item.nutrients,
+                    amount: AmountFigure.text(of: entry.item),
+                    isOnPlate: entry.isOnPlate,
+                    shows: FoodLibraryPlate.Shows(presenter.settings),
+                    onOpen: { presenter.onEntryPressed(entry, delegate: delegate) },
+                    onLog: { presenter.onTogglePressed(entry, delegate: delegate) }
                 )
+                .settles(index)
+            }
+            switch presenter.option {
             case .foods:
-                ingredientList(
-                    IngredientListBuilderDelegate(
-                        mealItems: delegate.mealItems,
-                        onMealItemConfirmed: { item in delegate.onItemPick?(item) },
-                        searchText: presenter.searchText,
-                        onLog: delegate.onLog,
-                        plateDate: delegate.plateDate,
-                        isEmbedded: true
-                    )
-                )
+                AddPlate(title: String(localized: "New Food")) { presenter.onCreateFoodPressed(delegate: delegate) }
+                    .settles(entries.count)
+            case .recipes:
+                AddPlate(title: String(localized: "New Recipe")) { presenter.onCreateRecipePressed(delegate: delegate) }
+                    .settles(entries.count)
             case .favourites:
-                favouritesList
+                EmptyView()
             }
         }
-        .safeAreaBar(edge: .top) {
-            Picker("Library", selection: $presenter.foodLibraryOption) {
-                ForEach(FoodLibraryOption.allCases, id: \.self) { option in
-                    Text(option.title).tag(option)
+        .reducedMotionAnimation(.plate, value: entries.map(\.id))
+    }
+
+    @ViewBuilder
+    private var nothing: some View {
+        if presenter.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Nothing here yet").plateFont(.title).accessibilityAddTraits(.isHeader)
+                Group {
+                    switch presenter.option {
+                    case .foods: Text("Add what you eat often and the app can’t find: a bakery’s bread, a homemade mix.")
+                    case .recipes: Text("Add what goes in the pot once, and log a serving of it with one tap.")
+                    case .favourites: Text("Tap the star on a food or recipe to keep it here.")
+                    }
+                }
+                .plateFont(.body)
+                .foregroundStyle(.inkSecondary)
+            }
+        } else {
+            Group {
+                switch presenter.option {
+                case .foods: Text("None of your foods match that.")
+                case .recipes: Text("None of your recipes match that.")
+                case .favourites: Text("None of your favorites match that.")
                 }
             }
-            .pickerStyle(.segmented)
-            .padding(.horizontal)
-            .padding(.bottom, Spacing.s)
-        }
-        .searchable(text: $presenter.searchText, placement: .toolbar, prompt: Text(presenter.searchPrompt))
-        .onChange(of: presenter.foodLibraryOption) {
-            presenter.onLibraryOptionChanged()
+            .plateFont(.body)
+            .foregroundStyle(.inkSecondary)
         }
     }
 }
 
-enum FoodLibraryOption: String, CaseIterable, Hashable, Identifiable {
-    var id: String { self.rawValue }
-    case recipes
-    case foods
-    case favourites
-    
-    var title: String {
-        switch self {
-        case .recipes: return String(localized: "Recipes")
-        case .foods: return String(localized: "Foods")
-        case .favourites: return String(localized: "Favorites")
+/// The search over Log. Finding something takes a library to look in, and logging takes something on the plate.
+private struct FoodLibraryFoot: ViewModifier {
+    @Bindable var presenter: FoodLibraryPresenter
+    let delegate: FoodLibraryDelegate
+
+    func body(content: Content) -> some View {
+        if presenter.isEmpty, delegate.plate.isEmpty {
+            content
+        } else {
+            content.footCard(phase: delegate.plate.isEmpty) {
+                VStack(spacing: Spacing.m) {
+                    if !presenter.isEmpty { LibrarySearchField(prompt: prompt, text: $presenter.searchText) }
+                    if !delegate.plate.isEmpty { log }
+                }
+            }
         }
     }
-}
 
-#Preview {
-    @Previewable @State var mealItems: [MealItemModel] = MealItemModel.mocks
-    let container = DevPreview.shared.container()
-    let interactor = CoreInteractor(container: container)
-    let builder = CoreBuilder(interactor: interactor)
-    let delegate = FoodLibraryDelegate(mealItems: $mealItems)
-    
-    RouterView { router in
-        builder.foodLibraryView(router: router, delegate: delegate)
+    private var prompt: LocalizedStringKey {
+        switch presenter.option {
+        case .foods: "Search your foods"
+        case .recipes: "Search your recipes"
+        case .favourites: "Search your favorites"
+        }
+    }
+
+    private var log: some View {
+        let calories = NutrientLine.whole(delegate.plate.reduce(0) { $0 + ($1.calories ?? 0) })
+        return Button(action: delegate.onLog) {
+            Text("Log \(calories)")
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .reducedMotionAnimation(.plate, value: calories)
+        }
+        .buttonStyle(.platePrimaryWide)
+        .accessibilityLabel(Text("Log this meal, \(calories) kcal"))
     }
 }
 
 extension CoreBuilder {
-    
     func foodLibraryView(router: AnyRouter, delegate: FoodLibraryDelegate) -> some View {
         FoodLibraryView(
             presenter: FoodLibraryPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, builder: self)
             ),
-            delegate: delegate,
-            recipeList: { recipeListDelegate in
-                self.recipeListBuilderView(router: router, delegate: recipeListDelegate)
-            },
-            ingredientList: { ingredientDelegate in
-                self.ingredientListBuilderView(router: router, delegate: ingredientDelegate)
-            }
+            delegate: delegate
         )
     }
-    
 }
 
-extension CoreRouter {
-    
-    func showFoodLibraryView(delegate: FoodLibraryDelegate) {
-        router.showScreen(.push) { router in
-            builder.foodLibraryView(router: router, delegate: delegate)
-        }
+#Preview {
+    @Previewable @State var plate: [MealItemModel] = []
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.foodLibraryView(router: router, delegate: FoodLibraryDelegate(
+            plate: plate,
+            onPick: { plate = Tray.put($0, on: plate) },
+            onTakeOff: { plate = Tray.without(plate, $0.foodKey) },
+            onLog: { }
+        ))
     }
-    
 }

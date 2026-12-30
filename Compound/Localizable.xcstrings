@@ -4574,6 +4574,16 @@
         }
       }
     },
+    "Add %@ to the plate, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir %1$@ al plato, %2$@"
+          }
+        }
+      }
+    },
     "Add %lld Pairs" : {
       "localizations" : {
         "en" : {
@@ -13754,6 +13764,16 @@
         }
       }
     },
+    "None of your favorites match that." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguno de tus favoritos coincide."
+          }
+        }
+      }
+    },
     "None of your foods match that." : {
       "localizations" : {
         "es" : {
@@ -17562,6 +17582,16 @@
         }
       }
     },
+    "Search your favorites" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca en tus favoritos"
+          }
+        }
+      }
+    },
     "Search your foods" : {
       "localizations" : {
         "es" : {
@@ -19428,6 +19458,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "etiqueta, etiquetar, nombre, notificacion, aviso"
+          }
+        }
+      }
+    },
+    "Take %@ off the plate" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar %@ del plato"
           }
         }
       }

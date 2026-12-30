@@ -3,7 +3,8 @@ import SwiftUI
 @MainActor
 protocol FoodLibraryRouter: GlobalRouter {
     func showFoodAmountView(delegate: FoodAmountDelegate)
-    func showRecipeDetailView(delegate: RecipeDetailDelegate)
+    func showCreateFoodView(delegate: CreateFoodDelegate)
+    func showCreateRecipeView(delegate: CreateRecipeDelegate)
 }
 
 extension CoreRouter: FoodLibraryRouter { }

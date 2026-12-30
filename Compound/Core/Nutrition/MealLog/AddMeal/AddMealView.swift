@@ -166,6 +166,7 @@ struct AddMealView: View {
                     delay: Double(presenter.dealt.firstIndex(of: item.foodKey) ?? 0) * TrayMetrics.deal,
                     showsCalories: presenter.settings.showCaloriesInLogger,
                     showsAmount: presenter.settings.showPortionInLogger,
+                    showsPicture: presenter.settings.showFoodImageInLogger,
                     onToggle: { presenter.onTilePressed(item) },
                     onNudge: { presenter.onNudged(item, isUp: $0) },
                     onEdit: { center in

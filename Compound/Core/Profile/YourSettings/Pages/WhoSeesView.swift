@@ -151,7 +151,7 @@ struct WhoSeesView: View {
             ForEach(presenter.mutedIds, id: \.self) { userId in
                 person(userId, undo: "Unmute") { presenter.onUnmutePressed(userId) }
             }
-            Text("You stay friends, and nobody is told.").plateFont(.note).foregroundStyle(.inkSecondary)
+            Text("You stay friends, and nobody is told. Their notifications still come to your phone.").plateFont(.note).foregroundStyle(.inkSecondary)
         }
     }
 

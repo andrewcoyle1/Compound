@@ -68,8 +68,8 @@ extension SocialPresenter {
         )
     }
 
-    /// The reader and the friends beside them.
-    var peopleOnBar: Int { friendsOnBar(circleMembers).count + 1 }
+    /// The friends beside the reader.
+    var peopleOnBar: Int { friendsOnBar(circleMembers).count }
 
     /// The reader chose them, so it doesn't change with who trained last.
     var hasChosenBar: Bool {

@@ -51,12 +51,15 @@ enum LiveActivityDistanceUnit: String, Codable, Hashable, CaseIterable, Sendable
 /// `SetTarget` model (`Managers/Training/Exercise/Models/SetTarget.swift`).
 struct LiveActivitySetTarget: Equatable, Hashable, Sendable {
     var weightKg: Double?
+    /// On a machine with only numbers on it, in place of a weight.
+    var level: Int?
     var reps: Int?
     var durationSec: Int?
     var distanceMeters: Double?
 
-    init(weightKg: Double? = nil, reps: Int? = nil, durationSec: Int? = nil, distanceMeters: Double? = nil) {
+    init(weightKg: Double? = nil, level: Int? = nil, reps: Int? = nil, durationSec: Int? = nil, distanceMeters: Double? = nil) {
         self.weightKg = weightKg
+        self.level = level
         self.reps = reps
         self.durationSec = durationSec
         self.distanceMeters = distanceMeters
@@ -64,7 +67,7 @@ struct LiveActivitySetTarget: Equatable, Hashable, Sendable {
 
     /// True when every tracked value is nil, so there is nothing to show.
     var isEmpty: Bool {
-        weightKg == nil && reps == nil && durationSec == nil && distanceMeters == nil
+        weightKg == nil && level == nil && reps == nil && durationSec == nil && distanceMeters == nil
     }
 
     /// The four tracking shapes, in the same form as the tracker's Prev column:
@@ -73,7 +76,7 @@ struct LiveActivitySetTarget: Equatable, Hashable, Sendable {
     func label(weightUnit: LiveActivityWeightUnit) -> String? {
         var segments: [String] = []
 
-        let weightText = weightKg.map { LiveActivityFormat.weight($0, unit: weightUnit) }
+        let weightText = level.map { String(localized: "Level \($0)") } ?? weightKg.map { LiveActivityFormat.weight($0, unit: weightUnit) }
         let repsText = reps.map { String($0) }
         switch (weightText, repsText) {
         case let (weight?, reps?):
@@ -105,6 +108,8 @@ struct LiveActivitySetTarget: Equatable, Hashable, Sendable {
     /// "60 × 10" for the Dynamic Island's narrow slot, where the unit has no room; anything that is
     /// not a weight for reps keeps its full label.
     func compactLabel(weightUnit: LiveActivityWeightUnit) -> String? {
+        // The word has no room either: VoiceOver says the full label.
+        if let level, let reps { return "\(level) × \(reps)" }
         guard let weightKg, let reps, durationSec == nil, distanceMeters == nil else { return label(weightUnit: weightUnit) }
         return "\(LiveActivityFormat.weightNumber(weightKg, unit: weightUnit)) × \(reps)"
     }
@@ -225,16 +230,18 @@ struct LoggedSet: Equatable, Hashable, Sendable {
     var setId: String
     var reps: Int?
     var weightKg: Double?
+    var level: Int?
 
-    init(setId: String, reps: Int? = nil, weightKg: Double? = nil) {
+    init(setId: String, reps: Int? = nil, weightKg: Double? = nil, level: Int? = nil) {
         self.setId = setId
+        self.level = level
         self.reps = reps
         self.weightKg = weightKg
     }
 
     /// The logged set rendered the same way a target is.
     func label(weightUnit: LiveActivityWeightUnit) -> String? {
-        LiveActivitySetTarget(weightKg: weightKg, reps: reps).label(weightUnit: weightUnit)
+        LiveActivitySetTarget(weightKg: weightKg, level: level, reps: reps).label(weightUnit: weightUnit)
     }
 }
 
@@ -414,6 +421,7 @@ extension LiveActivityPhase {
     ) -> LiveActivityPhase {
         let target = LiveActivitySetTarget(
             weightKg: state.targetWeightKg,
+            level: state.targetLevel,
             reps: state.targetReps,
             durationSec: state.targetDurationSec,
             distanceMeters: state.targetDistanceMeters
@@ -426,7 +434,7 @@ extension LiveActivityPhase {
                     return .breathing(until: restEndsAt, next: target.isEmpty ? nil : target, position: position(state))
                 }
                 let logged = state.lastLoggedSetId.map {
-                    LoggedSet(setId: $0, reps: state.lastLoggedReps, weightKg: state.lastLoggedWeightKg)
+                    LoggedSet(setId: $0, reps: state.lastLoggedReps, weightKg: state.lastLoggedWeightKg, level: state.lastLoggedLevel)
                 }
                 return .resting(
                     until: restEndsAt,

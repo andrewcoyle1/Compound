@@ -26,11 +26,12 @@ extension WorkoutActivityAttributes.ContentState {
     private var restOverTarget: String? {
         let unit: ExerciseWeightUnit = weightUnit == .pounds ? .pounds : .kilograms
         var segments: [String] = []
-        switch (targetWeightKg, targetReps) {
-        case let (weight?, reps?):
-            segments.append("\(Format.weight(kg: weight, unit: unit)) × \(reps.formatted())")
-        case let (weight?, nil):
-            segments.append(Format.weight(kg: weight, unit: unit))
+        let load = targetLevel.map { String(localized: "Level \($0)") } ?? targetWeightKg.map { Format.weight(kg: $0, unit: unit) }
+        switch (load, targetReps) {
+        case let (load?, reps?):
+            segments.append("\(load) × \(reps.formatted())")
+        case let (load?, nil):
+            segments.append(load)
         case let (nil, reps?):
             segments.append(Format.reps(reps))
         case (nil, nil):

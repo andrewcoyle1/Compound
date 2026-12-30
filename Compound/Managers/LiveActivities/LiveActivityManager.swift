@@ -335,9 +335,6 @@ class LiveActivityManager: LiveActivityUpdating {
             progress: piece?.progress(completedSets: totals.completedSetsCount, totalSets: totals.totalSetsCount)
                 ?? totals.progress,
             isWorkoutEnded: false,
-            finalDurationSeconds: nil,
-            finalVolumeKg: nil,
-            finalCompletedSetsCount: nil,
             isProcessingIntent: false,
             isAllSetsComplete: totals.isAllSetsComplete,
             lastLoggedSetId: lastLogged?.set.id,
@@ -358,7 +355,9 @@ class LiveActivityManager: LiveActivityUpdating {
             pausedSeconds: pausedDuration(),
             restStartedAt: restEndsAt == nil ? nil : restStartedAt(),
             volumeKg: session.loggedVolumeKg,
-            setGroups: session.exercises.map { setGroup(of: $0, countingPieces: plansSets) }
+            setGroups: session.exercises.map { setGroup(of: $0, countingPieces: plansSets) },
+            targetLevel: current.targetSet?.level,
+            lastLoggedLevel: lastLogged?.set.level
         )
     }
 

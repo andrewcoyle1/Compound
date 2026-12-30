@@ -80,6 +80,9 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         var volumeKg: Double?
         // Each exercise's working sets, for the segmented progress bar
         var setGroups: [SetGroup]?
+        // On a machine with only numbers on it, the level in place of a weight
+        var targetLevel: Int?
+        var lastLoggedLevel: Int?
 
         /// The moment the workout's clock counts from: its start, moved on by the time spent paused.
         var clockStartsAt: Date? {

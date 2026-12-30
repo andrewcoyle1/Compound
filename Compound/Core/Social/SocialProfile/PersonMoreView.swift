@@ -26,7 +26,7 @@ enum PersonMoreChoice: String, Identifiable {
 
     var detail: String {
         switch self {
-        case .mute: String(localized: "stay friends, hear less")
+        case .mute: String(localized: "stay friends, see less")
         case .unmute: String(localized: "back on your bar")
         case .unfollow: String(localized: "you stop seeing them")
         case .remove: String(localized: "they stop following you")

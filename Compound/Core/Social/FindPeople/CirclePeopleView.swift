@@ -70,7 +70,7 @@ struct CirclePeopleView: View {
 
     private func barDetail(_ count: Int) -> String {
         if presenter.hasChosenBar { return String(localized: "The ones you chose.") }
-        if presenter.peopleOnBar > count { return String(localized: "Everyone. Choose who.") }
+        if presenter.peopleOnBar >= count { return String(localized: "Everyone. Choose who.") }
         return String(localized: "You and the ones who trained last. Choose who.")
     }
 

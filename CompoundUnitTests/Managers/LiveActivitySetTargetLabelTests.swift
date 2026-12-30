@@ -81,6 +81,16 @@ struct LiveActivitySetTargetLabelTests {
         #expect(target.label(weightUnit: .pounds) == nil)
     }
 
+    @Test("Test A Level Takes The Weight's Place")
+    func testALevelTakesTheWeightsPlace() {
+        let target = LiveActivitySetTarget(level: 7, reps: 10)
+
+        #expect(target.label(weightUnit: .kilograms) == "Level 7 × 10")
+        #expect(target.compactLabel(weightUnit: .kilograms) == "7 × 10")
+        #expect(!LiveActivitySetTarget(level: 7).isEmpty)
+        #expect(LoggedSet(setId: "set-1", reps: 8, level: 6).label(weightUnit: .pounds) == "Level 6 × 8")
+    }
+
     // MARK: - Logged set
 
     @Test("Test A Logged Set Reads The Same Way A Target Does")

@@ -18036,10 +18036,40 @@
     },
     "On your bar: %lld people" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "On your bar: %lld person"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "On your bar: %lld people"
+                }
+              }
+            }
+          }
+        },
         "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En tu barra: %lld personas"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "En tu barra: %lld persona"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "En tu barra: %lld personas"
+                }
+              }
+            }
           }
         }
       }
@@ -23052,12 +23082,12 @@
         }
       }
     },
-    "stay friends, hear less" : {
+    "stay friends, see less" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "seguís siendo amigos, con menos avisos"
+            "value" : "seguís siendo amigos, ves menos"
           }
         }
       }
@@ -30252,12 +30282,12 @@
         }
       }
     },
-    "You stay friends, and nobody is told." : {
+    "You stay friends, and nobody is told. Their notifications still come to your phone." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seguís siendo amigos y nadie se entera."
+            "value" : "Seguís siendo amigos y nadie se entera. Sus notificaciones siguen llegando a tu teléfono."
           }
         }
       }

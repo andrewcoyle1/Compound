@@ -396,6 +396,14 @@ extension AppViewForUITesting {
         return { TrainingMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 
+    /// The workouts beside their usual.
+    private var loadMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = LoadMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { LoadMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
     /// The energy balance.
     private var balanceMomentScreen: ((AnyRouter) -> AnyView)? {
         let arguments = ProcessInfo.processInfo.arguments
@@ -408,6 +416,6 @@ extension AppViewForUITesting {
     private var momentScreen: ((AnyRouter) -> AnyView)? {
         if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen { return screen }
         if let screen = planMomentScreen ?? finishedMomentScreen ?? yourPlanMomentScreen { return screen }
-        return blockMomentScreen ?? trainingMomentScreen ?? balanceMomentScreen
+        return blockMomentScreen ?? trainingMomentScreen ?? balanceMomentScreen ?? loadMomentScreen
     }
 }

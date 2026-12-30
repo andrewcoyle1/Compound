@@ -132,3 +132,12 @@ struct ExpenditureEstimate: Equatable, Sendable {
         return .low
     }
 }
+
+extension ExpenditureEstimate {
+    /// The expenditure to plan calories on: this estimate once it has enough data; while it is
+    /// provisional, or the user keeps their figure fixed, what the current plan was built on; and
+    /// the formula for somebody with no plan yet.
+    func planningKcal(planKcal: Double?, formulaKcal: Double, isFixed: Bool) -> Double {
+        isProvisional || isFixed ? planKcal ?? formulaKcal : kcal
+    }
+}

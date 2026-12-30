@@ -93,7 +93,7 @@ class SocialProfilePresenter {
     var sessions: [WorkoutSessionModel] {
         guard !isLocked else { return [] }
         return (isOwnProfile ? interactor.workoutSessions : fetchedSessions)
-            .filter { $0.endedAt != nil && !$0.isRestDay }
+            .filter(\.isFinishedWorkout)
             .sorted { $0.dateCreated > $1.dateCreated }
     }
 

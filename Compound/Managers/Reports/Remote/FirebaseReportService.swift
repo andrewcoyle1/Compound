@@ -14,7 +14,7 @@ struct FirebaseReportService: RemoteReportService {
     var collection: CollectionReference { Firestore.firestore().collection("reports") }
     
     func submit(report: ReportSubmission) async throws {
-        try await collection.document(report.reportId).setData([
+        collection.document(report.reportId).queueSet([
             "id": report.reportId,
             "reporter_id": report.reporterUserId,
             "target_type": report.contentType.rawValue,

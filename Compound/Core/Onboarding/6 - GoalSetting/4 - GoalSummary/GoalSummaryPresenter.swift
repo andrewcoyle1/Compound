@@ -72,8 +72,10 @@ class GoalSummaryPresenter {
         }
 
         do {
-            if delegate.editingGoal != nil {
-                // Editing keeps where the goal started; only what it aims for changes.
+            if let editing = delegate.editingGoal,
+               editing.keepsStart(objective: delegate.overarchingObjective, targetWeightKg: delegate.targetWeight) {
+                // Editing keeps where the goal started; only what it aims for changes. A change of
+                // direction falls through to a new goal from today's weight.
                 let edited = try await interactor.updateGoal(
                     objective: delegate.overarchingObjective,
                     targetWeightKg: delegate.targetWeight,

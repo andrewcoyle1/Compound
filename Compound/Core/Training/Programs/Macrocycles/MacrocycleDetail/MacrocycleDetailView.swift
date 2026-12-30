@@ -5,30 +5,29 @@
 
 import SwiftUI
 
+/// A season: its blocks in order, the one to start from black, and the round of it to start at.
 struct MacrocycleDetailView: View {
 
     @State var presenter: MacrocycleDetailPresenter
 
     var body: some View {
-        List {
-            Section("Name") {
-                TextField("Macrocycle name", text: $presenter.name)
-            }
-            mesocyclesSection
-            if !presenter.mesocycleIds.isEmpty {
-                startPointSection
-            }
-            librarySection
+        PlanPage(title: presenter.title, subtitle: presenter.summary) {
+            TextField("Name this season", text: $presenter.name)
+                .plateFont(.title)
+                .submitLabel(.done)
+                .padding(PlateMetrics.padding)
+                .plateSurface()
+            blocks
+            if !presenter.mesocycleIds.isEmpty { start }
+            library
         }
-        .environment(\.editMode, .constant(.active))
-        .navigationTitle(presenter.title)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
-        .bottomCTA {
-            CallToActionButton(isLoading: presenter.isSaving) {
-                presenter.onStartPressed()
-            } label: {
-                Text(presenter.startButtonTitle)
+        .footCard {
+            HStack(spacing: Spacing.s) {
+                Button("Save") { presenter.onSavePressed() }
+                    .buttonStyle(.plateQuietWide)
+                Button(presenter.startButtonTitle, systemImage: Symbol.start) { presenter.onStartPressed() }
+                    .buttonStyle(.platePrimaryWide)
             }
             .disabled(!presenter.canSave)
         }
@@ -36,86 +35,117 @@ struct MacrocycleDetailView: View {
         .onDisappear { presenter.onViewDisappear() }
     }
 
-    private var mesocyclesSection: some View {
-        Section {
-            if presenter.entries.isEmpty {
-                Text("Add mesocycles below. They run in this order.")
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
-            }
-            ForEach(presenter.entries, id: \.index) { entry in
+    // MARK: - Its blocks
+
+    @ViewBuilder
+    private var blocks: some View {
+        LibraryHeading(title: String(localized: "Its Blocks"))
+        if presenter.entries.isEmpty {
+            Text("Add blocks below. They run in this order.").plateFont(.detail).foregroundStyle(.inkSecondary)
+        }
+        ForEach(presenter.entries, id: \.index) { entry in
+            block(entry.mesocycle, at: entry.index)
+                .movesByDragging(String(entry.index)) { dragged in
+                    guard let from = Int(dragged) else { return }
+                    presenter.onBlockMoved(from: from, to: entry.index)
+                }
+        }
+    }
+
+    private func block(_ mesocycle: Mesocycle, at index: Int) -> some View {
+        let isPicked = index == presenter.startMesocycleIndex
+        let surface: PlateSurface = isPicked ? .picked : .surface
+        return Button { presenter.startMesocycleIndex = index } label: {
+            HStack(spacing: Spacing.l) {
+                Text(index + 1, format: .number).plateFont(.figure)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text("Mesocycle \(entry.index + 1)")
-                        .font(.label)
-                        .foregroundStyle(.secondary)
-                    MesocycleHeader(mesocycle: entry.mesocycle)
+                    Text(verbatim: mesocycle.name).plateFont(.plateTitle)
+                    Text(verbatim: presenter.detail(of: mesocycle)).plateFont(.detail).foregroundStyle(surface.softInk)
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .onMove { presenter.onMoveMesocycles(from: $0, to: $1) }
-            .onDelete { presenter.onDeleteMesocycles(at: $0) }
-        } header: {
-            Text("Mesocycles")
-        } footer: {
-            Text("After the last mesocycle you can repeat the macrocycle from the first one.")
+            .padding(Spacing.l)
+            // The menu is laid over this end.
+            .padding(.trailing, PlateMetrics.target - Spacing.l)
+            .plateSurface(surface)
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isPicked ? .isSelected : [])
+        .accessibilityHint("Starts the season here")
+        .overlay(alignment: .trailing) {
+            Menu { actions(at: index) } label: {
+                Image(systemName: Symbol.more)
+                    .plateFont(.plateTitle)
+                    .foregroundStyle(surface.ink)
+                    .frame(width: PlateMetrics.target, height: PlateMetrics.target)
+                    .contentShape(.rect)
+            }
+            .accessibilityLabel(Text("More for \(mesocycle.name)"))
         }
     }
 
-    private var startPointSection: some View {
-        Section {
-            Picker("Mesocycle", selection: $presenter.startMesocycleIndex) {
-                ForEach(presenter.entries, id: \.index) { entry in
-                    Text("\(entry.index + 1). \(entry.mesocycle.name)").tag(entry.index)
-                }
-            }
-            Picker("Microcycle", selection: $presenter.startMicrocycleIndex) {
-                ForEach(0..<presenter.startMicrocycleCount, id: \.self) { index in
-                    Text("Microcycle \(index + 1)").tag(index)
-                }
-            }
-        } header: {
-            Text("Start At")
-        } footer: {
-            Text("Joining part-way through? Pick where you are. The microcycles before it count as done.")
-        }
+    @ViewBuilder
+    private func actions(at index: Int) -> some View {
+        Button("Earlier", systemImage: Symbol.moveEarlier) { presenter.onBlockMoved(from: index, to: index - 1) }
+            .disabled(index == 0)
+        Button("Later", systemImage: Symbol.moveLater) { presenter.onBlockMoved(from: index, to: index + 1) }
+            .disabled(index >= presenter.mesocycleIds.count - 1)
+        Button("Take Out", systemImage: Symbol.delete, role: .destructive) { presenter.onDeleteMesocycles(at: [index]) }
     }
 
-    private var librarySection: some View {
-        Section("Your Mesocycles") {
-            if presenter.library.isEmpty {
-                Text("Create or start a mesocycle first, then build a macrocycle from it.")
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
+    // MARK: - Where to start
+
+    private var start: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text("Starts at block \(presenter.startMesocycleIndex + 1), round \(presenter.startMicrocycleIndex + 1)")
+                .plateFont(.plateTitle)
+            Text("Joining part-way through? Pick your block and your round. What comes before counts as done.")
+                .plateFont(.detail)
+                .foregroundStyle(.inkSecondary)
+            if presenter.startMicrocycleCount > 1 {
+                FlowLayout(spacing: Spacing.s) {
+                    ForEach(0..<presenter.startMicrocycleCount, id: \.self) { round in
+                        Button((round + 1).formatted()) { presenter.startMicrocycleIndex = round }
+                            .buttonStyle(PickStyle(isPicked: round == presenter.startMicrocycleIndex, isOnCanvas: false))
+                            .accessibilityLabel(Text("Round \(round + 1)"))
+                    }
+                }
+                .padding(.top, Spacing.xs)
             }
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
+    }
+
+    // MARK: - Blocks to add
+
+    @ViewBuilder
+    private var library: some View {
+        LibraryHeading(title: String(localized: "Add a Block"))
+        if presenter.library.isEmpty {
+            Text("Make or start a block first, then build a season from it.").plateFont(.detail).foregroundStyle(.inkSecondary)
+        }
+        PlateGrid {
             ForEach(presenter.library) { mesocycle in
-                HStack {
-                    MesocycleHeader(mesocycle: mesocycle)
-                    Spacer()
-                    Image(systemName: Symbol.add)
-                        .iconSize(.small)
-                        .foregroundStyle(.tint)
-                        .accessibilityHidden(true)
-                }
-                .anyButton {
-                    presenter.onAddMesocyclePressed(mesocycle)
-                }
-                .accessibilityHint("Adds this mesocycle next")
+                AddPlate(title: mesocycle.name, detail: presenter.detail(of: mesocycle)) { presenter.onAddMesocyclePressed(mesocycle) }
+                    .accessibilityHint("Adds this block next")
             }
         }
     }
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .confirmationAction) {
-            Button(role: .confirm) {
-                presenter.onSavePressed()
-            }
-            .disabled(!presenter.canSave)
-        }
         if !presenter.isNew {
-            ToolbarItem(placement: .secondaryAction) {
-                Button("Delete Macrocycle", systemImage: Symbol.delete, role: .destructive) {
-                    presenter.onDeletePressed()
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Delete Season", systemImage: Symbol.delete, role: .destructive) { presenter.onDeletePressed() }
+                } label: {
+                    Image(systemName: Symbol.more)
                 }
+                .accessibilityLabel("More")
             }
         }
     }

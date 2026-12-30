@@ -1,107 +1,85 @@
 import SwiftUI
 
+/// The gyms, the usual one black. Tap one for what is on its rack.
 struct GymProfilesView: View {
-    
+
     @State var presenter: GymProfilesPresenter
-    
+
     var body: some View {
-        List {
-            if let favouriteGymProfile = presenter.favouriteGymProfile {
-                favouriteGymProfileSection(gymProfile: favouriteGymProfile)
-            }
-            if !presenter.nonFavouriteGymProfiles.isEmpty {
-                otherGymProfilesSection
-            }
-        }
-        .overlay {
+        PlanPage(title: String(localized: "Your Gyms"), subtitle: String(localized: "tap one for what's in it")) {
             if presenter.gymProfiles.isEmpty {
-                ContentUnavailableView {
-                    Label("No Gym Profiles", systemImage: Symbol.equipment)
-                } description: {
-                    Text("Add the gyms you train at and the equipment each one has.")
-                } actions: {
-                    Button("Add a Gym Profile") { presenter.onAddGymProfilePressed() }
+                EmptyPlate(
+                    title: String(localized: "No Gyms Yet"),
+                    detail: String(localized: "Add the gyms you train at and the equipment each one has."),
+                    actionTitle: String(localized: "Add a Gym"),
+                    scene: .bar
+                ) {
+                    presenter.onAddGymProfilePressed()
                 }
+            } else {
+                if let usual = presenter.favouriteGymProfile { plate(usual, isUsual: true) }
+                ForEach(presenter.nonFavouriteGymProfiles) { plate($0, isUsual: false) }
             }
         }
-        .navigationTitle("Gym Profiles")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
+        .footCard(phase: presenter.gymProfiles.isEmpty) {
+            if !presenter.gymProfiles.isEmpty {
+                Button("Add a Gym", systemImage: Symbol.add) { presenter.onAddGymProfilePressed() }
+                    .buttonStyle(.platePrimaryWide)
+            }
         }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .toolbar {
-            toolbarContent
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
-    
-    private func favouriteGymProfileSection(gymProfile: GymProfileModel) -> some View {
-        Section {
-            gymProfileRow(gymProfile)
-            .rowActions(allowsFullSwipe: false) {
-                Button(role: .destructive) {
-                    presenter.onDeleteGymProfilePressed(profile: gymProfile)
-                } label: {
-                    Label("Delete", systemImage: Symbol.delete)
+
+    private func plate(_ gym: GymProfileModel, isUsual: Bool) -> some View {
+        let surface: PlateSurface = isUsual ? .picked : .surface
+        return Button { presenter.onGymProfilePressed(gymProfile: gym) } label: {
+            HStack(spacing: Spacing.m) {
+                picture(gym)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    if isUsual { Text("Your usual gym").plateFont(.noteStrong).foregroundStyle(surface.softInk) }
+                    Text(verbatim: gym.name).plateFont(.title)
+                    Text("\(gym.activeEquipmentCount) pieces of equipment").plateFont(.detail).foregroundStyle(surface.softInk)
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-        } header: {
-            Text("Favorite Gym Profile")
+            .padding(Spacing.l)
+            // The menu is laid over this corner.
+            .padding(.trailing, PlateMetrics.target - Spacing.l)
+            .plateSurface(surface)
         }
-    }
-
-    private var otherGymProfilesSection: some View {
-        Section {
-            ForEach(presenter.nonFavouriteGymProfiles) { profile in
-                gymProfileRow(profile)
-                // One set of actions, so the swipe and the context menu offer the same two.
-                .rowActions(allowsFullSwipe: false) {
-                    Button(role: .destructive) {
-                        presenter.onDeleteGymProfilePressed(profile: profile)
-                    } label: {
-                        Label("Delete", systemImage: Symbol.delete)
-                    }
-                    Button {
-                        presenter.favouriteGymProfile(profile: profile)
-                    } label: {
-                        Label("Favorite", systemImage: "star")
-                    }
-                    .tint(.accentColor)
-                }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .combine)
+        .contextMenu { actions(gym, isUsual: isUsual) }
+        .overlay(alignment: .trailing) {
+            Menu { actions(gym, isUsual: isUsual) } label: {
+                Image(systemName: Symbol.more)
+                    .plateFont(.plateTitle)
+                    .foregroundStyle(surface.ink)
+                    .frame(width: PlateMetrics.target, height: PlateMetrics.target)
+                    .contentShape(.rect)
             }
-        } header: {
-            Text("\(presenter.nonFavouriteGymProfiles.count) gyms")
-        }
-    }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                presenter.onAddGymProfilePressed()
-            } label: {
-                Image(systemName: Symbol.add)
-            }
-            .accessibilityLabel("Add gym profile")
+            .accessibilityLabel(Text("More for \(gym.name)"))
         }
     }
 
-    private func gymProfileRow(_ profile: GymProfileModel) -> some View {
-        Button {
-            presenter.onGymProfilePressed(gymProfile: profile)
-        } label: {
-            ListRow(title: profile.name, subtitle: equipmentSubtitle(for: profile), imageName: profile.imageUrl, accessory: .chevron)
-                .contentShape(.rect)
+    @ViewBuilder
+    private func picture(_ gym: GymProfileModel) -> some View {
+        if let url = gym.imageUrl {
+            ImageLoaderView(urlString: url)
+                .frame(width: ControlSize.row, height: ControlSize.row)
+                .clipShape(.rect(cornerRadius: Radius.m, style: .continuous))
+                .accessibilityHidden(true)
         }
     }
 
-    private func equipmentSubtitle(for profile: GymProfileModel) -> String {
-        let count = profile.activeEquipmentCount
-        let pieceLabel = count == 1 ? String(localized: "piece") : String(localized: "pieces")
-        return String(localized: "\(String(describing: count)) active \(pieceLabel) of equipment")
+    @ViewBuilder
+    private func actions(_ gym: GymProfileModel, isUsual: Bool) -> some View {
+        if !isUsual {
+            Button("Make It Your Usual", systemImage: Symbol.favorite) { presenter.favouriteGymProfile(profile: gym) }
+        }
+        Button("Delete", systemImage: Symbol.delete, role: .destructive) { presenter.onDeleteGymProfilePressed(profile: gym) }
     }
 }
 

@@ -270,14 +270,14 @@ struct AnalyticsNutritionOverviewTests {
         #expect(screen.presenter.formatBreakdown(240, unit: "mg") == "240")
     }
 
-    /// A breakdown chart with no target still needs a ceiling that clears the logged amount.
-    @Test("Test A Breakdown Ceiling Clears What Was Logged")
-    func testABreakdownCeilingClearsWhatWasLogged() {
+    @Test("Test Every Nutrient Has One Row")
+    func testEveryNutrientHasOneRow() async {
         let screen = makeScreen()
-
-        #expect(screen.presenter.breakdownChartMax(current: 30, defaultMax: 100) == 100)
-        #expect(screen.presenter.breakdownChartMax(current: 200, defaultMax: 100) == 240)
-        #expect(screen.presenter.breakdownChartMax(current: nil, defaultMax: 100) == 100)
+        screen.interactor.breakdownByDay = [dayKey(offsetFromShownDay: 0): DailyNutritionBreakdown(vitaminDMcg: 12)]
+        await screen.presenter.loadData()
+        let nutrients = screen.presenter.nutrientGroups.flatMap(\.nutrients)
+        #expect(Set(nutrients.map(\.metric)).count == 30 && nutrients.count == 30)
+        #expect(nutrients.first { $0.metric == .vitaminD }?.value == 12)
     }
 
     /// The breakdown is read for the day being shown, and a day with nothing logged leaves the

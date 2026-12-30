@@ -82,7 +82,10 @@ struct DayLeft: Equatable {
         Amounts(calories: before.calories + adding.calories, protein: before.protein + adding.protein)
     }
 
-    private var isOver: Bool { target.map { $0.calories.rounded() < eaten.calories.rounded() } ?? false }
+    /// Rounded once, as the Nutrition tab does, so that the two never differ by one.
+    private var left: Double { target.map { ($0.calories - eaten.calories).rounded() } ?? 0 }
+
+    private var isOver: Bool { left < 0 }
 
     func title(locale: Locale = .autoupdatingCurrent) -> String {
         if case .day(let date) = moment {
@@ -101,8 +104,8 @@ struct DayLeft: Equatable {
 
     /// Today says over or left once, in its title. Another day has the date there, so its figures say it.
     var energy: Part {
-        guard let target else { return Part(figure: Self.whole(eaten.calories), words: "kcal") }
-        let figure = Self.whole(abs(target.calories.rounded() - eaten.calories.rounded()))
+        guard target != nil else { return Part(figure: Self.whole(eaten.calories), words: "kcal") }
+        let figure = Self.whole(abs(left))
         guard case .day = moment else { return Part(figure: figure, words: "kcal") }
         return Part(figure: figure, words: isOver ? String(localized: "kcal over") : String(localized: "kcal left"))
     }

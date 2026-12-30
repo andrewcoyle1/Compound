@@ -332,7 +332,7 @@ struct NutritionSettingsExpenditureTests {
         interactor.currentExpenditure = .stub.with(kcal: 2480, source: .adaptive, loggedDays: 21, windowDays: 28)
         let presenter = ExpenditureSettingsPresenter(interactor: interactor, router: Router())
 
-        #expect(presenter.expenditureValueText == "2480 kcal")
+        #expect(presenter.expenditureValueText == Format.kcal(2480))
         #expect(presenter.expenditureStatusText == "Adaptive \u{00B7} 21 of 28 days logged")
     }
 

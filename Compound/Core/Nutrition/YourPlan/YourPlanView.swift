@@ -54,7 +54,8 @@ struct YourPlanView: View {
                 presenter.onPartPressed(.own)
             }
         }
-        terms(sum)
+        // On a break nothing is taken off, so there is no sum to show.
+        if presenter.breakDay == nil { terms(sum) }
         if presenter.stage == .proposal {
             ProgressNote(title: presenter.proposalTitle, detail: presenter.proposalDetail, method: .targetProposal)
         }
@@ -86,7 +87,7 @@ struct YourPlanView: View {
             }
         } else {
             Button { presenter.onPartPressed(presenter.isOwn ? .own : .split) } label: {
-                MacroShare(day: sum.day).padding(PlateMetrics.padding).plateSurface()
+                MacroShare(day: presenter.breakDay ?? sum.day).padding(PlateMetrics.padding).plateSurface()
             }
             .buttonStyle(.platePress)
             .accessibilityHint("Changes how it is split")
@@ -147,7 +148,7 @@ struct YourPlanView: View {
                 .plateFont(.title)
                 .foregroundStyle(.inkSecondary)
             HStack(alignment: .lastTextBaseline, spacing: Spacing.s) {
-                Figure(sum.eatKcal.formatted(), font: .hero)
+                Figure(presenter.breakDay.map { presenter.whole($0.calories) } ?? sum.eatKcal.formatted(), font: .hero)
                 Spacer(minLength: 0)
                 if let before = presenter.eatBeforeKcal {
                     Text("was \(before.formatted())")

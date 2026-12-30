@@ -88,12 +88,7 @@ final class MeasurePresenter {
 
     var unit: String { lengthUnit.measurementAbbreviation }
 
-    /// Wide enough for anybody: the marks out of sight cost nothing.
-    var scale: RulerScale {
-        lengthUnit == .centimeters
-            ? RulerScale(range: 5...250, step: 0.1, marksPerNumber: 10)
-            : RulerScale(range: 2...100, step: 0.1, marksPerNumber: 10)
-    }
+    var scale: RulerScale { .tape(isMetric: lengthUnit == .centimeters) }
 
     /// The places not in this round.
     var others: [BodyMeasurementKind] { BodyMeasurementKind.allCases.filter { !places.contains($0) } }

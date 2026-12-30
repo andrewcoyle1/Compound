@@ -161,9 +161,88 @@ class NutritionAnalyticsPresenter {
         return value.formatted(.number.precision(.fractionLength(1)))
     }
     
-    func breakdownChartMax(current: Double?, defaultMax: Double) -> Double {
-        let curr = current ?? 0
-        return max(curr * 1.2, defaultMax)
+    // MARK: - What the screen lists
+
+    struct Macro {
+        let metric: NutritionMetric
+        let value: Double
+        let target: Double?
+        let maxValue: Double
+    }
+
+    var macros: [Macro] {
+        [
+            Macro(metric: .calories, value: caloriesCurrent, target: caloriesTarget, maxValue: caloriesMax),
+            Macro(metric: .protein, value: proteinCurrent, target: proteinTarget, maxValue: proteinMax),
+            Macro(metric: .carbs, value: carbsCurrent, target: carbsTarget, maxValue: carbsMax),
+            Macro(metric: .fat, value: fatCurrent, target: fatTarget, maxValue: fatMax)
+        ]
+    }
+
+    struct Nutrient {
+        let metric: NutritionMetric
+        let value: Double?
+    }
+
+    struct NutrientGroup: Identifiable {
+        let title: String
+        let nutrients: [Nutrient]
+        var id: String { title }
+    }
+
+    /// Only the nutrients a food can carry. Those without a field, such as omega-3, have nothing to show.
+    var nutrientGroups: [NutrientGroup] {
+        let day = dailyBreakdown
+        return [
+            NutrientGroup(title: String(localized: "Carbs"), nutrients: [
+                Nutrient(metric: .fiber, value: day?.fiberGrams),
+                Nutrient(metric: .netCarbs, value: day?.netCarbsGrams),
+                Nutrient(metric: .sugars, value: day?.sugarGrams)
+            ]),
+            NutrientGroup(title: String(localized: "Fat"), nutrients: [
+                Nutrient(metric: .fatMono, value: day?.fatMonounsaturatedGrams),
+                Nutrient(metric: .fatPoly, value: day?.fatPolyunsaturatedGrams),
+                Nutrient(metric: .fatSaturated, value: day?.fatSaturatedGrams)
+            ]),
+            NutrientGroup(title: String(localized: "Vitamins"), nutrients: vitamins(day)),
+            NutrientGroup(title: String(localized: "Minerals"), nutrients: minerals(day)),
+            NutrientGroup(title: String(localized: "Other"), nutrients: [
+                Nutrient(metric: .caffeine, value: day?.caffeineMg),
+                Nutrient(metric: .cholesterol, value: day?.cholesterolMg)
+            ])
+        ]
+    }
+
+    private func vitamins(_ day: DailyNutritionBreakdown?) -> [Nutrient] {
+        [
+            Nutrient(metric: .thiamin, value: day?.thiaminMg),
+            Nutrient(metric: .riboflavin, value: day?.riboflavinMg),
+            Nutrient(metric: .niacin, value: day?.niacinMg),
+            Nutrient(metric: .pantothenicAcid, value: day?.pantothenicAcidMg),
+            Nutrient(metric: .vitaminB6, value: day?.vitaminB6Mg),
+            Nutrient(metric: .vitaminB12, value: day?.vitaminB12Mcg),
+            Nutrient(metric: .folate, value: day?.folateMcg),
+            Nutrient(metric: .vitaminA, value: day?.vitaminAMcg),
+            Nutrient(metric: .vitaminC, value: day?.vitaminCMg),
+            Nutrient(metric: .vitaminD, value: day?.vitaminDMcg),
+            Nutrient(metric: .vitaminE, value: day?.vitaminEMg),
+            Nutrient(metric: .vitaminK, value: day?.vitaminKMcg)
+        ]
+    }
+
+    private func minerals(_ day: DailyNutritionBreakdown?) -> [Nutrient] {
+        [
+            Nutrient(metric: .calcium, value: day?.calciumMg),
+            Nutrient(metric: .copper, value: day?.copperMg),
+            Nutrient(metric: .iron, value: day?.ironMg),
+            Nutrient(metric: .magnesium, value: day?.magnesiumMg),
+            Nutrient(metric: .manganese, value: day?.manganeseMg),
+            Nutrient(metric: .phosphorus, value: day?.phosphorusMg),
+            Nutrient(metric: .potassium, value: day?.potassiumMg),
+            Nutrient(metric: .selenium, value: day?.seleniumMcg),
+            Nutrient(metric: .sodium, value: day?.sodiumMg),
+            Nutrient(metric: .zinc, value: day?.zincMg)
+        ]
     }
 
     // MARK: - Navigation

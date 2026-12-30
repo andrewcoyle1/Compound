@@ -96,7 +96,8 @@ struct PastRunsList: View {
                 Text(verbatim: detail).plateFont(.detail)
             }
             .accessibilityElement(children: .combine)
-            Button(action, action: onPressed).buttonStyle(.plateQuiet)
+            // On a black plate, where the quiet gray one can't be read.
+            Button(action, action: onPressed).buttonStyle(PickStyle(isPicked: false))
         }
     }
 }

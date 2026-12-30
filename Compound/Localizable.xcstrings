@@ -2824,6 +2824,46 @@
         }
       }
     },
+    "%lld months" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld months"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld meses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld more" : {
       "localizations" : {
         "es" : {
@@ -3277,6 +3317,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld personas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld pieces of equipment" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld piece of equipment"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pieces of equipment"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld equipo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld equipos"
                 }
               }
             }
@@ -5194,6 +5274,16 @@
         }
       }
     },
+    "A season runs your blocks one after another." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una temporada encadena tus bloques, uno tras otro."
+          }
+        }
+      }
+    },
     "a serving" : {
       "localizations" : {
         "es" : {
@@ -5250,6 +5340,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una tendencia necesita unos cuantos"
+          }
+        }
+      }
+    },
+    "A Usual Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día habitual"
           }
         }
       }
@@ -5534,6 +5634,16 @@
         }
       }
     },
+    "Add a Gym" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir un gimnasio"
+          }
+        }
+      }
+    },
     "Add a Link" : {
       "localizations" : {
         "es" : {
@@ -5680,6 +5790,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir sobre la marcha"
+          }
+        }
+      }
+    },
+    "Add blocks below. They run in this order." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade bloques abajo. Van en este orden."
           }
         }
       }
@@ -5960,6 +6080,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo añade a este gimnasio"
+          }
+        }
+      }
+    },
+    "Adds this block next" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade este bloque a continuación"
           }
         }
       }
@@ -7384,12 +7514,32 @@
         }
       }
     },
+    "Block %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloque %1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "Blocked" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bloqueados"
+          }
+        }
+      }
+    },
+    "blocks, one after another" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bloques, uno tras otro"
           }
         }
       }
@@ -8740,6 +8890,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar foto"
+          }
+        }
+      }
+    },
+    "Delete Season" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar temporada"
           }
         }
       }
@@ -12834,16 +12994,6 @@
         }
       }
     },
-    "It's on this phone and hasn't gone up yet." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Está en este teléfono y aún no se ha subido."
-          }
-        }
-      }
-    },
     "It's on your rack, on your profile." : {
       "localizations" : {
         "es" : {
@@ -12870,6 +13020,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No funciona"
+          }
+        }
+      }
+    },
+    "Its Blocks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus bloques"
           }
         }
       }
@@ -12950,6 +13110,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unirlos"
+          }
+        }
+      }
+    },
+    "Joining part-way through? Pick your block and your round. What comes before counts as done." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Te incorporas a mitad? Elige tu bloque y tu ronda. Lo anterior cuenta como hecho."
           }
         }
       }
@@ -14694,6 +14864,26 @@
         }
       }
     },
+    "Make It Your Usual" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacerlo tu habitual"
+          }
+        }
+      }
+    },
+    "Make or start a block first, then build a season from it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea o empieza un bloque primero y luego monta una temporada con él."
+          }
+        }
+      }
+    },
     "Make Them All 8 to 12" : {
       "localizations" : {
         "es" : {
@@ -14940,6 +15130,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "más grasa, menos carbohidratos"
+          }
+        }
+      }
+    },
+    "More for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más de %@"
           }
         }
       }
@@ -15364,6 +15564,16 @@
         }
       }
     },
+    "Name this season" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponle nombre a esta temporada"
+          }
+        }
+      }
+    },
     "Neither number goes in your weight." : {
       "localizations" : {
         "es" : {
@@ -15470,6 +15680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orden nuevo"
+          }
+        }
+      }
+    },
+    "New Season" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva temporada"
           }
         }
       }
@@ -15704,6 +15924,16 @@
         }
       }
     },
+    "No Gyms Yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay gimnasios"
+          }
+        }
+      }
+    },
     "No Limit" : {
       "localizations" : {
         "es" : {
@@ -15920,6 +16150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aquí no hay escáner"
+          }
+        }
+      }
+    },
+    "No Seasons Yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay temporadas"
           }
         }
       }
@@ -16280,6 +16520,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No está completo"
+          }
+        }
+      }
+    },
+    "Not measured yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin medir"
           }
         }
       }
@@ -17200,6 +17450,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En un descanso"
+          }
+        }
+      }
+    },
+    "On a break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa"
           }
         }
       }
@@ -19040,6 +19300,16 @@
         }
       }
     },
+    "Progress in the season you're following stops counting. Your workout history is kept." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El progreso de la temporada que sigues deja de contar. Tu historial de entrenamientos se conserva."
+          }
+        }
+      }
+    },
     "Progress tells you when your trend leaves that range. Nothing changes by itself." : {
       "localizations" : {
         "es" : {
@@ -19898,6 +20168,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ronda a ronda"
+          }
+        }
+      }
+    },
+    "round of %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ronda de %@"
           }
         }
       }
@@ -22052,6 +22332,26 @@
         }
       }
     },
+    "Start Over" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo"
+          }
+        }
+      }
+    },
+    "Start Season" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar temporada"
+          }
+        }
+      }
+    },
     "Start Small" : {
       "localizations" : {
         "es" : {
@@ -22212,12 +22512,32 @@
         }
       }
     },
+    "Starts at block %lld, round %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza en el bloque %1$lld, ronda %2$lld"
+          }
+        }
+      }
+    },
     "starts from your new weights" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "empieza con tus nuevos pesos"
+          }
+        }
+      }
+    },
+    "Starts the season here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza la temporada aquí"
           }
         }
       }
@@ -22428,6 +22748,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún aprendiendo el tuyo"
+          }
+        }
+      }
+    },
+    "Still on this phone, not in your account yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue en este teléfono, aún no en tu cuenta."
           }
         }
       }
@@ -23152,6 +23482,16 @@
         }
       }
     },
+    "tap one for what's in it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toca uno para ver qué tiene"
+          }
+        }
+      }
+    },
     "tap one to change it, hold to move it" : {
       "localizations" : {
         "es" : {
@@ -23732,6 +24072,16 @@
         }
       }
     },
+    "The blocks in it are kept. This can't be undone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus bloques se conservan. Esto no se puede deshacer."
+          }
+        }
+      }
+    },
     "The calories are enough. Add these if you know them." : {
       "localizations" : {
         "es" : {
@@ -24038,6 +24388,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "lo último"
+          }
+        }
+      }
+    },
+    "the latest of each" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lo último de cada una"
           }
         }
       }
@@ -27342,6 +27702,16 @@
         }
       }
     },
+    "What counts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué cuenta"
+          }
+        }
+      }
+    },
     "What counts?" : {
       "localizations" : {
         "es" : {
@@ -29842,6 +30212,16 @@
         }
       }
     },
+    "Your Gyms" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus gimnasios"
+          }
+        }
+      }
+    },
     "Your heaviest set, the first time and the last" : {
       "localizations" : {
         "es" : {
@@ -30478,6 +30858,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo habitual de un entrenamiento es el valor central de las últimas seis veces que lo hiciste, a partir de la segunda. Una ronda suave se compara solo con rondas suaves. Sin un plan, es el valor central de tus últimas seis semanas con algún entrenamiento. Un entrenamiento que se queda a menos de un 5% está más o menos en lo habitual. Tras tres semanas o más sin entrenar, la primera ronda de vuelta no se compara."
+          }
+        }
+      }
+    },
+    "Your usual gym" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu gimnasio habitual"
           }
         }
       }
@@ -32796,16 +33186,6 @@
         }
       }
     },
-    "%lld months" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld meses"
-          }
-        }
-      }
-    },
     "%lld of %lld" : {
       "localizations" : {
         "es" : {
@@ -34160,16 +34540,6 @@
         }
       }
     },
-    "A macrocycle runs your mesocycles one after another." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un macrociclo encadena tus mesociclos uno tras otro."
-          }
-        }
-      }
-    },
     "A negative weight is assistance" : {
       "localizations" : {
         "es" : {
@@ -34789,16 +35159,6 @@
         }
       }
     },
-    "Add a Gym Profile" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir un perfil de gimnasio"
-          }
-        }
-      }
-    },
     "Add a Note" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -35021,16 +35381,6 @@
         }
       }
     },
-    "Add gym profile" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir perfil de gimnasio"
-          }
-        }
-      }
-    },
     "Add ingredient" : {
       "localizations" : {
         "es" : {
@@ -35092,16 +35442,6 @@
         }
       }
     },
-    "Add macrocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir macrociclo"
-          }
-        }
-      }
-    },
     "Add meal" : {
       "localizations" : {
         "es" : {
@@ -35118,16 +35458,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir comida"
-          }
-        }
-      }
-    },
-    "Add mesocycles below. They run in this order." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade mesociclos abajo. Se hacen en este orden."
           }
         }
       }
@@ -35476,16 +35806,6 @@
         }
       }
     },
-    "Adds this mesocycle next" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade este mesociclo a continuación"
-          }
-        }
-      }
-    },
     "Adductors" : {
       "localizations" : {
         "es" : {
@@ -35613,16 +35933,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Después de la proteína, el resto de las calorías de cada día se reparte según la dieta que elegiste: equilibrada da el 30% de las calorías a la grasa, baja en grasa el 20%, baja en carbohidratos da el 20% a los carbohidratos y keto limita los carbohidratos a unos 30 g. La grasa nunca baja del 20% de las calorías ni de 0,5 g por kilogramo, lo que sea mayor, y los carbohidratos ocupan lo que quede."
-          }
-        }
-      }
-    },
-    "After the last mesocycle you can repeat the macrocycle from the first one." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tras el último mesociclo puedes repetir el macrociclo desde el primero."
           }
         }
       }
@@ -37367,16 +37677,6 @@
         }
       }
     },
-    "Calories & Macros" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calorías y macros"
-          }
-        }
-      }
-    },
     "Calories count as on target within 10% either side." : {
       "localizations" : {
         "es" : {
@@ -38242,16 +38542,6 @@
         }
       }
     },
-    "Complete" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Completar"
-          }
-        }
-      }
-    },
     "Complete %@" : {
       "localizations" : {
         "es" : {
@@ -39008,16 +39298,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crear mesociclo"
-          }
-        }
-      }
-    },
-    "Create or start a mesocycle first, then build a macrocycle from it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea o empieza un mesociclo primero y después arma un macrociclo con él."
           }
         }
       }
@@ -39807,16 +40087,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Eliminar máquina?"
-          }
-        }
-      }
-    },
-    "Delete Macrocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar macrociclo"
           }
         }
       }
@@ -42144,16 +42414,6 @@
         }
       }
     },
-    "Favorite Gym Profile" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perfil de gimnasio favorito"
-          }
-        }
-      }
-    },
     "Favorite Measurements" : {
       "localizations" : {
         "es" : {
@@ -43239,16 +43499,6 @@
         }
       }
     },
-    "Gym Profiles" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perfiles de gimnasio"
-          }
-        }
-      }
-    },
     "Gym Settings" : {
       "localizations" : {
         "es" : {
@@ -43765,26 +44015,6 @@
     "Icon sizes" : {
       "shouldTranslate" : false
     },
-    "Imperial (in)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imperial (in)"
-          }
-        }
-      }
-    },
-    "Imperial (lb)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Imperial (lb)"
-          }
-        }
-      }
-    },
     "Imperial (lbs)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -43802,16 +44032,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importar programa"
-          }
-        }
-      }
-    },
-    "Import Program…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importar programa…"
           }
         }
       }
@@ -44187,16 +44407,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unirse"
-          }
-        }
-      }
-    },
-    "Joining part-way through? Pick where you are. The microcycles before it count as done." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Te unes a mitad? Elige dónde estás. Los microciclos anteriores cuentan como hechos."
           }
         }
       }
@@ -45216,16 +45426,6 @@
         }
       }
     },
-    "Log a waist measurement to see your body ratios." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registra una medida de cintura para ver tus índices corporales."
-          }
-        }
-      }
-    },
     "Log a workout to see your weekly sets by muscle group." : {
       "localizations" : {
         "es" : {
@@ -45787,26 +45987,6 @@
         }
       }
     },
-    "Macrocycle name" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nombre del macrociclo"
-          }
-        }
-      }
-    },
-    "Macrocycles" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Macrociclos"
-          }
-        }
-      }
-    },
     "Macros" : {
       "localizations" : {
         "es" : {
@@ -46116,16 +46296,6 @@
         }
       }
     },
-    "Mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mesociclo"
-          }
-        }
-      }
-    },
     "Mesocycle %@ of %@ · %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -46187,16 +46357,6 @@
         }
       }
     },
-    "Mesocycles" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mesociclos"
-          }
-        }
-      }
-    },
     "Meters" : {
       "localizations" : {
         "es" : {
@@ -46237,38 +46397,8 @@
         }
       }
     },
-    "Metric (cm)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Métrico (cm)"
-          }
-        }
-      }
-    },
-    "Metric (kg)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Métrico (kg)"
-          }
-        }
-      }
-    },
     "Metrics" : {
       "shouldTranslate" : false
-    },
-    "Microcycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Microciclo"
-          }
-        }
-      }
     },
     "Microcycle %@ of %@" : {
       "extractionState" : "stale",
@@ -46347,16 +46477,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mín."
-          }
-        }
-      }
-    },
-    "Mineral Breakdown" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desglose de minerales"
           }
         }
       }
@@ -46839,16 +46959,6 @@
         }
       }
     },
-    "New Macrocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo macrociclo"
-          }
-        }
-      }
-    },
     "New Recipe" : {
       "localizations" : {
         "es" : {
@@ -47272,16 +47382,6 @@
         }
       }
     },
-    "No Gym Profiles" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay perfiles de gimnasio"
-          }
-        }
-      }
-    },
     "No header row with an \"Exercise\" column was found." : {
       "localizations" : {
         "es" : {
@@ -47328,16 +47428,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay músculos del tren inferior que mostrar."
-          }
-        }
-      }
-    },
-    "No Macrocycles" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay macrociclos"
           }
         }
       }
@@ -48765,16 +48855,6 @@
         }
       }
     },
-    "Other Breakdown" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desglose de otros"
-          }
-        }
-      }
-    },
     "ounces" : {
       "localizations" : {
         "es" : {
@@ -49079,16 +49159,6 @@
         }
       }
     },
-    "Photos" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fotos"
-          }
-        }
-      }
-    },
     "Photos of Food Packaging" : {
       "localizations" : {
         "es" : {
@@ -49157,16 +49227,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selector"
-          }
-        }
-      }
-    },
-    "piece" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "pieza"
           }
         }
       }
@@ -49863,16 +49923,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progreso"
-          }
-        }
-      }
-    },
-    "Progress in the macrocycle you're following stops counting. Your workout history is kept." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El progreso del macrociclo que sigues deja de contar. Tu historial de entrenamientos se conserva."
           }
         }
       }
@@ -51110,16 +51160,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Reiniciar %@?"
-          }
-        }
-      }
-    },
-    "Restart Macrocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reiniciar macrociclo"
           }
         }
       }
@@ -53449,16 +53489,6 @@
         }
       }
     },
-    "Start At" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar en"
-          }
-        }
-      }
-    },
     "Start date" : {
       "localizations" : {
         "es" : {
@@ -53495,16 +53525,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hora de inicio"
-          }
-        }
-      }
-    },
-    "Start Macrocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar macrociclo"
           }
         }
       }
@@ -54419,16 +54439,6 @@
         }
       }
     },
-    "Tenths" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Décimas"
-          }
-        }
-      }
-    },
     "Terms of Service" : {
       "localizations" : {
         "es" : {
@@ -54876,16 +54886,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El rango de pérdida procede de recomendaciones para deportistas delgados; en personas con obesidad, la pérdida más rápida y la más lenta llevaron a una recuperación del peso similar. Para ganar, un superávit mayor en levantadores entrenados añadió grasa pero no más músculo. 7700 kcal/kg es una media: las personas delgadas pierden más tejido magro por kilogramo, que contiene menos energía."
-          }
-        }
-      }
-    },
-    "The mesocycles in it are kept. This can't be undone." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los mesociclos que contiene se conservan. Esta acción no se puede deshacer."
           }
         }
       }
@@ -58395,16 +58395,6 @@
         }
       }
     },
-    "Vitamin Breakdown" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desglose de vitaminas"
-          }
-        }
-      }
-    },
     "Vitamin C" : {
       "localizations" : {
         "es" : {
@@ -60396,16 +60386,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus levantamientos para este músculo siguen subiendo."
-          }
-        }
-      }
-    },
-    "Your Mesocycles" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus mesociclos"
           }
         }
       }

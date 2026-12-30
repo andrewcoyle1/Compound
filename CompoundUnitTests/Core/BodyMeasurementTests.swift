@@ -183,6 +183,19 @@ struct LogMeasurementPresenterTests {
         return Screen(presenter: presenter, interactor: interactor, router: router)
     }
 
+    @Test("Test The Ruler Moves Both Units And Marks Last Time")
+    func testTheRulerMovesBothUnits() {
+        let last = [entry(id: "old", kind: .waist, centimetres: 90, daysAgo: 9), entry(id: "new", kind: .waist, centimetres: 88.9, daysAgo: 2)]
+        let presenter = makeScreen(measurements: last).presenter
+        presenter.unit = .inches
+        presenter.value = 34
+
+        #expect(abs((presenter.lastTime ?? 0) - 35) < 0.01)
+        presenter.unit = .centimeters
+        #expect(abs(presenter.value - 86.4) < 0.05)
+        #expect(presenter.lastTime == 88.9)
+    }
+
     private func entry(id: String, kind: BodyMeasurementKind, centimetres: Double, daysAgo: Int) -> BodyMeasurementEntry {
         let date = today.addingTimeInterval(Double(-daysAgo) * 86400)
         return BodyMeasurementEntry(id: id, authorId: "author-1", date: date)

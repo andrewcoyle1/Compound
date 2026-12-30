@@ -31,7 +31,7 @@ class ScaleWeightPresenter {
     var weighIns: WeighIns { WeighIns(interactor.bodyMeasurements) }
 
     var scale: RulerScale {
-        weightUnit == .kilograms ? .bodyWeight : RulerScale(range: 44...880, step: 0.1, marksPerNumber: 10)
+        weightUnit == .kilograms ? .bodyWeight : .bodyWeightPounds
     }
 
     /// "82.4"

@@ -39,7 +39,7 @@ extension BodyMetricType {
         switch self {
         case .scaleWeight: return String(localized: "Scale Weight")
         case .visualBodyFat: return String(localized: "Visual Body Fat")
-        default: return measurementKind?.displayName ?? ""
+        default: return measurementKind?.localizedName ?? ""
         }
     }
 

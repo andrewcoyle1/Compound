@@ -75,6 +75,22 @@ struct AnalyticsBodyMetricsPresenterTests {
         )
     }
 
+    // MARK: - What is on the page
+
+    /// Only a place with a figure gets a plate. The rest wait in one list, and open where one is added.
+    @Test("Test What Was Never Measured Waits Apart")
+    func testWhatWasNeverMeasuredWaitsApart() {
+        let screen = makeScreen(measurements: [BodyMeasurementEntry(authorId: "author-1", neckCircumference: 40, date: date(day: 4))])
+
+        #expect(screen.presenter.measuredSections.flatMap(\.cards).map(\.id) == [.neck])
+        #expect(screen.presenter.unmeasured.count == 19)
+        #expect(!screen.presenter.unmeasured.contains(.neck))
+
+        screen.presenter.onUnmeasuredPressed(.waist)
+        screen.presenter.onUnmeasuredPressed(.scaleWeight)
+        #expect(screen.router.shown == ["measure", "scaleWeight"])
+    }
+
     // MARK: - Units
 
     /// A circumference is stored in centimetres. An imperial user's card has to show the converted
@@ -365,6 +381,20 @@ struct AnalyticsLogWeightPresenterTests {
             interactor: interactor,
             router: router
         )
+    }
+
+    /// The ruler moves both units, so that switching keeps the weight.
+    @Test("Test The Ruler Moves Both Units")
+    func testTheRulerMovesBothUnits() {
+        let presenter = makeScreen().presenter
+        presenter.unit = .kilograms
+        presenter.value = 80.4
+
+        #expect(presenter.selectedKilograms == 80)
+        #expect(presenter.selectedKilogramsTenths == 4)
+        presenter.unit = .pounds
+        #expect(abs(presenter.value - 177.3) < 0.05)
+        #expect(presenter.scale.range.contains(presenter.value))
     }
 
     /// The wheels open on the weight already on the profile, in both units, so switching the unit

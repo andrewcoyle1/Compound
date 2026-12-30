@@ -125,6 +125,33 @@ struct MacrocycleDetailPresenterTests {
         #expect(presenter.startMesocycleIndex == 0)
     }
 
+    /// Moving a block keeps the start on the block that was picked, at the round that was picked.
+    @Test("Test The Start Follows Its Block")
+    func testTheStartFollowsItsBlock() {
+        let screen = makeScreen()
+        let presenter = screen.presenter, interactor = screen.interactor
+        presenter.onAddMesocyclePressed(interactor.mesocycles[0])
+        presenter.onAddMesocyclePressed(interactor.mesocycles[1])
+        presenter.startMesocycleIndex = 1
+        presenter.startMicrocycleIndex = 2
+
+        presenter.onBlockMoved(from: 1, to: 0)
+        #expect(presenter.mesocycleIds == ["strength", "hypertrophy"])
+        #expect(presenter.startMesocycleIndex == 0)
+        #expect(presenter.startMicrocycleIndex == 2)
+
+        presenter.onBlockMoved(from: 0, to: 1)
+        presenter.onDeleteMesocycles(at: [0])
+        #expect(presenter.mesocycleIds == ["strength"])
+        #expect(presenter.startMesocycleIndex == 0)
+        #expect(presenter.startMicrocycleIndex == 2)
+
+        // Past the end there is nowhere to go.
+        presenter.onBlockMoved(from: 0, to: 1)
+        #expect(presenter.mesocycleIds == ["strength"])
+        #expect(presenter.summary == "1 block, 4 rounds")
+    }
+
     @Test("Test Starting While Another Macrocycle Is Followed Asks First")
     func testStartingWhileAnotherIsFollowedAsksFirst() {
         let following = Macrocycle(authorId: "me", name: "Current", mesocycleIds: ["strength"], status: .active)
@@ -144,7 +171,7 @@ struct MacrocycleDetailPresenterTests {
         let screen = makeScreen(macrocycle: following, current: following)
         let presenter = screen.presenter, router = screen.router
 
-        #expect(presenter.startButtonTitle == "Restart Macrocycle")
+        #expect(presenter.startButtonTitle == "Start Over")
         presenter.onStartPressed()
 
         #expect(router.alertTitles == ["Restart Current?"])

@@ -7,130 +7,28 @@
 
 import SwiftUI
 
+/// One place on the tape, on any day.
 struct LogMeasurementView: View {
 
     @State var presenter: LogMeasurementPresenter
-    /// The wheel shows about five rows; it grows with Dynamic Type so they are never clipped.
-    @ScaledMetric(relativeTo: .body) private var wheelHeight: CGFloat = 150
 
     var body: some View {
-        Form {
-            dateSection
-                .removeListRowFormatting()
-            unitPickerSection
-            measurementPickerSection
-        }
-        .navigationTitle(presenter.kind.navigationTitle)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            toolbarContent
-        }
-        .task {
-            await presenter.loadInitialData()
-        }
+        DatedReading(
+            title: presenter.kind.localizedName,
+            units: [UnitOfLength.centimeters, .inches],
+            unitName: presenter.name(of:),
+            scale: presenter.scale,
+            lastTime: presenter.lastTime,
+            isSaving: presenter.isLoading,
+            value: $presenter.value,
+            unit: $presenter.unit,
+            date: $presenter.selectedDate,
+            onClose: { presenter.onDismissPressed() },
+            onSave: { Task { await presenter.saveMeasurement() } }
+        )
+        .task { await presenter.loadInitialData() }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
-    }
-
-    // The picker's own "Date" label already says what the row is; a header and footer that both
-    // repeated it added nothing.
-    private var dateSection: some View {
-        Section {
-            DatePicker(
-                "Date",
-                selection: $presenter.selectedDate,
-                in: ...Date(),
-                displayedComponents: [.date]
-            )
-            .datePickerStyle(.compact)
-        }
-    }
-
-    private var unitPickerSection: some View {
-        Section {
-            Picker("Units", selection: $presenter.unit) {
-                Text("Metric (cm)").tag(UnitOfLength.centimeters)
-                Text("Imperial (in)").tag(UnitOfLength.inches)
-            }
-            .pickerStyle(.segmented)
-        }
-        .removeListRowFormatting()
-    }
-
-    private var measurementPickerSection: some View {
-        Section {
-            HStack(spacing: 0) {
-                if presenter.unit == .centimeters {
-                    Picker(presenter.kind.fieldLabel, selection: $presenter.selectedCentimeters) {
-                        ForEach(presenter.kind.centimetreRange, id: \.self) { value in
-                            Text("\(value) cm").tag(value)
-                        }
-                    }
-                    .pickerStyle(.wheel)
-                    .onChange(of: presenter.selectedCentimeters) { _, _ in syncInchesFromCentimeters() }
-
-                    Picker("Tenths", selection: $presenter.selectedCentimetersTenths) {
-                        ForEach(DecimalWheelValue.tenths, id: \.self) { value in
-                            Text(".\(value)").tag(value)
-                        }
-                    }
-                    .pickerStyle(.wheel)
-                    .onChange(of: presenter.selectedCentimetersTenths) { _, _ in syncInchesFromCentimeters() }
-                } else {
-                    Picker(presenter.kind.fieldLabel, selection: $presenter.selectedInches) {
-                        ForEach(presenter.kind.inchRange, id: \.self) { value in
-                            Text("\(value) in").tag(value)
-                        }
-                    }
-                    .pickerStyle(.wheel)
-                    .onChange(of: presenter.selectedInches) { _, _ in syncCentimetersFromInches() }
-
-                    Picker("Tenths", selection: $presenter.selectedInchesTenths) {
-                        ForEach(DecimalWheelValue.tenths, id: \.self) { value in
-                            Text(".\(value)").tag(value)
-                        }
-                    }
-                    .pickerStyle(.wheel)
-                    .onChange(of: presenter.selectedInchesTenths) { _, _ in syncCentimetersFromInches() }
-                }
-            }
-            .frame(height: wheelHeight)
-            .clipped()
-        } header: {
-            Text(presenter.kind.fieldLabel)
-        }
-        .removeListRowFormatting()
-    }
-
-    private func syncInchesFromCentimeters() {
-        let centimeters = DecimalWheelValue.combine(whole: presenter.selectedCentimeters, tenths: presenter.selectedCentimetersTenths)
-        (presenter.selectedInches, presenter.selectedInchesTenths) = DecimalWheelValue.split(centimeters / 2.54)
-    }
-
-    private func syncCentimetersFromInches() {
-        let inches = DecimalWheelValue.combine(whole: presenter.selectedInches, tenths: presenter.selectedInchesTenths)
-        (presenter.selectedCentimeters, presenter.selectedCentimetersTenths) = DecimalWheelValue.split(inches * 2.54)
-    }
-
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
-        }
-
-        ToolbarItem(placement: .confirmationAction) {
-            if presenter.isLoading {
-                ProgressView()
-            } else {
-                Button(role: .confirm) {
-                    Task {
-                        await presenter.saveMeasurement()
-                    }
-                }
-            }
-        }
     }
 }
 

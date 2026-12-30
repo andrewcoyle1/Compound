@@ -102,12 +102,13 @@ struct SetUpProgress: Equatable {
     }
 
     var plates: [LoadedBar.Plate] {
-        offered.map { plate in
+        offered.enumerated().map { index, plate in
             let isDone = done.contains(plate)
             return LoadedBar.Plate(
                 id: plate.id,
                 share: plate.share,
                 isMissed: !isDone,
+                number: index + 1,
                 spoken: isDone ? String(localized: "\(plate.name), done") : String(localized: "\(plate.name), not set up")
             )
         }

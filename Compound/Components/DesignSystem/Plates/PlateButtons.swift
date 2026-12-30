@@ -36,12 +36,13 @@ struct PlateQuietStyle: ButtonStyle {
     var isWide = false
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     func makeBody(configuration: Configuration) -> some View {
         PlateButtonBody(configuration: configuration) {
             configuration.label
                 .plateFont(.action)
-                .lineLimit(1)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
                 .padding(.horizontal, Spacing.xl)

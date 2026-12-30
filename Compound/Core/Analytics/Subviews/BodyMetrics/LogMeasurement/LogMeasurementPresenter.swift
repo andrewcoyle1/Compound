@@ -33,6 +33,37 @@ class LogMeasurementPresenter {
         }
     }
 
+    // MARK: - The ruler
+
+    /// What the ruler says, in the unit on show. The other unit follows, so that switching keeps the figure.
+    var value: Double {
+        get {
+            unit == .centimeters
+                ? DecimalWheelValue.combine(whole: selectedCentimeters, tenths: selectedCentimetersTenths)
+                : DecimalWheelValue.combine(whole: selectedInches, tenths: selectedInchesTenths)
+        }
+        set {
+            let centimeters = unit == .centimeters ? newValue : newValue * 2.54
+            (selectedCentimeters, selectedCentimetersTenths) = DecimalWheelValue.split(centimeters)
+            (selectedInches, selectedInchesTenths) = DecimalWheelValue.split(unit == .inches ? newValue : newValue / 2.54)
+        }
+    }
+
+    var scale: RulerScale { .tape(isMetric: unit == .centimeters) }
+
+    /// The latest one, in the unit on show.
+    var lastTime: Double? { latest.map { unit == .centimeters ? $0 : $0 / 2.54 } }
+
+    func name(of unit: UnitOfLength) -> String {
+        (unit == .centimeters ? LengthUnitPreference.centimeters : .inches).measurementAbbreviation
+    }
+
+    private var latest: Double? {
+        interactor.bodyMeasurements
+            .filter { $0.deletedAt == nil && $0[keyPath: kind.entryValue] != nil }
+            .max { $0.date < $1.date }?[keyPath: kind.entryValue]
+    }
+
     init(
         kind: BodyMeasurementKind,
         interactor: LogMeasurementInteractor,
@@ -60,11 +91,7 @@ class LogMeasurementPresenter {
             unit = preference == .centimeters ? .centimeters : .inches
         }
 
-        if let latest = interactor.bodyMeasurements
-            .filter({ $0.deletedAt == nil && $0[keyPath: kind.entryValue] != nil })
-            .sorted(by: { $0.date > $1.date })
-            .first,
-           let circumference = latest[keyPath: kind.entryValue] {
+        if let circumference = latest {
             // A whole-number entry saved before the tenths wheel existed splits to tenths of 0.
             (selectedCentimeters, selectedCentimetersTenths) = DecimalWheelValue.split(circumference)
             (selectedInches, selectedInchesTenths) = DecimalWheelValue.split(circumference / 2.54)

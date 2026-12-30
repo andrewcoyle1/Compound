@@ -423,9 +423,8 @@ final class NutritionPresenter {
             showLogger(interactor.draftMeal ?? newMeal, mode: mode)
             return
         }
-        var draftMode = mode
-        // The photo is of another meal than the one begun.
-        if case .kept = mode { draftMode = nil }
+        // A kept photo is of another meal than the one begun.
+        let draftMode: AddMealStart? = if case .kept = mode { nil } else { mode }
         router.showDraftMealDialog(
             onContinue: { [weak self] in
                 Task { @MainActor in self?.showLogger(draft, mode: draftMode) }

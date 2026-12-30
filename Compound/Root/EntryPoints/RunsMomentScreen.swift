@@ -108,6 +108,7 @@ private final class RunsSample: PastRunsInteractor {
     func trackEvent(event: LoggableEvent) { }
     func trackScreenEvent(event: LoggableEvent) { }
     func playHaptic(option: HapticOption) { }
+    func showAppToast(_ toast: AppToast) { }
 }
 
 #Preview("List") {

@@ -78,9 +78,13 @@ enum PlanTargets {
         first.map(withoutId) == second.map(withoutId)
     }
 
-    /// Whether two versions of an exercise ask for the same thing in every round.
+    /// Whether two versions of an exercise ask for the same thing in every round. The plan's own copy of
+    /// the exercise can be older than the library's, which changes nothing it asks for.
     static func isSame(_ first: WorkoutTemplateExercise, _ second: WorkoutTemplateExercise) -> Bool {
-        comparable(first) == comparable(second)
+        guard first.exercise.id == second.exercise.id else { return false }
+        var other = comparable(second)
+        other.exercise = first.exercise
+        return comparable(first) == other
     }
 
     private static func comparable(_ exercise: WorkoutTemplateExercise) -> WorkoutTemplateExercise {

@@ -365,6 +365,22 @@ struct TodayPresenterTests {
         #expect(screen.router.alertTitles == [String(localized: "Streak Reminder")])
     }
 
+    @Test("Test The Offer Waits For The Opening")
+    func testTheOfferWaitsForTheOpening() {
+        let key = ReminderOfferFlow.Offer.streakReminder.shownKey
+        UserDefaults.standard.removeObject(forKey: key)
+        defer { UserDefaults.standard.removeObject(forKey: key) }
+
+        let screen = makeScreen()
+        screen.interactor.weeklyStreak = .fixture(weeks: 2)
+
+        screen.presenter.onViewAppear(delegate: screen.delegate, isOpeningDone: false)
+        #expect(screen.router.alertTitles.isEmpty)
+
+        screen.presenter.onOpeningFinished()
+        #expect(screen.router.alertTitles == [String(localized: "Streak Reminder")])
+    }
+
     /// Below the two-week threshold, or already answered, nothing is offered.
     @Test("Test Below Threshold Or Already Answered Offers Nothing")
     func testBelowThresholdOrAlreadyAnsweredOffersNothing() {

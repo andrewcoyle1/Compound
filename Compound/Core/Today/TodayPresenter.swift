@@ -57,7 +57,7 @@ class TodayPresenter {
 
     var bestStreak: Int { interactor.weeklyStreak.best }
 
-    func onViewAppear(delegate: TodayDelegate) {
+    func onViewAppear(delegate: TodayDelegate, isOpeningDone: Bool = true) {
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
         checkInState = interactor.checkInState
         loadNutritionTarget()
@@ -65,6 +65,11 @@ class TodayPresenter {
         if !interactor.stepsHistory.isEmpty {
             Task { await interactor.syncStepsFromHealthKit(fromScratch: false) }
         }
+        if isOpeningDone { reminderOfferFlow.offerStreakReminderIfNeeded() }
+    }
+
+    /// The question would otherwise come up over the opening.
+    func onOpeningFinished() {
         reminderOfferFlow.offerStreakReminderIfNeeded()
     }
 

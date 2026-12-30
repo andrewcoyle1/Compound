@@ -30,7 +30,7 @@ struct CompoundApp: App {
                 AppViewForUITesting(container: delegate.dependencies.container)
             } else {
                 delegate.builder.build()
-                    .overlay { LaunchOpening() }
+                    .playsLaunchOpening()
             }
         }
         // Every routed screen centres its scroll content at this width when it is wider.

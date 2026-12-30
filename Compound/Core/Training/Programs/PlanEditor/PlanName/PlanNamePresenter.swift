@@ -75,13 +75,11 @@ final class PlanNamePresenter {
     /// The plan's own is offered too when it isn't one of these.
     var colours: [Color] {
         let hex = editor.plan.colour
-        let isListed = PlanLook.colours.contains { isSame(PlanLook.hex($0), hex) }
+        let isListed = PlanLook.colours.contains { PlanLook.isColour($0, hex) }
         return isListed ? PlanLook.colours : [Color(hex: hex)] + PlanLook.colours
     }
 
-    func isPicked(_ colour: Color) -> Bool { isSame(PlanLook.hex(colour), editor.plan.colour) }
-
-    private func isSame(_ first: String, _ second: String) -> Bool { first.caseInsensitiveCompare(second) == .orderedSame }
+    func isPicked(_ colour: Color) -> Bool { PlanLook.isColour(colour, editor.plan.colour) }
 
     func onColourPicked(_ colour: Color) {
         guard !isPicked(colour) else { return }

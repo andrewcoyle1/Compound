@@ -44,7 +44,7 @@ struct RackMachinesView: View {
                         Text(verbatim: exercises.prefix(4).formatted(.list(type: .and)))
                             .plateFont(.detail)
                             .foregroundStyle(.inkSecondary)
-                            .lineLimit(2)
+                            .lineLimit(3)
                     }
                 }
                 Button(action: presenter.onAddPressed) {

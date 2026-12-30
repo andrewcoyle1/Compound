@@ -30,7 +30,7 @@ struct PlanRoundsView: View {
     private var sets: some View {
         HStack(spacing: Spacing.s) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Figure(presenter.sets(presenter.picked).formatted(), unit: String(localized: "sets"), font: .hero)
+                Figure(presenter.sets(presenter.picked).formatted(), unit: presenter.sets(presenter.picked) == 1 ? String(localized: "set") : String(localized: "sets"), font: .hero)
                     .accessibilityIdentifier("PlanRounds.sets")
                 Text(verbatim: presenter.reach).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
             }

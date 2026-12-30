@@ -28,6 +28,8 @@ struct ActiveWorkoutScreenState: Codable, Equatable {
     /// Up to when the tracker has seen the session's logged sets, so a rebuilt tracker still owns
     /// up to sets logged in between (`WorkoutTrackerPresenter+Persistence`).
     var lastSeenSetCompletion: Date?
+    /// The timed set being held and when its clock started, so leaving the tracker doesn't stop it.
+    var hold: ActiveWorkoutHold?
 
     static let storageKey = "workout.tracker.screenState"
 
@@ -63,6 +65,17 @@ struct ActiveWorkoutScreenState: Codable, Equatable {
 
 /// Written out by hand because `SuggestedSet` is declared in another file, where the compiler
 /// will not synthesise it.
+/// A timed set with its clock running.
+struct ActiveWorkoutHold: Codable, Equatable {
+    let setId: String
+    let startedAt: Date
+
+    /// Whole seconds held, never less than one, so that a stop can always be logged.
+    func seconds(at now: Date) -> Int {
+        max(1, Int(now.timeIntervalSince(startedAt).rounded()))
+    }
+}
+
 extension SuggestedSet: Codable {
     private enum CodingKeys: String, CodingKey {
         case weightKg, reps, durationSec, distanceMeters

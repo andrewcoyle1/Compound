@@ -26,59 +26,40 @@ class TrainingAccessoryPresenter {
         self.router = router
     }
     
-    /// Sets done out of all sets, for the ring. Zero, not NaN, for a workout with no sets yet.
-    var progress: Double {
-        guard let active = interactor.activeSession, totalSetsCount(active) > 0 else { return 0 }
-        return Double(completedSetsCount(active)) / Double(totalSetsCount(active))
+    /// The set the tracker's button would log, on the exercise it was left on.
+    var next: StageSet? {
+        guard let session = interactor.activeSession else { return nil }
+        let focus = interactor.loadScreenState(sessionId: session.id).focusExerciseId
+        let current = session.exercises.first { $0.id == focus } ?? session.exercises.first { ActiveWorkout.currentSet(in: $0) != nil }
+        guard let next = ActiveWorkout.nextLog(in: session.exercises, currentExerciseId: current?.id),
+              let exercise = session.exercises.first(where: { $0.id == next.exerciseId }),
+              let set = exercise.sets.first(where: { $0.id == next.setId }) else { return nil }
+        return StageSet(exercise: exercise, set: set)
     }
 
-    var progressLabel: String {
-        guard let active = interactor.activeSession else { return "" }
-        // The plural follows the total: "0/1 set", "3/12 sets".
-        return "\(completedSetsCount(active))/\(String(localized: "\(totalSetsCount(active)) sets"))"
+    /// The next set's exercise, or the workout with nothing left to do in it.
+    var title: String { next?.exercise.name ?? interactor.activeSession?.name ?? "" }
+
+    /// "then set 3" while resting, else "Set 3 of 4".
+    var detail: String? {
+        guard let session = interactor.activeSession, !session.exercises.isEmpty else { return nil }
+        guard let next else { return String(localized: "every set is done") }
+        if next.set.isWarmup {
+            return rest == nil ? String(localized: "Warm-up set") : String(localized: "then \(String(localized: "a warm-up"))")
+        }
+        let number = next.exercise.workingSetNumber(for: next.set)
+        guard rest != nil else { return String(localized: "Set \(number) of \(next.exercise.workingSetCount)") }
+        return String(localized: "then \(String(localized: "set \(number)"))")
     }
-    
-    var isRestActive: Bool {
-        guard let end = interactor.restEndTime else { return false }
-        return Date() < end
-    }
-    
-    var restEndTime: Date? {
-        interactor.restEndTime
-    }
-    
-    func onSkipRestPressed() {
-        interactor.trackEvent(event: Event.skipRest)
-        #if !targetEnvironment(macCatalyst)
-        interactor.cancelRest()
-        #endif
+
+    /// The rest that is running.
+    var rest: ClosedRange<Date>? {
+        guard let end = interactor.restEndTime, Date() < end else { return nil }
+        // Begun before a relaunch, its start may be unknown: it drains from now.
+        return min(interactor.restStartedAt ?? Date(), end)...end
     }
 
     func reopenActiveSession() {
         router.showWorkoutTrackerView()
-    }
-
-    /// Working sets only, a left/right pair counting once, so the accessory's "4/12 sets" matches
-    /// the tracker's header behind it.
-    func completedSetsCount(_ session: WorkoutSessionModel) -> Int {
-        session.exercises.reduce(0) { $0 + $1.workingSets.fullyCompletedPairedSetCount }
-    }
-
-    func totalSetsCount(_ session: WorkoutSessionModel) -> Int {
-        session.exercises.reduce(0) { $0 + $1.workingSets.pairedSetCount }
-    }
-
-    enum Event: LoggableEvent {
-        case skipRest
-
-        var eventName: String {
-            switch self {
-            case .skipRest: return "TrainingAccessory_SkipRest"
-            }
-        }
-
-        var parameters: [String: Any]? { nil }
-
-        var type: LogType { .analytic }
     }
 }

@@ -30,12 +30,14 @@ extension WorkoutTrackerPresenter {
     enum FocusReason: String {
         /// On to the partner next in a superset's round.
         case supersetRound = "superset_round"
-        /// A finished exercise, with no rest to wait out, hands on to the next.
-        case exerciseFinished = "exercise_finished"
+        /// A set of another exercise was logged from the button.
+        case logged
         /// The rest after a finished exercise ran out or was skipped.
         case restEnded = "rest_ended"
-        /// A tap on the exercise strip.
-        case strip
+        /// Picked from the list of exercises.
+        case list
+        /// The set logged last was undone.
+        case undo
     }
 
     /// Opens `exerciseId` on the card and tells the Live Activity. Nothing happens when the card
@@ -70,18 +72,17 @@ extension WorkoutTrackerPresenter {
         currentExerciseIndex = index
     }
 
-    /// Where the card goes once `setId` is logged, here or from the Live Activity: to a superset
-    /// partner, on from a finished exercise when no rest follows, or nowhere while a rest runs
-    /// after one (`onRestEnded` moves it then).
+    /// Where the screen goes once `setId` is logged here: on to the partner next in a superset's
+    /// round. After an exercise's last set it stays, and offers the next exercise or one more set.
     func moveFocus(afterLogging setId: String) {
         let exercises = workoutSession.exercises
         guard let exercise = exercises.first(where: { $0.sets.contains { $0.id == setId } }),
               let set = exercise.sets.first(where: { $0.id == setId }) else { return }
         let settings = interactor.workoutSettings
         let restFollows = settings.useRestTimers && restAfterLogging(set, in: exercise) != nil
-        guard let target = ActiveWorkout.focus(afterLogging: setId, in: exercises, settings: settings, restFollows: restFollows) else { return }
-        let sameBlock = ActiveWorkout.blocks(exercises).contains { $0.contains(exercise.id) && $0.contains(target) }
-        setFocus(target, reason: sameBlock ? .supersetRound : .exerciseFinished)
+        guard let target = ActiveWorkout.focus(afterLogging: setId, in: exercises, settings: settings, restFollows: restFollows),
+              ActiveWorkout.blocks(exercises).contains(where: { $0.contains(exercise.id) && $0.contains(target) }) else { return }
+        setFocus(target, reason: .supersetRound)
     }
 
     /// A rest ran out or was skipped. A card left on a finished exercise for the rest moves on.
@@ -94,25 +95,13 @@ extension WorkoutTrackerPresenter {
         setFocus(target, reason: .restEnded)
     }
 
-    // MARK: - The strip
+    // MARK: - Blocks
 
-    var stripItems: [ActiveWorkout.StripItem] {
-        ActiveWorkout.stripProgress(for: workoutSession.exercises, currentExerciseId: currentExercise?.id)
-    }
-
-    /// The card's block, by its first exercise. Also keys the list, so a new block brings a new
-    /// list in from the side of the strip it lies on (`CardSwapEdge`).
-    var currentBlockId: String? {
-        guard let current = currentExercise?.id else { return nil }
-        return ActiveWorkout.blocks(workoutSession.exercises).first { $0.contains(current) }?.first
+    /// The exercise that is open, with its superset partners.
+    var openMembers: [WorkoutExerciseModel] {
+        guard let current = currentExercise else { return [] }
+        return ActiveWorkout.supersetBlock(containing: current.id, in: workoutSession.exercises) ?? [current]
     }
 
     var blockOrder: [[String]] { ActiveWorkout.blocks(workoutSession.exercises) }
-
-    /// Opens the tapped block on the card; the block already there stays as it is.
-    func onStripItemSelected(_ itemId: String) {
-        guard itemId != currentBlockId else { return }
-        interactor.playHaptic(option: .selection)
-        setFocus(itemId, reason: .strip)
-    }
 }

@@ -7,8 +7,8 @@ import Testing
 import Foundation
 @testable import Compound
 
-/// The button at the foot of the tracker on the live screen: a double tap logs once, a rest that
-/// runs out holds the button for a second, and a paused workout resumes from it.
+/// The button at the foot of the tracker on the live screen: a double tap logs once, it never skips
+/// a rest, and a paused workout resumes from it.
 @MainActor
 struct WorkoutTrackerPrimarySlotTests {
 
@@ -32,7 +32,7 @@ struct WorkoutTrackerPrimarySlotTests {
         presenter.workoutSession.exercises[0].sets.filter { $0.completedAt != nil }.count
     }
 
-    /// The second tap lands on Skip Rest, which the first tap has just made the button.
+    /// The button already names the next set when the second tap lands.
     @Test("Test A Double Tap Logs One Set And Leaves The Rest Running")
     func testDoubleTap() throws {
         let (presenter, interactor) = try makeScreen()
@@ -40,28 +40,28 @@ struct WorkoutTrackerPrimarySlotTests {
 
         presenter.onPrimarySlotPressed(at: now)
         presenter.onPrimarySlotPressed(at: now.addingTimeInterval(0.1))
+        presenter.onPrimarySlotPressed(at: now.addingTimeInterval(0.8))
 
         #expect(loggedCount(presenter) == 1)
         #expect(interactor.startedRests == [90])
         #expect(!interactor.didCancelRest)
-        #expect(presenter.primarySlot == .skipRest)
+        #expect(presenter.primarySlot == .log(exerciseId: "e1", setId: "s2"))
+        #expect(presenter.primarySlotTitle == "Log Set 2")
     }
 
-    @Test("Test A Tap After The Lockout Skips The Rest, And One Straight After Does Not Log")
-    func testTapAfterLockout() throws {
+    /// Logging early is what ends a rest: after the last set none follows, so it is called off.
+    @Test("Test Logging Before The Rest Is Over Logs The Set And Ends The Rest")
+    func testLoggingEarly() throws {
         let (presenter, interactor) = try makeScreen()
         let now = Date()
 
         presenter.onPrimarySlotPressed(at: now)
-        presenter.onPrimarySlotPressed(at: now.addingTimeInterval(0.5))
-        #expect(interactor.didCancelRest)
-        #expect(presenter.primarySlot == .log(exerciseId: "e1", setId: "s2"))
-
-        presenter.onPrimarySlotPressed(at: now.addingTimeInterval(0.6))
-        #expect(loggedCount(presenter) == 1)
-
         presenter.onPrimarySlotPressed(at: now.addingTimeInterval(1))
+
         #expect(loggedCount(presenter) == 2)
+        #expect(interactor.didCancelRest)
+        #expect(presenter.primarySlot == .finish)
+        #expect(presenter.moment == .allDone)
     }
 
     /// Typing into the set changes the title, not the action, so it does not hold the button.
@@ -77,44 +77,13 @@ struct WorkoutTrackerPrimarySlotTests {
         #expect(loggedCount(presenter) == 1)
     }
 
-    @Test("Test A Rest That Runs Out Holds The Button For A Second")
-    func testRestDoneGrace() throws {
-        let (presenter, interactor) = try makeScreen()
-        let start = Date()
-        presenter.onPrimarySlotPressed(at: start)
-        // The rest timer's owner forgets the end the moment it passes.
-        let end = Date().addingTimeInterval(-0.2)
-        interactor.restEndTime = nil
-        presenter.onRunningRestEndChanged(from: end, to: nil, now: end.addingTimeInterval(0.1))
-
-        #expect(presenter.isPrimarySlotInGrace)
-        #expect(presenter.primarySlotTitle == "Rest done · Log set 2 · 100 kg × 5")
-        presenter.onPrimarySlotPressed(at: end.addingTimeInterval(0.6))
-        #expect(loggedCount(presenter) == 1)
-
-        presenter.onPrimarySlotPressed(at: end.addingTimeInterval(1.1))
-        #expect(loggedCount(presenter) == 2)
-    }
-
-    @Test("Test A Skipped Rest Has No Grace")
-    func testSkippedRestHasNoGrace() throws {
-        let (presenter, _) = try makeScreen()
-        let end = Date().addingTimeInterval(60)
-
-        presenter.onRunningRestEndChanged(from: end, to: nil)
-
-        #expect(presenter.expiredRestEnd == nil)
-        #expect(!presenter.isPrimarySlotInGrace)
-        #expect(presenter.primarySlotTitle == "Log set 1 · 100 kg × 5")
-    }
-
     @Test("Test Paused, The Button And The Title Say So, And The Button Resumes")
     func testPaused() throws {
         let (presenter, interactor) = try makeScreen()
         presenter.onPauseResumePressed()
 
         #expect(presenter.primarySlot == .resume)
-        #expect(presenter.primarySlotTitle == "Resume Workout")
+        #expect(presenter.primarySlotTitle == "Resume")
         #expect(presenter.clockText(at: Date()) == "Paused")
 
         presenter.onPrimarySlotPressed(at: Date().addingTimeInterval(1))
@@ -134,13 +103,20 @@ struct WorkoutTrackerPrimarySlotTests {
         #expect(presenter.hasGymProfile)
     }
 
-    @Test("Test The Current Set Follows A Log, For The List To Scroll To")
-    func testCurrentLogSetId() throws {
+    /// A first go at a weighted exercise has nothing to log until a weight is picked.
+    @Test("Test A Set With No Weight Can't Be Logged Until One Is Picked")
+    func testPickAWeightFirst() throws {
         let (presenter, _) = try makeScreen()
-        #expect(presenter.currentLogSetId == "s1")
+        presenter.workoutSession.exercises[0].sets[0].weightKg = nil
+        #expect(presenter.primarySlotTitle == "Pick a Weight First")
+        #expect(!presenter.isPrimarySlotEnabled)
 
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
+        #expect(loggedCount(presenter) == 0)
 
-        #expect(presenter.currentLogSetId == "s2")
+        presenter.setFigure(.weight, to: 40)
+        #expect(presenter.primarySlotTitle == "Log Set 1")
+        presenter.tapSlot()
+        #expect(loggedCount(presenter) == 1)
     }
 }

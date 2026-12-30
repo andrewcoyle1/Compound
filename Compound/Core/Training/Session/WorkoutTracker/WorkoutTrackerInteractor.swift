@@ -18,6 +18,8 @@ protocol WorkoutTrackerInteractor: GlobalInteractor, PreviousWorkoutReferenceRes
 
     /// The current logged-in user, or nil if not available.
     var currentUser: UserModel? { get }
+    /// The user's past workouts, for the exercises they do most.
+    var workoutSessions: [WorkoutSessionModel] { get }
     /// The gym this workout is at: the one set with `setActiveWorkoutGymProfile`, else the
     /// favourite.
     var workoutGymProfile: GymProfileModel? { get }

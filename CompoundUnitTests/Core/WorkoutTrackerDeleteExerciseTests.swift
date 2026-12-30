@@ -68,7 +68,7 @@ struct WorkoutTrackerDeleteExerciseTests {
     @Test("Test Deleting The Exercise A Rest Follows Calls The Rest Off")
     func testDeletingRestedExerciseCancelsRest() throws {
         let (presenter, interactor) = try makeScreen(["squat", "press"])
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
         #expect(interactor.restEndTime != nil)
 
         presenter.deleteExercise("squat")
@@ -80,7 +80,7 @@ struct WorkoutTrackerDeleteExerciseTests {
     @Test("Test Deleting Another Exercise Keeps The Rest")
     func testDeletingOtherExerciseKeepsRest() throws {
         let (presenter, interactor) = try makeScreen(["squat", "press"])
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
 
         presenter.deleteExercise("press")
 
@@ -92,11 +92,11 @@ struct WorkoutTrackerDeleteExerciseTests {
     @Test("Test Deleting The Set A Rest Follows Calls The Rest Off")
     func testDeletingRestedSetCancelsRest() throws {
         let (presenter, interactor) = try makeScreen(["squat", "press"])
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
 
         presenter.workoutSession.exercises[0].sets.removeFirst()
 
         #expect(interactor.didCancelRest)
-        #expect(presenter.restTimer(for: presenter.workoutSession.exercises[0]) == nil)
+        #expect(!presenter.isRestActive)
     }
 }

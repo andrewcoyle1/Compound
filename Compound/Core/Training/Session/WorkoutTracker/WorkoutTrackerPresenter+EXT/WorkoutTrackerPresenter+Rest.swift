@@ -43,6 +43,17 @@ extension WorkoutTrackerPresenter {
         interactor.trackEvent(event: Event.restExtended(seconds: Self.restAdjustmentSeconds))
     }
 
+    /// Shortens the running rest. With no more than that left, it ends.
+    func onTakeRestTimePressed() {
+        guard let end = restEndTime else { return }
+        let remaining = Int(end.timeIntervalSinceNow.rounded(.up)) - Self.restAdjustmentSeconds
+        guard remaining > 0 else { return onSkipRestPressed() }
+        #if !targetEnvironment(macCatalyst)
+        interactor.startRest(durationSeconds: remaining, session: workoutSession, currentExerciseIndex: currentExerciseIndex)
+        #endif
+        interactor.trackEvent(event: Event.restExtended(seconds: -Self.restAdjustmentSeconds))
+    }
+
     func onSkipRestPressed() {
         interactor.trackEvent(event: Event.restSkipped)
         cancelRestTimer()

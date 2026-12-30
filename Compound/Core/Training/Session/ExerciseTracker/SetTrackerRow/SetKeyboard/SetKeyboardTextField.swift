@@ -10,12 +10,6 @@
 import SwiftUI
 import UIKit
 
-/// `STARTSCREEN_SET_KEYBOARD` opens the tracker with the first weight keyboard up.
-@MainActor
-enum SetKeyboardLaunch {
-    static var isPending = ProcessInfo.processInfo.arguments.contains("STARTSCREEN_SET_KEYBOARD")
-}
-
 /// One keyboard per row, shared by its weight and reps fields so moving between them does not
 /// dismiss and re-present it.
 @MainActor

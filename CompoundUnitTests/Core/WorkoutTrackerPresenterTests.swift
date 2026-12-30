@@ -288,9 +288,9 @@ struct WorkoutTrackerPresenterTests {
 
     // MARK: - Advancing between exercises
 
-    /// With no rest to wait out, there is nothing to stay for.
-    @Test("Test Finishing An Exercise With No Rest Moves On To The Next")
-    func testFinishingAnExerciseMovesOnToTheNext() throws {
+    /// Nothing jumps: the next exercise is offered beside one more set, and opens when its set is logged.
+    @Test("Test Finishing An Exercise With No Rest Stays, Then Opens The Next As Its Set Is Logged")
+    func testFinishingAnExerciseStaysUntilTheNextIsLogged() throws {
         let screen = try makeScreen(
             exercises: [
                 exercise(id: "e1", index: 1, sets: [set(1)]),
@@ -303,7 +303,13 @@ struct WorkoutTrackerPresenterTests {
 
         screen.presenter.updateSet(logged, in: "e1")
 
-        #expect(screen.presenter.cardExerciseId == "e2")
+        #expect(screen.presenter.currentExercise?.id == "e1")
+        #expect(screen.presenter.moment == .between)
+        #expect(screen.presenter.nextLog?.exerciseId == "e2")
+
+        screen.presenter.tapSlot()
+
+        #expect(screen.presenter.currentExercise?.id == "e2")
         #expect(screen.presenter.currentExerciseIndex == 1)
     }
 
@@ -352,7 +358,7 @@ struct WorkoutTrackerPresenterTests {
             settings: { $0.exerciseAutoNext = true }
         )
 
-        screen.presenter.onPrimaryActionPressed()
+        screen.presenter.tapSlot()
 
         #expect(screen.presenter.cardExerciseId == "e1")
         #expect(screen.interactor.startedRests.isEmpty)
@@ -368,7 +374,7 @@ struct WorkoutTrackerPresenterTests {
             exercise(id: "e2", index: 2, sets: [set(1)])
         ])
 
-        screen.presenter.onPrimaryActionPressed()
+        screen.presenter.tapSlot()
         #expect(screen.interactor.startedRests == [90])
         #expect(screen.presenter.cardExerciseId == "e1")
         #expect(screen.presenter.primaryAction == .next(exerciseId: "e2"))

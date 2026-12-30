@@ -142,22 +142,18 @@ struct WorkoutTrackerAnnouncementTests {
 
     // MARK: - The bottom button's names (S3, S5)
 
-    /// The short form fits at accessibility sizes, and Voice Control's names hold still while the
-    /// set's figures are typed.
-    @Test func theLogButtonHasAShortFormAndNamesThatDoNotChangeWithTheFigures() throws {
+    /// Voice Control's names hold still while the set's figures are typed.
+    @Test func theLogButtonsNamesDoNotChangeWithTheFigures() throws {
         let (presenter, _) = try makeScreen()
-        #expect(presenter.primarySlotTitle.hasPrefix("Log set 1 · "), "\(presenter.primarySlotTitle)")
-        #expect(presenter.primarySlotShortTitle == "Log set 1")
-
         let before = presenter.primarySlotInputLabels
         presenter.workoutSession.exercises[0].sets[0].weightKg = 62.5
         #expect(presenter.primarySlotInputLabels == before)
-        #expect(before == ["Log set 1", "Log set", "Log"])
+        #expect(before == ["Log Set 1", "Log set", "Log"])
     }
 
-    // MARK: - Strip actions (M1)
+    // MARK: - Moving an exercise (M1)
 
-    @Test func movingAStripItemSaysWhereItWent() throws {
+    @Test func movingAnExerciseSaysWhereItWent() throws {
         let (presenter, _) = try makeScreen(["bench", "row", "curl", "dip"])
         let spy = TrackerAnnouncementSpy()
 

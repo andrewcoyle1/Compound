@@ -61,7 +61,14 @@ extension WorkoutTrackerPresenter {
     ///
     /// The workout ends only once the sheet is fully dismissed, because finishing dismisses the
     /// tracker itself and that must not race the sheet on top of it.
+    ///
+    /// With sets left, what finishing now leaves out is said first, once.
     func onFinishPressed() {
+        guard hasLoggedSet, !canQuickFinish else { return onFinishNowPressed() }
+        stage.sheet = .finish
+    }
+
+    func onFinishNowPressed() {
         interactor.trackEvent(event: Event.finishPressed)
         workoutNotes = workoutSession.notes ?? ""
         var didConfirm = false

@@ -7,58 +7,69 @@ import Testing
 import Foundation
 @testable import Compound
 
-/// `ActiveWorkout`'s rules for the button at the foot of the tracker, against an injected clock.
+/// `ActiveWorkout`'s rules for the button at the foot of the tracker: what it does, and when a tap
+/// on it counts.
 @MainActor
 struct PrimarySlotTests {
 
     private let now = Date(timeIntervalSince1970: 1_000_000)
-    private let logSet = ActiveWorkoutAction.logSet(exerciseId: "e1", setId: "s1")
 
-    @Test("Test The Slot Logs The Next Set When Nothing Else Is Going On")
+    private func action(
+        hasNext: Bool = true,
+        canFinish: Bool = false,
+        isPaused: Bool = false,
+        startsClock: Bool = false,
+        holding: String? = nil
+    ) -> ActiveWorkout.SlotAction? {
+        ActiveWorkout.slotAction(
+            next: hasNext ? (exerciseId: "e1", setId: "s1") : nil,
+            canFinish: canFinish,
+            isPaused: isPaused,
+            startsClock: startsClock,
+            holdingSetId: holding
+        )
+    }
+
+    @Test("Test The Slot Logs The Next Set, Then Finishes")
     func testLogs() {
-        #expect(ActiveWorkout.slotAction(primary: logSet, restEnd: nil, isPaused: false, now: now) == .log(exerciseId: "e1", setId: "s1"))
-        #expect(ActiveWorkout.slotAction(primary: .next(exerciseId: "e2"), restEnd: nil, isPaused: false, now: now) == .next(exerciseId: "e2"))
-        #expect(ActiveWorkout.slotAction(primary: .finish, restEnd: nil, isPaused: false, now: now) == .finish)
-        #expect(ActiveWorkout.slotAction(primary: nil, restEnd: nil, isPaused: false, now: now) == nil)
+        #expect(action() == .log(exerciseId: "e1", setId: "s1"))
+        #expect(action(hasNext: false, canFinish: true) == .finish)
+        #expect(action(hasNext: false) == nil)
     }
 
-    @Test("Test The Slot Skips A Rest Still Running")
-    func testSkipsRunningRest() {
-        let end = now.addingTimeInterval(30)
-        #expect(ActiveWorkout.slotAction(primary: logSet, restEnd: end, isPaused: false, now: now) == .skipRest)
-        // Even with nothing left to log: the last set's rest still ends before Finish.
-        #expect(ActiveWorkout.slotAction(primary: .finish, restEnd: end, isPaused: false, now: now) == .skipRest)
-    }
-
-    @Test("Test A Rest That Has Run Out Hands The Slot Back")
-    func testExpiredRest() {
-        #expect(ActiveWorkout.slotAction(primary: logSet, restEnd: now, isPaused: false, now: now) == .log(exerciseId: "e1", setId: "s1"))
-        #expect(ActiveWorkout.slotAction(primary: logSet, restEnd: now.addingTimeInterval(-5), isPaused: false, now: now) == .log(exerciseId: "e1", setId: "s1"))
+    @Test("Test A Timed Set Starts Its Clock, And The Clock's Stop Logs It")
+    func testHolds() {
+        #expect(action(startsClock: true) == .startHold(exerciseId: "e1", setId: "s1"))
+        #expect(action(startsClock: true, holding: "s1") == .stopHold(exerciseId: "e1", setId: "s1"))
+        // A clock left running on another set is not this one's.
+        #expect(action(startsClock: true, holding: "s9") == .startHold(exerciseId: "e1", setId: "s1"))
     }
 
     @Test("Test Paused, The Slot Resumes Whatever Else Is Going On")
     func testPausedResumes() {
-        #expect(ActiveWorkout.slotAction(primary: logSet, restEnd: nil, isPaused: true, now: now) == .resume)
-        #expect(ActiveWorkout.slotAction(primary: logSet, restEnd: now.addingTimeInterval(30), isPaused: true, now: now) == .resume)
-        #expect(ActiveWorkout.slotAction(primary: nil, restEnd: nil, isPaused: true, now: now) == .resume)
+        #expect(action(isPaused: true) == .resume)
+        #expect(action(isPaused: true, startsClock: true, holding: "s1") == .resume)
+        #expect(action(hasNext: false, canFinish: true, isPaused: true) == .resume)
     }
 
-    @Test("Test The Grace Lasts One Second From The Rest's End")
-    func testGrace() {
-        let end = now
-        #expect(!ActiveWorkout.isInGrace(restEnd: end, now: end.addingTimeInterval(-0.1)))
-        #expect(ActiveWorkout.isInGrace(restEnd: end, now: end))
-        #expect(ActiveWorkout.isInGrace(restEnd: end, now: end.addingTimeInterval(0.99)))
-        #expect(!ActiveWorkout.isInGrace(restEnd: end, now: end.addingTimeInterval(1)))
-        #expect(!ActiveWorkout.isInGrace(restEnd: end, now: end.addingTimeInterval(60)))
+    @Test("Test A Tap Counts Only From 0.9 Seconds After A Log")
+    func testLogLockout() {
+        let accepts = { (after: TimeInterval) in
+            ActiveWorkout.acceptsTap(lastLogAt: now, lastActionChangeAt: nil, now: now.addingTimeInterval(after))
+        }
+        #expect(!accepts(0))
+        #expect(!accepts(0.89))
+        #expect(accepts(0.91))
     }
 
-    @Test("Test A Tap Counts Only From 0.4 Seconds After The Action Changed")
+    @Test("Test A Tap Counts Only From 0.4 Seconds After Another Change")
     func testTapLockout() {
-        #expect(ActiveWorkout.acceptsTap(lastActionChangeAt: nil, now: now))
-        #expect(!ActiveWorkout.acceptsTap(lastActionChangeAt: now, now: now))
-        #expect(!ActiveWorkout.acceptsTap(lastActionChangeAt: now, now: now.addingTimeInterval(0.39)))
-        #expect(ActiveWorkout.acceptsTap(lastActionChangeAt: now, now: now.addingTimeInterval(0.41)))
-        #expect(ActiveWorkout.acceptsTap(lastActionChangeAt: now, now: now.addingTimeInterval(5)))
+        let accepts = { (after: TimeInterval) in
+            ActiveWorkout.acceptsTap(lastLogAt: nil, lastActionChangeAt: now, now: now.addingTimeInterval(after))
+        }
+        #expect(ActiveWorkout.acceptsTap(lastLogAt: nil, lastActionChangeAt: nil, now: now))
+        #expect(!accepts(0))
+        #expect(!accepts(0.39))
+        #expect(accepts(0.41))
     }
 }

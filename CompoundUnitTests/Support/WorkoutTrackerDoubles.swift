@@ -20,6 +20,7 @@ final class WorkoutTrackerInteractorDouble: SpyGlobalInteractor, WorkoutTrackerI
     var currentUser: UserModel? = UserModel(userId: "author-1")
     var favouriteGymProfile: GymProfileModel?
     var restEndTime: Date?
+    var workoutSessions: [WorkoutSessionModel] = []
     var activeSession: WorkoutSessionModel?
     var allExercises: [ExerciseModel] = []
     var workoutSettings: WorkoutSettings = WorkoutSettings(authorId: "author-1")
@@ -376,6 +377,17 @@ struct WorkoutTrackerTypingScreen {
         for value in values {
             presenter.workoutSession.exercises[0].sets[setNumber - 1].weightKg = value
         }
+    }
+}
+
+extension WorkoutTrackerPresenter {
+
+    /// A tap on the bottom button long after the last one, so no lockout applies.
+    func tapSlot() {
+        lastLogAt = nil
+        lastSlotActionChangeAt = nil
+        lastSlotAction = primarySlot
+        onPrimarySlotPressed()
     }
 }
 

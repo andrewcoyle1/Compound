@@ -2,7 +2,7 @@ import SwiftUI
 
 @MainActor
 protocol NutritionOverviewRouter: GlobalRouter {
-    func showCheckInView(delegate: CheckInDelegate)
+    func showWeekStoryView(delegate: WeekStoryDelegate)
 }
 
 extension CoreRouter: NutritionOverviewRouter { }

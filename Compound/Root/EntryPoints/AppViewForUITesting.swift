@@ -99,6 +99,15 @@ struct AppViewForUITesting: View {
 /// new entry here (or a new branch above) is picked up by the next run without touching the script.
 extension AppViewForUITesting {
 
+    /// The gallery isn't in a release build, though this file is.
+    private static func plates(_ page: String) -> AnyView {
+        #if MOCK || DEBUG
+        PlateGallery(page: PlateGallery.Page(rawValue: page) ?? .cards).any()
+        #else
+        EmptyView().any()
+        #endif
+    }
+
     private var screenDeckScreen: ((AnyRouter) -> AnyView)? {
         let arguments = ProcessInfo.processInfo.arguments
         return screenDeck.first { arguments.contains($0.argument) }?.screen
@@ -109,6 +118,18 @@ extension AppViewForUITesting {
         let interactor = interactor
         return [
             ("STARTSCREEN_TODAY", { builder.todayView(router: $0, delegate: TodayDelegate()).any() }),
+            ("STARTSCREEN_TODAY_WORKOUT", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { $0 == .workout })).any() }),
+            ("STARTSCREEN_TODAY_WEIGH_IN", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { $0 == .weighIn })).any() }),
+            ("STARTSCREEN_TODAY_STEPS", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { $0 == .steps })).any() }),
+            ("STARTSCREEN_TODAY_MEAL", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { if case .meals = $0 { true } else { false } })).any() }),
+            ("STARTSCREEN_TODAY_FOOD", { builder.todayView(router: $0, delegate: TodayDelegate(opensOn: { if case .nextMeal = $0 { true } else { false } })).any() }),
+            ("STARTSCREEN_TODAY_BACK", { router in
+                StageScreen {
+                    builder.todaysWorkoutStage(router: router, delegate: TodaysWorkoutCardDelegate(onNotToday: { }))
+                } under: {
+                    ComebackPlate(comeback: .mock, bestStreak: 9)
+                }.any()
+            }),
             ("STARTSCREEN_SOCIAL", { builder.socialView(router: $0, delegate: SocialDelegate()).any() }),
             ("STARTSCREEN_TRAINING", { builder.trainingView(delegate: TrainingDelegate(), router: $0).any() }),
             ("STARTSCREEN_WORKOUT_TRACKER", { router in
@@ -223,8 +244,20 @@ extension AppViewForUITesting {
                     .task { try? interactor.updateDraftMeal(.mock) }
                     .any()
             }),
+            // MARK: - Plates
+            // The plates style's shared parts, a page each.
+            ("STARTSCREEN_PLATES_CARDS", { _ in Self.plates("cards") }),
+            ("STARTSCREEN_PLATES_CHOICES", { _ in Self.plates("choices") }),
+            ("STARTSCREEN_PLATES_FIGURES", { _ in Self.plates("figures") }),
+            ("STARTSCREEN_PLATES_CHARTS", { _ in Self.plates("charts") }),
+            ("STARTSCREEN_PLATES_RULER", { _ in Self.plates("ruler") }),
+            ("STARTSCREEN_PLATES_KEYPAD", { _ in Self.plates("keypad") }),
+            ("STARTSCREEN_PLATES_STATES", { _ in Self.plates("states") }),
             // MARK: - WeeklyReview
-            ("STARTSCREEN_WEEKLY_REVIEW", { builder.weeklyReviewView(router: $0).any() }),
+            ("STARTSCREEN_YOUR_WEEKS", { builder.yourWeeksView(router: $0).any() }),
+            ("STARTSCREEN_WEEK_STORY", {
+                builder.weekStoryView(router: $0, delegate: WeekStoryDelegate(week: .checkIn(weekStart: .now))).any()
+            }),
             // MARK: - Muscle Balance
             ("STARTSCREEN_MUSCLE_BALANCE", { builder.muscleBalanceView(router: $0).any() })
         ]

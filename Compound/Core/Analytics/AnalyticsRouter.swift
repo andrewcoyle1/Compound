@@ -31,7 +31,7 @@ protocol AnalyticsRouter: GlobalRouter {
     func showExerciseAnalyticsView(delegate: ExerciseAnalyticsDelegate)
     func showExerciseDetailView(templateId: String, name: String, delegate: ExerciseDetailDelegate, themeColor: Color?)
     func showCustomiseAnalyticsView(delegate: CustomiseAnalyticsDelegate)
-    func showWeeklyReviewView()
+    func showYourWeeksView()
     func showLogWeightView()
     func showLogMeasurementView(kind: BodyMeasurementKind)
 }

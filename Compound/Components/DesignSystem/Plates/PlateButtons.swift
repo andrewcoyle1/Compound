@@ -1,0 +1,148 @@
+//
+//  PlateButtons.swift
+//  Compound
+//
+
+import SwiftUI
+
+/// The one black button: what this screen is for. One on a screen.
+///
+///     Button("Start", systemImage: Symbol.start, action: start).buttonStyle(.platePrimary)
+struct PlatePrimaryStyle: ButtonStyle {
+    var height: CGFloat = PlateMetrics.action
+    /// As wide as it is let, for a form's foot or a stage.
+    var isWide = false
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        PlateButtonBody(configuration: configuration) {
+            configuration.label
+                .plateFont(.action)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(.onAccent)
+                .padding(.horizontal, Spacing.xl)
+                .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
+                .background(.tint, in: .capsule)
+                .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
+        }
+    }
+}
+
+/// Everything beside the main action: gray, with a label. A deleting one has its label in red.
+struct PlateQuietStyle: ButtonStyle {
+    var height: CGFloat = PlateMetrics.action
+    var isWide = false
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        PlateButtonBody(configuration: configuration) {
+            configuration.label
+                .plateFont(.action)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
+                .padding(.horizontal, Spacing.xl)
+                .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
+                .background(.quietFill, in: .capsule)
+                .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
+        }
+    }
+}
+
+/// A round one, with a symbol only: gray on a card, white on the canvas.
+struct PlateRoundStyle: ButtonStyle {
+    var size: CGFloat = PlateMetrics.action
+    var isOnCanvas = false
+
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        PlateButtonBody(configuration: configuration) {
+            configuration.label
+                .labelStyle(.iconOnly)
+                .plateFont(.action)
+                .foregroundStyle(.inkPrimary)
+                .frame(width: size, height: size)
+                .background(isOnCanvas ? Color.surface : .quietFill, in: .circle)
+                .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
+        }
+        // The circle can't grow in the foot, so holding it shows it large.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityShowsLargeContentViewer { configuration.label }
+    }
+}
+
+private struct PlateButtonBody<Content: View>: View {
+    let configuration: ButtonStyleConfiguration
+    @ViewBuilder let content: Content
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        content
+            .contentShape(.capsule)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? PlateTiming.pressedScale : 1)
+            .opacity(configuration.isPressed && reduceMotion ? 0.6 : 1)
+            .reducedMotionAnimation(.press, value: configuration.isPressed)
+    }
+}
+
+extension ButtonStyle where Self == PlatePrimaryStyle {
+    /// In the foot, beside a figure.
+    static var platePrimary: PlatePrimaryStyle { PlatePrimaryStyle() }
+    /// On a stage, taking the room its neighbors leave.
+    static var platePrimaryStage: PlatePrimaryStyle { PlatePrimaryStyle(height: PlateMetrics.actionStage, isWide: true) }
+    /// Across the foot of a form.
+    static var platePrimaryWide: PlatePrimaryStyle { PlatePrimaryStyle(height: PlateMetrics.actionWide, isWide: true) }
+}
+
+extension ButtonStyle where Self == PlateQuietStyle {
+    static var plateQuiet: PlateQuietStyle { PlateQuietStyle() }
+    static var plateQuietStage: PlateQuietStyle { PlateQuietStyle(height: PlateMetrics.actionStage) }
+    static var plateQuietWide: PlateQuietStyle { PlateQuietStyle(height: PlateMetrics.actionWide, isWide: true) }
+}
+
+extension ButtonStyle where Self == PlateRoundStyle {
+    static var plateRound: PlateRoundStyle { PlateRoundStyle() }
+    static var plateRoundOnCanvas: PlateRoundStyle { PlateRoundStyle(size: PlateMetrics.target, isOnCanvas: true) }
+}
+
+/// A few ranges or units side by side; the picked one is black. Two to five short options.
+struct SegmentPills<Option: Hashable>: View {
+    let options: [Option]
+    @Binding var selection: Option
+    let title: (Option) -> String
+
+    @Namespace private var pills
+
+    var body: some View {
+        HStack(spacing: Spacing.xs) {
+            ForEach(options, id: \.self) { option in
+                let isPicked = option == selection
+                Button { selection = option } label: {
+                    Text(verbatim: title(option))
+                        .plateFont(.detailStrong)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .foregroundStyle(isPicked ? Color.onAccent : .inkPrimary)
+                        .padding(.horizontal, Spacing.s)
+                        .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
+                        .background {
+                            if isPicked {
+                                Capsule().fill(.tint).matchedGeometryEffect(id: "picked", in: pills)
+                            }
+                        }
+                        .contentShape(.capsule)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isPicked ? .isSelected : [])
+            }
+        }
+        .background(Color.surface, in: .capsule)
+        .reducedMotionAnimation(.plate, value: selection)
+        .sensoryFeedback(.selection, trigger: selection)
+    }
+}

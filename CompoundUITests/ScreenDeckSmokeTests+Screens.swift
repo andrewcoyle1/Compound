@@ -110,7 +110,8 @@ extension ScreenDeckSmokeTests {
 
     func testSetKeyboard() { smoke("STARTSCREEN_SET_KEYBOARD") }
 
-    func testWeeklyReview() { smoke("STARTSCREEN_WEEKLY_REVIEW") }
+    func testYourWeeks() { smoke("STARTSCREEN_YOUR_WEEKS") }
+    func testWeekStory() { smoke("STARTSCREEN_WEEK_STORY") }
 
     func testMuscleBalance() { smoke("STARTSCREEN_MUSCLE_BALANCE") }
 

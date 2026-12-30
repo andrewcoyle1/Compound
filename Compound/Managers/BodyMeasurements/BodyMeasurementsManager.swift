@@ -79,8 +79,10 @@ class BodyMeasurementsManager {
         if fromScratch { UserDefaults.standard.removeObject(forKey: Self.anchorKey(userId)) }
         healthKitTask?.cancel()
         healthKitTask = Task { [weak self] in
+            // Listen before the first read, so a change that lands during it is not missed.
+            let changes = healthKitService.changeNotifications()
             await self?.importHealthKitChanges(userId: userId)
-            for await _ in healthKitService.changeNotifications() {
+            for await _ in changes {
                 await self?.importHealthKitChanges(userId: userId)
             }
         }

@@ -71,6 +71,127 @@ private struct IconSizeModifier: ViewModifier {
     }
 }
 
+// MARK: - Plates
+
+/// The plates style's type: rounded heavy figures, and Apple's text styles for words. Apply it with
+/// `.plateFont(_:)`. Each scales with the text style nearest to it, except `hero`, which its stage has
+/// to fit, and `poster`, whose size is worked out for the words.
+enum PlateFont: CaseIterable {
+    /// A stage's one figure (104, fixed).
+    case hero
+    /// A big plate's figure (60).
+    case figureHuge
+    /// The foot card's figure (42).
+    case footFigure
+    /// A plate's figure (34).
+    case figureLarge
+    /// 24
+    case figure
+    /// 20
+    case figureSmall
+    /// 15
+    case figureMini
+    /// A pushed screen's title (22).
+    case title
+    /// The name on a plate (17).
+    case plateTitle
+    /// A button's label (17).
+    case action
+    /// Reading text (17).
+    case body
+    /// The line under a figure (15).
+    case detail
+    case detailStrong
+    /// Captions and units (13).
+    case note
+    case noteStrong
+
+    var size: CGFloat {
+        switch self {
+        case .hero: return 104
+        case .figureHuge: return 60
+        case .footFigure: return 42
+        case .figureLarge: return 34
+        case .figure: return 24
+        case .title: return 22
+        case .figureSmall: return 20
+        case .plateTitle, .action, .body: return 17
+        case .figureMini, .detail, .detailStrong: return 15
+        case .note, .noteStrong: return 13
+        }
+    }
+
+    var weight: Font.Weight {
+        switch self {
+        case .hero, .figureHuge, .footFigure, .figureLarge, .figure, .figureSmall: return .heavy
+        case .figureMini, .title, .plateTitle, .detailStrong, .noteStrong: return .bold
+        case .action: return .semibold
+        case .detail, .note: return .medium
+        case .body: return .regular
+        }
+    }
+
+    var isFigure: Bool {
+        switch self {
+        case .hero, .figureHuge, .footFigure, .figureLarge, .figure, .figureSmall, .figureMini: return true
+        default: return false
+        }
+    }
+
+    var textStyle: Font.TextStyle {
+        switch self {
+        case .hero, .figureHuge, .footFigure, .figureLarge: return .largeTitle
+        case .figure, .title: return .title2
+        case .figureSmall: return .title3
+        case .plateTitle, .action, .body: return .body
+        case .figureMini, .detail, .detailStrong: return .subheadline
+        case .note, .noteStrong: return .footnote
+        }
+    }
+
+    /// The unit beside a figure is about half its size.
+    var unit: PlateFont {
+        switch self {
+        case .hero: return .figure
+        case .figureHuge: return .figureSmall
+        case .footFigure, .figureLarge: return .detailStrong
+        default: return .noteStrong
+        }
+    }
+}
+
+extension View {
+    func plateFont(_ font: PlateFont) -> some View {
+        modifier(PlateFontModifier(font: font))
+    }
+
+    /// A stage's title at the size its words fit, from `PosterText`. Fixed.
+    func posterFont(size: CGFloat) -> some View {
+        font(.system(size: size, weight: .heavy))
+    }
+}
+
+private struct PlateFontModifier: ViewModifier {
+    let font: PlateFont
+    @ScaledMetric private var points: CGFloat
+
+    init(font: PlateFont) {
+        self.font = font
+        _points = ScaledMetric(wrappedValue: font.size, relativeTo: font.textStyle)
+    }
+
+    func body(content: Content) -> some View {
+        let size = font == .hero ? font.size : points
+        if font.isFigure {
+            content
+                .font(.system(size: size, weight: font.weight, design: .rounded))
+                .monospacedDigit()
+        } else {
+            content.font(.system(size: size, weight: font.weight))
+        }
+    }
+}
+
 // MARK: - Preview
 
 private struct TypographyPreview: View {

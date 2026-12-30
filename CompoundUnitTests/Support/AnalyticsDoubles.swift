@@ -100,7 +100,7 @@ final class AnalyticsRouterDouble: AnalyticsRouter {
         shown.append("exerciseDetail")
     }
     func showCustomiseAnalyticsView(delegate: CustomiseAnalyticsDelegate) { shown.append("customiseAnalytics") }
-    func showWeeklyReviewView() { shown.append("weeklyReview") }
+    func showYourWeeksView() { shown.append("yourWeeks") }
     func showLogWeightView() { shown.append("logWeight") }
     func showLogMeasurementView(kind: BodyMeasurementKind) { shown.append("logMeasurement-\(kind.rawValue)") }
 }

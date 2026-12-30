@@ -6,179 +6,121 @@
 import SwiftUI
 
 struct TodayDelegate {
+    /// The moment to open on, in place of what is next. For screenshots.
+    var opensOn: ((TodayMoment.Kind) -> Bool)?
+
     var eventParameters: [String: Any]? {
         nil
     }
 }
 
-/// The user's own day: a checklist to complete, then what is next — the check-in, today's workout,
-/// an evening protein reminder, last week's review — then the week's streak and friends who trained.
-struct TodayView<TodaysCard: View, StreakCard: View>: View {
+/// The user's own day: its moments along the top, the one that matters now filling the stage, then last
+/// week, friends who trained and the week so far.
+struct TodayView<WorkoutStage: View, WeekCard: View>: View {
 
     @State var presenter: TodayPresenter
     let delegate: TodayDelegate
 
     let profileTransitionId: String = "profile_button_transition"
 
-    @ViewBuilder var todaysWorkoutCard: (TodaysWorkoutCardDelegate) -> TodaysCard
-    @ViewBuilder var workoutStreakCard: (WorkoutStreakDelegate) -> StreakCard
+    @ViewBuilder var workoutStage: (TodaysWorkoutCardDelegate) -> WorkoutStage
+    @ViewBuilder var weekCard: (WorkoutStreakDelegate) -> WeekCard
 
     @Namespace private var namespace
 
     var body: some View {
-        let checklist = presenter.checklist
-        Dashboard {
-            if presenter.showsStarter {
-                StarterCard(
-                    starter: presenter.starter,
-                    onStepPressed: { presenter.onStarterStepPressed($0) },
-                    onDismissed: { presenter.onStarterDismissed() }
-                )
-            }
-            DayChecklistCard(
-                checklist: checklist,
-                stepGoal: presenter.stepGoal,
-                onItemPressed: { presenter.onChecklistItemPressed($0) },
-                onStepGoalSelected: { presenter.onStepGoalSelected($0) }
-            )
-            if presenter.dueCheckInWeekStart != nil {
-                Section { checkInCard }
-            }
-            workoutCard
-            if let gap = presenter.proteinGapText {
-                proteinGapCard(gap)
-            }
-            if presenter.showsWeeklyReviewCard {
-                Section {
-                    ListRowButton(title: String(localized: "Your weekly review is ready"), systemImage: "chart.bar.doc.horizontal") {
-                        presenter.onWeeklyReviewPressed()
-                    }
-                }
-            }
-            workoutStreakCard(WorkoutStreakDelegate())
-            if let pulse = presenter.socialPulseText {
-                Section {
-                    ListRowButton(title: pulse, systemImage: Symbol.friends) {
-                        presenter.onSocialPulsePressed()
-                    }
-                }
-            }
+        // Drawn again each minute: what is next, and what is late, depend on the time.
+        TimelineView(.everyMinute) { _ in
+            StageScreen { day } under: { underneath }
         }
-        .onChange(of: checklist.isComplete, initial: true) { _, isComplete in
+        .onChange(of: presenter.checklist.isComplete, initial: true) { _, isComplete in
             presenter.onChecklistCompletionChanged(isComplete: isComplete)
         }
-        .scrollIndicators(.hidden)
-        // No subtitle: it shrinks the large title, which every other tab root shows full size.
-        .navigationTitle("Today")
-        .minimizingLargeTitleBar()
+        .navigationTitle(Text(verbatim: presenter.title))
+        .toolbarTitleDisplayMode(.inlineLarge)
         .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
         .toolbar { toolbarContent }
     }
 
-    // MARK: - Workout
+    // MARK: - The day
 
     @ViewBuilder
-    private var workoutCard: some View {
-        if let template = presenter.todaysWorkoutTemplate {
-            todaysWorkoutCard(TodaysWorkoutCardDelegate(todaysWorkoutTemplate: template))
-        } else if presenter.isMacrocycleComplete {
-            macrocycleCompleteCard
-        } else {
-            // Without a plan for today the section stays, so the first card is always the workout.
-            Section("Today's Workout") {
-                ContentUnavailableView {
-                    Label(
-                        presenter.hasActiveMesocycle ? "Nothing Scheduled" : "No Active Mesocycle",
-                        systemImage: presenter.hasActiveMesocycle ? Symbol.rest : Symbol.mesocycle
+    private var day: some View {
+        let moments = presenter.moments
+        if let shown = presenter.shownMoment(of: moments, delegate: delegate) {
+            VStack(spacing: 0) {
+                Ribbon(
+                    stops: moments.all.map(\.stop),
+                    behind: moments.behind,
+                    selection: Binding(
+                        get: { shown.id },
+                        set: { presenter.onMomentPicked($0, from: shown, in: moments) }
                     )
-                } description: {
-                    Text("Start an empty workout and add exercises as you go.")
-                } actions: {
-                    Button {
-                        presenter.onStartEmptyWorkoutPressed()
-                    } label: {
-                        Text("Start Empty Workout")
-                            .foregroundStyle(.onAccent)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    if !presenter.hasActiveMesocycle {
-                        Button("Choose Mesocycle") {
-                            presenter.onChooseMesocyclePressed()
-                        }
-                        .buttonStyle(.bordered)
-                    }
-                }
+                )
+                .padding(.horizontal, Spacing.m)
+                .padding(.top, Spacing.m)
+                MomentStage(presenter: presenter, moment: shown, workoutStage: workoutStage)
+                    // It comes in from the side its circle is on.
+                    .entersStage(from: presenter.picked.map { $0.isLater ? StageMetrics.travel : -StageMetrics.travel } ?? 0)
+                    .id(shown.id)
             }
         }
     }
 
-    private var macrocycleCompleteCard: some View {
-        Section("Today's Workout") {
-            ContentUnavailableView {
-                Label("\(presenter.completedMacrocycleName) complete", systemImage: Symbol.success)
-            } description: {
-                Text("Every mesocycle is done. Run it again from the first one, or pick something new.")
-            } actions: {
-                Button {
-                    presenter.onRepeatMacrocyclePressed()
-                } label: {
-                    Label("Repeat Macrocycle", systemImage: Symbol.repeatMacrocycle)
-                        .foregroundStyle(.onAccent)
-                }
-                .buttonStyle(.borderedProminent)
-                Button("Choose Mesocycle") {
-                    presenter.onChooseMesocyclePressed()
-                }
-                .buttonStyle(.bordered)
+    // MARK: - Under the stage
+
+    @ViewBuilder
+    private var underneath: some View {
+        if presenter.isOffline {
+            OfflineNote(text: String(localized: "Offline, and everything still works. What you log is saved on this iPhone and sent when you're back."))
+                .padding(.horizontal, PlateMetrics.padding)
+                .settles(0)
+        }
+        if presenter.showsWeeklyReviewCard {
+            TodayLinkPlate(title: String(localized: "Last Week"), detail: presenter.lastWeekText) {
+                presenter.onWeeklyReviewPressed()
+            } leading: {
+                TodayLinkSymbol(symbol: Symbol.week)
             }
+            .settles(0)
+        }
+        if let pulse = presenter.socialPulseText {
+            TodayLinkPlate(title: pulse, detail: String(localized: "Say well done")) {
+                presenter.onSocialPulsePressed()
+            } leading: {
+                TodayFaces(friends: presenter.friendsTrainedToday)
+            }
+            .settles(1)
+        }
+        if presenter.isNew, presenter.followsNobody {
+            TodayLinkPlate(title: String(localized: "Find people you know"), detail: String(localized: "See when they train")) {
+                presenter.onSocialPulsePressed()
+            } leading: {
+                TodayLinkSymbol(symbol: Symbol.friends)
+            }
+            .settles(1)
+        }
+        if presenter.showsStarter, !presenter.starter.done.contains(.strava) {
+            stravaPlate.settles(2)
+        }
+        if let comeback = presenter.comeback {
+            ComebackPlate(comeback: comeback, bestStreak: presenter.bestStreak).settles(3)
+        } else if !presenter.isNew {
+            weekCard(WorkoutStreakDelegate()).settles(3)
         }
     }
 
-    // MARK: - Evening protein
-
-    private func proteinGapCard(_ gap: String) -> some View {
-        Section {
-            HStack {
-                Label(gap, systemImage: Symbol.protein)
-                    .font(.rowTitle)
-                Spacer()
-                Button("Ask Coach", systemImage: Symbol.coach) {
-                    presenter.onProteinGapAskCoachPressed()
-                }
-                .labelStyle(.iconOnly)
-                .buttonStyle(.bordered)
-                Button("Log Meal") {
-                    presenter.onProteinGapLogMealPressed()
-                }
-                .buttonStyle(.bordered)
-            }
+    private var stravaPlate: some View {
+        TodayLinkPlate(title: TodayStarter.Step.strava.title, detail: String(localized: "Send your workouts, bring in runs and rides")) {
+            presenter.onStarterStepPressed(.strava)
+        } leading: {
+            TodayLinkSymbol(symbol: Symbol.cardio)
         }
-    }
-
-    // MARK: - Weekly check-in
-
-    private var checkInCard: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("Weekly Check-In Ready")
-                .font(.sectionTitle)
-            Text("Review the week and update your nutrition targets.")
-                .font(.rowDetail)
-                .foregroundStyle(.secondary)
-            HStack(spacing: Spacing.m) {
-                Button {
-                    presenter.onStartCheckInPressed()
-                } label: {
-                    Text("Start")
-                        .foregroundStyle(.onAccent)
-                }
-                .buttonStyle(.borderedProminent)
-                Button("Skip This Week") {
-                    presenter.onSkipCheckInPressed()
-                }
-                .buttonStyle(.bordered)
-            }
+        .contextMenu {
+            Button("Hide", systemImage: Symbol.close) { presenter.onStarterDismissed() }
         }
+        .accessibilityAction(named: Text("Hide")) { presenter.onStarterDismissed() }
     }
 
     // MARK: - Toolbar
@@ -240,10 +182,10 @@ extension CoreBuilder {
                 router: CoreRouter(router: router, builder: self)
             ),
             delegate: delegate,
-            todaysWorkoutCard: { cardDelegate in
-                self.todaysWorkoutCard(router: router, delegate: cardDelegate)
+            workoutStage: { stageDelegate in
+                self.todaysWorkoutStage(router: router, delegate: stageDelegate)
             },
-            workoutStreakCard: { streakDelegate in
+            weekCard: { streakDelegate in
                 self.workoutStreakCardView(router: router, delegate: streakDelegate)
             }
         )

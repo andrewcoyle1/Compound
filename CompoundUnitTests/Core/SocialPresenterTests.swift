@@ -186,7 +186,6 @@ struct SocialFeedPresenterTests {
         func showChallengeDetailView(delegate: ChallengeDetailDelegate) { shown.append("challenge:\(delegate.challenge.id)") }
         func showCreateChallengeView() { shown.append("createChallenge") }
         // MARK: - WeeklyReview
-        func showWeeklyReviewView() { shown.append("weeklyReview") }
         func showShareSheet(items: [Any]) { shown.append("share: \(items.first as? String ?? "")") }
 
         func showAddMealView(delegate: AddMealDelegate) {

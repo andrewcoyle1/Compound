@@ -13,11 +13,14 @@ import SwiftUI
 
 struct MethodInfoButton: View {
     let info: MethodInfo
+    private let color: Color
 
     @State private var isPresented = false
 
-    init(_ info: MethodInfo) {
+    /// `color` is for a plate, where the ⓘ is as quiet as the words beside it.
+    init(_ info: MethodInfo, color: Color = .accentColor) {
         self.info = info
+        self.color = color
     }
 
     var body: some View {
@@ -28,7 +31,7 @@ struct MethodInfoButton: View {
                 .iconSize(.small)
         }
         .buttonStyle(.borderless)
-        .foregroundStyle(.tint)
+        .foregroundStyle(color)
         .accessibilityLabel(Text("How \(Text(info.title)) is calculated"))
         .accessibilityHint(Text("Shows the method and its sources"))
         .sheet(isPresented: $isPresented) {

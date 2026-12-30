@@ -89,10 +89,10 @@ struct NutritionOverviewPresenterTests {
             shownErrors.append(error)
         }
 
-        private(set) var shownCheckIns: [CheckInDelegate] = []
+        private(set) var shownCheckIns: [Date] = []
 
-        func showCheckInView(delegate: CheckInDelegate) {
-            shownCheckIns.append(delegate)
+        func showWeekStoryView(delegate: WeekStoryDelegate) {
+            if case .checkIn(let weekStart) = delegate.week { shownCheckIns.append(weekStart) }
         }
     }
 
@@ -521,7 +521,7 @@ struct NutritionOverviewPresenterTests {
 
         screen.presenter.onStartCheckInPressed()
 
-        #expect(screen.router.shownCheckIns.map(\.weekStart) == [Self.weekStart])
+        #expect(screen.router.shownCheckIns == [Self.weekStart])
         #expect(screen.interactor.trackedEventNames.contains("NutritionOverviewView_CheckIn_Start"))
     }
 

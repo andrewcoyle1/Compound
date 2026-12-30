@@ -92,6 +92,9 @@ enum Symbol {
     static let habits = "repeat"
     static let analytics = "chart.xyaxis.line"
     static let calendar = "calendar"
+    /// The week's story, on Today.
+    static let week = "rectangle.stack.fill"
+    static let health = "heart"
 
     // App and profile
     static let settings = "gearshape"
@@ -132,6 +135,8 @@ enum Symbol {
     /// Puts the set keypad away without logging.
     static let hideKeyboard = "keyboard.chevron.compact.down"
     static let decrease = "minus"
+    /// Going back from the keypad to the ruler.
+    static let ruler = "lines.measurement.horizontal"
     /// The set keypad's delete key.
     static let deleteBackward = "delete.left"
     /// The tracker's way out: the workout carries on in the Live Activity.
@@ -147,4 +152,8 @@ enum Symbol {
     /// The plate calculator: the bar and plates for a weight.
     static let plateCalculator = "slider.horizontal.3"
     static let error = "exclamationmark.circle"
+    /// Not done, or left out: an empty circle where a check would go.
+    static let notDone = "circle"
+    /// Saved on this iPhone, and waiting for a connection.
+    static let offline = "wifi.slash"
 }

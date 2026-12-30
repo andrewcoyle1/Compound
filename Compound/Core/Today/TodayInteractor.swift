@@ -25,6 +25,9 @@ protocol TodayInteractor: ReminderOfferInteractor {
     func getDailyTotals(dayKey: String) throws -> DailyMacroTarget
     func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget?
     func markCheckInSkipped(weekStart: Date) async throws
+    var currentDietPlan: DietPlan? { get }
+    var openLoggingBreak: LoggingBreak? { get }
+    func endLoggingBreak() async throws
 
     // MARK: - Checklist
     var userMeals: [MealLogModel] { get }

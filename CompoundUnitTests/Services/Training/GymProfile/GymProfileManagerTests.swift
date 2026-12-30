@@ -45,7 +45,7 @@ struct GymProfileManagerTests {
         let gym = try #require(preview.gymProfileManager.gymProfiles.first)
         var user = try #require(preview.userManager.currentUser)
         user.submittedFavouriteGymProfileId = gym.id
-        let manager = try await TestManagers.signedInUserManager(user)
+        let manager = try await TestManagers.signedInUserManager(user, firestoreSaves: true)
         let container = preview.container()
         container.register(UserManager.self, service: manager)
         let core = CoreInteractor(container: container)

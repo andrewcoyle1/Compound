@@ -126,7 +126,7 @@ struct AccountBoundaryTests {
     @Test("Test The Account Forgets This Device's Token But Not Another's")
     func testRemovingTheToken() async throws {
         let user = UserModel(userId: "user-1", fcmToken: "here")
-        let manager = TestManagers.userManager(user: user, privateSettings: PrivateUserSettings(fcmToken: "here"))
+        let manager = TestManagers.userManager(user: user, privateSettings: PrivateUserSettings(fcmToken: "here"), firestoreSaves: true)
         try await manager.signIn(auth: UserAuthInfo(uid: "user-1"), isNewUser: false)
         await TestManagers.eventually { manager.privateSettings.fcmToken == "here" && manager.currentUser != nil }
 

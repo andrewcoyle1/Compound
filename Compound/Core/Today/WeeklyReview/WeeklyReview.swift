@@ -32,8 +32,6 @@ struct WeeklyReview: Equatable {
     let previousVolumeKg: Double
     /// The unit the week's sets were lifted in, for its volume (`WorkoutSessionModel.authorWeightUnit`).
     var volumeUnit: ExerciseWeightUnit = .kilograms
-    /// The user's own unit, for their body weight.
-    var bodyWeightUnit: WeightUnitPreference = .kilograms
     let setsPerMuscle: [MuscleSets]
     let personalRecords: [WorkoutSessionHighlights.PersonalRecord]
     let averageRPE: Double?
@@ -63,7 +61,6 @@ struct WeeklyReview: Equatable {
         templates: [String: ExerciseModel] = [:],
         dailyTargets: [DailyMacroTarget] = [],
         stravaActivities: [StravaImportedActivity] = [],
-        bodyWeightUnit: WeightUnitPreference = .kilograms,
         calendar: Calendar = .current
     ) -> WeeklyReview {
         let interval = calendar.dateInterval(of: .weekOfYear, for: week) ?? DateInterval(start: week, duration: 7 * 86_400)
@@ -78,7 +75,6 @@ struct WeeklyReview: Equatable {
             volumeKg: CircleWeek.volumeKg(of: userId, inWeekOf: week, sessions: sessions, calendar: calendar),
             previousVolumeKg: CircleWeek.volumeKg(of: userId, inWeekOf: lastWeek, sessions: sessions, calendar: calendar),
             volumeUnit: WorkoutSessionModel.authorWeightUnit(of: weekSessions),
-            bodyWeightUnit: bodyWeightUnit,
             setsPerMuscle: setsPerMuscle(weekSessions, templates: templates, calendar: calendar),
             personalRecords: personalRecords(weekSessions, history: sessions),
             averageRPE: averageRPE(weekSessions),
@@ -214,10 +210,10 @@ struct WeeklyReview: Equatable {
 
     var weightText: String? {
         guard let latest = latestWeightKg else { return nil }
-        let value = Format.weight(kg: latest, unit: bodyWeightUnit)
+        let value = Format.weight(kg: latest, unit: WeightUnitPreference.kilograms)
         guard let change = weightChangeKg else { return value }
         let sign = change > 0 ? "+" : change < 0 ? "−" : "±"
-        return String(localized: "\(value) (\(sign)\(Format.weight(kg: abs(change), unit: bodyWeightUnit)))")
+        return String(localized: "\(value) (\(sign)\(Format.weight(kg: abs(change), unit: WeightUnitPreference.kilograms)))")
     }
 
     var nutritionText: String? {

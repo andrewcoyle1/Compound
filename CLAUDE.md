@@ -37,8 +37,9 @@ docs/                     # specs (docs/specs/swiftui/ for the app), research, r
 firestore.rules, storage.rules, firestore.indexes.json, firebase.json
 ```
 
-The React Native app's icons are in `mobile/assets/`. The old exercise source art (`AppIcons/`) and
-`Dialed.icon` are only in tag `swift-final`.
+The SwiftUI app's icon is drawn by `scripts/app-icon.py`, which writes `Compound/SupportingFiles/AppIcon.icon` and
+the Development and Mock schemes' `AppIcon-dev.icon`. Change the script, not the files. The React Native app's icons
+are in `mobile/assets/`. The old exercise source art (`AppIcons/`) and `Dialed.icon` are only in tag `swift-final`.
 
 ## The SwiftUI app
 
@@ -82,10 +83,15 @@ xcodebuild test -project Compound.xcodeproj -scheme 'Compound - Mock' \
 - Always skip `CompoundUITests` unless the UI tests are the point: they are slow and their runner is flaky.
 - Read [building.md](docs/specs/swiftui/building.md) before chasing a failed run: it lists the known flakes,
   the simulator traps and how to read the results.
+- `.mcp.json` offers Xcode's own tools and XcodeBuildMCP on a Mac. They build outside the lock, so on the shared mini use
+  them to look at a running simulator, not to build.
 - **Lint:** `swiftlint --strict` with SwiftLint 0.59.1, the version CI pins. Keep the two in step. The app
   builds with no warnings and lints with no violations: fix a new one, do not add to it or suppress it.
 
 ### Rules for its code
+
+The details are in `.claude/rules/`, which load with the files they cover, and `.claude/skills/` has a recipe for a new
+screen, manager, component, model and test, and for renaming a screen. In short:
 
 - **Data flow:** View → Presenter → Interactor → Manager. Never skip a layer.
 - **Models** are `Codable`, `Sendable` structs with a `CodingKeys` enum that maps Swift names to snake_case

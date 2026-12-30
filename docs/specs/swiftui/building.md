@@ -15,6 +15,15 @@ scripts/with-build-lock.sh xcodebuild test -project Compound.xcodeproj -scheme '
 Use a worktree, a simulator and a `-derivedDataPath` of your own, never the owner's checkout. Reuse them between
 runs, because the first build is the slow one. Put what ran, its counts and the Xcode version in the pull request.
 
+Measured there on 30 Dec 2026 (M4 Pro, 24 GB, Xcode 27.3, scheme `Compound - Mock`), with nothing else building:
+
+| Run | Time |
+|---|---|
+| Clean build for testing | 3 min |
+| Full unit suite, 4,808 tests on one simulator | 10 min |
+| One suite, already built | about 25 s |
+| `swiftlint --strict` | 3 s |
+
 A GitHub Mac does the same work when the pull request gets the label `on-a-mac` (`.github/workflows/swift.yml`).
 
 ## Tests
@@ -94,12 +103,11 @@ Erasing the simulator or restarting CoreSimulatorService does not help. Always c
 reading test results; on 6 Oct 2026 an unchecked status hid a test-target compile error for an
 afternoon.
 
-**Known unit flakes under a full-bundle run**, each passing alone: the HealthKit import-observer
-suites (`StepsManagerTests`, `MealLogHealthKitImportTests`, `BodyMeasurementsManagerTests`) time
-out one at a time in `TestManagers.eventually`, and the Live Activity suites fail as a block of
+**Known unit flakes under a full-bundle run**, each passing alone: the Live Activity suites fail as a block of
 about eight with `ActivityAuthorizationError.visibility` or "the app has pushed nothing"
 (seen twice on 7 Oct 2026, both on a simulator that had just been erased or cycled). Rerun the
-suite alone before blaming a change. The Live Activity suites are nested in a serialized parent,
+suite alone before blaming a change. (The HealthKit import suites used to time out here too. That was a real
+fault, fixed on 30 Dec 2026: the managers read Health before they started listening for changes.) The Live Activity suites are nested in a serialized parent,
 so select them by its path: `-only-testing:CompoundUnitTests/WorkoutRestSharedStateTests`
 (`…/LiveActivityManagerTests` alone selects nothing and reports "Executed 0 tests"). Simulator
 names are not unique either — there are two "iPhone 17" and two "iPhone 17e" — so pass a UDID

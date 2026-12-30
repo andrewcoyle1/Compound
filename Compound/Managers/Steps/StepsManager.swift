@@ -66,8 +66,10 @@ class StepsManager {
         let start = calendar.startOfDay(for: since ?? calendar.date(byAdding: .year, value: -1, to: .now) ?? .now)
         healthKitTask?.cancel()
         healthKitTask = Task { [weak self] in
+            // Listen before the first read, so a change that lands during it is not missed.
+            let changes = healthKit.changeNotifications()
             await self?.importHealthKitChanges(userId: userId, since: start)
-            for await _ in healthKit.changeNotifications() {
+            for await _ in changes {
                 await self?.importHealthKitChanges(userId: userId, since: start)
             }
         }

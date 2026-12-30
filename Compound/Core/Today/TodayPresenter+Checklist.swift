@@ -44,14 +44,14 @@ extension TodayPresenter {
             .max { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }
     }
 
-    private var trainingStatus: TodayChecklist.Training {
+    var trainingStatus: TodayChecklist.Training {
         if let session = sessionFinishedToday { return .done(name: session.name) }
         guard let template = todaysWorkoutTemplate else { return .nothingPlanned }
         return template.exercises.isEmpty ? .restDay : .planned(name: template.name)
     }
 
-    private var weighInStatus: TodayChecklist.WeighIn {
-        let trend = TodayChecklist.weightTrend(interactor.bodyMeasurements)
+    var weighInStatus: TodayChecklist.WeighIn {
+        let trend = TodayChecklist.weightTrend(interactor.bodyMeasurements, now: now())
         return TodayChecklist.WeighIn(
             latestKg: trend.latest?.weightKg,
             isToday: trend.latest.map { Calendar.current.isDateInToday($0.date) } ?? false,
@@ -205,7 +205,7 @@ extension TodayPresenter {
 
     /// From 5pm, protein still short of the target by at least 20 g: the gap and a way to close it.
     var proteinGapText: String? {
-        guard Calendar.current.component(.hour, from: .now) >= 17,
+        guard Calendar.current.component(.hour, from: now()) >= 17,
               let target = nutritionTarget?.proteinGrams, target > 0 else { return nil }
         let gap = target - (nutritionTotals?.proteinGrams ?? 0)
         guard gap >= 20 else { return nil }
@@ -255,7 +255,7 @@ extension TodayPresenter {
             defaults.set(thisWeek.start.dayKey, forKey: Self.weeklyReviewOpenedKey(userId))
             defaultsRevision += 1
         }
-        router.showWeeklyReviewView()
+        router.showWeekStoryView(delegate: WeekStoryDelegate(week: .past(date: lastWeek)))
     }
 }
 

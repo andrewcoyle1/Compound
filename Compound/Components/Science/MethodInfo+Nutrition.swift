@@ -67,7 +67,7 @@ extension MethodInfo {
         summary: "Protein is set in grams per kilogram for the level you chose. Gains in muscle from training level off at around 1.6 g/kg for most people, and lean people in a calorie deficit may benefit from more. If your BMI is 30 or over, it is worked out on a reference weight rather than your full weight, because fat mass needs little protein. People aged 65 and over never get less than 1.2 g/kg.",
         formula: "g/kg: low 1.6, moderate 2.0, high 2.2, very high 2.6\nprotein = g/kg × reference weight\nreference weight = weight, if BMI < 30\n  otherwise min(weight, max(30 × height(m)², goal weight))\nage ≥ 65: g/kg ≥ 1.2",
         limitations: "The 1.6 g/kg plateau is an average, with a confidence interval reaching about 2.2 g/kg. No trials have measured protein needs in obesity, so the reference-weight rule follows clinical practice rather than a trial. Higher intakes showed no harm to kidney function in healthy adults, but people with kidney disease should ask their doctor.",
-        ownChoices: "The four tiers and the reference-weight formula, max(BMI 30 weight, goal weight), are Compound's choices. No guideline recommends 2.6 g/kg for everyone; it is offered for lean people cutting hard.",
+        ownChoices: "The four tiers and the reference-weight formula, max(BMI 30 weight, goal weight), are Compound's choices. No guideline recommends 2.6 g/kg for everyone; it is offered for lean people cutting hard. The week's story counts a day at 90% of the target as reaching it, which is also Compound's choice.",
         citations: [.morton2018, .nunes2022, .helms2014, .devries2018, .weijs2025, .dekker2022, .bauer2013, .thomas2016]
     )
 

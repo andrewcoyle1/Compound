@@ -13,7 +13,7 @@ import Foundation
 /// `predictiveGoalAdjustments` is no longer read (see the property). `estimationMethod` and
 /// `bmrEquation` still shape the prior through `resolvedBMREquation`. The strategy fields above
 /// them — the check-in cadence, partial logging, fasting and logging breaks — drive the weekly
-/// check-in: `CheckInSchedule` reads `checkInWeekday`, and `CheckInPresenter` builds its step
+/// check-in: `CheckInSchedule` reads `checkInWeekday`, and `WeekStoryPresenter` builds its step
 /// list from the other five. See `docs/specs/adaptive-expenditure.md` and
 /// `docs/specs/weekly-check-in.md`.
 struct NutritionStrategySettings: DataSyncModelProtocol, ReplacesClearedFields {

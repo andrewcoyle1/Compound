@@ -510,8 +510,7 @@ Twelve `onCall` callables, all in `us-central1` except `coachChat`: `foodAnalyze
 `stravaConnection` and `stravaDisconnect`. Strava's client secret lives only in the
 `STRAVA_CLIENT_SECRET` Functions secret (`firebase functions:secrets:set` per project).
 
-**Strava.** The SwiftUI app only posts workouts to Strava and reads nothing from it (owner, 30 Dec 2026).
-The import described below still runs for the older apps. The tokens live server-side in `strava_connections/{uid}`, which no client can read,
+**Strava.** The tokens live server-side in `strava_connections/{uid}`, which no client can read,
 so a connection belongs to the Compound account, not the device: signing out keeps it.
 - `stravaConnect({clientId, code | refreshToken})` connects. The refresh-token form migrates an
   older build's Keychain token; a code without `activity:write` is refused with
@@ -522,16 +521,14 @@ so a connection belongs to the Compound account, not the device: signing out kee
   refresh, which also drops the connection.
 - `stravaConnection` answers the status and athlete; `stravaDisconnect` revokes at `/oauth/revoke`
   with Basic client credentials.
-- Imported activities live in `users/{uid}/strava_activities` (owner read-only). Compound's own
-  uploads (`external_id` "compound-…") are never imported. Connecting queues a 365-day import.
-  Imported runs and rides must show on the owner's own screens only, never anywhere followers see, per
-  Strava's terms.
-- `stravaWebhook` (HTTP; verify token in the `STRAVA_WEBHOOK_VERIFY_TOKEN` secret) only queues
-  events in `strava_events`; `onStravaEventCreated` processes them: activity create, update and
-  delete, and a deauthorization, believed only after a forced refresh fails, because webhooks are
-  unsigned.
+- Compound only posts to Strava (owner, 30 Dec 2026). Nothing reads an athlete's activities, and
+  nothing writes `users/{uid}/strava_activities` any more; its rule and contract files stay for the
+  older apps, which still listen to it.
+- `stravaWebhook` (HTTP; verify token in the `STRAVA_WEBHOOK_VERIFY_TOKEN` secret) answers every
+  event and queues only a deauthorization in `strava_events`. `onStravaEventCreated` believes it
+  only after a forced refresh fails, because webhooks are unsigned.
 - Disconnecting, a refused refresh, deauthorization and account deletion all remove the
-  connection and every imported activity.
+  connection.
 - Removing a function from the source does not delete it: delete it by hand first
   (`firebase functions:delete <name> --project <id> --force`), or the release's
   `--non-interactive` deploy aborts.
@@ -540,7 +537,7 @@ so a connection belongs to the Compound account, not the device: signing out kee
   `client_secret`, `callback_url` = the deployed `stravaWebhook` URL, `verify_token`). Strava
   allows one subscription per app, so dev and prod need separate Strava apps.
 - Strava's rate limits (200 requests per 15 minutes, 2,000 a day by default) are per **app**, not
-  per athlete: every user's uploads, backfills and imports share them.
+  per athlete: every user's uploads and backfills share them.
 
 **AI coach** (`docs/specs/ai-coach.md`). `coachChat` (options `COACH_CALLABLE_OPTIONS`) answers
 read-only questions about the caller's own data with Gemini 3.5 Flash (3.8 Flash as the last try)

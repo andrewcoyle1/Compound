@@ -8,6 +8,8 @@
 @MainActor
 protocol ExercisesInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
+    var workoutSessions: [WorkoutSessionModel] { get }
+    func getPreference(templateId: String) -> ExerciseUnitPreference
 }
 
 extension CoreInteractor: ExercisesInteractor { }

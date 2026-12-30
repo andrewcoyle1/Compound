@@ -7,137 +7,215 @@
 
 import SwiftUI
 
-struct MesocycleLibraryView<MesocycleDisclosure: View, InactiveSection: View>: View {
+/// The plan being followed, the season it is part of, and every other plan to pick from.
+struct MesocycleLibraryView: View {
 
     @State var presenter: MesocycleLibraryPresenter
 
-    @ViewBuilder var mesocycleDisclosueGroup: (MesocycleDisclosureGroupDelegate) -> MesocycleDisclosure
-    @ViewBuilder var inactiveMesocycleSection: (InactiveMesocycleDelegate) -> InactiveSection
-    
     var body: some View {
-        List {
-            if let activeMesocycle = presenter.activeMesocycle {
-                activeMesocycleSection(activeMesocycle: activeMesocycle)
+        PlanPage(title: String(localized: "Programs"), subtitle: "") {
+            if let following = presenter.following {
+                followingCard(following).settles(0)
             }
-            if !presenter.nonActiveMesocycles.isEmpty {
-                savedMesocyclesSection
+            if let season = presenter.season {
+                SeasonStrip(name: season.name, blocks: presenter.blocks(of: season)) { presenter.onSeasonPressed(season) }
+                    .settles(1)
             }
-            if presenter.savedMesocycles.isEmpty && presenter.activeMesocycle == nil {
-                emptyState
-            }
+            yours
             if !presenter.prebuiltMesocycles.isEmpty {
-                templatesSection
+                LibraryHeading(title: String(localized: "Ready Made"), count: presenter.prebuiltMesocycles.count)
+                PlateGrid {
+                    ForEach(presenter.prebuiltMesocycles) { mesocycle in
+                        plate(mesocycle) { presenter.onPrebuiltMesocyclePressed(mesocycle) }
+                    }
+                }
             }
+            PlateGrid {
+                LinkPlate(title: String(localized: "Seasons"), symbol: Symbol.macrocycle) { presenter.onAllSeasonsPressed() }
+                if presenter.hasFinishedBlocks {
+                    LinkPlate(title: String(localized: "Plans You Finished"), symbol: Symbol.history) { presenter.onFinishedPressed() }
+                }
+            }
+            .padding(.top, Spacing.s)
         }
-        .navigationTitle("Mesocycles")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            toolbarContent
-        }
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-    }
-    
-    private func activeMesocycleSection(activeMesocycle: Mesocycle) -> some View {
-        Section {
-            mesocycleDisclosueGroup(MesocycleDisclosureGroupDelegate(mesocycle: activeMesocycle))
-        } header: {
-            Text("Active Mesocycle")
-        }
-    }
-
-    private var savedMesocyclesSection: some View {
-        Section {
-            inactiveMesocycleSection(
-                InactiveMesocycleDelegate(
-                    inactiveMesocycles: presenter.nonActiveMesocycles,
-                    onDelete: { presenter.showDeleteAlert(mesocycle: $0) }
-                )
-            )
-        } header: {
-            Text("Saved Mesocycles")
-        } footer: {
-            Text("These are saved mesocycle designs. Start one from a template to generate a schedule.")
-        }
-    }
-    
-    private var templatesSection: some View {
-        Section {
-            ForEach(presenter.prebuiltMesocycles) { mesocycle in
-                HStack {
-                    MesocycleHeader(mesocycle: mesocycle)
-                    Spacer()
-                    Image(systemName: "chevron.forward")
-                        .font(.rowDetail.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("New Block", systemImage: Symbol.add) { presenter.onCreateMesocyclePressed() }
+                    Button("Import a Program", systemImage: Symbol.importFile) { presenter.onImportProgramPressed() }
+                } label: {
+                    Image(systemName: Symbol.add)
                 }
-                .anyButton {
-                    presenter.onPrebuiltMesocyclePressed(mesocycle)
-                }
+                .accessibilityLabel("Add a program")
             }
-        } header: {
-            Text("Templates")
-        } footer: {
-            Text("Starting a template saves your own copy and makes it your active mesocycle.")
         }
+        .footCard { foot }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 
-    private var emptyState: some View {
-        ContentUnavailableView {
-            Label("No Mesocycles", systemImage: Symbol.mesocycle)
-        } description: {
-            Text("Create your first mesocycle to get started.")
-        } actions: {
-            Button {
-                presenter.onCreateMesocyclePressed()
-            } label: {
-                Text("Create Mesocycle")
-                    .foregroundStyle(.onAction)
+    // MARK: - Following
+
+    private func followingCard(_ following: MesocycleLibraryPresenter.Following) -> some View {
+        Button {
+            if let mesocycle = presenter.activeMesocycle { presenter.onSavedMesocyclePressed(mesocycle) }
+        } label: {
+            HStack(spacing: Spacing.m) {
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text("Following").plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+                    Text(verbatim: following.name).plateFont(.title).multilineTextAlignment(.leading)
+                    Text("\(following.done) of \(following.total) workouts done").plateFont(.detail).foregroundStyle(.inkSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                SweepRing(fraction: following.fraction, color: .doneMark) {
+                    Text(following.done, format: .number).plateFont(.figure)
+                }
+                .frame(width: PlateMetrics.ringSize, height: PlateMetrics.ringSize)
+                .accessibilityHidden(true)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.action)
+            .padding(Spacing.l)
+            .plateSurface()
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens the plan to edit")
+    }
+
+    // MARK: - The plans
+
+    @ViewBuilder
+    private var yours: some View {
+        let others = presenter.nonActiveMesocycles
+        LibraryHeading(title: String(localized: "Your Programs"), count: others.isEmpty ? nil : others.count)
+        PlateGrid {
+            ForEach(others) { mesocycle in
+                plate(mesocycle) { presenter.onSavedMesocyclePressed(mesocycle) }
+                    .contextMenu {
+                        Button("Share with Friends", systemImage: Symbol.share) { presenter.onSharePressed(mesocycle) }
+                        Button("Delete", systemImage: Symbol.delete, role: .destructive) { presenter.showDeleteAlert(mesocycle: mesocycle) }
+                    }
+                    .accessibilityAction(named: "Share with Friends") { presenter.onSharePressed(mesocycle) }
+                    .accessibilityAction(named: "Delete") { presenter.showDeleteAlert(mesocycle: mesocycle) }
+            }
+            NewPlate(title: String(localized: "Import a Program"), symbol: Symbol.importFile) { presenter.onImportProgramPressed() }
         }
     }
 
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) {
-            Menu {
-                Button("Create Mesocycle") {
-                    presenter.onCreateMesocyclePressed()
+    private func plate(_ mesocycle: Mesocycle, action: @escaping () -> Void) -> some View {
+        LibraryPlate(
+            title: mesocycle.name,
+            images: presenter.artNames(of: mesocycle),
+            figure: presenter.workouts(of: mesocycle),
+            detail: presenter.rounds(of: mesocycle),
+            action: action
+        )
+    }
+
+    // MARK: - The foot
+
+    @ViewBuilder
+    private var foot: some View {
+        if let following = presenter.following {
+            FootFigure(figure: following.left.formatted(), detail: String(localized: "workouts to the end")) {
+                if let mesocycle = presenter.activeMesocycle {
+                    Button("Edit Plan", systemImage: Symbol.edit) { presenter.onSavedMesocyclePressed(mesocycle) }.buttonStyle(.plateRound)
                 }
-                Button("Import Program…") {
-                    presenter.onImportProgramPressed()
+                newBlock
+            }
+        } else {
+            FootFigure(figure: presenter.savedMesocycles.count.formatted(), detail: String(localized: "programs of your own")) { newBlock }
+        }
+    }
+
+    private var newBlock: some View {
+        Button("New Block") { presenter.onCreateMesocyclePressed() }.buttonStyle(.platePrimary)
+    }
+}
+
+/// The season's blocks in a row, each as wide as its rounds: full when done, part full for the one under way.
+private struct SeasonStrip: View {
+    let name: String
+    let blocks: [MesocycleLibraryPresenter.SeasonBlock]
+    let action: () -> Void
+
+    private enum Metrics {
+        /// A round's width, and the least a block takes.
+        static let round: CGFloat = 20
+        static let least: CGFloat = 84
+        static let height: CGFloat = 40
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            HStack {
+                Text(verbatim: name).plateFont(.plateTitle)
+                Spacer()
+                Text("rounds").plateFont(.note).foregroundStyle(.inkSecondary)
+            }
+            .padding(.horizontal, Spacing.l)
+            ScrollView(.horizontal) {
+                HStack(alignment: .top, spacing: Spacing.xs) {
+                    ForEach(blocks) { block($0) }
+                    addBlock
                 }
-            } label: {
+                .padding(.horizontal, Spacing.l)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .padding(.vertical, Spacing.l)
+        .plateSurface()
+        .contentShape(.rect)
+        .onTapGesture(perform: action)
+        .accessibilityAction(named: "Open the season", action)
+    }
+
+    private func block(_ block: MesocycleLibraryPresenter.SeasonBlock) -> some View {
+        let width = max(Metrics.least, CGFloat(block.rounds) * Metrics.round)
+        let shape = RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
+        return VStack(alignment: .leading, spacing: Spacing.xs) {
+            ZStack(alignment: .leading) {
+                Rectangle().fill(.quietFill)
+                Rectangle().fill(.doneMark).frame(width: width * block.fraction)
+                HStack(spacing: Spacing.xxs) {
+                    if block.fraction >= 1 { Image(systemName: Symbol.selected) }
+                    Text(block.rounds, format: .number)
+                }
+                .plateFont(.figureMini)
+                .frame(maxWidth: .infinity)
+            }
+            .frame(width: width, height: Metrics.height)
+            .clipShape(shape)
+            .overlay { if block.isCurrent { shape.strokeBorder(.tint, lineWidth: PlateMetrics.ring) } }
+            Text(verbatim: block.name)
+                .plateFont(.note)
+                .foregroundStyle(block.isCurrent ? .inkPrimary : .inkSecondary)
+                .lineLimit(1)
+                .frame(width: width, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(block.name), \(block.rounds) rounds"))
+        .accessibilityValue(block.isCurrent ? Text("Now") : block.fraction >= 1 ? Text("Done") : Text("To come"))
+    }
+
+    private var addBlock: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
                 Image(systemName: Symbol.add)
+                    .plateFont(.detailStrong)
+                    .frame(width: Metrics.least, height: Metrics.height)
+                    .background { DashedOutline(radius: Radius.m) }
+                Text("Add a Block").plateFont(.note).lineLimit(1)
             }
-            .accessibilityLabel("Add mesocycle")
+            .foregroundStyle(.inkSecondary)
         }
+        .buttonStyle(.platePress)
     }
 }
 
 extension CoreBuilder {
     func mesocycleLibraryView(router: AnyRouter) -> some View {
         MesocycleLibraryView(
-            presenter: MesocycleLibraryPresenter(
-                interactor: interactor,
-                router: CoreRouter(
-                    router: router,
-                    builder: self
-                )
-            ),
-            mesocycleDisclosueGroup: { delegate in
-                self.mesocycleDisclosureGroupView(router: router, delegate: delegate)
-            },
-            inactiveMesocycleSection: { delegate in
-                self.inactiveMesocycleView(router: router, delegate: delegate)
-            }
+            presenter: MesocycleLibraryPresenter(interactor: interactor, router: CoreRouter(router: router, builder: self))
         )
     }
 }

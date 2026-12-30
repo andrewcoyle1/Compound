@@ -6,6 +6,9 @@
 //
 
 @MainActor
-protocol WorkoutsInteractor: GlobalInteractor { }
+protocol WorkoutsInteractor: GlobalInteractor {
+    var workoutSessions: [WorkoutSessionModel] { get }
+    var activeMesocycleRun: MesocycleSchedule.Run? { get }
+}
 
 extension CoreInteractor: WorkoutsInteractor { }

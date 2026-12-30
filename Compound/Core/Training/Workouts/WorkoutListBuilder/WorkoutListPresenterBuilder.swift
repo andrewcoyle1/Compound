@@ -46,7 +46,12 @@ class WorkoutListPresenterBuilder {
 
     /// A mesocycle's workout days in its own order, rest days left out and the search applied.
     func days(of mesocycle: Mesocycle) -> [WorkoutTemplateModel] {
-        mesocycle.workoutTemplates.filter { !$0.exercises.isEmpty && (searchText.isEmpty || matchesSearch($0)) }
+        mesocycle.workoutTemplates.filter { !$0.exercises.isEmpty && isShown($0) }
+    }
+
+    /// Everything until something is typed.
+    func isShown(_ workout: WorkoutTemplateModel) -> Bool {
+        searchText.isEmpty || matchesSearch(workout)
     }
 
     private func matchesSearch(_ workout: WorkoutTemplateModel) -> Bool {

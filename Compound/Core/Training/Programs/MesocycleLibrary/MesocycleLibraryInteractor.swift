@@ -10,7 +10,10 @@ protocol MesocycleLibraryInteractor: GlobalInteractor {
     var activeMesocycle: Mesocycle? { get }
     var mesocycles: [Mesocycle] { get }
     var prebuiltMesocycles: [Mesocycle] { get }
-    func setActiveMesocycle(mesocycleId: String) async throws
+    var workoutSessions: [WorkoutSessionModel] { get }
+    var activeMesocycleRun: MesocycleSchedule.Run? { get }
+    var currentMacrocycle: Macrocycle? { get }
+    var finishedBlocks: [FinishedBlock] { get }
     func deleteMesocycle(mesocycleId: String) async throws
 }
 

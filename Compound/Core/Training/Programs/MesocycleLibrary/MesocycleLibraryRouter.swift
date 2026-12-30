@@ -16,6 +16,10 @@ func showDevSettingsView()
     func showEditMesocycleView(delegate: EditMesocycleDelegate)
     func showPrebuiltMesocycleDetailView(mesocycle: Mesocycle)
     func showImportProgramView()
+    func showMacrocyclesView()
+    func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate)
+    func showFinishedBlocksView()
+    func showShareToFollowerView(delegate: ShareToFollowerDelegate)
 }
 
 extension CoreRouter: MesocycleLibraryRouter { }

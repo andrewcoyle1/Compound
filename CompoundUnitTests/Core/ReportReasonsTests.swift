@@ -140,16 +140,22 @@ struct ReportHiddenFeedTests {
     func testAHiddenSessionIsLeftOutOfEveryonesFeedButItsAuthors() {
         let interactor = SocialFeedPresenterTests.Interactor()
         let presenter = SocialPresenter(interactor: interactor, router: SocialFeedPresenterTests.Router())
+        let start = Calendar.current.startOfDay(for: .now)
         interactor.followingUsers = [DashboardFixture.user("friend")]
         interactor.workoutSessions = [
-            hidden(DashboardFixture.session(id: "mine-hidden", on: DashboardFixture.date(day: 1)))
+            hidden(DashboardFixture.session(id: "mine-hidden", on: start))
         ]
         interactor.followingWorkoutSessions = [
-            DashboardFixture.session(id: "theirs", author: "friend", on: DashboardFixture.date(day: 3)),
-            hidden(DashboardFixture.session(id: "theirs-hidden", author: "friend", on: DashboardFixture.date(day: 4)))
+            DashboardFixture.session(id: "theirs", author: "friend", on: start.addingTimeInterval(60)),
+            hidden(DashboardFixture.session(id: "theirs-hidden", author: "friend", on: start.addingTimeInterval(120)))
         ]
 
-        #expect(presenter.feedSessions.map(\.id) == ["theirs", "mine-hidden"])
+        guard case .workout(_, let theirs) = presenter.page()?.stage else { Issue.record("no workout on the card"); return }
+        #expect(theirs.session.id == "theirs")
+
+        presenter.pickedPersonId = "me"
+        guard case .workout(_, let mine) = presenter.page()?.stage else { Issue.record("no workout on the card"); return }
+        #expect(mine.session.id == "mine-hidden")
     }
 
     @Test("Test Hidden Survives Decoding And Is Absent On Older Sessions")

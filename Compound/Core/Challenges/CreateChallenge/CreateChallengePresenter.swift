@@ -39,6 +39,8 @@ class CreateChallengePresenter {
         title.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    var trimmedTitleFits: Bool { trimmedTitle.count <= ChallengeModel.titleMaxLength }
+
     /// Anything entered that closing would throw away.
     var hasUnsavedChanges: Bool {
         !trimmedTitle.isEmpty || !selectedIds.subtracting(preselectedIds ?? []).isEmpty
@@ -46,8 +48,7 @@ class CreateChallengePresenter {
 
     /// Why Create is disabled, shown under the form; nil when it is ready.
     var validationMessage: String? {
-        if trimmedTitle.isEmpty { return String(localized: "Give the challenge a name.") }
-        if trimmedTitle.count > ChallengeModel.titleMaxLength {
+        if !trimmedTitleFits {
             return String(localized: "Keep the name under \(ChallengeModel.titleMaxLength) characters.")
         }
         if !ChallengeModel.targetRange.contains(targetSessions) {
@@ -60,6 +61,38 @@ class CreateChallengePresenter {
 
     var canCreate: Bool {
         validationMessage == nil && !isSaving
+    }
+
+    /// What it is called until someone names it: "8 in 2 weeks".
+    var defaultTitle: String {
+        String(localized: "\(targetSessions) in \(Self.lengthText(durationDays))")
+    }
+
+    static func lengthText(_ days: Int) -> String {
+        days % 7 == 0 ? String(localized: "\(days / 7) weeks") : String(localized: "\(days) days")
+    }
+
+    /// The target, a week at a time.
+    var perWeek: Int { Int((Double(targetSessions) * 7 / Double(max(durationDays, 1))).rounded(.up)) }
+
+    /// Set beside each person's own weekly goal, so that nobody is asked for more without it being said.
+    var fit: String {
+        let everyone = candidates.filter(isSelected) + (interactor.currentUser.map { [$0] } ?? [])
+        guard let least = everyone.min(by: { CircleWeek.goal(for: $0) < CircleWeek.goal(for: $1) }) else { return "" }
+        let goal = CircleWeek.goal(for: least)
+        if perWeek <= goal { return String(localized: "Nobody has to do more than their own goal.") }
+        return least.userId == interactor.currentUser?.userId
+            ? String(localized: "Your own goal is \(goal) a week.")
+            : String(localized: "\(least.firstNameCalculated ?? String(localized: "Unknown"))’s own goal is \(goal) a week.")
+    }
+
+    /// "Start With Maya and Priya"
+    var startTitle: String {
+        let picked = candidates.filter(isSelected)
+        guard !picked.isEmpty else { return String(localized: "Pick Someone") }
+        guard picked.count <= 2 else { return String(localized: "Start With \(picked.count) People") }
+        let names = picked.map { $0.firstNameCalculated ?? String(localized: "Unknown") }.formatted(.list(type: .and))
+        return String(localized: "Start With \(names)")
     }
 
     /// Selected ids still in the candidate list, in its order.
@@ -100,7 +133,7 @@ class CreateChallengePresenter {
         Task {
             do {
                 try await interactor.createChallenge(
-                    title: trimmedTitle,
+                    title: trimmedTitle.isEmpty ? defaultTitle : trimmedTitle,
                     targetSessions: targetSessions,
                     durationDays: durationDays,
                     memberIds: memberIds

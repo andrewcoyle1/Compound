@@ -1,0 +1,231 @@
+//
+//  SocialBarPresenterTests.swift
+//  CompoundUnitTests
+//
+
+import Foundation
+import SwiftUI
+import Testing
+@testable import Compound
+
+// MARK: - The bar
+
+/// Workouts, never kilos, and nobody ranked: each person fills only their own share.
+@MainActor
+struct SharedBarTests {
+
+    private let monday = DashboardFixture.date(day: 9)
+
+    private func user(_ id: String, goal: Int) -> UserModel {
+        UserModel(userId: id, submittedFirstName: id.capitalized, weeklySessionGoal: goal)
+    }
+
+    private func sessions(_ author: String, _ count: Int) -> [WorkoutSessionModel] {
+        (0..<count).map { DashboardFixture.session(id: "\(author)\($0)", author: author, on: monday.addingTimeInterval(Double($0) * 3_600)) }
+    }
+
+    private func bar(_ users: [UserModel], _ sessions: [WorkoutSessionModel]) -> SharedBar {
+        SharedBar.make(users: users, readerId: "me", sessions: sessions, inWeekOf: monday)
+    }
+
+    @Test("Going past your own goal doesn't fill the bar for someone else")
+    func extraWorkoutsDoNotCount() {
+        let bar = bar([user("me", goal: 2), user("tom", goal: 3)], sessions("me", 6))
+        #expect(bar.total == 5)
+        #expect(bar.plates.count == 2)
+        #expect(bar.missing == 3)
+        #expect(!bar.isFull)
+    }
+
+    @Test("It is full once everyone has met their own goal")
+    func fullWhenEveryoneIsDone() {
+        let bar = bar([user("me", goal: 1), user("tom", goal: 2)], sessions("me", 1) + sessions("tom", 2))
+        #expect(bar.isFull)
+        #expect(bar.missing == 0)
+    }
+
+    @Test("The plates go on in the order they were earned")
+    func platesInOrder() {
+        let bar = bar([user("tom", goal: 3), user("me", goal: 3)], sessions("me", 2) + sessions("tom", 1))
+        #expect(bar.plates.first?.id != "me1")
+        #expect(bar.plates.last?.id == "me1")
+        #expect(bar.plates.filter { $0.personId == "me" }.allSatisfy { $0.hue == nil })
+    }
+
+    @Test("No two friends on one bar share a color, and it stays theirs")
+    func colorsAreDistinct() {
+        let ids = (0..<7).map { "friend-\($0)" }
+        let hues = SharedBar.hues(for: ids)
+        #expect(Set(hues.values).count == 7)
+        #expect(SharedBar.hues(for: ids.reversed()) == hues)
+    }
+
+    @Test("With too many friends, the ones who trained last are on it")
+    func closestTrainedLast() {
+        let friends = ["a", "b", "c"].map { user($0, goal: 3) }
+        let kept = SharedBar.closest(friends, sessions: sessions("c", 1) + sessions("a", 2), most: 2)
+        #expect(kept.map(\.userId) == ["a", "c"])
+    }
+}
+
+// MARK: - The card under it
+
+/// Which card shows, and that a workout nobody should see never does.
+@MainActor
+struct SocialBarPresenterTests {
+
+    private typealias Interactor = SocialFeedPresenterTests.Interactor
+    private typealias Router = SocialFeedPresenterTests.Router
+
+    private struct Screen {
+        let presenter: SocialPresenter
+        let interactor: Interactor
+        let router: Router
+
+        @MainActor var stage: String? {
+            switch presenter.page()?.stage {
+            case .workout(let member, let card): "\(member.id):\(card.session.id)"
+            case .quiet(let member, _): "quiet:\(member.id)"
+            case .full: "full"
+            case .newWeek: "newWeek"
+            case .alone: "alone"
+            case nil: nil
+            }
+        }
+    }
+
+    private func makeScreen(following: [String] = ["amy"]) -> Screen {
+        let interactor = Interactor()
+        interactor.currentUser = UserModel(userId: "me", submittedFirstName: "Me", weeklySessionGoal: 1)
+        interactor.followingUsers = following.map { UserModel(userId: $0, submittedFirstName: $0.capitalized, weeklySessionGoal: 1) }
+        let router = Router()
+        return Screen(presenter: SocialPresenter(interactor: interactor, router: router), interactor: interactor, router: router)
+    }
+
+    private var today: Date { Calendar.current.startOfDay(for: .now) }
+
+    private func theirs(_ id: String, by author: String = "amy", after seconds: TimeInterval = 0, finished: Bool = true, isRestDay: Bool = false) -> WorkoutSessionModel {
+        DashboardFixture.session(id: id, author: author, on: today.addingTimeInterval(seconds), finished: finished, isRestDay: isRestDay)
+    }
+
+    @Test("Following nobody, it asks for someone to load it with")
+    func alone() {
+        #expect(makeScreen(following: []).stage == "alone")
+    }
+
+    @Test("With nothing on the bar it is a new week")
+    func newWeek() {
+        #expect(makeScreen().stage == "newWeek")
+    }
+
+    @Test("The friend who trained last is on the card")
+    func latestFriend() {
+        let screen = makeScreen(following: ["amy", "bob", "cal"])
+        screen.interactor.followingWorkoutSessions = [theirs("a"), theirs("b", by: "bob", after: 60)]
+        #expect(screen.stage == "bob:b")
+    }
+
+    @Test("Everyone done, the bar is full, and a face still opens its card")
+    func full() {
+        let screen = makeScreen()
+        screen.interactor.workoutSessions = [DashboardFixture.session(id: "mine", on: today)]
+        screen.interactor.followingWorkoutSessions = [theirs("a")]
+        #expect(screen.stage == "full")
+
+        screen.presenter.pickedPersonId = "amy"
+        #expect(screen.stage == "amy:a")
+    }
+
+    /// A workout still being logged and a rest day a plan made ahead are nobody else's business.
+    @Test("An unfinished workout or a rest day is never on the card")
+    func nothingUnfinished() {
+        let screen = makeScreen()
+        screen.interactor.followingWorkoutSessions = [theirs("open", finished: false), theirs("rest", isRestDay: true)]
+        #expect(screen.stage == "newWeek")
+        screen.presenter.pickedPersonId = "amy"
+        #expect(screen.stage == "quiet:amy")
+    }
+
+    /// Blocking unfollows, but the sync can still hold their workouts until it next emits.
+    @Test("Someone blocked is neither on the bar nor on the card")
+    func blocked() {
+        let screen = makeScreen(following: ["amy", "bob"])
+        screen.interactor.currentUser = UserModel(userId: "me", blockedUserIds: ["bob"], weeklySessionGoal: 3)
+        screen.interactor.followingWorkoutSessions = [theirs("a"), theirs("b", by: "bob", after: 60)]
+        #expect(screen.stage == "amy:a")
+        #expect(screen.presenter.page()?.bar.people.contains { $0.id == "bob" } == false)
+    }
+
+    /// The bar is worked out again at every redraw, and a cheer on its way must not go out with it.
+    @Test("A cheer stays on the card through a redraw")
+    func cheerIsKept() async throws {
+        let screen = makeScreen(following: ["amy", "bob"])
+        screen.interactor.followingWorkoutSessions = [theirs("a")]
+        guard case .workout(_, let card) = screen.presenter.page()?.stage else { Issue.record("no workout on the card"); return }
+
+        card.onLikeButtonPressed()
+
+        guard case .workout(_, let again) = screen.presenter.page()?.stage else { Issue.record("no workout on the card"); return }
+        #expect(again === card)
+        #expect(again.isLiked)
+        #expect(await TestManagers.eventually { screen.interactor.likedSessionIds == ["a"] })
+    }
+
+    @Test("A second tap on a face opens the person")
+    func secondTapOpensThem() throws {
+        let screen = makeScreen()
+        let amy = try #require(screen.presenter.circleMembers.first { $0.id == "amy" })
+
+        screen.presenter.onFacePressed(amy)
+        #expect(screen.presenter.pickedPersonId == "amy")
+        #expect(screen.router.shown.isEmpty)
+
+        screen.presenter.onFacePressed(amy)
+        #expect(screen.router.shown == ["socialProfile:amy"])
+    }
+
+    @Test("Cheering everyone leaves out those already cheered")
+    func cheerEveryone() async {
+        let screen = makeScreen(following: ["amy", "bob"])
+        var cheered = theirs("b", by: "bob")
+        cheered.likedByUserIds = ["me"]
+        screen.interactor.followingWorkoutSessions = [theirs("a"), cheered]
+
+        let left = screen.presenter.uncheeredToday()
+        #expect(left.map(\.session.id) == ["a"])
+        screen.presenter.onCheerEveryonePressed(left)
+        #expect(await TestManagers.eventually { screen.interactor.likedSessionIds == ["a"] })
+    }
+}
+
+// MARK: - In words
+
+struct CircleWordsTests {
+
+    @Test("Past the goal there is no 'of'")
+    func place() {
+        #expect(CircleWords.place(3, of: 4) == "3rd of 4 this week")
+        #expect(CircleWords.place(5, of: 4) == "5th this week")
+    }
+
+    @Test("Who cheered: names first, then you, then how many more")
+    func cheers() {
+        #expect(CircleWords.cheers([], isCheered: false, others: 0) == "No cheers yet")
+        #expect(CircleWords.cheers([], isCheered: true, others: 0) == "You")
+        #expect(CircleWords.cheers(["Priya", "Tom"], isCheered: false, others: 0) == "Priya and Tom")
+        #expect(CircleWords.cheers(["Priya"], isCheered: true, others: 2) == "Priya, you, and 2 more")
+    }
+
+    @Test("Older than a week, a day is a date")
+    func day() {
+        let now = DashboardDates.date(day: 20)
+        #expect(CircleWords.day(DashboardDates.date(day: 17), now: now) == DashboardDates.date(day: 17).formatted(.dateTime.weekday(.wide)))
+        #expect(CircleWords.day(DashboardDates.date(day: 3), now: now) == DashboardDates.date(day: 3).formatted(.dateTime.month(.wide).day()))
+    }
+
+    private enum DashboardDates {
+        static func date(day: Int) -> Date {
+            Calendar.current.date(from: DateComponents(year: 2026, month: 3, day: day, hour: 9)) ?? .distantPast
+        }
+    }
+}

@@ -17,215 +17,192 @@ struct CommentsView: View {
     @FocusState private var isInputFocused: Bool
 
     var body: some View {
-        List {
-            if presenter.isLoading {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .removeListRowFormatting()
-            } else if presenter.loadFailed {
-                ContentUnavailableView {
-                    Label("Unable to Load Comments", systemImage: Symbol.warning)
-                } description: {
-                    Text("Check your connection and try again.")
-                } actions: {
-                    Button("Try Again") {
-                        presenter.onRetryLoadPressed()
-                    }
-                }
-                .removeListRowFormatting()
-            } else if presenter.comments.isEmpty {
-                ContentUnavailableView(
-                    "No Comments Yet",
-                    systemImage: "bubble.left.and.bubble.right",
-                    description: Text("Start the conversation.")
-                )
-                .removeListRowFormatting()
-            } else {
-                Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                if presenter.isLoading {
+                    LoadingPlates(count: 2)
+                } else if presenter.loadFailed {
+                    ErrorPlate(
+                        title: String(localized: "Unable to Load Comments"),
+                        detail: String(localized: "Check your connection and try again."),
+                        onRetry: { presenter.onRetryLoadPressed() }
+                    )
+                } else if presenter.comments.isEmpty {
+                    Text("Nothing said yet. A word is enough.")
+                        .plateFont(.body)
+                        .foregroundStyle(.inkSecondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, Spacing.xxl)
+                } else {
                     ForEach(presenter.comments) { comment in
-                        commentRow(comment)
-                            .padding(.leading, presenter.isReply(comment) ? ControlSize.thumbnail : 0)
-                            .rowActions(edge: .leading) {
-                                Button {
-                                    presenter.onReplyPressed(comment)
-                                } label: {
-                                    Label("Reply", systemImage: "arrowshape.turn.up.left")
-                                }
-                                .tint(.accentColor)
-                            }
-                            .rowActions(edge: .trailing) {
-                                if presenter.isOwnComment(comment) {
-                                    Button(role: .destructive) {
-                                        presenter.onDeletePressed(comment)
-                                    } label: {
-                                        Label("Delete", systemImage: Symbol.delete)
-                                    }
-                                    .tint(.danger)
-                                } else {
-                                    Button {
-                                        presenter.onReportPressed(comment)
-                                    } label: {
-                                        Label("Report", systemImage: "flag.fill")
-                                    }
-                                    .tint(Color.secondary)
-                                }
-                            }
+                        CommentBubble(presenter: presenter, comment: comment)
                     }
-                    .listSectionMargins(.top, 0)
-
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .reducedMotionAnimation(.plate, value: presenter.comments.map(\.id))
         }
-        .navigationTitle("Comments")
-        .navigationBarTitleDisplayMode(.inline)
+        .defaultScrollAnchor(.bottom, for: .sizeChanges)
         .scrollIndicators(.hidden)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .scrollDismissesKeyboard(.interactively)
+        .foregroundStyle(.inkPrimary)
+        .background(Color.canvas)
+        .navigationTitle(Text(verbatim: presenter.session.name))
+        .navigationSubtitle(Text(verbatim: presenter.subtitle))
+        .navigationBarTitleDisplayMode(.inline)
+        .footActions { inputBar }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
         // Reply already means "I'm about to type".
         .onChange(of: presenter.replyingTo?.id) { _, parentId in
             if parentId != nil { isInputFocused = true }
         }
-        // An empty thread has nothing to read, so the only thing to do is write.
-        .onChange(of: presenter.isLoading) { wasLoading, isLoading in
-            if wasLoading, !isLoading, !presenter.loadFailed, presenter.comments.isEmpty {
-                isInputFocused = true
-            }
-        }
-        .safeAreaInset(edge: .bottom) {
-            inputBar
-        }
     }
 
-    private func commentRow(_ comment: WorkoutSessionComment) -> some View {
-        // Top-aligned: the avatar and the heart belong beside the name, not the middle of a row
-        // that the Reply button made taller.
-        HStack(alignment: .top) {
-            // `Constants.randomImage` was the fallback here, so a commenter with no picture was
-            // given someone else's at random, and a different one on every redraw.
-            UserAvatarView(imageUrl: comment.authorImageUrl, size: ControlSize.thumbnail)
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack {
-                    Text(comment.authorName ?? String(localized: "Unknown"))
-                        .font(.rowDetail)
-                        .fontWeight(.semibold)
-                    Spacer()
-                    Text(comment.dateCreated.formatted(.relative(presentation: .named)))
-                        .font(.label)
-                        .foregroundStyle(.secondary)
-                }
-                Text(presenter.attributedText(for: comment))
-                    .font(.rowDetail)
-                Button {
-                    presenter.onReplyPressed(comment)
-                } label: {
-                    Text("Reply")
-                        .font(.label)
-                        .foregroundStyle(.secondary)
-                        .frame(minHeight: ControlSize.row, alignment: .leading)
-                        .contentShape(.rect)
-                        // The 44 pt hit area laid out as 28 pt: it overhangs the gap above and the
-                        // row's padding below, so Reply sits under the comment without a blank band.
-                        // More overhang would reach over the text and take taps meant for a mention.
-                        .padding(.vertical, -Spacing.s)
-                }
-                .buttonStyle(.plain)
-            }
-            likeButton(comment)
-        }
-        .padding(.vertical, Spacing.xs)
-    }
-
-    private func likeButton(_ comment: WorkoutSessionComment) -> some View {
-        let isLiked = presenter.isLikedByReader(comment)
-        let count = comment.likedByUserIds.count
-        return Button {
-            presenter.onLikePressed(comment)
-        } label: {
-            VStack(spacing: Spacing.xxs) {
-                Image(systemName: isLiked ? "heart.fill" : "heart")
-                    .foregroundStyle(isLiked ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                    .contentTransition(.symbolEffect(.replace))
-                if count > 0 {
-                    Text(count, format: .number)
-                        .font(.label)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
-            }
-            .tapTarget()
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(isLiked ? String(localized: "Unlike comment") : String(localized: "Like comment"))
-        .accessibilityValue(count == 1 ? String(localized: "1 like") : String(localized: "\(count) likes"))
-    }
-
+    @ViewBuilder
     private var inputBar: some View {
-        VStack(spacing: Spacing.s) {
-            if let parent = presenter.replyingTo {
-                HStack {
-                    Text("Replying to \(parent.authorName ?? String(localized: "comment"))")
-                        .font(.label)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button {
-                        presenter.onCancelReplyPressed()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .tapTarget()
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-                    .accessibilityLabel("Cancel reply")
+        if let parent = presenter.replyingTo {
+            HStack {
+                Text("Replying to \(parent.authorName ?? String(localized: "comment"))")
+                    .plateFont(.detail)
+                    .foregroundStyle(.inkSecondary)
+                Spacer()
+                Button("Cancel reply", systemImage: Symbol.close) { presenter.onCancelReplyPressed() }
+                    .buttonStyle(PlateRoundStyle(size: PlateMetrics.target, isOnCanvas: true))
+            }
+        }
+        if !presenter.mentionSuggestions.isEmpty {
+            chips {
+                ForEach(presenter.mentionSuggestions) { candidate in
+                    Button(candidate.label) { presenter.onMentionSuggestionPressed(candidate) }
+                        .buttonStyle(PickStyle(isPicked: false))
+                        .accessibilityLabel("Mention \(candidate.fullName)")
                 }
             }
-            if !presenter.mentionSuggestions.isEmpty {
-                mentionSuggestionRow
+        } else if presenter.offersQuickWords {
+            chips {
+                ForEach(CommentsPresenter.quickWords, id: \.self) { words in
+                    Button(words) { presenter.onQuickWordsPressed(words) }
+                        .buttonStyle(PickStyle(isPicked: false))
+                        .accessibilityHint("Sends it")
+                }
             }
-            inputRow
         }
-        .padding()
-        .glassEffect(in: .containerRelative)
-        .padding()
+        HStack(alignment: .bottom, spacing: Spacing.s) {
+            TextField(presenter.prompt, text: $presenter.commentDraft, axis: .vertical)
+                .lineLimit(1...4)
+                .plateFont(.body)
+                .focused($isInputFocused)
+                .padding(.horizontal, Spacing.l)
+                .padding(.vertical, Spacing.s)
+                .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionWide)
+                .plateSurface(radius: PlateMetrics.actionWide / 2)
+                .contentShape(.rect)
+                .onTapGesture { isInputFocused = true }
+            Button("Send comment", systemImage: Symbol.sendUp) { presenter.onSendPressed() }
+                .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide, isMain: true))
+                .disabled(presenter.commentDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
     }
 
-    private var mentionSuggestionRow: some View {
+    private func chips<Chips: View>(@ViewBuilder _ content: () -> Chips) -> some View {
         ScrollView(.horizontal) {
-            HStack(spacing: Spacing.s) {
-                ForEach(presenter.mentionSuggestions) { candidate in
-                    Button {
-                        presenter.onMentionSuggestionPressed(candidate)
-                    } label: {
-                        Text(candidate.label)
-                            .font(.rowDetail)
-                            .padding(.horizontal, Spacing.s)
-                            .padding(.vertical, Spacing.xs)
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityLabel("Mention \(candidate.fullName)")
-                }
-            }
+            HStack(spacing: Spacing.s, content: content)
         }
         .scrollIndicators(.hidden)
+        .scrollClipDisabled()
+    }
+}
+
+/// What someone said: yours on the right in the accent, everyone else's beside their face.
+private struct CommentBubble: View {
+    let presenter: CommentsPresenter
+    let comment: WorkoutSessionComment
+
+    private static let face: CGFloat = 36
+    private static let corner: CGFloat = 20
+    private static let tail: CGFloat = 6
+
+    var body: some View {
+        let isOwn = presenter.isOwnComment(comment)
+        VStack(alignment: isOwn ? .trailing : .leading, spacing: Spacing.xs) {
+            HStack(alignment: .bottom, spacing: Spacing.s) {
+                if isOwn {
+                    Spacer(minLength: Spacing.xxl)
+                } else {
+                    PersonFace(
+                        name: comment.authorName ?? "?",
+                        imageUrl: comment.authorImageUrl,
+                        hue: SharedBar.hue(for: comment.authorId),
+                        size: Self.face
+                    )
+                }
+                bubble(isOwn: isOwn).contextMenu { menu(isOwn: isOwn) }
+                if !isOwn { Spacer(minLength: Spacing.xl) }
+            }
+            if isOwn, presenter.isLatestOwn(comment) {
+                HStack(spacing: Spacing.m) {
+                    Text(verbatim: CircleWords.ago(comment.dateCreated)).plateFont(.note).foregroundStyle(.inkSecondary)
+                    Button("Take It Back") { presenter.onDeletePressed(comment) }
+                        .plateFont(.detailStrong)
+                        .buttonStyle(.plain)
+                        .frame(minHeight: PlateMetrics.target)
+                }
+            }
+        }
+        .padding(.leading, presenter.isReply(comment) ? Self.face : 0)
+        .frame(maxWidth: .infinity, alignment: isOwn ? .trailing : .leading)
     }
 
-    private var inputRow: some View {
-        HStack(spacing: Spacing.s) {
-            TextField(presenter.replyingTo == nil ? String(localized: "Add a comment…") : String(localized: "Add a reply…"), text: $presenter.commentDraft, axis: .vertical)
-                .lineLimit(1...4)
-                .focused($isInputFocused)
-            Button {
-                presenter.onSendPressed()
-            } label: {
-                Image(systemName: "paperplane.fill")
-                    .tapTarget()
+    private func bubble(isOwn: Bool) -> some View {
+        let likes = comment.likedByUserIds.count
+        return VStack(alignment: .leading, spacing: Spacing.xxs) {
+            if !isOwn {
+                Text(verbatim: "\(comment.authorName ?? String(localized: "Unknown")), \(CircleWords.ago(comment.dateCreated))")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
             }
-            .accessibilityLabel("Send comment")
-            .disabled(presenter.commentDraft.trimmingCharacters(in: .whitespaces).isEmpty)
+            Text(presenter.attributedText(for: comment)).plateFont(.body)
+            if likes > 0 {
+                Label { Text(verbatim: likes.formatted()) } icon: { Image(systemName: Symbol.cheerOn) }
+                    .plateFont(.noteStrong)
+                    .foregroundStyle(isOwn ? Color.onAccent : .inkSecondary)
+                    .accessibilityLabel(likes == 1 ? String(localized: "1 like") : String(localized: "\(likes) likes"))
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .foregroundStyle(isOwn ? Color.onAccent : .inkPrimary)
+        .padding(.horizontal, PlateMetrics.padding)
+        .padding(.vertical, Spacing.s)
+        .background(isOwn ? Color.accentColor : .surface, in: shape(isOwn: isOwn))
+        .contentShape(shape(isOwn: isOwn))
+        .accessibilityElement(children: .combine)
+        .accessibilityActions { menu(isOwn: isOwn) }
+    }
+
+    /// The corner nearest whoever said it is the small one.
+    private func shape(isOwn: Bool) -> UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            topLeadingRadius: Self.corner,
+            bottomLeadingRadius: isOwn ? Self.corner : Self.tail,
+            bottomTrailingRadius: isOwn ? Self.tail : Self.corner,
+            topTrailingRadius: Self.corner,
+            style: .continuous
+        )
+    }
+
+    @ViewBuilder
+    private func menu(isOwn: Bool) -> some View {
+        Button(presenter.isLikedByReader(comment) ? "Unlike comment" : "Like comment", systemImage: Symbol.cheer) {
+            presenter.onLikePressed(comment)
+        }
+        Button("Reply", systemImage: Symbol.reply) { presenter.onReplyPressed(comment) }
+        if isOwn {
+            Button("Take It Back", systemImage: Symbol.undo, role: .destructive) { presenter.onDeletePressed(comment) }
+        } else {
+            Button("Report", systemImage: Symbol.report) { presenter.onReportPressed(comment) }
         }
     }
 }

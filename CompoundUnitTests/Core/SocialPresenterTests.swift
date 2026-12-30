@@ -28,7 +28,7 @@ enum DashboardFixture {
         UserModel(userId: id, submittedFirstName: firstName ?? id)
     }
 
-    /// A finished, non-rest session unless told otherwise — the only shape the feed is meant to show.
+    /// A finished, non-rest session unless told otherwise — the only shape Social is meant to show.
     static func session(
         id: String,
         author: String = "me",
@@ -54,11 +54,8 @@ enum DashboardFixture {
 
 // MARK: - Social
 
-/// The Social tab: the workout feed, and finding people.
-///
-/// The feed is the risk. It mixes the signed-in user's own sessions with those of everyone they
-/// follow, and every row is attributed to a person — so the two things that must never go wrong are
-/// what gets shown (nothing unfinished, nothing dated in the future) and whose name is on it.
+/// The Social tab around the bar: pushes, the bell and whose name is on a workout. The bar itself is in
+/// `SocialBarPresenterTests`.
 ///
 /// `dismissScreen()` and `showLoadingModal()` are `GlobalRouter` extension methods and dispatch
 /// statically, so a double can never see them; the alert methods are requirements and this double
@@ -77,13 +74,17 @@ struct SocialFeedPresenterTests {
             acceptedInviteCodes.append(code)
             return (acceptedInviter, InviteAcceptance(inviterId: acceptedInviter.userId, youFollow: .following, theyFollow: .following))
         }
-        var remoteUsers: [UserModel] = []
-        func searchUsers(query: String) async throws -> [UserModel] { remoteUsers }
-        var inviteFails = false
-        func myInvite() async throws -> InviteModel {
-            if inviteFails { throw InviteError.unavailable }
-            return InviteModel(code: "PUSH2345", inviterId: "me")
+        // MARK: - The card's workout
+        var allExercises: [ExerciseModel] = []
+        var allWorkoutTemplates: [WorkoutTemplateModel] = []
+        private(set) var likedSessionIds: [String] = []
+        func workoutSessions(authoredBy authorId: String) -> [WorkoutSessionModel] {
+            (workoutSessions + followingWorkoutSessions).filter { $0.authorId == authorId }
         }
+        func likeSession(sessionId: String, authorId: String, userId: String) async throws { likedSessionIds.append(sessionId) }
+        func unlikeSession(sessionId: String, authorId: String, userId: String) async throws { likedSessionIds.removeAll { $0 == sessionId } }
+        func saveWorkoutTemplate(workoutTemplate: WorkoutTemplateModel, image: PlatformImage?) async throws { allWorkoutTemplates.append(workoutTemplate) }
+        func report(contentType: ReportContentType, contentId: String, authorUserId: String?, reason: ReportReason, notes: String?) async throws { }
         var userImageUrl: String?
         var currentUser: UserModel? = DashboardFixture.user("me")
         var draftMeal: MealLogModel?
@@ -97,8 +98,6 @@ struct SocialFeedPresenterTests {
         var totals: DailyMacroTarget?
         var target: DailyMacroTarget?
         var notificationsError: Error?
-        var suggestedUsers: [UserModel] = []
-        private(set) var suggestedFetchCount = 0
         private(set) var deletedDraftCount = 0
         private(set) var fetchedNotificationsCount = 0
         private(set) var followedUserIds: [String] = []
@@ -129,11 +128,6 @@ struct SocialFeedPresenterTests {
         func fetchActivityNotifications() async throws {
             fetchedNotificationsCount += 1
             if let notificationsError { throw notificationsError }
-        }
-
-        func fetchSuggestedUsers() async throws -> [UserModel] {
-            suggestedFetchCount += 1
-            return suggestedUsers
         }
 
         func getDailyTotals(dayKey: String) throws -> DailyMacroTarget {
@@ -185,6 +179,13 @@ struct SocialFeedPresenterTests {
         // MARK: - Challenges
         func showChallengeDetailView(delegate: ChallengeDetailDelegate) { shown.append("challenge:\(delegate.challenge.id)") }
         func showCreateChallengeView() { shown.append("createChallenge") }
+        func showFindPeopleView() { shown.append("findPeople") }
+        func showInviteFriendView() { shown.append("inviteFriend") }
+        func showInviteCodeView() { shown.append("inviteCode") }
+        func showCirclePeopleView() { shown.append("everyone") }
+        func showCommentsView(delegate: CommentsDelegate) { shown.append("comments") }
+        func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { shown.append("template") }
+        func showShareToFollowerView(delegate: ShareToFollowerDelegate) { shown.append("send") }
         // MARK: - WeeklyReview
         func showShareSheet(items: [Any]) { shown.append("share: \(items.first as? String ?? "")") }
 
@@ -259,160 +260,6 @@ struct SocialFeedPresenterTests {
 
         #expect(screen.router.shown.isEmpty)
         #expect(screen.router.alertTitles.isEmpty)
-    }
-
-    // MARK: Feed contents
-
-    /// The newest workout is the one people came to see, so the feed reads downwards in time
-    /// regardless of whose session it is or which list it arrived in.
-    @Test("Test The Feed Is Newest First Across Both Sources")
-    func testTheFeedIsNewestFirstAcrossBothSources() {
-        let screen = makeScreen()
-        screen.interactor.followingUsers = [DashboardFixture.user("friend")]
-        screen.interactor.workoutSessions = [
-            DashboardFixture.session(id: "mine-old", on: DashboardFixture.date(day: 1)),
-            DashboardFixture.session(id: "mine-new", on: DashboardFixture.date(day: 5))
-        ]
-        screen.interactor.followingWorkoutSessions = [
-            DashboardFixture.session(id: "theirs", author: "friend", on: DashboardFixture.date(day: 3))
-        ]
-
-        #expect(screen.presenter.feedSessions.map(\.id) == ["mine-new", "theirs", "mine-old"])
-    }
-
-    /// Blocking unfollows, but the following sync can still hold a blocked author's sessions until
-    /// it next emits, and an account blocked before blocking unfollowed may still be followed.
-    @Test("Test A Blocked Authors Session Is Not In The Feed")
-    func testABlockedAuthorsSessionIsNotInTheFeed() {
-        let screen = makeScreen()
-        screen.interactor.currentUser = UserModel(userId: "me", submittedFirstName: "me", blockedUserIds: ["blocked"])
-        screen.interactor.followingUsers = [DashboardFixture.user("friend"), DashboardFixture.user("blocked")]
-        screen.interactor.followingWorkoutSessions = [
-            DashboardFixture.session(id: "theirs", author: "friend", on: DashboardFixture.date(day: 3)),
-            DashboardFixture.session(id: "hidden", author: "blocked", on: DashboardFixture.date(day: 4))
-        ]
-
-        #expect(screen.presenter.feedSessions.map(\.id) == ["theirs"])
-    }
-
-    /// A workout still being logged is not an achievement to show anyone — including its own author,
-    /// who is still in the gym doing it.
-    @Test("Test An Unfinished Session Of Your Own Is Not In The Feed")
-    func testAnUnfinishedSessionOfYourOwnIsNotInTheFeed() {
-        let screen = makeScreen()
-        screen.interactor.workoutSessions = [
-            DashboardFixture.session(id: "in-progress", on: DashboardFixture.date(day: 4), finished: false),
-            DashboardFixture.session(id: "done", on: DashboardFixture.date(day: 4))
-        ]
-
-        #expect(screen.presenter.feedSessions.map(\.id) == ["done"])
-    }
-
-    /// A rest day is a gap in the plan, not a workout. Mesocycles pre-create them, so letting one
-    /// through would post "Rest Day" to the feed on the user's behalf.
-    @Test("Test A Rest Day Of Your Own Is Not In The Feed")
-    func testARestDayOfYourOwnIsNotInTheFeed() {
-        let screen = makeScreen()
-        screen.interactor.workoutSessions = [
-            DashboardFixture.session(id: "rest", on: DashboardFixture.date(day: 4), isRestDay: true),
-            DashboardFixture.session(id: "done", on: DashboardFixture.date(day: 4))
-        ]
-
-        #expect(screen.presenter.feedSessions.map(\.id) == ["done"])
-    }
-
-    /// A followed athlete's workout is theirs to publish when they finish it. While it is still
-    /// being logged it is nobody else's business, and the feed used to show it the moment it
-    /// started because only the reader's own sessions were filtered.
-    @Test("Test A Followed Users Unfinished Session Is Not In The Feed")
-    func testAFollowedUsersUnfinishedSessionIsNotInTheFeed() {
-        let screen = makeScreen()
-        screen.interactor.followingUsers = [DashboardFixture.user("friend")]
-        screen.interactor.followingWorkoutSessions = [
-            DashboardFixture.session(id: "theirs-live", author: "friend", on: DashboardFixture.date(day: 4), finished: false),
-            DashboardFixture.session(id: "theirs-done", author: "friend", on: DashboardFixture.date(day: 4))
-        ]
-
-        #expect(screen.presenter.feedSessions.map(\.id) == ["theirs-done"])
-    }
-
-    /// A mesocycle pre-creates its rest days, dated ahead of time and already marked finished. Those
-    /// are a plan, not something that happened — showing one posts "Rest Day" to the feed on a
-    /// followed user's behalf, for a day that has not arrived.
-    @Test("Test A Followed Users Future Rest Day Is Not In The Feed")
-    func testAFollowedUsersFutureRestDayIsNotInTheFeed() {
-        let screen = makeScreen()
-        screen.interactor.followingUsers = [DashboardFixture.user("friend")]
-        screen.interactor.followingWorkoutSessions = [
-            DashboardFixture.session(
-                id: "theirs-rest",
-                author: "friend",
-                name: "Rest Day",
-                on: Date().addingTimeInterval(86_400),
-                isRestDay: true
-            ),
-            DashboardFixture.session(id: "theirs-done", author: "friend", on: DashboardFixture.date(day: 4))
-        ]
-
-        #expect(screen.presenter.feedSessions.map(\.id) == ["theirs-done"])
-    }
-
-    /// A session whose author cannot be named — someone unfollowed, or a row that arrived before
-    /// their profile did — has no row to draw. It is dropped here so the screen knows the feed is
-    /// empty, rather than showing a header above nothing.
-    @Test("Test A Session With No Resolvable Author Is Dropped")
-    func testASessionWithNoResolvableAuthorIsDropped() {
-        let screen = makeScreen()
-        screen.interactor.followingUsers = []
-        screen.interactor.followingWorkoutSessions = [
-            DashboardFixture.session(id: "orphan", author: "stranger", on: DashboardFixture.date(day: 4))
-        ]
-
-        #expect(screen.presenter.feedSessions.isEmpty)
-    }
-
-    @Test("Test An Empty Feed Has No Rows")
-    func testAnEmptyFeedHasNoRows() {
-        let screen = makeScreen()
-
-        #expect(screen.presenter.feedSessions.isEmpty)
-    }
-
-    // MARK: Suggested people
-
-    /// Suggestions belong to the empty state only: a reader with a feed never pays for the fetch.
-    @Test("Test Suggested People Load Only For An Empty Feed")
-    func testSuggestedPeopleLoadOnlyForAnEmptyFeed() async {
-        let screen = makeScreen()
-        screen.interactor.suggestedUsers = [DashboardFixture.user("a")]
-        screen.interactor.workoutSessions = [DashboardFixture.session(id: "mine", on: DashboardFixture.date(day: 1))]
-
-        await screen.presenter.loadSuggestedUsers()
-        #expect(screen.interactor.suggestedFetchCount == 0)
-        #expect(screen.presenter.visibleSuggestedUsers.isEmpty)
-
-        screen.interactor.workoutSessions = []
-        await screen.presenter.loadSuggestedUsers()
-        #expect(screen.interactor.suggestedFetchCount == 1)
-        #expect(screen.presenter.visibleSuggestedUsers.map(\.userId) == ["a"])
-    }
-
-    /// Following someone from the list drops them out of it, and the row opens their profile.
-    @Test("Test Following A Suggested Person Removes Them And A Row Opens Their Profile")
-    func testFollowingASuggestedPersonRemovesThemAndARowOpensTheirProfile() async {
-        let screen = makeScreen()
-        screen.interactor.suggestedUsers = [DashboardFixture.user("a"), DashboardFixture.user("b")]
-        await screen.presenter.loadSuggestedUsers()
-
-        screen.presenter.onFollowButtonPressed(user: DashboardFixture.user("a"))
-        await TestManagers.eventually { !screen.interactor.followedUserIds.isEmpty }
-        screen.interactor.currentUser = UserModel(userId: "me", followingIds: ["a"])
-        screen.presenter.onSuggestedUserPressed(user: DashboardFixture.user("b"))
-
-        #expect(screen.interactor.followedUserIds == ["a"])
-        #expect(screen.presenter.visibleSuggestedUsers.map(\.userId) == ["b"])
-        #expect(screen.presenter.followState(for: DashboardFixture.user("a")) == .following)
-        #expect(screen.router.shown == ["socialProfile:b"])
     }
 
     // MARK: Authorship
@@ -503,78 +350,6 @@ struct SocialFeedPresenterTests {
         screen.presenter.onPushNotificationsPressed()
 
         #expect(screen.router.shown == ["notifications"])
-    }
-
-    /// People search is this screen's own field, so the feed's call to action opens it.
-    @Test("Test Find People Opens The Search Field")
-    func testFindPeopleOpensTheSearchField() {
-        let screen = makeScreen()
-
-        screen.presenter.onFindPeoplePressed()
-
-        #expect(screen.presenter.isSearchPresented)
-        #expect(screen.interactor.trackedEventNames.contains("SocialView_FindPeople_Press"))
-        #expect(screen.router.shown.isEmpty)
-    }
-
-    // MARK: People search
-
-    @Test("Test Tapping A Person Opens Their Profile")
-    func testTappingAPersonOpensTheirProfile() {
-        let screen = makeScreen()
-
-        screen.presenter.onPersonPressed(user: DashboardFixture.user("friend"))
-
-        #expect(screen.router.shown == ["socialProfile:friend"])
-    }
-
-    /// A blocked account is left out of search, as it is out of the feed and the circle.
-    @Test("Test Search Leaves Out Blocked Followed Accounts")
-    func testSearchLeavesOutBlockedFollowedAccounts() {
-        let screen = makeScreen()
-        screen.interactor.currentUser = UserModel(userId: "me", blockedUserIds: ["blocked"])
-        screen.interactor.followingUsers = [DashboardFixture.user("friend", firstName: "Ben"), DashboardFixture.user("blocked", firstName: "Benny")]
-
-        screen.presenter.peopleSearch.query = "ben"
-
-        #expect(screen.presenter.peopleSearch.results.map(\.userId) == ["friend"])
-    }
-
-    // MARK: Invite code
-
-    /// A typed code is accepted the same way as a link, and lands on the inviter.
-    @Test("Test An Entered Invite Code Is Accepted And Opens The Inviter")
-    func testAnEnteredInviteCodeIsAcceptedAndOpensTheInviter() async {
-        let screen = makeScreen()
-        screen.interactor.acceptedInviter = DashboardFixture.user("inviter")
-        screen.presenter.inviteCodeInput = "stale"
-
-        screen.presenter.onEnterInviteCodePressed()
-        #expect(screen.presenter.isEnteringInviteCode)
-        #expect(screen.presenter.inviteCodeInput.isEmpty)
-
-        screen.presenter.inviteCodeInput = "push-2345"
-        await screen.presenter.onInviteCodeSubmitted()
-
-        #expect(screen.interactor.acceptedInviteCodes == ["push-2345"])
-        #expect(screen.router.shown == ["socialProfile:inviter"])
-    }
-
-    /// Join closes the sheet before accepting, and does nothing with an empty code.
-    @Test("Test Join Closes The Invite Sheet And Needs A Code")
-    func testJoinClosesTheInviteSheetAndNeedsACode() async {
-        let screen = makeScreen()
-        screen.interactor.acceptedInviter = DashboardFixture.user("inviter")
-        screen.presenter.onEnterInviteCodePressed()
-
-        screen.presenter.onInviteCodeJoinPressed()
-        #expect(screen.presenter.isEnteringInviteCode)
-
-        screen.presenter.inviteCodeInput = "push-2345"
-        screen.presenter.onInviteCodeJoinPressed()
-
-        #expect(screen.presenter.isEnteringInviteCode == false)
-        #expect(await TestManagers.eventually { screen.interactor.acceptedInviteCodes == ["push-2345"] })
     }
 
     @Test("Test Appearing And Disappearing Are Tracked")

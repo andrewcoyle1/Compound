@@ -69,7 +69,7 @@ struct AppViewForUITesting: View {
         } else if let screen = challengesScreen {
             // MARK: - Challenges
             startScreen { screen($0) }
-        } else if let screen = trackerMomentScreen ?? foodMomentScreen {
+        } else if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen {
             startScreen { screen($0) }
         } else if let screen = progressPhotosScreen {
             // MARK: - ProgressPhotos
@@ -203,6 +203,7 @@ extension AppViewForUITesting {
                 ).any()
             }),
             ("STARTSCREEN_ANALYTICS", { builder.analyticsView(delegate: AnalyticsDelegate(), router: $0).any() }),
+            ("STARTSCREEN_EVERYTHING_YOU_TRACK", { builder.progressLibraryView(router: $0).any() }),
             ("STARTSCREEN_BODY_METRICS", { builder.bodyMetricsView(router: $0, delegate: BodyMetricsDelegate()).any() }),
             ("STARTSCREEN_SCALE_WEIGHT", { builder.scaleWeightView(router: $0, delegate: ScaleWeightDelegate()).any() }),
             ("STARTSCREEN_MEASUREMENT_DETAIL", { builder.bodyMeasurementDetailView(router: $0, kind: .waist).any() }),
@@ -343,5 +344,13 @@ extension AppViewForUITesting {
         guard let moment = FoodMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
         let builder = builder
         return { FoodMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// Progress for one person at one moment.
+    private var progressMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = ProgressMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { ProgressMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 }

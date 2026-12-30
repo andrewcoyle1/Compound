@@ -55,6 +55,8 @@ enum ControlSize {
 
 /// Chart plot heights. `compact` inside a card, `regular` on a detail screen.
 enum ChartHeight {
+    /// A small line on a plate.
+    static let spark: CGFloat = 44
     static let compact: CGFloat = 150
     static let regular: CGFloat = 200
 }

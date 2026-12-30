@@ -15,6 +15,7 @@ export * from './numbers.ts';
 export * from './nutritionTargets.ts';
 export * from './oneRepMax.ts';
 export * from './progression.ts';
+export * from './realChange.ts';
 export * from './rest.ts';
 export * from './sessionPrefill.ts';
 export * from './setKinds.ts';

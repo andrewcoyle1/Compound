@@ -86,19 +86,21 @@ struct PlateGallery: View {
     private var foot: some View {
         switch page {
         case .ruler:
-            HStack {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: "Today").plateFont(.detailStrong).foregroundStyle(.inkSecondary)
-                    Button { page = .keypad } label: {
-                        Figure(weight.formatted(.number.precision(.fractionLength(1))), unit: "kg", font: .footFigure)
+            VStack(spacing: Spacing.m) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: "Today").plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+                        Button { page = .keypad } label: {
+                            Figure(weight.formatted(.number.precision(.fractionLength(1))), unit: "kg", font: .footFigure)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
+                    Spacer()
+                    Button("Weigh In" as String) { }.buttonStyle(.platePrimary)
                 }
-                Spacer()
-                Button("Weigh In" as String) { }.buttonStyle(.platePrimary)
+                Ruler("Weight", value: $weight, scale: .bodyWeight) { "\($0) kg" }
+                    .padding(.horizontal, -PlateMetrics.footPadding)
             }
-            Ruler("Weight", value: $weight, scale: .bodyWeight) { "\($0) kg" }
-                .padding(.horizontal, -PlateMetrics.footPadding)
         case .keypad:
             VStack(spacing: Spacing.m) {
                 HStack(spacing: Spacing.s) {

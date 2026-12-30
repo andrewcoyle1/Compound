@@ -127,7 +127,7 @@ extension TodayPresenter {
             imageName: Constants.exerciseImageName(for: "Barbell Bench Press")
         )
         if story.hasProteinTarget, !story.loggedDays.isEmpty {
-            content.protein = WeekFan.Content.Protein(
+            content.protein = WeekFan.Protein(
                 days: story.enoughProteinDays,
                 shares: story.days.map { day in
                     guard let target = day.target?.proteinGrams, target > 0 else { return 0 }
@@ -137,7 +137,7 @@ extension TodayPresenter {
             )
         }
         if let change = story.review.weightChangeKg, story.trend.count > 1 {
-            content.weight = WeekFan.Content.Weight(
+            content.weight = WeekFan.Weight(
                 change: inUnit(change).formatted(.number.precision(.fractionLength(1)).sign(strategy: .always(includingZero: false))),
                 unit: weightUnit.abbreviation,
                 points: story.trend
@@ -222,12 +222,12 @@ extension TodayPresenter {
         /// What to eat next, or the protein still to go.
         let detail: String?
         /// Nil with no diet plan, and then there is nothing to be on the way to.
-        let macros: Macros?
+        let macros: FoodStageMacros?
+    }
 
-        struct Macros: Equatable {
-            let eaten: DailyMacroTarget
-            let target: DailyMacroTarget
-        }
+    struct FoodStageMacros: Equatable {
+        let eaten: DailyMacroTarget
+        let target: DailyMacroTarget
     }
 
     func foodStage(next meal: MealName?, isLast: Bool) -> FoodStageContent {

@@ -111,11 +111,12 @@ struct WeekStoryEaten: View {
         if story.hasProteinTarget {
             StageFigure(
                 value: story.enoughProteinDays.formatted(),
-                label: String(localized: "\(story.enoughProteinDays) days at your protein"),
+                label: story.enoughProteinDays == 1 ? String(localized: "day at your protein") : String(localized: "days at your protein"),
                 method: .proteinTarget
             )
         } else {
-            StageFigure(value: story.loggedDays.count.formatted(), label: String(localized: "\(story.loggedDays.count) days logged"))
+            let logged = story.loggedDays.count
+            StageFigure(value: logged.formatted(), label: logged == 1 ? String(localized: "day logged") : String(localized: "days logged"))
         }
         bars
         if let question = presenter.incompleteQuestion {
@@ -377,7 +378,7 @@ struct WeekStoryTargetPage: View {
             let days = presenter.learningDays
             let logged = days.filter { $0 }.count
             heading(String(localized: "Still learning"), .adaptiveExpenditure)
-            StageFigure(value: logged.formatted(), label: String(localized: "\(logged) days logged so far"))
+            StageFigure(value: logged.formatted(), label: logged == 1 ? String(localized: "day logged so far") : String(localized: "days logged so far"))
             squares(days)
             StageMessage(String(localized: "After about three weeks of logging food and weighing in, we can work out what you really burn and fit your target to it. Until then it stays at \(WeekStoryTarget.whole(calories))."))
         case .same:

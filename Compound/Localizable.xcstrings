@@ -124,46 +124,6 @@
         }
       }
     },
-    "%lld days at your protein" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "day at your protein"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "days at your protein"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "día con tu proteína"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "días con tu proteína"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld days left out when we set your target" : {
       "localizations" : {
         "en" : {
@@ -237,46 +197,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld días registrados"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld days logged so far" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "day logged so far"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "days logged so far"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "día registrado hasta ahora"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "días registrados hasta ahora"
                 }
               }
             }
@@ -720,6 +640,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuenta como 0 kcal"
+          }
+        }
+      }
+    },
+    "day at your protein" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "día con tu proteína"
+          }
+        }
+      }
+    },
+    "day logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "día registrado"
+          }
+        }
+      }
+    },
+    "day logged so far" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "día registrado hasta ahora"
+          }
+        }
+      }
+    },
+    "days at your protein" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días con tu proteína"
+          }
+        }
+      }
+    },
+    "days logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días registrados"
+          }
+        }
+      }
+    },
+    "days logged so far" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días registrados hasta ahora"
           }
         }
       }

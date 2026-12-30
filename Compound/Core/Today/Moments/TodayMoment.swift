@@ -145,18 +145,8 @@ struct TodayMoments: Equatable {
             time: weighedAt ?? ahead(plannedTime(input.weighInTimes, now: now, calendar: calendar))
         ))
 
-        switch input.training {
-        case .done:
-            others.append(TodayMoment(id: "workout", kind: .workout, isDone: true, time: input.trainedAt))
-        case .restDay:
-            others.append(TodayMoment(id: "rest", kind: .rest, isDone: true))
-        case .planned:
-            let time = plannedTime(input.workoutTimes, now: now, calendar: calendar)
-            planned["workout"] = time
-            others.append(TodayMoment(id: "workout", kind: .workout, time: ahead(time)))
-        case .nothingPlanned:
-            others.append(TodayMoment(id: "program", kind: .program))
-        }
+        if case .planned = input.training { planned["workout"] = plannedTime(input.workoutTimes, now: now, calendar: calendar) }
+        others.append(trainingMoment(input, time: ahead(planned["workout"])))
 
         if input.isOnBreak {
             others.append(TodayMoment(id: "break", kind: .loggingBreak))
@@ -179,6 +169,16 @@ struct TodayMoments: Equatable {
         let eaten = input.meals.filter { $0.dayKey == now.dayKey }.sorted { $0.date < $1.date }
         let everything = others + mealMoments(eaten, room: max(1, most - others.count))
         return TodayMoments(all: ordered(everything, planned: planned, now: now, calendar: calendar))
+    }
+
+    /// `time` is the planned one, while that is still ahead.
+    private static func trainingMoment(_ input: Input, time: Date?) -> TodayMoment {
+        switch input.training {
+        case .done: return TodayMoment(id: "workout", kind: .workout, isDone: true, time: input.trainedAt)
+        case .restDay: return TodayMoment(id: "rest", kind: .rest, isDone: true)
+        case .planned: return TodayMoment(id: "workout", kind: .workout, time: time)
+        case .nothingPlanned: return TodayMoment(id: "program", kind: .program)
+        }
     }
 
     /// Each meal by itself, or the first ones together when there isn't room for that.

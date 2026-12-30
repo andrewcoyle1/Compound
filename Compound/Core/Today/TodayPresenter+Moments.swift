@@ -332,7 +332,13 @@ extension TodayPresenter {
 
     /// Who trained today, in the order they finished.
     var friendsTrainedToday: [UserModel] {
-        TodaySocialPulse.trainedToday(sessions: interactor.followingWorkoutSessions, following: interactor.followingUsers)
+        TodaySocialPulse.trainedToday(sessions: interactor.followingWorkoutSessions, following: heardFriends)
+    }
+
+    /// Everyone followed but the ones muted.
+    var heardFriends: [UserModel] {
+        let settings = interactor.privateUserSettings
+        return interactor.followingUsers.filter { !settings.hasMuted($0.userId) }
     }
 
     var followsNobody: Bool { interactor.followingUsers.isEmpty }

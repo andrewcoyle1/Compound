@@ -414,7 +414,7 @@ private struct GymProfileMachineSectionsView: View {
                 GymEquipmentRow(
                     name: cableMachines.name,
                     imageName: cableMachines.imageName,
-                    detail: ActiveSortedWeightSubtitle.format(items: cableMachines.ranges, config: .init(
+                    detail: MachineLevels.text(cableMachines.levels) ?? ActiveSortedWeightSubtitle.format(items: cableMachines.ranges, config: .init(
                         isActive: { $0.isActive },
                         value: { $0.lightestPin },
                         unit: { $0.unit },
@@ -488,7 +488,7 @@ private struct GymProfileMachineSectionsView: View {
                 GymEquipmentRow(
                     name: pinLoadedMachines.name,
                     imageName: pinLoadedMachines.imageName,
-                    detail: ActiveSortedWeightSubtitle.format(items: pinLoadedMachines.ranges, config: .init(
+                    detail: MachineLevels.text(pinLoadedMachines.levels) ?? ActiveSortedWeightSubtitle.format(items: pinLoadedMachines.ranges, config: .init(
                         isActive: { $0.isActive },
                         value: { $0.lightestPin },
                         unit: { $0.unit },

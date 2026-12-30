@@ -93,7 +93,7 @@ extension Array where Element == WorkoutSetModel {
             guard set.side == .both else { return [set] }
             var left = set
             left.side = .left
-            let right = WorkoutSetModel(
+            var right = WorkoutSetModel(
                 id: UUID().uuidString,
                 authorId: set.authorId,
                 index: set.index,
@@ -110,6 +110,7 @@ extension Array where Element == WorkoutSetModel {
                 completedAt: set.completedAt,
                 dateCreated: set.dateCreated
             )
+            right.level = set.level
             return [left, right]
         })
     }

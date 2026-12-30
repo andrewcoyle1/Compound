@@ -81,6 +81,8 @@ struct SuggestedSet: Equatable {
     let distanceMeters: Double?
     /// An AMRAP set's target for the session (`WorkoutSetModel.targetReps`), set plan only.
     let targetReps: Int?
+    /// The level it was filled in at (`WorkoutSetModel.level`). The engine suggests none.
+    var level: Int?
 
     init(
         weightKg: Double? = nil,

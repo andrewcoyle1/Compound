@@ -171,7 +171,7 @@ extension ActiveWorkout {
     ) -> [WorkoutSetModel] {
         guard let parent = sets.first(where: { $0.id == parentId }),
               let position = subSetInsertionIndex(parentId: parentId, in: sets) else { return sets }
-        let subSet = WorkoutSetModel(
+        var subSet = WorkoutSetModel(
             id: id,
             authorId: parent.authorId,
             // One past the highest, as Add Set numbers a set: indices are what warm-ups are matched on.
@@ -183,6 +183,7 @@ extension ActiveWorkout {
             isWarmup: false,
             dateCreated: .now
         )
+        subSet.level = subKind == .drop ? WorkoutSetModel.dropLevel(from: parent.level) : parent.level
         var sets = sets
         sets.insert(subSet, at: position)
         return sets

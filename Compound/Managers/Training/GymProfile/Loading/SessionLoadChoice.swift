@@ -106,6 +106,23 @@ enum SessionLoadChoice {
         return nil
     }
 
+    /// How many levels the stack machine `refs` load on has in `gym`, when that has only numbers on it.
+    /// The machine is the one the keyboard steps on: the first switched-on of its type.
+    static func levels(refs: [EquipmentRef]?, gym: GymProfileModel?) -> Int? {
+        guard let gym, let refs else { return nil }
+        for ref in refs {
+            switch ref.kind {
+            case .cableMachine:
+                if let machine = gym.cableMachines.first(where: { $0.typeId == ref.equipmentId && $0.isActive }) { return machine.levels }
+            case .pinLoadedMachine:
+                if let machine = gym.pinLoadedMachines.first(where: { $0.typeId == ref.equipmentId && $0.isActive }) { return machine.levels }
+            default:
+                continue
+            }
+        }
+        return nil
+    }
+
     /// `session` with the machine base on every set logged before it was kept out of the load:
     /// such a set was entered as the total, so on a machine now set to enter plates only it reads
     /// as its plates, like every set since. Nil when nothing changes. Only a base is added, never
@@ -165,6 +182,7 @@ extension WorkoutExerciseModel {
         weightUnit = SessionLoadChoice.weightUnit(preference: preference, refs: activeVariation?.resistanceEquipment, gym: gym)
         loadsPerSet = SessionLoadChoice.loadsPerSet(exercise)
         machineBaseKg = SessionLoadChoice.machineBaseKg(refs: activeVariation?.resistanceEquipment, gym: gym)
+        levels = SessionLoadChoice.levels(refs: activeVariation?.resistanceEquipment, gym: gym)
     }
 
     /// After the equipment or the gym changes: the unit its weights are entered in again, and
@@ -174,6 +192,7 @@ extension WorkoutExerciseModel {
         let refs = activeVariation?.resistanceEquipment
         weightUnit = SessionLoadChoice.weightUnit(preference: preference, refs: refs, gym: gym)
         machineBaseKg = SessionLoadChoice.machineBaseKg(refs: refs, gym: gym)
+        levels = SessionLoadChoice.levels(refs: refs, gym: gym)
         let rule = WeightRoundingRule(exercise: exercise, gymProfile: gym, preferredWeightUnit: weightUnit, resistanceEquipment: refs)
         for index in sets.indices where sets[index].completedAt == nil {
             sets[index].weightKg = sets[index].weightKg.map(rule.round)

@@ -4,8 +4,10 @@ import SwiftUI
 @MainActor
 class SocialProfilePresenter {
 
-    private let interactor: SocialProfileInteractor
-    private let router: SocialProfileRouter
+    let interactor: SocialProfileInteractor
+    let router: SocialProfileRouter
+    /// The reader took their follow away on this screen; the copy it opened with still has it.
+    var isRemoved = false
     let reportFlow: ReportFlow
     private let followFlow: FollowFlow
 
@@ -38,7 +40,7 @@ class SocialProfilePresenter {
 
     /// Instagram's "Follows you": the profile's own following list names the reader.
     var followsYou: Bool {
-        guard let profileUser, !isOwnProfile, let readerId = interactor.currentUser?.userId else { return false }
+        guard let profileUser, !isOwnProfile, !isRemoved, let readerId = interactor.currentUser?.userId else { return false }
         return profileUser.followingIds?.contains(readerId) ?? false
     }
 
@@ -46,6 +48,12 @@ class SocialProfilePresenter {
     var isOwnProfile: Bool {
         profileUser?.userId == interactor.currentUser?.userId
     }
+
+    /// The reader looking at their own profile as a follower sees it.
+    private(set) var isAsFriend = false
+
+    /// Their own, with what only they can do on it.
+    var showsOwnThings: Bool { isOwnProfile && !isAsFriend }
 
     /// A private profile shows its lists, consistency and sessions only to its owner and its
     /// followers — and following a private profile needs its owner to accept a request first.
@@ -70,10 +78,6 @@ class SocialProfilePresenter {
         profileUser?.fullNameCalculated ?? "User"
     }
 
-    var blockMenuTitle: String {
-        isBlocked ? String(localized: "Unblock") : String(localized: "Block \(displayName)")
-    }
-
     /// The handle, as Instagram heads a profile with it; "Profile" until one is chosen.
     /// On the reader's own profile this would be everyone they follow, so it is left out there.
     var mutualFollowers: [UserModel] {
@@ -86,7 +90,7 @@ class SocialProfilePresenter {
     var sessions: [WorkoutSessionModel] {
         guard !isLocked else { return [] }
         return (isOwnProfile ? interactor.workoutSessions : fetchedSessions)
-            .filter(\.isFinishedWorkout)
+            .filter { $0.isFinishedWorkout && !(isAsFriend && $0.isHidden(from: nil)) }
             .sorted { $0.dateCreated > $1.dateCreated }
     }
 
@@ -127,6 +131,7 @@ class SocialProfilePresenter {
 
     func onViewAppear(delegate: SocialProfileDelegate) {
         profileUser = delegate.user
+        isAsFriend = delegate.isAsFriend
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
         loadFollowers(userId: delegate.user.userId)
         if !isLocked, !isOwnProfile {
@@ -165,7 +170,7 @@ class SocialProfilePresenter {
 
     func onFollowersPressed() {
         guard !isLocked else { return }
-        let delegate = FollowersListDelegate(followers: followers, canRemoveFollowers: isOwnProfile)
+        let delegate = FollowersListDelegate(followers: followers, canRemoveFollowers: showsOwnThings)
         router.showFollowersList(delegate: delegate)
     }
 
@@ -377,7 +382,7 @@ extension SocialProfilePresenter {
     /// The owner's own weekly goal, read live so it changes when the sheet saves. Nil on anyone
     /// else's profile.
     var weeklyGoalText: String? {
-        guard isOwnProfile, let user = interactor.currentUser else { return nil }
+        guard showsOwnThings, let user = interactor.currentUser else { return nil }
         let goal = CircleWeek.goal(for: user)
         return user.weeklySessionGoal == nil
             ? String(localized: "Set a weekly goal")
@@ -404,7 +409,7 @@ extension SocialProfilePresenter {
 
     /// "@mayalifts, follows you"
     var subtitle: String {
-        [user?.username.map { "@\($0)" }, followsYou ? String(localized: "follows you") : nil]
+        [user?.username.map { "@\($0)" }, followsYou ? String(localized: "follows you") : nil, isMuted ? String(localized: "muted") : nil]
             .compactMap { $0 }
             .joined(separator: ", ")
     }

@@ -21,7 +21,7 @@ extension ActiveWorkout {
     ///   record alone.
     static func propagate(edit: WorkoutSetModel, original: WorkoutSetModel, in sets: [WorkoutSetModel]) -> [WorkoutSetModel] {
         guard edit.completedAt == nil else { return sets }
-        let weightChanged = original.weightKg != edit.weightKg
+        let weightChanged = original.weightKg != edit.weightKg || original.level != edit.level
         let repsChanged = original.reps != edit.reps
         guard weightChanged || repsChanged else { return sets }
 
@@ -30,9 +30,13 @@ extension ActiveWorkout {
                   sibling.side == edit.side,
                   sibling.completedAt == nil,
                   sibling.weightKg == original.weightKg,
+                  sibling.level == original.level,
                   sibling.reps == original.reps else { return sibling }
             var sibling = sibling
-            if weightChanged { sibling.weightKg = edit.weightKg }
+            if weightChanged {
+                sibling.weightKg = edit.weightKg
+                sibling.level = edit.level
+            }
             if repsChanged { sibling.reps = edit.reps }
             return sibling
         }

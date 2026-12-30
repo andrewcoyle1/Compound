@@ -41,6 +41,11 @@ class DeleteAccountPresenter {
         interactor.trackEvent(event: Event.onDisappear)
     }
 
+    func onTakeCopyPressed() {
+        interactor.trackEvent(eventName: "DeleteAccountView_TakeCopy_Press", parameters: nil, type: .analytic)
+        router.showTakeDataOutView()
+    }
+
     func onManageSubscriptionPressed() {
         interactor.trackEvent(event: Event.manageSubscriptionPressed)
         isManageSubscriptionsPresented = true

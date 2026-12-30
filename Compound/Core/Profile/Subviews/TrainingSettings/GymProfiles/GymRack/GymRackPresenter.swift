@@ -90,6 +90,10 @@ class GymRackPresenter {
         opener.openStacks(machine.kind, id: machine.instanceId)
     }
 
+    func onOnlyNumbersPressed(_ machine: RackMachine) {
+        opener.openLevels(machine.kind, id: machine.instanceId)
+    }
+
     func onDuplicatePressed(_ machine: RackMachine) {
         switch machine.kind {
         case .cableMachine: host.onDuplicateMachinePressed(in: \.cableMachines, id: machine.instanceId)

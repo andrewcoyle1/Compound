@@ -4,6 +4,8 @@ struct SocialProfileDelegate {
     let user: UserModel
     /// The profile button's full-screen cover, which needs its own close button.
     var isPresentedModally = false
+    /// The reader's own, as a follower sees it.
+    var isAsFriend = false
     var eventParameters: [String: Any]? {
         nil
     }
@@ -22,11 +24,18 @@ struct SocialProfileView: View {
                 if presenter.isLocked || presenter.isBlocked {
                     closed
                 } else {
+                    if presenter.isAsFriend {
+                        ProgressNote(
+                            symbol: Symbol.shown,
+                            title: String(localized: "What your followers see"),
+                            detail: String(localized: "Your weight, food, photos and measurements are never here.")
+                        )
+                    }
                     header
                     counts
-                    if presenter.isOwnProfile { ownActions }
+                    if presenter.showsOwnThings { ownActions }
                     steady
-                    if presenter.isOwnProfile, presenter.rackedWorkouts > 0 {
+                    if presenter.showsOwnThings, presenter.rackedWorkouts > 0 {
                         YourRack(workouts: presenter.rackedWorkouts, weeks: presenter.bestStreak)
                     }
                     workouts
@@ -49,7 +58,7 @@ struct SocialProfileView: View {
 
     private var user: UserModel { presenter.user ?? delegate.user }
 
-    private var hue: Int? { presenter.isOwnProfile ? nil : SharedBar.hue(for: user.userId) }
+    private var hue: Int? { presenter.showsOwnThings ? nil : SharedBar.hue(for: user.userId) }
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
@@ -59,21 +68,10 @@ struct SocialProfileView: View {
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            if presenter.isOwnProfile {
+            if presenter.showsOwnThings {
                 Button("Settings", systemImage: Symbol.settings) { presenter.onSettingsPressed() }
-            } else {
-                Menu {
-                    if presenter.isFollowing {
-                        Button("Unfollow", systemImage: Symbol.unfollow) { presenter.onFollowButtonPressed() }
-                    }
-                    Button("Report…", systemImage: Symbol.report) { presenter.onReportPressed() }
-                    Button(presenter.blockMenuTitle, systemImage: presenter.isBlocked ? Symbol.unblock : Symbol.block) {
-                        presenter.onBlockMenuPressed()
-                    }
-                } label: {
-                    Image(systemName: Symbol.more)
-                }
-                .accessibilityLabel("More actions")
+            } else if !presenter.isOwnProfile {
+                Button("More actions", systemImage: Symbol.more) { presenter.onMorePressed() }
             }
         }
     }
@@ -148,20 +146,25 @@ struct SocialProfileView: View {
         } else {
             PlateGrid {
                 ForEach(presenter.sessions.prefix(30)) { session in
-                    let figure = presenter.figure(of: session)
-                    Button { presenter.onSessionPressed(session) } label: {
-                        ArtPlate(
-                            title: session.name,
-                            figure: figure.value,
-                            unit: figure.unit,
-                            detail: presenter.when(session),
-                            imageName: presenter.imageName(of: session)
-                        )
+                    if presenter.isAsFriend {
+                        plate(session)
+                    } else {
+                        Button { presenter.onSessionPressed(session) } label: { plate(session) }.buttonStyle(.platePress)
                     }
-                    .buttonStyle(.platePress)
                 }
             }
         }
+    }
+
+    private func plate(_ session: WorkoutSessionModel) -> some View {
+        let figure = presenter.figure(of: session)
+        return ArtPlate(
+            title: session.name,
+            figure: figure.value,
+            unit: figure.unit,
+            detail: presenter.when(session),
+            imageName: presenter.imageName(of: session)
+        )
     }
 
     // MARK: - Private, or blocked

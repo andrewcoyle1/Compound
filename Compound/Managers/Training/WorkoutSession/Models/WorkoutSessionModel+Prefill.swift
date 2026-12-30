@@ -87,6 +87,8 @@ struct WorkingSetPrefill {
             // The rows were built for `authorId` (`defaultSets`).
             workingSets[index].reps = suggested?.reps ?? previous?.reps ?? workingSets[index].reps
             workingSets[index].weightKg = weightKg
+            // Its exercise takes whichever of the two its machine is not marked with off again.
+            workingSets[index].level = previous?.level ?? workingSets[index].level
             // Bands carry no kg, so no suggestion names them: they come from last time.
             workingSets[index].bands = previous?.bands ?? workingSets[index].bands
             workingSets[index].durationSec = suggested?.durationSec ?? previous?.durationSec ?? workingSets[index].durationSec

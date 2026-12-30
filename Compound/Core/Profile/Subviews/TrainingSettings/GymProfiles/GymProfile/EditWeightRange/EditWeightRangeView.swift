@@ -5,6 +5,8 @@ struct EditWeightRangeDelegate {
     var range: Binding<WeightStack>
     /// The machine it is on, for its picture.
     var machine: EquipmentRef?
+    /// Opens the page for a machine with levels in place of weights, once this one has closed.
+    var onOnlyNumbers: (() -> Void)?
 }
 
 /// A weight stack as it looks on the machine: its plates down the left, and what they go up by. Tap a
@@ -114,6 +116,9 @@ struct EditWeightRangeView: View {
                 Button("One Step All the Way", action: presenter.onEvenPressed).buttonStyle(PlateCanvasStyle())
             }
             addOns
+            if presenter.canBeOnlyNumbers {
+                Button("Only Numbers on It", action: presenter.onOnlyNumbersPressed).buttonStyle(PlateCanvasStyle())
+            }
         }
         .padding(.vertical, Spacing.s)
     }
@@ -197,9 +202,18 @@ extension CoreBuilder {
 extension CoreRouter {
 
     func showEditWeightRangeView(delegate: EditWeightRangeDelegate) {
-        router.showScreen(.push) { router in
-            builder.editWeightRangeView(router: router, delegate: delegate)
-        }
+        var isOnlyNumbers = false
+        router.showScreen(
+            .push,
+            onDidDismiss: {
+                if isOnlyNumbers { delegate.onOnlyNumbers?() }
+            },
+            destination: { router in
+                var inner = delegate
+                if delegate.onOnlyNumbers != nil { inner.onOnlyNumbers = { isOnlyNumbers = true } }
+                return builder.editWeightRangeView(router: router, delegate: inner)
+            }
+        )
     }
 }
 

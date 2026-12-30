@@ -73,6 +73,14 @@ struct SharedBar: Equatable {
         return SharedBar(people: people, plates: earned.sorted { $0.date < $1.date }.map(\.plate))
     }
 
+    /// The friends on the bar: the ones the reader chose, else the ones who trained last. Never someone muted.
+    static func friends(from everyone: [UserModel], settings: PrivateUserSettings, sessions: [WorkoutSessionModel]) -> [UserModel] {
+        let heard = everyone.filter { !settings.hasMuted($0.userId) }
+        let picked = Set(settings.barUserIds ?? [])
+        let chosen = heard.filter { picked.contains($0.userId) }
+        return closest(chosen.isEmpty ? heard : chosen, sessions: sessions)
+    }
+
     /// The friends on the bar, when there are more than fit: those who trained last. The others keep their
     /// place in "Your People".
     static func closest(_ friends: [UserModel], sessions: [WorkoutSessionModel], most: Int = mostPeople - 1) -> [UserModel] {

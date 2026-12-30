@@ -71,6 +71,9 @@ abstract final class WorkoutExerciseModelKeys {
   /// `machine_base_kg`.
   static const machineBaseKg = 'machine_base_kg';
 
+  /// `levels`.
+  static const levels = 'levels';
+
   /// Every field, in declaration order.
   static const List<String> all = [
     id,
@@ -94,6 +97,7 @@ abstract final class WorkoutExerciseModelKeys {
     weightUnit,
     loadsPerSet,
     machineBaseKg,
+    levels,
   ];
 }
 
@@ -161,6 +165,9 @@ class const WorkoutExerciseModel({
 
   /// The machine base its weights are entered without, in kg.
   final double? machineBaseKg,
+
+  /// How many levels its machine has, where it has levels and no weights.
+  final int? levels,
 }) {
   /// Creates a [WorkoutExerciseModel].
   this;
@@ -168,9 +175,9 @@ class const WorkoutExerciseModel({
   /// Decodes as Swift's hand-written decoder does: strictly, except that
   /// `set_targets` and `substitute_exercise_ids` default to empty,
   /// `equipment_variations` is read variation by variation (skipping one
-  /// that cannot be read), and `weight_unit`, `loads_per_set` and
-  /// `machine_base_kg` read as absent when they cannot be read. An unknown
-  /// `weight_unit` is dropped here, unlike a set's, which is kept.
+  /// that cannot be read), and `weight_unit`, `loads_per_set`,
+  /// `machine_base_kg` and `levels` read as absent when they cannot be read.
+  /// An unknown `weight_unit` is dropped here, unlike a set's, which is kept.
   factory fromFirestore(Map<String, Object?> data) => WorkoutExerciseModel(
     id: data[WorkoutExerciseModelKeys.id]! as String,
     authorId: data[WorkoutExerciseModelKeys.authorId]! as String,
@@ -217,6 +224,7 @@ class const WorkoutExerciseModel({
     ),
     loadsPerSet: lenientInt(data[WorkoutExerciseModelKeys.loadsPerSet]),
     machineBaseKg: lenientDouble(data[WorkoutExerciseModelKeys.machineBaseKg]),
+    levels: lenientInt(data[WorkoutExerciseModelKeys.levels]),
   );
 
   /// The Firestore-shaped map Swift writes: `set_targets` and
@@ -249,5 +257,6 @@ class const WorkoutExerciseModel({
     WorkoutExerciseModelKeys.weightUnit: ?weightUnit?.value,
     WorkoutExerciseModelKeys.loadsPerSet: ?loadsPerSet,
     WorkoutExerciseModelKeys.machineBaseKg: ?machineBaseKg,
+    WorkoutExerciseModelKeys.levels: ?levels,
   };
 }

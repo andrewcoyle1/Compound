@@ -31,6 +31,8 @@ struct GymRackPresenterTests {
         func showRackAddView(delegate: RackAddDelegate) { record("add \(delegate.kind)") }
         func showBarWeighView(presenter: RackAddPresenter) { record("weigh") }
         func showRackItemView(delegate: RackItemDelegate) { record("item") }
+        private(set) var levels: MachineLevelsDelegate?
+        func showMachineLevelsView(delegate: MachineLevelsDelegate) { levels = delegate }
         func showRackMachinesView(delegate: RackMachinesDelegate) { machines = delegate }
         func showGymEquipmentListView(delegate: GymProfileDelegate) { list = delegate }
         func showEditWeightRangeView(delegate: EditWeightRangeDelegate) { stack = delegate }
@@ -261,6 +263,23 @@ struct GymRackPresenterTests {
         let stackId = delegate.range.wrappedValue.id
         let saved = host.gymProfile.cableMachines.first { $0.id == id }?.ranges.first { $0.id == stackId }
         #expect(saved?.pinPositions.count == 8)
+    }
+
+    @Test("A machine with only numbers on it opens on them, and its levels are kept in the gym")
+    func levels() throws {
+        let host = makeHost(bareGym)
+        let id = try #require(host.gymProfile.cableMachines.first { !$0.ranges.isEmpty }?.id)
+        host.binding(for: \.cableMachines, id: id, fallback: host.gymProfile.cableMachines[0]).wrappedValue.isActive = true
+        let rack = GymRackPresenter(interactor: interactor, router: router, host: host)
+        let machine = try #require(rack.machines.first)
+        rack.onOnlyNumbersPressed(machine)
+        try #require(router.levels).levels.wrappedValue = 15
+        #expect(host.gymProfile.cableMachines.first { $0.id == id }?.levels == 15)
+        #expect(router.stack == nil)
+
+        rack.onMachinePressed(machine)
+        #expect(router.stack == nil)
+        #expect(router.levels?.levels.wrappedValue == 15)
     }
 
     @Test("What is changed in the full list comes back to the rack")

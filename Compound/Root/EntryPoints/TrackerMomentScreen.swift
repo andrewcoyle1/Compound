@@ -16,6 +16,7 @@ enum TrackerMoment: String, CaseIterable {
     case nextExercise = "STARTSCREEN_TRACKER_NEXT_EXERCISE"
     case warmup = "STARTSCREEN_TRACKER_WARMUP"
     case drop = "STARTSCREEN_TRACKER_DROP"
+    case levels = "STARTSCREEN_TRACKER_LEVELS"
     case superset = "STARTSCREEN_TRACKER_SUPERSET"
     case fixing = "STARTSCREEN_TRACKER_FIXING"
     case keypad = "STARTSCREEN_TRACKER_KEYPAD"
@@ -89,6 +90,8 @@ struct TrackerMomentScreen: View {
         case .superset where session.exercises.count > 1:
             for index in 0..<2 { session.exercises[index].supersetGroupId = "tracker-moment" }
             session.exercises[1].sets.removeAll { $0.isWarmup }
+        case .levels:
+            putOnLevels(&session.exercises[0])
         case .drop:
             session.exercises[0].sets.insert(
                 WorkoutSetModel(
@@ -108,15 +111,27 @@ struct TrackerMomentScreen: View {
                 at: 0
             )
         case .allDone:
-            for index in session.exercises.indices {
-                for set in session.exercises[index].sets.indices where session.exercises[index].sets[set].completedAt == nil {
-                    session.exercises[index].sets[set].completedAt = logged(1)
-                }
-            }
+            finish(&session, at: logged(1))
         case .empty:
             session.exercises = []
         default:
             break
+        }
+    }
+
+    private func finish(_ session: inout WorkoutSessionModel, at date: Date) {
+        for index in session.exercises.indices {
+            for set in session.exercises[index].sets.indices where session.exercises[index].sets[set].completedAt == nil {
+                session.exercises[index].sets[set].completedAt = date
+            }
+        }
+    }
+
+    private func putOnLevels(_ exercise: inout WorkoutExerciseModel) {
+        exercise.levels = 12
+        for index in exercise.sets.indices {
+            exercise.sets[index].weightKg = nil
+            exercise.sets[index].level = index == 0 ? 3 : 7
         }
     }
 

@@ -224,7 +224,7 @@ extension TodayPresenter {
     var socialPulseText: String? {
         TodaySocialPulse.text(names: TodaySocialPulse.namesTrainedToday(
             sessions: interactor.followingWorkoutSessions,
-            following: interactor.followingUsers
+            following: heardFriends
         ))
     }
 

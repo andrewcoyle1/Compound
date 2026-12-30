@@ -87,10 +87,13 @@ class ActivityNotificationManager {
 }
 
 extension CoreInteractor {
-    /// Nothing a blocked account did reaches the reader — not the list, not the tab badge.
+    /// Nothing a blocked or muted account did reaches the reader — not the list, not the tab badge.
     var activityNotifications: [ActivityNotificationModel] {
         let reader = userManager.currentUser
-        return activityNotificationManager.notifications.filter { !(reader?.hasBlocked($0.actorId) ?? false) }
+        let settings = userManager.privateSettings
+        return activityNotificationManager.notifications.filter {
+            !(reader?.hasBlocked($0.actorId) ?? false) && !settings.hasMuted($0.actorId)
+        }
     }
 
     func fetchActivityNotifications() async throws {

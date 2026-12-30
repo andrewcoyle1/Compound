@@ -21,6 +21,10 @@ struct SocialProfilePresenterTests {
 
     final class Interactor: SpyGlobalInteractor, SocialProfileInteractor {
         var currentUser: UserModel? = DashboardFixture.user("me")
+        var privateUserSettings = PrivateUserSettings()
+        private(set) var removedIds: [String] = []
+        func removeFollower(userId: String) async throws { removedIds.append(userId) }
+        func updatePrivateUserSettings(_ change: (inout PrivateUserSettings) -> Void) async throws { change(&privateUserSettings) }
         var followingUsers: [UserModel] = []
         var followers: [UserModel] = []
         var fetchError: Error?
@@ -118,6 +122,8 @@ struct SocialProfilePresenterTests {
         private(set) var weeklyGoalShownCount = 0
         func showWeeklyGoalView() { weeklyGoalShownCount += 1 }
 
+        private(set) var more: PersonMoreDelegate?
+        func showPersonMoreView(delegate: PersonMoreDelegate) { more = delegate }
         private(set) var shown: [String] = []
         private(set) var sent: ShareToFollowerDelegate?
         func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate) { shown.append("session:\(delegate.initialSession.id)") }
@@ -527,7 +533,7 @@ struct SocialProfilePresenterTests {
     func testBlockingAsksForConfirmationThenBlocks() async {
         let screen = makeScreen()
         screen.presenter.onViewAppear(delegate: SocialProfileDelegate(user: UserModel(userId: "friend", submittedFirstName: "Sam")))
-        #expect(screen.presenter.blockMenuTitle == "Block Sam")
+        #expect(screen.presenter.moreChoices == [.report, .block])
 
         screen.presenter.onBlockMenuPressed()
         #expect(screen.router.alertTitles == ["Block Sam?"])
@@ -537,7 +543,7 @@ struct SocialProfilePresenterTests {
         await TestManagers.eventually { screen.presenter.isBlocked }
 
         #expect(screen.interactor.blockedIds == ["friend"])
-        #expect(screen.presenter.blockMenuTitle == "Unblock")
+        #expect(screen.presenter.moreChoices == [.unblock, .report])
         #expect(screen.presenter.showsFollowButton == false)
     }
 

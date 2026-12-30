@@ -623,6 +623,16 @@
         }
       }
     },
+    "Level %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel %lld"
+          }
+        }
+      }
+    },
     "Set %lld" : {
       "localizations" : {
         "es" : {

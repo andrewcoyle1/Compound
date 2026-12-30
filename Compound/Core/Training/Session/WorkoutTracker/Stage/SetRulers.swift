@@ -32,7 +32,7 @@ struct StageRuler: Identifiable, Equatable {
     var gap: CGFloat {
         switch metric {
         case .weight: 22
-        case .reps: 44
+        case .reps, .level: 44
         case .distance, .time: 11
         }
     }
@@ -58,7 +58,7 @@ struct SetRulers {
     func all(lastTime last: WorkoutSetModel?) -> [StageRuler] {
         SetKeyboardField.fields(for: set, trackingMode: exercise.trackingMode).compactMap { field in
             switch field {
-            case .weight: weight(last: last)
+            case .weight: levels.map { level(of: $0, last: last) } ?? weight(last: last)
             case .reps: reps(last: last)
             case .distance: distance(last: last)
             case .duration: time(last: last)
@@ -71,6 +71,7 @@ struct SetRulers {
         var changed = set
         switch metric {
         case .weight: changed.weightKg = UnitConversion.convertWeightToKg(value + base, from: weightUnit)
+        case .level: changed.level = min(max(1, Int(value.rounded())), levels ?? MachineLevels.range.upperBound)
         case .reps: changed.reps = max(1, Int(value.rounded()))
         case .distance: changed.distanceMeters = UnitConversion.convertDistanceToMeters(value, from: distanceUnit)
         case .time: changed.durationSec = max(1, Int(value.rounded()))
@@ -79,6 +80,23 @@ struct SetRulers {
     }
 
     // MARK: - Each one
+
+    /// How many levels the set is picked from; `nil` for one with a weight.
+    private var levels: Int? {
+        guard exercise.levels != nil || set.level != nil else { return nil }
+        return max(exercise.levels ?? MachineLevels.usual, set.level ?? 1)
+    }
+
+    private func level(of levels: Int, last: WorkoutSetModel?) -> StageRuler {
+        StageRuler(
+            metric: .level,
+            value: set.level.map(Double.init),
+            scale: RulerScale(range: 1...Double(max(levels, 2)), step: 1, marksPerNumber: 1),
+            lastTime: last?.level.map(Double.init),
+            aim: nil,
+            unit: String(localized: "of \(levels)")
+        )
+    }
 
     private func weight(last: WorkoutSetModel?) -> StageRuler? {
         let value = shown(set.weightKg)
@@ -167,6 +185,7 @@ enum SetTyping {
         return switch ruler.metric {
         case .weight: KeypadEntry(value, fractionDigits: 2)
         case .reps: KeypadEntry(value, fractionDigits: 0, wholeDigits: 3)
+        case .level: KeypadEntry(value, fractionDigits: 0, wholeDigits: 2)
         case .distance: KeypadEntry(value, fractionDigits: 2, wholeDigits: 5)
         case .time: KeypadEntry(Double(digits(ofSeconds: Int(value))), fractionDigits: 0)
         }
@@ -182,7 +201,7 @@ enum SetTyping {
             return Double(digits / 100 * 60 + digits % 100)
         case .weight:
             return isHelp ? -entry.value : entry.value
-        case .reps, .distance:
+        case .reps, .distance, .level:
             return entry.value > 0 ? entry.value : nil
         }
     }

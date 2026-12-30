@@ -11,6 +11,7 @@ protocol SettingsRouter: SettingChangerRouter, ShareSheetRouter, YourPlanEntryRo
     /// For upgrading an anonymous account — the same screen onboarding uses.
     func showAuthView()
     func showDeleteAccountView()
+    func showTakeDataOutView()
     func showSettingPageView(delegate: SettingPageDelegate)
     func showFindSettingView(delegate: FindSettingDelegate)
     func showWhoSeesView()

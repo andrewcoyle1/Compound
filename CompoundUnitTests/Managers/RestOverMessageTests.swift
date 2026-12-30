@@ -47,6 +47,22 @@ struct RestOverMessageTests {
         #expect(text?.contains(Format.weight(kg: 60, unit: ExerciseWeightUnit.pounds)) == true)
     }
 
+    @Test("Test The Rest-Over Text Says The Level On A Machine With No Weights")
+    func testTheRestOverTextSaysTheLevel() {
+        var session = self.session(completed: [true, false], weightKg: nil)
+        session.exercises[0].levels = 12
+        session.exercises[0].sets[0].level = 6
+        session.exercises[0].sets[1].level = 7
+        let text = manager().restOverMessage(session: session, currentExerciseIndex: 0)
+        #expect(text == "Next: Bench Press, Level 7 × 8")
+
+        let state = manager().makeContentState(
+            session: session, isActive: true, currentExerciseIndex: 0, restEndsAt: Date().addingTimeInterval(60)
+        )
+        #expect(state.targetLevel == 7)
+        #expect(state.lastLoggedLevel == 6)
+    }
+
     private func runSession(meters: Double) -> WorkoutSessionModel {
         let set = WorkoutSetModel(
             id: "r1", authorId: "author-1", index: 1, distanceMeters: meters,

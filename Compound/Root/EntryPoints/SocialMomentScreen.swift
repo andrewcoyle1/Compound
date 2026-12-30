@@ -19,6 +19,8 @@ enum SocialMoment: String, CaseIterable {
     case inviteFriend = "STARTSCREEN_MY_CODE"
     case inviteCode = "STARTSCREEN_ENTER_CODE"
     case people = "STARTSCREEN_YOUR_PEOPLE"
+    case onBar = "STARTSCREEN_ON_YOUR_BAR"
+    case personMore = "STARTSCREEN_PERSON_MORE"
     case locked = "STARTSCREEN_LOCKED_PROFILE"
     case challenge = "STARTSCREEN_CHALLENGE_BLOCKS"
     case challengeWon = "STARTSCREEN_CHALLENGE_WON"
@@ -49,6 +51,15 @@ struct SocialMomentScreen: View {
         case .inviteFriend: InviteFriendView(presenter: InviteFriendPresenter(interactor: sample, router: coreRouter))
         case .inviteCode: InviteCodeView(presenter: InviteCodePresenter(interactor: sample, router: coreRouter))
         case .people: CirclePeopleView(presenter: SocialPresenter(interactor: sample, router: coreRouter))
+        case .onBar: BarPeopleView(presenter: BarPeoplePresenter(interactor: sample, router: coreRouter))
+        case .personMore:
+            PersonMoreView(
+                delegate: PersonMoreDelegate(
+                    name: "Jonas Keller", firstName: "Jonas", choices: [.mute, .unfollow, .remove, .report, .block], onPicked: { _ in }
+                ),
+                onPick: { _ in },
+                onClose: { }
+            )
         case .locked:
             builder.socialProfileView(router: router, delegate: SocialProfileDelegate(
                 user: UserModel(userId: "sample-rosa", submittedFirstName: "Rosa", isPrivate: true)
@@ -91,6 +102,7 @@ final class SocialSample {
     private(set) var challenges: [ChallengeModel] = []
     private var progress: [String: Int] = ["maya": 7, "sample": 5, "priya": 4]
     private var nudged: Set<String> = []
+    var privateUserSettings = PrivateUserSettings()
 
     init(base: CoreInteractor, moment: SocialMoment) {
         self.base = base
@@ -145,9 +157,10 @@ final class SocialSample {
     }
 }
 
-extension SocialSample: SocialInteractor, FindPeopleInteractor, InviteLinkInteractor, CreateChallengeInteractor, ChallengeDetailInteractor {
+extension SocialSample: SocialInteractor, FindPeopleInteractor, InviteLinkInteractor, BarPeopleInteractor, CreateChallengeInteractor, ChallengeDetailInteractor {
 
     var userImageUrl: String? { nil }
+    func updatePrivateUserSettings(_ change: (inout PrivateUserSettings) -> Void) async throws { change(&privateUserSettings) }
     var activityNotifications: [ActivityNotificationModel] { [] }
     var incomingFollowRequests: [FollowRequestModel] { [] }
     var hasLoadedFollowingSessions: Bool { true }

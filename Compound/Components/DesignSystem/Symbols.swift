@@ -200,6 +200,12 @@ enum Symbol {
     /// A figure put out of sight, and back in it.
     static let hidden = "eye.slash"
     static let shown = "eye"
+    /// A machine with only numbers on it.
+    static let levels = "textformat.123"
+    /// Hearing less from someone.
+    static let mute = "speaker.slash"
+    /// A file a spreadsheet can open.
+    static let spreadsheet = "tablecells"
 
     // Status
     static let info = "info.circle"

@@ -91,6 +91,8 @@ struct StageSet: Equatable {
 /// One of a set's figures.
 enum StageMetric: Hashable {
     case weight
+    /// The number a machine without weights is set to.
+    case level
     case reps
     case distance
     case time

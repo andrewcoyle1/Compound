@@ -19,6 +19,9 @@ struct PinLoadedMachine: Identifiable, Codable {
     var description: String?
     var defaultRangeId: String?
     var ranges: [PinLoadedMachineRange]
+    /// How many levels it is marked with, 1 at the lightest, for a machine with only numbers on it.
+    /// Its sets are logged by level (`WorkoutSetModel.level`) and never as a weight. `nil` has weights.
+    var levels: Int?
 
     var isActive: Bool
     
@@ -49,7 +52,7 @@ extension PinLoadedMachine {
     /// The id and name are required; a missing `isActive` reads as off, so a damaged item never
     /// offers equipment the user did not confirm. See `GymEquipmentDecoding.swift`.
     enum CodingKeys: String, CodingKey {
-        case id, typeId, name, imageName, description, defaultRangeId, ranges, isActive
+        case id, typeId, name, imageName, description, defaultRangeId, ranges, levels, isActive
     }
 
     init(from decoder: Decoder) throws {
@@ -63,6 +66,7 @@ extension PinLoadedMachine {
         description = try container.decodeIfPresent(String.self, forKey: .description)
         defaultRangeId = try container.decodeIfPresent(String.self, forKey: .defaultRangeId)
         ranges = container.decodeLossyArray(PinLoadedMachineRange.self, forKey: .ranges) ?? []
+        levels = (try? container.decodeIfPresent(Int.self, forKey: .levels)) ?? nil
         isActive = try container.decodeIfPresent(Bool.self, forKey: .isActive) ?? false
     }
 }

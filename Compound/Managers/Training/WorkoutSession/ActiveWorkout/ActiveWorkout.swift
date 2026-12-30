@@ -81,7 +81,10 @@ enum ActiveWorkout {
             return String(localized: "\(change) today. You hit \(Format.reps(reps)) on every working set last time.")
         case .addReps:
             guard let now = today.reps, let was = lastFirst.reps, now > was else { return nil }
-            return String(localized: "+\(Format.reps(now - was)) today, at the same weight as last time.")
+            let more = Format.reps(now - was)
+            return planned?.levels == nil
+                ? String(localized: "+\(more) today, at the same weight as last time.")
+                : String(localized: "+\(more) today, at the same level as last time.")
         case .hold, .noHistory:
             return nil
         }
@@ -181,8 +184,9 @@ enum ActiveWorkout {
 
     /// An AMRAP set's weight alone, while its reps are still open: "100 kg".
     private static func openRepsWeight(of set: WorkoutSetModel, trackingMode: TrackingMode, unit: ExerciseWeightUnit) -> String? {
-        guard set.kind == .amrap, !set.isSubSet, trackingMode == .weightReps, set.reps == nil,
-              let weightKg = set.loadKg, weightKg != 0 else { return nil }
+        guard set.kind == .amrap, !set.isSubSet, trackingMode == .weightReps, set.reps == nil else { return nil }
+        if let level = set.levelText { return level }
+        guard let weightKg = set.loadKg, weightKg != 0 else { return nil }
         return Format.weight(kg: weightKg, unit: unit)
     }
 
@@ -196,7 +200,7 @@ enum ActiveWorkout {
         distanceUnit: ExerciseDistanceUnit,
         showsBodyweight: Bool = false
     ) -> String? {
-        if showsBodyweight, trackingMode == .weightReps || trackingMode == .repsOnly, let reps = set.reps,
+        if showsBodyweight, set.level == nil, trackingMode == .weightReps || trackingMode == .repsOnly, let reps = set.reps,
            let bodyweight = BodyweightLoad.label(weightKg: set.weightKg, unit: unit, showsBodyweight: true) {
             // "BW + Red × 8" on a band-assisted pull-up: the bands are part of the load.
             return "\(Format.load(bodyweight, bands: set.bands) ?? bodyweight) × \(reps)"
@@ -206,7 +210,7 @@ enum ActiveWorkout {
             guard let reps = set.reps else { return nil }
             // A negative weight is assistance: "−30 kg × 8" on an assisted pull-up. Bands read
             // "Red + Blue × 8", or "60 kg + Red × 8" on a bar.
-            let weight = set.loadKg.flatMap { $0 != 0 ? Format.weight(kg: $0, unit: unit) : nil }
+            let weight = set.levelText ?? set.loadKg.flatMap { $0 != 0 ? Format.weight(kg: $0, unit: unit) : nil }
             guard let load = Format.load(weight, bands: set.bands) else { return Format.reps(reps) }
             return "\(load) × \(reps)"
         case .repsOnly:

@@ -24,6 +24,9 @@ enum SettingsMoment: String, CaseIterable {
     case closest = "STARTSCREEN_SET_CLOSEST"
     case all = "STARTSCREEN_SET_ALL"
     case whoSees = "STARTSCREEN_SET_WHO_SEES"
+    case asFriend = "STARTSCREEN_SET_AS_FRIEND"
+    case takeOut = "STARTSCREEN_SET_TAKE_OUT"
+    case levels = "STARTSCREEN_SET_LEVELS"
     case workoutScreen = "STARTSCREEN_SET_WORKOUT"
     case restMore = "STARTSCREEN_SET_REST_MORE"
     case restLengths = "STARTSCREEN_SET_REST_LENGTHS"
@@ -84,6 +87,9 @@ struct SettingsMomentScreen: View {
                 presenter: IntegrationsPresenter(interactor: ConnectionsSample(moment: moment), router: CoreRouter(router: router, builder: builder)),
                 delegate: IntegrationsDelegate()
             )
+        case .asFriend: builder.socialProfileView(router: router, delegate: SocialProfileDelegate(user: builder.interactor.currentUser ?? .mock, isAsFriend: true))
+        case .takeOut: builder.takeDataOutView(router: router)
+        case .levels: builder.machineLevelsView(router: router, delegate: MachineLevelsDelegate(machineName: "Leg Press", levels: .constant(nil)))
         case .unsent: builder.unsentWorkView(delegate: UnsentWorkDelegate(work: .mock, onSignOut: { }))
         case .foodOff: TrainingOnlyView(presenter: TrainingOnlyPresenter(interactor: SettingsSample(base: builder.interactor, moment: moment)))
         case .gone: GoneView(delegate: GoneDelegate(owner: .mock, onSeeOthers: { }), onClose: { })
@@ -142,6 +148,7 @@ final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesIn
         log = JustNowLog(defaults: defaults)
         let blocked = moment == .whoSees ? UserModel.mocks.prefix(1).map(\.userId) : []
         currentUser = Self.user(units: SettingUnits(weight: moment == .untouched ? .kilograms : .pounds, height: .centimeters, distance: .kilometers), blocked: blocked)
+        if moment == .whoSees { privateUserSettings.mutedUserIds = UserModel.mocks.dropFirst().prefix(1).map(\.userId) }
         guard moment != .untouched else { return }
         workoutSettings.restTimes.heavy = 240
         if moment == .elsewhere {

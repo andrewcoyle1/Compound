@@ -10,6 +10,7 @@ protocol GymRackRouter: GlobalRouter {
     func showGymEquipmentListView(delegate: GymProfileDelegate)
     func showEditWeightRangeView(delegate: EditWeightRangeDelegate)
     func showEditStackMachineView<Machine: StackMachine>(machine: Binding<Machine>)
+    func showMachineLevelsView(delegate: MachineLevelsDelegate)
     func showEditPlateLoadedMachineView(plateLoadedMachine: Binding<PlateLoadedMachine>)
     func showAddGymMachineView(delegate: AddGymMachineDelegate)
     /// A requirement, so that a test sees the page close.
@@ -37,6 +38,24 @@ struct RackMachineOpener {
         }
     }
 
+    /// How many levels it has, for a machine with only numbers on it.
+    func openLevels(_ kind: EquipmentKind, id: String) {
+        switch kind {
+        case .cableMachine: openLevels(in: \.cableMachines, id: id)
+        case .pinLoadedMachine: openLevels(in: \.pinLoadedMachines, id: id)
+        default: break
+        }
+    }
+
+    private func openLevels<Machine: StackMachine>(in list: WritableKeyPath<GymProfileModel, [Machine]>, id: String) {
+        guard let machine = host.gymProfile[keyPath: list].first(where: { $0.id == id }) else { return }
+        let whole = host.binding(for: list, id: id, fallback: machine)
+        router.showMachineLevelsView(delegate: MachineLevelsDelegate(
+            machineName: machine.name,
+            levels: Binding(get: { whole.wrappedValue.levels }, set: { whole.wrappedValue.levels = $0 })
+        ))
+    }
+
     /// Every stack it has, for a machine with more than one.
     func openStacks(_ kind: EquipmentKind, id: String) {
         switch kind {
@@ -48,6 +67,7 @@ struct RackMachineOpener {
 
     private func openStack<Machine: StackMachine>(in list: WritableKeyPath<GymProfileModel, [Machine]>, id: String) {
         guard let machine = host.gymProfile[keyPath: list].first(where: { $0.id == id }) else { return }
+        guard machine.levels == nil else { return openLevels(in: list, id: id) }
         let stacks = machine.ranges.filter(\.isActive)
         // The one a set uses (`WeightStepper`).
         guard let stack = stacks.first(where: { $0.unit == unit }) ?? stacks.first(where: { $0.id == machine.defaultRangeId }) ?? stacks.first else {
@@ -63,7 +83,8 @@ struct RackMachineOpener {
                     whole.wrappedValue.ranges[index] = changed
                 }
             ),
-            machine: machine.equipmentRef
+            machine: machine.equipmentRef,
+            onOnlyNumbers: { openLevels(in: list, id: id) }
         ))
     }
 

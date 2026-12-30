@@ -78,7 +78,7 @@ struct ActiveWorkoutHold: Codable, Equatable {
 
 extension SuggestedSet: Codable {
     private enum CodingKeys: String, CodingKey {
-        case weightKg, reps, durationSec, distanceMeters
+        case weightKg, reps, durationSec, distanceMeters, level
     }
 
     init(from decoder: Decoder) throws {
@@ -89,6 +89,7 @@ extension SuggestedSet: Codable {
             durationSec: try container.decodeIfPresent(Int.self, forKey: .durationSec),
             distanceMeters: try container.decodeIfPresent(Double.self, forKey: .distanceMeters)
         )
+        level = try container.decodeIfPresent(Int.self, forKey: .level)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -97,5 +98,6 @@ extension SuggestedSet: Codable {
         try container.encodeIfPresent(reps, forKey: .reps)
         try container.encodeIfPresent(durationSec, forKey: .durationSec)
         try container.encodeIfPresent(distanceMeters, forKey: .distanceMeters)
+        try container.encodeIfPresent(level, forKey: .level)
     }
 }

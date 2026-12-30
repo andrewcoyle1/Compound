@@ -88,6 +88,8 @@ export const privateUserSettings = model({
   coachConsent: optional(boolean),
   coachConsentAt: optional(date),
   coachEnabled: optional(boolean),
+  mutedUserIds: optional(list(string)),
+  barUserIds: optional(list(string)),
 });
 
 /** `usernames/{username}` */

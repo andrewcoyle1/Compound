@@ -43,7 +43,7 @@ extension ActiveWorkout {
 
         let mode = exercise.trackingMode
         let shown = figures(of: next, trackingMode: mode, unit: unit, distanceUnit: distanceUnit)
-            ?? weightOnly(next, trackingMode: mode).map { Format.weight(kg: $0, unit: unit) }
+            ?? next.levelText ?? weightOnly(next, trackingMode: mode).map { Format.weight(kg: $0, unit: unit) }
         let spoken = spokenFigures(of: next, trackingMode: mode, unit: unit, distanceUnit: distanceUnit)
         return PieceHint(
             text: [shown.map { "\(name) · \($0)" } ?? name, rest].joined(separator: ", "),
@@ -68,7 +68,7 @@ extension ActiveWorkout {
             let drops = pieces.filter { $0.subSetKind == .drop }
             if !drops.isEmpty {
                 let weights = drops
-                    .map { weightOnly($0, trackingMode: exercise.trackingMode).map { plainWeight($0, unit: unit) } ?? Format.placeholder }
+                    .map { $0.levelText ?? weightOnly($0, trackingMode: exercise.trackingMode).map { plainWeight($0, unit: unit) } ?? Format.placeholder }
                     .formatted(.list(type: .and))
                 if let reps = drops.first?.reps {
                     return String(localized: "Set \(number) is a drop set from your plan: \(first), then \(weights) × \(reps), no rest between.")
@@ -106,7 +106,7 @@ extension ActiveWorkout {
     /// "100 × 8", "100", "8 reps": a piece's figures as the plan reads them, the unit left to the
     /// rows around it.
     private static func planFigures(_ set: WorkoutSetModel, unit: ExerciseWeightUnit, trackingMode: TrackingMode) -> String {
-        switch (weightOnly(set, trackingMode: trackingMode).map { plainWeight($0, unit: unit) }, set.reps) {
+        switch (set.levelText ?? weightOnly(set, trackingMode: trackingMode).map { plainWeight($0, unit: unit) }, set.reps) {
         case let (weight?, reps?): "\(weight) × \(reps)"
         case let (weight?, nil): weight
         case let (nil, reps?): Format.reps(reps)

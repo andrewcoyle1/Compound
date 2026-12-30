@@ -86,6 +86,7 @@ struct SocialFeedPresenterTests {
         func saveWorkoutTemplate(workoutTemplate: WorkoutTemplateModel, image: PlatformImage?) async throws { allWorkoutTemplates.append(workoutTemplate) }
         func report(contentType: ReportContentType, contentId: String, authorUserId: String?, reason: ReportReason, notes: String?) async throws { }
         var userImageUrl: String?
+        var privateUserSettings = PrivateUserSettings()
         var currentUser: UserModel? = DashboardFixture.user("me")
         var draftMeal: MealLogModel?
 
@@ -182,6 +183,7 @@ struct SocialFeedPresenterTests {
         func showFindPeopleView() { shown.append("findPeople") }
         func showInviteFriendView() { shown.append("inviteFriend") }
         func showInviteCodeView() { shown.append("inviteCode") }
+        func showBarPeopleView() { shown.append("bar") }
         func showCirclePeopleView() { shown.append("everyone") }
         func showCommentsView(delegate: CommentsDelegate) { shown.append("comments") }
         func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { shown.append("template") }

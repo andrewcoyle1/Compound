@@ -32,6 +32,7 @@ extension ActiveWorkout {
         switch trackingMode {
         case .weightReps:
             if let weight = prev.weightKg { set.weightKg = weight }
+            if let level = prev.level { set.level = level }
             set.bands = prev.bands
             set.reps = prev.reps
         case .repsOnly:

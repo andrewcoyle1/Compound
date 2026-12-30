@@ -16,6 +16,7 @@
   "index": 3,
   "isWarmup": false,
   "kind": "drop",
+  "level": 7,
   "load_count": 2,
   "machine_base_kg": 20.5,
   "parent_set_id": "set_contract_parent",

@@ -172,6 +172,7 @@ extension WorkoutTrackerPresenter {
         // Only the figures: it may have been logged from the Lock Screen while it was open.
         var set = current
         set.weightKg = fixing.draft.weightKg
+        set.level = fixing.draft.level
         set.reps = fixing.draft.reps
         set.durationSec = fixing.draft.durationSec
         set.distanceMeters = fixing.draft.distanceMeters

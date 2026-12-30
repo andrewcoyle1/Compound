@@ -96,7 +96,7 @@ extension WorkoutTrackerPresenter {
         guard let item = figureSet else { return nil }
         if let repsSoFar { return String(localized: "\(repsSoFar) reps so far") }
         if item.set.side == .left { return String(localized: "Left side. The right copies it.") }
-        if isAssisted(item.exercise), (item.set.weightKg ?? 0) <= 0 { return String(localized: "Past “body”, it adds weight instead") }
+        if item.exercise.levels == nil, isAssisted(item.exercise), (item.set.weightKg ?? 0) <= 0 { return String(localized: "Past “body”, it adds weight instead") }
         if item.set.kind == .amrap, !item.set.isSubSet { return String(localized: "As many as you can on this one") }
         if lastTime(for: item) == nil, previousExercise(for: item.exercise) == nil {
             return String(localized: "First time, so there’s nothing to copy")
@@ -197,7 +197,7 @@ extension WorkoutTrackerPresenter {
     /// Each exercise by its heaviest set, once all are done.
     var doneExercises: [DoneExercise] {
         workoutSession.exercises.compactMap { exercise in
-            let best = exercise.loggedWorkingSets.max { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }
+            let best = exercise.loggedWorkingSets.max(by: ActiveWorkout.isLighter)
             guard let best else { return nil }
             return DoneExercise(
                 id: exercise.id,

@@ -2,10 +2,11 @@
 //  FirestoreContractTests.swift
 //  CompoundUnitTests
 //
-//  The Swift half of the Firestore contract (docs/specs/flutter/firestore-contract.md). The Flutter
-//  app writes the same documents, and the sync engine drops any document it cannot decode without
+//  The Swift half of the Firestore contract (docs/specs/flutter/firestore-contract.md). The other
+//  apps write the same documents, and the sync engine drops any document it cannot decode without
 //  an error, so the shapes in contracts/firestore/ are checked here with the real Firestore.Decoder
-//  and Firestore.Encoder (what `setData(from:merge:)` and `data(as:)` use) and in Dart by
+//  and Firestore.Encoder (what `setData(from:merge:)` and `data(as:)` use), in TypeScript by
+//  mobile/src/models/contract.test.ts and in Dart by
 //  app/packages/compound_models/test/contract_test.dart.
 //
 //  Fixtures are JSON with each Timestamp tagged `{"$timestamp": "2026-01-02T03:04:05.123Z"}`
@@ -18,11 +19,12 @@
 //    `legacy-<name>.expected.json`. They are written by hand.
 //  - contracts/firestore/enums.json holds every raw value the models' enums store.
 //
-//  Swift is the source of truth until M6. After changing a model, update the samples, then
-//  re-record with `TEST_RUNNER_RECORD_CONTRACTS=1 xcodebuild test … -only-testing:
+//  The fixtures are shared with the React Native and Flutter apps, and are frozen: a new field is
+//  optional, and nothing is renamed or retyped (contracts/README.md). When this test fails, fix the
+//  Swift model. Only for a field added on purpose, update the samples, then re-record with
+//  `TEST_RUNNER_RECORD_CONTRACTS=1 xcodebuild test … -only-testing:
 //  CompoundUnitTests/FirestoreContractTests` (xcodebuild hands TEST_RUNNER_-prefixed variables to
-//  the test process without the prefix) and commit the fixtures; the Dart test then fails until
-//  Dart catches up.
+//  the test process without the prefix), and add the field to the other apps' models too.
 //
 
 import Foundation
@@ -628,7 +630,8 @@ enum Samples {
         pushComeBackReminders: false,
         pushMealReminders: true,
         coachConsent: true,
-        coachConsentAt: date("2026-09-01T12:00:00.500Z")
+        coachConsentAt: date("2026-09-01T12:00:00.500Z"),
+        coachEnabled: false
     )
 }
 

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { genkit } from "genkit";
 import {
-    fixtureSource, coachEnvironment, COACH_TOOLS, coachSystemPrompt, historyForModel, defineCoachTools, runCoach,
+    fixtureSource, coachEnvironment, COACH_TOOLS, coachSystemPrompt, historyForModel, withoutShownNotes, defineCoachTools, runCoach,
     validateCoachRequest,
 } from "./coach.js";
 import {
@@ -333,19 +333,28 @@ test("blocks are emptied, oldest first, before a chat outgrows its document; the
     assert.deepEqual(fitted.filter((m) => m.blocks).map((m) => m.blocks[0].fallback), ["Chart 0", "Chart 1", "Chart 2"]);
 });
 
-test("the model's history reads each block as one [Shown: …] line after its reply", () => {
+test("the model's history keeps replies as written and lists their blocks for the system prompt", async () => {
+    const { env } = await scope("cutting");
     const turns = [
         { role: "user", text: "Am I on track?" },
         { role: "assistant", text: "Yes, right on pace.", blocks: [{ fallback: "Weight trend, 2026-09-08 to 2026-10-05: 81.7 → 79.8 kg." }, { fallback: "You can: Log weight." }] },
         { role: "user", text: "And protein?" },
+        // Saved before this fix: the model had copied the notes into its reply.
+        { role: "assistant", text: "Over target.\n\n[Shown: Food on 2026-10-19: 4,190 of 2,398 kcal.]\n[Shown: You can: Log a meal.]" },
     ];
-    assert.deepEqual(historyForModel(turns).map((m) => m.content[0].text), [
-        "Am I on track?",
-        "Yes, right on pace.\n[Shown: Weight trend, 2026-09-08 to 2026-10-05: 81.7 → 79.8 kg.]\n[Shown: You can: Log weight.]",
-        "And protein?",
-    ]);
+    const { messages, shown } = historyForModel(turns);
+    assert.deepEqual(messages.map((m) => m.content[0].text), ["Am I on track?", "Yes, right on pace.", "And protein?", "Over target."]);
+    assert.deepEqual(shown, ["Weight trend, 2026-09-08 to 2026-10-05: 81.7 → 79.8 kg.", "You can: Log weight."]);
+    const prompt = coachSystemPrompt(env, null, 1, shown);
+    assert.match(prompt, /never write them out:\n- Weight trend, 2026-09-08 to 2026-10-05: 81\.7 → 79\.8 kg\.\n- You can: Log weight\./);
+    assert.doesNotMatch(coachSystemPrompt(env, null, 1), /never write them out/);
     // Without blocks, exactly as before.
-    assert.deepEqual(historyForModel([{ role: "user", text: "hi" }, { role: "assistant", text: "hello" }]).map((m) => m.content), [[{ text: "hi" }], [{ text: "hello" }]]);
+    assert.deepEqual(historyForModel([{ role: "user", text: "hi" }, { role: "assistant", text: "hello" }]).messages.map((m) => m.content), [[{ text: "hi" }], [{ text: "hello" }]]);
+});
+
+test("a reply never keeps a [Shown: …] line the model wrote", () => {
+    assert.equal(withoutShownNotes("You're over.\n\n[Shown: Food on 2026-10-19: 4,190 of 2,398 kcal.]\n[Shown: You can: Log a meal; Open the diet plan.]"), "You're over.");
+    assert.equal(withoutShownNotes("Keep [Shown: inline] text.\nNext line."), "Keep [Shown: inline] text.\nNext line.");
 });
 
 // MARK: - The whole loop, through Genkit
@@ -359,8 +368,9 @@ function scripted(steps) {
         requests.push(request);
         const step = steps[requests.length - 1];
         if (step.text) send?.({ content: [{ text: step.text }] });
+        const calls = (step.calls ?? []).map(([name, input], i) => ({ toolRequest: { name, ref: `${i}`, input } }));
         return {
-            message: { role: "model", content: step.text ? [{ text: step.text }] : step.calls.map(([name, input], i) => ({ toolRequest: { name, ref: `${i}`, input } })) },
+            message: { role: "model", content: [...(step.text !== undefined ? [{ text: step.text }] : []), ...calls] },
             finishReason: "stop",
         };
     });
@@ -403,4 +413,36 @@ test("without ui the request is the text-only one: no show_block, no guidance, e
     const lone = scripted([{ calls: [["show_block", BLOCK_ARGS.follow_ups]] }, { text: "ok" }]);
     await runCoach({ ...lone, tools: [...lone.tools, lone.blockTool], config: {}, source, env, history: [], message: "x", context: null });
     assert.match(lone.requests[1].messages.at(-1).content[0].toolResponse.output.reason, /blocks are off/);
+});
+
+test("the reply is all the text the model wrote, also when it answers before show_block and adds nothing after", async () => {
+    const { source, env } = await scope("cutting");
+    // Answers, then calls show_block, then writes nothing: the reply must not come back empty.
+    const quiet = scripted([
+        { text: "You're on track: down 0.4 kg a week.", calls: [["show_block", BLOCK_ARGS.trend_chart]] },
+        { text: "" },
+    ]);
+    const streamed = [];
+    const blocks = coachBlocks({ messageId: "msg" });
+    assert.equal(await runCoach({ ...quiet, config: {}, source, env, history: [], message: "Am I on track?", context: null, blocks, onChunk: (t) => streamed.push(t) }), "You're on track: down 0.4 kg a week.");
+    assert.deepEqual(streamed, ["You're on track: down 0.4 kg a week."]);
+    // Answers, shows a block, then adds a line: the reply keeps both parts, as streamed.
+    const both = scripted([
+        { text: "You're on track. ", calls: [["show_block", BLOCK_ARGS.trend_chart]] },
+        { text: "Keep logging." },
+    ]);
+    assert.equal(await runCoach({ ...both, config: {}, source, env, history: [], message: "Am I on track?", context: null, blocks: coachBlocks({ messageId: "m2" }), onChunk: null }), "You're on track. Keep logging.");
+});
+
+test("each tool the model calls is named to onTool as it starts, show_block included", async () => {
+    const run = scripted([
+        { calls: [["get_body_metrics", { days: 28 }], ["show_block", BLOCK_ARGS.trend_chart]] },
+        { calls: [["get_steps", {}]] },
+        { text: "Done." },
+    ]);
+    const { source, env } = await scope("cutting");
+    const started = [];
+    await runCoach({ ...run, config: {}, source, env, history: [], message: "x", context: null, blocks: coachBlocks({ messageId: "m" }), onChunk: null, onTool: (tool) => started.push(tool) });
+    // The block reads its figures through the cached tool, which is not a model tool call.
+    assert.deepEqual(started, ["get_body_metrics", "show_block", "get_steps"]);
 });

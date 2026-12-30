@@ -86,7 +86,7 @@ Future<T> _read<T>(WidgetTester tester, Future<T> Function() read) async =>
     (await tester.runAsync(read)) as T;
 
 List<int> _fixture(String name) =>
-    File('../CompoundUnitTests/Fixtures/programs/$name').readAsBytesSync();
+    File('../contracts/fixtures/programs/$name').readAsBytesSync();
 
 void main() {
   late AppBloc appBloc;
@@ -203,7 +203,7 @@ void main() {
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       expect(find.text('Mesocycle Name'), findsNothing);
-      expect(find.text('Active Mesocycle'), findsOneWidget);
+      expect(find.text('WORKOUTS DONE'), findsOneWidget);
     });
   });
 

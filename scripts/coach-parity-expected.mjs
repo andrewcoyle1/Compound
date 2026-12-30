@@ -1,15 +1,16 @@
-// Rewrites the `expected` value of every case in CompoundUnitTests/Fixtures/coach-parity.json
-// from functions/coach-maths.js. Run it after changing the maths in both languages:
+// Rewrites the `expected` value of every case in contracts/fixtures/coach-parity.json
+// from functions/coach-maths.js. Run it after changing the maths in `maths/` and
+// running `npm run build` there, and read the diff:
 //
 //   node scripts/coach-parity-expected.mjs
 //
-// The JS is a line-for-line port of the Swift, and CoachParityTests.swift checks the Swift against
-// the same values, so a Swift change the port has not followed still fails there.
+// The JS is generated from the TypeScript in maths/. The deprecated Flutter app has its
+// own frozen copy of these cases, so this doesn't change its tests.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const root = new URL("..", import.meta.url).pathname;
 const m = await import(`${root}functions/coach-maths.js`);
-const path = `${root}CompoundUnitTests/Fixtures/coach-parity.json`;
+const path = `${root}contracts/fixtures/coach-parity.json`;
 const fixture = JSON.parse(readFileSync(path, "utf8"));
 
 // The same runners as functions/coach-maths.test.js.

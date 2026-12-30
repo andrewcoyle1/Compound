@@ -1,0 +1,38 @@
+diff --git a/node_modules/@expo/ui/ios/ToolbarView.swift b/node_modules/@expo/ui/ios/ToolbarView.swift
+index 7d5046d..cafa65c 100644
+--- a/node_modules/@expo/ui/ios/ToolbarView.swift
++++ b/node_modules/@expo/ui/ios/ToolbarView.swift
+@@ -38,7 +38,7 @@ private struct ToolbarItemLayer: View {
+   let content: AnyView
+ 
+   var body: some View {
+-    placed(content, on: base, placement: placement(from: props), visibilityPriority: visibilityPriority(from: props))
++    placed(content, on: base, placement: placement(from: props), visibilityPriority: visibilityPriority(from: props), isSpaced: props.extraProps?["placement"] as? String == "topBarTrailing")
+   }
+ }
+ 
+@@ -71,7 +71,8 @@ private func placed(
+   _ content: AnyView,
+   on base: AnyView,
+   placement: ToolbarItemPlacement,
+-  visibilityPriority: ToolbarItemVisibilityPriorityOptions?
++  visibilityPriority: ToolbarItemVisibilityPriorityOptions?,
++  isSpaced: Bool = false
+ ) -> some View {
+ #if compiler(>=6.4) // Xcode 27
+   if #available(iOS 27.0, macOS 26.1, tvOS 27.0, visionOS 27.0, *),
+@@ -87,6 +88,14 @@ private func placed(
+       ToolbarItem(placement: placement) {
+         content
+       }
++#if os(iOS)
++      // Each trailing item on glass of its own, as separate `ToolbarSpacer(.fixed)`s give in SwiftUI.
++      if #available(iOS 26.0, *) {
++        if isSpaced {
++          ToolbarSpacer(.fixed, placement: placement)
++        }
++      }
++#endif
+     }
+   }
+ #else

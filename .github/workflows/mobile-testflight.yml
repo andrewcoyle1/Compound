@@ -1,0 +1,162 @@
+name: React Native TestFlight
+
+# Builds the React Native app from `development`, signs it and uploads it to TestFlight as the development app:
+# `com.andrewcoyle.compound.dev`, on the `compound-development` Firebase project. It touches nothing in
+# production. The release is release.yml, which shares only scripts with this.
+#
+# Started by hand: Actions > React Native TestFlight > Run workflow > `development`. Each merge into `development`
+# used to start it, which took a Mac for 45 minutes. That is paused since 28 Dec 2026, while TestFlight won't install
+# the app. To have it back, add under `on:`
+#   push: { branches: [development], paths: ["mobile/**", "maths/**", "scripts/mobile-archive.sh"] }
+#
+# The `testflight` environment holds the secrets and accepts `development` only. It asks for no approval.
+# mobile/README.md says how to fill it in, from a Mac or a phone:
+#   MOBILE_GOOGLE_SERVICE_INFO_DEV  the text of compound-development's GoogleService-Info.plist
+#   ASC_API_KEY_P8, ASC_API_KEY_ID, ASC_API_ISSUER_ID   the App Store Connect API key, as in release.yml
+#   REVENUECAT_APPLE_API_KEY, STRAVA_CLIENT_ID, MIXPANEL_TOKEN   optional: mobile/.env.example says what each is for
+# Until the first four are set, a run skips the upload.
+#
+# A pull request that changes how either app is built archives the production app unsigned, with made-up config:
+# the release's build, tried before it reaches `main`.
+on:
+  pull_request:
+    paths:
+      - "mobile/app.config.ts"
+      - "scripts/mobile-archive.sh"
+      - "scripts/mobile-config.mjs"
+      - ".github/workflows/mobile-testflight.yml"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never cancel an upload half-way. Of the runs that wait meanwhile, only the newest goes on.
+concurrency:
+  group: mobile-testflight-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  EXPO_NO_TELEMETRY: 1
+
+jobs:
+  # Macs are scarce, so whether there is anything to build with is asked on Linux.
+  ready:
+    name: Check the secrets are set
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # An empty name is no environment. A pull request then sees only what the whole repository shares.
+    environment: ${{ github.event_name != 'pull_request' && 'testflight' || '' }}
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - id: check
+        env:
+          MOBILE_GOOGLE_SERVICE_INFO_DEV: ${{ secrets.MOBILE_GOOGLE_SERVICE_INFO_DEV }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: node scripts/mobile-testflight-check.mjs
+
+  testflight:
+    name: ${{ github.event_name == 'pull_request' && 'Archive the production app, unsigned' || 'Archive and upload to TestFlight' }}
+    needs: ready
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' || needs.ready.outputs.ready == 'true') }}
+    runs-on: xcode-27
+    timeout-minutes: 75
+    environment: ${{ github.event_name != 'pull_request' && 'testflight' || '' }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+
+      - name: Write config and the API key from secrets
+        if: github.event_name != 'pull_request'
+        env:
+          GOOGLE_SERVICE_INFO: ${{ secrets.MOBILE_GOOGLE_SERVICE_INFO_DEV }}
+          REVENUECAT_APPLE_API_KEY: ${{ secrets.REVENUECAT_APPLE_API_KEY }}
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          MIXPANEL_TOKEN: ${{ secrets.MIXPANEL_TOKEN }}
+          ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$GOOGLE_SERVICE_INFO" > firebase/GoogleService-Info.plist
+          plutil -lint firebase/GoogleService-Info.plist
+          # Expo reads this file both here and inside the archive.
+          for name in REVENUECAT_APPLE_API_KEY STRAVA_CLIENT_ID MIXPANEL_TOKEN; do
+            printf '%s=%s\n' "$name" "${!name}"
+          done > .env.local
+          printf '%s\n' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          chmod 600 "$RUNNER_TEMP/AuthKey.p8"
+
+      # The production app with made-up config, which takes the same path as the release up to the signing. The
+      # development app differs only in its config.
+      - name: Write made-up production config
+        if: github.event_name == 'pull_request'
+        working-directory: .
+        run: |
+          mkdir -p app/ios/flavors/production
+          cat > app/ios/flavors/production/GoogleService-Info.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>API_KEY</key><string>made-up</string>
+              <key>BUNDLE_ID</key><string>com.andrewcoyle.compound</string>
+              <key>CLIENT_ID</key><string>1-madeup.apps.googleusercontent.com</string>
+              <key>GCM_SENDER_ID</key><string>1</string>
+              <key>GOOGLE_APP_ID</key><string>1:1:ios:1</string>
+              <key>PROJECT_ID</key><string>dialed-c3cb5</string>
+              <key>REVERSED_CLIENT_ID</key><string>com.googleusercontent.apps.1-madeup</string>
+              <key>STORAGE_BUCKET</key><string>made-up</string>
+          </dict>
+          </plist>
+          PLIST
+          echo '{"REVENUECAT_APPLE_API_KEY_PROD":"made-up","STRAVA_CLIENT_ID_PROD":"1","MIXPANEL_TOKEN_PROD":"made-up"}' > app/dart_defines.json
+          node scripts/mobile-config.mjs production
+
+      - name: Archive
+        env:
+          UNSIGNED: ${{ github.event_name == 'pull_request' && '--unsigned' || '' }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          export ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          ../scripts/mobile-archive.sh archive "$UNSIGNED"
+
+      - name: Upload to TestFlight
+        if: github.event_name != 'pull_request'
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          export ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          ../scripts/mobile-archive.sh upload --internal
+
+      # Only this machine's own, as a release may be signing with another at the same time.
+      - name: Revoke this machine's development certificate
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        working-directory: .
+        env:
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: |
+          if [ -f "$RUNNER_TEMP/AuthKey.p8" ]; then
+            ASC_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" node scripts/revoke-ci-dev-certificates.mjs --this-machine
+          fi
+
+      - name: Remove the API key and config
+        if: ${{ always() && github.event_name != 'pull_request' }}
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8" .env.local firebase/GoogleService-Info.plist

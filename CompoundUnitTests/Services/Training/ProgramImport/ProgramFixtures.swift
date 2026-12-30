@@ -2,7 +2,7 @@
 //  ProgramFixtures.swift
 //  CompoundUnitTests
 //
-//  The program-import fixtures in Fixtures/programs (written by make-fixture.py) and a library
+//  The program-import fixtures in contracts/fixtures/programs (written by make-fixture.py) and a library
 //  holding every exercise the sample program names.
 //
 
@@ -14,8 +14,8 @@ enum ProgramFixtures {
     static func url(_ name: String) -> URL {
         URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Fixtures/programs/\(name)")
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("contracts/fixtures/programs/\(name)")
     }
 
     static func data(_ name: String) throws -> Data {

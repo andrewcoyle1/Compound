@@ -4,7 +4,7 @@
 //
 //  The Flutter app's `program_repository` package ports `MesocycleSchedule` (slots, the next
 //  workout, today's entry, the legacy run, deload and periodisation) and `Macrocycle`'s moves
-//  (`advanced`, `started`). CompoundUnitTests/Fixtures/program-parity.json holds deterministic
+//  (`advanced`, `started`). contracts/fixtures/program-parity.json holds deterministic
 //  cases built here, with what the Swift answers for each: every situation `MesocycleScheduleTests`
 //  covers, then seeded random histories over a week-long block. This side checks the fixture still
 //  matches the Swift; the Dart side checks its port against the same file.
@@ -26,8 +26,9 @@ import Foundation
 struct ProgramParityTests {
 
     private static let fixtureURL = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("Fixtures/program-parity.json")
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("contracts/fixtures/program-parity.json")
 
     private static var isRecording: Bool {
         ProcessInfo.processInfo.environment["RECORD_PARITY"] == "1"

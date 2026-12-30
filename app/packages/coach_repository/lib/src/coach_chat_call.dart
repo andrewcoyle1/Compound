@@ -83,6 +83,17 @@ final class const CoachText(
   this;
 }
 
+/// The coach started a tool: it is reading [tool]'s data (one of the
+/// function's ten, such as `get_workout_history`), or for `show_block`,
+/// laying out a block. Names the app does not know pass through as sent.
+final class const CoachStatus(
+  /// The tool's name.
+  final String tool,
+) extends CoachStreamEvent {
+  /// Creates a [CoachStatus].
+  this;
+}
+
 /// A block of generative UI the answer shows after its text: a chart,
 /// target bars, a stat row, actions or follow-up questions.
 final class const CoachBlockShown(
@@ -97,7 +108,8 @@ final class const CoachBlockShown(
 ///
 /// [text] is the whole answer; show it in place of what streamed, because
 /// a reply can also arrive whole, with no [CoachText] before it. [blocks]
-/// are the [CoachBlockShown]s that streamed, in order.
+/// are the [CoachBlockShown]s that streamed, in order, or for a reply that
+/// arrived whole, the blocks its result carries.
 final class const CoachFinished({
   /// The chat it was saved in: new when no chat id was sent.
   required final String chatId,
@@ -134,6 +146,9 @@ enum CoachFailure {
   /// [dailyLimitReached]; the function tells them apart.
   tooManyAtOnce,
 
+  /// The chat is a day's that has ended: ask in today's chat instead.
+  pastDay,
+
   /// Not reachable, timed out or failed on the server: try again.
   unavailable,
 
@@ -157,25 +172,32 @@ class const CoachException(
 }
 
 /// Sends one [message] and streams the answer (Swift `CoachService`). A
-/// null [chatId] starts a new chat. The stream fails with a
+/// null [chatId] starts a new chat; a day key, that day's chat. With
+/// `regenerate`, [message] is the chat's last question asked again, and the
+/// new answer replaces its last one. The stream fails with a
 /// [CoachException].
 typedef CoachChatCall = Stream<CoachStreamEvent> Function(
   String message, {
   String? chatId,
   CoachContext? context,
+  bool regenerate,
 });
 
 /// [CoachChatCall] on the `coachChat` callable (Swift
 /// `ProductionCoachService`), allowed 120 seconds because its tools read
 /// history before the model answers.
 ///
-/// The request is `{chatId?, message, context?: {kind, id?, date?}, ui: 1}`,
-/// with absent values left out as Swift's encoder leaves them. `ui` is the
+/// The request is `{chatId?, message, context?: {kind, id?, date?}, ui: 1,
+/// regenerate?: true}`, with absent values left out as Swift's encoder
+/// leaves them. `ui` is the
 /// block catalog this build draws (`compound.coach.v1`); without it the
 /// function sends text alone.
 ///
-/// A chunk carrying a `block` becomes a [CoachBlockShown]. One that does not
-/// decode is dropped, never an error: the answer's text still stands.
+/// A chunk carrying a `status` becomes a [CoachStatus], and one carrying a
+/// `block` a [CoachBlockShown]. One that does not
+/// decode is dropped, never an error: the answer's text still stands. The
+/// result also carries the answer's `blocks` as the chat stores them; those
+/// are the [CoachFinished.blocks] when none streamed, decoded by the same rule.
 ///
 /// cloud_functions 6.5 streams, but drops a refusal's code: on Android the
 /// stream just ends, and on iOS every error arrives as `unknown`. So when
@@ -195,7 +217,7 @@ CoachChatCall firebaseCoachChat(FirebaseFunctions functions) {
     'coachChat',
     options: HttpsCallableOptions(timeout: const Duration(seconds: 120)),
   );
-  return (message, {chatId, context}) async* {
+  return (message, {chatId, context, regenerate = false}) async* {
     final request = <String, Object?>{
       'chatId': ?chatId,
       'message': message,
@@ -206,6 +228,7 @@ CoachChatCall firebaseCoachChat(FirebaseFunctions functions) {
           'date': ?context.date,
         },
       'ui': 1,
+      if (regenerate) 'regenerate': true,
     };
     var answering = false;
     final blocks = <CoachBlock>[];
@@ -217,6 +240,9 @@ CoachChatCall firebaseCoachChat(FirebaseFunctions functions) {
             final text = chunk['text']! as String;
             answering = true;
             if (text.isNotEmpty) yield CoachText(text);
+            if (chunk['status'] case {'tool': final String tool}) {
+              yield CoachStatus(tool);
+            }
             if (_block(chunk['block']) case final block?) {
               blocks.add(block);
               yield CoachBlockShown(block);
@@ -240,26 +266,34 @@ CoachChatCall firebaseCoachChat(FirebaseFunctions functions) {
   };
 }
 
-CoachFinished _finished(Object? data, [List<CoachBlock>? blocks]) {
+/// The result, with the [streamed] blocks, or when none streamed, the ones
+/// the result carries (the same blocks, as the chat stores them).
+CoachFinished _finished(Object? data, [List<CoachBlock> streamed = const []]) {
   final result = data! as Map;
   return CoachFinished(
     chatId: result['chatId']! as String,
     messageId: result['messageId']! as String,
     text: result['text']! as String,
     remainingToday: readInt(result['remainingToday']),
-    blocks: blocks ?? const [],
+    blocks: streamed.isNotEmpty
+        ? streamed
+        : [
+            if (result['blocks'] case final List<Object?> blocks)
+              for (final block in blocks) ?_block(block, stored: true),
+          ],
   );
 }
 
-/// A chunk's `block`, or null for none or one that does not decode. The
-/// chunk spells the date `asOf`; the chat stores it `as_of`.
-CoachBlock? _block(Object? block) {
+/// A chunk's `block`, or a [stored] one from the result, or null for none or
+/// one that does not decode. The chunk spells the date `asOf`; the chat
+/// stores it `as_of`.
+CoachBlock? _block(Object? block, {bool stored = false}) {
   if (block is! Map) return null;
   try {
     final data = _json(block)! as Map<String, Object?>;
     return CoachBlock.fromFirestore({
       ...data,
-      CoachBlockKeys.asOf: data['asOf'],
+      if (!stored) CoachBlockKeys.asOf: data['asOf'],
     });
   } on Object {
     return null;
@@ -288,6 +322,7 @@ CoachFailure _failure(Object error) {
   return switch (error.code) {
     'failed-precondition' when reason == 'consent' =>
       CoachFailure.consentRequired,
+    'failed-precondition' when reason == 'past_day' => CoachFailure.pastDay,
     'permission-denied' when reason == 'premium' =>
       CoachFailure.premiumRequired,
     'resource-exhausted' when reason == 'burst' => CoachFailure.tooManyAtOnce,

@@ -1,0 +1,125 @@
+name: SwiftUI
+
+# The SwiftUI app at the repository root (docs/specs/swiftui/). SwiftLint runs on Linux for every pull request that
+# changes the app. The app is built and tested on the owner's Mac mini, and the results go in the pull request's
+# description, because GitHub's Macs are scarce. The label `on-a-mac` runs both here instead. To run it again after a
+# push, take the label off and put it back. Not a required check.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - "Compound/**"
+      - "Compound.xcodeproj/**"
+      - "CompoundUnitTests/**"
+      - "CompoundUITests/**"
+      - "Shared/**"
+      - "WorkoutSessionActivity/**"
+      - "contracts/**"
+      - ".swiftlint.yml"
+      - ".github/workflows/swift.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  # Another label is a run of its own, which does nothing, rather than an end to the one under way.
+  group: swift-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'on-a-mac' && github.run_id || '' }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: SwiftLint
+    if: github.event.action != 'labeled' || github.event.label.name == 'on-a-mac'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # SwiftLint 0.59.1, by digest. Keep it in step with the version installed on the owner's Macs: a newer one can
+      # add rules that fail on code that is clean there. The plain Linux binary lacks SourceKit and crashes.
+      SWIFTLINT_IMAGE: ghcr.io/realm/swiftlint@sha256:4002261af030eebefc377b8b5e429a3b553023d6b91cd6ea0d874d4cdaa1eaf8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: SwiftLint
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/work:ro" -w /work "$SWIFTLINT_IMAGE" \
+            swiftlint lint --strict --no-cache --reporter github-actions-logging
+
+  test:
+    name: Build and test on a Mac
+    if: github.event.action == 'labeled' && github.event.label.name == 'on-a-mac'
+    runs-on: xcode-27
+    timeout-minutes: 75
+    env:
+      # Outside the repository, so that the app's SwiftLint build phase does not lint the packages.
+      PACKAGES: /Users/runner/SourcePackages
+      # Pure computation over large files. Beside the rest it starves the tests that wait on a clock, so it runs after.
+      FIXTURE_SUITES: >-
+        FirestoreContractTests CoachParityTests NutritionParityTests ProgramParityTests ProgressionParityTests
+        TrackerParityTests
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+
+      # These hold real keys, so only their examples are checked in. The examples are enough to build and test.
+      - name: Copy the example config
+        run: scripts/swift-example-config.sh
+
+      - name: Cache Swift packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ${{ env.PACKAGES }}
+          key: ${{ runner.os }}-spm-${{ hashFiles('Compound.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
+          restore-keys: ${{ runner.os }}-spm-
+
+      # Runner images differ in their simulators, so this takes an iPhone on the newest iOS.
+      - name: Choose a simulator
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          found = []
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              version = re.search(r"iOS-(\d+)-(\d+)", runtime)
+              phones = [d for d in devices if d["name"].startswith("iPhone")]
+              if version and phones:
+                  found.append((int(version[1]), int(version[2]), phones[0]["udid"]))
+          newest = max(found)
+          assert newest[0] >= 26, newest
+          print(newest[2])')
+          echo "DESTINATION=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
+
+      # Signing stays on: without it the test host has no keychain, and the Strava token tests fail.
+      - name: Build and run the unit tests
+        run: |
+          skip=(); for suite in $FIXTURE_SUITES; do skip+=("-skip-testing:CompoundUnitTests/$suite"); done
+          xcodebuild test -project Compound.xcodeproj -scheme 'Compound - Mock' -destination "$DESTINATION" \
+            -clonedSourcePackagesDirPath "$PACKAGES" -resultBundlePath TestResults.xcresult \
+            -skip-testing:CompoundUITests "${skip[@]}"
+
+      - name: Run the contract and parity tests
+        run: |
+          only=(); for suite in $FIXTURE_SUITES; do only+=("-only-testing:CompoundUnitTests/$suite"); done
+          xcodebuild test-without-building -project Compound.xcodeproj -scheme 'Compound - Mock' \
+            -destination "$DESTINATION" -clonedSourcePackagesDirPath "$PACKAGES" \
+            -resultBundlePath TestResults-Fixtures.xcresult "${only[@]}"
+          # A renamed suite would match nothing and still pass.
+          count=$(xcrun xcresulttool get test-results summary --path TestResults-Fixtures.xcresult --format json \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin).get("totalTestCount", 0))')
+          echo "$count contract and parity tests ran"
+          test "$count" -gt 0
+
+      # The tests build without the optimizer, which has crashed on code they passed.
+      - name: Build the app as it ships
+        run: |
+          xcodebuild build -project Compound.xcodeproj -scheme Compound -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -clonedSourcePackagesDirPath "$PACKAGES"
+
+      - name: Keep the results of a failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: TestResults
+          path: "*.xcresult"
+          retention-days: 7

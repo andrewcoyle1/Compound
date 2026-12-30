@@ -4,7 +4,7 @@
 //
 //  The coach's server answers with figures the app computes: expenditure, the weight trend,
 //  estimated one-rep maxes and weekly sets per muscle. functions/coach-maths.js is a port of the
-//  Swift, and CompoundUnitTests/Fixtures/coach-parity.json holds the cases both check. This side
+//  Swift, and contracts/fixtures/coach-parity.json holds the cases both check. This side
 //  computes each case with the real Swift and requires the fixture's expected values, so a change
 //  to the Swift that the port has not followed fails here, and one to the port fails in node.
 //
@@ -20,8 +20,8 @@ import Foundation
 struct CoachParityTests {
 
     private static let fixtureURL = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("Fixtures/coach-parity.json")
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("contracts/fixtures/coach-parity.json")
 
     private func fixture() throws -> [String: Any] {
         let data = try Data(contentsOf: Self.fixtureURL)

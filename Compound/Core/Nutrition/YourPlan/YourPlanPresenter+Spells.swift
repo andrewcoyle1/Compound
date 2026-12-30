@@ -26,7 +26,9 @@ extension YourPlanPresenter {
         guard let spell else { return "" }
         if breakDay != nil { return String(localized: "On a break") }
         if spell.isBreak, let kcal = spell.days.average?.calories {
-            return String(localized: "A break: eat \(whole(kcal))")
+            return spell.startsOn == tomorrowDate.dayKey
+                ? String(localized: "A break from tomorrow: eat \(whole(kcal))")
+                : String(localized: "A break: eat \(whole(kcal))")
         }
         guard let big = biggest(in: spell) else { return "" }
         return String(localized: "\(big.name): \(whole(big.kcal))")

@@ -4694,6 +4694,16 @@
         }
       }
     },
+    "A break from tomorrow: eat %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un descanso desde mañana: come %@"
+          }
+        }
+      }
+    },
     "A break: eat %@" : {
       "localizations" : {
         "es" : {
@@ -20072,16 +20082,6 @@
         }
       }
     },
-    "Round %lld is under way, so that is the shortest it can be." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La ronda %lld está en marcha, así que no puede ser más corto."
-          }
-        }
-      }
-    },
     "round %lld of %lld" : {
       "localizations" : {
         "es" : {
@@ -25702,6 +25702,16 @@
         }
       }
     },
+    "to add" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "por añadir"
+          }
+        }
+      }
+    },
     "to aim for next" : {
       "localizations" : {
         "es" : {
@@ -29608,6 +29618,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No tienes conexión. Conéctate a internet para estimar una comida."
+          }
+        }
+      }
+    },
+    "You're on round %lld, so that is the shortest it can be." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vas por la ronda %lld, así que es lo más corto que puede ser."
           }
         }
       }

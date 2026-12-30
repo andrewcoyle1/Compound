@@ -164,7 +164,7 @@ struct RackAddView: View {
 
     @ViewBuilder
     private func many(_ picked: Set<Double>) -> some View {
-        HeadlineFigure(value: picked.count.formatted(), unit: String(localized: "picked"))
+        HeadlineFigure(value: picked.count.formatted(), unit: String(localized: "to add"))
         DumbbellRackGrid(
             weights: presenter.rackWeights,
             unit: presenter.unit,

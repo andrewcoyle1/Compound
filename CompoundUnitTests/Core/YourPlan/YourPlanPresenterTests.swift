@@ -479,7 +479,9 @@ struct YourPlanPresenterTests {
 
         // One that starts tomorrow doesn't lead yet.
         onBreak.spells = [DietPlan.Spell(kind: DietPlan.SpellKind.rest.rawValue, startsOn: tomorrow, endsOn: "2026-10-28", days: days)]
-        #expect(makeScreen(goal: goal(), plan: onBreak).presenter.breakDay == nil)
+        let before = makeScreen(goal: goal(), plan: onBreak).presenter
+        #expect(before.breakDay == nil)
+        #expect(before.spellTitle == "A break from tomorrow: eat \(2_600.formatted())")
     }
 
     @Test("Test A Bigger Day Leaves The Seven Days Adding Up To The Same")

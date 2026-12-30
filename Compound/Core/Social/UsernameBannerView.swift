@@ -26,8 +26,8 @@ struct UsernameBannerView: View {
                             .fontWeight(.semibold)
                             .foregroundStyle(.tint)
                         Text("Pick a username so friends can find you")
-                            .font(.rowDetail)
-                            .fontWeight(.medium)
+                            .plateFont(.detailStrong)
+                            .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .contentShape(Rectangle())
@@ -43,16 +43,16 @@ struct UsernameBannerView: View {
                 .frame(minWidth: ControlSize.row, minHeight: ControlSize.row)
                 .accessibilityLabel("Dismiss")
             }
-            .padding()
-            .cardSurface()
-            .padding(.horizontal)
-            .padding(.bottom, Spacing.m)
+            .padding(.leading, PlateMetrics.padding)
+            .padding(.trailing, Spacing.xs)
+            .padding(.vertical, Spacing.s)
+            .plateSurface()
         }
     }
 }
 
 #Preview {
-    List {
-        UsernameBannerView(onPickPressed: { })
-    }
+    UsernameBannerView(onPickPressed: { })
+        .padding(Spacing.l)
+        .background(Color.canvas)
 }

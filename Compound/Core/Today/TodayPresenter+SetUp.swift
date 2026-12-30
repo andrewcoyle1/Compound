@@ -33,7 +33,9 @@ extension TodayPresenter {
         return defaults.stringArray(forKey: SetUpProgress.laterKey(userId)) ?? []
     }
 
+    /// Not while a workout is under way.
     var opensSetUp: Bool {
+        guard interactor.activeSession == nil else { return false }
         let days = daysPutOff
         return setUp != nil && days.count < Self.timesPutOff && !days.contains(now().dayKey)
     }

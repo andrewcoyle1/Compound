@@ -325,7 +325,9 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                     .accessibilityIdentifier("SessionDetail.edit")
             }
             if presenter.canAskCoach(session: session) {
-                Button("Ask Coach About This Workout", systemImage: Symbol.coach) { presenter.onAskCoachPressed(session: session) }
+                CoachEntry {
+                    Button("Ask Coach About This Workout", systemImage: Symbol.coach) { presenter.onAskCoachPressed(session: session) }
+                }
             }
             // Strava's brand guidelines ask for this wording on a link to an activity.
             if let url = presenter.stravaLink(session: session) {

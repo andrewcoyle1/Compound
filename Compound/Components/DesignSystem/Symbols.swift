@@ -109,6 +109,13 @@ enum Symbol {
     static let tutorials = "graduationcap"
     /// The AI coach, and every "Ask Coach" way into it.
     static let coach = "sparkles"
+    static let send = "arrow.up.circle.fill"
+    /// Stops the coach's answer. It takes Send's place.
+    static let stop = "stop.circle.fill"
+    static let regenerate = "arrow.clockwise"
+    static let helpful = "hand.thumbsup"
+    static let notHelpful = "hand.thumbsdown"
+    static let jumpToLatest = "arrow.down"
     static let legal = "doc.text"
 
     // Actions

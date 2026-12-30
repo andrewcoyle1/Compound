@@ -5,8 +5,8 @@
 //  The AI coach's chats (`users/{uid}/coach_chats/{id}`) under the Firestore contract. Only the
 //  `coachChat` function writes them; both apps read and delete them, so the contract holds the
 //  function's shape to what Swift and Dart decode. The function writes `context_kind: null` for a
-//  chat opened with no context, which `legacy-null-context-kind` covers. See
-//  FirestoreContractTests.swift.
+//  chat opened with no context, which `legacy-null-context-kind` covers, and an answer's drawings
+//  as A2UI messages, which `with-blocks` covers. See FirestoreContractTests.swift.
 //
 
 import Foundation
@@ -27,6 +27,19 @@ extension FirestoreContractTests {
                     .map(\.rawValue)
             )
         ]
+    }
+
+    /// The app never writes a chat, but keeps it on the device, so nothing in it may be lost.
+    @Test("Test A Coach Chat With Drawings Survives A Round Trip And Every Drawing Can Be Drawn")
+    func coachChatWithBlocks() throws {
+        let tagged = try Self.taggedFixture("coach_chat", "with-blocks")
+        let chat = try Firestore.Decoder().decode(CoachChat.self, from: try ContractJSON.firestore(tagged))
+        let blocks = chat.messages.flatMap { $0.blocks ?? [] }
+        #expect(!blocks.isEmpty)
+        #expect(blocks.allSatisfy { CoachDrawing(block: $0) != nil })
+
+        let written = try Firestore.Encoder().encode(chat)
+        #expect(NSDictionary(dictionary: written) == NSDictionary(dictionary: try ContractJSON.firestore(tagged)))
     }
 
     /// Not CaseIterable, so listed here; the switch fails to compile on a new case.

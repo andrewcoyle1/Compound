@@ -7,8 +7,11 @@
 
 import SwiftUI
 
-/// The first screen collects fields and hands them on; nothing is saved or generated here.
 @MainActor
-protocol CreateExerciseInteractor: GlobalInteractor { }
+protocol CreateExerciseInteractor: GlobalInteractor {
+    var currentUser: UserModel? { get }
+    var allEquipmentTypes: [AnyEquipment] { get }
+    func saveExerciseModel(exercise: ExerciseModel, image: PlatformImage?) async throws
+}
 
 extension CoreInteractor: CreateExerciseInteractor { }

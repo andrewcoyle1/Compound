@@ -21,7 +21,7 @@ struct PlanSwapView: View {
                         ArtPlate(
                             title: choice.exercise.name,
                             figure: presenter.targets,
-                            detail: presenter.detail(choice),
+                            detail: choice.detail,
                             imageName: Constants.exerciseImageName(for: choice.exercise),
                             surface: isPicked ? .picked : .surface,
                             isWarned: choice.isInWorkout

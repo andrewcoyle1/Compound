@@ -56,7 +56,7 @@ struct CreateRecipeView: View {
         }
         .sheet(isPresented: $presenter.isShowingMethod) { RecipeMethodSheet(presenter: presenter) }
         .alert("Add a Link", isPresented: $presenter.isAddingLink) {
-            TextField("https://", text: $presenter.draft.link)
+            TextField(text: $presenter.draft.link, prompt: Text(verbatim: "https://")) { Text("Add a Link") }
                 .textInputAutocapitalization(.never)
                 .keyboardType(.URL)
             Button("Done") { }

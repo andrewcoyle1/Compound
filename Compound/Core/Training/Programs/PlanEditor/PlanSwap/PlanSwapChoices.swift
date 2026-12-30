@@ -20,6 +20,11 @@ struct PlanSwapChoice: Identifiable, Equatable {
     let timesDone: Int
 
     var id: String { exercise.id }
+
+    var detail: String {
+        if isInWorkout { return String(localized: "already in this workout") }
+        return timesDone == 0 ? String(localized: "never done") : String(localized: "done \(timesDone) times")
+    }
 }
 
 enum PlanSwap {
@@ -34,16 +39,28 @@ enum PlanSwap {
         library: [ExerciseModel],
         sessions: [WorkoutSessionModel]
     ) -> [PlanSwapChoice] {
+        choices(
+            for: exercise.exercise, planned: exercise.substituteExerciseIds,
+            inWorkout: Set(day.exercises.map(\.exercise.id)), library: library, sessions: sessions
+        )
+    }
+
+    static func choices(
+        for exercise: ExerciseModel,
+        planned plannedIds: [String],
+        inWorkout: Set<String>,
+        library: [ExerciseModel],
+        sessions: [WorkoutSessionModel]
+    ) -> [PlanSwapChoice] {
         let times = timesDone(sessions)
-        let inWorkout = Set(day.exercises.map(\.exercise.id))
-        let muscles = mainMuscles(exercise.exercise)
-        let planned = exercise.substituteExerciseIds.compactMap { id in library.first { $0.id == id } }
+        let muscles = mainMuscles(exercise)
+        let planned = plannedIds.compactMap { id in library.first { $0.id == id } }
         let alike = library
             .filter { !muscles.isDisjoint(with: mainMuscles($0)) }
             .map { (model: $0, alike: mainMuscles($0).symmetricDifference(muscles).count) }
             .sorted { (-times[$0.model.id, default: 0], $0.alike, $0.model.name) < (-times[$1.model.id, default: 0], $1.alike, $1.model.name) }
             .map(\.model)
-        var seen: Set = [exercise.exercise.id]
+        var seen: Set = [exercise.id]
         let choices = (planned + alike)
             .filter { seen.insert($0.id).inserted }
             .map { PlanSwapChoice(exercise: $0, isInWorkout: inWorkout.contains($0.id), timesDone: times[$0.id, default: 0]) }

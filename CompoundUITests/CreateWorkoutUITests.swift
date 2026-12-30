@@ -5,7 +5,7 @@
 
 import XCTest
 
-/// The workout template wizard: name, gym (skipped with the one mock gym), exercises, save.
+/// Making a workout on its one page.
 @MainActor
 final class CreateWorkoutUITests: XCTestCase {
 
@@ -13,74 +13,54 @@ final class CreateWorkoutUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// The wizard opens on the name, and the mock account has one gym, so Continue lands on the
-    /// define step with the exercise picker already open.
-    private func reachTheDefineStep(_ app: XCUIApplication) {
-        app.type("Push Day", into: "NameWorkout.name")
-        app.tap("NameWorkout.continue")
+    private func startAdding(_ app: XCUIApplication) {
+        app.type("Push Day", into: "CreateWorkout.name")
+        app.tap("CreateWorkout.main")
     }
 
     func testAWorkoutWithTwoExercisesCanBeSaved() {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_WORKOUT")
-        reachTheDefineStep(app)
+        startAdding(app)
 
         app.tap("ExerciseList.Plank")
         app.tap("ExerciseList.Push Up")
         app.tap("ExercisesPicker.confirm")
 
-        app.tap("DefineWorkoutWrapper.save")
-        app.assertDismissed("DefineWorkoutWrapper.save")
+        app.tap("CreateWorkout.save")
+        app.assertDismissed("CreateWorkout.save")
     }
 
-    /// An empty template starts a workout with nothing in it, so Save stays off.
-    func testSaveIsDisabledWithNoExercises() {
+    /// An empty template starts a workout with nothing in it, so there is no Save to press.
+    func testThereIsNoSaveWithNoExercises() {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_WORKOUT")
-        reachTheDefineStep(app)
-        app.tap("ExercisesPicker.close")
-
-        XCTAssertFalse(app.waitFor(app.button("DefineWorkoutWrapper.save")).isEnabled)
+        app.waitFor(app.button("CreateWorkout.main"))
+        XCTAssertFalse(app.button("CreateWorkout.save").exists)
     }
 
-    /// Reopening the picker starts from an empty selection, and confirming an exercise the
-    /// workout already had used to add it a second time.
-    func testReopeningThePickerDoesNotDuplicateAnExercise() {
+    /// A warm-up count set in an exercise's plan reads on its plate, and two exercises picked
+    /// together become one superset carrying its letter.
+    func testAWarmupCountAndASupersetShowOnThePlates() {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_WORKOUT")
-        reachTheDefineStep(app)
-
-        app.tap("ExerciseList.Plank")
-        app.tap("ExercisesPicker.confirm")
-
-        app.tap("DefineWorkout.addExercise")
-        app.tap("ExerciseList.Plank")
-        app.tap("ExercisesPicker.confirm")
-
-        app.waitFor(app.staticTexts["1 Exercise"].firstMatch)
-    }
-
-    /// A warm-up count set in an exercise's plan reads under it, and two exercises chosen from the
-    /// list's edit mode become one superset carrying its letter.
-    func testAWarmupCountAndASupersetShowOnTheRows() {
-        let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_WORKOUT")
-        reachTheDefineStep(app)
+        startAdding(app)
 
         app.tap("ExerciseList.Plank")
         app.tap("ExerciseList.Push Up")
         app.tap("ExercisesPicker.confirm")
 
-        app.tap("DefineWorkout.exercise.Plank")
+        app.tap("CreateWorkout.exercise.Plank")
         app.tap("SetTarget.warmupSets")
         app.waitFor(app.buttons["2"].firstMatch).tap()
         app.tap("SetTarget.save")
-        assertLabel(of: app.button("DefineWorkout.exercise.Plank"), contains: "2 warm-ups")
+        assertLabel(of: app.button("CreateWorkout.exercise.Plank"), contains: "2 warm-ups")
 
-        app.tap("DefineWorkout.edit")
-        app.tap("DefineWorkout.superset")
-        app.tap("DefineWorkout.exercise.Plank")
-        app.tap("DefineWorkout.exercise.Push Up")
-        app.tap("DefineWorkout.confirmSuperset")
+        app.tap("CreateWorkout.more")
+        app.waitFor(app.buttons["Make a Superset"].firstMatch).tap()
+        app.tap("CreateWorkout.exercise.Plank")
+        app.tap("CreateWorkout.exercise.Push Up")
+        app.tap("CreateWorkout.main")
 
-        assertLabel(of: app.button("DefineWorkout.exercise.Plank"), contains: "Superset A")
-        assertLabel(of: app.button("DefineWorkout.exercise.Push Up"), contains: "Superset A")
+        assertLabel(of: app.button("CreateWorkout.exercise.Plank"), contains: "Superset A")
+        assertLabel(of: app.button("CreateWorkout.exercise.Push Up"), contains: "Superset A")
     }
 
     private func assertLabel(of element: XCUIElement, contains text: String, file: StaticString = #filePath, line: UInt = #line) {

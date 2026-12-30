@@ -190,6 +190,18 @@ struct PlateCalculatorPresenterTests {
         #expect(presenter.loading == PlateLoading(perSide: [25], base: 20, sleeves: 2, unit: .kilograms))
     }
 
+    /// Each plate says how many of it go on a side, so 25 is on the bar and 10 is only in the gym.
+    @Test func eachPlateSaysHowManyGoOnASide() throws {
+        let (presenter, _) = presenter(total: 70)
+        #expect(presenter.count(of: 25) == 1)
+        #expect(presenter.count(of: 10) == 0)
+        let ten = try #require(presenter.plateChoices.first { $0.weight == 10 })
+        let before = presenter.detail(of: ten)
+        presenter.onPlateToggled(ten)
+        let after = try #require(presenter.plateChoices.first { $0.weight == 10 })
+        #expect(presenter.detail(of: after) != before)
+    }
+
     /// A machine's base kept out of the set's load is kept out of the title too.
     @Test func theTitleIsTheLoad() {
         let presenter = PlateCalculatorPresenter(

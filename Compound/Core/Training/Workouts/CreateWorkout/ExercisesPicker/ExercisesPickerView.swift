@@ -14,56 +14,90 @@ struct ExercisesPickerDelegate {
     var excludedExerciseIds: Set<String> = []
 }
 
-struct ExercisesPickerView<ExerciseList: View>: View {
+/// Every exercise, to tap the ones to add. `list` searches and filters.
+struct ExercisesPickerView: View {
 
     @State var presenter: ExercisesPickerPresenter
-    
-    @ViewBuilder var exerciseListViewBuilder: (ExerciseListBuilderDelegate) -> ExerciseList
-    
+    @State var list: ExerciseListBuilderPresenter
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        
-        let listDelegate = ExerciseListBuilderDelegate(
-            onExerciseSelectionChanged: presenter.onExercisePressed,
-            selectedExercises: presenter.selectedExercises
-        )
-        exerciseListViewBuilder(listDelegate)
-            .navigationTitle(presenter.workingExercises.isEmpty ? String(localized: "Select at least one exercise") : String(AttributedString(localized: "^[\(presenter.workingExercises.count) exercise](inflect: true) selected").characters))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarVisibility(.visible)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        presenter.onDismissPressed()
-                    }
-                    .accessibilityIdentifier("ExercisesPicker.close")
-                }
-
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) {
-                        presenter.onSavePressed()
-                    }
-                    .accessibilityIdentifier("ExercisesPicker.confirm")
-                    .disabled(!presenter.canSave)
-                }
-
+        let exercises = presenter.shown(list.filteredExercises)
+        PlanPage(title: String(localized: "Add Exercises"), subtitle: "") {
+            PickRow(options: BodyArea.allCases, selection: $presenter.area, title: \.name)
+            if presenter.showsFilters || list.filters.isActive {
+                ExerciseFilterBar(presenter: list).padding(.horizontal, -Spacing.l)
             }
-            .interactiveDismissDisabled(presenter.hasUnsavedChanges)
-            .onAppear { presenter.onViewAppear() }
-            .onDisappear { presenter.onViewDisappear() }
+            if exercises.isEmpty {
+                NoExercisesFound(
+                    onClear: list.filters.isActive ? { list.onResetFiltersPressed() } : nil,
+                    onNew: { list.onAddExercisePressed() }
+                )
+            } else {
+                LazyVGrid(columns: ExerciseTile.columns(dynamicTypeSize), spacing: PlateMetrics.gap) {
+                    ForEach(exercises) { tile($0) }
+                }
+            }
+        }
+        .toolbar { toolbar }
+        .footCard(phase: presenter.workingExercises.isEmpty) { foot }
+        .interactiveDismissDisabled(presenter.hasUnsavedChanges)
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
+    }
+
+    private func tile(_ exercise: ExerciseModel) -> some View {
+        let isPicked = presenter.isPicked(exercise)
+        return ExerciseTile(
+            name: exercise.name,
+            imageName: Constants.exerciseImageName(for: exercise),
+            isPicked: isPicked
+        ) {
+            list.onExercisePressed(exercise: exercise, onExerciseSelectionChanged: presenter.onExercisePressed)
+        }
+        .disabled(presenter.isLocked(exercise))
+        .accessibilityAddTraits(isPicked ? .isSelected : [])
+        .accessibilityIdentifier("ExerciseList.\(exercise.name)")
+    }
+
+    private var toolbar: some ToolbarContent {
+        Group {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) { presenter.onDismissPressed() }
+                    .accessibilityIdentifier("ExercisesPicker.close")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Filters", systemImage: Symbol.filter) {
+                    withReducedMotionAnimation(.plate) { presenter.showsFilters.toggle() }
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("New Exercise", systemImage: Symbol.add) { list.onAddExercisePressed() }
+            }
+        }
+    }
+
+    private var foot: some View {
+        VStack(spacing: Spacing.m) {
+            SearchFoot(prompt: String(localized: "Search \(list.exerciseCount) exercises"), text: $list.searchText)
+            if !presenter.workingExercises.isEmpty {
+                FootFigure(figure: presenter.workingExercises.count.formatted(), detail: String(localized: "picked")) {
+                    Button("Add", systemImage: Symbol.add) { presenter.onSavePressed() }
+                        .buttonStyle(.platePrimary)
+                        .accessibilityIdentifier("ExercisesPicker.confirm")
+                }
+            }
+        }
     }
 }
 
 extension CoreBuilder {
     func exercisesPickerView(router: AnyRouter, delegate: ExercisesPickerDelegate) -> some View {
-        ExercisesPickerView(
-            presenter: ExercisesPickerPresenter(
-                interactor: interactor,
-                router: CoreRouter(router: router, builder: self),
-                delegate: delegate
-            ),
-            exerciseListViewBuilder: { delegate in
-                exerciseListBuilderView(router: router, delegate: delegate)
-            }
+        let coreRouter = CoreRouter(router: router, builder: self)
+        return ExercisesPickerView(
+            presenter: ExercisesPickerPresenter(interactor: interactor, router: coreRouter, delegate: delegate),
+            list: ExerciseListBuilderPresenter(interactor: interactor, router: coreRouter)
         )
     }
 }

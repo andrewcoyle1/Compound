@@ -157,14 +157,26 @@ extension AppViewForUITesting {
                 builder.macrocycleDetailView(router: $0, delegate: MacrocycleDetailDelegate(macrocycle: .mock)).any()
             }),
             ("STARTSCREEN_WORKOUTS", { builder.workoutsView(router: $0, delegate: WorkoutsDelegate()).any() }),
-            // Two muscles already chosen, so both badges are in the shot.
+            // Two muscles already picked, so both badges are in the shot.
             ("STARTSCREEN_MUSCLE_PICKER", { router in
-                let presenter = MuscleGroupPickerPresenter(interactor: interactor, router: CoreRouter(router: router, builder: builder))
-                presenter.selectedMuscleGroups = [.triceps: .primary, .upperTraps: .secondary]
-                return MuscleGroupPickerView(
-                    presenter: presenter,
-                    delegate: MuscleGroupPickerDelegate(name: "Dip", trackableMetricA: .reps, trackableMetricB: nil, exerciseType: nil, laterality: nil)
-                ).any()
+                let presenter = CreateExercisePresenter(interactor: interactor, router: CoreRouter(router: router, builder: builder))
+                presenter.draft.name = "Dip"
+                presenter.draft.tap(.triceps)
+                presenter.draft.tap(.upperTraps)
+                presenter.draft.tap(.upperTraps)
+                return CreateExerciseView(presenter: presenter).any()
+            }),
+            ("STARTSCREEN_EDIT_WORKOUT", {
+                builder.createWorkoutView(router: $0, delegate: CreateWorkoutDelegate(workoutTemplate: .mock)).any()
+            }),
+            ("STARTSCREEN_ADD_EXERCISES", {
+                builder.exercisesPickerView(router: $0, delegate: ExercisesPickerDelegate(addedExercises: .constant([]))).any()
+            }),
+            ("STARTSCREEN_EXERCISE_NOTES", { builder.workoutNotesView(router: $0, delegate: .sample).any() }),
+            ("STARTSCREEN_PLATE_CALCULATOR", { builder.plateCalculatorView(router: $0, delegate: .sample).any() }),
+            ("STARTSCREEN_SWAP_EXERCISE", {
+                let bench = interactor.allExercises.first { $0.name.contains("Bench Press") }
+                return builder.swapExercisePickerView(router: $0, delegate: SwapExerciseDelegate(replacingId: bench?.id), onSelect: { _ in }).any()
             }),
             ("STARTSCREEN_ACTIVE_PROGRAM", { router in
                 builder.activeMesocycleView(router: router, delegate: ActiveMesocycleDelegate(mesocycle: .mock)).any()
@@ -218,6 +230,28 @@ extension AppViewForUITesting {
             ("STARTSCREEN_NUTRITION_ANALYTICS", {
                 builder.nutritionAnalyticsView(router: $0, delegate: NutritionAnalyticsDelegate()).any()
             }),
+            ("STARTSCREEN_CALORIES", {
+                builder.nutritionMetricDetailView(router: $0, metric: .calories, delegate: NutritionMetricDetailDelegate()).any()
+            }),
+            ("STARTSCREEN_STEPS", { builder.stepsView(router: $0, delegate: StepsDelegate()).any() }),
+            ("STARTSCREEN_PHOTOS_COMPARED", { _ in
+                let photos = ProgressPhotoModel.mocks
+                let figures = ProgressFigures(weightUnit: .kilograms, lengthUnit: .centimeters, loadUnit: { _ in .kilograms })
+                let pair = PhotoPair(before: photos[0], after: photos[1], figures: figures)
+                return ProgressPhotoCompareView(delegate: ProgressPhotoCompareDelegate(pair: pair, onShare: { })).any()
+            }),
+            ("STARTSCREEN_COACH", { builder.coachView(router: $0, delegate: CoachDelegate()).any() }),
+            ("STARTSCREEN_COACH_CHAT", { builder.coachView(router: $0, delegate: CoachDelegate(chatId: CoachChat.mocks[0].id)).any() }),
+            ("STARTSCREEN_COACH_CHATS", { builder.coachChatsView(router: $0, delegate: CoachChatsDelegate()).any() }),
+            ("STARTSCREEN_COACH_SETTINGS", { builder.coachSettingsView(router: $0).any() }),
+            ("STARTSCREEN_COACH_CONSENT", { _ in CoachConsentView(isSaving: false, onAllow: { }, onDecline: { }).any() }),
+            ("STARTSCREEN_SCANNER", {
+                builder.nutritionLibraryPickerView(
+                    router: $0,
+                    delegate: NutritionLibraryPickerDelegate(opensOn: .barcode, plate: { [] }, onPick: { _ in })
+                ).any()
+            }),
+            ("STARTSCREEN_FOOD_UNITS", { builder.foodUnitsView(router: $0).any() }),
             ("STARTSCREEN_SETTINGS", { builder.settingsView(router: $0).any() }),
             ("STARTSCREEN_EDIT_PROFILE", { builder.editProfileView(router: $0, delegate: EditProfileDelegate()).any() }),
             ("STARTSCREEN_DELETE_ACCOUNT", { builder.deleteAccountView(router: $0).any() }),
@@ -400,6 +434,14 @@ extension AppViewForUITesting {
         return { TrainingMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 
+    /// The workouts beside their usual.
+    private var loadMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = LoadMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { LoadMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
     /// The energy balance.
     private var balanceMomentScreen: ((AnyRouter) -> AnyView)? {
         let arguments = ProcessInfo.processInfo.arguments
@@ -412,6 +454,6 @@ extension AppViewForUITesting {
     private var momentScreen: ((AnyRouter) -> AnyView)? {
         if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen { return screen }
         if let screen = planMomentScreen ?? finishedMomentScreen ?? yourPlanMomentScreen { return screen }
-        return blockMomentScreen ?? trainingMomentScreen ?? balanceMomentScreen
+        return blockMomentScreen ?? trainingMomentScreen ?? balanceMomentScreen ?? loadMomentScreen
     }
 }

@@ -38,7 +38,7 @@ struct TrainingMomentScreen: View {
 
 /// The app's own interactor with somebody else's plan.
 @MainActor
-struct TrainingSample: TrainingInteractor, ActiveMesocycleInteractor {
+struct TrainingSample: TrainingInteractor, ActiveMesocycleInteractor, WorkoutInteractor {
     let base: CoreInteractor
     let activeMesocycleRun: MesocycleSchedule.Run?
     let workoutSessions: [WorkoutSessionModel]
@@ -123,7 +123,10 @@ struct TrainingSample: TrainingInteractor, ActiveMesocycleInteractor {
             return WorkoutSessionModel(
                 id: "sample-\(index)", authorId: "sample", name: day.name, workoutTemplateId: day.id, mesocycleId: plan.id,
                 dateCreated: date, endedAt: day.exercises.isEmpty ? date : date.addingTimeInterval(2_700),
-                exercises: day.exercises.enumerated().map { logged($1, place: $0, kilograms: 60 + Double(index / days.count) * 2.5, date: date) },
+                exercises: day.exercises.enumerated().map { place, slot in
+                    // Not the same every time, so that there is something to compare.
+                    logged(slot, place: place, sets: (index + place).isMultiple(of: 5) ? 3 : 4, kilograms: 60 + Double(index / days.count) * 2.5, date: date)
+                },
                 isRestDay: day.exercises.isEmpty
             )
         }
@@ -136,11 +139,11 @@ struct TrainingSample: TrainingInteractor, ActiveMesocycleInteractor {
         )
     }
 
-    private static func logged(_ slot: WorkoutTemplateExercise, place: Int, kilograms: Double, date: Date) -> WorkoutExerciseModel {
+    private static func logged(_ slot: WorkoutTemplateExercise, place: Int, sets: Int, kilograms: Double, date: Date) -> WorkoutExerciseModel {
         WorkoutExerciseModel(
             id: "\(slot.id)-\(Int(date.timeIntervalSince1970))", authorId: "sample", templateId: slot.exercise.id, name: slot.exercise.name,
             trackingMode: .weightReps, index: place + 1, imageName: nil,
-            sets: (1...4).map { set in
+            sets: (1...sets).map { set in
                 WorkoutSetModel(
                     id: "\(slot.id)-\(set)", authorId: "sample", index: set, reps: 10, weightKg: kilograms - Double(place) * 20,
                     isWarmup: false, completedAt: date, dateCreated: date

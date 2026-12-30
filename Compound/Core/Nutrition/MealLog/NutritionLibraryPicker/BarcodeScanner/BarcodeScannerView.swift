@@ -113,6 +113,8 @@ struct BarcodeScannerView: View {
                 presenter.onOpenSettingsPressed()
             }
             .buttonStyle(.borderedProminent)
+            .tint(.action)
+            .foregroundStyle(.onAction)
             enterManuallyButton
         }
     }
@@ -273,9 +275,10 @@ struct BarcodeScannerView: View {
                         Task { await presenter.onParseLabelPressed() }
                     } label: {
                         Text("Parse Label")
-                            .foregroundStyle(.onAccent)
+                            .foregroundStyle(.onAction)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(.action)
                 }
             } else {
                 // `savedSuccessfully` was set after a save and never shown, so saving a label
@@ -368,9 +371,10 @@ struct BarcodeScannerView: View {
                         presenter.onUseThisFoodPressed(ingredient, delegate: delegate)
                     } label: {
                         Text("Use This Food")
-                            .foregroundStyle(.onAccent)
+                            .foregroundStyle(.onAction)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(.action)
                     .frame(maxWidth: .infinity)
                 }
             }
@@ -395,7 +399,7 @@ struct BarcodeScannerView: View {
                         Group {
                             if presenter.isSavingIngredient {
                                 ProgressView()
-                                    .tint(.onAccent)
+                                    .tint(.onAction)
                             } else if delegate.onFoodFound != nil {
                                 Text("Use This Food")
                             } else {
@@ -403,9 +407,10 @@ struct BarcodeScannerView: View {
                             }
                         }
                         .frame(maxWidth: .infinity)
-                        .foregroundStyle(.onAccent)
+                        .foregroundStyle(.onAction)
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(.action)
                     .disabled(presenter.isSavingIngredient)
                 }
             }

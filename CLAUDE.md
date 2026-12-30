@@ -328,7 +328,7 @@ it, and they change in their own pull request, not inside a screen's. Everything
 | File | Provides |
 |---|---|
 | `Spacing.swift` | `Spacing.xxs…xxl`, `Radius.s…xl` (always `style: .continuous`), `ControlSize`, `ChartHeight`, `ContentWidth.readable` (the 700 pt column every routed screen centres on iPad and Mac, via the SwiftfulRouting fork's `readableContentWidth`, set once in `CompoundApp`) |
-| `Palette.swift` | `surface`, `canvas`, `tintedSurface(_:)`, the macro colours, `success/warning/danger`, `warmup/superset/personalRecord`, `Color.Metric.*`. `onAccent` is generated from the `OnAccent` asset. |
+| `Palette.swift` | `surface`, `canvas`, `tintedSurface(_:)`, `action` (the one main button), `doneArea/doneMark`, the macro colours, `success/warning/danger`, `warmup/superset/personalRecord`, `Color.Metric.*`. `onAccent` is generated from the `OnAccent` asset. |
 | `Typography.swift` | `Font.display/metricLarge/metric/metricSmall/sectionTitle/rowTitle/rowDetail/label`, and `.iconSize(_:)` for symbols. All Dynamic Type. |
 | `Motion.swift` | `Animation.quick/standard/emphasis/progress`, applied only through `withReducedMotionAnimation` / `reducedMotionAnimation` |
 | `Symbols.swift` | `Symbol.*`: one SF Symbol per concept |
@@ -338,10 +338,10 @@ it, and they change in their own pull request, not inside a screen's. Everything
 | `Card.swift`, `Stat.swift`, `Chip.swift`, `ListRow.swift`, `NumberField.swift`, `BottomCTA.swift`, `InlineMessage.swift`, `OnboardingStepScaffold.swift` | The primitives: `.cardSurface`, `Stat`, `Chip` (+ `.chipTapTarget()`), `ListRow`/`ListRowButton`/`ListRowToggle`/`SelectableRow`, `NumberField`, `.bottomCTA`, `InlineMessage`, `OnboardingStepScaffold` |
 
 `docs/specs/ui-framework/CONTRACT.md` is the contract: every name above, the accent rules
-(`.tint`/`Color.accentColor`, never `.primary` or `labelColor` standing in for the brand), and the
+(`.tint`/`Color.accentColor`, never `.primary` or `labelColor` standing in for it; the orange main button is `.action`, never the accent), and the
 screen patterns (close/confirm roles, one `CallToActionButton` via `.bottomCTA`, inline titles,
 `ContentUnavailableView` empty states, haptics after every save). The accent is two assets,
-`AccentColor` and `OnAccent`; changing both recolours the app.
+`AccentColor` and `OnAccent`, and stays black (white in dark) because it is the app's tint.
 
 User-facing strings use US spelling and go through `Localizable.xcstrings`, which is kept 100%
 Spanish-complete. Counts use the catalog's plural variations (`"\(n) sets"`) or `Format.sets`,

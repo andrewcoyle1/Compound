@@ -83,9 +83,10 @@ struct TrainingView<CalendarHeaderView: View, ActiveMesocycleView: View>: View {
                     presenter.onChooseMesocyclePressed()
                 } label: {
                     Text("Choose Mesocycle")
-                        .foregroundStyle(.onAccent)
+                        .foregroundStyle(.onAction)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(.action)
             }
         }
     }

@@ -494,6 +494,16 @@
         }
       }
     },
+    "day logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "día registrado"
+          }
+        }
+      }
+    },
     "day logged so far" : {
       "localizations" : {
         "es" : {
@@ -510,6 +520,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "días con tu proteína"
+          }
+        }
+      }
+    },
+    "days logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días registrados"
           }
         }
       }

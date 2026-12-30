@@ -18,10 +18,15 @@ struct MicrocycleItemRow: View {
             Spacer()
             // The same circle on every day, filled when done. Tapping a rest day ticks it; tapping a
             // workout opens it, and only finishing it ticks it, so a workout is never done unlogged.
-            Image(systemName: item.isCompleted ? Symbol.success : (item.isSkipped ? Symbol.skip : "circle"))
-                .iconSize(.small)
-                .foregroundStyle(item.isCompleted ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
-                .accessibilityHidden(true)
+            Group {
+                if item.isCompleted {
+                    DoneMark()
+                } else {
+                    Image(systemName: item.isSkipped ? Symbol.skip : "circle").foregroundStyle(.tertiary)
+                }
+            }
+            .iconSize(.small)
+            .accessibilityHidden(true)
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)

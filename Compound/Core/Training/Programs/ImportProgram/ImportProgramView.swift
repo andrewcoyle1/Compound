@@ -75,9 +75,10 @@ struct ImportProgramView: View {
                 presenter.onChooseFilePressed()
             } label: {
                 Text("Choose a file")
-                    .foregroundStyle(.onAccent)
+                    .foregroundStyle(.onAction)
             }
             .buttonStyle(.borderedProminent)
+            .tint(.action)
         }
     }
 

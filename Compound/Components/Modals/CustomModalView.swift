@@ -56,9 +56,10 @@ struct CustomModalView: View {
                     Text(LocalizedStringKey(primaryButtonTitle))
                         .padding(.vertical, Spacing.m)
                         .frame(maxWidth: .infinity)
-                        .foregroundStyle(.onAccent)
+                        .foregroundStyle(.onAction)
                 }
                 .buttonStyle(.glassProminent)
+                .tint(.action)
 
                 // A caller with one action passes an empty title, which drew an invisible button.
                 if !secondaryButtonTitle.isEmpty {

@@ -97,9 +97,10 @@ struct MesocycleLibraryView<MesocycleDisclosure: View, InactiveSection: View>: V
                 presenter.onCreateMesocyclePressed()
             } label: {
                 Text("Create Mesocycle")
-                    .foregroundStyle(.onAccent)
+                    .foregroundStyle(.onAction)
             }
             .buttonStyle(.borderedProminent)
+            .tint(.action)
         }
     }
 

@@ -97,7 +97,7 @@ struct WorkoutSessionRowView<AuthorHeader: View>: View {
                     highlightCapsule(String(localized: "PR: \(record.exerciseName) \(record.detail)"), systemImage: Symbol.personalRecord, tint: .personalRecord)
                 }
                 if let streak = presenter.streakText {
-                    highlightCapsule(streak, systemImage: Symbol.streak, tint: Color.Metric.workouts)
+                    highlightCapsule(streak, systemImage: Symbol.streak, tint: .secondary)
                 }
                 if let weekly = presenter.weeklyWorkoutText {
                     highlightCapsule(weekly, systemImage: Symbol.calendar, tint: Color.Metric.exercises)

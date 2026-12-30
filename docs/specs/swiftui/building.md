@@ -20,9 +20,18 @@ Measured there on 30 Dec 2026 (M4 Pro, 24 GB, Xcode 27.3, scheme `Compound - Moc
 | Run | Time |
 |---|---|
 | Clean build for testing | 3 min |
-| Full unit suite, 4,808 tests on one simulator | 10 min |
+| Build for testing after a small change | 50 s |
+| Release build for the simulator | 4 min |
+| Full unit suite, 4,809 tests on one simulator | 8 min |
 | One suite, already built | about 25 s |
 | `swiftlint --strict` | 3 s |
+
+With several sessions at work, the queue for the lock is the slow part: waits reached 15 minutes that day. So run the
+full suite once per pull request, and one suite the rest of the time. A build folder takes about 12 GB: delete your own
+when its pull request merges.
+
+To show that nothing was saved, wait for the sign that the attempt ended (an event or a haptic), never for a save that
+must not come. `TestManagers.eventually` waits its full 60 seconds for that, in every run.
 
 A GitHub Mac does the same work when the pull request gets the label `on-a-mac` (`.github/workflows/swift.yml`).
 

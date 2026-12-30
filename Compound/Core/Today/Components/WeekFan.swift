@@ -118,6 +118,7 @@ struct WeekFan: View {
             Spacer(minLength: 0)
             TrendLine(points: weight.points, color: Color.Metric.scaleWeight)
                 .frame(height: Metrics.chart)
+                .accessibilityHidden(true)
         }
     }
 }

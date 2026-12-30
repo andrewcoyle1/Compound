@@ -122,10 +122,11 @@ def gray(level):
     return {"solid": f"extended-gray:{level:.5f},1.00000"}
 
 
+# The light color is the entry with no appearance. A "fill" beside the list makes Xcode ignore the list.
 def layer(name, light, dark, tinted):
     return {
-        "fill": solid(light),
         "fill-specializations": [
+            {"value": solid(light)},
             {"appearance": "dark", "value": solid(dark)},
             {"appearance": "tinted", "value": gray(tinted)},
         ],
@@ -143,8 +144,7 @@ def bundle(name, ground, plate_colors, middle_colors):
     (folder / "Assets/Plate.svg").write_text(svg(plate, plate_colors[0]))
     (folder / "Assets/Middle.svg").write_text(svg(middle, middle_colors[0]))
     document = {
-        "fill": solid(ground[0]),
-        "fill-specializations": [{"appearance": "dark", "value": solid(ground[1])}],
+        "fill-specializations": [{"value": solid(ground[0])}, {"appearance": "dark", "value": solid(ground[1])}],
         "groups": [
             {
                 "layers": [layer("Middle", *middle_colors, 0.6), layer("Plate", *plate_colors, 1)],

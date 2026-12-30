@@ -7,112 +7,211 @@
 
 import SwiftUI
 
+/// An exercise: how it has moved, the last times it was done, and what to aim for next.
 struct ExerciseModelDetailView: View {
 
     @State var presenter: ExerciseModelDetailPresenter
 
     var delegate: ExerciseModelDetailDelegate
 
+    private var exercise: ExerciseModel { delegate.exerciseModel }
+
     var body: some View {
-        List {
-            pickerSection
-            switch presenter.section {
-            case .description:
-                aboutSection
-            case .history:
-                historySection
-            case .charts:
-                chartsSection
-            case .records:
-                recordsSection
+        PlanPage(title: "", subtitle: "") {
+            StageTitle(
+                title: exercise.name,
+                lines: [presenter.muscles(of: exercise)].filter { !$0.isEmpty },
+                imageName: Constants.exerciseImageName(for: exercise)
+            )
+            if presenter.stats.isEmpty {
+                notDoneYet
+            } else {
+                trend.settles(0)
+                records.settles(1)
+                lastTimes
             }
+            about
         }
-        .navigationTitle(delegate.exerciseModel.name)
-        .navigationSubtitle(presenter.performedSubtitle)
-        .navigationBarTitleDisplayMode(.large)
-        .toolbar {
-            toolbarContent
-        }
-        .onAppear {
-            presenter.onViewAppear(delegate: delegate)
-        }
-        .onDisappear {
-            presenter.onViewDisappear(delegate: delegate)
-        }
+        .toolbar { toolbarContent }
+        .footCard { foot }
+        .task { await presenter.onNextTask(exercise: exercise) }
+        .onAppear { presenter.onViewAppear(delegate: delegate) }
+        .onDisappear { presenter.onViewDisappear(delegate: delegate) }
     }
-    
-    private var aboutSection: some View {
-        Group {
-            if let url = delegate.exerciseModel.imageURL {
-                imageSection(url: url)
-            }
 
-            definitionSection
-
-            if !delegate.exerciseModel.muscleGroups.isEmpty {
-                targetMusclesSection
-            }
-
-            movementQualitySection
-
-            equipmentVariationsSection
-
-            detailsSection
-            
-            #if DEBUG
-            metadataSection
-            #endif
+    private var notDoneYet: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("Not Done Yet").plateFont(.title).accessibilityAddTraits(.isHeader)
+            Text("Log it in a workout, and its figures and last times show here.").plateFont(.detail).foregroundStyle(.inkSecondary)
         }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
     }
-    
+
+    // MARK: - How it has moved
+
     @ViewBuilder
-    private var historySection: some View {
-        if presenter.stats.isEmpty {
-            Section(header: Text("History")) {
-                notLoggedYet
+    private var trend: some View {
+        if let trend = presenter.trend {
+            let unit = trend.isWeighted ? presenter.weightUnit.abbreviation : String(localized: "reps")
+            let change = trend.change(unit: unit)
+            TrendPlate(
+                title: trend.isWeighted ? String(localized: "Estimated one-rep max") : String(localized: "Reps each time"),
+                points: trend.points,
+                unit: unit,
+                color: .doneMark,
+                change: change?.figure,
+                changeDetail: change?.detail,
+                method: trend.isWeighted ? .estimatedOneRepMax : nil,
+                leastSpan: 5,
+                format: { $0.formatted(.number.precision(.fractionLength(0...(trend.isWeighted ? 1 : 0)))) }
+            )
+        }
+    }
+
+    private var records: some View {
+        PlateGrid {
+            if presenter.stats.heaviestSetKg > 0, let date = presenter.stats.heaviestSetDate {
+                fact(
+                    String(localized: "Heaviest set"),
+                    "\(presenter.formattedWeight(presenter.stats.heaviestSetKg)) × \(presenter.stats.repsAtHeaviestSet)",
+                    date.formatted(.dateTime.month(.abbreviated).day().year())
+                )
             }
-        } else {
-            Section(header: Text("History")) {
-                ForEach(presenter.stats.mostRecentFirst) { performance in
-                    ListRow(
-                        title: performance.workoutName,
-                        subtitle: historyDetail(performance),
-                        accessory: .value(performance.date.formatted(date: .abbreviated, time: .omitted))
-                    )
+            fact(
+                String(localized: "In all"),
+                Format.sets(Double(presenter.stats.totalSets)),
+                presenter.stats.totalVolumeKg > 0
+                    ? String(localized: "\(presenter.formattedWeight(presenter.stats.totalVolumeKg)) lifted")
+                    : Format.reps(presenter.stats.totalReps),
+                method: presenter.stats.totalVolumeKg > 0 ? .tonnage : nil
+            )
+        }
+    }
+
+    private func fact(_ title: String, _ figure: String, _ detail: String, method: MethodInfo? = nil) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            HStack(spacing: Spacing.xs) {
+                Text(verbatim: title).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+                if let method { MethodInfoButton(method, color: .inkSecondary) }
+            }
+            Text(verbatim: figure).plateFont(.figure).minimumScaleFactor(0.7).lineLimit(1)
+            Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary)
+        }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .plateSurface()
+    }
+
+    // MARK: - Last times
+
+    @ViewBuilder
+    private var lastTimes: some View {
+        let records = presenter.recordSessionIds
+        HStack(alignment: .firstTextBaseline) {
+            Text("Last Times").plateFont(.title).accessibilityAddTraits(.isHeader)
+            Spacer()
+            Text("\(presenter.stats.performances.count) in all").plateFont(.detail).foregroundStyle(.inkSecondary)
+        }
+        .padding(.top, Spacing.s)
+        PlateGrid {
+            ForEach(presenter.times) { time in
+                self.time(time, isRecord: records.contains(time.sessionId))
+            }
+        }
+        if presenter.hasMoreTimes {
+            Button("Show All") {
+                withReducedMotionAnimation(.plate) { presenter.showsAllTimes = true }
+            }
+            .buttonStyle(.plateQuietWide)
+        }
+    }
+
+    private func time(_ time: ExerciseModelDetailStats.Performance, isRecord: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack {
+                Text(time.date, format: .dateTime.month(.abbreviated).day()).plateFont(.detailStrong)
+                Spacer()
+                if isRecord {
+                    Image(systemName: Symbol.personalRecord).plateFont(.detailStrong).accessibilityLabel("Your best until then")
                 }
             }
-        }
-    }
-
-    private var notLoggedYet: some View {
-        ContentUnavailableView {
-            Label("Not Logged Yet", systemImage: Symbol.history)
-        } description: {
-            Text("You have not logged this exercise yet.")
-        }
-    }
-
-    private func historyDetail(_ performance: ExerciseModelDetailStats.Performance) -> String {
-        let sets = String(localized: "\(performance.workingSets) sets")
-        let reps = Format.reps(performance.totalReps)
-        let top = presenter.formattedWeight(performance.heaviestWeightKg)
-        return String(localized: "\(String(describing: sets)) · \(String(describing: reps)) · top \(String(describing: top))")
-    }
-    
-    private var pickerSection: some View {
-        Section {
-            Picker("Section", selection: $presenter.section) {
-                Text("About").tag(CustomSection.description)
-                Text("History").tag(CustomSection.history)
-                Text("Charts").tag(CustomSection.charts)
-                Text("Records").tag(CustomSection.records)
+            ForEach(Array(time.sets.enumerated()), id: \.element.id) { index, set in
+                Text(verbatim: presenter.setLine(set, mode: time.trackingMode))
+                    .plateFont(.plateTitle)
+                    .foregroundStyle(index == 0 ? .inkPrimary : .inkSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
-            .pickerStyle(.segmented)
         }
-        .listSectionSpacing(0)
-        .removeListRowFormatting()
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .plateSurface()
+        .accessibilityElement(children: .combine)
     }
-    
+
+    // MARK: - What it is
+
+    private var about: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            Text("About").plateFont(.title).accessibilityAddTraits(.isHeader)
+            if let description = exercise.description, !description.isEmpty {
+                Text(verbatim: description).plateFont(.detail)
+            }
+            if let equipment = presenter.equipment(of: exercise) {
+                line(String(localized: "Equipment"), equipment)
+            }
+            if let type = exercise.type {
+                line(String(localized: "Type"), type.name)
+            }
+            if let laterality = exercise.laterality {
+                line(String(localized: "Sides"), laterality.name)
+            }
+            if exercise.bodyWeightContribution > 0 {
+                line(String(localized: "Of your body weight"), Format.percent(Double(exercise.bodyWeightContribution) / 100))
+            }
+            line(String(localized: "Range of motion"), String(localized: "\(exercise.rangeOfMotion) of 5"))
+            line(String(localized: "Stability"), String(localized: "\(exercise.stability) of 5"))
+            if !exercise.alternateNames.isEmpty {
+                line(String(localized: "Also called"), exercise.alternateNames.formatted(.list(type: .or)))
+            }
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
+    }
+
+    private func line(_ title: String, _ value: String) -> some View {
+        AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Spacing.m) {
+            Text(verbatim: title).plateFont(.detail).foregroundStyle(.inkSecondary)
+            Text(verbatim: value).plateFont(.detailStrong).frame(maxWidth: .infinity, alignment: .trailing).multilineTextAlignment(.trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - The foot
+
+    @ViewBuilder
+    private var foot: some View {
+        if let next = presenter.next, let figure = next.figure, let workout = presenter.nextWorkout {
+            FootFigure(
+                figure: figure,
+                detail: next.change.map { String(localized: "to aim for next, \($0)") } ?? String(localized: "to aim for next"),
+                method: workout.isDeloadCycle ? .mesocycleDeload : .smartProgression
+            ) {
+                Button("See Workout") { presenter.onNextWorkoutPressed() }
+                    .buttonStyle(.plateQuiet)
+                    .accessibilityHint(Text(verbatim: workout.workoutTemplate.name))
+            }
+        } else {
+            FootFigure(
+                figure: presenter.stats.isEmpty ? String(localized: "Not yet") : String(localized: "\(presenter.stats.performances.count) times"),
+                detail: String(localized: "not in a workout to come")
+            ) { }
+        }
+    }
+
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         AskCoachToolbarItem { presenter.onAskCoachPressed(exercise: delegate.exerciseModel) }
@@ -131,307 +230,6 @@ struct ExerciseModelDetailView: View {
                 .accessibilityLabel("Exercise options")
             }
         }
-    }
-}
-
-// MARK: - Sections (extracted for type_body_length)
-private extension ExerciseModelDetailView {
-    var chartsSection: some View {
-        Group {
-            weightProgressChart
-            repsProgressChart
-        }
-    }
-
-    @ViewBuilder
-    var weightProgressChart: some View {
-        Section(header: Text("Top Set")) {
-            if presenter.stats.isEmpty {
-                notLoggedYet
-            } else {
-                LineChart(data: presenter.weightSeries, configuration: presenter.weightChartConfiguration)
-            }
-        }
-    }
-
-    @ViewBuilder
-    var repsProgressChart: some View {
-        Section(header: Text("Reps Per Session")) {
-            if presenter.stats.isEmpty {
-                notLoggedYet
-            } else {
-                BarChart(data: presenter.repsSeries, configuration: presenter.repsChartConfiguration)
-            }
-        }
-    }
-
-    var recordsSection: some View {
-        Group {
-            personalBestSubSection
-            recentRecordsSubSection
-            allTimeStatsSubSection
-        }
-    }
-
-    @ViewBuilder
-    var personalBestSubSection: some View {
-        Section {
-            if let achieved = presenter.stats.heaviestSetDate, presenter.stats.heaviestSetKg > 0 {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: Spacing.xs) {
-                        Text("\(presenter.formattedWeight(presenter.stats.heaviestSetKg)) × \(Format.reps(presenter.stats.repsAtHeaviestSet))")
-                            .font(.metric)
-                        Label {
-                            Text("Achieved on \(achieved.formatted(date: .abbreviated, time: .omitted))")
-                        } icon: {
-                            Image(systemName: Symbol.personalRecord)
-                                .foregroundStyle(.personalRecord)
-                        }
-                        .font(.label)
-                        .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Stat(value: presenter.formattedWeight(presenter.stats.bestOneRMKg), label: String(localized: "1RM"), alignment: .trailing)
-                }
-            } else {
-                Text("No working sets logged yet.")
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
-            }
-        } header: {
-            MethodInfoHeader(title: "Personal Best", info: .estimatedOneRepMax)
-        }
-    }
-
-    /// The sessions where the estimated 1-RM beat everything before it — the points at which this
-    /// exercise actually moved forward.
-    @ViewBuilder
-    var recentRecordsSubSection: some View {
-        Section {
-            let records = presenter.oneRMRecords
-            if records.isEmpty {
-                Text("No records yet.")
-                    .foregroundStyle(.secondary)
-            } else {
-                ForEach(records) { record in
-                    ListRow(
-                        title: record.date.formatted(date: .abbreviated, time: .omitted),
-                        accessory: .value(presenter.formattedWeight(record.bestOneRMKg))
-                    )
-                }
-            }
-        } header: {
-            MethodInfoHeader(title: "Recent Records", info: .estimatedOneRepMax)
-        }
-    }
-
-    var allTimeStatsSubSection: some View {
-        Section {
-            HStack(alignment: .top, spacing: Spacing.xl) {
-                Stat(value: presenter.stats.totalSets.formatted(), label: String(localized: "Total Sets"))
-                Stat(value: presenter.stats.totalReps.formatted(), label: String(localized: "Total Reps"))
-                Stat(value: presenter.formattedVolume(presenter.stats.totalVolumeKg), label: String(localized: "Total Volume"))
-            }
-            .padding(.vertical, Spacing.s)
-        } header: {
-            MethodInfoHeader(title: "All-Time Stats", info: .tonnage)
-        }
-    }
-
-    var definitionSection: some View {
-        Section {
-            ListRow(title: String(localized: "Exercise Name"), accessory: .value(delegate.exerciseModel.name))
-            ListRow(title: String(localized: "Trackable Metrics"), accessory: .value(trackableMetricString))
-            ListRow(title: String(localized: "Type"), accessory: .value(delegate.exerciseModel.type?.name ?? String(localized: "None")))
-            ListRow(title: String(localized: "Laterality"), accessory: .value(delegate.exerciseModel.laterality?.name ?? String(localized: "None")))
-            ListRow(title: String(localized: "Bodyweight"), accessory: .value(delegate.exerciseModel.isBodyweight ? String(localized: "Yes") : String(localized: "No")))
-        } header: {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Definition")
-                Spacer()
-                Text("Template")
-                    .font(.label)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    var targetMusclesSection: some View {
-        let muscles = Array(delegate.exerciseModel.muscleGroups).sorted { $0.key.name < $1.key.name }
-        return Section {
-            ScrollView(.horizontal) {
-                HStack {
-                    ForEach(muscles, id: \.key) { muscle, isSecondary in
-                        Text("\(muscle.name): \(isSecondary == .secondary ? String(localized: "Secondary") : String(localized: "Primary"))")
-                    }
-                }
-            }
-            .scrollIndicators(.hidden)
-        } header: {
-            HStack {
-                Text("Target Muscles")
-                Spacer()
-                Text("Template")
-                    .font(.label)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    var movementQualitySection: some View {
-        Section {
-            rangeOfMotionRow
-            stabilityRow
-        } header: {
-            Text("Movement Quality")
-        }
-    }
-
-    var rangeOfMotionRow: some View {
-        HStack {
-            Text("Range of Motion")
-            Spacer()
-            ratingBar(delegate.exerciseModel.rangeOfMotion)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Range of Motion"))
-        .accessibilityValue(Text("\(delegate.exerciseModel.rangeOfMotion) of 5"))
-    }
-
-    var stabilityRow: some View {
-        HStack {
-            Text("Stability")
-            Spacer()
-            ratingBar(delegate.exerciseModel.stability)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Stability"))
-        .accessibilityValue(Text("\(delegate.exerciseModel.stability) of 5"))
-    }
-
-    func ratingBar(_ rating: Int) -> some View {
-        HStack {
-            ForEach(1...5, id: \.self) { value in
-                Capsule()
-                    .fill(value <= rating ? AnyShapeStyle(.tint) : AnyShapeStyle(.quaternary))
-            }
-        }
-        .frame(maxWidth: 200)
-    }
-
-    var equipmentVariationsSection: some View {
-        let variations = delegate.exerciseModel.equipmentVariations
-        return Group {
-            if variations.isEmpty {
-                Section {
-                    Text("None")
-                        .foregroundStyle(.secondary)
-                } header: {
-                    HStack {
-                        Text("Equipment")
-                        Spacer()
-                        Text("Template")
-                            .font(.label)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            } else {
-                ForEach(Array(variations.enumerated()), id: \.element.id) { index, variation in
-                    Section {
-                        if variation.resistanceEquipment.isEmpty && variation.supportEquipment.isEmpty {
-                            Text("No equipment selected")
-                                .foregroundStyle(.secondary)
-                        } else {
-                            ForEach(variation.resistanceEquipment, id: \.self) { equipment in
-                                HStack {
-                                    Text("Resistance:")
-                                        .foregroundStyle(.secondary)
-                                    Text(presenter.equipmentName(for: equipment))
-                                }
-                            }
-                            ForEach(variation.supportEquipment, id: \.self) { equipment in
-                                HStack {
-                                    Text("Support:")
-                                        .foregroundStyle(.secondary)
-                                    Text(presenter.equipmentName(for: equipment))
-                                }
-                            }
-                        }
-                    } header: {
-                        HStack {
-                            Text("Variation \(index + 1)")
-                            Spacer()
-                            Text("Template")
-                                .font(.label)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    var detailsSection: some View {
-        Section {
-            if delegate.exerciseModel.bodyWeightContribution > 0 {
-                ListRow(title: String(localized: "Body Weight Contribution"), accessory: .value(Format.percent(Double(delegate.exerciseModel.bodyWeightContribution) / 100)))
-            }
-            ListRow(title: String(localized: "Alternative Names"), accessory: .value(alternateNamesConcatenated))
-            ListRow(title: String(localized: "Description"), accessory: .value(delegate.exerciseModel.description ?? String(localized: "None")))
-        } header: {
-            Text("Details")
-        }
-    }
-
-    var metadataSection: some View {
-        Section {
-            ListRow(title: String(localized: "Exercise ID"), accessory: .value(delegate.exerciseModel.id))
-            if !delegate.exerciseModel.authorId.isEmpty {
-                ListRow(title: String(localized: "Author ID"), accessory: .value(delegate.exerciseModel.authorId))
-            }
-            ListRow(title: String(localized: "System Exercise"), accessory: .value(delegate.exerciseModel.isSystemExercise ? String(localized: "Yes") : String(localized: "No")))
-            ListRow(title: String(localized: "Date Created"), accessory: .value(delegate.exerciseModel.dateCreated.formatted(date: .abbreviated, time: .omitted)))
-            ListRow(title: String(localized: "Date Modified"), accessory: .value(delegate.exerciseModel.dateModified.formatted(date: .abbreviated, time: .omitted)))
-            ListRow(title: String(localized: "Click Count"), accessory: .value("\(delegate.exerciseModel.clickCount ?? 0)"))
-            ListRow(title: String(localized: "Bookmark Count"), accessory: .value("\(delegate.exerciseModel.bookmarkCount ?? 0)"))
-            ListRow(title: String(localized: "Favorite Count"), accessory: .value("\(delegate.exerciseModel.favouriteCount ?? 0)"))
-            if let imageURL = delegate.exerciseModel.imageURL, !imageURL.isEmpty {
-                ListRow(title: String(localized: "Image URL"), accessory: .value(imageURL))
-            }
-        } header: {
-            Text("Metadata")
-        }
-    }
-
-    func imageSection(url: String) -> some View {
-        Section {
-            if url.starts(with: "http://") || url.starts(with: "https://") {
-                ImageLoaderView(urlString: url, resizingMode: .fit)
-                    .frame(maxWidth: .infinity, minHeight: 180, maxHeight: 250)
-            } else {
-                Image(url)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(maxWidth: .infinity, minHeight: 180, maxHeight: 250)
-            }
-        }
-        .removeListRowFormatting()
-    }
-
-    func descriptionSection(description: String) -> some View {
-        Section(header: Text("Description")) {
-            Text(description)
-                .font(.body)
-        }
-    }
-
-    var trackableMetricString: String {
-        let names = delegate.exerciseModel.trackableMetrics.map { $0.name }
-        return names.isEmpty ? String(localized: "None") : names.joined(separator: " × ")
-    }
-
-    var alternateNamesConcatenated: String {
-        delegate.exerciseModel.alternateNames.joined(separator: ", ")
     }
 }
 

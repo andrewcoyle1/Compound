@@ -136,6 +136,8 @@ enum Symbol {
     static let repeatMacrocycle = "arrow.counterclockwise"
     /// Some of it was eaten.
     static let part = "chart.pie"
+    /// Out of one meal and into another.
+    static let move = "arrow.turn.up.right"
     static let logAgain = "arrow.counterclockwise"
     /// The set keypad's key to the row's next field.
     static let nextField = "arrow.right"

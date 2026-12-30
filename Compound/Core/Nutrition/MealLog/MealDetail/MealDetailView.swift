@@ -11,6 +11,8 @@ struct MealDetailDelegate {
     let meal: MealLogModel
     /// Where the plate it grows out of is, if it does.
     var namespace: Namespace.ID?
+    /// Told once it is deleted, by a screen that offers to put it back. Without one, deleting asks first.
+    var onDeleted: ((MealLogModel) -> Void)?
 }
 
 /// A meal that has already been logged: what it came to, and its foods, each of which opens here to have

@@ -19,6 +19,11 @@ struct MealDetailSheets: ViewModifier {
             case .again: LogAgainSheet(presenter: presenter)
             case .note: MealNoteSheet(note: presenter.meal.notes ?? "", onDone: presenter.onNoteChanged)
             case .nutrients: AllNutrientsSheet(title: MealName(at: presenter.meal.date).title, nutrients: presenter.meal.totalNutrients)
+            case .foodNutrients:
+                if let food = presenter.openFood { AllNutrientsSheet(title: food.item.displayName, nutrients: food.item.nutrients) }
+            case .move: MoveFoodSheet(presenter: presenter)
+            case .recipe: MakeRecipeSheet(presenter: presenter)
+            case .figures: FixFiguresSheet(presenter: presenter)
             }
         }
     }
@@ -29,6 +34,7 @@ private struct MealMoreSheet: View {
 
     var body: some View {
         SheetFrame {
+            if let open = presenter.openFood { food(open) }
             Text(verbatim: MealName(at: presenter.meal.date).title).plateFont(.title).accessibilityAddTraits(.isHeader)
             PlateGrid(columns: 3) {
                 SheetTile(title: "Log Again", symbol: Symbol.logAgain, action: presenter.onLogAgainPressed)
@@ -46,8 +52,42 @@ private struct MealMoreSheet: View {
                 }
                 SheetTile(title: "All Nutrients", symbol: Symbol.nutrition) { presenter.sheet = .nutrients }
             }
-            Button("Delete Meal", systemImage: Symbol.delete, role: .destructive, action: presenter.onDeletePressed)
-                .buttonStyle(PlateCanvasStyle())
+            HStack(spacing: PlateMetrics.gap) {
+                Button("Make a Recipe", systemImage: Symbol.recipe, action: presenter.onMakeRecipePressed)
+                    .disabled(presenter.meal.items.isEmpty)
+                Button("Delete Meal", systemImage: Symbol.delete, role: .destructive, action: presenter.onDeletePressed)
+            }
+            .buttonStyle(PlateCanvasStyle())
+        }
+    }
+
+    /// The food that is open comes first: it is what is being looked at.
+    @ViewBuilder
+    private func food(_ open: MealChanges.Food) -> some View {
+        Text(verbatim: open.item.displayName).plateFont(.title).accessibilityAddTraits(.isHeader)
+        PlateGrid(columns: 3) {
+            SheetTile(
+                title: "Swap Food",
+                detail: String(localized: "Keeps \(AmountFigure.text(of: open.item))"),
+                symbol: Symbol.swap
+            ) {
+                presenter.sheet = nil
+                presenter.onSwapPressed()
+            }
+            if presenter.canMoveFood {
+                SheetTile(title: "Move Food", symbol: Symbol.move, action: presenter.onMovePressed)
+            }
+            if presenter.canFixFigures {
+                SheetTile(title: "Fix Its Figures", symbol: Symbol.edit, action: presenter.onFixFiguresPressed)
+            }
+            if presenter.canBeFavourite {
+                SheetTile(
+                    title: presenter.isFavourite ? "Remove from favorites" : "Add to favorites",
+                    symbol: presenter.isFavourite ? Symbol.favoriteOn : Symbol.favorite,
+                    action: presenter.onFavouritePressed
+                )
+            }
+            SheetTile(title: "All Nutrients", symbol: Symbol.nutrition) { presenter.sheet = .foodNutrients }
         }
     }
 }

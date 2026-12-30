@@ -44,6 +44,16 @@
         }
       }
     },
+    "%@ goes to %@ kcal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pasa a %2$@ kcal."
+          }
+        }
+      }
+    },
     "%@ help" : {
       "localizations" : {
         "es" : {
@@ -144,6 +154,16 @@
         }
       }
     },
+    "%@ to %@ kcal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@ kcal"
+          }
+        }
+      }
+    },
     "%@ to go" : {
       "localizations" : {
         "es" : {
@@ -160,6 +180,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ hoy"
+          }
+        }
+      }
+    },
+    "%@, %@, out of %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@, de %3$@"
           }
         }
       }
@@ -190,6 +220,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, ¿qué tal fue?"
+          }
+        }
+      }
+    },
+    "%@, in 100 g" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, en 100 g"
+          }
+        }
+      }
+    },
+    "%@, in 100 ml" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, en 100 ml"
           }
         }
       }
@@ -654,6 +704,46 @@
         }
       }
     },
+    "%lld servings" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld serving"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld servings"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld porción"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld porciones"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld sets left" : {
       "localizations" : {
         "en" : {
@@ -830,6 +920,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "una miniserie"
+          }
+        }
+      }
+    },
+    "A New Meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una comida nueva"
           }
         }
       }
@@ -1020,6 +1120,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos los días que te quedaste corto fueron días de entrenamiento. Planifica la cena de esos días."
+          }
+        }
+      }
+    },
+    "Another Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otro día"
           }
         }
       }
@@ -1474,6 +1584,16 @@
         }
       }
     },
+    "Fewer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos"
+          }
+        }
+      }
+    },
     "Find an Exercise" : {
       "localizations" : {
         "es" : {
@@ -1544,6 +1664,16 @@
         }
       }
     },
+    "Fix Its Figures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corregir sus datos"
+          }
+        }
+      }
+    },
     "fixing a logged set" : {
       "localizations" : {
         "es" : {
@@ -1610,6 +1740,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "From %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %@"
+          }
+        }
+      }
+    },
+    "From Now On" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde ahora"
           }
         }
       }
@@ -1770,6 +1920,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayuné"
+          }
+        }
+      }
+    },
+    "In a serving" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En una porción"
+          }
+        }
+      }
+    },
+    "It makes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salen"
           }
         }
       }
@@ -1970,6 +2140,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener %@"
+          }
+        }
+      }
+    },
+    "Keeps %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conserva %@"
           }
         }
       }
@@ -2354,6 +2534,16 @@
         }
       }
     },
+    "Make a Recipe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear una receta"
+          }
+        }
+      }
+    },
     "meets your protein" : {
       "localizations" : {
         "es" : {
@@ -2400,6 +2590,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más: %@"
+          }
+        }
+      }
+    },
+    "Move %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover %@"
+          }
+        }
+      }
+    },
+    "Move Food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover alimento"
+          }
+        }
+      }
+    },
+    "Move It to %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mover a %@"
+          }
+        }
+      }
+    },
+    "Moved to %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movido a %@."
           }
         }
       }
@@ -2544,6 +2774,16 @@
         }
       }
     },
+    "Nothing is left in %@, so it goes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No queda nada en %@, así que se elimina."
+          }
+        }
+      }
+    },
     "Nothing logged on %@. Did you fast?" : {
       "localizations" : {
         "es" : {
@@ -2640,6 +2880,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin conexión, y todo sigue funcionando. Lo que registres se guarda en este iPhone y se envía cuando vuelvas a conectarte."
+          }
+        }
+      }
+    },
+    "Older meals keep what they were logged with." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las comidas anteriores conservan los datos con que se registraron."
           }
         }
       }
@@ -2854,6 +3104,16 @@
         }
       }
     },
+    "Pick the day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige el día"
+          }
+        }
+      }
+    },
     "Play" : {
       "localizations" : {
         "es" : {
@@ -2910,6 +3170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuperar %@"
+          }
+        }
+      }
+    },
+    "Put It Back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperarla"
           }
         }
       }
@@ -3040,6 +3310,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardar el cambio"
+          }
+        }
+      }
+    },
+    "Save the Figures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar los datos"
+          }
+        }
+      }
+    },
+    "Save the Recipe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar la receta"
+          }
+        }
+      }
+    },
+    "Saved to your recipes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardada en tus recetas."
           }
         }
       }
@@ -3524,6 +3824,16 @@
         }
       }
     },
+    "The logged meal stays as it is." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La comida registrada se queda como está."
+          }
+        }
+      }
+    },
     "the right" : {
       "localizations" : {
         "es" : {
@@ -3540,6 +3850,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Igual"
+          }
+        }
+      }
+    },
+    "The space closes when you leave this screen." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El hueco se cierra al salir de esta pantalla."
           }
         }
       }
@@ -3594,12 +3914,32 @@
         }
       }
     },
+    "This food isn’t yours to change, so only this meal is put right." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este alimento no es tuyo, así que solo se corrige esta comida."
+          }
+        }
+      }
+    },
     "This meal stays as it was until you save." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esta comida sigue como estaba hasta que guardes."
+          }
+        }
+      }
+    },
+    "This Meal Too" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También esta comida"
           }
         }
       }
@@ -3714,6 +4054,26 @@
         }
       }
     },
+    "Unable to Move Food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo mover el alimento"
+          }
+        }
+      }
+    },
+    "Unable to Save Food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el alimento"
+          }
+        }
+      }
+    },
     "Use %@" : {
       "localizations" : {
         "es" : {
@@ -3770,6 +4130,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "antes %@"
+          }
+        }
+      }
+    },
+    "was not known" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "antes no se sabía"
           }
         }
       }
@@ -3880,6 +4250,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cuándo fue?"
+          }
+        }
+      }
+    },
+    "Where it changes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde cambia"
           }
         }
       }
@@ -4120,6 +4500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus desayunos"
+          }
+        }
+      }
+    },
+    "Your day stays the same." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu día no cambia."
           }
         }
       }

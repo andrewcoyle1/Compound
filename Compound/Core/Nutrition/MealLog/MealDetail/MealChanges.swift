@@ -70,6 +70,18 @@ struct MealChanges: Equatable {
         amounts[id] = nil
     }
 
+    /// Its figures put right: an amount that is waiting for Save has them too.
+    mutating func fix(_ id: String, with fixed: (MealItemModel) -> MealItemModel) {
+        if let item = amounts[id] { amounts[id] = fixed(item) }
+        if let index = added.firstIndex(where: { $0.itemId == id }) { added[index] = fixed(added[index]) }
+    }
+
+    /// Gone from the meal, so there is nothing left to change.
+    mutating func forget(_ id: String) {
+        amounts[id] = nil
+        removed.remove(id)
+    }
+
     mutating func add(_ items: [MealItemModel]) {
         added += items.map { $0.asNewItem() }
     }

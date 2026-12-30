@@ -224,6 +224,29 @@ struct AddPlate: View {
     }
 }
 
+/// The space something just deleted has left, to put it back from.
+struct PutBackPlate: View {
+    let name: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                Text(verbatim: name).plateFont(.plateTitle).strikethrough().foregroundStyle(.inkSecondary)
+                Spacer(minLength: 0)
+                Label("Put It Back", systemImage: Symbol.undo).plateFont(.plateTitle)
+            }
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.height, maxHeight: .infinity, alignment: .topLeading)
+            .plateSurface(.missing)
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Put back \(name)")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
 /// A plate that was dashed until now: what is logged fills it from the corner where its + was, with a
 /// success tap. `isFilled` false draws the dashed one.
 struct PouringPlate<Filled: View, Missing: View>: View {

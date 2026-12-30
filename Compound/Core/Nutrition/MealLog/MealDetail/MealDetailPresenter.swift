@@ -11,8 +11,9 @@ import SwiftUI
 @Observable
 @MainActor
 class MealDetailPresenter {
-    private let interactor: MealDetailInteractor
-    private let router: MealDetailRouter
+    let interactor: MealDetailInteractor
+    let router: MealDetailRouter
+    private let onDeleted: ((MealLogModel) -> Void)?
     private let opened: MealLogModel
 
     /// What the screen is showing.
@@ -28,12 +29,16 @@ class MealDetailPresenter {
         case again
         case note
         case nutrients
+        case foodNutrients
+        case move
+        case recipe
+        case figures
 
         var id: String { rawValue }
     }
 
     private(set) var moment: Moment = .meal
-    private(set) var changes = MealChanges()
+    var changes = MealChanges()
     /// The amount of the food that is open.
     private(set) var edit: AmountEdit?
     /// What is on the keypad while an amount is typed.
@@ -41,12 +46,21 @@ class MealDetailPresenter {
     private(set) var part = AtePart()
     var again = LogAgain()
     var sheet: Sheet?
-    private(set) var isSaving = false
+    var isSaving = false
+    /// One food on its way to another meal.
+    var move: FoodMove?
+    /// The recipe this meal is being made into.
+    var recipe: RecipeDraft?
+    /// The figures of the food that is open, while they are put right.
+    var figures: FoodFigures?
+    /// The star of the food that is open.
+    var isFavourite = false
 
     init(interactor: MealDetailInteractor, router: MealDetailRouter, delegate: MealDetailDelegate) {
         self.interactor = interactor
         self.router = router
         opened = delegate.meal
+        onDeleted = delegate.onDeleted
     }
 
     func onViewAppear() {
@@ -117,6 +131,7 @@ class MealDetailPresenter {
         }
         typing = nil
         moment = .food(food.id)
+        readFavourite()
         edit = AmountEdit(
             item: food.logged ?? food.item,
             food: interactor.foods.first { food.item.sourceType == .ingredient && $0.ingredientId == food.item.sourceId },
@@ -332,7 +347,11 @@ class MealDetailPresenter {
     func onDeletePressed() {
         sheet = nil
         let meal = logged
-        // Deleting a logged meal cannot be undone, so it is confirmed first.
+        // Where it can be put back afterwards, there is nothing to ask.
+        guard onDeleted == nil else {
+            delete(meal)
+            return
+        }
         router.showAlert(
             title: String(localized: "Delete this meal?"),
             subtitle: String(localized: "This cannot be undone."),
@@ -347,12 +366,13 @@ class MealDetailPresenter {
         )
     }
 
-    private func delete(_ meal: MealLogModel) {
+    func delete(_ meal: MealLogModel) {
         interactor.trackEvent(event: Event.onDeleteStart)
         Task {
             do {
                 try await interactor.deleteMealAndSync(id: meal.mealId, dayKey: meal.dayKey, authorId: meal.authorId)
                 interactor.trackEvent(event: Event.onDeleteSuccess)
+                onDeleted?(meal)
                 router.dismissScreen()
             } catch {
                 interactor.trackEvent(event: Event.onDeleteFail(error: error))

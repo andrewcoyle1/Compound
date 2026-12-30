@@ -37,6 +37,7 @@ struct SheetTile: View {
 }
 
 struct SheetFrame<Content: View>: View {
+    var detents: Set<PresentationDetent> = [.medium, .large]
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -50,7 +51,7 @@ struct SheetFrame<Content: View>: View {
         .scrollBounceBehavior(.basedOnSize)
         .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
-        .presentationDetents([.medium, .large])
+        .presentationDetents(detents)
         .presentationDragIndicator(.visible)
     }
 }

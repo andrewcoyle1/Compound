@@ -11,7 +11,7 @@ import Foundation
 @MainActor
 struct MealDetailPresenterTests {
 
-    private final class Interactor: SpyGlobalInteractor, MealDetailInteractor {
+    final class Interactor: SpyGlobalInteractor, MealDetailInteractor {
         var currentUser: UserModel?
         var currentDietPlan: DietPlan?
         var userMeals: [MealLogModel] = []
@@ -19,6 +19,19 @@ struct MealDetailPresenterTests {
         var saveError: Error?
         private(set) var saved: [MealLogModel] = []
         private(set) var deletedMealIds: [String] = []
+        var userRecipeTemplates: [RecipeTemplateModel] = []
+        private(set) var savedFoods: [FoodModel] = []
+        private(set) var savedRecipes: [RecipeTemplateModel] = []
+        private(set) var favourites: Set<String> = []
+
+        func saveFood(_ ingredient: FoodModel, image: PlatformImage?) async throws { savedFoods.append(ingredient) }
+        func saveRecipeTemplate(_ recipe: RecipeTemplateModel, image: PlatformImage?) async throws { savedRecipes.append(recipe) }
+        func isFavouriteFood(id: String) -> Bool { favourites.contains(id) }
+        func isFavouriteRecipe(id: String) -> Bool { favourites.contains(id) }
+        func setFavouriteRecipe(id: String, isFavourite: Bool) async throws { }
+        func setFavouriteFood(id: String, isFavourite: Bool) async throws {
+            if isFavourite { favourites.insert(id) } else { favourites.remove(id) }
+        }
 
         func getMeals(for dayKey: String) throws -> [MealLogModel] {
             userMeals.filter { $0.dayKey == dayKey }
@@ -36,7 +49,7 @@ struct MealDetailPresenterTests {
         }
     }
 
-    private final class Router: MealDetailRouter {
+    final class Router: MealDetailRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var loggers: [AddMealDelegate] = []
         private(set) var unsavedCounts: [Int] = []
@@ -54,13 +67,13 @@ struct MealDetailPresenterTests {
         func showDevSettingsView() { }
     }
 
-    private struct Screen {
+    struct Screen {
         let presenter: MealDetailPresenter
         let interactor: Interactor
         let router: Router
     }
 
-    private func item(_ name: String, calories: Double, amount: Double = 100) -> MealItemModel {
+    func item(_ name: String, calories: Double, amount: Double = 100) -> MealItemModel {
         MealItemModel(
             itemId: name,
             sourceType: .ingredient,
@@ -73,7 +86,7 @@ struct MealDetailPresenterTests {
         )
     }
 
-    private func makeScreen(items: [MealItemModel]? = nil) -> Screen {
+    func makeScreen(items: [MealItemModel]? = nil, onDeleted: ((MealLogModel) -> Void)? = nil) -> Screen {
         let interactor = Interactor()
         let router = Router()
         let meal = MealLogModel(
@@ -85,13 +98,13 @@ struct MealDetailPresenterTests {
         )
         interactor.userMeals = [meal]
         return Screen(
-            presenter: MealDetailPresenter(interactor: interactor, router: router, delegate: MealDetailDelegate(meal: meal)),
+            presenter: MealDetailPresenter(interactor: interactor, router: router, delegate: MealDetailDelegate(meal: meal, onDeleted: onDeleted)),
             interactor: interactor,
             router: router
         )
     }
 
-    private func open(_ name: String, on presenter: MealDetailPresenter) throws {
+    func open(_ name: String, on presenter: MealDetailPresenter) throws {
         presenter.onFoodPressed(try #require(presenter.foods.first { $0.id == name }))
     }
 

@@ -54,6 +54,10 @@ Compound/Utilities/Keys.swift
 SourcePackages/
 *.xcresult/
 
+# Written on demand by scripts/codebase-map.py and scripts/screenshots.sh
+docs/codebase-map.md
+/Screenshots/
+
 # Agent worktrees created by Claude Code — scratch checkouts, never part of a commit
 .claude/worktrees/
 

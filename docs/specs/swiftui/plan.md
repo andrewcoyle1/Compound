@@ -1,0 +1,36 @@
+# Compound in SwiftUI: plan and decisions
+
+The owner decided on 29 Dec 2026 to return to SwiftUI. The app starts from the saved SwiftUI code, is brought up to
+date, and gets the new designs. The backend, the Firestore contract and the product stay as they are. The React Native
+app gets fixes only, and stays on the owner's phone until this one replaces it.
+
+## Order
+
+1. **Repository.** Restore the app, build and test it on the owner's Mac mini, and lint it on Linux.
+2. **Data safety and figures.** Faults that lose data or show a wrong number.
+3. **What the saved app lacks**, against the React Native app and the faults listed in
+   `docs/specs/react-native/parity.md`.
+4. **The new design's shared parts:** colors, cards, rulers and motion. This can run beside 2 and 3.
+5. **The new screens:** Today, Nutrition and meal logging, the active workout, then the rest. A screen is done when it
+   matches its artboard and the React Native app's behavior, passes its tests and works offline.
+6. **The release.** Changing `release.yml` from the React Native app to this one is its own pull request.
+
+Loading services by where the user is (signed out, onboarding, signed in) comes after the catch-up, as its own piece
+of work, and is measured first.
+
+## Decisions
+
+"Owner" marks the owner's own.
+
+| Date | Area | Decision | Why |
+|---|---|---|---|
+| 29 Dec 2026 | Platform (owner) | Return to SwiftUI for iPhone and iPad | The owner knows SwiftUI best, and the saved app is a full codebase |
+| 30 Dec 2026 | Maths (owner) | Swift keeps its own copy, tested against `contracts/fixtures/`. `maths/` stays the reference, and a change starts there | Running the TypeScript inside the app adds complexity for little gain |
+| 30 Dec 2026 | Models (owner) | Keep `CodingKeys` for snake_case field names | The documents already stored use them |
+| 30 Dec 2026 | Builds (owner) | The Mac mini builds and tests. GitHub's Macs run only for a label or a release. No self-hosted runner | Waiting for GitHub's Macs cost hours, and a public repository must not run strangers' code on the owner's Mac |
+| 30 Dec 2026 | Parallel work (owner) | Two or three pieces at once | Strings, `CoreInteractor.swift` and `Dependencies.swift` are where branches collide |
+| 30 Dec 2026 | Codebase map (owner) | `docs/codebase-map.md` is written on demand and gitignored | Almost every branch changed it, so almost every merge conflicted |
+| 30 Dec 2026 | Starting commit | `30692e1d`, not tag `swift-final` | The same app code, plus the Firestore contract and parity tests |
+| 30 Dec 2026 | Test fixtures | The Swift tests read `contracts/fixtures/`. The app's own copies were identical and were not restored | One copy cannot drift from itself |
+| 30 Dec 2026 | Two missing fields | `coach_enabled` (private settings) and `day` (coach chat) added to the Swift models, both optional | The other apps and the functions write them, and the contract tests check them |
+| 30 Dec 2026 | Not restored | `AppIcons/`, `Dialed.icon`, the committed screenshots and the scripts that served them | 90 MB that the project does not build. They stay in tag `swift-final` |

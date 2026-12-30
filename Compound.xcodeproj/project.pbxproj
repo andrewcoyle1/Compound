@@ -993,7 +993,7 @@
 		D014316E2E54B47D0053AD15 /* Mock */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-dev";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Compound/SupportingFiles/Compound.entitlements;
 				CODE_SIGN_STYLE = Automatic;
@@ -1353,7 +1353,7 @@
 		D0A2995F2E54AEA800DA64F7 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon-dev";
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = "Compound/SupportingFiles/Compound-Debug.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";

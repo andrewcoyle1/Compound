@@ -65,8 +65,11 @@ final class PlanEditor {
 
     func edit(_ change: (inout Mesocycle) -> Void) {
         guard !isSaving else { return }
-        change(&plan)
-        plan.workoutTemplates = PlanDayNames.renumbered(plan.workoutTemplates)
+        // A copy, because `change` may read the plan through this editor.
+        var edited = plan
+        change(&edited)
+        edited.workoutTemplates = PlanDayNames.renumbered(edited.workoutTemplates)
+        plan = edited
         lastSave = nil
         waitingSince = nil
         refresh()

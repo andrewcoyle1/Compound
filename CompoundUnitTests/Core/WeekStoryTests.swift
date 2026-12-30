@@ -452,7 +452,7 @@ struct YourWeeksPresenterTests {
 
         let weeks = presenter.weeks
         #expect(weeks.count == 2)
-        #expect(weeks.allSatisfy(\.isFull))
+        #expect(weeks.allSatisfy { $0.isFull })
         let first = try #require(weeks.first)
         #expect(Calendar.current.isDate(first.start, equalTo: ago(1), toGranularity: .weekOfYear))
 

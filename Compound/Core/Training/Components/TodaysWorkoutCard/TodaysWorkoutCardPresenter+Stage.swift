@@ -69,15 +69,15 @@ extension TodaysWorkoutCardPresenter {
         return String(localized: "\(first.exercise) opens at \(first.detail).")
     }
 
-    struct Result: Equatable {
-        struct Amount: Identifiable, Equatable {
-            let name: String
-            let value: String
-            var unit: String?
-            var id: String { name }
-        }
+    struct ResultAmount: Identifiable, Equatable {
+        let name: String
+        let value: String
+        var unit: String?
+        var id: String { name }
+    }
 
-        let figures: [Amount]
+    struct Result: Equatable {
+        let figures: [ResultAmount]
         /// "Bench Press, 100 kg × 5. Your best yet."
         let record: String?
         let imageName: String?
@@ -88,13 +88,13 @@ extension TodaysWorkoutCardPresenter {
     func result(of session: WorkoutSessionModel) -> Result {
         let whole = { (value: Double) in value.formatted(.number.precision(.fractionLength(0))) }
         var figures = [
-            Result.Amount(name: String(localized: "minutes"), value: whole((session.activeDuration ?? 0) / 60)),
-            Result.Amount(name: String(localized: "sets"), value: whole(Double(session.loggedSetCount)))
+            ResultAmount(name: String(localized: "minutes"), value: whole((session.activeDuration ?? 0) / 60)),
+            ResultAmount(name: String(localized: "sets"), value: whole(Double(session.loggedSetCount)))
         ]
         if session.loggedVolumeKg > 0 {
             let unit = interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms
             let lifted = unit == .pounds ? UnitConversion.kgToLbs(session.loggedVolumeKg) : session.loggedVolumeKg
-            figures.append(Result.Amount(name: String(localized: "lifted"), value: whole(lifted), unit: unit.abbreviation))
+            figures.append(ResultAmount(name: String(localized: "lifted"), value: whole(lifted), unit: unit.abbreviation))
         }
         let record = WorkoutSessionHighlights.personalRecords(in: session, priorSessions: interactor.workoutSessions, limit: 1).first
         return Result(

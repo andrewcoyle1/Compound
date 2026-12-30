@@ -17,19 +17,19 @@ struct WeekFan: View {
         var protein: Protein?
         /// Nil without a change to show.
         var weight: Weight?
+    }
 
-        struct Protein: Equatable {
-            let days: Int
-            /// Each day's share of its target, 0 to 1.
-            let shares: [Double]
-            let isEnough: [Bool]
-        }
+    struct Protein: Equatable {
+        let days: Int
+        /// Each day's share of its target, 0 to 1.
+        let shares: [Double]
+        let isEnough: [Bool]
+    }
 
-        struct Weight: Equatable {
-            let change: String
-            let unit: String
-            let points: [TrendPoint]
-        }
+    struct Weight: Equatable {
+        let change: String
+        let unit: String
+        let points: [TrendPoint]
     }
 
     let content: Content
@@ -51,12 +51,12 @@ struct WeekFan: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             if let weight = content.weight {
-                card(angle: 9, x: 40, y: 0) { weightCard(weight) }
+                card(angle: 9, offset: CGSize(width: 40, height: 0)) { weightCard(weight) }
             }
             if let protein = content.protein {
-                card(angle: 1, x: -16, y: 42) { proteinCard(protein) }
+                card(angle: 1, offset: CGSize(width: -16, height: 42)) { proteinCard(protein) }
             }
-            card(angle: -8, x: -64, y: 102) { workoutCard }
+            card(angle: -8, offset: CGSize(width: -64, height: 102)) { workoutCard }
         }
         .frame(width: Metrics.size.width, height: Metrics.size.height, alignment: .topTrailing)
         .onAppear { withReducedMotionAnimation(.plate) { isOpen = true } }
@@ -65,7 +65,7 @@ struct WeekFan: View {
     }
 
     /// Each starts square in the middle of the pile and turns out to its place.
-    private func card(angle: Double, x: CGFloat, y: CGFloat, @ViewBuilder _ body: () -> some View) -> some View {
+    private func card(angle: Double, offset: CGSize, @ViewBuilder _ body: () -> some View) -> some View {
         let isPlaced = isOpen || reduceMotion
         return VStack(alignment: .leading, spacing: 0, content: body)
             .padding(PlateMetrics.padding)
@@ -76,7 +76,7 @@ struct WeekFan: View {
             }
             .shadow(color: .black.opacity(Metrics.shadowOpacity), radius: Metrics.shadow, y: Metrics.shadowDrop)
             .rotationEffect(.degrees(isPlaced ? angle : 0))
-            .offset(x: isPlaced ? x : 0, y: isPlaced ? y : 42)
+            .offset(isPlaced ? offset : CGSize(width: 0, height: 42))
     }
 
     private var workoutCard: some View {
@@ -94,7 +94,7 @@ struct WeekFan: View {
         }
     }
 
-    private func proteinCard(_ protein: Content.Protein) -> some View {
+    private func proteinCard(_ protein: Protein) -> some View {
         Group {
             Figure(protein.days.formatted(), unit: String(localized: "days"), font: .figure)
             Spacer(minLength: 0)
@@ -112,7 +112,7 @@ struct WeekFan: View {
         }
     }
 
-    private func weightCard(_ weight: Content.Weight) -> some View {
+    private func weightCard(_ weight: Weight) -> some View {
         Group {
             Figure(weight.change, unit: weight.unit, font: .figure)
             Spacer(minLength: 0)

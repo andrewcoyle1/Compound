@@ -141,11 +141,11 @@ extension GlobalRouter {
             // back while the work was still running.
             dismissOnBackgroundTap: false,
             destination: {
-                // On glass rather than a bare white spinner, which vanished over a light screen.
-                ProgressView()
-                    .controlSize(.large)
+                // On glass, so that it shows over any screen.
+                MarkLoader(size: .large)
                     .padding(Spacing.xl)
                     .glassEffect(.regular, in: .rect(cornerRadius: Radius.l, style: .continuous))
+                    .accessibilityElement()
                     .accessibilityLabel(Text("Loading"))
                     .accessibilityAddTraits(.isModal)
             }

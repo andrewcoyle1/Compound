@@ -24,13 +24,15 @@ struct NutritionView: View {
     private let calendarTransitionId = "calendar_button_transition"
 
     @Namespace private var namespace
+    @Environment(\.isOpeningDone) private var isOpeningDone
 
     var body: some View {
         // Drawn again each minute: the meal on offer, and the day itself, depend on the time.
         TimelineView(.everyMinute) { _ in
             screen
         }
-        .onAppear { presenter.onViewAppear(delegate: delegate) }
+        .onAppear { presenter.onViewAppear(delegate: delegate, isOpeningDone: isOpeningDone) }
+        .onChange(of: isOpeningDone) { presenter.onOpeningFinished() }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
     }
 

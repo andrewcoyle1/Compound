@@ -11318,6 +11318,16 @@
         }
       }
     },
+    "%lld of %lld workouts on Strava" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld entrenamientos en Strava"
+          }
+        }
+      }
+    },
     "%lld of 5" : {
       "localizations" : {
         "es" : {
@@ -31217,6 +31227,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leyendo archivo…"
+          }
+        }
+      }
+    },
+    "Reading what you've logged…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo lo que has registrado…"
           }
         }
       }

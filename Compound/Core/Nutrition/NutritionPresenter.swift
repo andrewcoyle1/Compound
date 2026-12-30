@@ -233,10 +233,19 @@ final class NutritionPresenter {
         self.arrivalDelay = arrivalDelay
     }
 
-    func onViewAppear(delegate: NutritionDelegate) {
+    func onViewAppear(delegate: NutritionDelegate, isOpeningDone: Bool = true) {
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
-        ReminderOfferFlow(interactor: interactor, router: router).offerMealRemindersIfNeeded()
+        if isOpeningDone { offerMealReminders() }
         Task { await importFromAppleHealth() }
+    }
+
+    /// The app can open on this tab, and the question would come up over the opening.
+    func onOpeningFinished() {
+        offerMealReminders()
+    }
+
+    private func offerMealReminders() {
+        ReminderOfferFlow(interactor: interactor, router: router).offerMealRemindersIfNeeded()
     }
 
     /// Food logged in other apps comes in through Apple Health. HealthKit shows its sheet only the

@@ -116,8 +116,14 @@ struct CoachView: View {
                     if let streaming = presenter.streamingText {
                         Group {
                             if streaming.isEmpty {
-                                ProgressView()
-                                    .padding(Spacing.m)
+                                HStack(spacing: Spacing.s) {
+                                    MarkLoader()
+                                    Text("Reading what you've logged…")
+                                        .font(.rowDetail)
+                                        .foregroundStyle(.secondary)
+                                }
+                                .padding(.vertical, Spacing.s)
+                                .accessibilityElement(children: .combine)
                             } else {
                                 bubble(streaming, role: .assistant)
                             }

@@ -122,7 +122,7 @@ struct PhotoStage: View {
         switch presenter.photoEstimate.state {
         case .idle, .asking:
             HStack(spacing: Spacing.s) {
-                ProgressView()
+                MarkLoader(style: .eaten)
                 Text("Analyzing meal…").plateFont(.body).foregroundStyle(.inkSecondary)
             }
         case .found(let count) where count > 0:

@@ -53,6 +53,9 @@ abstract final class WorkoutSetModelKeys {
   /// `machine_base_kg`.
   static const machineBaseKg = 'machine_base_kg';
 
+  /// `level`.
+  static const level = 'level';
+
   /// `isWarmup`: camelCase, unlike every other field.
   static const isWarmup = 'isWarmup';
 
@@ -80,6 +83,7 @@ abstract final class WorkoutSetModelKeys {
     weightUnit,
     loadCount,
     machineBaseKg,
+    level,
     isWarmup,
     completedAt,
     dateCreated,
@@ -147,6 +151,9 @@ class const WorkoutSetModel({
   /// A plate-loaded machine's base weight in kg, entered without it.
   final double? machineBaseKg,
 
+  /// The level of a machine with only numbers on it, in place of a weight.
+  final int? level,
+
   /// When the set was logged; absent while it is still to do.
   final DateTime? completedAt,
 }) {
@@ -154,9 +161,9 @@ class const WorkoutSetModel({
   this;
 
   /// Decodes as Swift's hand-written decoder does: strictly, except that
-  /// `bands`, `weight_unit`, `load_count` and `machine_base_kg` read as
-  /// absent when they cannot be read, so one bad field never costs the
-  /// session.
+  /// `bands`, `weight_unit`, `load_count`, `machine_base_kg` and `level`
+  /// read as absent when they cannot be read, so one bad field never costs
+  /// the session.
   factory fromFirestore(Map<String, Object?> data) => WorkoutSetModel(
     id: data[WorkoutSetModelKeys.id]! as String,
     authorId: data[WorkoutSetModelKeys.authorId]! as String,
@@ -176,6 +183,7 @@ class const WorkoutSetModel({
     weightUnitRawValue: lenientString(data[WorkoutSetModelKeys.weightUnit]),
     loadCount: lenientInt(data[WorkoutSetModelKeys.loadCount]),
     machineBaseKg: lenientDouble(data[WorkoutSetModelKeys.machineBaseKg]),
+    level: lenientInt(data[WorkoutSetModelKeys.level]),
     isWarmup: data[WorkoutSetModelKeys.isWarmup]! as bool,
     completedAt: data[WorkoutSetModelKeys.completedAt] as DateTime?,
     dateCreated: data[WorkoutSetModelKeys.dateCreated]! as DateTime,
@@ -210,6 +218,7 @@ class const WorkoutSetModel({
     WorkoutSetModelKeys.weightUnit: ?weightUnitRawValue,
     WorkoutSetModelKeys.loadCount: ?loadCount,
     WorkoutSetModelKeys.machineBaseKg: ?machineBaseKg,
+    WorkoutSetModelKeys.level: ?level,
     WorkoutSetModelKeys.isWarmup: isWarmup,
     WorkoutSetModelKeys.completedAt: ?completedAt,
     WorkoutSetModelKeys.dateCreated: dateCreated,

@@ -50,6 +50,10 @@ struct DeleteAccountView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .plateSurface()
             ChoiceRow(
+                title: String(localized: "Take a copy first"), detail: String(localized: "yours to keep"),
+                symbol: Symbol.spreadsheet, isPicked: false, action: presenter.onTakeCopyPressed
+            )
+            ChoiceRow(
                 title: String(localized: "Manage Subscription"),
                 detail: String(localized: "Your subscription is billed by Apple and is not canceled by deleting your account. Cancel it here first if you do not want to be charged again."),
                 symbol: "tag", isPicked: false

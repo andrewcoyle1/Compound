@@ -109,7 +109,7 @@ class ExerciseDetailPresenter {
     func setText(_ set: WorkoutSetModel, of exercise: WorkoutExerciseModel) -> String {
         switch exercise.trackingMode {
         case .weightReps:
-            let load = Format.load(set.loadKg.map(weightText), bands: set.bands)
+            let load = Format.load(set.levelText ?? set.loadKg.map(weightText), bands: set.bands)
             return [load, set.reps?.formatted()].compactMap { $0 }.joined(separator: " × ")
         case .repsOnly:
             return set.reps?.formatted() ?? Format.placeholder

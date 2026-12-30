@@ -85,6 +85,8 @@ struct WeightStack: Identifiable, Codable, Hashable {
 protocol StackMachine: CustomizableMachine {
     var ranges: [WeightStack] { get set }
     var defaultRangeId: String? { get set }
+    /// How many levels it is marked with, when it has no weights on it.
+    var levels: Int? { get set }
 }
 
 extension StackMachine {

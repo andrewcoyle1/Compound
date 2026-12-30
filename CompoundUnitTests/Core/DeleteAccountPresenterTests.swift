@@ -30,6 +30,8 @@ struct DeleteAccountPresenterTests {
         private(set) var didSwitchToOnboarding = false
         private(set) var alertTitles: [String] = []
 
+        private(set) var didShowCopy = false
+        func showTakeDataOutView() { didShowCopy = true }
         func switchToOnboardingModule() { didSwitchToOnboarding = true }
         func showAlert(title: String, error: Error) { alertTitles.append(title) }
     }

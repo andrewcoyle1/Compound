@@ -242,7 +242,7 @@ class TodaysWorkoutCardPresenter {
         guard let set else { return nil }
         switch mode {
         case .weightReps:
-            let weight = set.loadKg.flatMap { $0 > 0 ? Format.weight(kg: $0, unit: unit.weightUnit) : nil }
+            let weight = set.levelText ?? set.loadKg.flatMap { $0 > 0 ? Format.weight(kg: $0, unit: unit.weightUnit) : nil }
             switch (weight, set.reps) {
             case let (weight?, reps?): return "\(weight) × \(reps)"
             case let (nil, reps?): return Format.reps(reps)

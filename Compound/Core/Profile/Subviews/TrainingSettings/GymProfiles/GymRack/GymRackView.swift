@@ -109,6 +109,7 @@ struct GymRackView: View {
     private func menu(for machine: RackMachine) -> some View {
         if machine.hasStacks {
             Button("All Its Stacks", systemImage: Symbol.volume) { presenter.onStacksPressed(machine) }
+            Button("Only Numbers on It", systemImage: Symbol.levels) { presenter.onOnlyNumbersPressed(machine) }
         }
         Button("There Are Two of These", systemImage: Symbol.duplicate) { presenter.onDuplicatePressed(machine) }
         Button(

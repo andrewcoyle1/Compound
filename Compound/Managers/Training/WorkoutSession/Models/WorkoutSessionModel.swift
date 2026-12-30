@@ -212,7 +212,7 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
             let workingReps = firstWorkingSet?.reps ?? estimatedReps
                         
             // Generate warmup sets using working weight/reps
-            let warmupSets = WorkoutSessionModel.generateWarmupSets(
+            var warmupSets = WorkoutSessionModel.generateWarmupSets(
                 trackingMode: mode,
                 authorId: authorId,
                 workingWeightKg: workingWeightKg,
@@ -225,6 +225,8 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
                 count: exerciseModel.warmupSetCount
             )
             
+            for index in warmupSets.indices { warmupSets[index].level = WorkoutSetModel.warmupLevel(before: firstWorkingSet?.level) }
+
             // Prepend warmup sets to working sets
             let allSets = warmupSets + workingSets
             
@@ -257,7 +259,8 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
                 substituteExerciseIds: exerciseModel.substituteExerciseIds,
                 weightUnit: weightUnit,
                 loadsPerSet: SessionLoadChoice.loadsPerSet(exerciseModel.exercise),
-                machineBaseKg: SessionLoadChoice.machineBaseKg(refs: refs, gym: gymProfile)
+                machineBaseKg: SessionLoadChoice.machineBaseKg(refs: refs, gym: gymProfile),
+                levels: SessionLoadChoice.levels(refs: refs, gym: gymProfile)
             )
         }
     }
@@ -527,10 +530,12 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
             guard position < setTargets.count, !set.isSubSet else { return [set] }
             let target = setTargets[position]
             func piece(kind: SetKind, weightKg: Double?, reps: Int? = nil, durationSec: Int? = nil) -> WorkoutSetModel {
-                WorkoutSetModel(
+                var piece = WorkoutSetModel(
                     id: UUID().uuidString, authorId: authorId, index: set.index, reps: reps, weightKg: weightKg,
                     durationSec: durationSec, side: set.side, kind: kind, parentSetId: set.id, isWarmup: false, dateCreated: .now
                 )
+                piece.level = kind == .stretch ? nil : set.level
+                return piece
             }
             switch target.setType {
             case .standard:
@@ -541,9 +546,11 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
                 return [amrap]
             case .drop:
                 var weight = set.weightKg
-                return [set] + (0..<max(target.dropCount ?? 0, 0)).map { _ in
+                return [set] + (0..<max(target.dropCount ?? 0, 0)).map { place in
                     weight = Self.dropWeightKg(from: weight, percent: target.dropStep, rounding: rounding)
-                    return piece(kind: .drop, weightKg: weight, reps: target.dropReps)
+                    var drop = piece(kind: .drop, weightKg: weight, reps: target.dropReps)
+                    drop.level = WorkoutSetModel.dropLevel(from: set.level, by: place + 1)
+                    return drop
                 }
             case .myo, .restPause, .cluster:
                 return [set] + (0..<max(target.miniSetCount ?? 0, 0)).map { _ in

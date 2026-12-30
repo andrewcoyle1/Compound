@@ -94,7 +94,7 @@ extension StravaUpload {
 
     private static func summary(of set: WorkoutSetModel, weightUnit: WeightUnitPreference, distanceUnit: DistanceUnitPreference) -> String? {
         // In the unit the set was lifted in, where it says.
-        let weight = set.loadKg.flatMap { kilograms -> String? in
+        let weight = set.levelText ?? set.loadKg.flatMap { kilograms -> String? in
             guard kilograms > 0 else { return nil }
             return set.weightUnit.map { Format.weight(kg: kilograms, unit: $0) } ?? Format.weight(kg: kilograms, unit: weightUnit)
         }

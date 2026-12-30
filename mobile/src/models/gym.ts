@@ -55,7 +55,7 @@ const weightStack = entry({
 });
 
 /** Cable and pin-loaded machines. */
-export const stackMachine = item({ defaultRangeId: optional(string), ranges: lossyList(weightStack) });
+export const stackMachine = item({ defaultRangeId: optional(string), levels: lenient(int), ranges: lossyList(weightStack) });
 
 /** One sleeve or two; a machine that doesn't say has its catalogue type's. */
 const sleeves: Codec<number> = { decode: (value) => Math.min(Math.max(int.decode(value), 1), 2), encode: (value) => value };

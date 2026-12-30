@@ -54,6 +54,7 @@ struct SettingsPresenterTests {
         func showYourPlanView(delegate: YourPlanDelegate) { shown.append(delegate.opensGoal ? "yourPlan-goal" : "yourPlan") }
         func switchToOnboardingModule() { shown.append("onboarding") }
         func showAuthView() { shown.append("auth") }
+        func showTakeDataOutView() { shown.append("takeOut") }
         func showDeleteAccountView() { shown.append("deleteAccount") }
         func showSettingPageView(delegate: SettingPageDelegate) { shown.append("page \(delegate.page.rawValue)") }
         func showFindSettingView(delegate: FindSettingDelegate) { shown.append("find \(delegate.words ?? "")") }

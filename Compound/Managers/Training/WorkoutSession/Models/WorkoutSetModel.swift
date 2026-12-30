@@ -52,6 +52,9 @@ struct WorkoutSetModel: Identifiable, Codable, Hashable {
     /// included; the set is entered and shown as `loadKg`. Kept in step with the exercise until
     /// the set is logged (`WorkoutExerciseModel.machineBaseKg`).
     var machineBaseKg: Double?
+    /// The level it was done at, on a machine marked 1 to 12 and with no weights on it. Such a set has
+    /// no `weightKg`: a level is not a weight, so it adds nothing to `volumeKg`.
+    var level: Int?
 
     var isWarmup: Bool
     var completedAt: Date?
@@ -131,6 +134,7 @@ struct WorkoutSetModel: Identifiable, Codable, Hashable {
         case weightUnitRawValue = "weight_unit"
         case loadCount = "load_count"
         case machineBaseKg = "machine_base_kg"
+        case level
         case isWarmup
         case completedAt = "completed_at"
         case dateCreated = "date_created"
@@ -157,6 +161,7 @@ struct WorkoutSetModel: Identifiable, Codable, Hashable {
         weightUnitRawValue = (try? container.decodeIfPresent(String.self, forKey: .weightUnitRawValue)) ?? nil
         loadCount = (try? container.decodeIfPresent(Int.self, forKey: .loadCount)) ?? nil
         machineBaseKg = (try? container.decodeIfPresent(Double.self, forKey: .machineBaseKg)) ?? nil
+        level = (try? container.decodeIfPresent(Int.self, forKey: .level)) ?? nil
         isWarmup = try container.decode(Bool.self, forKey: .isWarmup)
         completedAt = try container.decodeIfPresent(Date.self, forKey: .completedAt)
         dateCreated = try container.decode(Date.self, forKey: .dateCreated)

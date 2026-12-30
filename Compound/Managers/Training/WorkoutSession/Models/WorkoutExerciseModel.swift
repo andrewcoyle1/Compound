@@ -17,7 +17,7 @@ struct WorkoutExerciseModel: Identifiable, DataSyncModelProtocol, Equatable {
     var notes: String?
     var imageName: String?
     var sets: [WorkoutSetModel] {
-        didSet { stampMachineBase() }
+        didSet { stampLoad() }
     }
     var setTargets: [SetTarget]
     var chosenVariationId: String?
@@ -47,7 +47,12 @@ struct WorkoutExerciseModel: Identifiable, DataSyncModelProtocol, Equatable {
     /// plate-loaded machine, when it is set to enter plates only (`SessionLoadChoice.machineBaseKg`).
     /// Every set not yet logged carries it; a logged set keeps the one it was logged with.
     var machineBaseKg: Double? {
-        didSet { stampMachineBase() }
+        didSet { stampLoad() }
+    }
+    /// How many levels its machine has, when that has only numbers on it (`SessionLoadChoice.levels`).
+    /// Every set not yet logged then has a level and no weight.
+    var levels: Int? {
+        didSet { stampLoad() }
     }
 
     init(
@@ -71,7 +76,8 @@ struct WorkoutExerciseModel: Identifiable, DataSyncModelProtocol, Equatable {
         substituteExerciseIds: [String] = [],
         weightUnit: ExerciseWeightUnit? = nil,
         loadsPerSet: Int? = nil,
-        machineBaseKg: Double? = nil
+        machineBaseKg: Double? = nil,
+        levels: Int? = nil
     ) {
         self.id = id
         self.authorId = authorId
@@ -94,7 +100,8 @@ struct WorkoutExerciseModel: Identifiable, DataSyncModelProtocol, Equatable {
         self.weightUnit = weightUnit
         self.loadsPerSet = loadsPerSet
         self.machineBaseKg = machineBaseKg
-        stampMachineBase()
+        self.levels = levels
+        stampLoad()
     }
 
     enum CodingKeys: String, CodingKey {
@@ -119,6 +126,7 @@ struct WorkoutExerciseModel: Identifiable, DataSyncModelProtocol, Equatable {
         case weightUnit = "weight_unit"
         case loadsPerSet = "loads_per_set"
         case machineBaseKg = "machine_base_kg"
+        case levels
     }
 
     init(from decoder: Decoder) throws {
@@ -146,6 +154,7 @@ struct WorkoutExerciseModel: Identifiable, DataSyncModelProtocol, Equatable {
         weightUnit = (try? container.decodeIfPresent(ExerciseWeightUnit.self, forKey: .weightUnit)) ?? nil
         loadsPerSet = (try? container.decodeIfPresent(Int.self, forKey: .loadsPerSet)) ?? nil
         machineBaseKg = (try? container.decodeIfPresent(Double.self, forKey: .machineBaseKg)) ?? nil
+        levels = (try? container.decodeIfPresent(Int.self, forKey: .levels)) ?? nil
     }
 
     func encode(to encoder: Encoder) throws {
@@ -173,13 +182,18 @@ struct WorkoutExerciseModel: Identifiable, DataSyncModelProtocol, Equatable {
         try container.encodeIfPresent(weightUnit, forKey: .weightUnit)
         try container.encodeIfPresent(loadsPerSet, forKey: .loadsPerSet)
         try container.encodeIfPresent(machineBaseKg, forKey: .machineBaseKg)
+        try container.encodeIfPresent(levels, forKey: .levels)
     }
 
     /// Sets still to do take the exercise's machine base, so a weight entered or shown on them
-    /// leaves it out; logged sets keep theirs.
-    private mutating func stampMachineBase() {
-        for index in sets.indices where sets[index].completedAt == nil && sets[index].machineBaseKg != machineBaseKg {
-            sets[index].machineBaseKg = machineBaseKg
+    /// leaves it out, and are measured as its machine is: by level, or by weight. Logged sets keep
+    /// what they were logged with.
+    private mutating func stampLoad() {
+        for index in sets.indices where sets[index].completedAt == nil {
+            var set = sets[index]
+            set.machineBaseKg = machineBaseKg
+            if levels == nil { set.level = nil } else { set.weightKg = nil }
+            if set != sets[index] { sets[index] = set }
         }
     }
 
@@ -312,7 +326,7 @@ extension WorkoutExerciseModel {
             // left arm's weight rather than the right one's. Not a drop's: it is lighter than the set.
             let ownSets = sets.filter { !$0.isSubSet }
             let lastSet = ownSets.last(where: { side == nil || $0.side == side }) ?? ownSets.last
-            exercise.sets.append(WorkoutSetModel(
+            var set = WorkoutSetModel(
                 id: UUID().uuidString,
                 authorId: authorId,
                 index: nextIndex,
@@ -326,7 +340,9 @@ extension WorkoutExerciseModel {
                 isWarmup: false,
                 completedAt: nil,
                 dateCreated: now
-            ))
+            )
+            set.level = lastSet?.level
+            exercise.sets.append(set)
             nextIndex += 1
         }
         return exercise

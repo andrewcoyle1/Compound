@@ -4,6 +4,7 @@
   "id": "cable_machine_contract_full",
   "imageName": "cable_crossover_icon",
   "isActive": true,
+  "levels": 12,
   "name": "Left Crossover",
   "ranges": [
     {

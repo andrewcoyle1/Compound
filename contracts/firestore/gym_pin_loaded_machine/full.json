@@ -4,6 +4,7 @@
   "id": "pin_loaded_machine_contract_full",
   "imageName": "leg_curl_icon",
   "isActive": true,
+  "levels": 12,
   "name": "Leg Curl Two",
   "ranges": [
     {

@@ -21,6 +21,7 @@ struct SettingChangerTests {
         func showRestTimerSettingsView(delegate: RestTimerSettingsDelegate) { record("rest") }
         func switchToOnboardingModule() { record("onboarding") }
         func showAuthView() { record("auth") }
+        func showTakeDataOutView() { record("takeOut") }
         func showDeleteAccountView() { record("delete") }
         func showWorkoutSettingsView(delegate: WorkoutSettingsDelegate) { record("workout") }
         func showGymProfilesView() { record("gyms") }

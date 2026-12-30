@@ -54,6 +54,12 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
     /// Whether the coach shows in the app at all. Absent means on. Written by the React Native app;
     /// kept here so a save from this one does not lose it.
     var coachEnabled: Bool?
+    // MARK: - Friends
+    /// People the reader stays friends with and hears less from. Saves merge, so clearing it writes an
+    /// empty list rather than nil. Nothing on the server reads it, so a push still comes.
+    var mutedUserIds: [String]?
+    /// Who the reader chose for the shared bar. None means whoever trained last.
+    var barUserIds: [String]?
 
     enum CodingKeys: String, CodingKey {
         case fcmToken = "fcm_token"
@@ -83,6 +89,9 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
         case coachConsent = "coach_consent"
         case coachConsentAt = "coach_consent_at"
         case coachEnabled = "coach_enabled"
+        // MARK: - Friends
+        case mutedUserIds = "muted_user_ids"
+        case barUserIds = "bar_user_ids"
     }
 
     var eventParameters: [String: Any] {
@@ -136,6 +145,17 @@ extension PrivateUserSettings {
     /// Off until chosen: offered once, at a two-week streak. Absent means never answered. The server
     /// reads it the same way (`isStreakReminderDue` in `functions/lib.js`).
     var isStreakReminderEnabled: Bool { socialPushStreakReminder ?? false }
+}
+
+// MARK: - Friends
+
+extension PrivateUserSettings {
+    func hasMuted(_ userId: String) -> Bool { mutedUserIds?.contains(userId) ?? false }
+
+    mutating func setMuted(_ isMuted: Bool, _ userId: String) {
+        let others = (mutedUserIds ?? []).filter { $0 != userId }
+        mutedUserIds = isMuted ? others + [userId] : others
+    }
 }
 
 // MARK: - LocalReminders

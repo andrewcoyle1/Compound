@@ -8,6 +8,7 @@ protocol SocialRouter: GlobalRouter, InviteAcceptRouter, WorkoutSessionRowRouter
     func showInviteFriendView()
     func showInviteCodeView()
     func showCirclePeopleView()
+    func showBarPeopleView()
     func showSocialProfileView(delegate: SocialProfileDelegate)
     func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate)
     func showWorkoutSessionThread(delegate: WorkoutSessionDetailDelegate)

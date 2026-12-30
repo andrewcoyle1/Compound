@@ -55,7 +55,7 @@ Habits and endings
 
 Your own equipment
 - [x] Broken today, a gym you visit once, a bag of your own plates, and a bar with no number
-- [ ] A machine marked in levels (needs a new saved field, which is the owner's decision)
+- [x] A machine marked in levels
 
 First run and Settings
 - [x] Only here to train, with food and weight off
@@ -65,9 +65,12 @@ First run and Settings
 
 ## Missing, and each needs a new field, a new rule or a server change
 
-- [ ] Social: keep one workout to yourself, take a break, mute someone, choose who is on the bar, what is shared before
-  you share, send your weights with a plan
-- [ ] Take your data out as files, and see your profile as a friend does
+The owner chose on 30 Dec 2026 to build only the ones without a server change.
+
+- [x] Social: mute someone, and choose who is on the bar. Muting hides them inside the app; their notifications still
+  arrive on the iPhone, because the server sends those
+- [x] Take your data out as files, and see your profile as a friend does
+- [ ] Social: keep one workout to yourself, take a break, what is shared before you share, send your weights with a plan
 - [ ] A coach answer that failed not using up a message
 - [ ] Logging with no signal before the very first sign-in: there is no account yet for the logs to belong to
 

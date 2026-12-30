@@ -31,6 +31,9 @@ struct NextTarget: Equatable {
             let weight = Format.weight(kg: abs(after - before), unit: unit)
             return after > before ? String(localized: "\(weight) up") : String(localized: "\(weight) lighter")
         }
+        if let before = last.level, let after = next.level, before != after {
+            return after > before ? String(localized: "\(after - before) levels up") : String(localized: "\(before - after) levels down")
+        }
         guard let before = last.reps, let after = next.reps else { return nil }
         if after == before { return String(localized: "same again") }
         return after > before ? String(localized: "\(after - before) reps up") : String(localized: "\(before - after) fewer reps")

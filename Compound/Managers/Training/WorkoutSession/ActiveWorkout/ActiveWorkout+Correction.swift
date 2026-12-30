@@ -72,7 +72,9 @@ extension ActiveWorkout {
         locale: Locale = .autoupdatingCurrent
     ) -> String {
         var parts: [String] = []
-        if exercise.trackingMode == .weightReps, let weightKg = set.loadKg, weightKg > 0 {
+        if let level = set.levelText {
+            parts.append(level)
+        } else if exercise.trackingMode == .weightReps, let weightKg = set.loadKg, weightKg > 0 {
             parts.append(spokenWeight(kg: weightKg, unit: unit, locale: locale))
         }
         switch exercise.trackingMode {

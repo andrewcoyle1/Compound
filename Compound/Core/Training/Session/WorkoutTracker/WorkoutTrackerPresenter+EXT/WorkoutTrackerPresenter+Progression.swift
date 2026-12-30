@@ -63,6 +63,7 @@ extension WorkoutTrackerPresenter {
         for exercise in exercises ?? workoutSession.exercises {
             for set in exercise.sets where !set.isWarmup {
                 baseline[set.id] = SuggestedSet(weightKg: set.weightKg, reps: set.reps)
+                baseline[set.id]?.level = set.level
             }
         }
         progressionBaseline = baseline

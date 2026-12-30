@@ -48,6 +48,7 @@ extension WorkoutTrackerPresenter {
             count: 1
         ).first else { return }
         warmup.machineBaseKg = working?.machineBaseKg
+        warmup.level = WorkoutSetModel.warmupLevel(before: working?.level)
         let position = exercise.sets.lastIndex { $0.isWarmup }.map { $0 + 1 } ?? 0
         exercise.sets.insert(warmup, at: position)
         for index in exercise.sets.indices { exercise.sets[index].index = index + 1 }
@@ -144,7 +145,7 @@ extension WorkoutTrackerPresenter {
     /// "60 kg × 11", its heaviest set.
     private func bestFigures(of exercise: WorkoutExerciseModel) -> String? {
         exercise.loggedWorkingSets
-            .max { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }
+            .max(by: ActiveWorkout.isLighter)
             .map { figuresText(StageSet(exercise: exercise, set: $0)) }
     }
 

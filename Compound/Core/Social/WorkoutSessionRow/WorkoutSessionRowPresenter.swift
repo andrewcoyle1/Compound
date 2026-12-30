@@ -97,6 +97,7 @@ class WorkoutSessionRowPresenter {
         switch mode {
         case .weightReps:
             guard let reps = set.reps else { return nil }
+            if let level = set.levelText { return "\(reps) @ \(level)" }
             return set.loadKg.map { "\(reps) @ \(Format.weight(kg: $0, unit: unit))" } ?? "\(reps)"
         case .repsOnly:
             return set.reps.map { "\($0)" }

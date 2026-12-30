@@ -235,7 +235,7 @@ extension WorkoutTrackerView {
         // A set logged from the Lock Screen may be another exercise's.
         let title = last.exercise.id == presenter.currentExercise?.id ? name : "\(last.exercise.name), \(name)"
         let units = presenter.units(for: last.exercise)
-        let load = last.set.loadKg.map { Format.weight(kg: $0, unit: units.weightUnit) }
+        let load = last.set.levelText ?? last.set.loadKg.map { Format.weight(kg: $0, unit: units.weightUnit) }
         return LastSetCard(
             title: String(localized: "\(title), how did it go?"),
             figure: countsReps ? load ?? "" : presenter.figuresText(last),

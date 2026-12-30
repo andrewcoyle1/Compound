@@ -55,7 +55,9 @@ extension WorkoutTrackerPresenter {
             return String(localized: "Start the Clock")
         case .log?:
             guard let next = nextSet else { return "" }
-            if needsWeight { return String(localized: "Pick a Weight First") }
+            if needsWeight {
+                return next.exercise.levels == nil ? String(localized: "Pick a Weight First") : String(localized: "Pick a Level First")
+            }
             return ActiveWorkout.logButtonTitle(
                 for: next.set, in: next.exercise, exercises: workoutSession.exercises, openExerciseId: currentExercise?.id
             )
@@ -79,7 +81,7 @@ extension WorkoutTrackerPresenter {
     /// Bands are a load of their own, and a movement that lifts the body can go without.
     var needsWeight: Bool {
         guard case .log? = primarySlot, let next = nextSet, next.exercise.trackingMode == .weightReps,
-              next.set.weightKg == nil, next.set.bands?.isEmpty != false else { return false }
+              next.set.weightKg == nil, next.set.level == nil, next.set.bands?.isEmpty != false else { return false }
         return next.exercise.libraryModel(in: interactor.allExercises)?.isBodyweight != true
             && weightStep(for: next.exercise).kind != .bands
     }
@@ -220,14 +222,16 @@ extension WorkoutTrackerPresenter {
         guard set.side == .left, let exercise = workoutSession.exercises.first(where: { $0.id == exerciseId }),
               let rightId = exercise.sets.pairedSetIds(for: set.id).last, rightId != set.id,
               var right = exercise.sets.first(where: { $0.id == rightId }), right.completedAt == nil,
-              let filled = progressionBaseline[rightId], filled.weightKg == right.weightKg, filled.reps == right.reps
+              let filled = progressionBaseline[rightId], filled.weightKg == right.weightKg, filled.level == right.level, filled.reps == right.reps
         else { return }
         right.weightKg = set.weightKg
+        right.level = set.level
         right.reps = set.reps
         right.durationSec = set.durationSec
         right.distanceMeters = set.distanceMeters
         right.bands = set.bands
         progressionBaseline[rightId] = SuggestedSet(weightKg: right.weightKg, reps: right.reps)
+        progressionBaseline[rightId]?.level = right.level
         var updated = exercise
         updated.sets = exercise.sets.map { $0.id == rightId ? right : $0 }
         replaceExercise(updated)

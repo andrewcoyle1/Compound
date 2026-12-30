@@ -18,6 +18,7 @@ enum WorkoutFix {
         edit(exerciseId, of: &session) { exercise in
             guard let index = exercise.sets.firstIndex(where: { $0.id == set.id }) else { return }
             exercise.sets[index].weightKg = set.weightKg
+            exercise.sets[index].level = set.level
             exercise.sets[index].reps = set.reps
             exercise.sets[index].durationSec = set.durationSec
             exercise.sets[index].distanceMeters = set.distanceMeters
@@ -47,6 +48,7 @@ enum WorkoutFix {
         set.weightUnit = last.weightUnit
         set.loadCount = last.loadCount
         set.machineBaseKg = last.machineBaseKg
+        set.level = last.level
         return set
     }
 
@@ -213,6 +215,7 @@ extension WorkoutFix {
             copy.weightUnit = set.weightUnit
             copy.loadCount = set.loadCount
             copy.machineBaseKg = set.machineBaseKg
+            copy.level = set.level
             return copy
         }
         return WorkoutExerciseModel(
@@ -232,7 +235,8 @@ extension WorkoutFix {
             substituteExerciseIds: exercise.substituteExerciseIds,
             weightUnit: exercise.weightUnit,
             loadsPerSet: exercise.loadsPerSet,
-            machineBaseKg: exercise.machineBaseKg
+            machineBaseKg: exercise.machineBaseKg,
+            levels: exercise.levels
         )
     }
 }

@@ -94,6 +94,7 @@ export const workoutSet = model({
   weightUnit: lenient(openOneOf(exerciseWeightUnit.values)),
   loadCount: lenient(int),
   machineBaseKg: lenient(double),
+  level: lenient(int),
   isWarmup: named('isWarmup', boolean),
   completedAt: optional(date),
   dateCreated: date,
@@ -121,6 +122,7 @@ export const workoutExercise = model({
   weightUnit: lenient(exerciseWeightUnit),
   loadsPerSet: lenient(int),
   machineBaseKg: lenient(double),
+  levels: lenient(int),
 });
 
 /** `workout_sessions/{id}` */

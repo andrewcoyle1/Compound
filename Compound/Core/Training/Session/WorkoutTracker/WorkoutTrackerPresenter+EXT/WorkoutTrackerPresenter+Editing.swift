@@ -95,7 +95,7 @@ extension WorkoutTrackerPresenter {
             guard let oldExercise = oldSession.exercises.first(where: { $0.id == exercise.id }) else { continue }
             for set in exercise.sets {
                 guard let original = oldExercise.sets.first(where: { $0.id == set.id }),
-                      original.weightKg != set.weightKg || original.reps != set.reps else { continue }
+                      original.weightKg != set.weightKg || original.level != set.level || original.reps != set.reps else { continue }
                 originals.append(original)
             }
         }

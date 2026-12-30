@@ -1,4 +1,7 @@
 {
+  "bar_user_ids": [
+    "user_followed_1"
+  ],
   "coach_consent": true,
   "coach_consent_at": {
     "$timestamp": "2026-09-01T12:00:00.500Z"
@@ -8,6 +11,9 @@
   "last_trained_at": {
     "$timestamp": "2026-10-13T17:45:30.250Z"
   },
+  "muted_user_ids": [
+    "user_followed_2"
+  ],
   "push_come_back_reminders": false,
   "push_meal_reminders": true,
   "reminder_hour": 7,

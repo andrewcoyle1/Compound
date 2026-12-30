@@ -21,7 +21,7 @@ extension WorkoutSessionDetailPresenter {
         let units = units(for: exercise)
         switch exercise.trackingMode {
         case .weightReps:
-            let load = set.loadKg.map {
+            let load = set.levelText ?? set.loadKg.map {
                 UnitConversion.convertWeight($0, to: units.weightUnit).formatted(.number.precision(.fractionLength(0...2)))
             }
             let weight = Format.load(load, bands: set.bands)

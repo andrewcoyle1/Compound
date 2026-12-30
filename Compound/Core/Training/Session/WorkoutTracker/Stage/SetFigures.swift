@@ -175,6 +175,7 @@ struct SetFigures: View {
     private func name(of metric: StageMetric) -> String {
         switch metric {
         case .weight: String(localized: "Weight")
+        case .level: String(localized: "Level")
         case .reps: String(localized: "Reps")
         case .distance: String(localized: "Distance")
         case .time: String(localized: "Time")
@@ -192,7 +193,7 @@ struct SetFigures: View {
         case .time: return { Format.duration($0) }
         case .weight where isAssisted:
             return { $0 == 0 ? String(localized: "body") : $0.formatted(.number.precision(.fractionLength(0...2))) }
-        case .weight, .reps, .distance: return nil
+        case .weight, .level, .reps, .distance: return nil
         }
     }
 

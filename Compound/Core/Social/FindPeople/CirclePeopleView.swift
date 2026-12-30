@@ -47,14 +47,16 @@ struct CirclePeopleView: View {
                 ForEach(shown) { member in
                     Button { presenter.onPersonPressed(member) } label: { tile(member) }
                         .buttonStyle(.platePress)
-                        .accessibilityLabel(CircleWords.spoken(member))
+                        .accessibilityLabel(spoken(member))
                 }
             }
-            if friends.count >= SharedBar.mostPeople {
-                ProgressNote(
+            if friends.count > 1 {
+                ChoiceRow(
+                    title: String(localized: "On your bar: \(presenter.peopleOnBar) people"),
+                    detail: barDetail(friends.count),
                     symbol: Symbol.friends,
-                    title: String(localized: "On your bar: \(SharedBar.mostPeople) people"),
-                    detail: String(localized: "You and the ones who trained last. More plates than that are too thin to tell apart.")
+                    isPicked: false,
+                    action: presenter.onChooseBarPressed
                 )
             }
         }
@@ -66,6 +68,17 @@ struct CirclePeopleView: View {
         .modifier(CheerAllFoot(presenter: presenter, isShown: side == .today))
     }
 
+    private func barDetail(_ count: Int) -> String {
+        if presenter.hasChosenBar { return String(localized: "The ones you chose.") }
+        if presenter.peopleOnBar > count { return String(localized: "Everyone. Choose who.") }
+        return String(localized: "You and the ones who trained last. Choose who.")
+    }
+
+    private func spoken(_ member: CircleMember) -> String {
+        let words = CircleWords.spoken(member)
+        return presenter.isMuted(member) ? String(localized: "\(words), muted") : words
+    }
+
     private func tile(_ member: CircleMember) -> some View {
         VStack(spacing: Spacing.s) {
             PersonFace(
@@ -75,7 +88,11 @@ struct CirclePeopleView: View {
                 fraction: member.weeklyProgress,
                 size: 50
             )
-            Text(verbatim: member.firstName).plateFont(.detailStrong).lineLimit(1).minimumScaleFactor(0.7)
+            HStack(spacing: Spacing.xs) {
+                Text(verbatim: member.firstName).lineLimit(1).minimumScaleFactor(0.7)
+                if presenter.isMuted(member) { Image(systemName: Symbol.mute).accessibilityLabel("Muted") }
+            }
+            .plateFont(.detailStrong)
         }
         .foregroundStyle(.inkPrimary)
         .padding(.vertical, PlateMetrics.padding)

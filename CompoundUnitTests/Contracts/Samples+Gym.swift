@@ -174,6 +174,7 @@ extension Samples {
             isActive: true
         )
         machine.defaultRangeId = minimalStack.id
+        machine.levels = 12
         return machine
     }()
 
@@ -190,6 +191,7 @@ extension Samples {
             isActive: true
         )
         machine.defaultRangeId = fullStack.id
+        machine.levels = 12
         return machine
     }()
 

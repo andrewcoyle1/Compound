@@ -13,13 +13,13 @@ enum SettingPlace: String, CaseIterable, Identifiable {
     case foodLook, plan, goal, burn, foodOff
     case progress, connections, siri, coach
     case science, help, rate, legal, about, subscription
-    case startOver, keepAccount, signOut, delete
+    case startOver, keepAccount, takeOut, signOut, delete
 
     var id: String { rawValue }
 
     var group: SettingGroup {
         switch self {
-        case .profile, .username, .keepAccount, .signOut, .delete, .subscription: .you
+        case .profile, .username, .keepAccount, .takeOut, .signOut, .delete, .subscription: .you
         case .gyms, .workoutLook, .restMore: .train
         case .foodLook, .plan, .goal, .burn, .foodOff: .eat
         case .whoSees, .invite: .people
@@ -53,6 +53,7 @@ enum SettingPlace: String, CaseIterable, Identifiable {
         case .subscription: String(localized: "Subscription")
         case .startOver: String(localized: "Put it all back")
         case .keepAccount: String(localized: "Keep what you logged")
+        case .takeOut: String(localized: "Take my data out")
         case .signOut: String(localized: "Sign out")
         case .delete: String(localized: "Delete account")
         }
@@ -84,6 +85,7 @@ enum SettingPlace: String, CaseIterable, Identifiable {
         case .subscription: String(localized: "your plan and renewal")
         case .startOver: String(localized: "only settings, nothing you logged")
         case .keepAccount: String(localized: "it's only on this phone")
+        case .takeOut: String(localized: "files a spreadsheet can open")
         case .signOut: String(localized: "your account is kept")
         case .delete: String(localized: "and everything in it")
         }
@@ -115,6 +117,7 @@ enum SettingPlace: String, CaseIterable, Identifiable {
         case .subscription: "tag"
         case .startOver: Symbol.undo
         case .keepAccount: Symbol.locked
+        case .takeOut: Symbol.spreadsheet
         case .signOut: "rectangle.portrait.and.arrow.right"
         case .delete: Symbol.delete
         }

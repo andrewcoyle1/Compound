@@ -10,6 +10,7 @@ class EditWeightRangePresenter {
     private let rangeBinding: Binding<WeightStack>
     let equipmentName: String
     let imageName: String?
+    private let onOnlyNumbers: (() -> Void)?
 
     /// Edited here and written through to the machine. The sheet reads this copy rather than the
     /// binding, because a binding handed to a routed sheet keeps answering with its opening value,
@@ -34,6 +35,7 @@ class EditWeightRangePresenter {
         self.rangeBinding = delegate.range
         self.equipmentName = delegate.equipmentName
         self.stack = delegate.range.wrappedValue
+        self.onOnlyNumbers = delegate.onOnlyNumbers
         self.openingIncrement = delegate.range.wrappedValue.increment
         self.imageName = delegate.machine.flatMap { MachineArt(exercises: interactor.allExercises).image(for: $0) }
     }
@@ -49,6 +51,15 @@ class EditWeightRangePresenter {
 
     func onDismissPressed() {
         repairRange()
+        router.dismissScreen()
+    }
+
+    var canBeOnlyNumbers: Bool { onOnlyNumbers != nil }
+
+    /// It has levels and no weights: its own page takes this one's place.
+    func onOnlyNumbersPressed() {
+        interactor.playHaptic(option: .selection)
+        onOnlyNumbers?()
         router.dismissScreen()
     }
 

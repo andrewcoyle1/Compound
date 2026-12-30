@@ -534,6 +534,7 @@ enum Samples {
         set.weightUnit = .pounds
         set.loadCount = 2
         set.machineBaseKg = 20.5
+        set.level = 7
         return set
     }()
 
@@ -566,7 +567,8 @@ enum Samples {
         substituteExerciseIds: ["dumbbell_bench_press"],
         weightUnit: .pounds,
         loadsPerSet: 2,
-        machineBaseKg: 20.5
+        machineBaseKg: 20.5,
+        levels: 12
     )
 
     static let minimalExercise = WorkoutExerciseModel(
@@ -631,7 +633,7 @@ enum Samples {
         pushMealReminders: true,
         coachConsent: true,
         coachConsentAt: date("2026-09-01T12:00:00.500Z"),
-        coachEnabled: false
+        coachEnabled: false, mutedUserIds: ["user_followed_2"], barUserIds: ["user_followed_1"]
     )
 }
 

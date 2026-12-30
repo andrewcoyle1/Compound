@@ -54,12 +54,34 @@ extension SocialPresenter {
     func page(now: Date = .now) -> SocialPage? {
         guard let reader = interactor.currentUser else { return nil }
         let strip = circleMembers
-        let friends = SharedBar.closest(strip.filter { !$0.isCurrentUser }.map(\.user), sessions: circleSessions)
+        let friends = friendsOnBar(strip)
         let onBar = Set(friends.map(\.userId))
         let mine = strip.first { $0.isCurrentUser } ?? readerAlone(reader, now: now)
         let members = strip.filter { onBar.contains($0.id) } + [mine]
         let bar = makeBar(of: members, readerId: reader.userId, inWeekOf: now)
         return SocialPage(bar: bar, members: members, stage: stage(bar: bar, members: members, mine: mine, now: now))
+    }
+
+    private func friendsOnBar(_ strip: [CircleMember]) -> [UserModel] {
+        SharedBar.friends(
+            from: strip.filter { !$0.isCurrentUser }.map(\.user), settings: interactor.privateUserSettings, sessions: circleSessions
+        )
+    }
+
+    /// The reader and the friends beside them.
+    var peopleOnBar: Int { friendsOnBar(circleMembers).count + 1 }
+
+    /// The reader chose them, so it doesn't change with who trained last.
+    var hasChosenBar: Bool {
+        let picked = Set(interactor.privateUserSettings.barUserIds ?? [])
+        return friends.contains { picked.contains($0.id) && !isMuted($0) }
+    }
+
+    func isMuted(_ member: CircleMember) -> Bool { interactor.privateUserSettings.hasMuted(member.id) }
+
+    func onChooseBarPressed() {
+        interactor.trackEvent(eventName: "SocialView_ChooseBar_Press", parameters: nil, type: .analytic)
+        router.showBarPeopleView()
     }
 
     private func readerAlone(_ reader: UserModel, now: Date) -> CircleMember {

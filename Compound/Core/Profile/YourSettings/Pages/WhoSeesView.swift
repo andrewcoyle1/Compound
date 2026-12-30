@@ -2,7 +2,7 @@
 //  WhoSeesView.swift
 //  Compound
 //
-//  Who sees your workouts, what nobody ever sees, and the people you blocked, on one page.
+//  Who sees your workouts, what nobody ever sees, and the people you muted or blocked, on one page.
 //
 
 import SwiftUI
@@ -13,12 +13,16 @@ protocol WhoSeesInteractor: GlobalInteractor {
     func updatePrivacy(isPrivate: Bool) async throws
     func fetchUsers(userIds: [String]) async throws -> [UserModel]
     func unblockUser(userId: String) async throws
+    var privateUserSettings: PrivateUserSettings { get }
+    func updatePrivateUserSettings(_ change: (inout PrivateUserSettings) -> Void) async throws
 }
 
 extension CoreInteractor: WhoSeesInteractor { }
 
 @MainActor
-protocol WhoSeesRouter: GlobalRouter { }
+protocol WhoSeesRouter: GlobalRouter {
+    func showSocialProfileView(delegate: SocialProfileDelegate)
+}
 
 extension CoreRouter: WhoSeesRouter { }
 
@@ -29,7 +33,7 @@ class WhoSeesPresenter {
     private let router: WhoSeesRouter
 
     private var pending: Bool?
-    /// The names of the people blocked, once they load. Offline they stay without one.
+    /// The names of the people muted and blocked, once they load. Offline they stay without one.
     private(set) var people: [String: UserModel] = [:]
 
     init(interactor: WhoSeesInteractor, router: WhoSeesRouter) {
@@ -41,13 +45,17 @@ class WhoSeesPresenter {
 
     var blockedIds: [String] { interactor.currentUser?.blockedUserIds ?? [] }
 
+    var mutedIds: [String] { interactor.privateUserSettings.mutedUserIds ?? [] }
+
     func name(_ userId: String) -> String {
-        people[userId]?.commonNameCalculated ?? String(localized: "Someone you blocked")
+        people[userId]?.commonNameCalculated
+            ?? (blockedIds.contains(userId) ? String(localized: "Someone you blocked") : String(localized: "Someone you muted"))
     }
 
     func onViewAppear() async {
         interactor.trackEvent(eventName: "WhoSeesView_Appear", parameters: nil, type: .analytic)
-        guard !blockedIds.isEmpty, let users = try? await interactor.fetchUsers(userIds: blockedIds) else { return }
+        let ids = blockedIds + mutedIds.filter { !blockedIds.contains($0) }
+        guard !ids.isEmpty, let users = try? await interactor.fetchUsers(userIds: ids) else { return }
         people = Dictionary(users.map { ($0.userId, $0) }) { first, _ in first }
     }
 
@@ -64,6 +72,25 @@ class WhoSeesPresenter {
                 router.showAlert(title: String(localized: "Unable to Change Privacy"), error: error)
             }
             if pending == isPrivate { pending = nil }
+        }
+    }
+
+    func onSeeAsFriendPressed() {
+        guard let user = interactor.currentUser else { return }
+        interactor.trackEvent(eventName: "WhoSeesView_SeeAsFriend_Press", parameters: nil, type: .analytic)
+        router.showSocialProfileView(delegate: SocialProfileDelegate(user: user, isAsFriend: true))
+    }
+
+    func onUnmutePressed(_ userId: String) {
+        Task {
+            do {
+                try await interactor.updatePrivateUserSettings { $0.setMuted(false, userId) }
+                interactor.trackEvent(eventName: "WhoSeesView_Unmute", parameters: nil, type: .analytic)
+                interactor.playHaptic(option: .success)
+            } catch {
+                interactor.trackEvent(eventName: "WhoSeesView_Unmute_Fail", parameters: error.eventParameters, type: .severe)
+                router.showAlert(title: String(localized: "Unable to Unmute"), error: error)
+            }
         }
     }
 
@@ -104,7 +131,11 @@ struct WhoSeesView: View {
                     detail: String(localized: "weight, food, photos and measurements")
                 ) { EmptyView() }
             }
+            muted
             blocked
+        }
+        .footActions {
+            Button("See It as a Friend Does", systemImage: Symbol.shown, action: presenter.onSeeAsFriendPressed).buttonStyle(.plateQuietWide)
         }
         .task { await presenter.onViewAppear() }
     }
@@ -114,19 +145,33 @@ struct WhoSeesView: View {
         return String(localized: "Anyone")
     }
 
+    @ViewBuilder private var muted: some View {
+        if !presenter.mutedIds.isEmpty {
+            Text("Muted").plateFont(.title).padding(.top, Spacing.m)
+            ForEach(presenter.mutedIds, id: \.self) { userId in
+                person(userId, undo: "Unmute") { presenter.onUnmutePressed(userId) }
+            }
+            Text("You stay friends, and nobody is told.").plateFont(.note).foregroundStyle(.inkSecondary)
+        }
+    }
+
+    private func person(_ userId: String, undo: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        HStack(spacing: Spacing.m) {
+            Text(verbatim: presenter.name(userId)).plateFont(.plateTitle)
+            Spacer(minLength: Spacing.s)
+            Button(undo, action: action).buttonStyle(.plateQuiet)
+        }
+        .padding(PlateMetrics.padding)
+        .plateSurface()
+    }
+
     @ViewBuilder private var blocked: some View {
         Text("Blocked").plateFont(.title).padding(.top, Spacing.m)
         if presenter.blockedIds.isEmpty {
             Text("Nobody. Block someone from their profile.").plateFont(.detail).foregroundStyle(.inkSecondary)
         }
         ForEach(presenter.blockedIds, id: \.self) { userId in
-            HStack(spacing: Spacing.m) {
-                Text(verbatim: presenter.name(userId)).plateFont(.plateTitle)
-                Spacer(minLength: Spacing.s)
-                Button("Unblock") { presenter.onUnblockPressed(userId) }.buttonStyle(.plateQuiet)
-            }
-            .padding(PlateMetrics.padding)
-            .plateSurface()
+            person(userId, undo: "Unblock") { presenter.onUnblockPressed(userId) }
         }
         if !presenter.blockedIds.isEmpty {
             Text("They can't find you, and nobody is told.").plateFont(.note).foregroundStyle(.inkSecondary)

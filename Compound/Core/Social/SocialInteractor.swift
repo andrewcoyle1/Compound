@@ -4,6 +4,7 @@ import SwiftUI
 protocol SocialInteractor: FollowInteractor, InviteAcceptInteractor, WorkoutSessionRowInteractor {
     var userImageUrl: String? { get }
     var currentUser: UserModel? { get }
+    var privateUserSettings: PrivateUserSettings { get }
     var workoutSessions: [WorkoutSessionModel] { get }
     var activityNotifications: [ActivityNotificationModel] { get }
     var incomingFollowRequests: [FollowRequestModel] { get }

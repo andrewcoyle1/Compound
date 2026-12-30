@@ -73,7 +73,8 @@ struct BlockLift: Identifiable, Equatable {
         exercise.sets
             .filter { !$0.isWarmup && !$0.isSubSet && $0.completedAt != nil }
             .compactMap { set -> Best? in
-                guard let reps = set.reps, reps > 0 else { return nil }
+                // A level is no weight, and its reps alone would read as going down when it goes up.
+                guard let reps = set.reps, reps > 0, set.level == nil else { return nil }
                 return Best(kilograms: set.loadKg.flatMap { $0 > 0 ? $0 : nil }, reps: reps)
             }
             .max()

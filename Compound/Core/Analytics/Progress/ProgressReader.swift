@@ -153,7 +153,7 @@ struct ProgressReader {
     private static func best(of exercise: WorkoutExerciseModel) -> Best? {
         let sets = exercise.sets.filter { !$0.isWarmup && $0.completedAt != nil && !$0.isSubSet }
         if let load = sets.compactMap(ExerciseOneRMAggregator.estimated1RM(of:)).max() { return .load(load) }
-        guard sets.allSatisfy({ ($0.loadKg ?? 0) == 0 }), let reps = sets.compactMap(\.reps).max(), reps > 0 else { return nil }
+        guard sets.allSatisfy({ ($0.loadKg ?? 0) == 0 && $0.level == nil }), let reps = sets.compactMap(\.reps).max(), reps > 0 else { return nil }
         return .reps(reps)
     }
 

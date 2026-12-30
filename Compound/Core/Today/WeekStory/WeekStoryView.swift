@@ -58,12 +58,13 @@ struct WeekStoryView: View {
     private func turn() async {
         // Reading takes as long as it takes with VoiceOver, and Reduce Motion asks for nothing to move unasked.
         guard !reduceMotion, !voiceOver, presenter.turnsByItself else { return }
+        let chapter = presenter.chapter
         var left = Self.seconds
         while left > 0 {
             do { try await Task.sleep(for: .seconds(1)) } catch { return }
             if !isHeld { left -= 1 }
         }
-        presenter.onNextPressed()
+        presenter.onTimePassed(on: chapter)
     }
 
     private var ribbon: some View {

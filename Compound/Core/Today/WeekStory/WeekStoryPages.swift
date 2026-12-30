@@ -76,17 +76,28 @@ struct WeekStoryTrained: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                         RisingBar(
-                            fraction: entry.sets / most,
+                            fraction: 1,
                             index: index,
                             color: entry.sets >= Self.enoughSets ? Color.Metric.muscleGroups : .muscleSoft,
                             radius: Radius.s
                         )
-                        .frame(height: Self.barHeight)
-                        Text(verbatim: entry.muscle.name)
+                        .frame(height: Self.barHeight * entry.sets / most)
+                        // Two lines are kept for every name, so that the bars stand on one line.
+                        Text(verbatim: " \n ")
                             .plateFont(.note)
-                            .foregroundStyle(.inkSecondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity)
+                            .overlay(alignment: .top) {
+                                // A word to a line, shrunk to fit and never broken.
+                                VStack(spacing: 0) {
+                                    ForEach(entry.muscle.name.split(separator: " ", maxSplits: 1), id: \.self) { word in
+                                        Text(verbatim: String(word))
+                                            .plateFont(.note)
+                                            .foregroundStyle(.inkSecondary)
+                                            .lineLimit(1)
+                                            .minimumScaleFactor(0.6)
+                                    }
+                                }
+                            }
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityElement(children: .ignore)
@@ -229,6 +240,8 @@ struct WeekStoryWeight: View {
                     color: Color.Metric.scaleWeight
                 )
                 .frame(height: Self.chartHeight)
+                // The figure over it and the words under it say what it shows.
+                .accessibilityHidden(true)
             }
             if let text = presenter.weightText { StageMessage(text) }
         }
@@ -423,7 +436,9 @@ struct WeekStoryTargetPage: View {
             ForEach(Array(days.enumerated()), id: \.offset) { _, isLogged in
                 let shape = RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
                 if isLogged {
-                    shape.fill(.tint).frame(height: PlateMetrics.target)
+                    shape.fill(Color.doneMark)
+                        .frame(height: PlateMetrics.target)
+                        .overlay { Image(systemName: Symbol.selected).plateFont(.action).foregroundStyle(.onMetric) }
                 } else {
                     shape.strokeBorder(.inkTertiary, style: StrokeStyle(lineWidth: PlateMetrics.ring, dash: [Spacing.xs, Spacing.xs]))
                         .frame(height: PlateMetrics.target)

@@ -51,7 +51,8 @@ private struct BreathingPlate: View {
 }
 
 /// The shortest way to begin on a screen with nothing in it: dashed, with the button that fills it.
-/// Beside it go `AddPlate`s in the shape of what is coming. Never a picture and an apology.
+/// Beside it go `AddPlate`s in the shape of what is coming. Never a picture and an apology. Its button is
+/// gray: the orange one is the screen's, in the foot.
 struct EmptyPlate: View {
     let title: String
     let detail: String
@@ -63,7 +64,7 @@ struct EmptyPlate: View {
             Text(verbatim: title).plateFont(.title)
             Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary)
             Button(actionTitle, action: action)
-                .buttonStyle(.platePrimary)
+                .buttonStyle(.plateQuiet)
                 .padding(.top, Spacing.s)
         }
         .padding(Spacing.l)
@@ -106,7 +107,7 @@ struct ErrorPlate: View {
             }
             .shakes(max(0, failures - 1))
             Button(action: onRetry) { Text(isRetrying ? "Trying…" : "Try Again") }
-                .buttonStyle(.platePrimary)
+                .buttonStyle(.plateQuiet)
                 .disabled(isRetrying)
                 .padding(.top, Spacing.xs)
         }

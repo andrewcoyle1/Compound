@@ -18,8 +18,8 @@ struct RibbonStop: Identifiable, Equatable {
     var fraction: Double = 0
 }
 
-/// A day, or a story, as circles on a line: filled for what is done, with an orange dot at now. One is
-/// picked at a time, and its ring slides to it.
+/// A day, or a story, as circles on a line: soft orange for what is done, with a black dot at now. One is
+/// picked at a time, and its black ring slides to it.
 struct Ribbon: View {
     let stops: [RibbonStop]
     /// How many are behind now. The line is solid up to there and dotted after.
@@ -108,10 +108,10 @@ struct Ribbon: View {
                 .rotationEffect(.degrees(-90))
                 .opacity(stop.fraction > 0 ? 1 : 0)
             // Fills from the middle once it is done.
-            Circle().fill(.tint).scaleEffect(stop.isDone ? 1 : 0.01).opacity(stop.isDone ? 1 : 0)
+            Circle().fill(Color.doneMark).scaleEffect(stop.isDone ? 1 : 0.01).opacity(stop.isDone ? 1 : 0)
             Image(systemName: stop.symbol)
                 .plateFont(.action)
-                .foregroundStyle(stop.isDone ? Color.onAccent : .inkPrimary)
+                .foregroundStyle(stop.isDone ? Color.onMetric : .inkPrimary)
                 .flickers(stop.isDone)
         }
         .frame(width: Metrics.circle, height: Metrics.circle)

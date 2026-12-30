@@ -20,9 +20,18 @@ Measured there on 30 Dec 2026 (M4 Pro, 24 GB, Xcode 27.3, scheme `Compound - Moc
 | Run | Time |
 |---|---|
 | Clean build for testing | 3 min |
-| Full unit suite, 4,808 tests on one simulator | 10 min |
+| Build for testing after a small change | 50 s |
+| Release build for the simulator | 4 min |
+| Full unit suite, 4,809 tests on one simulator | 8 min |
 | One suite, already built | about 25 s |
 | `swiftlint --strict` | 3 s |
+
+With several sessions at work, the queue for the lock is the slow part: waits reached 15 minutes that day. So run the
+full suite once per pull request, and one suite the rest of the time. A build folder takes about 12 GB: delete your own
+when its pull request merges.
+
+To show that nothing was saved, wait for the sign that the attempt ended (an event or a haptic), never for a save that
+must not come. `TestManagers.eventually` waits its full 60 seconds for that, in every run.
 
 A GitHub Mac does the same work when the pull request gets the label `on-a-mac` (`.github/workflows/swift.yml`).
 
@@ -103,12 +112,11 @@ Erasing the simulator or restarting CoreSimulatorService does not help. Always c
 reading test results; on 6 Oct 2026 an unchecked status hid a test-target compile error for an
 afternoon.
 
-**Known unit flakes under a full-bundle run**, each passing alone: the HealthKit import-observer
-suites (`StepsManagerTests`, `MealLogHealthKitImportTests`, `BodyMeasurementsManagerTests`) time
-out one at a time in `TestManagers.eventually`, and the Live Activity suites fail as a block of
+**Known unit flakes under a full-bundle run**, each passing alone: the Live Activity suites fail as a block of
 about eight with `ActivityAuthorizationError.visibility` or "the app has pushed nothing"
 (seen twice on 7 Oct 2026, both on a simulator that had just been erased or cycled). Rerun the
-suite alone before blaming a change. The Live Activity suites are nested in a serialized parent,
+suite alone before blaming a change. (The HealthKit import suites used to time out here too. That was a real
+fault, fixed on 30 Dec 2026: the managers read Health before they started listening for changes.) The Live Activity suites are nested in a serialized parent,
 so select them by its path: `-only-testing:CompoundUnitTests/WorkoutRestSharedStateTests`
 (`…/LiveActivityManagerTests` alone selects nothing and reports "Executed 0 tests"). Simulator
 names are not unique either — there are two "iPhone 17" and two "iPhone 17e" — so pass a UDID

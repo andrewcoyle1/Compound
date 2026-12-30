@@ -652,7 +652,9 @@ struct ExerciseSavePresenterTests {
     func testNothingIsStoredWhenNobodyIsSignedIn() async {
         let screen = makeScreen(user: nil)
         screen.presenter.onCreatePressed(delegate: delegate())
-        _ = await TestManagers.eventually { !screen.interactor.saved.isEmpty }
+        // Reporting the failure is how the attempt ends, so there is no save left to wait for.
+        #expect(await TestManagers.eventually { screen.interactor.trackedEventNames == ["CreateExercise_Start", "CreateExercise_Fail"] })
+        #expect(!screen.presenter.isSaving)
         #expect(screen.interactor.saved.isEmpty)
     }
 
@@ -661,10 +663,10 @@ struct ExerciseSavePresenterTests {
         let screen = makeScreen()
         screen.interactor.saveError = SaveFailure()
         screen.presenter.onCreatePressed(delegate: delegate())
-        _ = await TestManagers.eventually { !screen.interactor.saved.isEmpty }
-        #expect(screen.interactor.saved.isEmpty)
+        // The haptic comes after the save has thrown, so nothing can be stored later.
         #expect(await TestManagers.eventually { !screen.interactor.playedHaptics.isEmpty })
         #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["error"])
+        #expect(screen.interactor.saved.isEmpty)
     }
 
     // MARK: - The create funnel

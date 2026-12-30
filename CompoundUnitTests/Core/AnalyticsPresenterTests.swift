@@ -82,7 +82,7 @@ struct AnalyticsPresenterTests {
     @Test("Test Each Start Opens Where It Begins", arguments: [
         (ProgressTab.Starter.weighIn, "logWeight"),
         (.food, "addMeal"),
-        (.measure, "bodyMetrics"),
+        (.measure, "measure-all"),
         (.photo, "photos"),
         (.health, "integrations")
     ])
@@ -178,8 +178,34 @@ struct AnalyticsPresenterTests {
         #expect(presenter.action(for: presenter.page.series) == nil)
         let waist = makeMetric(.tape(.waist))
         waist.action(for: waist.page.series)?.perform()
-        #expect(router.shown == ["logMeasurement-waist"])
+        #expect(router.shown == ["measure-waist"])
     }
+
+    // MARK: - Two beside each other
+
+    @Test("Test A Figure Is Put Beside Another With A Line")
+    func testCompare() {
+        let days = [20, 10, 2]
+        interactor.bodyMeasurements = days.map { day in
+            BodyMeasurementEntry(authorId: "author-1", weightKg: 82, waistCircumference: 84, date: Date().addingTimeInterval(Double(-day) * 86_400))
+        }
+        let presenter = ProgressComparePresenter(interactor: interactor, delegate: ProgressCompareDelegate(first: .weight), defaults: compareDefaults)
+        #expect(presenter.page.others.map(\.metric) == [.tape(.waist)])
+        #expect(presenter.page.second?.metric == .tape(.waist))
+    }
+
+    @Test("Test A Hidden Weight Is Not Offered")
+    func testCompareHidden() {
+        interactor.bodyMeasurements = [20, 2].map { day in
+            BodyMeasurementEntry(authorId: "author-1", weightKg: 82, waistCircumference: 84, date: Date().addingTimeInterval(Double(-day) * 86_400))
+        }
+        interactor.analyticsSettings.isWeightHidden = true
+        let presenter = ProgressComparePresenter(interactor: interactor, delegate: ProgressCompareDelegate(first: .tape(.waist)), defaults: compareDefaults)
+        #expect(presenter.page.others.isEmpty)
+        #expect(presenter.page.second == nil)
+    }
+
+    private var compareDefaults: UserDefaults { UserDefaults(suiteName: "compare-\(UUID().uuidString)") ?? .standard }
 
     // MARK: - Everything You Track
 

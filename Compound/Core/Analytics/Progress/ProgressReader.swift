@@ -101,7 +101,7 @@ struct ProgressReader {
     }
 
     func tape(_ kind: BodyMeasurementKind) -> ProgressSeries {
-        measured(.tape(kind), name: String(localized: String.LocalizationValue(kind.displayName)), unit: .length, kind.entryValue)
+        measured(.tape(kind), name: kind.localizedName, unit: .length, kind.entryValue)
     }
 
     /// The places measured in the range, the waist first and then those measured most.

@@ -69,6 +69,10 @@ class BodyMetricsPresenter {
         router.dismissScreen()
     }
 
+    func onMeasurePressed() {
+        router.showMeasureView(delegate: MeasureDelegate())
+    }
+
     func onProgressPhotosPressed() {
         router.showProgressPhotosView()
     }

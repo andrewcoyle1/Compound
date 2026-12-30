@@ -22,7 +22,8 @@ extension CoreInteractor: ProgressMetricInteractor { }
 @MainActor
 protocol ProgressMetricRouter: GlobalRouter, AskCoachRouter {
     func showLogWeightView()
-    func showLogMeasurementView(kind: BodyMeasurementKind)
+    func showMeasureView(delegate: MeasureDelegate)
+    func showProgressCompareView(delegate: ProgressCompareDelegate)
     func showAddMealView(delegate: AddMealDelegate)
 
     // Every entry, to read, mend or delete
@@ -271,7 +272,7 @@ final class ProgressMetricPresenter {
             return Action(title: String(localized: "See Every Set"), symbol: Symbol.set) { [weak self] in self?.onEveryEntryPressed(series) }
         case .tape(let kind):
             return Action(title: String(localized: "Measure Again"), symbol: Symbol.measurement) { [router] in
-                router.showLogMeasurementView(kind: kind)
+                router.showMeasureView(delegate: MeasureDelegate(kind: kind))
             }
         case .bodyFat:
             return Action(title: String(localized: "Add a Reading"), symbol: Symbol.add) { [weak self] in self?.onEveryEntryPressed(series) }
@@ -287,6 +288,10 @@ final class ProgressMetricPresenter {
         let now = Date()
         let meal = interactor.draftMeal ?? MealLogModel(authorId: userId, dayKey: now.dayKey, date: now, items: [])
         router.showAddMealView(delegate: AddMealDelegate(mealLog: meal))
+    }
+
+    func onComparePressed() {
+        router.showProgressCompareView(delegate: ProgressCompareDelegate(first: metric))
     }
 
     func onEveryEntryPressed(_ series: ProgressSeries) {

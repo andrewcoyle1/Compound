@@ -11,7 +11,7 @@ import SwiftUI
 
 /// Progress's interactor and router doubles, for the tab, a metric's screen and Everything You Track.
 @MainActor
-final class AnalyticsInteractorDouble: SpyGlobalInteractor, AnalyticsInteractor, ProgressMetricInteractor, ProgressLibraryInteractor {
+final class AnalyticsInteractorDouble: SpyGlobalInteractor, AnalyticsInteractor, ProgressMetricInteractor, ProgressLibraryInteractor, ProgressCompareInteractor {
     var analyticsSettings: AnalyticsSettings = AnalyticsSettings(authorId: "author-1")
     var userImageUrl: String?
     var currentUser: UserModel? = UserModel(userId: "author-1")
@@ -58,7 +58,8 @@ final class AnalyticsRouterDouble: AnalyticsRouter, ProgressMetricRouter, Progre
     func showProgressMetricView(delegate: ProgressMetricDelegate) { shown.append("metric-\(delegate.metric.id)") }
     func showProgressLibraryView() { shown.append("library") }
     func showLogWeightView() { shown.append("logWeight") }
-    func showLogMeasurementView(kind: BodyMeasurementKind) { shown.append("logMeasurement-\(kind.rawValue)") }
+    func showMeasureView(delegate: MeasureDelegate) { shown.append("measure-\(delegate.kind?.rawValue ?? "all")") }
+    func showProgressCompareView(delegate: ProgressCompareDelegate) { shown.append("compare-\(delegate.first.id)") }
     func showProgressPhotosView() { shown.append("photos") }
     func showWeightGoalFlow(editing: WeightGoal?) { shown.append("goalFlow") }
     func showStrategySettingsView(delegate: StrategySettingsDelegate) { shown.append("strategy") }

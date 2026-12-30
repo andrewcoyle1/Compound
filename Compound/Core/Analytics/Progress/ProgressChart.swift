@@ -13,6 +13,8 @@ struct ProgressChart: View {
     let figures: ProgressFigures
     /// Where the goal is, as stored, drawn as a dashed line.
     var goal: Double?
+    /// The days it covers, where a chart beside it must cover the same ones.
+    var days: ClosedRange<Date>?
     /// The point a finger is on. Nil for a chart that is only looked at.
     var scrubbed: Binding<Date?>?
 
@@ -61,7 +63,7 @@ struct ProgressChart: View {
         .chartYAxis(.hidden)
         .chartLegend(.hidden)
         .chartYScale(domain: domain)
-        .chartXScale(range: .plotDimension(startPadding: 0, endPadding: Spacing.l))
+        .modifier(ChartDays(days: days))
         .modifier(ChartScrubbing(selection: scrubbed))
         .mask(alignment: .leading) {
             GeometryReader { geometry in
@@ -119,6 +121,18 @@ struct ProgressChart: View {
             .fill(fill)
             .stroke(Color.surface, lineWidth: 3)
             .frame(width: Spacing.m, height: Spacing.m)
+    }
+}
+
+private struct ChartDays: ViewModifier {
+    let days: ClosedRange<Date>?
+
+    func body(content: Content) -> some View {
+        if let days {
+            content.chartXScale(domain: days, range: .plotDimension(startPadding: 0, endPadding: Spacing.l))
+        } else {
+            content.chartXScale(range: .plotDimension(startPadding: 0, endPadding: Spacing.l))
+        }
     }
 }
 

@@ -128,7 +128,7 @@ class AnalyticsPresenter {
     }
 
     func onMeasurePressed() {
-        router.showBodyMetricsView(delegate: BodyMetricsDelegate(isPushed: true))
+        router.showMeasureView(delegate: MeasureDelegate())
     }
 
     func onPhotosPressed() {

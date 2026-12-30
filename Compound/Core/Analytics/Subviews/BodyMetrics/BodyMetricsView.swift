@@ -39,6 +39,9 @@ struct BodyMetricsView: View {
         }
         .scrollIndicators(.hidden)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Measure", systemImage: Symbol.measurement) { presenter.onMeasurePressed() }
+            }
             if delegate.isPushed == false {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(role: .close) {

@@ -26,6 +26,8 @@ enum ProgressMoment: String, CaseIterable {
     case learning = "STARTSCREEN_PROGRESS_LEARNING"
     case eaten = "STARTSCREEN_PROGRESS_EATEN"
     case steps = "STARTSCREEN_PROGRESS_STEPS"
+    case beside = "STARTSCREEN_PROGRESS_BESIDE"
+    case weighIns = "STARTSCREEN_PROGRESS_WEIGH_INS"
 
     fileprivate var metric: ProgressMetric? {
         switch self {
@@ -57,6 +59,14 @@ struct ProgressMomentScreen: View {
                 delegate: ProgressMetricDelegate(metric: metric),
                 defaults: defaults
             ))
+        } else if moment == .beside {
+            ProgressCompareView(presenter: ProgressComparePresenter(
+                interactor: sample,
+                delegate: ProgressCompareDelegate(first: .weight, second: .eaten),
+                defaults: defaults
+            ))
+        } else if moment == .weighIns {
+            ScaleWeightView(presenter: ScaleWeightPresenter(interactor: sample, router: coreRouter), delegate: ScaleWeightDelegate())
         } else {
             AnalyticsView(
                 presenter: AnalyticsPresenter(interactor: sample, router: coreRouter, defaults: defaults),
@@ -68,7 +78,7 @@ struct ProgressMomentScreen: View {
 
 /// The app's own interactor with somebody else's logs.
 @MainActor
-struct ProgressSample: AnalyticsInteractor, ProgressMetricInteractor {
+struct ProgressSample: AnalyticsInteractor, ProgressMetricInteractor, ProgressCompareInteractor, ScaleWeightInteractor {
     static let benchId = "sample-bench"
 
     let base: CoreInteractor
@@ -114,6 +124,8 @@ struct ProgressSample: AnalyticsInteractor, ProgressMetricInteractor {
         let change = moment == .wrongWay ? 2.4 : -3.1
         var weight = 85.5 + change * share + 0.35 * wobble(daysAgo)
         if moment == .jump, daysAgo == 0 { weight += 1.4 }
+        // Two figures the wrong way round.
+        if moment == .weighIns, daysAgo == 6 { weight = 28.6 }
         return BodyMeasurementEntry(id: "weight-\(daysAgo)", authorId: author, weightKg: weight, date: day(daysAgo))
     }
 
@@ -242,6 +254,9 @@ struct ProgressSample: AnalyticsInteractor, ProgressMetricInteractor {
     func endLoggingBreak() async throws { }
     func saveAnalyticsSettings(_ settings: AnalyticsSettings) async throws { }
     func syncStepsFromHealthKit(fromScratch: Bool) async { }
+    func saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry) async throws { }
+    func updateWeight(userId: String, weight: Double, weightUnitPreference: WeightUnitPreference) async throws { }
+    func syncWeightFromHealthKit() async { }
 
     func trackEvent(eventName: String, parameters: [String: Any]?, type: LogType) { base.trackEvent(eventName: eventName, parameters: parameters, type: type) }
     func trackEvent(event: AnyLoggableEvent) { base.trackEvent(event: event) }

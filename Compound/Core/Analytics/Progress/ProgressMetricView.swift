@@ -37,6 +37,7 @@ struct ProgressMetricView: View {
             AskCoachToolbarItem { presenter.onAskCoachPressed(page.series) }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button("Beside Another", systemImage: Symbol.superset) { presenter.onComparePressed() }
                     Button("Every Entry", systemImage: Symbol.set) { presenter.onEveryEntryPressed(page.series) }
                 } label: {
                     Image(systemName: Symbol.more)

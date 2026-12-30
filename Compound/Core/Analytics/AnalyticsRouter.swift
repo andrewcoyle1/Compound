@@ -13,7 +13,7 @@ protocol AnalyticsRouter: GlobalRouter, AskCoachRouter {
     func showProgressMetricView(delegate: ProgressMetricDelegate)
     func showProgressLibraryView()
     func showLogWeightView()
-    func showBodyMetricsView(delegate: BodyMetricsDelegate)
+    func showMeasureView(delegate: MeasureDelegate)
     func showProgressPhotosView()
     func showWeightGoalFlow(editing: WeightGoal?)
     func showStrategySettingsView(delegate: StrategySettingsDelegate)

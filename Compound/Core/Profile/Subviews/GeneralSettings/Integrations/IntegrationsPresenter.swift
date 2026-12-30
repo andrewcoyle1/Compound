@@ -29,6 +29,15 @@ class IntegrationsPresenter {
         return count == 0 ? nil : String(localized: "\(count) workouts waiting to upload")
     }
 
+    /// How many workouts the upload under way began with; nil when none is running.
+    private(set) var uploadTotal: Int?
+
+    /// The upload of past workouts under way, for its bar.
+    var uploadProgress: (done: Int, total: Int)? {
+        guard let uploadTotal else { return nil }
+        return (max(0, uploadTotal - interactor.stravaPendingUploadCount), uploadTotal)
+    }
+
     var backfillCount: Int { interactor.stravaBackfillCount }
 
     func onViewAppear() {
@@ -91,7 +100,12 @@ class IntegrationsPresenter {
         interactor.trackEvent(event: Event.stravaBackfill(count: queued))
         guard queued > 0 else { return }
         interactor.showAppToast(AppToast(style: .success, message: String(localized: "\(queued) workouts queued for Strava")))
-        Task { await interactor.stravaSyncPendingUploads() }
+        uploadTotal = interactor.stravaPendingUploadCount
+        Task {
+            // Strava's request limit can stop it early. What is left then shows as waiting.
+            defer { uploadTotal = nil }
+            await interactor.stravaSyncPendingUploads()
+        }
     }
 
     /// Disconnecting asks first: it was one stray tap on a row away.

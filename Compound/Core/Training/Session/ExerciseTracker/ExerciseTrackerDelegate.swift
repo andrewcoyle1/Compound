@@ -2,8 +2,8 @@
 //  ExerciseTrackerDelegate.swift
 //  Compound
 //
-//  What one exercise's set table is handed, by the live tracker (`ExerciseCardView`, with an
-//  `ExerciseCard`) and a finished workout's editor (`ExerciseEditorView`) alike.
+//  What an exercise's actions and its set table are handed, by the live tracker (`WorkoutTrackerView`)
+//  and a finished workout's editor (`ExerciseEditorView`) alike.
 //
 
 import SwiftUI
@@ -29,7 +29,7 @@ struct ExerciseTrackerDelegate {
 
 extension ExerciseTrackerDelegate {
 
-    /// A set's row as both tables draw it; the card adds its own state and logging.
+    /// A set's row in the table, and what the plate calculator reads.
     ///
     /// Matched on the side as well as the number: a left set inheriting the right arm's last
     /// weight sends the user chasing the other arm's numbers. A drop is matched on its kind, and
@@ -72,48 +72,4 @@ extension WorkoutExerciseModel {
     var unfoldedSets: [WorkoutSetModel] {
         sets.filter { !$0.isWarmup || $0.completedAt == nil }
     }
-}
-
-/// What the live tracker's exercise card shows beyond the sets.
-struct ExerciseCard {
-    /// Why smart progression changed today's numbers, as a row above the sets until it is tapped.
-    var progressionNote: String?
-    var onProgressionNoteAcknowledged: @MainActor () -> Void = { }
-    var restTimer: InlineRestTimer?
-    /// Moves the exercise to the end of the workout; `nil` when there is nothing to put it behind.
-    var onDoLater: (@MainActor () -> Void)?
-    /// See `SetTrackerRowDelegate.onLogSet` and `onCustomRestChanged`.
-    var onLogSet: (@MainActor (String, Int?) -> Void)?
-    var onCustomRestChanged: (@MainActor (String, Int?) -> Void)?
-    /// Rests set by hand, by set id.
-    var customRestSeconds: [String: Int] = [:]
-    /// One piece of the table rather than all of it, for a superset's card to place among its
-    /// partners' rows. `nil` draws the whole table.
-    var piece: ExerciseTrackerPiece?
-    /// The member's label on a superset's card, "B1", shown in its header in place of a menu.
-    var memberLabel: String?
-    /// The bodyweight the movement lifts, while the setting is on: the header's badge and the rows'
-    /// "BW" labels.
-    var bodyweight: BodyweightContribution?
-}
-
-/// A piece of one exercise's set table. See `SupersetBlockView`.
-enum ExerciseTrackerPiece: Equatable {
-    /// The member's line in the superset's header: its label and name, without a menu.
-    case header
-    /// The exercise's actions as a submenu of the superset's menu, named for the member.
-    case actions
-    /// Smart progression's note, over the rows.
-    case progressionNote
-    /// The column headings, with `label` (the member's, "B2") in the Set column's place when each
-    /// member has its own; `nil` reads "Set".
-    case columnHeadings(label: String?)
-    /// The logged warm-ups, folded into one line.
-    case loggedWarmups
-    /// A set's row with `badge` in its circle, and the rest under it when it follows that set.
-    /// Only the row the log button logs next (`isNext`) is current. Separators are drawn only
-    /// between rounds: above a row that `startsRound`, under one that `endsRound`.
-    case row(setId: String, badge: String, isNext: Bool, startsRound: Bool, endsRound: Bool)
-    /// The exercise's notes.
-    case notes
 }

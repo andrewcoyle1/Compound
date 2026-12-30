@@ -63,7 +63,10 @@ struct TraySearch: View {
     private var estimate: some View {
         switch presenter.wordsEstimate.state {
         case .asking:
-            waiting("Analyzing meal…")
+            HStack(spacing: Spacing.s) {
+                MarkLoader(style: .eaten)
+                Text("Analyzing meal…").plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
         case .offline:
             estimateButton
             problem("You're offline. Connect to the internet to estimate a meal.")

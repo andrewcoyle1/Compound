@@ -30,7 +30,7 @@ struct WorkoutTrackerResumeTests {
     // MARK: - Rest
 
     /// system.md #3: a phone rest ran out (its start is kept, for Ready), then a set was logged
-    /// from the Lock Screen, which started a rest of its own. The row used to vanish, because the
+    /// from the Lock Screen, which started a rest of its own. It used to vanish, because the
     /// screen compared the new set with its own stale start.
     @Test("Test A Rest Started From The Lock Screen After A Phone Rest Ran Out Is Shown")
     func testLockScreenRestAfterAnExpiredPhoneRest() throws {
@@ -44,10 +44,9 @@ struct WorkoutTrackerResumeTests {
         screen.interactor.restEndTime = loggedAt.addingTimeInterval(90)
         screen.presenter.adoptSavedSessionIfChanged()
 
-        let exercise = try #require(screen.presenter.workoutSession.exercises.first)
-        let timer = try #require(screen.presenter.restTimer(for: exercise))
-        #expect(timer.anchor == .below(setId: "s2"))
-        #expect(timer.startedAt == screen.interactor.restStartedAt)
+        #expect(screen.presenter.moment == .between)
+        #expect(screen.presenter.lastLogged?.set.id == "s2")
+        #expect(screen.presenter.restStartedAt == screen.interactor.restStartedAt)
     }
 
     // MARK: - Receipt
@@ -125,13 +124,16 @@ struct WorkoutTrackerResumeTests {
         try logElsewhere(1, at: Date().addingTimeInterval(-60), on: screen)
         screen.presenter.adoptSavedSessionIfChanged()
         screen.presenter.startObservingActiveSession()
-        #expect(screen.router.alerts.isEmpty)
+        #expect(screen.presenter.stage.sheet == nil)
 
         let later = Date().addingTimeInterval(2 * 3_600)
+        let lastSet = try #require(screen.presenter.lastLogged?.set.completedAt)
         screen.presenter.askIfStillTraining(now: later)
-        screen.presenter.askIfStillTraining(now: later)
+        #expect(screen.presenter.stage.sheet == .stillTraining(lastSet: lastSet))
 
-        #expect(screen.router.alerts == ["Still training?"])
+        screen.presenter.stage.sheet = nil
+        screen.presenter.askIfStillTraining(now: later)
+        #expect(screen.presenter.stage.sheet == nil)
     }
 
     @Test("Test Within The Hour Nothing Is Asked")
@@ -142,7 +144,7 @@ struct WorkoutTrackerResumeTests {
 
         screen.presenter.askIfStillTraining(now: Date().addingTimeInterval(30 * 60))
 
-        #expect(screen.router.alerts.isEmpty)
+        #expect(screen.presenter.stage.sheet == nil)
     }
 
     /// The forgotten hour is not counted: the workout ends when its last set was logged.

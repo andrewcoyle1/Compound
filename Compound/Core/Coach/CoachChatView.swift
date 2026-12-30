@@ -113,7 +113,7 @@ struct CoachChatView: View {
             blocks(answering.blocks, canAsk: false)
             if answering.tool != nil || answering.text.isEmpty {
                 HStack(spacing: Spacing.s) {
-                    ProgressView()
+                    MarkLoader()
                     Text(verbatim: CoachWords.reading(answering.tool))
                         .font(.rowDetail)
                         .foregroundStyle(.secondary)

@@ -79,6 +79,8 @@ extension Color {
     /// A small mark of something done. Too faint for words, so never a text color.
     static let doneMark = adaptive(light: 0xFFC694, dark: 0xA96529)
     static let onDone = Color.black
+    /// The middle of the app's own mark (`Mark/`), and nothing else. The icon's orange, whatever the contrast setting.
+    static let markMiddle = adaptive(light: 0xFF8D28, dark: 0xFF9230)
 
     // Macros and nutrient categories
     static let calories = Color.blue
@@ -143,6 +145,7 @@ extension ShapeStyle where Self == Color {
     static var doneArea: Color { Color.doneArea }
     static var doneMark: Color { Color.doneMark }
     static var onDone: Color { Color.onDone }
+    static var markMiddle: Color { Color.markMiddle }
     static var calories: Color { Color.calories }
     static var protein: Color { Color.protein }
     static var carbs: Color { Color.carbs }

@@ -185,16 +185,7 @@ extension WorkoutTrackerPresenter {
         // Counted as seen from here, so Keep Going waits another hour, and the appear and the
         // foreground that can both come with one return ask once.
         setLastSeenSetCompletion(now)
-        let time = lastSet.formatted(date: .omitted, time: .shortened)
-        router.showAlert(
-            title: String(localized: "Still training?"),
-            subtitle: String(localized: "No set logged in the last hour.")
-        ) {
-            AnyView(VStack {
-                Button(String(localized: "Finish at \(time)")) { self.onFinishAtLastSetPressed() }
-                Button("Keep Going", role: .cancel) { }
-            })
-        }
+        stage.sheet = .stillTraining(lastSet: lastSet)
     }
 
     /// Ends the workout when its last set was logged, so the forgotten hour is not counted.

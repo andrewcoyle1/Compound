@@ -108,7 +108,9 @@ extension ScreenDeckSmokeTests {
 
     func testInvite() { smoke("STARTSCREEN_INVITE") }
 
-    func testSetKeyboard() { smoke("STARTSCREEN_SET_KEYBOARD") }
+    func testTrackerResting() { smoke("STARTSCREEN_TRACKER_RESTING") }
+
+    func testTrackerList() { smoke("STARTSCREEN_TRACKER_LIST") }
 
     func testYourWeeks() { smoke("STARTSCREEN_YOUR_WEEKS") }
     func testWeekStory() { smoke("STARTSCREEN_WEEK_STORY") }

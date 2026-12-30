@@ -157,7 +157,7 @@ struct TrayPhoto: View {
         switch state {
         case .idle, .asking:
             HStack(spacing: Spacing.s) {
-                ProgressView()
+                MarkLoader(style: .eaten)
                 Text("Analyzing meal…").plateFont(.detail).foregroundStyle(.inkSecondary)
             }
         case .found(0):

@@ -3,8 +3,7 @@
 //  Compound
 //
 //  A finished workout's exercise (`WorkoutSessionDetailView`): a row that opens onto its sets,
-//  which stay editable, with the actions as chips over them. The live tracker draws the same
-//  table as `ExerciseCardView`.
+//  which stay editable, with the actions as chips over them.
 //
 
 import SwiftUI

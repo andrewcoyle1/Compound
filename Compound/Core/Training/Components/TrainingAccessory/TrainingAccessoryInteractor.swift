@@ -11,9 +11,8 @@ import SwiftUI
 protocol TrainingAccessoryInteractor: GlobalInteractor {
     var activeSession: WorkoutSessionModel? { get }
     var restEndTime: Date? { get }
-    #if !targetEnvironment(macCatalyst)
-    func cancelRest()
-    #endif
+    var restStartedAt: Date? { get }
+    func loadScreenState(sessionId: String) -> ActiveWorkoutScreenState
 }
 
 extension CoreInteractor: TrainingAccessoryInteractor { }

@@ -36,7 +36,7 @@ class AnalyticsPresenter {
 
     /// Read once for each drawing of the screen: it goes through every log.
     var tab: ProgressTab {
-        ProgressTab(reader: interactor.progressReader(range: range, calendar: calendar), goal: goal) { [settings = interactor.analyticsSettings] metric in
+        ProgressTab(reader: interactor.progressReader(range: range, calendar: calendar), goal: goal, isGoalReached: isGoalReached) { [settings = interactor.analyticsSettings] metric in
             settings.hides(metric)
         }
     }
@@ -136,7 +136,22 @@ class AnalyticsPresenter {
     }
 
     func onPickGoalPressed() {
-        router.showWeightGoalFlow(editing: nil)
+        router.showGoalReachedView()
+    }
+
+    func onDriftPressed() {
+        router.showYourPlanView(delegate: YourPlanDelegate(opensGoal: true))
+    }
+
+    private var isGoalReached: Bool { goal?.isReached(weighIns: interactor.bodyMeasurements) ?? false }
+
+    /// "1.2 kg above the 81 kg you're holding"
+    func driftText(_ driftKg: Double) -> String? {
+        guard let goal else { return nil }
+        let amount = "\(figures.figure(abs(driftKg), .bodyWeight)) \(figures.label(.bodyWeight))"
+        return driftKg > 0
+            ? String(localized: "\(amount) above the \(goalText(goal)) you're holding")
+            : String(localized: "\(amount) below the \(goalText(goal)) you're holding")
     }
 
     /// The screen where the calorie target is looked at and changed.

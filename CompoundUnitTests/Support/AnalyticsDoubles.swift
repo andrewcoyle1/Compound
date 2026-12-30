@@ -21,6 +21,7 @@ final class AnalyticsInteractorDouble: SpyGlobalInteractor, AnalyticsInteractor,
     var userMeals: [MealLogModel] = []
     var stepsHistory: [StepsModel] = []
     var expenditureHistory: [ExpenditureEstimate] = []
+    var foodDays: FoodDays { FoodDays(meals: userMeals) { _ in 2_400 } }
     var openLoggingBreak: LoggingBreak?
     var activeSession: WorkoutSessionModel?
     var draftMeal: MealLogModel?
@@ -61,7 +62,8 @@ final class AnalyticsRouterDouble: AnalyticsRouter, ProgressMetricRouter, Progre
     func showMeasureView(delegate: MeasureDelegate) { shown.append("measure-\(delegate.kind?.rawValue ?? "all")") }
     func showProgressCompareView(delegate: ProgressCompareDelegate) { shown.append("compare-\(delegate.first.id)") }
     func showProgressPhotosView() { shown.append("photos") }
-    func showWeightGoalFlow(editing: WeightGoal?) { shown.append("goalFlow") }
+    func showGoalReachedView() { shown.append("goalReached") }
+    func showYourPlanView(delegate: YourPlanDelegate) { shown.append(delegate.opensGoal ? "goal" : "yourPlan") }
     func showStrategySettingsView(delegate: StrategySettingsDelegate) { shown.append("strategy") }
     func showIntegrationsView(delegate: IntegrationsDelegate) { shown.append("integrations") }
     func showWorkoutTrackerView() { shown.append("tracker") }
@@ -70,7 +72,7 @@ final class AnalyticsRouterDouble: AnalyticsRouter, ProgressMetricRouter, Progre
     func showThisWeekView() { shown.append("thisWeek") }
     func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?) { shown.append("scaleWeight") }
     func showGoalProgressView(delegate: GoalProgressDelegate, themeColor: Color?) { shown.append("goalProgress") }
-    func showEnergyBalanceView(delegate: EnergyBalanceDelegate, themeColor: Color?) { shown.append("energyBalance") }
+    func showEnergyBalanceView(delegate: EnergyBalanceDelegate) { shown.append("energyBalance") }
     func showWorkoutView(delegate: WorkoutDelegate, themeColor: Color?) { shown.append("workout") }
     func showExpenditureDetailView(delegate: ExpenditureDetailDelegate, themeColor: Color?) { shown.append("expenditure") }
     func showStepsView(delegate: StepsDelegate, themeColor: Color?) { shown.append("steps") }

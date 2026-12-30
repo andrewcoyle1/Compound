@@ -146,6 +146,10 @@ export const dietPlan = model(
     calorieDistribution: string,
     proteinIntake: string,
     days: list(dailyMacroTarget),
+    /** Written by the SwiftUI app: the weekdays picked for more, when `days` begins, and the targets before it. */
+    highDays: optional(list(int)),
+    startsOn: optional(string),
+    earlier: optional(list(model({ startsOn: optional(string), days: list(dailyMacroTarget) }, { naming: 'camel' }))),
   },
   { naming: 'camel' },
 );

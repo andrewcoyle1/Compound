@@ -6,7 +6,7 @@
 import SwiftUI
 
 @MainActor
-protocol CoachRouter: GlobalRouter {
+protocol CoachRouter: GlobalRouter, YourPlanEntryRouter {
     func showPaywall(isOnboarding: Bool)
     func showCoachChatsView(delegate: CoachChatsDelegate)
     /// Restated so the chat list can open a chat inside the coach's own navigation.
@@ -19,7 +19,6 @@ protocol CoachRouter: GlobalRouter {
     func showAddMealView(delegate: AddMealDelegate)
     func showWorkoutTrackerView()
     func showWeekStoryView(delegate: WeekStoryDelegate)
-    func showPreferredDietView(isFromSettings: Bool)
     func showExerciseModelDetailView(delegate: ExerciseModelDetailDelegate)
     func showExerciseDetailView(templateId: String, name: String, delegate: ExerciseDetailDelegate, themeColor: Color?)
     func showWeightTrendView(delegate: WeightTrendDelegate, themeColor: Color?)

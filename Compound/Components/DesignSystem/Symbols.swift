@@ -50,6 +50,7 @@ enum Symbol {
     static let mesocycle = "list.bullet.clipboard"
     /// A macrocycle: mesocycles run one after another.
     static let macrocycle = "square.3.layers.3d"
+    static let importFile = "square.and.arrow.down"
     static let history = "clock.arrow.circlepath"
     static let library = "books.vertical"
     static let template = "rectangle.stack"
@@ -91,6 +92,9 @@ enum Symbol {
     static let bodyFat = "percent"
     static let measurement = "ruler"
     static let goal = "target"
+    static let hold = "equal"
+    static let goLower = "arrow.down.right"
+    static let goHigher = "arrow.up.right"
     static let streak = "calendar.badge.checkmark"
     static let habits = "repeat"
     static let analytics = "chart.xyaxis.line"
@@ -127,6 +131,8 @@ enum Symbol {
     static let add = "plus"
     /// Starting a workout now, as opposed to building one.
     static let start = "play"
+    /// Starting an empty workout, with nothing planned.
+    static let quickStart = "bolt.fill"
     static let edit = "pencil"
     static let delete = "trash"
     static let duplicate = "plus.square.on.square"

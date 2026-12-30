@@ -108,7 +108,8 @@ test('the weekly streak', () => {
   assert.deepEqual(facts(streak([...week(14, 3), ...week(7, 3), ...week(0, 4)])), [3, 3, 'met']);
   assert.deepEqual(facts(streak([march(14), ...week(7, 3), ...week(0, 3)])), [2, 2, 'onTrack'], 'a week under way does not break it');
   assert.deepEqual(facts(streak([...week(7, 2), ...week(0, 3)])), [0, 1, 'none'], 'a missed week ends it');
-  assert.deepEqual(facts(streak([...week(7, 3), ...[-27, -20, -13, -6].flatMap((of) => week(of, 3))])), [1, 4, 'atRisk']);
+  assert.deepEqual(facts(streak([...week(7, 3), ...[-27, -20, -13, -6].flatMap((of) => week(of, 3))])), [5, 5, 'onTrack'], 'empty weeks neither count nor end it');
+  assert.deepEqual(facts(streak([march(10), ...week(0, 3), ...week(-13, 3)])), [2, 2, 'atRisk']);
   assert.deepEqual(facts(streak([])), [0, 0, 'none']);
   const owing = streak([march(10), ...week(7, 3)]);
   assert.deepEqual([owing.daysRemaining, owing.sessionsRemaining, owing.state], [2, 2, 'atRisk']);

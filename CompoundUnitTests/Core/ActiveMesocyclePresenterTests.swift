@@ -27,7 +27,6 @@ struct ActiveMesocyclePresenterTests {
         var activeSession: WorkoutSessionModel?
         var workoutSessions: [WorkoutSessionModel] = []
         var activeMesocycleRun: MesocycleSchedule.Run?
-        var currentMacrocycle: Macrocycle?
         var currentUser: UserModel? = .mock
         private(set) var skippedSlotIds: [String] = []
         private(set) var savedSessions: [WorkoutSessionModel] = []
@@ -45,18 +44,19 @@ struct ActiveMesocyclePresenterTests {
         func skipScheduledWorkout(_ slot: MesocycleSchedule.Slot) async throws {
             skippedSlotIds.append(slot.id)
         }
-        private(set) var deletedMesocycleIds: [String] = []
+        private(set) var startedMicrocycles: [Int?] = []
+        var startError: Error?
+
+        func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws {
+            if let startError { throw startError }
+            startedMicrocycles.append(microcycleIndex)
+        }
+
+        func updateActiveSession(_ session: WorkoutSessionModel) throws { activeSession = session }
 
         func deleteActiveSession() throws {
             didDeleteActiveSession = true
             activeSession = nil
-        }
-
-        var deleteError: Error?
-
-        func deleteMesocycle(mesocycleId: String) async throws {
-            if let deleteError { throw deleteError }
-            deletedMesocycleIds.append(mesocycleId)
         }
     }
 
@@ -166,8 +166,8 @@ struct ActiveMesocyclePresenterTests {
 
     /// A mesocycle with no days of its own is given a default set at init, so the only way to see an
     /// empty list is to ask the presenter about one — which is what the guard is for.
-    @Test("Test A Program Without Days Has A Plain Header")
-    func testAMesocycleWithoutDaysHasAPlainHeader() {
+    @Test("Test A Program Without Days Lists Nothing")
+    func testAMesocycleWithoutDaysListsNothing() {
         let screen = makeScreen()
         var empty = mesocycle(days: [day("Upper")])
         empty.workoutTemplates = []
@@ -175,7 +175,6 @@ struct ActiveMesocyclePresenterTests {
         let items = screen.presenter.microcycleItems(mesocycle: empty)
 
         #expect(items.isEmpty)
-        #expect(screen.presenter.microcycleHeaderText == "Current Microcycle")
     }
 
     @Test("Test A Day Nobody Has Trained Is Not Marked Complete")
@@ -229,7 +228,8 @@ struct ActiveMesocyclePresenterTests {
 
         _ = screen.presenter.microcycleItems(mesocycle: mesocycle(days: [day("Upper"), day("Lower")], cycles: 4))
 
-        #expect(screen.presenter.microcycleHeaderText == "Micro 1/4")
+        #expect(screen.presenter.displayedCycleIndex == 0)
+        #expect(screen.presenter.cycleCount == 4)
     }
 
     /// Part of a cycle is not a cycle.
@@ -243,7 +243,8 @@ struct ActiveMesocyclePresenterTests {
 
         _ = screen.presenter.microcycleItems(mesocycle: mesocycle(days: days, cycles: 4))
 
-        #expect(screen.presenter.microcycleHeaderText == "Micro 1/4")
+        #expect(screen.presenter.displayedCycleIndex == 0)
+        #expect(screen.presenter.cycleCount == 4)
     }
 
     @Test("Test Finishing Every Day Advances The Cycle And Clears The Ticks")
@@ -256,7 +257,8 @@ struct ActiveMesocyclePresenterTests {
 
         let items = screen.presenter.microcycleItems(mesocycle: mesocycle(days: days, cycles: 4))
 
-        #expect(screen.presenter.microcycleHeaderText == "Micro 2/4")
+        #expect(screen.presenter.displayedCycleIndex == 1)
+        #expect(screen.presenter.cycleCount == 4)
         #expect(items.allSatisfy { !$0.isCompleted })
     }
 
@@ -271,7 +273,8 @@ struct ActiveMesocyclePresenterTests {
 
         let items = screen.presenter.microcycleItems(mesocycle: mesocycle(days: days, cycles: 4))
 
-        #expect(screen.presenter.microcycleHeaderText == "Micro 1/4")
+        #expect(screen.presenter.displayedCycleIndex == 0)
+        #expect(screen.presenter.cycleCount == 4)
         #expect(try #require(items.first).completedSessionId == "s1")
     }
 
@@ -284,7 +287,8 @@ struct ActiveMesocyclePresenterTests {
 
         _ = screen.presenter.microcycleItems(mesocycle: mesocycle(days: days, cycles: 4))
 
-        #expect(screen.presenter.microcycleHeaderText == "Micro 2/4")
+        #expect(screen.presenter.displayedCycleIndex == 1)
+        #expect(screen.presenter.cycleCount == 4)
     }
 
     /// A finished block stays on its last microcycle, every day ticked, until the plan moves on.
@@ -298,7 +302,8 @@ struct ActiveMesocyclePresenterTests {
 
         let items = screen.presenter.microcycleItems(mesocycle: followed)
 
-        #expect(screen.presenter.microcycleHeaderText == "Micro 2/2")
+        #expect(screen.presenter.displayedCycleIndex == 1)
+        #expect(screen.presenter.cycleCount == 2)
         #expect(items.allSatisfy { $0.isCompleted })
     }
 
@@ -329,17 +334,17 @@ struct ActiveMesocyclePresenterTests {
         _ = screen.presenter.microcycleItems(mesocycle: followed)
         #expect(screen.presenter.cycleCount == 3)
         #expect(screen.presenter.displayedCycleIndex == 1)
-        #expect(screen.presenter.cycleMenuTitle(1) == "Microcycle 2 (Current)")
-        #expect(screen.presenter.cycleMenuTitle(0) == "Microcycle 1")
 
         screen.presenter.onCycleSelected(0)
         let past = screen.presenter.microcycleItems(mesocycle: followed)
-        #expect(screen.presenter.microcycleHeaderText == "Micro 1/3")
+        #expect(screen.presenter.displayedCycleIndex == 0)
+        #expect(screen.presenter.cycleCount == 3)
         #expect(past.allSatisfy { $0.timing == .past && $0.isCompleted })
 
         screen.presenter.onCycleSelected(2)
         let future = screen.presenter.microcycleItems(mesocycle: followed)
-        #expect(screen.presenter.microcycleHeaderText == "Micro 3/3")
+        #expect(screen.presenter.displayedCycleIndex == 2)
+        #expect(screen.presenter.cycleCount == 3)
         #expect(future.allSatisfy { $0.timing == .future && !$0.canSkip })
 
         screen.presenter.onCycleSelected(1)
@@ -641,20 +646,102 @@ struct ActiveMesocyclePresenterTests {
         #expect(!screen.interactor.didDeleteActiveSession)
     }
 
-    // MARK: - Analytics
+    @Test("Test Starting The Next Workout Opens The Tracker On Its Round")
+    func testStartingTheNextWorkoutOpensTheTrackerOnItsRound() async throws {
+        let days = [day("Upper"), day("Lower")]
+        let screen = makeScreen(sessions: [session(id: "s1", day: days[0], order: 1), session(id: "s2", day: days[1], order: 2)])
+        let items = screen.presenter.microcycleItems(mesocycle: mesocycle(days: days, cycles: 4))
 
-    /// Deleting was `try?`-ed inside the confirmation button, so a refused delete left the mesocycle
-    /// in place with no word why.
-    @Test("Test A Failed Program Delete Alerts Once")
-    func testAFailedMesocycleDeleteAlertsOnce() async {
-        let interactor = Interactor()
-        interactor.deleteError = URLError(.notConnectedToInternet)
-        let router = Router()
-        let presenter = ActiveMesocyclePresenter(interactor: interactor, router: router)
+        screen.presenter.onStartPressed(try #require(screen.presenter.next(in: items)))
 
-        await presenter.deleteMesocycle(mesocycleId: "program-1")
+        #expect(await TestManagers.eventually { screen.router.shown == ["tracker"] })
+        #expect(screen.interactor.startedMicrocycles == [2])
+    }
 
-        #expect(router.alertTitles == ["Unable to Delete Mesocycle"])
-        #expect(interactor.trackedEventNames == ["ActiveTrainingProgramView_DeleteProgram_Start", "ActiveTrainingProgramView_DeleteProgram_Fail"])
+    @Test("Test A Workout That Fails To Start Stays On The Tab")
+    func testAWorkoutThatFailsToStartStaysOnTheTab() async throws {
+        let screen = makeScreen()
+        screen.interactor.startError = URLError(.notConnectedToInternet)
+        let items = screen.presenter.microcycleItems(mesocycle: mesocycle(days: [day("Upper")]))
+
+        screen.presenter.onStartPressed(try #require(items.first))
+
+        #expect(await TestManagers.eventually { screen.interactor.trackedEventNames.contains("ActiveTrainingProgramView_StartWorkout_Fail") })
+        #expect(screen.router.shown.isEmpty)
+    }
+
+    /// Only the round under way can be started, whatever is on screen.
+    @Test("Test A Later Round Cannot Be Started")
+    func testALaterRoundCannotBeStarted() async throws {
+        let screen = makeScreen()
+        let followed = mesocycle(days: [day("Upper")], cycles: 3)
+        _ = screen.presenter.microcycleItems(mesocycle: followed)
+        screen.presenter.onCycleSelected(1)
+        let item = try #require(screen.presenter.microcycleItems(mesocycle: followed).first)
+
+        #expect(!screen.presenter.canStart(item))
+        screen.presenter.onStartPressed(item)
+        #expect(screen.interactor.trackedEventNames.isEmpty)
+    }
+}
+
+// MARK: - The round
+
+extension ActiveMesocyclePresenterTests {
+    @Test("Test The Next Workout Is The Big One Until Another Is Tapped")
+    func testTheNextWorkoutIsTheBigOneUntilAnotherIsTapped() throws {
+        let days = [day("Upper"), day("Lower"), day("Arms")]
+        let screen = makeScreen(sessions: [session(id: "s1", day: days[0], order: 1)])
+        let items = screen.presenter.microcycleItems(mesocycle: mesocycle(days: days))
+
+        #expect(screen.presenter.picked(in: items)?.workoutTemplate.id == "lower")
+        #expect(screen.presenter.others(in: items).map(\.workoutTemplate.id) == ["upper", "arms"])
+
+        screen.presenter.onItemPicked(try #require(items.last))
+        #expect(screen.presenter.picked(in: items)?.workoutTemplate.id == "arms")
+        #expect(screen.presenter.next(in: items)?.workoutTemplate.id == "lower")
+    }
+
+    /// Up to four places, a rest day has one of its own.
+    @Test("Test A Rest Day Has Its Own Place In A Short Round")
+    func testARestDayHasItsOwnPlaceInAShortRound() {
+        let days = [day("Upper"), day("Rest", hasExercises: false), day("Lower")]
+        let screen = makeScreen()
+        let items = screen.presenter.microcycleItems(mesocycle: mesocycle(days: days))
+
+        #expect(screen.presenter.others(in: items).map(\.workoutTemplate.id) == ["rest", "lower"])
+        #expect(screen.presenter.restAfter(items[0], in: items) == nil)
+        #expect(screen.presenter.number(of: items[2], in: items) == 2)
+    }
+
+    @Test("Test A Rest Day Marks The Workout Before It In A Long Round")
+    func testARestDayMarksTheWorkoutBeforeItInALongRound() {
+        let days = [day("Push"), day("Pull"), day("Rest", hasExercises: false), day("Legs"), day("Arms")]
+        let screen = makeScreen()
+        let items = screen.presenter.microcycleItems(mesocycle: mesocycle(days: days))
+
+        #expect(screen.presenter.others(in: items).map(\.workoutTemplate.id) == ["pull", "legs", "arms"])
+        #expect(screen.presenter.restAfter(items[1], in: items)?.workoutTemplate.id == "rest")
+        #expect(screen.presenter.restAfter(items[0], in: items) == nil)
+        #expect(screen.presenter.label(of: items[1], in: items) == "Later this round, then a rest day")
+    }
+
+    /// A ring counts workouts done, so a round with one skipped never fills.
+    @Test("Test The Rings Count Workouts Done")
+    func testTheRingsCountWorkoutsDone() {
+        let days = [day("Upper"), day("Rest", hasExercises: false), day("Lower")]
+        let screen = makeScreen(sessions: [session(id: "s1", day: days[0], order: 1)])
+
+        #expect(screen.presenter.rings(of: mesocycle(days: days, cycles: 3)).map(\.fraction) == [0.5, 0, 0])
+    }
+
+    @Test("Test The Marks Show Done Next And The Easy Round")
+    func testTheMarksShowDoneNextAndTheEasyRound() throws {
+        let days = [day("Upper")]
+        let screen = makeScreen(sessions: [session(id: "s1", day: days[0], order: 1)])
+
+        let marks = try #require(screen.presenter.marks(of: mesocycle(days: days, cycles: 4, deload: .end))[0])
+
+        #expect(marks.map(\.kind) == [.done(lifted: nil), .next, .open, .easy])
     }
 }

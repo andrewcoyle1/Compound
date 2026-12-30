@@ -91,6 +91,9 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                     detail: presenter.totalDetail(session: session)
                 )
                 if presenter.looksLeftRunning(session) { leftRunningCard }
+                if delegate.isWorkoutSummary, let ended = presenter.blockEnded(by: session) {
+                    BlockDoneCard(ended: ended, title: String(localized: "That was the last one")) { presenter.onEndedBlockPressed() }
+                }
                 if let notes = session.notes, !notes.isEmpty { noteCard(notes) }
                 PlateGrid {
                     ForEach(session.exercises) { exercise in plate(exercise) }

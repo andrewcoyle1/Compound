@@ -139,15 +139,16 @@ struct MomentStage<WorkoutStage: View>: View {
 
     @ViewBuilder
     private var program: some View {
-        if presenter.isMacrocycleComplete {
+        if let ended = presenter.endedBlock {
             Stage {
-                StageTitle(title: String(localized: "\(presenter.completedMacrocycleName) complete"))
-                StageMessage(String(localized: "Every mesocycle is done. Run it again from the first one, or pick something new."))
+                StageTitle(title: String(localized: "\(ended.isPlanDone ? ended.macrocycle.name : ended.block.name) is done"))
+                LoadedBar(plates: LoadedBar.Plate.plates(of: ended.block))
+                StageMessage(String(localized: "\(BlockWords.workouts(ended.block)). What comes next waits until you pick it."))
             } actions: {
                 VStack(spacing: Spacing.s) {
-                    Button("Repeat Macrocycle", systemImage: Symbol.repeatMacrocycle) { presenter.onRepeatMacrocyclePressed() }
+                    Button("See What's Next", systemImage: Symbol.nextField) { presenter.onEndedBlockPressed() }
                         .buttonStyle(.platePrimaryStage)
-                    Button("Choose Mesocycle") { presenter.onChooseMesocyclePressed() }
+                    Button("Just Train Today") { presenter.onStartEmptyWorkoutPressed() }
                         .buttonStyle(.plateQuietWide)
                 }
             }

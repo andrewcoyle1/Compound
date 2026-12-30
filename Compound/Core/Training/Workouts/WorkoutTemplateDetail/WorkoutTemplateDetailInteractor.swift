@@ -11,6 +11,8 @@ protocol WorkoutTemplateDetailInteractor: GlobalInteractor, WorkoutStartInteract
     var mesocycles: [Mesocycle] { get }
     var allWorkoutTemplates: [WorkoutTemplateModel] { get }
     var allExercises: [ExerciseModel] { get }
+    var workoutSessions: [WorkoutSessionModel] { get }
+    func plannedSession(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws -> WorkoutSessionModel
     func saveWorkoutTemplate(workoutTemplate: WorkoutTemplateModel, image: PlatformImage?) async throws
     func deleteActiveSession() throws
     func deleteWorkoutTemplate(id: String) async throws

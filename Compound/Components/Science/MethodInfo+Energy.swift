@@ -96,25 +96,30 @@ extension MethodInfo {
     static let energyBalance = MethodInfo(
         id: "energy-balance",
         title: "Energy Balance",
-        summary: "Energy balance compares what you ate with what your body spent. Expenditure is your adaptive estimate for each day (the formula figure while it calibrates, and held where it was during a logging break). Intake is averaged only over the days you logged: a day with nothing logged is a day the app knows nothing about, not a day you ate nothing, so it is left out and the card says how many days it used.",
+        summary: "Energy balance compares what you ate with what your body spent. Both sides are averaged over the same days: the full ones. A day with nothing logged is a day the app knows nothing about, a day logged under half of what you burned is taken as half logged, and today isn't over, so all three are left out. A day you call a fast counts. What you burned is your adaptive estimate for each day (the formula figure while it calibrates, and held where it was during a logging break). When the gap is smaller than the estimate can tell apart from zero, it says about even. The scale is only said to disagree over 28 days, when the food says your trend weight should have clearly moved and it held or went the other way.",
         formula: """
-        balance = expenditure − mean(intake over logged days)
-        positive → deficit, negative → surplus
-        expenditure on a day = that day's adaptive estimate
+        full day: logged ≥ 0.5 × burned that day, or marked as a fast; never today
+        gap = mean(eaten) − mean(burned), over the full days (4 or more)
+          positive → over, negative → under
+        about even: |gap| ≤ 1.28 × SD of the burn estimate
+        burned on a day = that day's adaptive estimate
           (last estimate after the history stops; formula before it starts)
+        on the scale, on paper = gap × 7 ÷ kcal per kg
+        the scale disagrees: 28 days, 80% of them full, gap × 28 ÷ kcal per kg
+          is a real change, and the trend held or went the other way
         """,
-        limitations: "Self-reported intake usually runs below what was really eaten, sometimes by a lot, so a logged deficit can be larger than the real one. The expenditure estimate is learned from the same logs, so the two errors partly cancel, but only if you log consistently.",
-        ownChoices: "Counting any day with calories logged as a logged day is Compound's own choice.",
+        limitations: "Self-reported intake usually runs below what was really eaten, sometimes by a lot, so a logged gap can look bigger than the real one. The estimate of what you burn is learned from the same logs, so the two errors partly cancel, but only if you log consistently. When food and scale disagree, the app can't tell whether it is water, food that wasn't logged or too little time.",
+        ownChoices: "The half a day has to reach, the 4 full days an average needs, calling a gap inside the estimate's 80% range about even, and the 28 days with 80% of them full before the scale is said to disagree are Compound's own choices.",
         citations: [.sanghvi2015, .lichtman1992, .hall2011b]
     )
 
     static let targetProposal = MethodInfo(
         id: "target-proposal",
         title: "Target Suggestions",
-        summary: "Your calorie target is your expenditure estimate plus the daily share of your goal's weekly change. Compound suggests a new target at most once a week, only once the estimate has finished calibrating, and only when the new figure differs from your current target by more than the estimate's own uncertainty (and at least 50 kcal). A single suggestion moves at most 150 kcal. There is no separate correction for being off your goal rate: the expenditure estimate already absorbs that, and adding it again would count it twice. Once your trend weight reaches your goal, the target aims to keep you there, and it goes back to your goal rate only if your trend drifts out of a small band around the goal. If the target would come down but you have been eating more than 10% over it while losing slower than planned, the check-in talks about that instead of lowering a target you are not following. Your calorie floor always applies.",
+        summary: "Your calorie target is your expenditure estimate plus the daily share of your goal's weekly change. Compound suggests a new target at most once a week, only once the estimate has finished calibrating, and only when the new figure differs from your current target by more than the estimate's own uncertainty (and at least 50 kcal). A single suggestion moves at most 150 kcal. There is no separate correction for being off your goal rate: the expenditure estimate already absorbs that, and adding it again would count it twice. Once your trend weight reaches your goal, nothing is suggested until you pick what comes next. If the target would come down but you have been eating more than 10% over it while losing slower than planned, the check-in talks about that instead of lowering a target you are not following. Your calorie floor always applies.",
         formula: """
         target = T + ρ·r/7                 r = goal rate, kg/week (negative to lose)
-               r = 0 once the trend has reached the goal weight G,
+        no suggestion once the trend has reached the goal weight G,
                while it is no more than max(0.7 kg, 0.01·G) short of it
         target = max(target, calorie floor)
         suggest if |target − current| > max(50, SD of T)

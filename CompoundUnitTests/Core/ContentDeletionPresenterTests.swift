@@ -40,6 +40,17 @@ struct ExerciseModelDetailDeletionTests {
         var currentUser: UserModel? = UserModel(userId: "user-1")
         var workoutSessions: [WorkoutSessionModel] = []
         var allEquipmentTypes: [AnyEquipment] = GymProfileModel.allEquipmentCatalog
+        var allWorkoutTemplates: [WorkoutTemplateModel] = []
+        var activeMesocycleRun: MesocycleSchedule.Run?
+        var planned: WorkoutSessionModel?
+
+        func plannedSession(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws -> WorkoutSessionModel {
+            guard let planned else { throw TrainingTabTestError.failed }
+            return planned
+        }
+
+        func deloadRounding(for exercise: WorkoutExerciseModel) -> (Double) -> Double { { $0 } }
+
         var deleteError: Error?
         private(set) var deletedIds: [String] = []
 
@@ -54,6 +65,7 @@ struct ExerciseModelDetailDeletionTests {
     }
 
     private final class Router: AlertRecordingRouter, ExerciseModelDetailRouter {
+        func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { }
         func showCoach(context: CoachContext) { }
     }
 

@@ -23,7 +23,7 @@ class NutritionTargetChartPresenter {
     /// looked yet. The grid waits rather than making the stronger claim on the user's behalf.
     private(set) var loggedDays: [DailyMacroTarget]?
 
-    /// The user's own seven daily targets, or nil when there is no plan to draw.
+    /// This week's seven daily targets in the grid's day order, each as it was on its own day, or nil when there is no plan to draw.
     ///
     /// This used to fall back to `Array(repeating: .mock, count: 7)` — preview scaffolding
     /// rendered identically to a real plan. In a nutrition app people act on these numbers, so an
@@ -34,10 +34,13 @@ class NutritionTargetChartPresenter {
     /// Every path that builds a plan produces exactly seven days, so this only catches a
     /// malformed stored document.
     var planDays: [DailyMacroTarget]? {
-        guard let days = interactor.currentDietPlan?.days, days.count == Self.daysInWeek else {
+        guard let plan = interactor.currentDietPlan, plan.days.count == Self.daysInWeek else {
             return nil
         }
-        return days
+        let week = (0..<Self.daysInWeek).compactMap { offset in
+            Calendar.current.date(byAdding: .day, value: offset, to: startOfCurrentWeek).flatMap { plan.day(on: $0) }
+        }
+        return week.count == Self.daysInWeek ? week : nil
     }
 
     /// The grid used to assume Monday, whatever the user's own calendar starts on.
@@ -141,7 +144,7 @@ class NutritionTargetChartPresenter {
 
     func onCreatePlanPressed() {
         interactor.trackEvent(event: Event.createPlanPressed)
-        router.showPreferredDietView(isFromSettings: true)
+        router.showYourPlanView(delegate: YourPlanDelegate())
     }
 
     enum Metric: String, CaseIterable, Hashable {

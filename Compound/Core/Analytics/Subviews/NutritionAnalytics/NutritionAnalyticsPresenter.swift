@@ -118,16 +118,27 @@ class NutritionAnalyticsPresenter {
         return max(carbsCurrent, target * 1.2)
     }
     
-    /// Mean calories over the logged days of the last seven (the Macros card's value). An unlogged
-    /// day is not a day of eating nothing.
+    /// The last seven days that were logged in full, today not among them until it is over.
+    private var countedCalories: [Double] {
+        let shownDay = calendar.startOfDay(for: selectedDate)
+        let today = calendar.startOfDay(for: Date())
+        let food = interactor.foodDays
+        return (0..<macrosLast7Days.count).compactMap { ago in
+            guard let day = calendar.date(byAdding: .day, value: -ago, to: shownDay), day < today else { return nil }
+            return food.day(day).countedKcal
+        }
+    }
+
+    /// Mean calories over those days (the Macros card's value). An unlogged day is not a day of eating nothing.
     var macrosAverageCalories: Double {
-        EnergyBalanceSummary.loggedAverage(macrosLast7Days.map(\.calories))?.meanKcal ?? 0
+        let counted = countedCalories
+        return counted.isEmpty ? 0 : counted.reduce(0, +) / Double(counted.count)
     }
 
     /// Whether the Macros card has an average to show, and over how many days it was taken.
     var macrosSubtitle: String {
-        let days = EnergyBalanceSummary.loggedAverage(macrosLast7Days.map(\.calories))?.days
-        return days == nil ? String(localized: "No Data") : EnergyBalanceSummary.loggedDaysSubtitle(days: days)
+        let days = countedCalories.count
+        return days == 0 ? String(localized: "No Data") : EnergyBalanceSummary.loggedDaysSubtitle(days: days)
     }
 
     var macrosAverageText: String {

@@ -593,14 +593,20 @@ struct WorkoutSettingsPreviousReferenceTests {
 @MainActor
 struct ExercisesPresenterTests {
 
-    private final class Interactor: SpyGlobalInteractor, ExercisesInteractor {
+    final class Interactor: SpyGlobalInteractor, ExercisesInteractor {
         var currentUser: UserModel? = UserModel(userId: "user-1")
+        var workoutSessions: [WorkoutSessionModel] = []
+        var weightUnit: ExerciseWeightUnit = .kilograms
+
+        func getPreference(templateId: String) -> ExerciseUnitPreference {
+            ExerciseUnitPreference(exerciseModelId: templateId, weightUnit: weightUnit)
+        }
     }
 
     /// `showSimpleAlert` is restated as a requirement on this screen's own router protocol, so
     /// unlike on the equipment screens a double does see it. `showDevSettingsView` is not part of
     /// this protocol at all.
-    private final class Router: ExercisesRouter {
+    final class Router: ExercisesRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var openedExercises: [ExerciseModel] = []
         private(set) var shown: [String] = []

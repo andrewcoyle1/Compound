@@ -77,10 +77,23 @@ struct OpeningTimelineTests {
     private static let sizes = [CGSize(width: 393, height: 852), CGSize(width: 1376, height: 1032)]
 
     @Test(arguments: sizes)
-    func startsAsThePlainLaunchScreen(size: CGSize) {
+    func startsAsTheLaunchScreensWholePlate(size: CGSize) {
         let start = OpeningTimeline(time: 0, size: size)
-        #expect(start.markOpacity == 0)
+        #expect(start.markOpacity == 1)
         #expect(start.holeRadius == nil)
+        #expect(start.pose.bites == [nil])
+        #expect(start.pose.scale == 1)
+        let width = start.scale * 2 * MarkShape.plateRadius
+        #expect(abs(width - min(size.width, size.height) * OpeningTimeline.plateShare) < 0.001)
+    }
+
+    @Test func theLaunchScreenHasTheSameSize() throws {
+        let file = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Compound/Root/LaunchScreen.storyboard")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        let shares = text.matches(of: /multiplier="([0-9.]+)"/).compactMap { Double($0.1) }
+        #expect(shares == [OpeningTimeline.plateShare, OpeningTimeline.plateShare, OpeningTimeline.plateShare])
     }
 
     @Test(arguments: sizes)

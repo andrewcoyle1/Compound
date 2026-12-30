@@ -51,6 +51,17 @@ struct ProgressTabTests {
         #expect(!isReached(ProgressTab(reader: reader, goal: Logs.goal(.maintain, target: 83, rate: 0))))
     }
 
+    @Test("Test Holding A Weight Says When The Trend Has Left Its Range")
+    func testDrift() throws {
+        var reader = Logs.reader()
+        reader.measurements = Logs.weighIns(from: 85.5, to: 82.4)
+        let drift = try #require(ProgressTab(reader: reader, goal: Logs.goal(.maintain, target: 80, rate: 0)).driftKg)
+        #expect(drift > 0.8)
+        let near = reader.weight.points.last?.value ?? 0
+        #expect(ProgressTab(reader: reader, goal: Logs.goal(.maintain, target: near + 0.3, rate: 0)).driftKg == nil)
+        #expect(ProgressTab(reader: reader, goal: Logs.goal(.loseWeight, target: 80)).driftKg == nil)
+    }
+
     @Test("Test The First Weigh-In After A Month Says So")
     func testBack() {
         var reader = Logs.reader()

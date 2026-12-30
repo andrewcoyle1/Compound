@@ -152,8 +152,6 @@ struct DayLeft: Equatable {
 extension DietPlan {
     /// The plan's day for a date. A plan's week starts on Monday, and a day without calories has no target.
     func target(on date: Date, calendar: Calendar = .current) -> DailyMacroTarget? {
-        let index = (calendar.component(.weekday, from: date) + 5) % 7
-        guard days.indices.contains(index), days[index].calories > 0 else { return nil }
-        return days[index]
+        day(on: date, calendar: calendar).flatMap { $0.calories > 0 ? $0 : nil }
     }
 }

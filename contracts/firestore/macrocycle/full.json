@@ -6,6 +6,33 @@
   "date_modified": {
     "$timestamp": "2026-10-05T11:00:00.500Z"
   },
+  "finished_blocks": [
+    {
+      "ended_at": {
+        "$timestamp": "2026-09-13T18:30:00.500Z"
+      },
+      "iteration": 2,
+      "mesocycle_id": "mesocycle_contract_full",
+      "name": "Build",
+      "rounds": [
+        {
+          "done": 3,
+          "planned": 3,
+          "sets": 45,
+          "skipped": 0
+        },
+        {
+          "done": 2,
+          "planned": 3,
+          "sets": 31,
+          "skipped": 1
+        }
+      ],
+      "started_at": {
+        "$timestamp": "2026-08-10T06:00:00.250Z"
+      }
+    }
+  ],
   "id": "macrocycle_contract_full",
   "iteration": 2,
   "mesocycle_ids": [

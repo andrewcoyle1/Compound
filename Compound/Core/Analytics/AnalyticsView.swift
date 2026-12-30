@@ -62,6 +62,13 @@ struct AnalyticsView: View {
                 hiddenWeight
             } else {
                 weight(series, state)
+                if let drift = tab.driftKg.flatMap(presenter.driftText) {
+                    Button { presenter.onDriftPressed() } label: {
+                        ProgressNote(symbol: Symbol.goal, title: String(localized: "Your weight has drifted"), detail: drift, method: .goalBand)
+                    }
+                    .buttonStyle(.platePress)
+                    .accessibilityHint("Opens your plan")
+                }
             }
         case .reached(let series, let goal):
             VStack(alignment: .leading, spacing: 0) {

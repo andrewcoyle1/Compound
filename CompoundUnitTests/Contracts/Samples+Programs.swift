@@ -59,6 +59,19 @@ extension Samples {
             )
         ],
         iteration: 2,
+        finishedBlocks: [
+            FinishedBlock(
+                mesocycleId: "mesocycle_contract_full",
+                name: "Build",
+                iteration: 2,
+                startedAt: date("2026-08-10T06:00:00.250Z"),
+                endedAt: date("2026-09-13T18:30:00.500Z"),
+                rounds: [
+                    FinishedRound(planned: 3, done: 3, skipped: 0, sets: 45),
+                    FinishedRound(planned: 3, done: 2, skipped: 1, sets: 31)
+                ]
+            )
+        ],
         dateCreated: date("2026-08-05T09:00:00.250Z"),
         dateModified: date("2026-10-05T11:00:00.500Z")
     )

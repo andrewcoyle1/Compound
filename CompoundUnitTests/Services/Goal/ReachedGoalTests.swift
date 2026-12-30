@@ -7,8 +7,8 @@ import Foundation
 import Testing
 @testable import Compound
 
-/// What calories are worked out from once a weight goal has been reached. The goal's rate used to
-/// apply for as long as the goal was active, so the app kept asking for a deficit past the target.
+/// When a weight goal counts as reached, and that its rate asks for nothing more once it is. The app used to
+/// go on asking for a deficit past the target.
 @MainActor
 struct ReachedGoalTests {
 
@@ -85,51 +85,77 @@ struct ReachedGoalTests {
         return CoreInteractor(container: container)
     }
 
-    private func dailyTarget(_ core: CoreInteractor) -> Double {
-        let delegate = DietPlanDelegate(
-            preferredDiet: .balanced, calorieFloor: .standard, calorieDistribution: .even, proteinIntake: .moderate, isFromSettings: true
-        )
-        let plan = core.computeDietPlan(user: UserModel(userId: "user-1"), delegate: delegate, expenditureKcal: 2_600)
-        return plan.days.map(\.calories).reduce(0, +) / Double(plan.days.count)
-    }
-
-    @Test("Test A Plan Rebuilt After Reaching The Goal Keeps The Weight There")
-    func testPlanAfterReachingTheGoal() async throws {
+    @Test("Test Reaching The Goal Changes No Plan By Itself")
+    func testReachingChangesNothing() async throws {
         let onTheWay = try await interactor(goal: goal(from: 80, to: 78), weights: [80, 79])
         #expect(!onTheWay.isCurrentGoalReached)
-        #expect(abs(dailyTarget(onTheWay) - 2_050) < 1)
 
         let lost = try await interactor(goal: goal(from: 80, to: 78), weights: [80, 79, 77.5])
         #expect(lost.isCurrentGoalReached)
-        #expect(abs(dailyTarget(lost) - 2_600) < 1)
         #expect(lost.currentGoal?.objective == .loseWeight)
-
-        let gained = try await interactor(goal: goal(from: 70, to: 72), weights: [70, 71, 72.5])
-        #expect(abs(dailyTarget(gained) - 2_600) < 1)
+        // The goal's rate is past use, and nothing takes its place until something is picked.
+        #expect(lost.targetProposal == nil)
+        #expect(lost.adherenceNote == nil)
     }
 
-    /// The weekly suggestion moves back towards expenditure, by its usual step.
-    @Test("Test The Suggested Target Stops Taking The Weight Past The Goal")
-    func testTheSuggestion() throws {
-        let today = Date()
-        let estimate = ExpenditureEstimate(
-            day: today, kcal: 2_600, source: .adaptive, isProvisional: false, trendWeightKg: 77.5, weeklyTrendChangeKg: -0.5,
-            loggedDays: 24, weighInCount: 20, windowDays: 28, stepAdjustmentKcal: 0, sdKcal: 100
-        )
-        let plan = DietPlan(
-            planId: "plan-1", userId: "user-1", createdAt: Self.start, tdeeEstimate: 2_600,
-            preferredDiet: PreferredDiet.balanced.rawValue, calorieFloor: CalorieFloor.standard.rawValue, trainingType: "moderate",
-            calorieDistribution: CalorieDistribution.even.rawValue, proteinIntake: ProteinIntake.moderate.rawValue,
-            days: Array(repeating: DailyMacroTarget(calories: 2_050, proteinGrams: 150, carbGrams: 200, fatGrams: 70), count: 7)
-        )
-        let settings = NutritionStrategySettings(authorId: "user-1")
-        func suggestion(_ weights: [Double]) -> TargetProposal? {
-            TargetProposal.make(
-                estimate: estimate, plan: plan, goal: goal(from: 80, to: 78).forCalories(weighIns: weighIns(weights)), settings: settings
-            )
-        }
+    @Test("Test The Day It Was Reached Is The First The Trend Was There")
+    func testReachedOn() throws {
+        let entries = weighIns([80, 79, 77.5, 78.4])
+        let day = try #require(goal(from: 80, to: 78).reachedOn(weighIns: entries))
+        #expect(day > entries[19].date)
+        #expect(day <= entries[29].date)
+        #expect(goal(from: 80, to: 78).reachedOn(weighIns: weighIns([80, 79])) == nil)
+    }
 
-        #expect(suggestion([80, 79]) == nil)
-        #expect(suggestion([80, 79, 77.5])?.proposedTargetKcal == 2_200)
+    @Test("Test The Band Is A Hundredth Of The Weight, And Never Under 0.7 kg")
+    func testBandWidth() {
+        #expect(abs(goal(from: 90, to: 81).bandKg - 0.81) < 0.001)
+        #expect(abs(goal(from: 60, to: 55).bandKg - 0.7) < 0.001)
+    }
+
+    @Test("Test A Goal That Was Reached Is Put Away As Completed")
+    func testEndsAsCompleted() async throws {
+        let old = goal(from: 80, to: 78)
+        let manager = try await TestManagers.signedInGoalManager(goal: old)
+        let next = WeightGoal(
+            userId: "user-1", objective: .maintain, startingWeightKg: 78, targetWeightKg: 78, weeklyChangeKg: 0, createdAt: Date(), id: "next-goal"
+        )
+        try await manager.saveGoal(next, endingLastAs: .completed)
+        #expect(await TestManagers.eventually { manager.currentGoal?.id == next.id })
+    }
+
+    // MARK: - The screen
+
+    private final class Router: YourPlanRouter {
+        let router: AnyRouter = TestRouting.anyRouter
+        func showYourPlanPart(_ part: YourPlanPart, presenter: YourPlanPresenter) { }
+        func showLogWeightView() { }
+        func showAlert(title: String, error: Error) { }
+    }
+
+    @Test("Test The Screen Offers Holding First, At The Weight Reached")
+    func testTheScreen() async throws {
+        let core = try await interactor(goal: goal(from: 80, to: 78), weights: [80, 79, 77.5])
+        let presenter = GoalReachedPresenter(interactor: core, router: Router())
+        #expect(presenter.goal?.targetWeightKg == 78)
+        #expect(presenter.reachedOn != nil)
+        #expect(presenter.choices.first == .maintain)
+        #expect(presenter.picked == .maintain)
+        #expect(presenter.plan.draft.targetKg == 78)
+        #expect(presenter.band == 77.22...78.78)
+        // Nothing is saved by looking.
+        #expect(core.currentGoal?.objective == .loseWeight)
+
+        presenter.onChoicePressed(.gainWeight)
+        #expect(presenter.plan.draft.objective == .gainWeight)
+        #expect(presenter.plan.draft.targetKg > 78)
+        presenter.onChoicePressed(.maintain)
+        #expect(presenter.plan.draft.targetKg == 78)
+    }
+
+    @Test("Test Without A Goal There Is Nothing To Pick Up")
+    func testNoGoal() async throws {
+        let holding = try await interactor(goal: goal(from: 78, to: 78), weights: [78])
+        #expect(GoalReachedPresenter(interactor: holding, router: Router()).goal == nil)
     }
 }

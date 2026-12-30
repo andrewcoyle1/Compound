@@ -74,10 +74,10 @@ class WeekStoryPresenter {
         case .checkIn(let weekStart):
             checkInWeekStart = weekStart
             let days = WeekStory.finishedDays(before: now(), calendar: calendar)
-            story = WeekStory.build(logs, week: days.week, calendar: days.calendar)
+            story = WeekStory.build(logs(week: days.week, calendar: days.calendar), week: days.week, calendar: days.calendar)
             loadAnswers()
         case .past(let date):
-            story = WeekStory.build(logs, week: date, calendar: calendar)
+            story = WeekStory.build(logs(week: date, calendar: calendar), week: date, calendar: calendar)
         }
         chapters = settledChapters
         chapter = opening
@@ -96,7 +96,7 @@ class WeekStoryPresenter {
 
     var isCheckIn: Bool { checkInWeekStart != nil }
 
-    private var logs: WeekStory.Logs {
+    private func logs(week: Date, calendar: Calendar) -> WeekStory.Logs {
         let user = interactor.currentUser
         return WeekStory.Logs(
             sessions: interactor.workoutSessions,
@@ -105,7 +105,7 @@ class WeekStoryPresenter {
             userId: user?.userId ?? "",
             goal: user.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
             templates: Dictionary(interactor.allExercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
-            targets: interactor.currentDietPlan?.days ?? []
+            targets: interactor.currentDietPlan?.week(of: week, calendar: calendar) ?? []
         )
     }
 
@@ -314,11 +314,16 @@ class WeekStoryPresenter {
         return String(localized: "Your last one was \(date). A new one keeps your trend and this week's target right.")
     }
 
+    private var isGoalReached: Bool {
+        interactor.currentGoal.map { $0.status == .active && $0.isReached(weighIns: interactor.bodyMeasurements) } ?? false
+    }
+
     /// "Your trend is 82.4 kg. Your goal pace is 0.4 kg a week."
     var weightText: String? {
         guard let latest = story?.review.latestWeightKg else { return nil }
         let trend = String(localized: "Your trend is \(Format.weight(kg: latest, unit: weightUnit)).")
         guard let goal = interactor.currentGoal, goal.status == .active, goal.signedWeeklyChangeKg != 0 else { return trend }
+        if isGoalReached { return "\(trend) \(String(localized: "You reached your goal."))" }
         let pace = String(localized: "Your goal pace is \(Format.weight(kg: abs(goal.signedWeeklyChangeKg), unit: weightUnit)) a week.")
         return "\(trend) \(pace)"
     }
@@ -368,6 +373,7 @@ class WeekStoryPresenter {
 
     /// Why nothing changes.
     var sameText: String {
+        if isGoalReached { return String(localized: "You reached your goal. Your target stays as it is until you pick what's next in Progress.") }
         guard let change = story?.review.weightChangeKg, let goal = interactor.currentGoal, goal.status == .active,
               // Within a tenth of a kilogram, which is as finely as either is shown.
               goal.signedWeeklyChangeKg != 0, abs(change - goal.signedWeeklyChangeKg) <= 0.1 else {

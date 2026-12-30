@@ -390,7 +390,8 @@ private final class ParityInteractor: SpyGlobalInteractor, ActiveMesocycleIntera
     func deleteWorkoutSession(id: String) async throws {}
     func skipScheduledWorkout(_ slot: MesocycleSchedule.Slot) async throws {}
     func deleteActiveSession() throws {}
-    func deleteMesocycle(mesocycleId: String) async throws {}
+    func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws {}
+    func updateActiveSession(_ session: WorkoutSessionModel) throws {}
 }
 
 @MainActor

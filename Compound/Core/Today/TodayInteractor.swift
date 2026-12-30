@@ -12,8 +12,8 @@ protocol TodayInteractor: ReminderOfferInteractor {
     var currentUser: UserModel? { get }
     var activeMesocycle: Mesocycle? { get }
     var activeMesocycleRun: MesocycleSchedule.Run? { get }
-    var currentMacrocycle: Macrocycle? { get }
-    func repeatCurrentMacrocycle() async throws
+    /// A block that is done and waits for what comes next.
+    var endedBlock: EndedBlock? { get }
     var workoutSessions: [WorkoutSessionModel] { get }
     var activeSession: WorkoutSessionModel? { get }
     var draftMeal: MealLogModel? { get }

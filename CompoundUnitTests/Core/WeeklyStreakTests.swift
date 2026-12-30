@@ -99,8 +99,8 @@ struct WeeklyStreakTests {
         #expect(result.state == .onTrack)
     }
 
-    @Test("Test A Missed Week Ends The Streak")
-    func testAMissedWeekEndsTheStreak() {
+    @Test("Test A Short Week Ends The Streak")
+    func testAShortWeekEndsTheStreak() {
         // Two weeks ago met, last week two of three: nothing carries over.
         let result = streak(week(of: 7, count: 2) + week(of: 0, count: 3))
 
@@ -111,12 +111,21 @@ struct WeeklyStreakTests {
 
     @Test("Test The Best Streak Is The Longest Run")
     func testTheBestStreakIsTheLongestRun() {
-        // Four met weeks in February, a gap, then last week met again.
+        // Four met weeks in February, a short one, then last week met again.
         let february = [-20, -13, -6].flatMap { week(of: $0, count: 3) } + week(of: -27, count: 3)
-        let result = streak(week(of: 7, count: 3) + february)
+        let result = streak(week(of: 7, count: 3) + week(of: 0, count: 1) + february)
 
         #expect(result.weeks == 1)
         #expect(result.best == 4)
+    }
+
+    @Test("Test A Week With Nothing In It Neither Counts Nor Ends The Streak")
+    func testAnEmptyWeek() {
+        let away = streak(week(of: 7, count: 3) + week(of: -6, count: 3) + week(of: -13, count: 3))
+        #expect(away.weeks == 3)
+        #expect(away.best == 3)
+        // Nothing yet this week, so leaving it empty would end nothing.
+        #expect(away.state == .onTrack)
     }
 
     // MARK: - At risk

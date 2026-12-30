@@ -8,7 +8,7 @@
 import SwiftUI
 
 @MainActor
-protocol WorkoutSessionDetailRouter: ShareSheetRouter, AskCoachRouter {
+protocol WorkoutSessionDetailRouter: ShareSheetRouter, AskCoachRouter, BlockEndEntryRouter {
 #if DEV || MOCK
 func showDevSettingsView()
 #endif

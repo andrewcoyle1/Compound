@@ -6,6 +6,6 @@
 import SwiftUI
 
 @MainActor
-protocol GoalProgressRouter: ScaleWeightRouter, WeightGoalFlowRouter { }
+protocol GoalProgressRouter: ScaleWeightRouter, YourPlanEntryRouter { }
 
 extension CoreRouter: GoalProgressRouter { }

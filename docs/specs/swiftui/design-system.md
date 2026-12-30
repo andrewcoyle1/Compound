@@ -55,11 +55,12 @@ they need. A screen adds two things: `.settles(index)` on its plates, and `.plat
 `Compound/Components/DesignSystem/Mark/` draws the icon's mark in code, from the numbers in `scripts/app-icon.py`.
 `MarkShapeTests` fails if the two part.
 
-- **The launch screen** (`LaunchScreen.storyboard`) is the plain surface color, light or dark, with no logo or words, as
-  [Apple asks](https://developer.apple.com/design/human-interface-guidelines/launching).
+- **The launch screen** (`LaunchScreen.storyboard`) is the whole plate, not yet bitten, on the surface color, light or
+  dark. iOS shows it until the app can draw, and it cannot move. `scripts/app-icon.py` draws its picture, `LaunchMark`.
 - **The opening** (`LaunchOpening`) plays over the app on each cold launch, for 1.2 seconds, while the app loads
-  underneath: the plate appears, is bitten, and its hole opens onto the first screen. A tap skips to the opening. With
-  Reduce Motion the plain color fades. Coming back to the app doesn't play it.
+  underneath: it starts from that same plate, at the same size and place, which is bitten, and its hole opens onto the
+  first screen. A tap skips to the opening. With Reduce Motion the plate fades. Coming back to the app doesn't play it.
+- The plate's size is in two places, `OpeningTimeline.plateShare` and the storyboard. A test holds them together.
 - A screen that asks something by itself waits for `isOpeningDone` in the environment, as Today and Nutrition do.
 - UI tests don't play it, because they build their own root.
 
@@ -82,5 +83,6 @@ Each is one line to change.
 | 30 Dec 2026 | A stage's hero figure and poster title don't scale | They are already the largest thing on the screen and have to fit it |
 | 30 Dec 2026 | The ruler is a system scroll view that draws only the marks in sight | It gets Apple's own scrolling, and a range of thousands costs no more than one of ten |
 | 30 Dec 2026 | Trend lines use Swift Charts | Scrubbing works inside a scrolling page, and VoiceOver gets the system's audio graph |
-| 30 Dec 2026 | The opening plays on every cold launch (owner) | Apple's guidance favors an instant launch and a splash only at onboarding. The owner prefers the brand moment, so the launch screen follows the guidance, the app loads underneath, and a tap skips it |
+| 30 Dec 2026 | The opening plays on every cold launch (owner) | Apple's guidance favors an instant launch and a splash only at onboarding. The owner prefers the brand moment, so the app loads underneath, and a tap skips it |
+| 30 Dec 2026 | The launch screen shows the whole plate | Plain, it was a blank gray screen before the opening (owner). [Apple advises](https://developer.apple.com/design/human-interface-guidelines/launching) against a logo there, but the opening has to start from something |
 | 30 Dec 2026 | `LoadBar` is used for sending past workouts to Strava, not for importing a program | Reading a program file has no count to show; the Strava upload is long and counted |

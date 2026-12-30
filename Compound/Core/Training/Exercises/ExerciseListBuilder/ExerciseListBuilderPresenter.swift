@@ -26,6 +26,8 @@ class ExerciseListBuilderPresenter {
         matching(filterBySearchText(interactor.allExercises))
     }
 
+    var exerciseCount: Int { interactor.allExercises.count }
+
     var searchText: String = ""
     var selectedWorkoutTemplate: WorkoutTemplateModel?
     var selectedExerciseModel: ExerciseModel?

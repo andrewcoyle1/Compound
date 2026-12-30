@@ -104,7 +104,7 @@ func finishWorkout(_ session: WorkoutSessionModel, using managers: WorkoutFinish
     let sessionsIncludingThis = managers.sessions.workoutSessions.filter { $0.id != session.id } + [session]
     if outcome == .saved {
         await stampWeeklyStreak(on: session, using: managers, sessions: sessionsIncludingThis)
-        await advanceMacrocycle(using: managers, sessions: sessionsIncludingThis)
+        await completeMacrocycle(using: managers, sessions: sessionsIncludingThis)
         refreshWidgetSnapshot(
             users: managers.users,
             mesocycles: managers.mesocycles,
@@ -140,13 +140,13 @@ private func stampWeeklyStreak(on session: WorkoutSessionModel, using managers: 
     }
 }
 
-/// A workout that finishes the block's last open slot moves the plan on. Best-effort: the
+/// A workout that finishes the last block's last open slot completes the plan. Best-effort: the
 /// session is saved either way, and the next finish or skip tries again.
 @MainActor
-private func advanceMacrocycle(using managers: WorkoutFinishManagers, sessions: [WorkoutSessionModel]) async {
+private func completeMacrocycle(using managers: WorkoutFinishManagers, sessions: [WorkoutSessionModel]) async {
     guard let macrocycles = managers.macrocycles else { return }
     do {
-        try await advanceMacrocycleIfMesocycleComplete(macrocycles: macrocycles, mesocycles: managers.mesocycles, users: managers.users, sessions: sessions)
+        try await completeMacrocycleIfFinished(macrocycles: macrocycles, mesocycles: managers.mesocycles, users: managers.users, sessions: sessions)
     } catch {
         managers.logger.trackEvent(eventName: "finish_workout_plan_advance_error", parameters: ["error": error.localizedDescription], type: .warning)
     }

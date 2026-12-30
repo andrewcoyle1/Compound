@@ -7,10 +7,10 @@
 
 import SwiftUI
 
-/// One note the sheet edits. An exercise's sheet has three, one per tab.
+/// One note the sheet edits. An exercise's sheet has up to three, one under the other.
 struct NoteTab: Identifiable {
     enum Kind: Hashable {
-        /// The only note, as on the finish screen: no tabs.
+        /// The only note, as on the finish screen: no name.
         case single
         /// This exercise in this workout, saved to its history.
         case session
@@ -23,9 +23,9 @@ struct NoteTab: Identifiable {
     let kind: Kind
     var title: String = ""
     var text: Binding<String>
-    /// Shown greyed above the editor, e.g. the note left on this exercise last session.
+    /// Shown above the notes: the one left on this exercise last time.
     var hint: String?
-    /// Under the editor: where the note is kept and when it shows.
+    /// Beside the name: where the note is kept.
     var footer: String?
 
     var id: Kind { kind }
@@ -33,7 +33,7 @@ struct NoteTab: Identifiable {
 
 struct WorkoutNotesDelegate {
     var tabs: [NoteTab]
-    /// The tab the sheet opens on.
+    /// The note the sheet opens in.
     var selectedTab: NoteTab.Kind = .single
     let onSave: () -> Void
     var title = String(localized: "Workout Notes")
@@ -42,7 +42,7 @@ struct WorkoutNotesDelegate {
     /// to end the workout only after its own sheet is out of the way.
     var onDidDismiss: (() -> Void)?
 
-    /// A sheet with one note and no tabs.
+    /// A sheet with one note.
     init(
         notes: Binding<String>,
         onSave: @escaping () -> Void,
@@ -70,73 +70,79 @@ struct WorkoutNotesDelegate {
     var hint: String? { tabs[0].hint }
 }
 
+/// Each note is a card, and the one being written has a ring. What was noted last time is on top.
 struct WorkoutNotesView: View {
 
     @State var presenter: WorkoutNotesPresenter
-    
+
     var delegate: WorkoutNotesDelegate
 
-    private var tab: NoteTab {
-        delegate.tabs.first { $0.kind == presenter.selectedTab } ?? delegate.tabs[0]
-    }
+    @FocusState private var focused: NoteTab.Kind?
 
     var body: some View {
-        VStack(alignment: .leading) {
-            if delegate.tabs.count > 1 {
-                Picker("Note", selection: $presenter.selectedTab) {
-                    ForEach(delegate.tabs) { tab in
-                        Text(tab.title).tag(tab.kind)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.top)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                ForEach(delegate.tabs.compactMap(\.hint), id: \.self) { lastTime($0) }
+                ForEach(delegate.tabs) { card($0) }
             }
-            if let hint = tab.hint {
-                Text("Last time: \(hint)")
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal)
-                    .padding(.top)
-            }
-            TextEditor(text: tab.text)
-                .scrollContentBackground(.hidden)
-                .padding()
-                .cardSurface()
-                .padding([.horizontal, .top])
-                // One editor per tab, so switching does not carry the cursor or undo across.
-                .id(tab.kind)
-            if let footer = tab.footer {
-                Text(footer)
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal)
-            }
-            Spacer()
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
         }
-        .onAppear { presenter.onViewAppear() }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .foregroundStyle(.inkPrimary)
+        .background(Color.canvas)
+        .reducedMotionAnimation(.plate, value: focused)
+        .footAction(delegate.saveTitle, symbol: Symbol.selected) {
+            delegate.onSave()
+            presenter.onDismissPressed()
+        }
+        .onAppear {
+            presenter.onViewAppear()
+            focused = presenter.selectedTab
+        }
         .onDisappear { presenter.onViewDisappear() }
         .navigationTitle(delegate.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            toolbarContent
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) { presenter.onDismissPressed() }
+            }
         }
     }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
-        }
 
-        ToolbarItem(placement: .confirmationAction) {
-            Button(delegate.saveTitle, role: .confirm) {
-                delegate.onSave()
-                presenter.onDismissPressed()
-            }
+    private func lastTime(_ note: String) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Label("Last Time", systemImage: Symbol.history).plateFont(.noteStrong)
+            Text(verbatim: note).plateFont(.plateTitle)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.l)
+        .plateSurface(.done)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func card(_ tab: NoteTab) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            if !tab.title.isEmpty {
+                AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Spacing.s) {
+                    Text(verbatim: tab.title).plateFont(.noteStrong)
+                    if let footer = tab.footer {
+                        Text(verbatim: footer).plateFont(.note).foregroundStyle(.inkSecondary)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                }
+            }
+            TextField("Write a note", text: tab.text, axis: .vertical)
+                .plateFont(.body)
+                .lineLimit(3...)
+                .focused($focused, equals: tab.kind)
+                .accessibilityLabel(Text(verbatim: tab.title.isEmpty ? delegate.title : tab.title))
+        }
+        .padding(Spacing.l)
+        .plateSurface(isRinged: focused == tab.kind)
+        .contentShape(.rect)
+        .onTapGesture { focused = tab.kind }
     }
 }
 
@@ -161,24 +167,28 @@ extension CoreRouter {
     }
 }
 
-#Preview {
-    let container = DevPreview.shared.container()
-    let interactor = CoreInteractor(container: container)
-    let builder = CoreBuilder(interactor: interactor)
-    List {
-        Text("Hello")
+extension WorkoutNotesDelegate {
+    /// For previews and screenshots: all three notes of one exercise.
+    static var sample: WorkoutNotesDelegate {
+        WorkoutNotesDelegate(
+            tabs: [
+                NoteTab(
+                    kind: .session, title: String(localized: "Just today"),
+                    text: .constant(""), hint: "Left shoulder tight, stopped at 8."
+                ),
+                NoteTab(kind: .exercise, title: String(localized: "Every time"), text: .constant("Feet flat. Pause on the chest.")),
+                NoteTab(kind: .mesocycle, title: String(localized: "Every round"), text: .constant("Last set to failure."))
+            ],
+            selectedTab: .session,
+            onSave: { },
+            title: "Bench Press"
+        )
     }
-    .sheet(isPresented: .constant(true)) {
-        RouterView { router in
-            builder.workoutNotesView(
-                router: router,
-                delegate: WorkoutNotesDelegate(
-                    notes: Binding.constant(""),
-                    onSave: {
-                        
-                    }
-                )
-            )
-        }
+}
+
+#Preview {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.workoutNotesView(router: router, delegate: .sample)
     }
 }

@@ -12,7 +12,7 @@ protocol ExerciseTrackerRouter: GlobalRouter {
     func showExerciseSettingsView(delegate: ExerciseSettingsDelegate)
     func showSetTargetView(delegate: SetTargetDelegate)
     /// `alternativeIds` are the plan's substitutions, listed first.
-    func showSwapExercisePickerView(alternativeIds: [String], onSelect: @escaping (ExerciseModel) -> Void)
+    func showSwapExercisePickerView(delegate: SwapExerciseDelegate, onSelect: @escaping (ExerciseModel) -> Void)
 }
 
 extension CoreRouter: ExerciseTrackerRouter { }

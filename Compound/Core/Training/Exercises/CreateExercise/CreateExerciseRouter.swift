@@ -7,10 +7,8 @@
 
 @MainActor
 protocol CreateExerciseRouter: GlobalRouter {
-    func showMuscleGroupPickerView(delegate: MuscleGroupPickerDelegate)
-#if DEV || MOCK
-func showDevSettingsView()
-#endif
+    func showEquipmentPickerView(delegate: EquipmentPickerDelegate)
+    func dismissScreen()
 }
 
 extension CoreRouter: CreateExerciseRouter { }

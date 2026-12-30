@@ -12,7 +12,7 @@ import Foundation
 // swiftlint:disable line_length
 extension MethodInfo {
     static var allVolume: [MethodInfo] {
-        [weeklyHardSets, weeklyVolumeTiers, plannedSetsPerMuscle, volumeRecommendation]
+        [weeklyHardSets, weeklyVolumeTiers, plannedSetsPerMuscle, volumeRecommendation, usualLoad]
     }
 
     static let weeklyHardSets = MethodInfo(
@@ -28,6 +28,20 @@ extension MethodInfo {
         limitations: "The half-set credit is the best-supported way to count, but which muscles an exercise lists as assisting is a judgment, and the credit is the same for every exercise. Sets are not weighted by load or reps, and RPE is self-reported.",
         ownChoices: "The RPE 6 cut-off (about four reps in reserve), the half-set credit per drop or mini-set and the cap of two sets are Compound's own choices. The research shows only that sets nearer failure build more muscle, not where a set stops counting.",
         citations: [.pelland2026, .robinson2024, .refalo2023, .schoenfeld2021, .schoenfeld2017b]
+    )
+
+    static let usualLoad = MethodInfo(
+        id: "volume.usual",
+        title: "Your Usual",
+        summary: "Your usual for a workout is the middle of the last six times you did that same workout, once you have done it twice. An easy round is held against easy rounds only. Without a plan it is the middle of your last six weeks with a workout in them. A workout within 5% of it is about your usual. After three weeks or more without a workout, your first round back isn't compared.",
+        formula: """
+        usual = median of the last 6 times (at least 2)
+        about your usual: |today − usual| ≤ 5% of usual
+        kilos = Σ weight × reps, warm-ups left out
+        """,
+        limitations: "It says how today compares with what you do, not how much you should do. Kilos can't be compared between different exercises, and the weight of your own body isn't in them. A clock that ran for over an hour after your last set, and a weight more than three times your heaviest before and over 100 kg above it, are left out until you fix them.",
+        ownChoices: "All of it is Compound's own choice: the middle, the six times, the two it takes, the 5%, the three weeks, and what is left out as a slip. No study sets them.",
+        citations: []
     )
 
     static let weeklyVolumeTiers = MethodInfo(

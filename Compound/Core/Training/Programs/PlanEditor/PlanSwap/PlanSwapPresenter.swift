@@ -40,11 +40,6 @@ final class PlanSwapPresenter {
         exercise.map { PlanTargets.text($0.setTargets(forMicrocycle: editor.round(of: dayId))) } ?? ""
     }
 
-    func detail(_ choice: PlanSwapChoice) -> String {
-        if choice.isInWorkout { return String(localized: "already in this workout") }
-        return choice.timesDone == 0 ? String(localized: "never done") : String(localized: "done \(choice.timesDone) times")
-    }
-
     func onPicked(_ choice: PlanSwapChoice) {
         pickedId = choice.id
         interactor.playHaptic(option: .selection)
@@ -70,7 +65,7 @@ final class PlanSwapPresenter {
 
     /// Any exercise in the library. It joins the choices, picked, so its effect is read before it goes in.
     func onAnotherPressed() {
-        router.showSwapExercisePickerView(alternativeIds: exercise?.substituteExerciseIds ?? []) { [weak self] exercise in
+        router.showSwapExercisePickerView(delegate: SwapExerciseDelegate(alternativeIds: exercise?.substituteExerciseIds ?? [])) { [weak self] exercise in
             self?.onFound(exercise)
         }
     }

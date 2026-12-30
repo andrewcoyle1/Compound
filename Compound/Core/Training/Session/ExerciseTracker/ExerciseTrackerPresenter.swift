@@ -86,7 +86,10 @@ class ExerciseTrackerPresenter {
     /// When it is not, they cannot, and the person is asked before they go.
     func onSwapPressed(_ exercise: Binding<WorkoutExerciseModel>, onSwap: (@MainActor (ExerciseModel) -> Void)? = nil) {
         interactor.trackEvent(event: Event.swapOpened)
-        router.showSwapExercisePickerView(alternativeIds: exercise.wrappedValue.substituteExerciseIds) { [weak self] newExercise in
+        let replacing = exercise.wrappedValue
+        router.showSwapExercisePickerView(
+            delegate: SwapExerciseDelegate(alternativeIds: replacing.substituteExerciseIds, replacingId: replacing.templateId)
+        ) { [weak self] newExercise in
             guard let self else { return }
             if let onSwap { return onSwap(newExercise) }
             let current = exercise.wrappedValue
@@ -385,21 +388,21 @@ class ExerciseTrackerPresenter {
         (sessionNoteDraft, exerciseNoteDraft, mesocycleNoteDraft) = (session, pinned, mesocycle)
         var tabs = [
             NoteTab(
-                kind: .session, title: String(localized: "Session"),
+                kind: .session, title: String(localized: "Just today"),
                 text: Binding(get: { self.sessionNoteDraft }, set: { self.sessionNoteDraft = $0 }),
-                hint: previousNote, footer: String(localized: "Saved with this workout in your history.")
+                hint: previousNote, footer: String(localized: "stays with this workout")
             ),
             NoteTab(
-                kind: .exercise, title: String(localized: "Exercise"),
+                kind: .exercise, title: String(localized: "Every time"),
                 text: Binding(get: { self.exerciseNoteDraft }, set: { self.exerciseNoteDraft = $0 }),
-                footer: String(localized: "Shown every time you do this exercise.")
+                footer: String(localized: "stays with the exercise")
             )
         ]
         if onSaveMesocycleNote != nil {
             tabs.append(NoteTab(
-                kind: .mesocycle, title: String(localized: "Mesocycle"),
+                kind: .mesocycle, title: String(localized: "Every round"),
                 text: Binding(get: { self.mesocycleNoteDraft }, set: { self.mesocycleNoteDraft = $0 }),
-                footer: String(localized: "Shown every week on this day of your mesocycle.")
+                footer: String(localized: "stays in your plan")
             ))
         }
         router.showWorkoutNotesView(

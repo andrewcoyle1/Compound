@@ -39,7 +39,11 @@ struct WorkoutTemplateDetailView: View {
     
     var body: some View {
         let workout = presenter.planned(delegate)
-        PlanPage(title: workout.name, subtitle: workout.description ?? "") {
+        PlanPage(title: workout.name, subtitle: "") {
+            // On the page, where a long one has room.
+            if let about = workout.description, !about.isEmpty {
+                Text(verbatim: about).plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
             summary(workout)
             PlateGrid {
                 ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { place, exercise in

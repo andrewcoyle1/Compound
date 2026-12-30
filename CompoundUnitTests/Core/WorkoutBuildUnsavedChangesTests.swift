@@ -75,15 +75,6 @@ private final class SetTargetSpyInteractor: SpyGlobalInteractor, SetTargetIntera
     var allExercises: [ExerciseModel] = []
 }
 private final class PickerSpyInteractor: SpyGlobalInteractor, ExercisesPickerInteractor { }
-private final class WrapperSpyInteractor: SpyGlobalInteractor, DefineWorkoutWrapperInteractor, DefineWorkoutInteractor {
-    var currentUser: UserModel? = UserModel(userId: "user-1")
-    func saveWorkoutTemplate(workoutTemplate: WorkoutTemplateModel, image: PlatformImage?) async throws { }
-}
-private final class WrapperRouter: DefineWorkoutWrapperRouter, DefineWorkoutRouter {
-    let router: AnyRouter = TestRouting.anyRouter
-    func showExercisesPickerView(delegate: ExercisesPickerDelegate) { }
-    func showSetTargetView(delegate: SetTargetDelegate) { }
-}
 
 /// Swiping a sheet down, closing it or backing out used to drop the user's edits without a word.
 @MainActor
@@ -168,31 +159,7 @@ struct WorkoutBuildUnsavedChangesTests {
 
         #expect(presenter.workingExercises.isEmpty)
         #expect(!presenter.canSave)
-        #expect(presenter.selectedExercises.map(\.id) == ["squat"])
-    }
-
-    // MARK: - Backing out of the builder
-
-    /// Backing out to the name step and coming forward again used to start the exercise list over.
-    @Test("Test The Exercise List Survives Going Back")
-    func testTheExerciseListSurvivesGoingBack() {
-        let draft = UnsavedExerciseBox()
-        let first = DefineWorkoutWrapperPresenter(interactor: WrapperSpyInteractor(), router: WrapperRouter(), draft: draft.binding)
-        first.exercises = [unsavedExercise("bench"), unsavedExercise("row")]
-
-        let second = DefineWorkoutWrapperPresenter(interactor: WrapperSpyInteractor(), router: WrapperRouter(), draft: draft.binding)
-
-        #expect(second.exercises.map(\.exercise.id) == ["bench", "row"])
-    }
-
-    /// Exercises used to stay in the order they were picked in.
-    @Test("Test Moving An Exercise Reorders The Workout")
-    func testMovingAnExerciseReordersTheWorkout() {
-        let box = UnsavedExerciseBox([unsavedExercise("bench"), unsavedExercise("row"), unsavedExercise("squat")])
-        let presenter = DefineWorkoutPresenter(interactor: WrapperSpyInteractor(), router: WrapperRouter(), exercises: box.binding)
-
-        presenter.moveExercises(from: IndexSet(integer: 2), to: 0)
-
-        #expect(box.value.map(\.exercise.id) == ["squat", "bench", "row"])
+        #expect(presenter.isPicked(existing.exercise))
+        #expect(presenter.isLocked(existing.exercise))
     }
 }

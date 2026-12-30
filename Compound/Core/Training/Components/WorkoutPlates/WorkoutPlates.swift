@@ -20,11 +20,14 @@ struct RoundMark: Identifiable, Equatable {
     let kind: Kind
     /// The round on screen.
     var isShown = false
+    /// Its workout has been started.
+    var isUnderWay = false
 
     var spoken: String {
         let what: String
         switch kind {
         case .done(let lifted): what = lifted.map { String(localized: "done, \($0)") } ?? String(localized: "done")
+        case .next where isUnderWay: what = String(localized: "under way")
         case .next: what = String(localized: "next")
         case .skipped: what = String(localized: "skipped")
         case .easy: what = String(localized: "easy round")
@@ -149,6 +152,8 @@ struct BigWorkoutPlate<Middle: View>: View {
                             .plateFont(.figureLarge)
                             .lineLimit(2)
                             .minimumScaleFactor(0.6)
+                            // Without it a short name shrinks where the card is tight for height.
+                            .fixedSize(horizontal: false, vertical: true)
                             .padding(.bottom, Spacing.xs)
                         middle
                     }
@@ -246,6 +251,7 @@ private struct RoundStrip: View {
         switch mark.kind {
         case .done(let lifted?): Text(verbatim: lifted)
         case .done: Image(systemName: Symbol.selected)
+        case .next where mark.isUnderWay: Text("Now")
         case .next: Text("Next")
         case .skipped: Image(systemName: Symbol.skip)
         case .easy: Text("Easy")

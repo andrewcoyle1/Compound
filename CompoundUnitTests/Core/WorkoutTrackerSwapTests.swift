@@ -178,6 +178,8 @@ struct WorkoutTrackerSwapTests {
 
     private final class PickerInteractor: SpyGlobalInteractor, SwapExercisePickerInteractor {
         var allExercises: [ExerciseModel] = ExerciseModel.mocks
+        var workoutSessions: [WorkoutSessionModel] = []
+        var activeSession: WorkoutSessionModel?
     }
 
     private final class PickerRouter: SwapExercisePickerRouter {
@@ -193,12 +195,31 @@ struct WorkoutTrackerSwapTests {
         let picker = SwapExercisePickerPresenter(
             interactor: PickerInteractor(),
             router: PickerRouter(),
-            alternativeIds: [library[3].id, "not-in-the-library", library[1].id],
+            delegate: SwapExerciseDelegate(alternativeIds: [library[3].id, "not-in-the-library", library[1].id]),
             onSelect: { _ in }
         )
 
         #expect(picker.plannedAlternatives.map(\.id) == [library[3].id, library[1].id])
         #expect(picker.filteredExercises.map(\.id) == library.map(\.id))
+    }
+
+    /// Swapping one offers what trains the same, never the one being swapped, and takes a second tap.
+    @Test("Test Swapping An Exercise Offers What Trains The Same")
+    func testSwappingOffersWhatTrainsTheSame() throws {
+        func model(_ name: String, _ muscle: Muscles) -> ExerciseModel { TrainingTabFixture.exercise(name, muscles: [muscle: .primary]) }
+        let interactor = PickerInteractor()
+        interactor.allExercises = [model("Row", .glutes), model("Pulldown", .glutes), model("Squat", .quads)]
+        var chosen: String?
+        let picker = SwapExercisePickerPresenter(
+            interactor: interactor, router: PickerRouter(), delegate: SwapExerciseDelegate(replacingId: "row"), onSelect: { chosen = $0.id }
+        )
+        #expect(picker.choices.map(\.id) == ["pulldown"])
+        #expect(picker.picked?.id == "pulldown")
+        #expect(!picker.isSearching)
+        picker.onSwapPressed()
+        #expect(chosen == "pulldown")
+        picker.onAnyPressed()
+        #expect(picker.isSearching)
     }
 
     @Test("Test Without A Plan There Are No Alternatives")

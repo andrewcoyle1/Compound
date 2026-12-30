@@ -84,7 +84,7 @@ struct PlateLoadingView: View {
 
 /// One sleeve of a bar, collar on the left, plates outward from it: taller for heavier, in the
 /// gym's colour for that plate.
-private struct BarSleeveDiagram: View {
+struct BarSleeveDiagram: View {
 
     let perSide: [Double]
     let plates: [Plate]
@@ -98,7 +98,7 @@ private struct BarSleeveDiagram: View {
             context.fill(Path(collar), with: .style(.secondary))
 
             let heaviest = perSide.max() ?? 1
-            let plateWidth = max(3, min(8, (size.width * 0.8) / CGFloat(max(perSide.count, 1)) - 1))
+            let plateWidth = max(3, min(size.height * 0.2, (size.width * 0.8) / CGFloat(max(perSide.count, 1)) - 1))
             var left = collar.maxX + 1
             for weight in perSide {
                 let height = size.height * (0.4 + 0.6 * CGFloat(weight / heaviest))

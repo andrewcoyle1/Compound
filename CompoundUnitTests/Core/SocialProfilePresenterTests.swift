@@ -533,7 +533,7 @@ struct SocialProfilePresenterTests {
     func testBlockingAsksForConfirmationThenBlocks() async {
         let screen = makeScreen()
         screen.presenter.onViewAppear(delegate: SocialProfileDelegate(user: UserModel(userId: "friend", submittedFirstName: "Sam")))
-        #expect(screen.presenter.blockMenuTitle == "Block Sam")
+        #expect(screen.presenter.moreChoices == [.report, .block])
 
         screen.presenter.onBlockMenuPressed()
         #expect(screen.router.alertTitles == ["Block Sam?"])
@@ -543,7 +543,7 @@ struct SocialProfilePresenterTests {
         await TestManagers.eventually { screen.presenter.isBlocked }
 
         #expect(screen.interactor.blockedIds == ["friend"])
-        #expect(screen.presenter.blockMenuTitle == "Unblock")
+        #expect(screen.presenter.moreChoices == [.unblock, .report])
         #expect(screen.presenter.showsFollowButton == false)
     }
 

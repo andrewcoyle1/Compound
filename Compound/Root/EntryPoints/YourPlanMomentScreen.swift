@@ -107,7 +107,6 @@ struct YourPlanMomentScreen: View {
         case .days: presenter.distribution = .varied
         case .byDate: presenter.isByDate = true
         case .longWay: presenter.target = 70
-        case .onBreak: await presenter.onTakeBreakPressed()
         case .saved:
             presenter.onPacePicked(.gentle)
             await presenter.onSavePressed()
@@ -185,7 +184,12 @@ struct YourPlanSample: GoalReachedInteractor {
             proteinIntake: .moderate,
             isFromSettings: true
         )
-        return computeDietPlan(delegate: choices, goal: currentGoal, expenditureKcal: Self.burnKcal, targetKcal: nil)
+        let plan = computeDietPlan(delegate: choices, goal: currentGoal, expenditureKcal: Self.burnKcal, targetKcal: nil)
+        // A break three days in, so that the page leads with it.
+        guard moment == .onBreak,
+              let start = Calendar.current.date(byAdding: .day, value: -3, to: Date()),
+              let spell = plan.restSpell(burnKcal: Self.burnKcal, from: start, weeks: 2, calendar: .current) else { return plan }
+        return plan.adding(spell)
     }
 
     var analyticsSettings: AnalyticsSettings {

@@ -6,29 +6,26 @@ struct EditUsernameView: View {
     @FocusState private var isFieldFocused: Bool
 
     var body: some View {
-        Form {
-            Section {
-                HStack(spacing: Spacing.xxs) {
-                    Text(verbatim: "@")
-                        .foregroundStyle(.secondary)
-                    TextField("username", text: $presenter.text)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .textContentType(.username)
-                        .accessibilityIdentifier("UsernameField")
-                        .focused($isFieldFocused)
-                        .submitLabel(.done)
-                        .onSubmit {
-                            guard presenter.canSave else { return }
-                            Task { await presenter.onSavePressed() }
-                        }
-                }
-            } footer: {
-                statusLabel
+        PlanPage(title: String(localized: "Username"), subtitle: "") {
+            HStack(spacing: Spacing.xxs) {
+                Text(verbatim: "@").foregroundStyle(.inkSecondary)
+                TextField("username", text: $presenter.text)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .textContentType(.username)
+                    .accessibilityIdentifier("UsernameField")
+                    .focused($isFieldFocused)
+                    .submitLabel(.done)
+                    .onSubmit {
+                        guard presenter.canSave else { return }
+                        Task { await presenter.onSavePressed() }
+                    }
             }
+            .plateFont(.figure)
+            .padding(PlateMetrics.padding)
+            .plateSurface()
+            statusLabel.plateFont(.note)
         }
-        .navigationTitle("Username")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 if presenter.isSaving {

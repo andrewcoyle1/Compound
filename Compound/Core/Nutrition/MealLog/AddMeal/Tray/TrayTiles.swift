@@ -124,6 +124,8 @@ struct FoodTile: View {
             }
             if !isOn {
                 Spacer(minLength: 0)
+                FoodArt(name: item.displayName)
+                Spacer(minLength: 0)
                 if showsAmount {
                     Text(verbatim: item.formattedAmount).plateFont(.note).foregroundStyle(.inkSecondary)
                 }

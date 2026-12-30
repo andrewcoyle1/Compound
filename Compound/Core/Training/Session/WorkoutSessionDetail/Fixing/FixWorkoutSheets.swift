@@ -33,6 +33,7 @@ struct FixExerciseSheet: View {
                                 title: choice.name,
                                 detail: presenter.moveDetail(from: logged, to: choice),
                                 imageName: Constants.exerciseImageName(for: choice),
+                                focus: MuscleFocus(choice),
                                 surface: isPicked ? .picked : .surface
                             )
                         }

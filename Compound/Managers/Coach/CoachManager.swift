@@ -29,7 +29,12 @@ class CoachManager {
     /// secret, and must stay stable like the others.
     static let chatsManagerKey = "coach_chats"
 
-    init(service: CoachService, chatSyncEngine: CollectionSyncEngine<CoachChat>, users: UserManager) {
+    /// Questions that wait on this phone, oldest first. None is sent by itself.
+    private(set) var keptQuestions: [KeptQuestion] = []
+    private let keptStore: KeptQuestionStore
+
+    init(service: CoachService, chatSyncEngine: CollectionSyncEngine<CoachChat>, users: UserManager, defaults: UserDefaults = .standard) {
+        self.keptStore = KeptQuestionStore(defaults: defaults)
         self.service = service
         self.chatSyncEngine = chatSyncEngine
         self.users = users
@@ -38,12 +43,37 @@ class CoachManager {
     // MARK: - Lifecycle
 
     func signIn() async {
+        if let userId { keptQuestions = keptStore.questions(userId: userId) }
         await chatSyncEngine.startListening()
     }
 
     func signOut() {
         chatSyncEngine.stopListening()
         lastLeft = nil
+        keptQuestions = []
+    }
+
+    private var userId: String? { users.currentUser?.userId }
+
+    // MARK: - Kept questions
+
+    func keepQuestion(_ text: String) {
+        guard !keptQuestions.contains(where: { $0.text == text }) else { return }
+        setKeptQuestions(keptQuestions + [KeptQuestion(text: text, keptAt: .now)])
+    }
+
+    func dropKeptQuestion(_ text: String) {
+        setKeptQuestions(keptQuestions.filter { $0.text != text })
+    }
+
+    /// For an account that is being deleted.
+    func forgetKeptQuestions(userId: String) {
+        keptStore.save([], userId: userId)
+    }
+
+    private func setKeptQuestions(_ questions: [KeptQuestion]) {
+        keptQuestions = questions
+        if let userId { keptStore.save(questions, userId: userId) }
     }
 
     // MARK: - Chats
@@ -88,6 +118,7 @@ class CoachManager {
     /// failed to delete is worth less than consent that failed to be withdrawn.
     func withdrawConsent() async throws {
         try await users.updatePrivateSettings { $0.coachConsent = false }
+        setKeptQuestions([])
         for chat in chatSyncEngine.currentCollection {
             try await chatSyncEngine.deleteDocument(id: chat.id)
         }

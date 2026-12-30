@@ -56,6 +56,7 @@ struct PlanWorkoutView: View {
                 figure: presenter.targets(exercise),
                 detail: presenter.detail(exercise),
                 imageName: Constants.exerciseImageName(for: exercise.exercise),
+                focus: MuscleFocus(exercise.exercise),
                 surface: isPicked ? .picked : .surface,
                 place: presenter.movingPlace == nil ? nil : place
             )

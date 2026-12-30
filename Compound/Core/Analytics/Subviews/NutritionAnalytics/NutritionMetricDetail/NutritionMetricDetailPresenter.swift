@@ -14,12 +14,26 @@ struct NutritionMetricDetailDelegate {}
 final class NutritionMetricDetailPresenter: @MainActor MetricDetailPresenter {
     typealias Entry = NutritionMetricEntry
 
-    private let interactor: NutritionAnalyticsInteractor
+    let interactor: NutritionAnalyticsInteractor
     private let router: NutritionAnalyticsRouter
-    private let metric: NutritionMetric
+    let metric: NutritionMetric
     private let calendar = Calendar.current
 
     private(set) var entries: [NutritionMetricEntry] = []
+
+    // What the page reads, by the start of each day.
+    private(set) var totals: [Date: DailyMacroTarget] = [:]
+    private(set) var amounts: [Date: Double] = [:]
+    /// What the plan asks of each weekday, as the calendar numbers them.
+    private(set) var targets: [Int: Double] = [:]
+    private(set) var hasLoaded = false
+
+    var range = DayRange.week {
+        didSet {
+            guard range != oldValue else { return }
+            interactor.trackEvent(event: Event.rangePicked(metric: metric, range: range))
+        }
+    }
 
     /// Nutrition metrics use a bar or stacked bar chart, not the contribution chart.
     var contributionSeries: TimeSeries? { nil }
@@ -101,6 +115,8 @@ final class NutritionMetricDetailPresenter: @MainActor MetricDetailPresenter {
         let startDayKey = calendar.startOfDay(for: startDate).dayKey
         let endDayKey = calendar.startOfDay(for: endDate).dayKey
 
+        await loadPage(startDayKey: startDayKey, endDayKey: endDayKey)
+
         var newEntries: [NutritionMetricEntry] = []
 
         if metric == .macros {
@@ -136,6 +152,39 @@ final class NutritionMetricDetailPresenter: @MainActor MetricDetailPresenter {
         }
 
         entries = newEntries.sorted { $0.date < $1.date }
+    }
+
+    /// Two years, so that a year has one to stand beside. Every logged day, with a mark or without.
+    private func loadPage(startDayKey: String, endDayKey: String) async {
+        let earliest = Date(dayKey: startDayKey).flatMap { calendar.date(byAdding: .year, value: -1, to: $0) }?.dayKey ?? startDayKey
+        func byDay<Value>(_ items: [(dayKey: String, value: Value)]) -> [Date: Value] {
+            Dictionary(
+                items.compactMap { item in Date(dayKey: item.dayKey).map { (calendar.startOfDay(for: $0), item.value) } },
+                uniquingKeysWith: { _, later in later }
+            )
+        }
+        if metric.usesTotals {
+            totals = byDay(loadDailyTotals(startDayKey: earliest, endDayKey: endDayKey).map { ($0.dayKey, $0.totals) })
+                .filter { $0.value.calories > 0 }
+            amounts = totals.compactMapValues { metric.extractValue(totals: $0, breakdown: nil) }
+            await loadTargets()
+        } else {
+            amounts = byDay(loadDailyBreakdown(startDayKey: earliest, endDayKey: endDayKey).map { ($0.dayKey, $0.breakdown) })
+                .compactMapValues { metric.extractValue(totals: nil, breakdown: $0) }
+                .filter { $0.value > 0 }
+        }
+        hasLoaded = true
+    }
+
+    /// The plan is only what the figure is set beside, so a day it can't be read for is left without one.
+    private func loadTargets() async {
+        guard let userId = interactor.userId else { return }
+        let today = calendar.startOfDay(for: Date())
+        for daysAgo in 1...DayRange.week.days {
+            guard let day = calendar.date(byAdding: .day, value: -daysAgo, to: today),
+                  let target = try? await interactor.getDailyTarget(for: day, userId: userId) else { continue }
+            targets[calendar.component(.weekday, from: day)] = metric.extractValue(totals: target, breakdown: nil)
+        }
     }
 
     private func loadDailyTotals(startDayKey: String, endDayKey: String) -> [(dayKey: String, totals: DailyMacroTarget)] {
@@ -183,39 +232,20 @@ final class NutritionMetricDetailPresenter: @MainActor MetricDetailPresenter {
 
 }
 
-extension CoreRouter {
-    func showNutritionMetricDetailView(metric: NutritionMetric, delegate: NutritionMetricDetailDelegate, themeColor: Color? = nil) {
-        router.showScreen(.push) { router in
-            builder.nutritionMetricDetailView(router: router, metric: metric, delegate: delegate, themeColor: themeColor)
-        }
-    }
-}
-
-extension CoreBuilder {
-    func nutritionMetricDetailView(router: AnyRouter, metric: NutritionMetric, delegate: NutritionMetricDetailDelegate, themeColor: Color? = nil) -> some View {
-        MetricDetailView(
-            presenter: NutritionMetricDetailPresenter(
-                interactor: interactor,
-                router: CoreRouter(router: router, builder: self),
-                metric: metric
-            ),
-            themeColor: themeColor
-        )
-    }
-}
-
 extension NutritionMetricDetailPresenter {
     /// One set of names for every metric, told apart by the `metric` parameter.
     enum Event: LoggableEvent {
         case onAppear(metric: NutritionMetric)
         case onDisappear(metric: NutritionMetric)
         case loadFail(metric: NutritionMetric, error: Error)
+        case rangePicked(metric: NutritionMetric, range: DayRange)
 
         var eventName: String {
             switch self {
             case .onAppear: return "NutritionMetricDetailView_Appear"
             case .onDisappear: return "NutritionMetricDetailView_Disappear"
             case .loadFail: return "NutritionMetricDetailView_Load_Fail"
+            case .rangePicked: return "NutritionMetricDetailView_Range_Picked"
             }
         }
 
@@ -223,6 +253,8 @@ extension NutritionMetricDetailPresenter {
             switch self {
             case .onAppear(let metric), .onDisappear(let metric):
                 return ["metric": "\(metric)"]
+            case .rangePicked(let metric, let range):
+                return ["metric": "\(metric)", "range": range.rawValue]
             case .loadFail(let metric, let error):
                 return error.eventParameters.merging(["metric": "\(metric)"]) { $1 }
             }

@@ -11,25 +11,34 @@ import SwiftUI
 @MainActor
 class SettingsPresenter {
     private let interactor: SettingsInteractor
-    private let router: SettingsRouter
+    let router: SettingsRouter
+    let changer: SettingChanger
+
+    var group: SettingGroup = .yours
+    /// The setting open over the page.
+    var openKey: SettingKey?
 
     var currentGoal: WeightGoal? {
         interactor.currentGoal
     }
-    
+
     var currentDietPlan: DietPlan? {
         interactor.currentDietPlan
     }
-    
+
     init(
         interactor: SettingsInteractor,
         router: SettingsRouter
     ) {
         self.interactor = interactor
         self.router = router
+        changer = SettingChanger(interactor: interactor, router: router)
     }
 
+    var isOffline: Bool { interactor.isOffline }
+
     func onViewAppear() {
+        changer.onAppear()
         interactor.trackScreenEvent(event: Event.onAppear)
     }
 
@@ -53,10 +62,6 @@ class SettingsPresenter {
     func onWorkoutSettingsPressed() {
         router.showWorkoutSettingsView(delegate: WorkoutSettingsDelegate())
     }
-    
-    func onUnitsPressed() {
-        router.showUnitsView(delegate: UnitsDelegate())
-    }
 
     /// Whether the coach is offered, its chats and the permission behind them.
     func onCoachPressed() {
@@ -66,21 +71,11 @@ class SettingsPresenter {
     func onIntegrationsPressed() {
         router.showIntegrationsView(delegate: IntegrationsDelegate())
     }
-    
+
     func onSiriPressed() {
         router.showSiriView(delegate: SiriDelegate())
     }
-    
-    func onNotificationsPressed() {
-        router.showNotificationsView()
-    }
 
-    /// The same screen as the gear on Notifications, so settings can be found from settings.
-    func onNotificationSettingsPressed() {
-        interactor.trackEvent(eventName: "ProfileView_NotificationSettings_Press", parameters: nil, type: .analytic)
-        router.showNotificationSettingsView(delegate: NotificationSettingsDelegate())
-    }
-    
     /// With the paywall off there is no subscription to show or manage.
     var showsSubscription: Bool { interactor.isPaywallOn }
 
@@ -126,25 +121,6 @@ class SettingsPresenter {
         UIApplication.shared.open(url)
     }
 
-    /// Knowledge Base and Roadmap have nowhere to go yet — neither site exists, and `Constants` has
-    /// no URL for either — so their rows are hidden (see the markers in `SettingsView`). These stay
-    /// for when they come back.
-    func onKnowledgeBasePressed() {
-        interactor.trackEvent(eventName: "ProfileView_KnowledgeBase_Press", parameters: nil, type: .analytic)
-        router.showSimpleAlert(
-            title: String(localized: "Knowledge Base"),
-            subtitle: String(localized: "There is no help site yet. In the meantime, Support emails us directly and we will answer you there.")
-        )
-    }
-
-    func onRoadmapPressed() {
-        interactor.trackEvent(eventName: "ProfileView_Roadmap_Press", parameters: nil, type: .analytic)
-        router.showSimpleAlert(
-            title: String(localized: "Roadmap"),
-            subtitle: String(localized: "The public roadmap is not published yet. Send feature requests through Support and they will go on the list.")
-        )
-    }
-
     /// Creates the user's invite the first time, then hands the link to the share sheet.
     func onInviteFriendPressed() async {
         guard interactor.ensureOnline(or: router) else { return }
@@ -163,14 +139,14 @@ class SettingsPresenter {
     func onMethodsAndSourcesPressed() {
         router.showMethodsAndSourcesView(delegate: MethodsAndSourcesDelegate())
     }
-    
+
     /// Straight to the system review prompt. The row used to open a "Are you enjoying AIChat?"
     /// modal first and only asked the App Store after a "Yes".
     func onRatingsButtonPressed() {
         interactor.trackEvent(event: Event.ratingsPressed)
         AppStoreRatingsHelper.requestRatingsReview()
     }
-    
+
     func onFoodLogSettingsPressed() {
         router.showFoodLogSettingsView(delegate: FoodLogSettingsDelegate())
     }
@@ -178,22 +154,10 @@ class SettingsPresenter {
     func onExpenditureSettingsPressed() {
         router.showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate())
     }
-    
-    func onStrategySettingsPressed() {
-        router.showStrategySettingsView(delegate: StrategySettingsDelegate())
-    }
 
     func onNutritionPlanPressed() {
         interactor.trackEvent(eventName: "ProfileView_NutritionPlan_Press", parameters: nil, type: .analytic)
         router.showYourPlanView(delegate: YourPlanDelegate())
-    }
-
-    func onAppIconPressed() {
-        router.showAppIconView(delegate: AppIconDelegate())
-    }
-
-    func onTutorialPressed() {
-        router.showTutorialsView(delegate: TutorialsDelegate())
     }
 
     func onAboutPressed() {

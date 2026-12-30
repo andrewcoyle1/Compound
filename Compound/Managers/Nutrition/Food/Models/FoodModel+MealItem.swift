@@ -22,10 +22,10 @@ extension FoodModel {
     ///
     /// The food's own stated serving where it has one, and 100 where it has none — that being the
     /// basis its nutrients are recorded against, so a food with no declared portion is logged at
-    /// exactly the amount those figures describe.
+    /// exactly the amount those figures describe. An oil is poured by the spoon, so it starts at one.
     var defaultPortionAmount: Double {
         let declared = measurementMethod == .weight ? portionGramsCalculated : portionMillilitersCalculated
-        guard let declared, declared.isFinite, declared > 0 else { return 100 }
+        guard let declared, declared.isFinite, declared > 0 else { return isOil ? ServingUnit.tablespoon.grams : 100 }
         return declared
     }
 
@@ -60,6 +60,7 @@ extension FoodModel {
         if let name = portionNameCalculated, let unit = servingUnits.first(where: { $0.name == name }) {
             return (portionQuantityCalculated ?? 1, unit)
         }
+        if isOil, portionMillilitersCalculated == nil { return (1, .tablespoon) }
         return (defaultPortionAmount, nil)
     }
 
@@ -74,7 +75,7 @@ extension FoodModel {
             .items.last(where: isThisFood) else {
             return mealItem(amount: defaultPortion.amount, unit: defaultPortion.unit)
         }
-        return mealItem(amount: last.amount, unit: servingUnits.first { $0.name == last.unit })
+        return again(last)
     }
 }
 

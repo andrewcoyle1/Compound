@@ -12,16 +12,18 @@ struct WorkoutSettingsView: View {
     let delegate: WorkoutSettingsDelegate
     
     var body: some View {
-        List {
-            generalSection
-            previousReferenceSection
-            displaySection
-            warmUpSection
-            
-            // Pending: Exercise Assessment is hidden: its screen describes test lifts that nothing runs and nothing unlocks. Put `otherSection` back here once the assessment and the exercises it unlocks exist.
+        PlanPage(title: String(localized: "Workout Settings"), subtitle: "") {
+            ChoiceRow(title: String(localized: "Rest Timer"), detail: String(localized: "warm-ups, sides, between exercises"), symbol: Symbol.rest, isPicked: false) {
+                presenter.onRestTimerSettingsPressed()
+            }
+            ChoiceRow(title: String(localized: "Smart Progression"), detail: String(localized: "one more rep, or more weight"), symbol: Symbol.smartProgression, isPicked: false) {
+                presenter.onSmartProgressionSettingsPressed()
+            }
+            previousReference
+            logging
+            supersets
+            display
         }
-        .navigationTitle("Workout Settings")
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             presenter.onViewAppear(delegate: delegate)
         }
@@ -29,148 +31,49 @@ struct WorkoutSettingsView: View {
             presenter.onViewDisappear(delegate: delegate)
         }
     }
-    
-    private var generalSection: some View {
-        Section {
-            ListRowButton(
-                title: String(localized: "Rest Timer"),
-                subtitle: String(localized: "Configure rest timer settings"),
-                systemImage: Symbol.rest
-            ) {
-                presenter.onRestTimerSettingsPressed()
-            }
-            ListRowButton(
-                title: String(localized: "Smart Progression"),
-                subtitle: String(localized: "Configure smart progression settings"),
-                systemImage: "wand.and.stars"
-            ) {
-                presenter.onSmartProgressionSettingsPressed()
-            }
-            ListRowToggle(
-                title: String(localized: "Propagate Changes"),
-                subtitle: String(localized: "Weight and rep edits will propagate to all sets with the same weight and reps"),
-                systemImage: "arrow.uturn.forward",
-                isOn: $presenter.propagateChanges
-            )
-            ListRowToggle(
-                title: String(localized: "Effort (RPE)"),
-                subtitle: String(localized: "Log how hard each set was, from RPE 6 to 10, on the reps keyboard"),
-                systemImage: "heart.fill",
-                isOn: $presenter.rirTracking
-            )
-            ListRowToggle(
-                title: String(localized: "Superset Auto-Scroll"),
-                subtitle: String(localized: "Scroll automatically between superset exercises after set completion"),
-                systemImage: "arrow.trianglehead.2.clockwise",
-                isOn: $presenter.supersetAutoScroll
-            )
-            Picker(selection: $presenter.supersetTransitionRestSeconds) {
-                ForEach(presenter.supersetTransitionRestOptions, id: \.self) { seconds in
-                    Text(presenter.supersetTransitionRestTitle(seconds)).tag(seconds)
-                }
-            } label: {
-                Label("Rest between superset partners", systemImage: Symbol.rest)
-            }
-            ListRowToggle(
-                title: String(localized: "Exercise Auto-Next"),
-                subtitle: String(localized: "Move to the next exercise when its rest ends"),
-                systemImage: "arrow.right.to.line.compact",
-                isOn: $presenter.exerciseAutoNext
-            )
 
-        } header: {
-            Text("General")
-        }
-
-    }
-    
-    /// A checkmark list rather than a `Picker`, so each option can carry the explanation the
-    /// option enum already defines as its `subtitle`.
-    private var previousReferenceSection: some View {
-        Section {
+    private var previousReference: some View {
+        SettingSection(title: "Last Time Means", note: "Applies to the previous values shown beside each set while you train.") {
             ForEach(presenter.previousWorkoutReferenceOptions) { option in
-                SelectableRow(
-                    title: option.title,
-                    subtitle: option.subtitle,
-                    isSelected: presenter.previousWorkoutReference == option
-                ) {
+                ChoiceRow(title: option.title, detail: option.subtitle, symbol: Symbol.history, isPicked: presenter.previousWorkoutReference == option) {
                     presenter.previousWorkoutReference = option
                 }
             }
-        } header: {
-            Text("Previous Reference")
-        } footer: {
-            Text("Applies to the previous values shown beside each set while you train.")
         }
     }
 
-    private var displaySection: some View {
-        Section {
-            ListRowToggle(
-                title: String(localized: "Keep Screen On"),
-                subtitle: String(localized: "Stop the screen locking during a workout"),
-                systemImage: "sun.max",
-                isOn: $presenter.keepAlive
-            )
-            ListRowToggle(
-                title: String(localized: "Workout Timer"),
-                subtitle: String(localized: "Show elapsed time during workout sessions"),
-                systemImage: Symbol.duration,
-                isOn: $presenter.showWorkoutTimer
-            )
-            ListRowToggle(
-                title: String(localized: "Bodyweight Contribution"),
-                subtitle: String(localized: "Display scale weight and body weight contribution during workout sessions"),
-                systemImage: Symbol.scaleWeight,
-                isOn: $presenter.showBodyweightContribution
-            )
-            ListRowToggle(
-                title: String(localized: "Show on Lock Screen"),
-                subtitle: String(localized: "Follow each workout on the Lock Screen and in the Dynamic Island"),
-                systemImage: "platter.filled.bottom.iphone",
-                isOn: $presenter.showOnLockScreen
-            )
-            ListRowToggle(
-                title: String(localized: "Set Plan"),
-                subtitle: String(localized: "Plan drops, mini-sets and failure targets in your workouts"),
-                systemImage: "list.number",
-                isOn: $presenter.setPlanning
-            )
-
-        } header: {
-            Text("Display")
-        }
-    }
-    private var warmUpSection: some View {
-        Section {
-            ListRowToggle(
-                title: String(localized: "Add Smart Warm-Ups"),
-                subtitle: String(localized: "Add warm-up sets based on the weight and how fresh you are"),
-                systemImage: "figure.yoga",
-                isOn: $presenter.addSmartWarmUps
-            )
-
-        } header: {
-            Text("Warm-Up")
-        }
-
-    }
-
-    private var otherSection: some View {
-        
-        Section {
-            ListRowButton(
-                title: String(localized: "Exercise Assessment"),
-                subtitle: String(localized: "Unlock advanced exercises"),
-                systemImage: "list.star"
-            ) {
-                presenter.onExerciseAssessmentPressed()
+    private var logging: some View {
+        SettingSection(title: "As You Log") {
+            PlateGrid {
+                SwitchPlate(title: String(localized: "Propagate Changes"), detail: String(localized: "an edit goes to the sets like it"), isOn: $presenter.propagateChanges)
+                SwitchPlate(title: String(localized: "Effort (RPE)"), detail: String(localized: "how hard each set was"), isOn: $presenter.rirTracking)
+                SwitchPlate(title: String(localized: "Exercise Auto-Next"), detail: String(localized: "move on when the rest ends"), isOn: $presenter.exerciseAutoNext)
+                SwitchPlate(title: String(localized: "Add Smart Warm-Ups"), detail: String(localized: "by the weight and how fresh you are"), isOn: $presenter.addSmartWarmUps)
+                SwitchPlate(title: String(localized: "Set Plan"), detail: String(localized: "drops, mini-sets and failure targets"), isOn: $presenter.setPlanning)
             }
-
-        } header: {
-            Text("Other")
         }
+    }
 
+    private var supersets: some View {
+        SettingSection(title: "Supersets") {
+            SwitchPlate(title: String(localized: "Superset Auto-Scroll"), detail: String(localized: "to the partner after each set"), isOn: $presenter.supersetAutoScroll)
+            SettingPicks(
+                title: String(localized: "Rest between superset partners"),
+                options: presenter.supersetTransitionRestOptions, selection: $presenter.supersetTransitionRestSeconds,
+                name: presenter.supersetTransitionRestTitle
+            )
+        }
+    }
+
+    private var display: some View {
+        SettingSection(title: "On the Screen") {
+            PlateGrid {
+                SwitchPlate(title: String(localized: "Keep Screen On"), detail: String(localized: "while you train"), isOn: $presenter.keepAlive)
+                SwitchPlate(title: String(localized: "Show on Lock Screen"), detail: String(localized: "and in the Dynamic Island"), isOn: $presenter.showOnLockScreen)
+                SwitchPlate(title: String(localized: "Workout Timer"), detail: String(localized: "how long you've been going"), isOn: $presenter.showWorkoutTimer)
+                SwitchPlate(title: String(localized: "Bodyweight Contribution"), detail: String(localized: "your own weight in the figures"), isOn: $presenter.showBodyweightContribution)
+            }
+        }
     }
 }
 

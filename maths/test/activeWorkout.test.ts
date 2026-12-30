@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  DEFAULT_WORKOUT_SETTINGS, type ProgressionSuggestion, type SetKind, type SetTypeChoice, type WorkoutExercise, type WorkoutSet, type WorkoutSettings,
+  DEFAULT_WORKOUT_SETTINGS, type ExerciseType, type ProgressionSuggestion, type SetKind, type SetTypeChoice, type WorkoutExercise, type WorkoutSet, type WorkoutSettings,
   acceptsTap, addingSubSet, baseRestSeconds, changingSetType, correctionTarget, currentSet, defaultRestSeconds, dropWeightKg, entryEdge,
   fallbackWeightStep, focusAfterLogging, focusWhenRestEnds, fullyCompletedSetCount, heldSeconds, historyKey, holdElapsed, holdRemaining,
   idsRemovedByDeleting, isInRestGrace, isSameLoad, joiningSides, kindOfTarget, lastSet, latestCompletedSet, loadKind, logSet, matchingSet, movingBlock,
@@ -434,6 +434,11 @@ test('the base rest is the narrowest setting, then the type and its reps', () =>
   assert.equal(base({}), 100);
   assert.deepEqual([5, 6, 7, null, 0].map((reps) => defaultRestSeconds('compoundLower', reps)), [180, 180, 120, 120, 120]);
   assert.deepEqual([defaultRestSeconds('isolationUpper', 5), defaultRestSeconds('isolationLower'), defaultRestSeconds('core', 5)], [90, 90, 60]);
+  // The user's rest for heavy sets is for multi-joint work of six reps or fewer, whatever its type's is.
+  const own = settingsWith({ restDurationsByExerciseType: { heavy: 240, compoundLower: 100, isolationUpper: 80 } });
+  const rest = (type: ExerciseType, reps: number | null) => baseRestSeconds(own, { exerciseType: type }, reps);
+  assert.deepEqual([rest('compoundLower', 5), rest('compoundLower', 8), rest('compoundLower', null), rest('isolationUpper', 5)], [240, 100, 100, 80]);
+  assert.deepEqual([rest('compoundUpper', 6), rest('compoundUpper', 7)], [240, 120]);
   // A drop's rest is judged on its parent's reps; a warm-up's never is.
   const heavy = { exerciseType: 'compoundLower' } as const;
   const sets = [set('w', { reps: 3, isWarmup: true }), set('p', { reps: 5 }), dropOf('p', 'd', { reps: 12 }), set('x')];

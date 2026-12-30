@@ -6,9 +6,8 @@
 //
 
 @MainActor
-protocol SettingsInteractor: GlobalInteractor, InviteLinkInteractor {
+protocol SettingsInteractor: SettingChangerInteractor, InviteLinkInteractor {
     var auth: UserAuthInfo? { get }
-    var currentUser: UserModel? { get }
     var currentGoal: WeightGoal? { get }
     func signOut() async throws
     var currentDietPlan: DietPlan? { get }

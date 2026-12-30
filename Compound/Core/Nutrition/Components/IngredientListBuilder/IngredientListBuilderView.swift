@@ -6,7 +6,6 @@ struct IngredientListBuilderDelegate {
 
     var onIngredientSelectionChanged: ((FoodModel) -> Void)?
     var onMealItemConfirmed: ((MealItemModel) -> Void)?
-    var onRecipeIngredientConfirmed: ((RecipeIngredientModel) -> Void)?
     /// The plate's Log, handed on to the amount screen.
     var onLog: (() -> Void)?
     /// When the plate is eaten.
@@ -24,7 +23,6 @@ struct IngredientListBuilderDelegate {
         mealItems: Binding<[MealItemModel]>? = nil,
         onIngredientSelectionChanged: ((FoodModel) -> Void)? = nil,
         onMealItemConfirmed: ((MealItemModel) -> Void)? = nil,
-        onRecipeIngredientConfirmed: ((RecipeIngredientModel) -> Void)? = nil,
         selectedFoods: [FoodModel]? = nil,
         searchText: String? = nil,
         onLog: (() -> Void)? = nil,
@@ -34,7 +32,6 @@ struct IngredientListBuilderDelegate {
         self.mealItems = mealItems
         self.onIngredientSelectionChanged = onIngredientSelectionChanged
         self.onMealItemConfirmed = onMealItemConfirmed
-        self.onRecipeIngredientConfirmed = onRecipeIngredientConfirmed
         self.selectedFoods = selectedFoods
         self.searchText = searchText
         self.onLog = onLog

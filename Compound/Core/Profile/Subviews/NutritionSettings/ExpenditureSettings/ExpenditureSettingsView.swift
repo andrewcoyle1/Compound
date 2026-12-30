@@ -10,46 +10,27 @@ struct ExpenditureSettingsView: View {
     let delegate: ExpenditureSettingsDelegate
     
     var body: some View {
-        List {
-            estimateSection
-
-            Section {
-                optionPicker("Estimation Method", options: presenter.estimationMethods, selection: $presenter.estimationMethod)
-                ListRowButton(
-                    title: String(localized: "Calculation Start Date"),
-                    subtitle: presenter.calculationStartDateLabel
+        PlanPage(title: String(localized: "What You Burn"), subtitle: "") {
+            estimate
+            SettingSection(title: "How It Learns", note: "Dynamic learns from your logged intake and your weight trend, day by day. Fixed holds the figure where it is.") {
+                picks(String(localized: "Calculation Mode"), options: presenter.calculationModes, selection: $presenter.calculationMode)
+                SwitchPlate(
+                    title: String(localized: "Step-Informed Updates"), detail: String(localized: "Use your steps to update expenditure sooner"),
+                    isOn: Binding(get: { presenter.stepInformedUpdates }, set: { presenter.stepInformedUpdates = $0 })
+                )
+                picks(String(localized: "Algorithm"), options: presenter.algorithmVersions, selection: $presenter.algorithmVersion)
+            }
+            SettingSection(title: "Before It Has Learned", method: .restingMetabolicRate) {
+                picks(String(localized: "BMR Equation"), options: presenter.bmrEquations, selection: $presenter.bmrEquation)
+                picks(String(localized: "Estimation Method"), options: presenter.estimationMethods, selection: $presenter.estimationMethod)
+                ChoiceRow(
+                    title: String(localized: "Calculation Start Date"), detail: presenter.calculationStartDateLabel,
+                    symbol: Symbol.calendar, isPicked: false
                 ) {
                     presenter.onEditStartDatePressed()
                 }
-                optionPicker("BMR Equation", options: presenter.bmrEquations, selection: $presenter.bmrEquation)
-            } header: {
-                MethodInfoHeader(title: "Initial Estimate", info: .restingMetabolicRate)
-            }
-
-            Section {
-                optionPicker("Calculation Mode", options: presenter.calculationModes, selection: $presenter.calculationMode)
-                optionPicker("Algorithm", options: presenter.algorithmVersions, selection: $presenter.algorithmVersion)
-            } header: {
-                Text("Expenditure Calculation")
-            } footer: {
-                Text("Dynamic learns from your logged intake and your weight trend, day by day. Fixed holds the figure where it is.")
-            }
-
-            Section {
-                ListRowToggle(
-                    title: String(localized: "Step-Informed Updates"),
-                    subtitle: String(localized: "Use your steps to update expenditure sooner"),
-                    isOn: Binding(
-                        get: { presenter.stepInformedUpdates },
-                        set: { presenter.stepInformedUpdates = $0 }
-                    )
-                )
-            } header: {
-                Text("Expenditure Modifiers")
             }
         }
-        .navigationTitle("Expenditure")
-        .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $presenter.isChoosingStartDate) {
             startDatePicker
         }
@@ -63,29 +44,25 @@ struct ExpenditureSettingsView: View {
 
     /// Today's figure and one line saying where it came from. The controls below all change this
     /// number, so it belongs above them rather than on another screen.
-    private var estimateSection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text(presenter.expenditureValueText)
-                    .font(.metricLarge)
-                if let rangeText = presenter.expenditureRangeText {
-                    Text(rangeText)
-                        .font(.rowDetail)
-                        .foregroundStyle(.secondary)
-                }
-                Text(presenter.expenditureStatusText)
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
-                if let stepText = presenter.stepAdjustmentText {
-                    Text(stepText)
-                        .font(.label)
-                        .foregroundStyle(.secondary)
-                }
+    private var estimate: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack {
+                Text("Today").plateFont(.detailStrong)
+                Spacer(minLength: Spacing.s)
+                MethodInfoButton(.adaptiveExpenditure)
             }
-            .padding(.vertical, Spacing.xs)
-        } header: {
-            MethodInfoHeader(title: "Today's Expenditure", info: .adaptiveExpenditure)
+            Text(verbatim: presenter.expenditureValueText).plateFont(.figureLarge)
+            Group {
+                if let rangeText = presenter.expenditureRangeText { Text(verbatim: rangeText) }
+                Text(verbatim: presenter.expenditureStatusText)
+                if let stepText = presenter.stepAdjustmentText { Text(verbatim: stepText) }
+            }
+            .plateFont(.note)
+            .foregroundStyle(.inkSecondary)
         }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
     }
 
     private var startDatePicker: some View {
@@ -127,17 +104,8 @@ struct ExpenditureSettingsView: View {
         .presentationDragIndicator(.visible)
     }
 
-    /// An inline menu picker: these are all short lists, so a menu beats another screen.
-    private func optionPicker<Option: Identifiable & Hashable & ExpenditureOptionDescribing>(
-        _ title: LocalizedStringKey,
-        options: [Option],
-        selection: Binding<Option>
-    ) -> some View {
-        Picker(title, selection: selection) {
-            ForEach(options) { option in
-                Text(option.title).tag(option)
-            }
-        }
+    private func picks<Option: Hashable & ExpenditureOptionDescribing>(_ title: String, options: [Option], selection: Binding<Option>) -> some View {
+        SettingPicks(title: title, options: options, selection: selection) { $0.title }
     }
 }
 

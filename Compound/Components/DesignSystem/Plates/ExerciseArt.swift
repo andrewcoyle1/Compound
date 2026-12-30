@@ -34,11 +34,15 @@ struct ExerciseArt: View {
 /// The same on a tile, where an exercise with no drawing keeps the room for one, so that a row stays level.
 struct ExerciseArtSpace: View {
     let imageName: String?
+    /// What it works, drawn when there is no picture of it.
+    var focus: MuscleFocus?
 
     var body: some View {
         ZStack {
             Color.clear
-            if imageName?.isEmpty ?? true {
+            if imageName?.isEmpty ?? true, let focus, focus.frame != nil {
+                MuscleCloseUp(focus: focus)
+            } else if imageName?.isEmpty ?? true {
                 Image(systemName: Symbol.equipment)
                     .plateFont(.title)
                     .foregroundStyle(.inkSecondary)

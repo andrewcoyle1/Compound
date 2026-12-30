@@ -57,7 +57,7 @@ struct WorkoutHistoryView: View {
 
     private var emptyState: some View {
         ContentUnavailableView {
-            Label("No Workout History", systemImage: Symbol.history)
+            Label { Text("No Workout History") } icon: { EmptyBar() }
         } description: {
             Text("Complete your first workout to see it here.")
         } actions: {

@@ -57,7 +57,7 @@ struct NutritionLibraryPickerView<
             case .barcode:
                 barcodeScanner(BarcodeScannerDelegate(onFoodFound: { food in
                     presenter.onFoodScanned(food, delegate: delegate)
-                }, isEmbedded: true))
+                }, onJustCalories: { presenter.onModePressed(.quickAdd) }, isEmbedded: true))
 #endif
             case .quickAdd:
                 foodQuickAdd(FoodItemQuickAddDelegate(

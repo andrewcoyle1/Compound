@@ -32,11 +32,15 @@ enum RestDurationRules {
             self.exerciseTypeRawValue = exerciseTypeRawValue
             self.planRestSeconds = planRestSeconds
         }
+
+        fileprivate var isCompound: Bool {
+            [ExerciseType.compoundUpper.rawValue, ExerciseType.compoundLower.rawValue].contains(exerciseTypeRawValue)
+        }
     }
 
     /// The unscaled rest for this exercise, narrowest setting first: the plan's rest on this
     /// exercise in this workout, then the rest set on the exercise everywhere, then the one the
-    /// user set for its whole type, then the type's default (`defaultSeconds(for:reps:)`), then
+    /// user set for heavy sets or for its whole type, then the type's default (`defaultSeconds(for:reps:)`), then
     /// the global default for an exercise with no type.
     ///
     /// A zero-second rest from the plan or override is treated as none at all. Both screens that
@@ -51,6 +55,10 @@ enum RestDurationRules {
         }
         if let exerciseDuration = context.restOverrideSeconds, exerciseDuration > 0 {
             return exerciseDuration
+        }
+        if let reps, reps > 0, reps <= heavyRepCeiling, context.isCompound,
+           let heavyDuration = settings.restDurationsByExerciseType[heavyKey] {
+            return heavyDuration
         }
         if let typeRawValue = context.exerciseTypeRawValue,
            let typeDuration = settings.restDurationsByExerciseType[typeRawValue] {
@@ -85,6 +93,9 @@ enum RestDurationRules {
 
     /// Sets of this many reps or fewer on a multi-joint lift count as heavy.
     static let heavyRepCeiling = 6
+
+    /// Where the user's rest after a heavy set is kept, beside the rests by exercise type.
+    static let heavyKey = "heavy"
 
     /// How long to rest after this set, or `nil` when the settings say not to rest here at all.
     ///

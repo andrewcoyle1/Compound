@@ -10,38 +10,26 @@ struct CustomiseAnalyticsView: View {
     let delegate: CustomiseAnalyticsDelegate
     
     var body: some View {
-        List {
-            Section {
+        PlanPage(title: String(localized: "What Progress Shows"), subtitle: "") {
+            PlateGrid {
                 ForEach(presenter.sections) { section in
-                    Toggle(isOn: visibility(for: section)) {
-                        Label(section.title, systemImage: section.systemImage)
-                    }
-                    .disabled(!presenter.canHide(section))
+                    SwitchPlate(title: section.title, detail: "", isOn: visibility(for: section))
+                        .disabled(!presenter.canHide(section))
                 }
-            } header: {
-                Text("Sections")
-            } footer: {
-                Text("Turn a section off to keep its figures off the Progress tab. They stay under Everything You Track.")
             }
-
+            Text("Turn a section off to keep its figures off the Progress tab. They stay under Everything You Track.")
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
             if presenter.hiddenCount > 0 {
-                Section {
-                    Button("Show All Sections") {
-                        presenter.onShowAllPressed()
-                    }
-                }
+                Button("Show All Sections") { presenter.onShowAllPressed() }.buttonStyle(.plateQuietWide)
             }
         }
-        .navigationTitle("Customize Analytics")
         .onAppear {
             presenter.onViewAppear()
         }
         .onDisappear {
             presenter.onViewDisappear()
         }
-        .navigationBarTitleDisplayMode(.inline)
-        // No confirm button: each toggle saves as it changes, the same as every other settings screen
-        // here. The one that used to sit in this toolbar had an empty action.
     }
 
     /// The toggle reads and writes through the presenter rather than binding to the model, so the

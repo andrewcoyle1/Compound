@@ -10,27 +10,20 @@ struct SiriView: View {
     @State var presenter: SiriPresenter
     let delegate: SiriDelegate
     
+    /// The four App Shortcuts the app really ships (`CompoundAppShortcuts`). They work in Siri, Spotlight
+    /// and the Shortcuts app with no setup; this screen says what to say.
     var body: some View {
-        // The four App Shortcuts the app really ships (`CompoundAppShortcuts`). They work in Siri,
-        // Spotlight and the Shortcuts app with no setup; this screen says what to say.
-        List {
-            Section {
-                shortcutRow(title: "Start Workout", phrase: "“Start a workout in Compound”", systemImage: "play.circle.fill")
-                shortcutRow(title: "Log Weight", phrase: "“Log my weight in Compound”", systemImage: "scalemass")
-                shortcutRow(title: "Workouts This Week", phrase: "“How many workouts this week in Compound”", systemImage: "calendar")
-                shortcutRow(title: "Today's Workout", phrase: "“What's my workout today in Compound”", systemImage: "figure.strengthtraining.traditional")
-            } header: {
-                Text("Ask Siri")
-            }
-
-            Section {
-                ShortcutsLink()
-            } footer: {
-                Text("Add these to the Shortcuts app to run them from your Home Screen or Action button.")
-            }
+        PlanPage(title: String(localized: "Siri"), subtitle: "") {
+            Text("Just say it").plateFont(.title)
+            phrase("“Start a workout in Compound”", detail: "Start Workout", systemImage: Symbol.start)
+            phrase("“Log my weight in Compound”", detail: "Log Weight", systemImage: Symbol.scaleWeight)
+            phrase("“How many workouts this week in Compound”", detail: "Workouts This Week", systemImage: Symbol.calendar)
+            phrase("“What's my workout today in Compound”", detail: "Today's Workout", systemImage: Symbol.workout)
+            ShortcutsLink().padding(.top, Spacing.s)
+            Text("Add these to the Shortcuts app to run them from your Home Screen or Action button.")
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
         }
-        .navigationTitle("Siri")
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             presenter.onViewAppear()
         }
@@ -39,18 +32,17 @@ struct SiriView: View {
         }
     }
 
-    private func shortcutRow(title: LocalizedStringKey, phrase: LocalizedStringKey, systemImage: String) -> some View {
-        Label {
+    private func phrase(_ words: LocalizedStringKey, detail: LocalizedStringKey, systemImage: String) -> some View {
+        HStack(spacing: Spacing.l) {
+            Image(systemName: systemImage).plateFont(.plateTitle).frame(width: ControlSize.icon).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(title)
-                    .font(.rowTitle)
-                Text(phrase)
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
+                Text(words).plateFont(.plateTitle)
+                Text(detail).plateFont(.note).foregroundStyle(.inkSecondary)
             }
-        } icon: {
-            Image(systemName: systemImage)
+            Spacer(minLength: 0)
         }
+        .padding(PlateMetrics.padding)
+        .plateSurface()
         .accessibilityElement(children: .combine)
     }
 }

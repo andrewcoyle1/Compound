@@ -11,6 +11,9 @@ class MethodsAndSourcesPresenter {
     /// `MethodInfo.all`.
     let methods: [MethodInfo] = MethodInfo.all
 
+    /// Each paper once, however many methods cite it.
+    var sourceCount: Int { Set(methods.flatMap(\.citations)).count }
+
     init(interactor: MethodsAndSourcesInteractor, router: MethodsAndSourcesRouter) {
         self.interactor = interactor
         self.router = router

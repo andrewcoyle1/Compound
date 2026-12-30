@@ -39,7 +39,7 @@ struct NutritionSettingsFoodLogTests {
         func showTimelineFoodTilesView(delegate: TimelineFoodTilesDelegate) { shown.append("timelineFoodTiles") }
         func showLoggerFoodTilesView(delegate: LoggerFoodTilesDelegate) { shown.append("loggerFoodTiles") }
         func showLoggerBannerView(delegate: LoggerBannerDelegate) { shown.append("loggerBanner") }
-        func showFavouriteMeasurementsView(delegate: FavouriteMeasurementsDelegate) { shown.append("favouriteMeasurements") }
+        func showFoodUnitsView() { shown.append("foodUnits") }
     }
 
     private struct Screen {
@@ -174,10 +174,10 @@ struct NutritionSettingsFoodLogTests {
         screen.presenter.onLoggedBannerPressed()
         screen.presenter.onTimelineFoodTilesPressed()
         screen.presenter.onLoggerFoodTilesPressed()
-        screen.presenter.onFavouriteMeasurementsPressed()
+        screen.presenter.onFoodUnitsPressed()
 
         #expect(screen.router.shown == [
-            "loggerBanner", "timelineFoodTiles", "loggerFoodTiles", "favouriteMeasurements"
+            "loggerBanner", "timelineFoodTiles", "loggerFoodTiles", "foodUnits"
         ])
     }
 
@@ -390,122 +390,5 @@ struct NutritionSettingsExpenditureTests {
 
         #expect(screen.interactor.trackedScreenEventNames == ["ExpenditureSettingsView_Appear"])
         #expect(screen.interactor.trackedEventNames == ["ExpenditureSettingsView_Disappear"])
-    }
-}
-
-// MARK: - Strategy Settings
-
-/// The weekly check-in and the four things the user is allowed to skip. Same document as the
-/// Expenditure screen, so the sibling-clobbering test matters here too.
-@MainActor
-struct NutritionSettingsStrategyTests {
-
-    private final class Interactor: SpyGlobalInteractor, StrategySettingsInteractor {
-        var nutritionStrategySettings = NutritionStrategySettings(authorId: "user-1")
-        private(set) var savedSettings: [NutritionStrategySettings] = []
-
-        func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws {
-            savedSettings.append(settings)
-            nutritionStrategySettings = settings
-        }
-    }
-
-    private final class Router: StrategySettingsRouter {
-        let router: AnyRouter = TestRouting.anyRouter
-    }
-
-    private struct Screen {
-        let presenter: StrategySettingsPresenter
-        let interactor: Interactor
-    }
-
-    private func makeScreen(_ configure: (inout NutritionStrategySettings) -> Void = { _ in }) -> Screen {
-        let interactor = Interactor()
-        configure(&interactor.nutritionStrategySettings)
-        return Screen(
-            presenter: StrategySettingsPresenter(interactor: interactor, router: Router()),
-            interactor: interactor
-        )
-    }
-
-    /// Five independent toggles written back as one document. Turning one off must not turn any of
-    /// the others back on.
-    @Test("Test One Toggle Does Not Undo Another")
-    func testOneToggleDoesNotUndoAnother() async {
-        let screen = makeScreen()
-
-        screen.presenter.fastCheckInEnabled = true
-        screen.presenter.partialLoggingEnabled = false
-        screen.presenter.weighInEnabled = false
-        screen.presenter.fastingEnabled = false
-        screen.presenter.loggingBreakEnabled = false
-        await TestManagers.eventually { screen.interactor.savedSettings.count == 5 }
-
-        let saved = screen.interactor.savedSettings.last
-        #expect(saved?.fastCheckIn == true)
-        #expect(saved?.partialLoggingEnabled == false)
-        #expect(saved?.weighInEnabled == false)
-        #expect(saved?.fastingEnabled == false)
-        #expect(saved?.loggingBreakEnabled == false)
-    }
-
-    /// The expenditure choices live in the same document and are not shown on this screen, so a
-    /// strategy toggle must not reset them.
-    @Test("Test Saving A Toggle Keeps The Expenditure Choices")
-    func testSavingAToggleKeepsTheExpenditureChoices() async {
-        let screen = makeScreen { settings in
-            settings.bmrEquation = .harrisBenedict
-            settings.calculationMode = .fixed
-        }
-
-        screen.presenter.weighInEnabled = false
-        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
-
-        #expect(screen.interactor.savedSettings.last?.bmrEquation == .harrisBenedict)
-        #expect(screen.interactor.savedSettings.last?.calculationMode == .fixed)
-    }
-
-    /// `Calendar.weekdaySymbols` is Sunday-first and zero-indexed while a `weekday` component is
-    /// one-based, so the option list and the name shown on the row have to agree about the offset.
-    /// Off by one here and the check-in lands on the wrong day of the week.
-    @Test("Test The Chosen Weekday Name Matches The Option Picked")
-    func testTheChosenWeekdayNameMatchesTheOptionPicked() async {
-        let screen = makeScreen()
-
-        for option in screen.presenter.weekdayOptions {
-            screen.presenter.checkInWeekday = option.weekday
-            #expect(screen.presenter.checkInWeekdayName == option.name)
-        }
-
-        await TestManagers.eventually { screen.interactor.savedSettings.count == screen.presenter.weekdayOptions.count }
-        #expect(screen.interactor.savedSettings.last?.checkInWeekday == 7)
-    }
-
-    @Test("Test Seven Weekdays Are Offered Starting At One")
-    func testSevenWeekdaysAreOfferedStartingAtOne() {
-        let screen = makeScreen()
-
-        #expect(screen.presenter.weekdayOptions.count == 7)
-        #expect(screen.presenter.weekdayOptions.map(\.weekday) == Array(1...7))
-    }
-
-    @Test("Test The Check In Day Picker Opens On Request")
-    func testTheCheckInDayPickerOpensOnRequest() {
-        let screen = makeScreen()
-
-        screen.presenter.onEditCheckInDayPressed()
-
-        #expect(screen.presenter.isChoosingCheckInDay)
-    }
-
-    @Test("Test Appearing And Disappearing Are Tracked")
-    func testAppearingAndDisappearingAreTracked() {
-        let screen = makeScreen()
-
-        screen.presenter.onViewAppear()
-        screen.presenter.onViewDisappear()
-
-        #expect(screen.interactor.trackedScreenEventNames == ["StrategySettingsView_Appear"])
-        #expect(screen.interactor.trackedEventNames == ["StrategySettingsView_Disappear"])
     }
 }

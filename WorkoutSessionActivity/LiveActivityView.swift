@@ -2,13 +2,9 @@
 //  LiveActivityView.swift
 //  Compound
 //
-//  The lock-screen banner (spec: docs/specs/live-activity.md §3).
-//
-//  One switch, in `LiveActivityPhaseContent`, over the phase derived from the content state.
-//  Fixed height across phases at the default text size so the banner does not jump when a set
-//  completes (it grows only at larger sizes), two rows, and
-//  a 1-pt whole-workout progress line along the bottom edge. No header: no app icon, no workout
-//  name outside `.ended`, no elapsed timer, no total volume, no status message.
+//  The lock-screen banner (spec: docs/specs/live-activity.md §3): `LiveActivityPhaseContent` for the
+//  phase derived from the content state, on black. Its height is fixed at the default text size so it
+//  does not jump when a set is logged, and grows only past it.
 //
 
 import SwiftUI
@@ -18,70 +14,25 @@ import AppIntents
 #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
 struct LiveActivityView: View {
 
-    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let context: ActivityViewContext<WorkoutActivityAttributes>
 
-    private var phase: LiveActivityPhase {
-        LiveActivityPhase(state: context.state, now: Date(), isStale: context.isStale)
-    }
-
     var body: some View {
-        VStack(spacing: 0) {
-            LiveActivityPhaseContent(
-                phase: phase,
-                state: context.state,
-                workoutName: context.attributes.workoutName,
-                // The widget's accent is `labelColor`, so a prominent label needs the inverse.
-                prominentLabelColor: colorScheme.inverseLabel
-            )
-            .liveActivityContentHeight()
-            // The system's standard Lock Screen margin for Live Activities.
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-
-            progressLine
-        }
+        LiveActivityPhaseContent(
+            phase: LiveActivityPhase(state: context.state, now: Date(), isStale: context.isStale),
+            state: context.state,
+            workoutName: context.attributes.workoutName
+        )
+        .frame(height: dynamicTypeSize > .large ? nil : LiveActivityLayout.contentHeight)
+        .padding(.horizontal, 16)
+        // Tighter at larger sizes, where the text needs the room.
+        .padding(.vertical, dynamicTypeSize > .large ? 10 : 14)
         .dynamicTypeSize(...LiveActivityLayout.maxDynamicTypeSize)
+        .activityBackgroundTint(.black.opacity(0.8))
+        .activitySystemActionForegroundColor(.white)
         // A tap opens the tracker, as the Today widget's does.
         .widgetURL(WidgetSnapshotStore.workoutURL)
-    }
-
-    /// The only whole-workout indicator: a 1-pt line along the bottom edge.
-    private var progressLine: some View {
-        GeometryReader { proxy in
-            ZStack(alignment: .leading) {
-                Rectangle()
-                    .fill(Color.secondary.opacity(0.25))
-                Rectangle()
-                    .fill(Color.primary)
-                    .frame(width: proxy.size.width * progressFraction)
-                // With the set plan on, the set under way is split into its pieces: a break
-                // cut through the line between each.
-                ForEach(pieceDividers, id: \.self) { fraction in
-                    Rectangle()
-                        .frame(width: 2)
-                        .offset(x: proxy.size.width * fraction - 1)
-                        .blendMode(.destinationOut)
-                }
-            }
-            .compositingGroup()
-        }
-        .frame(height: 1)
-        .accessibilityElement()
-        .accessibilityLabel("Workout progress")
-        .accessibilityValue("\(context.state.completedSetsCount) of \(context.state.totalSetsCount) sets")
-    }
-
-    private var pieceDividers: [Double] {
-        context.state.targetPiece?.dividers(
-            completedSets: context.state.completedSetsCount,
-            totalSets: context.state.totalSetsCount
-        ) ?? []
-    }
-
-    private var progressFraction: CGFloat {
-        CGFloat(min(max(context.state.progress, 0), 1))
     }
 }
 

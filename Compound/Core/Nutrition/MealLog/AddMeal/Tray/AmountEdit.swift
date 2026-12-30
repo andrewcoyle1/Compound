@@ -20,6 +20,7 @@ struct AmountEdit {
     let base: String
 
     private(set) var unit: ServingUnit?
+    let system: FoodUnits.System
     /// Read in ounces. What is stored stays grams or milliliters, which every version of the app knows.
     private(set) var isImperial = false
     private(set) var value: Double
@@ -27,11 +28,12 @@ struct AmountEdit {
     private(set) var text: String
 
     /// - Parameter current: the amount it has been changed to since, to carry on from.
-    init(item: MealItemModel, food: FoodModel?, usual: MealItemModel?, current: MealItemModel? = nil) {
+    init(item: MealItemModel, food: FoodModel?, usual: MealItemModel?, current: MealItemModel? = nil, read: FoodUnits = .saved()) {
         original = item
+        system = read.system
         self.food = food
         self.usual = usual
-        let counted = food?.servingUnits ?? []
+        let counted = food?.countingUnits(read) ?? []
         if let food, item.unit == food.loggedUnitLabel || counted.contains(where: { $0.name == item.unit }) {
             units = counted
             base = food.loggedUnitLabel
@@ -47,6 +49,7 @@ struct AmountEdit {
             unit = units.first { $0.name == current.unit }
             set(current.amount)
         }
+        isImperial = unit == nil && isWeighed && read.opensInOunces(item.foodKey)
     }
 
     var key: String { original.foodKey }
@@ -90,8 +93,8 @@ struct AmountEdit {
     mutating func count(in name: String) {
         guard name != unitName else { return }
         let quantity = NutritionScaling.baseAmount(value, in: unit)
-        isImperial = false
         unit = units.first { $0.name == name }
+        isImperial = unit == nil && isWeighed && system == .imperial
         set(unit == nil ? NutritionScaling.rounded(quantity) : 1)
     }
 

@@ -271,6 +271,7 @@ struct CoreInteractor: GlobalInteractor {
         workoutSessionManager.forgetDraft(userId: auth.uid)
         mealLogManager.forgetDraft(userId: auth.uid)
         mesocycleManager.forgetEdits(userId: auth.uid)
+        coachManager.forgetKeptQuestions(userId: auth.uid)
 
         // onUserDeleted revokes Compound at Strava and deletes the connection.
         stravaManager.signOut()

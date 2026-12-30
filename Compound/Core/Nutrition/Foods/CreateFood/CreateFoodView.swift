@@ -5,185 +5,275 @@
 //  Created by Andrew Coyle on 27/09/2025.
 //
 
-import SwiftUI
 import PhotosUI
+import SwiftUI
 
 struct CreateFoodDelegate {
-    let mealItems: Binding<[MealItemModel]>?
-    
-    init(mealItems: Binding<[MealItemModel]>? = nil) {
-        self.mealItems = mealItems
-    }
+    var name = ""
+    /// What a photographed label said, to be checked.
+    var label: FoodModel?
+    /// The barcode this food is being made for.
+    var barcode: String?
+    /// Where the food goes once it is saved: a plate, or its amount. This screen has closed by then.
+    var onSaved: ((FoodModel) -> Void)?
 }
 
+/// A food copied off its label: photograph it, or tap each figure and type.
 struct CreateFoodView: View {
-    
-    @State var presenter: CreateFoodPresenter
-    let delegate: CreateFoodDelegate
-    
-    var barcodeGenerator = BarcodeGenerator()
 
-    @ScaledMetric(relativeTo: .body) private var imageSide: CGFloat = 120
-    
+    @State var presenter: CreateFoodPresenter
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @FocusState private var isWriting: Bool
+
+    private let barcodes = BarcodeGenerator()
+
     var body: some View {
-        Form {
-            imageSection
-            foodNameSection
-            brandNameSection
-#if !targetEnvironment(macCatalyst)
-            barcodeSection
-            #endif
-            
-            // Pending: the public food database contribution is not built yet. Restore
-            // `submitToPublicDatabaseSection` here, and `FoodPackagingView` in
-            // `CreateFoodPresenter.onNextPressed`, when it is.
+        ScrollView {
+            VStack(alignment: .leading, spacing: PlateMetrics.gap) {
+                label.settles(0)
+                names.settles(1)
+                figures.settles(2)
+                if presenter.draft.basis == .portion { portion.settles(3) }
+                others.settles(4)
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .frame(maxWidth: ContentWidth.readable)
+            .frame(maxWidth: .infinity)
         }
-        .navigationTitle("Create Food")
-        .navigationBarTitleDisplayMode(.inline)
         .scrollIndicators(.hidden)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .scrollDismissesKeyboard(.interactively)
+        .foregroundStyle(.inkPrimary)
+        .background(Color.canvas)
+        .navigationTitle("New Food")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            toolbarContent
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) { presenter.onCancelPressed() }
+            }
         }
+        .footCard(phase: presenter.typing != nil) { foot }
+        .reducedMotionAnimation(.plate, value: presenter.draft.basis)
         .interactiveDismissDisabled(presenter.hasUnsavedChanges)
-        .bottomCTA {
-            CallToActionButton {
-                presenter.onNextPressed(delegate: delegate)
-            } label: {
-                Text("Next")
-            }
-            .disabled(!presenter.canSave)
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
+        .onChange(of: isWriting) { if isWriting { presenter.onStopTypingPressed() } }
+        .onChange(of: presenter.typing != nil) { _, isTyping in if isTyping { isWriting = false } }
+        .onChange(of: presenter.draft.basis) { presenter.onBasisChanged() }
+        .onChange(of: presenter.selectedPhotoItem) { _, picked in
+            guard let picked else { return }
+            Task { await presenter.onImageSelectorChanged(picked) }
         }
-        .onChange(of: presenter.selectedPhotoItem) {
-            guard let newItem = presenter.selectedPhotoItem else { return }
-            
-            Task {
-                await presenter.onImageSelectorChanged(newItem)
-            }
-        }
-    }
-    
-    private var imageSection: some View {
-        Section {
-            Button {
-                presenter.onImageSelectorPressed()
-            } label: {
-                Group {
-                    if let data = presenter.selectedImageData {
-#if canImport(UIKit)
-                        if let uiImage = UIImage(data: data) {
-                            Image(uiImage: uiImage)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .clipShape(Circle())
-                                .frame(width: imageSide, height: imageSide)
-                        }
-#elseif canImport(AppKit)
-                        if let nsImage = NSImage(data: data) {
-                            Image(nsImage: nsImage)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .clipShape(Circle())
-                                .frame(width: imageSide, height: imageSide)
-                        }
-#endif
-                    } else {
-                        ZStack(alignment: .bottomTrailing) {
-                            Image(systemName: Symbol.meal + ".circle")
-                                .iconSize(.hero)
-                                .foregroundStyle(.tertiary)
-                            Image(systemName: Symbol.edit + ".circle.fill")
-                                .iconSize(.medium)
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: imageSide)
-                .contentShape(.rect)
-            }
-            .accessibilityLabel("Choose food image")
-        }
-        .removeListRowFormatting()
         .photosPicker(isPresented: $presenter.isImagePickerPresented, selection: $presenter.selectedPhotoItem, matching: .images)
+        .sheet(isPresented: $presenter.isShowingMore) { MoreNutrientsSheet(nutrients: $presenter.draft.nutrients) }
     }
-    
-    private var foodNameSection: some View {
-        Section {
-            TextField("Add name", text: $presenter.name)
-                .textInputAutocapitalization(.words)
-        } header: {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Food Name")
-                Spacer()
-                Text("Required")
-                    .font(.label)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-    
-    private var brandNameSection: some View {
-        Section {
-            TextField(
-                "Add name",
-                text: Binding(
-                    get: { presenter.brandName ?? "" },
-                    set: { newValue in
-                        presenter.brandName = newValue.isEmpty ? nil : newValue
-                    }
-                )
-            )
-            .textInputAutocapitalization(.words)
-        } header: {
-            Text("Brand Name")
-        }
-    }
-    
+
+    // MARK: - The label
+
+    @ViewBuilder
+    private var label: some View {
+        if presenter.isFromLabel {
+            Text("From the label. Tap a figure if we misread it.")
+                .plateFont(.body)
+                .foregroundStyle(.inkSecondary)
+                .padding(.vertical, Spacing.xs)
+        } else {
 #if !targetEnvironment(macCatalyst)
-    private var barcodeSection: some View {
-        Section {
-            Button {
-                presenter.onBarcodeScannerPressed()
-            } label: {
-                Group {
-                    if let barcode = presenter.barcode {
-                        VStack {
-                            barcodeGenerator.generateBarcode(text: barcode)
-                            Text(barcode)
-                                .monospacedDigit()
-                        }
-                    } else {
-                        Label("Scan Barcode", systemImage: Symbol.barcode)
+            Button(action: presenter.onPhotographLabelPressed) {
+                HStack(spacing: Spacing.m) {
+                    Image(systemName: Symbol.camera).plateFont(.title)
+                    VStack(alignment: .leading, spacing: Spacing.xxs) {
+                        Text("Photograph the Label").plateFont(.plateTitle)
+                        Text("Fills in everything below").plateFont(.note).foregroundStyle(.inkSecondary)
                     }
+                    Spacer(minLength: 0)
                 }
-                .frame(maxWidth: .infinity, minHeight: 60)
+                .multilineTextAlignment(.leading)
+                .padding(PlateMetrics.padding)
+                .plateSurface(.missing)
             }
-        } header: {
-            Text("Barcode")
+            .buttonStyle(.platePress)
+#endif
         }
     }
-    #endif
-    
-    private var submitToPublicDatabaseSection: some View {
-        Section {
-            ListRowToggle(
-                title: String(localized: "Share New Foods Publicly"),
-                isOn: $presenter.contributeToPublicDatabase
+
+    // MARK: - What it is called
+
+    private var names: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            TextField("What is it?", text: $presenter.draft.name)
+                .plateFont(.figure)
+                .accessibilityLabel("Food Name")
+            TextField("Add a brand", text: $presenter.draft.brandName)
+                .plateFont(.body)
+                .accessibilityLabel("Brand Name")
+        }
+        .focused($isWriting)
+        .textInputAutocapitalization(.words)
+        .submitLabel(.done)
+        .padding(PlateMetrics.padding)
+        .plateSurface()
+    }
+
+    // MARK: - Its figures
+
+    private var figures: some View {
+        PlateGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2) {
+            figure(.energy, name: String(localized: "Calories"))
+                .overlay(alignment: .topTrailing) {
+                    Button(presenter.draft.energyUnit.acronym) { presenter.onEnergyUnitPressed() }
+                        .plateFont(.noteStrong)
+                        .foregroundStyle(.inkSecondary)
+                        .frame(minWidth: PlateMetrics.target, minHeight: PlateMetrics.target)
+                        .contentShape(.rect)
+                        .buttonStyle(.platePress)
+                        .accessibilityHint("Switches between kilocalories and kilojoules")
+                }
+            figure(.protein, name: String(localized: "Protein"))
+            figure(.carbs, name: String(localized: "Carbs"))
+            figure(.fat, name: String(localized: "Fat"))
+        }
+    }
+
+    private func figure(_ field: CreateFoodPresenter.Field, name: String) -> some View {
+        let isOpen = presenter.typing != nil && presenter.field == field
+        // These two have theirs at the corner, where it can be changed.
+        let hasUnitButton = field == .energy || field == .portion
+        let known = presenter.value(of: field).map { $0.formatted(.number.precision(.fractionLength(0...1))) }
+        let shown = isOpen ? presenter.typing?.display() : known
+        return Button { presenter.onFieldPressed(field) } label: {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text(verbatim: name).plateFont(.plateTitle)
+                Figure(shown ?? "?", unit: shown == nil || hasUnitButton ? nil : presenter.unit(of: field))
+                    .foregroundStyle(shown == nil ? Color.inkTertiary : .inkPrimary)
+            }
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .plateSurface(shown == nil ? .missing : .surface, isRinged: isOpen)
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: name))
+        .accessibilityValue(known.map { Text(verbatim: "\($0) \(presenter.unit(of: field))") } ?? Text("not known"))
+        .accessibilityHint("Opens the keypad")
+        .accessibilityAddTraits(isOpen ? [.isButton, .isSelected] : .isButton)
+    }
+
+    // MARK: - One portion
+
+    private var portion: some View {
+        PlateGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("One Portion").plateFont(.plateTitle)
+                TextField("bar, slice, pot", text: $presenter.draft.portionName)
+                    .plateFont(.figureSmall)
+                    .focused($isWriting)
+                    .textInputAutocapitalization(.never)
+                    .submitLabel(.done)
+                    .accessibilityLabel("What one is called")
+                    .frame(maxHeight: .infinity)
+            }
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .plateSurface()
+            figure(.portion, name: String(localized: "How Much"))
+                .overlay(alignment: .topTrailing) {
+                    Button(presenter.unit(of: .portion)) {
+                        presenter.onPortionUnitPressed(isLiquid: !presenter.draft.isPortionLiquid)
+                    }
+                    .plateFont(.noteStrong)
+                    .foregroundStyle(.inkSecondary)
+                    .frame(minWidth: PlateMetrics.target, minHeight: PlateMetrics.target)
+                    .contentShape(.rect)
+                    .buttonStyle(.platePress)
+                    .accessibilityHint("Switches between grams and milliliters")
+                }
+        }
+    }
+
+    // MARK: - The rest
+
+    private var others: some View {
+        VStack(spacing: PlateMetrics.gap) {
+            row(
+                String(localized: "More Nutrients"),
+                detail: presenter.draft.extraCount == 0 ? String(localized: "None") : presenter.draft.extraCount.formatted(),
+                symbol: Symbol.add,
+                action: presenter.onMorePressed
             )
-        } footer: {
-            Text("Foods you create are shared to the public database so other people can find and log them. Your name is not attached, and the food stays in your own library either way.")
+#if !targetEnvironment(macCatalyst)
+            row(
+                String(localized: "Barcode"),
+                detail: presenter.draft.barcode ?? String(localized: "None"),
+                symbol: Symbol.barcode,
+                action: presenter.onBarcodeScannerPressed
+            )
+            if let barcode = presenter.draft.barcode {
+                barcodes.generateBarcode(text: barcode)
+                    .accessibilityHidden(true)
+                    .frame(maxWidth: .infinity)
+                    .padding(PlateMetrics.padding)
+                    .plateSurface()
+            }
+#endif
+            if let image = presenter.selectedImageData.flatMap({ UIImage(data: $0) }) {
+                Button(action: presenter.onImageSelectorPressed) {
+                    Color.clear
+                        .aspectRatio(2, contentMode: .fit)
+                        .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                        .plateSurface()
+                }
+                .buttonStyle(.platePress)
+                .accessibilityLabel("Choose food image")
+            } else {
+                row(
+                    String(localized: "Photo"),
+                    detail: String(localized: "photo.none", defaultValue: "None"),
+                    symbol: Symbol.photo,
+                    action: presenter.onImageSelectorPressed
+                )
+            }
         }
     }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onCancelPressed()
+
+    private func row(_ title: String, detail: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.m) {
+                Image(systemName: symbol).plateFont(.action).accessibilityHidden(true)
+                Text(verbatim: title).plateFont(.plateTitle)
+                Spacer(minLength: Spacing.s)
+                Text(verbatim: detail).plateFont(.detail).monospacedDigit().foregroundStyle(.inkSecondary)
+            }
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.action)
+            .plateSurface()
+        }
+        .buttonStyle(.platePress)
+    }
+
+    // MARK: - The foot
+
+    @ViewBuilder
+    private var foot: some View {
+        if let typing = Binding($presenter.typing) {
+            VStack(spacing: PlateMetrics.gap) {
+                Keypad(entry: typing)
+                HStack(spacing: PlateMetrics.gap) {
+                    Button("Clear", action: presenter.onClearPressed).buttonStyle(.plateQuietWide)
+                    Button("Set", systemImage: Symbol.selected, action: presenter.onTypedPressed).buttonStyle(.platePrimaryWide)
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                Text("These figures are for").plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+                SegmentPills(options: CreateFoodDraft.Basis.allCases, selection: $presenter.draft.basis, title: \.title)
+                if let missing = presenter.missing {
+                    Text(verbatim: missing).plateFont(.note).foregroundStyle(.inkSecondary)
+                }
+                Button(presenter.isHandedOn ? "Save and Add" : "Save", systemImage: Symbol.selected, action: presenter.onSavePressed)
+                    .buttonStyle(.platePrimaryWide)
+                    .disabled(!presenter.canSave)
             }
         }
     }
@@ -194,9 +284,9 @@ extension CoreBuilder {
         CreateFoodView(
             presenter: CreateFoodPresenter(
                 interactor: interactor,
-                router: CoreRouter(router: router, builder: self)
-            ),
-            delegate: delegate
+                router: CoreRouter(router: router, builder: self),
+                delegate: delegate
+            )
         )
     }
 }
@@ -209,14 +299,16 @@ extension CoreRouter {
     }
 }
 
-#Preview {
-    let container = DevPreview.shared.container()
-    let interactor = CoreInteractor(container: container)
-    let builder = CoreBuilder(interactor: interactor)
-    let delegate = CreateFoodDelegate()
-    
+#Preview("Blank") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
     RouterView { router in
-        builder.createFoodView(router: router, delegate: delegate)
+        builder.createFoodView(router: router, delegate: CreateFoodDelegate())
     }
-    
+}
+
+#Preview("From a label") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.createFoodView(router: router, delegate: CreateFoodDelegate(label: .mockGreekYogurt, onSaved: { _ in }))
+    }
 }

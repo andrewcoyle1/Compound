@@ -17,18 +17,24 @@ struct NotificationSettingsView: View {
     @State var presenter: NotificationSettingsPresenter
     @Environment(\.scenePhase) private var scenePhase
 
+    @State private var isPickingHour = false
+
     var body: some View {
-        List {
-            switch presenter.permissionPrompt {
-            case .askFirst: askFirstSection
-            case .denied: deniedSection
-            case nil: EmptyView()
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.xl) {
+                if let prompt = presenter.permissionPrompt { permission(prompt) }
+                Group {
+                    reminders
+                    friends
+                }
+                .disabled(!presenter.canChangeSwitches)
             }
-            Group {
-                socialSection
-                remindersSection
-            }
-            .disabled(!presenter.canChangeSwitches)
+            .padding()
+        }
+        .background(.canvas)
+        .modifier(NotificationSettingsFoot(presenter: presenter) { isPickingHour = true })
+        .sheet(isPresented: $isPickingHour) {
+            ReminderHourSheet(hour: presenter.streakReminderHour) { presenter.streakReminderHour = $0 }
         }
         .navigationTitle("Notification Settings")
         .navigationBarTitleDisplayMode(.inline)
@@ -40,58 +46,135 @@ struct NotificationSettingsView: View {
         }
     }
 
-    private var askFirstSection: some View {
-        Section {
-            InlineMessage(.info, "Notifications are off. Turn them on to get the alerts below.")
-            ListRowButton(title: "Turn On Notifications", systemImage: Symbol.notifications, accessory: .none) {
-                presenter.onRequestNotificationsPressed()
+    private func permission(_ prompt: NotificationSettingsPresenter.PermissionPrompt) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text("Notifications are off").plateFont(.title)
+            Text(prompt == .askFirst
+                ? "Turn them on to get what you pick below."
+                : "Notifications for Compound are turned off in Settings. Allow them there to use these switches.")
+                .plateFont(.detail)
+                .foregroundStyle(.inkSecondary)
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
+        .accessibilityElement(children: .combine)
+    }
+
+    private var reminders: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            title("Reminders")
+            PlateGrid {
+                SwitchPlate(
+                    title: String(localized: "Streak"), detail: String(localized: "only on a day this week's goal needs"),
+                    isOn: $presenter.isStreakReminderEnabled
+                )
+                .settles(0)
+                SwitchPlate(title: String(localized: "Meals"), detail: String(localized: "at breakfast, lunch and dinner"), isOn: $presenter.isMealRemindersEnabled)
+                    .settles(1)
+                SwitchPlate(
+                    title: String(localized: "Workouts"), detail: String(localized: "when you've been away 1, 3 and 5 days"),
+                    isOn: $presenter.isComeBackRemindersEnabled
+                )
+                .settles(2)
+                SwitchPlate(title: String(localized: "Weekly digest"), detail: String(localized: "Sunday evening"), isOn: $presenter.isWeeklyDigestEnabled)
+                    .settles(3)
             }
         }
     }
 
-    private var deniedSection: some View {
-        Section {
-            InlineMessage(.warning, "Notifications for Compound are turned off in Settings. Allow them there to use these switches.")
-            ListRowButton(title: "Open Settings", systemImage: Symbol.settings, accessory: .none) {
-                presenter.onOpenSettingsPressed()
+    private var friends: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            title("From Friends")
+            FlowLayout(spacing: Spacing.s) {
+                pill("Likes", isOn: $presenter.isLikesPushEnabled)
+                pill("Comments", isOn: $presenter.isCommentsPushEnabled)
+                pill("Mentions", isOn: $presenter.isMentionsPushEnabled)
+                pill("New followers", isOn: $presenter.isFollowsPushEnabled)
+                pill("Nudges", isOn: $presenter.isNudgesPushEnabled)
+                pill("Shares", isOn: $presenter.isSharesPushEnabled)
+                pill("Challenges", isOn: $presenter.isChallengesPushEnabled)
             }
         }
     }
 
-    private var socialSection: some View {
-        Section {
-            ListRowToggle(title: "Likes", isOn: $presenter.isLikesPushEnabled)
-            ListRowToggle(title: "Comments", isOn: $presenter.isCommentsPushEnabled)
-            ListRowToggle(title: "Mentions", isOn: $presenter.isMentionsPushEnabled)
-            ListRowToggle(title: "New followers", isOn: $presenter.isFollowsPushEnabled)
-            ListRowToggle(title: "Nudges", isOn: $presenter.isNudgesPushEnabled)
-            ListRowToggle(title: "Shares", isOn: $presenter.isSharesPushEnabled)
-            ListRowToggle(title: "Challenges", isOn: $presenter.isChallengesPushEnabled)
-        } header: {
-            Text("Social")
-        } footer: {
-            Text("Get a push when someone in your circle interacts with you, even when Compound is closed.")
-        }
+    private func title(_ title: LocalizedStringKey) -> some View {
+        Text(title)
+            .plateFont(.title)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    private var remindersSection: some View {
-        Section {
-            ListRowToggle(title: "Streak reminder", isOn: $presenter.isStreakReminderEnabled)
+    /// Black with a check when it is on, so the color is never the only sign.
+    private func pill(_ title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
+        Button { isOn.wrappedValue.toggle() } label: {
+            HStack(spacing: Spacing.xs) {
+                if isOn.wrappedValue { Image(systemName: Symbol.selected) }
+                Text(title)
+            }
+        }
+        .buttonStyle(PickStyle(isPicked: isOn.wrappedValue))
+        .sensoryFeedback(.selection, trigger: isOn.wrappedValue)
+        .accessibilityAddTraits(.isToggle)
+    }
+}
+
+/// When the streak reminder comes, or, with notifications off, the way to turn them on.
+private struct NotificationSettingsFoot: ViewModifier {
+    let presenter: NotificationSettingsPresenter
+    let onChangeTime: () -> Void
+
+    func body(content: Content) -> some View {
+        switch presenter.permissionPrompt {
+        case .askFirst:
+            content.footAction(String(localized: "Turn On Notifications"), symbol: Symbol.notifications, action: presenter.onRequestNotificationsPressed)
+        case .denied:
+            content.footAction(String(localized: "Open Settings"), symbol: Symbol.settings, action: presenter.onOpenSettingsPressed)
+        case nil:
             if presenter.isStreakReminderEnabled {
-                Picker("Remind me at", selection: $presenter.streakReminderHour) {
-                    ForEach(0..<24, id: \.self) { hour in
-                        Text(Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now, format: .dateTime.hour())
-                            .tag(hour)
+                content.footCard {
+                    FootFigure(figure: ReminderHour.text(presenter.streakReminderHour), detail: String(localized: "streak reminder")) {
+                        Button("Change Time", systemImage: Symbol.duration, action: onChangeTime)
+                            .buttonStyle(.platePrimary)
                     }
                 }
+            } else {
+                content
             }
-            ListRowToggle(title: "Weekly digest", isOn: $presenter.isWeeklyDigestEnabled)
-            ListRowToggle(title: "Workout reminders", isOn: $presenter.isComeBackRemindersEnabled)
-            ListRowToggle(title: "Meal reminders", isOn: $presenter.isMealRemindersEnabled)
-        } header: {
-            Text("Reminders")
-        } footer: {
-            Text("The streak reminder comes only when this week's goal needs a session that day. The weekly digest arrives on Sunday evening. Workout reminders come one, three and five days after you last open Compound. Meal reminders come at breakfast, lunch and dinner.")
+        }
+    }
+}
+
+private enum ReminderHour {
+    /// "6:00 PM", or "18:00" where the phone tells time that way.
+    static func text(_ hour: Int) -> String {
+        let date = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: .now) ?? .now
+        return date.formatted(date: .omitted, time: .shortened)
+    }
+}
+
+private struct ReminderHourSheet: View {
+    @State var hour: Int
+    let onDone: (Int) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        SheetFrame(detents: [.medium]) {
+            Text("Remind me at")
+                .plateFont(.title)
+                .accessibilityAddTraits(.isHeader)
+            Picker("Remind me at", selection: $hour) {
+                ForEach(0..<24, id: \.self) { hour in
+                    Text(verbatim: ReminderHour.text(hour)).tag(hour)
+                }
+            }
+            .pickerStyle(.wheel)
+            .labelsHidden()
+            Button("Done", systemImage: Symbol.selected) {
+                onDone(hour)
+                dismiss()
+            }
+            .buttonStyle(.platePrimaryWide)
         }
     }
 }

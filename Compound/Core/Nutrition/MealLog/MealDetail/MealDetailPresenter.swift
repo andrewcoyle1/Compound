@@ -148,7 +148,9 @@ class MealDetailPresenter {
     /// Down at nothing the meal keeps the amount it had, and the button offers to take the food off.
     func onAmountChanged(_ change: (inout AmountEdit) -> Void) {
         guard var edit else { return }
+        let choice = edit.choice
         change(&edit)
+        if edit.choice != choice { FoodUnits.remember(edit) }
         self.edit = edit
         if edit.value > 0 { keep(edit) }
     }

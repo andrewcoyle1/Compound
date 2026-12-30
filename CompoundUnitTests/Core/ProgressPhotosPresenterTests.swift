@@ -95,8 +95,14 @@ struct ProgressPhotosPresenterTests {
         return Screen(presenter: presenter, router: router, service: service)
     }
 
-    private func photo(_ id: String, daysAgo: Double, author: String = "me") -> ProgressPhotoModel {
-        ProgressPhotoModel(id: id, authorId: author, date: Date().addingTimeInterval(-daysAgo * 86_400), pose: .front)
+    private func photo(
+        _ id: String,
+        daysAgo: Double,
+        author: String = "me",
+        pose: ProgressPhotoModel.Pose = .front,
+        weightKg: Double? = nil
+    ) -> ProgressPhotoModel {
+        ProgressPhotoModel(id: id, authorId: author, date: Date().addingTimeInterval(-daysAgo * 86_400), pose: pose, weightKg: weightKg)
     }
 
     private var image: UIImage {
@@ -179,72 +185,95 @@ struct ProgressPhotosPresenterTests {
 
     // MARK: Delete
 
-    @Test("Test Deleting Removes The Document, Its Image And Its Selection")
+    @Test("Test Deleting Removes The Document, And Its Image")
     func testDeleteRemovesDocumentAndImage() async {
         let older = photo("old", daysAgo: 10)
         let newer = photo("new", daysAgo: 1)
         let screen = await makeScreen(photos: [older, newer, photo("theirs", daysAgo: 2, author: "someone")])
         #expect(await TestManagers.eventually { screen.presenter.photos.count == 2 }, "another author's photo is hidden")
 
-        screen.presenter.onPhotoPressed(newer)
         screen.presenter.onDeletePressed(newer)
         #expect(screen.presenter.photoPendingDelete == newer)
 
         await screen.presenter.onDeleteConfirmed()
 
         #expect(screen.presenter.photoPendingDelete == nil)
-        #expect(screen.presenter.selectedIds.isEmpty)
+        #expect(screen.presenter.pair == nil, "one photo has nothing to stand beside")
         #expect(await screen.service.deletedPaths == ["users/me/progress_photos/new.jpg"])
         #expect(await TestManagers.eventually { screen.presenter.photos.map(\.id) == ["old"] })
     }
 
     // MARK: Compare
 
-    @Test("Test Selection Keeps The Last Two Tapped And Toggles Off")
-    func testSelectionKeepsLastTwo() async {
-        let first = photo("a", daysAgo: 30)
-        let second = photo("b", daysAgo: 20)
-        let third = photo("c", daysAgo: 10)
-        let screen = await makeScreen(photos: [first, second, third])
-
-        screen.presenter.onPhotoPressed(first)
-        #expect(!screen.presenter.canCompare)
-        screen.presenter.onPhotoPressed(second)
-        #expect(screen.presenter.canCompare)
-
-        screen.presenter.onPhotoPressed(third)
-        #expect(screen.presenter.selectedIds == ["b", "c"])
-
-        screen.presenter.onPhotoPressed(second)
-        #expect(screen.presenter.selectedIds == ["c"])
-        #expect(!screen.presenter.canCompare)
+    private func shownIds(_ screen: Screen) -> [String] {
+        screen.presenter.pair.map { [$0.before.id, $0.after.id] } ?? []
     }
 
-    @Test("Test Compare Puts The Older Photo First Whatever The Tap Order")
-    func testCompareOrdersByDate() async {
-        let older = photo("old", daysAgo: 30)
-        let newer = photo("new", daysAgo: 1)
-        let screen = await makeScreen(photos: [older, newer])
+    @Test("Test The First And The Latest Show Until One Is Tapped, Then The Last Two Tapped")
+    func testPairFollowsTheTaps() async {
+        let photos = [photo("a", daysAgo: 40), photo("b", daysAgo: 30), photo("c", daysAgo: 20), photo("d", daysAgo: 1)]
+        let screen = await makeScreen(photos: photos)
+        #expect(await TestManagers.eventually { screen.presenter.photos.count == 4 })
+        #expect(shownIds(screen) == ["a", "d"])
+
+        screen.presenter.onPhotoPressed(photos[1])
+        #expect(shownIds(screen) == ["b", "d"], "a first tap keeps the latest beside it")
+
+        screen.presenter.onPhotoPressed(photos[2])
+        #expect(shownIds(screen) == ["b", "c"], "the older first, whichever was tapped first")
+
+        screen.presenter.onPhotoPressed(photos[2])
+        #expect(shownIds(screen) == ["b", "c"], "a photo already showing stays")
+    }
+
+    @Test("Test Only Photos Of One Pose Are Compared")
+    func testPoseKeepsToItself() async {
+        let screen = await makeScreen(photos: [
+            photo("front-1", daysAgo: 30), photo("front-2", daysAgo: 2),
+            photo("side-1", daysAgo: 30, pose: .side), photo("side-2", daysAgo: 1, pose: .side)
+        ])
+        #expect(await TestManagers.eventually { screen.presenter.photos.count == 4 })
+        #expect(screen.presenter.pose == .side, "the pose of the latest photo")
+        #expect(shownIds(screen) == ["side-1", "side-2"])
+
+        screen.presenter.onPosePicked(.front)
+        #expect(shownIds(screen) == ["front-1", "front-2"])
+
+        screen.presenter.onPosePicked(.back)
+        #expect(screen.presenter.pair == nil)
+    }
+
+    @Test("Test Compare Opens The Two On The Stage")
+    func testCompareOpensThePair() async {
+        let screen = await makeScreen(photos: [photo("old", daysAgo: 30)])
+        #expect(await TestManagers.eventually { screen.presenter.photos.count == 1 })
+        screen.presenter.onComparePressed()
+        #expect(screen.router.compared.isEmpty, "one photo has nothing to stand beside")
+
+        let two = await makeScreen(photos: [photo("new", daysAgo: 1), photo("old", daysAgo: 30)])
+        #expect(await TestManagers.eventually { two.presenter.photos.count == 2 })
+        two.presenter.onComparePressed()
+        #expect(two.router.compared.first?.pair.before.id == "old")
+        #expect(two.router.compared.first?.pair.after.id == "new")
+    }
+
+    @Test("Test The Weight Between Two Photos Needs Both Of Them")
+    func testWeightChangeNeedsBoth() {
+        let figures = ProgressFigures(weightUnit: .kilograms, lengthUnit: .centimeters, loadUnit: { _ in .kilograms })
+        let old = photo("old", daysAgo: 42, weightKg: 84.6)
+        let weighed = PhotoPair(before: old, after: photo("new", daysAgo: 0, weightKg: 82.6), figures: figures)
+        #expect(weighed.weightChange == figures.change(-2, .bodyWeight))
+
+        let unweighed = PhotoPair(before: old, after: photo("new", daysAgo: 0), figures: figures)
+        #expect(unweighed.weightChange == nil)
+        #expect(!unweighed.span.isEmpty)
+    }
+
+    @Test("Test A Photo That Can't Be Loaded Is Not Shared")
+    func testShareWithoutPictures() async throws {
+        let screen = await makeScreen(photos: [photo("new", daysAgo: 1), photo("old", daysAgo: 30)])
         #expect(await TestManagers.eventually { screen.presenter.photos.count == 2 })
-
-        screen.presenter.onComparePressed()
-        #expect(screen.router.compared.isEmpty, "nothing selected, nothing shown")
-
-        screen.presenter.onPhotoPressed(newer)
-        screen.presenter.onPhotoPressed(older)
-        screen.presenter.onComparePressed()
-
-        #expect(screen.router.compared.count == 1)
-        #expect(screen.router.compared.first?.before.id == "old")
-        #expect(screen.router.compared.first?.after.id == "new")
-    }
-
-    @Test("Test Sections Group By Day, Newest First")
-    func testSectionsGroupByDay() async {
-        let screen = await makeScreen(photos: [photo("a", daysAgo: 5), photo("b", daysAgo: 0), photo("c", daysAgo: 5.001)])
-        #expect(await TestManagers.eventually { screen.presenter.photos.count == 3 })
-        let days = screen.presenter.sections.map(\.date)
-        #expect(days == days.sorted(by: >))
-        #expect(screen.presenter.sections.first?.photos.map(\.id) == ["b"])
+        await screen.presenter.onSharePressed(try #require(screen.presenter.pair))
+        #expect(screen.router.alertTitles == ["Unable to Load Photo"])
     }
 }

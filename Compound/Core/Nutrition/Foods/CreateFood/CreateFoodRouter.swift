@@ -7,11 +7,9 @@
 
 @MainActor
 protocol CreateFoodRouter: GlobalRouter {
-    func showPortionDefinitionView(delegate: PortionDefinitionDelegate)
-    func showFoodPackagingView(delegate: FoodPackagingDelegate)
 #if !targetEnvironment(macCatalyst)
     func showBarcodeScannerView(delegate: BarcodeScannerDelegate)
-    #endif
+#endif
 }
 
 extension CoreRouter: CreateFoodRouter { }

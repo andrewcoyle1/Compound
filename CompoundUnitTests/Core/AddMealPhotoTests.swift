@@ -92,3 +92,21 @@ extension AddMealPresenterTests {
         #expect(weighed.atQuantity(of: serving).amount == 60)
     }
 }
+
+extension AddMealPresenterTests {
+    @Test("Test A Food Made Because It Wasn't Found Goes On The Plate")
+    func testAFoodMadeBecauseItWasntFoundGoesOnThePlate() {
+        let screen = makeScreen()
+        screen.presenter.search.text = "nan's soda bread"
+
+        screen.presenter.onCreateFoodPressed()
+        #expect(screen.router.created.first?.name == "nan's soda bread")
+        screen.router.created.first?.onSaved?(.mockBanana)
+
+        #expect(screen.presenter.mealLog.items.map(\.sourceId) == ["ing-6"])
+        #expect(screen.presenter.search.text.isEmpty)
+
+        screen.presenter.onJustCaloriesPressed()
+        #expect(screen.router.pickerDelegate?.opensOn == .quickAdd)
+    }
+}

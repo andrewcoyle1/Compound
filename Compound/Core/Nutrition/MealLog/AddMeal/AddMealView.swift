@@ -120,7 +120,7 @@ struct AddMealView: View {
         }
         if presenter.isNew {
             ContentUnavailableView {
-                Label("What did you eat?", systemImage: Symbol.meal)
+                Label { Text("What did you eat?") } icon: { EmptyDish() }
             } description: {
                 Text("Search, scan a barcode, photograph it or describe it. What you eat often shows up here to add with one tap.")
             }

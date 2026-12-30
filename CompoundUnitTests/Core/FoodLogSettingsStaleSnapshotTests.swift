@@ -19,13 +19,12 @@ import SwiftUI
 @MainActor
 struct FoodLogSettingsStaleSnapshotTests {
 
-    /// Food Log Settings and its four sub-screens all declare the same two requirements, so one
+    /// Food Log Settings and its three sub-screens all declare the same two requirements, so one
     /// double serves them all. Timeline Actions needs more, and gets its own below.
     private final class Interactor: SpyGlobalInteractor,
                                     TimelineFoodTilesInteractor,
                                     LoggerFoodTilesInteractor,
                                     LoggerBannerInteractor,
-                                    FavouriteMeasurementsInteractor,
                                     FoodLogSettingsInteractor {
         var foodLogSettings = FoodLogSettings(authorId: "user-1")
 
@@ -37,14 +36,13 @@ struct FoodLogSettingsStaleSnapshotTests {
     private final class Router: TimelineFoodTilesRouter,
                                 LoggerFoodTilesRouter,
                                 LoggerBannerRouter,
-                                FavouriteMeasurementsRouter,
                                 FoodLogSettingsRouter {
         let router: AnyRouter = TestRouting.anyRouter
 
         func showTimelineFoodTilesView(delegate: TimelineFoodTilesDelegate) { }
         func showLoggerFoodTilesView(delegate: LoggerFoodTilesDelegate) { }
         func showLoggerBannerView(delegate: LoggerBannerDelegate) { }
-        func showFavouriteMeasurementsView(delegate: FavouriteMeasurementsDelegate) { }
+        func showFoodUnitsView() { }
 
         func showAlert(error: Error) { }
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { }
@@ -100,21 +98,6 @@ struct FoodLogSettingsStaleSnapshotTests {
         presenter.showProteinRing = false
 
         #expect(await TestManagers.eventually { interactor.foodLogSettings.showProteinRing == false })
-        #expect(interactor.foodLogSettings.favouriteFoodIds == ["food-1"])
-        #expect(interactor.foodLogSettings.startHour == 5)
-    }
-
-    @Test("Test Favourite Measurements Does Not Revert Settings Changed Elsewhere")
-    func testFavouriteMeasurementsDoesNotRevertSettingsChangedElsewhere() async {
-        let interactor = interactorWithChangeMadeElsewhere()
-        let presenter = FavouriteMeasurementsPresenter(interactor: interactor, router: Router())
-
-        presenter.onViewAppear()
-        presenter.toggleMeasurement("tbsp")
-
-        #expect(await TestManagers.eventually {
-            interactor.foodLogSettings.favouriteMeasurements.contains("tbsp")
-        })
         #expect(interactor.foodLogSettings.favouriteFoodIds == ["food-1"])
         #expect(interactor.foodLogSettings.startHour == 5)
     }

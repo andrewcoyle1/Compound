@@ -12,6 +12,8 @@ protocol TabBarInteractor: GlobalInteractor {
     var activityNotifications: [ActivityNotificationModel] { get }
     var incomingFollowRequests: [FollowRequestModel] { get }
     func consumePendingDeepLink() -> DeepLink?
+    /// Begins today's workout; false when there is none to begin.
+    func startTodaysWorkout() async throws -> Bool
 }
 
 extension CoreInteractor: TabBarInteractor { }

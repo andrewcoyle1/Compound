@@ -1,7 +1,7 @@
 import SwiftUI
 
 @MainActor
-protocol ProgressPhotosRouter: GlobalRouter {
+protocol ProgressPhotosRouter: ShareSheetRouter {
     func showProgressPhotoCompareView(delegate: ProgressPhotoCompareDelegate)
 }
 

@@ -2,9 +2,10 @@
 //  LaunchOpening.swift
 //  Compound
 //
-//  The opening on each cold launch (the owner's choice, 30 Dec 2026): the plate appears, is bitten, and its hole opens
-//  onto the first screen. It starts on the launch screen's own plain color, so nothing jumps. The app loads underneath
-//  the whole time, and a tap goes straight to the opening.
+//  The opening on each cold launch (the owner's choice, 30 Dec 2026): the plate is bitten, and its hole opens onto the
+//  first screen. iOS shows LaunchScreen.storyboard until the app can draw, and that holds the same whole plate at the
+//  same size and place, so the plate is there from the tap on the icon and then comes to life. The app loads
+//  underneath the whole time, and a tap goes straight to the opening.
 //
 
 import SwiftUI
@@ -49,7 +50,7 @@ private struct LaunchOpening: View {
                 Canvas { context, size in
                     if reduceMotion {
                         context.opacity = 1 - min(max(time / OpeningTimeline.fade, 0), 1)
-                        context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.surface))
+                        draw(OpeningTimeline(time: 0, size: size), in: context, size: size)
                     } else {
                         draw(OpeningTimeline(time: time, size: size), in: context, size: size)
                     }
@@ -79,7 +80,7 @@ private struct LaunchOpening: View {
         context.fill(ground, with: .color(.surface), style: FillStyle(eoFill: true))
 
         var mark = context
-        mark.opacity = moment.markOpacity
+        mark.opacity *= moment.markOpacity
         mark.translateBy(x: middle.x, y: middle.y)
         mark.scaleBy(x: moment.scale, y: moment.scale)
         mark.translateBy(x: -MarkShape.center.x, y: -MarkShape.center.y)
@@ -112,10 +113,13 @@ private struct LaunchOpening: View {
 
 /// Where the opening has got to, from the time since it began.
 struct OpeningTimeline {
-    static let bites = 0.36
-    static let opens = 0.78
-    static let ends = 1.2
-    /// With Reduce Motion the plain color only fades.
+    /// iOS fades the launch screen out over about 0.3 s. A bite before that would show its whole plate behind it.
+    static let bites = 0.35
+    static let opens = 0.77
+    static let ends = 1.19
+    /// The plate's width, as a share of the screen's narrow side. LaunchScreen.storyboard has the same number.
+    static let plateShare = 0.37
+    /// With Reduce Motion the whole plate only fades.
     static let fade = 0.25
 
     /// Points for each of the mark's units.
@@ -126,19 +130,18 @@ struct OpeningTimeline {
     let holeRadius: CGFloat?
 
     init(time: Double, size: CGSize) {
-        // The plate is a little over a third of the screen's narrow side, then grows until its hole clears the corners.
-        let first = min(size.width, size.height) * 0.37 / (2 * MarkShape.plateRadius)
+        // The plate starts as the launch screen has it, then grows until its hole clears the corners.
+        let first = min(size.width, size.height) * Self.plateShare / (2 * MarkShape.plateRadius)
         let last = hypot(size.width, size.height) / 2 * 1.05 / MarkShape.holeRadius
         let share = min(max((time - Self.opens) / (Self.ends - Self.opens), 0), 1)
         let eased = share * share * (3 - 2 * share)
         scale = first > 0 ? first * pow(last / first, eased) : 0
         holeRadius = share > 0 ? MarkShape.holeRadius * scale : nil
         // Gone before it fills the screen: a white plate that size would flash in the dark.
-        markOpacity = time > 0 ? 1 - min(max((share - 0.35) / 0.5, 0), 1) : 0
+        markOpacity = 1 - min(max((share - 0.35) / 0.5, 0), 1)
         pose = MarkPose(
             bites: [MarkPose.bite(at: time, start: Self.bites)],
             jolt: MarkPose.jolt(at: time, start: Self.bites),
-            scale: max(0, Spring(duration: 0.35, bounce: 0.25).value(target: 1, time: max(time, 0))),
             crumbAge: time - Self.bites
         )
     }

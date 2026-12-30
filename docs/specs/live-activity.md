@@ -60,31 +60,31 @@ group the next set belongs to: "Warmup 1 of 2" through the warm-ups, then "Set 1
 
 ## 3. Lock-screen banner
 
-Fixed height across phases so the banner does not jump when a set completes. Two rows plus a
-2-pt progress bar along the bottom (`progress`), inset to the 14-pt content margins so the card's
-rounded corners never clip it, which is the only whole-workout indicator. Its fill is the accent
-(`AccentInk`: volt on dark, olive on light), on a neutral track.
+Redrawn 30 Dec 2026 from the approved boards (`Lock-Set`, `Lock-Rest`, `Lock-Done`). White on black
+in both appearances. One figure leads, one white button beside it, then a bar and a small line. The
+height is fixed at the default text size so the banner does not jump when a set is logged.
 
-| Phase | Row 1 | Row 2 |
-|---|---|---|
-| `.ready` | exercise image · **Exercise name** · `Set 2 of 4` | **60 kg × 8** · [✓ Complete] |
-| `.resting` | `Logged 60 kg × 8` · [−] [+] on reps | rest ring with countdown inside · `Next 60 kg × 8` (or, after an exercise's last set, `Next: Incline press` over `40 kg × 10`) · [+15s] [Skip] |
-| `.restOver` | exercise image · **Exercise name** · `Set 3 of 4` | `Rest over` · **60 kg × 8** · [✓ Complete] |
-| `.allSetsDone` | ✓ **All sets complete** | [Finish] |
-| `.paused` | exercise image · Exercise name, dimmed | `Paused` · `Resume in the app` |
-| `.ended` | ✓ **Workout name** | Duration · Sets · Volume (volume only if > 0) |
+| Phase | Top | Bar | Small line |
+|---|---|---|---|
+| `.ready` | picture · `T-Bar Row` over **60 kg × 10** · [✓ Done] | a mark for each set | `Set 2 of 3` · the set's kind · the clock |
+| `.resting` | `Rest` over the countdown · [+15] [Skip] | the rest draining | `Next: 60 kg × 10` (with the exercise's name when it changes) · `You did − 10 +` |
+| `.breathing` | `Breathe` over the next target · [Skip] | the breath filling | `Set 3 · Drop 1 of 2` |
+| `.restOver` | as `.ready` | as `.ready` | as `.ready`, with `Rest over` for the clock |
+| `.allSetsDone` | orange check · `Every set done` over the weight lifted · [Finish] | full | `15 of 15 sets` · the clock |
+| `.paused` | picture, dimmed · exercise name over **Paused** | a mark for each set | `Resume in the app` |
+| `.ended` | orange check · workout name over the weight lifted | the sets done | sets · how long it took |
 
 Rules:
 
-- One prominent button per phase, never two. Skip and +15s are `.bordered`; Complete and Finish
-  are `.borderedProminent`.
-- Row 1 in `.resting` is the **correction window** (§4). When there is no `logged` set (rest
-  started from the app for a set logged there) row 1 shows exercise name and position instead.
-- The exercise image is kept: recognition beats reading at a glance. 38 pt, rounded 6.
-- Text colours are semantic (`.primary`, `.secondary`, `.green` for done). Labels on
-  `.borderedProminent` use `colorScheme.foregroundSecondary` because the widget's accent is the
-  label colour; see §7 on changing that instead.
-- Nothing shows the elapsed workout time, total volume, the status message, or the −15s button.
+- One white button in each phase. +15 beside Skip is gray.
+- Orange is what is done and the rest's countdown, as the app's workout charts use it.
+- The bar has one mark for each working set and a wider gap where an exercise starts
+  (`LiveActivityMarks`). An exercise skipped for now stays empty in its place. With the set plan on,
+  the set under way splits into its pieces. Past 30 sets it is one plain bar.
+- `You did` is the **correction window** (§4). A set without reps has none.
+- The clock counts from `startedAt` moved on by `pausedSeconds`, so the system runs it.
+- From the first accessibility text size the lines that only add detail go, which keeps the figure
+  and the buttons inside the 160 pt the system allows.
 
 ## 4. Correcting the logged set
 
@@ -130,14 +130,14 @@ number a user knows the instant a set ends; everything else is an app decision.
 
 ## 5. Dynamic Island
 
-The island is always rendered on black; it uses semantic colours and never reads the scheme.
+The island is always rendered on black.
 
 | Region | Content |
 |---|---|
-| Minimal | rest ring while `.resting`; ✓ in `.allSetsDone`; exercise image otherwise |
-| Compact leading | exercise image, or rest ring while resting |
-| Compact trailing | `60 kg × 8` in `.ready`/`.restOver`; countdown while resting; `Done` in `.allSetsDone` |
-| Expanded | the banner's two rows for the current phase, minus the progress line, minus `.ended` (the island is dismissed on end) |
+| Minimal | a dumbbell; a ring while resting; a check once every set is done; a pause mark while paused |
+| Compact leading | the same mark |
+| Compact trailing | `60 × 10` in `.ready`/`.restOver`, without the unit, which has no room; the countdown while resting; `Done` in `.allSetsDone` |
+| Expanded | the banner's content for the current phase, smaller and without the word `Rest`, since it starts below the camera; no `.ended` (the island is dismissed on end) |
 
 ## 6. Tests
 

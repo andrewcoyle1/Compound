@@ -25,6 +25,11 @@ struct CoachConversation: Equatable {
     enum Unanswered: Equatable {
         case stopped
         case failed(CoachError)
+        /// Too many in a minute, so it goes by itself at `until`.
+        case waiting(from: Date, until: Date)
+        case noSignal
+        /// It names something that can't wait for an answer, and was never sent.
+        case urgent
     }
 
     /// What the server refused for, which the screen then asks for.
@@ -60,8 +65,6 @@ struct CoachConversation: Equatable {
     private(set) var unanswered: [String: Unanswered] = [:]
     private(set) var gate: Gate?
     private(set) var hasAsked = false
-    /// The day turned while the chat was open.
-    private(set) var hasNewDay = false
 
     init(chatId: String) {
         self.chatId = chatId
@@ -78,8 +81,24 @@ struct CoachConversation: Equatable {
         turns.append(question)
         held = saved
         hasAsked = true
-        hasNewDay = false
         answering = Answering(run: run, questionId: question.id)
+    }
+
+    /// Shows a question that isn't sent, and why.
+    mutating func hold(_ question: CoachMessage, why: Unanswered, retries: String? = nil) {
+        if let retries {
+            turns.removeAll { $0.id == retries }
+            unanswered[retries] = nil
+        }
+        turns.append(question)
+        unanswered[question.id] = why
+    }
+
+    /// Takes an unanswered question out of the chat.
+    mutating func takeBack(_ id: String) {
+        guard unanswered[id] != nil else { return }
+        turns.removeAll { $0.id == id }
+        unanswered[id] = nil
     }
 
     /// Asks a question again, for an answer in place of the one it has.
@@ -114,14 +133,10 @@ struct CoachConversation: Equatable {
         }
     }
 
-    mutating func fail(_ error: CoachError, run: Int, today: String) -> Failure {
+    /// `why` says more than the error where the app knows more.
+    mutating func fail(_ error: CoachError, run: Int, why: Unanswered? = nil) -> Failure {
         guard let answering, answering.run == run else { return .ignored }
         let question = (turns + (held ?? [])).first { $0.id == answering.questionId }?.text ?? ""
-        if error == .pastDay {
-            self = CoachConversation(chatId: today)
-            hasNewDay = true
-            return .returned(question)
-        }
         letGo()
         let refusal: Gate? = error == .consentRequired ? .consent : error == .premiumRequired ? .premium : nil
         if let refusal { gate = refusal }
@@ -130,7 +145,7 @@ struct CoachConversation: Equatable {
             turns.removeAll { $0.id == answering.questionId }
             return .returned(question)
         }
-        unanswered[answering.questionId] = .failed(error)
+        unanswered[answering.questionId] = why ?? .failed(error)
         return .kept
     }
 

@@ -10,6 +10,7 @@ import SwiftUI
 @MainActor
 protocol AddMealRouter: GlobalRouter {
     func showNutritionLibraryPickerView(delegate: NutritionLibraryPickerDelegate)
+    func showCreateFoodView(delegate: CreateFoodDelegate)
     /// To pick a food for something else: what a photo got wrong or missed.
     func showAddMealView(delegate: AddMealDelegate)
     /// Before the first photo: where it goes, and whether to take one or choose one.

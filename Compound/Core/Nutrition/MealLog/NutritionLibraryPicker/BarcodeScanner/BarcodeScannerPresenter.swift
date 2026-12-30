@@ -14,12 +14,18 @@ class BarcodeScannerPresenter {
     /// then hands the code straight back and closes, with no product lookup: the usual reason to
     /// create a food is that the lookup would not find it.
     private let onBarcodeScanned: ((String) -> Void)?
-    /// Logging, a found product goes straight on to its amount: the card in between asked for a
-    /// "Use This Food" tap that the amount screen, which names the product, already confirms.
-    /// The card stays behind it, with Re-scan, for a wrong match.
+    /// A found product goes straight on to its amount, on whoever opened this.
     private let onFoodFound: ((FoodModel) -> Void)?
+    /// Takes what a label says as it was read, to be checked where it is going.
+    private let onLabelRead: ((FoodModel) -> Void)?
+    private let onJustCalories: (() -> Void)?
+    /// One mode of another screen, which closes it.
+    private let isEmbedded: Bool
 
     var returnsBarcodeOnly: Bool { onBarcodeScanned != nil }
+    /// Whether it can read either, and so needs the choice.
+    var readsBoth: Bool { onBarcodeScanned == nil && onLabelRead == nil }
+    var offersJustCalories: Bool { onJustCalories != nil }
 
     /// Whether the camera can be shown, and if not, why not.
     private(set) var cameraAccess: CameraAccess = .notDetermined
@@ -34,12 +40,13 @@ class BarcodeScannerPresenter {
     private(set) var isParsingLabel: Bool = false
     private(set) var parsedIngredient: FoodModel?
     private(set) var labelError: String?
-    private(set) var isSavingIngredient: Bool = false
-    private(set) var savedSuccessfully: Bool = false
 
     // MARK: Barcode lookup state
     private(set) var isLookingUpBarcode: Bool = false
     private(set) var barcodeError: String?
+    /// A barcode nobody has added a product for yet. It is kept for the food made for it, so that the next
+    /// scan finds it.
+    private(set) var unknownBarcode: String?
 
     /// The code the current result was produced from. The view feeds every `scannedCode` change
     /// back into `onBarcodeDetected`, so a typed barcode — which sets the code and calls through
@@ -58,11 +65,26 @@ class BarcodeScannerPresenter {
         AVCaptureDevice.default(for: .video)?.hasTorch ?? false
     }
 
-    init(interactor: BarcodeScannerInteractor, router: BarcodeScannerRouter, delegate: BarcodeScannerDelegate) {
+    private let photoReader: PhotoReader
+
+    init(
+        interactor: BarcodeScannerInteractor,
+        router: BarcodeScannerRouter,
+        delegate: BarcodeScannerDelegate,
+        photoReader: PhotoReader = PhotoReader()
+    ) {
         self.interactor = interactor
         self.router = router
+        self.photoReader = photoReader
         self.onBarcodeScanned = delegate.onBarcodeScanned
         self.onFoodFound = delegate.onFoodFound
+        self.onLabelRead = delegate.onLabelRead
+        self.onJustCalories = delegate.onJustCalories
+        self.isEmbedded = delegate.isEmbedded
+        if delegate.onLabelRead != nil {
+            scanningMode = .label
+            recognisedTypes = ScanningMode.label.recognisedTypes
+        }
     }
 
     func onViewAppear(delegate: BarcodeScannerDelegate) {
@@ -142,8 +164,11 @@ class BarcodeScannerPresenter {
         do {
             let json = try await interactor.analyzeNutritionLabel(text: text)
             let decoded = try JSONDecoder().decode(NutritionLabelResponse.self, from: Data(json.utf8))
-            parsedIngredient = decoded.toFood(authorId: interactor.currentUser?.userId)
+            let food = decoded.toFood(authorId: interactor.currentUser?.userId, barcode: unknownBarcode)
+            parsedIngredient = food
             interactor.trackEvent(event: Event.parseLabelSuccess)
+            interactor.playHaptic(option: .success)
+            handOn(label: food)
         } catch {
             labelError = String(localized: "Couldn't read this label. Hold the camera steady and try again, or enter it manually.")
             interactor.playHaptic(option: .error)
@@ -152,42 +177,83 @@ class BarcodeScannerPresenter {
         isParsingLabel = false
     }
 
-    func onSaveIngredientPressed() async {
-        guard let ingredient = parsedIngredient, !isSavingIngredient else { return }
-        isSavingIngredient = true
-        interactor.trackEvent(event: Event.onSaveIngredient(name: ingredient.name))
-
-        do {
-            try await interactor.saveFood(ingredient, image: nil)
-            interactor.trackEvent(event: Event.saveIngredientSuccess)
-            savedSuccessfully = true
-            interactor.playHaptic(option: .success)
-            parsedIngredient = nil
-            scannedCode = nil
-            isScanning = true
-        } catch {
-            labelError = String(localized: "Couldn't save this food. Please try again.")
-            interactor.playHaptic(option: .error)
-            interactor.trackEvent(event: Event.onLabelError(message: error.localizedDescription))
+    /// What a label says is checked before it is kept: here, or by whoever asked for it.
+    private func handOn(label food: FoodModel) {
+        guard let onLabelRead else {
+            router.showCreateFoodView(delegate: CreateFoodDelegate(label: food, onSaved: { [weak self] in self?.found($0) }))
+            return
         }
-        isSavingIngredient = false
+        onLabelRead(food)
+        close()
     }
 
-    func onDismissLabelResultPressed() {
-        parsedIngredient = nil
-        labelError = nil
-        savedSuccessfully = false
-        isScanning = true
+    // MARK: A product nobody has added
+
+    /// Its label, with the barcode kept for the food that comes of it.
+    func onScanLabelPressed() {
+        interactor.playHaptic(option: .selection)
+        let barcode = unknownBarcode
+        scanningMode = .label
+        recognisedTypes = scanningMode.recognisedTypes
+        startOver()
+        unknownBarcode = barcode
+    }
+
+    func onTypeItInPressed() {
+        router.showCreateFoodView(delegate: CreateFoodDelegate(
+            barcode: unknownBarcode,
+            onSaved: { [weak self] in self?.found($0) }
+        ))
+    }
+
+    func onJustCaloriesPressed() {
+        onJustCalories?()
+    }
+
+    // MARK: A photo in place of the camera
+
+    /// A barcode if there is one in it, and otherwise the words of a label.
+    func onPhotoPicked(_ image: UIImage) async {
+        if onLabelRead == nil, let code = await photoReader.barcode(image) {
+            scanningMode = .barcode
+            onBarcodeDetected(code)
+            return
+        }
+        let text = returnsBarcodeOnly ? nil : await photoReader.text(image)
+        guard let text, !text.isEmpty else {
+            interactor.playHaptic(option: .error)
+            router.showSimpleAlert(
+                title: String(localized: "Nothing to Read"),
+                subtitle: String(localized: "There is no barcode or nutrition label in that photo.")
+            )
+            return
+        }
+        scanningMode = .label
+        scannedCode = text
+        await onParseLabelPressed()
     }
 
     /// The mode picker changed: point the scanner at the new kind of data and start over.
     func onScanningModeChanged() {
+        guard recognisedTypes != scanningMode.recognisedTypes else { return }
         interactor.playHaptic(option: .selection)
         recognisedTypes = scanningMode.recognisedTypes
         onRescanPressed()
     }
 
     func onRescanPressed() {
+        startOver()
+    }
+
+    /// The same barcode once more, after no answer.
+    func onRetryPressed() {
+        guard let code = scannedCode else { return startOver() }
+        resolvedBarcode = nil
+        onBarcodeDetected(code)
+    }
+
+    private func startOver() {
+        unknownBarcode = nil
         scannedCode = nil
         resolvedBarcode = nil
         parsedIngredient = nil
@@ -210,6 +276,7 @@ class BarcodeScannerPresenter {
         }
         isLookingUpBarcode = true
         barcodeError = nil
+        unknownBarcode = nil
         parsedIngredient = nil
         Task {
             defer { isLookingUpBarcode = false }
@@ -233,9 +300,11 @@ class BarcodeScannerPresenter {
             } catch {
                 // Open Food Facts answers a burst of lookups with a 429 page, which used to read as
                 // "not found" and send people off to re-enter a barcode that was fine.
-                barcodeError = (error as? OFFError) == .productNotFound
-                    ? String(localized: "Couldn't find this product. Scan again, or enter the barcode manually.")
-                    : String(localized: "Couldn't reach Open Food Facts. Try again in a moment.")
+                if (error as? OFFError) == .productNotFound {
+                    unknownBarcode = code
+                } else {
+                    barcodeError = String(localized: "Couldn't reach Open Food Facts. Try again in a moment.")
+                }
                 interactor.playHaptic(option: .error)
                 interactor.trackEvent(event: Event.onBarcodeError(message: error.localizedDescription))
             }
@@ -246,30 +315,17 @@ class BarcodeScannerPresenter {
         router.dismissScreen()
     }
 
-    /// Hands the found product back to the caller. Inside the food picker this is one mode among
-    /// several switched in place — not a pushed screen of its own — so dismissing here would close
-    /// the whole picker before `onFoodFound`'s amount screen could be shown. Only the delegate
-    /// decides what happens next.
+    /// Hands the food back to whoever opened this, and goes. As one mode of the food picker it doesn't: that
+    /// would close the picker, which goes by itself.
     private func found(_ food: FoodModel) {
         parsedIngredient = food
-        guard let onFoodFound else { return }
         interactor.playHaptic(option: .success)
-        onFoodFound(food)
+        onFoodFound?(food)
+        close()
     }
 
-    func onUseThisFoodPressed(_ food: FoodModel, delegate: BarcodeScannerDelegate) {
-        delegate.onFoodFound?(food)
-    }
-
-    /// Logging a meal: the label's food is saved to the library and put on the plate, as a scanned
-    /// barcode's is. Label mode used to offer only "Save to Library", so a label read while logging
-    /// never reached the meal.
-    func onUseLabelFoodPressed(delegate: BarcodeScannerDelegate) async {
-        guard let ingredient = parsedIngredient else { return }
-        await onSaveIngredientPressed()
-        if savedSuccessfully {
-            delegate.onFoodFound?(ingredient)
-        }
+    private func close() {
+        if !isEmbedded { router.dismissScreen() }
     }
 }
 
@@ -279,13 +335,11 @@ extension BarcodeScannerPresenter {
         case onAppear(delegate: BarcodeScannerDelegate)
         case onDisappear(delegate: BarcodeScannerDelegate)
         case onParseLabel
-        case onSaveIngredient(name: String)
         case onLabelError(message: String)
         case onBarcodeDetected(code: String)
         case onBarcodeError(message: String)
         case onTorchFail(error: Error)
         case parseLabelSuccess
-        case saveIngredientSuccess
         case lookupBarcodeSuccess(source: String)
         case cacheFoodFail(error: Error)
         case onCameraDenied
@@ -296,13 +350,11 @@ extension BarcodeScannerPresenter {
             case .onAppear:           return "BarcodeScannerView_Appear"
             case .onDisappear:        return "BarcodeScannerView_Disappear"
             case .onParseLabel:       return "BarcodeScanner_ParseLabel"
-            case .onSaveIngredient:   return "BarcodeScanner_SaveIngredient"
             case .onLabelError:       return "BarcodeScanner_LabelError"
             case .onBarcodeDetected:  return "BarcodeScanner_BarcodeDetected"
             case .onBarcodeError:     return "BarcodeScanner_BarcodeError"
             case .onTorchFail:        return "BarcodeScanner_TorchFail"
             case .parseLabelSuccess:      return "BarcodeScannerView_ParseLabel_Success"
-            case .saveIngredientSuccess:  return "BarcodeScannerView_SaveIngredient_Success"
             case .lookupBarcodeSuccess:   return "BarcodeScannerView_LookupBarcode_Success"
             case .cacheFoodFail:          return "BarcodeScannerView_CacheFood_Fail"
             case .onCameraDenied:     return "BarcodeScanner_CameraDenied"
@@ -314,8 +366,6 @@ extension BarcodeScannerPresenter {
             switch self {
             case .onAppear(let delegate), .onDisappear(let delegate):
                 return delegate.eventParameters
-            case .onSaveIngredient(let name):
-                return ["ingredient_name": name]
             case .onLabelError(let message):
                 return ["error": message]
             case .onBarcodeDetected(let code):
@@ -378,7 +428,7 @@ private struct NutritionLabelResponse: Decodable {
     let calciumMg: Double?
     let ironMg: Double?
 
-    func toFood(authorId: String?) -> FoodModel {
+    func toFood(authorId: String?, barcode: String?) -> FoodModel {
         let method: MeasurementMethod = measurementMethod == "volume" ? .volume : .weight
         let now = Date()
         var nutrients: NutrientMap = NutrientMap()
@@ -402,6 +452,7 @@ private struct NutritionLabelResponse: Decodable {
             name: name,
             measurementMethod: method,
             nutrients: nutrients,
+            barcode: barcode,
             dateCreated: now,
             dateModified: now
         )

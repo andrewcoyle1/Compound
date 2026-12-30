@@ -16,7 +16,7 @@ enum RecipeCounting: Hashable, CaseIterable {
     var title: String {
         switch self {
         case .servings: String(localized: "Servings")
-        case .plateWeight: String(localized: "My Plate’s Weight")
+        case .plateWeight: String(localized: "By Weight")
         case .all: String(localized: "All of It")
         }
     }

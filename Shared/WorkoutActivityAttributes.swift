@@ -70,6 +70,21 @@ struct WorkoutActivityAttributes: ActivityAttributes {
         // state encoded without them still decodes.
         var targetKind: LiveActivitySetKind?
         var targetPiece: SetPiece?
+        // All Optional so a state encoded before them still decodes. When the workout began and how
+        // long it has been paused since, which together set the running clock.
+        var startedAt: Date?
+        var pausedSeconds: TimeInterval?
+        // When the rest began, so its bar drains from full rather than from the last redraw
+        var restStartedAt: Date?
+        // The weight lifted so far
+        var volumeKg: Double?
+        // Each exercise's working sets, for the segmented progress bar
+        var setGroups: [SetGroup]?
+
+        /// The moment the workout's clock counts from: its start, moved on by the time spent paused.
+        var clockStartsAt: Date? {
+            startedAt.map { $0.addingTimeInterval(pausedSeconds ?? 0) }
+        }
     }
 
     // Immutable attributes for this workout Live Activity instance

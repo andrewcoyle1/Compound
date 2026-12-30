@@ -195,7 +195,7 @@ struct RecipeTemplateManagerTests {
 
     // MARK: - A corrupt stored amount
 
-    /// `RecipeDetailView` and `RecipeStartView` print an ingredient's amount through `Int(_:)` from
+    /// The recipe screens have printed an ingredient's amount through `Int(_:)` from
     /// a view body, which traps on a value that is not finite. `RecipeIngredientModel.init(from:)`
     /// guards that by clamping a non-finite decoded amount to zero rather than letting it through —
     /// unlike a corrupt nutrient, which `NutrientMap` drops outright, because an ingredient has to

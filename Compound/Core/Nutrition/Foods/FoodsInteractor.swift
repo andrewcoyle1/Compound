@@ -6,6 +6,9 @@
 //
 
 @MainActor
-protocol FoodsInteractor: GlobalInteractor { }
+protocol FoodsInteractor: LogsFoodInteractor {
+    var foods: [FoodModel] { get }
+    var foodLogSettings: FoodLogSettings { get }
+}
 
 extension CoreInteractor: FoodsInteractor { }

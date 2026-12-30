@@ -39,7 +39,7 @@ struct NutritionSettingsFoodLogTests {
         func showTimelineFoodTilesView(delegate: TimelineFoodTilesDelegate) { shown.append("timelineFoodTiles") }
         func showLoggerFoodTilesView(delegate: LoggerFoodTilesDelegate) { shown.append("loggerFoodTiles") }
         func showLoggerBannerView(delegate: LoggerBannerDelegate) { shown.append("loggerBanner") }
-        func showFavouriteMeasurementsView(delegate: FavouriteMeasurementsDelegate) { shown.append("favouriteMeasurements") }
+        func showFoodUnitsView() { shown.append("foodUnits") }
     }
 
     private struct Screen {
@@ -174,10 +174,10 @@ struct NutritionSettingsFoodLogTests {
         screen.presenter.onLoggedBannerPressed()
         screen.presenter.onTimelineFoodTilesPressed()
         screen.presenter.onLoggerFoodTilesPressed()
-        screen.presenter.onFavouriteMeasurementsPressed()
+        screen.presenter.onFoodUnitsPressed()
 
         #expect(screen.router.shown == [
-            "loggerBanner", "timelineFoodTiles", "loggerFoodTiles", "favouriteMeasurements"
+            "loggerBanner", "timelineFoodTiles", "loggerFoodTiles", "foodUnits"
         ])
     }
 

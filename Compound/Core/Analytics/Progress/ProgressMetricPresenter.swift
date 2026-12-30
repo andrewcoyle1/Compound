@@ -263,7 +263,7 @@ final class ProgressMetricPresenter {
         let perform: () -> Void
     }
 
-    /// The one thing that adds to the figure. Steps come by themselves.
+    /// The one thing that adds to the figure. Steps come by themselves, so theirs is what they aim for.
     func action(for series: ProgressSeries) -> Action? {
         switch series.metric {
         case .weight:
@@ -279,7 +279,7 @@ final class ProgressMetricPresenter {
         case .expenditure, .eaten, .protein:
             return Action(title: String(localized: "Log Food"), symbol: Symbol.add) { [weak self] in self?.onLogFoodPressed() }
         case .steps:
-            return nil
+            return Action(title: String(localized: "Your Step Goal"), symbol: Symbol.goal) { [weak self] in self?.onEveryEntryPressed(series) }
         }
     }
 

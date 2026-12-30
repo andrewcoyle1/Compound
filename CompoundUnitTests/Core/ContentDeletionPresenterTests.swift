@@ -146,6 +146,8 @@ struct RecipeDetailDeletionTests {
         var deleteError: Error?
         private(set) var deletedIds: [String] = []
 
+        var userMeals: [MealLogModel] = []
+        func addMeal(_ meal: MealLogModel) async throws { }
         func isFavouriteRecipe(id: String) -> Bool { false }
         func setFavouriteRecipe(id: String, isFavourite: Bool) async throws { }
 
@@ -155,9 +157,7 @@ struct RecipeDetailDeletionTests {
         }
     }
 
-    private final class Router: AlertRecordingRouter, RecipeDetailRouter {
-        func showStartRecipeView(delegate: RecipeStartDelegate) { }
-    }
+    private final class Router: AlertRecordingRouter, RecipeDetailRouter { }
 
     private func recipe(authorId: String = "user-1") -> RecipeTemplateModel {
         let date = Date(timeIntervalSince1970: 1_000_000)

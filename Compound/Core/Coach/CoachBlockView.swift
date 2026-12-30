@@ -33,8 +33,9 @@ struct CoachBlockView: View {
             content()
             if isPast, let date = Date(dayKey: String(block.asOf.prefix(10))) {
                 Text("As of \(date.formatted(date: .abbreviated, time: .omitted))")
-                    .font(.label)
-                    .foregroundStyle(.secondary)
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+                    .padding(.horizontal, Spacing.xs)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -43,14 +44,20 @@ struct CoachBlockView: View {
 
     private var fallback: some View {
         Text(verbatim: block.fallback)
-            .font(.rowDetail)
+            .plateFont(.detail)
             .coachCard()
     }
 
     private func statGrid(_ stats: [CoachDrawing.Stat]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: Spacing.s, alignment: .top)], spacing: Spacing.s) {
+        PlateGrid {
             ForEach(Array(stats.enumerated()), id: \.offset) { _, stat in
-                Stat.tile(value: CoachWords.figure(stat.value, unit: stat.unit), label: stat.title)
+                VStack(alignment: .leading, spacing: Spacing.xxs) {
+                    Text(verbatim: stat.title).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+                    Figure(CoachWords.figure(stat.value, unit: stat.unit), font: .figure)
+                }
+                .padding(PlateMetrics.padding)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .plateSurface()
             }
         }
     }
@@ -59,8 +66,7 @@ struct CoachBlockView: View {
         FlowLayout(spacing: Spacing.s) {
             ForEach(Array(actions.enumerated()), id: \.offset) { _, action in
                 Button(action.title) { onAction(action) }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
+                    .buttonStyle(PickStyle(isPicked: false))
             }
         }
     }
@@ -70,8 +76,8 @@ struct CoachBlockView: View {
         if let onAsk {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 Text("Ask Next")
-                    .font(.label.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .plateFont(.noteStrong)
+                    .foregroundStyle(.inkSecondary)
                 ForEach(questions, id: \.self) { question in
                     CoachQuestionButton(question: question) { onAsk(question) }
                 }
@@ -87,14 +93,15 @@ struct CoachQuestionButton: View {
 
     var body: some View {
         Button(action: action) {
-            Label(question, systemImage: Symbol.coach)
-                .font(.rowTitle)
+            Text(verbatim: question)
+                .plateFont(.detailStrong)
                 .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(Spacing.m)
-                .background(.surface, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
+                .padding(.horizontal, Spacing.l)
+                .padding(.vertical, Spacing.s)
+                .frame(minHeight: PlateMetrics.target)
+                .background(.surface, in: RoundedRectangle(cornerRadius: Radius.xl, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.platePress)
     }
 }
 
@@ -120,9 +127,9 @@ private struct CoachTrendCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             Text(verbatim: trend.title)
-                .font(.sectionTitle)
-            Text(verbatim: CoachWords.figure(trend.line.last?.value, unit: trend.unit))
-                .font(.metric)
+                .plateFont(.detailStrong)
+                .foregroundStyle(.inkSecondary)
+            Figure(CoachWords.figure(trend.line.last?.value, unit: trend.unit), font: .figureLarge)
             ChartThumbnail(data: [series], style: trend.metric == .steps ? .bars : .line, colors: [color], height: ChartHeight.compact / 2)
         }
         .coachCard()
@@ -141,7 +148,7 @@ private struct CoachTargetsCard: View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             if let date {
                 Text(date, format: .dateTime.day().month(.wide).year())
-                    .font(.sectionTitle)
+                    .plateFont(.plateTitle)
             }
             ForEach(Array(targets.rows.enumerated()), id: \.offset) { _, row in
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -150,9 +157,9 @@ private struct CoachTargetsCard: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(verbatim: CoachWords.progress(of: row))
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(.inkSecondary)
                     }
-                    .font(.rowDetail)
+                    .plateFont(.detail)
                     ProgressThumbnail(
                         value: row.value ?? 0, target: row.target, maxValue: max(row.target ?? 0, row.value ?? 0, 1),
                         color: color(of: row.nutrient), height: Spacing.l
@@ -177,7 +184,7 @@ private extension View {
     func coachCard() -> some View {
         padding(Spacing.l)
             .frame(maxWidth: .infinity, alignment: .topLeading)
-            .cardSurface(.tile)
+            .plateSurface()
     }
 }
 

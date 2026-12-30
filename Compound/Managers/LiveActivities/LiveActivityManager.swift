@@ -31,6 +31,9 @@ class LiveActivityManager: LiveActivityUpdating {
     /// Workout Settings › Set Plan. On, the activity names the target's kind and piece and counts
     /// a set as done only once its drops and mini-sets are; off, it is exactly as it was.
     private let plansSets: () -> Bool
+    /// The clock and the rest as their owner, `HKWorkoutManager`, last stored them.
+    private let pausedDuration: () -> TimeInterval
+    private let restStartedAt: () -> Date?
 
     init(
         logger: LogManager,
@@ -39,13 +42,17 @@ class LiveActivityManager: LiveActivityUpdating {
         },
         weightUnit: @escaping (String) -> LiveActivityWeightUnit = { _ in .kilograms },
         distanceUnit: @escaping (String) -> LiveActivityDistanceUnit = { _ in .meters },
-        plansSets: @escaping () -> Bool = { false }
+        plansSets: @escaping () -> Bool = { false },
+        pausedDuration: @escaping () -> TimeInterval = { SharedWorkoutStorage.appGroup.pausedDuration },
+        restStartedAt: @escaping () -> Date? = { SharedWorkoutStorage.appGroup.restStartedAt }
     ) {
         self.logger = logger
         self.activityLookup = activityLookup
         self.weightUnit = weightUnit
         self.distanceUnit = distanceUnit
         self.plansSets = plansSets
+        self.pausedDuration = pausedDuration
+        self.restStartedAt = restStartedAt
     }
     
 	// The currently active Workout Live Activity
@@ -346,7 +353,12 @@ class LiveActivityManager: LiveActivityUpdating {
                 SetValidation.canLog($0, trackingMode: current.trackingMode, isAssisted: ($0.weightKg ?? 0) < 0)
             } ?? false,
             targetKind: plansSets ? current.targetSet.flatMap { Self.kind(of: $0, in: current.sets) } : nil,
-            targetPiece: piece
+            targetPiece: piece,
+            startedAt: session.dateCreated,
+            pausedSeconds: pausedDuration(),
+            restStartedAt: restEndsAt == nil ? nil : restStartedAt(),
+            volumeKg: session.loggedVolumeKg,
+            setGroups: session.exercises.map { setGroup(of: $0, countingPieces: plansSets) }
         )
     }
 
@@ -374,6 +386,9 @@ class LiveActivityManager: LiveActivityUpdating {
         guard var state = lastContentState, let sessionId = currentActivity?.attributes.sessionId else { return }
         state.isActive = isActive
         state.restEndsAt = restEndsAt
+        state.restStartedAt = restEndsAt == nil ? nil : restStartedAt()
+        // Resuming moves the clock on by the pause it ends.
+        state.pausedSeconds = pausedDuration()
         updateLiveActivity(sessionId: sessionId, contentState: state)
     }
 
@@ -393,6 +408,7 @@ class LiveActivityManager: LiveActivityUpdating {
         guard var state = lastContentState, let sessionId = currentActivity?.attributes.sessionId else { return }
         state.isActive = isActive
         state.restEndsAt = nil
+        state.restStartedAt = nil
         let alert = AlertConfiguration(
             title: "Rest Complete",
             body: LocalizedStringResource(stringLiteral: state.restOverMessage ?? String(localized: "Rest complete")),
@@ -413,10 +429,9 @@ class LiveActivityManager: LiveActivityUpdating {
     /// counts once, when both sides are. Every row, warm-ups included, has to be logged before
     /// all sets are done. `countingPieces` (the set plan) counts a set once its pieces are all done.
     private func computeTotals(session: WorkoutSessionModel, countingPieces: Bool) -> Totals {
-        let totalSetsCount = session.exercises.reduce(0) { $0 + $1.workingSets.pairedSetCount }
-        let completedSetsCount = session.exercises.reduce(0) {
-            $0 + (countingPieces ? Self.countingPieces($1.workingSets) : $1.workingSets).fullyCompletedPairedSetCount
-        }
+        let groups = session.exercises.map { setGroup(of: $0, countingPieces: countingPieces) }
+        let totalSetsCount = groups.reduce(0) { $0 + $1.total }
+        let completedSetsCount = groups.reduce(0) { $0 + $1.completed }
         let progress = totalSetsCount > 0 ? Double(completedSetsCount) / Double(totalSetsCount) : 0
         let rows = session.exercises.flatMap(\.sets)
         let isAllSetsComplete = !rows.isEmpty && rows.allSatisfy { $0.completedAt != nil }
@@ -427,6 +442,11 @@ class LiveActivityManager: LiveActivityUpdating {
             progress: progress,
             isAllSetsComplete: isAllSetsComplete
         )
+    }
+
+    private func setGroup(of exercise: WorkoutExerciseModel, countingPieces: Bool) -> SetGroup {
+        let sets = countingPieces ? Self.countingPieces(exercise.workingSets) : exercise.workingSets
+        return SetGroup(total: exercise.workingSets.pairedSetCount, completed: sets.fullyCompletedPairedSetCount)
     }
 
     private struct CurrentExerciseData {

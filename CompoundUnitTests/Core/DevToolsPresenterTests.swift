@@ -394,9 +394,8 @@ struct DevToolsSettingsPresenterTests {
 /// The notifications screen: the list of likes and comments. The permission prompt and the push
 /// switches moved to Notification Settings and are covered in `NotificationSettingsPresenterTests`.
 ///
-/// Opening the list is what marks activity as read, so the badge and the delivered notifications
-/// have to be cleared together — a list that shows everything as read while the badge still says
-/// three is the visible symptom of missing one of them.
+/// Opening the list clears what iOS delivered. What is new stays new until it is opened or marked as
+/// read, so the list can show it apart.
 @MainActor
 struct DevToolsNotificationsPresenterTests {
 
@@ -497,20 +496,22 @@ struct DevToolsNotificationsPresenterTests {
 
     // MARK: - Opening the list
 
-    /// Opening the list fetches, marks read and clears what iOS has already delivered — all three,
-    /// because the badge and the list are separate counts of the same thing.
-    @Test("Test Opening The List Marks Read And Clears The Badge")
-    func testOpeningTheListMarksReadAndClearsTheBadge() async {
+    @Test("Test Opening The List Leaves What Is New New Until It Is Marked As Read")
+    func testOpeningTheListLeavesWhatIsNewNew() async {
         let screen = makeScreen()
         screen.interactor.activityNotifications = [activity(id: "a")]
 
         await screen.presenter.loadNotifications()
 
         #expect(screen.interactor.fetchCount == 1)
-        #expect(screen.interactor.markReadCount == 1)
+        #expect(screen.interactor.markReadCount == 0)
         #expect(screen.interactor.clearDeliveredCount == 1)
         #expect(!screen.presenter.isLoading)
-        #expect(screen.presenter.activityNotifications.count == 1)
+        #expect(screen.presenter.newGroups.count == 1)
+        #expect(screen.presenter.earlierGroups.isEmpty)
+
+        screen.presenter.onMarkReadPressed()
+        #expect(await TestManagers.eventually { screen.interactor.markReadCount == 1 })
     }
 
     /// A fetch that fails still stops the spinner and still clears what was delivered, so the

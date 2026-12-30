@@ -23,12 +23,15 @@ struct FoodItemQuickAddPresenterTests {
     private final class Interactor: SpyGlobalInteractor, FoodItemQuickAddInteractor {
         var currentDietPlan: DietPlan?
         var meals: [MealLogModel] = []
+        var userMeals: [MealLogModel] { meals }
         func getMeals(for dayKey: String) throws -> [MealLogModel] { meals.filter { $0.dayKey == dayKey } }
     }
 
     /// `dismissScreen()` is a `GlobalRouter` extension and cannot be observed.
     private final class Router: FoodItemQuickAddRouter {
         let router: AnyRouter = TestRouting.anyRouter
+        private(set) var dialogs: [String] = []
+        func showConfirmationDialog(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { dialogs.append(title) }
     }
 
     /// Holds whatever the picker is handed back.
@@ -44,12 +47,15 @@ struct FoodItemQuickAddPresenterTests {
         let delegate: FoodItemQuickAddDelegate
     }
 
+    /// Its own, so that one test's kilojoules aren't another's.
+    private static var defaults: UserDefaults { UserDefaults(suiteName: UUID().uuidString) ?? .standard }
+
     private func makeScreen() -> Screen {
         let interactor = Interactor()
         let router = Router()
         let box = PickBox()
         return Screen(
-            presenter: FoodItemQuickAddPresenter(interactor: interactor, router: router),
+            presenter: FoodItemQuickAddPresenter(interactor: interactor, router: router, defaults: Self.defaults),
             interactor: interactor,
             router: router,
             box: box,
@@ -159,16 +165,15 @@ struct FoodItemQuickAddPresenterTests {
         #expect(screen.presenter.resolvedCalories == 40)
     }
 
-    /// Worth stating because it is a genuine gap rather than an oversight to fix blindly: alcohol
-    /// only ever reaches the log through the derived sum, so typing an energy figure discards it.
-    /// The entry still has the calories the user asserted — it is the alcohol that goes nowhere.
-    @Test("Test Alcohol Is Discarded When Energy Is Typed")
-    func testAlcoholIsDiscardedWhenEnergyIsTyped() {
-        let screen = filledScreen(protein: 0, carbs: 0, fats: 0)
+    @Test("Test Alcohol Is Kept Beside A Typed Energy")
+    func testAlcoholIsKeptBesideATypedEnergy() {
+        let screen = filledScreen(protein: nil, carbs: nil, fats: nil)
         screen.presenter.alcoholValue = 10
-        screen.presenter.energyValue = 50
+        screen.presenter.energyValue = 90
+        screen.presenter.onQuickAddPressed(delegate: screen.delegate)
 
-        #expect(screen.presenter.resolvedCalories == 50)
+        #expect(screen.box.picked.first?.calories == 90)
+        #expect(screen.box.picked.first?.nutrients[.alcohol] == 10)
     }
 
     // MARK: - What can be submitted
@@ -197,11 +202,117 @@ struct FoodItemQuickAddPresenterTests {
         #expect(screen.box.picked.isEmpty)
     }
 
-    @Test("Test Without A Name It Is Called Quick Add")
+    /// Another day at a given hour, in the calendar the presenter reads.
+    private func date(daysAgo: Int, hour: Int) -> Date {
+        let day = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
+        return Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
+    }
+
+    private func meal(_ calories: Double, name: String = "Food", daysAgo: Int, hour: Int = 13) -> MealLogModel {
+        let date = date(daysAgo: daysAgo, hour: hour)
+        let item = MealItemModel(
+            itemId: UUID().uuidString, sourceType: .quickAdd, sourceId: UUID().uuidString, displayName: name,
+            amount: 1, unit: "serving", resolvedGrams: nil, resolvedMilliliters: nil, nutrients: [.calories: calories]
+        )
+        return MealLogModel(authorId: "user-1", dayKey: date.dayKey, date: date, items: [item])
+    }
+
+    @Test("Test Without A Name It Is Called After Its Meal")
     func testWithoutAName() {
         let screen = filledScreen(name: "   ")
-        screen.presenter.onQuickAddPressed(delegate: screen.delegate)
-        #expect(screen.box.picked.first?.displayName == "Quick Add")
+        var delegate = screen.delegate
+        delegate.plateDate = date(daysAgo: 1, hour: 13)
+        screen.presenter.onQuickAddPressed(delegate: delegate)
+        #expect(screen.box.picked.first?.displayName == MealName.lunch.title)
+    }
+
+    // MARK: - What it can start from
+
+    @Test("Test The Sizes Are One's Own Meals At That Time")
+    func testTheSizes() {
+        let lunches = [400.0, 500, 600, 700, 800].enumerated().map { meal($0.element, daysAgo: $0.offset + 2) }
+        let dinner = meal(2_000, daysAgo: 3, hour: 19)
+        let history = QuickAddHistory(meals: lunches + [dinner], at: date(daysAgo: 1, hour: 13))
+        #expect(history.sizes.map(\.calories) == [440, 500, 600, 760])
+        #expect(history.biggest == 800)
+
+        #expect(QuickAddHistory(meals: Array(lunches.prefix(4)), at: date(daysAgo: 1, hour: 13)).sizes.isEmpty)
+        let same = (2..<8).map { meal(600, daysAgo: $0) }
+        #expect(QuickAddHistory(meals: same, at: date(daysAgo: 1, hour: 13)).sizes.map(\.calories) == [600])
+    }
+
+    @Test("Test The Same Lunch Again Is One Tap")
+    func testTheSameLunchAgain() throws {
+        let screen = makeScreen()
+        screen.interactor.meals = [
+            meal(600, name: "Work canteen", daysAgo: 9), meal(650, name: "work canteen", daysAgo: 2),
+            meal(900, name: "Pub", daysAgo: 3), meal(500, name: MealName.lunch.title, daysAgo: 4), meal(500, name: MealName.lunch.title, daysAgo: 5)
+        ]
+        var delegate = screen.delegate
+        delegate.plateDate = date(daysAgo: 1, hour: 13)
+        screen.presenter.onViewAppear(delegate: delegate)
+
+        let again = try #require(screen.presenter.repeats.first)
+        #expect(screen.presenter.repeats.count == 1)
+        #expect(again.times == 2)
+        screen.presenter.onRepeatPressed(again)
+        #expect(screen.presenter.resolvedCalories == 650)
+        #expect(screen.presenter.quickAddName == "work canteen")
+    }
+
+    @Test("Test A Drink Is A Pour, And Again Is Another")
+    func testADrink() {
+        let screen = makeScreen()
+        screen.presenter.onDrinkPressed(.wine)
+        screen.presenter.onDrinkPressed(.wine)
+        #expect(screen.presenter.resolvedCalories == 250)
+        #expect(screen.presenter.alcoholValue == 28)
+        #expect(!screen.presenter.macrosDisagree)
+        screen.presenter.onDrinkPressed(.beer)
+        #expect(screen.presenter.resolvedCalories == 153)
+        #expect(screen.presenter.mealName(delegate: screen.delegate) == QuickDrink.beer.title)
+    }
+
+    @Test("Test Only An Empty Day Gone By Can Be Put Down Whole")
+    func testAWholeDay() {
+        let screen = makeScreen()
+        var delegate = screen.delegate
+        #expect(!screen.presenter.canBeWholeDay(delegate: delegate))
+        delegate.plateDate = date(daysAgo: 1, hour: 13)
+        #expect(screen.presenter.canBeWholeDay(delegate: delegate))
+
+        screen.presenter.onWholeDayChanged(true)
+        screen.presenter.onEnergyChanged(5_500)
+        screen.presenter.onQuickAddPressed(delegate: delegate)
+        #expect(screen.router.dialogs.isEmpty)
+        #expect(screen.box.picked.first?.displayName == String(localized: "Whole Day"))
+
+        screen.interactor.meals = [meal(300, daysAgo: 1)]
+        #expect(!screen.presenter.canBeWholeDay(delegate: delegate))
+    }
+
+    @Test("Test A Zero Too Many Is Asked About")
+    func testAZeroTooMany() {
+        let screen = makeScreen()
+        screen.interactor.meals = (2..<8).map { meal(700, daysAgo: $0) }
+        var delegate = screen.delegate
+        delegate.plateDate = date(daysAgo: 1, hour: 13)
+        screen.presenter.onViewAppear(delegate: delegate)
+        screen.presenter.onEnergyChanged(6_500)
+
+        screen.presenter.onQuickAddPressed(delegate: delegate)
+
+        #expect(screen.router.dialogs.count == 1)
+        #expect(screen.box.picked.isEmpty)
+        #expect(screen.presenter.withoutAZero == 650)
+    }
+
+    @Test("Test Kilojoules Are Still There Next Time")
+    func testKilojoulesAreRemembered() throws {
+        let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
+        let first = FoodItemQuickAddPresenter(interactor: Interactor(), router: Router(), defaults: defaults)
+        first.onEnergyUnitPressed(.kjoule)
+        #expect(FoodItemQuickAddPresenter(interactor: Interactor(), router: Router(), defaults: defaults).unitOfEnergy == .kjoule)
     }
 
     // MARK: - Setting it

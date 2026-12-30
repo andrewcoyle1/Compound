@@ -59,7 +59,7 @@ struct RecipeListBuilderView: View {
                 } description: {
                     Text("Recipes you create appear here.")
                 } actions: {
-                    Button("Create a Recipe") { presenter.onAddRecipePressed() }
+                    Button("Create a Recipe") { presenter.onAddRecipePressed(delegate: delegate) }
                 }
             }
         }
@@ -70,7 +70,7 @@ struct RecipeListBuilderView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
-                    presenter.onAddRecipePressed()
+                    presenter.onAddRecipePressed(delegate: delegate)
                 } label: {
                     Image(systemName: Symbol.add)
                         .foregroundStyle(.onAccent)

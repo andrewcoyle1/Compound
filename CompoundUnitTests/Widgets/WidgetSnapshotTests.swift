@@ -152,9 +152,13 @@ struct WidgetSnapshotTests {
             calendar: Self.calendar
         )
 
-        #expect(built.todaysWorkout == .init(name: template.name, exerciseCount: template.exercises.count, isRestDay: false, isCompleted: true))
+        #expect(built.todaysWorkout?.name == template.name)
+        #expect(built.todaysWorkout?.exerciseCount == template.exercises.count)
+        #expect(built.todaysWorkout?.isRestDay == false)
+        #expect(built.todaysWorkout?.isCompleted == true)
         // A one-day mesocycle comes round again tomorrow, not yet done.
-        #expect(built.upcomingWorkout == .init(name: template.name, exerciseCount: template.exercises.count, isRestDay: false, isCompleted: false))
+        #expect(built.upcomingWorkout?.name == template.name)
+        #expect(built.upcomingWorkout?.isCompleted == false)
         #expect(built.day == Self.calendar.startOfDay(for: Self.wednesday))
         // One session against a goal of four: no week met, so no streak yet.
         #expect(built.currentStreak == 0)
@@ -168,6 +172,143 @@ struct WidgetSnapshotTests {
         #expect(built.todaysWorkout == nil)
         #expect(built.currentStreak == 0)
         #expect(built.sessionsThisWeek == 0)
+    }
+
+    // MARK: - What the wide widget adds
+
+    private func plan(sets: Int, images: [String], deload: DeloadType = .none) -> Mesocycle {
+        let exercises = images.map { image in
+            var exercise = ExerciseModel.mock
+            exercise.imageURL = image
+            return WorkoutTemplateExercise(
+                exercise: exercise,
+                setTargets: (1...sets).map { SetTarget.standard(setNumber: $0) },
+                setRestTimers: false
+            )
+        }
+        var plan = mesocycle(template: WorkoutTemplateModel(id: "pull", authorId: "user-1", name: "Pull Day A", exercises: exercises))
+        plan.deload = deload
+        return plan
+    }
+
+    private func workout(_ plan: Mesocycle) -> WidgetSnapshot.TodaysWorkout? {
+        WidgetSnapshot.make(
+            userId: "user-1",
+            run: MesocycleSchedule.Run(mesocycle: plan, startedAt: .distantPast),
+            sessions: [],
+            weeklyGoal: 3,
+            now: Self.wednesday,
+            calendar: Self.calendar
+        ).todaysWorkout
+    }
+
+    @Test("Test The Workout Carries Its Sets, Minutes And Pictures")
+    func testTheWorkoutCarriesItsSetsMinutesAndPictures() {
+        let built = workout(plan(sets: 3, images: ["TBarRow", "https://example.com/mine.jpg", "", "Pullup", "Curl", "Shrug", "Row"]))
+
+        #expect(built?.setCount == 21)
+        // Never done before, so 21 sets at two and a half minutes, to the nearest five.
+        #expect(built?.minutes == 55)
+        // Only the app's own pictures, and no more than the widget draws.
+        #expect(built?.imageNames == ["TBarRow", "Pullup", "Curl", "Shrug"])
+    }
+
+    @Test("Test A Deload Counts The Sets It Keeps")
+    func testADeloadCountsTheSetsItKeeps() {
+        let built = workout(plan(sets: 4, images: ["TBarRow", "Pullup"], deload: .start))
+        #expect(built?.setCount == 4)
+        #expect(built?.minutes == 10)
+    }
+
+    @Test("Test A Workout Written Before The Sets Were Counted Still Decodes")
+    func testAWorkoutWrittenBeforeTheSetsWereCountedStillDecodes() throws {
+        let old = #"{"name":"Push Day","exerciseCount":5,"isRestDay":false,"isCompleted":false}"#
+        let decoded = try JSONDecoder().decode(WidgetSnapshot.TodaysWorkout.self, from: Data(old.utf8))
+        #expect(decoded.setCount == nil)
+        #expect(decoded.imageNames == nil)
+    }
+
+    // MARK: - The widget's Start button
+
+    @Test("Test The Start Link Parses As Starting The Workout")
+    func testTheStartLinkParsesAsStartingTheWorkout() {
+        #expect(DeepLink(url: WidgetSnapshotStore.startURL) == .startWorkout)
+    }
+
+    @Test("Test Start Begins Today's Workout And Opens The Tracker")
+    func testStartBeginsTodaysWorkoutAndOpensTheTracker() async {
+        let interactor = TabBarInteractorDouble()
+        interactor.hasWorkoutToStart = true
+        let router = TabBarRouterDouble()
+        let presenter = TabBarPresenter(interactor: interactor, router: router)
+
+        presenter.onOpenURL(WidgetSnapshotStore.startURL)
+
+        #expect(await TestManagers.eventually { router.trackerShown == 1 })
+        #expect(interactor.startCount == 1)
+        #expect(interactor.trackedEventNames == ["TabBarView_DeepLink_StartWorkout"])
+    }
+
+    @Test("Test Start Opens A Workout Under Way Instead Of Another")
+    func testStartOpensAWorkoutUnderWayInsteadOfAnother() {
+        let interactor = TabBarInteractorDouble()
+        interactor.activeSession = WorkoutSessionModel(authorId: "user-1", name: "Push", dateCreated: Self.wednesday, exercises: [])
+        let router = TabBarRouterDouble()
+
+        TabBarPresenter(interactor: interactor, router: router).onOpenURL(WidgetSnapshotStore.startURL)
+
+        #expect(router.trackerShown == 1)
+        #expect(interactor.startCount == 0)
+    }
+
+    @Test("Test Start Lands On Today With Nothing To Begin")
+    func testStartLandsOnTodayWithNothingToBegin() async {
+        let interactor = TabBarInteractorDouble()
+        let router = TabBarRouterDouble()
+        let presenter = TabBarPresenter(interactor: interactor, router: router)
+        presenter.selectedTab = .nutrition
+
+        presenter.onOpenURL(WidgetSnapshotStore.startURL)
+
+        #expect(await TestManagers.eventually { interactor.startCount == 1 })
+        #expect(presenter.selectedTab == .today)
+        #expect(router.trackerShown == 0)
+    }
+
+    @Test("Test Starting Takes The Plan's Microcycle")
+    func testStartingTakesThePlansMicrocycle() async throws {
+        let starter = StarterDouble(plan: plan(sets: 4, images: ["TBarRow"]))
+
+        #expect(try await starter.startTodaysWorkout(now: Self.wednesday))
+        #expect(starter.started == ["pull in program-1, microcycle 1"])
+    }
+
+    @Test("Test Nothing Starts On A Rest Day Or Over A Workout Under Way")
+    func testNothingStartsOnARestDayOrOverAWorkoutUnderWay() async throws {
+        let resting = StarterDouble(plan: mesocycle(template: WorkoutTemplateModel(id: "rest", authorId: "user-1", name: "Rest", exercises: [])))
+        #expect(try await resting.startTodaysWorkout(now: Self.wednesday) == false)
+
+        let busy = StarterDouble(plan: plan(sets: 4, images: ["TBarRow"]))
+        busy.activeSession = WorkoutSessionModel(authorId: "user-1", name: "Push", dateCreated: Self.wednesday, exercises: [])
+        #expect(try await busy.startTodaysWorkout(now: Self.wednesday) == false)
+        #expect(busy.started.isEmpty)
+    }
+
+    private final class StarterDouble: WidgetStartInteractor {
+        var activeSession: WorkoutSessionModel?
+        var activeMesocycleRun: MesocycleSchedule.Run?
+        var workoutSessions: [WorkoutSessionModel] = []
+        private(set) var started: [String] = []
+
+        init(plan: Mesocycle) {
+            activeMesocycleRun = MesocycleSchedule.Run(mesocycle: plan, startedAt: .distantPast)
+        }
+
+        func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws {
+            started.append("\(template.id) in \(mesocycleId ?? "none"), microcycle \(microcycleIndex ?? 0)")
+        }
+
+        func updateActiveSession(_ session: WorkoutSessionModel) throws { activeSession = session }
     }
 
     // MARK: - The widget's link
@@ -206,6 +347,12 @@ struct WidgetSnapshotTests {
 
     private final class TabBarInteractorDouble: SpyGlobalInteractor, TabBarInteractor {
         func consumePendingDeepLink() -> DeepLink? { nil }
+        var hasWorkoutToStart = false
+        private(set) var startCount = 0
+        func startTodaysWorkout() async throws -> Bool {
+            startCount += 1
+            return hasWorkoutToStart
+        }
         var activeSession: WorkoutSessionModel?
         var draftMeal: MealLogModel?
         var activityNotifications: [ActivityNotificationModel] = []

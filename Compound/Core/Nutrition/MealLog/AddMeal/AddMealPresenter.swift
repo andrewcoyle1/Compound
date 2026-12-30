@@ -256,6 +256,7 @@ class AddMealPresenter {
 
     func onAmountDone() {
         if let editing, editing.value <= 0 { setItems(Tray.without(mealLog.items, editing.key)) }
+        if let editing { FoodUnits.remember(editing) }
         editing = nil
     }
 

@@ -1,190 +1,264 @@
-import SwiftUI
+//
+//  ProgressPhotosView.swift
+//  Compound
+//
 
+import SwiftUI
+import PhotosUI
+
+/// Two photos of one pose with a finger to wipe between them, and the rest of that pose under them.
 struct ProgressPhotosView: View {
 
     @State var presenter: ProgressPhotosPresenter
+    @State private var split = 0.5
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private let columns = [GridItem(.adaptive(minimum: 104), spacing: Spacing.s)]
+    private var hasCamera: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
 
     var body: some View {
         ScrollView {
-            if presenter.photos.isEmpty {
-                ContentUnavailableView {
-                    Label("No Progress Photos", systemImage: Symbol.camera)
-                } description: {
-                    Text("Add a front, side or back photo to see how you change over time.")
-                } actions: {
-                    // The same choices as the + menu, so an empty screen is not a dead end.
-                    Menu {
-                        addPhotoItems
-                    } label: {
-                        Text("Add Photo")
-                            .foregroundStyle(.onAction)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.action)
-                    .disabled(presenter.isUploading)
-                }
-                .padding(.top, Spacing.xxl)
-            } else {
-                LazyVStack(alignment: .leading, spacing: Spacing.xl) {
-                    Text("Select two photos to compare them.")
-                        .font(.rowDetail)
-                        .foregroundStyle(.secondary)
-                    ForEach(presenter.sections) { section in
-                        sectionView(section)
-                    }
-                }
-                .padding(Spacing.l)
+            Group {
+                if presenter.photos.isEmpty { empty } else { photos }
             }
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
         }
+        .scrollIndicators(.hidden)
+        .background(Color.canvas)
         .navigationTitle("Progress Photos")
         .navigationBarTitleDisplayMode(.inline)
-        .overlay {
-            if presenter.isUploading {
-                ProgressView("Uploading…")
-                    .padding()
-                    .cardSurface(.tile)
-            }
-        }
         .toolbar { toolbarContent }
+        .footCard(phase: presenter.pair == nil) { foot }
         .task { await presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
-        .photosPicker(isPresented: $presenter.isLibraryPresented, selection: $presenter.libraryItem, matching: .images)
-        .onChange(of: presenter.libraryItem) {
-            Task { await presenter.onLibraryItemChanged() }
+        .modifier(PhotoTaking(presenter: presenter))
+    }
+
+    // MARK: - Photos
+
+    private var photos: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            stage.settles(0)
+            SegmentPills(
+                options: ProgressPhotoModel.Pose.allCases,
+                selection: Binding(get: { presenter.pose }, set: { presenter.onPosePicked($0) }),
+                title: \.name
+            )
+            .settles(1)
+            if presenter.posePhotos.count > 1 || presenter.isUploading { strip.settles(2) }
         }
-        .fullScreenCover(
-            isPresented: $presenter.isCameraPresented,
-            onDismiss: { Task { await presenter.onCameraDismissed() } },
-            content: {
-                ProgressPhotoCameraPicker { presenter.onCameraImagePicked($0) }
-                    .ignoresSafeArea()
-            }
-        )
-        .confirmationDialog("Which pose is this?", isPresented: $presenter.isPoseDialogPresented, titleVisibility: .visible) {
-            ForEach(ProgressPhotoModel.Pose.allCases, id: \.self) { pose in
-                Button(pose.title) {
-                    Task { await presenter.onPoseSelected(pose) }
+        .reducedMotionAnimation(.plate, value: presenter.photos)
+        .reducedMotionAnimation(.plate, value: presenter.pose)
+    }
+
+    @ViewBuilder
+    private var stage: some View {
+        if let pair = presenter.pair {
+            PhotoWipe(pair: pair, split: $split)
+                .onTapGesture { presenter.onComparePressed() }
+                .accessibilityAction(named: "Compare") { presenter.onComparePressed() }
+                .contextMenu { deleteButtons }
+        } else if let photo = presenter.posePhotos.first {
+            PhotoTile(photo: photo, ratio: 1)
+                .overlay(alignment: .bottomLeading) {
+                    PhotoTag(weight: PhotoPair.weight(of: photo, figures: presenter.figures), day: PhotoPair.day(of: photo))
+                        .padding(Spacing.m)
+                }
+                .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
+                .contextMenu { deleteButtons }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(PhotoPair.spoken(photo, figures: presenter.figures))
+                .accessibilityAction(named: "Delete") { presenter.onDeletePressed(photo) }
+            ProgressNote(
+                title: String(localized: "One more and you can compare"),
+                detail: String(localized: "Take it in the same place and the same light.")
+            )
+        } else {
+            posePlate(presenter.pose, ratio: 1)
+        }
+    }
+
+    private var strip: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: Spacing.s) {
+                if presenter.isUploading {
+                    MarkLoader()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .plateSurface(.missing)
+                        .aspectRatio(3 / 5, contentMode: .fit)
+                        .accessibilityLabel("Saving your photo")
+                }
+                ForEach(presenter.posePhotos) { photo in
+                    Button { presenter.onPhotoPressed(photo) } label: { face(photo) }
+                        .buttonStyle(.platePress)
+                        .contextMenu {
+                            Button("Delete", systemImage: Symbol.delete, role: .destructive) { presenter.onDeletePressed(photo) }
+                        }
+                        .accessibilityLabel(PhotoPair.spoken(photo, figures: presenter.figures))
+                        .accessibilityAddTraits(presenter.isSelected(photo) ? .isSelected : [])
+                        .accessibilityAction(named: "Delete") { presenter.onDeletePressed(photo) }
                 }
             }
-            Button("Cancel", role: .cancel) { presenter.onPoseCancelled() }
+            .frame(height: ChartHeight.regular)
+            .padding(.horizontal, Spacing.l)
         }
-        .confirmationDialog(
-            "Delete this photo?",
-            isPresented: Binding(
-                get: { presenter.photoPendingDelete != nil },
-                set: { if !$0 { presenter.photoPendingDelete = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            Button("Delete", role: .destructive) {
-                Task { await presenter.onDeleteConfirmed() }
+        .scrollIndicators(.hidden)
+        .padding(.horizontal, -Spacing.l)
+        .sensoryFeedback(.selection, trigger: presenter.selectedIds)
+    }
+
+    private func face(_ photo: ProgressPhotoModel) -> some View {
+        PhotoTile(photo: photo, ratio: 3 / 5)
+            .overlay(alignment: .bottom) { PhotoTag(day: PhotoPair.day(of: photo)).padding(Spacing.xs) }
+            .clipShape(.rect(cornerRadius: Radius.l, style: .continuous))
+            .overlay {
+                if presenter.isSelected(photo) {
+                    RoundedRectangle(cornerRadius: Radius.l, style: .continuous).strokeBorder(.tint, lineWidth: PlateMetrics.line)
+                }
             }
+    }
+
+    // MARK: - None yet
+
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            StageTitle(
+                title: String(localized: "See It Change"),
+                lines: [String(localized: "One photo now gives you something to look back at.")],
+                isShort: true
+            )
+            let layout = dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout(spacing: Spacing.s))
+            layout {
+                ForEach(Array(ProgressPhotoModel.Pose.allCases.enumerated()), id: \.element) { index, pose in
+                    posePlate(pose, ratio: dynamicTypeSize.isAccessibilitySize ? 2 : 9 / 20).settles(index)
+                }
+            }
+            ProgressNote(symbol: "lock", title: String(localized: "Only you can see these. Followers and the coach never do."))
+                .settles(3)
         }
+    }
+
+    /// A pose with nothing in it yet. A tap takes it, or chooses it where there is no camera.
+    private func posePlate(_ pose: ProgressPhotoModel.Pose, ratio: CGFloat) -> some View {
+        Button { take(pose) } label: {
+            VStack(spacing: Spacing.m) {
+                if presenter.isUploading {
+                    MarkLoader()
+                } else {
+                    Image(systemName: pose.symbol).iconSize(.large).accessibilityHidden(true)
+                }
+                Text(verbatim: pose.name).plateFont(.plateTitle)
+            }
+            .foregroundStyle(.inkSecondary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .aspectRatio(ratio, contentMode: .fit)
+            .plateSurface(.missing)
+        }
+        .buttonStyle(.platePress)
+        .disabled(presenter.isUploading)
+        .accessibilityLabel(pose.photoTitle)
+        .accessibilityHint(hasCamera ? Text("Take a Photo") : Text("Choose from Library"))
+    }
+
+    // MARK: - Foot and toolbar
+
+    private var foot: some View {
+        let pair = presenter.pair
+        let count = presenter.photos.count
+        return FootFigure(
+            figure: pair.map { $0.weightChange ?? $0.span } ?? count.formatted(),
+            unit: pair?.weightChange == nil ? nil : pair?.weightUnit,
+            detail: pair != nil
+                ? String(localized: "between these two photos")
+                : count == 1 ? String(localized: "photo") : String(localized: "photos")
+        ) {
+            if presenter.photos.isEmpty && hasCamera {
+                Button("Choose from Library", systemImage: Symbol.photo) { presenter.onLibraryPressed() }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(.plateRoundOnCanvas)
+            }
+            Button { take(presenter.pose) } label: {
+                Label(hasCamera ? "Take a Photo" : "Choose a Photo", systemImage: hasCamera ? Symbol.camera : Symbol.photo)
+            }
+            .buttonStyle(.platePrimary)
+        }
+        .disabled(presenter.isUploading)
+    }
+
+    /// The pose is known before the shutter, so a camera photo saves with no question afterwards.
+    private func take(_ pose: ProgressPhotoModel.Pose) {
+        if hasCamera { presenter.onCameraPressed(pose: pose) } else { presenter.onLibraryPressed() }
     }
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        // Pushed onto the tab's navigation stack, so the system Back button already dismisses it;
-        // a close item beside Back showed both at once, and its action only duplicated Back's pop.
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("Compare") {
-                presenter.onComparePressed()
+        if !presenter.photos.isEmpty {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    if presenter.pair != nil {
+                        Button("Compare", systemImage: Symbol.splitSides) { presenter.onComparePressed() }
+                    }
+                    Button("Choose from Library", systemImage: Symbol.photo) { presenter.onLibraryPressed() }
+                        .disabled(presenter.isUploading)
+                    Section { deleteButtons }
+                } label: {
+                    Image(systemName: Symbol.more)
+                }
+                .accessibilityLabel("More")
             }
-            .disabled(!presenter.canCompare)
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("Delete", systemImage: Symbol.delete, role: .destructive) {
-                presenter.onDeleteToolbarPressed()
-            }
-            .disabled(presenter.selectedPhotoForDelete == nil)
-        }
-        ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                addPhotoItems
-            } label: {
-                Image(systemName: Symbol.add)
-            }
-            .accessibilityLabel("Add Photo")
-            .disabled(presenter.isUploading)
         }
     }
 
-    /// One camera item per pose, so the pose is known before the shutter and the photo saves
-    /// without a question afterwards. A library photo could be any pose, so that one still asks.
+    /// Of the photos on the stage, by their dates.
     @ViewBuilder
-    private var addPhotoItems: some View {
-        if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            Section {
-                Button("Take Front Photo", systemImage: Symbol.camera) { presenter.onCameraPressed(pose: .front) }
-                Button("Take Side Photo", systemImage: Symbol.camera) { presenter.onCameraPressed(pose: .side) }
-                Button("Take Back Photo", systemImage: Symbol.camera) { presenter.onCameraPressed(pose: .back) }
-            }
-        }
-        Button("Choose from Library", systemImage: "photo.on.rectangle") { presenter.onLibraryPressed() }
-    }
-
-    private func sectionView(_ section: ProgressPhotoSection) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text(section.date.formatted(date: .complete, time: .omitted))
-                .font(.sectionTitle)
-            LazyVGrid(columns: columns, spacing: Spacing.s) {
-                ForEach(section.photos) { photo in
-                    cell(photo)
-                }
+    private var deleteButtons: some View {
+        let shown = presenter.pair.map { [$0.before, $0.after] } ?? Array(presenter.posePhotos.prefix(1))
+        ForEach(shown) { photo in
+            Button("Delete \(PhotoPair.day(of: photo))", systemImage: Symbol.delete, role: .destructive) {
+                presenter.onDeletePressed(photo)
             }
         }
     }
+}
 
-    private func cell(_ photo: ProgressPhotoModel) -> some View {
-        let isSelected = presenter.isSelected(photo)
-        return Color.clear
-            .aspectRatio(3 / 4, contentMode: .fit)
-            .overlay {
-                ImageLoaderView(
-                    urlString: photo.imageUrl ?? "",
-                    resizingMode: .fill,
-                    imageDescription: "\(photo.pose.title) photo, \(presenter.caption(for: photo))"
-                )
+/// The library, the camera and the two questions, away from the screen's own drawing.
+private struct PhotoTaking: ViewModifier {
+    @Bindable var presenter: ProgressPhotosPresenter
+
+    func body(content: Content) -> some View {
+        content
+            .photosPicker(isPresented: $presenter.isLibraryPresented, selection: $presenter.libraryItem, matching: .images)
+            .onChange(of: presenter.libraryItem) {
+                Task { await presenter.onLibraryItemChanged() }
             }
-            .overlay(alignment: .bottomLeading) {
-                Text(photo.pose.title)
-                    .font(.label)
-                    .fontWeight(.semibold)
-                    .padding(.horizontal, Spacing.s)
-                    .padding(.vertical, Spacing.xxs)
-                    // Material, not a surface: it sits on the photo and has to read over any image.
-                    .background(.ultraThinMaterial, in: .capsule)
-                    .padding(Spacing.s)
+            .fullScreenCover(
+                isPresented: $presenter.isCameraPresented,
+                onDismiss: { Task { await presenter.onCameraDismissed() } },
+                content: {
+                    ProgressPhotoCameraPicker { presenter.onCameraImagePicked($0) }
+                        .ignoresSafeArea()
+                }
+            )
+            .confirmationDialog("Which pose is this?", isPresented: $presenter.isPoseDialogPresented, titleVisibility: .visible) {
+                ForEach(ProgressPhotoModel.Pose.allCases, id: \.self) { pose in
+                    Button(pose.name) {
+                        Task { await presenter.onPoseSelected(pose) }
+                    }
+                }
+                Button("Cancel", role: .cancel) { presenter.onPoseCancelled() }
             }
-            .overlay(alignment: .topTrailing) {
-                if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .iconSize(.medium)
-                        .foregroundStyle(.onAccent, .tint)
-                        .padding(Spacing.s)
+            .confirmationDialog(
+                "Delete this photo?",
+                isPresented: Binding(
+                    get: { presenter.photoPendingDelete != nil },
+                    set: { if !$0 { presenter.photoPendingDelete = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                Button("Delete", role: .destructive) {
+                    Task { await presenter.onDeleteConfirmed() }
                 }
             }
-            .clipShape(.rect(cornerRadius: Radius.m, style: .continuous))
-            .overlay {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
-                        .strokeBorder(.tint, lineWidth: 3)
-                }
-            }
-            .contentShape(.rect)
-            .anyButton(.press) { presenter.onPhotoPressed(photo) }
-            .contextMenu {
-                Button("Delete", systemImage: Symbol.delete, role: .destructive) {
-                    presenter.onDeletePressed(photo)
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(photo.pose.title) photo, \(presenter.caption(for: photo))")
-            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-            .accessibilityAction(named: "Delete") { presenter.onDeletePressed(photo) }
     }
 }
 
@@ -209,10 +283,9 @@ extension CoreRouter {
     }
 }
 
-#Preview {
-    let container = DevPreview.shared.container()
-    let builder = CoreBuilder(interactor: CoreInteractor(container: container))
-    return RouterView { router in
+#Preview("Two photos") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
         builder.progressPhotosView(router: router)
     }
 }

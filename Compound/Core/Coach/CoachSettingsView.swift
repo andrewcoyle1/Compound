@@ -80,26 +80,34 @@ struct CoachSettingsView: View {
     @State var presenter: CoachSettingsPresenter
 
     var body: some View {
-        List {
-            Section {
-                if presenter.isPremium {
-                    ListRowToggle(
-                        title: "AI Coach", systemImage: Symbol.coach,
-                        isOn: Binding(get: { presenter.isOn }, set: { presenter.onIsOnChanged($0) })
-                    )
-                } else {
-                    ListRowButton(title: "AI Coach", systemImage: Symbol.coach, accessory: .value(String(localized: "Premium"))) {
-                        presenter.onPremiumPressed()
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                PlateGrid {
+                    if presenter.isPremium {
+                        SwitchPlate(
+                            title: String(localized: "AI Coach"), detail: String(localized: "on Today and other screens"),
+                            isOn: Binding(get: { presenter.isOn }, set: { presenter.onIsOnChanged($0) })
+                        )
+                    } else {
+                        ChoicePlate(title: String(localized: "AI Coach"), detail: String(localized: "Premium"), symbol: Symbol.coach, isPicked: false) {
+                            presenter.onPremiumPressed()
+                        }
+                    }
+                    // Here whether it is on or not: deleting the chats and withdrawing permission are behind it.
+                    ChoicePlate(
+                        title: String(localized: "Your Chats"), detail: String(localized: "and what the coach can read"),
+                        symbol: Symbol.history, isPicked: false
+                    ) {
+                        presenter.onChatsPressed()
                     }
                 }
-                // Here whether it is on or not: deleting the chats and withdrawing permission are behind it.
-                ListRowButton(title: "Chats", systemImage: Symbol.history) {
-                    presenter.onChatsPressed()
-                }
-            } footer: {
                 Text("Shows the coach on Today and Ask Coach on other screens. Turning it off keeps your chats.")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
             }
+            .padding()
         }
+        .background(.canvas)
         .navigationTitle("Coach")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { presenter.onViewAppear() }

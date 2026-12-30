@@ -57,15 +57,23 @@ class NotificationsPresenter {
             interactor.trackEvent(event: Event.loadNotificationsFail(error: error))
             loadFailed = true
         }
-        // Silent: a stale unread badge is the right fallback for this one, not an alert.
-        do {
-            try await interactor.markActivityNotificationsRead()
-        } catch {
-            interactor.trackEvent(event: Event.markReadFail(error: error))
-        }
         interactor.clearAllDeliveredNotifications()
         isLoading = false
         hasLoadedOnce = true
+    }
+
+    /// What is new stays new until it is opened or this says it was read, so it can be told from the rest.
+    func onMarkReadPressed() {
+        interactor.trackEvent(event: Event.markReadPressed)
+        interactor.playHaptic(option: .success)
+        Task {
+            // Silent: a stale unread badge is the right fallback for this one, not an alert.
+            do {
+                try await interactor.markActivityNotificationsRead()
+            } catch {
+                interactor.trackEvent(event: Event.markReadFail(error: error))
+            }
+        }
     }
 
     func onRetryLoadPressed() {
@@ -209,6 +217,7 @@ extension NotificationsPresenter {
         case deleteNotificationSuccess
         case deleteNotificationFail(error: Error)
         case loadNotificationsFail(error: Error)
+        case markReadPressed
         case markReadFail(error: Error)
         case loadFollowRequestsFail(error: Error)
         case followBackFail(error: Error)
@@ -224,6 +233,7 @@ extension NotificationsPresenter {
             case .deleteNotificationSuccess: return "NotificationsView_DeleteNotification_Success"
             case .deleteNotificationFail: return "NotificationsView_DeleteNotification_Fail"
             case .loadNotificationsFail: return "NotificationsView_LoadNotifications_Fail"
+            case .markReadPressed: return "NotificationsView_MarkRead_Press"
             case .markReadFail: return "NotificationsView_MarkRead_Fail"
             case .loadFollowRequestsFail: return "NotificationsView_LoadFollowRequests_Fail"
             case .followBackFail: return "NotificationsView_FollowBack_Fail"
@@ -277,6 +287,9 @@ extension NotificationsPresenter {
     var notificationGroups: [NotificationGroup] {
         NotificationGrouping.group(activityNotifications)
     }
+
+    var newGroups: [NotificationGroup] { notificationGroups.filter { !$0.isRead } }
+    var earlierGroups: [NotificationGroup] { notificationGroups.filter(\.isRead) }
 
     var canLoadMore: Bool {
         interactor.canLoadMoreActivityNotifications

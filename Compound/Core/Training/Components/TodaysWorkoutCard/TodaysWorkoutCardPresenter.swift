@@ -298,8 +298,11 @@ class TodaysWorkoutCardPresenter {
 
     /// "~55 min", to the nearest five minutes.
     static func aboutText(_ seconds: TimeInterval) -> String {
-        let minutes = max(5, Int((seconds / 300).rounded()) * 5)
-        return String(localized: "~\(minutes) min")
+        String(localized: "~\(aboutMinutes(seconds)) min")
+    }
+
+    static func aboutMinutes(_ seconds: TimeInterval) -> Int {
+        max(5, Int((seconds / 300).rounded()) * 5)
     }
 
     /// The line under today's workout name: where it sits in the block and how long it takes.

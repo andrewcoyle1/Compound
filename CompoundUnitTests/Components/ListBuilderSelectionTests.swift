@@ -206,13 +206,16 @@ struct IngredientListBuilderPresenterTests {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
 
-        func showCreateFoodView(delegate: CreateFoodDelegate) { shown.append("createFood") }
+        private(set) var created: [CreateFoodDelegate] = []
+        func showCreateFoodView(delegate: CreateFoodDelegate) {
+            shown.append("createFood")
+            created.append(delegate)
+        }
         private(set) var amountDelegates: [FoodAmountDelegate] = []
         func showFoodAmountView(delegate: FoodAmountDelegate) {
             shown.append("foodAmount")
             amountDelegates.append(delegate)
         }
-        func showRecipeIngredientAmountView(delegate: RecipeIngredientAmountDelegate) { shown.append("recipeIngredientAmount") }
     }
 
     private struct Screen {
@@ -235,16 +238,16 @@ struct IngredientListBuilderPresenterTests {
     @Test("Test Choosing An Ingredient For The Amount Screen Is Tracked")
     func testChoosingAnIngredientForTheAmountScreenIsTracked() {
         let screen = makeScreen()
-        var confirmed: [RecipeIngredientModel] = []
+        var confirmed: [MealItemModel] = []
 
         screen.presenter.navToIngredientAmountView(
             food: FoodModel(ingredientId: "food-1", name: "Oats"),
             delegate: IngredientListBuilderDelegate(
-                onRecipeIngredientConfirmed: { confirmed.append($0) }
+                onMealItemConfirmed: { confirmed.append($0) }
             )
         )
 
-        #expect(screen.router.shown == ["recipeIngredientAmount"])
+        #expect(screen.router.shown == ["foodAmount"])
         #expect(screen.interactor.trackedEventNames == ["IngredientsView_Ingredient_Selected"])
         #expect(confirmed.isEmpty)
     }
@@ -269,17 +272,32 @@ struct IngredientListBuilderPresenterTests {
     @Test("Test Quick Adding An Ingredient Is Tracked Under The Same Name")
     func testQuickAddingAnIngredientIsTrackedUnderTheSameName() {
         let screen = makeScreen()
-        var confirmed: [RecipeIngredientModel] = []
+        var confirmed: [MealItemModel] = []
 
         screen.presenter.quickAdd(
             food: FoodModel(ingredientId: "food-1", name: "Oats"),
             delegate: IngredientListBuilderDelegate(
-                onRecipeIngredientConfirmed: { confirmed.append($0) }
+                onMealItemConfirmed: { confirmed.append($0) }
             )
         )
 
-        #expect(confirmed.map(\.ingredient.id) == ["food-1"])
+        #expect(confirmed.map(\.sourceId) == ["food-1"])
         #expect(screen.interactor.trackedEventNames == ["IngredientsView_Ingredient_Selected"])
+    }
+
+    /// "Create & Add" used to write to a plate that ignored it.
+    @Test("Test A Food Made While Logging Goes On The Plate")
+    func testAFoodMadeWhileLoggingGoesOnThePlate() {
+        let screen = makeScreen()
+        var confirmed: [MealItemModel] = []
+
+        screen.presenter.onAddIngredientPressed(delegate: IngredientListBuilderDelegate(onMealItemConfirmed: { confirmed.append($0) }))
+        screen.router.created.first?.onSaved?(.mockBanana)
+        #expect(confirmed.map(\.sourceId) == ["ing-6"])
+
+        // Only looking at the library, it stays there.
+        screen.presenter.onAddIngredientPressed(delegate: IngredientListBuilderDelegate())
+        #expect(screen.router.created.last?.onSaved == nil)
     }
 
     /// The two routes are one metric split by a parameter, so the parameter has to distinguish them

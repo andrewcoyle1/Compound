@@ -49,7 +49,7 @@ struct RestOverMessageTests {
 
     @Test("Test The Rest-Over Text Says The Level On A Machine With No Weights")
     func testTheRestOverTextSaysTheLevel() {
-        var session = session(completed: [true, false], weightKg: nil)
+        var session = self.session(completed: [true, false], weightKg: nil)
         session.exercises[0].sets[0].level = 6
         session.exercises[0].sets[1].level = 7
         let text = manager().restOverMessage(session: session, currentExerciseIndex: 0)

@@ -16,6 +16,50 @@ struct ProgressRangePicker: View {
     }
 }
 
+/// The others of its kind across the top, to go to the next without going back. The picked one is black.
+struct ProgressStrip: View {
+    struct Item: Identifiable {
+        let id: String
+        let name: String
+        let figure: String
+        let isPicked: Bool
+    }
+
+    let items: [Item]
+    let action: (String) -> Void
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal) {
+                HStack(spacing: Spacing.s) {
+                    ForEach(items) { item in
+                        Button { action(item.id) } label: { face(item) }
+                            .buttonStyle(.platePress)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(item.isPicked ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, Spacing.l)
+            }
+            .scrollIndicators(.hidden)
+            .onAppear { proxy.scrollTo(items.first(where: \.isPicked)?.id, anchor: .center) }
+        }
+        .padding(.horizontal, -Spacing.l)
+        .sensoryFeedback(.selection, trigger: items.first(where: \.isPicked)?.id)
+    }
+
+    private func face(_ item: Item) -> some View {
+        VStack(spacing: 0) {
+            Text(verbatim: item.name).plateFont(.noteStrong)
+            Text(verbatim: item.figure).plateFont(.figureMini)
+        }
+        .lineLimit(1)
+        .padding(.horizontal, Spacing.m)
+        .frame(minWidth: 74, maxWidth: 148, minHeight: 66)
+        .plateSurface(item.isPicked ? .picked : .surface, radius: PlateMetrics.keyRadius)
+    }
+}
+
 /// The screen's one figure, as big as it goes, with what it is against at its end.
 struct ProgressHeadline: View {
     let figure: String

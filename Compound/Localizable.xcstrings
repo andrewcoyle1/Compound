@@ -134,6 +134,16 @@
         }
       }
     },
+    "%@ more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ más"
+          }
+        }
+      }
+    },
     "%@ more than last week." : {
       "localizations" : {
         "es" : {
@@ -754,6 +764,46 @@
         }
       }
     },
+    "%lld muscles are under 10 sets" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld muscle is under 10 sets"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld muscles are under 10 sets"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld músculo está por debajo de 10 series"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld músculos están por debajo de 10 series"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %lld days of food and %lld of %lld weigh-ins so far. Until then the app uses your profile's estimate." : {
       "localizations" : {
         "es" : {
@@ -1034,6 +1084,36 @@
         }
       }
     },
+    "10 or more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 o más"
+          }
+        }
+      }
+    },
+    "10 to 20" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de 10 a 20"
+          }
+        }
+      }
+    },
+    "10 to 20 a week is the range for every muscle." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De 10 a 20 por semana es el rango para todos los músculos."
+          }
+        }
+      }
+    },
     "3 Months" : {
       "localizations" : {
         "es" : {
@@ -1050,6 +1130,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "4 o más en reserva"
+          }
+        }
+      }
+    },
+    "4 to 9" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de 4 a 9"
           }
         }
       }
@@ -1964,6 +2054,16 @@
         }
       }
     },
+    "Every Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada día"
+          }
+        }
+      }
+    },
     "Every day logged" : {
       "localizations" : {
         "es" : {
@@ -1990,6 +2090,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toda estimación puede desviarse un poco hacia un lado u otro. Compound solo dice que tu peso o tu gasto se ha movido de verdad cuando el cambio es mayor que eso. Compara dónde estaba la cifra al principio y al final del periodo que elegiste, y lo insegura que era en cada extremo. Todo lo que sea menor se llama estable. Los levantamientos, las medidas y los pasos muestran su cambio sin ese veredicto."
+          }
+        }
+      }
+    },
+    "Every muscle you trained got 10 sets or more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada músculo que entrenaste recibió 10 series o más"
           }
         }
       }
@@ -2044,6 +2154,16 @@
         }
       }
     },
+    "fewer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "menos"
+          }
+        }
+      }
+    },
     "Find an Exercise" : {
       "localizations" : {
         "es" : {
@@ -2060,6 +2180,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca a gente que conozcas"
+          }
+        }
+      }
+    },
+    "Finish a workout and each muscle it trains shows here." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina un entrenamiento y aquí aparecerá cada músculo que trabaje."
           }
         }
       }
@@ -2350,6 +2480,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La mitad"
+          }
+        }
+      }
+    },
+    "hard sets in the last 7 days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "series efectivas en los últimos 7 días"
           }
         }
       }
@@ -3394,6 +3534,26 @@
         }
       }
     },
+    "Not trained in 7 days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin entrenar en 7 días"
+          }
+        }
+      }
+    },
+    "Nothing in 7 Days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada en 7 días"
+          }
+        }
+      }
+    },
     "Nothing is left in %@, so it goes." : {
       "localizations" : {
         "es" : {
@@ -4354,6 +4514,16 @@
         }
       }
     },
+    "Sets each week, the latest last" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series de cada semana, la más reciente al final"
+          }
+        }
+      }
+    },
     "sets, all done" : {
       "localizations" : {
         "es" : {
@@ -4954,6 +5124,16 @@
         }
       }
     },
+    "to reach 10" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para llegar a 10"
+          }
+        }
+      }
+    },
     "Today joins in once it's over." : {
       "localizations" : {
         "es" : {
@@ -5090,6 +5270,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo guardar el alimento"
+          }
+        }
+      }
+    },
+    "Under 10 for %lld weeks" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Under 10 for %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Under 10 for %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Por debajo de 10 durante %lld semana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Por debajo de 10 durante %lld semanas"
+                }
+              }
+            }
           }
         }
       }

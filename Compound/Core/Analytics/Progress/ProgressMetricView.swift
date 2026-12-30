@@ -12,7 +12,9 @@ struct ProgressMetricView: View {
         let page = presenter.page
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
-                strip(page)
+                ProgressStrip(items: page.strip.map { item($0, in: page) }) { id in
+                    if let series = page.strip.first(where: { $0.metric.id == id }) { presenter.onMetricPicked(series.metric) }
+                }
                 ProgressReadout(
                     series: page.series,
                     figures: presenter.figures,
@@ -47,32 +49,13 @@ struct ProgressMetricView: View {
         .onDisappear { presenter.onViewDisappear() }
     }
 
-    private func strip(_ page: ProgressMetricPresenter.Page) -> some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: Spacing.s) {
-                ForEach(page.strip) { series in
-                    let isPicked = series.metric == page.series.metric
-                    Button { presenter.onMetricPicked(series.metric) } label: {
-                        VStack(spacing: 0) {
-                            Text(verbatim: series.name).plateFont(.noteStrong)
-                            Text(verbatim: series.figure.map { presenter.figures.figure($0, series.unit) } ?? Format.placeholder)
-                                .plateFont(.figureMini)
-                        }
-                        .lineLimit(1)
-                        .padding(.horizontal, Spacing.m)
-                        .frame(minWidth: 74, maxWidth: 148, minHeight: 66)
-                        .plateSurface(isPicked ? .picked : .surface, radius: PlateMetrics.keyRadius)
-                    }
-                    .buttonStyle(.platePress)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(isPicked ? .isSelected : [])
-                }
-            }
-            .padding(.horizontal, Spacing.l)
-        }
-        .scrollIndicators(.hidden)
-        .padding(.horizontal, -Spacing.l)
-        .sensoryFeedback(.selection, trigger: page.series.id)
+    private func item(_ series: ProgressSeries, in page: ProgressMetricPresenter.Page) -> ProgressStrip.Item {
+        ProgressStrip.Item(
+            id: series.metric.id,
+            name: series.name,
+            figure: series.figure.map { presenter.figures.figure($0, series.unit) } ?? Format.placeholder,
+            isPicked: series.metric == page.series.metric
+        )
     }
 }
 

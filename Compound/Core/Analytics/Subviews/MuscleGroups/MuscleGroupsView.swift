@@ -1,105 +1,145 @@
 import SwiftUI
 
 struct MuscleGroupsDelegate {
-    
+
 }
 
+/// Every muscle's hard sets in the last seven days, each as large as its share.
 struct MuscleGroupsView: View {
-    
+
     @State var presenter: MuscleGroupsPresenter
     let delegate: MuscleGroupsDelegate
-    
-    private enum BodyRegion {
-        case upper, lower
 
-        var header: String {
-            switch self {
-            case .upper: return String(localized: "Upper")
-            case .lower: return String(localized: "Lower")
-            }
-        }
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-        /// Each region needs its own literal, not a lowercased title, so it can be translated.
-        var emptyMessage: String {
-            switch self {
-            case .upper: return String(localized: "No upper body muscles to show yet.")
-            case .lower: return String(localized: "No lower body muscles to show yet.")
-            }
-        }
-    }
+    /// Smaller than this many sets and a tile couldn't hold its name.
+    private static let smallestTile = 3.0
 
     var body: some View {
-        List {
-            Group {
-                muscleSection(region: .upper, muscles: presenter.upperMuscles)
-                muscleSection(region: .lower, muscles: presenter.lowerMuscles)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                if presenter.trained.isEmpty {
+                    EmptyPlate(
+                        title: String(localized: "Nothing in 7 Days"),
+                        detail: String(localized: "Finish a workout and each muscle it trains shows here."),
+                        actionTitle: String(localized: "Start Workout")
+                    ) {
+                        presenter.onStartWorkoutPressed()
+                    }
+                } else {
+                    muscles
+                    if presenter.underBandCount > 0 {
+                        ProgressNote(
+                            title: String(localized: "\(presenter.underBandCount) muscles are under 10 sets"),
+                            detail: String(localized: "10 to 20 a week is the range for every muscle."),
+                            method: .weeklyVolumeTiers
+                        )
+                    } else {
+                        ProgressNote(title: String(localized: "Every muscle you trained got 10 sets or more"), method: .weeklyVolumeTiers)
+                    }
+                    if let names = presenter.restingNames {
+                        ProgressNote(title: String(localized: "Not trained in 7 days"), detail: names)
+                    }
+                }
             }
-            .listSectionMargins(.horizontal, 0)
-            .listRowSeparator(.hidden)
-        }
-        .onFirstAppear {
-            presenter.loadData()
-        }
-        .navigationTitle("Muscle Groups")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
         }
         .scrollIndicators(.hidden)
+        .background(Color.canvas)
+        .navigationTitle("Muscles")
+        .navigationSubtitle("hard sets in the last 7 days")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 MethodInfoButton(.weeklyHardSets)
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Muscle Balance", systemImage: "square.grid.3x3.fill") {
-                    presenter.onMuscleBalancePressed()
+                Menu {
+                    Button("Muscle Balance", systemImage: "square.grid.3x3.fill") { presenter.onMuscleBalancePressed() }
+                } label: {
+                    Image(systemName: Symbol.more)
                 }
+                .accessibilityLabel("More")
             }
         }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
-    
+
     @ViewBuilder
-    private func muscleSection(region: BodyRegion, muscles: [Muscles]) -> some View {
-        Section {
-            AnalyticsCardGrid {
-                if muscles.isEmpty {
-                    AnalyticsEmptyCard(message: region.emptyMessage)
-                } else {
-                    ForEach(muscles, id: \.self) { muscle in
-                        muscleCard(muscle: muscle)
-                    }
+    private var muscles: some View {
+        let trained = presenter.trained
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: Spacing.s) {
+                ForEach(trained) { load in
+                    tile(load).frame(minHeight: PlateMetrics.height)
                 }
             }
-        } header: {
-            SectionHeaderView(title: region.header)
+        } else {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                TreemapLayout(values: trained.map { max($0.sets, Self.smallestTile) }) {
+                    ForEach(trained) { tile($0) }
+                }
+                .frame(height: min(480, 64 * CGFloat(trained.count) + 64))
+                legend
+            }
+            // The tiles share the screen, so their type can only grow so far.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         }
     }
 
-    private func muscleCard(muscle: Muscles) -> some View {
-        let muscleGroupColor = Color.Metric.muscleGroups
-        let data = presenter.setsData(for: muscle)
-        return AnalyticsCard(
-            title: muscle.name,
-            subtitle: String(localized: "Last 7 Days"),
-            // The week the chart draws, not `total`, which counts every workout ever logged.
-            value: data.last7Days.reduce(0, +).formatted(.number.precision(.fractionLength(0...1))),
-            unit: String(localized: "sets"),
-            themeColor: muscleGroupColor,
-            chartConfiguration: .compact
-        ) {
-            SetsBarChart(data: data.last7Days, color: muscleGroupColor)
+    private func tile(_ load: MuscleLoad) -> some View {
+        Button { presenter.onMusclePressed(load.muscle) } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: load.muscle.name)
+                    .plateFont(.detailStrong)
+                    .lineLimit(2)
+                Spacer(minLength: 0)
+                Text(load.sets, format: .number.precision(.fractionLength(0...1)))
+                    .plateFont(.figureSmall)
+                    .lineLimit(1)
+            }
+            .minimumScaleFactor(0.6)
+            .multilineTextAlignment(.leading)
+            .padding(Spacing.s)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .plateSurface(surface(load.tier), radius: Radius.l)
         }
-        .analyticsCardButton {
-            presenter.onMusclePressed(muscle: muscle, themeColor: muscleGroupColor)
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: load.muscle.name))
+        .accessibilityValue(Text(verbatim: "\(Format.sets(load.sets)), \(load.tier.label)"))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func surface(_ tier: MuscleBalanceStatus) -> PlateSurface {
+        switch tier {
+        case .productive, .high: return .hue(Color.Metric.muscleGroups)
+        case .maintaining: return .hue(.muscleSoft)
+        case .belowMaintenance: return .missing
+        }
+    }
+
+    private var legend: some View {
+        HStack(spacing: Spacing.m) {
+            key(String(localized: "10 or more")) { RoundedRectangle(cornerRadius: Radius.s, style: .continuous).fill(Color.Metric.muscleGroups) }
+            key(String(localized: "4 to 9")) { RoundedRectangle(cornerRadius: Radius.s, style: .continuous).fill(Color.muscleSoft) }
+            key(String(localized: "fewer")) { DashedOutline(radius: Radius.s) }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func key(_ title: String, @ViewBuilder swatch: () -> some View) -> some View {
+        HStack(spacing: Spacing.xs) {
+            swatch().frame(width: Spacing.l, height: Spacing.l)
+            Text(verbatim: title).plateFont(.noteStrong).foregroundStyle(.inkSecondary)
         }
     }
 }
 
 extension CoreBuilder {
-    
+
     func muscleGroupsView(router: AnyRouter, delegate: MuscleGroupsDelegate) -> some View {
         MuscleGroupsView(
             presenter: MuscleGroupsPresenter(
@@ -109,26 +149,26 @@ extension CoreBuilder {
             delegate: delegate
         )
     }
-    
+
 }
 
 extension CoreRouter {
-    
+
     func showMuscleGroupsView(delegate: MuscleGroupsDelegate) {
         router.showScreen(.push) { router in
             builder.muscleGroupsView(router: router, delegate: delegate)
         }
     }
-    
+
 }
 
 #Preview {
     let container = DevPreview.shared.container()
     let builder = CoreBuilder(interactor: CoreInteractor(container: container))
     let delegate = MuscleGroupsDelegate()
-    
+
     return RouterView { router in
         builder.muscleGroupsView(router: router, delegate: delegate)
     }
-    
+
 }

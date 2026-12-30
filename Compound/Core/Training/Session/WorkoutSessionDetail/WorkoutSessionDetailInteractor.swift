@@ -12,6 +12,14 @@ protocol WorkoutSessionDetailInteractor: GlobalInteractor {
     /// With `showBodyweightContribution`, the volume counts the bodyweight a movement lifts.
     var workoutSettings: WorkoutSettings { get }
     var currentWeightKilograms: Double? { get }
+    /// The gyms, for the weights a set's ruler offers.
+    var gymProfiles: [GymProfileModel] { get }
+    var workoutGymProfile: GymProfileModel? { get }
+    /// Doing it again.
+    var allWorkoutTemplates: [WorkoutTemplateModel] { get }
+    var activeSession: WorkoutSessionModel? { get }
+    func deleteActiveSession() throws
+    func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?) async throws
     func getUser(userId: String) async throws -> UserModel
     func saveWorkoutSession(_ session: WorkoutSessionModel) async throws
     func getPreference(templateId: String) -> ExerciseUnitPreference

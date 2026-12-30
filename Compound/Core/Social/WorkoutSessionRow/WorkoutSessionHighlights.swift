@@ -96,16 +96,16 @@ enum WorkoutSessionHighlights {
         session.authorId == author && session.endedAt != nil && !session.isRestDay && session.deletedAt == nil
     }
 
-    /// The best completed working set of one exercise across `sessions`, as a pair compared
-    /// value first, then reps. Weighted lifts reuse the exercise detail screen's heaviest-set rule
-    /// (weight, then reps at that weight); every other mode takes the largest reps, time or distance.
     /// A best set, compared on `value` then `reps`.
-    private struct Mark {
+    struct Mark {
         let value: Double
         let reps: Int
     }
 
-    private static func best(_ templateId: String, mode: TrackingMode, in sessions: [WorkoutSessionModel]) -> Mark? {
+    /// The best completed working set of one exercise across `sessions`, as a pair compared
+    /// value first, then reps. Weighted lifts reuse the exercise detail screen's heaviest-set rule
+    /// (weight, then reps at that weight); every other mode takes the largest reps, time or distance.
+    static func best(_ templateId: String, mode: TrackingMode, in sessions: [WorkoutSessionModel]) -> Mark? {
         if mode == .weightReps {
             let stats = ExerciseModelDetailStats.make(from: sessions, templateId: templateId)
             return stats.heaviestSetKg > 0 ? Mark(value: stats.heaviestSetKg, reps: stats.repsAtHeaviestSet) : nil
@@ -129,7 +129,7 @@ enum WorkoutSessionHighlights {
     }
 
     /// A weighted record in the unit the author lifted it in (`WorkoutSetModel.weightUnit`).
-    private static func describe(_ mark: (value: Double, reps: Int), mode: TrackingMode, unit: ExerciseWeightUnit) -> String {
+    static func describe(_ mark: (value: Double, reps: Int), mode: TrackingMode, unit: ExerciseWeightUnit) -> String {
         switch mode {
         case .weightReps:
             return "\(Format.weight(kg: mark.value, unit: unit)) × \(mark.reps)"

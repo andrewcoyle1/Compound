@@ -15,104 +15,84 @@ struct WorkoutStreakCard: View {
     
     @State var presenter: WorkoutStreakPresenter
     let delegate: WorkoutStreakDelegate
-    
+
     var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: Spacing.l) {
-                streakHeader
-                weeklyDotsRow
-                Divider()
-                streakStats
+        let streak = presenter.streak
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("This Week")
+                    .plateFont(.plateTitle)
+                Spacer(minLength: Spacing.s)
+                stateLabel(streak.state)
             }
-        } header: {
-            MethodInfoHeader(title: "Weekly Streak", info: .weeklySessionGoal)
+            .padding(.trailing, Spacing.xl)
+            Figure(streak.sessionsThisWeek.formatted(), unit: presenter.ofGoalText)
+                .accessibilityLabel(Text(verbatim: presenter.thisWeekText))
+            days
+            Text(verbatim: presenter.recordText)
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
         }
-    }
-    
-    private var streakHeader: some View {
-        HStack(alignment: .center) {
-            Image(systemName: Symbol.streak)
-                .iconSize(.medium)
-                .foregroundStyle(streakAccentColor)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(presenter.weeksText)
-                    .font(.display)
-                    .foregroundStyle(streakAccentColor)
-                Text(presenter.thisWeekText)
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-            Spacer()
-            streakBadge
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
+        .overlay(alignment: .topTrailing) {
+            MethodInfoButton(.weeklySessionGoal, color: .inkSecondary)
+                .frame(width: PlateMetrics.target, height: PlateMetrics.target)
         }
     }
 
     @ViewBuilder
-    private var streakBadge: some View {
-        switch presenter.streak.state {
+    private func stateLabel(_ state: WeeklyStreak.State) -> some View {
+        switch state {
         case .atRisk:
-            Chip("At Risk", systemImage: Symbol.warning, tint: .warning)
+            Label("At Risk", systemImage: Symbol.warning)
+                .plateFont(.noteStrong)
         case .met:
-            Chip("Goal Met", systemImage: Symbol.success, tint: Color.Metric.workouts)
+            Label("Goal Met", systemImage: Symbol.selected)
+                .plateFont(.noteStrong)
         case .onTrack, .none:
             EmptyView()
         }
     }
 
-    private var streakAccentColor: Color {
-        if presenter.streak.state == .atRisk { return .warning }
-        return presenter.streak.weeks > 0 ? Color.Metric.workouts : .secondary
-    }
-
-    private var weeklyDotsRow: some View {
+    /// A block for each day, filled where a workout was finished, with a ring on today.
+    private var days: some View {
         let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
         let startOfWeek = presenter.startOfWeek
-        let workoutDays = presenter.workoutDaysThisWeek
-        // The calendar's own letters, indexed by each day's weekday, so they are localised.
-        let labels = calendar.veryShortWeekdaySymbols
-
-        return HStack(spacing: 0) {
+        let trained = presenter.workoutDaysThisWeek
+        return HStack(spacing: Spacing.s) {
             ForEach(0..<7, id: \.self) { index in
                 let day = calendar.date(byAdding: .day, value: index, to: startOfWeek) ?? startOfWeek
-                let hasWorkout = workoutDays.contains(day)
+                let isTrained = trained.contains(day)
                 let isToday = calendar.isDateInToday(day)
-                let isFuture = day > today
-
                 VStack(spacing: Spacing.xs) {
-                    Text(labels[calendar.component(.weekday, from: day) - 1])
-                        .font(.caption2)
-                        .fontWeight(isToday ? .bold : .regular)
-                        .foregroundStyle(isToday ? .primary : .secondary)
                     ZStack {
-                        Circle()
-                            .foregroundStyle(hasWorkout ? Color.Metric.workouts : Color(.systemFill))
-                            .opacity(hasWorkout ? 1.0 : isFuture ? 0.2 : 0.45)
-                        if isToday && !hasWorkout {
-                            Circle()
-                                .strokeBorder(.primary.opacity(0.35), lineWidth: 1.5)
+                        RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
+                            .fill(.quietFill)
+                        RisingBar(fraction: isTrained ? 1 : 0, index: index, color: Color.Metric.workouts)
+                        if isTrained {
+                            Image(systemName: Symbol.selected)
+                                .plateFont(.noteStrong)
+                                .foregroundStyle(.onMetric)
+                        }
+                        if isToday {
+                            RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
+                                .strokeBorder(.tint, lineWidth: PlateMetrics.ring)
                         }
                     }
-                    .frame(width: 10, height: 10)
+                    .frame(height: PlateMetrics.dayRing)
+                    Text(verbatim: calendar.veryShortWeekdaySymbols[calendar.component(.weekday, from: day) - 1])
+                        .plateFont(.noteStrong)
+                        .foregroundStyle(isToday ? .inkPrimary : .inkSecondary)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide)))
-                .accessibilityValue(hasWorkout ? Text("Workout logged") : Text("No workout"))
+                .accessibilityValue(isTrained ? Text("Workout logged") : Text("No workout"))
             }
         }
     }
-
-    private var streakStats: some View {
-        HStack {
-            Stat(value: presenter.bestText, label: String(localized: "Best streak"), size: .small)
-            Spacer()
-            Stat(value: presenter.totalWorkouts.formatted(), label: String(localized: "Total workouts"), size: .small, alignment: .trailing)
-        }
-    }
-
 }
 
 #Preview {
@@ -122,7 +102,7 @@ struct WorkoutStreakCard: View {
     let delegate = WorkoutStreakDelegate()
     
     RouterView { router in
-        List {
+        ScrollView {
             builder.workoutStreakCardView(
                 router: router,
                 delegate: delegate

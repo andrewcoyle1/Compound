@@ -34,3 +34,5 @@ of work, and is measured first.
 | 30 Dec 2026 | Test fixtures | The Swift tests read `contracts/fixtures/`. The app's own copies were identical and were not restored | One copy cannot drift from itself |
 | 30 Dec 2026 | Two missing fields | `coach_enabled` (private settings) and `day` (coach chat) added to the Swift models, both optional | The other apps and the functions write them, and the contract tests check them |
 | 30 Dec 2026 | Not restored | `AppIcons/`, `Dialed.icon`, the committed screenshots and the scripts that served them | 90 MB that the project does not build. They stay in tag `swift-final` |
+| 30 Dec 2026 | Today | One stage instead of cards. Its workout stage replaces `TodaysWorkoutCard`, and the checklist and getting-started cards are gone: their items are circles on the ribbon | The owner's approved design, and the rules are the React Native app's `moments.ts` |
+| 30 Dec 2026 | Today's check-in | Offered only when the diet plan is older than the week, as in the React Native app | A plan made this week has nothing to look back on |

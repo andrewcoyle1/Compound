@@ -31,6 +31,16 @@ struct TodayPresenterTests {
         var draftMeal: MealLogModel?
         var bodyMeasurements: [BodyMeasurementEntry] = []
         var checkInState: CheckInState = .notDue
+        /// Older than any week a test checks in for.
+        var currentDietPlan: DietPlan? = DietPlan.fixture(createdAt: .distantPast)
+        var openLoggingBreak: LoggingBreak?
+        var endBreakError: Error?
+        private(set) var endedBreakCount = 0
+        func endLoggingBreak() async throws {
+            if let endBreakError { throw endBreakError }
+            endedBreakCount += 1
+            openLoggingBreak = nil
+        }
         var totals: DailyMacroTarget?
         var target: DailyMacroTarget?
         var skipError: Error?
@@ -98,6 +108,7 @@ struct TodayPresenterTests {
         func showMesocycleLibraryView() { shown.append("programs") }
         func showLogWeightView() { shown.append("logWeight") }
         func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?) { shown.append("scaleWeight") }
+        func showMealDetailView(delegate: MealDetailDelegate) { shown.append("mealDetail") }
         func showCheckInView(delegate: CheckInDelegate) { shown.append("checkIn") }
         func showWeeklyReviewView() { shown.append("weeklyReview") }
         func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate) { shown.append("sessionDetail") }
@@ -293,6 +304,18 @@ struct TodayPresenterTests {
         #expect(screen.router.shown == ["checkIn"])
     }
 
+    /// A plan made this week has nothing to look back on yet.
+    @Test("Test A Check In Waits For A Plan Older Than Its Week")
+    func testACheckInWaitsForAPlanOlderThanItsWeek() {
+        let screen = makeScreen()
+        screen.interactor.checkInState = .due(weekStart: DashboardFixture.date(day: 2))
+        screen.interactor.currentDietPlan = .fixture(createdAt: DashboardFixture.date(day: 4))
+
+        screen.presenter.onViewAppear(delegate: screen.delegate)
+
+        #expect(screen.presenter.dueCheckInWeekStart == nil)
+    }
+
     /// Skipping hides the card at once and puts it back if the write fails.
     @Test("Test A Failed Skip Puts The Check In Back")
     func testAFailedSkipPutsTheCheckInBack() async {
@@ -355,5 +378,23 @@ struct TodayPresenterTests {
         answeredScreen.interactor.privateUserSettings.socialPushStreakReminder = false
         answeredScreen.presenter.onViewAppear(delegate: answeredScreen.delegate)
         #expect(answeredScreen.router.alertTitles.isEmpty)
+    }
+}
+
+extension DietPlan {
+    /// A plan made on `createdAt`, everything else as in the mock.
+    static func fixture(createdAt: Date) -> DietPlan {
+        DietPlan(
+            planId: mock.planId,
+            userId: "me",
+            createdAt: createdAt,
+            tdeeEstimate: mock.tdeeEstimate,
+            preferredDiet: mock.preferredDiet,
+            calorieFloor: mock.calorieFloor,
+            trainingType: mock.trainingType,
+            calorieDistribution: mock.calorieDistribution,
+            proteinIntake: mock.proteinIntake,
+            days: mock.days
+        )
     }
 }

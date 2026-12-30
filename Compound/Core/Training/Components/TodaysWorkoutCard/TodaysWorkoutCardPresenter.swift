@@ -10,12 +10,14 @@ import SwiftUI
 @Observable
 @MainActor
 class TodaysWorkoutCardPresenter {
-    private let interactor: TodaysWorkoutCardInteractor
-    private let router: TodaysWorkoutCardRouter
+    let interactor: TodaysWorkoutCardInteractor
+    let router: TodaysWorkoutCardRouter
 
     /// Today's first few exercises with the tracker's own prefill, e.g. "Bench Press · 102.5 kg × 8".
     /// Filled by `loadTargets()`; empty until then, or when there is nothing to start.
     private(set) var targets: [String] = []
+    /// The first exercise and its first working set, once it is known what it opens at.
+    private(set) var opening: (exercise: String, detail: String)?
 
     init(interactor: TodaysWorkoutCardInteractor, router: TodaysWorkoutCardRouter) {
         self.interactor = interactor
@@ -176,6 +178,7 @@ class TodaysWorkoutCardPresenter {
     func loadTargets() async {
         guard let slot = todaysOpenSlot else {
             targets = []
+            opening = nil
             return
         }
         do {
@@ -185,18 +188,22 @@ class TodaysWorkoutCardPresenter {
                 microcycleIndex: slot.cycleIndex + 1
             )
             if isTodayDeload { session.applyDeload { interactor.deloadRounding(for: $0) } }
-            targets = session.exercises.prefix(4).map { exercise in
+            let details = session.exercises.prefix(4).map { exercise -> (exercise: String, detail: String?) in
                 var unit = interactor.getPreference(templateId: exercise.templateId)
                 // The unit the session will enter it in: the equipment's, unless the user chose.
                 unit.weightUnit = exercise.weightUnit ?? unit.weightUnit
-                guard let detail = Self.targetDetail(exercise.workingSets.first, mode: exercise.trackingMode, unit: unit) else {
-                    return exercise.name
-                }
-                return "\(exercise.name) · \(detail)"
+                return (exercise.name, Self.targetDetail(exercise.workingSets.first, mode: exercise.trackingMode, unit: unit))
+            }
+            targets = details.map { [$0.exercise, $0.detail].compactMap { $0 }.joined(separator: " · ") }
+            if let first = details.first, let detail = first.detail {
+                opening = (exercise: first.exercise, detail: detail)
+            } else {
+                opening = nil
             }
         } catch {
             // The card works without targets; they preview the workout, they are not the workout.
             targets = []
+            opening = nil
             interactor.trackEvent(event: Event.loadTargetsFail(error: error))
         }
     }
@@ -220,6 +227,12 @@ class TodaysWorkoutCardPresenter {
         case .distanceTime:
             return set.distanceMeters.flatMap { $0 > 0 ? Format.distance(meters: $0, exerciseUnit: unit.distanceUnit) : nil }
         }
+    }
+
+    /// "Week 3 of 5".
+    var weekText: String? {
+        guard let slot = todaysOpenSlot, let run = interactor.activeMesocycleRun else { return nil }
+        return String(localized: "Week \(slot.cycleIndex + 1) of \(max(run.mesocycle.numMicrocycles, 1))")
     }
 
     /// "Week 3 of 5 · Day 2", or nil when today's workout is not the block's next.

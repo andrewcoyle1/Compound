@@ -1,0 +1,238 @@
+//
+//  TodayMoment.swift
+//  Compound
+//
+//  The day as a row of moments: what was done, when, and what is still to come. A pure function of
+//  what was logged and a date, ported from the React Native app's `today/moments.ts`.
+//
+
+import Foundation
+
+/// A meal is named by its hour. Anything between the three is a snack.
+enum MealName: String, CaseIterable, Sendable {
+    case breakfast, lunch, dinner, snack
+
+    // The hours are Compound's own choice, not a finding.
+    init(at date: Date, calendar: Calendar = .current) {
+        switch calendar.component(.hour, from: date) {
+        case 4..<11: self = .breakfast
+        case 11..<16: self = .lunch
+        case 17..<22: self = .dinner
+        default: self = .snack
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .breakfast: return String(localized: "Breakfast")
+        case .lunch: return String(localized: "Lunch")
+        case .dinner: return String(localized: "Dinner")
+        case .snack: return String(localized: "Snack")
+        }
+    }
+}
+
+struct TodayMoment: Identifiable, Equatable {
+
+    enum Kind: Equatable {
+        /// The week is ready to look back on, and its target to set.
+        case checkIn
+        case weighIn
+        case workout
+        case rest
+        /// Meals already logged: one, or the day's first few when there are too many to show each.
+        case meals([MealLogModel])
+        /// Food still to log. Without a name it is any meal; `isLast` when no other is expected after it.
+        case nextMeal(MealName?, isLast: Bool)
+        /// No workout to do: nothing is followed, or the program has run out.
+        case program
+        /// Logging is paused.
+        case loggingBreak
+        /// Steps have never arrived.
+        case health
+        /// They last all day, so they always come at the end.
+        case steps
+    }
+
+    let id: String
+    let kind: Kind
+    var isDone = false
+    /// When it was done, or was on the same day last week. Nil when that isn't known, or has gone by.
+    var time: Date?
+    /// How far along it is, 0 to 1.
+    var fraction: Double = 0
+}
+
+// MARK: - Building the day
+
+struct TodayMoments: Equatable {
+
+    /// What the day is built from. The caller leaves out other people's and deleted documents.
+    struct Input {
+        /// When the user's own finished workouts began.
+        var workoutTimes: [Date] = []
+        var meals: [MealLogModel] = []
+        var weighInTimes: [Date] = []
+        var training: TodayChecklist.Training = .nothingPlanned
+        /// When the workout finished today began.
+        var trainedAt: Date?
+        var isFoodDone = false
+        /// Nil until steps have ever arrived.
+        var steps: (isDone: Bool, fraction: Double)?
+        var hasCheckIn = false
+        var isOnBreak = false
+        /// Apple Health isn't connected, and the offer hasn't been hidden.
+        var offersHealth = false
+    }
+
+    // What follows is Compound's own choice, not a finding.
+
+    /// A meal is expected until this long after its time.
+    static let lateMinutes = 120
+    /// From noon a missed weigh-in is no longer what the day opens on.
+    static let weighInUntilHour = 12
+    /// As many circles as fit an iPhone.
+    static let most = 7
+
+    let all: [TodayMoment]
+
+    /// Where now falls: after this many.
+    var behind: Int { all.filter { $0.isDone && $0.kind != .steps }.count }
+
+    // MARK: Planned times
+
+    /// When something was first done on the same day last week, as a time today.
+    static func plannedTime(_ times: [Date], now: Date, calendar: Calendar = .current) -> Date? {
+        guard let lastWeek = calendar.date(byAdding: .day, value: -7, to: now) else { return nil }
+        let minutes = times.filter { calendar.isDate($0, inSameDayAs: lastWeek) }.map { minute(of: $0, calendar) }
+        guard let first = minutes.min() else { return nil }
+        return calendar.date(bySettingHour: first / 60, minute: first % 60, second: 0, of: now)
+    }
+
+    /// The meals eaten on the same day last week that are still to come today.
+    static func expectedMeals(_ meals: [MealLogModel], now: Date, calendar: Calendar = .current) -> [(name: MealName, time: Date)] {
+        // The day's totals from Apple Health are not a meal, and carry no time of one.
+        let times = meals.filter { !$0.isHealthKitImport }.map(\.date)
+        return [MealName.breakfast, .lunch, .dinner].compactMap { name in
+            let own = times.filter { MealName(at: $0, calendar: calendar) == name }
+            guard let time = plannedTime(own, now: now, calendar: calendar),
+                  !own.contains(where: { calendar.isDate($0, inSameDayAs: now) }),
+                  minute(of: now, calendar) <= minute(of: time, calendar) + lateMinutes else { return nil }
+            return (name, time)
+        }
+    }
+
+    private static func minute(of date: Date, _ calendar: Calendar) -> Int {
+        calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
+    }
+
+    // MARK: Build
+
+    /// What was done, in order, then what is to come by its planned time, then steps.
+    static func build(_ input: Input, now: Date, calendar: Calendar = .current) -> TodayMoments {
+        var planned: [String: Date] = [:]
+        var others: [TodayMoment] = []
+        /// Its planned time, while that is still ahead.
+        let ahead = { (time: Date?) -> Date? in time.flatMap { $0 > now ? $0 : nil } }
+
+        if input.hasCheckIn { others.append(TodayMoment(id: "checkIn", kind: .checkIn)) }
+
+        let weighedAt = input.weighInTimes.filter { calendar.isDate($0, inSameDayAs: now) }.max()
+        others.append(TodayMoment(
+            id: "weighIn",
+            kind: .weighIn,
+            isDone: weighedAt != nil,
+            time: weighedAt ?? ahead(plannedTime(input.weighInTimes, now: now, calendar: calendar))
+        ))
+
+        switch input.training {
+        case .done:
+            others.append(TodayMoment(id: "workout", kind: .workout, isDone: true, time: input.trainedAt))
+        case .restDay:
+            others.append(TodayMoment(id: "rest", kind: .rest, isDone: true))
+        case .planned:
+            let time = plannedTime(input.workoutTimes, now: now, calendar: calendar)
+            planned["workout"] = time
+            others.append(TodayMoment(id: "workout", kind: .workout, time: ahead(time)))
+        case .nothingPlanned:
+            others.append(TodayMoment(id: "program", kind: .program))
+        }
+
+        if input.isOnBreak {
+            others.append(TodayMoment(id: "break", kind: .loggingBreak))
+        } else if !input.isFoodDone {
+            let expected = expectedMeals(input.meals, now: now, calendar: calendar)
+            if expected.isEmpty { others.append(TodayMoment(id: "nextMeal", kind: .nextMeal(nil, isLast: true))) }
+            for (index, meal) in expected.enumerated() {
+                let id = "next-\(meal.name.rawValue)"
+                planned[id] = meal.time
+                others.append(TodayMoment(id: id, kind: .nextMeal(meal.name, isLast: index == expected.count - 1), time: ahead(meal.time)))
+            }
+        }
+
+        if let steps = input.steps {
+            others.append(TodayMoment(id: "steps", kind: .steps, isDone: steps.isDone, fraction: steps.fraction))
+        } else if input.offersHealth {
+            others.append(TodayMoment(id: "health", kind: .health))
+        }
+
+        let eaten = input.meals.filter { $0.dayKey == now.dayKey }.sorted { $0.date < $1.date }
+        let everything = others + mealMoments(eaten, room: max(1, most - others.count))
+        return TodayMoments(all: ordered(everything, planned: planned, now: now, calendar: calendar))
+    }
+
+    /// Each meal by itself, or the first ones together when there isn't room for that.
+    private static func mealMoments(_ meals: [MealLogModel], room: Int) -> [TodayMoment] {
+        guard !meals.isEmpty else { return [] }
+        let together = meals.count > room ? meals.count - room + 1 : 1
+        let groups = [Array(meals.prefix(together))] + meals.dropFirst(together).map { [$0] }
+        return groups.map { TodayMoment(id: $0[0].mealId, kind: .meals($0), isDone: true, time: $0[0].date) }
+    }
+
+    private static func ordered(_ moments: [TodayMoment], planned: [String: Date], now: Date, calendar: Calendar) -> [TodayMoment] {
+        /// A workout with no time goes past the morning's things, then before all that is left.
+        let midday = max(now, calendar.date(bySettingHour: weighInUntilHour, minute: 0, second: 0, of: now) ?? now)
+        /// What has no time comes after what has, in this order.
+        let place = { (moment: TodayMoment) -> (Date, Int) in
+            switch moment.kind {
+            case .checkIn: return (.distantPast, 0)
+            case .workout: return (moment.time ?? planned[moment.id] ?? midday, 0)
+            case .nextMeal: return (moment.time ?? planned[moment.id] ?? .distantFuture, 1)
+            case .weighIn: return (moment.time ?? .distantFuture, 2)
+            case .program: return (.distantFuture, 0)
+            case .loggingBreak: return (.distantFuture, 3)
+            default: return (.distantFuture, 4)
+            }
+        }
+        let steps = moments.filter { $0.kind == .steps }
+        let rest = moments.filter { $0.kind != .steps }
+        // A stable sort: things logged in the same minute keep the order they came in.
+        let done = rest.filter(\.isDone).enumerated()
+            .sorted { ($0.element.time ?? .distantPast, $0.offset) < ($1.element.time ?? .distantPast, $1.offset) }
+            .map(\.element)
+        let toCome = rest.filter { !$0.isDone }.sorted { place($0) < place($1) }
+        return done + toCome + steps
+    }
+
+    // MARK: What the screen opens on
+
+    /// What is next, or what the day came to.
+    func opening(isUnderWay: Bool, isComplete: Bool, isNew: Bool, now: Date, calendar: Calendar = .current) -> TodayMoment? {
+        let find = { (kinds: [TodayMoment.Kind]) in all.first { kinds.contains($0.kind) } }
+        if isUnderWay { return find([.workout]) ?? find([.program]) ?? all.first }
+        if let checkIn = find([.checkIn]) { return checkIn }
+        if isComplete { return find([.workout, .rest]) ?? (behind > 0 ? all[behind - 1] : all.first) }
+
+        let isMorning = calendar.component(.hour, from: now) < Self.weighInUntilHour
+        let next = all.first { moment in
+            guard !moment.isDone else { return false }
+            switch moment.kind {
+            case .workout, .nextMeal: return true
+            case .weighIn: return isMorning
+            case .program: return isNew
+            default: return false
+            }
+        }
+        return next ?? all.first { !$0.isDone && $0.kind != .program && $0.kind != .health } ?? all.first
+    }
+}

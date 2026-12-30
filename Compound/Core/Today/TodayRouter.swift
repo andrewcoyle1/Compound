@@ -14,6 +14,7 @@ protocol TodayRouter: GlobalRouter, AskCoachRouter {
     func showWorkoutTrackerView()
     func showMesocycleLibraryView()
     func showAddMealView(delegate: AddMealDelegate)
+    func showMealDetailView(delegate: MealDetailDelegate)
     func showLogWeightView()
     func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?)
     func showCheckInView(delegate: CheckInDelegate)

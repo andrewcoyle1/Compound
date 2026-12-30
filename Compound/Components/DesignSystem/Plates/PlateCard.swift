@@ -490,7 +490,7 @@ struct LinkPlate: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: Spacing.s) {
-                Image(systemName: symbol).plateFont(.title)
+                Image(systemName: symbol).plateFont(.title).frame(height: PlateMetrics.check)
                 Text(verbatim: title)
                     .plateFont(.noteStrong)
                     .lineLimit(1)

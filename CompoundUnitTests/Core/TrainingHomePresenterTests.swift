@@ -71,12 +71,8 @@ enum TrainingTabFixture {
 
 // MARK: - Training tab root
 
-/// The Training tab's root: the calendar strip of what has been logged, the shortcut into an empty
-/// workout, and the doors to the mesocycle, workout and history libraries.
-///
-/// The risk is the calendar. Markers are built in one pass keyed by day, so anything keyed on the
-/// raw logged timestamp would give every session its own cell, and rest days are sessions too but
-/// must never mark a day.
+/// The Training tab's root: without a plan, the workouts done lately; the shortcut into an empty
+/// workout; and the doors to the program, workout and history libraries.
 ///
 /// `showAlert(...)`, `showSimpleAlert(...)` and `dismissScreen()` come from a `GlobalRouter`
 /// protocol extension, so a double can never see them. Where the screen's answer is an alert, these
@@ -90,10 +86,8 @@ struct TrainingHomePresenterTests {
         var userImageUrl: String?
         var activeMesocycle: Mesocycle?
         var endedBlock: EndedBlock?
-        var mesocycles: [Mesocycle] = []
         var activeSession: WorkoutSessionModel?
         var workoutSessions: [WorkoutSessionModel] = []
-        var favouriteGymProfile: GymProfileModel?
         var allExercises: [ExerciseModel] = []
         var allWorkoutTemplates: [WorkoutTemplateModel] = []
         var startWorkoutError: Error?
@@ -149,9 +143,7 @@ struct TrainingHomePresenterTests {
 
         func showDevSettingsView() { shown.append("devSettings") }
         func showMesocycleLibraryView() { shown.append("programLibrary") }
-        func showMacrocyclesView() { shown.append("macrocycles") }
         func showBlockEndView() { shown.append("blockEnd") }
-        func showFinishedBlocksView() { shown.append("finishedBlocks") }
         func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate) { shown.append("macrocycleDetail") }
         func showWorkoutsView(delegate: WorkoutsDelegate) { shown.append("workouts") }
         func showWorkoutHistoryView() { shown.append("history") }
@@ -163,7 +155,6 @@ struct TrainingHomePresenterTests {
         func showWorkoutTrackerView() { shown.append("tracker") }
         func showCreateExerciseView() { shown.append("createExercise") }
         func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID) { shown.append("profile") }
-        func showEditMesocycleView(delegate: EditMesocycleDelegate) { shown.append("editProgram") }
 
         func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate) {
             shown.append("sessionDetail")
@@ -194,83 +185,6 @@ struct TrainingHomePresenterTests {
             interactor: interactor,
             router: router
         )
-    }
-
-    // MARK: - Calendar markers
-
-    /// Two workouts on one day are one cell showing two, not two cells. A marker keyed on the
-    /// logged time rather than the day would give each its own key and the strip would never
-    /// badge anything.
-    @Test("Test Two Workouts On One Day Are One Marker")
-    func testTwoWorkoutsOnOneDayAreOneMarker() {
-        let morning = TrainingTabFixture.date(day: 11, hour: 7)
-        let evening = TrainingTabFixture.date(day: 11, hour: 19)
-        let screen = makeScreen(sessions: [
-            TrainingTabFixture.session(id: "s1", on: morning),
-            TrainingTabFixture.session(id: "s2", on: evening)
-        ])
-
-        let markers = screen.presenter.loggedWorkoutMarkersByDay()
-
-        #expect(markers.count == 1)
-        #expect(markers[TrainingTabFixture.calendar.startOfDay(for: morning)] == .sessions(colours: [nil, nil]))
-    }
-
-    @Test("Test Separate Days Get Separate Markers")
-    func testSeparateDaysGetSeparateMarkers() {
-        let wednesday = TrainingTabFixture.date(day: 11)
-        let friday = TrainingTabFixture.date(day: 13)
-        let screen = makeScreen(sessions: [
-            TrainingTabFixture.session(id: "s1", on: wednesday),
-            TrainingTabFixture.session(id: "s2", on: friday)
-        ])
-
-        let markers = screen.presenter.loggedWorkoutMarkersByDay()
-
-        #expect(markers[TrainingTabFixture.calendar.startOfDay(for: wednesday)] == .sessions(colours: [nil]))
-        #expect(markers[TrainingTabFixture.calendar.startOfDay(for: friday)] == .sessions(colours: [nil]))
-    }
-
-    /// A workout still in progress has not been logged yet, so it must not tick its day.
-    @Test("Test A Workout Still Running Is Not Marked")
-    func testAWorkoutStillRunningIsNotMarked() {
-        let screen = makeScreen(sessions: [
-            TrainingTabFixture.session(id: "s1", on: TrainingTabFixture.date(day: 11), finished: false)
-        ])
-
-        #expect(screen.presenter.loggedWorkoutMarkersByDay().isEmpty)
-    }
-
-    /// Rest days are sessions so the mesocycle can count them, past or pre-created for days ahead.
-    /// Neither kind is a workout, so neither marks its day.
-    @Test("Test Rest Days Are Not Marked")
-    func testRestDaysAreNotMarked() {
-        let screen = makeScreen(sessions: [
-            TrainingTabFixture.session(id: "past-rest", name: "Rest", on: TrainingTabFixture.date(day: 11), isRestDay: true),
-            TrainingTabFixture.session(id: "future-rest", name: "Rest", on: Date().addingTimeInterval(86_400), isRestDay: true)
-        ])
-
-        #expect(screen.presenter.loggedWorkoutMarkersByDay().isEmpty)
-    }
-
-    /// Each workout is one stroke in its mesocycle's colour, in the order they were done; one
-    /// outside any mesocycle, or in one since deleted, takes the accent.
-    @Test("Test Each Workout Wears Its Mesocycle's Colour")
-    func testEachWorkoutWearsItsMesocyclesColour() {
-        let screen = makeScreen(sessions: [
-            TrainingTabFixture.session(id: "evening", on: TrainingTabFixture.date(day: 11, hour: 19), mesocycleId: "strength"),
-            TrainingTabFixture.session(id: "morning", on: TrainingTabFixture.date(day: 11, hour: 7), mesocycleId: "hypertrophy"),
-            TrainingTabFixture.session(id: "blank", on: TrainingTabFixture.date(day: 11, hour: 12)),
-            TrainingTabFixture.session(id: "gone", on: TrainingTabFixture.date(day: 11, hour: 21), mesocycleId: "deleted")
-        ])
-        screen.interactor.mesocycles = [
-            Mesocycle(id: "hypertrophy", authorId: "author-1", name: "Hypertrophy", icon: "dumbbell", colour: "#0000FF"),
-            Mesocycle(id: "strength", authorId: "author-1", name: "Strength", icon: "dumbbell", colour: "#FF9500")
-        ]
-
-        let marker = screen.presenter.loggedWorkoutMarkersByDay()[TrainingTabFixture.calendar.startOfDay(for: TrainingTabFixture.date(day: 11))]
-
-        #expect(marker == .sessions(colours: ["#0000FF", nil, "#FF9500", nil]))
     }
 
     // MARK: - Tapping a day
@@ -415,17 +329,95 @@ struct TrainingHomePresenterTests {
     }
 }
 
+// MARK: - Without a plan
+
+extension TrainingHomePresenterTests {
+
+    private static let now = TrainingTabFixture.date(day: 11, hour: 18)
+
+    private func done(_ name: String, day: Int, month: Int = 3, isRestDay: Bool = false) -> WorkoutSessionModel {
+        let date = TrainingTabFixture.date(month: month, day: day)
+        return WorkoutSessionModel(
+            id: "\(name)-\(month)-\(day)", authorId: "author-1", name: name, workoutTemplateId: name.lowercased(),
+            dateCreated: date, endedAt: date.addingTimeInterval(3600), exercises: [], isRestDay: isRestDay
+        )
+    }
+
+    private func freeScreen(_ sessions: [WorkoutSessionModel]) -> (presenter: TrainingPresenter, router: Router) {
+        let interactor = Interactor()
+        interactor.workoutSessions = sessions
+        interactor.allWorkoutTemplates = ["Push", "Pull", "Legs"].map(TrainingTabFixture.template)
+        let router = Router()
+        return (TrainingPresenter(interactor: interactor, router: router), router)
+    }
+
+    /// The workout left longest is the one whose turn it is, and each shows once however often it was done.
+    @Test("Test The Workout Left Longest Comes First")
+    func testTheWorkoutLeftLongestComesFirst() {
+        let screen = freeScreen([done("Push", day: 2), done("Pull", day: 9), done("Legs", day: 10), done("Push", day: 11)])
+
+        let recent = screen.presenter.recentWorkouts(now: Self.now)
+
+        #expect(recent.map(\.id) == ["pull", "legs", "push"])
+        #expect(recent.map(\.daysAgo) == [2, 1, 0])
+        #expect(screen.presenter.picked(in: recent)?.id == "pull")
+    }
+
+    /// Four weeks back still counts, a day more does not. A rest day or a workout since deleted never does.
+    @Test("Test Only Workouts Of The Last Four Weeks Are In The Rotation")
+    func testOnlyWorkoutsOfTheLastFourWeeksAreInTheRotation() {
+        let screen = freeScreen([
+            done("Push", day: 11, month: 2), done("Pull", day: 10, month: 2), done("Legs", day: 10, isRestDay: true), done("Gone", day: 10)
+        ])
+
+        #expect(screen.presenter.recentWorkouts(now: Self.now).map(\.id) == ["push"])
+    }
+
+    @Test("Test Tapping A Small Workout Makes It The Big One")
+    func testTappingASmallWorkoutMakesItTheBigOne() throws {
+        let screen = freeScreen([done("Push", day: 9), done("Pull", day: 10)])
+        let recent = screen.presenter.recentWorkouts(now: Self.now)
+
+        screen.presenter.onWorkoutPicked(try #require(recent.last))
+
+        #expect(screen.presenter.picked(in: recent)?.id == "pull")
+        #expect(screen.router.shown.isEmpty)
+    }
+
+    /// Seven days ending today. A rest day leaves its ring open.
+    @Test("Test The Last Seven Days End Today And Skip Rest Days")
+    func testTheLastSevenDaysEndTodayAndSkipRestDays() {
+        let screen = freeScreen([done("Push", day: 4), done("Pull", day: 5), done("Legs", day: 11), done("Push", day: 10, isRestDay: true)])
+
+        let days = screen.presenter.lastSevenDays(now: Self.now)
+
+        #expect(days.count == 7)
+        #expect(days.last?.id == TrainingTabFixture.calendar.startOfDay(for: Self.now))
+        #expect(days.map(\.fraction) == [1, 0, 0, 0, 0, 0, 1])
+    }
+
+    @Test("Test How Long Ago Reads In Words")
+    func testHowLongAgoReadsInWords() {
+        #expect([0, 1, 5].map(TrainingPresenter.ago) == ["Today", "Yesterday", "5 days ago"])
+    }
+}
+
 // MARK: - Workout template detail
 
-/// One saved workout: the muscles it targets, starting it, editing it and deleting it.
-///
-/// The muscle summary is the derived state worth pinning. Set counts are weighted — a muscle the
-/// exercise only assists counts half — and the same muscle is summed across exercises, so a screen
-/// claiming "12 sets for chest" has to be arithmetic rather than a row count.
+/// One saved workout: starting it, editing it and deleting it.
 @MainActor
 struct TrainingTemplateDetailPresenterTests {
 
     final class Interactor: SpyGlobalInteractor, WorkoutTemplateDetailInteractor {
+        var workoutSessions: [WorkoutSessionModel] = []
+        /// What the tracker would start; nil fails.
+        var planned: WorkoutSessionModel?
+
+        func plannedSession(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws -> WorkoutSessionModel {
+            guard let planned else { throw TrainingTabTestError.failed }
+            return planned
+        }
+
         var currentUser: UserModel?
         var activeSession: WorkoutSessionModel?
         var mesocycles: [Mesocycle] = []
@@ -509,79 +501,7 @@ struct TrainingTemplateDetailPresenterTests {
         )
     }
 
-    private func entry(_ name: String, muscles: [Muscles: MuscleTargetType], sets: Int) -> WorkoutTemplateExercise {
-        WorkoutTemplateExercise(
-            exercise: TrainingTabFixture.exercise(name, muscles: muscles),
-            setTargets: (1...max(sets, 1)).prefix(sets).map { SetTarget(setNumber: $0) },
-            setRestTimers: false
-        )
-    }
-
-    // MARK: - Target muscles
-
-    /// A muscle the exercise only assists earns half a set, because three sets of bench press is
-    /// not three sets of triceps work.
-    @Test("Test An Assisting Muscle Counts For Half A Set")
-    func testAnAssistingMuscleCountsForHalfASet() {
-        let screen = makeScreen()
-        let bench = entry("Bench", muscles: [.chest: .primary, .triceps: .secondary], sets: 3)
-
-        let summaries = screen.presenter.targetMuscleSummaries(exercises: [bench])
-
-        #expect(summaries.map(\.muscle) == [.chest, .triceps])
-        #expect(summaries.first?.weightedTargetSets == 3.0)
-        #expect(summaries.last?.weightedTargetSets == 1.5)
-    }
-
-    @Test("Test One Muscle Sums Across Every Exercise That Hits It")
-    func testOneMuscleSumsAcrossEveryExerciseThatHitsIt() {
-        let screen = makeScreen()
-        let exercises = [
-            entry("Bench", muscles: [.chest: .primary], sets: 3),
-            entry("Fly", muscles: [.chest: .primary], sets: 2)
-        ]
-
-        let summaries = screen.presenter.targetMuscleSummaries(exercises: exercises)
-
-        #expect(summaries.count == 1)
-        #expect(summaries.first?.weightedTargetSets == 5.0)
-        #expect(summaries.first?.exerciseCount == 2)
-    }
-
-    /// Ordering is by muscle name so the same workout always reads the same way — a dictionary
-    /// walked in its own order would reshuffle the list between openings.
-    @Test("Test Muscles Are Listed Alphabetically")
-    func testMusclesAreListedAlphabetically() {
-        let screen = makeScreen()
-        let exercises = [
-            entry("Squat", muscles: [.quads: .primary, .glutes: .primary, .abs: .secondary], sets: 3)
-        ]
-
-        let summaries = screen.presenter.targetMuscleSummaries(exercises: exercises)
-
-        #expect(summaries.map(\.muscle.name) == ["Abs", "Glutes", "Quads"])
-    }
-
-    /// An exercise nobody has given a set target to contributes nothing, rather than counting as a
-    /// muscle worked zero times.
-    @Test("Test An Exercise With No Set Targets Is Left Out")
-    func testAnExerciseWithNoSetTargetsIsLeftOut() {
-        let screen = makeScreen()
-        let placeholder = WorkoutTemplateExercise(
-            exercise: TrainingTabFixture.exercise("Curl", muscles: [.biceps: .primary]),
-            setTargets: [],
-            setRestTimers: false
-        )
-
-        #expect(screen.presenter.targetMuscleSummaries(exercises: [placeholder]).isEmpty)
-    }
-
-    @Test("Test An Empty Workout Targets Nothing")
-    func testAnEmptyWorkoutTargetsNothing() {
-        let screen = makeScreen()
-
-        #expect(screen.presenter.targetMuscleSummaries(exercises: []).isEmpty)
-    }
+    // MARK: - Set targets
 
     /// Whole set counts read as whole numbers; a half set earned from an assisting muscle keeps
     /// its decimal rather than being rounded away.

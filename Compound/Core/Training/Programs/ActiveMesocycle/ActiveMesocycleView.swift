@@ -33,8 +33,9 @@ struct ActiveMesocycleView: View {
                     .id(picked.id)
                     .settles(0)
             }
-            PlateGrid(columns: 3) {
-                ForEach(Array(presenter.others(in: items).enumerated()), id: \.element.id) { index, item in
+            let others = presenter.others(in: items)
+            PlateGrid(columns: others.count > 2 ? 3 : 2) {
+                ForEach(Array(others.enumerated()), id: \.element.id) { index, item in
                     small(item, in: items, marks: marks[item.slot?.position ?? 0] ?? [])
                         .settles(index + 1)
                 }

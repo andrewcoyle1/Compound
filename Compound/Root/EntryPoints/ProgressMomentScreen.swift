@@ -222,6 +222,19 @@ struct ProgressSample: AnalyticsInteractor, ProgressMetricInteractor, ProgressCo
         }
     }
 
+    /// By the app's own rule, from the logs made up here.
+    var foodDays: FoodDays {
+        FoodDays(
+            meals: userMeals,
+            loggingBreak: openLoggingBreak,
+            expenditure: EnergyBalanceSummary.expenditureLookup(
+                history: expenditureHistory,
+                formulaKcal: base.estimateTDEE(user: currentUser),
+                calendar: .current
+            )
+        )
+    }
+
     var currentGoal: WeightGoal? {
         guard moment != .firstDay else { return nil }
         return WeightGoal(

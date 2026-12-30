@@ -12,20 +12,36 @@ import Foundation
 // swiftlint:disable line_length
 extension MethodInfo {
     static var allHabits: [MethodInfo] {
-        [weeklySessionGoal, dailyStepGoal, calorieAdherenceBand, waistToHeightRatio, waistToHipRatio]
+        [habitLine, weeklySessionGoal, dailyStepGoal, calorieAdherenceBand, waistToHeightRatio, waistToHipRatio]
     }
+
+    static let habitLine = MethodInfo(
+        id: "habits.line",
+        title: "The Line at Enough",
+        summary: "The dashed line is where a week holds enough: 5 days with a weigh-in, 6 days of food logged in full, or your own workout goal. The first two come from what Compound asks for before it trusts its measure of what you burn. A day of food counts when you logged at least half of what you burned, or said it was a fast. In a study of new habits, missing one chance made no real difference to forming the habit.",
+        formula: """
+        weigh-ins: 14 in 21 days  → ⌈14 ÷ 21 × 7⌉ = 5 a week
+        food: 80% of days         → ⌈0.8 × 7⌉ = 6 a week
+        day of food = eaten ≥ 0.5 × burned, or marked as a fast,
+                      and not marked as incomplete
+        """,
+        limitations: "Fewer days still help. The line says when the figures can be trusted, not whether you did well.",
+        ownChoices: "The 5 and the 6 are Compound's own choices, and so are the 14 weigh-ins, the 80% and the half of a day they come from. No study sets them.",
+        citations: [.lally2010]
+    )
 
     static let weeklySessionGoal = MethodInfo(
         id: "habits.weeklyGoal",
         title: "Weekly Goal and Streak",
-        summary: "Your streak is the number of weeks in a row you met your weekly session goal. The week still under way never breaks it. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months.",
+        summary: "Your streak is the number of weeks you met your weekly session goal since the last week you fell short of it. The week still under way never breaks it. A week with no workouts at all, such as one spent away or ill, doesn't count and doesn't break it. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months.",
         formula: """
         week met = sessions in the week ≥ goal
-        streak = consecutive met weeks, this week included once met
+        streak = met weeks since the last short week, this week included once met
+        short week = 1 to goal − 1 sessions; a week with none is passed over
         default goal 3; range 1–7
         """,
         limitations: "Habit studies follow groups over weeks to months; how long a habit takes varies widely between people. A streak measures consistency, not progress.",
-        ownChoices: "The default of 3 sessions a week and the 1–7 range are Compound's own choices. Only the floor of 2 days a week comes from the guidelines.",
+        ownChoices: "The default of 3 sessions a week and the 1–7 range are Compound's own choices, and so is passing over a week with no workouts. Only the floor of 2 days a week comes from the guidelines.",
         citations: [.bull2020, .currier2026, .lally2010]
     )
 

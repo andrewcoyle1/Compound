@@ -69,7 +69,7 @@ struct AppViewForUITesting: View {
         } else if let screen = challengesScreen {
             // MARK: - Challenges
             startScreen { screen($0) }
-        } else if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen ?? planMomentScreen ?? finishedMomentScreen {
+        } else if let screen = momentScreen {
             startScreen { screen($0) }
         } else if let screen = progressPhotosScreen {
             // MARK: - ProgressPhotos
@@ -167,8 +167,7 @@ extension AppViewForUITesting {
                 ).any()
             }),
             ("STARTSCREEN_ACTIVE_PROGRAM", { router in
-                // A List section, so it needs the List the Training tab gives it.
-                List { builder.activeMesocycleView(router: router, delegate: ActiveMesocycleDelegate(mesocycle: .mock)) }.any()
+                builder.activeMesocycleView(router: router, delegate: ActiveMesocycleDelegate(mesocycle: .mock)).any()
             }),
             ("STARTSCREEN_EXERCISE_DETAIL", {
                 builder.exerciseModelDetailView(router: $0, delegate: ExerciseModelDetailDelegate(exerciseModel: .mock)).any()
@@ -371,5 +370,44 @@ extension AppViewForUITesting {
         guard let moment = FinishedMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
         let builder = builder
         return { FinishedMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// Your Plan for one person at one moment.
+    private var yourPlanMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = YourPlanMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { YourPlanMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// A block or a plan that is done.
+    private var blockMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = BlockMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { BlockMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// The Training tab.
+    private var trainingMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = TrainingMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { TrainingMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// The energy balance.
+    private var balanceMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = BalanceMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { BalanceMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// In steps, which the compiler reads quicker than one long chain.
+    private var momentScreen: ((AnyRouter) -> AnyView)? {
+        if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen { return screen }
+        if let screen = planMomentScreen ?? finishedMomentScreen ?? yourPlanMomentScreen { return screen }
+        return blockMomentScreen ?? trainingMomentScreen ?? balanceMomentScreen
     }
 }

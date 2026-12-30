@@ -98,7 +98,7 @@ struct CoachTests {
         func showAddMealView(delegate: AddMealDelegate) { shown.append("addMeal") }
         func showWorkoutTrackerView() { shown.append("tracker") }
         func showWeekStoryView(delegate: WeekStoryDelegate) { shown.append("week") }
-        func showPreferredDietView(isFromSettings: Bool) { shown.append("diet") }
+        func showYourPlanView(delegate: YourPlanDelegate) { shown.append("diet") }
         func showExerciseModelDetailView(delegate: ExerciseModelDetailDelegate) { shown.append("exercise") }
         func showExerciseDetailView(templateId: String, name: String, delegate: ExerciseDetailDelegate, themeColor: Color?) { shown.append("history of \(name)") }
         func showWeightTrendView(delegate: WeightTrendDelegate, themeColor: Color?) { shown.append("weight") }

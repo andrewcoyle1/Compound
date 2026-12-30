@@ -30,14 +30,6 @@ extension WorkoutTemplateExercise {
         return parts.joined(separator: separator)
     }
 
-    /// The targets for the 1-based `microcycle`, led by the week when there is one:
-    /// "Week 3 · 3 sets · 8–10 · RIR 1". Without one, the base targets alone.
-    func weekSummary(microcycle: Int?) -> String {
-        let summary = Self.targetSummary(setTargets(forMicrocycle: microcycle))
-        guard let microcycle, microcycle >= 1 else { return summary }
-        return "\(String(localized: "Week \(microcycle)")) · \(summary)"
-    }
-
     /// "Week 1: 2 sets, 8–10 · Weeks 2–8: 3 sets, 8–10 · From week 9: 4 sets, 8–10", one part
     /// per stretch of weeks with the same targets. Nil when the targets never change.
     var variationSummary: String? {

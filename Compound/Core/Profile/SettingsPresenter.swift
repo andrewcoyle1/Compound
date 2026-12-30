@@ -43,15 +43,7 @@ class SettingsPresenter {
     }
 
     func onWeightGoalPressed() {
-        guard let goal = currentGoal, goal.status == .active else {
-            router.showWeightGoalFlow(editing: nil)
-            return
-        }
-        WeightGoalChoices.show(
-            on: router,
-            onEdit: { [weak self] in self?.router.showWeightGoalFlow(editing: goal) },
-            onStartNew: { [weak self] in self?.router.showWeightGoalFlow(editing: nil) }
-        )
+        router.showYourPlanView(delegate: YourPlanDelegate(opensGoal: true))
     }
 
     func onGymProfilesPressed() {
@@ -191,11 +183,9 @@ class SettingsPresenter {
         router.showStrategySettingsView(delegate: StrategySettingsDelegate())
     }
 
-    /// `isFromSettings` tells the diet flow it was entered from settings rather than onboarding, so
-    /// it saves the chosen plan and returns instead of advancing to the next onboarding step.
     func onNutritionPlanPressed() {
         interactor.trackEvent(eventName: "ProfileView_NutritionPlan_Press", parameters: nil, type: .analytic)
-        router.showPreferredDietView(isFromSettings: true)
+        router.showYourPlanView(delegate: YourPlanDelegate())
     }
 
     func onAppIconPressed() {

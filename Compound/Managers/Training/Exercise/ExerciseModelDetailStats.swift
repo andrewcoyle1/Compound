@@ -5,12 +5,7 @@
 
 import Foundation
 
-/// Everything the History, Charts and Records tabs of the exercise detail screen show, derived
-/// from the logged sessions that included this exercise. Those tabs previously read "coming soon"
-/// or showed hardcoded figures.
-///
-/// Built once per load rather than recomputed per section, since all three tabs walk the same
-/// sessions.
+/// What an exercise's page shows of its past, from the logged sessions that included it. Built once per load.
 struct ExerciseModelDetailStats {
 
     struct Performance: Identifiable {
@@ -25,6 +20,9 @@ struct ExerciseModelDetailStats {
         /// The heaviest working set, as its load (`WorkoutSetModel.loadKg`) and the reps achieved at it.
         let heaviestWeightKg: Double
         let repsAtHeaviest: Int
+        /// The working sets as they were logged.
+        var sets: [WorkoutSetModel] = []
+        var trackingMode: TrackingMode = .weightReps
     }
 
     var performances: [Performance] = []
@@ -57,12 +55,14 @@ struct ExerciseModelDetailStats {
                 let workingSets = exercise.loggedWorkingSets
                 guard !workingSets.isEmpty else { continue }
 
-                let performance = performance(
+                var performance = performance(
                     sessionId: session.id,
                     date: date,
                     workoutName: session.name,
                     sets: workingSets
                 )
+                performance.sets = workingSets.filter { !$0.isSubSet }
+                performance.trackingMode = exercise.trackingMode
                 stats.accumulate(performance)
             }
         }

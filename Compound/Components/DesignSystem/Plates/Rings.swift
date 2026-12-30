@@ -111,6 +111,12 @@ struct RoundRings: View {
     let spoken: (Int) -> String
 
     var body: some View {
+        ScrollViewReader { proxy in
+            rings.onAppear { proxy.scrollTo(selection) }
+        }
+    }
+
+    private var rings: some View {
         ScrollView(.horizontal) {
             HStack(spacing: Spacing.m) {
                 ForEach(Array(rounds.enumerated()), id: \.element.id) { index, round in
@@ -118,7 +124,7 @@ struct RoundRings: View {
                     Button { selection = round.id } label: {
                         SweepRing(
                             fraction: round.fraction,
-                            color: Color.Metric.workouts,
+                            color: .doneMark,
                             lineWidth: PlateMetrics.dayStroke,
                             index: index
                         ) {

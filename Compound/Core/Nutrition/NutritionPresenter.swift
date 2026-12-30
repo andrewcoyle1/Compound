@@ -61,13 +61,8 @@ final class NutritionPresenter {
         dailyTarget(for: selectedDate)
     }
 
-    /// The plan stores one target per weekday, Monday first.
     private func dailyTarget(for date: Date) -> DailyMacroTarget? {
-        guard let plan = interactor.currentDietPlan else { return nil }
-        let weekday = Calendar.current.component(.weekday, from: date)
-        let dayIndex = (weekday + 5) % 7
-        guard dayIndex < plan.days.count else { return nil }
-        return plan.days[dayIndex]
+        interactor.currentDietPlan?.day(on: date)
     }
 
     // MARK: - The plates
@@ -367,7 +362,7 @@ final class NutritionPresenter {
     }
 
     func onSetTargetsPressed() {
-        router.showPreferredDietView(isFromSettings: true)
+        router.showYourPlanView(delegate: YourPlanDelegate())
     }
 
     func onFoodsPressed() {

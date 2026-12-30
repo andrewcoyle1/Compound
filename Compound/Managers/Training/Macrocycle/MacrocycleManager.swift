@@ -48,7 +48,7 @@ class MacrocycleManager {
     /// The mesocycle to schedule from. With no macrocycle yet (an account from before them, or the
     /// mock build) the mesocycle is followed the way the old schedule followed it.
     func run(for mesocycle: Mesocycle?, sessions: [WorkoutSessionModel]) -> MesocycleSchedule.Run? {
-        guard let mesocycle else { return nil }
+        guard let mesocycle, !isPutAway(mesocycleId: mesocycle.id) else { return nil }
         if let macrocycle = currentMacrocycle, macrocycle.currentMesocycleId == mesocycle.id {
             return MesocycleSchedule.Run(
                 mesocycle: mesocycle,
@@ -58,6 +58,12 @@ class MacrocycleManager {
             )
         }
         return MesocycleSchedule.legacyRun(mesocycle: mesocycle, sessions: sessions)
+    }
+
+    /// Whether the plan this mesocycle was in was ended and nothing took its place. The profile still names
+    /// the mesocycle then: the older apps take a profile without one back to setting up.
+    func isPutAway(mesocycleId: String) -> Bool {
+        currentMacrocycle == nil && macrocycles.contains { $0.status == .ended && $0.mesocycleIds.contains(mesocycleId) }
     }
 
     /// Starts a new macrocycle of `mesocycleIds` from the beginning.
@@ -101,21 +107,21 @@ class MacrocycleManager {
         return updated
     }
 
-    /// Moves on when the current mesocycle has nothing left open. Returns the macrocycle when it
-    /// changed.
-    func advanceIfMesocycleComplete(_ macrocycle: Macrocycle, progress: MesocycleSchedule.Progress, now: Date = Date()) async throws -> Macrocycle? {
-        guard macrocycle.status == .active, progress.isMesocycleComplete else { return nil }
-        let advanced = macrocycle.advanced(now: now)
-        try await save(advanced)
-        logManager.trackEvent(event: advanced.status == .completed ? Event.complete(macrocycle: advanced) : Event.advanceMesocycle(macrocycle: advanced))
-        return advanced
+    /// Marks the macrocycle completed once its last mesocycle has nothing left open, and keeps that
+    /// block with it. An earlier mesocycle that is done changes nothing: it waits for the user to pick what
+    /// comes next. Returns the macrocycle when it changed.
+    func completeIfFinished(_ macrocycle: Macrocycle, block: FinishedBlock?, now: Date = Date()) async throws -> Macrocycle? {
+        guard macrocycle.status == .active, macrocycle.isLastMesocycle, let block else { return nil }
+        let completed = macrocycle.keeping(block).advanced(now: now)
+        try await save(completed)
+        logManager.trackEvent(event: Event.complete(macrocycle: completed))
+        return completed
     }
 
-    func repeatMacrocycle(_ macrocycle: Macrocycle, now: Date = Date()) async throws -> Macrocycle {
-        let repeated = macrocycle.repeated(now: now)
-        try await save(repeated)
-        logManager.trackEvent(event: Event.repeatMacrocycle(macrocycle: repeated))
-        return repeated
+    /// Saves what the user picked to come after a block.
+    func moveOn(_ macrocycle: Macrocycle) async throws {
+        try await save(macrocycle)
+        logManager.trackEvent(event: Event.advanceMesocycle(macrocycle: macrocycle))
     }
 
     func save(_ macrocycle: Macrocycle) async throws {
@@ -143,7 +149,6 @@ extension MacrocycleManager {
         case skip(macrocycle: Macrocycle)
         case advanceMesocycle(macrocycle: Macrocycle)
         case complete(macrocycle: Macrocycle)
-        case repeatMacrocycle(macrocycle: Macrocycle)
         case saveFail(macrocycleId: String, error: Error)
         case deleteFail(macrocycleId: String, error: Error)
 
@@ -153,7 +158,6 @@ extension MacrocycleManager {
             case .skip:             return "MacrocycleMan_Skip"
             case .advanceMesocycle: return "MacrocycleMan_AdvanceMesocycle"
             case .complete:         return "MacrocycleMan_Complete"
-            case .repeatMacrocycle: return "MacrocycleMan_Repeat"
             case .saveFail:         return "MacrocycleMan_Save_Fail"
             case .deleteFail:       return "MacrocycleMan_Delete_Fail"
             }
@@ -162,7 +166,7 @@ extension MacrocycleManager {
         var parameters: [String: Any]? {
             switch self {
             case .start(let macrocycle), .skip(let macrocycle), .advanceMesocycle(let macrocycle),
-                 .complete(let macrocycle), .repeatMacrocycle(let macrocycle):
+                 .complete(let macrocycle):
                 return macrocycle.eventParameters
             case .saveFail(let macrocycleId, let error), .deleteFail(let macrocycleId, let error):
                 return error.eventParameters.merging(["macrocycle_id": macrocycleId]) { $1 }
@@ -178,11 +182,10 @@ extension MacrocycleManager {
     }
 }
 
-/// Moves the current macrocycle on when its mesocycle has nothing left open, and points the
-/// profile's active mesocycle at the next one so everything reading `activeMesocycle` follows.
-/// Shared by finishing a workout (tracker and Live Activity) and skipping one.
+/// Completes the current macrocycle when its last mesocycle has nothing left open. Shared by finishing a
+/// workout (tracker and Live Activity) and skipping one.
 @MainActor
-func advanceMacrocycleIfMesocycleComplete(
+func completeMacrocycleIfFinished(
     macrocycles: MacrocycleManager,
     mesocycles: MesocycleManager,
     users: UserManager,
@@ -190,10 +193,8 @@ func advanceMacrocycleIfMesocycleComplete(
 ) async throws {
     guard let macrocycle = macrocycles.currentMacrocycle,
           let run = macrocycles.run(for: mesocycles.activeMesocycle(for: users.currentUser), sessions: sessions) else { return }
-    let progress = MesocycleSchedule.progress(of: run, sessions: sessions)
-    guard let advanced = try await macrocycles.advanceIfMesocycleComplete(macrocycle, progress: progress),
-          advanced.status == .active, let mesocycleId = advanced.currentMesocycleId else { return }
-    try await users.updateActiveMesocycleId(mesocycleId: mesocycleId)
+    let block = FinishedBlock(run: run, iteration: macrocycle.iteration, sessions: sessions)
+    _ = try await macrocycles.completeIfFinished(macrocycle, block: block)
 }
 
 extension CoreInteractor {
@@ -224,12 +225,16 @@ extension CoreInteractor {
         }
         guard let userId else { throw CoreError.noCurrentUser }
         let name = mesocycles.first { $0.id == mesocycleId }?.name ?? ""
+        _ = try await keepWaitingBlock()
         try await macrocycleManager.startMacrocycle(authorId: userId, name: name, mesocycleIds: [mesocycleId])
         try await userManager.updateActiveMesocycleId(mesocycleId: mesocycleId)
     }
 
     /// Follows `macrocycle` from the given mesocycle and microcycle, both 0-based.
     func startMacrocycle(_ macrocycle: Macrocycle, atMesocycle mesocycleIndex: Int, microcycle microcycleIndex: Int) async throws {
+        var macrocycle = macrocycle
+        // Started over while its block still waited: the block stays with it.
+        if let kept = try await keepWaitingBlock(), kept.id == macrocycle.id { macrocycle.finishedBlocks = kept.finishedBlocks }
         let started = try await macrocycleManager.start(macrocycle, atMesocycle: mesocycleIndex, microcycle: microcycleIndex)
         if let mesocycleId = started.currentMesocycleId {
             try await userManager.updateActiveMesocycleId(mesocycleId: mesocycleId)
@@ -266,7 +271,7 @@ extension CoreInteractor {
     func skipScheduledWorkout(_ slot: MesocycleSchedule.Slot) async throws {
         let macrocycle = try await currentMacrocycleCreatingIfNeeded()
         _ = try await macrocycleManager.skip(slot, in: macrocycle)
-        try await advanceMacrocycleIfMesocycleComplete(
+        try await completeMacrocycleIfFinished(
             macrocycles: macrocycleManager,
             mesocycles: mesocycleManager,
             users: userManager,
@@ -275,22 +280,14 @@ extension CoreInteractor {
         refreshWidgetSnapshot()
     }
 
-    func repeatCurrentMacrocycle() async throws {
-        guard let macrocycle = currentMacrocycle, let first = macrocycle.mesocycleIds.first else { return }
-        _ = try await macrocycleManager.repeatMacrocycle(macrocycle)
-        try await userManager.updateActiveMesocycleId(mesocycleId: first)
-        refreshWidgetSnapshot()
-    }
-
     /// Accounts from before macrocycles follow a mesocycle with nothing behind it. Wraps it in a
     /// macrocycle of one starting where the old schedule had them, so the progress shown does not
-    /// change. Then moves on any mesocycle finished elsewhere, so a finished one is never left
-    /// with nothing scheduled until the next workout.
+    /// change. Then completes a macrocycle whose last workout was finished elsewhere.
     func migrateActiveMesocycleToMacrocycleIfNeeded() async {
         if macrocycleManager.currentMacrocycle == nil, activeMesocycle != nil {
             _ = try? await currentMacrocycleCreatingIfNeeded()
         }
-        try? await advanceMacrocycleIfMesocycleComplete(
+        try? await completeMacrocycleIfFinished(
             macrocycles: macrocycleManager,
             mesocycles: mesocycleManager,
             users: userManager,

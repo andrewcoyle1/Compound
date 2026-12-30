@@ -57,20 +57,11 @@ class GoalProgressPresenter {
     }
 
     func onSetGoalPressed() {
-        router.showWeightGoalFlow(editing: nil)
+        router.showYourPlanView(delegate: YourPlanDelegate(opensGoal: true))
     }
 
-    /// Edit the running goal or start a new one.
     func onChangeGoalPressed() {
-        guard let goal = activeGoal, goal.status == .active else {
-            router.showWeightGoalFlow(editing: nil)
-            return
-        }
-        WeightGoalChoices.show(
-            on: router,
-            onEdit: { [weak self] in self?.router.showWeightGoalFlow(editing: goal) },
-            onStartNew: { [weak self] in self?.router.showWeightGoalFlow(editing: nil) }
-        )
+        router.showYourPlanView(delegate: YourPlanDelegate(opensGoal: true))
     }
 }
 

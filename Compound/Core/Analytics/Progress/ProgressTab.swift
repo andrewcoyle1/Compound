@@ -36,6 +36,8 @@ struct ProgressTab {
     }
 
     let lead: Lead
+    /// How far the trend has gone from the weight being held, once it is out of the band around it.
+    private(set) var driftKg: Double?
     /// Two across, with their lines.
     var big: [ProgressSeries] = []
     /// Three across.
@@ -45,10 +47,13 @@ struct ProgressTab {
     static let bigPlaces = 2
     static let smallPlaces = 3
 
-    init(reader: ProgressReader, goal: WeightGoal?, isHidden: (ProgressMetric) -> Bool = { _ in false }) {
+    init(reader: ProgressReader, goal: WeightGoal?, isGoalReached: Bool = false, isHidden: (ProgressMetric) -> Bool = { _ in false }) {
         let weight = reader.weight
         let lifts = reader.lifts
-        lead = Self.lead(weight: weight, lifts: lifts, goal: goal, now: reader.now, calendar: reader.calendar)
+        lead = Self.lead(weight: weight, lifts: lifts, goal: goal, isGoalReached: isGoalReached)
+        if let goal, goal.isMaintaining, let trendKg = weight.points.last?.value, abs(trendKg - goal.targetWeightKg) > goal.bandKg {
+            driftKg = trendKg - goal.targetWeightKg
+        }
 
         let tapes = reader.tapes.map { reader.tape($0) }
         // The lift trained most and the waist first: the two that say what a change in weight was.
@@ -68,8 +73,7 @@ struct ProgressTab {
         weight: ProgressSeries,
         lifts: [ProgressSeries],
         goal: WeightGoal?,
-        now: Date,
-        calendar: Calendar
+        isGoalReached: Bool
     ) -> Lead {
         guard let latest = weight.points.last else {
             let changes = lifts.compactMap(\.change)
@@ -77,7 +81,7 @@ struct ProgressTab {
             // Weigh-ins from before the range still say where they stand.
             return weight.isEmpty ? .nothing : .weight(weight, .first)
         }
-        if let goal, Self.isReached(goal, trendKg: latest.value) { return .reached(weight, goal) }
+        if let goal, isGoalReached || Self.isReached(goal, trendKg: latest.value) { return .reached(weight, goal) }
         guard let change = weight.change else { return .weight(weight, .first) }
         if let gap = weight.gap, gap.upperBound == latest.date { return .weight(weight, .back) }
         if let goal, weight.verdict == .moved, (goal.isLosing && change > 0) || (goal.isGaining && change < 0) {

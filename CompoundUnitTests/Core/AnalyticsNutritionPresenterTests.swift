@@ -24,6 +24,17 @@ final class AnalyticsNutritionInteractorDouble: SpyGlobalInteractor, NutritionAn
     var target: DailyMacroTarget?
     var targetError: Error?
     private(set) var requestedDayKeys: [String] = []
+    var foodDays: FoodDays {
+        let meals = totalsByDay.compactMap { key, totals in
+            Date(dayKey: key).map { date in
+                MealLogModel(mealId: key, authorId: "user-1", dayKey: key, date: date, items: [MealItemModel(
+                    itemId: key, sourceType: .ingredient, sourceId: "food", displayName: "Food",
+                    amount: 1, unit: "serving", nutrients: [.calories: totals.calories]
+                )])
+            }
+        }
+        return FoodDays(meals: meals) { _ in 2_400 }
+    }
 
     func getDailyTotals(dayKey: String) throws -> DailyMacroTarget {
         requestedDayKeys.append(dayKey)
@@ -145,7 +156,9 @@ struct AnalyticsNutritionOverviewTests {
         let screen = makeScreen()
         screen.interactor.totalsByDay = [
             dayKey(offsetFromShownDay: 0): totals(calories: 2100),
-            dayKey(offsetFromShownDay: -1): totals(calories: 1400)
+            dayKey(offsetFromShownDay: -1): totals(calories: 1400),
+            // One coffee is not a day of eating.
+            dayKey(offsetFromShownDay: -2): totals(calories: 90)
         ]
 
         await screen.presenter.loadData()
@@ -513,11 +526,9 @@ struct AnalyticsNutritionTargetChartTests {
 
     private final class Router: NutritionTargetChartRouter {
         let router: AnyRouter = TestRouting.anyRouter
-        private(set) var preferredDietViewsFromSettings: [Bool] = []
+        private(set) var yourPlanCount = 0
 
-        func showPreferredDietView(isFromSettings: Bool) {
-            preferredDietViewsFromSettings.append(isFromSettings)
-        }
+        func showYourPlanView(delegate: YourPlanDelegate) { yourPlanCount += 1 }
     }
 
     private struct Screen {
@@ -618,13 +629,15 @@ struct AnalyticsNutritionTargetChartTests {
         #expect(screen.presenter.loggedDays == nil)
     }
 
-    /// The plan's own seven days are the targets when there is a plan.
+    /// The plan's own seven days are the targets when there is a plan. It keeps them Monday first,
+    /// and each goes under its own weekday whichever day the grid starts on.
     @Test("Test A Plans Days Are The Targets")
     func testAPlansDaysAreTheTargets() {
         let days = (0..<7).map { DailyMacroTarget(calories: Double(2000 + $0), proteinGrams: 150, carbGrams: 200, fatGrams: 70) }
         let screen = makeScreen(plan: plan(days: days))
 
-        #expect(screen.presenter.planDays?.map(\.calories) == days.map(\.calories))
+        let mondayFirst = (0..<7).map { (Calendar.current.firstWeekday + 5 + $0) % 7 }
+        #expect(screen.presenter.planDays?.map(\.calories) == mondayFirst.map { days[$0].calories })
     }
 
     /// The grid used to fill a missing plan with `DailyMacroTarget.mock`, drawing seven invented
@@ -649,16 +662,13 @@ struct AnalyticsNutritionTargetChartTests {
         #expect(screen.presenter.planDays == nil)
     }
 
-    /// The empty state is the only place in the app outside Settings that offers to build a plan,
-    /// and it enters the questionnaire the way Settings does so it dismisses back here at the end
-    /// instead of carrying on into onboarding.
-    @Test("Test Creating A Plan Opens The Diet Questionnaire")
-    func testCreatingAPlanOpensTheDietQuestionnaire() {
+    @Test("Test Creating A Plan Opens Your Plan")
+    func testCreatingAPlanOpensYourPlan() {
         let screen = makeScreen(plan: nil)
 
         screen.presenter.onCreatePlanPressed()
 
-        #expect(screen.router.preferredDietViewsFromSettings == [true])
+        #expect(screen.router.yourPlanCount == 1)
         #expect(screen.interactor.trackedEventNames.contains("NutritionTargetChart_CreatePlan_Pressed"))
     }
 

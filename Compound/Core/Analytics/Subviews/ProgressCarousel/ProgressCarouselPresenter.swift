@@ -33,19 +33,16 @@ class ProgressCarouselPresenter {
     func load() async {
         let today = calendar.startOfDay(for: Date())
         // The adaptive estimate day by day, carried on through a logging break and the formula
-        // before the history starts (`EnergyBalanceSummary`).
-        let expenditure = EnergyBalanceSummary.expenditureLookup(
-            history: interactor.expenditureHistory,
-            formulaKcal: interactor.estimateTDEE(user: interactor.currentUser),
-            calendar: calendar
-        )
+        // before the history starts (`FoodDays`).
+        let food = interactor.foodDays
         var days: [ProgressCarouselMetrics.EnergyDay] = []
-        for offset in stride(from: Self.energyDayCount - 1, through: 0, by: -1) {
+        // Up to yesterday: today joins once it is over.
+        for offset in stride(from: Self.energyDayCount, through: 1, by: -1) {
             guard let date = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
             days.append(ProgressCarouselMetrics.EnergyDay(
                 date: date,
-                intake: totals(on: date)?.calories ?? 0,
-                expenditure: expenditure(date),
+                intake: food.day(date).countedKcal ?? 0,
+                expenditure: food.expenditure(date),
                 target: await target(on: date)?.calories
             ))
         }

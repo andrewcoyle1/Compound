@@ -3,7 +3,9 @@
 //  Compound
 //
 //  The app's one streak: consecutive weeks in which the user finished at least their weekly
-//  session goal. A rest day never breaks it, which a day streak did to anyone not training daily.
+//  session goal. A rest day never breaks it, which a day streak did to anyone not training daily, and
+//  neither does a week with nothing in it: only a week begun and left short does. `maths/src/weeklyStreak.ts`
+//  is the reference.
 //  Counted through `WorkoutSessionHighlights`' rule, like the circle's weekly goal, so the two
 //  cannot disagree about what a session is.
 //
@@ -17,15 +19,15 @@ struct WeeklyStreak: Equatable {
         case met
         /// Not met yet, with enough days left to meet it comfortably.
         case onTrack
-        /// A streak to lose, nothing logged today, and every day left is needed: the sessions
+        /// A streak to lose, a week begun, nothing logged today, and every day left is needed: the sessions
         /// still owed are at least the days left in the week, today included.
         case atRisk
         /// No streak and nothing logged this week.
         case none
     }
 
-    /// Weeks in a row the goal was met, this week included once it is met. A week still under
-    /// way does not break it.
+    /// Weeks the goal was met since the last short week, this week included once it is met. A week still
+    /// under way does not break it, and an empty one neither counts nor breaks it.
     let weeks: Int
     let best: Int
     let sessionsThisWeek: Int
@@ -42,7 +44,7 @@ struct WeeklyStreak: Equatable {
 
     var state: State {
         if sessionsThisWeek >= goal { return .met }
-        if weeks > 0, !trainedToday, sessionsRemaining >= daysRemaining { return .atRisk }
+        if weeks > 0, sessionsThisWeek > 0, !trainedToday, sessionsRemaining >= daysRemaining { return .atRisk }
         if weeks == 0, sessionsThisWeek == 0 { return .none }
         return .onTrack
     }
@@ -59,40 +61,30 @@ struct WeeklyStreak: Equatable {
         func weekStart(_ date: Date) -> Date {
             calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? calendar.startOfDay(for: date)
         }
-        func previousWeek(_ start: Date) -> Date {
-            calendar.date(byAdding: .weekOfYear, value: -1, to: start) ?? start
-        }
 
         let counted = sessions.filter {
             $0.authorId == userId && $0.endedAt != nil && !$0.isRestDay && $0.deletedAt == nil && $0.dateCreated <= now
         }
         let perWeek = Dictionary(grouping: counted) { weekStart($0.dateCreated) }.mapValues(\.count)
-        let met = { (week: Date) in (perWeek[week] ?? 0) >= goal }
 
+        // Only the weeks with something in them are read, so an empty one changes nothing.
         let thisWeek = weekStart(now)
         var weeks = 0
-        var week = met(thisWeek) ? thisWeek : previousWeek(thisWeek)
-        while met(week) {
-            weeks += 1
-            week = previousWeek(week)
-        }
-
         var best = 0
-        var run = 0
-        if let first = perWeek.keys.min() {
-            week = first
-            while week <= thisWeek {
-                run = met(week) ? run + 1 : 0
-                best = max(best, run)
-                week = calendar.date(byAdding: .weekOfYear, value: 1, to: week) ?? thisWeek.addingTimeInterval(1)
+        for (week, count) in perWeek.sorted(by: { $0.key < $1.key }) {
+            if count >= goal {
+                weeks += 1
+            } else if week < thisWeek {
+                weeks = 0
             }
+            best = max(best, weeks)
         }
 
         let today = calendar.startOfDay(for: now)
         let weekEnd = calendar.dateInterval(of: .weekOfYear, for: now)?.end ?? today.addingTimeInterval(86_400)
         return WeeklyStreak(
             weeks: weeks,
-            best: max(best, weeks),
+            best: best,
             sessionsThisWeek: perWeek[thisWeek] ?? 0,
             goal: goal,
             daysRemaining: max(calendar.dateComponents([.day], from: today, to: weekEnd).day ?? 1, 1),

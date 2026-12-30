@@ -18,15 +18,13 @@ struct TodayPresenterTests {
         var userImageUrl: String?
         var currentUser: UserModel? = DashboardFixture.user("me")
         var activeMesocycle: Mesocycle?
-        var currentMacrocycle: Macrocycle?
+        var endedBlock: EndedBlock?
         var workoutSessions: [WorkoutSessionModel] = []
-        private(set) var repeatPlanCount = 0
 
         /// The mesocycle followed from the start of time, so every fixture session counts.
         var activeMesocycleRun: MesocycleSchedule.Run? {
             activeMesocycle.map { MesocycleSchedule.Run(mesocycle: $0, startedAt: .distantPast) }
         }
-        func repeatCurrentMacrocycle() async throws { repeatPlanCount += 1 }
         var activeSession: WorkoutSessionModel?
         var draftMeal: MealLogModel?
         var bodyMeasurements: [BodyMeasurementEntry] = []
@@ -106,6 +104,7 @@ struct TodayPresenterTests {
         func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID) { shown.append("profile") }
         func showWorkoutTrackerView() { shown.append("workoutTracker") }
         func showMesocycleLibraryView() { shown.append("programs") }
+        func showBlockEndView() { shown.append("blockEnd") }
         func showLogWeightView() { shown.append("logWeight") }
         func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?) { shown.append("scaleWeight") }
         func showMealDetailView(delegate: MealDetailDelegate) { shown.append("mealDetail") }

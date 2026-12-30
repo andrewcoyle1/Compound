@@ -12,7 +12,7 @@ import SwiftUI
 
 /// One exercise from the library, opened to read its history.
 ///
-/// Everything on the screen — the history list, the two charts and the records — is derived from
+/// Everything on the screen — the last times, the chart and the records — is derived from
 /// the finished sessions that happened to include this exercise, walked once when the screen
 /// appears. Warm-up sets and sets never marked done are left out, as they are everywhere else:
 /// counting a ramp-up as training would inflate every figure on the screen.
@@ -26,6 +26,17 @@ struct ExerciseModelDetailPresenterTests {
         var currentUser: UserModel? = UserModel(userId: "user-1")
         var workoutSessions: [WorkoutSessionModel] = []
         var allEquipmentTypes: [AnyEquipment] = GymProfileModel.allEquipmentCatalog
+        var allWorkoutTemplates: [WorkoutTemplateModel] = []
+        var activeMesocycleRun: MesocycleSchedule.Run?
+        var planned: WorkoutSessionModel?
+
+        func plannedSession(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws -> WorkoutSessionModel {
+            guard let planned else { throw TrainingTabTestError.failed }
+            return planned
+        }
+
+        func deloadRounding(for exercise: WorkoutExerciseModel) -> (Double) -> Double { { $0 } }
+
         var preferences: [String: ExerciseUnitPreference] = [:]
         private(set) var preferenceReads: [String] = []
 
@@ -45,12 +56,16 @@ struct ExerciseModelDetailPresenterTests {
         func showCoach(context: CoachContext) { coachContexts.append(context) }
         let router: AnyRouter = TestRouting.anyRouter
 
+        private(set) var workouts: [WorkoutTemplateDetailDelegate] = []
+
+        func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { workouts.append(delegate) }
         func showDevSettingsView() { }
     }
 
     private struct Screen {
         let presenter: ExerciseModelDetailPresenter
         let interactor: Interactor
+        let router: Router
     }
 
     private let start = Date(timeIntervalSince1970: 1_000_000)
@@ -129,9 +144,11 @@ struct ExerciseModelDetailPresenterTests {
         let interactor = Interactor()
         interactor.workoutSessions = sessions
         interactor.preferences["bench"] = ExerciseUnitPreference(exerciseModelId: "bench", weightUnit: weightUnit)
+        let router = Router()
         return Screen(
-            presenter: ExerciseModelDetailPresenter(interactor: interactor, router: Router()),
-            interactor: interactor
+            presenter: ExerciseModelDetailPresenter(interactor: interactor, router: router),
+            interactor: interactor,
+            router: router
         )
     }
 
@@ -144,7 +161,8 @@ struct ExerciseModelDetailPresenterTests {
         let screen = makeScreen(sessions: [session(id: "s1", on: day(0), sets: [set(1)])])
 
         #expect(screen.presenter.stats.isEmpty)
-        #expect(screen.presenter.performedSubtitle == "No history yet")
+        #expect(screen.presenter.times.isEmpty)
+        #expect(screen.presenter.trend == nil)
     }
 
     @Test("Test Sessions With This Exercise Become Its History")
@@ -248,31 +266,6 @@ struct ExerciseModelDetailPresenterTests {
         #expect(screen.presenter.stats.heaviestSetDate == day(7))
     }
 
-    // MARK: - The subtitle
-
-    @Test("Test The Subtitle Counts How Many Times And When")
-    func testTheSubtitleCountsHowManyTimesAndWhen() {
-        let screen = makeScreen(sessions: [
-            session(id: "s1", on: day(0), sets: [set(1)]),
-            session(id: "s2", on: day(7), sets: [set(1)])
-        ])
-
-        screen.presenter.onViewAppear(delegate: ExerciseModelDetailDelegate(exerciseModel: exerciseModel()))
-
-        #expect(screen.presenter.performedSubtitle.hasPrefix("Performed 2 times · last "))
-        #expect(screen.presenter.performedSubtitle.contains(day(7).formatted(date: .abbreviated, time: .omitted)))
-    }
-
-    /// One session reads "1 time", not "1 times".
-    @Test("Test A Single Performance Reads In The Singular")
-    func testASinglePerformanceReadsInTheSingular() {
-        let screen = makeScreen(sessions: [session(id: "s1", on: day(0), sets: [set(1)])])
-
-        screen.presenter.onViewAppear(delegate: ExerciseModelDetailDelegate(exerciseModel: exerciseModel()))
-
-        #expect(screen.presenter.performedSubtitle.hasPrefix("Performed 1 time ·"))
-    }
-
     // MARK: - Units
 
     /// The exercise's own unit preference is what the screen is drawn in. It is read for the
@@ -285,7 +278,6 @@ struct ExerciseModelDetailPresenterTests {
 
         #expect(screen.interactor.preferenceReads == ["bench"])
         #expect(screen.presenter.weightUnit == .pounds)
-        #expect(screen.presenter.weightChartConfiguration.unit == "lb")
     }
 
     /// A user logging in pounds sees pounds: 100 kg is 220.5 lb, not 100 lb under a pound label.
@@ -300,7 +292,6 @@ struct ExerciseModelDetailPresenterTests {
 
         #expect(screen.presenter.formattedWeight(100) == Format.weight(kg: 100, unit: ExerciseWeightUnit.pounds))
         #expect(screen.presenter.formattedWeight(100).hasPrefix(220.5.formatted()))
-        #expect(screen.presenter.weightSeries.first?.data.first?.value == UnitConversion.kgToLbs(100))
     }
 
     /// A user logging in kilograms sees the stored figure untouched — converting a kilogram weight
@@ -316,40 +307,51 @@ struct ExerciseModelDetailPresenterTests {
 
         #expect(screen.presenter.formattedWeight(100) == Format.weight(kg: 100, unit: ExerciseWeightUnit.kilograms))
         #expect(screen.presenter.formattedWeight(100).hasPrefix(100.formatted()))
-        #expect(screen.presenter.weightSeries.first?.data.first?.value == 100)
     }
 
-    // MARK: - The charts
+    // MARK: - The chart
 
-    /// A point per session rather than per day: the exercise is not trained daily, and a daily
-    /// series would be mostly gaps.
-    @Test("Test The Weight Chart Has A Point Per Session Oldest First")
-    func testTheWeightChartHasAPointPerSessionOldestFirst() {
+    /// A point per time it was done, oldest first, however the sessions arrive.
+    @Test("Test The Chart Has A Point Per Time Oldest First")
+    func testTheChartHasAPointPerTimeOldestFirst() throws {
         let screen = makeScreen(sessions: [
-            session(id: "s2", on: day(7), sets: [set(1, weightKg: 110)]),
-            session(id: "s1", on: day(0), sets: [set(1, weightKg: 100)])
+            session(id: "s2", on: day(14), sets: [set(1, reps: 1, weightKg: 110)]),
+            session(id: "s1", on: day(0), sets: [set(1, reps: 1, weightKg: 100)])
         ])
 
         screen.presenter.onViewAppear(delegate: ExerciseModelDetailDelegate(exerciseModel: exerciseModel()))
 
-        #expect(screen.presenter.weightSeries.first?.data.map(\.value) == [100, 110])
+        let trend = try #require(screen.presenter.trend)
+        #expect(trend.isWeighted)
+        #expect(trend.points.map(\.date) == [day(0), day(14)])
+        let change = try #require(trend.change(unit: "kg"))
+        #expect(change.figure.hasPrefix("+"))
+        #expect(change.detail == "kg in 2 weeks")
     }
 
-    /// Reps are counted rather than averaged, so the chart adds up a session's sets.
-    @Test("Test The Reps Chart Totals Each Sessions Reps")
-    func testTheRepsChartTotalsEachSessionsReps() {
+    /// With no weight to it, the chart is of the reps done each time.
+    @Test("Test Without A Weight The Chart Is Of Reps")
+    func testWithoutAWeightTheChartIsOfReps() throws {
         let screen = makeScreen(sessions: [
-            session(id: "s1", on: day(0), sets: [set(1, reps: 5), set(2, reps: 8)])
+            session(id: "s1", on: day(0), sets: [set(1, reps: 5, weightKg: nil), set(2, reps: 8, weightKg: nil)])
         ])
 
         screen.presenter.onViewAppear(delegate: ExerciseModelDetailDelegate(exerciseModel: exerciseModel()))
 
-        #expect(screen.presenter.repsSeries.first?.data.map(\.value) == [13])
-        // Counted, not averaged: two sets of a session are one bar of 13 reps.
-        if case .sum = screen.presenter.repsChartConfiguration.aggregation {
-        } else {
-            Issue.record("Reps should be totalled across a session, not averaged")
-        }
+        let trend = try #require(screen.presenter.trend)
+        #expect(!trend.isWeighted)
+        #expect(trend.points.map(\.value) == [13])
+        // One time, or two in the same week, is no change to speak of.
+        #expect(trend.change(unit: "reps") == nil)
+    }
+
+    @Test("Test The Chart Covers The Last Half Year Of Doing It")
+    func testTheChartCoversTheLastHalfYearOfDoingIt() {
+        let screen = makeScreen(sessions: [0, 100, 300].map { session(id: "s\($0)", on: day($0), sets: [set(1)]) })
+
+        screen.presenter.onViewAppear(delegate: ExerciseModelDetailDelegate(exerciseModel: exerciseModel()))
+
+        #expect(screen.presenter.trend?.points.map(\.date) == [day(300)])
     }
 
     // MARK: - Records
@@ -413,11 +415,81 @@ struct ExerciseModelDetailPresenterTests {
         #expect(screen.presenter.stats.mostRecentFirst.map(\.sessionId) == ["s3", "s2", "s1"])
     }
 
-    /// The screen opens on the description, which is the only tab that reads without any history.
-    @Test("Test The Screen Opens On The Description")
-    func testTheScreenOpensOnTheDescription() {
-        let screen = makeScreen()
+    @Test("Test Four Times Show Until More Are Asked For")
+    func testFourTimesShowUntilMoreAreAskedFor() {
+        let screen = makeScreen(sessions: (0..<6).map { session(id: "s\($0)", on: day($0), sets: [set(1)]) })
 
-        #expect(screen.presenter.section == .description)
+        screen.presenter.onViewAppear(delegate: ExerciseModelDetailDelegate(exerciseModel: exerciseModel()))
+
+        #expect(screen.presenter.times.map(\.sessionId) == ["s5", "s4", "s3", "s2"])
+        #expect(screen.presenter.hasMoreTimes)
+        screen.presenter.showsAllTimes = true
+        #expect(screen.presenter.times.count == 6)
+        #expect(!screen.presenter.hasMoreTimes)
+    }
+
+    /// The first time beats nothing, so it isn't marked as a record.
+    @Test("Test The First Time Is Not A Record")
+    func testTheFirstTimeIsNotARecord() {
+        let screen = makeScreen(sessions: [
+            session(id: "s1", on: day(0), sets: [set(1, weightKg: 100)]),
+            session(id: "s2", on: day(7), sets: [set(1, weightKg: 110)])
+        ])
+
+        screen.presenter.onViewAppear(delegate: ExerciseModelDetailDelegate(exerciseModel: exerciseModel()))
+
+        #expect(screen.presenter.recordSessionIds == ["s2"])
+    }
+}
+
+// MARK: - What comes next
+
+extension ExerciseModelDetailPresenterTests {
+
+    private func template(_ name: String, exercise: ExerciseModel) -> WorkoutTemplateModel {
+        WorkoutTemplateModel(
+            id: name.lowercased(), authorId: "user-1", name: name,
+            exercises: [WorkoutTemplateExercise(exercise: exercise, setRestTimers: false)]
+        )
+    }
+
+    @Test("Test The Plan's Next Workout With It Comes First")
+    func testThePlansNextWorkoutWithItComesFirst() async {
+        let bench = exerciseModel()
+        let screen = makeScreen(sessions: [session(id: "s1", on: day(0), sets: [set(1, reps: 5, weightKg: 100)])])
+        screen.interactor.activeMesocycleRun = MesocycleSchedule.Run(
+            mesocycle: Mesocycle(
+                id: "plan", authorId: "user-1", name: "Plan", icon: "dumbbell", colour: "#FF0000", numMicrocycles: 4,
+                workoutTemplates: [template("Legs", exercise: exerciseModel(id: "squat")), template("Push", exercise: bench)], dateCreated: start
+            ),
+            startedAt: day(1)
+        )
+        screen.interactor.planned = session(id: "next", on: day(8), sets: [set(1, reps: 6, weightKg: 100, completed: false)], finished: false)
+
+        await screen.presenter.onNextTask(exercise: bench)
+
+        #expect(screen.presenter.next == NextTarget(
+            planned: session(id: "next", on: day(8), sets: [set(1, reps: 6, weightKg: 100)]).exercises[0],
+            last: session(id: "s1", on: day(0), sets: [set(1, reps: 5, weightKg: 100)]).exercises[0],
+            preference: ExerciseUnitPreference(exerciseModelId: "bench", weightUnit: .kilograms)
+        ))
+        #expect(screen.presenter.next?.change == "1 rep up")
+
+        screen.presenter.onNextWorkoutPressed()
+        #expect(screen.router.workouts.map(\.workoutTemplate.id) == ["push"])
+        // Legs comes before it, so this one is to read, not to start.
+        #expect(screen.router.workouts.map(\.allowsStart) == [false])
+    }
+
+    @Test("Test An Exercise In No Workout Has Nothing Next")
+    func testAnExerciseInNoWorkoutHasNothingNext() async {
+        let screen = makeScreen(sessions: [session(id: "s1", on: day(0), sets: [set(1)])])
+
+        await screen.presenter.onNextTask(exercise: exerciseModel())
+        screen.presenter.onNextWorkoutPressed()
+
+        #expect(screen.presenter.next == nil)
+        #expect(screen.router.workouts.isEmpty)
+        #expect(screen.interactor.trackedEventNames.isEmpty)
     }
 }

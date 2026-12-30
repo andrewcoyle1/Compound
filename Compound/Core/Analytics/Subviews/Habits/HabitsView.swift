@@ -4,109 +4,141 @@ struct HabitsDelegate {
 
 }
 
-/// One habit, day by day, a month at a time.
+/// Weigh-ins, workouts and food: each week a tube, filled to the line at enough.
 struct HabitsView: View {
 
     @State var presenter: HabitsPresenter
     let delegate: HabitsDelegate
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: Spacing.xs), count: 7)
-
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.m) {
-                ProgressStrip(items: Habit.allCases.map(item)) { id in
-                    if let habit = Habit(rawValue: id) { presenter.onHabitPicked(habit) }
-                }
-                ProgressHeadline(
-                    figure: presenter.keptCount.formatted(),
-                    unit: presenter.keptCount == 1 ? String(localized: "day") : String(localized: "days"),
-                    side: String(localized: "of \(presenter.month.elapsed) days"),
-                    sideDetail: presenter.isThisMonth ? String(localized: "so far this month") : nil
-                )
-                monthPicker
-                calendar
-                if let streak = presenter.streakText {
-                    ProgressNote(title: streak, detail: String(localized: "A rest day is never a gap."))
-                }
-            }
-            .padding(.horizontal, Spacing.l)
-            .padding(.vertical, Spacing.s)
+        Group {
+            if presenter.isNew { nothingYet } else { weeks }
         }
-        .scrollIndicators(.hidden)
-        .background(Color.canvas)
-        .navigationTitle("Habits")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Every Day", systemImage: Symbol.set) { presenter.onEveryDayPressed() }
-                } label: {
-                    Image(systemName: Symbol.more)
-                }
-                .accessibilityLabel("More")
-            }
+            ToolbarItem(placement: .topBarTrailing) { menu }
         }
-        .modifier(HabitFoot(presenter: presenter))
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }
 
-    private func item(_ habit: Habit) -> ProgressStrip.Item {
-        ProgressStrip.Item(
-            id: habit.rawValue,
-            name: habit.name,
-            figure: presenter.count(of: habit).formatted(),
-            isPicked: habit == presenter.habit
+    // MARK: - The weeks
+
+    private var weeks: some View {
+        PlanPage(title: String(localized: "Habits"), subtitle: presenter.subtitle) {
+            if presenter.habits.count > 1 {
+                SegmentPills(
+                    options: presenter.habits,
+                    selection: Binding { presenter.habit } set: { presenter.onHabitPicked($0) },
+                    title: \.name
+                )
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                Figure(presenter.week.count.formatted(), unit: presenter.enoughText, font: .hero)
+                Text(verbatim: presenter.standing).plateFont(.body).foregroundStyle(.inkSecondary)
+            }
+            .accessibilityElement(children: .combine)
+            WeekTubes(tubes: presenter.weeks.map(tube), enough: presenter.week.enough) { id in
+                if let week = presenter.weeks.first(where: { $0.id == id }) { presenter.onWeekPressed(week) }
+            }
+            .padding(.vertical, Spacing.xs)
+            WeekDays(days: HabitDays.days(of: presenter.week, presenter: presenter)) { presenter.onDayPressed($0) }
+            ProgressNote(symbol: Symbol.coach, title: presenter.note.title, detail: presenter.note.detail, method: presenter.noteMethod)
+            if !presenter.week.isNow {
+                Button("Back to This Week") { presenter.onThisWeekPressed() }.buttonStyle(PlateCanvasStyle())
+            }
+        }
+        .modifier(HabitFoot(presenter: presenter))
+    }
+
+    private func tube(_ week: HabitWeek) -> WeekTubes.Tube {
+        WeekTubes.Tube(
+            id: week.id,
+            count: week.count,
+            label: presenter.label(week),
+            isEnough: week.isEnough,
+            isAway: week.isAway && !week.isEnough,
+            isPicked: week.id == presenter.picked,
+            spoken: presenter.spoken(week)
         )
     }
 
-    private var monthPicker: some View {
-        HStack {
-            Button("Month Before", systemImage: Symbol.back) { presenter.onMonthPressed(by: -1) }
-                .buttonStyle(.plateRoundOnCanvas)
-            Text(presenter.month.start, format: .dateTime.month(.wide).year())
-                .plateFont(.plateTitle)
-                .frame(maxWidth: .infinity)
-            Button("Month After", systemImage: "chevron.right") { presenter.onMonthPressed(by: 1) }
-                .buttonStyle(.plateRoundOnCanvas)
-                .disabled(presenter.isThisMonth)
+    // MARK: - Nothing yet
+
+    private var nothingYet: some View {
+        PlanPage(title: String(localized: "Habits"), subtitle: String(localized: "nothing here yet")) {
+            StageTitle(title: String(localized: "Three small things"))
+            Text("Each one makes the app know you better.").plateFont(.body).foregroundStyle(.inkSecondary)
+            ForEach(presenter.habits) { habit in
+                Button { presenter.start(habit) } label: { starter(habit) }
+                    .buttonStyle(.platePress)
+                    .accessibilityElement(children: .combine)
+            }
         }
+        .modifier(HabitFoot(presenter: presenter))
     }
 
-    private var calendar: some View {
-        LazyVGrid(columns: columns, spacing: Spacing.xs) {
-            ForEach(Array(presenter.weekdays.enumerated()), id: \.offset) { _, name in
-                Text(verbatim: name).plateFont(.noteStrong).foregroundStyle(.inkSecondary)
+    private func starter(_ habit: Habit) -> some View {
+        HStack(spacing: Spacing.l) {
+            Image(systemName: habit.symbol).plateFont(.figure).frame(width: PlateMetrics.target).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                switch habit {
+                case .weighedIn:
+                    Text("Step on the scale").plateFont(.title)
+                    Text("so your trend is real").plateFont(.detail).foregroundStyle(.inkSecondary)
+                case .trained:
+                    Text("Train").plateFont(.title)
+                    Text("so your weights go up").plateFont(.detail).foregroundStyle(.inkSecondary)
+                case .loggedFood:
+                    Text("Log your food").plateFont(.title)
+                    Text("so your burn is measured").plateFont(.detail).foregroundStyle(.inkSecondary)
+                }
             }
-            .accessibilityHidden(true)
-            ForEach(0..<presenter.month.leading, id: \.self) { _ in
-                Color.clear.accessibilityHidden(true)
-            }
-            ForEach(presenter.month.days, id: \.self) { day($0) }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        // Seven share the width, so a day's number can only grow so far.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .padding(Spacing.l)
+        .plateSurface(.missing)
     }
 
-    private func day(_ day: Date) -> some View {
-        let isKept = presenter.isKept(day)
-        return ZStack {
-            if isKept {
-                Image(systemName: Symbol.selected).plateFont(.detailStrong)
-            } else {
-                Text(day, format: .dateTime.day())
-                    .plateFont(.detail)
-                    .foregroundStyle(.inkSecondary)
-                    .opacity(presenter.isAhead(day) ? PlateMetrics.leftOut : 1)
+    // MARK: - The menu
+
+    private var menu: some View {
+        Menu {
+            Button("This Year", systemImage: Symbol.calendar) { presenter.onYearPressed() }
+            Button("What the Line Means", systemImage: Symbol.info) { presenter.onLinePressed() }
+            Menu("On This Screen", systemImage: Symbol.shown) {
+                ForEach(Habit.allCases) { habit in
+                    Toggle(habit.name, isOn: Binding { presenter.isShown(habit) } set: { isShown in
+                        Task { await presenter.onShownChanged(habit, isShown: isShown) }
+                    })
+                }
             }
+        } label: {
+            Image(systemName: Symbol.more)
         }
-        .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
-        .plateSurface(isKept ? .done : .surface, isRinged: presenter.isToday(day), radius: Radius.m)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide).month(.wide).day()))
-        .accessibilityValue(isKept ? Text(verbatim: presenter.habit.name) : Text("Nothing logged"))
-        .accessibilityHidden(presenter.isAhead(day))
+        .accessibilityLabel("More")
+    }
+}
+
+/// A week's days, as the strip draws them.
+@MainActor
+enum HabitDays {
+    static func days(of week: HabitWeek, presenter: HabitsPresenter, ringed: Date? = nil) -> [WeekDays.Day] {
+        week.days.map { day in
+            let isKept = week.isKept(day)
+            var isHalf = false
+            if !isKept, presenter.habit == .loggedFood, case .half = presenter.log.foodDay(day) { isHalf = true }
+            let name = day.formatted(.dateTime.weekday(.wide).month(.wide).day())
+            let state = isKept ? String(localized: "done") : isHalf ? String(localized: "half logged") : String(localized: "nothing logged")
+            return WeekDays.Day(
+                id: day,
+                letter: day.formatted(.dateTime.weekday(.narrow)),
+                mark: isKept ? .done : isHalf ? .half : .empty,
+                isRinged: day == ringed,
+                isButton: ringed == nil && presenter.canAsk(about: day),
+                spoken: "\(name), \(state)"
+            )
+        }
     }
 }
 
@@ -114,8 +146,8 @@ private struct HabitFoot: ViewModifier {
     let presenter: HabitsPresenter
 
     func body(content: Content) -> some View {
-        if let title = presenter.actionTitle {
-            content.footAction(title, symbol: presenter.actionSymbol) { presenter.onActionPressed() }
+        if presenter.hasAction {
+            content.footAction(presenter.actionTitle, symbol: presenter.actionSymbol) { presenter.onActionPressed() }
         } else {
             content
         }

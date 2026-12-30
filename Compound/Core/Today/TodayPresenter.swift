@@ -95,29 +95,12 @@ class TodayPresenter {
         MesocycleSchedule.todayItem(run: interactor.activeMesocycleRun, sessions: interactor.workoutSessions)?.dayPlan
     }
 
-    /// Every block of the plan is done; the card offers a repeat instead of a workout.
-    var isMacrocycleComplete: Bool {
-        interactor.currentMacrocycle?.status == .completed
-    }
+    /// A block, or a whole plan, that is done: the card leads to what can come next.
+    var endedBlock: EndedBlock? { interactor.endedBlock }
 
-    var completedMacrocycleName: String {
-        interactor.currentMacrocycle?.name ?? ""
-    }
-
-    /// `TodayView_RepeatPlan_Press` is the write's Start.
-    func onRepeatMacrocyclePressed() {
-        interactor.trackEvent(event: Event.repeatMacrocyclePressed)
-        Task {
-            do {
-                try await interactor.repeatCurrentMacrocycle()
-                interactor.trackEvent(event: Event.repeatMacrocycleSuccess)
-                interactor.playHaptic(option: .success)
-            } catch {
-                interactor.trackEvent(event: Event.repeatMacrocycleFail(error: error))
-                interactor.playHaptic(option: .error)
-                router.showAlert(title: String(localized: "Unable to Repeat Macrocycle"), error: error)
-            }
-        }
+    func onEndedBlockPressed() {
+        interactor.trackEvent(event: Event.endedBlockPressed)
+        router.showBlockEndView()
     }
 
     var hasActiveMesocycle: Bool {
@@ -283,7 +266,7 @@ extension TodayPresenter {
         case onAppear(delegate: TodayDelegate)
         case onDisappear(delegate: TodayDelegate)
         case chooseMesocyclePressed
-        case repeatMacrocyclePressed
+        case endedBlockPressed
         case startEmptyWorkoutPressed
         case logMealPressed
         case logWeightPressed
@@ -291,8 +274,6 @@ extension TodayPresenter {
         case checkInStarted
         case checkInSkipped
         case weeklyReviewPressed
-        case repeatMacrocycleSuccess
-        case repeatMacrocycleFail(error: Error)
         case startBlankWorkoutStart
         case startBlankWorkoutSuccess
         case startBlankWorkoutFail(error: Error)
@@ -321,7 +302,7 @@ extension TodayPresenter {
             case .onAppear:                 return "TodayView_Appear"
             case .onDisappear:              return "TodayView_Disappear"
             case .chooseMesocyclePressed:     return "TodayView_ChooseProgram_Press"
-            case .repeatMacrocyclePressed:        return "TodayView_RepeatPlan_Press"
+            case .endedBlockPressed:        return "TodayView_EndedBlock_Press"
             case .startEmptyWorkoutPressed: return "TodayView_StartEmptyWorkout_Press"
             case .logMealPressed:           return "TodayView_LogMeal_Press"
             case .logWeightPressed:         return "TodayView_LogWeight_Press"
@@ -329,8 +310,6 @@ extension TodayPresenter {
             case .checkInStarted:           return "TodayView_CheckIn_Start"
             case .checkInSkipped:           return "TodayView_CheckIn_Skip"
             case .weeklyReviewPressed:      return "TodayView_WeeklyReview_Press"
-            case .repeatMacrocycleSuccess:  return "TodayView_RepeatPlan_Success"
-            case .repeatMacrocycleFail:     return "TodayView_RepeatPlan_Fail"
             case .startBlankWorkoutStart:   return "TodayView_StartBlankWorkout_Start"
             case .startBlankWorkoutSuccess: return "TodayView_StartBlankWorkout_Success"
             case .startBlankWorkoutFail:    return "TodayView_StartBlankWorkout_Fail"
@@ -360,7 +339,7 @@ extension TodayPresenter {
             switch self {
             case .onAppear(delegate: let delegate), .onDisappear(delegate: let delegate):
                 return delegate.eventParameters
-            case .repeatMacrocycleFail(let error), .startBlankWorkoutFail(let error), .deleteActiveSessionFail(let error),
+            case .startBlankWorkoutFail(let error), .deleteActiveSessionFail(let error),
                  .deleteDraftMealFail(let error), .loadNutritionTargetFail(let error),
                  .skipCheckInFail(let error), .stepGoalSaveFail(let error), .connectHealthFail(let error),
                  .endBreakFail(let error):
@@ -384,7 +363,7 @@ extension TodayPresenter {
 
         var type: LogType {
             switch self {
-            case .repeatMacrocycleFail, .startBlankWorkoutFail, .skipCheckInFail, .stepGoalSaveFail, .endBreakFail:
+            case .startBlankWorkoutFail, .skipCheckInFail, .stepGoalSaveFail, .endBreakFail:
                 return .severe
             case .deleteActiveSessionFail, .deleteDraftMealFail, .loadNutritionTargetFail, .connectHealthFail:
                 return .warning

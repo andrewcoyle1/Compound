@@ -8,11 +8,10 @@
 import SwiftUI
 
 @MainActor
-protocol NutritionRouter: GlobalRouter, CalendarHeaderRouter, AskCoachRouter {
+protocol NutritionRouter: GlobalRouter, CalendarHeaderRouter, AskCoachRouter, YourPlanEntryRouter {
     func showAddMealView(delegate: AddMealDelegate)
     func showMealDetailView(delegate: MealDetailDelegate)
     func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID)
-    func showPreferredDietView(isFromSettings: Bool)
 
     func showTimelineActionsView(delegate: TimelineActionsDelegate)
     func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate)

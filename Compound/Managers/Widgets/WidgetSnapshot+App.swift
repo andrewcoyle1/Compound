@@ -55,10 +55,13 @@ func refreshWidgetSnapshot(
     weeklyGoal: Int? = nil
 ) {
     guard let user = users.currentUser else { return }
+    let mesocycle = mesocycles.activeMesocycle(for: user)
+    let run = macrocycles == nil
+        ? mesocycle.map { MesocycleSchedule.legacyRun(mesocycle: $0, sessions: sessions) }
+        : macrocycles?.run(for: mesocycle, sessions: sessions)
     WidgetSnapshotStore.write(.make(
         userId: user.userId,
-        run: macrocycles?.run(for: mesocycles.activeMesocycle(for: user), sessions: sessions)
-            ?? mesocycles.activeMesocycle(for: user).map { MesocycleSchedule.legacyRun(mesocycle: $0, sessions: sessions) },
+        run: run,
         sessions: sessions,
         weeklyGoal: weeklyGoal ?? CircleWeek.goal(for: user)
     ))

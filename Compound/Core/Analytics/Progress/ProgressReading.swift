@@ -14,6 +14,7 @@ protocol ProgressReading {
     var userMeals: [MealLogModel] { get }
     var stepsHistory: [StepsModel] { get }
     var expenditureHistory: [ExpenditureEstimate] { get }
+    var foodDays: FoodDays { get }
     var analyticsSettings: AnalyticsSettings { get }
     func getPreference(templateId: String) -> ExerciseUnitPreference
 }
@@ -28,7 +29,8 @@ extension ProgressReading {
             sessions: workoutSessions,
             meals: userMeals,
             steps: stepsHistory,
-            expenditure: expenditureHistory
+            expenditure: expenditureHistory,
+            food: foodDays
         )
     }
 

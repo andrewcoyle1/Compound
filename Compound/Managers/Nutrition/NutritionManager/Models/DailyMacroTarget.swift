@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct DailyMacroTarget: Codable, Equatable {
+struct DailyMacroTarget: Codable, Equatable, Sendable {
     let calories: Double
     let proteinGrams: Double
     let carbGrams: Double

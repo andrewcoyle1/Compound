@@ -13,10 +13,8 @@ class ExerciseModelDetailPresenter {
     private let interactor: ExerciseModelDetailInteractor
     private let router: ExerciseModelDetailRouter
 
-    var section: CustomSection = .description
-
-    var isBookmarked: Bool = false
-    var isFavourited: Bool = false
+    /// The last four times, until more are asked for.
+    var showsAllTimes = false
     private(set) var unitPreference: ExerciseUnitPreference?
 
     init(
@@ -26,15 +24,17 @@ class ExerciseModelDetailPresenter {
         self.interactor = interactor
         self.router = router
     }
-    
+
     var currentUser: UserModel? {
         interactor.currentUser
     }
     
     private(set) var stats = ExerciseModelDetailStats()
+    /// What to lift next, and the workout it comes up in.
+    private(set) var next: NextTarget?
+    private(set) var nextWorkout: WorkoutTemplateDetailDelegate?
 
-    /// Rebuilt on appear rather than computed per section: all three history-bearing tabs walk the
-    /// same sessions, and the collection only changes when a workout is logged.
+    /// Read again each time it appears: a workout may have been logged since.
     func onViewAppear(delegate: ExerciseModelDetailDelegate) {
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
         unitPreference = interactor.getPreference(templateId: delegate.exerciseModel.id)
@@ -48,65 +48,8 @@ class ExerciseModelDetailPresenter {
         interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
     }
 
-    var performedSubtitle: String {
-        guard let latest = stats.mostRecentFirst.first else { return "No history yet" }
-        let times = stats.performances.count
-        let noun = times == 1 ? String(localized: "time") : String(localized: "times")
-        let date = latest.date.formatted(date: .abbreviated, time: .omitted)
-        return String(localized: "Performed \(String(describing: times)) \(noun) · last \(date)")
-    }
-
     /// The unit the charts and figures are in.
     var weightUnit: ExerciseWeightUnit { unitPreference?.weightUnit ?? .kilograms }
-
-    /// One point per session, so the charts follow workouts rather than calendar days — this
-    /// exercise is not necessarily trained daily. In the user's own unit: sessions are stored in
-    /// kilograms, and the chart used to plot those under a "kg" axis whatever the preference.
-    var weightSeries: [TimeSeries] {
-        let points = stats.performances
-            .sorted { $0.date < $1.date }
-            .map { TimeSeriesDatapoint(id: $0.sessionId, date: $0.date, value: weightInPreferredUnit($0.heaviestWeightKg)) }
-        return [TimeSeries(name: "Top Set", data: points)]
-    }
-
-    private func weightInPreferredUnit(_ kilos: Double) -> Double {
-        weightUnit == .pounds ? UnitConversion.kgToLbs(kilos) : kilos
-    }
-
-    /// Whole kilograms or pounds, as the rows show them, and a range that suits sessions rather
-    /// than days: a lift is not trained daily, so D and W would often be empty.
-    var weightChartConfiguration: ChartConfiguration {
-        ChartConfiguration(
-            unit: weightUnit.abbreviation,
-            valueFormat: .number.precision(.fractionLength(0)),
-            availableScales: [.month, .sixMonths, .year],
-            initialScale: .month,
-            seriesColors: [Color.Metric.exercises],
-            height: 220,
-            accessibilityTitle: "Top Set"
-        )
-    }
-
-    /// Reps are counted, so a bucket adds them up and the header shows the total.
-    var repsChartConfiguration: ChartConfiguration {
-        ChartConfiguration(
-            aggregation: .sum,
-            unit: "reps",
-            valueFormat: .number.precision(.fractionLength(0)),
-            availableScales: [.month, .sixMonths, .year],
-            initialScale: .month,
-            seriesColors: [Color.Metric.exercises],
-            height: 220,
-            accessibilityTitle: "Reps Per Session"
-        )
-    }
-
-    var repsSeries: [TimeSeries] {
-        let points = stats.performances
-            .sorted { $0.date < $1.date }
-            .map { TimeSeriesDatapoint(id: $0.sessionId, date: $0.date, value: Double($0.totalReps)) }
-        return [TimeSeries(name: "Reps", data: points)]
-    }
 
     /// Sessions whose estimated 1-RM beat every session before it, newest first.
     var oneRMRecords: [ExerciseModelDetailStats.Performance] {
@@ -119,12 +62,13 @@ class ExerciseModelDetailPresenter {
         return records.reversed()
     }
 
-    func formattedWeight(_ kilos: Double) -> String {
-        Format.weight(kg: kilos, unit: weightUnit)
+    fileprivate func setNext(_ target: NextTarget?, workout: WorkoutTemplateDetailDelegate?) {
+        next = target
+        nextWorkout = workout
     }
 
-    func formattedVolume(_ kilos: Double) -> String {
-        formattedWeight(kilos)
+    func formattedWeight(_ kilos: Double) -> String {
+        Format.weight(kg: kilos, unit: weightUnit)
     }
 
     /// The variations list printed equipment ids; a user's own machine has only a UUID for one.
@@ -172,6 +116,8 @@ class ExerciseModelDetailPresenter {
     enum Event: LoggableEvent {
         case onAppear(delegate: ExerciseModelDetailDelegate)
         case onDisappear(delegate: ExerciseModelDetailDelegate)
+        case nextWorkoutPressed
+        case loadNextFail(error: Error)
         case deleteExerciseStart
         case deleteExerciseSuccess
         case deleteExerciseFail(error: Error)
@@ -180,6 +126,8 @@ class ExerciseModelDetailPresenter {
             switch self {
             case .onAppear:              return "ExerciseModelDetailView_Appear"
             case .onDisappear:           return "ExerciseModelDetailView_Disappear"
+            case .nextWorkoutPressed:    return "ExerciseModelDetailView_NextWorkout_Pressed"
+            case .loadNextFail:          return "ExerciseModelDetailView_LoadNext_Fail"
             case .deleteExerciseStart:   return "ExerciseModelDetailView_DeleteExercise_Start"
             case .deleteExerciseSuccess: return "ExerciseModelDetailView_DeleteExercise_Success"
             case .deleteExerciseFail:    return "ExerciseModelDetailView_DeleteExercise_Fail"
@@ -190,7 +138,7 @@ class ExerciseModelDetailPresenter {
             switch self {
             case .onAppear(let delegate), .onDisappear(let delegate):
                 return ["exercise_id": delegate.exerciseModel.id]
-            case .deleteExerciseFail(let error):
+            case .deleteExerciseFail(let error), .loadNextFail(let error):
                 return error.eventParameters
             default:
                 return nil
@@ -200,6 +148,7 @@ class ExerciseModelDetailPresenter {
         var type: LogType {
             switch self {
             case .deleteExerciseFail: return .severe
+            case .loadNextFail:       return .warning
             default:                  return .analytic
             }
         }
@@ -207,17 +156,144 @@ class ExerciseModelDetailPresenter {
     
 }
 
-enum CustomSection: Hashable {
-    case description
-    case history
-    case charts
-    case records
-}
-
 // MARK: - Coach
 
 extension ExerciseModelDetailPresenter {
     func onAskCoachPressed(exercise: ExerciseModel) {
         router.showCoach(context: CoachContext(kind: .exercise, id: exercise.id, title: exercise.name))
+    }
+}
+
+// MARK: - What to aim for next
+
+extension ExerciseModelDetailPresenter {
+    /// The plan's next workout with this exercise in it, else the workout it was last done in.
+    func onNextTask(exercise: ExerciseModel) async {
+        guard let workout = workoutToCome(with: exercise.id) else {
+            setNext(nil, workout: nil)
+            return
+        }
+        do {
+            var session = try await interactor.plannedSession(
+                for: workout.workoutTemplate, in: workout.mesocycleId, microcycleIndex: workout.microcycleIndex
+            )
+            if workout.isDeloadCycle { session.applyDeload { interactor.deloadRounding(for: $0) } }
+            let target = session.exercises.first { $0.templateId == exercise.id }.map {
+                NextTarget(
+                    planned: $0,
+                    last: NextTarget.lastTimes(in: interactor.workoutSessions)[exercise.id],
+                    preference: interactor.getPreference(templateId: exercise.id)
+                )
+            }
+            setNext(target, workout: workout)
+        } catch {
+            setNext(nil, workout: nil)
+            interactor.trackEvent(event: Event.loadNextFail(error: error))
+        }
+    }
+
+    private func workoutToCome(with exerciseId: String) -> WorkoutTemplateDetailDelegate? {
+        func has(_ template: WorkoutTemplateModel) -> Bool { template.exercises.contains { $0.exercise.id == exerciseId } }
+
+        if let run = interactor.activeMesocycleRun {
+            let progress = MesocycleSchedule.progress(of: run, sessions: interactor.workoutSessions)
+            if let slot = progress.cycles.joined().first(where: { $0.isOpenWorkout && has($0.dayPlan) }) {
+                return WorkoutTemplateDetailDelegate(
+                    workoutTemplate: slot.dayPlan,
+                    mesocycleId: run.mesocycle.id,
+                    onStartWorkoutPressed: nil,
+                    isDeloadCycle: MesocycleSchedule.isDeload(cycleIndex: slot.cycleIndex + 1, of: run.mesocycle),
+                    microcycleIndex: slot.cycleIndex + 1,
+                    // Only the plan's own next workout starts from here; a later one is to read.
+                    allowsStart: slot.id == progress.next?.id
+                )
+            }
+        }
+        let library = Dictionary(interactor.allWorkoutTemplates.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return interactor.workoutSessions
+            .filter { $0.isFinishedWorkout }
+            .sorted { $0.dateCreated > $1.dateCreated }
+            .lazy
+            .compactMap { $0.workoutTemplateId.flatMap { library[$0] } }
+            .first(where: has)
+            .map { WorkoutTemplateDetailDelegate(workoutTemplate: $0, mesocycleId: nil, onStartWorkoutPressed: nil) }
+    }
+
+    func onNextWorkoutPressed() {
+        guard let nextWorkout else { return }
+        interactor.trackEvent(event: Event.nextWorkoutPressed)
+        router.showWorkoutTemplateDetailView(delegate: nextWorkout)
+    }
+}
+
+// MARK: - Its past, in words
+
+extension ExerciseModelDetailPresenter {
+    /// How many of the last times are shown before "Show All".
+    static let shownTimes = 4
+    /// The chart looks back this far from the last time it was done.
+    static let chartDays = 182
+
+    var times: [ExerciseModelDetailStats.Performance] {
+        showsAllTimes ? stats.mostRecentFirst : Array(stats.mostRecentFirst.prefix(Self.shownTimes))
+    }
+
+    var hasMoreTimes: Bool { !showsAllTimes && stats.performances.count > Self.shownTimes }
+
+    /// The estimated one-rep max each time, else the reps for an exercise with no weight to it.
+    var trend: Trend? {
+        let performances = stats.performances.sorted { $0.date < $1.date }
+        let isWeighted = performances.contains { $0.bestOneRMKg > 0 }
+        let points = performances.compactMap { performance -> TrendPoint? in
+            let value = isWeighted ? UnitConversion.convertWeight(performance.bestOneRMKg, to: weightUnit) : Double(performance.totalReps)
+            return value > 0 ? TrendPoint(date: performance.date, value: value) : nil
+        }
+        guard let last = points.last else { return nil }
+        let start = last.date.addingTimeInterval(-Double(Self.chartDays) * 86_400)
+        return Trend(isWeighted: isWeighted, points: points.filter { $0.date >= start })
+    }
+
+    struct Trend: Equatable {
+        let isWeighted: Bool
+        let points: [TrendPoint]
+
+        /// "+4.5" over "kg in 8 weeks", from the first point drawn to the last.
+        func change(unit: String) -> (figure: String, detail: String)? {
+            guard let first = points.first, let last = points.last else { return nil }
+            let weeks = Int((last.date.timeIntervalSince(first.date) / (7 * 86_400)).rounded())
+            guard weeks >= 1 else { return nil }
+            let digits = isWeighted ? 1 : 0
+            let figure = (last.value - first.value)
+                .formatted(.number.precision(.fractionLength(0...digits)).sign(strategy: .always(includingZero: false)))
+            return (figure, String(localized: "\(unit) in \(weeks) weeks"))
+        }
+    }
+
+    /// The sessions that beat every one before them. The first time has nothing to beat.
+    var recordSessionIds: Set<String> {
+        let firstId = stats.performances.min { $0.date < $1.date }?.sessionId
+        return Set(oneRMRecords.map(\.sessionId)).subtracting([firstId].compactMap { $0 })
+    }
+
+    func setLine(_ set: WorkoutSetModel, mode: TrackingMode) -> String {
+        guard let unitPreference else { return Format.placeholder }
+        return TodaysWorkoutCardPresenter.targetDetail(set, mode: mode, unit: unitPreference) ?? Format.placeholder
+    }
+
+    /// "Upper back, lats and biceps", the ones it is for first.
+    func muscles(of exercise: ExerciseModel) -> String {
+        exercise.muscleGroups
+            .sorted { ($0.value == .primary ? 0 : 1, $0.key.name) < ($1.value == .primary ? 0 : 1, $1.key.name) }
+            .map(\.key.name)
+            .formatted(.list(type: .and))
+    }
+
+    /// "Barbell and bench", every way it can be set up.
+    func equipment(of exercise: ExerciseModel) -> String? {
+        let ways = exercise.equipmentVariations.map { variation in
+            (variation.resistanceEquipment + variation.supportEquipment).map { equipmentName(for: $0) }.formatted(.list(type: .and))
+        }
+        let named = ways.filter { !$0.isEmpty }
+        return named.isEmpty ? nil : named.formatted(.list(type: .or))
     }
 }

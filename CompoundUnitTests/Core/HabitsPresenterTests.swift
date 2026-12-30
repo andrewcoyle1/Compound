@@ -10,41 +10,66 @@ import Foundation
 import SwiftUI
 @testable import Compound
 
-/// The Habits screen: how consistently the user trains, weighs in and logs food.
-///
-/// Consistency is a question of days, not counts: weighing in twice on Monday is one day of the
-/// habit, not two.
+/// Weigh-ins, workouts and food, each week against the line at enough.
 @MainActor
 struct HabitsPresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, HabitsInteractor {
+        var userId: String? = "me"
         var workoutSessions: [WorkoutSessionModel] = []
         var bodyMeasurements: [BodyMeasurementEntry] = []
-        var userMeals: [MealLogModel] = []
+        var meals: [MealLogModel] = []
+        var annotations: [NutritionDayAnnotation] = []
+        var loggingBreak: LoggingBreak?
+        var foodDays: FoodDays {
+            FoodDays(meals: meals, annotations: annotations, loggingBreak: loggingBreak, calendar: HabitsPresenterTests.calendar) { _ in 2_400 }
+        }
         var weeklyStreak: WeeklyStreak {
-            WeeklyStreak.make(sessions: workoutSessions, userId: "author-1", goal: 1, now: HabitsPresenterTests.now, calendar: HabitsPresenterTests.calendar)
+            WeeklyStreak.make(sessions: workoutSessions, userId: "me", goal: 3, now: HabitsPresenterTests.now, calendar: HabitsPresenterTests.calendar)
+        }
+        var isProvisional = false
+        var currentExpenditure: ExpenditureEstimate {
+            ExpenditureEstimate(
+                day: HabitsPresenterTests.now, kcal: 2_400, source: .adaptive, isProvisional: isProvisional, trendWeightKg: 80,
+                weeklyTrendChangeKg: 0, loggedDays: 26, weighInCount: 20, windowDays: 28, stepAdjustmentKcal: 0
+            )
+        }
+        var draftMeal: MealLogModel?
+        var analyticsSettings = AnalyticsSettings(authorId: "me")
+        var saveError: Error?
+        func saveAnalyticsSettings(_ settings: AnalyticsSettings) async throws {
+            if let saveError { throw saveError }
+            analyticsSettings = settings
+        }
+        func saveNutritionDayAnnotations(_ new: [NutritionDayAnnotation]) async throws {
+            if let saveError { throw saveError }
+            annotations.append(contentsOf: new)
         }
     }
 
     private final class Router: HabitsRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
+        private(set) var mealDays: [String] = []
+        private(set) var alerts = 0
 
         func showLogWeightView() { shown.append("logWeight") }
-        func showNutritionView() { shown.append("nutrition") }
         func showWorkoutsView(delegate: WorkoutsDelegate) { shown.append("workouts") }
-        func showWeighInConsistencyView(delegate: WeighInConsistencyDelegate, themeColor: Color?) { shown.append("weighIns") }
-        func showWorkoutConsistencyView(delegate: WorkoutConsistencyDelegate, themeColor: Color?) { shown.append("workoutDays") }
-        func showFoodLoggingConsistencyView(delegate: FoodLoggingConsistencyDelegate, themeColor: Color?) { shown.append("foodDays") }
-        func showDevSettingsView() { }
+        func showAddMealView(delegate: AddMealDelegate) { mealDays.append(delegate.mealLog.dayKey) }
+        func showWeeklyGoalView() { shown.append("goal") }
+        func showHabitDayView(presenter: HabitsPresenter) { shown.append("day") }
+        func showHabitYearView(presenter: HabitsPresenter) { shown.append("year") }
+        func showHabitLineView(presenter: HabitsPresenter) { shown.append("line") }
+        func showAlert(error: Error) { alerts += 1 }
+        func dismissScreen() { shown.append("dismiss") }
     }
 
-    /// Weeks from Sunday, in the zone the dates below are made in.
+    /// Weeks from Monday, in the zone the dates below are made in.
     private static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: "en_US")
         calendar.timeZone = .current
-        calendar.firstWeekday = 1
+        calendar.firstWeekday = 2
         return calendar
     }()
 
@@ -52,7 +77,7 @@ struct HabitsPresenterTests {
         calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour)) ?? .distantPast
     }
 
-    /// Wednesday, December 30.
+    /// Wednesday, December 30, in the week that began on the 28th.
     private static let now = date(30, hour: 15)
 
     private let interactor = Interactor()
@@ -61,124 +86,211 @@ struct HabitsPresenterTests {
     private func session(_ day: Int, month: Int = 12, isFinished: Bool = true, isDeleted: Bool = false, isRestDay: Bool = false) -> WorkoutSessionModel {
         let date = Self.date(day, month: month)
         var session = WorkoutSessionModel(
-            id: UUID().uuidString,
-            authorId: "author-1",
-            name: "Push Day",
-            dateCreated: date,
-            endedAt: isFinished ? date : nil,
-            exercises: []
+            id: UUID().uuidString, authorId: "me", name: "Push Day", dateCreated: date, endedAt: isFinished ? date : nil, exercises: []
         )
         session.deletedAt = isDeleted ? date : nil
         session.isRestDay = isRestDay
         return session
     }
 
-    private func weighIn(_ day: Int, hour: Int = 8, weightKg: Double? = 72) -> BodyMeasurementEntry {
-        BodyMeasurementEntry(id: UUID().uuidString, authorId: "author-1", weightKg: weightKg, date: Self.date(day, hour: hour))
+    private func weighIn(_ day: Int, month: Int = 12, hour: Int = 8, weightKg: Double? = 72) -> BodyMeasurementEntry {
+        BodyMeasurementEntry(id: UUID().uuidString, authorId: "me", weightKg: weightKg, date: Self.date(day, month: month, hour: hour))
     }
 
-    private func makePresenter() -> HabitsPresenter {
+    private func meal(_ day: Int, _ kcal: Double) -> MealLogModel {
+        let date = Self.date(day)
+        let item = MealItemModel(
+            itemId: UUID().uuidString, sourceType: .ingredient, sourceId: "food", displayName: "Food",
+            amount: 1, unit: "serving", nutrients: [.calories: kcal]
+        )
+        return MealLogModel(mealId: UUID().uuidString, authorId: "me", dayKey: date.dayKey, date: date, items: [item])
+    }
+
+    private func makePresenter(_ habit: Habit = .weighedIn) -> HabitsPresenter {
         let presenter = HabitsPresenter(interactor: interactor, router: router, now: Self.now, calendar: Self.calendar)
-        presenter.onViewAppear()
+        presenter.onHabitPicked(habit)
         return presenter
     }
 
-    // MARK: - The month
+    private func start(_ day: Int) -> Date { Self.calendar.startOfDay(for: Self.date(day)) }
 
-    @Test("Test December 2026 Starts On A Tuesday")
-    func testMonth() {
-        let month = HabitMonth(containing: Self.now, now: Self.now, calendar: Self.calendar)
-        #expect(month.leading == 2)
-        #expect(month.days.count == 31)
-        #expect(month.elapsed == 30)
-        var fromMonday = Self.calendar
-        fromMonday.firstWeekday = 2
-        #expect(HabitMonth(containing: Self.now, now: Self.now, calendar: fromMonday).leading == 1)
-    }
+    // MARK: - The line
 
-    @Test("Test Months Go Back, And Never Past This One")
-    func testMonths() {
-        interactor.workoutSessions = [session(3), session(29, month: 11)]
-        let presenter = makePresenter()
-        presenter.onMonthPressed(by: 1)
-        #expect(presenter.isThisMonth)
-        #expect(presenter.keptCount == 1)
-        presenter.onMonthPressed(by: -1)
-        #expect(!presenter.isThisMonth)
-        #expect(presenter.month.elapsed == 30)
-        #expect(presenter.isKept(Self.calendar.startOfDay(for: Self.date(29, month: 11))))
-        #expect(presenter.actionTitle == nil)
-        #expect(presenter.streakText == nil)
-    }
-
-    @Test("Test The Week Starts Where This Person's Does")
-    func testWeekdays() {
-        #expect(makePresenter().weekdays == ["S", "M", "T", "W", "T", "F", "S"])
+    /// 14 weigh-ins in 21 days and 80% of days, for a week.
+    @Test("Test The Line Follows What The Estimate Asks For")
+    func testTheLine() {
+        #expect(Habit.enoughWeighIns == 5)
+        #expect(Habit.enoughFood == 6)
+        #expect(makePresenter(.trained).week.enough == 3)
     }
 
     // MARK: - What counts
 
-    @Test("Test Only Finished Workouts Count, And Two In A Day Once")
+    @Test("Test Only Finished Workouts Count, And Two In A Day Are Two")
     func testTrained() {
         interactor.workoutSessions = [
-            session(1), session(1), session(8),
-            session(9, isFinished: false), session(10, isDeleted: true), session(11, isRestDay: true)
+            session(28), session(28), session(29, isFinished: false), session(29, isDeleted: true), session(29, isRestDay: true)
         ]
-        #expect(makePresenter().count(of: .trained) == 2)
+        let presenter = makePresenter(.trained)
+        #expect(presenter.week.count == 2)
+        #expect(presenter.week.isKept(start(28)))
+        #expect(!presenter.week.isKept(start(29)))
     }
 
-    @Test("Test An Entry Without A Weight Is No Weigh-In")
+    @Test("Test Weighing In Twice Is One Day, And An Entry Without A Weight None")
     func testWeighedIn() {
-        interactor.bodyMeasurements = [weighIn(2), weighIn(2, hour: 20), weighIn(3, weightKg: nil), weighIn(4)]
-        #expect(makePresenter().count(of: .weighedIn) == 2)
+        interactor.bodyMeasurements = [weighIn(28), weighIn(28, hour: 20), weighIn(29, weightKg: nil), weighIn(30)]
+        #expect(makePresenter().week.count == 2)
     }
 
-    @Test("Test A Day With No Calories Logged Doesn't Count")
-    func testLoggedFood() {
-        interactor.userMeals = [(5, 600.0), (5, 700), (6, 0)].enumerated().map { index, meal in
-            let date = Self.date(meal.0)
-            let item = MealItemModel(
-                itemId: "item-\(index)", sourceType: .ingredient, sourceId: "food", displayName: "Food",
-                amount: 1, unit: "serving", nutrients: [.calories: meal.1]
-            )
-            return MealLogModel(mealId: "meal-\(index)", authorId: "author-1", dayKey: date.dayKey, date: date, items: [item])
-        }
-        #expect(makePresenter().count(of: .loggedFood) == 1)
+    @Test("Test One Coffee Is Not A Day Of Food, And A Fast Is")
+    func testFood() {
+        interactor.meals = [meal(28, 1_300), meal(28, 800), meal(29, 180)]
+        #expect(makePresenter(.loggedFood).week.count == 1)
+        interactor.annotations = [NutritionDayAnnotation(dayKey: Self.date(29).dayKey, authorId: "me", isFastingDay: true)]
+        #expect(makePresenter(.loggedFood).week.count == 2)
+        interactor.annotations = [NutritionDayAnnotation(dayKey: Self.date(28).dayKey, authorId: "me", isPartiallyLogged: true)]
+        #expect(makePresenter(.loggedFood).week.count == 0)
+    }
+
+    // MARK: - How the week stands
+
+    @Test("Test This Week Says What Is Left")
+    func testStanding() {
+        interactor.bodyMeasurements = [weighIn(20, month: 11), weighIn(28), weighIn(29)]
+        // Today can still count, so five days are left.
+        #expect(makePresenter().standing == "3 more is enough, with 5 days left")
+        interactor.bodyMeasurements = [weighIn(20, month: 11)] + [21, 22, 23, 24, 25, 26].map { weighIn($0) }
+        let presenter = makePresenter()
+        #expect(presenter.standing == "5 more is enough, with 5 days left")
+        presenter.onWeekPressed(presenter.weeks[6])
+        #expect(presenter.standing == "Enough, and 1 over")
+        presenter.onWeekPressed(presenter.weeks[5])
+        #expect(presenter.standing == "Nothing this week")
+        presenter.onThisWeekPressed()
+        #expect(presenter.week.isNow)
+    }
+
+    @Test("Test The First Week Is No Failure")
+    func testFirstWeek() {
+        interactor.bodyMeasurements = [weighIn(29)]
+        #expect(makePresenter().standing == "Next week is your first full one")
+        #expect(!makePresenter().isNew)
+        interactor.bodyMeasurements = []
+        #expect(makePresenter().isNew)
+    }
+
+    @Test("Test Eight Weeks Up To Now, Or To The One Picked In The Year")
+    func testWeeks() {
+        interactor.bodyMeasurements = [weighIn(12, month: 1)]
+        let presenter = makePresenter()
+        #expect(presenter.weeks.count == 8)
+        #expect(presenter.weeks.last?.isNow == true)
+        #expect(presenter.label(presenter.weeks[7]) == "Now")
+        presenter.onYearWeekPressed(presenter.yearWeeks[0])
+        #expect(presenter.weeks.last?.id == Self.calendar.startOfDay(for: Self.date(12, month: 1)))
+        #expect(presenter.week.count == 1)
+    }
+
+    @Test("Test A Year Runs From The First Week With Anything In It")
+    func testYear() {
+        interactor.bodyMeasurements = (14...18).map { weighIn($0) } + [weighIn(22)]
+        let presenter = makePresenter()
+        #expect(presenter.yearWeeks.count == 3)
+        #expect(presenter.yearReached == 1)
+        #expect(presenter.yearBefore == nil)
+        #expect(!presenter.hasYearAfter)
+    }
+
+    // MARK: - What it means
+
+    @Test("Test The Run Of Weeks Is Training's, And Passes Over An Empty One")
+    func testRun() {
+        interactor.workoutSessions = [7, 8, 9, 21, 22, 23].map { session($0) }
+        #expect(makePresenter(.trained).note.title == "2 weeks to the line in a row")
+        #expect(makePresenter().note.title == "Your trend can be trusted")
+        interactor.isProvisional = true
+        #expect(makePresenter().note.title == "A trend needs a few")
     }
 
     // MARK: - What to do
 
-    @Test("Test The Button Goes Once It Is Done Today")
+    @Test("Test The Button Starts What Is Picked, And A Weigh-In Done Today Is Done")
     func testAction() {
         interactor.bodyMeasurements = [weighIn(30)]
         let presenter = makePresenter()
-        #expect(presenter.actionTitle == "Start Workout")
+        #expect(!presenter.hasAction)
+        presenter.onHabitPicked(.trained)
+        #expect(presenter.hasAction)
         presenter.onActionPressed()
-        presenter.onHabitPicked(.weighedIn)
-        #expect(presenter.actionTitle == nil)
         presenter.onHabitPicked(.loggedFood)
-        #expect(presenter.actionTitle == "Log Meal")
         presenter.onActionPressed()
-        #expect(router.shown == ["workouts", "nutrition"])
-        #expect(interactor.trackedEventNames == ["HabitsView_Habit_Picked", "HabitsView_Habit_Picked"])
+        #expect(router.shown == ["workouts"])
+        #expect(router.mealDays == [Self.now.dayKey])
     }
 
-    @Test("Test Each Habit Opens Its Own Days")
-    func testEveryDay() {
-        let presenter = makePresenter()
-        for habit in Habit.allCases {
-            presenter.onHabitPicked(habit)
-            presenter.onEveryDayPressed()
-        }
-        #expect(router.shown == ["workoutDays", "weighIns", "foodDays"])
-    }
+    // MARK: - A day of food
 
-    @Test("Test The Run Of Weeks Is Training's Alone")
-    func testStreak() {
-        interactor.workoutSessions = [session(15), session(22), session(29)]
-        let presenter = makePresenter()
-        #expect(presenter.streakText == "3 weeks in a row at your goal")
+    @Test("Test Only A Day Gone By That Fell Short Can Be Asked About")
+    func testAsking() {
+        interactor.meals = [meal(28, 2_000), meal(29, 180), meal(30, 180)]
+        let presenter = makePresenter(.loggedFood)
+        #expect(!presenter.canAsk(about: start(28)))
+        #expect(presenter.canAsk(about: start(29)))
+        #expect(!presenter.canAsk(about: start(30)))
         presenter.onHabitPicked(.weighedIn)
-        #expect(presenter.streakText == nil)
+        #expect(!presenter.canAsk(about: start(29)))
+    }
+
+    @Test("Test Saying It Was A Fast Counts The Day")
+    func testFast() async {
+        interactor.meals = [meal(28, 2_000), meal(29, 180)]
+        let presenter = makePresenter(.loggedFood)
+        presenter.onDayPressed(start(29))
+        presenter.onAnswerPressed(.wasEverything)
+        await presenter.onAnswerConfirmed()
+        #expect(presenter.week.count == 2)
+        #expect(router.shown == ["day", "dismiss"])
+        // It opens on what was said the last time.
+        presenter.onDayPressed(start(29))
+        #expect(presenter.answer == .wasEverything)
+    }
+
+    @Test("Test The Rest Of The Day Is Added To That Day")
+    func testAddingTheRest() async {
+        interactor.meals = [meal(29, 180)]
+        let presenter = makePresenter(.loggedFood)
+        presenter.onDayPressed(start(29))
+        await presenter.onAnswerConfirmed()
+        #expect(router.mealDays == [start(29).dayKey])
+        #expect(interactor.annotations.isEmpty)
+    }
+
+    @Test("Test An Answer That Isn't Saved Says So And Stays")
+    func testFailedAnswer() async {
+        interactor.meals = [meal(29, 180)]
+        interactor.saveError = URLError(.cannotWriteToFile)
+        let presenter = makePresenter(.loggedFood)
+        presenter.onDayPressed(start(29))
+        presenter.onAnswerPressed(.notInFull)
+        await presenter.onAnswerConfirmed()
+        #expect(router.alerts == 1)
+        #expect(router.shown == ["day"])
+    }
+
+    // MARK: - Taking one off
+
+    @Test("Test One Can Go And Come Back, And The Last Stays")
+    func testHiding() async {
+        let presenter = makePresenter()
+        await presenter.onShownChanged(.weighedIn, isShown: false)
+        #expect(presenter.habits == [.trained, .loggedFood])
+        #expect(presenter.habit == .trained)
+        await presenter.onShownChanged(.loggedFood, isShown: false)
+        await presenter.onShownChanged(.trained, isShown: false)
+        #expect(presenter.habits == [.trained])
+        await presenter.onShownChanged(.weighedIn, isShown: true)
+        #expect(presenter.habits == [.weighedIn, .trained])
+        #expect(!interactor.analyticsSettings.isWeightHidden)
     }
 }

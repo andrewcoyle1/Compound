@@ -11,10 +11,14 @@ import SwiftUI
 protocol EnergyBalanceInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
     var draftMeal: MealLogModel? { get }
-    func getDailyTotals(dayKey: String) throws -> DailyMacroTarget
-    func getDailyTotals(startDayKey: String, endDayKey: String) throws -> [(dayKey: String, totals: DailyMacroTarget)]
-    func estimateTDEE(user: UserModel?) -> Double
+    var foodDays: FoodDays { get }
+    var bodyMeasurements: [BodyMeasurementEntry] { get }
     var expenditureHistory: [ExpenditureEstimate] { get }
+    var currentExpenditure: ExpenditureEstimate { get }
+    var expenditureKcalPerKg: Double { get }
+    var currentGoal: WeightGoal? { get }
+    var currentDietPlan: DietPlan? { get }
+    var analyticsSettings: AnalyticsSettings { get }
 }
 
 extension CoreInteractor: EnergyBalanceInteractor { }

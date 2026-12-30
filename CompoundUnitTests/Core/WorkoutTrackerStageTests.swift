@@ -1,0 +1,250 @@
+//
+//  WorkoutTrackerStageTests.swift
+//  CompoundUnitTests
+//
+
+import Testing
+import Foundation
+@testable import Compound
+
+/// One set at a time: which part of the workout shows, a figure turned or typed, a set fixed on a
+/// copy, a timed set held against the clock, and a set put back or moved.
+@MainActor
+struct WorkoutTrackerStageTests {
+
+    private let start = Date(timeIntervalSince1970: 1_000_000)
+
+    private func makeScreen(_ weights: [Double] = [60, 60, 60], propagates: Bool = false) throws -> WorkoutTrackerTypingScreen {
+        try WorkoutTrackerTypingScreen(weights: weights, propagateChanges: propagates)
+    }
+
+    private func makeHoldScreen() throws -> (presenter: WorkoutTrackerPresenter, interactor: WorkoutTrackerInteractorDouble) {
+        let sets = ["s1", "s2"].enumerated().map { offset, id in
+            WorkoutSetModel(id: id, authorId: "author-1", index: offset + 1, durationSec: 60, isWarmup: false, dateCreated: start)
+        }
+        let interactor = WorkoutTrackerInteractorDouble()
+        interactor.activeSession = WorkoutSessionModel(
+            id: "session-1", authorId: "author-1", name: "Core", dateCreated: start,
+            exercises: [WorkoutExerciseModel(
+                id: "e1", authorId: "author-1", templateId: "t1", name: "Plank", trackingMode: .timeOnly, index: 1, sets: sets
+            )]
+        )
+        return (try WorkoutTrackerPresenter(interactor: interactor, router: WorkoutTrackerRouterDouble()), interactor)
+    }
+
+    private func sets(_ presenter: WorkoutTrackerPresenter) -> [WorkoutSetModel] {
+        presenter.workoutSession.exercises[0].sets
+    }
+
+    // MARK: - The moments
+
+    @Test func theScreenGoesFromSetToRestToSetToDone() throws {
+        let screen = try makeScreen([60, 60])
+        #expect(screen.presenter.moment == .set)
+
+        screen.presenter.tapSlot()
+        #expect(screen.presenter.moment == .between)
+
+        screen.presenter.onSkipRestPressed()
+        #expect(screen.presenter.moment == .set)
+
+        screen.presenter.tapSlot()
+        #expect(screen.presenter.moment == .allDone)
+        #expect(screen.presenter.loggedSets == 2)
+    }
+
+    /// The next set's rulers open while the rest runs on.
+    @Test func theNextSetOpensDuringTheRest() throws {
+        let screen = try makeScreen()
+        screen.presenter.tapSlot()
+
+        screen.presenter.onNextSetPressed()
+
+        #expect(screen.presenter.moment == .set)
+        #expect(screen.presenter.isRestActive)
+        #expect(screen.presenter.figureSet?.set.id == "s2")
+    }
+
+    @Test func theListPauseAndEmptyShowThemselves() throws {
+        let screen = try makeScreen()
+        screen.presenter.onNamePressed()
+        #expect(screen.presenter.moment == .list)
+        screen.presenter.onNamePressed()
+        screen.presenter.onPauseResumePressed()
+        #expect(screen.presenter.moment == .paused)
+        screen.presenter.onPauseResumePressed()
+
+        screen.presenter.deleteExercise("e1")
+        #expect(screen.presenter.moment == .empty)
+        #expect(screen.presenter.primarySlotTitle == "Find an Exercise")
+    }
+
+    // MARK: - The figures
+
+    @Test func aRulerChangesTheNextSet() throws {
+        let screen = try makeScreen()
+
+        screen.presenter.setFigure(.weight, to: 62.5)
+        screen.presenter.setFigure(.reps, to: 11)
+
+        #expect(sets(screen.presenter)[0].weightKg == 62.5)
+        #expect(sets(screen.presenter)[0].reps == 11)
+        #expect(screen.presenter.rulers.map(\.metric) == [.weight, .reps])
+        #expect(screen.presenter.rulers.map(\.value) == [62.5, 11])
+    }
+
+    /// Emptied on the way to another number, the set keeps what it had until there is one.
+    @Test func typingAFigureSetsItKeyByKey() throws {
+        let screen = try makeScreen()
+        let reps = try #require(screen.presenter.rulers.first { $0.metric == .reps })
+        screen.presenter.onFigurePressed(reps)
+        var entry = try #require(screen.presenter.stage.typing?.entry)
+
+        entry.press(.delete)
+        screen.presenter.onKeypadChanged(entry)
+        #expect(sets(screen.presenter)[0].reps == 8)
+
+        entry.press(.digit(1))
+        screen.presenter.onKeypadChanged(entry)
+        entry.press(.digit(2))
+        screen.presenter.onKeypadChanged(entry)
+        #expect(sets(screen.presenter)[0].reps == 12)
+
+        screen.presenter.onKeypadDone()
+        #expect(screen.presenter.stage.typing == nil)
+    }
+
+    /// A time is typed as it reads: 1, 3, 0 is a minute and a half.
+    @Test func aTimeIsTypedAsItReads() throws {
+        let (presenter, _) = try makeHoldScreen()
+        presenter.onTypeTimePressed()
+        #expect(presenter.primarySlot == .log(exerciseId: "e1", setId: "s1"))
+        presenter.onFigurePressed(try #require(presenter.rulers.first))
+        var entry = try #require(presenter.stage.typing?.entry)
+        for digit in [1, 3, 0] { entry.press(.digit(digit)) }
+
+        presenter.onKeypadChanged(entry)
+
+        #expect(sets(presenter)[0].durationSec == 90)
+        #expect(WorkoutTrackerPresenter.digits(ofSeconds: 90) == 130)
+    }
+
+    // MARK: - The scale
+
+    @Test func theWeightRulerKeepsToWhatTheEquipmentMakes() throws {
+        let rack = RulerScale(values: [10, 12.5, 15, 20, 30], marksPerNumber: 2)
+        #expect(rack.lastMark == 4)
+        #expect(rack.mark(for: 19) == 3)
+        #expect(rack.value(at: 2) == 15)
+        #expect(rack.value(at: 99) == 30)
+        #expect(RulerScale(values: [], marksPerNumber: 2).value(at: 0) == 0)
+        #expect(WorkoutTrackerPresenter.marksPerNumber(step: 2.5) == 4)
+        #expect(WorkoutTrackerPresenter.marksPerNumber(step: 1) == 10)
+        #expect(WorkoutTrackerPresenter.marksPerNumber(step: 3) == 4)
+    }
+
+    // MARK: - Fixing
+
+    /// A logged set is changed on a copy: nothing happens to the workout until it is saved.
+    @Test func aLoggedSetIsFixedOnACopy() throws {
+        let screen = try makeScreen()
+        screen.presenter.tapSlot()
+        let loggedAt = sets(screen.presenter)[0].completedAt
+        let tile = try #require(screen.presenter.tiles.first)
+
+        screen.presenter.onTilePressed(tile)
+        #expect(screen.presenter.moment == .fixing)
+        #expect(screen.presenter.primarySlotTitle == "Save the Change")
+        screen.presenter.setFigure(.reps, to: 6)
+        #expect(sets(screen.presenter)[0].reps == 8)
+
+        screen.presenter.tapSlot()
+
+        #expect(sets(screen.presenter)[0].reps == 6)
+        #expect(sets(screen.presenter)[0].completedAt == loggedAt)
+        #expect(screen.presenter.stage.fixing == nil)
+        // Saving a change logs nothing.
+        #expect(sets(screen.presenter)[1].completedAt == nil)
+    }
+
+    @Test func cancellingAFixLeavesTheSetAlone() throws {
+        let screen = try makeScreen()
+        let later = try #require(screen.presenter.tiles.last)
+        screen.presenter.onTilePressed(later)
+        screen.presenter.setFigure(.weight, to: 90)
+
+        screen.presenter.onCancelFixPressed()
+
+        #expect(screen.weights == [60, 60, 60])
+        #expect(screen.presenter.moment == .set)
+    }
+
+    // MARK: - Holding
+
+    @Test func aTimedSetIsLoggedWithTheTimeHeld() throws {
+        let (presenter, interactor) = try makeHoldScreen()
+        let now = Date()
+        #expect(presenter.primarySlotTitle == "Start the Clock")
+
+        presenter.onPrimarySlotPressed(at: now)
+        #expect(presenter.moment == .holding)
+        #expect(presenter.primarySlotTitle == "Stop and Log")
+
+        presenter.onPrimarySlotPressed(at: now.addingTimeInterval(47))
+
+        #expect(sets(presenter)[0].durationSec == 47)
+        #expect(sets(presenter)[0].completedAt != nil)
+        #expect(presenter.hold == nil)
+        #expect(interactor.startedRests.count == 1)
+    }
+
+    /// A double tap on Start doesn't stop the clock it has just started.
+    @Test func aDoubleTapStartsTheClockOnce() throws {
+        let (presenter, _) = try makeHoldScreen()
+        let now = Date()
+        presenter.onPrimarySlotPressed(at: now)
+        presenter.onPrimarySlotPressed(at: now.addingTimeInterval(0.2))
+        #expect(presenter.moment == .holding)
+        #expect(sets(presenter)[0].completedAt == nil)
+    }
+
+    // MARK: - Put back and move
+
+    @Test func aDeletedSetCanBePutBackWhereItWas() throws {
+        let screen = try makeScreen([60, 70, 80])
+        screen.presenter.workoutSession.exercises[0].sets.remove(at: 1)
+        #expect(screen.presenter.stage.removed != nil)
+
+        screen.presenter.onPutBackPressed()
+
+        #expect(screen.weights == [60, 70, 80])
+        #expect(screen.presenter.stage.removed == nil)
+    }
+
+    /// The offer goes once the next set is logged.
+    @Test func loggingASetEndsTheOfferToPutOneBack() throws {
+        let screen = try makeScreen()
+        screen.presenter.workoutSession.exercises[0].sets.remove(at: 2)
+        screen.presenter.tapSlot()
+        #expect(screen.presenter.stage.removed == nil)
+    }
+
+    @Test func aSetMovedToAnotherExerciseIsNotADeletedOne() throws {
+        let screen = try makeScreen()
+        var other = screen.presenter.workoutSession.exercises[0]
+        other = WorkoutExerciseModel(
+            id: "e2", authorId: "author-1", templateId: "template-e2", name: "Row", trackingMode: .weightReps, index: 2,
+            sets: other.sets.prefix(1).map { set in
+                WorkoutSetModel(id: "r1", authorId: "author-1", index: 1, reps: set.reps, weightKg: 40, isWarmup: false, dateCreated: start)
+            }
+        )
+        screen.presenter.workoutSession.exercises.append(other)
+        screen.presenter.tapSlot()
+
+        screen.presenter.onMoveSet("s1", to: "e2")
+
+        #expect(sets(screen.presenter).map(\.id) == ["s2", "s3"])
+        #expect(screen.presenter.workoutSession.exercises[1].sets.map(\.id) == ["s1"])
+        #expect(screen.presenter.stage.removed == nil)
+    }
+}

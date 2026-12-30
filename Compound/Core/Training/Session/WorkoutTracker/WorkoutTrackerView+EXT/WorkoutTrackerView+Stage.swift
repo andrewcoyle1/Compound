@@ -223,6 +223,7 @@ extension WorkoutTrackerView {
             figure: countsReps ? load ?? "" : presenter.figuresText(last),
             reps: countsReps ? last.set.reps : nil,
             repsLeft: ActiveWorkout.rirChip(forRPE: last.set.rpe),
+            asksRepsLeft: !last.set.isWarmup,
             onReps: presenter.onCorrectRepsPressed,
             onRepsLeft: presenter.onRepsLeftPressed,
             onUndo: presenter.onUndoLogPressed

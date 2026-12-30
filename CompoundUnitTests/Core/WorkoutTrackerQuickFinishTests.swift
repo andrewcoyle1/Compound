@@ -111,6 +111,21 @@ struct WorkoutTrackerQuickFinishTests {
         presenter.pendingFinishTask?.cancel()
     }
 
+    /// With sets left, what finishing leaves out is said first; Finish there goes on to the notes.
+    @Test("Test Finishing With Sets Left Asks First")
+    func testFinishingWithSetsLeftAsksFirst() throws {
+        let (presenter, router) = try makeScreen(sets: [set("a", done: true), set("b", done: false)])
+
+        presenter.onFinishPressed()
+        #expect(presenter.stage.sheet == .finish)
+        #expect(router.shown.isEmpty)
+        #expect(presenter.unfinished.map(\.sets) == [1])
+
+        presenter.onFinishNowPressed()
+        #expect(router.shown == ["workoutNotes"])
+        #expect(!presenter.isDone)
+    }
+
     /// Cancelling the sheet leaves the workout running.
     @Test("Test Dismissing The Bottom Button's Notes Sheet Keeps The Workout Going")
     func testDismissingTheNotesSheetKeepsTheWorkoutGoing() throws {

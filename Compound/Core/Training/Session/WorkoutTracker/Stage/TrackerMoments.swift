@@ -90,7 +90,7 @@ struct AllDoneStage: View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(sets, format: .number).plateFont(.hero)
-                Text("\(sets) sets, all done", comment: "Under the same number, drawn large")
+                Text(sets == 1 ? "set, all done" : "sets, all done", comment: "Under the number of sets, drawn large")
                     .plateFont(.title)
                 Text("\(minutes) minutes").plateFont(.body).foregroundStyle(.inkSecondary)
             }

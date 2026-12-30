@@ -99,6 +99,8 @@ struct LastSetCard: View {
     /// `nil` where there are no reps to correct.
     let reps: Int?
     let repsLeft: Int?
+    /// Not asked of a warm-up.
+    var asksRepsLeft = true
     let onReps: (Int) -> Void
     let onRepsLeft: (Int) -> Void
     let onUndo: () -> Void
@@ -135,7 +137,7 @@ struct LastSetCard: View {
                     .buttonStyle(PlateRoundStyle(size: PlateMetrics.target))
                 }
             }
-            if reps != nil {
+            if reps != nil, asksRepsLeft {
                 Text("Could have done this many more").plateFont(.noteStrong).foregroundStyle(.inkSecondary)
                 HStack(spacing: Spacing.xs) {
                     ForEach(0..<5) { count in

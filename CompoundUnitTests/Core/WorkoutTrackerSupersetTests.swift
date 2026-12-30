@@ -228,7 +228,7 @@ struct WorkoutTrackerSupersetTests {
         for _ in 0..<4 {
             guard case let .logSet(exerciseId, setId)? = screen.presenter.primaryAction else { break }
             logged.append("\(exerciseId)/\(setId)")
-            screen.presenter.onPrimaryActionPressed()
+            screen.presenter.tapSlot()
             rests.append(screen.interactor.startedRests)
         }
 
@@ -248,8 +248,8 @@ struct WorkoutTrackerSupersetTests {
             settings: { $0.supersetTransitionRestSeconds = 15 }
         )
 
-        screen.presenter.onPrimaryActionPressed()
-        screen.presenter.onPrimaryActionPressed()
+        screen.presenter.tapSlot()
+        screen.presenter.tapSlot()
 
         #expect(screen.interactor.startedRests == [15, 90])
     }
@@ -271,36 +271,21 @@ struct WorkoutTrackerSupersetTests {
         #expect(screen.presenter.cardExerciseId == "e1")
     }
 
-    // MARK: - The block card
+    // MARK: - Around the round
 
-    /// Inside a card the rows name the superset and member, and number the set: the second
-    /// superset's are B1·1, B2·1…, as the strip letters it B.
-    @Test("Test A Superset's Rows Are Badged By Superset And Member")
-    func testASupersetsRowsAreBadgedBySupersetAndMember() throws {
+    /// Across the top a superset's sets run in rounds, each under its member's letter.
+    @Test("Test A Superset's Tiles Run In Rounds Under Their Letters")
+    func testASupersetsTilesRunInRounds() throws {
         let screen = try makeScreen(exercises: [
             exercise(id: "e1", index: 1, sets: [set(1), set(2)], supersetGroupId: "group-1"),
             exercise(id: "e2", index: 2, sets: [set(1)], supersetGroupId: "group-1"),
-            exercise(id: "e3", index: 3, sets: [set(1)]),
-            exercise(id: "e4", index: 4, sets: [set(1)], supersetGroupId: "group-2"),
-            exercise(id: "e5", index: 5, sets: [set(1)], supersetGroupId: "group-2")
+            exercise(id: "e3", index: 3, sets: [set(1)])
         ])
-        let exercises = screen.presenter.workoutSession.exercises
 
-        func badges(_ card: SupersetCard) -> [String] {
-            card.rows.compactMap { row -> String? in
-                if case let .set(_, badge) = row.kind { return badge }
-                return nil
-            }
-        }
-        let first = try #require(ActiveWorkout.supersetBlock(containing: "e1", in: exercises))
-        let second = try #require(ActiveWorkout.supersetBlock(containing: "e4", in: exercises))
-        let firstCard = screen.presenter.supersetCard(first, current: "e1")
-        let secondCard = screen.presenter.supersetCard(second, current: "e4")
-
-        #expect(firstCard.letter == "A")
-        #expect(badges(firstCard) == ["A1·1", "A2·1", "A1·2"])
-        #expect(secondCard.letter == "B")
-        #expect(badges(secondCard) == ["B1·1", "B2·1"])
+        #expect(screen.presenter.tiles.map(\.id) == ["e1-set-1", "e2-set-1", "e1-set-2"])
+        #expect(screen.presenter.tiles.map(\.label) == ["A", "B", "A"])
+        #expect(screen.presenter.tiles.map(\.state) == [.now, .upcoming, .upcoming])
+        #expect(screen.presenter.primarySlotTitle == "Log A")
     }
 
     /// Add Round gives every member one more set, in one write; Remove Superset splits them all.
@@ -319,10 +304,10 @@ struct WorkoutTrackerSupersetTests {
         #expect(screen.presenter.workoutSession.exercises.allSatisfy { $0.supersetGroupId == nil })
     }
 
-    /// The card holds both members of a superset, and only a superset: an exercise on its own,
-    /// or the last of a group, keeps the single card.
-    @Test("Test The Block Card Is Chosen Only For A Superset Of Two Or More")
-    func testTheBlockCardIsChosenOnlyForASupersetOfTwoOrMore() throws {
+    /// A block is both members of a superset, and only a superset: an exercise on its own, or the
+    /// last of a group, is by itself.
+    @Test("Test The Block Is Chosen Only For A Superset Of Two Or More")
+    func testTheBlockIsChosenOnlyForASupersetOfTwoOrMore() throws {
         let screen = try makeScreen(exercises: [
             exercise(id: "e1", index: 1, sets: [set(1)], supersetGroupId: "group-1"),
             exercise(id: "e2", index: 2, sets: [set(1)], supersetGroupId: "group-1"),

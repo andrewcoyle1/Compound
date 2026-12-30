@@ -370,35 +370,37 @@ struct ActiveWorkoutPresenterTests {
     @Test("Test The Log Button Logs The Set, Rests And Moves The Title On")
     func testLogButton() throws {
         let (presenter, interactor) = try makePresenter(sets: [openSet("s1"), openSet("s2")])
-        #expect(presenter.primaryActionTitle == "Log set 1 · 100 kg × 5")
+        #expect(presenter.primarySlotTitle == "Log Set 1")
 
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
 
         #expect(presenter.workoutSession.exercises[0].sets[0].completedAt != nil)
         #expect(interactor.startedRests == [90])
-        #expect(presenter.primaryActionTitle == "Log set 2 · 100 kg × 5")
-        #expect(presenter.restTimer(for: presenter.workoutSession.exercises[0])?.anchor == .below(setId: "s1"))
+        #expect(presenter.primarySlotTitle == "Log Set 2")
+        #expect(presenter.moment == .between)
+        #expect(presenter.lastLogged?.set.id == "s1")
     }
 
     @Test("Test The Log Button Refuses A Set With No Reps")
     func testLogButtonValidates() throws {
         let (presenter, interactor) = try makePresenter(sets: [openSet("s1", reps: nil)])
 
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
 
         #expect(presenter.workoutSession.exercises[0].sets[0].completedAt == nil)
         #expect(interactor.startedRests.isEmpty)
     }
 
-    /// With auto-next off the card stays on the finished exercise and the button offers the next.
-    @Test("Test After The Last Set The Button Offers The Next Exercise")
+    /// The screen stays on the finished exercise, and the button names the next one's set.
+    @Test("Test After The Last Set The Button Logs The Next Exercise's")
     func testNextExercise() throws {
         let (presenter, _) = try makePresenter(sets: [openSet("s1")], autoNext: false)
 
-        presenter.onPrimaryActionPressed()
-        #expect(presenter.primaryActionTitle == "Next: Lunge")
+        presenter.tapSlot()
+        #expect(presenter.primarySlotTitle == "Log Set 1 of Lunge")
+        #expect(presenter.currentExercise?.id == "e1")
 
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
         #expect(presenter.currentExercise?.id == "e2")
     }
 
@@ -406,14 +408,14 @@ struct ActiveWorkoutPresenterTests {
     @Test("Test Undoing The Set Cancels Its Rest")
     func testUndoCancelsRest() throws {
         let (presenter, interactor) = try makePresenter(sets: [openSet("s1"), openSet("s2")])
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
         #expect(interactor.restEndTime != nil)
 
         // What the row's Done does on a logged set: it writes through the binding.
         presenter.workoutSession.exercises[0].sets[0].completedAt = nil
 
         #expect(interactor.didCancelRest)
-        #expect(presenter.restTimer(for: presenter.workoutSession.exercises[0]) == nil)
+        #expect(!presenter.isRestActive)
     }
 
     /// Someone who trains without a timer gets their set logged and nothing else: a rest
@@ -423,7 +425,7 @@ struct ActiveWorkoutPresenterTests {
         let (presenter, interactor) = try makePresenter(sets: [openSet("s1"), openSet("s2")])
         interactor.workoutSettings.useRestTimers = false
 
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
 
         #expect(presenter.workoutSession.exercises[0].sets[0].completedAt != nil)
         #expect(interactor.restEndTime == nil)
@@ -519,7 +521,7 @@ struct ActiveWorkoutPresenterTests {
         let (presenter, interactor) = try makePresenter(sets: [openSet("s1"), openSet("s2"), openSet("s3")])
         presenter.customRestSeconds["s1"] = 200
 
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
         // The row's Done, with its own rest.
         presenter.logSet("s2", in: "e1", customRestSeconds: 45, source: "row")
 
@@ -546,7 +548,7 @@ struct ActiveWorkoutPresenterTests {
 
         // A second exercise of the same kind starts with its note showing; logging a set ends it.
         presenter.acknowledgedProgressionNotes = []
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
         #expect(presenter.progressionNote == nil)
     }
 
@@ -566,11 +568,11 @@ struct ActiveWorkoutPresenterTests {
     @Test("Test Skipping The Rest Removes The Timer")
     func testSkipRemovesTimer() throws {
         let (presenter, _) = try makePresenter(sets: [openSet("s1"), openSet("s2")])
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
 
         presenter.onSkipRestPressed()
 
-        #expect(presenter.restTimer(for: presenter.workoutSession.exercises[0]) == nil)
+        #expect(!presenter.isRestActive)
     }
 
     /// Finishing an exercise opens the next with sets left, as the log button's Next would, not
@@ -579,14 +581,14 @@ struct ActiveWorkoutPresenterTests {
     func testAutoAdvanceSkipsFinished() throws {
         let presenter = try makeWorkout(["a", "b", "c"], done: ["b"])
 
-        presenter.onPrimaryActionPressed()
+        presenter.tapSlot()
         #expect(presenter.currentExercise?.id == "a")
-        #expect(presenter.primaryActionTitle == "Next: c")
+        #expect(presenter.primarySlotTitle == "Log Set 1 of c")
 
         presenter.onSkipRestPressed()
 
         #expect(presenter.currentExercise?.id == "c")
-        #expect(presenter.primaryActionTitle == "Log set 1 · 100 kg × 5")
+        #expect(presenter.primarySlotTitle == "Log Set 1")
     }
 
     /// An older session stored no image for an exercise the library has since given one; the

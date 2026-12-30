@@ -39,6 +39,8 @@ struct TrackerStage: Equatable {
         case finish
         /// Nothing logged for an hour since this time.
         case stillTraining(lastSet: Date)
+        /// What to do in place of the open exercise.
+        case swap
         /// Which exercise a set logged by mistake was.
         case move(setId: String)
 
@@ -48,6 +50,7 @@ struct TrackerStage: Equatable {
             case .more: "more"
             case .finish: "finish"
             case .stillTraining: "stillTraining"
+            case .swap: "swap"
             case .move: "move"
             }
         }

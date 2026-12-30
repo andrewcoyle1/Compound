@@ -162,8 +162,9 @@ extension WorkoutTrackerView {
             canDoLater: presenter.currentExercise.map(presenter.canDoLater) ?? false,
             onOpen: presenter.onListExercisePressed,
             onDoLater: { if let id = presenter.currentExercise?.id { presenter.onDoLaterPressed(id) } },
-            onSwap: swapCurrentExercise,
+            onSwap: { presenter.stage.sheet = .swap },
             onMove: presenter.onListItemMoved,
+            onDrop: presenter.onListItemDropped,
             onDelete: confirmDelete,
             onAdd: presenter.onAddExercisePressed
         )

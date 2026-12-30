@@ -101,20 +101,51 @@ extension WorkoutTrackerPresenter {
 
     /// The exercises done most in the last sessions, with the best of the last time.
     var usualExercises: [UsualExercise] {
-        let sessions = interactor.workoutSessions.filter { $0.endedAt != nil }.sorted { $0.dateCreated > $1.dateCreated }.prefix(30)
-        var counts: [String: Int] = [:]
-        var latest: [String: WorkoutExerciseModel] = [:]
-        for exercise in sessions.flatMap(\.exercises) where !exercise.loggedWorkingSets.isEmpty {
-            counts[exercise.templateId, default: 0] += 1
-            if latest[exercise.templateId] == nil { latest[exercise.templateId] = exercise }
-        }
         let library = interactor.allExercises
-        return counts.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.compactMap { templateId, _ in
-            guard let model = library.first(where: { $0.id == templateId }), let last = latest[templateId],
-                  let set = last.loggedWorkingSets.max(by: { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) })
-            else { return nil }
-            return UsualExercise(model: model, last: self.figuresText(StageSet(exercise: last, set: set)))
+        return doneLately.compactMap { done in
+            library.first { $0.id == done.last.templateId }.map { UsualExercise(model: $0, last: bestFigures(of: done.last)) }
         }.prefix(4).map { $0 }
+    }
+
+    /// What could take an exercise's place: the plan's own alternatives, then those that train the
+    /// same main muscle, the ones done most first.
+    func swapChoices(for exercise: WorkoutExerciseModel) -> [UsualExercise] {
+        let library = interactor.allExercises
+        let done = doneLately
+        let inWorkout = Set(workoutSession.exercises.map(\.templateId))
+        let muscles = exercise.libraryModel(in: library)?.mainMuscles ?? []
+        let planned = exercise.substituteExerciseIds.compactMap { id in library.first { $0.id == id } }
+        let lately = done.compactMap { item in library.first { $0.id == item.last.templateId } }
+        var seen = inWorkout
+        return (planned + (lately + library).filter { !muscles.isDisjoint(with: $0.mainMuscles) })
+            .filter { seen.insert($0.id).inserted }
+            .prefix(4)
+            .map { model in
+                UsualExercise(model: model, last: done.first { $0.last.templateId == model.id }.flatMap { bestFigures(of: $0.last) })
+            }
+    }
+
+    private struct DoneLately {
+        /// The latest time it was done.
+        let last: WorkoutExerciseModel
+        var times: Int
+    }
+
+    /// Each exercise of the last thirty workouts, the one done most first.
+    private var doneLately: [DoneLately] {
+        let sessions = interactor.workoutSessions.filter { $0.endedAt != nil }.sorted { $0.dateCreated > $1.dateCreated }.prefix(30)
+        var done: [String: DoneLately] = [:]
+        for exercise in sessions.flatMap(\.exercises) where !exercise.loggedWorkingSets.isEmpty {
+            done[exercise.templateId, default: DoneLately(last: exercise, times: 0)].times += 1
+        }
+        return done.values.sorted { ($0.times, $1.last.templateId) > ($1.times, $0.last.templateId) }
+    }
+
+    /// "60 kg × 11", its heaviest set.
+    private func bestFigures(of exercise: WorkoutExerciseModel) -> String? {
+        exercise.loggedWorkingSets
+            .max { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }
+            .map { figuresText(StageSet(exercise: exercise, set: $0)) }
     }
 
     func onUsualExercisePressed(_ usual: UsualExercise) {
@@ -127,6 +158,10 @@ extension WorkoutTrackerPresenter {
     }
 }
 
+private extension ExerciseModel {
+    var mainMuscles: Set<Muscles> { Set(muscleGroups.filter { $0.value == .primary }.keys) }
+}
+
 /// How a weight is made up.
 struct StageLoading: Equatable {
     let text: String
@@ -137,7 +172,8 @@ struct StageLoading: Equatable {
 
 struct UsualExercise: Identifiable, Equatable {
     let model: ExerciseModel
-    let last: String
+    /// Its best set last time; `nil` when it hasn't been done lately.
+    let last: String?
 
     var id: String { model.id }
 }

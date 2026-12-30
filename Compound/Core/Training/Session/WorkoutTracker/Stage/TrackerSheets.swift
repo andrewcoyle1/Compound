@@ -275,6 +275,70 @@ private struct SheetFoot: View {
     }
 }
 
+/// Another exercise for the sets still to do. What is logged stays where it was done.
+struct SwapSheet: View {
+    let exerciseName: String
+    let setsLeft: Int
+    let keptSets: Int
+    let choices: [UsualExercise]
+    let onSwap: (ExerciseModel) -> Void
+    let onSearch: () -> Void
+
+    @State private var pickedId: String?
+
+    private var picked: UsualExercise? { choices.first { $0.id == pickedId } ?? choices.first }
+
+    var body: some View {
+        SheetFrame {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Swap \(exerciseName)").plateFont(.title).accessibilityAddTraits(.isHeader)
+                if setsLeft > 0 {
+                    Text("for the \(setsLeft) sets you have left").plateFont(.body).foregroundStyle(.inkSecondary)
+                }
+            }
+            PlateGrid {
+                ForEach(choices) { choice in card(choice) }
+            }
+            if keptSets > 0 {
+                Text("Your \(keptSets) sets stay with \(exerciseName).").plateFont(.body).foregroundStyle(.inkSecondary)
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            VStack(spacing: Spacing.m) {
+                Button("Look for Another", systemImage: Symbol.search, action: onSearch).buttonStyle(PlateCanvasStyle())
+                if let picked {
+                    Button("Swap In \(picked.model.name)", systemImage: Symbol.swap) { onSwap(picked.model) }
+                        .buttonStyle(.platePrimaryWide)
+                }
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+        }
+    }
+
+    private func card(_ choice: UsualExercise) -> some View {
+        let isPicked = choice.id == picked?.id
+        return Button { pickedId = choice.id } label: {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                ExerciseArt(imageName: Constants.exerciseImageName(for: choice.model))
+                    .padding(Spacing.xs)
+                    .frame(width: 60, height: 60)
+                    // The drawing is black and gray, so it keeps a light plate on black.
+                    .background(Color.surface, in: .rect(cornerRadius: PlateMetrics.keyRadius, style: .continuous))
+                Spacer(minLength: 0)
+                Text(verbatim: choice.model.name).plateFont(.plateTitle).lineLimit(2).multilineTextAlignment(.leading)
+                if let last = choice.last { Text("last \(last)").plateFont(.detailStrong).lineLimit(1).minimumScaleFactor(0.6) }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .padding(PlateMetrics.padding)
+            .plateSurface(isPicked ? .picked : .surface)
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isPicked ? .isSelected : [])
+    }
+}
+
 /// Which exercise a set really was.
 struct MoveSetSheet: View {
     /// "60 kg × 11".

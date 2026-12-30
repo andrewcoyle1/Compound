@@ -2,7 +2,8 @@
 //  TrackerExerciseList.swift
 //  Compound
 //
-//  Every exercise of the workout: a tap does one now, and holding one moves it.
+//  Every exercise of the workout: a tap does one now, and holding one moves it, by dragging it onto
+//  another's place or from its menu.
 //
 
 import SwiftUI
@@ -15,6 +16,7 @@ struct TrackerExerciseList: View {
     let onDoLater: () -> Void
     let onSwap: () -> Void
     let onMove: (Item, Move) -> Void
+    let onDrop: (_ id: String, _ target: Item) -> Void
     let onDelete: (String) -> Void
     let onAdd: () -> Void
 
@@ -41,10 +43,13 @@ struct TrackerExerciseList: View {
         case last
     }
 
+    /// The one a drag is over.
+    @State private var targetId: String?
+
     var body: some View {
         VStack(spacing: Spacing.s) {
             if let now = items.first(where: { $0.id == nowId }) {
-                nowCard(now)
+                moving(nowCard(now), now)
                 HStack(spacing: Spacing.s) {
                     if canDoLater {
                         Button("Do It Later", systemImage: Symbol.doLater, action: onDoLater)
@@ -54,7 +59,7 @@ struct TrackerExerciseList: View {
                 .buttonStyle(PlateCanvasStyle())
             }
             PlateGrid {
-                ForEach(items.filter { $0.id != nowId }) { item in card(item) }
+                ForEach(items.filter { $0.id != nowId }) { item in moving(card(item), item) }
             }
             Button(action: onAdd) {
                 VStack(spacing: Spacing.xs) {
@@ -69,6 +74,23 @@ struct TrackerExerciseList: View {
             .accessibilityIdentifier("WorkoutTracker.addExercise")
         }
         .reducedMotionAnimation(.plate, value: items)
+    }
+
+    private func moving(_ card: some View, _ item: Item) -> some View {
+        card
+            .overlay {
+                if targetId == item.id {
+                    RoundedRectangle(cornerRadius: Radius.xl, style: .continuous).strokeBorder(Color.inkPrimary, lineWidth: 2)
+                }
+            }
+            .draggable(item.id)
+            .dropDestination(for: String.self) { ids, _ in
+                guard let id = ids.first, id != item.id, items.contains(where: { $0.id == id }) else { return false }
+                onDrop(id, item)
+                return true
+            } isTargeted: { isOver in
+                if isOver { targetId = item.id } else if targetId == item.id { targetId = nil }
+            }
     }
 
     private func nowCard(_ item: Item) -> some View {
@@ -188,7 +210,7 @@ struct PlateCanvasStyle: ButtonStyle {
         TrackerExerciseList(
             items: [item("a", "T-Bar Row", 1), item("b", "Lat Pulldown", 0), item("c", "Seated Row", 3), item("d", "Preacher Curl", 0)],
             nowId: "a", canDoLater: true,
-            onOpen: { _ in }, onDoLater: { }, onSwap: { }, onMove: { _, _ in }, onDelete: { _ in }, onAdd: { }
+            onOpen: { _ in }, onDoLater: { }, onSwap: { }, onMove: { _, _ in }, onDrop: { _, _ in }, onDelete: { _ in }, onAdd: { }
         )
         .padding()
     }

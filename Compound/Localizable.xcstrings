@@ -1304,6 +1304,46 @@
         }
       }
     },
+    "for the %lld sets you have left" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "for the %lld set you have left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "for the %lld sets you have left"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "para la %lld serie que te queda"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "para las %lld series que te quedan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "full weeks" : {
       "localizations" : {
         "es" : {
@@ -1830,6 +1870,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar calentamiento de %@"
+          }
+        }
+      }
+    },
+    "Look for Another" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar otro"
           }
         }
       }
@@ -2614,6 +2664,26 @@
         }
       }
     },
+    "Swap %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar %@"
+          }
+        }
+      }
+    },
+    "Swap In %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar a %@"
+          }
+        }
+      }
+    },
     "Take a Break" : {
       "localizations" : {
         "es" : {
@@ -2990,6 +3060,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No tienes conexión. Conéctate a internet para estimar una comida."
+          }
+        }
+      }
+    },
+    "Your %lld sets stay with %@." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your %1$lld set stays with %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your %1$lld sets stay with %2$@."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu %1$lld serie se queda con %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tus %1$lld series se quedan con %2$@."
+                }
+              }
+            }
           }
         }
       }

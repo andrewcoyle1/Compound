@@ -188,6 +188,12 @@ extension WorkoutTrackerPresenter {
         }
     }
 
+    /// One exercise dragged onto another takes its place, with its superset partners.
+    func onListItemDropped(_ id: String, on target: TrackerExerciseList.Item) {
+        guard let blockId = blockOrder.first(where: { $0.contains(id) })?.first else { return }
+        onStripItemMoved(blockId, toBlockIndex: target.block)
+    }
+
     /// Each exercise by its heaviest set, once all are done.
     var doneExercises: [DoneExercise] {
         workoutSession.exercises.compactMap { exercise in

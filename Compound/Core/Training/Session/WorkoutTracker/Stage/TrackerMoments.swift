@@ -156,7 +156,9 @@ struct EmptyStage: View {
                             ExerciseArt(imageName: Constants.exerciseImageName(for: exercise.model)).frame(width: 72, height: 72)
                             Spacer(minLength: 0)
                             Text(verbatim: exercise.model.name).plateFont(.plateTitle).lineLimit(2)
-                            Text("last \(exercise.last)").plateFont(.detailStrong).foregroundStyle(.inkSecondary).lineLimit(1).minimumScaleFactor(0.7)
+                            if let last = exercise.last {
+                                Text("last \(last)").plateFont(.detailStrong).foregroundStyle(.inkSecondary).lineLimit(1).minimumScaleFactor(0.7)
+                            }
                         }
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

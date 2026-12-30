@@ -29,6 +29,7 @@ enum TrackerMoment: String, CaseIterable {
     case moreSheet = "STARTSCREEN_TRACKER_MORE_SHEET"
     case finishSheet = "STARTSCREEN_TRACKER_FINISH_SHEET"
     case stillTraining = "STARTSCREEN_TRACKER_STILL_TRAINING"
+    case swapSheet = "STARTSCREEN_TRACKER_SWAP_SHEET"
     case moveSheet = "STARTSCREEN_TRACKER_MOVE_SHEET"
     case deleted = "STARTSCREEN_TRACKER_DELETED"
 }
@@ -147,6 +148,7 @@ struct TrackerMomentScreen: View {
         case .moreSheet: .more
         case .finishSheet: .finish
         case .stillTraining: .stillTraining(lastSet: Date().addingTimeInterval(-4_200))
+        case .swapSheet: .swap
         case .moveSheet: .move(setId: "s1")
         default: nil
         }

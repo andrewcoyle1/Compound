@@ -247,4 +247,52 @@ struct WorkoutTrackerStageTests {
         #expect(screen.presenter.workoutSession.exercises[1].sets.map(\.id) == ["s1"])
         #expect(screen.presenter.stage.removed == nil)
     }
+
+    // MARK: - The list and the swap
+
+    /// Dragged onto another, an exercise takes its place, and the open one stays open.
+    @Test func anExerciseDroppedOnAnotherTakesItsPlace() throws {
+        let screen = try makeScreen()
+        for id in ["e2", "e3"] {
+            let set = WorkoutSetModel(id: "\(id)-1", authorId: "author-1", index: 1, reps: 8, weightKg: 40, isWarmup: false, dateCreated: start)
+            screen.presenter.workoutSession.exercises.append(WorkoutExerciseModel(
+                id: id, authorId: "author-1", templateId: "template-\(id)", name: id, trackingMode: .weightReps, index: 2, sets: [set]
+            ))
+        }
+        let first = try #require(screen.presenter.listItems.first)
+
+        screen.presenter.onListItemDropped("e3", on: first)
+
+        #expect(screen.presenter.workoutSession.exercises.map(\.id) == ["e3", "e1", "e2"])
+        #expect(screen.presenter.currentExercise?.id == "e1")
+    }
+
+    /// The plan's alternatives come first, then what trains the same main muscle, done lately first.
+    @Test func theSwapOffersThePlansChoicesThenTheSameMuscle() throws {
+        let screen = try makeScreen()
+        func model(_ id: String, _ muscle: Muscles) -> ExerciseModel {
+            var model = ExerciseModel.mock
+            model.id = id
+            model.muscleGroups = [muscle: .primary]
+            return model
+        }
+        let muscles = Array(Muscles.allCases.prefix(2))
+        screen.interactor.allExercises = [
+            model("template-e1", muscles[0]), model("same", muscles[0]), model("done", muscles[0]),
+            model("other", muscles[1]), model("planned", muscles[1])
+        ]
+        var past = try #require(screen.interactor.activeSession)
+        past.exercises = [WorkoutExerciseModel(
+            id: "p1", authorId: "author-1", templateId: "done", name: "Done", trackingMode: .weightReps, index: 1,
+            sets: [WorkoutSetModel(id: "p", authorId: "author-1", index: 1, reps: 12, weightKg: 50, isWarmup: false, completedAt: start, dateCreated: start)]
+        )]
+        past.endSession(at: start)
+        screen.interactor.workoutSessions = [past]
+        screen.presenter.workoutSession.exercises[0].substituteExerciseIds = ["planned"]
+
+        let choices = screen.presenter.swapChoices(for: screen.presenter.workoutSession.exercises[0])
+
+        #expect(choices.map(\.id) == ["planned", "done", "same"])
+        #expect(choices.map { $0.last != nil } == [false, true, false])
+    }
 }

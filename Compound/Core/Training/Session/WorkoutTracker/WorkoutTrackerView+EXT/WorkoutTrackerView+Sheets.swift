@@ -27,6 +27,7 @@ extension WorkoutTrackerView {
                 onFinish: { close { presenter.onFinishAtLastSetPressed() } },
                 onKeepGoing: { close() }
             )
+        case .swap: swapSheet
         case .move(let setId):
             if let fixing = presenter.stage.fixing, let item = presenter.stageSet(setId, in: fixing.exerciseId) {
                 MoveSetSheet(figure: presenter.figuresText(item), targets: moveTargets(for: fixing)) { target in
@@ -148,7 +149,7 @@ extension WorkoutTrackerView {
 
     private func perform(_ choice: MoreSheet.Choice, on current: WorkoutExerciseModel, _ exercise: Binding<WorkoutExerciseModel>) {
         switch choice {
-        case .swap: swapCurrentExercise()
+        case .swap: presenter.stage.sheet = .swap
         case .doLater: presenter.onDoLaterPressed(current.id)
         case .superset:
             exerciseActions.onSupersetPressed(exercise: exercise, allWorkoutExercises: presenter.workoutSession.exercises) { id, groupId in
@@ -220,7 +221,21 @@ extension WorkoutTrackerView {
         )
     }
 
-    func swapCurrentExercise() {
+    @ViewBuilder
+    private var swapSheet: some View {
+        if let exercise = presenter.currentExercise {
+            SwapSheet(
+                exerciseName: exercise.name,
+                setsLeft: ActiveWorkout.setsLeft(in: [exercise]),
+                keptSets: exercise.loggedSetCount,
+                choices: presenter.swapChoices(for: exercise),
+                onSwap: { model in close { presenter.insertSwappedExercise(after: exercise.id, new: model) } },
+                onSearch: { close { searchForSwap() } }
+            )
+        }
+    }
+
+    private func searchForSwap() {
         guard let id = presenter.currentExercise?.id, let exercise = binding(for: id) else { return }
         exerciseActions.onSwapPressed(exercise) { replacement in
             presenter.insertSwappedExercise(after: id, new: replacement)

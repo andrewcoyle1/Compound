@@ -14,9 +14,8 @@ final class FirebaseShareService: ShareService {
     }
 
     func sendShare(_ share: ShareModel) async throws {
-        // Encoded first so a rules rejection reaches the caller; `setData(from:)` does not report it.
         let data = try Firestore.Encoder().encode(share)
-        try await collection.document(share.id).setData(data)
+        collection.document(share.id).setData(data, completion: FirestoreWriter.reportingRefusal)
     }
 
     func fetchShare(id: String) async throws -> ShareModel {
@@ -24,6 +23,6 @@ final class FirebaseShareService: ShareService {
     }
 
     func updateShareStatus(_ status: ShareModel.Status, id: String) async throws {
-        try await collection.document(id).updateData([ShareModel.CodingKeys.status.rawValue: status.rawValue])
+        collection.document(id).updateData([ShareModel.CodingKeys.status.rawValue: status.rawValue], completion: FirestoreWriter.reportingRefusal)
     }
 }

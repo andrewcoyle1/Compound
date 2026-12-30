@@ -7,13 +7,13 @@ struct FirebaseWorkoutSessionLikeService: WorkoutSessionLikeService {
         let ref = Firestore.firestore()
             .collection("users").document(authorId)
             .collection("workout_sessions").document(sessionId)
-        try await ref.updateData(["liked_by_user_ids": FieldValue.arrayUnion([userId])])
+        ref.updateData(["liked_by_user_ids": FieldValue.arrayUnion([userId])], completion: FirestoreWriter.reportingRefusal)
     }
 
     func unlikeSession(sessionId: String, authorId: String, userId: String) async throws {
         let ref = Firestore.firestore()
             .collection("users").document(authorId)
             .collection("workout_sessions").document(sessionId)
-        try await ref.updateData(["liked_by_user_ids": FieldValue.arrayRemove([userId])])
+        ref.updateData(["liked_by_user_ids": FieldValue.arrayRemove([userId])], completion: FirestoreWriter.reportingRefusal)
     }
 }

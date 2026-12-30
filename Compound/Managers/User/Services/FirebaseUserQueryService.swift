@@ -57,20 +57,18 @@ struct FirebaseUserQueryService: UserQueryService {
     }
 
     func sendFollowRequest(_ request: FollowRequestModel, targetId: String) async throws {
-        // Encoded first so the write itself can be awaited; `setData(from:)` does not report a rules
-        // rejection to the caller.
         let data = try Firestore.Encoder().encode(request)
-        try await followRequests(targetId: targetId).document(request.requesterId).setData(data)
+        followRequests(targetId: targetId).document(request.requesterId).setData(data, completion: FirestoreWriter.reportingRefusal)
     }
 
     func deleteFollowRequest(requesterId: String, targetId: String) async throws {
-        try await followRequests(targetId: targetId).document(requesterId).delete()
+        followRequests(targetId: targetId).document(requesterId).delete(completion: FirestoreWriter.reportingRefusal)
     }
 
     func updateFollowRequestStatus(_ status: FollowRequestModel.Status, requesterId: String, targetId: String) async throws {
-        try await followRequests(targetId: targetId).document(requesterId).updateData([
+        followRequests(targetId: targetId).document(requesterId).updateData([
             FollowRequestModel.CodingKeys.status.rawValue: status.rawValue
-        ])
+        ], completion: FirestoreWriter.reportingRefusal)
     }
 
     private func pendingFollowRequests(targetId: String) -> Query {
@@ -131,7 +129,8 @@ extension FirebaseUserQueryService {
     }
 
     /// A plain `setData`: on an existing document that is an update, which rules refuse, so a
-    /// handle someone else reserved in the meantime fails here rather than being overwritten.
+    /// handle someone else reserved in the meantime fails here rather than being overwritten. It
+    /// waits for the server, which alone knows whether the handle is free.
     func reserveUsername(_ handle: String, userId: String) async throws {
         try await reservation(handle).setData([
             "user_id": userId,

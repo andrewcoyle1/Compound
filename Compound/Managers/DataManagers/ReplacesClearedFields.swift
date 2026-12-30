@@ -132,7 +132,9 @@ struct FirestoreWriter: FirestoreWriting {
     /// Set once by `Dependencies`.
     static var reportRefusal: (@MainActor (Error) -> Void)?
 
-    private nonisolated static let completion: @Sendable (Error?) -> Void = { error in
+    /// The completion for a write made straight to Firestore: with one, `setData` and the rest return
+    /// at once, where their `async` forms wait for the server.
+    nonisolated static let reportingRefusal: @Sendable (Error?) -> Void = { error in
         guard let error else { return }
         Task { @MainActor in reportRefusal?(error) }
     }
@@ -143,18 +145,18 @@ struct FirestoreWriter: FirestoreWriting {
 
     func set(_ data: [String: Any], mergeFields: [String]?, path: String, id: String) {
         if let mergeFields {
-            reference(path, id).setData(data, mergeFields: mergeFields, completion: Self.completion)
+            reference(path, id).setData(data, mergeFields: mergeFields, completion: Self.reportingRefusal)
         } else {
-            reference(path, id).setData(data, merge: true, completion: Self.completion)
+            reference(path, id).setData(data, merge: true, completion: Self.reportingRefusal)
         }
     }
 
     func update(_ data: [String: Any], path: String, id: String) {
-        reference(path, id).updateData(data, completion: Self.completion)
+        reference(path, id).updateData(data, completion: Self.reportingRefusal)
     }
 
     func delete(path: String, id: String) {
-        reference(path, id).delete(completion: Self.completion)
+        reference(path, id).delete(completion: Self.reportingRefusal)
     }
 
     func deleteOnServer(path: String, id: String) async throws {

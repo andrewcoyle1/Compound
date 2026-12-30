@@ -36,13 +36,12 @@ final class FirebaseChallengeService: ChallengeService {
     }
 
     func createChallenge(_ challenge: ChallengeModel) async throws {
-        // Encoded first so a rules rejection reaches the caller; `setData(from:)` does not report it.
         let data = try Firestore.Encoder().encode(challenge)
-        try await collection.document(challenge.id).setData(data)
+        collection.document(challenge.id).queueSet(data)
     }
 
     func leaveChallenge(id: String, userId: String) async throws {
-        try await collection.document(id).updateData([
+        collection.document(id).queueUpdate([
             ChallengeModel.CodingKeys.memberIds.rawValue: FieldValue.arrayRemove([userId])
         ])
     }

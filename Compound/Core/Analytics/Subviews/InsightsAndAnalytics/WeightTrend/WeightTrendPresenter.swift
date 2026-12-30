@@ -40,7 +40,7 @@ class WeightTrendPresenter {
 
         let scaleData = entries.compactMap { entry -> TimeSeriesDatapoint? in
             guard let weightKg = entry.weightKg else { return nil }
-            return TimeSeriesDatapoint(id: entry.id, date: entry.date, value: weightKg)
+            return TimeSeriesDatapoint(id: entry.id, date: entry.date, value: UnitConversion.convertWeight(weightKg, to: weightUnit))
         }
 
         let sortedEntries = entries.sorted { $0.date < $1.date }
@@ -61,7 +61,11 @@ class WeightTrendPresenter {
 
         if trendPairs.count >= 2 {
             let trendData = trendPairs.map { pair in
-                TimeSeriesDatapoint(id: "trend-\(pair.date.timeIntervalSince1970)", date: pair.date, value: pair.value)
+                TimeSeriesDatapoint(
+                    id: "trend-\(pair.date.timeIntervalSince1970)",
+                    date: pair.date,
+                    value: UnitConversion.convertWeight(pair.value, to: weightUnit)
+                )
             }
             series.append(TimeSeries(name: "Trend Weight", data: trendData))
         }

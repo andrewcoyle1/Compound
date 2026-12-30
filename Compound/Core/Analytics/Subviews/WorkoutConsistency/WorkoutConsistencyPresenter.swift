@@ -38,21 +38,10 @@ class WorkoutConsistencyPresenter {
             // A rest day is written ahead of time by the training mesocycle, already ended and dated
             // into the future. Counted as a workout it put tomorrow at the top of the history as a
             // zero-set session and shaded grid squares for days that had not happened.
-            .filter { $0.endedAt != nil && !$0.isRestDay }
+            .filter(\.isFinishedWorkout)
             .sorted { ($0.endedAt ?? .distantPast) > ($1.endedAt ?? .distantPast) }
         
-        cachedEntries = completed.map { session in
-            let date = session.endedAt ?? session.dateCreated
-            let sets = session.loggedSetCount
-            let volume = session.loggedVolumeKg
-            return WorkoutEntry(
-                id: session.id,
-                date: date,
-                name: session.name,
-                sets: sets,
-                volumeKg: volume
-            )
-        }
+        cachedEntries = completed.map(WorkoutEntry.init(session:))
     }
 }
 

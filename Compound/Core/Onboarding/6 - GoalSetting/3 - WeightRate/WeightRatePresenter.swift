@@ -19,6 +19,8 @@ class WeightRatePresenter {
     var weightUnit: WeightUnitPreference = .kilograms
     var didInitialize: Bool = false
     var weightChangeRate: Double = 0.5 // kg/week
+    /// Read once, on appearing: it runs over every logged day, too much to repeat as the slider moves.
+    private var expenditureKcal: Double = 0
         
     enum WeightRateCategory {
         case conservative, standard, aggressive
@@ -121,6 +123,7 @@ class WeightRatePresenter {
     func onAppear(delegate: WeightRateDelegate) {
         let user = interactor.currentUser
         currentWeight = interactor.currentWeightKilograms ?? 70
+        expenditureKcal = interactor.planningExpenditureKcal
         weightUnit = user?.submittedWeightUnitPreference ?? .kilograms
         objective = delegate.overarchingObjective
         isLean = GoalTimeline.isLean(weightKg: currentWeight, heightCm: user?.submittedHeightCentimeters)
@@ -192,12 +195,13 @@ class WeightRatePresenter {
         return String(localized: "\(sign)\(amount) \(unitText) (\(percent)% of body weight) / Month")
     }
     
-    /// The person's own expenditure (the figure they were shown on the Expenditure step) plus or
+    /// The expenditure the plan will be built on (`planningExpenditureKcal`: what the app has learned,
+    /// or the formula the Expenditure step showed while it has learned nothing) plus or
     /// minus the rate's daily share of the energy in a kilogram (`EnergyDensity`), as the plan will
     /// set it: a deficit no larger than a quarter of expenditure, and never below their floor.
     private func estimatedCalorieTarget(delegate: WeightRateDelegate) -> (kcal: Double, isDeficitCapped: Bool) {
         let dailyChange = EnergyDensity.dailyKcal(forWeeklyChangeKg: weightChangeRate)
-        let baseCalories = interactor.estimateTDEE(user: interactor.currentUser)
+        let baseCalories = expenditureKcal
         let floor = NutritionTargets.calorieFloor(for: interactor.currentUser?.submittedGender)
         switch delegate.overarchingObjective {
         case .loseWeight:

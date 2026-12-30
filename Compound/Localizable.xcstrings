@@ -2334,16 +2334,6 @@
     "%@ %@" : {
       "shouldTranslate" : false
     },
-    "%@ %@ kg" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@ kg"
-          }
-        }
-      }
-    },
     "%@ %lld" : {
       "localizations" : {
         "es" : {
@@ -24311,12 +24301,12 @@
         }
       }
     },
-    "Rates are set as a share of your body weight, since half a kilogram a week asks far more of a 60 kg person than of a 120 kg one. Losing ranges from 0.25% to 1% of body weight a week, starting at 0.5% if your BMI is under 25 and 0.75% otherwise. Gaining starts at 0.25% a week. Compound warns above 0.75% a week when a lean person is losing, and above 0.5% when gaining. The daily calorie change uses 7,700 kcal per kilogram." : {
+    "Rates are set as a share of your body weight, since half a kilogram a week asks far more of a 60 kg person than of a 120 kg one. Losing ranges from 0.25% to 1% of body weight a week, starting at 0.5% if your BMI is under 25 and 0.75% otherwise. Gaining starts at 0.25% a week. Compound warns above 0.75% a week when a lean person is losing, and above 0.5% when gaining. The daily calorie change uses 7,700 kcal per kilogram. The daily target shown starts from what Compound has learned you burn, or from the formula until it has learned enough." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los ritmos se fijan como una proporción de tu peso corporal, ya que medio kilogramo a la semana exige mucho más a una persona de 60 kg que a una de 120 kg. Para perder, van del 0,25% al 1% del peso corporal por semana, empezando en el 0,5% si tu IMC es inferior a 25 y en el 0,75% en caso contrario. Para ganar, se empieza en el 0,25% por semana. Compound avisa por encima del 0,75% semanal cuando una persona delgada pierde peso, y por encima del 0,5% cuando gana. El cambio diario de calorías usa 7700 kcal por kilogramo."
+            "value" : "Los ritmos se fijan como una proporción de tu peso corporal, ya que medio kilogramo a la semana exige mucho más a una persona de 60 kg que a una de 120 kg. Para perder, van del 0,25% al 1% del peso corporal por semana, empezando en el 0,5% si tu IMC es inferior a 25 y en el 0,75% en caso contrario. Para ganar, se empieza en el 0,25% por semana. Compound avisa por encima del 0,75% semanal cuando una persona delgada pierde peso, y por encima del 0,5% cuando gana. El cambio diario de calorías usa 7700 kcal por kilogramo. El objetivo diario que se muestra parte de lo que Compound ha aprendido que gastas, o de la fórmula hasta que haya aprendido lo suficiente."
           }
         }
       }

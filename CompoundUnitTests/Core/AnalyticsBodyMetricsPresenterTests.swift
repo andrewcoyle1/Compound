@@ -649,6 +649,24 @@ struct AnalyticsLogWeightPresenterTests {
         #expect(update.1 == .pounds)
     }
 
+    /// A weigh-in added for an earlier day is history. The profile's weight, which calorie targets
+    /// read, stays the latest one.
+    @Test("Test An Older Weigh-In Leaves The Current Weight")
+    func testAnOlderWeighInLeavesTheCurrentWeight() async {
+        let screen = makeScreen()
+        screen.interactor.bodyMeasurements = [
+            BodyMeasurementEntry(authorId: "user-1", weightKg: 90, date: Date(), deletedAt: Date()),
+            BodyMeasurementEntry(authorId: "user-1", weightKg: 78, date: Date().addingTimeInterval(-3_600))
+        ]
+        screen.presenter.selectedKilograms = 84
+        screen.presenter.selectedDate = Date().addingTimeInterval(-86_400 * 30)
+
+        await screen.presenter.saveWeight()
+
+        #expect(screen.interactor.saved.first?.weightKg == 84)
+        #expect(screen.interactor.profileWeights.map(\.0) == [78])
+    }
+
     /// A write that fails records nothing — neither the history entry nor the profile weight, so
     /// the two cannot end up disagreeing — and the screen is left usable rather than spinning.
     @Test("Test A Failed Save Records Nothing")

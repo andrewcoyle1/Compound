@@ -21,7 +21,7 @@ class InsightsAndAnalyticsPresenter {
             // A rest day is written ahead of time by the training mesocycle, already ended and dated
             // into the future, so counting it as a workout filled this card with sessions that had
             // not happened and had no sets in them.
-            .filter { $0.endedAt != nil && !$0.isRestDay }
+            .filter(\.isFinishedWorkout)
             .sorted { ($0.endedAt ?? .distantPast) > ($1.endedAt ?? .distantPast) }
         return Array(completed.prefix(7))
             .sorted { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }

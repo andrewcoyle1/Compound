@@ -39,7 +39,7 @@ struct OnboardingWeightRatePresenterTests {
             self.currentUser = currentUser
         }
 
-        func estimateTDEE(user: UserModel?) -> Double { expenditure }
+        var planningExpenditureKcal: Double { expenditure }
     }
 
     private final class Router: WeightRateRouter {

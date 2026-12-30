@@ -138,10 +138,10 @@ struct AnalyticsNutritionOverviewTests {
         #expect(screen.presenter.macrosLast7Days.map(\.calories).reduce(0, +) == 800)
     }
 
-    /// The average is over the seven days of the window, so a week with two days logged reads as a
-    /// weekly average rather than as those two days' mean.
-    @Test("Test The Weekly Average Is Over Seven Days")
-    func testTheWeeklyAverageIsOverSevenDays() async {
+    /// A day with nothing logged is not a day of eating nothing, so two logged days average to
+    /// their own mean, and the card says how many there were.
+    @Test("Test The Weekly Average Is Over The Logged Days")
+    func testTheWeeklyAverageIsOverTheLoggedDays() async {
         let screen = makeScreen()
         screen.interactor.totalsByDay = [
             dayKey(offsetFromShownDay: 0): totals(calories: 2100),
@@ -150,7 +150,8 @@ struct AnalyticsNutritionOverviewTests {
 
         await screen.presenter.loadData()
 
-        #expect(screen.presenter.macrosAverageCalories == 500)
+        #expect(screen.presenter.macrosAverageCalories == 1750)
+        #expect(screen.presenter.macrosSubtitle == "Last 7 Days \u{00B7} 2 logged")
     }
 
     // MARK: - Targets

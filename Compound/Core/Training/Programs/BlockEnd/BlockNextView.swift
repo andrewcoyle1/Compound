@@ -40,7 +40,8 @@ struct BlockNextView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Figure(
                     max(upcoming.numMicrocycles, 1).formatted(),
-                    unit: String(localized: "rounds of \(upcoming.name)"),
+                    unit: upcoming.numMicrocycles > 1
+                        ? String(localized: "rounds of \(upcoming.name)") : String(localized: "round of \(upcoming.name)"),
                     font: .hero,
                     unitColor: .inkPrimary
                 )

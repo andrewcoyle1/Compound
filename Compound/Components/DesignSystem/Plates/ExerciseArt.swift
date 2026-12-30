@@ -36,6 +36,8 @@ struct ExerciseArtSpace: View {
     let imageName: String?
     /// What it works, drawn when there is no picture of it.
     var focus: MuscleFocus?
+    /// What the stand-in is drawn in, for a plate that isn't white.
+    var ink: Color = .inkSecondary
 
     var body: some View {
         ZStack {
@@ -45,7 +47,7 @@ struct ExerciseArtSpace: View {
             } else if imageName?.isEmpty ?? true {
                 Image(systemName: Symbol.equipment)
                     .plateFont(.title)
-                    .foregroundStyle(.inkSecondary)
+                    .foregroundStyle(ink)
                     .accessibilityHidden(true)
             } else {
                 ExerciseArt(imageName: imageName)

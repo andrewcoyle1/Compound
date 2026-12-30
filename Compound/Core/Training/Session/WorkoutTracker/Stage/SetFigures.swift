@@ -209,7 +209,8 @@ private extension View {
             if isOn {
                 RoundedRectangle(cornerRadius: Radius.xl, style: .continuous)
                     .strokeBorder(.tint, lineWidth: PlateMetrics.ring)
-                    .padding(-Spacing.s)
+                    // No further out at the sides, where the scroll view would cut it off.
+                    .padding(.vertical, -Spacing.xs)
                     .allowsHitTesting(false)
             }
         }

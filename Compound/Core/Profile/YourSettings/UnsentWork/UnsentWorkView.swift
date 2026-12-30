@@ -50,7 +50,7 @@ final class UnsentWorkPresenter {
     var detail: String {
         work.isEmpty
             ? String(localized: "Everything you logged is in your account.")
-            : String(localized: "It's on this phone and hasn't gone up yet.")
+            : String(localized: "Still on this phone, not in your account yet.")
     }
 
     /// "3 meals, 1 weigh-in"

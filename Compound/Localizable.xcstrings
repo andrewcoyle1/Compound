@@ -2824,6 +2824,46 @@
         }
       }
     },
+    "%lld months" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld months"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mes"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld meses"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld more" : {
       "localizations" : {
         "es" : {
@@ -12834,16 +12874,6 @@
         }
       }
     },
-    "It's on this phone and hasn't gone up yet." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Está en este teléfono y aún no se ha subido."
-          }
-        }
-      }
-    },
     "It's on your rack, on your profile." : {
       "localizations" : {
         "es" : {
@@ -17204,6 +17234,16 @@
         }
       }
     },
+    "On a break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa"
+          }
+        }
+      }
+    },
     "On Another Day" : {
       "localizations" : {
         "es" : {
@@ -19902,6 +19942,16 @@
         }
       }
     },
+    "round of %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ronda de %@"
+          }
+        }
+      }
+    },
     "Rounds" : {
       "localizations" : {
         "es" : {
@@ -22428,6 +22478,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún aprendiendo el tuyo"
+          }
+        }
+      }
+    },
+    "Still on this phone, not in your account yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue en este teléfono, aún no en tu cuenta."
           }
         }
       }
@@ -32792,16 +32852,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "%lld months" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld meses"
           }
         }
       }

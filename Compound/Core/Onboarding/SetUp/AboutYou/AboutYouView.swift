@@ -27,6 +27,10 @@ extension CoreRouter: AboutYouRouter { }
 struct AboutYouView: View {
     @State var presenter: AboutYouPresenter
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The question is too tall for the foot then, and would cover the page.
+    private var asksOnPage: Bool { dynamicTypeSize.isAccessibilitySize }
+
     var body: some View {
         if presenter.stage == .notice {
             HealthNoticeView(presenter: presenter.notice)
@@ -39,6 +43,12 @@ struct AboutYouView: View {
     private var answers: some View {
         PlanPage(title: String(localized: "About You"), subtitle: "") {
             number(presenter.stage == .number ? presenter.burnKcal : nil)
+            if asksOnPage, let question = presenter.question {
+                ask(question)
+                    .padding(PlateMetrics.padding)
+                    .plateSurface()
+                    .id(question)
+            }
             PlateGrid(columns: 3) {
                 ForEach(AboutYouPresenter.Question.allCases) { plate($0) }
             }
@@ -96,13 +106,7 @@ struct AboutYouView: View {
     private var foot: some View {
         if let question = presenter.question {
             VStack(alignment: .leading, spacing: Spacing.m) {
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(question.title).plateFont(.title)
-                    Text(question.detail).plateFont(.detail).foregroundStyle(.inkSecondary)
-                }
-                .accessibilityElement(children: .combine)
-                control(question)
-                if question != .day { fill }
+                if !asksOnPage { ask(question) }
                 Button(
                     presenter.isLast ? String(localized: "Show My Number") : String(localized: "That's Right"),
                     systemImage: Symbol.nextField
@@ -117,6 +121,19 @@ struct AboutYouView: View {
                 .buttonStyle(.platePrimaryWide)
                 .accessibilityIdentifier("AboutYou.done")
         }
+    }
+
+    private func ask(_ question: AboutYouPresenter.Question) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(question.title).plateFont(.title)
+                Text(question.detail).plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
+            .accessibilityElement(children: .combine)
+            control(question)
+            if question != .day { fill }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder

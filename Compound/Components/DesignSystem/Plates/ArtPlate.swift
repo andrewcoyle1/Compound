@@ -62,7 +62,7 @@ struct ArtPlate: View {
                 .frame(width: Self.art, height: Self.art)
                 .background(Color.surface, in: .rect(cornerRadius: PlateMetrics.keyRadius, style: .continuous))
         } else {
-            ExerciseArtSpace(imageName: imageName, focus: surface == .picked ? nil : focus).frame(width: Self.art, height: Self.art)
+            ExerciseArtSpace(imageName: imageName, focus: surface == .picked ? nil : focus, ink: surface.softInk).frame(width: Self.art, height: Self.art)
         }
     }
 }

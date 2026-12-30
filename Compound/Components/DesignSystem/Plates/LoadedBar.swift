@@ -15,6 +15,8 @@ struct LoadedBar: View {
         /// How tall it is, 0 to 1.
         let share: Double
         var isMissed = false
+        /// The number on it, where that isn't its id.
+        var number: Int?
         let spoken: String
     }
 
@@ -69,7 +71,7 @@ struct LoadedBar: View {
         let isPicked = plate.id == picked
         let room = height - Metrics.lift * 2
         let tall = room * (Metrics.shortest + (1 - Metrics.shortest) * min(1, max(0, plate.share)))
-        return Text(plate.id, format: .number)
+        return Text(plate.number ?? plate.id, format: .number)
             .plateFont(.figureMini)
             .lineLimit(1)
             .minimumScaleFactor(0.5)

@@ -23,7 +23,7 @@ class ExpenditureSettingsPresenter {
     // MARK: - Today's estimate
 
     var expenditureValueText: String {
-        String(localized: "\(String(describing: Int(estimate.kcal.rounded()))) kcal")
+        Format.kcal(estimate.kcal)
     }
 
     /// One line saying where the figure above came from, because "2,480 kcal" on its own cannot

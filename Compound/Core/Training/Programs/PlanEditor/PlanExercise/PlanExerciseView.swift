@@ -82,7 +82,7 @@ struct PlanExerciseView: View {
     }
 
     private var actions: some View {
-        AdaptiveStack(spacing: Spacing.s) {
+        PlateGrid(spacing: Spacing.s) {
             Button("Swap", systemImage: Symbol.swap) { presenter.onSwapPressed() }
             if presenter.hasRounds {
                 Button("Round by Round", systemImage: Symbol.library) { presenter.onRoundsPressed() }

@@ -16,8 +16,15 @@ extension YourPlanPresenter {
     /// A break or a bigger day that is on, or about to be.
     var spell: DietPlan.Spell? { plan?.spell(from: now().dayKey) }
 
+    /// What a break under way asks for, which is then what the page leads with.
+    var breakDay: DailyMacroTarget? {
+        guard stage == .plan, let spell, spell.isBreak, spell.contains(now().dayKey) else { return nil }
+        return spell.days.average
+    }
+
     var spellTitle: String {
         guard let spell else { return "" }
+        if breakDay != nil { return String(localized: "On a break") }
         if spell.isBreak, let kcal = spell.days.average?.calories {
             return String(localized: "A break: eat \(whole(kcal))")
         }

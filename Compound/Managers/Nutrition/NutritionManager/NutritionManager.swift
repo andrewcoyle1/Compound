@@ -248,7 +248,7 @@ extension CoreInteractor {
     }
 
     func computeDietPlan(user: UserModel?, delegate: DietPlanDelegate) -> DietPlan {
-        nutritionManager.computeDietPlan(user: user, delegate: delegate, mesocycle: activeMesocycle, goal: currentGoal)
+        nutritionManager.computeDietPlan(user: user, delegate: delegate, mesocycle: activeMesocycle, goal: goalForCalories)
     }
 
     /// The same plan built on a supplied expenditure and target rather than the formula estimate.
@@ -264,7 +264,7 @@ extension CoreInteractor {
             mesocycle: activeMesocycle,
             expenditureKcal: expenditureKcal,
             targetKcal: targetKcal,
-            goal: currentGoal
+            goal: goalForCalories
         )
     }
 

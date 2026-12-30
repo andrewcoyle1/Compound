@@ -88,12 +88,14 @@ enum WeightTrendCalculator {
     ///   - data: Weigh-ins sorted by date. Only the first of each calendar day moves the trend;
     ///     later ones that day get the same value.
     ///   - calendar: Decides which readings share a day and how many days lie between them.
+    ///   - isSmoothed: False for what the trend read on each date, before anything after it was known.
     static func trend(
         data: [(date: Date, value: Double)],
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        isSmoothed: Bool = true
     ) -> [(date: Date, value: Double)] {
-        let levels = smoothedLevels(values: data.map(\.value), dayIndex: dayIndexes(of: data.map(\.date), calendar: calendar))
-        return zip(data, levels).map { (date: $0.0.date, value: $0.1) }
+        let days = dayIndexes(of: data.map(\.date), calendar: calendar)
+        return zip(data, levels(values: data.map(\.value), dayIndex: days, isSmoothed: isSmoothed)).map { (date: $0.0.date, value: $0.1) }
     }
 
     /// Kept for the callers written against the old moving average: it now returns `trend(data:)`.
@@ -127,10 +129,11 @@ enum WeightTrendCalculator {
         var held: Set<Int> = []
     }
 
-    /// Filters forward, then smooths backward. `dayIndex` is each value's day, counted from the
-    /// first; equal neighbours are the same day.
-    static func smoothedLevels(values: [Double], dayIndex: [Int]) -> [Double] {
+    /// Filters forward, then smooths backward unless told not to. `dayIndex` is each value's day, counted
+    /// from the first; equal neighbours are the same day.
+    private static func levels(values: [Double], dayIndex: [Int], isSmoothed: Bool) -> [Double] {
         let pass = filter(values: values, dayIndex: dayIndex)
+        guard isSmoothed else { return pass.filtered.map(\.level) }
         return rauchTungStriebel(filtered: pass.filtered, predicted: pass.predicted, gaps: pass.gaps)
     }
 

@@ -111,9 +111,11 @@ extension MethodInfo {
     static let targetProposal = MethodInfo(
         id: "target-proposal",
         title: "Target Suggestions",
-        summary: "Your calorie target is your expenditure estimate plus the daily share of your goal's weekly change. Compound suggests a new target at most once a week, only once the estimate has finished calibrating, and only when the new figure differs from your current target by more than the estimate's own uncertainty (and at least 50 kcal). A single suggestion moves at most 150 kcal. There is no separate correction for being off your goal rate: the expenditure estimate already absorbs that, and adding it again would count it twice. If the target would come down but you have been eating more than 10% over it while losing slower than planned, the check-in talks about that instead of lowering a target you are not following. Your calorie floor always applies.",
+        summary: "Your calorie target is your expenditure estimate plus the daily share of your goal's weekly change. Compound suggests a new target at most once a week, only once the estimate has finished calibrating, and only when the new figure differs from your current target by more than the estimate's own uncertainty (and at least 50 kcal). A single suggestion moves at most 150 kcal. There is no separate correction for being off your goal rate: the expenditure estimate already absorbs that, and adding it again would count it twice. Once your trend weight reaches your goal, the target aims to keep you there, and it goes back to your goal rate only if your trend drifts out of a small band around the goal. If the target would come down but you have been eating more than 10% over it while losing slower than planned, the check-in talks about that instead of lowering a target you are not following. Your calorie floor always applies.",
         formula: """
         target = T + ρ·r/7                 r = goal rate, kg/week (negative to lose)
+               r = 0 once the trend has reached the goal weight G,
+               while it is no more than max(0.7 kg, 0.01·G) short of it
         target = max(target, calorie floor)
         suggest if |target − current| > max(50, SD of T)
                and the plan is ≥ 7 days old and the estimate is calibrated
@@ -122,7 +124,7 @@ extension MethodInfo {
                and the trend rate is above the goal rate → no change, a note instead
         """,
         limitations: "The structure follows clinical weight-management programs that adjust from observed weight and intake, but no trial has tested these exact thresholds. Weight loss also slows as you get lighter, so holding the rate means the target steps down over time.",
-        ownChoices: "The 50 kcal minimum, the uncertainty deadband, the 150 kcal step, the 7-day cadence and the 10% adherence margin are Compound's own choices, to be tuned on real histories. Removing the rate-error correction follows the report's reasoning, not a trial.",
+        ownChoices: "The 50 kcal minimum, the uncertainty deadband, the 150 kcal step, the 7-day cadence, the 10% adherence margin and the band around a reached goal are Compound's own choices, to be tuned on real histories. Removing the rate-error correction follows the report's reasoning, not a trial.",
         citations: [.martin2015, .thomas2014, .macrofactor, .hall2011]
     )
 

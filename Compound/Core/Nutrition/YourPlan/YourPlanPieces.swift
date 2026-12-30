@@ -130,7 +130,7 @@ private struct ShareLayout: Layout {
 }
 
 /// The seven days as bars, small beside a line of words or tall enough to tap.
-struct WeekBars: View {
+struct PlanWeekBars: View {
     let days: [DailyMacroTarget]
     let high: Set<Int>
     var height: CGFloat = 220

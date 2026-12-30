@@ -338,7 +338,7 @@ struct YourPlanDaysView: View {
                     distribution == .even ? String(localized: "Every Day the Same") : String(localized: "Training Days")
                 }
                 if let days = presenter.drafted?.days {
-                    WeekBars(days: days, high: presenter.highDays, onDay: presenter.onDayPressed)
+                    PlanWeekBars(days: days, high: presenter.highDays, onDay: presenter.onDayPressed)
                         .disabled(presenter.draft.distribution == .even)
                 }
                 if presenter.draft.distribution == .varied {

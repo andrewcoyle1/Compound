@@ -137,7 +137,7 @@ struct YourPlanView: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let days = presenter.shownDays {
-                    WeekBars(days: days, high: presenter.highDays, height: 40).accessibilityHidden(true)
+                    PlanWeekBars(days: days, high: presenter.highDays, height: 40).accessibilityHidden(true)
                 }
             }
             .padding(PlateMetrics.padding)

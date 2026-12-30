@@ -7,6 +7,17 @@
 
 import SwiftUI
 
+struct WorkoutSessionRowDelegate {
+    let session: WorkoutSessionModel
+    let author: UserModel
+
+    @MainActor
+    static var mock: Self {
+        Self(session: .mock, author: .mock)
+    }
+}
+
+/// What someone can do with a workout a friend shared: cheer it, talk about it, copy it, report it.
 @Observable
 @MainActor
 class WorkoutSessionRowPresenter {

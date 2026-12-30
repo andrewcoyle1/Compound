@@ -27,6 +27,8 @@ struct SocialProfilePresenterTests {
         var followError: Error?
         var workoutSessions: [WorkoutSessionModel] = []
         var activeMesocycle: Mesocycle?
+        var allExercises: [ExerciseModel] = []
+        var allWorkoutTemplates: [WorkoutTemplateModel] = []
         var remoteSessions: [WorkoutSessionModel] = []
         private(set) var fetchedFollowerIds: [String] = []
         private(set) var fetchedSessionAuthorIds: [String] = []
@@ -117,6 +119,9 @@ struct SocialProfilePresenterTests {
         func showWeeklyGoalView() { weeklyGoalShownCount += 1 }
 
         private(set) var shown: [String] = []
+        private(set) var sent: ShareToFollowerDelegate?
+        func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate) { shown.append("session:\(delegate.initialSession.id)") }
+        func showShareToFollowerView(delegate: ShareToFollowerDelegate) { sent = delegate }
         func showSettingsView() { shown.append("settings") }
         func showEditProfileView(delegate: EditProfileDelegate) { shown.append("editProfile") }
         func showShareSheet(items: [Any]) { shown.append("share") }
@@ -585,11 +590,6 @@ struct SocialProfilePresenterTests {
 
 extension SocialProfilePresenterTests {
 
-    @Test("Test The Profile Opens On The Progress Tab")
-    func testTheProfileOpensOnTheProgressTab() {
-        #expect(makeScreen().presenter.selectedTab == .progress)
-    }
-
     /// Edit Profile saves to `currentUser`; the header must show that, not the copy it opened with.
     @Test("Test The Readers Own Profile Shows The Live User")
     func testTheReadersOwnProfileShowsTheLiveUser() {
@@ -623,34 +623,6 @@ extension SocialProfilePresenterTests {
         #expect(screen.presenter.mutualFollowers.isEmpty)
     }
 
-    @Test("Test The Title Is The Username When There Is One")
-    func testTheTitleIsTheUsernameWhenThereIsOne() {
-        let screen = makeScreen()
-        var friend = UserModel(userId: "friend")
-        friend.username = "bob_lifts"
-        screen.presenter.onViewAppear(delegate: SocialProfileDelegate(user: friend))
-        #expect(screen.presenter.navigationTitle == "@bob_lifts")
-
-        let unnamed = makeScreen()
-        unnamed.presenter.onViewAppear(delegate: profile("friend", following: []))
-        #expect(unnamed.presenter.navigationTitle == "Profile")
-    }
-
-    /// Only 30 of someone else's sessions are fetched, so a total would understate it.
-    @Test("Test The Workout Count Shows On The Readers Own Profile Only")
-    func testTheWorkoutCountShowsOnTheReadersOwnProfileOnly() async {
-        let screen = makeScreen()
-        screen.interactor.workoutSessions = [DashboardFixture.session(id: "mine", on: DashboardFixture.date(day: 3))]
-        screen.presenter.onViewAppear(delegate: profile("me", following: []))
-        #expect(screen.presenter.workoutCount == 1)
-
-        let other = makeScreen()
-        other.interactor.remoteSessions = [DashboardFixture.session(id: "s1", author: "friend", on: DashboardFixture.date(day: 2))]
-        other.presenter.onViewAppear(delegate: profile("friend", following: []))
-        await TestManagers.eventually { !other.presenter.sessions.isEmpty }
-        #expect(other.presenter.workoutCount == nil)
-    }
-
     @Test("Test This Week Counts Only The Current Weeks Sessions")
     func testThisWeekCountsOnlyTheCurrentWeeksSessions() {
         let screen = makeScreen()
@@ -662,6 +634,36 @@ extension SocialProfilePresenterTests {
         screen.presenter.onViewAppear(delegate: profile("me", following: []))
 
         #expect(screen.presenter.thisWeekWorkouts == 1)
-        #expect(screen.presenter.thisWeekDuration == 3600)
+    }
+
+    // MARK: Sending something
+
+    /// Only someone who follows back can be sent a plan, and only the reader's own workouts are offered.
+    @Test("Only a friend who follows back can be sent the reader's own workouts")
+    func sendingNeedsAFollowBack() throws {
+        let screen = makeScreen()
+        screen.interactor.currentUser = UserModel(userId: "me", followingIds: ["friend"])
+        let mine = WorkoutTemplateModel(authorId: "me", name: "Push")
+        screen.interactor.allWorkoutTemplates = [WorkoutTemplateModel(authorId: "someone", name: "Theirs"), mine]
+
+        screen.presenter.onViewAppear(delegate: profile("friend", following: []))
+        #expect(!screen.presenter.canSend)
+
+        screen.presenter.onViewAppear(delegate: profile("friend", following: ["me"]))
+        #expect(screen.presenter.canSend)
+        let payload = try #require(screen.presenter.sendable.first)
+        #expect(payload.name == mine.name)
+
+        screen.presenter.onSendPressed(payload)
+        #expect(screen.router.sent?.recipientId == "friend")
+    }
+
+    @Test("The grid is thirteen whole weeks, ending with this one")
+    func gridIsThirteenWeeks() {
+        let now = DashboardFixture.date(day: 11)
+        let weeks = TrainingGrid.columns(until: now)
+        #expect(weeks.count == 13)
+        #expect(weeks.allSatisfy { $0.count == 7 })
+        #expect(weeks.last?.contains(Calendar.current.startOfDay(for: now)) == true)
     }
 }

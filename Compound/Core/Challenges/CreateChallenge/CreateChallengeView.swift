@@ -5,96 +5,78 @@
 
 import SwiftUI
 
+/// How many workouts, by when, and with whom.
 struct CreateChallengeView: View {
 
     @State var presenter: CreateChallengePresenter
-    @FocusState private var isNameFocused: Bool
 
     var body: some View {
-        Form {
-            Section {
-                TextField("Name", text: $presenter.title)
-                    .textInputAutocapitalization(.words)
-                    .focused($isNameFocused)
-                Stepper(value: $presenter.targetSessions, in: ChallengeModel.targetRange) {
-                    Text("Target: \(presenter.targetSessions) sessions")
-                }
-                Picker("Duration", selection: $presenter.durationDays) {
-                    ForEach(ChallengeModel.durations, id: \.self) { days in
-                        Text("\(days) days").tag(days)
-                    }
-                }
-                .pickerStyle(.segmented)
-            } header: {
-                Text("Challenge Setup")
-            } footer: {
-                if let message = presenter.validationMessage {
-                    Text(message)
-                }
+        PlanPage(title: String(localized: "A Challenge"), subtitle: String(localized: "for people who like to race")) {
+            target
+            SegmentPills(options: ChallengeModel.durations, selection: $presenter.durationDays) {
+                CreateChallengePresenter.lengthText($0)
             }
-
-            Section {
-                if presenter.candidates.isEmpty {
-                    ContentUnavailableView(
-                        "No one to invite",
-                        systemImage: "person.2.slash",
-                        description: Text("You can invite people you follow who follow you back.")
-                    )
-                } else {
-                    ForEach(presenter.candidates) { user in
-                        candidateRow(user)
-                    }
+            Text("With").plateFont(.plateTitle).accessibilityAddTraits(.isHeader)
+            if presenter.candidates.isEmpty {
+                ProgressNote(
+                    symbol: Symbol.friends,
+                    title: String(localized: "No one to invite"),
+                    detail: String(localized: "You can invite people you follow who follow you back.")
+                )
+            } else {
+                PersonPicker(users: presenter.candidates, isPicked: presenter.isSelected, onPick: presenter.onCandidatePressed)
+                ProgressNote(
+                    symbol: Symbol.goal,
+                    title: String(localized: "About \(presenter.perWeek) a week each"),
+                    detail: presenter.fit
+                )
+                TextField("A name, if you like", text: $presenter.title)
+                    .plateFont(.body)
+                    .textInputAutocapitalization(.words)
+                    .padding(.horizontal, Spacing.l)
+                    .frame(minHeight: PlateMetrics.actionWide)
+                    .plateSurface()
+                if !presenter.trimmedTitleFits, let message = presenter.validationMessage {
+                    Text(verbatim: message).plateFont(.detail).foregroundStyle(.danger)
                 }
-            } header: {
-                Text("Members")
-            } footer: {
-                Text("People you follow who follow you back.")
             }
         }
-        .navigationTitle("New Challenge")
-        .navigationBarTitleDisplayMode(.inline)
+        .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(role: .close) {
-                    presenter.onCancelPressed()
-                }
-            }
-            ToolbarItem(placement: .confirmationAction) {
-                if presenter.isSaving {
-                    ProgressView()
-                } else {
-                    Button(role: .confirm) {
-                        presenter.onCreatePressed()
-                    }
-                    .accessibilityLabel("Create")
-                    .disabled(!presenter.canCreate)
-                }
+                Button(role: .close) { presenter.onCancelPressed() }
             }
         }
-        .onAppear {
-            presenter.onViewAppear()
-            isNameFocused = true
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .footAction(presenter.startTitle, symbol: Symbol.challenge, isEnabled: presenter.canCreate) { presenter.onCreatePressed() }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
         .interactiveDismissDisabled(presenter.hasUnsavedChanges)
     }
 
-    private func candidateRow(_ user: UserModel) -> some View {
-        HStack(spacing: Spacing.m) {
-            UserAvatarView(imageUrl: user.profileImageNameCalculated, size: ControlSize.thumbnail)
-            Text(user.fullNameCalculated ?? "User")
-                .font(.rowTitle)
-            Spacer()
-            Image(systemName: presenter.isSelected(user) ? "checkmark.circle.fill" : "circle")
-                .foregroundStyle(presenter.isSelected(user) ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+    private var target: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Train").plateFont(.plateTitle).foregroundStyle(.inkSecondary)
+            Figure(
+                presenter.targetSessions.formatted(),
+                unit: String(localized: "times in \(CreateChallengePresenter.lengthText(presenter.durationDays))"),
+                font: .figureHuge,
+                unitColor: .inkPrimary
+            )
+            Ruler(String(localized: "Workouts"), value: targetValue, scale: Self.scale, gap: 40) { value in
+                String(localized: "\(Int(value)) workouts")
+            }
+            .padding(.horizontal, -Spacing.l)
         }
-        .contentShape(Rectangle())
-        .anyButton {
-            presenter.onCandidatePressed(user)
-        }
-        .accessibilityAddTraits(presenter.isSelected(user) ? .isSelected : [])
+    }
+
+    private static let scale = RulerScale(
+        range: Double(ChallengeModel.targetRange.lowerBound)...Double(ChallengeModel.targetRange.upperBound),
+        step: 1,
+        marksPerNumber: 1
+    )
+
+    private var targetValue: Binding<Double> {
+        Binding { Double(presenter.targetSessions) } set: { presenter.targetSessions = Int($0.rounded()) }
     }
 }
 

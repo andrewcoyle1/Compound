@@ -8,6 +8,8 @@ import SwiftUI
 /// Under the rulers when the weight can't be made in this gym: the nearest it can, and the plate or
 /// dumbbell that would do it.
 struct UnloadableCard: View {
+    static let scrollID = "UnloadableCard"
+
     let weight: UnloadableWeight
     let gymName: String?
     /// A total as the figure above it reads.

@@ -1,9 +1,13 @@
 import SwiftUI
 
 @MainActor
-protocol SocialRouter: GlobalRouter, InviteAcceptRouter, ShareSheetRouter {
+protocol SocialRouter: GlobalRouter, InviteAcceptRouter, WorkoutSessionRowRouter {
     func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID)
     func showNotificationsView()
+    func showFindPeopleView()
+    func showInviteFriendView()
+    func showInviteCodeView()
+    func showCirclePeopleView()
     func showSocialProfileView(delegate: SocialProfileDelegate)
     func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate)
     func showWorkoutSessionThread(delegate: WorkoutSessionDetailDelegate)

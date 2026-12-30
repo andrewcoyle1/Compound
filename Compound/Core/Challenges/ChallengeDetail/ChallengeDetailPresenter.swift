@@ -50,10 +50,6 @@ class ChallengeDetailPresenter {
         return interactor.challengeProgress(challengeId: challenge.id)[currentUserId] ?? 0
     }
 
-    var myRingProgress: Double {
-        ChallengeStandings.ringProgress(sessions: mySessions, target: challenge.targetSessions)
-    }
-
     var daysLeftText: String {
         let days = challenge.daysLeft(from: .now)
         switch days {
@@ -66,6 +62,37 @@ class ChallengeDetailPresenter {
     var isMember: Bool {
         guard let currentUserId else { return false }
         return challenge.memberIds.contains(currentUserId)
+    }
+
+    var isOver: Bool { challenge.daysLeft(from: .now) == 0 }
+
+    /// Whether everyone met it, which is the only way a challenge is won.
+    var allDone: Bool { !standings.isEmpty && standings.allSatisfy { $0.isComplete } }
+
+    /// "You need 3 more in 5 days", or that it is done.
+    var myNote: (title: String, detail: String)? {
+        guard isMember, !isOver else { return nil }
+        let days = challenge.daysLeft(from: .now)
+        let missing = max(challenge.targetSessions - mySessions, 0)
+        guard missing > 0 else {
+            return (String(localized: "You did it"), String(localized: "Anything more is for you."))
+        }
+        let title = String(localized: "You need \(missing) more in \(days) days")
+        // One workout a day is as much as counts on for anyone.
+        return missing > days
+            ? (title, String(localized: "That is more than one a day. Finish what you like; nothing is lost."))
+            : (title, String(localized: "Each workout you finish counts by itself."))
+    }
+
+    /// How it ended: "All 3 did it", or how many of them.
+    var ending: String {
+        let done = standings.filter { $0.isComplete }.count
+        return allDone ? String(localized: "All \(done) did it") : String(localized: "\(done) of \(standings.count) did it")
+    }
+
+    func onGoAgainPressed() {
+        interactor.trackEvent(eventName: "ChallengeDetailView_GoAgain_Press", parameters: nil, type: .analytic)
+        router.showCreateChallengeView()
     }
 
     func onViewAppear() {

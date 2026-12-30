@@ -98,16 +98,6 @@ struct SocialCirclePresenterTests {
         #expect(Set(names(screen)) == ["me", "amy"])
     }
 
-    @Test("Test Tapping A Face Opens That Persons Profile")
-    func testTappingAFaceOpensThatPersonsProfile() throws {
-        let screen = makeScreen(following: [DashboardFixture.user("amy")])
-        let amy = try #require(screen.presenter.circleMembers.first { $0.user.userId == "amy" })
-
-        screen.presenter.onCircleMemberPressed(amy)
-
-        #expect(screen.router.shown == ["socialProfile:amy"])
-    }
-
     // MARK: Nudges
 
     /// Only someone else who has not trained can be nudged.

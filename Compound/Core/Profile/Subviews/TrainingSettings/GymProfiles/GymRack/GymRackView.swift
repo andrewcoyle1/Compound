@@ -50,7 +50,7 @@ struct GymRackView: View {
                             kind: kind,
                             kilograms: item.kilograms,
                             heaviest: heaviest,
-                            colour: RackColour.stored(item.colour),
+                            colour: RackColour.ofItem(item.colour, kind: kind, weight: item.weight, unit: item.unit),
                             figure: WeightStepper.format(item.weight),
                             height: Self.height
                         )

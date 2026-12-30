@@ -72,6 +72,7 @@ struct ChallengesPresenterTests {
         private(set) var alertTitles: [String] = []
         func showDevSettingsView() { }
         func showSocialProfileView(delegate: SocialProfileDelegate) { shown.append("profile:\(delegate.user.userId)") }
+        func showCreateChallengeView() { shown.append("createChallenge") }
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
     }
@@ -96,16 +97,10 @@ struct ChallengesPresenterTests {
         #expect(presenter.candidates.map(\.userId) == ["mutual"])
     }
 
-    @Test("Test Create Needs A Name And At Least One Member")
-    func testCreateNeedsANameAndAtLeastOneMember() {
+    @Test("Test Create Needs At Least One Member And No Name")
+    func testCreateNeedsAtLeastOneMemberAndNoName() {
         let presenter = CreateChallengePresenter(interactor: CreateInteractor(), router: CreateRouter())
         #expect(!presenter.canCreate)
-        #expect(presenter.validationMessage == "Give the challenge a name.")
-
-        presenter.title = "   "
-        #expect(presenter.validationMessage == "Give the challenge a name.")
-
-        presenter.title = "October"
         #expect(presenter.validationMessage == "Invite at least one person.")
 
         presenter.onCandidatePressed(presenter.candidates[0])
@@ -180,6 +175,38 @@ struct ChallengesPresenterTests {
         #expect(interactor.created.first?.members == ["mutual"])
         #expect(interactor.trackedEventNames.contains("CreateChallengeView_Create_Success"))
         #expect(interactor.playedHaptics.map { "\($0)" } == ["success"])
+    }
+
+    /// Without a name it takes one from what it asks.
+    @Test("A blank name becomes the target and the length")
+    func blankNameIsMadeUp() async {
+        let interactor = CreateInteractor()
+        let presenter = CreateChallengePresenter(interactor: interactor, router: CreateRouter())
+        presenter.targetSessions = 8
+        presenter.durationDays = 14
+        presenter.onCandidatePressed(presenter.candidates[0])
+
+        presenter.onCreatePressed()
+
+        #expect(await TestManagers.eventually { interactor.created.first?.title == "8 in 2 weeks" })
+    }
+
+    /// Someone whose own goal is lower than the challenge asks is said before it starts.
+    @Test("The target is set beside the lowest goal in it")
+    func fitNamesTheLowestGoal() {
+        let interactor = CreateInteractor()
+        interactor.currentUser = UserModel(userId: "me", weeklySessionGoal: 5)
+        interactor.followingUsers = [UserModel(userId: "mutual", submittedFirstName: "Maya", followingIds: ["me"], weeklySessionGoal: 3)]
+        let presenter = CreateChallengePresenter(interactor: interactor, router: CreateRouter())
+        presenter.onCandidatePressed(presenter.candidates[0])
+        presenter.durationDays = 14
+
+        presenter.targetSessions = 8
+        #expect(presenter.perWeek == 4)
+        #expect(presenter.fit == "Maya’s own goal is 3 a week.")
+
+        presenter.targetSessions = 6
+        #expect(presenter.fit == "Nobody has to do more than their own goal.")
     }
 
     @Test("Test A Failed Create Alerts And Allows A Retry")
@@ -276,8 +303,8 @@ struct ChallengesPresenterTests {
         #expect(ChallengeStandings.ringProgress(sessions: 3, target: 0) == 0)
     }
 
-    @Test("Test The Detail Ring Shows The Readers Own Sessions")
-    func testDetailRingShowsTheReadersSessions() {
+    @Test("Test The Detail Says What The Reader Still Needs")
+    func testDetailSaysWhatTheReaderStillNeeds() {
         let interactor = DetailInteractor()
         interactor.progress = ["me": 2, "amy": 4]
         let presenter = ChallengeDetailPresenter(
@@ -286,7 +313,7 @@ struct ChallengesPresenterTests {
             delegate: ChallengeDetailDelegate(challenge: challenge(target: 8))
         )
         #expect(presenter.mySessions == 2)
-        #expect(presenter.myRingProgress == 0.25)
+        #expect(presenter.myNote?.title.hasPrefix("You need 6 more in") == true)
     }
 
     @Test("Test Days Left Counts Today And Reads Ended Afterwards")

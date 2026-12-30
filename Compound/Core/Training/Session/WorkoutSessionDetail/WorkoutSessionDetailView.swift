@@ -28,6 +28,8 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
     @Environment(\.openURL) private var openURL
 
     let delegate: WorkoutSessionDetailDelegate
+    /// Somebody else's workout: what can be done with it. Nil on the reader's own.
+    @State private var friend: WorkoutSessionRowPresenter?
 
     @ViewBuilder var authorHeader: (AuthorHeaderDelegate) -> AuthorHeader
     /// The workout tracker's exercise rows, shown while editing.
@@ -36,12 +38,14 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
     init(
         presenter: WorkoutSessionDetailPresenter,
         delegate: WorkoutSessionDetailDelegate,
+        friend: WorkoutSessionRowPresenter? = nil,
         authorHeader: @escaping (AuthorHeaderDelegate) -> AuthorHeader,
         exerciseEditor: @escaping (ExerciseTrackerDelegate, Binding<Bool>) -> ExerciseEditor
     ) {
         self._presenter = State(initialValue: presenter)
         self._session = State(initialValue: delegate.initialSession)
         self.delegate = delegate
+        self._friend = State(initialValue: friend)
         self.authorHeader = authorHeader
         self.exerciseEditor = exerciseEditor
     }
@@ -163,12 +167,14 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
     /// What the screen is for: closing the workout just finished, or doing this one again.
     private var foot: some View {
         VStack(spacing: Spacing.s) {
-            if presenter.fixing.done != nil {
+            if let friend {
+                CheerFoot(workout: friend, firstName: presenter.author?.firstNameCalculated ?? "")
+            } else if presenter.fixing.done != nil {
                 Button("Fixed. Put It Back", systemImage: Symbol.undo) { presenter.onPutBackPressed(session: $session) }
                     .buttonStyle(.plateQuietWide)
                     .accessibilityIdentifier("SessionDetail.putBack")
             }
-            if presenter.fixing.done == nil || delegate.isWorkoutSummary {
+            if friend == nil, presenter.fixing.done == nil || delegate.isWorkoutSummary {
                 HStack(spacing: Spacing.s) {
                     if delegate.isWorkoutSummary {
                         Button("Done", systemImage: Symbol.selected) { presenter.onDonePressed() }.buttonStyle(.platePrimaryWide)
@@ -302,6 +308,15 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         } else {
             ToolbarItem(placement: .topBarTrailing) { shareMenu }
             if isAuthor { ToolbarItem(placement: .topBarTrailing) { moreMenu } }
+            if let friend, friend.canReport {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Report…", systemImage: Symbol.report) { friend.onReportPressed() }
+                    } label: {
+                        Label("More", systemImage: Symbol.more)
+                    }
+                }
+            }
         }
     }
 
@@ -365,13 +380,21 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
 
 extension CoreBuilder {
     func workoutSessionDetailView(router: AnyRouter, delegate: WorkoutSessionDetailDelegate) -> some View {
-        WorkoutSessionDetailView(
+        let coreRouter = CoreRouter(router: router, builder: self)
+        let session = delegate.initialSession
+        // An unknown author is only an id here: nothing under the workout needs their name.
+        let author = interactor.followingUsers.first { $0.userId == session.authorId } ?? UserModel(userId: session.authorId)
+        let friend = session.authorId == interactor.currentUser?.userId
+            ? nil
+            : WorkoutSessionRowPresenter(interactor: interactor, router: coreRouter, delegate: WorkoutSessionRowDelegate(session: session, author: author))
+        return WorkoutSessionDetailView(
             presenter: WorkoutSessionDetailPresenter(
                 interactor: interactor,
-                router: CoreRouter(router: router, builder: self),
+                router: coreRouter,
                 isWorkoutSummary: delegate.isWorkoutSummary
             ),
             delegate: delegate,
+            friend: friend,
             authorHeader: { delegate in
                 self.authorHeaderView(router: router, delegate: delegate)
             },

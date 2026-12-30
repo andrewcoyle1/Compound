@@ -104,6 +104,10 @@ extension Color {
     static let superset = Color.indigo
     static let personalRecord = Color.yellow
 
+    /// A friend's own color on the shared bar, and nowhere it could be taken for a metric. The reader's is
+    /// the accent. Always with a name or an initial.
+    static let friends: [Color] = [carbs, Metric.habits, Metric.exercises, Metric.muscleGroups, protein, fat, Metric.expenditure]
+
     /// One hue per metric. No two metrics shown on the Analytics tab share a hue, and none uses a
     /// macro colour (blue, coral, green, yellow).
     ///

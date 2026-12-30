@@ -33,6 +33,13 @@ enum RackColour {
         }
     }
 
+    /// A plate's own color, or the usual one where none was chosen: gray is what a plate starts with.
+    static func ofItem(_ hex: String?, kind: RackKind, weight: Double, unit: ExerciseWeightUnit) -> Color {
+        let own = stored(hex)
+        guard kind == .plate, own == .gray || own.asHex().caseInsensitiveCompare(Color.gray.asHex()) == .orderedSame else { return own }
+        return ofPlate(weight, unit: unit)
+    }
+
     static func stored(_ hex: String?) -> Color {
         guard let hex, !hex.isEmpty else { return .gray }
         return Color(hex: hex)

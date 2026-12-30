@@ -30,7 +30,7 @@ struct PlanExerciseView: View {
 
     private var sets: some View {
         HStack(spacing: Spacing.s) {
-            Figure(presenter.sets.formatted(), unit: String(localized: "sets"), font: .hero)
+            Figure(presenter.sets.formatted(), unit: presenter.sets == 1 ? String(localized: "set") : String(localized: "sets"), font: .hero)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("PlanExercise.sets")
             Button("One set fewer", systemImage: Symbol.decrease) { presenter.onSetsPressed(-1) }

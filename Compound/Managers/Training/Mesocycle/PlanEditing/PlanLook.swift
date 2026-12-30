@@ -20,6 +20,14 @@ enum PlanLook {
         Color(uiColor: UIColor(colour).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))).asHex()
     }
 
+    /// Whether `hex` is this color. An older app could save the dark one, which is the same color to the person.
+    static func isColour(_ colour: Color, _ hex: String) -> Bool {
+        [UIUserInterfaceStyle.light, .dark].contains { style in
+            let shown = Color(uiColor: UIColor(colour).resolvedColor(with: UITraitCollection(userInterfaceStyle: style))).asHex()
+            return shown.caseInsensitiveCompare(hex) == .orderedSame
+        }
+    }
+
     /// Read out in place of the color.
     static func name(of colour: Color) -> String {
         switch colour {

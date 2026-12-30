@@ -201,6 +201,8 @@ m.WorkoutSetModel modelSet(
     ),
     loadCount: set.loadCount,
     machineBaseKg: set.machineBaseKg,
+    // The rules have no levels: the stored set keeps its own.
+    level: original?.level,
     completedAt: set.completedAt,
   );
 }

@@ -19,7 +19,7 @@ struct WeeklyTargetsView: View {
                     .font(.rowDetail)
                     .foregroundStyle(.secondary)
             } footer: {
-                Text("Each week's targets apply from that week until the next one listed.")
+                Text("Each round's targets apply from that round until the next one listed.")
             }
 
             ForEach(presenter.variations) { variation in
@@ -37,13 +37,13 @@ struct WeeklyTargetsView: View {
                 Button {
                     presenter.onAddVariationPressed()
                 } label: {
-                    Label("Add Week", systemImage: Symbol.add)
+                    Label("Add a Round", systemImage: Symbol.add)
                 }
                 .disabled(!presenter.canAddVariation)
                 .accessibilityIdentifier("WeeklyTargets.add")
             }
         }
-        .navigationTitle("Weekly Targets")
+        .navigationTitle("Targets by Round")
         .navigationSubtitle(presenter.exerciseName)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

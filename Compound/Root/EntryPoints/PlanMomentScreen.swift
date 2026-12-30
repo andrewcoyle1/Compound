@@ -178,6 +178,8 @@ final class PlanSample: PlanEditorInteractor {
 
     var userId: String? { "sample" }
     var activeMesocycle: Mesocycle? { plan }
+    var mesocycles: [Mesocycle] { [plan] }
+    var currentGoal: WeightGoal? { base.currentGoal }
     var activeMesocycleRun: MesocycleSchedule.Run? { MesocycleSchedule.Run(mesocycle: plan, startedAt: startedAt) }
     var userWorkoutTemplates: [WorkoutTemplateModel] { base.userWorkoutTemplates }
     func planDraft(planId: String) -> PlanDraft? { planId == plan.id ? draft : nil }

@@ -261,8 +261,8 @@ class ImportProgramPresenter {
     private func build(stubbingUnmatched: Bool, authorId: String = "") throws -> ProgramImportResult {
         let style = ProgramImportStyle(
             authorId: authorId,
-            icon: MesocycleIconPresenter.defaultIcons.first ?? "flag.pattern.checkered",
-            colour: (MesocycleIconPresenter.defaultColours.first ?? .primary).asHex()
+            icon: PlanLook.icon,
+            colour: PlanLook.firstHex
         )
         switch file {
         case .sheet(let sheet):

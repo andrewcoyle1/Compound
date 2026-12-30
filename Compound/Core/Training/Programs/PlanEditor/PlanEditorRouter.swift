@@ -12,7 +12,8 @@ protocol PlanEditorRouter: GlobalRouter {
     func showSwapExercisePickerView(delegate: SwapExerciseDelegate, onSelect: @escaping (ExerciseModel) -> Void)
     func showSetTargetView(delegate: SetTargetDelegate)
     func showRenameWorkoutTemplateModelView(delegate: RenameWorkoutTemplateModelDelegate)
-    func showEditMesocycleColourIconView(colour: String, icon: String, onSave: @escaping (String, String) -> Void)
+    func showPlanNameView(delegate: PlanNameDelegate)
+    func showPlanRoundsView(delegate: PlanExerciseDelegate)
     func showShareToFollowerView(delegate: ShareToFollowerDelegate)
 }
 
@@ -40,12 +41,6 @@ extension CoreRouter {
     func showRenameWorkoutTemplateModelView(delegate: RenameWorkoutTemplateModelDelegate) {
         router.showScreen(.sheetConfig(config: .compact)) { router in
             builder.renameWorkoutTemplateModelView(router: router, delegate: delegate)
-        }
-    }
-
-    func showEditMesocycleColourIconView(colour: String, icon: String, onSave: @escaping (String, String) -> Void) {
-        router.showScreen(.sheetConfig(config: .half)) { router in
-            builder.editMesocycleColourIconView(router: router, colour: colour, icon: icon, onSave: onSave)
         }
     }
 }

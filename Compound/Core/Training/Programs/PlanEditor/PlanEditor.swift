@@ -147,6 +147,7 @@ final class PlanEditor {
 
     func save() async throws {
         guard canSave else { return }
+        plan.name = displayName
         isSaving = true
         defer { isSaving = false }
         try await interactor.saveMesocycle(mesocycle: plan)
@@ -180,6 +181,23 @@ final class PlanEditor {
         try await save()
         try await interactor.setActiveMesocycle(mesocycleId: plan.id)
         refresh()
+    }
+
+    // MARK: - Its name
+
+    /// Names made from what is in it, for one the user hasn't named.
+    var nameSuggestions: [PlanNames.Suggestion] {
+        PlanNames.suggestions(
+            for: plan.workoutTemplates,
+            taken: interactor.mesocycles.filter { $0.id != plan.id }.map(\.name),
+            objective: interactor.currentGoal?.objective,
+            now: .now
+        )
+    }
+
+    var displayName: String {
+        let name = plan.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? nameSuggestions.first?.name ?? "" : name
     }
 
     // MARK: - Rounds

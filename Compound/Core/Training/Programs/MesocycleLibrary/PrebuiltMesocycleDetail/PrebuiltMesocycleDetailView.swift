@@ -7,91 +7,79 @@
 
 import SwiftUI
 
+struct PrebuiltMesocycleDetailDelegate {
+    let mesocycle: Mesocycle
+    /// Reached while making a new plan, which ends once this one is started or changed.
+    var isMakingAPlan = false
+    /// Set by onboarding, which resumes once the plan is the active one.
+    var onStarted: (@Sendable () -> Void)?
+}
+
+/// A ready-made plan: its workouts, to start as they are. Changing one makes a copy.
 struct PrebuiltMesocycleDetailView: View {
 
     @State var presenter: PrebuiltMesocycleDetailPresenter
 
     var body: some View {
-        List {
-            Section {
-                MesocycleHeader(mesocycle: presenter.mesocycle)
+        PlanPage(title: presenter.mesocycle.name, subtitle: String(localized: "ready-made, by Compound")) {
+            Button { presenter.onChangePressed() } label: {
+                ProgressNote(
+                    symbol: Symbol.duplicate,
+                    title: String(localized: "Changing it makes your own copy"),
+                    detail: String(localized: "Tap here or on a workout. The original stays in Programs.")
+                )
             }
-            overviewSection
-            daysSection
-        }
-        .navigationTitle(presenter.mesocycle.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .bottomCTA {
-            CallToActionButton(isLoading: presenter.isStarting) {
-                Task { await presenter.onStartPressed() }
-            } label: {
-                Text("Start Mesocycle")
+            .buttonStyle(.platePress)
+            .accessibilityIdentifier("PrebuiltProgram.change")
+            PlateGrid {
+                ForEach(presenter.mesocycle.workoutTemplates) { day in plate(day) }
             }
-            .disabled(presenter.isStarting)
+            if let course = presenter.courseText {
+                ProgressNote(symbol: Symbol.history, title: course, method: .mesocycleDeload)
+            }
         }
-        .onAppear {
-            presenter.onViewAppear()
+        .footCard {
+            FootFigure(figure: presenter.setsARound.formatted(), detail: presenter.unitText) {
+                Button("Start It As It Is", systemImage: Symbol.start) { Task { await presenter.onStartPressed() } }
+                    .buttonStyle(.platePrimary)
+                    .disabled(presenter.isStarting)
+            }
         }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 
-    private var overviewSection: some View {
-        Section("Overview") {
-            LabeledContent("Days per microcycle", value: "\(presenter.mesocycle.workoutTemplates.count)")
-            LabeledContent("Workouts per microcycle", value: "\(presenter.workoutCount)")
-            LabeledContent("Microcycles", value: "\(presenter.mesocycle.numMicrocycles)")
-            LabeledContent("Deload", value: presenter.mesocycle.deload.title)
-            LabeledContent("Periodization", value: presenter.mesocycle.periodisation ? String(localized: "On") : String(localized: "Off"))
-        }
-    }
-
-    private var daysSection: some View {
-        Section("Days") {
-            ForEach(Array(presenter.mesocycle.workoutTemplates.enumerated()), id: \.element.id) { index, day in
-                VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("Day \(index + 1)")
-                        .font(.label)
-                        .foregroundStyle(.secondary)
-                    if day.exercises.isEmpty {
-                        Label("Rest", systemImage: Symbol.restDay)
-                            .font(.rowTitle)
-                            .foregroundStyle(.secondary)
-                    } else {
-                        WorkoutTemplateRow(workoutTemplate: day)
-                        ForEach(day.exercises) { exercise in
-                            exercisePlan(exercise)
-                        }
-                    }
+    private func plate(_ day: WorkoutTemplateModel) -> some View {
+        Button { presenter.onChangePressed() } label: {
+            if day.exercises.isEmpty {
+                VStack(spacing: Spacing.xs) {
+                    Image(systemName: Symbol.restDay).plateFont(.title)
+                    Text(verbatim: PlanDayNames.rest).plateFont(.plateTitle)
                 }
+                .foregroundStyle(.inkSecondary)
+                .frame(maxWidth: .infinity, minHeight: PlateMetrics.target * 2, maxHeight: .infinity)
+                .plateSurface(.missing)
+            } else {
+                ArtPlate(
+                    title: day.name,
+                    figure: presenter.sets(day),
+                    unit: presenter.unit(day),
+                    detail: day.exercises.map(\.exercise.name).formatted(.list(type: .and, width: .narrow)),
+                    imageName: day.artName
+                )
             }
         }
-    }
-
-    /// "Bench Press" over "Week 1: 2 sets, 8–10 · From week 2: 3 sets, 8–10", or over the one
-    /// set of targets when they never change.
-    private func exercisePlan(_ exercise: WorkoutTemplateExercise) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(exercise.exercise.name)
-                .font(.rowDetail)
-                .foregroundStyle(.primary)
-            Text(exercise.variationSummary ?? WorkoutTemplateExercise.targetSummary(exercise.setTargets))
-                .font(.label)
-                .foregroundStyle(.secondary)
-        }
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.platePress)
     }
 }
 
 extension CoreBuilder {
-    func prebuiltMesocycleDetailView(router: AnyRouter, mesocycle: Mesocycle, onStarted: (@Sendable () -> Void)? = nil) -> some View {
+    func prebuiltMesocycleDetailView(router: AnyRouter, delegate: PrebuiltMesocycleDetailDelegate) -> some View {
         PrebuiltMesocycleDetailView(
             presenter: PrebuiltMesocycleDetailPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, builder: self),
-                mesocycle: mesocycle,
-                onStarted: onStarted
+                delegate: delegate
             )
         )
     }
@@ -99,12 +87,12 @@ extension CoreBuilder {
 
 extension CoreRouter {
     func showPrebuiltMesocycleDetailView(mesocycle: Mesocycle) {
-        showPrebuiltMesocycleDetailView(mesocycle: mesocycle, onStarted: nil)
+        showPrebuiltMesocycleDetailView(delegate: PrebuiltMesocycleDetailDelegate(mesocycle: mesocycle))
     }
 
-    func showPrebuiltMesocycleDetailView(mesocycle: Mesocycle, onStarted: (@Sendable () -> Void)?) {
+    func showPrebuiltMesocycleDetailView(delegate: PrebuiltMesocycleDetailDelegate) {
         router.showScreen(.push) { router in
-            builder.prebuiltMesocycleDetailView(router: router, mesocycle: mesocycle, onStarted: onStarted)
+            builder.prebuiltMesocycleDetailView(router: router, delegate: delegate)
         }
     }
 }
@@ -114,6 +102,9 @@ extension CoreRouter {
     let interactor = CoreInteractor(container: container)
     let builder = CoreBuilder(interactor: interactor)
     RouterView { router in
-        builder.prebuiltMesocycleDetailView(router: router, mesocycle: PrebuiltSeedData.mesocycles.first ?? .mock)
+        builder.prebuiltMesocycleDetailView(
+            router: router,
+            delegate: PrebuiltMesocycleDetailDelegate(mesocycle: PrebuiltSeedData.mesocycles.first ?? .mock)
+        )
     }
 }

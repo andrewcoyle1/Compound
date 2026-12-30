@@ -36,7 +36,7 @@ struct ExercisePlanSection: View {
 
             linkRow
 
-            ListRowButton(title: String(localized: "Weekly Targets"), subtitle: presenter.variationSummary) {
+            ListRowButton(title: String(localized: "Targets by Round"), subtitle: presenter.variationSummary) {
                 presenter.onVariesByWeekPressed()
             }
             .accessibilityIdentifier("SetTarget.variesByWeek")

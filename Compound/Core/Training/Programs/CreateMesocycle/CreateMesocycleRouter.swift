@@ -2,8 +2,11 @@ import SwiftUI
 
 @MainActor
 protocol CreateMesocycleRouter: GlobalRouter {
-    func showNameMesocycleView(delegate: NameMesocycleDelegate)
-    func showPrebuiltMesocycleDetailView(mesocycle: Mesocycle, onStarted: (@Sendable () -> Void)?)
+    func showPlanPickView(delegate: PlanPickDelegate)
+    func showPrebuiltMesocycleDetailView(delegate: PrebuiltMesocycleDetailDelegate)
+    func showMesocycleDesignView(delegate: MesocycleDesignDelegate)
+    func showImportProgramView(delegate: ImportProgramDelegate)
+    func dismissEnvironment()
 }
 
 extension CoreRouter: CreateMesocycleRouter { }

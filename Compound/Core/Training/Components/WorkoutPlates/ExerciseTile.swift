@@ -23,7 +23,7 @@ struct ExerciseTile: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                ExerciseArt(imageName: imageName).frame(maxWidth: .infinity).frame(height: Self.art)
+                ExerciseArtSpace(imageName: imageName).frame(maxWidth: .infinity).frame(height: Self.art)
                 Text(verbatim: name)
                     .plateFont(.noteStrong)
                     .lineLimit(2, reservesSpace: true)

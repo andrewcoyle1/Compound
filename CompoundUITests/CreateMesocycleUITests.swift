@@ -5,7 +5,7 @@
 
 import XCTest
 
-/// The training mesocycle wizard from the library: name, icon, day design, save.
+/// A new plan from nothing: a day, an exercise, save.
 @MainActor
 final class CreateMesocycleUITests: XCTestCase {
 
@@ -14,9 +14,7 @@ final class CreateMesocycleUITests: XCTestCase {
     }
 
     private func reachTheDesignStep(_ app: XCUIApplication) {
-        app.type(" Block", into: "NameProgram.name")
-        app.tap("NameProgram.continue")
-        app.tap("ProgramIcon.continue")
+        app.tap("CreateProgram.nothing")
     }
 
     func testAMesocycleWithOneWorkoutDayCanBeSaved() {
@@ -36,23 +34,19 @@ final class CreateMesocycleUITests: XCTestCase {
         app.assertDismissed("ProgramDesign.activate")
     }
 
-    /// Opened as a cover the first screen, the name, has a close button, which used to be
-    /// missing from the library entry and left the flow with no way out.
     func testTheFirstScreenCanBeClosed() {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_PROGRAM")
 
-        app.tap("NameProgram.close")
-        app.assertDismissed("NameProgram.continue")
+        app.tap("CreateProgram.close")
+        app.assertDismissed("CreateProgram.nothing")
     }
 
-    /// Back from the design step is the system's button, so it returns to the icon step. It used
-    /// to be a drawn chevron that discarded the whole flow.
-    func testBackFromTheDesignStepReturnsToTheIconStep() {
+    func testBackFromThePlanReturnsToWhereItStartedFrom() {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_PROGRAM")
         reachTheDesignStep(app)
 
         app.waitFor(app.navigationBars.buttons.firstMatch).tap()
 
-        XCTAssertTrue(app.waitFor(app.button("ProgramIcon.continue")).exists)
+        XCTAssertTrue(app.waitFor(app.button("CreateProgram.nothing")).exists)
     }
 }

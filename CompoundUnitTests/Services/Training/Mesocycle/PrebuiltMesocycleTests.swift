@@ -157,6 +157,7 @@ private final class CompletionFlag: @unchecked Sendable {
 struct PrebuiltMesocycleDetailPresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, PrebuiltMesocycleDetailInteractor {
+        var userId: String? = "me"
         var error: Error?
         private(set) var started: [String] = []
 
@@ -170,9 +171,15 @@ struct PrebuiltMesocycleDetailPresenterTests {
     private final class Router: PrebuiltMesocycleDetailRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var dismissed = 0
+        private(set) var closed = 0
         private(set) var errors = 0
+        private(set) var pushed: [MesocycleDesignDelegate] = []
+        private(set) var covers: [MesocycleDesignDelegate] = []
 
+        func showMesocycleDesignView(delegate: MesocycleDesignDelegate) { pushed.append(delegate) }
+        func showNewMesocycleView(delegate: MesocycleDesignDelegate) { covers.append(delegate) }
         func dismissScreen() { dismissed += 1 }
+        func dismissEnvironment() { closed += 1 }
         func showAlert(error: Error) { errors += 1 }
         func showAlert(title: String, error: Error) { errors += 1 }
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { }
@@ -187,7 +194,7 @@ struct PrebuiltMesocycleDetailPresenterTests {
         let interactor = Interactor()
         let router = Router()
         let mesocycle = PrebuiltSeedData.mesocycles.first ?? .mock
-        let presenter = PrebuiltMesocycleDetailPresenter(interactor: interactor, router: router, mesocycle: mesocycle)
+        let presenter = PrebuiltMesocycleDetailPresenter(interactor: interactor, router: router, delegate: PrebuiltMesocycleDetailDelegate(mesocycle: mesocycle))
 
         await presenter.onStartPressed()
 
@@ -203,7 +210,10 @@ struct PrebuiltMesocycleDetailPresenterTests {
         let interactor = Interactor()
         let router = Router()
         let flag = CompletionFlag()
-        let presenter = PrebuiltMesocycleDetailPresenter(interactor: interactor, router: router, mesocycle: .mock, onStarted: { flag.fire() })
+        let presenter = PrebuiltMesocycleDetailPresenter(
+            interactor: interactor, router: router,
+            delegate: PrebuiltMesocycleDetailDelegate(mesocycle: .mock, isMakingAPlan: true, onStarted: { flag.fire() })
+        )
 
         await presenter.onStartPressed()
 
@@ -211,12 +221,42 @@ struct PrebuiltMesocycleDetailPresenterTests {
         #expect(router.dismissed == 0)
     }
 
+    /// While making a plan, starting one ends that, whichever page it was found on.
+    @Test func startingWhileMakingAPlanClosesTheFlow() async {
+        let router = Router()
+        let presenter = PrebuiltMesocycleDetailPresenter(
+            interactor: Interactor(), router: router, delegate: PrebuiltMesocycleDetailDelegate(mesocycle: .mock, isMakingAPlan: true)
+        )
+        await presenter.onStartPressed()
+        #expect(router.closed == 1)
+        #expect(router.dismissed == 0)
+    }
+
+    @Test func changingItOpensACopyOfTheUsersOwn() throws {
+        let interactor = Interactor()
+        let router = Router()
+        let mesocycle = try #require(PrebuiltSeedData.mesocycles.first)
+        PrebuiltMesocycleDetailPresenter(
+            interactor: interactor, router: router, delegate: PrebuiltMesocycleDetailDelegate(mesocycle: mesocycle)
+        ).onChangePressed()
+        let copy = try #require(router.covers.first?.plan)
+        #expect(copy.id != mesocycle.id)
+        #expect(copy.authorId == "me")
+        #expect(copy.name == mesocycle.name)
+        #expect(interactor.started.isEmpty)
+
+        PrebuiltMesocycleDetailPresenter(
+            interactor: interactor, router: router, delegate: PrebuiltMesocycleDetailDelegate(mesocycle: mesocycle, isMakingAPlan: true)
+        ).onChangePressed()
+        #expect(router.pushed.count == 1)
+    }
+
     @Test("Test A Failed Start Stays On The Screen And Says So")
     func testAFailedStartShowsAnError() async {
         let interactor = Interactor()
         interactor.error = Failure()
         let router = Router()
-        let presenter = PrebuiltMesocycleDetailPresenter(interactor: interactor, router: router, mesocycle: .mock)
+        let presenter = PrebuiltMesocycleDetailPresenter(interactor: interactor, router: router, delegate: PrebuiltMesocycleDetailDelegate(mesocycle: .mock))
 
         await presenter.onStartPressed()
 

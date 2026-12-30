@@ -19,6 +19,8 @@ final class SpyPlanInteractor: SpyGlobalInteractor, PlanEditorInteractor {
     var workoutSessions: [WorkoutSessionModel] = []
     var allExercises: [ExerciseModel] = []
     var userWorkoutTemplates: [WorkoutTemplateModel] = []
+    var mesocycles: [Mesocycle] = []
+    var currentGoal: WeightGoal?
     var saveFails = false
     private(set) var saved: [Mesocycle] = []
     private(set) var started: [String] = []
@@ -52,7 +54,8 @@ final class SpyPlanRouter: SpyOnboardingRouter, PlanEditorRouter {
     private(set) var pickers: [ExercisesPickerDelegate] = []
     private(set) var setTargets: [SetTargetDelegate] = []
     private(set) var renames: [RenameWorkoutTemplateModelDelegate] = []
-    private(set) var looks: [(String, String) -> Void] = []
+    private(set) var names: [PlanNameDelegate] = []
+    private(set) var rounds: [PlanExerciseDelegate] = []
 
     func showPlanWorkoutView(delegate: PlanWorkoutDelegate) { workouts.append(delegate) }
     func showPlanExerciseView(delegate: PlanExerciseDelegate) { exercises.append(delegate) }
@@ -64,7 +67,8 @@ final class SpyPlanRouter: SpyOnboardingRouter, PlanEditorRouter {
     func showSwapExercisePickerView(delegate: SwapExerciseDelegate, onSelect: @escaping (ExerciseModel) -> Void) { record("exercisePicker") }
     func showSetTargetView(delegate: SetTargetDelegate) { setTargets.append(delegate) }
     func showRenameWorkoutTemplateModelView(delegate: RenameWorkoutTemplateModelDelegate) { renames.append(delegate) }
-    func showEditMesocycleColourIconView(colour: String, icon: String, onSave: @escaping (String, String) -> Void) { looks.append(onSave) }
+    func showPlanNameView(delegate: PlanNameDelegate) { names.append(delegate) }
+    func showPlanRoundsView(delegate: PlanExerciseDelegate) { rounds.append(delegate) }
     func showShareToFollowerView(delegate: ShareToFollowerDelegate) { record("share") }
 }
 

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// How a template exercise's targets change from week to week of a mesocycle: a list of overrides,
+/// How a template exercise's targets change from round to week of a mesocycle: a list of overrides,
 /// each taking over from its week until the next. Every change goes straight back to the set-target
 /// editor's working copy, so that editor's Save and Cancel still decide whether any of it is kept.
 @Observable
@@ -14,7 +14,7 @@ class WeeklyTargetsPresenter {
         var setTargets: [SetTarget]
     }
 
-    /// Week 1 is the exercise's own targets, so a variation starts from week 2.
+    /// Week 1 is the exercise's own targets, so a variation starts from round 2.
     static let weekRange = 2...52
 
     private let interactor: WeeklyTargetsInteractor
@@ -42,13 +42,13 @@ class WeeklyTargetsPresenter {
         variations.map { MicrocycleSetTargets(fromMicrocycle: $0.fromMicrocycle, setTargets: $0.setTargets) }
     }
 
-    /// "Week 1: 2 sets · From week 2: 3 sets", or that nothing varies.
+    /// "Week 1: 2 sets · From round 2: 3 sets", or that nothing varies.
     var summary: String {
-        SetTargetPlan.variationSummary(base: exercise.setTargets, overrides: overrides) ?? String(localized: "Same every week")
+        SetTargetPlan.variationSummary(base: exercise.setTargets, overrides: overrides) ?? String(localized: "Same every round")
     }
 
     func weekTitle(_ variation: Variation) -> String {
-        String(localized: "From week \(variation.fromMicrocycle)")
+        String(localized: "From round \(variation.fromMicrocycle)")
     }
 
     func setsTitle(_ variation: Variation) -> String {

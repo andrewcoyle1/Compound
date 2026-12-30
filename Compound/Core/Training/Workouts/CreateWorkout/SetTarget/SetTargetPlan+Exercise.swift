@@ -41,7 +41,7 @@ extension SetTargetPlan {
     // MARK: - Weekly variation
 
     /// The microcycles each list of targets covers, and its set count: "Week 1: 2 sets · Weeks 2–8:
-    /// 3 sets · From week 9: 4 sets". Each override runs until the next one starts; the last runs on.
+    /// 3 sets · From round 9: 4 sets". Each override runs until the next one starts; the last runs on.
     /// Nil when nothing varies.
     static func variationSummary(base: [SetTarget], overrides: [MicrocycleSetTargets]) -> String? {
         let sorted = overrides.sorted { $0.fromMicrocycle < $1.fromMicrocycle }
@@ -57,10 +57,10 @@ extension SetTargetPlan {
         return parts.joined(separator: " · ")
     }
 
-    /// "Week 3", "Weeks 2–8", or "From week 9" for the last, which runs on.
+    /// "Week 3", "Weeks 2–8", or "From round 9" for the last, which runs on.
     static func weeksTitle(from: Int, through: Int?) -> String {
-        guard let through else { return String(localized: "From week \(from)") }
-        return from >= through ? String(localized: "Week \(from)") : String(localized: "Weeks \(from)–\(through)")
+        guard let through else { return String(localized: "From round \(from)") }
+        return from >= through ? String(localized: "Round \(from)") : String(localized: "Rounds \(from)–\(through)")
     }
 
     private static func segment(from: Int, through: Int?, sets: Int) -> String {

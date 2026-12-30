@@ -7,8 +7,11 @@
 
 @MainActor
 protocol PrebuiltMesocycleDetailRouter: GlobalRouter {
+    func showMesocycleDesignView(delegate: MesocycleDesignDelegate)
+    func showNewMesocycleView(delegate: MesocycleDesignDelegate)
     /// Restated so a test double's override is dispatched; `GlobalRouter` supplies the real one.
     func dismissScreen()
+    func dismissEnvironment()
 }
 
 extension CoreRouter: PrebuiltMesocycleDetailRouter { }

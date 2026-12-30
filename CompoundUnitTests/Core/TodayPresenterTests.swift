@@ -79,7 +79,9 @@ struct TodayPresenterTests {
             return firstLog
         }
         private(set) var setUpCompleteCount = 0
+        var setUpError: Error?
         func saveOnboardingComplete() async throws {
+            if let setUpError { throw setUpError }
             setUpCompleteCount += 1
             currentUser?.markDidCompleteOnboarding()
         }
@@ -139,6 +141,7 @@ struct TodayPresenterTests {
             shown.append("addMeal")
             addMealDelegates.append(delegate)
         }
+        func showAlert(title: String, error: Error) { alertTitles.append(title) }
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
         func showConfirmationDialog(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }

@@ -131,6 +131,20 @@ struct TodaySetUpTests {
         #expect(!screen.presenter.moments.all.contains { $0.kind == .setUp })
     }
 
+    @Test("Test A Finish That Fails Says So, And Can Be Tried Again")
+    func testDoneFails() async {
+        let screen = makeScreen()
+        screen.interactor.setUpError = URLError(.unknown)
+        await screen.presenter.onSetUpDonePressed()
+        #expect(screen.router.alertTitles.count == 1)
+        #expect(screen.presenter.setUp != nil)
+
+        screen.interactor.setUpError = nil
+        await screen.presenter.onSetUpDonePressed()
+        #expect(screen.interactor.setUpCompleteCount == 1)
+        #expect(screen.presenter.setUp == nil)
+    }
+
     // MARK: - The first log
 
     @Test("Test What Was Picked On The First Screen Opens Once")

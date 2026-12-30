@@ -16,6 +16,7 @@ struct TodaySetUpTests {
         func addDays(_ days: Double) { time = time.addingTimeInterval(days * 86_400) }
     }
 
+    @MainActor
     private struct Screen {
         let presenter: TodayPresenter
         let interactor: TodayPresenterTests.Interactor

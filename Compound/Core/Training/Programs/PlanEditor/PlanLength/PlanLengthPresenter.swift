@@ -40,7 +40,7 @@ final class PlanLengthPresenter {
 
     var limitText: String? {
         guard editor.hasRoundsBehind else { return nil }
-        return String(localized: "Round \(editor.currentRound) is under way, so that is the shortest it can be.")
+        return String(localized: "You're on round \(editor.currentRound), so that is the shortest it can be.")
     }
 
     /// An easy first round can't be asked for once it is behind.

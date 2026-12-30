@@ -23,7 +23,7 @@ struct MacrocycleDetailView: View {
         }
         .toolbar { toolbarContent }
         .footCard {
-            HStack(spacing: Spacing.s) {
+            AdaptiveStack(spacing: Spacing.s) {
                 Button("Save") { presenter.onSavePressed() }
                     .buttonStyle(.plateQuietWide)
                 Button(presenter.startButtonTitle, systemImage: Symbol.start) { presenter.onStartPressed() }

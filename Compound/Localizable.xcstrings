@@ -324,6 +324,46 @@
         }
       }
     },
+    "%lld foods found and added. Their figures are AI estimates, so check the amounts." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld food found and added. Its figures are an AI estimate, so check the amount."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foods found and added. Their figures are AI estimates, so check the amounts."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alimento encontrado y añadido. Sus cifras son una estimación de la IA: revisa la cantidad."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alimentos encontrados y añadidos. Sus cifras son estimaciones de la IA: revisa las cantidades."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld meals" : {
       "localizations" : {
         "en" : {
@@ -474,6 +514,46 @@
         }
       }
     },
+    "%lld times" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld times"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vez"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld veces"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     ".%lld" : {
       "localizations" : {
         "es" : {
@@ -520,6 +600,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tras unas tres semanas registrando la comida y pesándote, podemos calcular lo que quemas de verdad y ajustar tu objetivo. Hasta entonces se queda en %@."
+          }
+        }
+      }
+    },
+    "All Nutrients" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los nutrientes"
           }
         }
       }
@@ -580,6 +670,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pausa"
+          }
+        }
+      }
+    },
+    "Change the amount of %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar la cantidad de %@"
           }
         }
       }
@@ -660,6 +760,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comido"
+          }
+        }
+      }
+    },
+    "Eaten Lately" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo último que comiste"
+          }
+        }
+      }
+    },
+    "Estimate “%@”" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimar «%@»"
           }
         }
       }
@@ -974,6 +1094,16 @@
         }
       }
     },
+    "Less %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos: %@"
+          }
+        }
+      }
+    },
     "lifted" : {
       "localizations" : {
         "es" : {
@@ -994,6 +1124,16 @@
         }
       }
     },
+    "Log this meal, %@ kcal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar esta comida, %@ kcal"
+          }
+        }
+      }
+    },
     "minutes" : {
       "localizations" : {
         "es" : {
@@ -1004,12 +1144,62 @@
         }
       }
     },
+    "More %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más: %@"
+          }
+        }
+      }
+    },
+    "No foods recognized. Retake the photo in good light, or use Search or Describe." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se reconoció ningún alimento. Repite la foto con buena luz o usa Buscar o Describir."
+          }
+        }
+      }
+    },
+    "No foods recognized. Try naming each food and its amount." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se reconoció ningún alimento. Prueba a nombrar cada alimento y su cantidad."
+          }
+        }
+      }
+    },
+    "No results for “%@”" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay resultados para «%@»"
+          }
+        }
+      }
+    },
     "No Weeks Yet" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay semanas"
+          }
+        }
+      }
+    },
+    "Not Listed?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿No aparece?"
           }
         }
       }
@@ -1104,12 +1294,32 @@
         }
       }
     },
+    "Or Pick Foods" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O elige alimentos"
+          }
+        }
+      }
+    },
     "Photograph a Meal" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotografiar una comida"
+          }
+        }
+      }
+    },
+    "Pick Foods" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige alimentos"
           }
         }
       }
@@ -1160,6 +1370,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dales la enhorabuena"
+          }
+        }
+      }
+    },
+    "Search or describe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca o describe"
+          }
+        }
+      }
+    },
+    "Search, scan a barcode, photograph it or describe it. What you eat often shows up here to add with one tap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca, escanea un código de barras, hazle una foto o descríbela. Lo que comes a menudo aparecerá aquí para añadirlo con un toque."
           }
         }
       }
@@ -1344,6 +1574,16 @@
         }
       }
     },
+    "Stop Searching" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejar de buscar"
+          }
+        }
+      }
+    },
     "Strava: %@" : {
       "localizations" : {
         "es" : {
@@ -1424,6 +1664,16 @@
         }
       }
     },
+    "Type a food to find it, or a whole meal to have it estimated." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escribe un alimento para buscarlo o una comida entera para estimarla."
+          }
+        }
+      }
+    },
     "Unable to End Your Break" : {
       "localizations" : {
         "es" : {
@@ -1440,6 +1690,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar %@"
+          }
+        }
+      }
+    },
+    "Usual %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitual: %@"
           }
         }
       }
@@ -1480,6 +1740,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesajes de los últimos 30 días"
+          }
+        }
+      }
+    },
+    "What did you eat?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué has comido?"
           }
         }
       }
@@ -1574,6 +1844,16 @@
         }
       }
     },
+    "You're offline. Connect to the internet to estimate a meal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes conexión. Conéctate a internet para estimar una comida."
+          }
+        }
+      }
+    },
     "Your best streak is still %lld weeks" : {
       "localizations" : {
         "en" : {
@@ -1610,6 +1890,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Your Breakfasts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus desayunos"
+          }
+        }
+      }
+    },
+    "Your Dinners" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus cenas"
           }
         }
       }
@@ -1664,6 +1964,16 @@
         }
       }
     },
+    "Your Lunches" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus almuerzos"
+          }
+        }
+      }
+    },
     "Your Recipes" : {
       "localizations" : {
         "es" : {
@@ -1680,6 +1990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El día que te quedaste corto fue un día de entrenamiento. Planifica la cena de esos días."
+          }
+        }
+      }
+    },
+    "Your Snacks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus tentempiés"
           }
         }
       }
@@ -1760,6 +2080,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus semanas"
+          }
+        }
+      }
+    },
+    "Your words are sent to Google's AI service and aren't stored by Compound." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus palabras se envían al servicio de IA de Google y Compound no las almacena."
+          }
+        }
+      }
+    },
+    "Yours" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuyos"
           }
         }
       }

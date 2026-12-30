@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// The system camera with its own controls. `CameraCapture` in the food scanner hides them and
-/// shoots on a trigger, which suits scanning but not posing for a photo.
+/// The system camera with its own controls, for a progress photo or a meal's.
 struct ProgressPhotoCameraPicker: UIViewControllerRepresentable {
     let onImagePicked: (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss

@@ -353,7 +353,7 @@ final class NutritionPresenter {
 
     /// Now on today; on a past or future day, midday, so the meal lands on the day being looked at.
     /// `mode` opens the logger straight on one way of adding food.
-    func onLogMealPressed(mode: NutritionPickerMode? = nil) {
+    func onLogMealPressed(mode: AddMealStart? = nil) {
         guard let userId = interactor.currentUser?.userId else { return }
         let calendar = Calendar.current
         let date = isToday
@@ -381,7 +381,7 @@ final class NutritionPresenter {
         )
     }
 
-    private func showLogger(_ meal: MealLogModel, mode: NutritionPickerMode?) {
+    private func showLogger(_ meal: MealLogModel, mode: AddMealStart?) {
         router.showAddMealView(delegate: AddMealDelegate(
             mealLog: meal,
             opensOn: mode,

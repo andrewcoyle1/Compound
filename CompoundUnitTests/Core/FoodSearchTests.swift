@@ -1,5 +1,5 @@
 //
-//  FoodItemSearchPresenterTests.swift
+//  FoodSearchTests.swift
 //  CompoundUnitTests
 //
 
@@ -14,10 +14,9 @@ import SwiftUI
 /// than firing one. That is the whole risk here — a search that fires per character, or one that
 /// never fires, or an old answer arriving after a newer one and overwriting it.
 @MainActor
-struct FoodItemSearchPresenterTests {
+struct FoodSearchTests {
 
-    private final class Interactor: SpyGlobalInteractor, FoodItemSearchInteractor {
-        var recentPicks: [RecentPick] = []
+    private final class Interactor: SpyGlobalInteractor, FoodSearchInteractor {
         var foods: [FoodModel] = []
         var userRecipeTemplates: [RecipeTemplateModel] = []
         var foodLogSettings: FoodLogSettings = FoodLogSettings(authorId: "user-1")
@@ -49,14 +48,15 @@ struct FoodItemSearchPresenterTests {
         }
     }
 
-    private final class Router: FoodItemSearchRouter {
-        let router: AnyRouter = TestRouting.anyRouter
-    }
-
     private struct Screen {
-        let presenter: FoodItemSearchPresenter
+        let search: FoodSearch
         let interactor: Interactor
-        let delegate = FoodItemSearchDelegate()
+
+        /// As the field does it: the text changes, then the search hears of it.
+        func type(_ text: String) {
+            search.text = text
+            search.onTextChanged()
+        }
     }
 
     /// The debounce is driven short here so the tests wait on the search landing rather than on
@@ -66,11 +66,7 @@ struct FoodItemSearchPresenterTests {
     private func makeScreen() -> Screen {
         let interactor = Interactor()
         return Screen(
-            presenter: FoodItemSearchPresenter(
-                interactor: interactor,
-                router: Router(),
-                searchDebounce: Self.debounce
-            ),
+            search: FoodSearch(interactor: interactor, searchDebounce: Self.debounce),
             interactor: interactor
         )
     }
@@ -85,6 +81,15 @@ struct FoodItemSearchPresenterTests {
         FoodModel(ingredientId: name, name: name, brandName: brand)
     }
 
+    private func names(_ picks: [RecentPick]) -> [String] {
+        picks.map { pick in
+            switch pick {
+            case .food(let food): return food.name
+            case .recipe(let recipe): return recipe.name
+            }
+        }
+    }
+
     /// Saved foods match on name or brand with no request at all, so they are there offline, and
     /// an online result that is already saved is listed once, under the library.
     @Test("Test Saved Foods Match Locally And Are Not Repeated Online")
@@ -94,15 +99,14 @@ struct FoodItemSearchPresenterTests {
         screen.interactor.foods = [saved, food("Banana")]
         screen.interactor.results = [saved, food("Oat Milk Barista")]
 
-        screen.presenter.searchText = "oatly"
-        #expect(screen.presenter.libraryResults.map(\.name) == ["Oat Milk"])
+        screen.search.text = "oatly"
+        #expect(names(screen.search.ownResults) == ["Oat Milk"])
 
-        screen.presenter.searchText = "oat milk"
-        screen.presenter.onSearchTextChanged("oat milk")
-        #expect(await TestManagers.eventually { !screen.presenter.openFoodFactsFoods.isEmpty })
+        screen.type("oat milk")
+        #expect(await TestManagers.eventually { !screen.search.openFoodFactsFoods.isEmpty })
 
-        #expect(screen.presenter.libraryResults.map(\.name) == ["Oat Milk"])
-        #expect(screen.presenter.onlineResults.map(\.name) == ["Oat Milk Barista"])
+        #expect(names(screen.search.ownResults) == ["Oat Milk"])
+        #expect(names(screen.search.onlineResults) == ["Oat Milk Barista"])
     }
 
     /// The user's recipes are searched with their foods, by name, with no request.
@@ -114,21 +118,9 @@ struct FoodItemSearchPresenterTests {
             RecipeTemplateModel.newRecipeTemplate(name: "Pancakes", authorId: "user-1")
         ]
 
-        screen.presenter.searchText = "chilli"
+        screen.search.text = "chilli"
 
-        #expect(screen.presenter.recipeResults.map(\.name) == ["Beef Chilli"])
-    }
-
-    /// What the user logged before is offered before they type anything — most logging is
-    /// repetition, so the history is the common case rather than the fallback.
-    @Test("Test Recent Foods Are Offered On Appear")
-    func testRecentFoodsAreOfferedOnAppear() {
-        let screen = makeScreen()
-        screen.interactor.recentPicks = [.food(food("Oats")), .food(food("Milk"))]
-
-        screen.presenter.onViewAppear(delegate: screen.delegate)
-
-        #expect(screen.presenter.history.map(\.id) == ["food-Oats", "food-Milk"])
+        #expect(names(screen.search.ownResults) == ["Beef Chilli"])
     }
 
     /// Offline the remote search is not tried, and no alert rises per keystroke: the failed state
@@ -138,14 +130,14 @@ struct FoodItemSearchPresenterTests {
         let screen = makeScreen()
         screen.interactor.isOffline = true
 
-        screen.presenter.onSearchTextChanged("oat")
+        screen.type("oat")
         await waitPastTheDebounce()
 
         #expect(screen.interactor.queries.isEmpty)
-        #expect(screen.presenter.searchFailed)
+        #expect(screen.search.searchFailed)
         // Offline says so, rather than the generic "couldn't search".
-        #expect(screen.presenter.searchFailedOffline)
-        #expect(!screen.presenter.isSearching)
+        #expect(screen.search.searchFailedOffline)
+        #expect(!screen.search.isSearching)
     }
 
     @Test("Test A Query Reaches The Remote Search")
@@ -153,11 +145,11 @@ struct FoodItemSearchPresenterTests {
         let screen = makeScreen()
         screen.interactor.results = [food("Oat Milk")]
 
-        screen.presenter.onSearchTextChanged("oat")
-        await TestManagers.eventually { !screen.presenter.openFoodFactsFoods.isEmpty }
+        screen.type("oat")
+        await TestManagers.eventually { !screen.search.openFoodFactsFoods.isEmpty }
 
         #expect(screen.interactor.queries == ["oat"])
-        #expect(screen.presenter.openFoodFactsFoods.map(\.name) == ["Oat Milk"])
+        #expect(screen.search.openFoodFactsFoods.map(\.name) == ["Oat Milk"])
     }
 
     /// The query is trimmed before it is sent, so a trailing space from the keyboard does not
@@ -167,7 +159,7 @@ struct FoodItemSearchPresenterTests {
         let screen = makeScreen()
         screen.interactor.results = [food("Oat Milk")]
 
-        screen.presenter.onSearchTextChanged("  oat  ")
+        screen.type("  oat  ")
         await TestManagers.eventually { !screen.interactor.queries.isEmpty }
 
         #expect(screen.interactor.queries == ["oat"])
@@ -180,10 +172,10 @@ struct FoodItemSearchPresenterTests {
         let screen = makeScreen()
         screen.interactor.results = [food("Oat Milk")]
 
-        screen.presenter.onSearchTextChanged("o")
-        screen.presenter.onSearchTextChanged("oa")
-        screen.presenter.onSearchTextChanged("oat")
-        await TestManagers.eventually { !screen.presenter.openFoodFactsFoods.isEmpty }
+        screen.type("o")
+        screen.type("oa")
+        screen.type("oat")
+        await TestManagers.eventually { !screen.search.openFoodFactsFoods.isEmpty }
 
         #expect(screen.interactor.queries == ["oat"])
     }
@@ -197,17 +189,17 @@ struct FoodItemSearchPresenterTests {
         screen.interactor.resultsByQuery = ["oat": [food("Oat Milk")], "oats": [food("Oats")]]
         screen.interactor.hold("oat")
 
-        screen.presenter.onSearchTextChanged("oat")
+        screen.type("oat")
         await TestManagers.eventually { screen.interactor.queries == ["oat"] }
 
-        screen.presenter.onSearchTextChanged("oats")
-        await TestManagers.eventually { screen.presenter.openFoodFactsFoods.map(\.name) == ["Oats"] }
+        screen.type("oats")
+        await TestManagers.eventually { screen.search.openFoodFactsFoods.map(\.name) == ["Oats"] }
 
         screen.interactor.release("oat")
         await waitPastTheDebounce()
 
-        #expect(screen.presenter.openFoodFactsFoods.map(\.name) == ["Oats"])
-        #expect(!screen.presenter.isSearching)
+        #expect(screen.search.openFoodFactsFoods.map(\.name) == ["Oats"])
+        #expect(!screen.search.isSearching)
     }
 
     /// Clearing the field drops the results immediately rather than waiting on a search, and asks
@@ -216,12 +208,12 @@ struct FoodItemSearchPresenterTests {
     func testClearingTheFieldClearsTheResultsAndSearchesForNothing() async {
         let screen = makeScreen()
         screen.interactor.results = [food("Oat Milk")]
-        screen.presenter.onSearchTextChanged("oat")
-        await TestManagers.eventually { !screen.presenter.openFoodFactsFoods.isEmpty }
+        screen.type("oat")
+        await TestManagers.eventually { !screen.search.openFoodFactsFoods.isEmpty }
 
-        screen.presenter.onSearchTextChanged("")
+        screen.type("")
 
-        #expect(screen.presenter.openFoodFactsFoods.isEmpty)
+        #expect(screen.search.openFoodFactsFoods.isEmpty)
         // Past the debounce, or an empty query that *was* searched for would still be waiting.
         await waitPastTheDebounce()
         #expect(screen.interactor.queries == ["oat"])
@@ -231,7 +223,7 @@ struct FoodItemSearchPresenterTests {
     func testAWhitespaceOnlyQueryIsNotSearched() async {
         let screen = makeScreen()
 
-        screen.presenter.onSearchTextChanged("   ")
+        screen.type("   ")
         await waitPastTheDebounce()
 
         #expect(screen.interactor.queries.isEmpty)
@@ -244,11 +236,11 @@ struct FoodItemSearchPresenterTests {
         let screen = makeScreen()
         screen.interactor.foodLogSettings.showOpenFoodFactsFoods = false
 
-        screen.presenter.onSearchTextChanged("oat")
+        screen.type("oat")
         await waitPastTheDebounce()
 
         #expect(screen.interactor.queries.isEmpty)
-        #expect(screen.presenter.openFoodFactsFoods.isEmpty)
+        #expect(screen.search.openFoodFactsFoods.isEmpty)
     }
 
     /// Branded foods are filtered out of the answer rather than out of the request, since the
@@ -259,10 +251,10 @@ struct FoodItemSearchPresenterTests {
         screen.interactor.foodLogSettings.showBrandedFoods = false
         screen.interactor.results = [food("Oat Milk", brand: "Brand"), food("Oats")]
 
-        screen.presenter.onSearchTextChanged("oat")
-        await TestManagers.eventually { !screen.presenter.openFoodFactsFoods.isEmpty }
+        screen.type("oat")
+        await TestManagers.eventually { !screen.search.openFoodFactsFoods.isEmpty }
 
-        #expect(screen.presenter.openFoodFactsFoods.map(\.name) == ["Oats"])
+        #expect(screen.search.openFoodFactsFoods.map(\.name) == ["Oats"])
     }
 
     /// A failed search empties the results and says so in the log. Leaving the last query's
@@ -271,20 +263,20 @@ struct FoodItemSearchPresenterTests {
     func testAFailedSearchClearsTheResultsAndIsReported() async {
         let screen = makeScreen()
         screen.interactor.results = [food("Oat Milk")]
-        screen.presenter.onSearchTextChanged("oat")
-        await TestManagers.eventually { !screen.presenter.openFoodFactsFoods.isEmpty }
+        screen.type("oat")
+        await TestManagers.eventually { !screen.search.openFoodFactsFoods.isEmpty }
 
         screen.interactor.error = URLError(.notConnectedToInternet)
-        screen.presenter.onSearchTextChanged("oats")
+        screen.type("oats")
         await TestManagers.eventually {
-            screen.interactor.trackedEventNames.contains("FoodItemSearchView_SearchError")
+            screen.interactor.trackedEventNames.contains("FoodSearch_SearchError")
         }
 
-        #expect(screen.presenter.openFoodFactsFoods.isEmpty)
-        #expect(!screen.presenter.isSearching)
+        #expect(screen.search.openFoodFactsFoods.isEmpty)
+        #expect(!screen.search.isSearching)
         // Empty results and a failed request read identically without this: the screen would say
         // "No results found", asserting the food does not exist when it was never looked for.
-        #expect(screen.presenter.searchFailed)
+        #expect(screen.search.searchFailed)
     }
 
     /// And the failure does not stick: the next search starts from a clean state, so a query that
@@ -293,15 +285,15 @@ struct FoodItemSearchPresenterTests {
     func testALaterSearchClearsTheFailure() async {
         let screen = makeScreen()
         screen.interactor.error = URLError(.notConnectedToInternet)
-        screen.presenter.onSearchTextChanged("oat")
-        await TestManagers.eventually { screen.presenter.searchFailed }
+        screen.type("oat")
+        await TestManagers.eventually { screen.search.searchFailed }
 
         screen.interactor.error = nil
         screen.interactor.results = [food("Oat Milk")]
-        screen.presenter.onSearchTextChanged("oats")
-        await TestManagers.eventually { !screen.presenter.openFoodFactsFoods.isEmpty }
+        screen.type("oats")
+        await TestManagers.eventually { !screen.search.openFoodFactsFoods.isEmpty }
 
-        #expect(!screen.presenter.searchFailed)
+        #expect(!screen.search.searchFailed)
     }
 
     /// Leaving cancels whatever is in flight, so a result cannot arrive against a screen that has
@@ -311,23 +303,11 @@ struct FoodItemSearchPresenterTests {
         let screen = makeScreen()
         screen.interactor.results = [food("Oat Milk")]
 
-        screen.presenter.onSearchTextChanged("oat")
-        screen.presenter.onViewDisappear(delegate: screen.delegate)
+        screen.type("oat")
+        screen.search.cancel()
         await waitPastTheDebounce()
 
         #expect(screen.interactor.queries.isEmpty)
-        #expect(screen.presenter.openFoodFactsFoods.isEmpty)
-    }
-
-    /// Search is a mode of the food picker, which logs the screen view itself.
-    @Test("Test Appearing Is Not Tracked As A Screen View")
-    func testAppearingIsNotTrackedAsAScreenView() {
-        let screen = makeScreen()
-
-        screen.presenter.onViewAppear(delegate: screen.delegate)
-        screen.presenter.onViewDisappear(delegate: screen.delegate)
-
-        #expect(screen.interactor.trackedScreenEventNames.isEmpty)
-        #expect(screen.interactor.trackedEventNames.isEmpty)
+        #expect(screen.search.openFoodFactsFoods.isEmpty)
     }
 }

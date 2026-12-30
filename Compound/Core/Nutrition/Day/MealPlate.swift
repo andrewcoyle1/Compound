@@ -120,7 +120,7 @@ struct MealPlate: View {
 }
 
 /// Where a meal's energy came from, as one bar in three parts: protein, carbs, fat.
-private struct EnergyBar: View {
+struct EnergyBar: View {
     let shares: [Double]
 
     @State private var isGrown = false

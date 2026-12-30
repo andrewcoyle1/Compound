@@ -416,9 +416,9 @@ struct NutritionPresenterTests {
     func testTheCameraOpensTheLoggerOnTheCamera() {
         let screen = makeScreen()
 
-        screen.presenter.onLogMealPressed(mode: .aiScanner)
+        screen.presenter.onLogMealPressed(mode: .photo)
 
-        #expect(screen.router.addMealDelegates.first?.opensOn == .aiScanner)
+        #expect(screen.router.addMealDelegates.first?.opensOn == .photo)
     }
 
     /// A meal from the logger is there at once, but its plate waits for the logger to be out of the way.

@@ -189,7 +189,7 @@ struct NutritionView: View {
         Button("Scan Barcode", systemImage: Symbol.barcode) { presenter.onLogMealPressed(mode: .barcode) }
             .buttonStyle(.plateRound)
         #endif
-        Button("Photograph a Meal", systemImage: Symbol.camera) { presenter.onLogMealPressed(mode: .aiScanner) }
+        Button("Photograph a Meal", systemImage: Symbol.camera) { presenter.onLogMealPressed(mode: .photo) }
             .buttonStyle(.plateRound)
         Button("Log") { presenter.onLogMealPressed() }
             .buttonStyle(.platePrimary)

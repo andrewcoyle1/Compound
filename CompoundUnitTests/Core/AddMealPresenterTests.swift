@@ -13,22 +13,31 @@ import SwiftUI
 /// The screen that builds a meal before it is logged.
 ///
 /// The plate is a draft: every change to it is written straight back to the draft store, so
-/// closing the app mid-meal does not lose it. The summary above the plate can read either the
-/// plate alone or the whole day, and the nutrient breakdown beneath it reads the same scope
-/// through a different path — the macros come from a stored daily total, the micronutrients from
-/// the day's meals themselves.
+/// closing the app mid-meal does not lose it.
 @MainActor
 struct AddMealPresenterTests {
 
     // MARK: - Doubles
 
-    private final class Interactor: SpyGlobalInteractor, AddMealInteractor {
-        var currentUser: UserModel? = UserModel(userId: "user-1")
-        var draftMeal: MealLogModel?
+    final class Interactor: SpyGlobalInteractor, AddMealInteractor {
         var currentDietPlan: DietPlan?
+        var userMeals: [MealLogModel] = []
+        var foods: [FoodModel] = []
+        var userRecipeTemplates: [RecipeTemplateModel] = []
+        var foodLogSettings: FoodLogSettings = FoodLogSettings(authorId: "user-1")
+        var online: [FoodModel] = []
+        private(set) var savedExternalFoods: [FoodModel] = []
+        var estimate = #"{"items": []}"#
+        var cameraPermission: CameraAccess = .authorized
+
+        func searchOpenFoodFacts(query: String) async throws -> [FoodModel] { online }
+        func saveExternalFood(_ food: FoodModel) async { savedExternalFoods.append(food) }
+        func analyzeFood(imageData: Data) async throws -> String { estimate }
+        func describeMeal(text: String) async throws -> String { estimate }
+        func requestCameraPermission() async -> Bool { cameraPermission == .authorized }
+        func openAppSettings() { }
 
         var mealsByDayKey: [String: [MealLogModel]] = [:]
-        var totalsByDayKey: [String: DailyMacroTarget] = [:]
 
         private(set) var draftWrites: [MealLogModel] = []
         private(set) var draftDeletes = 0
@@ -36,11 +45,6 @@ struct AddMealPresenterTests {
         var saveError: Error?
         var draftWriteError: Error?
         var draftDeleteError: Error?
-
-        func getDailyTotals(dayKey: String) throws -> DailyMacroTarget {
-            guard let totals = totalsByDayKey[dayKey] else { throw URLError(.fileDoesNotExist) }
-            return totals
-        }
 
         func getMeals(for dayKey: String) throws -> [MealLogModel] {
             mealsByDayKey[dayKey] ?? []
@@ -62,7 +66,7 @@ struct AddMealPresenterTests {
         }
     }
 
-    private final class Router: AddMealRouter {
+    final class Router: AddMealRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
 
@@ -81,10 +85,17 @@ struct AddMealPresenterTests {
             shown.append("picker")
             pickerDelegate = delegate
         }
-        func showMealItemAmountViewView(delegate: MealItemAmountViewDelegate) { shown.append("itemAmount") }
+        private(set) var onChoosePhoto: (@Sendable () -> Void)?
+        func showPhotoDisclosure(onTake: @escaping @Sendable () -> Void, onChoose: @escaping @Sendable () -> Void) {
+            shown.append("photoDisclosure")
+            onChoosePhoto = onChoose
+        }
+        func showNoCamera(onChoose: @escaping @Sendable () -> Void, onOpenSettings: (@Sendable () -> Void)?) {
+            shown.append(onOpenSettings == nil ? "noCamera" : "cameraOff")
+        }
     }
 
-    private struct Screen {
+    struct Screen {
         let presenter: AddMealPresenter
         let interactor: Interactor
         let router: Router
@@ -93,7 +104,7 @@ struct AddMealPresenterTests {
     // MARK: - Fixtures
 
     /// Monday 21 September 2026, 12:00. The plan is indexed by weekday, so a fixed one matters.
-    private var monday: Date {
+    var monday: Date {
         var components = DateComponents()
         components.year = 2026
         components.month = 9
@@ -102,7 +113,7 @@ struct AddMealPresenterTests {
         return Calendar.current.date(from: components)!
     }
 
-    private func item(id: String, nutrients: NutrientMap) -> MealItemModel {
+    func item(id: String, nutrients: NutrientMap) -> MealItemModel {
         MealItemModel(
             itemId: id,
             sourceType: .ingredient,
@@ -116,16 +127,16 @@ struct AddMealPresenterTests {
     }
 
     /// An item carrying only the four macros.
-    private func item(id: String, calories: Double, protein: Double = 0, carbs: Double = 0, fat: Double = 0) -> MealItemModel {
+    func item(id: String, calories: Double, protein: Double = 0, carbs: Double = 0, fat: Double = 0) -> MealItemModel {
         item(id: id, nutrients: NutrientMap([.calories: calories, .protein: protein, .carbs: carbs, .fatTotal: fat]))
     }
 
-    private func meal(id: String = "meal-1", date: Date? = nil, items: [MealItemModel], notes: String? = nil) -> MealLogModel {
+    func meal(id: String = "meal-1", date: Date? = nil, items: [MealItemModel], notes: String? = nil) -> MealLogModel {
         let day = date ?? monday
         return MealLogModel(mealId: id, authorId: "user-1", dayKey: day.dayKey, date: day, items: items, notes: notes)
     }
 
-    private func plan(days: [DailyMacroTarget]) -> DietPlan {
+    func plan(days: [DailyMacroTarget]) -> DietPlan {
         DietPlan(
             planId: "plan-1",
             userId: "user-1",
@@ -140,7 +151,7 @@ struct AddMealPresenterTests {
         )
     }
 
-    private var weekOfTargets: [DailyMacroTarget] {
+    var weekOfTargets: [DailyMacroTarget] {
         var targets: [DailyMacroTarget] = []
         for index in 0..<7 {
             let offset = Double(index)
@@ -156,187 +167,290 @@ struct AddMealPresenterTests {
         return targets
     }
 
-    private func makeScreen(
+    func makeScreen(
         meal mealLog: MealLogModel? = nil,
         plan dietPlan: DietPlan? = nil,
         dayMeals: [MealLogModel] = [],
-        dayTotals: DailyMacroTarget? = nil
+        opensOn: AddMealStart? = nil,
+        setUp: (Interactor) -> Void = { _ in }
     ) -> Screen {
         let interactor = Interactor()
         let logged = mealLog ?? meal(items: [])
         interactor.currentDietPlan = dietPlan
         interactor.mealsByDayKey[logged.dayKey] = dayMeals
-        if let dayTotals { interactor.totalsByDayKey[logged.dayKey] = dayTotals }
+        setUp(interactor)
 
         let router = Router()
+        // Its own defaults, so whether the photo note was seen doesn't cross from one test to another.
+        let defaults = UserDefaults(suiteName: "AddMealPresenterTests-\(UUID().uuidString)")!
         return Screen(
             presenter: AddMealPresenter(
                 interactor: interactor,
                 router: router,
-                delegate: AddMealDelegate(mealLog: logged),
-                pickerDelay: .zero
+                delegate: AddMealDelegate(mealLog: logged, opensOn: opensOn),
+                arrivalDelay: .zero,
+                searchDebounce: .milliseconds(10),
+                isCameraSupported: true,
+                defaults: defaults
             ),
             interactor: interactor,
             router: router
         )
     }
 
-    // MARK: - The plate
-
-    /// The plate totals its own items, whatever the day around it holds.
-    @Test("Test The Plate Totals Its Own Items")
-    func testThePlateTotalsItsOwnItems() {
-        let screen = makeScreen(
-            meal: meal(items: [
-                item(id: "a", calories: 300, protein: 20, carbs: 30, fat: 10),
-                item(id: "b", calories: 200, protein: 10, carbs: 20, fat: 5)
-            ]),
-            dayTotals: DailyMacroTarget(calories: 1000, proteinGrams: 50, carbGrams: 100, fatGrams: 30)
-        )
-
-        #expect(screen.presenter.plateCalories == 500)
-        #expect(screen.presenter.plateProtein == 30)
-        #expect(screen.presenter.plateCarbs == 50)
-        #expect(screen.presenter.plateFat == 15)
+    func names(_ screen: Screen) -> [String] {
+        screen.presenter.mealLog.items.map(\.displayName)
     }
 
-    /// At plate scope the summary is the plate alone — what is about to be added.
-    @Test("Test Plate Scope Shows Only The Plate")
-    func testPlateScopeShowsOnlyThePlate() {
-        let screen = makeScreen(
-            meal: meal(items: [item(id: "a", calories: 500, protein: 30, carbs: 50, fat: 15)]),
-            dayTotals: DailyMacroTarget(calories: 1000, proteinGrams: 50, carbGrams: 100, fatGrams: 30)
-        )
-        screen.presenter.nutritionScope = .plate
-
-        #expect(screen.presenter.displayCalories == 500)
-        #expect(screen.presenter.displayProtein == 30)
-        #expect(screen.presenter.scopeLabel == "in plate")
+    /// A food of the user's own, per 100 g.
+    func food(_ name: String, authorId: String? = "user-1") -> FoodModel {
+        FoodModel(ingredientId: "source-\(name)", authorId: authorId, name: "Food \(name)", nutrients: [.calories: 100])
     }
 
-    /// At day scope the plate is added to what the day already holds — what the day will read
-    /// once this meal is logged.
-    @Test("Test Day Scope Adds The Plate To The Day")
-    func testDayScopeAddsThePlateToTheDay() {
-        let screen = makeScreen(
-            meal: meal(items: [item(id: "a", calories: 500, protein: 30, carbs: 50, fat: 15)]),
-            dayTotals: DailyMacroTarget(calories: 1000, proteinGrams: 50, carbGrams: 100, fatGrams: 30)
-        )
-        screen.presenter.nutritionScope = .day
-
-        #expect(screen.presenter.displayCalories == 1500)
-        #expect(screen.presenter.displayProtein == 80)
-        #expect(screen.presenter.displayCarbs == 150)
-        #expect(screen.presenter.displayFat == 45)
-        #expect(screen.presenter.scopeLabel == "today")
+    /// The days before the Monday the plate is for, at the same time of day.
+    func daysAgo(_ days: Int) -> Date {
+        Calendar.current.date(byAdding: .day, value: -days, to: monday)!
     }
 
-    /// A day with nothing logged yet reads as the plate alone rather than failing.
-    @Test("Test Day Scope Without Totals Reads The Plate")
-    func testDayScopeWithoutTotalsReadsThePlate() {
-        let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 500)]))
-        screen.presenter.nutritionScope = .day
+    // MARK: - What is offered
 
-        #expect(screen.presenter.displayCalories == 500)
-    }
-
-    // MARK: - Targets
-
-    /// The plan holds seven days from Monday while `Calendar` counts from Sunday. The target
-    /// follows the meal's own date, not today's.
-    @Test("Test Each Weekday Reads Its Own Target")
-    func testEachWeekdayReadsItsOwnTarget() {
-        let targets = weekOfTargets
-        let calendar = Calendar.current
-
-        for offset in 0..<7 {
-            let day = calendar.date(byAdding: .day, value: offset, to: monday)!
-            let screen = makeScreen(meal: meal(date: day, items: []), plan: plan(days: targets))
-
-            #expect(screen.presenter.dailyTarget == targets[offset], "day \(offset) after Monday read the wrong target")
+    /// Whole meals eaten before come first, then foods: the usual ones, and the rest eaten lately.
+    @Test("Test What Was Eaten Before Is Offered")
+    func testWhatWasEatenBeforeIsOffered() {
+        let evening = Calendar.current.date(byAdding: .hour, value: 7, to: daysAgo(1))!
+        let screen = makeScreen { interactor in
+            interactor.foods = [food("rice"), food("chicken"), food("soup")]
+            interactor.userMeals = [
+                meal(id: "1", date: daysAgo(1), items: [item(id: "rice", calories: 200), item(id: "chicken", calories: 100)]),
+                meal(id: "2", date: evening, items: [item(id: "soup", calories: 90)])
+            ]
         }
+
+        #expect(screen.presenter.offers.usualMeals.map { $0.items.map(\.displayName) } == [["Food rice", "Food chicken"]])
+        #expect(screen.presenter.usualTiles.map(\.displayName) == ["Food rice", "Food chicken"])
+        #expect(screen.presenter.latelyTiles.map(\.displayName) == ["Food soup"])
+        #expect(!screen.presenter.isNew)
     }
 
-    /// Without a plan the rings still need something to measure against, so the screen falls back
-    /// to a standard day rather than showing no target at all.
-    @Test("Test Missing Plan Falls Back To Standard Targets")
-    func testMissingPlanFallsBackToStandardTargets() {
-        let screen = makeScreen(plan: nil)
-
-        #expect(screen.presenter.dailyTarget == nil)
-        #expect(screen.presenter.targetCalories == 2000)
-        #expect(screen.presenter.targetProtein == 150)
-        #expect(screen.presenter.targetCarbs == 200)
-        #expect(screen.presenter.targetFat == 65)
+    @Test("Test Nothing Logged Offers Nothing")
+    func testNothingLoggedOffersNothing() {
+        #expect(makeScreen().presenter.isNew)
     }
 
-    /// A plan too short to hold the meal's weekday falls back rather than indexing past its end.
-    @Test("Test A Short Plan Does Not Overrun")
-    func testAShortPlanDoesNotOverrun() {
-        let sunday = Calendar.current.date(byAdding: .day, value: 6, to: monday)!
-        let screen = makeScreen(meal: meal(date: sunday, items: []), plan: plan(days: Array(weekOfTargets.prefix(2))))
+    /// A tile puts its food on the plate and takes it off again.
+    @Test("Test A Tile Goes On And Off The Plate")
+    func testATileGoesOnAndOffThePlate() {
+        let screen = makeScreen()
+        let rice = item(id: "rice", calories: 200)
 
-        #expect(screen.presenter.dailyTarget == nil)
-        #expect(screen.presenter.targetCalories == 2000)
+        screen.presenter.onTilePressed(rice)
+        #expect(names(screen) == ["Food rice"])
+        #expect(screen.interactor.draftWrites.count == 1)
+
+        screen.presenter.onTilePressed(rice)
+        #expect(screen.presenter.mealLog.items.isEmpty)
+        // An empty draft is no meal to come back to.
+        #expect(screen.interactor.draftWrites.count == 1)
+        #expect(screen.interactor.draftDeletes == 1)
     }
 
-    /// The label pairs what is shown with what is aimed at, both whole.
-    @Test("Test The Calorie Label Pairs Shown With Target")
-    func testTheCalorieLabelPairsShownWithTarget() {
-        let target = DailyMacroTarget(calories: 2200, proteinGrams: 150, carbGrams: 250, fatGrams: 70)
-        let screen = makeScreen(
-            meal: meal(items: [item(id: "a", calories: 499.6)]),
-            plan: plan(days: Array(repeating: target, count: 7))
-        )
+    /// A usual meal's foods go on together, and each has a tile, in the library or not.
+    @Test("Test A Usual Meal Puts Its Foods On The Plate")
+    func testAUsualMealPutsItsFoodsOnThePlate() throws {
+        let screen = makeScreen { interactor in
+            interactor.userMeals = [
+                meal(id: "1", date: daysAgo(1), items: [item(id: "rice", calories: 200), item(id: "chicken", calories: 100)])
+            ]
+        }
+        let usual = try #require(screen.presenter.offers.usualMeals.first)
 
-        #expect(screen.presenter.calorieLabel == "499/2200")
+        screen.presenter.onUsualMealPressed(usual)
+
+        #expect(screen.presenter.isTaken(usual))
+        #expect(names(screen) == ["Food rice", "Food chicken"])
+        #expect(screen.presenter.usualTiles.map(\.displayName) == ["Food rice", "Food chicken"])
+        #expect(screen.presenter.broughtTiles.isEmpty)
+
+        screen.presenter.onUsualMealPressed(usual)
+        #expect(screen.presenter.mealLog.items.isEmpty)
+    }
+
+    /// The same food twice in a draft from an older version is one food here.
+    @Test("Test A Draft Has Each Food Once")
+    func testADraftHasEachFoodOnce() {
+        let rice = item(id: "rice", calories: 100)
+        let screen = makeScreen(meal: meal(items: [rice, rice.asNewItem()]))
+
+        #expect(screen.presenter.mealLog.items.map(\.amount) == [200])
+        #expect(screen.presenter.broughtTiles.count == 1)
+    }
+
+    // MARK: - Amounts
+
+    @Test("Test Nudging Down To Nothing Takes A Food Off")
+    func testNudgingDownToNothingTakesAFoodOff() {
+        let one = item(id: "a", calories: 100).with(amount: 1)
+        let screen = makeScreen(meal: meal(items: [one]))
+
+        screen.presenter.onNudged(one, isUp: true)
+        #expect(screen.presenter.mealLog.items.map(\.amount) == [2])
+
+        screen.presenter.onNudged(one, isUp: false)
+        screen.presenter.onNudged(one, isUp: false)
+        #expect(screen.presenter.mealLog.items.isEmpty)
+    }
+
+    /// The plate follows what is typed. An empty field is someone typing, not a food taken off.
+    @Test("Test The Plate Follows The Amount Typed")
+    func testThePlateFollowsTheAmountTyped() {
+        let rice = item(id: "rice", calories: 100)
+        let screen = makeScreen(meal: meal(items: [rice]))
+        screen.presenter.onAmountPressed(rice)
+
+        screen.presenter.onAmountChanged { $0.type("250") }
+        #expect(screen.presenter.mealLog.items.map(\.amount) == [250])
+        #expect(screen.presenter.mealLog.totalCalories == 250)
+
+        screen.presenter.onAmountChanged { $0.type("") }
+        #expect(screen.presenter.mealLog.items.map(\.amount) == [250])
+
+        screen.presenter.onAmountDone()
+        #expect(screen.presenter.mealLog.items.isEmpty)
+        #expect(screen.presenter.editing == nil)
+    }
+
+    @Test("Test Remove Takes The Food Off The Plate")
+    func testRemoveTakesTheFoodOffThePlate() {
+        let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100), item(id: "b", calories: 50)]))
+        screen.presenter.onAmountPressed(item(id: "a", calories: 100))
+
+        screen.presenter.onAmountRemoved()
+
+        #expect(names(screen) == ["Food b"])
+        #expect(screen.interactor.draftWrites.last?.items.map(\.itemId) == ["b"])
+        #expect(screen.presenter.editing == nil)
+    }
+
+    // MARK: - Searching
+
+    /// A match goes on at the amount it was last logged at, and the field empties for the next one.
+    @Test("Test A Match Goes On At Its Last Amount")
+    func testAMatchGoesOnAtItsLastAmount() {
+        let screen = makeScreen { interactor in
+            interactor.foods = [food("rice")]
+            interactor.userMeals = [meal(id: "1", date: daysAgo(1), items: [item(id: "rice", calories: 100).with(amount: 180)])]
+        }
+        screen.presenter.search.text = "rice"
+
+        screen.presenter.onResultPressed(.food(food("rice")))
+
+        #expect(screen.presenter.mealLog.items.map(\.amount) == [180])
+        #expect(screen.presenter.search.text.isEmpty)
+        #expect(screen.interactor.savedExternalFoods.isEmpty)
+    }
+
+    /// A food from Open Food Facts is taken into the library, or the log would point at a food that isn't
+    /// the user's.
+    @Test("Test An Online Food Is Taken Into The Library")
+    func testAnOnlineFoodIsTakenIntoTheLibrary() async {
+        let screen = makeScreen()
+
+        screen.presenter.onResultPressed(.food(food("oats", authorId: nil)))
+        await TestManagers.eventually { !screen.interactor.savedExternalFoods.isEmpty }
+
+        #expect(screen.interactor.savedExternalFoods.map(\.name) == ["Food oats"])
+        #expect(screen.presenter.broughtTiles.map(\.displayName) == ["Food oats"])
+    }
+
+    @Test("Test Words Are Estimated Onto The Plate")
+    func testWordsAreEstimatedOntoThePlate() async {
+        let screen = makeScreen { $0.estimate = Self.estimate(of: "Toast") }
+        screen.presenter.search.text = "toast"
+
+        await screen.presenter.onEstimateWordsPressed()
+
+        #expect(names(screen) == ["Toast"])
+        #expect(screen.presenter.wordsEstimate.state == .found(1))
+        #expect(screen.presenter.search.text.isEmpty)
+    }
+
+    /// Nothing found keeps the words, to be put another way.
+    @Test("Test Nothing Estimated Keeps The Words")
+    func testNothingEstimatedKeepsTheWords() async {
+        let screen = makeScreen()
+        screen.presenter.search.text = "???"
+
+        await screen.presenter.onEstimateWordsPressed()
+
+        #expect(screen.presenter.search.text == "???")
+        #expect(screen.presenter.wordsEstimate.state == .found(0))
+    }
+
+    private static func estimate(of name: String) -> String {
+        #"{"items": [{"id": "1", "name": "\#(name)", "amountGrams": 60, "calories": 150, "ingredientId": "\#(name)"}]}"#
+    }
+
+    // MARK: - Photo
+
+    private var photo: UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { $0.fill(CGRect(x: 0, y: 0, width: 1, height: 1)) }
+    }
+
+    /// Where the photo goes is said once, before the first one.
+    @Test("Test The First Photo Says Where It Goes")
+    func testTheFirstPhotoSaysWhereItGoes() async {
+        let screen = makeScreen()
+
+        screen.presenter.onPhotographPressed()
+        #expect(screen.router.shown == ["photoDisclosure"])
+        screen.router.onChoosePhoto?()
+        await TestManagers.eventually { screen.presenter.isPhotoLibraryShown }
+
+        screen.presenter.onPhotographPressed()
+        await TestManagers.eventually { screen.presenter.isCameraShown }
+
+        #expect(screen.presenter.isPhotoLibraryShown)
+        #expect(screen.presenter.isCameraShown)
+        #expect(screen.router.shown == ["photoDisclosure"])
+    }
+
+    @Test("Test A Camera Turned Off Offers Settings")
+    func testACameraTurnedOffOffersSettings() async {
+        let screen = makeScreen { $0.cameraPermission = .denied }
+        screen.presenter.onPhotographPressed()
+        screen.router.onChoosePhoto?()
+        await TestManagers.eventually { screen.presenter.isPhotoLibraryShown }
+
+        screen.presenter.onPhotographPressed()
+        await TestManagers.eventually { screen.router.shown.count == 2 }
+
+        #expect(screen.router.shown.last == "cameraOff")
+        #expect(!screen.presenter.isCameraShown)
+    }
+
+    /// Another photo replaces the first one's foods, and leaves what was picked by hand.
+    @Test("Test Another Photo Replaces The Last Ones Foods")
+    func testAnotherPhotoReplacesTheLastOnesFoods() async {
+        let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
+        screen.interactor.estimate = Self.estimate(of: "Toast")
+        await screen.presenter.onPhotoPicked(photo)
+        #expect(names(screen) == ["Food a", "Toast"])
+
+        screen.interactor.estimate = Self.estimate(of: "Eggs")
+        await screen.presenter.onPhotoPicked(photo)
+
+        #expect(names(screen) == ["Food a", "Eggs"])
+        #expect(screen.presenter.broughtTiles.map(\.displayName) == ["Food a", "Eggs"])
     }
 
     // MARK: - The draft
 
-    /// Every change to the plate is written back, so a meal survives the app closing mid-build.
-    @Test("Test Changing The Plate Saves The Draft")
-    func testChangingThePlateSavesTheDraft() {
-        let screen = makeScreen(meal: meal(items: []))
-
-        screen.presenter.mealLog.items.append(item(id: "a", calories: 100))
-
-        #expect(screen.interactor.draftWrites.count == 1)
-        #expect(screen.interactor.draftWrites.last?.items.map(\.itemId) == ["a"])
-    }
-
-    /// Emptying the plate does not write an empty draft — `dismissScreen` clears it instead, so
-    /// the draft is either a meal worth resuming or gone.
-    @Test("Test Emptying The Plate Does Not Write An Empty Draft")
-    func testEmptyingThePlateDoesNotWriteAnEmptyDraft() {
-        let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
-
-        screen.presenter.deleteItems(at: IndexSet(integer: 0))
-
-        #expect(screen.presenter.mealLog.items.isEmpty)
-        #expect(screen.interactor.draftWrites.isEmpty)
-    }
-
-    /// Removing one of several keeps the rest and records the shorter plate.
-    @Test("Test Removing One Item Keeps The Others")
-    func testRemovingOneItemKeepsTheOthers() {
-        let screen = makeScreen(meal: meal(items: [
-            item(id: "a", calories: 100),
-            item(id: "b", calories: 200)
-        ]))
-
-        screen.presenter.deleteItems(at: IndexSet(integer: 0))
-
-        #expect(screen.presenter.mealLog.items.map(\.itemId) == ["b"])
-        #expect(screen.interactor.draftWrites.last?.items.map(\.itemId) == ["b"])
-    }
-
     /// Closing an empty plate throws the draft away; there is nothing to come back to.
     @Test("Test Closing An Empty Plate Clears The Draft")
     func testClosingAnEmptyPlateClearsTheDraft() {
-        let screen = makeScreen(meal: meal(items: []))
+        let screen = makeScreen()
 
-        screen.presenter.dismissScreen()
+        screen.presenter.onClosePressed()
 
         #expect(screen.interactor.draftDeletes == 1)
     }
@@ -346,9 +460,20 @@ struct AddMealPresenterTests {
     func testClosingAFullPlateKeepsTheDraft() {
         let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
 
-        screen.presenter.dismissScreen()
+        screen.presenter.onClosePressed()
 
         #expect(screen.interactor.draftDeletes == 0)
+    }
+
+    /// The draft failure alert used to talk about a workout on the meal screen.
+    @Test("Test A Failed Draft Write Talks About The Meal")
+    func testAFailedDraftWriteTalksAboutTheMeal() {
+        let screen = makeScreen()
+        screen.interactor.draftWriteError = CocoaError(.fileWriteUnknown)
+
+        screen.presenter.onTilePressed(item(id: "a", calories: 100))
+
+        #expect(screen.router.alerts.first?.subtitle?.contains("workout") == false)
     }
 
     // MARK: - Saving
@@ -358,8 +483,10 @@ struct AddMealPresenterTests {
     func testSavingLogsTheMealAndClearsTheDraft() async {
         let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
 
-        screen.presenter.saveMeal()
-        await TestManagers.eventually { !screen.interactor.savedMeals.isEmpty }
+        screen.presenter.onLogPressed()
+        screen.presenter.onLogPressed()
+        await TestManagers.eventually { !screen.interactor.playedHaptics.isEmpty }
+        screen.presenter.onLogPressed()
 
         #expect(screen.interactor.savedMeals.map(\.mealId) == ["meal-1"])
         #expect(screen.interactor.draftDeletes == 1)
@@ -374,7 +501,7 @@ struct AddMealPresenterTests {
         let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
         screen.interactor.draftDeleteError = CocoaError(.fileWriteUnknown)
 
-        screen.presenter.saveMeal()
+        screen.presenter.onLogPressed()
         await TestManagers.eventually { screen.interactor.trackedEventNames.contains("AddMealView_SaveMeal_Success") }
 
         #expect(screen.interactor.savedMeals.count == 1)
@@ -382,41 +509,21 @@ struct AddMealPresenterTests {
         #expect(!screen.interactor.trackedEventNames.contains("AddMealView_SaveMeal_Fail"))
     }
 
-    /// A failed save keeps the draft, so the meal is still there to try again with.
-    @Test("Test A Failed Save Keeps The Draft")
-    func testAFailedSaveKeepsTheDraft() async {
+    /// Saving is what closes this screen, so a failure that says nothing reads as a dead button on the meal
+    /// the user just built. The draft stays, to try again with.
+    @Test("Test A Failed Save Says So And Keeps The Draft")
+    func testAFailedSaveSaysSoAndKeepsTheDraft() async {
         let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
-        screen.interactor.saveError = URLError(.notConnectedToInternet)
+        screen.interactor.saveError = CocoaError(.fileWriteUnknown)
 
-        screen.presenter.saveMeal()
-        await TestManagers.eventually { screen.interactor.trackedEventNames.contains("AddMealView_SaveMeal_Fail") }
-
-        #expect(screen.interactor.savedMeals.isEmpty)
-        #expect(screen.interactor.draftDeletes == 0)
-        #expect(screen.interactor.trackedEventNames.contains("AddMealView_SaveMeal_Success") == false)
-    }
-
-    /// Saving is also what closes this screen, so a failure that says nothing reads as a dead
-    /// button on the meal the user just built.
-    @Test("Test A Failed Save Tells The User The Meal Was Not Logged")
-    func testAFailedSaveTellsTheUserTheMealWasNotLogged() async {
-        let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
-        screen.interactor.saveError = URLError(.notConnectedToInternet)
-
-        screen.presenter.saveMeal()
+        screen.presenter.onLogPressed()
         await TestManagers.eventually { !screen.router.alerts.isEmpty }
 
         #expect(screen.router.alerts.map(\.title) == ["Unable to Save Meal"])
         #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["error"])
-    }
-
-    @Test("Test Deleting A Plate Item Removes Only That Item")
-    func testDeletingAPlateItemRemovesOnlyThatItem() {
-        let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100), item(id: "b", calories: 50)]))
-
-        screen.presenter.onDeleteMealItem(screen.presenter.mealLog.items[0])
-
-        #expect(screen.presenter.mealLog.items.map(\.itemId) == ["b"])
+        #expect(screen.interactor.trackedEventNames.contains("AddMealView_SaveMeal_Fail"))
+        #expect(screen.interactor.savedMeals.isEmpty)
+        #expect(screen.interactor.draftDeletes == 0)
     }
 
     @Test("Test Changing Scope Plays A Selection Haptic")
@@ -427,17 +534,6 @@ struct AddMealPresenterTests {
         screen.presenter.onNutritionScopeChanged()
 
         #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["selection"])
-    }
-
-    /// The draft failure alert used to talk about a workout on the meal screen.
-    @Test("Test A Failed Draft Write Talks About The Meal")
-    func testAFailedDraftWriteTalksAboutTheMeal() {
-        let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
-        screen.interactor.draftWriteError = URLError(.notConnectedToInternet)
-
-        screen.presenter.saveDraftMeal()
-
-        #expect(screen.router.alerts.first?.subtitle?.contains("workout") == false)
     }
 
     // MARK: - Moving the meal
@@ -474,108 +570,39 @@ struct AddMealPresenterTests {
         #expect(!screen.presenter.isEditingMealTime)
     }
 
-    // MARK: - Nutrient breakdown
-
-    /// A nutrient the food's source never recorded is left out rather than printed as zero — a
-    /// food with no iron figure is not a food containing no iron.
-    @Test("Test Unrecorded Nutrients Are Left Out")
-    func testUnrecordedNutrientsAreLeftOut() {
-        let screen = makeScreen(meal: meal(items: [
-            item(id: "a", nutrients: NutrientMap([.calories: 100, .ironMg: 2.5]))
-        ]))
-
-        let minerals = screen.presenter.breakdown(for: .minerals)
-
-        #expect(minerals.map(\.key) == [.ironMg])
-        #expect(minerals.first?.value == 2.5)
-    }
-
-    /// A category with nothing recorded yields nothing, and the view says so in words.
-    @Test("Test A Category With Nothing Recorded Is Empty")
-    func testACategoryWithNothingRecordedIsEmpty() {
-        let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
-
-        #expect(screen.presenter.breakdown(for: .vitamins).isEmpty)
-    }
-
-    /// At day scope the breakdown adds the day's other meals, which is the only way to reach
-    /// micronutrients — the stored daily total carries the four macros alone.
-    @Test("Test Day Scope Adds Other Meals Micronutrients")
-    func testDayScopeAddsOtherMealsMicronutrients() {
-        let plate = meal(id: "meal-1", items: [item(id: "a", nutrients: NutrientMap([.ironMg: 2]))])
-        let earlier = meal(id: "meal-0", items: [item(id: "b", nutrients: NutrientMap([.ironMg: 3]))])
-        let screen = makeScreen(meal: plate, dayMeals: [earlier])
-        screen.presenter.nutritionScope = .day
-
-        #expect(screen.presenter.breakdown(for: .minerals).first?.value == 5)
-    }
-
-    /// The plate is not counted twice when the day's meals already include it.
-    @Test("Test The Plate Is Not Double Counted At Day Scope")
-    func testThePlateIsNotDoubleCountedAtDayScope() {
-        let plate = meal(id: "meal-1", items: [item(id: "a", nutrients: NutrientMap([.ironMg: 2]))])
-        let screen = makeScreen(meal: plate, dayMeals: [plate])
-        screen.presenter.nutritionScope = .day
-
-        #expect(screen.presenter.breakdown(for: .minerals).first?.value == 2)
-    }
-
-    // MARK: - Formatting
-
-    /// Calories are whole — a tenth of a kilocalorie is noise.
-    @Test("Test Calories Are Printed Whole")
-    func testCaloriesArePrintedWhole() {
-        let screen = makeScreen()
-        let amount = AddMealPresenter.NutrientAmount(key: .calories, value: 499.6)
-
-        #expect(screen.presenter.formatted(amount) == "500 kcal")
-    }
-
-    /// Below ten, a tenth of a gram is a meaningful share of the amount, so it is kept.
-    ///
-    /// The value is one a `Double` holds exactly enough to round predictably — 2.45 is stored
-    /// just under its decimal and formats as 2.4, which is the formatter being right about the
-    /// number it was given rather than the rule being wrong.
-    @Test("Test Small Amounts Keep A Decimal")
-    func testSmallAmountsKeepADecimal() {
-        let screen = makeScreen()
-        let amount = AddMealPresenter.NutrientAmount(key: .protein, value: 3.7)
-
-        #expect(screen.presenter.formatted(amount).hasPrefix("3.7"))
-    }
-
-    /// Above ten it is not, so it is dropped.
-    @Test("Test Large Amounts Drop The Decimal")
-    func testLargeAmountsDropTheDecimal() {
-        let screen = makeScreen()
-        let amount = AddMealPresenter.NutrientAmount(key: .protein, value: 24.6)
-
-        #expect(screen.presenter.formatted(amount).hasPrefix("25"))
-    }
-
-    // MARK: - Navigation
-
     // MARK: - The picker
 
-    /// An empty plate has nothing to do but add food, so a new meal opens straight on the picker,
-    /// and only once: closing it back to the plate must not reopen it.
-    @Test("Test A New Meal Opens On The Picker Once")
-    func testANewMealOpensOnThePickerOnce() async {
-        let screen = makeScreen()
+    /// The day's barcode button opens the logger with the scanner over it, and only once: closing it back to
+    /// the tiles must not reopen it.
+    @Test("Test Opening On The Barcode Opens The Scanner Once")
+    func testOpeningOnTheBarcodeOpensTheScannerOnce() async {
+        let screen = makeScreen(opensOn: .barcode)
 
         screen.presenter.onViewAppear()
         screen.presenter.onViewAppear()
         await TestManagers.eventually { !screen.router.shown.isEmpty }
 
         #expect(screen.router.shown == ["picker"])
+        #expect(screen.router.pickerDelegate?.opensOn == .barcode)
     }
 
-    /// A resumed draft already has food on it; the plate is what to show.
-    @Test("Test A Resumed Draft Opens On The Plate")
-    func testAResumedDraftOpensOnThePlate() {
-        let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
+    @Test("Test Opening On Search Asks For The Keyboard")
+    func testOpeningOnSearchAsksForTheKeyboard() async {
+        let screen = makeScreen(opensOn: .search)
 
         screen.presenter.onViewAppear()
+        await TestManagers.eventually { screen.presenter.searchRequests > 0 }
+
+        #expect(screen.presenter.searchRequests == 1)
+        #expect(screen.router.shown.isEmpty)
+    }
+
+    @Test("Test A Meal Opens On Its Tiles")
+    func testAMealOpensOnItsTiles() async {
+        let screen = makeScreen()
+
+        screen.presenter.onViewAppear()
+        try? await Task.sleep(for: .milliseconds(50))
 
         #expect(screen.router.shown.isEmpty)
     }
@@ -584,8 +611,7 @@ struct AddMealPresenterTests {
     @Test("Test The Pickers Log Logs The Plate")
     func testThePickersLogLogsThePlate() async {
         let screen = makeScreen()
-        screen.presenter.onViewAppear()
-        await TestManagers.eventually { screen.router.pickerDelegate != nil }
+        screen.presenter.onPickerPressed(.library)
 
         screen.router.pickerDelegate?.onPick(item(id: "a", calories: 100))
         screen.router.pickerDelegate?.onLog()
@@ -594,33 +620,12 @@ struct AddMealPresenterTests {
         #expect(screen.interactor.savedMeals.first?.items.map(\.itemId) == ["a"])
     }
 
-    /// Closing the picker with nothing picked leaves the logger, clearing its draft, rather than
-    /// stopping on an empty plate. With food picked, the plate stays for review.
-    @Test("Test Closing The Picker Empty Leaves The Logger")
-    func testClosingThePickerEmptyLeavesTheLogger() async {
-        let empty = makeScreen()
-        empty.presenter.onViewAppear()
-        await TestManagers.eventually { empty.router.pickerDelegate != nil }
-        empty.router.pickerDelegate?.onAppear()
-        empty.router.pickerDelegate?.onDidDismiss()
-
-        let picked = makeScreen()
-        picked.presenter.onViewAppear()
-        await TestManagers.eventually { picked.router.pickerDelegate != nil }
-        picked.router.pickerDelegate?.onAppear()
-        picked.router.pickerDelegate?.onPick(item(id: "a", calories: 100))
-        picked.router.pickerDelegate?.onDidDismiss()
-
-        #expect(empty.interactor.draftDeletes == 1)
-        #expect(picked.interactor.draftDeletes == 0)
-    }
-
-    /// The picker reads the plate through its binding, and has to hear when a pick changes it:
-    /// its "n on plate", row checkmarks and Log all hang off that.
-    @Test("Test The Pickers Plate Binding Reports Picks")
-    func testThePickersPlateBindingReportsPicks() {
+    /// The picker reads the plate through a closure, and has to hear when a pick changes it: its
+    /// "n on plate", row checkmarks and Log all hang off that.
+    @Test("Test The Pickers Plate Reports Picks")
+    func testThePickersPlateReportsPicks() {
         let screen = makeScreen()
-        screen.presenter.onShowPickerPressed()
+        screen.presenter.onPickerPressed(.library)
         let delegate = screen.router.pickerDelegate
         nonisolated(unsafe) var changed = false
 
@@ -635,27 +640,30 @@ struct AddMealPresenterTests {
         #expect(delegate?.plate().count == 1)
     }
 
-    /// A picker the system never showed is reported as dismissed as well. That must not close the
-    /// logger: the plate stays, with its Add Food.
-    @Test("Test A Dropped Picker Leaves The Plate Open")
-    func testADroppedPickerLeavesThePlateOpen() async {
+    /// A scanned food is on the plate at its usual amount, which can be changed once the scanner has gone.
+    @Test("Test A Scanned Food Is On The Plate And Asks How Much")
+    func testAScannedFoodIsOnThePlateAndAsksHowMuch() {
         let screen = makeScreen()
-        screen.presenter.onViewAppear()
-        await TestManagers.eventually { screen.router.pickerDelegate != nil }
+        screen.presenter.onPickerPressed(.barcode)
+
+        screen.router.pickerDelegate?.onFoodScanned(food("oats", authorId: nil))
+        #expect(names(screen) == ["Food oats"])
+        #expect(screen.presenter.editing == nil)
 
         screen.router.pickerDelegate?.onDidDismiss()
-
-        #expect(screen.interactor.draftDeletes == 0)
+        #expect(screen.presenter.editing?.original.displayName == "Food oats")
     }
 
-    /// Editing an item and adding one open their own screens.
-    @Test("Test Navigation Opens The Expected Screens")
-    func testNavigationOpensTheExpectedScreens() {
-        let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
+    /// With Quick Add on, the amount isn't asked for.
+    @Test("Test Quick Add Leaves A Scanned Foods Amount")
+    func testQuickAddLeavesAScannedFoodsAmount() {
+        let screen = makeScreen { $0.foodLogSettings.quickAddEnabled = true }
+        screen.presenter.onPickerPressed(.barcode)
 
-        screen.presenter.onEditMealItem(item(id: "a", calories: 100))
-        screen.presenter.onShowPickerPressed()
+        screen.router.pickerDelegate?.onFoodScanned(food("oats"))
+        screen.router.pickerDelegate?.onDidDismiss()
 
-        #expect(screen.router.shown == ["itemAmount", "picker"])
+        #expect(names(screen) == ["Food oats"])
+        #expect(screen.presenter.editing == nil)
     }
 }

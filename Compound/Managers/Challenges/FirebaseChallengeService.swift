@@ -37,12 +37,12 @@ final class FirebaseChallengeService: ChallengeService {
 
     func createChallenge(_ challenge: ChallengeModel) async throws {
         let data = try Firestore.Encoder().encode(challenge)
-        collection.document(challenge.id).setData(data, completion: FirestoreWriter.reportingRefusal)
+        collection.document(challenge.id).queueSet(data)
     }
 
     func leaveChallenge(id: String, userId: String) async throws {
-        collection.document(id).updateData([
+        collection.document(id).queueUpdate([
             ChallengeModel.CodingKeys.memberIds.rawValue: FieldValue.arrayRemove([userId])
-        ], completion: FirestoreWriter.reportingRefusal)
+        ])
     }
 }

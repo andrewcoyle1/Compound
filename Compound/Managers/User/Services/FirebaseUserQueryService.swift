@@ -58,17 +58,17 @@ struct FirebaseUserQueryService: UserQueryService {
 
     func sendFollowRequest(_ request: FollowRequestModel, targetId: String) async throws {
         let data = try Firestore.Encoder().encode(request)
-        followRequests(targetId: targetId).document(request.requesterId).setData(data, completion: FirestoreWriter.reportingRefusal)
+        followRequests(targetId: targetId).document(request.requesterId).queueSet(data)
     }
 
     func deleteFollowRequest(requesterId: String, targetId: String) async throws {
-        followRequests(targetId: targetId).document(requesterId).delete(completion: FirestoreWriter.reportingRefusal)
+        followRequests(targetId: targetId).document(requesterId).queueDelete()
     }
 
     func updateFollowRequestStatus(_ status: FollowRequestModel.Status, requesterId: String, targetId: String) async throws {
-        followRequests(targetId: targetId).document(requesterId).updateData([
+        followRequests(targetId: targetId).document(requesterId).queueUpdate([
             FollowRequestModel.CodingKeys.status.rawValue: status.rawValue
-        ], completion: FirestoreWriter.reportingRefusal)
+        ])
     }
 
     private func pendingFollowRequests(targetId: String) -> Query {

@@ -46,7 +46,7 @@ struct FirebaseCommentsService: CommentsManagerService {
     }
 
     func addComment(_ comment: WorkoutSessionComment) async throws {
-        collection.document(comment.id).setData([
+        collection.document(comment.id).queueSet([
             "id": comment.id,
             "session_id": comment.sessionId,
             "session_author_id": comment.sessionAuthorId,
@@ -57,18 +57,18 @@ struct FirebaseCommentsService: CommentsManagerService {
             "date_created": Timestamp(date: comment.dateCreated),
             "parent_id": comment.parentId as Any,
             "mentioned_user_ids": comment.mentionedUserIds
-        ], completion: FirestoreWriter.reportingRefusal)
+        ])
     }
 
     func deleteComment(id: String) async throws {
-        collection.document(id).updateData([
+        collection.document(id).queueUpdate([
             "deleted_at": Timestamp(date: Date())
-        ], completion: FirestoreWriter.reportingRefusal)
+        ])
     }
 
     func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws {
-        collection.document(id).updateData([
+        collection.document(id).queueUpdate([
             "liked_by_user_ids": isLiked ? FieldValue.arrayUnion([userId]) : FieldValue.arrayRemove([userId])
-        ], completion: FirestoreWriter.reportingRefusal)
+        ])
     }
 }

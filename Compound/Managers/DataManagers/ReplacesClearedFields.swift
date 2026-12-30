@@ -132,9 +132,7 @@ struct FirestoreWriter: FirestoreWriting {
     /// Set once by `Dependencies`.
     static var reportRefusal: (@MainActor (Error) -> Void)?
 
-    /// The completion for a write made straight to Firestore: with one, `setData` and the rest return
-    /// at once, where their `async` forms wait for the server.
-    nonisolated static let reportingRefusal: @Sendable (Error?) -> Void = { error in
+    fileprivate nonisolated static let reportingRefusal: @Sendable (Error?) -> Void = { error in
         guard let error else { return }
         Task { @MainActor in reportRefusal?(error) }
     }
@@ -169,6 +167,18 @@ struct FirestoreWriter: FirestoreWriting {
         guard let fetched = try? await reference.getDocument(source: .server) else { return .unknown }
         return fetched.exists ? .present : .missing
     }
+}
+
+/// Writes made straight to Firestore, for the services that go round the sync engines. They return
+/// once the write is queued on the device, where Firestore's `async` forms wait for the server.
+extension DocumentReference {
+    func queueSet(_ data: [String: Any]) { setData(data, completion: FirestoreWriter.reportingRefusal) }
+    func queueUpdate(_ fields: [String: Any]) { updateData(fields, completion: FirestoreWriter.reportingRefusal) }
+    func queueDelete() { delete(completion: FirestoreWriter.reportingRefusal) }
+}
+
+extension WriteBatch {
+    func queueCommit() { commit(completion: FirestoreWriter.reportingRefusal) }
 }
 
 /// The writes both services below share.

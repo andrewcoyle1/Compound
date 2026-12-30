@@ -15,7 +15,7 @@ final class FirebaseShareService: ShareService {
 
     func sendShare(_ share: ShareModel) async throws {
         let data = try Firestore.Encoder().encode(share)
-        collection.document(share.id).setData(data, completion: FirestoreWriter.reportingRefusal)
+        collection.document(share.id).queueSet(data)
     }
 
     func fetchShare(id: String) async throws -> ShareModel {
@@ -23,6 +23,6 @@ final class FirebaseShareService: ShareService {
     }
 
     func updateShareStatus(_ status: ShareModel.Status, id: String) async throws {
-        collection.document(id).updateData([ShareModel.CodingKeys.status.rawValue: status.rawValue], completion: FirestoreWriter.reportingRefusal)
+        collection.document(id).queueUpdate([ShareModel.CodingKeys.status.rawValue: status.rawValue])
     }
 }

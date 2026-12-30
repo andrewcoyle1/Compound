@@ -50,11 +50,11 @@ class FirebaseActivityNotificationService: ActivityNotificationService {
         if let challengeId = notification.challengeId {
             data["challenge_id"] = challengeId
         }
-        collection(userId: userId).document(notification.id).setData(data, completion: FirestoreWriter.reportingRefusal)
+        collection(userId: userId).document(notification.id).queueSet(data)
     }
 
     func deleteNotification(id: String, userId: String) async throws {
-        collection(userId: userId).document(id).delete(completion: FirestoreWriter.reportingRefusal)
+        collection(userId: userId).document(id).queueDelete()
     }
 
     func markAllRead(userId: String) async throws {
@@ -65,7 +65,7 @@ class FirebaseActivityNotificationService: ActivityNotificationService {
         for doc in snapshot.documents {
             batch.updateData(["is_read": true], forDocument: doc.reference)
         }
-        batch.commit(completion: FirestoreWriter.reportingRefusal)
+        batch.queueCommit()
     }
 
     func startListening(userId: String, onNew: @escaping (ActivityNotificationModel) -> Void) {
@@ -104,7 +104,7 @@ class FirebaseActivityNotificationService: ActivityNotificationService {
         for id in ids {
             batch.updateData(["is_read": true], forDocument: collection(userId: userId).document(id))
         }
-        batch.commit(completion: FirestoreWriter.reportingRefusal)
+        batch.queueCommit()
     }
 
     private static func parse(doc: QueryDocumentSnapshot) -> ActivityNotificationModel? {

@@ -66,6 +66,8 @@ final class WorkoutTrackerInteractorDouble: SpyGlobalInteractor, WorkoutTrackerI
     private(set) var isScreenKeptAwake = false
     func setScreenKeptAwake(_ awake: Bool) { isScreenKeptAwake = awake }
 
+    private(set) var keptStandIns: [StandIn] = []
+    func keepStandIns(_ new: [StandIn]) { keptStandIns += new }
     func setActiveWorkoutGymProfile(_ profile: GymProfileModel?) { activeWorkoutGymProfile = profile }
     private(set) var savedGyms: [GymProfileModel] = []
     func saveWorkoutGymProfile(_ profile: GymProfileModel) async throws {

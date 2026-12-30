@@ -428,6 +428,8 @@ struct TrainingTemplateDetailPresenterTests {
         private(set) var gymOfTheDay: String?
         func trainingGym(for template: WorkoutTemplateModel) -> GymProfileModel? { gymProfiles.first { $0.id == gymOfTheDay } }
         func setTodaysGym(_ gymId: String?) { gymOfTheDay = gymId }
+        var standIns: [StandIn] = []
+        func dropStandIns(_ ids: [String]) { standIns.removeAll { ids.contains($0.id) } }
         func standingIn(_ template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) -> WorkoutTemplateModel { template }
 
         var currentUser: UserModel?
@@ -475,6 +477,7 @@ struct TrainingTemplateDetailPresenterTests {
 
     final class Router: WorkoutTemplateDetailRouter {
         func showShareToFollowerView(delegate: ShareToFollowerDelegate) { }
+        func showVisitGymView(delegate: VisitGymDelegate) { }
         private(set) var editedMesocycleIds: [String] = []
         func showEditMesocycleView(delegate: EditMesocycleDelegate) { editedMesocycleIds.append(delegate.mesocycle.id) }
         let router: AnyRouter = TestRouting.anyRouter

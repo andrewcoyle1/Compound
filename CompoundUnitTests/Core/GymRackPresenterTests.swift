@@ -15,6 +15,7 @@ struct GymRackPresenterTests {
     private final class Interactor: SpyGlobalInteractor, GymProfileInteractor, GymRackInteractor {
         var currentUser: UserModel?
         var allExercises: [ExerciseModel] = []
+        var gymProfiles: [GymProfileModel] = []
         private(set) var savedProfiles: [GymProfileModel] = []
 
         func saveGymProfile(profile: GymProfileModel, image: PlatformImage?) async throws { savedProfiles.append(profile) }
@@ -28,6 +29,7 @@ struct GymRackPresenterTests {
         private(set) var dismissals = 0
 
         func showRackAddView(delegate: RackAddDelegate) { record("add \(delegate.kind)") }
+        func showBarWeighView(presenter: RackAddPresenter) { record("weigh") }
         func showRackItemView(delegate: RackItemDelegate) { record("item") }
         func showRackMachinesView(delegate: RackMachinesDelegate) { machines = delegate }
         func showGymEquipmentListView(delegate: GymProfileDelegate) { list = delegate }
@@ -114,6 +116,33 @@ struct GymRackPresenterTests {
         presenter.onAddPressed()
 
         #expect(host.gymProfile.rack(.dumbbell, unit: .kilograms).map(\.weight) == [10, 12.5, 15, 20])
+    }
+
+    @Test("What travels in a bag goes on the rack of each gym")
+    func inBag() async {
+        let host = makeHost()
+        interactor.gymProfiles = [host.gymProfile, GymProfileModel(authorId: "me", name: "Work")]
+        let presenter = adding(.plate, to: host)
+        presenter.isInBag = true
+        presenter.onAddPressed()
+        #expect(host.gymProfile.rack(.plate, unit: .kilograms).last?.weight == 0.5)
+        #expect(await TestManagers.eventually { interactor.savedProfiles.count == 1 })
+        #expect(interactor.savedProfiles.first?.name == "Work")
+        #expect(interactor.savedProfiles.first?.rack(.plate, unit: .kilograms).contains { $0.weight == 0.5 } == true)
+    }
+
+    @Test("A bar that can't be weighed can be added, and typing a weight takes that back")
+    func unweighedBar() {
+        let presenter = adding(.bar, to: makeHost())
+        presenter.onNoNumberPressed()
+        presenter.onCantWeighPressed()
+        #expect(presenter.isUnweighed)
+        #expect(presenter.weight == 0)
+        #expect(presenter.canAdd)
+        presenter.onWeighed(BarWeighing(with: 96.2, without: 81.2))
+        presenter.onWeighedPressed()
+        #expect(presenter.weight == 15)
+        #expect(!presenter.isUnweighed)
     }
 
     @Test("Another kind starts again on a usual weight")

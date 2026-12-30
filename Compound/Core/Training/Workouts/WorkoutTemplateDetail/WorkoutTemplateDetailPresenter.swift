@@ -193,8 +193,33 @@ class WorkoutTemplateDetailPresenter {
 
     // MARK: - Where
 
-    /// Offered once there is more than one to choose from.
-    var gyms: [GymProfileModel] { interactor.gymProfiles.count > 1 ? interactor.gymProfiles : [] }
+    var gyms: [GymProfileModel] { interactor.gymProfiles }
+
+    /// A machine out of order at this gym that one of these exercises needs.
+    struct Repair: Identifiable {
+        let id: String
+        let name: String
+        let since: Date
+        /// It has been a week.
+        let isAsking: Bool
+    }
+
+    func repairs(_ delegate: WorkoutTemplateDetailDelegate, now: Date = Date()) -> [Repair] {
+        guard let gym = gym(delegate) else { return [] }
+        return delegate.workoutTemplate.exercises.compactMap { slot in
+            interactor.standIns.first { $0.isRepair && $0.until == nil && $0.gymId == gym.id && $0.exerciseId == slot.exercise.id }
+                .map { Repair(id: $0.id, name: slot.exercise.name, since: $0.madeAt, isAsking: ($0.asksAt ?? .distantFuture) <= now) }
+        }
+    }
+
+    func onRepairedPressed(_ repair: Repair) {
+        interactor.dropStandIns([repair.id])
+        interactor.playHaptic(option: .success)
+    }
+
+    func onNewPlacePressed(_ delegate: WorkoutTemplateDetailDelegate) {
+        router.showVisitGymView(delegate: VisitGymDelegate(template: delegate.workoutTemplate, mesocycleId: delegate.mesocycleId))
+    }
 
     func gym(_ delegate: WorkoutTemplateDetailDelegate) -> GymProfileModel? { interactor.trainingGym(for: delegate.workoutTemplate) }
 

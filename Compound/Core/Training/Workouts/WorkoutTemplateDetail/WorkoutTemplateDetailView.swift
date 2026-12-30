@@ -50,7 +50,10 @@ struct WorkoutTemplateDetailView: View {
                     plate(exercise, at: place).settles(place + 1)
                 }
             }
-            if delegate.allowsStart, !presenter.gyms.isEmpty { place }
+            if delegate.allowsStart {
+                place
+                repairs
+            }
             planNotes
         }
         .toolbar { toolbarContent }
@@ -89,6 +92,7 @@ struct WorkoutTemplateDetailView: View {
             ForEach(presenter.gyms) { other in
                 Button(other.name, systemImage: other.id == gym?.id ? Symbol.selected : Symbol.gym) { presenter.onGymPicked(other) }
             }
+            Button("Somewhere New", systemImage: Symbol.add) { presenter.onNewPlacePressed(delegate) }
         } label: {
             HStack(spacing: Spacing.m) {
                 Image(systemName: Symbol.gym).plateFont(.title).accessibilityHidden(true)
@@ -103,6 +107,18 @@ struct WorkoutTemplateDetailView: View {
             .plateSurface()
         }
         .buttonStyle(.platePress)
+    }
+
+    /// What is out of order there, one tap from being back.
+    private var repairs: some View {
+        ForEach(presenter.repairs(delegate)) { repair in
+            ChoiceRow(
+                title: repair.isAsking ? String(localized: "Is \(repair.name) back?") : String(localized: "\(repair.name) is out of order"),
+                detail: String(localized: "since \(repair.since.formatted(.dateTime.month(.abbreviated).day())), tap when it works again"),
+                symbol: Symbol.warning,
+                isPicked: false
+            ) { presenter.onRepairedPressed(repair) }
+        }
     }
 
     private func plate(_ exercise: WorkoutTemplateExercise, at place: Int) -> some View {

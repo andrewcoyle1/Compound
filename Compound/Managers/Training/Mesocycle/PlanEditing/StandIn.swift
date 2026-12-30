@@ -28,6 +28,21 @@ struct StandIn: Codable, Sendable, Identifiable, Equatable {
     var asksAt: Date?
     var madeAt = Date()
 
+    /// A machine that is out of order at a gym: for the rest of today, or until they say it is back.
+    static func repair(
+        of exerciseId: String, with replacementId: String, gymId: String, isTodayOnly: Bool, now: Date, calendar: Calendar = .current
+    ) -> StandIn {
+        let today = calendar.startOfDay(for: now)
+        return StandIn(
+            exerciseId: exerciseId,
+            replacementId: replacementId,
+            gymId: gymId,
+            until: isTodayOnly ? calendar.date(byAdding: .day, value: 1, to: today) : nil,
+            asksAt: isTodayOnly ? nil : calendar.date(byAdding: .day, value: StandIns.daysBeforeAsking, to: today),
+            madeAt: now
+        )
+    }
+
     /// A machine that is out of order, rather than a choice made for the plan.
     var isRepair: Bool { planId == nil }
 

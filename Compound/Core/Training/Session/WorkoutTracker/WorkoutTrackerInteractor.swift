@@ -24,6 +24,8 @@ protocol WorkoutTrackerInteractor: GlobalInteractor, PreviousWorkoutReferenceRes
     /// favourite.
     var workoutGymProfile: GymProfileModel? { get }
 
+    /// Exercises that take others' places at a gym.
+    func keepStandIns(_ new: [StandIn])
     func setActiveWorkoutGymProfile(_ profile: GymProfileModel?)
     /// The workout's gym, changed from inside the workout.
     func saveWorkoutGymProfile(_ profile: GymProfileModel) async throws

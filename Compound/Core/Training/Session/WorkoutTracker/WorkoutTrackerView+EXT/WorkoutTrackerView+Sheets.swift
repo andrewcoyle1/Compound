@@ -229,7 +229,13 @@ extension WorkoutTrackerView {
                 setsLeft: ActiveWorkout.setsLeft(in: [exercise]),
                 keptSets: exercise.loggedSetCount,
                 choices: presenter.swapChoices(for: exercise),
-                onSwap: { model in close { presenter.insertSwappedExercise(after: exercise.id, new: model) } },
+                gymName: presenter.workoutGymName,
+                onSwap: { model, repair in
+                    close {
+                        if let repair { presenter.keepRepair(of: exercise, with: model, for: repair) }
+                        presenter.insertSwappedExercise(after: exercise.id, new: model)
+                    }
+                },
                 onSearch: { close { searchForSwap() } }
             )
         }

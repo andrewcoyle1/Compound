@@ -288,6 +288,13 @@ struct PlateGallery: View {
             .plateSurface()
         ErrorPlate(title: "Photos didn't load", detail: "They're still in your account.", failures: failures) { failures += 1 }
         LoadingPlates()
+        HStack(spacing: Spacing.xl) {
+            MarkLoader()
+            MarkLoader(size: .large)
+            MarkLoader(style: .eaten)
+            MarkLoader(style: .eaten, size: .large)
+        }
+        LoadBar(done: 25, total: 40)
     }
 
     // MARK: Made-up figures

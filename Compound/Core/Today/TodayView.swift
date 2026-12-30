@@ -27,6 +27,7 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
     @ViewBuilder var weekCard: (WorkoutStreakDelegate) -> WeekCard
 
     @Namespace private var namespace
+    @Environment(\.isOpeningDone) private var isOpeningDone
 
     var body: some View {
         // Drawn again each minute: what is next, and what is late, depend on the time.
@@ -38,7 +39,8 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
         }
         .navigationTitle(Text(verbatim: presenter.title))
         .toolbarTitleDisplayMode(.inlineLarge)
-        .onAppear { presenter.onViewAppear(delegate: delegate) }
+        .onAppear { presenter.onViewAppear(delegate: delegate, isOpeningDone: isOpeningDone) }
+        .onChange(of: isOpeningDone) { presenter.onOpeningFinished() }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
         .toolbar { toolbarContent }
     }

@@ -27,6 +27,10 @@ struct MicrocycleItem: Identifiable {
         workoutTemplate.exercises.isEmpty
     }
 
+    var isOpenWorkout: Bool {
+        !isRest && !isCompleted && !isSkipped && !isBeforeStart
+    }
+
     /// A rest day in the microcycle under way is ticked by tapping it, and unticked the same way.
     /// One trained through stays skipped.
     var canToggleRest: Bool {
@@ -47,13 +51,14 @@ struct MicrocycleItem: Identifiable {
 @MainActor
 class ActiveMesocyclePresenter {
 
-    private let interactor: ActiveMesocycleInteractor
-    private let router: ActiveMesocycleRouter
+    let interactor: ActiveMesocycleInteractor
+    let router: ActiveMesocycleRouter
 
     var isDeloadCycle: Bool = false
     var periodisationPhase: PeriodisationPhase?
     var microcycleHeaderText: String = "Current Microcycle"
-    var activeMesocycleIsExpanded: Bool = true
+    /// The workout tapped to be the big one; nil follows the next.
+    private(set) var pickedItemId: String?
 
     /// The microcycle being looked at, 0-based; nil follows the one the user is on.
     private(set) var viewedCycleIndex: Int?
@@ -65,6 +70,10 @@ class ActiveMesocyclePresenter {
 
     var activeSession: WorkoutSessionModel? {
         interactor.activeSession
+    }
+
+    var currentUser: UserModel? {
+        interactor.currentUser
     }
 
     var workoutSessions: [WorkoutSessionModel] {
@@ -84,6 +93,15 @@ class ActiveMesocyclePresenter {
     func onCycleSelected(_ index: Int) {
         guard (0..<cycleCount).contains(index) else { return }
         viewedCycleIndex = index == currentCycleIndex ? nil : index
+        pickedItemId = nil
+    }
+
+    func onItemPicked(_ item: MicrocycleItem) {
+        pickedItemId = item.id
+    }
+
+    func progress(of mesocycle: Mesocycle) -> MesocycleSchedule.Progress {
+        MesocycleSchedule.progress(of: run(for: mesocycle), sessions: workoutSessions)
     }
 
     func cycleMenuTitle(_ index: Int) -> String {
@@ -175,18 +193,23 @@ class ActiveMesocyclePresenter {
         } else if item.timing == .current && !item.isSkipped {
             startWorkoutTemplateModelWorkout(item.workoutTemplate, in: item.mesocycleId)
         } else {
-            router.showWorkoutTemplateDetailView(
-                delegate: WorkoutTemplateDetailDelegate(
-                    workoutTemplate: item.workoutTemplate,
-                    mesocycleId: item.mesocycleId,
-                    onStartWorkoutPressed: nil,
-                    isDeloadCycle: isDeloadCycle,
-                    microcycleIndex: displayedCycleIndex + 1,
-                    periodisationPhase: periodisationPhase,
-                    allowsStart: false
-                )
-            )
+            showWorkout(item, allowsStart: false)
         }
+    }
+
+    func showWorkout(_ item: MicrocycleItem, allowsStart: Bool) {
+        guard !allowsStart else { return performStartWorkoutTemplateModelWorkout(item.workoutTemplate, in: item.mesocycleId) }
+        router.showWorkoutTemplateDetailView(
+            delegate: WorkoutTemplateDetailDelegate(
+                workoutTemplate: item.workoutTemplate,
+                mesocycleId: item.mesocycleId,
+                onStartWorkoutPressed: nil,
+                isDeloadCycle: isDeloadCycle,
+                microcycleIndex: displayedCycleIndex + 1,
+                periodisationPhase: periodisationPhase,
+                allowsStart: false
+            )
+        )
     }
 
     /// Ticks the rest day as taken today, or unticks it. A rest the last workout pre-logged for a
@@ -328,7 +351,7 @@ class ActiveMesocyclePresenter {
     // MARK: - Active Workout Safeguard
 
     /// The shared prompt, so both start buttons ask the same question with the same answers.
-    private func checkForActiveWorkout(onResumeWorkout: @escaping @Sendable () -> Void, onStartNewWorkout: @escaping @Sendable () -> Void) -> Bool {
+    func checkForActiveWorkout(onResumeWorkout: @escaping @Sendable () -> Void, onStartNewWorkout: @escaping @Sendable () -> Void) -> Bool {
         guard activeSession != nil else {
             return true
         }
@@ -362,6 +385,9 @@ extension ActiveMesocyclePresenter {
         case deleteMesocycleSuccess
         case deleteMesocycleFail(error: Error)
         case deleteActiveSessionFail(error: Error)
+        case startWorkoutStart
+        case startWorkoutSuccess
+        case startWorkoutFail(error: Error)
         case skipStart
         case skipSuccess
         case skipFail(error: Error)
@@ -375,6 +401,9 @@ extension ActiveMesocyclePresenter {
             case .deleteMesocycleSuccess:        return "ActiveTrainingProgramView_DeleteProgram_Success"
             case .deleteMesocycleFail:           return "ActiveTrainingProgramView_DeleteProgram_Fail"
             case .deleteActiveSessionFail:       return "ActiveTrainingProgramView_DeleteActiveSession_Fail"
+            case .startWorkoutStart:             return "ActiveTrainingProgramView_StartWorkout_Start"
+            case .startWorkoutSuccess:           return "ActiveTrainingProgramView_StartWorkout_Success"
+            case .startWorkoutFail:              return "ActiveTrainingProgramView_StartWorkout_Fail"
             case .skipStart:                     return "ActiveTrainingProgramView_Skip_Start"
             case .skipSuccess:                   return "ActiveTrainingProgramView_Skip_Success"
             case .skipFail:                      return "ActiveTrainingProgramView_Skip_Fail"
@@ -390,7 +419,7 @@ extension ActiveMesocyclePresenter {
         var parameters: [String: Any]? {
             switch self {
             case .deleteMesocycleFail(error: let error), .skipFail(error: let error), .deleteActiveSessionFail(error: let error),
-                 .toggleRestFail(error: let error):
+                 .toggleRestFail(error: let error), .startWorkoutFail(error: let error):
                 return error.eventParameters
             case .toggleRestStart(ticking: let ticking), .toggleRestSuccess(ticking: let ticking):
                 return ["ticking": ticking]
@@ -403,7 +432,7 @@ extension ActiveMesocyclePresenter {
 
         var type: LogType {
             switch self {
-            case .deleteMesocycleFail, .skipFail, .toggleRestFail: return .severe
+            case .deleteMesocycleFail, .skipFail, .toggleRestFail, .startWorkoutFail: return .severe
             case .openCompletedSessionFail:
                 return .severe
             case .deleteActiveSessionFail:

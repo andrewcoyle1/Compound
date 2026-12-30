@@ -1,8 +1,7 @@
 import SwiftUI
 
 @MainActor
-protocol ActiveMesocycleInteractor: GlobalInteractor {
-    var activeSession: WorkoutSessionModel? { get }
+protocol ActiveMesocycleInteractor: GlobalInteractor, WorkoutStartInteractor {
     var currentUser: UserModel? { get }
     var workoutSessions: [WorkoutSessionModel] { get }
     var activeMesocycleRun: MesocycleSchedule.Run? { get }

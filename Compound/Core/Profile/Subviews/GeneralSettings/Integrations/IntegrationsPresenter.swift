@@ -112,7 +112,7 @@ class IntegrationsPresenter {
     func onStravaDisconnectPressed() {
         router.showConfirmationDialog(
             title: String(localized: "Disconnect Strava?"),
-            subtitle: String(localized: "Workouts will stop uploading to Strava, and activities imported from it are removed."),
+            subtitle: String(localized: "Workouts will stop uploading to Strava."),
             buttons: {
                 AnyView(VStack {
                     Button("Disconnect", role: .destructive) { self.onStravaDisconnectConfirmed() }

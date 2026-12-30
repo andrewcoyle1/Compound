@@ -110,7 +110,6 @@ struct StravaManagerTests {
         let manager = StravaManager(
             service: service,
             clientId: "client-id",
-            activitySyncEngine: TestManagers.collectionEngine([StravaImportedActivity](), key: "strava-activities"),
             sessions: sessionManager,
             exercises: TestManagers.exerciseModelManager(),
             users: TestManagers.userManager(user: nil),
@@ -195,7 +194,6 @@ struct StravaManagerTests {
         service.athlete = nil
         let manager = StravaManager(
             service: service, clientId: "client-id",
-            activitySyncEngine: TestManagers.collectionEngine([StravaImportedActivity](), key: "strava-activities"),
             sessions: TestManagers.workoutSessionManager(), exercises: TestManagers.exerciseModelManager(),
             users: TestManagers.userManager(user: nil), logger: LogManager(services: []),
             defaults: TestManagers.scratchDefaults("strava")
@@ -455,6 +453,15 @@ struct StravaManagerTests {
     }
 
     // MARK: - The redirect
+
+    /// Compound only posts to Strava, so it never asks to read activities.
+    @Test("Test Connecting Asks Only To Post")
+    func testConnectingAsksOnlyToPost() throws {
+        let url = try #require(StravaManager.authorizationURL(clientId: "client-id"))
+        let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
+        #expect(items.first { $0.name == "scope" }?.value == "activity:write")
+        #expect(items.first { $0.name == "client_id" }?.value == "client-id")
+    }
 
     @Test("Test The Redirect Yields The Code When Upload Permission Was Granted")
     func testTheRedirectYieldsTheCodeWhenUploadPermissionWasGranted() throws {

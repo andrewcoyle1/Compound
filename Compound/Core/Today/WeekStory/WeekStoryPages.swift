@@ -11,7 +11,6 @@ import SwiftUI
 
 struct WeekStoryTrained: View {
     let story: WeekStory
-    let distanceUnit: DistanceUnitPreference
 
     /// As many bars as an iPhone has room for.
     private static let musclesShown = 7
@@ -53,10 +52,6 @@ struct WeekStoryTrained: View {
             lines.append([review.volumeText, review.volumeChangeText].compactMap { $0 }.joined(separator: ", "))
         }
         if !review.personalRecords.isEmpty { lines.append(String(localized: "\(review.personalRecords.count) PRs")) }
-        if let strava = review.strava {
-            let distance = strava.distanceMeters > 0 ? Format.distance(meters: strava.distanceMeters, unit: distanceUnit) : nil
-            lines.append([String(localized: "Strava: \(strava.count.formatted())"), distance].compactMap { $0 }.joined(separator: ", "))
-        }
         return lines
     }
 

@@ -13,7 +13,6 @@ protocol WeekStoryInteractor: GlobalInteractor {
     var bodyMeasurements: [BodyMeasurementEntry] { get }
     var userMeals: [MealLogModel] { get }
     var allExercises: [ExerciseModel] { get }
-    var stravaImportedActivities: [StravaImportedActivity] { get }
 
     // MARK: - The target
     var currentDietPlan: DietPlan? { get }
@@ -38,8 +37,6 @@ protocol WeekStoryInteractor: GlobalInteractor {
 }
 
 extension CoreInteractor: WeekStoryInteractor {
-
-    var stravaImportedActivities: [StravaImportedActivity] { stravaManager.importedActivities }
 
     /// The same plan `acceptTargetProposal()` saves.
     var proposedDietPlan: DietPlan? {

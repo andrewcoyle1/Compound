@@ -510,7 +510,8 @@ Twelve `onCall` callables, all in `us-central1` except `coachChat`: `foodAnalyze
 `stravaConnection` and `stravaDisconnect`. Strava's client secret lives only in the
 `STRAVA_CLIENT_SECRET` Functions secret (`firebase functions:secrets:set` per project).
 
-**Strava.** The tokens live server-side in `strava_connections/{uid}`, which no client can read,
+**Strava.** The SwiftUI app only posts workouts to Strava and reads nothing from it (owner, 30 Dec 2026).
+The import described below still runs for the older apps. The tokens live server-side in `strava_connections/{uid}`, which no client can read,
 so a connection belongs to the Compound account, not the device: signing out keeps it.
 - `stravaConnect({clientId, code | refreshToken})` connects. The refresh-token form migrates an
   older build's Keychain token; a code without `activity:write` is refused with

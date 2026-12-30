@@ -59,9 +59,61 @@ enum LiftedWeight {
 }
 
 extension WorkoutTemplateModel {
-    /// The first of its exercises that has a picture.
-    var plateImageName: String? {
-        exercises.lazy.compactMap { Constants.exerciseImageName(for: $0.exercise) }.first
+    /// The workout with the sets its round asks for, cut in an easy round. `round` is from 1.
+    func trained(inRound round: Int?, isEasy: Bool) -> WorkoutTemplateModel {
+        var template = round.map { asTrained(inRound: $0) } ?? self
+        guard isEasy else { return template }
+        for index in template.exercises.indices {
+            let targets = template.exercises[index].setTargets
+            guard !targets.isEmpty else { continue }
+            template.exercises[index].setTargets = Array(targets.prefix(MesocycleDeload.setCount(from: targets.count)))
+        }
+        return template
+    }
+}
+
+/// What a workout trains most: a bar shared between the muscles, with the sets each gets.
+struct MuscleSplit: View {
+    let muscles: [WorkoutMuscle]
+
+    /// The most trained is the strongest.
+    private static let shades = [1.0, 0.65, 0.35]
+
+    var body: some View {
+        let total = muscles.reduce(0) { $0 + $1.sets }
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            if total > 0 {
+                GeometryReader { geometry in
+                    let width = geometry.size.width - Spacing.xxs * CGFloat(muscles.count - 1)
+                    HStack(spacing: Spacing.xxs) {
+                        ForEach(Array(muscles.enumerated()), id: \.element.id) { index, muscle in
+                            Rectangle().fill(shade(index)).frame(width: max(0, width * muscle.sets / total))
+                        }
+                    }
+                }
+                .frame(height: PlateMetrics.padding)
+                .clipShape(.capsule)
+                .accessibilityHidden(true)
+            }
+            AdaptiveStack(spacing: Spacing.m) {
+                ForEach(Array(muscles.enumerated()), id: \.element.id) { index, muscle in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(muscle.sets, format: .number.precision(.fractionLength(0...1))).plateFont(.figure)
+                        HStack(spacing: Spacing.xs) {
+                            Circle().fill(shade(index)).frame(width: Spacing.s, height: Spacing.s)
+                            Text(verbatim: muscle.id.name).plateFont(.note).foregroundStyle(.inkSecondary).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text(verbatim: "\(muscle.id.name), \(Format.sets(muscle.sets))"))
+                }
+            }
+        }
+    }
+
+    private func shade(_ index: Int) -> Color {
+        Color.doneMark.opacity(Self.shades[min(index, Self.shades.count - 1)])
     }
 }
 

@@ -82,14 +82,7 @@ extension ActiveMesocyclePresenter {
 
     /// The workout as its round trains it: that round's sets, cut in an easy round.
     func planned(_ item: MicrocycleItem) -> WorkoutTemplateModel {
-        var template = item.workoutTemplate.asTrained(inRound: displayedCycleIndex + 1)
-        guard isDeloadCycle else { return template }
-        for index in template.exercises.indices {
-            let targets = template.exercises[index].setTargets
-            guard !targets.isEmpty else { continue }
-            template.exercises[index].setTargets = Array(targets.prefix(MesocycleDeload.setCount(from: targets.count)))
-        }
-        return template
+        item.workoutTemplate.trained(inRound: displayedCycleIndex + 1, isEasy: isDeloadCycle)
     }
 
     /// "Next up, then a rest day"

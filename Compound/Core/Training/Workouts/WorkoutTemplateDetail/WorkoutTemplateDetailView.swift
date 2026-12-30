@@ -38,22 +38,96 @@ struct WorkoutTemplateDetailView: View {
     }
     
     var body: some View {
-        List {
-            targetMusclesSection
-            exercisesSection
+        let workout = presenter.planned(delegate)
+        PlanPage(title: workout.name, subtitle: workout.description ?? "") {
+            summary(workout)
+            PlateGrid {
+                ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { place, exercise in
+                    plate(exercise, at: place).settles(place + 1)
+                }
+            }
+            planNotes
         }
-        .navigationTitle(delegate.workoutTemplate.name)
-        .navigationSubtitle(delegate.workoutTemplate.description ?? "")
-        .navigationBarTitleDisplayMode(.inline)
-        .scrollIndicators(.hidden)
-        .toolbar {
-            toolbarContent
-        }
+        .toolbar { toolbarContent }
+        .footCard { foot }
+        .task { await presenter.onTargetsTask(delegate: delegate) }
         .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
-        .bottomCTA {
+    }
+
+    // MARK: - What it comes to
+
+    private func summary(_ workout: WorkoutTemplateModel) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            HStack(alignment: .top) {
+                HeadlineFigure(
+                    value: workout.plannedSets.formatted(),
+                    unit: presenter.unitText(workout)
+                )
+                .frame(maxWidth: .infinity, alignment: .leading)
+                MethodInfoButton(.plannedSetsPerMuscle, color: .inkSecondary)
+            }
+            MuscleSplit(muscles: WorkoutMuscle.top(of: workout))
+        }
+        .padding(Spacing.l)
+        .plateSurface()
+        .settles(0)
+    }
+
+    private func plate(_ exercise: WorkoutTemplateExercise, at place: Int) -> some View {
+        Button { presenter.onExercisePressed(exercise.exercise) } label: {
+            ArtPlate(
+                title: exercise.exercise.name,
+                figure: presenter.target(at: place)?.figure,
+                detail: presenter.detail(of: exercise, at: place),
+                imageName: Constants.exerciseImageName(for: exercise.exercise)
+            )
+        }
+        .buttonStyle(.platePress)
+        .accessibilityHint("Opens the exercise")
+    }
+
+    /// What the plan's author wrote, for the exercises that have any of it.
+    @ViewBuilder
+    private var planNotes: some View {
+        let supersets = presenter.supersetLabels(in: delegate.workoutTemplate.exercises)
+        ForEach(delegate.workoutTemplate.exercises) { exercise in
+            let lines = presenter.planLines(for: exercise, supersets: supersets)
+            if !lines.isEmpty || exercise.planLink != nil {
+                VStack(alignment: .leading, spacing: Spacing.xs) {
+                    Text(verbatim: exercise.exercise.name).plateFont(.plateTitle)
+                    ForEach(lines, id: \.self) { line in
+                        Text(verbatim: line).plateFont(.detail).foregroundStyle(.inkSecondary)
+                    }
+                    if let link = exercise.planLink {
+                        Link(destination: link) { Label("Watch", systemImage: Symbol.openExternally).plateFont(.detailStrong) }
+                            .frame(minHeight: PlateMetrics.target)
+                            .accessibilityLabel(Text("Watch \(exercise.exercise.name)"))
+                    }
+                }
+                .padding(PlateMetrics.padding)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .plateSurface()
+            }
+        }
+    }
+
+    // MARK: - The foot
+
+    private var foot: some View {
+        FootFigure(
+            figure: presenter.lengthText(delegate),
+            detail: delegate.microcycleIndex.map { delegate.isDeloadCycle ? String(localized: "easy round \($0)") : String(localized: "round \($0)") }
+                ?? String(localized: "about how long it takes"),
+            method: delegate.isDeloadCycle ? .mesocycleDeload : .workoutLength
+        ) {
+            if let mesocycle = owningMesocycle {
+                Button("Edit Plan", systemImage: Symbol.edit) { presenter.onEditMesocyclePressed(mesocycle) }.buttonStyle(.plateRound)
+            } else if isAuthor {
+                Button("Edit Workout", systemImage: Symbol.edit) { presenter.onEditWorkoutPressed(template: delegate.workoutTemplate) }.buttonStyle(.plateRound)
+            }
             if delegate.allowsStart {
-                CallToActionButton(isLoading: presenter.isStarting) {
+                Button("Start") {
                     presenter.onStartWorkoutPressed(
                         onStartWorkout: delegate.onStartWorkoutPressed,
                         workoutTemplate: delegate.workoutTemplate,
@@ -61,9 +135,9 @@ struct WorkoutTemplateDetailView: View {
                         microcycleIndex: delegate.microcycleIndex,
                         isDeloadCycle: delegate.isDeloadCycle
                     )
-                } label: {
-                    Text("Start Workout")
                 }
+                .buttonStyle(.platePrimary)
+                .accessibilityLabel("Start Workout")
                 .disabled(presenter.isStarting)
             }
         }
@@ -123,42 +197,6 @@ struct WorkoutTemplateDetailView: View {
         }
 
     }
-    
-    private var targetMusclesSection: some View {
-        TargetMusclesSection(summaries: presenter.targetMuscleSummaries(exercises: delegate.workoutTemplate.exercises))
-    }
-
-    private var exercisesSection: some View {
-        let exercises = delegate.workoutTemplate.exercises
-        let supersetLabels = presenter.supersetLabels(in: exercises)
-        return Section {
-            ForEach(exercises) { exercise in
-                VStack(alignment: .leading, spacing: Spacing.s) {
-                    TemplateExerciseRow(exercise: presenter.exerciseForWeek(exercise, delegate: delegate))
-                    TemplateExercisePlanDetails(
-                        exercise: exercise,
-                        weekSummary: presenter.weekSummary(for: exercise, delegate: delegate),
-                        supersetLabel: exercise.supersetGroupId.flatMap { supersetLabels[$0] },
-                        alternativeNames: presenter.alternativeNames(for: exercise)
-                    )
-                }
-                .anyButton(.highlight) {
-                    presenter.onExercisePressed(exercise.exercise)
-                }
-                if let link = exercise.planLink {
-                    Link(destination: link) {
-                        Label("Watch", systemImage: Symbol.openExternally)
-                    }
-                    .accessibilityLabel(Text("Watch \(exercise.exercise.name)"))
-                }
-            }
-        } header: {
-            // The "+" here had its action commented out. Authors add exercises through Edit
-            // Workout in the toolbar menu; nobody else can change the template.
-            Text("^[\(delegate.workoutTemplate.exercises.count) Exercise](inflect: true)")
-        }
-    }
-
 }
 
 extension CoreBuilder {

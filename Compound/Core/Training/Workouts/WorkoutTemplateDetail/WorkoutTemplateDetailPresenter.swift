@@ -17,9 +17,9 @@ class WorkoutTemplateDetailPresenter {
     /// Start Workout had no guard, so a second tap during the start ran it twice.
     private(set) var isStarting: Bool = false
 
-    var isBookmarked: Bool = false
-    var isFavourited: Bool = false
-        
+    /// What each exercise starts at, by its place in the workout, once it is known.
+    private(set) var targets: [NextTarget] = []
+
     var currentUser: UserModel? {
         interactor.currentUser
     }
@@ -59,10 +59,6 @@ class WorkoutTemplateDetailPresenter {
                 }
             )
         })
-    }
-
-    func targetMuscleSummaries(exercises: [WorkoutTemplateExercise]) -> [TargetMuscleSummary] {
-        MuscleVolume.targetSummaries(exercises: exercises)
     }
 
     func deleteWorkout(template: WorkoutTemplateModel, onDismiss: @escaping () -> Void) async {
@@ -189,17 +185,66 @@ class WorkoutTemplateDetailPresenter {
 
     // MARK: - The plan
 
-    /// "Week 3 · 3 sets · 8–10 · RIR 1" for the week the screen was opened on, or the base
-    /// targets for a template on its own.
-    func weekSummary(for exercise: WorkoutTemplateExercise, delegate: WorkoutTemplateDetailDelegate) -> String {
-        exercise.weekSummary(microcycle: delegate.microcycleIndex)
+    /// The workout as its round trains it.
+    func planned(_ delegate: WorkoutTemplateDetailDelegate) -> WorkoutTemplateModel {
+        delegate.workoutTemplate.trained(inRound: delegate.microcycleIndex, isEasy: delegate.isDeloadCycle)
     }
 
-    /// The exercise with that week's targets in place of its base ones, for the row to draw.
-    func exerciseForWeek(_ exercise: WorkoutTemplateExercise, delegate: WorkoutTemplateDetailDelegate) -> WorkoutTemplateExercise {
-        var week = exercise
-        week.setTargets = exercise.setTargets(forMicrocycle: delegate.microcycleIndex)
-        return week
+    /// What the tracker would start each exercise at. The page works without them.
+    func onTargetsTask(delegate: WorkoutTemplateDetailDelegate) async {
+        do {
+            var session = try await interactor.plannedSession(
+                for: delegate.workoutTemplate, in: delegate.mesocycleId, microcycleIndex: delegate.microcycleIndex
+            )
+            if delegate.isDeloadCycle { session.applyDeload { interactor.deloadRounding(for: $0) } }
+            let last = NextTarget.lastTimes(in: interactor.workoutSessions)
+            targets = session.exercises.map { exercise in
+                NextTarget(planned: exercise, last: last[exercise.templateId], preference: interactor.getPreference(templateId: exercise.templateId))
+            }
+        } catch {
+            targets = []
+            interactor.trackEvent(event: Event.loadTargetsFail(error: error))
+        }
+    }
+
+    /// "sets, 5 exercises", after the large number of sets.
+    func unitText(_ workout: WorkoutTemplateModel) -> String {
+        let exercises = String(localized: "\(workout.exercises.count) exercises")
+        return "\(workout.plannedSets == 1 ? String(localized: "set") : String(localized: "sets")), \(exercises)"
+    }
+
+    func target(at place: Int) -> NextTarget? {
+        targets.indices.contains(place) ? targets[place] : nil
+    }
+
+    /// "3 sets, 1 rep up", or the reps to aim for the first time.
+    func detail(of exercise: WorkoutTemplateExercise, at place: Int) -> String {
+        guard let change = target(at: place)?.change else {
+            return WorkoutTemplateExercise.targetSummary(exercise.setTargets, separator: ", ")
+        }
+        return "\(Format.sets(Double(exercise.setTargets.count))), \(change)"
+    }
+
+    /// "~40 min"
+    func lengthText(_ delegate: WorkoutTemplateDetailDelegate) -> String {
+        TodaysWorkoutCardPresenter.aboutText(TodaysWorkoutCardPresenter.estimatedDuration(
+            of: planned(delegate), history: delegate.isDeloadCycle ? [] : interactor.workoutSessions
+        ))
+    }
+
+    /// What the plan says about an exercise beyond its sets: warm-ups, rest, a superset, other choices,
+    /// how the sets change, and the author's note.
+    func planLines(for exercise: WorkoutTemplateExercise, supersets: [String: String]) -> [String] {
+        let names = alternativeNames(for: exercise)
+        let note = exercise.notes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return [
+            exercise.supersetGroupId.flatMap { supersets[$0] },
+            exercise.warmupSetCount.map { String(localized: "\($0) warm-ups") },
+            exercise.restSeconds.flatMap { $0 > 0 ? String(localized: "Rest \(Format.duration(TimeInterval($0)))") : nil },
+            exercise.variationSummary,
+            names.isEmpty ? nil : String(localized: "Or: \(names.joined(separator: ", "))"),
+            note.isEmpty ? nil : note
+        ].compactMap { $0 }
     }
 
     func alternativeNames(for exercise: WorkoutTemplateExercise) -> [String] {
@@ -277,6 +322,7 @@ extension WorkoutTemplateDetailPresenter {
         case saveCopyStart
         case saveCopySuccess
         case saveCopyFail(error: Error)
+        case loadTargetsFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -292,6 +338,7 @@ extension WorkoutTemplateDetailPresenter {
             case .saveCopyStart:           return "WorkoutTemplateDetailView_SaveCopy_Start"
             case .saveCopySuccess:         return "WorkoutTemplateDetailView_SaveCopy_Success"
             case .saveCopyFail:            return "WorkoutTemplateDetailView_SaveCopy_Fail"
+            case .loadTargetsFail:         return "WorkoutTemplateDetailView_LoadTargets_Fail"
             }
         }
 
@@ -301,7 +348,8 @@ extension WorkoutTemplateDetailPresenter {
                 return ["workout_id": delegate.workoutTemplate.id, "allows_start": delegate.allowsStart]
             case .startWorkoutStart(let templateId), .startWorkoutSuccess(let templateId):
                 return ["workout_id": templateId]
-            case .deleteWorkoutFail(let error), .startWorkoutFail(let error), .deleteActiveSessionFail(let error), .saveCopyFail(let error):
+            case .deleteWorkoutFail(let error), .startWorkoutFail(let error), .deleteActiveSessionFail(let error), .saveCopyFail(let error),
+                 .loadTargetsFail(let error):
                 return error.eventParameters
             default:
                 return nil
@@ -311,7 +359,7 @@ extension WorkoutTemplateDetailPresenter {
         var type: LogType {
             switch self {
             case .deleteWorkoutFail, .startWorkoutFail, .saveCopyFail: return .severe
-            case .deleteActiveSessionFail:              return .warning
+            case .deleteActiveSessionFail, .loadTargetsFail: return .warning
             default:                                    return .analytic
             }
         }

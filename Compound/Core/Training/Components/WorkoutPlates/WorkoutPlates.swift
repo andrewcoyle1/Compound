@@ -178,9 +178,9 @@ struct WorkoutMuscleList: View {
     let muscles: [WorkoutMuscle]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.xxs) {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Spacing.s, verticalSpacing: Spacing.xxs) {
             ForEach(muscles) { muscle in
-                HStack(spacing: Spacing.s) {
+                GridRow {
                     Text(muscle.sets, format: .number.precision(.fractionLength(0...1))).plateFont(.figureMini)
                     Text(verbatim: muscle.id.name).plateFont(.note).foregroundStyle(.inkSecondary)
                 }

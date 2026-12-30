@@ -21,6 +21,7 @@ final class AnalyticsInteractorDouble: SpyGlobalInteractor, AnalyticsInteractor,
     var userMeals: [MealLogModel] = []
     var stepsHistory: [StepsModel] = []
     var expenditureHistory: [ExpenditureEstimate] = []
+    var foodDays: FoodDays { FoodDays(meals: userMeals) { _ in 2_400 } }
     var openLoggingBreak: LoggingBreak?
     var activeSession: WorkoutSessionModel?
     var draftMeal: MealLogModel?

@@ -10,255 +10,293 @@ import Foundation
 import SwiftUI
 @testable import Compound
 
-/// The Energy Balance screen: calories eaten against calories burned.
+/// Eaten against burned: which days count, what the balance is held against, and what it never claims.
 ///
-/// `getDailyTotals` answers for every day in the range asked for, totalling zero where nothing was
-/// logged. Taking those zeroes at face value made every untouched day an intake of 0 kcal — a bar
-/// at the floor of the chart, a row claiming a full day's deficit, and a daily average dragged down
-/// by every day the user never opened the app. That is what most of this file pins.
+/// Every day here burns 2,400 kcal, give or take 103.
 @MainActor
 struct EnergyBalancePresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, EnergyBalanceInteractor {
-        var currentUser: UserModel? = UserModel(userId: "user-1")
+        var currentUser: UserModel? = UserModel(userId: "me")
         var draftMeal: MealLogModel?
-        var tdee: Double = 3000
-        /// Calories logged, by day key. Days not present here are answered as zero, as the real
-        /// `MealLogManager` does.
-        var caloriesByDay: [String: Double] = [:]
-
-        func getDailyTotals(dayKey: String) throws -> DailyMacroTarget {
-            DailyMacroTarget(
-                calories: caloriesByDay[dayKey] ?? 0,
-                proteinGrams: 0,
-                carbGrams: 0,
-                fatGrams: 0
-            )
+        var meals: [MealLogModel] = []
+        var annotations: [NutritionDayAnnotation] = []
+        var foodDays: FoodDays {
+            FoodDays(meals: meals, annotations: annotations, calendar: EnergyBalancePresenterTests.calendar) { _ in 2_400 }
         }
-
-        func getDailyTotals(startDayKey: String, endDayKey: String) throws -> [(dayKey: String, totals: DailyMacroTarget)] {
-            guard let start = Date(dayKey: startDayKey), let end = Date(dayKey: endDayKey), start <= end else {
-                return []
-            }
-            return try Date.dayKeys(from: start, to: end).map { (dayKey: $0, totals: try getDailyTotals(dayKey: $0)) }
-        }
-
-        func estimateTDEE(user: UserModel?) -> Double {
-            tdee
-        }
-
+        var bodyMeasurements: [BodyMeasurementEntry] = []
         var expenditureHistory: [ExpenditureEstimate] = []
+        var isProvisional = false
+        var currentExpenditure: ExpenditureEstimate {
+            EnergyBalancePresenterTests.estimate(EnergyBalancePresenterTests.now, trendKg: 80, isProvisional: isProvisional)
+        }
+        var expenditureKcalPerKg: Double = 7_700
+        var currentGoal: WeightGoal?
+        var currentDietPlan: DietPlan?
+        var analyticsSettings = AnalyticsSettings(authorId: "me")
     }
 
     private final class Router: EnergyBalanceRouter {
-        private(set) var coachContexts: [CoachContext] = []
-        func showCoach(context: CoachContext) { coachContexts.append(context) }
         let router: AnyRouter = TestRouting.anyRouter
-        private(set) var didShowAddMeal = false
+        private(set) var shown: [String] = []
+        private(set) var meals: [MealLogModel] = []
+        private(set) var askedAbout: [Date] = []
 
-        func showAddMealView(delegate: AddMealDelegate) {
-            didShowAddMeal = true
-        }
+        func showCoach(context: CoachContext) { shown.append("coach") }
+        func showYourPlanView(delegate: YourPlanDelegate) { shown.append(delegate.opensGoal ? "goal" : "plan") }
+        func showAddMealView(delegate: AddMealDelegate) { meals.append(delegate.mealLog) }
+        func showLogWeightView() { shown.append("logWeight") }
+        func showFoodDayView(day: Date) { askedAbout.append(day) }
+        func showBalancePlanView(presenter: EnergyBalancePresenter) { shown.append("besidePlan") }
+        func showBalanceScaleView(presenter: EnergyBalancePresenter) { shown.append("scale") }
     }
 
-    private struct Screen {
-        let presenter: EnergyBalancePresenter
-        let interactor: Interactor
-        let router: Router
-    }
+    private static let calendar = Calendar.current
+    /// A Wednesday, at noon.
+    private static let now = TrainingTabFixture.date(month: 12, day: 30, hour: 12)
 
-    /// The day key `daysAgo` days back.
-    private func dayKey(_ daysAgo: Int) -> String {
-        Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now)?.dayKey ?? Date().dayKey
-    }
-
-    private func makeScreen(logged: [Int: Double] = [:], tdee: Double = 3000) -> Screen {
-        let interactor = Interactor()
-        interactor.tdee = tdee
-        interactor.caloriesByDay = Dictionary(uniqueKeysWithValues: logged.map { (dayKey($0.key), $0.value) })
-        let router = Router()
-        return Screen(
-            presenter: EnergyBalancePresenter(interactor: interactor, router: router),
-            interactor: interactor,
-            router: router
+    private static func estimate(_ day: Date, trendKg: Double, isProvisional: Bool = false) -> ExpenditureEstimate {
+        ExpenditureEstimate(
+            day: day, kcal: 2_400, source: isProvisional ? .prior : .adaptive, isProvisional: isProvisional, trendWeightKg: trendKg,
+            weeklyTrendChangeKg: 0, loggedDays: 28, weighInCount: 28, windowDays: 28, stepAdjustmentKcal: 0, sdKcal: 80
         )
+    }
+
+    /// The day `ago` days back, at midnight.
+    private func day(_ ago: Int) -> Date {
+        let today = Self.calendar.startOfDay(for: Self.now)
+        return Self.calendar.date(byAdding: .day, value: -ago, to: today) ?? today
+    }
+
+    private func meal(_ ago: Int, _ kcal: Double) -> MealLogModel {
+        let item = MealItemModel(
+            itemId: UUID().uuidString, sourceType: .ingredient, sourceId: "food", displayName: "Food",
+            amount: 1, unit: "serving", nutrients: [.calories: kcal]
+        )
+        return MealLogModel(mealId: UUID().uuidString, authorId: "me", dayKey: day(ago).dayKey, date: day(ago), items: [item])
+    }
+
+    private func plan(_ kcal: Double) -> DietPlan {
+        DietPlan(
+            planId: "plan", userId: "me", createdAt: day(200), tdeeEstimate: 2_400, preferredDiet: PreferredDiet.balanced.rawValue,
+            calorieFloor: CalorieFloor.standard.rawValue, trainingType: "moderate", calorieDistribution: CalorieDistribution.even.rawValue,
+            proteinIntake: ProteinIntake.moderate.rawValue,
+            days: Array(repeating: DailyMacroTarget(calories: kcal, proteinGrams: 150, carbGrams: 200, fatGrams: 60), count: 7)
+        )
+    }
+
+    private func goal(_ objective: OverarchingObjective, begun ago: Int = 100) -> WeightGoal {
+        WeightGoal(
+            userId: "me", objective: objective, startingWeightKg: 82, targetWeightKg: objective == .loseWeight ? 75 : 90,
+            weeklyChangeKg: 0.4, createdAt: day(ago)
+        )
+    }
+
+    private let interactor = Interactor()
+    private let router = Router()
+
+    /// `kcal` by days ago.
+    private func makePresenter(_ kcal: [Int: Double]) -> EnergyBalancePresenter {
+        interactor.meals = kcal.map { meal($0.key, $0.value) }
+        return EnergyBalancePresenter(interactor: interactor, router: router, now: Self.now, calendar: Self.calendar)
+    }
+
+    private func every(_ days: ClosedRange<Int>, _ kcal: Double) -> [Int: Double] {
+        Dictionary(uniqueKeysWithValues: days.map { ($0, kcal) })
     }
 
     // MARK: - Which days count
 
-    /// The heart of it: a day with nothing logged is a day with no data, not a day of eating
-    /// nothing.
-    @Test("Test Days With Nothing Logged Are Left Out")
-    func testDaysWithNothingLoggedAreLeftOut() {
-        let screen = makeScreen(logged: [2: 2000, 1: 2200, 0: 2100])
+    /// Breakfast is not a day of eating, nor is one coffee, nor is a day with nothing logged.
+    @Test("Test Today, Half Logged And Empty Days Are Left Out")
+    func testTodayHalfLoggedAndEmptyDaysAreLeftOut() throws {
+        let presenter = makePresenter([0: 500, 1: 2_000, 2: 2_000, 3: 2_000, 4: 2_000, 5: 180])
 
-        #expect(screen.presenter.entries.count == 3)
+        let whole = try #require(presenter.whole)
+        #expect(whole.counted == 4)
+        #expect(whole.gap == -400)
+        #expect(presenter.isTodayWaiting)
+        #expect(presenter.unit(whole) == "kcal under a day")
+        #expect(presenter.caption(whole) == "From 4 days. Today isn't over yet")
     }
 
-    @Test("Test Nothing Logged At All Leaves The Screen Empty")
-    func testNothingLoggedAtAllLeavesTheScreenEmpty() {
-        let screen = makeScreen(logged: [:])
+    @Test("Test Three Full Days Are Too Few For An Average")
+    func testThreeFullDaysAreTooFewForAnAverage() {
+        let presenter = makePresenter(every(1...3, 2_000))
 
-        #expect(screen.presenter.entries.isEmpty)
+        #expect(presenter.whole == nil)
+        #expect(presenter.fullDays == 3)
+        // Any one of them can still be read.
+        #expect(presenter.stretch(ofBar: [day(1)])?.gap == -400)
     }
 
-    /// A day the user recorded as zero is indistinguishable from one they never opened, so it is
-    /// treated as unlogged rather than as a fast.
-    @Test("Test A Day Logged As Zero Is Treated As Unlogged")
-    func testADayLoggedAsZeroIsTreatedAsUnlogged() {
-        let screen = makeScreen(logged: [1: 0, 0: 2100])
+    @Test("Test A Fast They Said Was One Counts")
+    func testAFastTheySaidWasOneCounts() {
+        interactor.annotations = [NutritionDayAnnotation(dayKey: day(4).dayKey, authorId: "me", isFastingDay: true)]
+        let presenter = makePresenter(every(1...3, 2_400))
 
-        #expect(screen.presenter.entries.count == 1)
+        #expect(presenter.whole?.counted == 4)
+        #expect(presenter.whole?.gap == -600)
     }
 
-    // MARK: - The chart
+    // MARK: - Tapping
 
-    /// Intake leads, because it is the series the bars and the Latest row describe; expenditure is
-    /// the line drawn over them.
-    @Test("Test Intake Leads And Expenditure Follows")
-    func testIntakeLeadsAndExpenditureFollows() {
-        let screen = makeScreen(logged: [0: 2100])
+    @Test("Test Tapping A Day Shows That Day And Tapping Again Lets Go")
+    func testTappingADayShowsThatDayAndTappingAgainLetsGo() throws {
+        let presenter = makePresenter(every(2...7, 2_000).merging([1: 3_000]) { $1 })
 
-        #expect(screen.presenter.timeSeries.map(\.name) == ["Intake", "Expenditure"])
+        presenter.onBarPressed(day(1))
+        #expect(presenter.isOneDay)
+        #expect(presenter.shown?.gap == 600)
+        #expect(presenter.unit(try #require(presenter.shown)) == "kcal over")
+
+        presenter.onBarPressed(day(1))
+        #expect(presenter.shown == presenter.whole)
     }
 
-    /// Expenditure is known for every day, so the line runs unbroken across days with no bar under
-    /// it.
-    @Test("Test Expenditure Covers Every Day, Intake Only The Logged Ones")
-    func testExpenditureCoversEveryDayIntakeOnlyTheLoggedOnes() throws {
-        let screen = makeScreen(logged: [1: 2200, 0: 2100])
+    @Test("Test A Half Logged Day Asks Whether It Was Everything")
+    func testAHalfLoggedDayAsksWhetherItWasEverything() {
+        let presenter = makePresenter([1: 180, 2: 2_000])
 
-        let intake = try #require(screen.presenter.timeSeries.first { $0.name == "Intake" })
-        let expenditure = try #require(screen.presenter.timeSeries.first { $0.name == "Expenditure" })
+        presenter.onBarPressed(day(2))
+        presenter.onAskPressed()
+        #expect(router.askedAbout.isEmpty)
 
-        #expect(intake.data.count == 2)
-        #expect(expenditure.data.count == 90)
+        presenter.onBarPressed(day(1))
+        #expect(presenter.shown == nil)
+        #expect(presenter.missingText.hasSuffix("looks half logged, so it's left out"))
+        presenter.onAskPressed()
+        #expect(router.askedAbout == [day(1)])
     }
 
-    @Test("Test Every Day Carries The Same Expenditure")
-    func testEveryDayCarriesTheSameExpenditure() throws {
-        let screen = makeScreen(logged: [0: 2100], tdee: 2750)
+    @Test("Test A Week Opens On Its Own Days")
+    func testAWeekOpensOnItsOwnDays() {
+        let presenter = makePresenter(every(1...49, 2_000))
+        presenter.onSpanPicked(.weeks)
+        #expect(presenter.bars.count == 7)
 
-        let expenditure = try #require(screen.presenter.timeSeries.first { $0.name == "Expenditure" })
+        presenter.onBarPressed(day(49))
+        presenter.onItsDaysPressed()
 
-        #expect(expenditure.data.allSatisfy { $0.value == 2750 })
+        #expect(presenter.span == .days)
+        #expect(presenter.days.first == day(49))
+        #expect(!presenter.isTodayWaiting)
+        presenter.onThisWeekPressed()
+        #expect(presenter.days.first == day(7))
     }
 
-    /// The expenditure side is the adaptive estimate where the engine has one, the last estimate
-    /// after its history stops, and the formula before it starts.
-    @Test("Test Expenditure Follows The Adaptive History")
-    func testExpenditureFollowsTheAdaptiveHistory() throws {
-        let interactor = Interactor()
-        interactor.tdee = 3000
-        interactor.caloriesByDay = [dayKey(0): 2100, dayKey(5): 2200, dayKey(20): 2300]
-        let startOfToday = Calendar.current.startOfDay(for: .now)
-        // Oldest first, ten days ago to yesterday, as the engine returns it.
-        interactor.expenditureHistory = (1...10).reversed().map { daysAgo in
-            ExpenditureEstimate(
-                day: Calendar.current.date(byAdding: .day, value: -daysAgo, to: startOfToday) ?? startOfToday,
-                kcal: 2600 + Double(daysAgo), source: .adaptive, isProvisional: false, trendWeightKg: 80,
-                weeklyTrendChangeKg: 0, loggedDays: 28, weighInCount: 28, windowDays: 28, stepAdjustmentKcal: 0
-            )
-        }
-        let presenter = EnergyBalancePresenter(interactor: interactor, router: Router())
+    // MARK: - What it means
 
-        let byKey = Dictionary(uniqueKeysWithValues: presenter.entries.map { ($0.id, $0.expenditure) })
-        // Five days ago is in the history; today is after it, so it carries the latest (one day
-        // ago); twenty days ago is before it, so it is the formula.
-        #expect(byKey[dayKey(5)] == 2605)
-        #expect(byKey[dayKey(0)] == 2601)
-        #expect(byKey[dayKey(20)] == 3000)
+    /// Inside what the burn may be off by, it is about even, and nothing is said about weight.
+    @Test("Test A Gap Smaller Than The Estimate's Own Error Is About Even")
+    func testAGapSmallerThanTheEstimatesOwnErrorIsAboutEven() throws {
+        let presenter = makePresenter(every(1...7, 2_320))
+
+        #expect(presenter.giveOrTake == 103)
+        #expect(presenter.isAboutEven(try #require(presenter.whole)))
+        #expect(presenter.weightNote == nil)
+        #expect(presenter.evenNote?.title == "Give or take 103")
     }
 
-    @Test("Test The Chart Plots What Was Logged")
-    func testTheChartPlotsWhatWasLogged() throws {
-        let screen = makeScreen(logged: [0: 2393])
+    @Test("Test The Weight It Comes To Hides With The Weight")
+    func testTheWeightItComesToHidesWithTheWeight() throws {
+        let presenter = makePresenter(every(1...7, 1_850))
+        #expect(abs(try #require(presenter.weeklyKg) + 0.5) < 0.001)
 
-        let intake = try #require(screen.presenter.timeSeries.first { $0.name == "Intake" })
-
-        #expect(intake.data.first?.value == 2393)
+        interactor.analyticsSettings.isWeightHidden = true
+        #expect(presenter.weeklyKg == nil)
+        #expect(presenter.weightNote == nil)
     }
 
-    // MARK: - The entries
-
-    @Test("Test An Entry Records Both Sides Of The Day")
-    func testAnEntryRecordsBothSidesOfTheDay() throws {
-        let screen = makeScreen(logged: [0: 2100], tdee: 3000)
-
-        let entry = try #require(screen.presenter.entries.first)
-
-        #expect(entry.intake == 2100)
-        #expect(entry.expenditure == 3000)
-        #expect(entry.balance == 900)
+    @Test("Test Over Is Never A Warning To Somebody Gaining")
+    func testOverIsNeverAWarningToSomebodyGaining() {
+        interactor.currentGoal = goal(.gainWeight)
+        #expect(makePresenter(every(1...7, 2_800)).goalNote?.title == "Over is the plan")
+        interactor.currentGoal = nil
+        #expect(makePresenter(every(1...7, 2_800)).goalNote?.title == "Just so you know")
     }
 
-    @Test("Test A Deficit And A Surplus Read Differently")
-    func testADeficitAndASurplusReadDifferently() throws {
-        let deficit = makeScreen(logged: [0: 2100], tdee: 3000)
-        let surplus = makeScreen(logged: [0: 3500], tdee: 3000)
+    @Test("Test One Day Can Keep A Week Off Its Plan")
+    func testOneDayCanKeepAWeekOffItsPlan() {
+        interactor.currentGoal = goal(.loseWeight)
+        interactor.currentDietPlan = plan(2_000)
+        let onPlan = makePresenter(every(1...7, 2_000))
+        #expect(onPlan.isOnPlan)
+        #expect(onPlan.tippingDay == nil)
+        #expect(!onPlan.showsAgainstPlan)
 
-        #expect(try #require(deficit.presenter.entries.first).balanceLabel.contains("deficit"))
-        #expect(try #require(surplus.presenter.entries.first).balanceLabel.contains("surplus"))
+        let tipped = makePresenter(every(1...6, 2_000).merging([7: 3_800]) { $1 })
+        #expect(!tipped.isOnPlan)
+        #expect(tipped.tippingDay == day(7))
+        #expect(tipped.showsAgainstPlan)
+        #expect(tipped.againstPlanTitle == "Less than you planned")
     }
 
-    @Test("Test Eating Exactly The Expenditure Is Balanced")
-    func testEatingExactlyTheExpenditureIsBalanced() throws {
-        let screen = makeScreen(logged: [0: 3000], tdee: 3000)
+    @Test("Test A New Goal Splits The Weeks Around It")
+    func testANewGoalSplitsTheWeeksAroundIt() {
+        interactor.currentGoal = goal(.loseWeight, begun: 14)
+        let presenter = makePresenter(every(1...14, 1_900).merging(every(15...49, 2_600)) { $1 })
+        presenter.onSpanPicked(.weeks)
 
-        #expect(try #require(screen.presenter.entries.first).balanceLabel == "Balanced")
+        #expect(presenter.whole?.gap == -500)
+        #expect(presenter.subtitle == "since your new goal")
+        #expect(presenter.split?.before.count == 35)
     }
 
-    /// The list reads newest first, as the other metric screens do.
-    @Test("Test The List Reads Newest First")
-    func testTheListReadsNewestFirst() {
-        let screen = makeScreen(logged: [2: 2000, 1: 2200, 0: 2100])
+    // MARK: - When the scale disagrees
 
-        let dates = screen.presenter.entries.map(\.date)
-
-        #expect(dates == dates.sorted(by: >))
+    private func history(from first: Double, to last: Double) -> [ExpenditureEstimate] {
+        (1...28).reversed().map { ago in Self.estimate(day(ago), trendKg: first + (last - first) * Double(28 - ago) / 27) }
     }
 
-    // MARK: - The screen
+    /// 700 under a day for four weeks is about 2.5 kg.
+    @Test("Test Weight That Held Against A Large Gap Is Said")
+    func testWeightThatHeldAgainstALargeGapIsSaid() {
+        interactor.expenditureHistory = history(from: 80, to: 80)
+        let held = makePresenter(every(1...28, 1_700))
+        #expect(held.disagreement?.isOpposite == false)
+        #expect(held.disagreementDetail == "700 under a day, but your weight held.")
 
-    @Test("Test The Screen Is Configured As A Combo Chart In Calories")
-    func testTheScreenIsConfiguredAsAComboChartInCalories() {
-        let screen = makeScreen()
-
-        #expect(screen.presenter.configuration.title == "Energy Balance")
-        #expect(screen.presenter.configuration.chartType == .combo)
-        #expect(screen.presenter.configuration.lineSeriesNames == ["Expenditure"])
-        #expect(screen.presenter.configuration.unitText == "kcal")
+        interactor.expenditureHistory = history(from: 80, to: 83)
+        #expect(makePresenter(every(1...28, 1_700)).disagreementDetail == "700 under a day, but your weight went up.")
     }
 
-    /// Both series are plotted by QuickCharts, so the screen must not also supply a hand-drawn one.
-    @Test("Test The Screen Has No Custom Chart")
-    func testTheScreenHasNoCustomChart() {
-        #expect(makeScreen().presenter.customChartView == nil)
+    @Test("Test Weight That Followed The Gap Is Not Mentioned")
+    func testWeightThatFollowedTheGapIsNotMentioned() {
+        interactor.expenditureHistory = history(from: 80, to: 77.5)
+        #expect(makePresenter(every(1...28, 1_700)).disagreement == nil)
+        // Too few full days to say either way.
+        interactor.expenditureHistory = history(from: 80, to: 80)
+        #expect(makePresenter(every(1...20, 1_700)).disagreement == nil)
     }
 
-    @Test("Test Adding A Meal Opens The Logger")
-    func testAddingAMealOpensTheLogger() {
-        let screen = makeScreen()
+    // MARK: - Actions
 
-        screen.presenter.onAddPressed()
+    /// Until the burn is measured, a weigh-in helps most, unless today's is in.
+    @Test("Test While Learning The Button Weighs In")
+    func testWhileLearningTheButtonWeighsIn() {
+        interactor.isProvisional = true
+        let presenter = makePresenter(every(1...5, 2_000))
+        #expect(presenter.actionTitle == "Weigh In")
+        #expect(presenter.disagreement == nil)
+        presenter.onActionPressed()
+        #expect(router.shown == ["logWeight"])
 
-        #expect(screen.router.didShowAddMeal)
+        interactor.bodyMeasurements = [BodyMeasurementEntry(id: "w", authorId: "me", weightKg: 80, date: Self.now)]
+        #expect(presenter.actionTitle == "Log Food")
+        presenter.onActionPressed()
+        #expect(router.meals.count == 1)
     }
 
-    /// With a meal already part-built, adding another asks what to do with it rather than silently
-    /// discarding the draft.
-    @Test("Test Adding A Meal With A Draft Open Does Not Start A New One")
-    func testAddingAMealWithADraftOpenDoesNotStartANewOne() {
-        let screen = makeScreen()
-        screen.interactor.draftMeal = MealLogModel(
-            authorId: "user-1",
-            dayKey: dayKey(0),
-            date: .now,
-            items: []
-        )
+    /// A meal already begun is opened, not thrown away.
+    @Test("Test Adding A Meal Opens The One Already Begun")
+    func testAddingAMealOpensTheOneAlreadyBegun() {
+        let presenter = makePresenter([:])
+        let draft = meal(0, 300)
+        interactor.draftMeal = draft
 
-        screen.presenter.onAddMealPressed()
+        presenter.onAddMealPressed()
 
-        #expect(!screen.router.didShowAddMeal)
+        #expect(router.meals.map(\.mealId) == [draft.mealId])
     }
 }

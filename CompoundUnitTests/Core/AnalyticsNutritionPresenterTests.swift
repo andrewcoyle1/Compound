@@ -24,6 +24,17 @@ final class AnalyticsNutritionInteractorDouble: SpyGlobalInteractor, NutritionAn
     var target: DailyMacroTarget?
     var targetError: Error?
     private(set) var requestedDayKeys: [String] = []
+    var foodDays: FoodDays {
+        let meals = totalsByDay.compactMap { key, totals in
+            Date(dayKey: key).map { date in
+                MealLogModel(mealId: key, authorId: "user-1", dayKey: key, date: date, items: [MealItemModel(
+                    itemId: key, sourceType: .ingredient, sourceId: "food", displayName: "Food",
+                    amount: 1, unit: "serving", nutrients: [.calories: totals.calories]
+                )])
+            }
+        }
+        return FoodDays(meals: meals) { _ in 2_400 }
+    }
 
     func getDailyTotals(dayKey: String) throws -> DailyMacroTarget {
         requestedDayKeys.append(dayKey)
@@ -145,7 +156,9 @@ struct AnalyticsNutritionOverviewTests {
         let screen = makeScreen()
         screen.interactor.totalsByDay = [
             dayKey(offsetFromShownDay: 0): totals(calories: 2100),
-            dayKey(offsetFromShownDay: -1): totals(calories: 1400)
+            dayKey(offsetFromShownDay: -1): totals(calories: 1400),
+            // One coffee is not a day of eating.
+            dayKey(offsetFromShownDay: -2): totals(calories: 90)
         ]
 
         await screen.presenter.loadData()

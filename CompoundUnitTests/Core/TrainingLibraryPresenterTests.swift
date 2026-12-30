@@ -470,15 +470,16 @@ struct TrainingWorkoutHistoryPresenterTests {
 @MainActor
 struct MesocycleManagementPresenterTests {
 
-    private final class Interactor: SpyGlobalInteractor, MesocycleLibraryInteractor {
+    final class Interactor: SpyGlobalInteractor, MesocycleLibraryInteractor {
         var activeMesocycle: Mesocycle?
         var mesocycles: [Mesocycle] = []
         var prebuiltMesocycles: [Mesocycle] = []
         var deleteError: Error?
-        private(set) var activatedMesocycleIds: [String] = []
+        var workoutSessions: [WorkoutSessionModel] = []
+        var activeMesocycleRun: MesocycleSchedule.Run?
+        var currentMacrocycle: Macrocycle?
+        var finishedBlocks: [FinishedBlock] = []
         private(set) var deletedMesocycleIds: [String] = []
-
-        func setActiveMesocycle(mesocycleId: String) async throws { activatedMesocycleIds.append(mesocycleId) }
 
         func deleteMesocycle(mesocycleId: String) async throws {
             if let deleteError { throw deleteError }
@@ -486,7 +487,7 @@ struct MesocycleManagementPresenterTests {
         }
     }
 
-    private final class Router: MesocycleLibraryRouter {
+    final class Router: MesocycleLibraryRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
         private(set) var editDelegates: [EditMesocycleDelegate] = []
@@ -508,6 +509,10 @@ struct MesocycleManagementPresenterTests {
         func showCreateMesocycleView(delegate: CreateMesocycleDelegate) { shown.append("createProgram") }
         func showPrebuiltMesocycleDetailView(mesocycle: Mesocycle) { shown.append("prebuilt:\(mesocycle.id)") }
         func showImportProgramView() { shown.append("importProgram") }
+        func showMacrocyclesView() { shown.append("seasons") }
+        func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate) { shown.append("season:\(delegate.macrocycle?.id ?? "new")") }
+        func showFinishedBlocksView() { shown.append("finished") }
+        func showShareToFollowerView(delegate: ShareToFollowerDelegate) { shown.append("share") }
 
         func showEditMesocycleView(delegate: EditMesocycleDelegate) {
             shown.append("editProgram")
@@ -643,16 +648,19 @@ struct MesocycleManagementPresenterTests {
     }
 }
 
-// MARK: - Workout library and the mesocycle rows
+// MARK: - Workout library
 
 /// The workout library list, which is only a door: pressing a workout opens its detail, and the
 /// detail is handed a callback that opens the tracker once the workout is actually started.
 @MainActor
 struct TrainingWorkoutsLibraryPresenterTests {
 
-    private final class Interactor: SpyGlobalInteractor, WorkoutsInteractor { }
+    final class Interactor: SpyGlobalInteractor, WorkoutsInteractor {
+        var workoutSessions: [WorkoutSessionModel] = []
+        var activeMesocycleRun: MesocycleSchedule.Run?
+    }
 
-    private final class Router: WorkoutsRouter {
+    final class Router: WorkoutsRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
         private(set) var detailDelegates: [WorkoutTemplateDetailDelegate] = []
@@ -716,32 +724,5 @@ struct TrainingWorkoutsLibraryPresenterTests {
 
         #expect(interactor.trackedScreenEventNames == ["WorkoutsView_Appear"])
         #expect(interactor.trackedEventNames == ["WorkoutsView_Disappear"])
-    }
-}
-
-/// A row in the list of mesocycles the user is not currently running.
-@MainActor
-struct MesocycleGroupPresenterTests {
-
-    private final class Interactor: SpyGlobalInteractor, MesocycleDisclosureGroupInteractor { }
-
-    private final class Router: MesocycleDisclosureGroupRouter {
-        func showShareToFollowerView(delegate: ShareToFollowerDelegate) { }
-        let router: AnyRouter = TestRouting.anyRouter
-        private(set) var editDelegates: [EditMesocycleDelegate] = []
-
-        func showEditMesocycleView(delegate: EditMesocycleDelegate) { editDelegates.append(delegate) }
-    }
-
-    /// The row expands to show a mesocycle's days, and pressing it opens that same mesocycle — not
-    /// whichever one the list last handled.
-    @Test("Test Pressing The Row Opens Its Own Program")
-    func testPressingTheRowOpensItsOwnMesocycle() {
-        let router = Router()
-        let presenter = MesocycleDisclosureGroupPresenter(interactor: Interactor(), router: router)
-
-        presenter.onSavedMesocyclePressed(TrainingTabFixture.mesocycle("Upper Lower", id: "ul"))
-
-        #expect(router.editDelegates.first?.mesocycle.id == "ul")
     }
 }

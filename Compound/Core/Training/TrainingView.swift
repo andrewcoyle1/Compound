@@ -142,7 +142,7 @@ struct TrainingView: View {
         }
         .id(picked.id)
         .settles(0)
-        PlateGrid(columns: 3) {
+        PlateGrid(columns: recent.count > 3 ? 3 : 2) {
             ForEach(Array(recent.filter { $0.id != picked.id }.enumerated()), id: \.element.id) { index, workout in
                 SmallWorkoutPlate(name: workout.template.name, imageName: workout.template.artName) {
                     presenter.onWorkoutPicked(workout)

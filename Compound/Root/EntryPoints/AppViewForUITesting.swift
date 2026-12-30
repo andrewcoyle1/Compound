@@ -69,7 +69,7 @@ struct AppViewForUITesting: View {
         } else if let screen = challengesScreen {
             // MARK: - Challenges
             startScreen { screen($0) }
-        } else if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen ?? planMomentScreen ?? finishedMomentScreen ?? yourPlanMomentScreen ?? blockMomentScreen {
+        } else if let screen = momentScreen {
             startScreen { screen($0) }
         } else if let screen = progressPhotosScreen {
             // MARK: - ProgressPhotos
@@ -386,5 +386,28 @@ extension AppViewForUITesting {
         guard let moment = BlockMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
         let builder = builder
         return { BlockMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// The Training tab.
+    private var trainingMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = TrainingMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { TrainingMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// The energy balance.
+    private var balanceMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = BalanceMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { BalanceMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// In steps, which the compiler reads quicker than one long chain.
+    private var momentScreen: ((AnyRouter) -> AnyView)? {
+        if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen { return screen }
+        if let screen = planMomentScreen ?? finishedMomentScreen ?? yourPlanMomentScreen { return screen }
+        return blockMomentScreen ?? trainingMomentScreen ?? balanceMomentScreen
     }
 }

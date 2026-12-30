@@ -13,6 +13,8 @@ protocol TrainingRouter: BlockEndEntryRouter {
 func showDevSettingsView()
 #endif
     func showMesocycleLibraryView()
+    func showPlanStopView(delegate: PlanStopDelegate)
+    func showUndoneBlockView()
     func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate)
     func showWorkoutsView(delegate: WorkoutsDelegate)
     func showWorkoutHistoryView()

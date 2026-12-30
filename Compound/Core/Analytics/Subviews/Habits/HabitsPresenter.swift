@@ -20,6 +20,10 @@ class HabitsPresenter {
     private(set) var answer = DayAnswer.ateMore
     private(set) var year: Int
     private(set) var isSaving = false
+    /// The day of food that keeps getting away.
+    private(set) var lateDay: HabitLog.LateDay?
+    /// "7:15 AM", when they are asked to weigh in.
+    private(set) var reminderTime: String?
 
     /// What a day of food can turn out to have been.
     enum DayAnswer: CaseIterable {
@@ -204,6 +208,14 @@ class HabitsPresenter {
     /// Whatever was logged from here, or on another device.
     func reload() {
         log = Self.log(interactor, now: now, calendar: calendar)
+        let late = log.lateDay(.loggedFood, now: now, calendar: calendar)
+        // Said to be off, it isn't brought up again.
+        lateDay = late?.weekday == interactor.foodDayOff ? nil : late
+        let reminder = interactor.weighInReminder
+        reminderTime = reminder.isOn
+            ? calendar.date(bySettingHour: reminder.minutes / 60, minute: reminder.minutes % 60, second: 0, of: now)?
+                .formatted(date: .omitted, time: .shortened)
+            : nil
     }
 
     func onViewDisappear() {
@@ -223,6 +235,18 @@ class HabitsPresenter {
     func onThisWeekPressed() {
         picked = log.weekStart(now)
     }
+
+    func onReminderPressed() {
+        router.showHabitHelpView(delegate: HabitHelpDelegate(page: .reminder))
+    }
+
+    func onLateDayPressed() {
+        guard let lateDay else { return }
+        router.showHabitHelpView(delegate: HabitHelpDelegate(page: .lateDay(lateDay)))
+    }
+
+    /// "Saturday"
+    var lateName: String { lateDay.map { calendar.weekdaySymbols[$0.weekday - 1] } ?? "" }
 
     func onLinePressed() {
         router.showHabitLineView(presenter: self)
@@ -259,7 +283,18 @@ class HabitsPresenter {
         return true
     }
 
+    /// A day gone by without a weigh-in: the scale may have been stepped on all the same.
+    func canPutIn(_ day: Date) -> Bool {
+        habit == .weighedIn && day < calendar.startOfDay(for: now) && !week.isKept(day)
+    }
+
+    func canOpen(_ day: Date) -> Bool { canAsk(about: day) || canPutIn(day) }
+
     func onDayPressed(_ day: Date) {
+        if canPutIn(day) {
+            router.showHabitHelpView(delegate: HabitHelpDelegate(page: .missedWeighIn(day)))
+            return
+        }
         guard canAsk(about: day) else { return }
         ask(about: day)
         interactor.trackEvent(event: Event.dayOpened)

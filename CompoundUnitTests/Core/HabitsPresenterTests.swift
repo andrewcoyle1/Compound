@@ -34,6 +34,8 @@ struct HabitsPresenterTests {
                 weeklyTrendChangeKg: 0, loggedDays: 26, weighInCount: 20, windowDays: 28, stepAdjustmentKcal: 0
             )
         }
+        var weighInReminder = WeighInReminder()
+        var foodDayOff: Int?
         var draftMeal: MealLogModel?
         var analyticsSettings = AnalyticsSettings(authorId: "me")
         var saveError: Error?
@@ -57,6 +59,7 @@ struct HabitsPresenterTests {
         func showWorkoutsView(delegate: WorkoutsDelegate) { shown.append("workouts") }
         func showAddMealView(delegate: AddMealDelegate) { mealDays.append(delegate.mealLog.dayKey) }
         func showWeeklyGoalView() { shown.append("goal") }
+        func showHabitHelpView(delegate: HabitHelpDelegate) { shown.append("help") }
         func showHabitDayView(presenter: HabitsPresenter) { shown.append("day") }
         func showHabitYearView(presenter: HabitsPresenter) { shown.append("year") }
         func showHabitLineView(presenter: HabitsPresenter) { shown.append("line") }
@@ -276,6 +279,58 @@ struct HabitsPresenterTests {
         await presenter.onAnswerConfirmed()
         #expect(router.alerts == 1)
         #expect(router.shown == ["day"])
+    }
+
+    // MARK: - What there is to do about it
+
+    /// Every day but Saturday, for the eight full weeks before this one.
+    private func weeksWithoutSaturdays() -> [MealLogModel] {
+        (0..<56).compactMap { back -> MealLogModel? in
+            guard let day = Self.calendar.date(byAdding: .day, value: -back, to: Self.date(27)),
+                  Self.calendar.component(.weekday, from: day) != 7 else { return nil }
+            let item = MealItemModel(
+                itemId: UUID().uuidString, sourceType: .ingredient, sourceId: "food", displayName: "Food",
+                amount: 1, unit: "serving", nutrients: [.calories: 2_200]
+            )
+            return MealLogModel(mealId: UUID().uuidString, authorId: "me", dayKey: day.dayKey, date: day, items: [item])
+        }
+    }
+
+    @Test("Test The One Day That Gets Away Is Named, Until It Is Said To Be Off")
+    func testLateDay() {
+        interactor.meals = weeksWithoutSaturdays()
+        let presenter = makePresenter(.loggedFood)
+        presenter.reload()
+        #expect(presenter.lateDay == HabitLog.LateDay(weekday: 7, kept: 0, weeks: 8))
+        presenter.onLateDayPressed()
+        #expect(router.shown == ["help"])
+
+        interactor.foodDayOff = 7
+        presenter.reload()
+        #expect(presenter.lateDay == nil)
+    }
+
+    @Test("Test Nothing Is Named With Two Days Alike Or Too Few Weeks")
+    func testNoLateDay() {
+        let all = weeksWithoutSaturdays()
+        interactor.meals = all.filter { Self.calendar.component(.weekday, from: $0.date) != 1 }
+        let presenter = makePresenter(.loggedFood)
+        presenter.reload()
+        #expect(presenter.lateDay == nil)
+        interactor.meals = Array(all.prefix(20))
+        presenter.reload()
+        #expect(presenter.lateDay == nil)
+    }
+
+    @Test("Test Only A Past Day Without A Weigh-In Can Be Put In")
+    func testMissedWeighIn() {
+        interactor.bodyMeasurements = [weighIn(28)]
+        let presenter = makePresenter()
+        #expect(!presenter.canOpen(start(28)))
+        #expect(presenter.canOpen(start(29)))
+        #expect(!presenter.canOpen(start(30)))
+        presenter.onDayPressed(start(29))
+        #expect(router.shown == ["help"])
     }
 
     // MARK: - Taking one off

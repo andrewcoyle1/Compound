@@ -60,6 +60,13 @@ struct BlockNextView: View {
                 ) { presenter.onChoicePressed(choice) }
             }
         }
+        if let until = presenter.restsUntil {
+            ProgressNote(
+                symbol: Symbol.rest,
+                title: String(localized: "Resting until \(until.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))"),
+                detail: String(localized: "Start sooner whenever you like.")
+            )
+        }
         if presenter.choice == .easyRound {
             ProgressNote(
                 symbol: Symbol.info,
@@ -103,12 +110,17 @@ struct BlockNextView: View {
     @ViewBuilder
     private var foot: some View {
         if presenter.started == nil {
-            Button { Task { await presenter.onStartPressed() } } label: {
-                Label { Text(verbatim: presenter.startTitle) } icon: { Image(systemName: Symbol.selected) }
+            VStack(spacing: Spacing.s) {
+                Button { Task { await presenter.onStartPressed() } } label: {
+                    Label { Text(verbatim: presenter.startTitle) } icon: { Image(systemName: Symbol.selected) }
+                }
+                .buttonStyle(.platePrimaryWide)
+                .disabled(presenter.isStarting || presenter.choice == nil)
+                .accessibilityIdentifier("BlockNext.start")
+                if presenter.restsUntil == nil {
+                    Button("Take a Break First") { presenter.onBreakFirstPressed() }.buttonStyle(.plateQuietWide)
+                }
             }
-            .buttonStyle(.platePrimaryWide)
-            .disabled(presenter.isStarting || presenter.choice == nil)
-            .accessibilityIdentifier("BlockNext.start")
         } else {
             HStack(spacing: Spacing.s) {
                 if presenter.canUndo {

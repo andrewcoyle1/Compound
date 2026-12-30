@@ -49,9 +49,9 @@ Fixing a finished workout
 - [x] What a fix does to the next weight, to the week it counts in and to Strava's copy
 
 Habits and endings
-- [ ] A reminder that stops once the week has enough, the day that is always missed, a weigh-in read from Health for a
-  missed day, and a week that starts on Sunday
-- [ ] Something hurts, stopping a plan early, a break with one reminder, and a last workout that was deleted
+- [x] A reminder that stops once the week has enough, the day that is always missed, a weigh-in read from Health for a
+  missed day, and a week that starts on Sunday (it follows the iPhone's own setting)
+- [x] Something hurts, stopping a plan early, a break with one reminder, and a last workout that was deleted
 
 Your own equipment
 - [ ] Broken today, a gym you visit once, a bag of your own plates, a machine marked in levels, and a bar with no number

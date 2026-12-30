@@ -7,6 +7,7 @@ protocol HabitsRouter: GlobalRouter {
     func showWorkoutsView(delegate: WorkoutsDelegate)
     func showAddMealView(delegate: AddMealDelegate)
     func showWeeklyGoalView()
+    func showHabitHelpView(delegate: HabitHelpDelegate)
     func showHabitDayView(presenter: HabitsPresenter)
     func showHabitYearView(presenter: HabitsPresenter)
     func showHabitLineView(presenter: HabitsPresenter)

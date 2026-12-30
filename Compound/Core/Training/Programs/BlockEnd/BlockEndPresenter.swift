@@ -24,6 +24,9 @@ final class BlockEndPresenter {
     private(set) var started: Started?
     private(set) var nextUp: NextUp?
     private(set) var isStarting = false
+    private(set) var breakLength = PlanBreak.week
+    /// Until when they said they rest, while that is still to come.
+    private(set) var restsUntil: Date?
 
     struct Started {
         let choice: BlockEndChoice
@@ -49,6 +52,7 @@ final class BlockEndPresenter {
         self.ended = ended
         lifts = ended.map { Self.lifts(in: $0, sessions: interactor.workoutSessions) } ?? []
         choice = choices.first
+        restsUntil = interactor.planBreakUntil.flatMap { $0 > now() ? $0 : nil }
     }
 
     private static func lifts(in ended: EndedBlock, sessions: [WorkoutSessionModel]) -> [BlockLift] {
@@ -219,6 +223,26 @@ final class BlockEndPresenter {
         await loadNextUp()
     }
 
+    // MARK: - A break first
+
+    func onBreakFirstPressed() { router.showPlanBreakView(presenter: self) }
+
+    func onBreakLengthPressed(_ length: PlanBreak) { breakLength = length }
+
+    /// The block goes on waiting whether or not the reminder may be shown.
+    func onBreakPressed() async {
+        guard !isStarting else { return }
+        isStarting = true
+        defer { isStarting = false }
+        let end = breakLength.end(from: now())
+        _ = await interactor.allowsReminders()
+        await interactor.startPlanBreak(until: end, next: ended?.next?.name)
+        restsUntil = end
+        interactor.trackEvent(event: Event.breakStarted(days: breakLength.rawValue))
+        interactor.playHaptic(option: .success)
+        router.dismissScreen()
+    }
+
     // MARK: - Once it has started
 
     /// Undo lasts until the first workout of it is logged.
@@ -294,6 +318,7 @@ final class BlockEndPresenter {
         case onAppear(isPlanDone: Bool)
         case startPressed(BlockEndChoice)
         case undone(BlockEndChoice)
+        case breakStarted(days: Int)
         case nextUpFail(error: Error)
         case fail(error: Error)
 
@@ -302,6 +327,7 @@ final class BlockEndPresenter {
             case .onAppear: return "BlockEndView_Appear"
             case .startPressed: return "BlockEndView_Start_Pressed"
             case .undone: return "BlockEndView_Undo_Pressed"
+            case .breakStarted: return "BlockEndView_Break_Started"
             case .nextUpFail: return "BlockEndView_NextUp_Fail"
             case .fail: return "BlockEndView_Save_Fail"
             }
@@ -311,6 +337,7 @@ final class BlockEndPresenter {
             switch self {
             case .onAppear(let isPlanDone): return ["is_plan_done": isPlanDone]
             case .startPressed(let choice), .undone(let choice): return ["choice": String(describing: choice)]
+            case .breakStarted(let days): return ["days": days]
             case .nextUpFail(let error), .fail(let error): return error.eventParameters
             }
         }

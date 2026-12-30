@@ -156,6 +156,9 @@ struct TrainingSample: TrainingInteractor, ActiveMesocycleInteractor, WorkoutInt
 
     var activeMesocycle: Mesocycle? { activeMesocycleRun?.mesocycle }
     var endedBlock: EndedBlock? { nil }
+    var pausedPlan: PausedPlan? { nil }
+    var undoneBlock: UndoneBlock? { nil }
+    func carryOn(_ paused: PausedPlan) async throws { }
     var currentUser: UserModel? { base.currentUser }
     var userImageUrl: String? { base.userImageUrl }
     var allExercises: [ExerciseModel] { base.allExercises }

@@ -74,6 +74,72 @@ struct BlockEndTests {
         [("a", 1.0), ("b", 2), ("a", 3), ("b", 4)].map { Self.session(block, $0.0, day: $0.1, kilograms: 75 + $0.1 * 2.5) }
     }
 
+    // MARK: - Left early
+
+    @Test("Test A Plan Put Away Says Where It Waits, And Going On Loses Nothing")
+    func testPausing() throws {
+        let build = Self.block("build", rounds: 4)
+        let sessions = Array(everything(of: build).prefix(3))
+        let away = Self.plan(["build"]).stopped(now: Self.day(5))
+        let paused = try #require(PausedPlan(macrocycles: [away], mesocycles: [build], sessions: sessions, now: Self.day(6)))
+        #expect(paused.round == 2)
+        #expect(paused.done == 3)
+
+        let again = away.carriedOn(now: Self.day(7))
+        #expect(again.status == .active)
+        #expect(MesocycleSchedule.progress(of: again.run(of: build), sessions: sessions, now: Self.day(7)).next?.dayPlan.name == "b")
+        // Nothing to come back to while another is followed, or with nothing done.
+        #expect(PausedPlan(macrocycles: [away, again], mesocycles: [build], sessions: sessions, now: Self.day(7)) == nil)
+        #expect(PausedPlan(macrocycles: [away], mesocycles: [build], sessions: [], now: Self.day(7)) == nil)
+    }
+
+    @Test("Test Passing Over The Rest Ends The Block And Keeps What Was Done")
+    func testPassingOver() throws {
+        let build = Self.block("build")
+        let strength = Self.block("strength")
+        let sessions = Array(everything(of: build).prefix(2))
+        let over = Self.plan(["build", "strength"]).skippingTheRest(of: build, sessions: sessions, now: Self.day(5))
+        let waiting = try #require(ended(over, blocks: [build, strength], sessions: sessions))
+        #expect(waiting.block.done == 2)
+        #expect(waiting.block.skipped == 2)
+        #expect(waiting.nextIndex == 1)
+    }
+
+    @Test("Test An Easy Round Halves That Round Alone")
+    func testEasing() throws {
+        var build = Self.block("build", rounds: 4)
+        let usual = (1...4).map { SetTarget(setNumber: $0, minReps: 6, maxReps: 8, rirTarget: 2) }
+        build.workoutTemplates[0].exercises[0].setTargets = usual
+        let exercise = build.easing(round: 2).workoutTemplates[0].exercises[0]
+        #expect(exercise.setTargets(forMicrocycle: 1).count == 4)
+        #expect(exercise.setTargets(forMicrocycle: 2).count == 2)
+        #expect(exercise.setTargets(forMicrocycle: 3) == usual)
+        // The last round has none after it to put back.
+        #expect(build.easing(round: 4).workoutTemplates[0].exercises[0].setTargetsByMicrocycle.map(\.fromMicrocycle) == [4])
+    }
+
+    @Test("Test A Deleted Last Workout Opens The Block Again, After The Plan Moved On")
+    func testUndone() throws {
+        let build = Self.block("build")
+        let strength = Self.block("strength")
+        let sessions = everything(of: build)
+        let block = try #require(ended(Self.plan(["build", "strength"]), blocks: [build, strength], sessions: sessions)?.block)
+        let moved = Self.plan(["build", "strength"]).keeping(block).goingOn(to: 1, now: Self.day(5))
+        let since = Self.session(strength, "a", day: 6)
+        #expect(UndoneBlock(macrocycle: moved, mesocycles: [build, strength], sessions: sessions + [since], now: Self.day(7)) == nil)
+
+        let left = Array(sessions.dropLast()) + [since]
+        let undone = try #require(UndoneBlock(macrocycle: moved, mesocycles: [build, strength], sessions: left, now: Self.day(7)))
+        #expect(undone.open.dayPlan.name == "b")
+        #expect(undone.sinceDone == 1)
+
+        let again = moved.reopening(block, now: Self.day(7))
+        #expect(again.mesocycleIndex == 0)
+        #expect(again.mesocycleStartedAt == Self.start)
+        #expect(again.finishedBlocks?.isEmpty == true)
+        #expect(ended(again, blocks: [build, strength], sessions: left) == nil)
+    }
+
     // MARK: - What is kept
 
     @Test("Test A Block Is Kept With Its Rounds Once Nothing Is Open")
@@ -209,6 +275,9 @@ struct BlockEndPresenterTests {
             guard let ended = endedBlock else { return nil }
             return ended.nextIndex.map { ended.macrocycle.goingOn(to: $0, now: now) } ?? ended.macrocycle.stopped(now: now)
         }
+        var planBreakUntil: Date?
+        func allowsReminders() async -> Bool { false }
+        func startPlanBreak(until date: Date, next: String?) async { planBreakUntil = date }
         func putBackMacrocycle(_ before: Macrocycle) async throws { putBack.append(before) }
         func getPreference(templateId: String) -> ExerciseUnitPreference { ExerciseUnitPreference(exerciseModelId: templateId) }
         func plannedSession(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws -> WorkoutSessionModel {
@@ -222,6 +291,8 @@ struct BlockEndPresenterTests {
         private(set) var shown: [String] = []
         private(set) var alerts: [String] = []
         func showBlockNextView(presenter: BlockEndPresenter) { shown.append("next") }
+        func showPlanBreakView(presenter: BlockEndPresenter) { shown.append("break") }
+        func dismissScreen() { shown.append("dismiss") }
         func showFinishedBlocksView() { shown.append("finished") }
         func showMesocycleLibraryView() { shown.append("library") }
         func showAlert(title: String, error: Error) { alerts.append(title) }
@@ -281,6 +352,19 @@ struct BlockEndPresenterTests {
         #expect(screen.presenter.choice == .next)
         #expect(screen.interactor.started.isEmpty)
         #expect(screen.router.shown == ["next"])
+    }
+
+    @Test("Test A Break Leaves The Block Waiting, Even With Notifications Off")
+    func testABreak() async throws {
+        let screen = makeScreen()
+        screen.presenter.onBreakFirstPressed()
+        screen.presenter.onBreakLengthPressed(.threeDays)
+        await screen.presenter.onBreakPressed()
+        let until = try #require(screen.presenter.restsUntil)
+        #expect(until == PlanBreak.threeDays.end(from: Self.now))
+        #expect(screen.interactor.planBreakUntil == until)
+        #expect(screen.interactor.started.isEmpty)
+        #expect(screen.router.shown == ["break", "dismiss"])
     }
 
     @Test("Test Starting It Shows The First Workout, Even Without Its Weight")

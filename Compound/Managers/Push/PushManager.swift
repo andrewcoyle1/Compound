@@ -84,6 +84,7 @@ class PushManager {
 
     /// Everything this app schedules, all of it about the signed-in account's training and food.
     static let accountReminderIDs = comeBackReminderIDs + mealReminderIDs + [RestOverNotification.id, IdleWorkoutReminder.notificationId]
+        + LocalReminder.allIds
     
     func checkPushNotificationAuthorisation() async throws -> UNAuthorizationStatus {
         self.isAuthorised = try await LocalNotifications.getNotificationStatus()
@@ -300,6 +301,7 @@ extension CoreInteractor {
         let settings = privateUserSettings
         await pushManager.scheduleComeBackReminders(isEnabled: settings.isComeBackRemindersEnabled)
         try? await pushManager.setMealReminders(isEnabled: settings.isMealRemindersEnabled)
+        await refreshWeighInReminder()
     }
 
     /// Nutrition calls this on its first visit. Meal reminders are off unless chosen, so it only

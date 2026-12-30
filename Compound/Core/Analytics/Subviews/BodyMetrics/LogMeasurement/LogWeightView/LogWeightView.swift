@@ -72,9 +72,9 @@ struct LogWeightView: View {
 }
 
 extension CoreBuilder {
-    func logWeightView(router: AnyRouter) -> some View {
+    func logWeightView(router: AnyRouter, date: Date = Date()) -> some View {
         LogWeightView(
-            presenter: LogWeightPresenter(interactor: interactor, router: CoreRouter(router: router, builder: self))
+            presenter: LogWeightPresenter(interactor: interactor, router: CoreRouter(router: router, builder: self), date: date)
         )
     }
 }

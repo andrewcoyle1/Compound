@@ -93,6 +93,7 @@ extension CoreInteractor {
         case .somethingElse: return nil
         }
         try await follow(moved)
+        await endPlanBreak()
         return moved
     }
 
@@ -109,6 +110,52 @@ extension CoreInteractor {
         let plan = ended.macrocycle.keeping(ended.block)
         try await macrocycleManager.save(plan)
         return plan
+    }
+
+    // MARK: - A plan left early
+
+    var pausedPlan: PausedPlan? {
+        PausedPlan(macrocycles: macrocycles, mesocycles: mesocycles, sessions: workoutSessions)
+    }
+
+    var undoneBlock: UndoneBlock? {
+        UndoneBlock(macrocycle: currentMacrocycle, mesocycles: mesocycles, sessions: workoutSessions)
+    }
+
+    /// Puts the plan away with its place kept. An account from before plans gets one first, or there would
+    /// be nothing to put away.
+    func pausePlan() async throws {
+        await migrateActiveMesocycleToMacrocycleIfNeeded()
+        guard let plan = currentMacrocycle else { return }
+        try await follow(plan.stopped())
+    }
+
+    func carryOn(_ paused: PausedPlan) async throws {
+        try await follow(paused.macrocycle.carriedOn())
+    }
+
+    /// Ends the block as it stands and starts the plan's next.
+    func passOverBlock() async throws {
+        guard let plan = currentMacrocycle, let run = activeMesocycleRun else { return }
+        let over = plan.skippingTheRest(of: run.mesocycle, sessions: workoutSessions)
+        guard let ended = EndedBlock(macrocycle: over, run: over.run(of: run.mesocycle), mesocycles: mesocycles, sessions: workoutSessions),
+              let next = ended.nextIndex else { return }
+        try await follow(over.keeping(ended.block).goingOn(to: next))
+    }
+
+    func reopenBlock(_ undone: UndoneBlock) async throws {
+        try await follow(undone.macrocycle.reopening(undone.block))
+    }
+
+    /// About half the sets for the round under way, written into the plan.
+    func easeRound() async throws {
+        guard let run = activeMesocycleRun,
+              let next = MesocycleSchedule.progress(of: run, sessions: workoutSessions).next,
+              let userId else { return }
+        // The plan's page offers it back for thirty days.
+        mesocycleManager.keepPlanVersion(PlanVersion(plan: run.mesocycle, replacedAt: Date()), planId: run.mesocycle.id, userId: userId)
+        try await mesocycleManager.saveMesocycle(mesocycle: run.mesocycle.easing(round: next.cycleIndex + 1))
+        refreshWidgetSnapshot()
     }
 
     private func follow(_ plan: Macrocycle) async throws {

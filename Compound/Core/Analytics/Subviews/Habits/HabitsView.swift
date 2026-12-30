@@ -43,11 +43,30 @@ struct HabitsView: View {
             .padding(.vertical, Spacing.xs)
             WeekDays(days: HabitDays.days(of: presenter.week, presenter: presenter)) { presenter.onDayPressed($0) }
             ProgressNote(symbol: Symbol.coach, title: presenter.note.title, detail: presenter.note.detail, method: presenter.noteMethod)
+            help
             if !presenter.week.isNow {
                 Button("Back to This Week") { presenter.onThisWeekPressed() }.buttonStyle(PlateCanvasStyle())
             }
         }
         .modifier(HabitFoot(presenter: presenter))
+    }
+
+    /// What there is to do about it, where there is something.
+    @ViewBuilder
+    private var help: some View {
+        if presenter.habit == .weighedIn {
+            ChoiceRow(
+                title: String(localized: "Remind Me to Weigh In"),
+                detail: presenter.reminderTime.map { String(localized: "at \($0)") } ?? String(localized: "off"),
+                symbol: Symbol.notifications, isPicked: false
+            ) { presenter.onReminderPressed() }
+        } else if presenter.habit == .loggedFood, let late = presenter.lateDay {
+            ChoiceRow(
+                title: String(localized: "\(presenter.lateName) gets away"),
+                detail: String(localized: "logged \(late.kept) of the last \(late.weeks)"),
+                symbol: Symbol.calendar, isPicked: false
+            ) { presenter.onLateDayPressed() }
+        }
     }
 
     private func tube(_ week: HabitWeek) -> WeekTubes.Tube {
@@ -135,7 +154,7 @@ enum HabitDays {
                 letter: day.formatted(.dateTime.weekday(.narrow)),
                 mark: isKept ? .done : isHalf ? .half : .empty,
                 isRinged: day == ringed,
-                isButton: ringed == nil && presenter.canAsk(about: day),
+                isButton: ringed == nil && presenter.canOpen(day),
                 spoken: "\(name), \(state)"
             )
         }

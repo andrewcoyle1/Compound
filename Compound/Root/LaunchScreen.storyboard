@@ -15,8 +15,23 @@
                     <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
                         <rect key="frame" x="0.0" y="0.0" width="440" height="956"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="1" verticalHuggingPriority="1" horizontalCompressionResistancePriority="1" verticalCompressionResistancePriority="1" image="LaunchMark" translatesAutoresizingMaskIntoConstraints="NO" id="mRk-pL-8te">
+                                <rect key="frame" x="138.66666666666666" y="396.66666666666669" width="162.66666666666669" height="162.66666666666669"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" secondItem="mRk-pL-8te" secondAttribute="height" id="sQr-aa-001"/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
                         <viewLayoutGuide key="safeArea" id="Bcu-3y-fUS"/>
                         <color key="backgroundColor" systemColor="secondarySystemGroupedBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="mRk-pL-8te" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="cEn-xx-002"/>
+                            <constraint firstItem="mRk-pL-8te" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="cEn-yy-003"/>
+                            <constraint firstItem="mRk-pL-8te" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.37" priority="750" id="wId-eq-004"/>
+                            <constraint firstItem="mRk-pL-8te" firstAttribute="width" relation="lessThanOrEqual" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.37" id="wId-le-005"/>
+                            <constraint firstItem="mRk-pL-8te" firstAttribute="width" relation="lessThanOrEqual" secondItem="Ze5-6b-2t3" secondAttribute="height" multiplier="0.37" id="hEi-le-006"/>
+                        </constraints>
                     </view>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
@@ -25,6 +40,7 @@
         </scene>
     </scenes>
     <resources>
+        <image name="LaunchMark" width="163" height="163"/>
         <systemColor name="secondarySystemGroupedBackgroundColor">
             <color red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>

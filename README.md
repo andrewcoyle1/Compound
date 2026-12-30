@@ -1,10 +1,12 @@
 # Compound
 
+[![SwiftUI](https://github.com/andrewcoyle1/Compound/actions/workflows/swift.yml/badge.svg)](https://github.com/andrewcoyle1/Compound/actions/workflows/swift.yml)
 [![React Native](https://github.com/andrewcoyle1/Compound/actions/workflows/mobile.yml/badge.svg)](https://github.com/andrewcoyle1/Compound/actions/workflows/mobile.yml)
 [![CI](https://github.com/andrewcoyle1/Compound/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewcoyle1/Compound/actions/workflows/ci.yml)
 
-A fitness app for training, nutrition and body composition, built with React Native for iOS (iPhone and
-iPad), on a Firebase backend. Android comes next.
+A fitness app for training, nutrition and body composition, for iPhone and iPad, built with SwiftUI on a
+Firebase backend. It is returning to SwiftUI from React Native: the release still ships the React Native app
+until the SwiftUI one has caught up.
 
 ## Features
 
@@ -22,9 +24,12 @@ iPad), on a Firebase backend. Android comes next.
 ## Repository
 
 ```
-mobile/       # the app: React Native (Expo, strict TypeScript, SwiftUI views on iOS)
-maths/        # the calculations in TypeScript, shared by the app and the functions
-app/          # the Flutter app it replaced (deprecated)
+Compound/     # the app, in SwiftUI. Compound.xcodeproj builds it, with Shared/ and
+              #   WorkoutSessionActivity/ (Live Activity and widgets)
+CompoundUnitTests/, CompoundUITests/   # its tests
+mobile/       # the React Native app it is replacing (fixes only)
+maths/        # the calculations in TypeScript, shared by the React Native app and the functions
+app/          # the older Flutter app (deprecated)
 contracts/    # data shared by the apps and the functions: Firestore contract, fixtures, catalogue
 functions/    # Firebase Cloud Functions (Node 22, Genkit/Vertex AI)
 hosting/      # Firebase Hosting
@@ -32,38 +37,40 @@ scripts/      # UI-contract and Spanish-strings checks, coach parity, screenshot
 docs/         # specs, research, reviews, privacy
 ```
 
-See [CLAUDE.md](CLAUDE.md) for the full reference and [mobile/README.md](mobile/README.md) for
-running the app.
+See [CLAUDE.md](CLAUDE.md) for the full reference.
 
 ## Getting started
 
-Requires a Mac with Xcode 27.1 or later, and Node 22.
+Requires a Mac with Xcode 27 or later.
 
 ```bash
 git clone https://github.com/andrewcoyle1/Compound.git
-cd Compound/mobile
-npm ci
-npx expo run:ios   # signed in to a sample account, no Firebase
+cd Compound
+scripts/swift-example-config.sh   # example config in place of the gitignored keys
+open Compound.xcodeproj           # then run the "Compound - Mock" scheme: sample data, no Firebase
 ```
 
-Signing in to a real account needs a gitignored Firebase config; see
-[mobile/README.md](mobile/README.md).
+Signing in to a real account needs real keys and Firebase config, in the same gitignored files. To run the
+React Native app, see [mobile/README.md](mobile/README.md).
 
 ## Testing
 
-- The app: `npm run typecheck` and `npm test` in `mobile/`.
+- The app: the `Compound - Mock` scheme's unit tests, and `swiftlint --strict`. See
+  [building.md](docs/specs/swiftui/building.md).
+- The React Native app: `npm run typecheck` and `npm test` in `mobile/`.
 - The calculations: `cd maths && npm ci && npm test`.
 - Cloud Functions: `cd functions && npm ci && npm test`.
 - Strings: `python3 scripts/arb-spanish.py --check`.
 
 ## CI and releases
 
-- **CI** runs on pull requests: `mobile.yml` when the app changes, `ci.yml` for the Cloud Functions
+- **CI** runs on pull requests: `swift.yml` when the SwiftUI app changes, `mobile.yml` when
+  the React Native one does, `ci.yml` for the Cloud Functions
   and the calculations, and `flutter.yml` for the deprecated Flutter app.
 - **`main` is protected**: it only accepts a pull request whose checks passed on a branch up to
   date with it. Work happens on `development`, which is merged into `main` to release.
 - **Release** (`release.yml`) runs on each merge to `main` and waits for the owner's approval. It
-  deploys Cloud Functions to production, then uploads the app to TestFlight. Submitting to
+  deploys Cloud Functions to production, then uploads the React Native app to TestFlight. Submitting to
   App Review stays manual.
 
 ## The older apps
@@ -71,9 +78,8 @@ Signing in to a real account needs a gitignored Firebase config; see
 The Flutter app in `app/` is deprecated since 29 Dec 2026. It gets fixes only, and its code stays as
 the reference for what each screen does. [app/README.md](app/README.md) says how to run it.
 
-The original SwiftUI app was removed from this branch on 20 Oct 2026. It is preserved at the
-`swift-app-store` tag (the version on the App Store), the `swift-final` tag and the
-`archive/swift` branch.
+The SwiftUI app was removed on 20 Oct 2026 and restored on 30 Dec 2026. Its earlier versions are kept at the
+`swift-app-store` and `swift-final` tags and the `archive/swift` branch.
 
 ## License
 

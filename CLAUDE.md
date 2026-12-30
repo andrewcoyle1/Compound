@@ -2,40 +2,457 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Compound is a training, nutrition and body-composition app. The app is the **React Native** app in
-`mobile/` (iOS; Android's views are not written yet); its backend is Firebase, with Cloud Functions in
-`functions/`. Two older apps came before it:
+Compound is a training, nutrition and body-composition app for iPhone and iPad. **It is being brought back to
+SwiftUI** (owner, 29 Dec 2026). Its backend is Firebase, with Cloud Functions in `functions/`. The clients:
 
-- the **Flutter** app in `app/` is **deprecated**. Its code stays as the reference for behavior (see
-  [The Flutter app](#the-flutter-app-app-deprecated));
-- the **SwiftUI** app was removed on 20 Oct 2026 and lives on in the archive (see
-  [The SwiftUI app (archived)](#the-swiftui-app-archived)).
+- the **SwiftUI** app in `Compound/`, where all new client work goes. The plan and decisions are in
+  `docs/specs/swiftui/`;
+- the **React Native** app in `mobile/`, which is the reference for behavior and what `main` still ships. It
+  gets fixes only until the SwiftUI app replaces it;
+- the **Flutter** app in `app/`, which is **deprecated** and stays as a reference.
+
+Delete nothing from `mobile/`, `app/` or `maths/`, and start no Android work, unless the owner asks.
 
 ## Repository layout
 
 ```
-mobile/              # the app, in React Native: src/{app,data,design,features,models,sample}
-app/                 # the deprecated Flutter app: lib/<feature>/{bloc,view}, packages/, ios/, android/
-contracts/           # data shared by the apps and functions/: the Firestore contract, parity
-                     #   fixtures and the bundled exercise catalogue (see contracts/README.md)
-maths/               # the calculations in TypeScript: used by mobile/, and generates
-                     #   functions/coach-maths.js
-functions/           # Firebase Cloud Functions (Node, Genkit/Vertex AI)
-hosting/             # Firebase Hosting public folder
-scripts/             # flutter-ui-check.py, arb-spanish.py (+ data/), coach-parity-expected.mjs,
-                     #   flutter-screenshots.sh, rest-chime.py
-docs/                # specs (docs/specs/react-native/ for the app), research, reviews, privacy
+Compound/                 # the SwiftUI app: Core (screens), Components, Managers, Root, Extensions,
+                          #   Utilities, SupportingFiles
+Compound.xcodeproj        # open this; Xcode fetches the Swift packages
+WorkoutSessionActivity/   # its Live Activity, Dynamic Island and Home Screen widget extension
+Shared/                   # code in both the app and the extension
+CompoundUnitTests/        # its unit tests (productName DialedInTests)
+CompoundUITests/          # its UI tests
+mobile/                   # the React Native app
+app/                      # the deprecated Flutter app
+contracts/                # data shared by the apps and functions/: the Firestore contract, parity
+                          #   fixtures and the bundled exercise catalogue (see contracts/README.md)
+maths/                    # the calculations in TypeScript: used by mobile/, and generates
+                          #   functions/coach-maths.js
+functions/                # Firebase Cloud Functions (Node, Genkit/Vertex AI)
+hosting/                  # Firebase Hosting public folder
+scripts/                  # Swift: swift-example-config.sh, with-build-lock.sh, codebase-map.py,
+                          #   screenshots.sh, clean-simulators.sh. The rest serve mobile/, app/ and the release
+docs/                     # specs (docs/specs/swiftui/ for the app), research, reviews, privacy
 firestore.rules, storage.rules, firestore.indexes.json, firebase.json
 ```
 
-The app's icons are in `mobile/assets/` (`AppIcon.icon`, `AppIcon-dev.icon`). The old exercise and
-equipment source art (`AppIcons/`) and `Dialed.icon` were removed on 20 Oct 2026; they are in tag `swift-final`.
+The React Native app's icons are in `mobile/assets/`. The old exercise source art (`AppIcons/`) and
+`Dialed.icon` are only in tag `swift-final`.
+
+## The SwiftUI app
+
+Swift 6, SwiftUI and Observation, iOS 26. Packages come through Swift Package Manager only. It began as
+[SwiftfulStarterProject](https://github.com/SwiftfulThinking/SwiftfulStarterProject), with a VIPER + RIBs
+architecture. Where Compound's rules differ from the starter's, Compound's win.
+
+- **Behavior** follows the React Native app and `docs/specs/react-native/parity.md`, which lists the faults it
+  repaired. **Looks** follow the artboards the owner approved. **Structure** follows this app.
+- **Finding a file:** run `python3 scripts/codebase-map.py`, then read `docs/codebase-map.md`. It says how to
+  predict a path from a name and lists every screen, manager, model and test. It is gitignored: never commit it.
+- **Work in parallel** on two or three pieces at most. `Localizable.xcstrings`, `CoreInteractor.swift` and
+  `Dependencies.swift` are where branches collide.
+
+### Build and test
+
+| Scheme | Configuration | Backend | Bundle id |
+|---|---|---|---|
+| `Compound - Mock` | Mock | Mock services, no Firebase | `com.andrewcoyle.compound.mock` |
+| `Compound - Development` | Debug | `compound-development` | `com.andrewcoyle.compound.dev` |
+| `Compound` | Release | `dialed-c3cb5` | `com.andrewcoyle.compound` |
+
+The development id is also the React Native development build's, so installing one replaces the other.
+
+**First time:** `scripts/swift-example-config.sh` copies the example `Keys.swift`, `Info.plist` and Firebase
+plists into place. They are gitignored because the repo is public. The examples are enough for the Mock scheme
+and the unit tests; Firebase and sign-in need real ones. Never change a `*ManagerKey` in `Keys.swift`: it names
+data already saved on phones.
+
+```bash
+xcodebuild test -project Compound.xcodeproj -scheme 'Compound - Mock' \
+  -destination 'platform=iOS Simulator,id=<udid>' -skip-testing:CompoundUITests
+# One suite: add -only-testing:CompoundUnitTests/<Suite>
+```
+
+- **The owner's Mac mini builds and tests, not GitHub's Macs.** Run one build at a time there, and put what
+  ran and its result in the pull request's description. Start each `xcodebuild` there through
+  `scripts/with-build-lock.sh`, which waits for its turn. A cloud session cannot build Swift: say so, and get the
+  mini to do it.
+- Run the narrowest suite that could fail. Run the full unit suite once, before the pull request.
+- Always skip `CompoundUITests` unless the UI tests are the point: they are slow and their runner is flaky.
+- Read [building.md](docs/specs/swiftui/building.md) before chasing a failed run: it lists the known flakes,
+  the simulator traps and how to read the results.
+- **Lint:** `swiftlint --strict` with SwiftLint 0.59.1, the version CI pins. Keep the two in step. The app
+  builds with no warnings and lints with no violations: fix a new one, do not add to it or suppress it.
+
+### Rules for its code
+
+- **Data flow:** View → Presenter → Interactor → Manager. Never skip a layer.
+- **Models** are `Codable`, `Sendable` structs with a `CodingKeys` enum that maps Swift names to snake_case
+  fields. Existing models keep the exact names and types they store. **A new or changed model writes nothing
+  until `FirestoreContractTests` passes.**
+- **Firestore writes never wait for the server.** A save means "saved on this device", and a later refusal goes
+  to the error reporter.
+- **Concurrency:** Swift 6 patterns with async/await. No `Task.detached`, `DispatchQueue` or
+  `@unchecked Sendable` as a shortcut. Log through `LogManager`, never `print()`.
+- **Controls** are native SwiftUI ones. Show alerts through the router.
+- **Tests** are new in Swift Testing. Every screen and component has previews on mock data.
+- **Don't restructure** old code while catching up on features. A small new screen can skip a layer that adds
+  nothing.
+- **Maths:** `maths/` is the reference, and a change to a calculation starts there. Swift keeps its own copy, which
+  must agree with `contracts/fixtures/`, which the `*ParityTests` suites check. Never re-record a fixture
+  (`RECORD_PARITY`) to make Swift pass.
+
+### Architecture
+
+The app uses a **custom VIPER-like pattern** where `CoreInteractor` is a single global struct that exposes all managers, and each screen defines its own interactor protocol as an extension on `CoreInteractor`.
+
+#### The Four Components Per Screen
+
+**1. Interactor (protocol + CoreInteractor extension)**
+Defines the data/operations a screen needs. Never instantiated separately — the screen just receives a `CoreInteractor` typed as its specific protocol:
+```swift
+@MainActor
+protocol BodyMetricsInteractor: GlobalInteractor {
+    var measurementHistory: [BodyMeasurementEntry] { get }
+    func readAllLocalWeightEntries() throws -> [BodyMeasurementEntry]
+}
+
+extension CoreInteractor: BodyMetricsInteractor { }
+```
+
+**2. Presenter (`@Observable @MainActor class`)**
+Holds the interactor and router. Transforms data for the view. All user actions and lifecycle events are methods here:
+```swift
+@Observable
+@MainActor
+class BodyMetricsPresenter {
+    private let interactor: BodyMetricsInteractor
+    private let router: BodyMetricsRouter
+
+    func onViewAppear() { interactor.trackScreenEvent(event: Event.onAppear) }
+    func onSomethingPressed() { router.showSomeView(...) }
+}
+```
+Events are defined as a nested `enum Event: LoggableEvent` on the presenter.
+
+**3. View (SwiftUI View)**
+Holds the presenter as `@State`. Calls presenter methods for all interactions:
+```swift
+struct BodyMetricsView: View {
+    @State var presenter: BodyMetricsPresenter
+
+    var body: some View {
+        // reads presenter properties, calls presenter methods on actions
+    }
+}
+```
+
+**4. Router (protocol extending `GlobalRouter`)**
+Declares navigation methods. The actual implementation uses `SwiftfulRouting`'s `AnyRouter`. `GlobalRouter` provides `dismissScreen()`, `showAlert(...)`, `showLoadingModal()`, etc. for free.
+
+#### Dependency Flow
+
+```
+CompoundApp
+  └── Dependencies(config:)        ← creates all managers based on BuildConfiguration
+        └── DependencyContainer    ← service locator, registered by type
+              └── CoreInteractor   ← resolves all managers from container
+                    └── CoreBuilder / screen builders
+```
+
+**Build configurations** (`BuildConfiguration` enum):
+- `.mock(isSignedIn:)` — all mock services, no Firebase. Used for unit tests and previews.
+- `.dev` — Firebase dev project, `LocalABTestService`, RevenueCat
+- `.prod` — Firebase prod project, `FirebaseABTestService`, RevenueCat
+
+#### SwiftUI Previews
+
+Use `DevPreview.shared` to get a pre-configured mock container:
+```swift
+#Preview {
+    let container = DevPreview.shared.container()
+    let interactor = CoreInteractor(container: container)
+    let presenter = SomePresenter(interactor: interactor, router: MockRouter())
+    return SomeView(presenter: presenter)
+}
+```
+
+#### GlobalInteractor
+
+`GlobalInteractor` protocol provides every interactor with:
+- `trackEvent(event:)` / `trackScreenEvent(event:)` — analytics
+- `playHaptic(option:)` — haptics
+
+All event tracking uses types conforming to `LoggableEvent` (eventName, parameters, LogType).
+
+### Package-Provided Infrastructure
+
+Most of the infrastructure layer is **not in this repo**. It comes from the `Swiftful*` SPM
+packages and is surfaced through `*+Alias.swift` typealias files so app code never imports the
+packages directly:
+
+| Alias file | Provides |
+|---|---|
+| `Managers/Auth/SwiftfulAuthenticating+Alias.swift` | `AuthManager`, `UserAuthInfo`, `SignInOption`, `MockAuthService` |
+| `Managers/Logs/SwiftfulLogging+Alias.swift` | `LogManager`, `LoggableEvent`, `LogType`, the analytics services |
+| `Managers/Purchases/SwiftfulPurchasing+Alias.swift` | `PurchaseManager`, `AnyProduct`, `PurchasedEntitlement` |
+| `Managers/Routing/SwiftfulRouting+Alias.swift` | `AnyRouter`, `RouterView`, `ResizableSheetConfig` |
+| `Managers/DataManagers/SwiftfulDataManagers+Alias.swift` | `CollectionSyncEngine`, `DocumentSyncEngine`, `DataSyncModelProtocol`, the persistence types |
+| `Managers/Haptics`, `Managers/SoundEffects`, `Utilities/SwiftfulUtilities+Alias.swift` | `HapticManager`, `SoundEffectManager`, `Utilities` |
+| `Components/Views/Charts/QuickCharts+Alias.swift` | `TimeSeries`, `TimeSeriesDatapoint`, `ChartScreen`, `LineChart`, `BarChart`, `StackedBarChart`, `ComboChart`, `ChartConfiguration`, `ContributionChart` and its pieces (`ContributionGrid`, `ContributionGridView`, `ContributionLegend`, `ContributionStyle`, `ContributionLayout`, `ContributionCell`) (from `andrewcoyle1/QuickCharts`) |
+
+So when a symbol like `AuthManager` or `CollectionSyncEngine` cannot be found in this
+repository, it is a package type — look in the alias file, then the package source. Editing its
+behaviour means changing the package, not the app.
+
+**Several of these packages are forks under `andrewcoyle1/`** rather than upstream
+`SwiftfulThinking/`: SwiftfulAuthenticating (+Firebase), SwiftfulGamification (+Firebase),
+SwiftfulDataManagers (+Firebase), SwiftfulRouting. The forks carry changes the app depends on,
+and each `*Firebase` wrapper fork must point its dependency at the matching fork or SwiftPM
+reports a conflicting-identity warning for that package.
+
+### Key Managers
+
+App-owned managers live in `Compound/Managers/` and are accessed through `CoreInteractor`.
+Those marked *(package)* are aliases from the section above, not code in this repo:
+
+| Manager | Purpose |
+|---|---|
+| `AuthManager` *(package)* | Firebase auth (Apple, Google, anonymous) |
+| `UserManager` | Firestore user profile |
+| `WorkoutSessionManager` | Logging and syncing workout sessions |
+| `WorkoutTemplateManager` | Workout template CRUD + prebuilt seeding |
+| `ExerciseModelManager` | Exercise library (local SwiftData + Firestore) + prebuilt seeding |
+| `ExerciseUnitPreferenceManager` | Per-exercise weight/distance unit preferences |
+| `MesocycleManager` | Mesocycles (a program of day plans run for N microcycles) with local/remote sync |
+| `MacrocycleManager` | Macrocycles: ordered mesocycles, the current mesocycle's start and skips. `MesocycleSchedule` derives today's workout and microcycle progress from it (a queue, not a calendar) |
+| `GymProfileManager` | Available equipment per gym |
+| `NutritionManager` / `MealLogManager` | Food logging and nutrition targets |
+| `FoodManager` / `RecipeTemplateManager` | Food and recipe library |
+| `BodyMeasurementsManager` | Body measurements and scale weight |
+| `StepsManager` | Daily step history |
+| `GoalManager` | The weight goal. Each goal is its own document in `users/{uid}/goals` (`goal_id`), and the user's `currentGoalId` names the running one; documents from before goal ids sit under the user id. The rules freeze where a goal started (`starting_weight_kg`, `created_at`), so editing changes only objective, target and rate, and a fresh start is a new goal with the old one marked abandoned (`WeightGoalChoices`) |
+| `WeeklyStreak` (`Core/Social/CircleGoals`) | The one streak: consecutive weeks meeting the weekly session goal (`CircleWeek.goal`). Stamped on sessions as `week_streak_count`, and copied to `users/{uid}/private/settings` (`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`) for the streak reminder. SwiftfulGamification (+Firebase) is still linked in the project but nothing imports it; remove it from the project when convenient |
+| `CoachManager` | The AI coach (see Backend and `docs/specs/ai-coach.md`): streams answers from `coachChat`, reads the saved chats in `users/{uid}/coach_chats` (the function writes them; the app only reads and deletes), and holds consent in private settings (`coach_consent`, written `false` on withdrawal because saves merge). The coach screen checks premium, then consent, itself, so every way in behaves the same. A screen offers it by adopting `AskCoachRouter` and passing a `CoachContext` |
+| `HealthKitManager` / `HKWorkoutManager` | HealthKit read/write |
+| `LiveActivityManager` | Dynamic Island / Lock Screen workout tracking |
+| `StravaManager` | Strava, with the tokens on the server (see Backend). Each finished workout is queued and uploaded with its sets (JSON strength format, so Strava draws its muscle map) and a set summary in its description; the queue is kept per account and sent at sign-in and after each finish, like a sync engine's pending writes, and past workouts can be queued from Integrations. The activity id is stamped on the session as `strava_activity_id`. Imported runs and rides (`importedActivities`) show on the owner's own screens only — the weekly review and their own profile — never anywhere followers see, per Strava's terms. Built-in exercises map to Strava types in `StravaExerciseType`; add a line there for each new one |
+| `PurchaseManager` *(package)* | RevenueCat in dev and prod, each with its own SDK key; StoreKit config files for local testing |
+| `LogManager` *(package)* | Multi-service analytics (Console, Firebase, Mixpanel, Crashlytics) |
+| `ABTestManager` | A/B tests via Firebase Remote Config (prod) or local (dev) |
+| `AIManager` | Food photo, meal description and label analysis, and image generation, via Cloud Functions |
+| `PushManager` / `ImageUploadManager` / `ReportManager` | Notifications, image upload, reporting |
+| `WorkoutSettingsManager` / `ExerciseSettingsManager` / `FoodLogSettingsManager` | User-facing settings |
+| `HapticManager` / `SoundEffectManager` *(package)* | Feedback |
+
+The full registration list is in `Dependencies.init(config:)`; `CoreInteractor` resolves each one
+from the container by type.
+
+Each manager has `Mock*Services` and `Production*Services` implementations selected in `Dependencies.swift`.
+
+### Data Sync Pattern
+
+Each manager owns one or more `CollectionSyncEngine` / `DocumentSyncEngine` instances (from
+SwiftfulDataManagers) that listen to Firestore and mirror into local persistence, so screens read
+the manager's in-memory collection rather than fetching.
+
+`CoreInteractor.syncAllRemoteDataIfLoggedIn()` no longer performs a sync itself — the listeners
+already keep data current, so it only posts `Constants.remoteDataSyncDidComplete` via
+`NotificationCenter` for screens that want to refresh derived state. Treat it as "tell everyone
+to re-read", not "go fetch".
+
+**Saves merge unless the model says otherwise.** The package saves with `setData(merge: true)`,
+which skips a nil field and merges a map key by key, so clearing a value or removing a map key
+never reaches Firestore. A model that adopts `ReplacesClearedFields`
+(`Managers/DataManagers/ReplacesClearedFields.swift`; its `CodingKeys` must be `CaseIterable`) is
+saved with each declared key as a merge field instead: nil fields are deleted, maps replaced,
+undeclared fields kept. Adopt it for any model whose save can clear something, unless another
+writer (likes, counts, a server field) shares one of its declared fields. Test such a save with
+`TestManagers.collectionEngine(…, firestoreSaves: true)`; the plain mocks replace the whole
+document and cannot show the bug.
+
+### Live Activities
+
+`WorkoutSessionActivityExtension` target provides the Dynamic Island / Lock Screen UI during workouts. Uses `ActivityKit` guarded with `#if canImport(ActivityKit) && !targetEnvironment(macCatalyst)` throughout.
+
+### Onboarding Flow
+
+Onboarding lives under `Core/Onboarding/`, in folders numbered by step: `0 - WelcomeView`
+through `9 - OnboardingCompleted` (there is no `1 -` or `7 -`; Get Started goes straight to sign-in, and the account-setup and goal folders open on their first question rather than an intro screen). Each step is its own VIPER module.
+Notifications, Apple Health and Strava are not onboarding steps: each is offered where it is
+first used. Progress is
+persisted to Firestore. After completion, `AppState.startingModuleId` is updated to
+`Constants.tabBarModuleId`.
+
+`UserModel.inferredOnboardingStep` derives the resume point from the stored profile, and any
+screen that needs to resume onboarding routes via **`OnboardingStepRouter`**
+(`Core/Onboarding/OnboardingStepRouter.swift`): a protocol whose extension holds the single
+`routeToOnboardingStep(_:onComplete:)` switch. Add new steps there, not in a presenter.
+
+### Body Measurements
+
+The eighteen circumference measurements (neck, waist, left bicep, …) are **one** VIPER module,
+not eighteen. `BodyMeasurementKind`
+(`Core/Analytics/Subviews/BodyMetrics/LogMeasurement/BodyMeasurementKind.swift`) is a table with
+one line per measurement carrying everything that differs: display name, cm and inch picker
+ranges, the two defaults, the `KeyPath` that reads it off `BodyMeasurementEntry`, and the
+`CircumferenceUpdate` that writes it back. `LogMeasurementView` and its presenter are driven by
+that kind, and `BodyMetricsRouter` exposes a single `showLogMeasurementView(kind:)`.
+
+To add a measurement: add a field to `BodyMeasurementEntry` with its `CircumferenceUpdate` and
+`ClearedField` cases, then add one line to the `BodyMeasurementKind` table. Do not copy a module.
+
+The detail screens behind those loggers are collapsed the same way:
+`MeasurementDetails/BodyMeasurementDetail.swift` holds one `MetricDetailPresenter` for all
+eighteen, reached by `showBodyMeasurementDetailView(kind:themeColor:)`. `BodyRatioMetric` and
+`VisualBodyFatMetric` are genuinely different and stay as their own files.
+
+`BodyMeasurementKind` is the **only** table for these eighteen. `BodyMetricType` (which also
+covers `scaleWeight` and `visualBodyFat`, so it cannot simply be replaced) maps into it via
+`measurementKind`, and its `value(from:)` and `displayTitle` defer to that rather than keeping
+their own keypath and title dictionaries.
+
+### Design System
+
+**Use a token or primitive, never a literal.** The approved artboards decide the look; these are the tokens that carry
+it, and they change in their own pull request, not inside a screen's. Everything lives in
+`Compound/Components/DesignSystem/`, one file per concern, app target only:
+
+| File | Provides |
+|---|---|
+| `Spacing.swift` | `Spacing.xxs…xxl`, `Radius.s…xl` (always `style: .continuous`), `ControlSize`, `ChartHeight`, `ContentWidth.readable` (the 700 pt column every routed screen centres on iPad and Mac, via the SwiftfulRouting fork's `readableContentWidth`, set once in `CompoundApp`) |
+| `Palette.swift` | `surface`, `canvas`, `tintedSurface(_:)`, the macro colours, `success/warning/danger`, `warmup/superset/personalRecord`, `Color.Metric.*`. `onAccent` is generated from the `OnAccent` asset. |
+| `Typography.swift` | `Font.display/metricLarge/metric/metricSmall/sectionTitle/rowTitle/rowDetail/label`, and `.iconSize(_:)` for symbols. All Dynamic Type. |
+| `Motion.swift` | `Animation.quick/standard/emphasis/progress`, applied only through `withReducedMotionAnimation` / `reducedMotionAnimation` |
+| `Symbols.swift` | `Symbol.*`: one SF Symbol per concept |
+| `Format.swift` | `Format.kcal/grams/weight/reps/sets/repRange/duration/distance/percent/placeholder` for every displayed quantity |
+| `Presentation.swift` | Sheet presets `.compact/.half/.full` |
+| `Dashboard.swift` | `Dashboard { Section… }`: a tab root's sections as a `List` on a phone and two card columns from `ContentWidth.twoColumns` up. Today uses it; Progress instead widens via `preferredReadableContentWidth` and lets `AnalyticsCardGrid` add columns (2–4). |
+| `Card.swift`, `Stat.swift`, `Chip.swift`, `ListRow.swift`, `NumberField.swift`, `BottomCTA.swift`, `InlineMessage.swift`, `OnboardingStepScaffold.swift` | The primitives: `.cardSurface`, `Stat`, `Chip` (+ `.chipTapTarget()`), `ListRow`/`ListRowButton`/`ListRowToggle`/`SelectableRow`, `NumberField`, `.bottomCTA`, `InlineMessage`, `OnboardingStepScaffold` |
+
+`docs/specs/ui-framework/CONTRACT.md` is the contract: every name above, the accent rules
+(`.tint`/`Color.accentColor`, never `.primary` or `labelColor` standing in for the brand), and the
+screen patterns (close/confirm roles, one `CallToActionButton` via `.bottomCTA`, inline titles,
+`ContentUnavailableView` empty states, haptics after every save). The accent is two assets,
+`AccentColor` and `OnAccent`; changing both recolours the app.
+
+User-facing strings use US spelling and go through `Localizable.xcstrings`, which is kept 100%
+Spanish-complete. Counts use the catalog's plural variations (`"\(n) sets"`) or `Format.sets`,
+never a hand-written "s". Reuse a translation that exists (here, or in `mobile/src/l10n/`); do not retranslate it.
+
+Eight `custom_rules` in `.swiftlint.yml` enforce this at **error** severity, and CI runs
+`swiftlint --strict`: `no_corner_radius_modifier`, `no_foreground_color`, `no_fixed_font_size`,
+`no_rgb_color_literal`, `no_bare_with_animation`, `accent_spelling`, `no_color_scheme_surfaces`
+and `no_drawn_close_button`. They skip comments. Share cards
+(`Core/Social/ShareCard/`, `WeeklyReviewShareCardView.swift`) render to fixed-size images and
+the widget (`WorkoutSessionActivity/`) has no design system, so both are exempt where a rule
+cannot apply. If a rule fires, use the token; do not suppress it.
+
+## Shared data (`contracts/`)
+
+`contracts/README.md` is the reference. In short:
+
+- `contracts/firestore/` is the **Firestore contract**: every model's `full`, `minimal` and
+  `legacy-*` documents, which must round-trip through the Swift models
+  (`CompoundUnitTests/Contracts/`), the React Native ones (`mobile/src/models/contract.test.ts`) and the Dart ones (`compound_models/test/contract_test.dart`).
+  No client may write to a collection whose model fails it. A client silently drops a document it
+  cannot decode, so the shapes stay **frozen**: new fields optional, nothing renamed or retyped. `docs/specs/flutter/firestore-contract.md` has the rules.
+- `contracts/fixtures/` holds the parity fixtures the Swift app recorded (`coach`, `nutrition`,
+  `progression`, `tracker`, `program`) and the program-import samples. `maths/` is the source of
+  truth: change an expected value only with a deliberate change to a calculation. The Swift tests read these files. The Dart packages
+  test against their own frozen copies in `test/fixtures/`.
+- `contracts/catalogue/` holds the bundled `Prebuilt*.json`. The SwiftUI app's copies in
+  `Compound/SupportingFiles/Resources/` must match them. They are embedded byte for byte by
+  `training_library_repository` (regenerate with the commands in its README).
+  `functions/data/PrebuiltExercises.json` must stay an exact copy of
+  `contracts/catalogue/PrebuiltExercises.json`; `functions/coach.test.js` checks it.
+
+## Shared maths (`maths/`)
+
+The TypeScript copy of `compound_maths` and `training_rules`, with no dependencies
+(`docs/specs/react-native/shared-maths.md`). Time and time zones are always passed in.
+
+- `functions/coach-maths.js` is **generated** from `maths/src/coach.ts`. Never edit it: change the
+  TypeScript, then run `npm run build` in `maths/`. CI fails when it is out of date.
+- `npm test` there runs the `coach`, `nutrition` and `progression` parity fixtures and holds the
+  code to 100% of lines and functions.
+- **A calculation is changed here and nowhere else** (owner, 29 Dec 2026). The Dart copy is frozen, so
+  Flutter's figures may drift from the app's. The Swift copy follows `maths/` and its fixtures.
+
+## Calculations and their sources
+
+Every figure the app works out for the user, rather than reads back from their logs, rests on a
+published source and says so. The research behind each choice, with the full reference list, is
+`docs/research/algorithms-evidence.md`; how each DOI and number was checked is
+`docs/research/citation-verification-checklist.md`.
+
+- **SwiftUI:** `Compound/Components/Science/` holds the catalogue (`Citations.swift`) and a `MethodInfo` for each
+  calculation. `MethodInfoButton(.someMethod)` is the ⓘ, and `MethodInfoHeader(title:info:)` puts it at a section
+  header's trailing edge. Settings › Methods & Sources lists every method.
+- **React Native:** `mobile/src/science/` holds the catalogue of citations (`citations.ts`, named after the first
+  author and year) and the method note for each calculation (`methods.ts`): a plain summary, the
+  formula exactly as the code computes it, its limits, the constants that are Compound's own choices
+  (`ownChoices`), and the citations. Cite only from it. Never present a design choice as a finding.
+- `MethodInfoButton` is the ⓘ beside the figure and `MethodInfoHeader` puts it at a section
+  header's trailing edge (`mobile/src/science/MethodInfoButton.ios.tsx`).
+- The Flutter app's copy, `app/lib/science/method_info.dart`, is frozen with its maths.
+- **A new or changed calculation needs its method note updated in the same change**, and a button
+  wherever it is shown.
+
+The maths live in `maths/`, for the React Native app and the functions. The SwiftUI app has its own copy in
+`Compound/Managers/`, held to the same fixtures (owner, 30 Dec 2026). The frozen Dart copy is in
+`app/packages/compound_maths` (energy, nutrition, volume) and `app/packages/training_rules`
+(progression, tracker), whose READMEs map them to their specs:
+
+| Area | Method | Spec |
+|---|---|---|
+| Resting energy | Mifflin-St Jeor (default), revised Harris-Benedict, Cunningham 1980 when body fat is known (stored raw value `katchMcArdle`) | `docs/specs/adaptive-expenditure.md` |
+| Formula expenditure | RMR × FAO/WHO/UNU 2004 PAL band (1.4 / 1.55 / 1.7 / 1.85 / 2.0), no exercise-frequency add-on, TEF shown as 10% | same |
+| kcal per kg | `energyDensityKcalPerKg`: Forbes/Hall partition when body fat is known, else 7,700. The only conversion | same |
+| Weight trend and expenditure | One Kalman filter (`ExpenditureFilter`, `weightTrend`): trend weight, intake, expenditure, with an SD and a calibrating state | same |
+| Calorie target | Deadband controller (`evaluateTarget`, `proposeTarget`), at most weekly and ±150 kcal, adherence checked before lowering | same, and `docs/specs/weekly-check-in.md` |
+| Nutrition targets | `proteinGrams`, `dailyMacros`, `calorieFloor`: protein tiers on a reference weight at BMI ≥ 30, fat floor, keto 30 g, sex-specific floors, rates as % of body weight | `docs/specs/adaptive-expenditure.md` |
+| Strength | `estimatedOneRepMax` (Epley on reps + RIR, none past ten), `LoadIncrement`, `MesocycleDeload`, tapered warm-ups, rest by exercise type | `docs/specs/smart-progression.md` |
+| Volume | `hardSets` (RPE ≥ 6, drops 0.5, secondaries 0.5), one 10–20 band with four tiers | `docs/specs/training-volume.md` |
+
+## UI and the HIG
+
+Check iOS UI work against Apple's live Human Interface Guidelines with the **`apple-hig` skill**
+(user-level, `~/.claude/skills/apple-hig`), not from memory. If the skill is not installed, say so
+and mark HIG claims as unverified.
+
+```bash
+python3 ~/.claude/skills/apple-hig/scripts/hig.py get tab-bars toolbars --platform ios
+```
+
+The app ships to iPhone and iPad (`TARGETED_DEVICE_FAMILY = "1,2"`). Pass `--platform ios` by
+default and `--platform ipados` when the change affects layout or navigation at regular width.
+
+**Precedence.** Where this project has already decided, the decision wins and the HIG fills in the
+rest: the approved artboards, then [Design System](#design-system) and `docs/specs/ui-framework/CONTRACT.md`. If a HIG page
+contradicts one of those, report it with the source URL; do not change the rule from inside a feature.
+
+| Area | Read |
+|---|---|
+| Tab shell, navigation (`Compound/Core/TabBar`, `Compound/Root`) | `tab-bars`, `toolbars`, `searching`, `sheets`, `modality` |
+| Onboarding (`Compound/Core/Onboarding`) | `onboarding`, `privacy`, `healthkit`, `managing-notifications`, `sign-in-with-apple`, `managing-accounts` |
+| Paywalls (`Compound/Core/Paywalls`) | `apple-in-app-purchase` |
+| Active workout, Live Activity (`Compound/Core/Training`, `WorkoutSessionActivity`) | `workouts`, `live-activities`, `playing-haptics` |
+| Analytics and charts | `charting-data`, `charts` |
+| Logging forms (food, sets, measurements) | `entering-data`, `pickers`, `text-fields`, `virtual-keyboards` |
+| Lists and rows | `lists-and-tables`, `buttons`, `menus`, `context-menus` |
+| Everything | `accessibility`, `typography`, `color`, `materials` |
+
+**Reviews** go in `docs/reviews/`, one file per review, in the skill's finding format (severity,
+`file:line`, quoted guideline with source URL, fix). State which appearances and text sizes were
+actually checked.
 
 ## React Native app (`mobile/`)
 
-The app. It was started on 26 Dec 2026 to replace the Flutter one. The plan and decisions are in
-`docs/specs/react-native/`; `mobile/README.md` says how to run it. The release from `main` builds
-this app (see [Release](#release)).
+The newest client, and the reference for behavior. It gets fixes only: new screens and designs go in the SwiftUI
+app. The release from `main` still builds this one (see [Release](#release)), until changing that is its own
+deliberate pull request. The plan and decisions are in `docs/specs/react-native/`; `mobile/README.md` says how to run it.
 
 - **Stack:** Expo SDK 58 (development builds, not Expo Go), strict TypeScript, Expo Router. iOS
   screens are real SwiftUI through `@expo/ui/swift-ui`. `mobile/ios` is generated and gitignored.
@@ -76,101 +493,6 @@ this app (see [Release](#release)).
   `com.andrewcoyle.compound.dev`, for internal testers, when started by hand (merges no longer start it:
   paused 28 Dec 2026). Its secrets are in the `testflight` environment (`development` only, no approval), set by
   `scripts/mobile-testflight-setup.sh`. It never touches production.
-
-## Shared maths (`maths/`)
-
-The TypeScript copy of `compound_maths` and `training_rules`, with no dependencies
-(`docs/specs/react-native/shared-maths.md`). Time and time zones are always passed in.
-
-- `functions/coach-maths.js` is **generated** from `maths/src/coach.ts`. Never edit it: change the
-  TypeScript, then run `npm run build` in `maths/`. CI fails when it is out of date.
-- `npm test` there runs the `coach`, `nutrition` and `progression` parity fixtures and holds the
-  code to 100% of lines and functions.
-- **A calculation is changed here and nowhere else** (owner, 29 Dec 2026). The Dart copy is frozen, so
-  Flutter's figures may drift from the app's.
-
-## Shared data (`contracts/`)
-
-`contracts/README.md` is the reference. In short:
-
-- `contracts/firestore/` is the **Firestore contract**: every model's `full`, `minimal` and
-  `legacy-*` documents, which must round-trip through the app's models
-  (`mobile/src/models/contract.test.ts`) and the Dart ones (`compound_models/test/contract_test.dart`).
-  No client may write to a collection whose model fails it. App Store Swift clients still read these
-  documents and silently drop any they cannot decode, so the shapes stay **frozen as
-  Swift-compatible**: new fields optional, nothing renamed or retyped. `docs/specs/flutter/firestore-contract.md` has the rules.
-- `contracts/fixtures/` holds the parity fixtures the Swift app recorded (`coach`, `nutrition`,
-  `progression`, `tracker`, `program`) and the program-import samples. `maths/` is the source of
-  truth: change an expected value only with a deliberate change to a calculation. The Dart packages
-  test against their own frozen copies in `test/fixtures/`.
-- `contracts/catalogue/` holds the bundled `Prebuilt*.json`, embedded byte for byte by
-  `training_library_repository` (regenerate with the commands in its README).
-  `functions/data/PrebuiltExercises.json` must stay an exact copy of
-  `contracts/catalogue/PrebuiltExercises.json`; `functions/coach.test.js` checks it.
-
-## Calculations and their sources
-
-Every figure the app works out for the user, rather than reads back from their logs, rests on a
-published source and says so. The research behind each choice, with the full reference list, is
-`docs/research/algorithms-evidence.md`; how each DOI and number was checked is
-`docs/research/citation-verification-checklist.md`.
-
-- `mobile/src/science/` holds the catalogue of citations (`citations.ts`, named after the first
-  author and year) and the method note for each calculation (`methods.ts`): a plain summary, the
-  formula exactly as the code computes it, its limits, the constants that are Compound's own choices
-  (`ownChoices`), and the citations. Cite only from it. Never present a design choice as a finding.
-- `MethodInfoButton` is the ⓘ beside the figure and `MethodInfoHeader` puts it at a section
-  header's trailing edge (`mobile/src/science/MethodInfoButton.ios.tsx`).
-- The Flutter app's copy, `app/lib/science/method_info.dart`, is frozen with its maths.
-- **A new or changed calculation needs its method note updated in the same change**, and a button
-  wherever it is shown.
-
-The maths live in `maths/`, for the app and the functions. The frozen Dart copy is in
-`app/packages/compound_maths` (energy, nutrition, volume) and `app/packages/training_rules`
-(progression, tracker), whose READMEs map them to their specs:
-
-| Area | Method | Spec |
-|---|---|---|
-| Resting energy | Mifflin-St Jeor (default), revised Harris-Benedict, Cunningham 1980 when body fat is known (stored raw value `katchMcArdle`) | `docs/specs/adaptive-expenditure.md` |
-| Formula expenditure | RMR × FAO/WHO/UNU 2004 PAL band (1.4 / 1.55 / 1.7 / 1.85 / 2.0), no exercise-frequency add-on, TEF shown as 10% | same |
-| kcal per kg | `energyDensityKcalPerKg`: Forbes/Hall partition when body fat is known, else 7,700. The only conversion | same |
-| Weight trend and expenditure | One Kalman filter (`ExpenditureFilter`, `weightTrend`): trend weight, intake, expenditure, with an SD and a calibrating state | same |
-| Calorie target | Deadband controller (`evaluateTarget`, `proposeTarget`), at most weekly and ±150 kcal, adherence checked before lowering | same, and `docs/specs/weekly-check-in.md` |
-| Nutrition targets | `proteinGrams`, `dailyMacros`, `calorieFloor`: protein tiers on a reference weight at BMI ≥ 30, fat floor, keto 30 g, sex-specific floors, rates as % of body weight | `docs/specs/adaptive-expenditure.md` |
-| Strength | `estimatedOneRepMax` (Epley on reps + RIR, none past ten), `LoadIncrement`, `MesocycleDeload`, tapered warm-ups, rest by exercise type | `docs/specs/smart-progression.md` |
-| Volume | `hardSets` (RPE ≥ 6, drops 0.5, secondaries 0.5), one 10–20 band with four tiers | `docs/specs/training-volume.md` |
-
-## UI and the HIG
-
-Check iOS UI work against Apple's live Human Interface Guidelines with the **`apple-hig` skill**
-(user-level, `~/.claude/skills/apple-hig`), not from memory. If the skill is not installed, say so
-and mark HIG claims as unverified.
-
-```bash
-python3 ~/.claude/skills/apple-hig/scripts/hig.py get tab-bars toolbars --platform ios
-```
-
-The app ships to iPhone and iPad (`TARGETED_DEVICE_FAMILY = "1,2"`). Pass `--platform ios` by
-default and `--platform ipados` when the change affects layout or navigation at regular width.
-
-**Precedence.** Where this project has already decided, the decision wins and the HIG fills in the
-rest: `docs/specs/react-native/design-system.md` and the tokens in `mobile/src/design/`. If a HIG page
-contradicts one of those, report it with the source URL; do not change the rule from inside a feature.
-
-| Area | Read |
-|---|---|
-| Tab shell, navigation (`mobile/src/app/(tabs)`, `src/navigation.ios.tsx`) | `tab-bars`, `toolbars`, `searching`, `sheets`, `modality` |
-| Onboarding (`mobile/src/features/onboarding`) | `onboarding`, `privacy`, `healthkit`, `managing-notifications`, `sign-in-with-apple`, `managing-accounts` |
-| Paywalls (`mobile/src/features/paywall`) | `apple-in-app-purchase` |
-| Active workout, Live Activity (`mobile/src/features/workout`, `mobile/targets/widgets`) | `workouts`, `live-activities`, `playing-haptics` |
-| Analytics and charts | `charting-data`, `charts` |
-| Logging forms (food, sets, measurements) | `entering-data`, `pickers`, `text-fields`, `virtual-keyboards` |
-| Lists and rows | `lists-and-tables`, `buttons`, `menus`, `context-menus` |
-| Everything | `accessibility`, `typography`, `color`, `materials` |
-
-**Reviews** go in `docs/reviews/`, one file per review, in the skill's finding format (severity,
-`file:line`, quoted guideline with source URL, fix). State which appearances and text sizes were
-actually checked.
 
 ## Backend (Cloud Functions)
 
@@ -243,10 +565,9 @@ when every remaining day of the week is needed and none is logged today.
 (the Strava ones extend it as `STRAVA_CALLABLE_OPTIONS` with the secret) and calls
 `requireAuth(request)`, which throws `unauthenticated` when `request.auth` is missing. Keep both
 on any new callable: they are the only thing stopping an arbitrary rebuilt client from calling
-the backend, since the Firebase API keys are public by design. The client activates App Check in
-`mobile/src/services/firebase.ts`, with the provider chosen per flavor in `mobile/src/flavor.ts`: App
-Attest with DeviceCheck fallback and Play Integrity in production, debug providers in
-development. A debug token must be registered in the **dev** Firebase project only, never prod.
+the backend, since the Firebase API keys are public by design. The SwiftUI app activates App Check in
+`Compound/Utilities/AppCheckProviderFactory.swift` and the React Native one in `mobile/src/services/firebase.ts`:
+App Attest with a DeviceCheck fallback in production, debug providers in development. A debug token must be registered in the **dev** Firebase project only, never prod.
 - App Check **enforcement** is a per-service toggle in the Firebase console, separate from the
   `enforceAppCheck` flag here.
 - Enabling enforcement breaks already-shipped app versions that predate the App Check wiring.
@@ -266,6 +587,10 @@ is only ever deployed by hand. In `functions/`:
 ## CI
 
 These workflows run on pull requests, and none takes a Mac unless a label asks (owner, 30 Dec 2026).
+- **`.github/workflows/swift.yml`** runs on a PR that touches the SwiftUI app or `contracts/`: `SwiftLint` on Linux,
+  from the official 0.59.1 image pinned by digest. The label `on-a-mac` also builds and tests on GitHub's Mac, for
+  when the mini can't; it is the same label `mobile.yml` uses. Neither is a required check.
+
 `mobile.yml` is described under [React Native app](#react-native-app-mobile).
 
 - **`.github/workflows/flutter.yml`** runs on every PR. Its `Flutter changes` job checks whether
@@ -298,7 +623,7 @@ needs approving again. The TestFlight job `needs` the Cloud Functions job, so th
 always deployed first and a failed deploy stops the upload; it therefore asks for its own approval
 once the deploy finishes. App Review submission stays manual in App Store Connect.
 
-**TestFlight job**: the React Native app, production flavor, with Xcode 27.2. Its config comes from
+**TestFlight job**: still the React Native app, production flavor, with Xcode 27.2. Its config comes from
 two secrets that keep the Flutter app's names (`FLUTTER_DART_DEFINES` and
 `FLUTTER_GOOGLE_SERVICE_INFO_PROD`, base64 of `app/dart_defines.json` and
 `app/ios/flavors/production/GoogleService-Info.plist`; update a secret whenever its file changes).
@@ -319,8 +644,8 @@ The export is not internal-only, so a release build can go to external testers a
 - A PR that changes how the app is built (`mobile/app.config.ts`, the two scripts, `release.yml` or
   `mobile-testflight.yml`) archives the production app unsigned with made-up config, in
   `mobile-testflight.yml`. Signing and the upload are tried only by a release.
-- `KEYS_SWIFT`, `GOOGLE_SERVICE_INFO_PROD` and `FLUTTER_FIREBASE_OPTIONS_PROD` were the older apps'
-  secrets; nothing reads them now.
+- `KEYS_SWIFT`, `GOOGLE_SERVICE_INFO_PROD` and `FLUTTER_FIREBASE_OPTIONS_PROD` are the older apps'
+  secrets; nothing reads them now. The first two will be needed when the release changes to SwiftUI.
 
 **Cloud Functions job**: deploys to `dialed-c3cb5` as the **`github-release`** service account
 through workload identity federation; no key is stored anywhere.
@@ -384,8 +709,7 @@ when it is merged: compare what each side has that the other lacks
 ## The Flutter app (`app/`, deprecated)
 
 **Deprecated on 29 Dec 2026 (owner).** The React Native app in `mobile/` replaced it, and no release
-builds it. Build nothing new here: features, design and polish go in `mobile/`, and this app gets
-fixes only. The code stays because `mobile/` still needs it:
+builds it. Build nothing new here: this app gets fixes only. The code stays because `mobile/` still needs it:
 
 - it is the reference for what a screen does, until every row of
   `docs/specs/react-native/parity.md` is settled and Android's views are written;
@@ -431,15 +755,8 @@ The rest of this section is for reading it or fixing it. Its plan, parity table 
   the Swift app's catalog, kept at `scripts/data/Localizable.xcstrings`; translate whatever it
   lists by hand. CI runs `--check`.
 
-## The SwiftUI app (archived)
+## Where the SwiftUI app came from
 
-The SwiftUI app (`Compound/`, `Compound.xcodeproj`, its unit and UI tests, widget extension and
-SwiftLint config) was removed from this branch on 20 Oct 2026. It is preserved on GitHub:
-
-- tag **`swift-app-store`**: exactly what is released on the App Store;
-- tag **`swift-final`** and branch **`archive/swift`**: the newest Swift code.
-
-Never delete or move them. Read the Swift source there (`git show swift-final:<path>`) when a spec
-in `docs/` names a Swift file, or to check that a Firestore change stays readable by App Store
-Swift clients. Its build, test, architecture and design-system notes are in that version of this
-file.
+It was removed from this branch on 20 Oct 2026 and restored on 30 Dec 2026, from commit `30692e1d` (`7c34573c~1`):
+the code of tag `swift-final` plus the Firestore contract and parity tests. Never delete or move the tags
+**`swift-app-store`** and **`swift-final`** or the branch **`archive/swift`**.

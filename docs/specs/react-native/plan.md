@@ -4,6 +4,9 @@ Agreed with the owner on 26 Dec 2026. The React Native app replaces the Flutter 
 platforms. The backend, the Firestore contract and the product stay as they are. Flutter gets
 fixes only until the switch.
 
+**29 Dec 2026, later that day:** the owner chose to return to SwiftUI ([plan](../swiftui/plan.md)). This app gets fixes
+only, and stays the reference for behavior.
+
 **29 Dec 2026:** the release from `main` builds this app, and the owner has marked the Flutter app
 deprecated. Its code stays as the reference. Android is still to come.
 

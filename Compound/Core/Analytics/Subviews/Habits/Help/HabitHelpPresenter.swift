@@ -24,6 +24,7 @@ extension CoreInteractor: HabitHelpInteractor { }
 @MainActor
 protocol HabitHelpRouter: GlobalRouter {
     func showLogWeightView(on date: Date)
+    func dismissScreen()
 }
 
 extension CoreRouter: HabitHelpRouter { }

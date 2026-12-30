@@ -40,6 +40,7 @@ protocol BlockEndRouter: GlobalRouter {
     func showPlanBreakView(presenter: BlockEndPresenter)
     func showFinishedBlocksView()
     func showMesocycleLibraryView()
+    func dismissScreen()
 }
 
 extension CoreRouter: BlockEndRouter, BlockEndEntryRouter { }

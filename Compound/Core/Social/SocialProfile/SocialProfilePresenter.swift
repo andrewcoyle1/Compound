@@ -439,7 +439,7 @@ extension SocialProfilePresenter {
     func figure(of session: WorkoutSessionModel) -> (value: String, unit: String) {
         guard session.loggedVolumeKg > 0 else { return (session.loggedSetCount.formatted(), String(localized: "sets")) }
         let isPounds = interactor.currentUser?.submittedWeightUnitPreference == .pounds
-        let value = UnitConversion.convertWeight(session.loggedVolumeKg, to: isPounds ? .pounds : .kilograms)
+        let value = UnitConversion.convertWeight(session.loggedVolumeKg, to: isPounds ? ExerciseWeightUnit.pounds : .kilograms)
         return (
             value.formatted(.number.precision(.fractionLength(0))),
             (isPounds ? ExerciseWeightUnit.pounds : .kilograms).abbreviation

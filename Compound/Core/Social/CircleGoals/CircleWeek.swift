@@ -25,6 +25,10 @@ enum CircleWeek {
         return min(max(Double(sessions) / Double(goal), 0), 1)
     }
 
+    static func remaining(sessions: Int, goal: Int) -> Int {
+        max(goal - sessions, 0)
+    }
+
     /// Counted through `WorkoutSessionHighlights`, the same rule as the feed's weekly number.
     static func sessionCount(
         of userId: String,

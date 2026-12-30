@@ -63,7 +63,7 @@ struct CirclePeopleView: View {
                 Button("Find Someone", systemImage: Symbol.search) { presenter.onFindPeoplePressed() }
             }
         }
-        .modifier(CheerFoot(presenter: presenter, isShown: side == .today))
+        .modifier(CheerAllFoot(presenter: presenter, isShown: side == .today))
     }
 
     private func tile(_ member: CircleMember) -> some View {
@@ -85,7 +85,7 @@ struct CirclePeopleView: View {
 }
 
 /// One cheer for each workout of today that has none from the reader.
-private struct CheerFoot: ViewModifier {
+private struct CheerAllFoot: ViewModifier {
     let presenter: SocialPresenter
     let isShown: Bool
 

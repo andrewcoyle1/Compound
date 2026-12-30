@@ -137,7 +137,7 @@ extension SocialPresenter {
             return (sets.formatted(), sets == 1 ? String(localized: "set") : String(localized: "sets"))
         }
         let isPounds = interactor.currentUser?.submittedWeightUnitPreference == .pounds
-        let value = UnitConversion.convertWeight(kilograms, to: isPounds ? .pounds : .kilograms)
+        let value = UnitConversion.convertWeight(kilograms, to: isPounds ? ExerciseWeightUnit.pounds : .kilograms)
         return (
             value.formatted(.number.precision(.fractionLength(0))),
             (isPounds ? ExerciseWeightUnit.pounds : .kilograms).abbreviation

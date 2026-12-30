@@ -313,6 +313,12 @@ extension SetTrackerRowPresenter {
         })
     }
 
+    /// The plate calculator from a screen without the set keyboard, for the set in `delegate`.
+    func openPlateCalculator(for delegate: SetTrackerRowDelegate) {
+        keyboardDelegate = delegate
+        onPlateCalculatorPressed()
+    }
+
     /// Only what the sheet changes, the bar chosen and the plates on, goes onto the gym as it is
     /// now: the sheet's copy was taken when it opened.
     private func onGymLoadingChanged(_ edited: GymProfileModel) {

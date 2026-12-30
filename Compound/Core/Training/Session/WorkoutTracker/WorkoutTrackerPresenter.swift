@@ -206,11 +206,13 @@ class WorkoutTrackerPresenter {
 
     /// The workout clock at `date`, for the overview's ticking Elapsed Time. Paused time is left
     /// out, so the clock stands still while the workout is paused.
-    func elapsedTime(at date: Date) -> String {
+    func elapsedTime(at date: Date) -> String { Format.duration(elapsedSeconds(at: date)) }
+
+    func elapsedSeconds(at date: Date) -> TimeInterval {
         #if !targetEnvironment(macCatalyst)
-        Format.duration(max(0, date.timeIntervalSince(startTime) - interactor.totalPausedDuration(at: date)))
+        max(0, date.timeIntervalSince(startTime) - interactor.totalPausedDuration(at: date))
         #else
-        Format.duration(max(0, date.timeIntervalSince(startTime)))
+        max(0, date.timeIntervalSince(startTime))
         #endif
     }
 

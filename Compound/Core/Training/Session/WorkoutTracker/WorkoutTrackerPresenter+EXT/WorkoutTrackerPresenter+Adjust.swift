@@ -39,6 +39,14 @@ struct StageRuler: Identifiable, Equatable {
     }
 }
 
+/// One of the gym's bands, and whether the set uses it.
+struct StageBand: Identifiable, Equatable {
+    let name: String
+    let isOn: Bool
+
+    var id: String { name }
+}
+
 extension WorkoutTrackerPresenter {
 
     /// Assisted weights go down to body weight, which is 0 and reads "body".
@@ -209,10 +217,10 @@ extension WorkoutTrackerPresenter {
     // MARK: - Bands
 
     /// The gym's bands for the exercise, with those on the set.
-    var bands: [(name: String, isOn: Bool)] {
+    var bands: [StageBand] {
         guard let item = figureSet, item.exercise.trackingMode == .weightReps else { return [] }
         let chosen = item.set.bands ?? []
-        return weightStep(for: item.exercise).bands.map { ($0, chosen.contains($0)) }
+        return weightStep(for: item.exercise).bands.map { StageBand(name: $0, isOn: chosen.contains($0)) }
     }
 
     func onBandPressed(_ name: String) {

@@ -143,6 +143,18 @@ enum Symbol {
     /// The tracker's way out: the workout carries on in the Live Activity.
     static let minimize = "chevron.down"
     static let pause = "pause"
+    /// Ending a workout.
+    static let finish = "flag"
+    static let undo = "arrow.uturn.backward"
+    /// Typing a figure rather than turning or timing it.
+    static let keypad = "keyboard"
+    /// A set to failure.
+    static let toFailure = "infinity"
+    /// A drop set: the weight comes down.
+    static let dropSet = "arrow.down.right"
+    /// Mini-sets, with a few breaths between.
+    static let miniSets = "repeat"
+    static let back = "chevron.left"
 
     // Status
     static let info = "info.circle"

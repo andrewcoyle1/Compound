@@ -17,10 +17,11 @@ extension WorkoutTrackerPresenter {
         if stage.fixing != nil { return .fixing }
         guard let next = nextSet else { return .allDone }
         if hold?.setId == next.set.id { return .holding }
+        // Nothing left on this exercise: the next one is offered, and nothing jumps to it.
+        if !openMembers.contains(where: { $0.id == next.exercise.id }) { return .between }
         // A drop or mini-set follows in a few breaths: its figures stay up.
         if stage.isAdjusting || next.set.isSubSet { return .set }
-        let isElsewhere = !openMembers.contains { $0.id == next.exercise.id }
-        return isRestActive || isElsewhere ? .between : .set
+        return isRestActive ? .between : .set
     }
 
     /// The set whose figures are on screen: the one being fixed, else the next.
@@ -93,6 +94,9 @@ extension WorkoutTrackerPresenter {
     var noteLine: String? {
         if let progressionNote { return progressionNote }
         guard let item = figureSet else { return nil }
+        if let repsSoFar { return String(localized: "\(repsSoFar) reps so far") }
+        if item.set.side == .left { return String(localized: "Left side. The right copies it.") }
+        if isAssisted(item.exercise), (item.set.weightKg ?? 0) <= 0 { return String(localized: "Past “body”, it adds weight instead") }
         if item.set.kind == .amrap, !item.set.isSubSet { return String(localized: "As many as you can on this one") }
         if lastTime(for: item) == nil, previousExercise(for: item.exercise) == nil {
             return String(localized: "First time, so there’s nothing to copy")
@@ -144,19 +148,74 @@ extension WorkoutTrackerPresenter {
         ) ?? String(localized: "Set \(item.exercise.workingSetNumber(for: item.set))")
     }
 
-    /// "14 to go, about 28 min".
-    var leftText: String {
-        let sets = ActiveWorkout.setsLeft(in: workoutSession.exercises)
-        guard sets > 0 else { return String(localized: "Every set is done") }
-        let minutes = max(1, Int((Double(sets) * TodaysWorkoutCardPresenter.minutesPerWorkingSet).rounded()))
-        return String(localized: "\(sets) to go, about \(minutes) min")
+    var setsLeft: Int { ActiveWorkout.setsLeft(in: workoutSession.exercises) }
+
+    /// "about 28 min".
+    var minutesLeftText: String {
+        let minutes = max(1, Int((Double(setsLeft) * TodaysWorkoutCardPresenter.minutesPerWorkingSet).rounded()))
+        return String(localized: "about \(minutes) min")
     }
 
-    /// Exercises with sets left, and how many, for the finish sheet.
-    var unfinished: [(exercise: WorkoutExerciseModel, sets: Int)] {
-        workoutSession.exercises.compactMap { exercise in
-            let left = ActiveWorkout.setsLeft(in: [exercise])
-            return left > 0 ? (exercise, left) : nil
+    // MARK: - All of them
+
+    var listItems: [TrackerExerciseList.Item] {
+        let blocks = blockOrder
+        return workoutSession.exercises.map { exercise in
+            let block = blocks.firstIndex { $0.contains(exercise.id) } ?? 0
+            let members = ActiveWorkout.supersetBlock(containing: exercise.id, in: workoutSession.exercises) ?? []
+            let set = ActiveWorkout.currentSet(in: exercise) ?? exercise.workingSets.last
+            return TrackerExerciseList.Item(
+                id: exercise.id,
+                name: exercise.name,
+                imageName: exercise.imageName,
+                figure: set.map { figuresText(StageSet(exercise: exercise, set: $0)) } ?? "",
+                sets: exercise.workingSetCount,
+                logged: exercise.loggedSetCount,
+                letter: members.count > 1 ? ActiveWorkout.memberLetter(of: exercise, in: members) : nil,
+                block: block,
+                blocks: blocks.count
+            )
         }
     }
+
+    func onListItemMoved(_ item: TrackerExerciseList.Item, _ move: TrackerExerciseList.Move) {
+        guard blockOrder.indices.contains(item.block), let blockId = blockOrder[item.block].first else { return }
+        switch move {
+        case .next: onDoNextPressed(item.id)
+        case .last: onDoLaterPressed(item.id)
+        case .earlier: onStripItemMoved(blockId, toBlockIndex: item.block - 1)
+        case .later: onStripItemMoved(blockId, toBlockIndex: item.block + 1)
+        }
+    }
+
+    /// Each exercise by its heaviest set, once all are done.
+    var doneExercises: [DoneExercise] {
+        workoutSession.exercises.compactMap { exercise in
+            let best = exercise.loggedWorkingSets.max { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }
+            guard let best else { return nil }
+            return DoneExercise(
+                id: exercise.id,
+                name: exercise.name,
+                imageName: exercise.imageName,
+                figure: figuresText(StageSet(exercise: exercise, set: best))
+            )
+        }
+    }
+
+    var loggedSets: Int { workoutSession.exercises.reduce(0) { $0 + $1.loggedSetCount } }
+
+    /// Exercises with sets left, and how many, for the finish sheet.
+    var unfinished: [UnfinishedExercise] {
+        workoutSession.exercises.compactMap { exercise in
+            let left = ActiveWorkout.setsLeft(in: [exercise])
+            return left > 0 ? UnfinishedExercise(exercise: exercise, sets: left) : nil
+        }
+    }
+}
+
+struct UnfinishedExercise: Identifiable, Equatable {
+    let exercise: WorkoutExerciseModel
+    let sets: Int
+
+    var id: String { exercise.id }
 }

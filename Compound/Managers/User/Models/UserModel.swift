@@ -72,7 +72,7 @@ struct UserModel: DataSyncModelProtocol, Equatable {
     let weeklySessionGoal: Int?
 
     /// The health notices the app currently presents, and the versions an acceptance is recorded
-    /// against. `HealthDisclaimerPresenter` stamps these onto the profile when the user confirms.
+    /// against. `HealthNoticePresenter` stamps these onto the profile when the user confirms.
     ///
     /// Bumping either string sends every user who accepted an earlier one back through the
     /// disclaimer on their next launch, which is the point: `inferredOnboardingStep` compares
@@ -391,6 +391,18 @@ struct UserModel: DataSyncModelProtocol, Equatable {
         return .complete
     }
     
+    /// Whether the health notice was read, which comes before any number or advice. Whoever finished setting
+    /// up accepted it on the way.
+    var hasAcceptedHealthNotice: Bool {
+        didCompleteOnboarding || acceptedHealthDisclaimerVersion == Self.currentHealthDisclaimerVersion
+    }
+
+    /// Everything a burn is worked out from.
+    var hasBodyDetails: Bool {
+        submittedDateOfBirth != nil && submittedGender != nil && submittedHeightCentimeters != nil
+            && submittedWeightKilograms != nil && submittedDailyActivityLevel != nil
+    }
+
     mutating func markDidCompleteOnboarding() {
         didCompleteOnboarding = true
     }

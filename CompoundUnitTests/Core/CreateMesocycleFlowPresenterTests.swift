@@ -33,7 +33,7 @@ struct CreateMesocycleFlowTests {
         var userWorkoutTemplates: [WorkoutTemplateModel] = []
     }
 
-    private final class Router: SpyOnboardingRouter, CreateMesocycleRouter {
+    private final class Router: SpyScreenRouter, CreateMesocycleRouter {
         private(set) var picks: [PlanPickDelegate.Kind] = []
         private(set) var previews: [PrebuiltMesocycleDetailDelegate] = []
         private(set) var designs: [MesocycleDesignDelegate] = []

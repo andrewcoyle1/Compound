@@ -120,7 +120,7 @@ struct AddMealView: View {
         }
         if presenter.isNew {
             ContentUnavailableView {
-                Label("What did you eat?", systemImage: Symbol.meal)
+                Label { Text("What did you eat?") } icon: { EmptyDish() }
             } description: {
                 Text("Search, scan a barcode, photograph it or describe it. What you eat often shows up here to add with one tap.")
             }
@@ -166,6 +166,7 @@ struct AddMealView: View {
                     delay: Double(presenter.dealt.firstIndex(of: item.foodKey) ?? 0) * TrayMetrics.deal,
                     showsCalories: presenter.settings.showCaloriesInLogger,
                     showsAmount: presenter.settings.showPortionInLogger,
+                    showsPicture: presenter.settings.showFoodImageInLogger,
                     onToggle: { presenter.onTilePressed(item) },
                     onNudge: { presenter.onNudged(item, isUp: $0) },
                     onEdit: { center in

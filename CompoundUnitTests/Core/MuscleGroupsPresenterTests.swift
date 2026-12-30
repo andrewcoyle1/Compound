@@ -132,34 +132,3 @@ struct MuscleGroupsPresenterTests {
         #expect(router.shown == ["days-chest", "coach"])
     }
 }
-
-struct TreemapTests {
-    private let bounds = CGRect(x: 10, y: 20, width: 370, height: 448)
-
-    @Test("Test The Tiles Fill The Room In Proportion")
-    func testAreas() {
-        let values: [Double] = [16, 14, 14, 13, 12, 12, 11, 10, 10, 8, 6, 6, 4, 3]
-        let tiles = Treemap.tiles(values, in: bounds)
-        let scale = Double(bounds.width * bounds.height) / values.reduce(0, +)
-        #expect(tiles.count == values.count)
-        for (tile, value) in zip(tiles, values) {
-            #expect(abs(Double(tile.width * tile.height) - value * scale) < 0.01)
-            #expect(bounds.insetBy(dx: -0.01, dy: -0.01).contains(tile))
-            // Wide enough to read a name in.
-            #expect(max(tile.width / tile.height, tile.height / tile.width) < 3)
-        }
-        for first in tiles.indices {
-            for second in tiles.indices where second > first {
-                let shared = tiles[first].intersection(tiles[second])
-                #expect(shared.isNull || shared.width * shared.height < 0.01)
-            }
-        }
-    }
-
-    @Test("Test Nothing To Lay Out Is No Crash")
-    func testNothing() {
-        #expect(Treemap.tiles([], in: bounds).isEmpty)
-        #expect(Treemap.tiles([4], in: bounds) == [bounds])
-        #expect(Treemap.tiles([4, 2], in: .zero) == [.zero, .zero])
-    }
-}

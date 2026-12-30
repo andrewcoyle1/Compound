@@ -82,7 +82,7 @@ uid, and indexed in `firestore.indexes.json`. Adding one means all three plus a 
   router `dismissScreen`, `showAlert`, `showLoadingModal`, etc. Cross-tab jumps and push/deep-link
   destinations go through `NotificationCenter` names in `Constants` (`selectTab`,
   `openWorkoutSession`, `openNotifications`, `acceptInvite`) and `Core/TabBar/DeepLink.swift`.
-- **Onboarding resume**: `UserModel.inferredOnboardingStep` + `Core/Onboarding/OnboardingStepRouter.swift`.
+- **First run**: `Core/Onboarding/0 - WelcomeView`, `Core/Onboarding/SetUp`, `TodayPresenter+SetUp.swift`.
 - **Live Activity / widgets**: app side in `Managers/LiveActivities`, extension in
   `WorkoutSessionActivity/`, shared attributes and storage in `Shared/`. Intents from the island
   reach the app through `AppDelegate.registerLiveActivityIntentHandler`.
@@ -115,7 +115,7 @@ AREA_PURPOSE = {
     "Compound/Core/DevSettings": "DEV/MOCK-only developer tools screen",
     "Compound/Core/Notifications": "Activity notifications inbox",
     "Compound/Core/Nutrition": "Nutrition tab: meal log, foods, recipes, check-in, library picker, AI scanners",
-    "Compound/Core/Onboarding": "Numbered onboarding steps 0–9 (see OnboardingStepRouter)",
+    "Compound/Core/Onboarding": "The first screen, signing in, and setting up (SetUp)",
     "Compound/Core/Paywalls": "Paywall screens",
     "Compound/Core/Profile": "Settings (behind the profile's gear) and every settings screen (training, nutrition, general, edit profile, legal)",
     "Compound/Core/Sharing": "Share-to-follower and shared-item viewer",

@@ -10,7 +10,7 @@ import Foundation
 import SwiftUI
 @testable import Compound
 
-/// Strategy and Expenditure, the two screens that share the `NutritionStrategySettings` document.
+/// Your Week and Expenditure, the two screens that share the `NutritionStrategySettings` document.
 ///
 /// Both edit a copy of the whole document and write the whole thing back, so a copy taken when the
 /// screen was pushed and never refreshed reverts whatever the other one saved in between.
@@ -18,7 +18,6 @@ import SwiftUI
 struct NutritionStrategyStaleSnapshotTests {
 
     private final class Interactor: SpyGlobalInteractor,
-                                    StrategySettingsInteractor,
                                     ExpenditureSettingsInteractor {
         var nutritionStrategySettings = NutritionStrategySettings(authorId: "user-1")
         var currentExpenditure = ExpenditureEstimate.stub
@@ -28,30 +27,11 @@ struct NutritionStrategyStaleSnapshotTests {
         }
     }
 
-    private final class Router: StrategySettingsRouter, ExpenditureSettingsRouter {
+    private final class Router: ExpenditureSettingsRouter {
         let router: AnyRouter = TestRouting.anyRouter
     }
 
-    @Test("Test A Strategy Toggle Does Not Revert The Expenditure Screen")
-    func testAStrategyToggleDoesNotRevertTheExpenditureScreen() async {
-        let interactor = Interactor()
-        let presenter = StrategySettingsPresenter(interactor: interactor, router: Router())
-
-        // The Expenditure screen saves while this one is still on the stack behind it.
-        var changedElsewhere = interactor.nutritionStrategySettings
-        changedElsewhere.bmrEquation = .cunningham
-        changedElsewhere.stepInformedUpdates = true
-        interactor.nutritionStrategySettings = changedElsewhere
-
-        presenter.onViewAppear()
-        presenter.fastCheckInEnabled = true
-
-        #expect(await TestManagers.eventually { interactor.nutritionStrategySettings.fastCheckIn })
-        #expect(interactor.nutritionStrategySettings.bmrEquation == .cunningham)
-        #expect(interactor.nutritionStrategySettings.stepInformedUpdates)
-    }
-
-    @Test("Test An Expenditure Choice Does Not Revert The Strategy Screen")
+    @Test("Test An Expenditure Choice Does Not Revert Your Week")
     func testAnExpenditureChoiceDoesNotRevertTheStrategyScreen() async {
         let interactor = Interactor()
         let presenter = ExpenditureSettingsPresenter(interactor: interactor, router: Router())

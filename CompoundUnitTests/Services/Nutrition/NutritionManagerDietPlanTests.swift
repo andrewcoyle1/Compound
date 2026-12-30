@@ -55,14 +55,11 @@ struct NutritionManagerDietPlanTests {
         proteinIntake: ProteinIntake = .moderate
     ) -> DietPlanDelegate {
         DietPlanDelegate(
-            oldDelegate: ProteinIntakeDelegate(
-                delegate: CalorieDistributionDelegate(
-                    delegate: CalorieFloorDelegate(preferredDiet: preferredDiet, isFromSettings: false),
-                    calorieFloor: calorieFloor
-                ),
-                calorieDistribution: calorieDistribution
-            ),
-            proteinIntake: proteinIntake
+            preferredDiet: preferredDiet,
+            calorieFloor: calorieFloor,
+            calorieDistribution: calorieDistribution,
+            proteinIntake: proteinIntake,
+            isFromSettings: false
         )
     }
 

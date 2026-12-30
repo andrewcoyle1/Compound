@@ -52,6 +52,7 @@ struct ExercisesPickerView: View {
         return ExerciseTile(
             name: exercise.name,
             imageName: Constants.exerciseImageName(for: exercise),
+            focus: MuscleFocus(exercise),
             isPicked: isPicked
         ) {
             list.onExercisePressed(exercise: exercise, onExerciseSelectionChanged: presenter.onExercisePressed)

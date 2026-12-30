@@ -34,6 +34,8 @@ class TodayPresenter {
 
     /// What was tapped on the ribbon; nil while the screen shows what is next.
     var picked: PickedMoment?
+    /// The plate tapped while setting up; nil shows the next one.
+    var pickedPlate: SetUpPlate?
 
     init(
         interactor: TodayInteractor,
@@ -65,11 +67,12 @@ class TodayPresenter {
         if !interactor.stepsHistory.isEmpty {
             Task { await interactor.syncStepsFromHealthKit(fromScratch: false) }
         }
-        if isOpeningDone { reminderOfferFlow.offerStreakReminderIfNeeded() }
+        if isOpeningDone { onOpeningFinished() }
     }
 
     /// The question would otherwise come up over the opening.
     func onOpeningFinished() {
+        if openFirstLog() { return }
         reminderOfferFlow.offerStreakReminderIfNeeded()
     }
 

@@ -35,8 +35,10 @@ class CreateGymProfilePresenter {
         
         let gymProfile = GymProfileModel(authorId: userId, name: gymProfileName)
             .adaptingDefaults(to: interactor.currentUser?.submittedWeightUnitPreference == .pounds ? .pounds : .kilograms)
-        let delegate = GymProfileDelegate(onCompleted: {
+        let delegate = GymProfileDelegate(onCompleted: { [router] in
             oldDelegate.onComplete?()
+            // With the gym in front of it.
+            router.dismissScreen()
         }, gymProfile: gymProfile)
         router.showGymProfileView(delegate: delegate)
     }

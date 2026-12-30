@@ -13,6 +13,7 @@ struct FoodLibraryPlate: View {
         var calories = true
         var macros = true
         var amount = true
+        var picture = true
     }
 
     let name: String
@@ -54,6 +55,7 @@ struct FoodLibraryPlate: View {
                         .foregroundStyle(.inkSecondary)
                         .accessibilityLabel("Favorite")
                 }
+                if shows.picture { FoodArt(name: name) }
             }
             if let detail {
                 Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary).lineLimit(1)
@@ -112,7 +114,8 @@ extension FoodLibraryPlate.Shows {
         self.init(
             calories: settings.showCaloriesInLogger,
             macros: settings.showMacrosInLogger,
-            amount: settings.showPortionInLogger
+            amount: settings.showPortionInLogger,
+            picture: settings.showFoodImageInLogger
         )
     }
 }

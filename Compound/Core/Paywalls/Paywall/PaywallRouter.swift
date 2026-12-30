@@ -1,6 +1,8 @@
 import SwiftUI
 
 @MainActor
-protocol PaywallRouter: OnboardingStepRouter, PaywallExitsRouter { }
+protocol PaywallRouter: PaywallExitsRouter {
+    func switchToCoreModule()
+}
 
 extension CoreRouter: PaywallRouter { }

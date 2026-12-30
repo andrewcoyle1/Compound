@@ -18,11 +18,7 @@ struct MealItemLabel: View {
     var body: some View {
         HStack(spacing: Spacing.m) {
             if showImage {
-                // A stand-in for the food's picture, so neutral: it is not brand emphasis.
-                Image(systemName: Symbol.meal + ".circle.fill")
-                    .iconSize(.medium)
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
+                FoodArt(name: mealItem.displayName)
             }
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(mealItem.displayName)

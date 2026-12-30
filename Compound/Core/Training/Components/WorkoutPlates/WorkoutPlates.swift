@@ -42,6 +42,16 @@ struct WorkoutMuscle: Identifiable, Equatable {
     let id: Muscles
     let sets: Double
 
+    /// Its main muscles in full, those that only help soft.
+    static func shades(of template: WorkoutTemplateModel) -> [Muscles: MuscleShade] {
+        template.exercises.reduce(into: [:]) { shades, exercise in
+            guard !exercise.setTargets.isEmpty else { return }
+            for (muscle, role) in exercise.exercise.muscleGroups where shades[muscle] != .full {
+                shades[muscle] = role == .primary ? .full : .soft
+            }
+        }
+    }
+
     static func top(of template: WorkoutTemplateModel, limit: Int = 3) -> [WorkoutMuscle] {
         MuscleVolume.targetSummaries(exercises: template.exercises)
             .sorted { ($0.weightedTargetSets, $1.muscle.name) > ($1.weightedTargetSets, $0.muscle.name) }

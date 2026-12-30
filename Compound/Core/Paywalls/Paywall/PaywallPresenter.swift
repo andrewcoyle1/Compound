@@ -102,24 +102,10 @@ class PaywallPresenter {
     private func onPurchaseSuccess() {
         interactor.playHaptic(option: .success)
         if isOnboarding {
-            handleNavigation()
+            router.switchToCoreModule()
         } else {
             router.dismissEnvironment()
         }
-    }
-    
-    // MARK: Handle Navigation
-    func handleNavigation() {
-        // Navigate based on user's inferred onboarding step
-        if let currentUser = interactor.currentUser {
-            let step = currentUser.inferredOnboardingStep
-
-            route(to: step)
-        }
-    }
-
-    private func route(to step: OnboardingStep) {
-        router.routeToOnboardingStep(step, onComplete: handleNavigation)
     }
 
     func onRestorePurchasePressed() {

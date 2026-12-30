@@ -131,7 +131,6 @@ extension WorkoutTrackerView {
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
-        .scrollClipDisabled()
     }
 
     @ViewBuilder

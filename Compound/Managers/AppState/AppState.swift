@@ -11,6 +11,8 @@ import Foundation
 @MainActor
 class AppState {
     let startingModuleId: String
+    /// Picked on the first screen, and not opened yet.
+    var firstLog: FirstLog?
     
     init(startingModuleId: String = UserDefaults.lastModuleId) {
         self.startingModuleId = startingModuleId

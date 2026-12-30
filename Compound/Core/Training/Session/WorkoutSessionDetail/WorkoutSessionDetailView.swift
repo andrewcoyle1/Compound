@@ -98,7 +98,9 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                 if delegate.isWorkoutSummary, let ended = presenter.blockEnded(by: session) {
                     BlockDoneCard(ended: ended, title: String(localized: "That was the last one")) { presenter.onEndedBlockPressed() }
                 }
+                if delegate.isWorkoutSummary, let milestone = presenter.milestone(of: session) { MilestoneEarned(milestone: milestone) }
                 if let notes = session.notes, !notes.isEmpty { noteCard(notes) }
+                WorkedMuscles(shades: presenter.shades(of: session))
                 PlateGrid {
                     ForEach(session.exercises) { exercise in plate(exercise) }
                 }

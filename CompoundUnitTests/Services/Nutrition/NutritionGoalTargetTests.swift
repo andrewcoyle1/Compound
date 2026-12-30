@@ -22,14 +22,11 @@ struct NutritionGoalTargetTests {
 
     private func delegate(calorieFloor: CalorieFloor = .standard) -> DietPlanDelegate {
         DietPlanDelegate(
-            oldDelegate: ProteinIntakeDelegate(
-                delegate: CalorieDistributionDelegate(
-                    delegate: CalorieFloorDelegate(preferredDiet: .balanced, isFromSettings: false),
-                    calorieFloor: calorieFloor
-                ),
-                calorieDistribution: .even
-            ),
-            proteinIntake: .moderate
+            preferredDiet: .balanced,
+            calorieFloor: calorieFloor,
+            calorieDistribution: .even,
+            proteinIntake: .moderate,
+            isFromSettings: false
         )
     }
 

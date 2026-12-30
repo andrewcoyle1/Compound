@@ -156,7 +156,7 @@ class AnalyticsPresenter {
 
     /// The screen where the calorie target is looked at and changed.
     func onLookAtTargetPressed() {
-        router.showStrategySettingsView(delegate: StrategySettingsDelegate())
+        router.showSettingPageView(delegate: SettingPageDelegate(page: .week))
     }
 
     func onStartLoggingAgainPressed() {

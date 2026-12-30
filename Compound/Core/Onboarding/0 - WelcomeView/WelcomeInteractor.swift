@@ -8,6 +8,7 @@
 protocol WelcomeInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
     var isPremium: Bool { get }
+    func setFirstLog(_ log: FirstLog)
 }
 
 extension CoreInteractor: WelcomeInteractor { }

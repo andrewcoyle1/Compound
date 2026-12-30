@@ -47,7 +47,7 @@ final class SpyPlanInteractor: SpyGlobalInteractor, PlanEditorInteractor {
 }
 
 @MainActor
-final class SpyPlanRouter: SpyOnboardingRouter, PlanEditorRouter {
+final class SpyPlanRouter: SpyScreenRouter, PlanEditorRouter {
     private(set) var workouts: [PlanWorkoutDelegate] = []
     private(set) var exercises: [PlanExerciseDelegate] = []
     private(set) var swaps: [PlanExerciseDelegate] = []

@@ -6,9 +6,8 @@
 //
 
 @MainActor
-protocol WelcomeRouter: OnboardingStepRouter {
-    func showPaywall(isOnboarding: Bool)
-    func showAuthView()
+protocol WelcomeRouter: GlobalRouter {
+    func showAuthView(delegate: AuthDelegate)
     func showSubscriptionView()
     func switchToCoreModule()
 }

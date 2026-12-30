@@ -12,22 +12,16 @@ struct SmartProgressionSettingsView: View {
     let delegate: SmartProgressionSettingsDelegate
     
     var body: some View {
-        List {
-            Section {
-                optionPicker("Initial log fill", systemImage: "book.pages", options: presenter.initialLogFillOptions, selection: $presenter.initialLogFill, optionTitle: \.title)
-                ListRowToggle(
-                    title: String(localized: "Apply in session"),
-                    subtitle: String(localized: "Update targets during a workout as you log sets"),
-                    systemImage: "arrow.trianglehead.branch",
+        PlanPage(title: String(localized: "Smart Progression"), subtitle: "") {
+            SettingSection(title: "Behavior", method: .smartProgression) {
+                SettingPicks(title: String(localized: "Initial log fill"), options: presenter.initialLogFillOptions, selection: $presenter.initialLogFill) { $0.title }
+                SwitchPlate(
+                    title: String(localized: "Apply in session"), detail: String(localized: "Update targets during a workout as you log sets"),
                     isOn: $presenter.applyInSession
                 )
-                optionPicker("Adjustment Mode", systemImage: "dot.squareshape", options: presenter.adjustmentModes, selection: $presenter.adjustmentMode, optionTitle: \.title)
-            } header: {
-                MethodInfoHeader(title: "Behavior", info: .smartProgression)
+                SettingPicks(title: String(localized: "Adjustment Mode"), options: presenter.adjustmentModes, selection: $presenter.adjustmentMode) { $0.title }
             }
         }
-        .navigationTitle("Smart Progression")
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             presenter.onViewAppear(delegate: delegate)
         }
@@ -36,22 +30,6 @@ struct SmartProgressionSettingsView: View {
         }
     }
 
-    /// An inline menu picker: each is a two- or three-way choice, so it needs no extra screen.
-    private func optionPicker<Option: Identifiable & Hashable>(
-        _ title: LocalizedStringKey,
-        systemImage: String,
-        options: [Option],
-        selection: Binding<Option>,
-        optionTitle: KeyPath<Option, String>
-    ) -> some View {
-        Picker(selection: selection) {
-            ForEach(options) { option in
-                Text(option[keyPath: optionTitle]).tag(option)
-            }
-        } label: {
-            Label(title, systemImage: systemImage)
-        }
-    }
 }
 
 #Preview {

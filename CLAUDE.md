@@ -284,17 +284,20 @@ document and cannot show the bug.
 
 ### Onboarding Flow
 
-Onboarding lives under `Core/Onboarding/`, in folders numbered by step: `0 - WelcomeView`
-through `9 - OnboardingCompleted` (there is no `1 -` or `7 -`; Get Started goes straight to sign-in, and the account-setup and goal folders open on their first question rather than an intro screen). Each step is its own VIPER module.
-Notifications, Apple Health and Strava are not onboarding steps: each is offered where it is
-first used. Progress is
-persisted to Firestore. After completion, `AppState.startingModuleId` is updated to
-`Constants.tabBarModuleId`.
+Nothing has to be answered before logging. The first screen
+(`Core/Onboarding/0 - WelcomeView`) asks what to log first and goes straight in on an anonymous account:
+`AppState.firstLog` carries the pick, and Today opens it once.
 
-`UserModel.inferredOnboardingStep` derives the resume point from the stored profile, and any
-screen that needs to resume onboarding routes via **`OnboardingStepRouter`**
-(`Core/Onboarding/OnboardingStepRouter.swift`): a protocol whose extension holds the single
-`routeToOnboardingStep(_:onComplete:)` switch. Add new steps there, not in a presenter.
+- **Setting up** is five plates on Today (`Core/Onboarding/SetUp/`): `SetUpProgress` reads which are on from
+  what is saved, `TodayPresenter+SetUp` opens their screens, and `didCompleteOnboarding` is written once all
+  five are.
+- **Gates:** a screen that works out a number is built inside `CoreBuilder.afterHealthNotice` (the health
+  notice), or `afterAboutYou` where it needs the five answers too. Suggested weights stay off until the
+  notice is accepted. Logging never waits for either.
+- **An account** is offered on Today once there is something to lose. Linking keeps the profile; signing in to
+  another account offers to copy what is on the phone (`PhoneLogs`).
+- Notifications, Apple Health and Strava are each offered where they are first used.
+- `UserModel.inferredOnboardingStep` is left from the older flow and routes nothing.
 
 ### Body Measurements
 

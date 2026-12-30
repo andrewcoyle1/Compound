@@ -13,14 +13,17 @@ struct EditProfileView: View {
     let delegate: EditProfileDelegate
     
     var body: some View {
-        List {
-            imageSection
-            profileSection
-            privacySection
+        PlanPage(title: String(localized: "Edit Profile"), subtitle: "") {
+            photo
+            names
+            about
+            activity
+            SwitchPlate(
+                title: String(localized: "Private profile"),
+                detail: String(localized: "People must ask to follow a private profile. Until you accept, they see only your name and counts. Private profiles are left out of suggestions."),
+                isOn: $presenter.isPrivate
+            )
         }
-        .ignoresSafeArea(edges: .top)
-        .navigationTitle("Edit Profile")
-        .navigationBarTitleDisplayMode(.inline)
         .photosPicker(isPresented: $presenter.isImagePickerPresented, selection: $presenter.selectedPhotoItem, matching: .images)
         .onAppear(perform: presenter.prefillFromCurrentUser)
         .onChange(of: presenter.selectedPhotoItem) {
@@ -52,8 +55,9 @@ struct EditProfileView: View {
         }
     }
 
-    private var imageSection: some View {
-        Section {
+    private var photo: some View {
+        HStack {
+            Spacer(minLength: 0)
             Group {
                 if let data = presenter.selectedImageData {
 #if canImport(UIKit)
@@ -77,96 +81,66 @@ struct EditProfileView: View {
                     ImageLoaderView()
                 }
             }
-            .frame(height: 200)
-            .removeListRowFormatting()
-        }
-        .listSectionMargins(.top, 0)
-        .listSectionMargins(.horizontal, 0)
-    }
-
-    private var profileSection: some View {
-        Section("Profile") {
-            usernameRow
-            TextField("First name", text: $presenter.firstName)
-                .textContentType(.givenName)
-            TextField("Last name", text: $presenter.lastName)
-                .textContentType(.familyName)
-
-            DatePicker("Date of birth", selection: $presenter.dateOfBirth, in: ...Date(), displayedComponents: .date)
-            // Sex, as onboarding asks it: only the calorie estimate uses it.
-            Picker(selection: $presenter.selectedGender) {
-                Text("Not specified").tag(nil as Gender?)
-                ForEach(Gender.allCases, id: \.self) { gender in
-                    Text(gender.description).tag(gender as Gender?)
-                }
-            } label: {
-                Text("Sex")
-            }
-
-            // Typed in the Units screen's length unit; the presenter converts to centimetres on save.
-            LabeledContent("Height") {
-                HStack(spacing: Spacing.s) {
-                    TextField("Height", text: $presenter.heightText, prompt: Text("0"))
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                    Text(presenter.heightUnit.measurementAbbreviation)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            Picker(selection: $presenter.selectedCardioFitnessLevel) {
-                Text("Not specified").tag(nil as CardioFitnessLevel?)
-                ForEach(CardioFitnessLevel.allCases, id: \.self) { level in
-                    Text(level.description).tag(level as CardioFitnessLevel?)
-                }
-            } label: {
-                Text("Cardio Experience")
-            }
-
-            Picker(selection: $presenter.selectedExerciseFrequency) {
-                Text("Not specified").tag(nil as ExerciseFrequency?)
-                ForEach(ExerciseFrequency.allCases, id: \.self) { frequency in
-                    Text(frequency.description).tag(frequency as ExerciseFrequency?)
-                }
-            } label: {
-                // Onboarding's "Do You Work Out?" step: one name for one setting.
-                Text("Exercise Frequency")
-            }
-
-            Picker(selection: $presenter.selectedActivityLevel) {
-                Text("Not specified").tag(nil as ActivityLevel?)
-                ForEach(ActivityLevel.allCases, id: \.self) { level in
-                    Text(level.description).tag(level as ActivityLevel?)
-                }
-            } label: {
-                Text("Daily Activity")
-            }
+            .frame(width: ChartHeight.compact, height: ChartHeight.compact)
+            .clipShape(.circle)
+            Spacer(minLength: 0)
         }
     }
 
-    private var usernameRow: some View {
-        ListRowButton(title: String(localized: "Username"), accessory: .custom(AnyView(
-            HStack(spacing: Spacing.s) {
-                Text(presenter.currentUser?.username.map { "@\($0)" } ?? String(localized: "Not set"))
-                    .font(.rowTitle)
-                    .foregroundStyle(.secondary)
-                Image(systemName: "chevron.forward")
-                    .font(.rowDetail.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
-            }
-        ))) {
+    @ViewBuilder private var names: some View {
+        ChoiceRow(
+            title: String(localized: "Username"),
+            detail: presenter.currentUser?.username.map { "@\($0)" } ?? String(localized: "Not set"),
+            symbol: Symbol.profile, isPicked: false
+        ) {
             presenter.onUsernamePressed()
         }
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            TextField("First name", text: $presenter.firstName).textContentType(.givenName)
+            Divider()
+            TextField("Last name", text: $presenter.lastName).textContentType(.familyName)
+        }
+        .plateFont(.plateTitle)
+        .padding(PlateMetrics.padding)
+        .plateSurface()
     }
 
-    private var privacySection: some View {
-        Section {
-            Toggle("Private profile", isOn: $presenter.isPrivate)
-        } header: {
-            Text("Privacy")
-        } footer: {
-            Text("People must ask to follow a private profile. Until you accept, they see only your name and counts. Private profiles are left out of suggestions.")
+    private var about: some View {
+        SettingSection(title: "About You") {
+            VStack(spacing: Spacing.m) {
+                DatePicker("Date of birth", selection: $presenter.dateOfBirth, in: ...Date(), displayedComponents: .date)
+                Divider()
+                // Typed in the Units screen's length unit; the presenter converts to centimetres on save.
+                LabeledContent("Height") {
+                    HStack(spacing: Spacing.s) {
+                        TextField("Height", text: $presenter.heightText, prompt: Text("0"))
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                        Text(presenter.heightUnit.measurementAbbreviation).foregroundStyle(.inkSecondary)
+                    }
+                }
+            }
+            .plateFont(.plateTitle)
+            .padding(PlateMetrics.padding)
+            .plateSurface()
+            // Sex, as first run asks it: only the calorie estimate uses it.
+            picks(String(localized: "Sex"), Gender.allCases, $presenter.selectedGender) { $0.description }
+        }
+    }
+
+    private var activity: some View {
+        SettingSection(title: "How You Move") {
+            picks(String(localized: "Exercise Frequency"), ExerciseFrequency.allCases, $presenter.selectedExerciseFrequency) { $0.description }
+            picks(String(localized: "Daily Activity"), ActivityLevel.allCases, $presenter.selectedActivityLevel) { $0.description }
+            picks(String(localized: "Cardio Experience"), CardioFitnessLevel.allCases, $presenter.selectedCardioFitnessLevel) { $0.description }
+        }
+    }
+
+    private func picks<Option: Hashable>(
+        _ title: String, _ options: [Option], _ selection: Binding<Option?>, name: @escaping (Option) -> String
+    ) -> some View {
+        SettingPicks(title: title, options: [nil] + options.map(Optional.some), selection: selection) { option in
+            option.map(name) ?? String(localized: "Not specified")
         }
     }
 

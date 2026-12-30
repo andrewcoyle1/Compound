@@ -8,10 +8,7 @@ import Foundation
 import SwiftUI
 @testable import Compound
 
-/// The way into the app: the splash and the subscription pitch.
-///
-/// Onboarding runs once. Anyone who has finished it never sees these screens again, so a user
-/// sent to the wrong place here is stranded somewhere nobody with the app installed will look.
+/// The way into the app: the first screen and the subscription pitch.
 
 /// Builds a user standing at a chosen point of onboarding, by filling in exactly the fields
 /// `inferredOnboardingStep` reads before that point.
@@ -60,32 +57,21 @@ func onboardingStageUser(
     )
 }
 
-// MARK: - The splash screen
+// MARK: - The first screen
 
-/// The first thing anyone sees, and the only screen that has to tell four kinds of visitor apart:
-/// somebody who has never signed in, somebody signed in anonymously, somebody part-way through
-/// onboarding, and somebody returning to an account that is already finished.
+/// The first screen: what to log first, and straight in. Nobody needs an account to start.
 @MainActor
 struct OnboardingWelcomePresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, WelcomeInteractor {
         var currentUser: UserModel?
-        var isPremium: Bool
-
-        init(currentUser: UserModel? = nil, isPremium: Bool = false) {
-            self.currentUser = currentUser
-            self.isPremium = isPremium
-        }
+        var isPremium = true
+        private(set) var firstLogs: [FirstLog] = []
+        func setFirstLog(_ log: FirstLog) { firstLogs.append(log) }
     }
 
-    /// Welcome can reach the shared onboarding steps as well as its own five destinations, so the
-    /// shared spy is subclassed rather than replaced.
-    private final class Router: SpyOnboardingRouter, WelcomeRouter {
-        // The test target builds without `-DDEV`, but the app module it imports does not, so the
-        // requirement is present and has to be satisfied unguarded.
-        func showDevSettingsView() { record("devSettings") }
-        func showPaywall(isOnboarding: Bool) { record("paywall(onboarding: \(isOnboarding))") }
-        func showAuthView() { record("auth") }
+    private final class Router: SpyScreenRouter, WelcomeRouter {
+        func showAuthView(delegate: AuthDelegate) { record(delegate.isWelcome ? "auth(welcome)" : "auth") }
         func showSubscriptionView() { record("subscription") }
         func switchToCoreModule() { record("coreModule") }
     }
@@ -96,149 +82,76 @@ struct OnboardingWelcomePresenterTests {
         let router: Router
     }
 
-    private func makeScreen(user: UserModel? = nil, isPremium: Bool = false) -> Screen {
-        let interactor = Interactor(currentUser: user, isPremium: isPremium)
+    private func makeScreen(user: UserModel? = nil, isPremium: Bool = true) -> Screen {
+        let interactor = Interactor()
+        interactor.currentUser = user
+        interactor.isPremium = isPremium
         let router = Router()
-        return Screen(
-            presenter: WelcomePresenter(interactor: interactor, router: router),
-            interactor: interactor,
-            router: router
-        )
+        return Screen(presenter: WelcomePresenter(interactor: interactor, router: router), interactor: interactor, router: router)
     }
 
-    /// Nobody signed in: Get Started goes straight to sign-in. The "Why Compound?" pitch that sat
-    /// between them is gone.
-    @Test("A visitor with no account goes straight to sign in")
-    func testAVisitorWithNoAccountGoesStraightToSignIn() {
-        let screen = makeScreen(user: nil)
+    private let anonymous = UserModel(userId: "user-1", isAnonymous: true)
 
-        screen.presenter.onContinuePressed()
+    @Test("Test Starting Opens The App On What Was Picked")
+    func testStarting() {
+        let screen = makeScreen(user: anonymous)
+        screen.presenter.onPicked(.meal)
 
-        #expect(screen.router.shown == ["auth"])
-    }
+        screen.presenter.onStartPressed()
 
-    /// An anonymous account is not an account yet — sending one of these on into onboarding would
-    /// collect a profile that is lost the moment the device is.
-    @Test("An anonymous user is sent to sign in rather than resuming onboarding")
-    func testAnAnonymousUserIsSentToSignIn() {
-        let screen = makeScreen(user: onboardingStageUser(upTo: .goalSetting, isAnonymous: true))
-
-        screen.presenter.onContinuePressed()
-
-        #expect(screen.router.shown == ["auth"])
-    }
-
-    /// `isAnonymous` is optional on the model, and an unset flag means the document predates the
-    /// field rather than that it is a full account. Treating nil as "not anonymous" would push
-    /// someone with no credentials into the signed-in flow.
-    @Test("An unset anonymous flag is treated as anonymous")
-    func testAnUnsetAnonymousFlagIsTreatedAsAnonymous() {
-        let screen = makeScreen(user: onboardingStageUser(upTo: .goalSetting, isAnonymous: nil))
-
-        screen.presenter.onContinuePressed()
-
-        #expect(screen.router.shown == ["auth"])
-    }
-
-    /// A returning subscriber should never see onboarding again.
-    @Test("A finished subscriber goes straight to the app")
-    func testAFinishedSubscriberGoesStraightToTheApp() {
-        let screen = makeScreen(user: onboardingStageUser(upTo: .complete), isPremium: true)
-
-        screen.presenter.onContinuePressed()
-
+        #expect(screen.interactor.firstLogs == [.meal])
         #expect(screen.router.shown == ["coreModule"])
     }
 
-    /// Finished onboarding but no subscription (a lapsed subscriber): the app is gated, so "Why
-    /// Subscribe?" is next, as after signing in. It used to go straight to the paywall, skipping the
-    /// screen that says a subscription is required and offers Sign Out and Account.
-    @Test("A finished user without a subscription sees Why Subscribe")
-    func testAFinishedUserWithoutASubscriptionSeesThePaywall() {
-        let screen = makeScreen(user: onboardingStageUser(upTo: .complete), isPremium: false)
+    @Test("Test Pressed Before The App Has Signed In, It Goes On Once It Has")
+    func testWaiting() {
+        let screen = makeScreen()
+        screen.presenter.onStartPressed()
+        #expect(screen.presenter.isWaiting)
+        #expect(screen.router.shown.isEmpty)
 
-        screen.presenter.onContinuePressed()
+        screen.interactor.currentUser = anonymous
+        screen.presenter.onUserArrived()
 
+        #expect(!screen.presenter.isWaiting)
+        #expect(screen.interactor.firstLogs == [.workout])
+        #expect(screen.router.shown == ["coreModule"])
+    }
+
+    @Test("Test A Profile That Lands Unasked Moves On Only Somebody With An Account")
+    func testArriving() {
+        let new = makeScreen(user: anonymous)
+        new.presenter.onUserArrived()
+        #expect(new.router.shown.isEmpty)
+        #expect(new.presenter.canSignIn)
+
+        let known = makeScreen(user: UserModel(userId: "user-1", isAnonymous: false))
+        known.presenter.onUserArrived()
+        known.presenter.onUserArrived()
+        #expect(known.router.shown == ["coreModule"])
+        #expect(known.interactor.firstLogs.isEmpty)
+        #expect(!known.presenter.canSignIn)
+    }
+
+    @Test("Test Where The App Is Paid For, That Comes First")
+    func testSubscription() {
+        let screen = makeScreen(user: anonymous, isPremium: false)
+        screen.presenter.onStartPressed()
         #expect(screen.router.shown == ["subscription"])
     }
 
-    /// Someone who quit half way through is put back where they stopped, not at the start.
-    @Test("An interrupted user resumes where they stopped")
-    func testAnInterruptedUserResumesWhereTheyStopped() {
-        let screen = makeScreen(user: onboardingStageUser(upTo: .goalSetting))
-
-        screen.presenter.onContinuePressed()
-
-        #expect(screen.router.shown == ["objective"])
+    @Test("Test Signing In From Here Comes Back Into The App")
+    func testSigningIn() {
+        let screen = makeScreen(user: anonymous)
+        screen.presenter.onSignInPressed()
+        #expect(screen.router.shown == ["auth(welcome)"])
     }
 
-    /// A signed-in user with nothing filled in resumes at the profile questions rather than at
-    /// auth or the subscription pitch, both of which they are already past.
-    @Test("A signed-in user with an empty profile resumes at account setup")
-    func testASignedInUserWithAnEmptyProfileResumesAtAccountSetup() {
-        let screen = makeScreen(user: onboardingStageUser(upTo: .completeAccountSetup))
-
-        screen.presenter.onContinuePressed()
-
-        #expect(screen.router.shown == ["namePhoto"])
-    }
-
-    /// The gym step is reached through a delegate rather than a plain push, which makes it the one
-    /// destination the shared switch has to build an argument for.
-    @Test("A user who has not set up a gym resumes at the gym profile step")
-    func testAUserWithoutAGymResumesAtTheGymProfileStep() {
-        let screen = makeScreen(user: onboardingStageUser(upTo: .gymProfileSetup))
-
-        screen.presenter.onContinuePressed()
-
-        #expect(screen.router.shown == ["gymProfileSetup"])
-    }
-
-    /// Everything answered but Finish never pressed: the diet screens are the last step, and this
-    /// user goes back to them rather than being counted as done.
-    @Test("A user who never pressed finish returns to the last step")
-    func testAUserWhoNeverPressedFinishReturnsToTheLastStep() {
-        let screen = makeScreen(user: onboardingStageUser(upTo: .customiseProgram))
-
-        screen.presenter.onContinuePressed()
-
-        #expect(screen.router.shown == ["customisingDietProgram"])
-    }
-
-    /// `handleNavigation` is the callback the gym and mesocycle steps fire when they finish, so it
-    /// has to be safe to call when the session has gone away underneath it.
-    @Test("Re-navigating without a signed-in user does nothing")
-    func testReNavigatingWithoutAUserDoesNothing() {
-        let screen = makeScreen(user: nil)
-
-        screen.presenter.handleNavigation()
-
-        #expect(screen.router.shown.isEmpty)
-        #expect(screen.interactor.trackedEventNames.isEmpty)
-    }
-
-    /// The gym and mesocycle steps call back into this, so it routes on the profile as it stands
-    /// *now* — after the step that just finished wrote to it.
-    @Test("Re-navigating routes on the profile as it now stands")
-    func testReNavigatingRoutesOnTheProfileAsItNowStands() {
-        let screen = makeScreen(user: onboardingStageUser(upTo: .gymProfileSetup))
-
-        screen.presenter.handleNavigation()
-        // The gym step has finished and written its id, so the next call must move on rather than
-        // sending the user back to the gym screen a second time.
-        screen.interactor.currentUser = onboardingStageUser(upTo: .mesocycleSetup)
-        screen.presenter.handleNavigation()
-
-        #expect(screen.router.shown == ["gymProfileSetup", "trainingProgramSetup"])
-    }
-
-    @Test("Appearing and disappearing are tracked separately")
-    func testAppearingAndDisappearingAreTracked() {
+    @Test("Test Appearing And Disappearing Are Tracked Separately")
+    func testTracking() {
         let screen = makeScreen()
-
         screen.presenter.onViewAppear(delegate: WelcomeDelegate())
         screen.presenter.onViewDisappear(delegate: WelcomeDelegate())
-
         #expect(screen.interactor.trackedScreenEventNames == ["WelcomeView_Appear"])
         #expect(screen.interactor.trackedEventNames == ["WelcomeView_Disappear"])
     }

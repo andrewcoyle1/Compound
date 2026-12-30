@@ -518,10 +518,28 @@ extension AppViewForUITesting {
         return { SocialMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 
+    /// The first days, for somebody with nothing in the app yet.
+    private var firstRunMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = FirstRunMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { FirstRunMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
+    /// Settings, with what somebody changed.
+    private var settingsMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = SettingsMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { SettingsMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
     /// In steps, which the compiler reads quicker than one long chain.
     private var momentScreen: ((AnyRouter) -> AnyView)? {
         if let screen = trackerMomentScreen ?? foodMomentScreen ?? progressMomentScreen { return screen }
         if let screen = planMomentScreen ?? finishedMomentScreen ?? yourPlanMomentScreen { return screen }
+        if let screen = firstRunMomentScreen { return screen }
+        if let screen = settingsMomentScreen { return screen }
         return blockMomentScreen ?? trainingMomentScreen ?? balanceMomentScreen ?? loadMomentScreen ?? socialMomentScreen
     }
 }

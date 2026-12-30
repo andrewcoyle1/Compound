@@ -161,11 +161,8 @@ struct TraySearch: View {
                     .foregroundStyle(isOn ? Color.accentColor : .inkTertiary)
                     .contentTransition(.symbolEffect(.replace))
                     .accessibilityHidden(true)
-                ListRow(
-                    title: item.displayName,
-                    subtitle: detail.isEmpty ? nil : detail,
-                    imageName: settings.showFoodImageInLogger ? pick.imageURL : nil
-                )
+                ListRow(title: item.displayName, subtitle: detail.isEmpty ? nil : detail)
+                if settings.showFoodImageInLogger { FoodArt(name: item.displayName, imageUrl: pick.imageURL) }
             }
             .contentShape(.rect)
         }

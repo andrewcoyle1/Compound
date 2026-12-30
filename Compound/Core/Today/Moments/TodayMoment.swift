@@ -35,6 +35,8 @@ enum MealName: String, CaseIterable, Sendable {
 struct TodayMoment: Identifiable, Equatable {
 
     enum Kind: Equatable {
+        /// What there is to set up, none of it needed to log.
+        case setUp
         /// The week is ready to look back on, and its target to set.
         case checkIn
         case weighIn
@@ -79,6 +81,8 @@ struct TodayMoments: Equatable {
         var isFoodDone = false
         /// Nil until steps have ever arrived.
         var steps: (isDone: Bool, fraction: Double)?
+        /// Setting up isn't finished.
+        var hasSetUp = false
         var hasCheckIn = false
         var isOnBreak = false
         /// Apple Health isn't connected, and the offer hasn't been hidden.
@@ -135,6 +139,7 @@ struct TodayMoments: Equatable {
         /// Its planned time, while that is still ahead.
         let ahead = { (time: Date?) -> Date? in time.flatMap { $0 > now ? $0 : nil } }
 
+        if input.hasSetUp { others.append(TodayMoment(id: "setUp", kind: .setUp)) }
         if input.hasCheckIn { others.append(TodayMoment(id: "checkIn", kind: .checkIn)) }
 
         let weighedAt = input.weighInTimes.filter { calendar.isDate($0, inSameDayAs: now) }.max()
@@ -195,7 +200,8 @@ struct TodayMoments: Equatable {
         /// What has no time comes after what has, in this order.
         let place = { (moment: TodayMoment) -> (Date, Int) in
             switch moment.kind {
-            case .checkIn: return (.distantPast, 0)
+            case .setUp: return (.distantPast, 0)
+            case .checkIn: return (.distantPast, 1)
             case .workout: return (moment.time ?? planned[moment.id] ?? midday, 0)
             case .nextMeal: return (moment.time ?? planned[moment.id] ?? .distantFuture, 1)
             case .weighIn: return (moment.time ?? .distantFuture, 2)
@@ -222,6 +228,7 @@ struct TodayMoments: Equatable {
         isComplete: Bool,
         isNew: Bool,
         isBack: Bool = false,
+        opensSetUp: Bool = false,
         now: Date,
         calendar: Calendar = .current
     ) -> TodayMoment? {
@@ -229,6 +236,7 @@ struct TodayMoments: Equatable {
         if isUnderWay { return find([.workout]) ?? find([.program]) ?? all.first }
         // After a long gap, hello comes before anything there is to settle.
         if isBack, let workout = find([.workout]), !workout.isDone { return workout }
+        if opensSetUp, let setUp = find([.setUp]) { return setUp }
         if let checkIn = find([.checkIn]) { return checkIn }
         if isComplete { return find([.workout, .rest]) ?? (behind > 0 ? all[behind - 1] : all.first) }
 
@@ -242,6 +250,6 @@ struct TodayMoments: Equatable {
             default: return false
             }
         }
-        return next ?? all.first { !$0.isDone && $0.kind != .program && $0.kind != .health } ?? all.first
+        return next ?? all.first { !$0.isDone && $0.kind != .program && $0.kind != .health && $0.kind != .setUp } ?? all.first
     }
 }

@@ -15,6 +15,7 @@ struct MomentStage<WorkoutStage: View>: View {
 
     var body: some View {
         switch moment.kind {
+        case .setUp: SetUpStage(presenter: presenter)
         case .checkIn: checkIn
         case .weighIn: weighIn
         case .workout, .rest:

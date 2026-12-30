@@ -315,7 +315,7 @@ class GymProfilePresenter {
                 } catch {
                     self.interactor.trackEvent(event: Event.favouriteGymProfileFail(error: error))
                 }
-                self.handleNavigation()
+                delegate.onCompleted?()
             }
         }
     }
@@ -376,19 +376,6 @@ class GymProfilePresenter {
         }
     }
     
-    // MARK: Handle Navigation
-    func handleNavigation() {
-        // Navigate based on user's inferred onboarding step
-        if let currentUser = interactor.currentUser {
-            let step = currentUser.inferredOnboardingStep
-            route(to: step)
-        }
-    }
-
-    private func route(to step: OnboardingStep) {
-        router.routeToOnboardingStep(step, onComplete: handleNavigation)
-    }
-
     enum Event: LoggableEvent {
         case onAppear
         case onDisappear

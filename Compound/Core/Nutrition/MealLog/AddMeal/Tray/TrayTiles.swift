@@ -83,6 +83,7 @@ struct FoodTile: View {
     var delay: Double = 0
     var showsCalories = true
     var showsAmount = true
+    var showsPicture = true
     let onToggle: () -> Void
     let onNudge: (_ isUp: Bool) -> Void
     /// With where its amount is on the screen, for the foot to raise it from.
@@ -123,6 +124,8 @@ struct FoodTile: View {
                 }
             }
             if !isOn {
+                Spacer(minLength: 0)
+                if showsPicture { FoodArt(name: item.displayName) }
                 Spacer(minLength: 0)
                 if showsAmount {
                     Text(verbatim: item.formattedAmount).plateFont(.note).foregroundStyle(.inkSecondary)

@@ -18,6 +18,17 @@ class MuscleGroupsPresenter {
     /// Those with a set in the last seven days, the most trained first.
     var trained: [MuscleLoad] { loads.filter { $0.sets > 0 } }
 
+    /// Full from 10 sets, soft from 4, as the legend says.
+    var shades: [Muscles: MuscleShade] {
+        trained.reduce(into: [:]) { shades, load in
+            switch load.tier {
+            case .productive, .high: shades[load.muscle] = .full
+            case .maintaining: shades[load.muscle] = .soft
+            case .belowMaintenance: break
+            }
+        }
+    }
+
     /// The names of the rest: "Neck, Obliques".
     var restingNames: String? {
         let names = loads.filter { $0.sets == 0 }.map(\.muscle.name)

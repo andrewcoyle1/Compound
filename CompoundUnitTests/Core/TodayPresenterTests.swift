@@ -72,6 +72,18 @@ struct TodayPresenterTests {
             skippedWeeks.append(weekStart)
         }
 
+        // MARK: - Setting up
+        var firstLog: FirstLog?
+        func takeFirstLog() -> FirstLog? {
+            defer { firstLog = nil }
+            return firstLog
+        }
+        private(set) var setUpCompleteCount = 0
+        func saveOnboardingComplete() async throws {
+            setUpCompleteCount += 1
+            currentUser?.markDidCompleteOnboarding()
+        }
+
         // MARK: - Checklist
         var userMeals: [MealLogModel] = []
         var currentGoal: WeightGoal?
@@ -117,6 +129,11 @@ struct TodayPresenterTests {
         func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate) { shown.append("sessionDetail") }
         func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { shown.append("templateDetail") }
         func showStepsView(delegate: StepsDelegate, themeColor: Color?) { shown.append("steps") }
+        func showAboutYouView() { shown.append("aboutYou") }
+        func showGymPickView() { shown.append("gymPick") }
+        func showAuthView() { shown.append("auth") }
+        private(set) var planDelegates: [YourPlanDelegate] = []
+        func showYourPlanView(delegate: YourPlanDelegate) { planDelegates.append(delegate) }
         func showIntegrationsView(delegate: IntegrationsDelegate) { shown.append("integrations") }
         func showAddMealView(delegate: AddMealDelegate) {
             shown.append("addMeal")

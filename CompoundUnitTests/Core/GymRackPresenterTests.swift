@@ -21,7 +21,7 @@ struct GymRackPresenterTests {
         func updateFavouriteGymProfileId(profileId: String?) async throws { }
     }
 
-    private final class Router: SpyOnboardingRouter, GymProfileRouter, GymRackRouter {
+    private final class Router: SpyScreenRouter, GymProfileRouter, GymRackRouter {
         private(set) var machines: RackMachinesDelegate?
         private(set) var stack: EditWeightRangeDelegate?
         private(set) var list: GymProfileDelegate?

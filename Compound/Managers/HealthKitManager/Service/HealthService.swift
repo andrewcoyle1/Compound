@@ -18,6 +18,8 @@ import HealthKit
 enum HealthDataScope: CaseIterable, Sendable {
     /// Starting a workout: saves the workout with its heart rate and active energy, and reads them live.
     case workouts
+    /// Runs and rides in Past Workouts: reads workouts other apps saved, with their distance and heart rate.
+    case runs
     /// The Steps screen: reads step counts.
     case steps
     /// Logging or viewing weight: reads and writes weight, reads body fat.
@@ -33,7 +35,7 @@ enum HealthDataScope: CaseIterable, Sendable {
     var typesToShare: Set<HKSampleType> {
         switch self {
         case .workouts: [HKObjectType.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate)]
-        case .steps, .nutrition: []
+        case .runs, .steps, .nutrition: []
         case .bodyMeasurements: [HKQuantityType(.bodyMass)]
         case .dateOfBirth, .sex, .height, .weight: []
         }
@@ -42,6 +44,9 @@ enum HealthDataScope: CaseIterable, Sendable {
     var typesToRead: Set<HKObjectType> {
         switch self {
         case .workouts: [HKObjectType.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.heartRate)]
+        case .runs: [
+            HKObjectType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling), HKQuantityType(.heartRate)
+        ]
         case .steps: [HKQuantityType(.stepCount)]
         case .nutrition: Set(ProductionHealthKitNutritionService.types)
         case .bodyMeasurements: [HKQuantityType(.bodyMass), HKQuantityType(.bodyFatPercentage)]
@@ -65,5 +70,9 @@ protocol HealthService {
     func readSex() -> Gender?
     func readLatestHeightCentimeters() async -> Double?
     func readLatestWeightKilograms() async -> Double?
+    /// Every run, ride and lift that something other than this app saved. Empty when read access is off.
+    func readActivities() async throws -> [HealthActivity]
+    /// Fires when they may have changed. Ends when cancelled.
+    func activityChanges() -> AsyncStream<Void>
 }
 #endif

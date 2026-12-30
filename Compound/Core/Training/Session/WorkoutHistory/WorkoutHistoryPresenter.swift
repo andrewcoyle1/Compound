@@ -39,6 +39,20 @@ class WorkoutHistoryPresenter {
     var searchText = ""
     /// "What did you do?" is open.
     var isAddingMissed = false
+    /// When the missed one was, where a watch saved it.
+    private(set) var missedStart: Date?
+    var tab: Tab = .workouts
+
+    enum Tab: CaseIterable {
+        case workouts, runs
+
+        var title: String {
+            switch self {
+            case .workouts: String(localized: "Workouts")
+            case .runs: String(localized: "Runs and Rides")
+            }
+        }
+    }
 
     init(
         interactor: WorkoutHistoryInteractor,
@@ -119,8 +133,9 @@ class WorkoutHistoryPresenter {
         return Array(workoutSessions.lazy.filter { seen.insert($0.name).inserted }.prefix(6))
     }
 
-    func onAddMissedPressed() {
+    func onAddMissedPressed(start: Date? = nil) {
         interactor.playHaptic(option: .selection)
+        missedStart = start
         isAddingMissed = true
     }
 

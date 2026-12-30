@@ -2074,6 +2074,16 @@
         }
       }
     },
+    "%lld ft up" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ft de subida"
+          }
+        }
+      }
+    },
     "%lld guesses to check" : {
       "localizations" : {
         "en" : {
@@ -2280,6 +2290,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld m up" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m de subida"
           }
         }
       }
@@ -2704,6 +2724,16 @@
         }
       }
     },
+    "%lld of them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld en total"
+          }
+        }
+      }
+    },
     "%lld of your %lld short days were days you trained." : {
       "localizations" : {
         "es" : {
@@ -2917,6 +2947,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%1$lld rondas, %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld runs and rides" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld run or ride"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld runs and rides"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carrera o salida"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld carreras y salidas"
                 }
               }
             }
@@ -4834,6 +4904,16 @@
         }
       }
     },
+    "Add It to Your Workouts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir a tus entrenamientos"
+          }
+        }
+      }
+    },
     "Add One You Missed" : {
       "localizations" : {
         "es" : {
@@ -5210,6 +5290,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuando hayas hecho cada entrenamiento dos veces."
+          }
+        }
+      }
+    },
+    "Afternoon Ride" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salida en bici de la tarde"
+          }
+        }
+      }
+    },
+    "Afternoon Run" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera de la tarde"
           }
         }
       }
@@ -6414,6 +6514,16 @@
         }
       }
     },
+    "Bring Your Runs" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trae tus carreras"
+          }
+        }
+      }
+    },
     "Build some muscle" : {
       "localizations" : {
         "es" : {
@@ -6570,6 +6680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Puede equivocarse; no es consejo médico."
+          }
+        }
+      }
+    },
+    "can’t read them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no puede leerlas"
           }
         }
       }
@@ -7250,6 +7370,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hemos podido buscar más"
+          }
+        }
+      }
+    },
+    "Couldn’t Read Apple Health" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer Apple Health"
           }
         }
       }
@@ -8244,6 +8374,26 @@
         }
       }
     },
+    "Evening Ride" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salida en bici de la noche"
+          }
+        }
+      }
+    },
+    "Evening Run" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera de la noche"
+          }
+        }
+      }
+    },
     "Every Day" : {
       "localizations" : {
         "es" : {
@@ -9124,6 +9274,16 @@
         }
       }
     },
+    "From Apple Health" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Apple Health"
+          }
+        }
+      }
+    },
     "From Friends" : {
       "localizations" : {
         "es" : {
@@ -9780,6 +9940,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "salud, healthkit, strava, reloj, apple watch, sincronizar, integracion, pasos, garmin, importar, enlazar"
+          }
+        }
+      }
+    },
+    "heart rate %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "frecuencia cardíaca %lld"
           }
         }
       }
@@ -10544,6 +10714,16 @@
         }
       }
     },
+    "iOS doesn’t tell us." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS no nos lo dice."
+          }
+        }
+      }
+    },
     "Is the plan too much?" : {
       "localizations" : {
         "es" : {
@@ -10620,6 +10800,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuenta"
+          }
+        }
+      }
+    },
+    "It counts once it is one of your workouts." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta cuando sea uno de tus entrenamientos."
           }
         }
       }
@@ -11784,6 +11974,16 @@
         }
       }
     },
+    "leave them out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no las incluyen"
+          }
+        }
+      }
+    },
     "Left after this" : {
       "localizations" : {
         "es" : {
@@ -12874,6 +13074,26 @@
         }
       }
     },
+    "Morning Ride" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salida en bici de la mañana"
+          }
+        }
+      }
+    },
+    "Morning Run" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carrera de la mañana"
+          }
+        }
+      }
+    },
     "Most" : {
       "localizations" : {
         "es" : {
@@ -13594,6 +13814,36 @@
         }
       }
     },
+    "No Runs Are Coming In" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No están llegando carreras"
+          }
+        }
+      }
+    },
+    "No runs or rides this month" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay carreras ni salidas en bici este mes"
+          }
+        }
+      }
+    },
+    "No Runs Yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay carreras"
+          }
+        }
+      }
+    },
     "No rush" : {
       "localizations" : {
         "es" : {
@@ -13920,6 +14170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿No aparece?"
+          }
+        }
+      }
+    },
+    "Not logged here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No está registrado aquí"
           }
         }
       }
@@ -15384,6 +15644,26 @@
         }
       }
     },
+    "Only You See These" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo tú las ves"
+          }
+        }
+      }
+    },
+    "Only you see these." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo tú las ves."
+          }
+        }
+      }
+    },
     "Open a food and tap its star to keep it here." : {
       "localizations" : {
         "es" : {
@@ -15420,6 +15700,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir plan de dieta"
+          }
+        }
+      }
+    },
+    "Open Health" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Salud"
           }
         }
       }
@@ -16530,6 +16820,16 @@
         }
       }
     },
+    "Read on this phone" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se leen en este teléfono"
+          }
+        }
+      }
+    },
     "Read This Label" : {
       "localizations" : {
         "es" : {
@@ -16546,6 +16846,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lectura"
+          }
+        }
+      }
+    },
+    "Reading may be off in Health" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que la lectura esté desactivada en Salud"
           }
         }
       }
@@ -17072,6 +17382,16 @@
         }
       }
     },
+    "Runs and Rides" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carreras y bici"
+          }
+        }
+      }
+    },
     "runs, rides and walks" : {
       "localizations" : {
         "es" : {
@@ -17388,6 +17708,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guardada en tus recetas."
+          }
+        }
+      }
+    },
+    "Saved twice, shown once" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardada dos veces, se muestra una"
           }
         }
       }
@@ -17832,6 +18162,16 @@
         }
       }
     },
+    "see workouts, never these" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ven los entrenamientos, nunca estas"
+          }
+        }
+      }
+    },
     "See Your Plan" : {
       "localizations" : {
         "es" : {
@@ -18258,6 +18598,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "compartir, enlace, añadir, compañero, pareja, codigo"
+          }
+        }
+      }
+    },
+    "Shared cards" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las tarjetas compartidas"
           }
         }
       }
@@ -19248,6 +19598,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actividades de Strava"
+          }
+        }
+      }
+    },
+    "Strava gets workouts, that’s all" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strava recibe entrenamientos, nada más"
           }
         }
       }
@@ -20432,6 +20792,16 @@
         }
       }
     },
+    "The last one was on %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La última fue el %@."
+          }
+        }
+      }
+    },
     "The last round is easier." : {
       "localizations" : {
         "es" : {
@@ -20668,6 +21038,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El mismo plan otra vez"
+          }
+        }
+      }
+    },
+    "The same start, and nearly the same length." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mismo inicio y casi la misma duración."
           }
         }
       }
@@ -21072,6 +21452,26 @@
         }
       }
     },
+    "They sit beside your workouts, for you only." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aparecen junto a tus entrenamientos, solo para ti."
+          }
+        }
+      }
+    },
+    "They stay on this phone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se quedan en este teléfono."
+          }
+        }
+      }
+    },
     "They type this in" : {
       "localizations" : {
         "es" : {
@@ -21088,6 +21488,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es donde la app empieza a fiarse de tu gasto. Ningún estudio las fija."
+          }
+        }
+      }
+    },
+    "They’re Two Rides" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son dos salidas"
+          }
+        }
+      }
+    },
+    "They’re Two Runs" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son dos carreras"
           }
         }
       }
@@ -21258,6 +21678,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este ejercicio"
+          }
+        }
+      }
+    },
+    "This looks like %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece que es %@"
           }
         }
       }
@@ -22322,6 +22752,16 @@
         }
       }
     },
+    "Use Apple Health" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar Apple Health"
+          }
+        }
+      }
+    },
     "Use My Last %lld Workouts" : {
       "localizations" : {
         "en" : {
@@ -22712,6 +23152,16 @@
         }
       }
     },
+    "We don’t upload them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No las subimos."
+          }
+        }
+      }
+    },
     "We never send it for you." : {
       "localizations" : {
         "es" : {
@@ -22728,6 +23178,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nunca ponemos un objetivo por debajo de %@ al día."
+          }
+        }
+      }
+    },
+    "We send yours there. We take nothing back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviamos los tuyos. No traemos nada de vuelta."
           }
         }
       }
@@ -22958,6 +23418,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "el peso está oculto"
+          }
+        }
+      }
+    },
+    "Weight Training" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenamiento con pesas"
           }
         }
       }
@@ -24432,6 +24902,16 @@
         }
       }
     },
+    "You logged it here, so we don’t add it again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo registraste aquí, así que no lo añadimos otra vez."
+          }
+        }
+      }
+    },
     "You logged your last set %@ in. After that it just ran." : {
       "localizations" : {
         "es" : {
@@ -25162,6 +25642,16 @@
         }
       }
     },
+    "Your friends" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus amigos"
+          }
+        }
+      }
+    },
     "your goal" : {
       "localizations" : {
         "es" : {
@@ -25392,6 +25882,16 @@
         }
       }
     },
+    "Your next one lands here by itself." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La próxima llegará aquí sola."
+          }
+        }
+      }
+    },
     "your own body and a floor" : {
       "localizations" : {
         "es" : {
@@ -25568,6 +26068,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "también tus récords y tu racha"
+          }
+        }
+      }
+    },
+    "Your runs are still there." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus carreras siguen ahí."
           }
         }
       }
@@ -25782,6 +26292,16 @@
         }
       }
     },
+    "Your watch, or any running app that saves there." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu reloj, o cualquier app para correr que guarde ahí."
+          }
+        }
+      }
+    },
     "Your week" : {
       "localizations" : {
         "es" : {
@@ -25928,6 +26448,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus entrenamientos y comidas se quedan en tu cuenta."
+          }
+        }
+      }
+    },
+    "Your workouts are all here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus entrenamientos están todos aquí"
           }
         }
       }

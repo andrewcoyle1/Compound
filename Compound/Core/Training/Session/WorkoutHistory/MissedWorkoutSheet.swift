@@ -15,12 +15,13 @@ struct MissedWorkoutSheet: View {
     @State private var start: Date
     @State private var isFilled = true
 
-    init(workouts: [WorkoutSessionModel], onAdd: @escaping (WorkoutSessionModel, Date, Bool) -> Void) {
+    /// - Parameter start: when it was, where that is known.
+    init(workouts: [WorkoutSessionModel], start: Date? = nil, onAdd: @escaping (WorkoutSessionModel, Date, Bool) -> Void) {
         self.workouts = workouts
         self.onAdd = onAdd
         let last = workouts.first?.dateCreated ?? Date()
         // Yesterday, at the time of the last one.
-        _start = State(initialValue: WorkoutDayline.moved(last, to: Date().addingTimeInterval(-86_400)))
+        _start = State(initialValue: start ?? WorkoutDayline.moved(last, to: Date().addingTimeInterval(-86_400)))
     }
 
     private var picked: WorkoutSessionModel? { workouts.first { $0.id == pickedId } ?? workouts.first }

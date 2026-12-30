@@ -217,13 +217,13 @@ extension MealDetailPresenterTests {
     @Test("Test A Label Fills In Every Figure It Has")
     func testLabelFillsIn() throws {
         var figures = try #require(FoodFigures(item: item("Rice", calories: 200), foods: [], userId: nil))
-        let label = FoodModel(name: "Label", nutrients: [.calories: 350, .protein: 8, .sodium: 12])
+        let label = FoodModel(name: "Label", nutrients: [.calories: 350, .protein: 8, .sodiumMg: 12])
 
         figures.read(label)
 
         #expect(figures.value(of: .calories) == 350)
         #expect(figures.value(of: .protein) == 8)
-        #expect(figures.value(of: .sodium) == 12)
+        #expect(figures.value(of: .sodiumMg) == 12)
         #expect(figures.fromLabel == 3)
     }
 

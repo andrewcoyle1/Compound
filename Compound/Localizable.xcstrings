@@ -824,6 +824,16 @@
         }
       }
     },
+    "Add these if you know them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade estos si los sabes"
+          }
+        }
+      }
+    },
     "Add to %@" : {
       "localizations" : {
         "es" : {
@@ -3630,6 +3640,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Qué has comido?"
+          }
+        }
+      }
+    },
+    "What was it?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué fue?"
           }
         }
       }

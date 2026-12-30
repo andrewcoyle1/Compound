@@ -209,19 +209,8 @@ class FoodAmountPresenter {
 
     var dayLeft: DayLeft {
         // Silent: a local read; empty is the fallback.
-        var before = DayLeft.Amounts((try? interactor.getMeals(for: date.dayKey)) ?? [])
-        // The plate isn't logged yet, but this is eaten with it, in place of any of the same food there.
-        for item in delegate.plate where item.foodKey != pick.foodKey {
-            before.calories += item.calories ?? 0
-            before.protein += item.proteinGrams ?? 0
-        }
-        let item = item
-        return DayLeft(
-            moment: Calendar.current.isDateInToday(date) ? .afterThis : .day(date),
-            before: before,
-            adding: DayLeft.Amounts(calories: item.calories ?? 0, protein: item.proteinGrams ?? 0),
-            target: interactor.currentDietPlan?.target(on: date)
-        )
+        let meals = (try? interactor.getMeals(for: date.dayKey)) ?? []
+        return .after(item, plate: delegate.plate, on: date, meals: meals, plan: interactor.currentDietPlan)
     }
 
     var place: MealPlace { MealPlace(at: date, in: interactor.userMeals) }

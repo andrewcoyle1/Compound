@@ -47,6 +47,29 @@ struct DayLeft: Equatable {
         self.target = target.flatMap { $0.calories > 0 ? Amounts(calories: $0.calories, protein: $0.proteinGrams) : nil }
     }
 
+    /// After something about to be logged. What else is on its plate counts too, though it isn't logged yet:
+    /// it is eaten with it. The same food there is left out, because this takes its place.
+    static func after(
+        _ item: MealItemModel,
+        plate: [MealItemModel],
+        on date: Date,
+        meals: [MealLogModel],
+        plan: DietPlan?,
+        calendar: Calendar = .current
+    ) -> DayLeft {
+        var before = Amounts(meals)
+        for other in plate where other.foodKey != item.foodKey {
+            before.calories += other.calories ?? 0
+            before.protein += other.proteinGrams ?? 0
+        }
+        return DayLeft(
+            moment: calendar.isDateInToday(date) ? .afterThis : .day(date),
+            before: before,
+            adding: Amounts(calories: item.calories ?? 0, protein: item.proteinGrams ?? 0),
+            target: plan?.target(on: date, calendar: calendar)
+        )
+    }
+
     // MARK: - In words
 
     /// A figure and what it is: "1,133" "kcal".

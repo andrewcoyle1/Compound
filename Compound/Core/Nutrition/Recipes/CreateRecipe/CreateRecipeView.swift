@@ -5,172 +5,285 @@
 //  Created by Andrew Coyle on 27/09/2025.
 //
 
-import SwiftUI
 import PhotosUI
+import SwiftUI
 
+struct CreateRecipeDelegate {
+    var name = ""
+    /// Where the recipe goes once it is saved, on a plate. This screen has closed by then.
+    var onSaved: ((RecipeTemplateModel) -> Void)?
+}
+
+/// A recipe: what goes in the pot, and how many it feeds.
 struct CreateRecipeView: View {
-    
+
     @State var presenter: CreateRecipePresenter
 
-    @ScaledMetric(relativeTo: .body) private var amountFieldWidth: CGFloat = 70
-    
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @FocusState private var isWriting: Bool
+    @ScaledMetric(relativeTo: .body) private var photoSide: CGFloat = 92
+
     var body: some View {
-        List {
-            nameSection
-            servingQuantitySection
-            totalWeightSection
-            foodsSection
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.xl) {
+                top.settles(0)
+                ingredients
+                more
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .frame(maxWidth: ContentWidth.readable)
+            .frame(maxWidth: .infinity)
         }
-        .navigationTitle("Create Recipe")
-        .onAppear { presenter.onViewAppear() }
-        .onDisappear { presenter.onViewDisappear() }
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .foregroundStyle(.inkPrimary)
+        .background(Color.canvas)
+        .navigationTitle("New Recipe")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            toolbarContent
-        }
-        .bottomCTA {
-            CallToActionButton {
-                presenter.onNextPressed()
-            } label: {
-                Text("Next")
-            }
-            .disabled(!presenter.canSave)
-        }
-    }
-    
-    private var nameSection: some View {
-        Section {
-            TextField("Enter recipe name", text: $presenter.recipeName)
-        } header: {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Recipe name")
-                Spacer()
-                Text("Required")
-                    .font(.label)
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) { presenter.onDismissPressed() }
             }
         }
-    }
-    
-    private var servingQuantitySection: some View {
-        Section {
-            AutoSelectNumberField(
-                prompt: String(localized: "Enter serving quantity"),
-                value: $presenter.servingQuantity,
-                alignment: .leading,
-                keyboardType: .decimalPad
-            )
-        } header: {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Serving Quantity")
-                Spacer()
-                Text("Required")
-                    .font(.label)
-            }
+        .footCard(phase: presenter.typing != nil) { foot }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
+        .onChange(of: isWriting) { if isWriting { presenter.stopTyping() } }
+        .onChange(of: presenter.selectedPhotoItem) { _, picked in
+            guard let picked else { return }
+            Task { await presenter.onPhotoPicked(picked) }
+        }
+        .sheet(isPresented: $presenter.isShowingMethod) { RecipeMethodSheet(presenter: presenter) }
+        .alert("Add a Link", isPresented: $presenter.isAddingLink) {
+            TextField("https://", text: $presenter.draft.link)
+                .textInputAutocapitalization(.never)
+                .keyboardType(.URL)
+            Button("Done") { }
+        } message: {
+            Text("Kept with the recipe, to go back to where it came from.")
         }
     }
-    
-    private var totalWeightSection: some View {
-        Section {
-            NumberField(String(localized: "Enter weight after preparation"), value: $presenter.recipeTotalWeight, unit: NutritionWeightUnit.grams.acronym)
-        } header: {
-            Text("Total Weight")
-        }
 
-    }
-    
-    private var foodsSection: some View {
-        Section {
-            ForEach($presenter.ingredients) { $wrapper in
-                HStack(spacing: Spacing.s) {
-                    ListRow(title: wrapper.ingredient.name, subtitle: wrapper.ingredient.description, imageName: wrapper.ingredient.imageURL)
-                    TextField("Amount", value: $wrapper.amount, format: .number)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(.trailing)
-                        .frame(width: amountFieldWidth)
-                    Picker("Unit", selection: $wrapper.unit) {
-                        Text("g").tag(IngredientAmountUnit.grams)
-                        Text("ml").tag(IngredientAmountUnit.milliliters)
-                        Text("units").tag(IngredientAmountUnit.units)
-                    }
-                    .pickerStyle(.menu)
-                    .labelsHidden()
-                    .fixedSize()
-                }
+    // MARK: - Its photo and its name
+
+    private var top: some View {
+        HStack(spacing: PlateMetrics.gap) {
+            PhotosPicker(selection: $presenter.selectedPhotoItem, matching: .images) { photo }
+                .buttonStyle(.platePress)
+                .accessibilityLabel("Choose recipe photo")
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("Name").plateFont(.detail).foregroundStyle(.inkSecondary)
+                TextField("What is it?", text: $presenter.draft.name)
+                    .plateFont(.figure)
+                    .focused($isWriting)
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.done)
+                    .accessibilityLabel("Recipe name")
             }
-            .onDelete { presenter.onDeleteIngredients(at: $0) }
-        } header: {
-            HStack {
-                VStack(alignment: .leading) {
-                    Text("Ingredients")
-                    if let weight = presenter.ingredientsWeightText {
-                        Text(weight)
-                            .font(.label)
-                    }
-                }
-                Spacer()
-                Button {
-                    presenter.onAddIngredientPressed()
-                } label: {
-                    Image(systemName: Symbol.add)
-                        .iconSize(.medium)
-                }
-                .accessibilityLabel("Add ingredient")
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.circle)
-            }
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: photoSide, alignment: .leading)
+            .plateSurface()
         }
     }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
+
+    @ViewBuilder
+    private var photo: some View {
+        if let image = presenter.image {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: photoSide, height: photoSide)
+                .plateSurface()
+        } else {
+            VStack(spacing: Spacing.xs) {
+                Image(systemName: Symbol.camera).plateFont(.title)
+                Text("Photo").plateFont(.detail)
+            }
+            .frame(width: photoSide, height: photoSide)
+            .plateSurface(.missing)
+        }
+    }
+
+    // MARK: - What goes in it
+
+    private var ingredients: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Ingredients").plateFont(.title).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: Spacing.s)
+                Text("for the whole pot").plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
+            PlateGrid {
+                ForEach(Array(presenter.draft.ingredients.enumerated()), id: \.element.id) { index, ingredient in
+                    plate(ingredient, index: index).settles(index + 1)
+                }
+                AddPlate(title: String(localized: "Add Food"), action: presenter.onAddFoodPressed)
+                    .settles(presenter.draft.ingredients.count + 1)
+            }
+            .reducedMotionAnimation(.plate, value: presenter.draft.ingredients.map(\.id))
+        }
+    }
+
+    private func plate(_ ingredient: RecipeIngredientModel, index: Int) -> some View {
+        let isOpen = presenter.editing == index
+        let nutrients = CreateRecipeDraft.nutrients(of: ingredient)
+        let amount = isOpen
+            ? presenter.typing?.display() ?? ""
+            : NutritionScaling.rounded(ingredient.amount).formatted()
+        let shares = MealDay.energyShares(
+            protein: nutrients[.protein] ?? 0,
+            carbs: nutrients[.carbs] ?? 0,
+            fat: nutrients[.fatTotal] ?? 0
+        )
+        return Button { presenter.onIngredientPressed(index) } label: {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(verbatim: ingredient.name).plateFont(.plateTitle).lineLimit(2)
+                Spacer(minLength: Spacing.xs)
+                Figure(amount, unit: ingredient.unit.label, font: .figure)
+                Text(verbatim: "\(nutrients[.calories].map(NutrientLine.whole) ?? "?") kcal")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+                EnergyBar(shares: shares).opacity(shares.count == 3 ? 1 : 0).padding(.top, Spacing.xs)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.height, maxHeight: .infinity, alignment: .topLeading)
+            .plateSurface(isRinged: isOpen)
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens the keypad")
+    }
+
+    // MARK: - The rest
+
+    private var more: some View {
+        VStack(spacing: PlateMetrics.gap) {
+            row(
+                String(localized: "Times and Method"),
+                detail: presenter.draft.extras ?? String(localized: "None"),
+                symbol: Symbol.duration,
+                action: presenter.onMethodPressed
+            )
+            row(
+                String(localized: "Link"),
+                detail: presenter.draft.link.isEmpty ? String(localized: "None") : presenter.draft.link,
+                symbol: Symbol.superset,
+                action: presenter.onLinkPressed
+            )
+        }
+    }
+
+    private func row(_ title: String, detail: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Spacing.m) {
+                Image(systemName: symbol).plateFont(.action).accessibilityHidden(true)
+                Text(verbatim: title).plateFont(.plateTitle)
+                Spacer(minLength: Spacing.s)
+                Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary).lineLimit(1)
+            }
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.action)
+            .plateSurface()
+        }
+        .buttonStyle(.platePress)
+    }
+
+    // MARK: - The foot
+
+    @ViewBuilder
+    private var foot: some View {
+        if let typing = Binding($presenter.typing) {
+            VStack(spacing: PlateMetrics.gap) {
+                Keypad(entry: typing)
+                HStack(spacing: PlateMetrics.gap) {
+                    Button("Remove", systemImage: Symbol.delete, action: presenter.onRemovePressed).buttonStyle(.plateQuietWide)
+                    Button("Set", systemImage: Symbol.selected, action: presenter.onTypedPressed).buttonStyle(.platePrimaryWide)
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                FootFigure(
+                    figure: presenter.caloriesAServing.map(NutrientLine.whole) ?? "–",
+                    unit: "kcal",
+                    detail: String(localized: "a serving")
+                ) {
+                    Button(presenter.isHandedOn ? "Save and Add" : "Save", action: presenter.onSavePressed)
+                        .buttonStyle(.platePrimary)
+                        .disabled(!presenter.canSave)
+                }
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Serves \(presenter.draft.servings.formatted())").plateFont(.detailStrong).contentTransition(.numericText())
+                    Spacer(minLength: Spacing.s)
+                    if let calories = presenter.caloriesInAll {
+                        Text("\(NutrientLine.whole(calories)) kcal in all").plateFont(.detail).foregroundStyle(.inkSecondary)
+                    }
+                }
+                if dynamicTypeSize.isAccessibilitySize {
+                    Stepper("Servings", value: $presenter.draft.servings, in: 1...CreateRecipeDraft.mostServings)
+                } else {
+                    Ruler(
+                        String(localized: "Servings"),
+                        value: $presenter.draft.servings,
+                        scale: RulerScale(range: 1...CreateRecipeDraft.mostServings, step: 1, marksPerNumber: 1),
+                        gap: 34,
+                        spoken: { $0.formatted() }
+                    )
+                    .padding(.horizontal, -PlateMetrics.footPadding)
+                }
             }
         }
     }
 }
 
+extension IngredientAmountUnit {
+    var label: String {
+        switch self {
+        case .grams: "g"
+        case .milliliters: "ml"
+        case .units: String(localized: "units")
+        }
+    }
+}
+
 extension CoreBuilder {
-    func createRecipeView(router: AnyRouter) -> some View {
+    func createRecipeView(router: AnyRouter, delegate: CreateRecipeDelegate) -> some View {
         CreateRecipeView(
             presenter: CreateRecipePresenter(
                 interactor: interactor,
-                router: CoreRouter(
-                    router: router,
-                    builder: self
-                )
+                router: CoreRouter(router: router, builder: self),
+                delegate: delegate
             )
         )
     }
 }
 
 extension CoreRouter {
-    func showCreateRecipeView() {
+    func showCreateRecipeView(delegate: CreateRecipeDelegate) {
         router.showScreen(.fullScreenCover) { router in
-            builder.createRecipeView(router: router)
+            builder.createRecipeView(router: router, delegate: delegate)
         }
     }
 }
 
-#Preview("With Ingredients") {
-    let container = DevPreview.shared.container()
-    let interactor = CoreInteractor(container: container)
-    let builder = CoreBuilder(interactor: interactor)
-
+#Preview("Blank") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
     RouterView { router in
-        builder.createRecipeView(router: router)
+        builder.createRecipeView(router: router, delegate: CreateRecipeDelegate())
     }
-    
 }
 
-#Preview("Without Ingredients") {
-    let container = DevPreview.shared.container()
-    let interactor = CoreInteractor(container: container)
+#Preview("With Ingredients") {
+    let interactor = CoreInteractor(container: DevPreview.shared.container())
     let builder = CoreBuilder(interactor: interactor)
-
     RouterView { router in
-        builder.createRecipeView(router: router)
+        let presenter = CreateRecipePresenter(
+            interactor: interactor,
+            router: CoreRouter(router: router, builder: builder),
+            delegate: CreateRecipeDelegate(name: "Margherita")
+        )
+        CreateRecipeView(presenter: presenter)
+            .onAppear { presenter.draft.add(RecipeTemplateModel.mock.ingredients) }
     }
-    
 }

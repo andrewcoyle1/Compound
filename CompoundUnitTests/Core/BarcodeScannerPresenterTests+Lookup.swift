@@ -40,8 +40,7 @@ extension BarcodeScannerPresenterTests {
         #expect(screen.interactor.savedFoods.first?.authorId == "user-1")
     }
 
-    /// Logging, a found product goes straight to its amount screen; the card's "Use This Food"
-    /// was one more tap for a product the amount screen names anyway. Browsing, the card waits.
+    /// A found product goes straight to its amount screen.
     @Test("Test A Product Found While Logging Goes Straight On")
     func testAProductFoundWhileLoggingGoesStraightOn() async {
         var handedOn: [String] = []
@@ -131,7 +130,9 @@ extension BarcodeScannerPresenterTests {
         unreachable.interactor.lookupError = URLError(.badServerResponse)
         await detect("5012345678900", on: unreachable)
 
-        #expect(missing.presenter.barcodeError?.hasPrefix("Couldn't find") == true)
+        #expect(missing.presenter.unknownBarcode == "5012345678900")
+        #expect(missing.presenter.barcodeError == nil)
+        #expect(unreachable.presenter.unknownBarcode == nil)
         #expect(unreachable.presenter.barcodeError?.hasPrefix("Couldn't reach") == true)
     }
 
@@ -179,5 +180,42 @@ extension BarcodeScannerPresenterTests {
 
         #expect(screen.presenter.parsedIngredient?.name == "Vendor Oat Milk")
         #expect(screen.presenter.barcodeError == nil)
+    }
+
+    /// The barcode stays with the food made for it, so the next scan finds it.
+    @Test("Test An Unknown Barcode Goes Into The Food Made For It")
+    func testAnUnknownBarcodeGoesIntoTheFoodMadeForIt() async {
+        var picked: [String] = []
+        let screen = makeScreen(delegate: BarcodeScannerDelegate(onFoodFound: { picked.append($0.name) }))
+        screen.interactor.lookupError = OFFError.productNotFound
+        await detect("5012345678900", on: screen)
+
+        screen.presenter.onTypeItInPressed()
+        #expect(screen.router.created.first?.barcode == "5012345678900")
+        screen.router.created.first?.onSaved?(FoodModel(name: "Corner Shop Bar"))
+        #expect(picked == ["Corner Shop Bar"])
+
+        screen.presenter.onScanLabelPressed()
+        #expect(screen.presenter.recognisedTypes == [.text()])
+        #expect(screen.presenter.unknownBarcode == "5012345678900")
+        screen.interactor.labelJson = labelJson()
+        screen.presenter.scannedCode = "Energy 46kcal"
+        await screen.presenter.onParseLabelPressed()
+        #expect(screen.router.created.last?.label?.barcode == "5012345678900")
+    }
+
+    @Test("Test Trying Again Looks The Same Barcode Up")
+    func testTryingAgainLooksTheSameBarcodeUp() async {
+        let screen = makeScreen()
+        screen.interactor.lookupError = URLError(.timedOut)
+        await detect("5012345678900", on: screen)
+        screen.interactor.lookupError = nil
+
+        screen.presenter.onRetryPressed()
+        await TestManagers.eventually { !screen.presenter.isLookingUpBarcode }
+
+        #expect(screen.interactor.lookedUpCodes.count == 2)
+        #expect(screen.presenter.barcodeError == nil)
+        #expect(screen.presenter.parsedIngredient != nil)
     }
 }

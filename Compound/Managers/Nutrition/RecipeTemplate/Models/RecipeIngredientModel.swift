@@ -42,8 +42,8 @@ struct RecipeIngredientModel: DataSyncModelProtocol {
         case unit
     }
 
-    /// The stored amount is read back defensively for the same reason a stored nutrient is: both
-    /// `RecipeDetailView` and `RecipeStartView` print it through `Int(_:)` from a view body, which
+    /// The stored amount is read back defensively for the same reason a stored nutrient is: screens
+    /// have printed it through `Int(_:)` from a view body, which
     /// traps on a value that is not finite or that overflows `Int` rather than printing something
     /// odd. Recipes written before the entry fields were sanitised can carry one. See
     /// `Double+EXT.swift`.

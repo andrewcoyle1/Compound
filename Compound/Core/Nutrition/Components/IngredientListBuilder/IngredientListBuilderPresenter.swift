@@ -58,7 +58,11 @@ class IngredientListBuilderPresenter {
         
     func onAddIngredientPressed(delegate: IngredientListBuilderDelegate) {
         interactor.trackEvent(event: Event.onAddIngredientPressed)
-        router.showCreateFoodView(delegate: CreateFoodDelegate(mealItems: delegate.mealItems))
+        // Logging, the new food goes on the plate.
+        let onSaved = delegate.onMealItemConfirmed.map { confirm in
+            { (food: FoodModel) in confirm(food.quickAddItem(lastLoggedIn: [])) }
+        }
+        router.showCreateFoodView(delegate: CreateFoodDelegate(name: searchText, onSaved: onSaved))
     }
 
     /// Picking an ingredient is what this screen exists for, and neither route out of it was
@@ -66,12 +70,7 @@ class IngredientListBuilderPresenter {
     /// same event and name the route in `method`, so the total stays one number.
     func navToIngredientAmountView(food: FoodModel, delegate: IngredientListBuilderDelegate) {
         interactor.trackEvent(event: Event.ingredientSelected(food: food, method: "amount"))
-        if let recipeCallback = delegate.onRecipeIngredientConfirmed {
-            router.showRecipeIngredientAmountView(delegate: RecipeIngredientAmountDelegate(
-                food: food,
-                onConfirm: recipeCallback
-            ))
-        } else if delegate.onMealItemConfirmed != nil {
+        if delegate.onMealItemConfirmed != nil {
             router.showFoodAmountView(delegate: FoodAmountDelegate(
                 pick: .food(food),
                 plate: delegate.mealItems?.wrappedValue ?? [],
@@ -86,11 +85,7 @@ class IngredientListBuilderPresenter {
 
     func quickAdd(food: FoodModel, delegate: IngredientListBuilderDelegate) {
         interactor.trackEvent(event: Event.ingredientSelected(food: food, method: "quickAdd"))
-        if let recipeCallback = delegate.onRecipeIngredientConfirmed {
-            let unit: IngredientAmountUnit = food.measurementMethod == .volume ? .milliliters : .grams
-            let defaultAmount = food.portionGramsCalculated ?? food.portionMillilitersCalculated ?? 100
-            recipeCallback(RecipeIngredientModel(ingredient: food, amount: defaultAmount, unit: unit))
-        } else if delegate.onMealItemConfirmed != nil {
+        if delegate.onMealItemConfirmed != nil {
             // Built as search's "+" builds it, at the amount last logged; this used its own
             // version, at the default portion.
             let item = food.quickAddItem(lastLoggedIn: interactor.userMeals)

@@ -10,28 +10,29 @@ import Foundation
 import SwiftUI
 @testable import Compound
 
-/// Starting a recipe: the name, servings and ingredients, before the method.
+/// Putting a recipe together.
 @MainActor
 struct CreateRecipePresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, CreateRecipeInteractor {
         var currentUser: UserModel? = UserModel(userId: "user-1")
+        var foods: [FoodModel] = FoodModel.mocks
+        var userRecipeTemplates: [RecipeTemplateModel] = []
+        private(set) var saved: [RecipeTemplateModel] = []
+        var saveError: Error?
+
+        func saveRecipeTemplate(_ recipe: RecipeTemplateModel, image: PlatformImage?) async throws {
+            if let saveError { throw saveError }
+            saved.append(recipe)
+        }
     }
 
     private final class Router: CreateRecipeRouter {
         let router: AnyRouter = TestRouting.anyRouter
-        private(set) var preparationDelegates: [RecipePreparationDelegate] = []
-        private(set) var builderDelegates: [IngredientListBuilderDelegate] = []
-        func showDevSettingsView() { }
-
-        func showIngredientListBuilderView(delegate: IngredientListBuilderDelegate) {
-            builderDelegates.append(delegate)
-        }
-
-        func showRecipePreparationView(delegate: RecipePreparationDelegate) {
-            preparationDelegates.append(delegate)
-        }
-
+        private(set) var pickers: [AddMealDelegate] = []
+        private(set) var alertTitles: [String] = []
+        func showAddMealView(delegate: AddMealDelegate) { pickers.append(delegate) }
+        func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
     }
 
     private struct Screen {
@@ -40,19 +41,19 @@ struct CreateRecipePresenterTests {
         let router: Router
     }
 
-    private func makeScreen() -> Screen {
+    private func makeScreen(_ delegate: CreateRecipeDelegate = CreateRecipeDelegate()) -> Screen {
         let interactor = Interactor()
         let router = Router()
         return Screen(
-            presenter: CreateRecipePresenter(interactor: interactor, router: router),
+            presenter: CreateRecipePresenter(interactor: interactor, router: router, delegate: delegate),
             interactor: interactor,
             router: router
         )
     }
 
-    private func ingredient(_ name: String, amount: Double = 100) -> RecipeIngredientModel {
+    private func ingredient(_ name: String, amount: Double = 100, calories: Double = 200) -> RecipeIngredientModel {
         RecipeIngredientModel(
-            ingredient: FoodModel(ingredientId: name, name: name),
+            ingredient: FoodModel(ingredientId: name, name: name, nutrients: [.calories: calories]),
             amount: amount,
             unit: .grams
         )
@@ -60,155 +61,107 @@ struct CreateRecipePresenterTests {
 
     @Test("Test A Recipe Cannot Be Saved Without A Name")
     func testARecipeCannotBeSavedWithoutAName() {
-        let screen = makeScreen()
-        screen.presenter.recipeName = "   "
-
-        #expect(!screen.presenter.canSave)
-    }
-
-    /// Servings are what every figure on the recipe is divided by, so moving on without one would
-    /// leave the dish undividable. Next is disabled until both required fields are filled in.
-    @Test("Test Moving On Without Servings Goes Nowhere")
-    func testMovingOnWithoutServingsGoesNowhere() {
-        let screen = makeScreen()
-        screen.presenter.recipeName = "Chilli"
-
-        screen.presenter.onNextPressed()
-
-        #expect(!screen.presenter.canSave)
-        #expect(screen.router.preparationDelegates.isEmpty)
-    }
-
-    /// A recipe with servings but no name used to go through and save with an empty name.
-    @Test("Test Moving On Without A Name Goes Nowhere")
-    func testMovingOnWithoutANameGoesNowhere() {
-        let screen = makeScreen()
-        screen.presenter.servingQuantity = 4
-
-        screen.presenter.onNextPressed()
-
-        #expect(!screen.presenter.canSave)
-        #expect(screen.router.preparationDelegates.isEmpty)
+        let presenter = makeScreen().presenter
+        presenter.draft.name = "   "
+        #expect(!presenter.canSave)
+        presenter.draft.name = "Chili"
+        #expect(presenter.canSave)
     }
 
     /// Closing asks first only when something has been entered.
     @Test("Test Only An Edited Recipe Has Something To Lose")
     func testOnlyAnEditedRecipeHasSomethingToLose() {
-        let screen = makeScreen()
-        let untouched = screen.presenter.hasUnsavedChanges
-        screen.presenter.ingredients = [ingredient("Mince")]
-
+        let presenter = makeScreen().presenter
+        let untouched = presenter.hasUnsavedChanges
+        presenter.draft.add([ingredient("Mince")])
         #expect(!untouched)
-        #expect(screen.presenter.hasUnsavedChanges)
+        #expect(presenter.hasUnsavedChanges)
     }
 
-    /// An added ingredient can be taken out again.
-    @Test("Test An Ingredient Can Be Removed")
-    func testAnIngredientCanBeRemoved() {
+    @Test("Test Picked Foods Go In, And The Same One Twice Is Once")
+    func testPickedFoodsGoIn() {
         let screen = makeScreen()
-        screen.presenter.ingredients = [ingredient("Mince"), ingredient("Beans")]
+        screen.presenter.onAddFoodPressed()
+        let picked = screen.router.pickers.first?.onPicked
+        picked?([FoodModel.mockRolledOats.mealItem(amount: 80), FoodModel.mockWholeMilk.mealItem(amount: 200)])
+        picked?([FoodModel.mockRolledOats.mealItem(amount: 20)])
 
-        screen.presenter.onDeleteIngredients(at: IndexSet(integer: 0))
-
-        #expect(screen.presenter.ingredients.map(\.name) == ["Beans"])
+        #expect(screen.router.pickers.first?.mealLog.items.isEmpty == true)
+        #expect(screen.presenter.draft.ingredients.map(\.name) == ["Rolled Oats", "Whole Milk"])
+        #expect(screen.presenter.draft.ingredients.map(\.amount) == [100, 200])
+        #expect(screen.presenter.draft.ingredients.map(\.unit) == [.grams, .milliliters])
     }
 
-    @Test("Test The Recipe Details Reach The Method Step")
-    func testTheRecipeDetailsReachTheMethodStep() {
-        let screen = makeScreen()
-        screen.presenter.recipeName = "chilli con carne"
-        screen.presenter.servingQuantity = 4
-        screen.presenter.recipeTotalWeight = 1200
-        screen.presenter.ingredients = [ingredient("Mince")]
+    @Test("Test An Amount Is Typed, And Nothing Of A Food Takes It Out")
+    func testAnAmountIsTyped() {
+        let presenter = makeScreen().presenter
+        presenter.draft.add([ingredient("Mince"), ingredient("Beans")])
 
-        screen.presenter.onNextPressed()
+        presenter.onIngredientPressed(0)
+        presenter.typing?.press(.digit(4))
+        presenter.typing?.press(.digit(0))
+        presenter.typing?.press(.digit(0))
+        // Going on to another keeps what was typed for this one.
+        presenter.onIngredientPressed(1)
+        #expect(presenter.draft.ingredients.first?.amount == 400)
 
-        let passed = screen.router.preparationDelegates.first
-        #expect(passed?.servingQuantity == 4)
-        #expect(passed?.recipeTotalWeight == 1200)
-        #expect(passed?.ingredients.map(\.name) == ["Mince"])
+        presenter.typing?.press(.digit(0))
+        presenter.onTypedPressed()
+        #expect(presenter.draft.ingredients.map(\.name) == ["Mince"])
+        #expect(presenter.editing == nil)
     }
 
-    /// Names are capitalised on the way through, so the library does not fill with the same dish
-    /// spelled three ways.
-    @Test("Test The Recipe Name Is Capitalised")
-    func testTheRecipeNameIsCapitalised() {
-        let screen = makeScreen()
-        screen.presenter.recipeName = "chilli con carne"
-        screen.presenter.servingQuantity = 4
-
-        screen.presenter.onNextPressed()
-
-        #expect(screen.router.preparationDelegates.first?.recipeName == "Chilli Con Carne")
+    @Test("Test A Serving Is The Pot Divided")
+    func testAServingIsThePotDivided() {
+        let presenter = makeScreen().presenter
+        #expect(presenter.caloriesAServing == nil)
+        presenter.draft.add([ingredient("Mince", amount: 500), ingredient("Beans", amount: 100)])
+        presenter.draft.servings = 4
+        #expect(presenter.caloriesInAll == 1200)
+        #expect(presenter.caloriesAServing == 300)
     }
 
-    /// Total weight is optional, and its absence travels as zero, which the method step reads as
-    /// "not given".
-    @Test("Test An Absent Total Weight Travels As Zero")
-    func testAnAbsentTotalWeightTravelsAsZero() {
-        let screen = makeScreen()
-        screen.presenter.recipeName = "Chilli"
-        screen.presenter.servingQuantity = 4
+    /// An empty row in the method is one nobody wrote, not a step.
+    @Test("Test What Is Saved")
+    func testWhatIsSaved() async {
+        var handedOn: [RecipeTemplateModel] = []
+        let screen = makeScreen(CreateRecipeDelegate(name: " BBQ Beans ", onSaved: { handedOn.append($0) }))
+        screen.presenter.draft.add([ingredient("Beans")])
+        screen.presenter.draft.servings = 3
+        screen.presenter.draft.steps = [.init(text: "Soak"), .init(text: "  "), .init(text: "Simmer")]
+        screen.presenter.draft.prepMinutes = 10
+        screen.presenter.draft.cookedWeight = 0
+        screen.presenter.draft.link = "  "
 
-        screen.presenter.onNextPressed()
+        screen.presenter.onSavePressed()
+        screen.presenter.onSavePressed()
+        await TestManagers.eventually { !handedOn.isEmpty }
 
-        #expect(screen.router.preparationDelegates.first?.recipeTotalWeight == 0)
+        let saved = screen.interactor.saved.first
+        #expect(screen.interactor.saved.count == 1)
+        #expect(saved?.name == "BBQ Beans")
+        #expect(saved?.authorId == "user-1")
+        #expect(saved?.servingQuantity == 3)
+        #expect(saved?.preparationSteps == ["Soak", "Simmer"])
+        #expect(saved?.prepTimeMins == 10)
+        #expect(saved?.totalWeight == nil)
+        #expect(saved?.sourceURL == nil)
+        #expect(handedOn.first?.id == saved?.id)
+        #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["success"])
     }
 
-    // MARK: - Building the ingredient list
-
-    @Test("Test A Confirmed Ingredient Joins The List")
-    func testAConfirmedIngredientJoinsTheList() {
-        let screen = makeScreen()
-
-        screen.presenter.onAddIngredientPressed()
-        screen.router.builderDelegates.first?.onRecipeIngredientConfirmed?(ingredient("Mince"))
-
-        #expect(screen.presenter.ingredients.map(\.name) == ["Mince"])
-    }
-
-    /// Confirming the same food again changes its amount rather than adding it twice — the
-    /// builder is how an amount is edited as well as set.
-    @Test("Test Reconfirming An Ingredient Replaces It")
-    func testReconfirmingAnIngredientReplacesIt() {
-        let screen = makeScreen()
-        screen.presenter.onAddIngredientPressed()
-        let confirm = screen.router.builderDelegates.first?.onRecipeIngredientConfirmed ?? nil
-
-        confirm?(ingredient("Mince", amount: 100))
-        confirm?(ingredient("Mince", amount: 400))
-
-        #expect(screen.presenter.ingredients.count == 1)
-        #expect(screen.presenter.ingredients.first?.amount == 400)
-    }
-
-    /// The header used to say "0 g" whatever was listed.
-    @Test("Test The Ingredient Weight Adds Up The Weighed Ingredients")
-    func testTheIngredientWeightAddsUpTheWeighedIngredients() {
-        let screen = makeScreen()
-        #expect(screen.presenter.ingredientsWeightText == nil)
-
-        var milk = ingredient("Milk", amount: 250)
-        milk.unit = .milliliters
-        screen.presenter.ingredients = [ingredient("Mince", amount: 400), ingredient("Beans", amount: 120), milk]
-
-        #expect(screen.presenter.ingredientsWeightText == String(localized: "Weight of ingredients is \(Format.grams(520))"))
-    }
-
-    /// The builder is told what is already chosen so it can show those as selected.
-    @Test("Test The Builder Is Told What Is Already Chosen")
-    func testTheBuilderIsToldWhatIsAlreadyChosen() {
-        let screen = makeScreen()
-        screen.presenter.ingredients = [ingredient("Mince"), ingredient("Beans")]
-
-        screen.presenter.onAddIngredientPressed()
-
-        let selected = screen.router.builderDelegates.first?.selectedFoods ?? []
-        #expect(selected.map(\.name) == ["Mince", "Beans"])
+    @Test("Test A Failed Save Says So And Can Be Tried Again")
+    func testAFailedSaveSaysSo() async {
+        let screen = makeScreen(CreateRecipeDelegate(name: "Chili"))
+        screen.interactor.saveError = URLError(.unknown)
+        screen.presenter.onSavePressed()
+        await TestManagers.eventually { !screen.router.alertTitles.isEmpty && !screen.presenter.isSaving }
+        #expect(screen.presenter.canSave)
+        #expect(screen.interactor.trackedEventNames.contains("CreateRecipeView_CreateRecipe_Fail"))
     }
 }
 
-/// The recipe list and a recipe's own screen.
+/// A recipe's own screen.
 @MainActor
 struct RecipeDetailPresenterTests {
 
@@ -228,34 +181,14 @@ struct RecipeDetailPresenterTests {
         }
 
         func deleteRecipeTemplate(id: String) async throws { }
+
+        var userMeals: [MealLogModel] = []
+        private(set) var added: [MealLogModel] = []
+        func addMeal(_ meal: MealLogModel) async throws { added.append(meal) }
     }
 
     private final class DetailRouter: RecipeDetailRouter {
         let router: AnyRouter = TestRouting.anyRouter
-        private(set) var startDelegates: [RecipeStartDelegate] = []
-
-        func showDevSettingsView() { }
-
-        func showStartRecipeView(delegate: RecipeStartDelegate) {
-            startDelegates.append(delegate)
-        }
-    }
-
-    private final class ListInteractor: SpyGlobalInteractor, RecipesInteractor { }
-
-    private final class ListRouter: RecipesRouter {
-        private(set) var detailDelegates: [RecipeDetailDelegate] = []
-        private(set) var createCount = 0
-
-        func showRecipeDetailView(delegate: RecipeDetailDelegate) {
-            detailDelegates.append(delegate)
-        }
-
-        func showSimpleAlert(title: String, subtitle: String?) { }
-
-        func showCreateRecipeView() {
-            createCount += 1
-        }
     }
 
     private func recipe() -> RecipeTemplateModel {
@@ -318,42 +251,36 @@ struct RecipeDetailPresenterTests {
         #expect(interactor.setCalls.first?.1 == false)
     }
 
-    @Test("Test Each Ingredient Unit Has A Display Name")
-    func testEachIngredientUnitHasADisplayName() {
-        let presenter = RecipeDetailPresenter(interactor: DetailInteractor(), router: DetailRouter())
+    @Test("Test It Opens On What Was Logged Last And Logs What It Shows")
+    func testItOpensOnWhatWasLoggedLast() async {
+        let interactor = DetailInteractor()
+        let dish = RecipeTemplateModel.mock
+        let date = Date(timeIntervalSince1970: 1_790_000_000)
+        let presenter = RecipeDetailPresenter(interactor: interactor, router: DetailRouter())
+        #expect(presenter.servings(recipe: dish) == 1)
 
-        #expect(presenter.displayUnit(.grams) == "g")
-        #expect(presenter.displayUnit(.milliliters) == "ml")
-        #expect(presenter.displayUnit(.units) == "units")
+        interactor.userMeals = [MealLogModel(authorId: "user-1", dayKey: date.dayKey, date: date, items: [dish.mealItem(servings: 2)])]
+        #expect(presenter.servings(recipe: dish) == 2)
+
+        presenter.onMorePressed(recipe: dish)
+        presenter.onLogPressed(recipe: dish)
+        presenter.onLogPressed(recipe: dish)
+        await TestManagers.eventually { !presenter.isLogging }
+
+        #expect(interactor.added.count == 1)
+        #expect(interactor.added.first?.items.last?.amount == 2.5)
+        #expect(interactor.shownToasts.count == 1)
     }
 
-    @Test("Test Starting A Recipe Opens It")
-    func testStartingARecipeOpensIt() {
-        let router = DetailRouter()
-        let presenter = RecipeDetailPresenter(interactor: DetailInteractor(), router: router)
-
-        presenter.onStartRecipePressed(recipe: recipe())
-
-        #expect(router.startDelegates.first?.recipe.name == "Chilli")
-    }
-
-    @Test("Test Pressing A Recipe In The List Opens Its Detail")
-    func testPressingARecipeInTheListOpensItsDetail() {
-        let router = ListRouter()
-        let presenter = RecipesPresenter(interactor: ListInteractor(), router: router)
-
-        presenter.onRecipePressed(recipe: recipe())
-
-        #expect(router.detailDelegates.first?.recipeTemplate.name == "Chilli")
-    }
-
-    @Test("Test Appearing In The List Is Tracked As A Screen View")
-    func testAppearingInTheListIsTrackedAsAScreenView() {
-        let interactor = ListInteractor()
-        let presenter = RecipesPresenter(interactor: interactor, router: ListRouter())
-
-        presenter.onViewAppear()
-
-        #expect(interactor.trackedScreenEventNames == ["RecipesView_Appear"])
+    @Test("Test A Recipe's Time Says As Much As Is Known")
+    func testARecipesTime() {
+        func recipe(prep: Double?, cook: Double?) -> RecipeTemplateModel {
+            .newRecipeTemplate(name: "Chili", authorId: "me", prepTimeMins: prep, cookTimeMins: cook)
+        }
+        #expect(recipe(prep: nil, cook: nil).timing == nil)
+        #expect(recipe(prep: 0, cook: nil).totalMinutes == nil)
+        #expect(recipe(prep: 15, cook: nil).totalMinutes == 15)
+        #expect(recipe(prep: 15, cook: 20).totalMinutes == 35)
+        #expect(recipe(prep: 15, cook: .infinity).totalMinutes == 15)
     }
 }

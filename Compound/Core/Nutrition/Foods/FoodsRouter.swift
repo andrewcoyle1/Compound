@@ -6,9 +6,12 @@
 //
 
 @MainActor
-protocol FoodsRouter {
+protocol FoodsRouter: GlobalRouter {
     func showFoodAmountView(delegate: FoodAmountDelegate)
-    func showSimpleAlert(title: String, subtitle: String?)
+    func showCreateFoodView(delegate: CreateFoodDelegate)
+#if !targetEnvironment(macCatalyst)
+    func showBarcodeScannerView(delegate: BarcodeScannerDelegate)
+#endif
 }
 
 extension CoreRouter: FoodsRouter { }

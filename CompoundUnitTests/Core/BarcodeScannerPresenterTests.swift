@@ -14,7 +14,7 @@ import SwiftUI
 /// nutrition panel and have it read.
 ///
 /// Both halves end in the same place — a `FoodModel` held in `parsedIngredient` — but they get
-/// there differently, and the screen has to stay honest about which of the four things it is
+/// there differently: a product goes on, and a label's figures are checked first. The screen has to stay honest about which of the four things it is
 /// doing at any moment: scanning, looking up, parsing, or showing a result. Most of what can go
 /// wrong here is a stale flag: a spinner that never stops, or last scan's product still on screen
 /// under this scan's barcode.
@@ -77,27 +77,30 @@ struct BarcodeScannerPresenterTests {
         func openAppSettings() { settingsOpened += 1 }
     }
 
-    /// `BarcodeScannerRouter` adds nothing to `GlobalRouter`, and the one navigation the screen
-    /// performs — `dismissScreen()` — is a `GlobalRouter` extension, so it dispatches statically
-    /// and never reaches a double. There is nothing here to observe; the screen is asserted
-    /// through its own state and its analytics instead.
+    /// `dismissScreen()` is a `GlobalRouter` extension, so it dispatches statically and never
+    /// reaches a double: closing isn't observed here.
     final class Router: BarcodeScannerRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var alertTitles: [String] = []
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
+        private(set) var created: [CreateFoodDelegate] = []
+        func showCreateFoodView(delegate: CreateFoodDelegate) { created.append(delegate) }
     }
 
     struct Screen {
         let presenter: BarcodeScannerPresenter
         let interactor: Interactor
+        let router: Router
         let delegate: BarcodeScannerDelegate
     }
 
-    func makeScreen(delegate: BarcodeScannerDelegate = BarcodeScannerDelegate()) -> Screen {
+    func makeScreen(delegate: BarcodeScannerDelegate = BarcodeScannerDelegate(), photo: PhotoReader = PhotoReader()) -> Screen {
         let interactor = Interactor()
+        let router = Router()
         return Screen(
-            presenter: BarcodeScannerPresenter(interactor: interactor, router: Router(), delegate: delegate),
+            presenter: BarcodeScannerPresenter(interactor: interactor, router: router, delegate: delegate, photoReader: photo),
             interactor: interactor,
+            router: router,
             delegate: delegate
         )
     }
@@ -435,85 +438,60 @@ struct BarcodeScannerPresenterTests {
 
     // MARK: - Keeping what was read
 
-    /// Saving hands the food to the library and puts the camera straight back to work, since the
-    /// usual next move is the next item on the shelf.
-    @Test("Test Saving An Ingredient Stores It And Resumes Scanning")
-    func testSavingAnIngredientStoresItAndResumesScanning() async {
-        let screen = makeScreen()
-        screen.interactor.labelJson = labelJson()
-        screen.presenter.scannedCode = "Energy 46kcal"
-        await screen.presenter.onParseLabelPressed()
-
-        await screen.presenter.onSaveIngredientPressed()
-
-        #expect(screen.interactor.savedFoods.map(\.name) == ["Oat Milk"])
-        #expect(screen.presenter.savedSuccessfully)
-        #expect(screen.presenter.parsedIngredient == nil)
-        #expect(screen.presenter.scannedCode == nil)
-        #expect(screen.presenter.isScanning)
-        #expect(!screen.presenter.isSavingIngredient)
-        #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["success"])
-    }
-
-    /// Logging a meal, a label's food goes on the plate as well as into the library. Label mode
-    /// used to stop at the library, so the meal being logged never got it.
-    @Test("Test A Label Read While Logging Goes On The Plate")
-    func testALabelReadWhileLoggingGoesOnThePlate() async {
+    /// A label is read by a language model, so its figures are looked over before they are kept.
+    @Test("Test A Label Read While Logging Is Checked, Then Goes On The Plate")
+    func testALabelIsCheckedThenGoesOnThePlate() async {
         var picked: [FoodModel] = []
-        let delegate = BarcodeScannerDelegate(onFoodFound: { picked.append($0) })
-        let screen = makeScreen(delegate: delegate)
+        let screen = makeScreen(delegate: BarcodeScannerDelegate(onFoodFound: { picked.append($0) }))
         screen.interactor.labelJson = labelJson()
         screen.presenter.scannedCode = "Energy 46kcal"
         await screen.presenter.onParseLabelPressed()
 
-        await screen.presenter.onUseLabelFoodPressed(delegate: delegate)
-
-        #expect(screen.interactor.savedFoods.map(\.name) == ["Oat Milk"])
-        #expect(picked.map(\.name) == ["Oat Milk"])
-    }
-
-    @Test("Test Saving Without An Ingredient Does Nothing")
-    func testSavingWithoutAnIngredientDoesNothing() async {
-        let screen = makeScreen()
-
-        await screen.presenter.onSaveIngredientPressed()
-
+        #expect(screen.router.created.first?.label?.name == "Oat Milk")
         #expect(screen.interactor.savedFoods.isEmpty)
-        #expect(!screen.presenter.savedSuccessfully)
+        #expect(picked.isEmpty)
+
+        screen.router.created.first?.onSaved?(FoodModel(name: "Oat Milk, Checked"))
+        #expect(picked.map(\.name) == ["Oat Milk, Checked"])
     }
 
-    /// A save that fails must not report success or clear the result: the parse was expensive and
-    /// throwing it away would make the user rescan the panel to try again.
-    @Test("Test A Failed Save Keeps The Parsed Ingredient")
-    func testAFailedSaveKeepsTheParsedIngredient() async {
-        let screen = makeScreen()
-        screen.interactor.labelJson = labelJson()
-        screen.presenter.scannedCode = "Energy 46kcal"
-        await screen.presenter.onParseLabelPressed()
-        screen.interactor.saveError = URLError(.networkConnectionLost)
-
-        await screen.presenter.onSaveIngredientPressed()
-
-        #expect(!screen.presenter.savedSuccessfully)
-        #expect(screen.presenter.parsedIngredient != nil)
-        #expect(screen.presenter.labelError != nil)
-        #expect(screen.interactor.trackedEventNames.contains("BarcodeScanner_LabelError"))
-        #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["error"])
-    }
-
-    @Test("Test Dismissing A Result Clears It And Resumes Scanning")
-    func testDismissingAResultClearsItAndResumesScanning() async {
-        let screen = makeScreen()
+    @Test("Test Whoever Asked For A Label Gets It As It Was Read")
+    func testWhoeverAskedForALabelGetsIt() async {
+        var read: [FoodModel] = []
+        let screen = makeScreen(delegate: BarcodeScannerDelegate(onLabelRead: { read.append($0) }))
+        #expect(screen.presenter.scanningMode == .label)
+        #expect(!screen.presenter.readsBoth)
         screen.interactor.labelJson = labelJson()
         screen.presenter.scannedCode = "Energy 46kcal"
         await screen.presenter.onParseLabelPressed()
 
-        screen.presenter.onDismissLabelResultPressed()
+        #expect(read.map(\.name) == ["Oat Milk"])
+        #expect(screen.router.created.isEmpty)
+    }
 
-        #expect(screen.presenter.parsedIngredient == nil)
-        #expect(screen.presenter.labelError == nil)
-        #expect(!screen.presenter.savedSuccessfully)
-        #expect(screen.presenter.isScanning)
+    // MARK: - A photo in place of the camera
+
+    @Test("Test A Photo Is Read As A Barcode First, Then As A Label")
+    func testAPhotoIsReadAsABarcodeFirst() async {
+        let barcode = makeScreen(photo: PhotoReader(barcode: { _ in "5012345678900" }, text: { _ in "words" }))
+        await barcode.presenter.onPhotoPicked(UIImage())
+        await TestManagers.eventually { !barcode.presenter.isLookingUpBarcode }
+        #expect(barcode.interactor.lookedUpCodes == ["5012345678900"])
+        #expect(barcode.interactor.analysedTexts.isEmpty)
+
+        let label = makeScreen(photo: PhotoReader(barcode: { _ in nil }, text: { _ in "Energy 46kcal" }))
+        label.interactor.labelJson = labelJson()
+        await label.presenter.onPhotoPicked(UIImage())
+        #expect(label.interactor.analysedTexts == ["Energy 46kcal"])
+        #expect(label.router.created.count == 1)
+    }
+
+    @Test("Test A Photo Of Neither Says So")
+    func testAPhotoOfNeitherSaysSo() async {
+        let screen = makeScreen(photo: PhotoReader(barcode: { _ in nil }, text: { _ in nil }))
+        await screen.presenter.onPhotoPicked(UIImage())
+        #expect(screen.router.alertTitles.count == 1)
+        #expect(!screen.presenter.isParsingLabel)
     }
 
     /// Re-scan is the "none of that was right" button, so it has to leave the screen as blank as

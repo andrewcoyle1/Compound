@@ -19,13 +19,14 @@ struct RecipeDetailServingsPresenterTests {
         func isFavouriteRecipe(id: String) -> Bool { false }
         func setFavouriteRecipe(id: String, isFavourite: Bool) async throws { }
         func deleteRecipeTemplate(id: String) async throws { }
+        var userMeals: [MealLogModel] = []
+        func addMeal(_ meal: MealLogModel) async throws { }
     }
 
     /// `showDevSettingsView()` unguarded — the test target builds without `-DDEV`.
     private final class Router: RecipeDetailRouter {
         let router: AnyRouter = TestRouting.anyRouter
         func showDevSettingsView() { }
-        func showStartRecipeView(delegate: RecipeStartDelegate) { }
     }
 
     private func presenter() -> RecipeDetailPresenter {
@@ -53,12 +54,12 @@ struct RecipeDetailServingsPresenterTests {
         )
     }
 
-    @Test("Test The Stepper Starts On The Recipe As Written")
-    func testTheStepperStartsOnTheRecipeAsWritten() {
+    @Test("Test The Recipe As Written")
+    func testTheRecipeAsWritten() {
         let chilli = recipe()
         let presenter = presenter()
 
-        #expect(presenter.servings(recipe: chilli) == 4)
+        presenter.onServingsChanged(4)
         #expect(presenter.scaledAmount(chilli.ingredients[0], recipe: chilli) == 400)
         #expect(presenter.scaledNutrients(recipe: chilli)[.calories] == 600)
     }

@@ -9,16 +9,38 @@
 
 import SwiftUI
 
-/// Goes over the whole app. It plays once in the life of the process: coming back to the app, or opening a second
-/// window on iPad, doesn't play it again.
-struct LaunchOpening: View {
-    private static var hasPlayed = false
+extension EnvironmentValues {
+    /// False only while the opening is over the app. A screen that asks something by itself waits for it.
+    @Entry var isOpeningDone = true
+}
+
+extension View {
+    /// Plays the opening over the whole app, once in the life of the process: coming back to the app, or opening a
+    /// second window on iPad, doesn't play it again.
+    func playsLaunchOpening() -> some View {
+        modifier(LaunchOpeningModifier())
+    }
+}
+
+private struct LaunchOpeningModifier: ViewModifier {
+    @State private var isDone = LaunchOpening.hasPlayed
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.isOpeningDone, isDone)
+            .overlay { LaunchOpening(isDone: $isDone) }
+    }
+}
+
+private struct LaunchOpening: View {
+    static var hasPlayed = false
+
+    @Binding var isDone: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var start: Date?
     @State private var isLettingTouchesThrough = false
-    @State private var isDone = LaunchOpening.hasPlayed
 
     var body: some View {
         if !isDone {
@@ -123,5 +145,5 @@ struct OpeningTimeline {
 }
 
 #Preview("Light") {
-    Text(verbatim: "Today").frame(maxWidth: .infinity, maxHeight: .infinity).background(.canvas).overlay { LaunchOpening() }
+    Text(verbatim: "Today").frame(maxWidth: .infinity, maxHeight: .infinity).background(.canvas).playsLaunchOpening()
 }

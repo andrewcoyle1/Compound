@@ -60,6 +60,7 @@ they need. A screen adds two things: `.settles(index)` on its plates, and `.plat
 - **The opening** (`LaunchOpening`) plays over the app on each cold launch, for 1.2 seconds, while the app loads
   underneath: the plate appears, is bitten, and its hole opens onto the first screen. A tap skips to the opening. With
   Reduce Motion the plain color fades. Coming back to the app doesn't play it.
+- A screen that asks something by itself waits for `isOpeningDone` in the environment, as Today and Nutrition do.
 - UI tests don't play it, because they build their own root.
 
 ## Three things to judge on an iPhone

@@ -45,3 +45,4 @@ of work, and is measured first.
 | 30 Dec 2026 | Xcode tools | `.mcp.json` pins XcodeBuildMCP at 2.7.0 and turns its error reports off. Each person approves the servers themselves | `@latest` would run whatever is published next on the owner's Mac |
 | 30 Dec 2026 | App icon (owner) | A black weight plate with an orange middle and a bite out of its right side, so both read as a C. White ground, dark gray in dark | It says training and food at once, and its black and orange are the app's own |
 | 30 Dec 2026 | Development icon | The same mark on orange, for the Development and Mock schemes | It can sit beside the released app on one phone and not be mistaken for it |
+| 30 Dec 2026 | Paywall (owner) | Off for now, by one switch: `PremiumAccess.isPaywallOn`. Turn it on before an App Store release | The app is not on the App Store yet. `coachChat` still asks RevenueCat for a subscription in production |

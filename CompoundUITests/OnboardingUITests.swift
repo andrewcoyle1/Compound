@@ -27,13 +27,11 @@ final class OnboardingUITests: XCTestCase {
         app.waitFor(app.tabBars.firstMatch)
     }
 
-    /// Welcome, auth, then the subscription pitch and the mock paywall, which opens with its
-    /// first plan chosen, so Subscribe is ready. Get Started waits on the anonymous sign-in.
+    /// Welcome, then auth. Get Started waits on the anonymous sign-in. "Why Subscribe?" and the
+    /// paywall come next when `PremiumAccess.isPaywallOn`.
     private func signUp(_ app: XCUIApplication) {
         app.tapWhenEnabled("GetStartedButton")
         app.waitFor(app.element("Auth.apple")).tap()
-        app.continueFrom("Why Subscribe?")
-        app.tapWhenEnabled("Subscribe")
     }
 
     private func completeAccountSetup(_ app: XCUIApplication) {

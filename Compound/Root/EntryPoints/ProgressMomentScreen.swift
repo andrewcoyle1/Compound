@@ -121,9 +121,9 @@ struct ProgressSample: AnalyticsInteractor, ProgressMetricInteractor {
         guard moment != .firstDay else { return [] }
         return stride(from: 87, through: 3, by: -7).enumerated().map { week, daysAgo in
             let exercises = [
-                exercise(Self.benchId, "Bench Press", at: 1, reps: 6, weightKg: 77.5 + 0.6 * Double(week), daysAgo: daysAgo),
-                exercise("sample-row", "Barbell Row", at: 2, reps: 8, weightKg: 62.5 + 0.4 * Double(week), daysAgo: daysAgo),
-                exercise("sample-pull-up", "Pull-Up", at: 3, reps: 6 + week / 4, weightKg: nil, daysAgo: daysAgo)
+                exercise(Self.benchId, "Bench Press", reps: 6, weightKg: 77.5 + 0.6 * Double(week), daysAgo: daysAgo),
+                exercise("sample-row", "Barbell Row", reps: 8, weightKg: 62.5 + 0.4 * Double(week), daysAgo: daysAgo),
+                exercise("sample-pull-up", "Pull-Up", reps: 6 + week / 4, weightKg: nil, daysAgo: daysAgo)
             ]
             return WorkoutSessionModel(
                 id: "session-\(daysAgo)",
@@ -136,7 +136,7 @@ struct ProgressSample: AnalyticsInteractor, ProgressMetricInteractor {
         }
     }
 
-    private func exercise(_ id: String, _ name: String, at index: Int, reps: Int, weightKg: Double?, daysAgo: Int) -> WorkoutExerciseModel {
+    private func exercise(_ id: String, _ name: String, reps: Int, weightKg: Double?, daysAgo: Int) -> WorkoutExerciseModel {
         let done = day(daysAgo, hour: 18)
         let sets = (1...3).map { number in
             WorkoutSetModel(
@@ -156,7 +156,7 @@ struct ProgressSample: AnalyticsInteractor, ProgressMetricInteractor {
             templateId: id,
             name: name,
             trackingMode: weightKg == nil ? .repsOnly : .weightReps,
-            index: index,
+            index: 1,
             sets: sets
         )
     }

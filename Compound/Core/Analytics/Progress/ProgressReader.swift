@@ -137,7 +137,7 @@ struct ProgressReader {
 
     private var finished: [WorkoutSessionModel] {
         sessions
-            .filter { $0.endedAt != nil && $0.deletedAt == nil && !$0.isRestDay }
+            .filter(\.isFinishedWorkout)
             .sorted { $0.dateCreated < $1.dateCreated }
     }
 

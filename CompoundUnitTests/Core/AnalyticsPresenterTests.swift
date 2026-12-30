@@ -116,7 +116,7 @@ struct AnalyticsPresenterTests {
     @Test("Test The Strip Keeps The Metric It Was Opened On")
     func testStrip() {
         interactor.bodyMeasurements = Logs.weighIns(from: 85, to: 82) + [Logs.neck(39, 20), Logs.neck(39, 2), Logs.waist(84, 20), Logs.waist(83, 3)]
-        interactor.workoutSessions = [Logs.session(9, [("bench", 80, 5)]), Logs.session(2, [("bench", 80, 5)])]
+        interactor.workoutSessions = [Logs.session(9, [.init("bench", 80, 5)]), Logs.session(2, [.init("bench", 80, 5)])]
         let presenter = makeMetric(.tape(.neck))
         #expect(presenter.page.strip.map(\.metric) == [.tape(.neck), .weight, .lift("bench"), .tape(.waist)])
         presenter.onMetricPicked(.weight)
@@ -186,7 +186,7 @@ struct AnalyticsPresenterTests {
     @Test("Test Everything Is Listed Once, And Found By Name")
     func testLibrary() {
         interactor.bodyMeasurements = Logs.weighIns(from: 85, to: 82) + [Logs.neck(39, 20), Logs.waist(84, 20)]
-        interactor.workoutSessions = [Logs.session(9, [("bench", 80, 5), ("row", 60, 5)])]
+        interactor.workoutSessions = [Logs.session(9, [.init("bench", 80, 5), .init("row", 60, 5)])]
         let presenter = ProgressLibraryPresenter(interactor: interactor, router: router, defaults: defaults)
         #expect(presenter.contents.onTab.map(\.metric) == [.weight, .lift("bench"), .tape(.waist)])
         #expect(presenter.contents.rest.map(\.metric) == [.tape(.neck), .lift("row")])

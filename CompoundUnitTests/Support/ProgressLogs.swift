@@ -38,8 +38,21 @@ enum ProgressLogs {
         BodyMeasurementEntry(id: "neck-\(daysAgo)", authorId: "author-1", neckCircumference: centimeters, date: date(daysAgo))
     }
 
+    /// One set of an exercise.
+    struct Lift {
+        let id: String
+        let weightKg: Double?
+        let reps: Int
+
+        init(_ id: String, _ weightKg: Double?, _ reps: Int) {
+            self.id = id
+            self.weightKg = weightKg
+            self.reps = reps
+        }
+    }
+
     /// A finished workout of one set of each exercise.
-    static func session(_ daysAgo: Int, _ lifts: [(id: String, weightKg: Double?, reps: Int)], isFinished: Bool = true, isDeleted: Bool = false) -> WorkoutSessionModel {
+    static func session(_ daysAgo: Int, _ lifts: [Lift], isFinished: Bool = true, isDeleted: Bool = false) -> WorkoutSessionModel {
         let done = date(daysAgo)
         return WorkoutSessionModel(
             id: "session-\(daysAgo)",
@@ -90,7 +103,7 @@ enum ProgressLogs {
         StepsModel(id: "steps-\(daysAgo)\(id)", authorId: "author-1", number: number, date: date(daysAgo))
     }
 
-    static func estimate(_ kcal: Double, _ daysAgo: Int, sd: Double = 100, isLearning: Bool = false) -> ExpenditureEstimate {
+    static func estimate(_ kcal: Double, _ daysAgo: Int, spread: Double = 100, isLearning: Bool = false) -> ExpenditureEstimate {
         ExpenditureEstimate(
             day: calendar.startOfDay(for: date(daysAgo)),
             kcal: kcal,
@@ -102,7 +115,7 @@ enum ProgressLogs {
             weighInCount: 8,
             windowDays: 28,
             stepAdjustmentKcal: 0,
-            sdKcal: sd
+            sdKcal: spread
         )
     }
 

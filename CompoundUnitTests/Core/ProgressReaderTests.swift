@@ -78,11 +78,11 @@ struct ProgressReaderTests {
     func testLiftOrder() {
         var reader = Logs.reader()
         reader.sessions = [
-            Logs.session(30, [("bench", 80, 5), ("squat", 120, 5)]),
-            Logs.session(20, [("bench", 82.5, 5)]),
-            Logs.session(10, [("bench", 85, 5), ("squat", 125, 5)]),
-            Logs.session(5, [("squat", 200, 5)], isFinished: false),
-            Logs.session(4, [("squat", 200, 5)], isDeleted: true)
+            Logs.session(30, [.init("bench", 80, 5), .init("squat", 120, 5)]),
+            Logs.session(20, [.init("bench", 82.5, 5)]),
+            Logs.session(10, [.init("bench", 85, 5), .init("squat", 125, 5)]),
+            Logs.session(5, [.init("squat", 200, 5)], isFinished: false),
+            Logs.session(4, [.init("squat", 200, 5)], isDeleted: true)
         ]
         #expect(reader.lifts.map(\.metric) == [.lift("bench"), .lift("squat")])
         #expect(reader.lifts.map(\.points.count) == [3, 2])
@@ -92,7 +92,7 @@ struct ProgressReaderTests {
     @Test("Test A Lift Is Its Estimated One-Rep Max, Unjudged")
     func testLiftChange() throws {
         var reader = Logs.reader()
-        reader.sessions = [Logs.session(30, [("bench", 80, 6)]), Logs.session(3, [("bench", 85, 6)])]
+        reader.sessions = [Logs.session(30, [.init("bench", 80, 6)]), Logs.session(3, [.init("bench", 85, 6)])]
         let series = reader.lift("bench")
         #expect(series.unit == .load(templateId: "bench"))
         #expect(abs(try #require(series.change) - 6) < 0.001)
@@ -102,7 +102,7 @@ struct ProgressReaderTests {
     @Test("Test A Lift With No Weight Counts Its Reps")
     func testReps() {
         var reader = Logs.reader()
-        reader.sessions = [Logs.session(30, [("dip", nil, 8)]), Logs.session(3, [("dip", nil, 11)])]
+        reader.sessions = [Logs.session(30, [.init("dip", nil, 8)]), Logs.session(3, [.init("dip", nil, 11)])]
         let series = reader.lift("dip")
         #expect(series.unit == .reps)
         #expect(series.figure == 11)
@@ -181,29 +181,40 @@ struct ProgressReaderTests {
     }
 }
 
+private struct RealChangeCase: Decodable {
+    let input: RealChangeInput
+    let expected: Bool
+}
+
+private struct RealChangeInput: Decodable {
+    let change: Double
+    let firstSD: Double
+    let lastSD: Double
+}
+
+private struct RealWeightCase: Decodable {
+    let input: RealWeightInput
+    let expected: Bool
+}
+
+private struct RealWeightInput: Decodable {
+    let firstKg: Double
+    let lastKg: Double
+}
+
+private struct ProgressFixture: Decodable {
+    let realChange: [RealChangeCase]
+    let realWeightChange: [RealWeightCase]
+}
+
 /// `RealChange` against the same cases as `maths/`.
 struct ProgressParityTests {
-    private struct Fixture: Decodable {
-        struct Change: Decodable {
-            struct Input: Decodable { let change: Double; let firstSD: Double; let lastSD: Double }
-            let input: Input
-            let expected: Bool
-        }
-        struct Weight: Decodable {
-            struct Input: Decodable { let firstKg: Double; let lastKg: Double }
-            let input: Input
-            let expected: Bool
-        }
-        let realChange: [Change]
-        let realWeightChange: [Weight]
-    }
-
     @Test("Test A Real Change Matches The Parity Fixture")
     func testFixture() throws {
         let url = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("contracts/fixtures/progress-parity.json")
-        let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
+        let fixture = try JSONDecoder().decode(ProgressFixture.self, from: Data(contentsOf: url))
         #expect(fixture.realChange.count > 4)
         for item in fixture.realChange {
             let actual = RealChange.isReal(change: item.input.change, firstSD: item.input.firstSD, lastSD: item.input.lastSD)

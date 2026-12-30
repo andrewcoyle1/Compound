@@ -14,7 +14,7 @@ struct ProgressTab {
         /// The goal's weight is the trend's, or past it.
         case reached(ProgressSeries, WeightGoal)
         /// They train and don't weigh in: how many lifts went up.
-        case lifts(up: Int, compared: Int)
+        case lifts(risen: Int, compared: Int)
         /// There is nothing to compare yet.
         case nothing
     }
@@ -73,7 +73,7 @@ struct ProgressTab {
     ) -> Lead {
         guard let latest = weight.points.last else {
             let changes = lifts.compactMap(\.change)
-            if !changes.isEmpty { return .lifts(up: changes.count { $0 > 0 }, compared: changes.count) }
+            if !changes.isEmpty { return .lifts(risen: changes.count { $0 > 0 }, compared: changes.count) }
             // Weigh-ins from before the range still say where they stand.
             return weight.isEmpty ? .nothing : .weight(weight, .first)
         }

@@ -82,7 +82,7 @@ struct ProgressChart: View {
                 y: .value("Value", shown(point.value))
             )
             .foregroundStyle(point == marked ? Color.inkPrimary : color)
-            .cornerRadius(Radius.s)
+            .clipShape(.rect(cornerRadius: Radius.s, style: .continuous))
         }
     }
 

@@ -64,8 +64,8 @@ struct ProgressTabTests {
     func testLiftsLead() throws {
         var reader = Logs.reader()
         reader.sessions = [
-            Logs.session(30, [("bench", 80, 5), ("row", 70, 5), ("curl", 30, 5)]),
-            Logs.session(3, [("bench", 85, 5), ("row", 60, 5)])
+            Logs.session(30, [.init("bench", 80, 5), .init("row", 70, 5), .init("curl", 30, 5)]),
+            Logs.session(3, [.init("bench", 85, 5), .init("row", 60, 5)])
         ]
         let tab = ProgressTab(reader: reader, goal: nil)
         guard case .lifts(let risen, let compared) = tab.lead else {
@@ -94,7 +94,7 @@ struct ProgressTabTests {
     func testBigPlates() {
         var reader = Logs.reader()
         reader.measurements = [Logs.waist(86, 40), Logs.waist(84, 2)]
-        reader.sessions = [Logs.session(30, [("bench", 80, 5), ("row", 70, 5)]), Logs.session(3, [("bench", 85, 5)])]
+        reader.sessions = [Logs.session(30, [.init("bench", 80, 5), .init("row", 70, 5)]), Logs.session(3, [.init("bench", 85, 5)])]
         #expect(ProgressTab(reader: reader, goal: nil).big.map(\.metric) == [.lift("bench"), .tape(.waist)])
         reader.measurements = []
         let tab = ProgressTab(reader: reader, goal: nil)

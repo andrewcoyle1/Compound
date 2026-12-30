@@ -138,6 +138,12 @@ final class ProgressLibraryPresenter {
         case .weeks: router.showYourWeeksView()
         case .goal: router.showGoalProgressView(delegate: GoalProgressDelegate(), themeColor: Color.Metric.goalProgress)
         case .energy: router.showEnergyBalanceView(delegate: EnergyBalanceDelegate(), themeColor: nil)
+        default: open(overview)
+        }
+    }
+
+    private func open(_ overview: Overview) {
+        switch overview {
         case .workouts: router.showWorkoutView(delegate: WorkoutDelegate(), themeColor: Color.Metric.workouts)
         case .muscles: router.showMuscleGroupsView(delegate: MuscleGroupsDelegate())
         case .exercises: router.showExerciseAnalyticsView(delegate: ExerciseAnalyticsDelegate())
@@ -145,6 +151,7 @@ final class ProgressLibraryPresenter {
         case .body: router.showBodyMetricsView(delegate: BodyMetricsDelegate(isPushed: true))
         case .photos: router.showProgressPhotosView()
         case .habits: router.showHabitsView(delegate: HabitsDelegate())
+        case .thisWeek, .weeks, .goal, .energy: break
         }
     }
 

@@ -90,13 +90,18 @@ struct CoachView: View {
                 Text("Google doesn't use your data to train its models. Your chats are saved so you can come back to them, and you can delete them, or withdraw this permission, from Settings at any time. The coach can make mistakes and isn't medical advice.")
             }
         }
-        .bottomCTA {
-            CallToActionButton(isLoading: presenter.isGivingConsent) {
-                presenter.onConsentAccepted()
-            } label: {
-                Text("Allow and Continue")
+        // A bar rather than `.bottomCTA`, as on the paywall: its scroll-edge effect keeps the rows
+        // from showing through "Not Now".
+        .safeAreaBar(edge: .bottom) {
+            VStack(spacing: Spacing.s) {
+                CallToActionButton(isLoading: presenter.isGivingConsent) {
+                    presenter.onConsentAccepted()
+                } label: {
+                    Text("Allow and Continue")
+                }
+                Button("Not Now") { presenter.onConsentDeclined() }
             }
-            Button("Not Now") { presenter.onConsentDeclined() }
+            .padding(.bottom, Spacing.s)
         }
     }
 

@@ -13,6 +13,8 @@ struct CoachChatView: View {
     @Bindable var presenter: CoachPresenter
     @State private var position = ScrollPosition(edge: .bottom)
     @State private var isBehind = false
+    /// While a finger moves it, the chat stays where it is put.
+    @State private var isTouched = false
 
     /// How far from the end counts as having scrolled up to read.
     private static let behindBy: CGFloat = 80
@@ -35,13 +37,22 @@ struct CoachChatView: View {
         .scrollDismissesKeyboard(.interactively)
         // Opens on the newest and stays there as the answer grows; a short chat starts at the top.
         .defaultScrollAnchor(.bottom, for: .initialOffset)
-        .defaultScrollAnchor(isBehind ? .top : .bottom, for: .sizeChanges)
         .defaultScrollAnchor(.top, for: .alignment)
         .scrollPosition($position)
-        .onScrollGeometryChange(for: Bool.self) { geometry in
-            geometry.contentSize.height - geometry.visibleRect.maxY > Self.behindBy
-        } action: { _, isBehind in
-            self.isBehind = isBehind
+        // By hand, because a `.sizeChanges` anchor lets go of a chat that starts shorter than the screen.
+        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+            geometry.contentSize.height + geometry.contentInsets.bottom - geometry.containerSize.height
+        } action: { _, _ in
+            if !isBehind && !isTouched { position.scrollTo(edge: .bottom) }
+        }
+        // Only a scroll by hand falls behind: a card that has just arrived is taller than the gap
+        // for a moment too.
+        .onScrollPhaseChange { _, phase, context in
+            if phase == .interacting { isTouched = true }
+            guard phase == .idle, isTouched else { return }
+            isTouched = false
+            let geometry = context.geometry
+            isBehind = geometry.contentSize.height - geometry.visibleRect.maxY > Self.behindBy
         }
         .onChange(of: presenter.answering?.run) { _, run in
             if run != nil { scrollToLatest() }
@@ -58,6 +69,7 @@ struct CoachChatView: View {
     }
 
     private func scrollToLatest() {
+        isBehind = false
         withReducedMotionAnimation(.quick) { position.scrollTo(edge: .bottom) }
     }
 
@@ -233,6 +245,7 @@ private struct CoachComposer: View {
                     .onSubmit { presenter.onSendPressed() }
                     .padding(.horizontal, Spacing.m)
                     .padding(.vertical, Spacing.s)
+                    .frame(minHeight: ControlSize.row)
                     .background(.surface, in: RoundedRectangle(cornerRadius: Radius.l, style: .continuous))
                 if presenter.answering == nil {
                     Button("Send", systemImage: Symbol.send) { presenter.onSendPressed() }
@@ -250,7 +263,8 @@ private struct CoachComposer: View {
 /// The symbol alone, at the size of a row, with its words kept for VoiceOver.
 private struct CoachRoundButtonLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.icon
+        Label(configuration)
+            .labelStyle(.iconOnly)
             .iconSize(.large)
             .tapTarget()
     }

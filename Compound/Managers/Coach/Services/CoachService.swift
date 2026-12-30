@@ -26,12 +26,13 @@ struct CoachRequest: Encodable, Equatable, Sendable {
     let message: String
     let context: Context
     /// Which set of blocks this app can draw.
-    let ui = 1
+    let blockSet = 1
     /// Left out unless true, like the other apps.
     let regenerate: Bool?
 
     enum CodingKeys: String, CodingKey {
-        case chatId, message, context, ui, regenerate
+        case chatId, message, context, regenerate
+        case blockSet = "ui"
     }
 
     init(_ question: CoachQuestion) {

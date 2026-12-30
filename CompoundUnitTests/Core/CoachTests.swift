@@ -206,14 +206,16 @@ struct CoachTests {
     }
 
     @Test("Test Nothing More Is Asked While The Coach Answers")
-    func testOneAtATime() {
+    func testOneAtATime() async {
         let screen = makeScreen { $0.neverEnds = true; $0.events = [] }
         screen.presenter.onQuestionPressed("One")
         screen.presenter.draft = "Two"
         #expect(!screen.presenter.canSend)
         screen.presenter.onSendPressed()
         #expect(screen.presenter.draft == "Two")
-        #expect(screen.interactor.asked.count == 1)
+        #expect(screen.presenter.messages.map(\.text) == ["One"])
+        #expect(await TestManagers.eventually { !screen.interactor.asked.isEmpty })
+        #expect(screen.interactor.asked.map(\.message) == ["One"])
     }
 
     /// The question stays where it was asked, says why it has no answer, and can be asked again.
@@ -354,6 +356,7 @@ struct CoachTests {
         #expect(presenter.draft == "hi")
         interactor.askError = nil
         presenter.onSendPressed()
+        #expect(await TestManagers.eventually { interactor.asked.count == 2 })
         #expect(interactor.asked.last?.chatId == now.dayKey)
     }
 

@@ -17,9 +17,9 @@ enum StageMetrics {
     /// An exercise's picture, and how far it runs off the edge.
     static let art = CGSize(width: 262, height: 300)
     static let shortArt = CGSize(width: 220, height: 186)
-    static let bleed: CGFloat = 34
+    static let bleed: CGFloat = 40
     /// The room for words beside a picture, and with none.
-    static let beside: CGFloat = 200
+    static let beside: CGFloat = 188
     static let across: CGFloat = 350
     static let chart: CGFloat = 110
     /// How far a stage and its picture travel as they come in.
@@ -141,10 +141,26 @@ struct StageTitle: View {
     /// With more under it than a line.
     var isShort = false
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        let hasArt = imageName?.isEmpty == false
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: Spacing.l) {
+            // The largest words need the whole width, so the picture goes under them.
+            words(hasArt: imageName?.isEmpty == false && !isLarge)
+            if isLarge, let imageName, !imageName.isEmpty {
+                ExerciseArt(imageName: imageName)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: StageMetrics.shortArt.height)
+            }
+        }
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func words(hasArt: Bool) -> some View {
         let art = isShort ? StageMetrics.shortArt : StageMetrics.art
-        VStack(alignment: .leading, spacing: PlateMetrics.padding) {
+        return VStack(alignment: .leading, spacing: PlateMetrics.padding) {
             Text(verbatim: title)
                 .posterFont(size: StageMetrics.posterSize(title, width: hasArt ? StageMetrics.beside : StageMetrics.across))
                 .foregroundStyle(.inkPrimary)
@@ -172,8 +188,6 @@ struct StageTitle: View {
                     .entersStage(from: StageMetrics.artTravel)
             }
         }
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -193,7 +207,9 @@ struct StageFigure: View {
                 .reducedMotionAnimation(.plate, value: value)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .padding(.vertical, -PlateMetrics.padding)
+                .padding(.top, -PlateMetrics.padding)
+                // A comma hangs under the line, so what is below it keeps clear.
+                .padding(.bottom, value.contains(",") ? -Spacing.xs : -PlateMetrics.padding)
                 .accessibilityHidden(true)
             HStack(spacing: Spacing.s) {
                 Text(verbatim: label)

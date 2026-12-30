@@ -135,7 +135,7 @@ struct LoggedFoodTile: View {
 
     @ViewBuilder
     private func amounts(_ item: MealItemModel) -> some View {
-        let calories = item.calories.map(Format.kcal) ?? String(localized: "? kcal")
+        let calories = item.calories.map { Format.kcal($0) } ?? String(localized: "? kcal")
         let layout = isCompact
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))

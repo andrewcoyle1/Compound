@@ -158,7 +158,7 @@ extension WorkoutTrackerPresenter {
     }
 }
 
-private extension ExerciseModel {
+extension ExerciseModel {
     var mainMuscles: Set<Muscles> { Set(muscleGroups.filter { $0.value == .primary }.keys) }
 }
 

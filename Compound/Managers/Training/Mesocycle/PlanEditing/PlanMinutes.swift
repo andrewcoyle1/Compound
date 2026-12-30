@@ -8,6 +8,7 @@ import Foundation
 /// About how long a workout takes (`MethodInfo.workoutLength`): the median of its last five times,
 /// else its sets at two and a half minutes each. A change to its sets moves either by the same two and
 /// a half minutes a set, so the sets and minutes beside each other always agree.
+@MainActor
 enum PlanMinutes {
 
     static let perSet = TodaysWorkoutCardPresenter.minutesPerWorkingSet

@@ -21,6 +21,10 @@ struct PaywallView: View {
                         } label: {
                             Text("Try Again")
                         }
+                        // Someone who already pays needs no plan to load, only their subscription back.
+                        CallToActionButton(isPrimaryAction: false, action: presenter.onRestorePurchasePressed) {
+                            Text("Restore Subscription")
+                        }
                     }
                 } else if presenter.products.isEmpty {
                     ContentUnavailableView {
@@ -137,6 +141,17 @@ extension CoreRouter {
         builder.paywallView(router: router)
     }
     
+}
+
+#Preview("No plans") {
+    let container = DevPreview.shared.container()
+    container.register(ABTestManager.self, service: ABTestManager(service: MockABTestService(paywallTest: .custom)))
+    container.register(PurchaseManager.self, service: PurchaseManager(service: MockPurchaseService(availableProducts: [])))
+    let builder = CoreBuilder(interactor: CoreInteractor(container: container))
+
+    return RouterView { router in
+        builder.paywallView(router: router, isOnboarding: true)
+    }
 }
 
 #Preview("StoreKit") {

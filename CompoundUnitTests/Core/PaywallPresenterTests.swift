@@ -399,6 +399,19 @@ struct PaywallPurchasePresenterTests {
         #expect(screen.interactor.trackedEventNames.contains("PaywallView_Restore_Start"))
     }
 
+    /// Someone who already pays has to get in even when the store has no plans to show.
+    @Test("Test Restoring Works When The Plans Did Not Load")
+    func testRestoringWorksWhenThePlansDidNotLoad() async {
+        let screen = makeScreen(isOnboarding: true)
+        screen.interactor.products = []
+        screen.interactor.restoreResult = [entitlement(active: true)]
+        await screen.presenter.onLoadProducts()
+
+        screen.presenter.onRestorePurchasePressed()
+
+        #expect(await TestManagers.eventually { screen.router.shown == ["namePhoto"] })
+    }
+
     /// Restore is the obvious way to try to get in for free, so a restore that finds nothing
     /// active must not open the door.
     @Test("Test Restoring Nothing Active Does Not Let The User Through")

@@ -10,6 +10,7 @@ and the middle as a second, smaller one. This script is its source: change the n
 - Compound/SupportingFiles/AppIcon.icon      the released app: white ground, dark gray in dark
 - Compound/SupportingFiles/AppIcon-dev.icon  the Development and Mock schemes: orange ground, white middle
 - the PNGs the share cards show, and the widget extension's own icon
+- Assets.xcassets/LaunchMark.imageset        the plate before the bite, for the launch screen
 """
 
 import json
@@ -78,8 +79,8 @@ def bite():
     return Polygon(points + list(BITE_OUTSIDE))
 
 
-def shapes():
-    taken = bite()
+def shapes(taken=None):
+    taken = bite() if taken is None else taken
     plate = disc(PLATE) - disc(MIDDLE - SEAM) - taken
     for ends in GRIPS:
         plate -= grip(*ends)
@@ -112,6 +113,49 @@ def png(path, size, ground, plate_color, middle_color):
                 draw.polygon([(x * 4, y * 4) for x, y in hole.coords], fill=0)
         image.paste(color, mask=mask)
     image.resize((size, size), Image.LANCZOS).save(path, optimize=True)
+
+
+def display_p3(color):
+    """An sRGB color's own numbers in Display P3."""
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (v / 255 for v in color)]
+    rows = ((0.8224620, 0.1775380, 0), (0.0331942, 0.9668058, 0), (0.0170826, 0.0723974, 0.9105199))
+    mixed = [sum(a * b for a, b in zip(row, linear)) for row in rows]
+    return tuple(round(255 * (12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055)) for c in mixed)
+
+
+def launch_mark():
+    """The whole plate, cut to its own edge and clear around it. LaunchOpening draws the same one over it.
+
+    iOS shows a launch picture's numbers as they are, with no color matching, and every screen the app runs on is a
+    Display P3 one. So the orange is written in Display P3's numbers, or it would be stronger there than in the app. No
+    color profile goes in the file: with one, Xcode turns the numbers back to sRGB's. Measured in the simulator.
+    """
+    folder = ASSETS / "LaunchMark.imageset"
+    folder.mkdir(exist_ok=True)
+    whole = shapes(Polygon())
+    images = []
+    # Large enough for the widest screen of its kind: the plate is 0.37 of the narrow side.
+    for idiom, scale, pixels in (("iphone", 2, 326), ("iphone", 3, 489), ("ipad", 2, 768)):
+        for look, (_, *colors) in (("light", LIGHT), ("dark", NIGHT)):
+            colors = [display_p3(color) for color in colors]
+            unit = pixels * 8 / (2 * PLATE)
+            big = Image.new("RGBA", (pixels * 8, pixels * 8), (*colors[0], 0))
+            for shape, color in zip(whole, colors):
+                mask = Image.new("L", big.size, 0)
+                draw = ImageDraw.Draw(mask)
+                for part in parts(shape):
+                    for ring, fill in ((part.exterior, 255), *((hole, 0) for hole in part.interiors)):
+                        points = [((x - CENTER[0] + PLATE) * unit, (y - CENTER[1] + PLATE) * unit) for x, y in ring.coords]
+                        draw.polygon(points, fill=fill)
+                big.paste((*color, 255), mask=mask)
+            name = f"LaunchMark-{idiom}-{look}@{scale}x.png"
+            big.resize((pixels, pixels), Image.LANCZOS).save(folder / name, optimize=True)
+            image = {"filename": name, "idiom": idiom, "scale": f"{scale}x"}
+            if look == "dark":
+                image["appearances"] = [{"appearance": "luminosity", "value": "dark"}]
+            images.append(image)
+    document = {"images": images, "info": {"author": "xcode", "version": 1}}
+    (folder / "Contents.json").write_text(json.dumps(document, indent=2) + "\n")
 
 
 def solid(color):
@@ -170,6 +214,7 @@ def main():
     png(ASSETS / "AppIconInternalDarkAsset.imageset/CompoundDark.png", SIZE, *NIGHT)
     png(WIDGET / "AppIcon.appiconset/CompoundDefault.png", SIZE, *LIGHT)
     png(WIDGET / "AppIcon.appiconset/CompoundDark.png", SIZE, *NIGHT)
+    launch_mark()
     for name, colors in (("Default", LIGHT), ("Dark", NIGHT)):
         folder = WIDGET / f"AppIconInternal{'' if name == 'Default' else 'Dark'}.imageset"
         for scale, suffix in enumerate(("", " 1", " 2"), 1):

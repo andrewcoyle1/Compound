@@ -1,0 +1,56 @@
+{
+  "images": [
+    {
+      "filename": "LaunchMark-iphone-light@2x.png",
+      "idiom": "iphone",
+      "scale": "2x"
+    },
+    {
+      "filename": "LaunchMark-iphone-dark@2x.png",
+      "idiom": "iphone",
+      "scale": "2x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    },
+    {
+      "filename": "LaunchMark-iphone-light@3x.png",
+      "idiom": "iphone",
+      "scale": "3x"
+    },
+    {
+      "filename": "LaunchMark-iphone-dark@3x.png",
+      "idiom": "iphone",
+      "scale": "3x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    },
+    {
+      "filename": "LaunchMark-ipad-light@2x.png",
+      "idiom": "ipad",
+      "scale": "2x"
+    },
+    {
+      "filename": "LaunchMark-ipad-dark@2x.png",
+      "idiom": "ipad",
+      "scale": "2x",
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ]
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

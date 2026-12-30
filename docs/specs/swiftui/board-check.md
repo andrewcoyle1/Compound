@@ -30,7 +30,9 @@ Nutrition
 - [x] A meal's wrong figures read from its label
 
 Goal and diet
-- [ ] Your own numbers, calories only, a goal by a date, one bigger day, a break from losing, and a long way in stages
+- [x] Your own numbers, calories only, a goal by a date, one bigger day, a break from losing, and a long way in stages.
+  The bigger day, the break and own numbers are two new optional fields on the diet plan (`spells`, `isOwn`), which
+  the older apps and the coach don't read: during a break they still show the usual target
 
 Plans and workouts
 - [ ] Swaps used only at one gym, and swaps for one round

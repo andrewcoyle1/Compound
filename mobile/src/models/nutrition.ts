@@ -150,6 +150,11 @@ export const dietPlan = model(
     highDays: optional(list(int)),
     startsOn: optional(string),
     earlier: optional(list(model({ startsOn: optional(string), days: list(dailyMacroTarget) }, { naming: 'camel' }))),
+    /** Also the SwiftUI app's: days that are different and end by themselves, and numbers the person set. */
+    spells: optional(
+      list(model({ kind: string, startsOn: string, endsOn: string, days: list(dailyMacroTarget) }, { naming: 'camel' })),
+    ),
+    isOwn: optional(boolean),
   },
   { naming: 'camel' },
 );

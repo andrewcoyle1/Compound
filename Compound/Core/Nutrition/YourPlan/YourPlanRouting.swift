@@ -16,7 +16,7 @@ struct YourPlanDelegate {
 
 /// What can be changed on a page of its own.
 enum YourPlanPart: String, Equatable {
-    case goal, split, days
+    case goal, split, days, rest, bigger, own
 }
 
 @MainActor
@@ -30,6 +30,8 @@ protocol YourPlanInteractor: GlobalInteractor {
     var targetProposal: TargetProposal? { get }
     var analyticsSettings: AnalyticsSettings { get }
     var activeMesocycle: Mesocycle? { get }
+    var foodLogSettings: FoodLogSettings { get }
+    func saveFoodLogSettings(_ settings: FoodLogSettings) async throws
 
     func computeDietPlan(delegate: DietPlanDelegate, goal: WeightGoal?, expenditureKcal: Double, targetKcal: Double?) -> DietPlan
     func saveWholeDietPlan(_ plan: DietPlan) async throws

@@ -25,6 +25,13 @@ enum YourPlanMoment: String, CaseIterable {
     case hiddenGoal = "STARTSCREEN_YOUR_PLAN_HIDDEN_GOAL"
     case split = "STARTSCREEN_YOUR_PLAN_SPLIT"
     case days = "STARTSCREEN_YOUR_PLAN_DAYS"
+    case byDate = "STARTSCREEN_YOUR_PLAN_BY_DATE"
+    case longWay = "STARTSCREEN_YOUR_PLAN_LONG_WAY"
+    case rest = "STARTSCREEN_YOUR_PLAN_BREAK"
+    case onBreak = "STARTSCREEN_YOUR_PLAN_ON_BREAK"
+    case bigger = "STARTSCREEN_YOUR_PLAN_BIGGER_DAY"
+    case own = "STARTSCREEN_YOUR_PLAN_OWN"
+    case caloriesOnly = "STARTSCREEN_YOUR_PLAN_CALORIES_ONLY"
     case reached = "STARTSCREEN_GOAL_REACHED"
     case reachedLower = "STARTSCREEN_GOAL_REACHED_LOWER"
     case reachedSet = "STARTSCREEN_GOAL_REACHED_SET"
@@ -32,9 +39,12 @@ enum YourPlanMoment: String, CaseIterable {
 
     fileprivate var part: YourPlanPart? {
         switch self {
-        case .goal, .limit, .gain, .stay, .hiddenGoal: return .goal
+        case .goal, .limit, .gain, .stay, .hiddenGoal, .byDate, .longWay: return .goal
         case .split: return .split
         case .days: return .days
+        case .rest: return .rest
+        case .bigger: return .bigger
+        case .own: return .own
         default: return nil
         }
     }
@@ -95,6 +105,9 @@ struct YourPlanMomentScreen: View {
         case .gain: presenter.objective = .gainWeight
         case .stay: presenter.objective = .maintain
         case .days: presenter.distribution = .varied
+        case .byDate: presenter.isByDate = true
+        case .longWay: presenter.target = 70
+        case .onBreak: await presenter.onTakeBreakPressed()
         case .saved:
             presenter.onPacePicked(.gentle)
             await presenter.onSavePressed()
@@ -182,6 +195,14 @@ struct YourPlanSample: GoalReachedInteractor {
     }
 
     var activeMesocycle: Mesocycle? { nil }
+
+    var foodLogSettings: FoodLogSettings {
+        var settings = FoodLogSettings(authorId: author)
+        if moment == .caloriesOnly { settings.isCaloriesOnly = true }
+        return settings
+    }
+
+    func saveFoodLogSettings(_ settings: FoodLogSettings) async throws { }
 
     // MARK: - What they burn
 

@@ -59,6 +59,16 @@ final class YourPlanPresenter {
     /// The ruler for somebody whose weight isn't known, in their unit.
     var firstWeight: Double
     var isWhyProteinShown = false
+
+    // What the pages of `+Spells` have on them.
+    var breakWeeks = 2
+    var biggerIndex = 0
+    var biggerKcal: Double?
+    var own: OwnNumbers?
+    /// Goes up when one of those pages has saved, and can close.
+    var partDone = 0
+    /// The goal is set by the day to be there, and the pace follows.
+    var isByDate = false
     private var hasOpened = false
     /// The goal page was opened to choose a first goal, so what it says counts even when it is to hold.
     private var choosesFirstGoal = false
@@ -117,6 +127,11 @@ final class YourPlanPresenter {
             return
         }
         let keepsTarget = plan != nil && !hasOtherGoal
+        // Numbers of one's own don't follow the goal or the diet.
+        if let plan, plan.isOwn == true {
+            drafted = plan
+            return
+        }
         drafted = interactor.computeDietPlan(
             delegate: choices,
             goal: draftGoal,
@@ -268,6 +283,11 @@ final class YourPlanPresenter {
         case startedToday
         case undone
         case proposalKept
+        case breakTaken(weeks: Int)
+        case biggerDay
+        case spellEnded
+        case ownNumbers
+        case ownLetGo
         case saveFail(error: Error)
 
         var eventName: String {
@@ -279,6 +299,11 @@ final class YourPlanPresenter {
             case .startedToday: return "YourPlanView_StartToday_Pressed"
             case .undone: return "YourPlanView_Undo_Pressed"
             case .proposalKept: return "YourPlanView_Proposal_Kept"
+            case .breakTaken: return "YourPlanView_Break_Taken"
+            case .biggerDay: return "YourPlanView_BiggerDay_Saved"
+            case .spellEnded: return "YourPlanView_Spell_Ended"
+            case .ownNumbers: return "YourPlanView_OwnNumbers_Saved"
+            case .ownLetGo: return "YourPlanView_OwnNumbers_LetGo"
             case .saveFail: return "YourPlanView_Save_Fail"
             }
         }
@@ -289,7 +314,8 @@ final class YourPlanPresenter {
             case .partOpened(let part): return ["part": part.rawValue]
             case .saved(let goalChanged, let isFirst): return ["goal_changed": goalChanged, "is_first": isFirst]
             case .saveFail(let error): return error.eventParameters
-            case .firstWeight, .startedToday, .undone, .proposalKept: return nil
+            case .breakTaken(let weeks): return ["weeks": weeks]
+            case .firstWeight, .startedToday, .undone, .proposalKept, .biggerDay, .spellEnded, .ownNumbers, .ownLetGo: return nil
             }
         }
 

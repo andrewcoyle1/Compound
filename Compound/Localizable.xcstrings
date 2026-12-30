@@ -4074,6 +4074,26 @@
         }
       }
     },
+    "A Break from Losing" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un descanso de adelgazar"
+          }
+        }
+      }
+    },
+    "A break: eat %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un descanso: come %@"
+          }
+        }
+      }
+    },
     "a buzz from the phone" : {
       "localizations" : {
         "es" : {
@@ -4280,6 +4300,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un levantamiento, una medida, un dato de comida"
+          }
+        }
+      }
+    },
+    "A long way? %@ first" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Queda lejos? Primero %@"
           }
         }
       }
@@ -4700,6 +4730,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "unos %lld min"
+          }
+        }
+      }
+    },
+    "About 5% at a time. We ask at each stop if you want to go on, stay or rest." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un 5 % cada vez, más o menos. En cada parada te preguntamos si quieres seguir, quedarte o descansar."
           }
         }
       }
@@ -5280,6 +5320,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo añade a este gimnasio"
+          }
+        }
+      }
+    },
+    "adds up from the grams" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sale de sumar los gramos"
           }
         }
       }
@@ -6294,6 +6344,26 @@
         }
       }
     },
+    "Back to %@ on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelta a %1$@ el %2$@"
+          }
+        }
+      }
+    },
+    "Back to %@ on %@, by itself." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve solo a %1$@ el %2$@."
+          }
+        }
+      }
+    },
     "Back to the Ruler" : {
       "localizations" : {
         "es" : {
@@ -6744,6 +6814,16 @@
         }
       }
     },
+    "By a Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para un día"
+          }
+        }
+      }
+    },
     "by days, for your gym" : {
       "localizations" : {
         "es" : {
@@ -6810,6 +6890,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objetivo de calorías"
+          }
+        }
+      }
+    },
+    "Calories Only" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo calorías"
           }
         }
       }
@@ -8504,6 +8594,16 @@
         }
       }
     },
+    "End It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminarlo"
+          }
+        }
+      }
+    },
     "Energy balance compares what you ate with what your body spent. Both sides are averaged over the same days: the full ones. A day with nothing logged is a day the app knows nothing about, a day logged under half of what you burned is taken as half logged, and today isn't over, so all three are left out. A day you call a fast counts. What you burned is your adaptive estimate for each day (the formula figure while it calibrates, and held where it was during a logging break). When the gap is smaller than the estimate can tell apart from zero, it says about even. The scale is only said to disagree over 28 days, when the food says your trend weight should have clearly moved and it held or went the other way." : {
       "localizations" : {
         "es" : {
@@ -9344,6 +9444,16 @@
         }
       }
     },
+    "for a while" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "por un tiempo"
+          }
+        }
+      }
+    },
     "for food" : {
       "localizations" : {
         "es" : {
@@ -9490,6 +9600,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desde %1$@, en la ronda %2$lld."
+          }
+        }
+      }
+    },
+    "from a coach, or from you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de un entrenador, o tuyos"
           }
         }
       }
@@ -10404,6 +10524,16 @@
         }
       }
     },
+    "How Fast" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A qué ritmo"
+          }
+        }
+      }
+    },
     "how friends find you" : {
       "localizations" : {
         "es" : {
@@ -10914,6 +11044,16 @@
         }
       }
     },
+    "in your next 7 days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en tus próximos 7 días"
+          }
+        }
+      }
+    },
     "In Your Plan" : {
       "localizations" : {
         "es" : {
@@ -11050,6 +11190,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuenta cuando sea uno de tus entrenamientos."
+          }
+        }
+      }
+    },
+    "It ends by itself. %@ moves to around %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina solo. %1$@ pasa a ser hacia el %2$@."
           }
         }
       }
@@ -11230,6 +11380,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dice cómo queda hoy frente a lo que haces, no cuánto deberías hacer. Los kilos no sirven para comparar ejercicios distintos, y no incluyen el peso de tu propio cuerpo. Un reloj que siguió más de una hora después de tu última serie, y un peso más de tres veces mayor que tu máximo anterior y más de 100 kg por encima, se quedan fuera hasta que los corrijas."
+          }
+        }
+      }
+    },
+    "It starts tomorrow and ends by itself." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empieza mañana y termina solo."
           }
         }
       }
@@ -15564,6 +15724,16 @@
         }
       }
     },
+    "One Bigger Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día más grande"
+          }
+        }
+      }
+    },
     "one day at a time" : {
       "localizations" : {
         "es" : {
@@ -15990,6 +16160,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo tú las ves. Tus seguidores y el entrenador, nunca."
+          }
+        }
+      }
+    },
+    "Only you change them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo tú los cambias."
           }
         }
       }
@@ -18022,6 +18202,16 @@
         }
       }
     },
+    "Save the 7 Days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar los 7 días"
+          }
+        }
+      }
+    },
     "Save the Change" : {
       "localizations" : {
         "es" : {
@@ -19082,6 +19272,16 @@
         }
       }
     },
+    "Show Protein, Carbs and Fat" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar proteínas, carbohidratos y grasas"
+          }
+        }
+      }
+    },
     "Shown" : {
       "localizations" : {
         "es" : {
@@ -19673,6 +19873,16 @@
       }
     },
     "Start With %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar con %@"
+          }
+        }
+      }
+    },
+    "Start with %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -20282,6 +20492,16 @@
         }
       }
     },
+    "Take %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomar %@"
+          }
+        }
+      }
+    },
     "Take %@ off the plate" : {
       "localizations" : {
         "es" : {
@@ -20832,6 +21052,16 @@
         }
       }
     },
+    "That takes %@ %@ a week." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacen falta %1$@ %2$@ a la semana."
+          }
+        }
+      }
+    },
     "That was everything" : {
       "localizations" : {
         "es" : {
@@ -21022,6 +21252,16 @@
         }
       }
     },
+    "The 7 days add up to the same, and then your week is back as it was." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los 7 días suman lo mismo, y después tu semana vuelve a ser como era."
+          }
+        }
+      }
+    },
     "The bar is 20 kg, plates from 1.25. Change any of it later in your gym." : {
       "localizations" : {
         "es" : {
@@ -21128,6 +21368,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La línea discontinua marca cuándo una semana tiene suficiente: 5 días con pesaje, 6 días de comida registrada por completo o tu propia meta de entrenamientos. Las dos primeras salen de lo que Compound pide antes de fiarse de su medida de lo que gastas. Un día de comida cuenta cuando registraste al menos la mitad de lo que gastaste, o dijiste que fue un ayuno. En un estudio sobre hábitos nuevos, fallar una vez no cambió de verdad la formación del hábito."
+          }
+        }
+      }
+    },
+    "The day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El día"
           }
         }
       }
@@ -21418,6 +21668,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "el que elijas se queda como está"
+          }
+        }
+      }
+    },
+    "The other days are at the lowest we go. Pick a smaller one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los demás días ya están en el mínimo al que llegamos. Elige uno más pequeño."
+          }
+        }
+      }
+    },
+    "The other days give back %@ each" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los demás días devuelven %@ cada uno"
+          }
+        }
+      }
+    },
+    "The other days give back up to %@ each" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los demás días devuelven hasta %@ cada uno"
           }
         }
       }
@@ -22068,6 +22348,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eran libras"
+          }
+        }
+      }
+    },
+    "They're still worked out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se siguen calculando."
           }
         }
       }
@@ -23122,6 +23412,16 @@
         }
       }
     },
+    "Unable to Save Your Settings" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron guardar tus ajustes"
+          }
+        }
+      }
+    },
     "Unable to Start" : {
       "localizations" : {
         "es" : {
@@ -23438,6 +23738,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Use These" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar estos"
           }
         }
       }
@@ -25032,6 +25342,16 @@
         }
       }
     },
+    "Work Them Out for Me" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcularlos por mí"
+          }
+        }
+      }
+    },
     "Worked out from what you logged and what your weight did. Any change here is smaller than it can be off by." : {
       "localizations" : {
         "es" : {
@@ -25332,6 +25652,36 @@
         }
       }
     },
+    "You burn %@, so this gains about %@ a week. We'll never edit them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas %1$@, así que ganas unos %2$@ a la semana. Nunca los cambiaremos."
+          }
+        }
+      }
+    },
+    "You burn %@, so this loses about %@ a week. We'll never edit them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas %1$@, así que pierdes unos %2$@ a la semana. Nunca los cambiaremos."
+          }
+        }
+      }
+    },
+    "You burn %@. We'll never edit them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas %@. Nunca los cambiaremos."
+          }
+        }
+      }
+    },
     "You burn about" : {
       "localizations" : {
         "es" : {
@@ -25458,6 +25808,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo has logrado"
+          }
+        }
+      }
+    },
+    "You eat what you burn" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comes lo que gastas"
           }
         }
       }
@@ -25868,6 +26228,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo listo"
+          }
+        }
+      }
+    },
+    "you've been at it for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "llevas %@ con ello"
           }
         }
       }
@@ -26612,6 +26982,26 @@
         }
       }
     },
+    "Your Own Numbers" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus propios números"
+          }
+        }
+      }
+    },
+    "Your own numbers" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus propios números"
+          }
+        }
+      }
+    },
     "your own weight in the figures" : {
       "localizations" : {
         "es" : {
@@ -27102,6 +27492,16 @@
         }
       }
     },
+    "Your weight may go up a little at first. That is expected." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puede que tu peso suba un poco al principio. Es lo esperado."
+          }
+        }
+      }
+    },
     "Your words are sent to Google's AI service and aren't stored by Compound." : {
       "localizations" : {
         "es" : {
@@ -27168,6 +27568,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tuyos"
+          }
+        }
+      }
+    },
+    "Yours stay as you set them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los tuyos se quedan como los pusiste"
           }
         }
       }

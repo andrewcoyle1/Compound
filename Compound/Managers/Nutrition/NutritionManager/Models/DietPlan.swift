@@ -34,6 +34,10 @@ struct DietPlan: DataSyncModelProtocol, Equatable, ReplacesClearedFields {
     var startsOn: String?
     /// The targets before this one, oldest first, so that a day gone by keeps the one it had.
     var earlier: [EarlierTarget]?
+    /// Days that are different and end by themselves, oldest first (`DietPlan+Spells`).
+    var spells: [Spell]?
+    /// The numbers are the person's own: nothing but them changes them.
+    var isOwn: Bool?
 
     /// A week of targets that a later one has replaced. It holds until the next one's `startsOn`.
     struct EarlierTarget: Codable, Equatable, Sendable {
@@ -45,7 +49,7 @@ struct DietPlan: DataSyncModelProtocol, Equatable, ReplacesClearedFields {
     enum CodingKeys: String, CodingKey, CaseIterable {
         case planId, userId, createdAt, tdeeEstimate
         case preferredDiet, calorieFloor, trainingType, calorieDistribution, proteinIntake
-        case days, highDays, startsOn, earlier
+        case days, highDays, startsOn, earlier, spells, isOwn
     }
 
     static let mock: DietPlan = DietPlan(
@@ -71,6 +75,7 @@ extension DietPlan {
 
     /// The week of targets, Monday first, in force on a day.
     func days(on dayKey: String) -> [DailyMacroTarget] {
+        if let spell = spell(on: dayKey) { return spell.days }
         guard let startsOn, dayKey < startsOn, let earlier, !earlier.isEmpty else { return days }
         return (earlier.last { $0.startsOn.map { $0 <= dayKey } ?? true } ?? earlier[0]).days
     }
@@ -104,6 +109,8 @@ extension DietPlan {
     /// One that was still to come is dropped, since no day ever had it.
     func replacing(_ old: DietPlan?, from dayKey: String) -> DietPlan {
         var plan = self
+        // A new target ends a break, and the days it had stay.
+        plan.spells = old?.endingSpells(before: dayKey).spells
         guard let old, !old.days.isEmpty else {
             plan.startsOn = dayKey
             plan.earlier = nil
@@ -113,6 +120,7 @@ extension DietPlan {
         if old.days == days, old.startsOn.map({ $0 <= dayKey }) ?? true {
             plan.startsOn = old.startsOn
             plan.earlier = old.earlier
+            plan.spells = old.spells
             return plan
         }
         let before = (old.earlier ?? []) + [EarlierTarget(startsOn: old.startsOn, days: old.days)]

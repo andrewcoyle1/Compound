@@ -52,6 +52,13 @@ struct SettingSearch {
         let words: Set<String>
     }
 
+    /// How well an entry says it, or how far it is from saying it, and where it stands in the list.
+    private struct Match {
+        let index: Int
+        let find: SettingFind
+        let value: Int
+    }
+
     private enum Score {
         static let title = 6
         static let word = 4
@@ -80,16 +87,18 @@ struct SettingSearch {
         let asked = telling.isEmpty ? typed : telling
         guard !asked.isEmpty else { return SettingResults() }
 
-        let scored = entries.enumerated()
-            .map { (index: $0.offset, find: $0.element.find, score: score(asked, in: $0.element)) }
-            .filter { $0.score > 0 }
-            .sorted { $0.score == $1.score ? $0.index < $1.index : $0.score > $1.score }
+        let matches: [Match] = entries.enumerated().map { index, entry in
+            Match(index: index, find: entry.find, value: score(asked, in: entry))
+        }
+        let scored: [Match] = matches
+            .filter { $0.value > 0 }
+            .sorted { $0.value == $1.value ? $0.index < $1.index : $0.value > $1.value }
         let answer = Self.answer(for: asked)
-        guard let best = scored.first?.score else {
+        guard let best = scored.first?.value else {
             return SettingResults(found: Array(closest(to: asked).prefix(3)), isClosest: true, answer: answer)
         }
         // Everything that says it nearly as well as the best does.
-        let found = scored.filter { $0.score * 2 > best }.prefix(Score.most).map(\.find)
+        let found = scored.filter { $0.value * 2 > best }.prefix(Score.most).map(\.find)
         return SettingResults(found: found, isClosest: best <= Score.typo && answer != nil, answer: answer)
     }
 
@@ -111,12 +120,13 @@ struct SettingSearch {
 
     /// By how few letters stand between the words, however many that is.
     private func closest(to asked: [String]) -> [SettingFind] {
-        entries.enumerated()
-            .map { entry in
-                let nearest = asked.flatMap { word in entry.element.words.filter { $0.count > 2 }.map { Self.distance(word, $0) } }.min() ?? .max
-                return (index: entry.offset, find: entry.element.find, distance: nearest)
-            }
-            .sorted { $0.distance == $1.distance ? $0.index < $1.index : $0.distance < $1.distance }
+        let matches: [Match] = entries.enumerated().map { index, entry in
+            let words = entry.words.filter { $0.count > 2 }
+            let distances: [Int] = asked.flatMap { word in words.map { Self.distance(word, $0) } }
+            return Match(index: index, find: entry.find, value: distances.min() ?? .max)
+        }
+        return matches
+            .sorted { $0.value == $1.value ? $0.index < $1.index : $0.value < $1.value }
             .map(\.find)
     }
 

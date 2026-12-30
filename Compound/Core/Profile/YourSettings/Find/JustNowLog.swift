@@ -29,7 +29,7 @@ struct JustNowEvent: Codable, Equatable, Identifiable {
 }
 
 struct JustNowLog {
-    static let shared = JustNowLog(defaults: .standard)
+    static var shared: JustNowLog { JustNowLog(defaults: .standard) }
 
     let defaults: UserDefaults
 

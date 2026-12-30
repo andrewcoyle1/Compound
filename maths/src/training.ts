@@ -132,7 +132,8 @@ export type WorkoutSettings = {
   warmUpRestScaling: number;
   betweenExercisesRestScaling: number;
   sideSetRestScaling: number;
-  restDurationsByExerciseType: Readonly<Partial<Record<ExerciseType, number>>>;
+  /** `heavy` is for sets of `HEAVY_REP_CEILING` reps or fewer on a multi-joint lift. */
+  restDurationsByExerciseType: Readonly<Partial<Record<ExerciseType | 'heavy', number>>>;
   defaultRestDurationSeconds: number;
   setPlanning: boolean | null;
   amrapRaisesTarget: boolean | null;

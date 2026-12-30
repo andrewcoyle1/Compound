@@ -1,0 +1,155 @@
+//
+//  SettingsMomentScreen.swift
+//  Compound
+//
+//  Settings at one moment, for screenshots and previews. Changes stay on the screen and are never saved.
+//
+
+import SwiftUI
+import UserNotifications
+
+/// Named by the launch argument that opens it, which `scripts/screenshots.sh` finds here.
+enum SettingsMoment: String, CaseIterable {
+    case yours = "STARTSCREEN_SET_YOURS"
+    case untouched = "STARTSCREEN_SET_NONE"
+    case train = "STARTSCREEN_SET_TRAIN"
+    case account = "STARTSCREEN_SET_YOU"
+    case rest = "STARTSCREEN_SET_REST"
+    case units = "STARTSCREEN_SET_UNITS"
+    case reminders = "STARTSCREEN_SET_BELL_OFF"
+    case point = "STARTSCREEN_SET_POINT"
+    case alerts = "STARTSCREEN_SET_ALERTS"
+    case justNow = "STARTSCREEN_SET_JUST_NOW"
+    case words = "STARTSCREEN_SET_WORDS"
+    case closest = "STARTSCREEN_SET_CLOSEST"
+    case all = "STARTSCREEN_SET_ALL"
+    case whoSees = "STARTSCREEN_SET_WHO_SEES"
+}
+
+struct SettingsMomentScreen: View {
+    let builder: CoreBuilder
+    let router: AnyRouter
+    let moment: SettingsMoment
+
+    var body: some View {
+        let sample = SettingsSample(base: builder.interactor, moment: moment)
+        let coreRouter = CoreRouter(router: router, builder: builder)
+        switch moment {
+        case .yours, .untouched, .train, .account:
+            SettingsView(presenter: home(sample, router: coreRouter))
+        case .rest:
+            page(.rest, sample: sample, router: coreRouter)
+        case .units:
+            page(.units, sample: sample, router: coreRouter)
+        case .reminders:
+            page(.reminders, sample: sample, router: coreRouter)
+        case .point, .alerts, .justNow, .words, .closest, .all:
+            FindSettingView(presenter: find(sample, router: coreRouter), delegate: FindSettingDelegate())
+        case .whoSees:
+            WhoSeesView(presenter: WhoSeesPresenter(interactor: sample, router: coreRouter))
+        }
+    }
+
+    private func home(_ sample: SettingsSample, router: CoreRouter) -> SettingsPresenter {
+        let presenter = SettingsPresenter(interactor: sample, router: router)
+        if moment == .train { presenter.group = .train }
+        if moment == .account { presenter.group = .you }
+        return presenter
+    }
+
+    private func page(_ page: SettingPage, sample: SettingsSample, router: CoreRouter) -> some View {
+        SettingPageView(presenter: SettingPagePresenter(interactor: sample, router: router), delegate: SettingPageDelegate(page: page))
+    }
+
+    private func find(_ sample: SettingsSample, router: CoreRouter) -> FindSettingPresenter {
+        let words: String? = switch moment {
+        case .words: String(localized: "too loud")
+        case .closest: "stone"
+        default: nil
+        }
+        let delegate = FindSettingDelegate(words: words, mode: moment == .justNow ? .justNow : .point, moment: moment == .all ? .anything : nil)
+        let presenter = FindSettingPresenter(interactor: sample, router: router, delegate: delegate, log: sample.log, onPlace: { _ in })
+        if moment == .alerts { presenter.scene = .alerts }
+        if moment == .point { presenter.picked = .setting(.restSound) }
+        return presenter
+    }
+}
+
+@Observable
+@MainActor
+final class SettingsSample: SettingsInteractor, FindSettingInteractor, WhoSeesInteractor {
+    private let base: CoreInteractor
+
+    var currentUser: UserModel?
+    var workoutSettings = WorkoutSettings(authorId: "me")
+    var foodLogSettings = FoodLogSettings(authorId: "me")
+    var nutritionStrategySettings = NutritionStrategySettings(authorId: "me")
+    var privateUserSettings = PrivateUserSettings()
+    let isAuthorised: UNAuthorizationStatus
+    let log: JustNowLog
+
+    init(base: CoreInteractor, moment: SettingsMoment) {
+        self.base = base
+        isAuthorised = moment == .reminders ? .denied : .authorized
+        let defaults = UserDefaults(suiteName: "settings-moment") ?? .standard
+        log = JustNowLog(defaults: defaults)
+        let blocked = moment == .whoSees ? UserModel.mocks.prefix(1).map(\.userId) : []
+        currentUser = Self.user(units: SettingUnits(weight: moment == .untouched ? .kilograms : .pounds, height: .centimeters, distance: .kilometers), blocked: blocked)
+        guard moment != .untouched else { return }
+        workoutSettings.restTimes.heavy = 240
+        privateUserSettings.socialPushStreakReminder = true
+        guard moment == .justNow else { return }
+        log.add(.keptScreenOn, at: .now.addingTimeInterval(-1_800))
+        log.add(.beeped, at: .now.addingTimeInterval(-120))
+    }
+
+    private static func user(units: SettingUnits, blocked: [String] = [], isPrivate: Bool = false) -> UserModel {
+        UserModel(
+            userId: "me", submittedFirstName: "Alex",
+            submittedLengthUnitPreference: units.height, submittedWeightUnitPreference: units.weight, submittedDistanceUnitPreference: units.distance,
+            blockedUserIds: blocked, isPrivate: isPrivate
+        )
+    }
+
+    private var units: SettingUnits { SettingUnits(user: currentUser, locale: .current) }
+
+    // MARK: - The account
+
+    var auth: UserAuthInfo? { UserAuthInfo(uid: "me", isAnonymous: false, authProviders: [.apple]) }
+    var currentGoal: WeightGoal? { base.currentGoal }
+    var currentDietPlan: DietPlan? { base.currentDietPlan }
+    var isPremium: Bool { true }
+    var isPaywallOn: Bool { false }
+    var activityNotifications: [ActivityNotificationModel] { ActivityNotificationModel.mocks }
+    func signOut() async throws { }
+    func myInvite() async throws -> InviteModel { try await base.myInvite() }
+    func updatePrivacy(isPrivate: Bool) async throws { currentUser = Self.user(units: units, blocked: currentUser?.blockedUserIds ?? [], isPrivate: isPrivate) }
+    func fetchUsers(userIds: [String]) async throws -> [UserModel] { UserModel.mocks.filter { userIds.contains($0.userId) } }
+    func unblockUser(userId: String) async throws { currentUser = Self.user(units: units, isPrivate: currentUser?.isPrivate ?? false) }
+
+    // MARK: - Kept on the screen
+
+    func saveWorkoutSettings(_ settings: WorkoutSettings) async throws { workoutSettings = settings }
+    func saveFoodLogSettings(_ settings: FoodLogSettings) async throws { foodLogSettings = settings }
+    func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws { nutritionStrategySettings = settings }
+    func updatePrivateUserSettings(_ change: (inout PrivateUserSettings) -> Void) async throws { change(&privateUserSettings) }
+    func setComeBackReminders(isEnabled: Bool) async throws { privateUserSettings.pushComeBackReminders = isEnabled }
+    func setMealReminders(isEnabled: Bool) async throws { privateUserSettings.pushMealReminders = isEnabled }
+    func requestPushAuthorisation() async throws -> Bool { true }
+    func coachSetIsOn(_ isOn: Bool) async throws { privateUserSettings.coachEnabled = isOn }
+    func coachWithdrawConsent() async throws { privateUserSettings.coachConsent = false }
+
+    func updateUnitPreferences(length: LengthUnitPreference, weight: WeightUnitPreference, distance: DistanceUnitPreference) async throws {
+        currentUser = Self.user(units: SettingUnits(weight: weight, height: length, distance: distance))
+    }
+
+    // MARK: - Shared by every screen
+
+    var isOffline: Bool { false }
+    func trackEvent(eventName: String, parameters: [String: Any]?, type: LogType) { }
+    func trackEvent(event: AnyLoggableEvent) { }
+    func trackEvent(event: LoggableEvent) { }
+    func trackScreenEvent(event: LoggableEvent) { }
+    func playHaptic(option: HapticOption) { }
+    func showAppToast(_ toast: AppToast) { }
+}

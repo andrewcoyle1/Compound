@@ -38,7 +38,7 @@ struct ArtPlate: View {
                 }
             }
             Spacer(minLength: Spacing.xs)
-            Text(verbatim: title).plateFont(.plateTitle).lineLimit(2)
+            Text(verbatim: title).plateFont(.plateTitle).lineLimit(3).minimumScaleFactor(0.85)
             if let figure { Figure(figure, unit: unit, font: .figureSmall, unitColor: surface.softInk) }
             if let detail {
                 Text(verbatim: detail).plateFont(.note).foregroundStyle(surface.softInk).lineLimit(2)

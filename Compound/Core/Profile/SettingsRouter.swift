@@ -6,20 +6,20 @@
 //
 
 @MainActor
-protocol SettingsRouter: GlobalRouter, ShareSheetRouter, YourPlanEntryRouter {
-    func showCoachSettingsView()
+protocol SettingsRouter: SettingChangerRouter, ShareSheetRouter, YourPlanEntryRouter {
     func switchToOnboardingModule()
     /// For upgrading an anonymous account — the same screen onboarding uses.
     func showAuthView()
     func showDeleteAccountView()
-    func showNotificationsView()
-    func showNotificationSettingsView(delegate: NotificationSettingsDelegate)
+    func showSettingPageView(delegate: SettingPageDelegate)
+    func showFindSettingView(delegate: FindSettingDelegate)
+    func showWhoSeesView()
+    func showEditProfileView(delegate: EditProfileDelegate)
+    func showEditUsernameView()
+    func showRestTimerSettingsView(delegate: RestTimerSettingsDelegate)
     func showWorkoutSettingsView(delegate: WorkoutSettingsDelegate)
     func showGymProfilesView()
-    func showTutorialsView(delegate: TutorialsDelegate)
     func showAboutView(delegate: AboutDelegate)
-    func showAppIconView(delegate: AppIconDelegate)
-    func showUnitsView(delegate: UnitsDelegate)
     func showIntegrationsView(delegate: IntegrationsDelegate)
     func showSiriView(delegate: SiriDelegate)
     func showLegalView(delegate: LegalDelegate)
@@ -28,7 +28,6 @@ protocol SettingsRouter: GlobalRouter, ShareSheetRouter, YourPlanEntryRouter {
     func showCustomiseAnalyticsView(delegate: CustomiseAnalyticsDelegate)
     func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate)
     func showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate)
-    func showStrategySettingsView(delegate: StrategySettingsDelegate)
 }
 
 extension CoreRouter: SettingsRouter { }

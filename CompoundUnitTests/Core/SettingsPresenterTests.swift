@@ -20,8 +20,7 @@ struct SettingsPresenterTests {
 
     // MARK: - Doubles
 
-    private final class Interactor: SpyGlobalInteractor, SettingsInteractor {
-        var currentUser: UserModel?
+    private final class Interactor: SpySettingInteractor, SettingsInteractor {
         var auth: UserAuthInfo?
         private(set) var didSignOut = false
         var signOutError: Error?
@@ -50,14 +49,15 @@ struct SettingsPresenterTests {
         func switchToOnboardingModule() { shown.append("onboarding") }
         func showAuthView() { shown.append("auth") }
         func showDeleteAccountView() { shown.append("deleteAccount") }
-        func showNotificationsView() { shown.append("notifications") }
-        func showNotificationSettingsView(delegate: NotificationSettingsDelegate) { shown.append("notificationSettings") }
+        func showSettingPageView(delegate: SettingPageDelegate) { shown.append("page \(delegate.page.rawValue)") }
+        func showFindSettingView(delegate: FindSettingDelegate) { shown.append("find \(delegate.words ?? "")") }
+        func showWhoSeesView() { shown.append("whoSees") }
+        func showEditProfileView(delegate: EditProfileDelegate) { shown.append("editProfile") }
+        func showEditUsernameView() { shown.append("username") }
+        func showRestTimerSettingsView(delegate: RestTimerSettingsDelegate) { shown.append("restTimer") }
         func showWorkoutSettingsView(delegate: WorkoutSettingsDelegate) { shown.append("workoutSettings") }
         func showGymProfilesView() { shown.append("gymProfiles") }
-        func showTutorialsView(delegate: TutorialsDelegate) { shown.append("tutorials") }
         func showAboutView(delegate: AboutDelegate) { shown.append("about") }
-        func showAppIconView(delegate: AppIconDelegate) { shown.append("appIcon") }
-        func showUnitsView(delegate: UnitsDelegate) { shown.append("units") }
         func showIntegrationsView(delegate: IntegrationsDelegate) { shown.append("integrations") }
         func showSiriView(delegate: SiriDelegate) { shown.append("siri") }
         func showLegalView(delegate: LegalDelegate) { shown.append("legal") }
@@ -66,7 +66,6 @@ struct SettingsPresenterTests {
         func showCustomiseAnalyticsView(delegate: CustomiseAnalyticsDelegate) { shown.append("customiseAnalytics") }
         func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate) { shown.append("foodLogSettings") }
         func showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate) { shown.append("expenditureSettings") }
-        func showStrategySettingsView(delegate: StrategySettingsDelegate) { shown.append("strategySettings") }
         func showShareSheet(items: [Any]) { shown.append("share: \(items.first as? String ?? "")") }
         func showSimpleAlert(title: String, subtitle: String?) { shown.append("alert: \(title)") }
         func showConfirmationDialog(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { shown.append("dialog: \(title)") }
@@ -162,13 +161,11 @@ struct SettingsPresenterTests {
 
         screen.presenter.onFoodLogSettingsPressed()
         screen.presenter.onExpenditureSettingsPressed()
-        screen.presenter.onStrategySettingsPressed()
         screen.presenter.onNutritionPlanPressed()
 
         #expect(screen.router.shown == [
             "foodLogSettings",
             "expenditureSettings",
-            "strategySettings",
             "yourPlan"
         ])
     }
@@ -183,15 +180,51 @@ struct SettingsPresenterTests {
         #expect(screen.router.shown == ["gymProfiles", "workoutSettings"])
     }
 
-    /// Notification Settings was reachable only from the gear on Notifications.
-    @Test("Test The Notification Settings Row Opens Notification Settings")
-    func testTheNotificationSettingsRowOpensNotificationSettings() {
+    // MARK: - Reachability
+
+    /// A place without a way to it is something the user cannot change.
+    @Test("Test Every Place Opens Something", arguments: SettingPlace.allCases)
+    func testEveryPlaceOpensSomething(place: SettingPlace) async {
+        // Mail and the review prompt are the phone's to open, not ours.
+        guard place != .help, place != .rate else { return }
         let screen = makeScreen()
+        screen.presenter.changer.set(.restSound, to: .flag(false))
+        await screen.presenter.changer.finishSaving()
 
-        screen.presenter.onNotificationSettingsPressed()
+        screen.presenter.onPlacePressed(place)
+        #expect(await TestManagers.eventually { !screen.router.shown.isEmpty })
+    }
 
-        #expect(screen.router.shown == ["notificationSettings"])
-        #expect(screen.interactor.trackedEventNames == ["ProfileView_NotificationSettings_Press"])
+    @Test("Test Every Page Is On One Group, And Every Setting On One Page")
+    func testEveryPageIsOnOneGroup() {
+        let screen = makeScreen()
+        var pages: [SettingPage] = []
+        for group in SettingGroup.allCases {
+            screen.presenter.group = group
+            pages += screen.presenter.pages
+        }
+        #expect(pages.count == SettingPage.allCases.count)
+        #expect(Set(pages.flatMap(\.keys)) == Set(SettingKey.allCases))
+    }
+
+    @Test("Test The Figure Counts What Was Changed")
+    func testTheFigureCountsWhatWasChanged() async {
+        let screen = makeScreen()
+        #expect(screen.presenter.figure == 0)
+
+        screen.presenter.changer.set(.restSound, to: .flag(false))
+        await screen.presenter.changer.finishSaving()
+        #expect(screen.presenter.figure == 1)
+        #expect(screen.presenter.figureDetail.contains("\(SettingKey.allCases.count - 2)"))
+    }
+
+    /// An anonymous account can't be signed back in to, so it is offered an account in place of Sign Out.
+    @Test("Test An Anonymous Account Has No Sign Out", arguments: [true, false])
+    func testAnAnonymousAccountHasNoSignOut(isAnonymous: Bool) {
+        let screen = makeScreen(isAnonymous: isAnonymous)
+        screen.presenter.group = .you
+        #expect(screen.presenter.places.contains(.signOut) == !isAnonymous)
+        #expect(screen.presenter.places.contains(.keepAccount) == isAnonymous)
     }
 
     // MARK: - Ratings

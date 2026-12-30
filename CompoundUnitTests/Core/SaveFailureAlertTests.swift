@@ -18,9 +18,7 @@ struct SaveFailureAlertTests {
 
     /// One double serves every settings screen: each save throws.
     private final class Interactor: SpyGlobalInteractor,
-                                    UnitsInteractor,
                                     CustomiseAnalyticsInteractor,
-                                    StrategySettingsInteractor,
                                     ExpenditureSettingsInteractor,
                                     FoodLogSettingsInteractor,
                                     TimelineFoodTilesInteractor,
@@ -37,11 +35,6 @@ struct SaveFailureAlertTests {
         var foodLogSettings = FoodLogSettings(authorId: "user-1")
         var workoutSettings = WorkoutSettings(authorId: "user-1")
 
-        func updateUnitPreferences(
-            length: LengthUnitPreference,
-            weight: WeightUnitPreference,
-            distance: DistanceUnitPreference
-        ) async throws { throw SaveFailed() }
         func saveAnalyticsSettings(_ settings: AnalyticsSettings) async throws { throw SaveFailed() }
         func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws { throw SaveFailed() }
         func saveFoodLogSettings(_ settings: FoodLogSettings) async throws { throw SaveFailed() }
@@ -52,9 +45,7 @@ struct SaveFailureAlertTests {
         func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws { }
     }
 
-    private final class Router: UnitsRouter,
-                                CustomiseAnalyticsRouter,
-                                StrategySettingsRouter,
+    private final class Router: CustomiseAnalyticsRouter,
                                 ExpenditureSettingsRouter,
                                 FoodLogSettingsRouter,
                                 TimelineFoodTilesRouter,
@@ -98,24 +89,10 @@ struct SaveFailureAlertTests {
         #expect(interactor.trackedEventNames.filter { $0.hasSuffix("_Fail") } == [eventName], sourceLocation: sourceLocation)
     }
 
-    @Test("Test Units Reports A Failed Save")
-    func testUnitsReportsAFailedSave() async {
-        await expectOneFailure("UnitsView_Save_Fail") { interactor, router in
-            UnitsPresenter(interactor: interactor, router: router).weightUnit = .pounds
-        }
-    }
-
     @Test("Test Customise Analytics Reports A Failed Save")
     func testCustomiseAnalyticsReportsAFailedSave() async {
         await expectOneFailure("CustomiseAnalyticsView_Save_Fail") { interactor, router in
             CustomiseAnalyticsPresenter(interactor: interactor, router: router).onShowAllPressed()
-        }
-    }
-
-    @Test("Test Strategy Settings Reports A Failed Save")
-    func testStrategySettingsReportsAFailedSave() async {
-        await expectOneFailure("StrategySettingsView_Save_Fail") { interactor, router in
-            StrategySettingsPresenter(interactor: interactor, router: router).fastCheckInEnabled.toggle()
         }
     }
 

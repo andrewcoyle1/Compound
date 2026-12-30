@@ -2,169 +2,158 @@
 //  SettingsView.swift
 //  Compound
 //
-//  Created by Andrew Coyle on 25/09/2025.
+//  What you changed comes first, and the rest is ours until you touch it. Every setting is one tap from
+//  here, and Find a Setting is for somebody who doesn't know what it's called.
 //
 
 import SwiftUI
 import StoreKit
 
 struct SettingsView: View {
-    
+
     @State var presenter: SettingsPresenter
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        List {
-            generalSection
-            nutritionSettingsSection
-            trainingSettingsSection
-
-            communityAndSupportSection
-
-            otherSection
-
-            securitySection
+        PlanPage(title: String(localized: "Settings"), subtitle: "") {
+            headline
+            groups
+            if presenter.group == .yours {
+                yours
+            } else {
+                PlateGrid {
+                    ForEach(presenter.pages) { page in pagePlate(page) }
+                    ForEach(presenter.places) { place in placePlate(place) }
+                }
+            }
+        }
+        .footCard {
+            Button("Find a Setting", systemImage: Symbol.search) { presenter.onFindPressed(nil) }
+                .buttonStyle(.platePrimaryWide)
         }
         .manageSubscriptionsSheet(isPresented: $presenter.isManageSubscriptionsPresented)
-        .navigationTitle("Settings")
-        .toolbarTitleDisplayMode(.inline)
-        .scrollIndicators(.hidden)
+        .sheet(item: $presenter.openKey) { key in
+            SettingSheet(key: key, changer: presenter.changer)
+        }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }
-    
-    private var generalSection: some View {
-        Section {
-            if presenter.showsSubscription {
-                ListRowButton(title: String(localized: "Subscription"), systemImage: "tag", accessory: .value(presenter.subscriptionStatus)) {
-                    presenter.onSubscriptionPressed()
+
+    private var headline: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+            Text(presenter.figure, format: .number).plateFont(.figureHuge).contentTransition(.numericText())
+            Text(verbatim: presenter.figureDetail).plateFont(.plateTitle)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var groups: some View {
+        PlateGrid(spacing: Spacing.xs, columns: dynamicTypeSize >= .xxLarge ? 3 : SettingGroup.allCases.count) {
+            ForEach(SettingGroup.allCases) { group in
+                let isPicked = group == presenter.group
+                Button { presenter.group = group } label: {
+                    VStack(spacing: Spacing.xs) {
+                        Image(systemName: group.symbol).plateFont(.plateTitle).frame(height: PlateMetrics.check)
+                        Text(verbatim: group.title).plateFont(.noteStrong).lineLimit(1).minimumScaleFactor(0.6)
+                    }
+                    .foregroundStyle(isPicked ? Color.onAccent : .inkPrimary)
+                    .padding(.vertical, Spacing.s)
+                    .padding(.horizontal, Spacing.xxs)
+                    .frame(maxWidth: .infinity)
+                    .plateSurface(isPicked ? .picked : .surface)
                 }
+                .buttonStyle(.platePress)
+                .accessibilityAddTraits(isPicked ? .isSelected : [])
             }
-            ListRowButton(title: String(localized: "Notification Settings"), systemImage: Symbol.notifications) {
-                presenter.onNotificationSettingsPressed()
-            }
-            ListRowButton(title: String(localized: "Integrations"), systemImage: "app.connected.to.app.below.fill") {
-                presenter.onIntegrationsPressed()
-            }
-            ListRowButton(title: String(localized: "Coach"), systemImage: Symbol.coach) {
-                presenter.onCoachPressed()
-            }
-            ListRowButton(title: String(localized: "Units"), systemImage: "base.unit") {
-                presenter.onUnitsPressed()
-            }
-            ListRowButton(title: String(localized: "Analytics"), systemImage: Symbol.analytics) {
-                presenter.onCustomiseAnalyticsPressed()
-            }
-            ListRowButton(title: String(localized: "Siri"), systemImage: "siri") {
-                presenter.onSiriPressed()
-            }
-        } header: {
-            Text("General")
         }
     }
 
-    private var nutritionSettingsSection: some View {
-        Section {
-            ListRowButton(title: String(localized: "Weight Goal"), systemImage: Symbol.goal, accessory: .value(presenter.weightGoalStatus)) {
-                presenter.onWeightGoalPressed()
-            }
-            ListRowButton(title: String(localized: "Food Log"), systemImage: Symbol.food) {
-                presenter.onFoodLogSettingsPressed()
-            }
-            ListRowButton(title: String(localized: "Expenditure"), systemImage: Symbol.expenditure) {
-                presenter.onExpenditureSettingsPressed()
-            }
-            ListRowButton(title: String(localized: "Strategy"), systemImage: Symbol.strategy) {
-                presenter.onStrategySettingsPressed()
-            }
-            ListRowButton(title: String(localized: "Nutrition Plan"), systemImage: Symbol.meal) {
-                presenter.onNutritionPlanPressed()
-            }
-        } header: {
-            Text("Nutrition Settings")
-        }
-    }
+    // MARK: - What you changed
 
-    private var trainingSettingsSection: some View {
-        Section {
-            ListRowButton(title: String(localized: "Gym Profiles"), systemImage: Symbol.gym) {
-                presenter.onGymProfilesPressed()
-            }
-            ListRowButton(title: String(localized: "Workout Settings"), systemImage: Symbol.workout) {
-                presenter.onWorkoutSettingsPressed()
-            }
-        } header: {
-            Text("Training Settings")
-        }
-    }
-
-    private var communityAndSupportSection: some View {
-        Section {
-            ListRowButton(title: String(localized: "Invite a friend"), systemImage: "person.badge.plus") {
-                Task { await presenter.onInviteFriendPressed() }
-            }
-            
-            // Pending: Knowledge Base is hidden: there is no help site. Add a row calling `presenter.onKnowledgeBasePressed()` here once one is published, and point that at its URL in `Constants`.
-            
-            // Pending: Roadmap is hidden: there is no public roadmap. Add a row calling `presenter.onRoadmapPressed()` here once one is published, and point that at its URL in `Constants`.
-            ListRowButton(title: String(localized: "Support"), systemImage: "questionmark.circle") {
-                presenter.onSupportPressed()
-            }
-            ListRowButton(title: String(localized: "Rate Compound"), systemImage: "star") {
-                presenter.onRatingsButtonPressed()
-            }
-        } header: {
-            Text("Community & Support")
-        }
-    }
-
-    private var otherSection: some View {
-        Section {
-            ListRowButton(title: String(localized: "Legal"), systemImage: Symbol.legal) {
-                presenter.onLegalPressed()
-            }
-            ListRowButton(title: String(localized: "Methods & Sources"), systemImage: Symbol.knowledgeBase) {
-                presenter.onMethodsAndSourcesPressed()
-            }
-            
-            // Pending: App Icon is hidden: the asset catalog has one icon. Add a row calling `presenter.onAppIconPressed()` here once alternate icons ship and `AppIconView` offers them.
-            
-            // Pending: Tutorials is hidden: there are no tutorials. Add a row calling `presenter.onTutorialPressed()` here once `TutorialsView` has content.
-            ListRowButton(title: String(localized: "About"), systemImage: Symbol.info) {
-                presenter.onAboutPressed()
-            }
-        } header: {
-            Text("Other")
-        }
-    }
-
-    private var securitySection: some View {
-        Section {
-            // Read-only, not an editor. Sign-in is Apple, Google or anonymous, so the address is the
-            // identity provider's and cannot be changed from here. A "Password ********" row used to
-            // sit below this one — removed, because there is no password to change: `SignInOption`
-            // has no email case anywhere in the app.
-            ListRow(title: String(localized: "Sign-In Method"), accessory: .value(presenter.signInMethod))
-            ListRow(title: String(localized: "Email"), accessory: .value(presenter.email ?? String(localized: "Not provided")))
-
-            // Signing an anonymous account out locks it away for good, so that account is offered
-            // the upgrade in place of Sign Out rather than alongside it.
-            if presenter.isAnonymousUser {
-                ListRowButton(title: String(localized: "Save Account"), accessory: .none) {
-                    presenter.onSaveAccountPressed()
+    @ViewBuilder private var yours: some View {
+        let changed = presenter.changer.changed
+        if changed.isEmpty {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                Text("Nothing to set up").plateFont(.title)
+                Text("It all works as it is. If something bothers you, say it in your own words:")
+                    .plateFont(.detail)
+                    .foregroundStyle(.inkSecondary)
+                FlowLayout(spacing: Spacing.s) {
+                    ForEach(FindSettingPresenter.examples, id: \.self) { words in
+                        Button(words) { presenter.onFindPressed(words) }
+                            .buttonStyle(PickStyle(isPicked: false, isOnCanvas: false))
+                    }
                 }
-            } else {
-                ListRowButton(title: String(localized: "Sign Out"), accessory: .none) {
-                    presenter.onSignOutPressed()
-                }
+                .padding(.top, Spacing.xs)
             }
-            Button(role: .destructive) {
-                presenter.onDeleteAccountPressed()
-            } label: {
-                Text("Delete Account")
+            .padding(Spacing.l)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .plateSurface()
+        } else {
+            PlateGrid {
+                ForEach(changed) { key in changedPlate(key) }
             }
-        } header: {
-            Text("Security")
+            Button("Put It All Back", systemImage: Symbol.undo) { presenter.onPlacePressed(.startOver) }
+                .buttonStyle(.plateQuietWide)
         }
+    }
+
+    private func changedPlate(_ key: SettingKey) -> some View {
+        Button { presenter.openKey = key } label: {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                SettingPicture(key: key, value: presenter.changer.value(key))
+                Spacer(minLength: Spacing.s)
+                Text(verbatim: key.title).plateFont(.note).foregroundStyle(.inkSecondary)
+                Text(verbatim: presenter.changer.text(key)).plateFont(.plateTitle)
+                Text("was \(presenter.changer.oursText(key))").plateFont(.note).foregroundStyle(.inkSecondary)
+            }
+            .plateFace()
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: presenter.changer.spoken(key)))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    // MARK: - A group
+
+    private func pagePlate(_ page: SettingPage) -> some View {
+        Button { presenter.onPagePressed(page) } label: {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Image(systemName: page.symbol).plateFont(.plateTitle)
+                Spacer(minLength: Spacing.s)
+                Text(verbatim: page.title).plateFont(.note).foregroundStyle(.inkSecondary)
+                Text(verbatim: presenter.changer.summary(page)).plateFont(.plateTitle)
+            }
+            .plateFace()
+        }
+        .buttonStyle(.platePress)
+    }
+
+    private func placePlate(_ place: SettingPlace) -> some View {
+        Button { presenter.onPlacePressed(place) } label: {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Image(systemName: place.symbol).plateFont(.plateTitle)
+                Spacer(minLength: Spacing.s)
+                Text(verbatim: place.title).plateFont(.plateTitle)
+                Text(verbatim: presenter.detail(place)).plateFont(.note).foregroundStyle(.inkSecondary)
+            }
+            .foregroundStyle(place == .delete ? Color.danger : .inkPrimary)
+            .plateFace()
+        }
+        .buttonStyle(.platePress)
+    }
+}
+
+private extension View {
+    func plateFace() -> some View {
+        multilineTextAlignment(.leading)
+            .lineLimit(3)
+            .minimumScaleFactor(0.8)
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.height, maxHeight: .infinity, alignment: .topLeading)
+            .plateSurface()
     }
 }
 

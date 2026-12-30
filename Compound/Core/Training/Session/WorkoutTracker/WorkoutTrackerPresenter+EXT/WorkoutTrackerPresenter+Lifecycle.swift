@@ -16,6 +16,7 @@ extension WorkoutTrackerPresenter {
         await loadWorkoutGymProfile()
         loadProgressionSuggestions()
         interactor.setScreenKeptAwake(interactor.workoutSettings.keepAlive)
+        if interactor.workoutSettings.keepAlive { JustNowLog.shared.add(.keptScreenOn) }
 
         #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
         // Return early if the HK session is already started — nothing more to do.

@@ -161,8 +161,9 @@ extension WorkoutTrackerView {
                     Spacer(minLength: Spacing.s)
                     Text("then \(presenter.followingText(following.item))")
                         .plateFont(.action)
-                        .lineLimit(1)
+                        .lineLimit(2)
                         .minimumScaleFactor(0.7)
+                        .multilineTextAlignment(.trailing)
                     Image(systemName: Symbol.choose).plateFont(.note).foregroundStyle(.inkSecondary)
                 }
                 .padding(.horizontal, Spacing.l)

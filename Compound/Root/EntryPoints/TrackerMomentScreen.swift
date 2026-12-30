@@ -123,7 +123,6 @@ struct TrackerMomentScreen: View {
     // MARK: - The steps
 
     private func reach(_ moment: TrackerMoment, in tracker: WorkoutTrackerPresenter) {
-        tracker.stage.sheet = sheet(at: moment)
         switch moment {
         case .resting: logNext(in: tracker)
         case .adjusting:
@@ -132,7 +131,7 @@ struct TrackerMomentScreen: View {
         case .nextExercise:
             logNext(in: tracker)
             logNext(in: tracker)
-        case .fixing: tracker.tiles.first { $0.id == "s1" }.map(tracker.onTilePressed)
+        case .fixing, .moveSheet: tracker.tiles.first { $0.id == "s1" }.map(tracker.onTilePressed)
         case .keypad: tracker.rulers.first.map(tracker.onFigurePressed)
         case .holding: tracker.nextSet.map { tracker.startHold($0.set.id, at: Date().addingTimeInterval(-22)) }
         case .paused: tracker.onPauseResumePressed()
@@ -140,6 +139,7 @@ struct TrackerMomentScreen: View {
         case .deleted: tracker.workoutSession.exercises[0].sets.removeLast()
         default: break
         }
+        tracker.stage.sheet = sheet(at: moment)
     }
 
     private func sheet(at moment: TrackerMoment) -> TrackerStage.Sheet? {

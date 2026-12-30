@@ -236,7 +236,7 @@ struct FinishSheet: View {
                 .accessibilityElement(children: .combine)
             }
         }
-        .safeAreaInset(edge: .bottom) {
+        .footActions {
             SheetFoot(quiet: String(localized: "Finish Now"), onQuiet: onFinish, onKeepGoing: onKeepGoing)
         }
     }
@@ -254,7 +254,7 @@ struct StillTrainingSheet: View {
             Text("Still training?").plateFont(.footFigure)
             Text("Your last set was at \(time), over an hour ago.").plateFont(.body).foregroundStyle(.inkSecondary)
         }
-        .safeAreaInset(edge: .bottom) {
+        .footActions {
             SheetFoot(quiet: String(localized: "Finish It at \(time)"), onQuiet: onFinish, onKeepGoing: onKeepGoing)
         }
     }
@@ -265,13 +265,9 @@ private struct SheetFoot: View {
     let onQuiet: () -> Void
     let onKeepGoing: () -> Void
 
-    var body: some View {
-        VStack(spacing: Spacing.m) {
-            Button(quiet, systemImage: Symbol.finish, action: onQuiet).buttonStyle(PlateCanvasStyle())
-            Button("Keep Going", systemImage: Symbol.start, action: onKeepGoing).buttonStyle(.platePrimaryWide)
-        }
-        .padding(.horizontal, Spacing.l)
-        .padding(.vertical, Spacing.s)
+    @ViewBuilder var body: some View {
+        Button(quiet, systemImage: Symbol.finish, action: onQuiet).buttonStyle(PlateCanvasStyle())
+        Button("Keep Going", systemImage: Symbol.start, action: onKeepGoing).buttonStyle(.platePrimaryWide)
     }
 }
 
@@ -303,16 +299,12 @@ struct SwapSheet: View {
                 Text("Your \(keptSets) sets stay with \(exerciseName).").plateFont(.body).foregroundStyle(.inkSecondary)
             }
         }
-        .safeAreaInset(edge: .bottom) {
-            VStack(spacing: Spacing.m) {
-                Button("Look for Another", systemImage: Symbol.search, action: onSearch).buttonStyle(PlateCanvasStyle())
-                if let picked {
-                    Button("Swap In \(picked.model.name)", systemImage: Symbol.swap) { onSwap(picked.model) }
-                        .buttonStyle(.platePrimaryWide)
-                }
+        .footActions {
+            Button("Look for Another", systemImage: Symbol.search, action: onSearch).buttonStyle(PlateCanvasStyle())
+            if let picked {
+                Button("Swap In \(picked.model.name)", systemImage: Symbol.swap) { onSwap(picked.model) }
+                    .buttonStyle(.platePrimaryWide)
             }
-            .padding(.horizontal, Spacing.l)
-            .padding(.vertical, Spacing.s)
         }
     }
 

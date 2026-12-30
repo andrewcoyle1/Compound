@@ -64,6 +64,7 @@ struct SetStrip: View {
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
+                    .padding(.horizontal, Spacing.s)
                     .frame(minWidth: Self.narrow, maxWidth: scrolls ? nil : .infinity, minHeight: Self.height)
                     .foregroundStyle(.inkSecondary)
                     .background { DashedOutline(radius: PlateMetrics.keyRadius) }

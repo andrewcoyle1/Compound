@@ -219,6 +219,8 @@ struct MacroBars: View {
                     Image(systemName: Symbol.selected)
                         .plateFont(.noteStrong)
                         .foregroundStyle(Color.success)
+                        // Taller than its bar, it would reach the figure above.
+                        .dynamicTypeSize(...DynamicTypeSize.large)
                         .frame(height: PlateMetrics.macroBar)
                         .transition(.scale(scale: 0.2).combined(with: .opacity))
                         .accessibilityLabel("Goal met")

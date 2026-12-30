@@ -129,7 +129,8 @@ struct Ruler: View {
                     context.draw(number, at: CGPoint(x: middle, y: size.height), anchor: .bottom)
                 }
             }
-            if let lastTime {
+            // One the scale doesn't reach has no place on it: a dot at its end would say something else.
+            if let lastTime, scale.range.contains(lastTime) {
                 let middle = point(of: lastTime, width: size.width)
                 let dot = CGRect(x: middle - Self.dot / 2, y: 0, width: Self.dot, height: Self.dot)
                 context.fill(Path(ellipseIn: dot), with: .color(.doneMark))

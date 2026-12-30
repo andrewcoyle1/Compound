@@ -115,6 +115,9 @@ struct LastSetCard: View {
                 Button(action: onUndo) {
                     Label("Undo", systemImage: Symbol.undo)
                         .plateFont(.detailStrong)
+                        .lineLimit(1)
+                        // The question beside it wraps; one word can't.
+                        .fixedSize()
                         .contentShape(.rect.inset(by: -Spacing.m))
                 }
                 .buttonStyle(.platePress)

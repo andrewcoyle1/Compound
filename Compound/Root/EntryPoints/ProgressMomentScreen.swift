@@ -29,7 +29,7 @@ enum ProgressMoment: String, CaseIterable {
     case beside = "STARTSCREEN_PROGRESS_BESIDE"
     case weighIns = "STARTSCREEN_PROGRESS_WEIGH_INS"
 
-    fileprivate var metric: ProgressMetric? {
+    @MainActor fileprivate var metric: ProgressMetric? {
         switch self {
         case .weight, .jump: return .weight
         case .bench: return .lift(ProgressSample.benchId)
@@ -202,10 +202,13 @@ struct ProgressSample: AnalyticsInteractor, ProgressMetricInteractor, ProgressCo
     var expenditureHistory: [ExpenditureEstimate] {
         guard moment != .firstDay else { return [] }
         let isLearning = moment == .learning || moment == .lifts
-        return stride(from: 88, through: 0, by: -1).map { daysAgo in
-            ExpenditureEstimate(
+        return stride(from: 88, through: 0, by: -1).map { (daysAgo: Int) -> ExpenditureEstimate in
+            let age = Double(daysAgo)
+            let kcal: Double = 2_640 - 0.45 * (88 - age) + 12 * sin(age / 9)
+            let sdKcal: Double = isLearning ? 260 : 70 + 0.4 * age
+            return ExpenditureEstimate(
                 day: day(daysAgo, hour: 0),
-                kcal: (2_640 - 0.45 * Double(88 - daysAgo) + 12 * sin(Double(daysAgo) / 9)).rounded(),
+                kcal: kcal.rounded(),
                 source: isLearning ? .prior : .adaptive,
                 isProvisional: isLearning,
                 trendWeightKg: 82.4,
@@ -214,7 +217,7 @@ struct ProgressSample: AnalyticsInteractor, ProgressMetricInteractor, ProgressCo
                 weighInCount: isLearning ? 8 : 24,
                 windowDays: 28,
                 stepAdjustmentKcal: 0,
-                sdKcal: isLearning ? 260 : 70 + 0.4 * Double(daysAgo)
+                sdKcal: sdKcal
             )
         }
     }

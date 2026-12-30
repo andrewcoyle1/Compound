@@ -111,7 +111,7 @@ struct MoveFoodSheet: View {
     }
 
     private func calories(_ move: FoodMove) -> String {
-        move.item.calories.map(Format.kcal) ?? String(localized: "? kcal")
+        move.item.calories.map { Format.kcal($0) } ?? String(localized: "? kcal")
     }
 
     private func whole(_ value: Double) -> String { NutrientLine.whole(value) }

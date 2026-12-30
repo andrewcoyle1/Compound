@@ -12,6 +12,7 @@ import Testing
 struct WorkoutSessionFixTests {
 
     /// The session as the screen holds it.
+    @MainActor
     private final class Box {
         var session: WorkoutSessionModel
         init(_ session: WorkoutSessionModel) { self.session = session }

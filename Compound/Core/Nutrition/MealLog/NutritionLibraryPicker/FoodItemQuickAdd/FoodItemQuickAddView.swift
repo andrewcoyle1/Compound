@@ -81,7 +81,7 @@ struct FoodItemQuickAddView: View {
                 .accessibilityHint("Uses this amount")
         }
         PlateGrid(columns: 2) {
-            ForEach(EnergyUnit.allCases) { unit in
+            ForEach(EnergyUnit.allCases, id: \.self) { unit in
                 Button(unit.name) { presenter.onEnergyUnitPressed(unit) }
                     .buttonStyle(PickStyle(isPicked: unit == presenter.unitOfEnergy, isWide: true))
             }

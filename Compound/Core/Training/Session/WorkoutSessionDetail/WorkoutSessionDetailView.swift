@@ -97,8 +97,10 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
             }
             if presenter.isAuthor(sessionAuthorId: session.authorId) {
                 if presenter.canAskCoach(session: session) && !presenter.isEditMode {
-                    ListRowButton(title: String(localized: "Ask Coach About This Workout"), systemImage: Symbol.coach) {
-                        presenter.onAskCoachPressed(session: session)
+                    CoachEntry {
+                        ListRowButton(title: String(localized: "Ask Coach About This Workout"), systemImage: Symbol.coach) {
+                            presenter.onAskCoachPressed(session: session)
+                        }
                     }
                 }
                 ListRowButton(

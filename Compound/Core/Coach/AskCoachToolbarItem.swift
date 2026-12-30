@@ -3,20 +3,42 @@
 //  Compound
 //
 //  The one way into the coach from a screen's toolbar, so every entry point looks and reads the
-//  same.
+//  same, and is gone when the coach is switched off.
 //
 
 import SwiftUI
 
+extension EnvironmentValues {
+    /// Whether the app offers the coach. Set once, in `AppView`.
+    @Entry var isCoachOn = true
+}
+
 struct AskCoachToolbarItem: ToolbarContent {
+
+    @Environment(\.isCoachOn) private var isCoachOn
 
     var placement: ToolbarItemPlacement = .topBarTrailing
     let action: () -> Void
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: placement) {
-            Button("Ask Coach", systemImage: Symbol.coach, action: action)
-                .accessibilityHint("Opens the coach about what this screen shows")
+        if isCoachOn {
+            ToolbarItem(placement: placement) {
+                Button("Ask Coach", systemImage: Symbol.coach, action: action)
+                    .accessibilityHint("Opens the coach about what this screen shows")
+            }
         }
+    }
+}
+
+/// A way into the coach outside a toolbar, such as a row or a menu item. Gone when the coach is
+/// switched off.
+struct CoachEntry<Content: View>: View {
+
+    @Environment(\.isCoachOn) private var isCoachOn
+
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if isCoachOn { content() }
     }
 }

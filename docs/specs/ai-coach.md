@@ -122,7 +122,7 @@ build.
 ## Generative UI (v1)
 
 Owner decisions, 19 Oct 2026. Blocks may show and navigate, never write. Saved chats keep a dated
-snapshot. React Native and Flutter only: Swift and old builds get the text and ignore blocks. The client renders
+snapshot. SwiftUI (since 30 Dec 2026), React Native and Flutter draw them; old builds get the text and ignore blocks. The client renders
 them with its own renderer on the **A2UI v0.9** message format (not the genui package). The
 **model picks blocks; the server lays them out.** Code: `functions/coach-blocks.js`.
 
@@ -214,7 +214,7 @@ The assistant message in `users/{uid}/coach_chats/{id}` gains an optional `block
 is absent when a reply has no blocks. Old chats replay offline from the snapshot, labelled "as of
 <date>". If a chat would outgrow its document, the oldest blocks' `messages` are emptied first, so
 they show their fallback (`fitStoredBlocks`). The contract fixture is
-`contracts/firestore/coach_chat/with-blocks.json`; Swift ignores the field, Dart keeps it
+`contracts/firestore/coach_chat/with-blocks.json`; Swift, TypeScript and Dart keep it
 (`CoachBlock`).
 
 The model's history for later turns is the reply's text plus one line per block:

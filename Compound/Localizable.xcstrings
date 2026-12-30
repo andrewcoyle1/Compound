@@ -1064,6 +1064,46 @@
         }
       }
     },
+    "%lld weeks in a row at your goal" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week at your goal"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks in a row at your goal"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld semana en tu objetivo"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld semanas seguidas en tu objetivo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     ".%lld" : {
       "localizations" : {
         "es" : {
@@ -1270,6 +1310,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una semana tranquila"
+          }
+        }
+      }
+    },
+    "A rest day is never a gap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día de descanso nunca es un hueco."
           }
         }
       }
@@ -3214,6 +3264,16 @@
         }
       }
     },
+    "Logged Food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida registrada"
+          }
+        }
+      }
+    },
     "Logged for %@." : {
       "localizations" : {
         "es" : {
@@ -3330,6 +3390,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "minutos"
+          }
+        }
+      }
+    },
+    "Month After" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes siguiente"
+          }
+        }
+      }
+    },
+    "Month Before" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes anterior"
           }
         }
       }
@@ -3640,6 +3720,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ahora, %@"
+          }
+        }
+      }
+    },
+    "of %lld days" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "of %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "of %lld days"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "de %lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "de %lld días"
+                }
+              }
+            }
           }
         }
       }
@@ -4574,6 +4694,16 @@
         }
       }
     },
+    "so far this month" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en lo que va de mes"
+          }
+        }
+      }
+    },
     "Start Logging Again" : {
       "localizations" : {
         "es" : {
@@ -5440,6 +5570,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesado"
+          }
+        }
+      }
+    },
+    "Weighed In" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesaje hecho"
           }
         }
       }

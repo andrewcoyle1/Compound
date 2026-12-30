@@ -2,10 +2,10 @@ import SwiftUI
 
 @MainActor
 protocol HabitsInteractor: GlobalInteractor {
-    var auth: UserAuthInfo? { get }
     var workoutSessions: [WorkoutSessionModel] { get }
     var bodyMeasurements: [BodyMeasurementEntry] { get }
-    func getDailyTotals(startDayKey: String, endDayKey: String) throws -> [(dayKey: String, totals: DailyMacroTarget)]
+    var userMeals: [MealLogModel] { get }
+    var weeklyStreak: WeeklyStreak { get }
 }
 
 extension CoreInteractor: HabitsInteractor { }

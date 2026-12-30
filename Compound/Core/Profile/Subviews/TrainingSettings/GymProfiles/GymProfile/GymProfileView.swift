@@ -58,6 +58,7 @@ struct GymProfileDelegate {
 
 struct GymProfileView: View {
     
+    @Environment(\.scenePhase) private var scenePhase
     @State var presenter: GymProfilePresenter
     let delegate: GymProfileDelegate
     
@@ -115,6 +116,9 @@ struct GymProfileView: View {
         }
         .onDisappear {
             presenter.onViewDisappear()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { presenter.onAppInactive() }
         }
         .searchable(text: $presenter.searchQuery, prompt: String(localized: "Filter equipment by name"))
         .toolbar {

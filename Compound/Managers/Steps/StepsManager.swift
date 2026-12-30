@@ -112,7 +112,7 @@ class StepsManager {
             let totals = try await healthKit.dailySteps(from: first, to: end)
             let days = changes.hasDeletions ? Set(totals.keys).union(healthKitDays(from: first)) : changes.changedDays
             let entriesByDay = Dictionary(
-                grouping: stepsHistory.filter { $0.authorId == userId && $0.deletedAt == nil }
+                grouping: stepsHistory.filter { $0.authorId == userId }
             ) { calendar.startOfDay(for: $0.date) }
 
             for day in days.sorted() {
@@ -137,18 +137,19 @@ class StepsManager {
             .map { Calendar.current.startOfDay(for: $0.date) }
     }
 
-    /// The day's Health entry as it should now read, or nil when nothing needs writing.
+    /// The day's Health entry as it should now read, or nil when nothing needs writing. `dayEntries`
+    /// includes deleted ones: a day the user deleted stays deleted, whatever Health adds to it.
     private func healthKitEntry(userId: String, day: Date, dayEntries: [StepsModel], total: Int) -> StepsModel? {
         let existing = dayEntries.first { $0.source == .healthkit }
         if let existing {
-            guard existing.number != total else { return nil }
+            guard existing.deletedAt == nil, existing.number != total else { return nil }
             var entry = existing
             entry.number = total
             entry.dateModified = .now
             return entry
         }
         // Nothing to add, or a count entered here that day is already as high.
-        guard total > 0, !dayEntries.contains(where: { $0.number >= total }) else { return nil }
+        guard total > 0, !dayEntries.contains(where: { $0.deletedAt == nil && $0.number >= total }) else { return nil }
         // The id is derived from the day, so a run that cannot yet see the previous run's write,
         // or another device importing the same day, overwrites rather than duplicates.
         return StepsModel(

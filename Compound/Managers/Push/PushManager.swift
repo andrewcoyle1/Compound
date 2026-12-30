@@ -13,6 +13,13 @@ import UserNotifications
 class PushManager {
 
     let logManager: LogManager?
+    /// Nil where there is no Firebase: mocks, previews and tests.
+    private let tokens: (any PushTokenService)?
+    private let withdraw: @MainActor ([String]) -> Void
+    /// The token saved for the signed-in account.
+    private(set) var savedToken: String?
+    /// The last account's token going, which the next account's has to wait for.
+    private var tokenRemoval: Task<Void, Never>?
 
     var isAuthorised: UNAuthorizationStatus = .notDetermined
 
@@ -43,9 +50,40 @@ class PushManager {
         if !ready { pendingDeepLink = nil }
     }
 
-    init(logManager: LogManager? = nil) {
+    init(
+        logManager: LogManager? = nil,
+        tokens: (any PushTokenService)? = nil,
+        withdraw: @escaping @MainActor ([String]) -> Void = {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: $0)
+        }
+    ) {
         self.logManager = logManager
+        self.tokens = tokens
+        self.withdraw = withdraw
     }
+
+    /// This device's push address, or nil when there is none yet.
+    func currentToken() async -> String? {
+        await tokenRemoval?.value
+        return try? await tokens?.currentToken()
+    }
+
+    func didSaveToken(_ token: String) {
+        savedToken = token
+    }
+
+    /// Leaves nothing of the account on the device: no reminder still to come, and no address its
+    /// pushes could reach.
+    func signOut() {
+        setReadyForDeepLinks(false)
+        withdraw(Self.accountReminderIDs)
+        savedToken = nil
+        guard let tokens else { return }
+        tokenRemoval = Task { try? await tokens.deleteToken() }
+    }
+
+    /// Everything this app schedules, all of it about the signed-in account's training and food.
+    static let accountReminderIDs = comeBackReminderIDs + mealReminderIDs + [RestOverNotification.id, IdleWorkoutReminder.notificationId]
     
     func checkPushNotificationAuthorisation() async throws -> UNAuthorizationStatus {
         self.isAuthorised = try await LocalNotifications.getNotificationStatus()
@@ -100,7 +138,7 @@ class PushManager {
     /// older version (its come-back reminders had random ids) and is withdrawn.
     /// ponytail: a new local notification must add its id here, or the next launch withdraws it.
     static var knownPendingIDs: Set<String> {
-        Set(comeBackReminderIDs + mealReminderIDs + [RestOverNotification.id])
+        Set(accountReminderIDs)
     }
 
     /// Schedules the come-back reminders afresh when they are on, and only withdraws them when off.

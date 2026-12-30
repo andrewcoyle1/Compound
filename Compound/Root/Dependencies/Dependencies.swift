@@ -366,7 +366,7 @@ struct Dependencies {
             
             authManager = AuthManager(service: FirebaseAuthService(), logger: logManager)
             let userSyncEngine = DocumentSyncEngine<UserModel>(
-                remote: FirebaseRemoteDocumentService(collectionPath: { "users" }),
+                remote: FirebaseRemoteDocumentService(collectionPath: { "users" }, deletesOnServer: true),
                 managerKey: Keys.userManagerKey,
                 enableLocalPersistence: true,
                 logger: logManager
@@ -695,7 +695,7 @@ struct Dependencies {
             #endif
             appState = AppState()
             imageUploadManager = ImageUploadManager(service: FirebaseImageUploadService())
-            pushManager = PushManager(logManager: logManager)
+            pushManager = PushManager(logManager: logManager, tokens: FirebasePushTokenService())
             healthKitManager = HealthKitManager(service: HealthKitService())
             commentsManager = CommentsManager(service: FirebaseCommentsService())
             activityNotificationManager = ActivityNotificationManager(service: FirebaseActivityNotificationService())
@@ -744,7 +744,7 @@ struct Dependencies {
             ])
             authManager = AuthManager(service: FirebaseAuthService(), logger: logManager)
             let userSyncEngine = DocumentSyncEngine<UserModel>(
-                remote: FirebaseRemoteDocumentService(collectionPath: { "users" }),
+                remote: FirebaseRemoteDocumentService(collectionPath: { "users" }, deletesOnServer: true),
                 managerKey: Keys.userManagerKey,
                 enableLocalPersistence: true,
                 logger: logManager
@@ -1068,7 +1068,7 @@ struct Dependencies {
             #endif
             appState = AppState()
             imageUploadManager = ImageUploadManager(service: FirebaseImageUploadService())
-            pushManager = PushManager(logManager: logManager)
+            pushManager = PushManager(logManager: logManager, tokens: FirebasePushTokenService())
             healthKitManager = HealthKitManager(service: HealthKitService())
             commentsManager = CommentsManager(service: FirebaseCommentsService())
             activityNotificationManager = ActivityNotificationManager(service: FirebaseActivityNotificationService())
@@ -1107,6 +1107,9 @@ struct Dependencies {
                 users: userManager
             )
             openFoodFactsService = ProductionOpenFoodFactsService()
+        }
+        FirestoreWriter.reportRefusal = { [logManager] error in
+            logManager.trackEvent(eventName: "Firestore_Write_Refused", parameters: error.eventParameters, type: .severe)
         }
         hapticManager = HapticManager(logger: logManager)
         soundEffectManager = SoundEffectManager(logger: logManager)

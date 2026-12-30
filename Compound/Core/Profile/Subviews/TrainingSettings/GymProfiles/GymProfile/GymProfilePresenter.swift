@@ -12,16 +12,14 @@ class GymProfilePresenter {
     var gymProfile: GymProfileModel {
         didSet {
             hasUnsavedChanges = true
-            if isEditorPushed { scheduleSaveWhileCovered() }
+            scheduleSave()
         }
     }
     /// Set by any edit, including the equipment editors' bindings, and cleared by a save.
     private(set) var hasUnsavedChanges = false
-    /// An equipment editor is pushed over this screen. This screen's `onDisappear` ran when the
-    /// editor was pushed, and does not run again if the whole Profile sheet is swiped away from
-    /// the editor, so edits made there save as they happen.
-    private(set) var isEditorPushed = false
-    private var coveredSave: Task<Void, Never>?
+    private var pendingSave: Task<Void, Never>?
+    /// How long after the last edit it saves by itself.
+    private let saveDelay: Duration
     /// Only these items are listed: one variation's equipment (`GymProfileDelegate.equipment`).
     private let scope: Set<EquipmentRef>?
     private let onSaved: (@MainActor (GymProfileModel) -> Void)?
@@ -44,17 +42,18 @@ class GymProfilePresenter {
         router: GymProfileRouter,
         gymProfile: GymProfileModel,
         scope: Set<EquipmentRef>? = nil,
+        saveDelay: Duration = .seconds(1),
         onSaved: (@MainActor (GymProfileModel) -> Void)? = nil
     ) {
         self.interactor = interactor
         self.router = router
         self.gymProfile = gymProfile
         self.scope = scope
+        self.saveDelay = saveDelay
         self.onSaved = onSaved
     }
     
     func onViewAppear() {
-        isEditorPushed = false
         interactor.trackScreenEvent(event: Event.onAppear)
     }
     
@@ -134,20 +133,32 @@ class GymProfilePresenter {
         return profile
     }
 
-    /// Debounced, so switching several weights on in a row writes once.
-    private func scheduleSaveWhileCovered() {
-        coveredSave?.cancel()
-        coveredSave = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(500))
-            guard let self, !Task.isCancelled, self.hasUnsavedChanges else { return }
-            self.saveGymProfile(confirms: false, reportFailure: { [interactor] in
-                interactor.showAppToast(AppToast(style: .failure, message: String(localized: "Unable to save gym profile")))
-            }, onComplete: { })
+    /// Edits save by themselves, so closing the app from this screen, or from an equipment editor
+    /// over it, loses nothing. Debounced, so switching several weights on in a row writes once.
+    private func scheduleSave() {
+        pendingSave?.cancel()
+        pendingSave = Task { [weak self, saveDelay] in
+            try? await Task.sleep(for: saveDelay)
+            guard !Task.isCancelled else { return }
+            self?.saveQuietly()
         }
+    }
+
+    /// The app is leaving the front, and may not come back.
+    func onAppInactive() {
+        saveQuietly()
+    }
+
+    private func saveQuietly() {
+        guard hasUnsavedChanges else { return }
+        saveGymProfile(confirms: false, reportFailure: { [interactor] in
+            interactor.showAppToast(AppToast(style: .failure, message: String(localized: "Unable to save gym profile")))
+        }, onComplete: { })
     }
 
     /// `confirms: false` skips the success haptic, for saves the person did not ask for by leaving.
     private func saveGymProfile(confirms: Bool = true, reportFailure: (() -> Void)? = nil, onComplete: @escaping () -> Void) {
+        pendingSave?.cancel()
         let profile = profileToSave
         hasUnsavedChanges = false
         Task {
@@ -296,27 +307,22 @@ class GymProfilePresenter {
     }
     
     func onEditFreeWeightPressed(freeWeight: Binding<FreeWeights>) {
-        isEditorPushed = true
         router.showEditFreeWeightView(freeWeight: freeWeight)
     }
 
     func onEditLoadableBarPressed(loadableBar: Binding<LoadableBars>) {
-        isEditorPushed = true
         router.showEditLoadableBarView(loadableBar: loadableBar)
     }
 
     func onEditFixedWeightBarPressed(fixedWeightBar: Binding<FixedWeightBars>) {
-        isEditorPushed = true
         router.showEditFixedWeightBarView(fixedWeightBar: fixedWeightBar)
     }
 
     func onEditBandPressed(band: Binding<Bands>) {
-        isEditorPushed = true
         router.showEditBandView(band: band)
     }
     
     func onEditBodyWeightPressed(bodyWeight: Binding<BodyWeights>) {
-        isEditorPushed = true
         router.showEditBodyWeightView(bodyWeight: bodyWeight)
     }
 
@@ -325,7 +331,6 @@ class GymProfilePresenter {
     }
 
     func onEditStackMachinePressed<Machine: StackMachine>(machine: Binding<Machine>) {
-        isEditorPushed = true
         router.showEditStackMachineView(machine: machine)
     }
 

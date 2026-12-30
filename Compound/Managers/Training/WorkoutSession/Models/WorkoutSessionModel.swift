@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct WorkoutSessionModel: DataSyncModelProtocol, Equatable {
+struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFields {
     let id: String
     let authorId: String
     var name: String
@@ -71,7 +71,13 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable {
         self.weekStreakCount = weekStreakCount
     }
     
-    enum CodingKeys: String, CodingKey {
+    /// Stamped after the session is saved, by Strava's upload, the finish path and the reports
+    /// function. The rules refuse a save that changes `hidden`.
+    static let fieldsKeptWhenNil: Set<CodingKeys> = [.stravaActivityId, .weekStreakCount, .hidden]
+    /// Other people's likes, which arrive while an older copy is on screen.
+    static let listsOthersWrite: Set<CodingKeys> = [.likedByUserIds]
+
+    enum CodingKeys: String, CodingKey, CaseIterable {
         case id
         case authorId = "author_id"
         case name = "name"

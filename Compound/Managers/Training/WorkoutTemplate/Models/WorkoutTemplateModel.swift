@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct WorkoutTemplateModel: DataSyncModelProtocol, Hashable {
+struct WorkoutTemplateModel: DataSyncModelProtocol, Hashable, ReplacesClearedFields {
     
     var id: String { self.workoutId }
     
@@ -43,7 +43,7 @@ struct WorkoutTemplateModel: DataSyncModelProtocol, Hashable {
         self.exercises = exercises
     }
             
-    enum CodingKeys: String, CodingKey {
+    enum CodingKeys: String, CodingKey, CaseIterable {
         case workoutId = "workout_id"
         case authorId = "author_id"
         case name = "name"

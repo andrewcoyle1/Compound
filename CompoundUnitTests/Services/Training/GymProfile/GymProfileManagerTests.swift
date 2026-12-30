@@ -34,6 +34,28 @@ struct GymProfileManagerTests {
         [profile(id: "gym-1", name: "Home"), profile(id: "gym-2", name: "Commercial")]
     }
 
+    // MARK: - The usual gym
+
+    @Test("Test Deleting The Usual Gym Stops It Being The Usual One")
+    func testDeletingTheUsualGym() async throws {
+        let preview = DevPreview()
+        try await preview.userManager.signIn(auth: UserAuthInfo(uid: UserModel.mock.userId), isNewUser: false)
+        await preview.gymProfileManager.signIn()
+        await TestManagers.eventually { preview.userManager.currentUser != nil && !preview.gymProfileManager.gymProfiles.isEmpty }
+        let gym = try #require(preview.gymProfileManager.gymProfiles.first)
+        var user = try #require(preview.userManager.currentUser)
+        user.submittedFavouriteGymProfileId = gym.id
+        let manager = try await TestManagers.signedInUserManager(user)
+        let container = preview.container()
+        container.register(UserManager.self, service: manager)
+        let core = CoreInteractor(container: container)
+        #expect(core.favouriteGymProfile?.id == gym.id)
+
+        try await core.deleteGymProfile(gym.id)
+
+        #expect(await TestManagers.eventually { manager.currentUser?.submittedFavouriteGymProfileId == nil })
+    }
+
     // MARK: - Session boundary
 
     @Test("Test Signing Out Clears The Profiles")

@@ -174,7 +174,7 @@ struct PlanOptionsTests {
         let sessions = [30, 45, 60].enumerated().map { place, minutes in
             let date = start.addingTimeInterval(Double(place) * 86_400)
             var session = TrainingTabFixture.session(id: "\(place)", name: "Push", on: date)
-            session.endedAt = date.addingTimeInterval(Double(minutes) * 60)
+            session.endSession(at: date.addingTimeInterval(Double(minutes) * 60))
             return session
         }
         #expect(PlanTime.usualMinutes(Array(sessions.prefix(2))) == nil)

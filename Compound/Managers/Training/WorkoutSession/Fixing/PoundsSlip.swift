@@ -27,7 +27,7 @@ struct PoundsSlip: Identifiable, Equatable {
     /// And only when it is no more than this many times the best once read as pounds.
     static let ordinary = 1.15
 
-    static func kilograms(_ pounds: Double) -> Double { UnitConversion.convertWeightToKg(pounds, from: .pounds) }
+    static func kilograms(_ pounds: Double) -> Double { UnitConversion.convertWeightToKg(pounds, from: ExerciseWeightUnit.pounds) }
 
     /// The first exercise that looks like it. `isKilograms` says how an exercise's weights are shown.
     static func find(
@@ -36,7 +36,7 @@ struct PoundsSlip: Identifiable, Equatable {
         isKilograms: (WorkoutExerciseModel) -> Bool
     ) -> PoundsSlip? {
         let others = history.filter { $0.id != session.id && $0.authorId == session.authorId && $0.isFinishedWorkout }
-        return session.exercises.lazy.compactMap { exercise -> PoundsSlip? in
+        return session.exercises.compactMap { exercise -> PoundsSlip? in
             guard exercise.trackingMode == .weightReps, isKilograms(exercise),
                   let best = WorkoutSessionHighlights.best(exercise.templateId, mode: .weightReps, in: others)?.value, best > 0 else { return nil }
             let sets = exercise.sets.filter { ($0.weightKg ?? 0) >= best * farPast && $0.completedAt != nil }

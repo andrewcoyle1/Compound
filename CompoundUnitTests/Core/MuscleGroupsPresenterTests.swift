@@ -69,7 +69,10 @@ struct MuscleGroupsPresenterTests {
     func testPlanFill() {
         interactor.workoutSessions = [session("row", sets: 3, daysAgo: 2)]
         #expect(makeMuscle(.upperBack).planFill == nil)
-        interactor.activeMesocycle = PlanFixtures.plan()
+        // Without its pull day, which has the row in it already.
+        var plan = PlanFixtures.plan()
+        plan.workoutTemplates.removeAll { $0.id == "pull" }
+        interactor.activeMesocycle = plan
         let presenter = makeMuscle(.upperBack)
         #expect(presenter.planFill?.exercise.id == "row")
         presenter.onPlanFillPressed()

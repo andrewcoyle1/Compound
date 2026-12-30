@@ -35,10 +35,10 @@ if (process.env['GITHUB_OUTPUT']) appendFileSync(process.env['GITHUB_OUTPUT'], o
 if (process.env['GITHUB_STEP_SUMMARY']) {
   const names = (each: string[]) => each.map((name) => `\`${name}\``).join(', ');
   appendFileSync(process.env['GITHUB_STEP_SUMMARY'], [
-    '### Screens photographed',
+    '### Screens to photograph',
     photographed.length ? names(photographed) : 'None: nothing changed that a screen shows.',
     ...(left.length ? [`<details><summary>${left.length} more share code that changed, and were not photographed</summary>`, names(left), '</details>'] : []),
-    'Add the label `all-screens` to photograph every screen, on iPhone and iPad.',
+    'Add the label `on-a-mac` to photograph these, or `all-screens` for every screen, on iPhone and iPad.',
     '',
   ].join('\n\n'));
 }

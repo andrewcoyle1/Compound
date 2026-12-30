@@ -44,6 +44,16 @@ firestore-debug.log
 ui-debug.log
 functions/*.log
 
+# The SwiftUI app's config (Compound/). The repo is public: only the examples are checked in.
+Compound/SupportingFiles/GoogleServicePLists/GoogleService-Info*.plist
+!Compound/SupportingFiles/GoogleServicePLists/GoogleService-Info-Example.plist
+Compound/Info.plist
+Compound/Utilities/Keys.swift
+
+# Output of the SwiftUI app's builds and tests, when it is pointed inside the repo
+SourcePackages/
+*.xcresult/
+
 # Agent worktrees created by Claude Code — scratch checkouts, never part of a commit
 .claude/worktrees/
 

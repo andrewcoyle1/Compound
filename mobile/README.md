@@ -101,13 +101,13 @@ After changing a dependency, run `scripts/mobile-licences.mjs` (its header has t
 After changing a string in `app/lib/l10n/arb/`, run `node scripts/mobile-strings.mjs` from the
 repository root.
 
-Each pull request also runs the app in a simulator on GitHub (`.github/workflows/mobile.yml`) and attaches a
-`screenshots` artifact, in light and dark, of up to twelve screens whose code it changed. The run's summary names them
-and those left out. Add the label `all-screens` to photograph every state in `src/sample/scenario.ts`, on iPhone and
+A pull request runs the type check and the tests on GitHub (`.github/workflows/mobile.yml`), and takes no Mac. Add the
+label `on-a-mac` to run the app in a simulator and attach a `screenshots` artifact, in light and dark, of up to twelve
+screens whose code changed. The run's summary names them and those left out. Add the label `all-screens` to photograph every state in `src/sample/scenario.ts`, on iPhone and
 iPad. A new scenario also goes in the list in `scripts/screens.ts`.
 
-The native half of the app is built only when a file outside `src/` that could change it did, or Xcode did
-(`scripts/native-key.ts`). Otherwise the last one built is used, with the new JavaScript.
+The native half of the app is built once for a pull request, and again only when a file outside `src/` that could change
+it did, or Xcode did (`scripts/native-key.ts`). Otherwise the last one built there is used, with the new JavaScript.
 
 ## Layout
 

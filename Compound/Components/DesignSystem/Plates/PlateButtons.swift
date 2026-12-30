@@ -14,12 +14,13 @@ struct PlatePrimaryStyle: ButtonStyle {
     var isWide = false
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     func makeBody(configuration: Configuration) -> some View {
         PlateButtonBody(configuration: configuration) {
             configuration.label
                 .plateFont(.action)
-                .lineLimit(1)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(isEnabled ? Color.onAction : .inkSecondary)
                 .padding(.horizontal, Spacing.xl)
@@ -55,11 +56,13 @@ struct PlateQuietStyle: ButtonStyle {
 
 /// The main button once it has been pressed and stays that way, such as a cheer: soft orange. Give it a check.
 struct PlateDoneStyle: ButtonStyle {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     func makeBody(configuration: Configuration) -> some View {
         PlateButtonBody(configuration: configuration) {
             configuration.label
                 .plateFont(.action)
-                .lineLimit(1)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(.inkPrimary)
                 .padding(.horizontal, Spacing.xl)

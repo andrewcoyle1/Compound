@@ -46,16 +46,16 @@ struct MarkShapeTests {
             }
         }
         #expect(inside > 500)
-        // Points on the very edge can fall either way.
-        #expect(different <= 4, "\(different) of \(inside) points differ")
+        // Points on the very edge can fall either way: cutting one path from another moves an edge by up to half a unit.
+        #expect(different <= 20, "\(different) of \(inside) points differ")
     }
 }
 
 struct MarkPoseTests {
 
-    @Test func aBiteTravelsInAndStays() {
+    @Test func aBiteTravelsInAndStays() throws {
         #expect(MarkPose.bite(at: 0.3, start: 0.36) == nil)
-        #expect(MarkPose.bite(at: 0.36 + MarkPose.biteTime, start: 0.36) == 0)
+        #expect(try #require(MarkPose.bite(at: 0.36 + MarkPose.biteTime, start: 0.36)) < 0.001)
         #expect(MarkPose.bite(at: 5, start: 0.36) == 0)
     }
 

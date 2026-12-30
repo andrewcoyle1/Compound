@@ -2,6 +2,7 @@ import SwiftUI
 
 @MainActor
 protocol HabitsRouter: GlobalRouter {
+    func dismissScreen()
     func showLogWeightView()
     func showWorkoutsView(delegate: WorkoutsDelegate)
     func showAddMealView(delegate: AddMealDelegate)

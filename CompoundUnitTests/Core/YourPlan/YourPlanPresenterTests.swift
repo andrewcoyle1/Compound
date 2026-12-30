@@ -262,7 +262,8 @@ struct YourPlanPresenterTests {
     func testHowTheLastGoalEnds() async {
         for isReached in [true, false] {
             let screen = makeScreen(goal: goal(), plan: plan()) { $0.isCurrentGoalReached = isReached }
-            screen.presenter.objective = .maintain
+            // Holding ends a goal only once it was reached. Turning round always does.
+            screen.presenter.objective = isReached ? .maintain : .gainWeight
             await screen.presenter.onSavePressed()
             #expect(screen.interactor.lastGoalEndings == [isReached ? .completed : .abandoned])
         }

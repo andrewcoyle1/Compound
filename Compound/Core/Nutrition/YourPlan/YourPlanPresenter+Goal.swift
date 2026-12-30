@@ -20,7 +20,9 @@ extension YourPlanPresenter {
     var draftGoal: WeightGoal? {
         guard hasOtherGoal else { return goal }
         guard let userId = interactor.currentUser?.userId, let weightKg else { return nil }
-        let keeps = !draft.startsFresh && (goal?.keepsStart(objective: draft.objective, targetWeightKg: draft.targetKg) ?? false)
+        // One that was reached is put away as done, whatever comes next.
+        let isOver = draft.startsFresh || interactor.isCurrentGoalReached
+        let keeps = !isOver && (goal?.keepsStart(objective: draft.objective, targetWeightKg: draft.targetKg) ?? false)
         return WeightGoal(
             userId: userId,
             objective: draft.objective,

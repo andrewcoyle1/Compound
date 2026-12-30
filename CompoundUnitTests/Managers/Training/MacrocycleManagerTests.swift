@@ -83,7 +83,7 @@ struct MacrocycleManagerTests {
 
         #expect(try await manager.completeIfFinished(macrocycle, block: nil) == nil)
         #expect(try await manager.completeIfFinished(macrocycle, block: first) == nil)
-        #expect(manager.currentMacrocycle?.status == .active)
+        #expect(await TestManagers.eventually { manager.currentMacrocycle?.status == .active })
 
         let onTheLast = macrocycle.keeping(first).goingOn(to: 1, now: start.addingTimeInterval(60))
         let completed = try #require(await manager.completeIfFinished(onTheLast, block: block("meso-2")))

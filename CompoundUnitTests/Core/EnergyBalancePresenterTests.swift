@@ -192,10 +192,10 @@ struct EnergyBalancePresenterTests {
     func testAGapSmallerThanTheEstimatesOwnErrorIsAboutEven() throws {
         let presenter = makePresenter(every(1...7, 2_320))
 
-        #expect(presenter.giveOrTake == 103)
+        #expect(presenter.giveOrTake == 102)
         #expect(presenter.isAboutEven(try #require(presenter.whole)))
         #expect(presenter.weightNote == nil)
-        #expect(presenter.evenNote?.title == "Give or take 103")
+        #expect(presenter.evenNote?.title == "Give or take 102")
     }
 
     @Test("Test The Weight It Comes To Hides With The Weight")

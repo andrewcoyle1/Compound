@@ -9,6 +9,7 @@
 protocol AppInteractor: GlobalInteractor {
     var auth: UserAuthInfo? { get }
     var startingModuleId: String { get }
+    var coachIsOn: Bool { get }
     
     func logIn(user: UserAuthInfo, isNewUser: Bool) async throws
     func signInAnonymously() async throws -> (user: UserAuthInfo, isNewUser: Bool)

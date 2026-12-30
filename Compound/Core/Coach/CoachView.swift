@@ -10,7 +10,7 @@ import SwiftUI
 
 struct CoachDelegate {
     var context: CoachContext = .today
-    /// A stored chat to continue; `nil` starts a new one.
+    /// A saved chat to open; `nil` opens today's. Only today's can be asked in.
     var chatId: String?
     /// The coach opened as a sheet closes; one pushed from the chat list goes Back instead.
     var showsCloseButton = true
@@ -19,19 +19,19 @@ struct CoachDelegate {
 struct CoachView: View {
 
     @State var presenter: CoachPresenter
-    @FocusState private var isInputFocused: Bool
 
     var body: some View {
         Group {
             switch presenter.gate {
             case .premium: premiumGate
             case .consent: consentGate
-            case .chat: chat
+            case .chat: CoachChatView(presenter: presenter)
             }
         }
-        .navigationTitle(presenter.gate == .chat ? presenter.title : String(localized: "Coach"))
+        .navigationTitle(presenter.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
+        .onChange(of: presenter.isPremium) { _, isPremium in presenter.onPremiumChanged(isPremium: isPremium) }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }
@@ -45,9 +45,9 @@ struct CoachView: View {
             Text("Ask about your training, nutrition and progress, answered from your own logs.")
         } actions: {
             Button {
-                presenter.onSeePlansPressed()
+                if presenter.isSubscriberTurnedAway { presenter.onTryAgainPressed() } else { presenter.onSeePlansPressed() }
             } label: {
-                Text("See Plans")
+                Text(presenter.isSubscriberTurnedAway ? "Try Again" : "See Plans")
                     .foregroundStyle(.onAction)
             }
             .buttonStyle(.borderedProminent)
@@ -100,125 +100,6 @@ struct CoachView: View {
         }
     }
 
-    // MARK: - Chat
-
-    private var chat: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: Spacing.m) {
-                    if presenter.messages.isEmpty && presenter.streamingText == nil {
-                        emptyState
-                    }
-                    ForEach(presenter.messages) { message in
-                        bubble(message.text, role: message.role)
-                            .id(message.id)
-                    }
-                    if let streaming = presenter.streamingText {
-                        Group {
-                            if streaming.isEmpty {
-                                ProgressView()
-                                    .padding(Spacing.m)
-                            } else {
-                                bubble(streaming, role: .assistant)
-                            }
-                        }
-                        .id("streaming")
-                    }
-                    if let error = presenter.errorMessage {
-                        InlineMessage(.warning, error)
-                    }
-                }
-                .padding()
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .onChange(of: presenter.messages.count) { _, _ in
-                withReducedMotionAnimation(.quick) { proxy.scrollTo(presenter.messages.last?.id, anchor: .bottom) }
-            }
-            .onChange(of: presenter.streamingText) { _, _ in
-                proxy.scrollTo("streaming", anchor: .bottom)
-            }
-        }
-        .background(.canvas)
-        .safeAreaBar(edge: .bottom) { inputBar }
-    }
-
-    private var emptyState: some View {
-        VStack(alignment: .leading, spacing: Spacing.m) {
-            Text("Ask about your training, food and progress. Answers come from what you've logged.")
-                .font(.rowDetail)
-                .foregroundStyle(.secondary)
-            ForEach(presenter.suggestedQuestions, id: \.self) { question in
-                Button {
-                    presenter.onSuggestedQuestionPressed(question)
-                } label: {
-                    Label(question, systemImage: Symbol.coach)
-                        .font(.rowTitle)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(Spacing.m)
-                        .background(.surface, in: RoundedRectangle(cornerRadius: Radius.m, style: .continuous))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
-
-    private func bubble(_ text: String, role: CoachMessage.Role) -> some View {
-        let isUser = role == .user
-        return HStack {
-            if isUser { Spacer(minLength: Spacing.xxl) }
-            Text(Self.markdown(text))
-                .font(.rowTitle)
-                .textSelection(.enabled)
-                .padding(Spacing.m)
-                .background(
-                    isUser ? AnyShapeStyle(Color.tintedSurface(.accentColor)) : AnyShapeStyle(.surface),
-                    in: RoundedRectangle(cornerRadius: Radius.l, style: .continuous)
-                )
-            if !isUser { Spacer(minLength: Spacing.xxl) }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(isUser ? Text("You: \(text)") : Text("Coach: \(text)"))
-    }
-
-    /// The model answers in light markdown: bold, italics, lists. Anything that does not parse
-    /// shows as it came.
-    static func markdown(_ text: String) -> AttributedString {
-        (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(text)
-    }
-
-    private var inputBar: some View {
-        VStack(spacing: Spacing.xs) {
-            if let remaining = presenter.remainingText {
-                Text(remaining)
-                    .font(.label)
-                    .foregroundStyle(.secondary)
-            }
-            HStack(alignment: .bottom, spacing: Spacing.s) {
-                TextField("Ask your coach", text: $presenter.draft, axis: .vertical)
-                    .lineLimit(1...5)
-                    .focused($isInputFocused)
-                    .submitLabel(.send)
-                    .onSubmit { presenter.onSendPressed() }
-                    .padding(.horizontal, Spacing.m)
-                    .padding(.vertical, Spacing.s)
-                    .background(.surface, in: RoundedRectangle(cornerRadius: Radius.l, style: .continuous))
-                Button {
-                    presenter.onSendPressed()
-                } label: {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .iconSize(.large)
-                }
-                .disabled(!presenter.canSend)
-                .accessibilityLabel("Send")
-            }
-            Text("Answers come from your logs and can be wrong. Not medical advice.")
-                .font(.label)
-                .foregroundStyle(.tertiary)
-        }
-        .padding(.horizontal)
-        .padding(.vertical, Spacing.s)
-    }
-
     // MARK: - Toolbar
 
     @ToolbarContentBuilder
@@ -230,15 +111,9 @@ struct CoachView: View {
                 }
             }
         }
-        if presenter.gate == .chat {
+        if presenter.gate == .chat && !presenter.isReadOnly {
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("New Chat", systemImage: Symbol.add) { presenter.onNewChatPressed() }
-                    Button("Chats", systemImage: Symbol.history) { presenter.onChatsPressed() }
-                } label: {
-                    Image(systemName: Symbol.more)
-                }
-                .accessibilityLabel("More")
+                Button("Chats", systemImage: Symbol.history) { presenter.onChatsPressed() }
             }
         }
     }
@@ -254,10 +129,16 @@ extension CoreBuilder {
     }
 }
 
-#Preview {
-    let container = DevPreview.shared.container()
-    let builder = CoreBuilder(interactor: CoreInteractor(container: container))
+#Preview("Today") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
     RouterView { router in
         builder.coachView(router: router, delegate: CoachDelegate(context: .today))
+    }
+}
+
+#Preview("An earlier day") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.coachView(router: router, delegate: CoachDelegate(chatId: CoachChat.mocks[0].id))
     }
 }

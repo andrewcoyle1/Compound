@@ -16,6 +16,10 @@ class AppPresenter {
         interactor.startingModuleId
     }
 
+    var isCoachOn: Bool {
+        interactor.coachIsOn
+    }
+
     var auth: UserAuthInfo? {
         interactor.auth
     }

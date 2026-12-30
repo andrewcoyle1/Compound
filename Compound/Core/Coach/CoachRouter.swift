@@ -13,6 +13,18 @@ protocol CoachRouter: GlobalRouter {
     func showCoachChatView(delegate: CoachDelegate)
     /// Restated so declining consent, which closes the coach, can be observed.
     func dismissScreen()
+
+    // The buttons under an answer.
+    func showLogWeightView()
+    func showAddMealView(delegate: AddMealDelegate)
+    func showWorkoutTrackerView()
+    func showWeekStoryView(delegate: WeekStoryDelegate)
+    func showPreferredDietView(isFromSettings: Bool)
+    func showExerciseModelDetailView(delegate: ExerciseModelDetailDelegate)
+    func showExerciseDetailView(templateId: String, name: String, delegate: ExerciseDetailDelegate, themeColor: Color?)
+    func showWeightTrendView(delegate: WeightTrendDelegate, themeColor: Color?)
+    func showExpenditureDetailView(delegate: ExpenditureDetailDelegate, themeColor: Color?)
+    func showStepsView(delegate: StepsDelegate, themeColor: Color?)
 }
 
 extension CoreRouter: CoachRouter { }

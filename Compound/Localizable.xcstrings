@@ -2034,6 +2034,46 @@
         }
       }
     },
+    "%lld figures read from the label" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld figure read from the label"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld figures read from the label"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cifra leída de la etiqueta"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cifras leídas de la etiqueta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld followers" : {
       "localizations" : {
         "en" : {
@@ -4424,6 +4464,16 @@
         }
       }
     },
+    "A quick add, then the real food." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una adición rápida y luego la comida real."
+          }
+        }
+      }
+    },
     "A Quiet Week" : {
       "localizations" : {
         "es" : {
@@ -5810,6 +5860,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otro ejercicio"
+          }
+        }
+      }
+    },
+    "Another Measure" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otra medida"
           }
         }
       }
@@ -10620,6 +10680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayuné"
+          }
+        }
+      }
+    },
+    "I Had Both" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comí las dos"
           }
         }
       }
@@ -17150,6 +17220,16 @@
         }
       }
     },
+    "Read Them from the Label" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leerlas de la etiqueta"
+          }
+        }
+      }
+    },
     "Read This Label" : {
       "localizations" : {
         "es" : {
@@ -17358,6 +17438,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar %@"
+          }
+        }
+      }
+    },
+    "Remove One" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar una"
+          }
+        }
+      }
+    },
+    "Remove the Quick Add" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar la adición rápida"
           }
         }
       }
@@ -20702,6 +20802,26 @@
         }
       }
     },
+    "That label is by weight, and this is counted in milliliters." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa etiqueta va por peso y esto se cuenta en mililitros."
+          }
+        }
+      }
+    },
+    "That label is in milliliters, and this is counted by weight." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esa etiqueta va en mililitros y esto se cuenta por peso."
+          }
+        }
+      }
+    },
     "That matters more than the exact spot. Keep the tape level and snug, and measure at the same time of day." : {
       "localizations" : {
         "es" : {
@@ -21418,6 +21538,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Igual en cada ronda"
+          }
+        }
+      }
+    },
+    "The same foods, minutes apart." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los mismos alimentos, con minutos de diferencia."
+          }
+        }
+      }
+    },
+    "The Same Meal Twice?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿La misma comida dos veces?"
           }
         }
       }

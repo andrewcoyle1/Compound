@@ -209,6 +209,15 @@ struct FixFiguresSheet: View {
                 PlateGrid {
                     ForEach(FoodFigures.keys, id: \.self) { tile($0, figures) }
                 }
+                #if !targetEnvironment(macCatalyst)
+                Button("Read Them from the Label", systemImage: Symbol.camera, action: presenter.onReadLabelPressed)
+                    .buttonStyle(PlateCanvasStyle())
+                #endif
+                if let note = presenter.labelNote {
+                    ProgressNote(symbol: Symbol.warning, title: String(localized: "Another Measure"), detail: note, isWarning: true)
+                } else if figures.fromLabel > 0 {
+                    ProgressNote(symbol: Symbol.selected, title: String(localized: "\(figures.fromLabel) figures read from the label"))
+                }
                 if figures.food == nil {
                     Text("This food isn’t yours to change, so only this meal is put right.")
                         .plateFont(.body)

@@ -49,6 +49,13 @@ struct NutritionView: View {
                         presenter.onKeptPhotoDeleted(photo)
                     }
                 }
+                if let twin = presenter.twin {
+                    MealTwinCard(twin: twin) {
+                        presenter.onRemoveTwinPressed(twin)
+                    } onHadBoth: {
+                        presenter.onHadBothPressed(twin)
+                    }
+                }
                 day
                     // Another day is another grid, so that its plates come in from their side.
                     .id(presenter.dayKey)

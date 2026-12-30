@@ -214,6 +214,37 @@ extension MealDetailPresenterTests {
         #expect(!figures.hasChanges)
     }
 
+    @Test("Test A Label Fills In Every Figure It Has")
+    func testLabelFillsIn() throws {
+        var figures = try #require(FoodFigures(item: item("Rice", calories: 200), foods: [], userId: nil))
+        let label = FoodModel(name: "Label", nutrients: [.calories: 350, .protein: 8, .sodium: 12])
+
+        figures.read(label)
+
+        #expect(figures.value(of: .calories) == 350)
+        #expect(figures.value(of: .protein) == 8)
+        #expect(figures.value(of: .sodium) == 12)
+        #expect(figures.fromLabel == 3)
+    }
+
+    /// One sheet has to be away before the camera's can open, and the figures come back after it.
+    @Test("Test The Camera Waits For The Sheet To Go")
+    func testCameraWaits() {
+        let screen = makeScreen()
+        screen.presenter.sheet = .figures
+
+        screen.presenter.onReadLabelPressed()
+        #expect(screen.presenter.sheet == nil)
+        #expect(screen.router.scanners.isEmpty)
+        screen.presenter.onSheetDismissed()
+        #expect(screen.router.scanners.count == 1)
+        screen.router.scanners.first?.onDidDismiss?()
+
+        #expect(screen.presenter.sheet == .figures)
+        screen.presenter.onSheetDismissed()
+        #expect(screen.router.scanners.count == 1)
+    }
+
     // MARK: - Deleting
 
     /// Opened from Nutrition, which offers to put it back, there is nothing to ask.

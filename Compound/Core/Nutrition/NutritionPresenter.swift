@@ -223,13 +223,18 @@ final class NutritionPresenter {
     /// test need not wait it out.
     private let arrivalDelay: Duration
     private let photoRoot: URL
+    let defaults: UserDefaults
+    /// Read by the screen again after each answer (`+Twins`).
+    var answeredTwins = 0
 
     init(
         interactor: NutritionInteractor,
         router: NutritionRouter,
         arrivalDelay: Duration = .milliseconds(500),
-        photoRoot: URL = .applicationSupportDirectory
+        photoRoot: URL = .applicationSupportDirectory,
+        defaults: UserDefaults = .standard
     ) {
+        self.defaults = defaults
         self.photoRoot = photoRoot
         self.interactor = interactor
         self.router = router

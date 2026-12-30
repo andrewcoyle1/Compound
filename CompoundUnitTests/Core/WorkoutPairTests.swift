@@ -204,4 +204,25 @@ struct WorkoutPairTests {
         #expect(PoundsSlip.find(in: bench("new", [800]), history: usual) { _ in true } == nil)
         #expect(PoundsSlip.find(in: bench("new", [175]), history: []) { _ in true } == nil)
     }
+
+    // MARK: - One that was never logged
+
+    /// The list to pick from once quit the app: its filter remembers what it has seen, so it may only run once.
+    @Test("Test The Usual Workouts Are Each Listed Once, The Latest First")
+    func testTheUsualWorkoutsAreEachListedOnceTheLatestFirst() {
+        let presenter = screen([
+            session("first", name: "Push", from: 0, to: 40, sets: 3),
+            session("second", name: "Pull", from: 100, to: 140, sets: 3),
+            session("third", name: "Push", from: 200, to: 240, sets: 3)
+        ]).presenter
+
+        #expect(presenter.usualWorkouts.map(\.id) == ["third", "second"])
+    }
+
+    @Test("Test Only The Six Latest Usual Workouts Are Listed")
+    func testOnlyTheSixLatestUsualWorkoutsAreListed() {
+        let sessions = (0..<8).map { session("\($0)", name: "Day \($0)", from: Double($0) * 100, to: Double($0) * 100 + 40, sets: 3) }
+
+        #expect(screen(sessions).presenter.usualWorkouts.map(\.id) == ["7", "6", "5", "4", "3", "2"])
+    }
 }

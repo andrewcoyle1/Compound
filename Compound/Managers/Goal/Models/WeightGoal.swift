@@ -122,6 +122,19 @@ struct WeightGoal: DataSyncModelProtocol, Equatable, ReplacesClearedFields {
         objective == .maintain
     }
     
+    /// Whether this goal can be edited to aim for `objective` at `targetWeightKg` and still be measured
+    /// from where it started. Losing after gaining, or a target past the starting weight, is a new
+    /// start: the goal's direction is read from its two weights, so keeping the old one would turn
+    /// the calorie target the wrong way.
+    func keepsStart(objective newObjective: OverarchingObjective, targetWeightKg newTarget: Double) -> Bool {
+        guard status == .active else { return false }
+        switch newObjective {
+        case .maintain: return true
+        case .loseWeight: return objective == .loseWeight && newTarget < startingWeightKg
+        case .gainWeight: return objective == .gainWeight && newTarget > startingWeightKg
+        }
+    }
+
     var totalWeightChange: Double {
         abs(targetWeightKg - startingWeightKg)
     }

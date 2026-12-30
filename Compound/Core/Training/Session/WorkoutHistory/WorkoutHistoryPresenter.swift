@@ -25,10 +25,10 @@ class WorkoutHistoryPresenter {
     ///
     /// `interactor.workoutSessions` is everything the sync engine holds, which includes the
     /// workout currently in progress (started sessions are saved straight away, with no
-    /// `endedAt`) and rest days, which are sessions only so the mesocycle can count them done.
+    /// `endedAt`), workouts deleted since, and rest days, which are sessions only so the mesocycle can count them done.
     var workoutSessions: [WorkoutSessionModel] {
         interactor.workoutSessions
-            .filter { $0.endedAt != nil && !$0.isRestDay }
+            .filter(\.isFinishedWorkout)
             .sorted { ($0.dateCreated) > ($1.dateCreated) }
     }
     

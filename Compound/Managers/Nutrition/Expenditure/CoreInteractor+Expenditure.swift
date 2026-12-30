@@ -93,7 +93,7 @@ extension CoreInteractor {
         return TargetProposal.make(
             estimate: currentExpenditure,
             plan: currentDietPlan,
-            goal: currentGoal,
+            goal: goalForCalories,
             settings: nutritionStrategySettings,
             dismissedKcal: dismissedTargetProposalKcal,
             kcalPerKg: expenditureKcalPerKg,
@@ -108,7 +108,7 @@ extension CoreInteractor {
         return AdherenceNote.make(
             estimate: currentExpenditure,
             plan: currentDietPlan,
-            goal: currentGoal,
+            goal: goalForCalories,
             settings: nutritionStrategySettings,
             kcalPerKg: expenditureKcalPerKg,
             gender: currentUser?.submittedGender

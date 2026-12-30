@@ -15,7 +15,7 @@ import {
 } from "firebase/firestore";
 import {
     SOCIAL_PUSH_PREFERENCE_KEYS, buildFollowAcceptedNotification, buildFollowNotification, buildInviteFollowRequest,
-    planChallengeProgress, stravaActivityDoc,
+    planChallengeProgress,
 } from "./lib.js";
 
 const skip = !process.env.FIRESTORE_EMULATOR_HOST && "FIRESTORE_EMULATOR_HOST not set; run npm run test:rules";
@@ -388,19 +388,6 @@ test("coachChat writes and reads the coach_chat fixture's shape", () => {
         assert.deepEqual(Object.keys(block).sort(), Object.keys(storedBlock({ ...block, asOf: block.as_of })).sort());
         assert.deepEqual(block.messages.map((m) => Object.keys(m).find((k) => k !== "version")), ["createSurface", "updateComponents", "updateDataModel"]);
     }
-});
-
-test("stravaActivityDoc writes the strava_imported_activity fixture's shape", () => {
-    // Every field, from a full Strava activity; a missing heart rate is left out, as minimal has.
-    const full = stravaActivityDoc({
-        id: 12345678901, name: "Morning Run", sport_type: "Run", start_date: "2026-10-11T06:30:00Z",
-        elapsed_time: 2100, moving_time: 1980, distance: 6200.5, total_elevation_gain: 45.5, average_heartrate: 151.25,
-    });
-    assert.deepEqual(Object.keys(full).sort(), keysOf("strava_imported_activity").sort());
-    const bare = stravaActivityDoc({ id: 1, start_date: "2026-10-11T06:30:00Z" });
-    for (const key of keysOf("strava_imported_activity", "minimal")) assert.ok(key in bare, `activity lacks ${key}`);
-    assertKeysIn(Object.keys(bare), "strava_imported_activity");
-    assert.equal(typeof full.id, "string");
 });
 
 test("functions read only fields the social fixtures have", () => {

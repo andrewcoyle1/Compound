@@ -9,7 +9,7 @@ import {
     isStreakReminderDue, isWeeklyDigestDue, localTime, INTERRUPTION_LEVELS, formatLocKey, streakWeek,
     SOCIAL_PUSH_PREFERENCE_KEYS as SOCIAL_PUSH_PREFERENCE_KEYS_FOR_LEVELS, sessionPageContent, offProductToFood,
     offCountryTag, offSearchLangs, mergeSearchHits,
-    stravaTokenForm, stravaTokenErrorCode, grantsUpload, isCompoundUpload, stravaAthlete, stravaActivityDoc,
+    stravaTokenForm, stravaTokenErrorCode, grantsUpload, stravaAthlete,
     parseStravaWebhook, isDeauthorization, basicAuthHeader, stravaTokenNeedsRefresh,
 } from "./lib.js";
 
@@ -856,28 +856,6 @@ test("grantsUpload reads comma- or space-delimited scopes and trusts a response 
     assert.equal(grantsUpload("read"), false);
     assert.equal(grantsUpload("activity:write_all"), false);
     assert.equal(grantsUpload(undefined), true);
-});
-
-test("isCompoundUpload spots Compound's own uploads so they are never imported", () => {
-    assert.equal(isCompoundUpload({ external_id: "compound-session-1" }), true);
-    assert.equal(isCompoundUpload({ external_id: "garmin_push_123" }), false);
-    assert.equal(isCompoundUpload({ external_id: null }), false);
-    assert.equal(isCompoundUpload({}), false);
-});
-
-test("stravaActivityDoc keeps what the app reads, with a string id and no nulls", () => {
-    const doc = stravaActivityDoc({
-        id: 12345678901, name: "Morning Run", sport_type: "Run", start_date: "2026-10-01T06:30:00Z",
-        elapsed_time: 1900.4, moving_time: 1800, distance: 5012.3, total_elevation_gain: 31, average_heartrate: 151.2,
-        map: { polyline: "x" },
-    });
-    assert.deepEqual(doc, {
-        id: "12345678901", name: "Morning Run", sport_type: "Run", start_date: new Date("2026-10-01T06:30:00Z"),
-        elapsed_time: 1900, moving_time: 1800, distance: 5012.3, total_elevation_gain: 31, average_heartrate: 151.2,
-    });
-    const bare = stravaActivityDoc({ id: 1, start_date: "2026-10-01T06:30:00Z", type: "Ride" });
-    assert.equal(bare.sport_type, "Ride");
-    assert.equal("average_heartrate" in bare, false);
 });
 
 test("stravaAthlete keeps the name and avatar", () => {

@@ -533,28 +533,29 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             client_id: "42", athlete_id: 7, access_token: "at", refresh_token: "rt", expires_at: future(),
             scope: "read,activity:write", athlete: { id: 7, firstname: "Ann", lastname: "Lee", profile: "" }, ...over,
         });
-        const run1 = { id: 1, name: "Run", sport_type: "Run", start_date: "2026-10-01T06:00:00Z", elapsed_time: 1800, moving_time: 1700, distance: 5000, total_elevation_gain: 10 };
-        const upload = { ...run1, id: 2, sport_type: "WeightTraining", external_id: "compound-s1" };
         const event = (path, data) => created(fns.onStravaEventCreated, path, data, { eventId: path.split("/")[1] });
 
-        test("an import stores the athlete's activities but not Compound's own uploads, then drops the event", async () => {
+        test("events about activities, and imports left in the queue, ask Strava for nothing and store nothing", async () => {
             await seed({ "strava_connections/u": connection() });
-            replies = [["/athlete/activities", () => json(200, [run1, upload])]];
             await event("strava_events/e1", { type: "import", uid: "u" });
-            assert.equal((await read("users/u/strava_activities/1")).sport_type, "Run");
-            assert.equal(await exists("users/u/strava_activities/2"), false);
+            await event("strava_events/e2", { type: "webhook", event: { object_type: "activity", aspect_type: "create", object_id: 1, owner_id: 7, updates: {} } });
+            assert.deepEqual(calls, []);
+            assert.equal(await exists("users/u/strava_activities/1"), false);
             assert.equal(await exists("strava_events/e1"), false);
-            assert.match(calls[0].init.headers.Authorization, /Bearer at/);
+            assert.equal(await exists("strava_events/e2"), false);
         });
 
-        test("a webhook create fetches and stores the activity; a delete removes it", async () => {
-            await seed({ "strava_connections/u": connection() });
-            replies = [["/activities/1", () => json(200, run1)]];
-            const webhook = (aspect) => ({ type: "webhook", event: { object_type: "activity", aspect_type: aspect, object_id: 1, owner_id: 7, updates: {} } });
-            await event("strava_events/e2", webhook("create"));
-            assert.equal((await read("users/u/strava_activities/1")).name, "Run");
-            await event("strava_events/e3", webhook("delete"));
-            assert.equal(await exists("users/u/strava_activities/1"), false);
+        test("stravaWebhook queues a revoked connection and answers activity events without queueing them", async () => {
+            process.env.STRAVA_WEBHOOK_VERIFY_TOKEN = "verify-me";
+            const post = (body) => new Promise((resolve) => {
+                const res = { status(code) { this.code = code; return this; }, send() { resolve(this.code); return this; } };
+                fns.stravaWebhook({ method: "POST", query: {}, body, headers: {} }, res);
+            });
+            const queued = async () => (await db.collection("strava_events").get()).size;
+            assert.equal(await post({ object_type: "activity", aspect_type: "create", object_id: 1, owner_id: 7 }), 200);
+            assert.equal(await queued(), 0);
+            assert.equal(await post({ object_type: "athlete", aspect_type: "update", object_id: 7, owner_id: 7, updates: { authorized: "false" } }), 200);
+            assert.equal(await queued(), 1);
         });
 
         test("a deauthorization is believed only when Strava refuses a refresh", async () => {
@@ -579,7 +580,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             await assert.rejects(fns.stravaAccessToken.run({ data: {}, auth: { uid: "nobody" } }), { code: "not-found" });
         });
 
-        test("stravaConnect migrates a refresh token, takes the athlete from another account and queues an import", async () => {
+        test("stravaConnect migrates a refresh token, takes the athlete from another account and imports nothing", async () => {
             await seed({ "strava_connections/other": connection(), "users/other/strava_activities/1": { id: "1" } });
             replies = [
                 ["/oauth/token", () => json(200, { access_token: "at3", refresh_token: "rt3", expires_at: 99 })],
@@ -590,8 +591,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.equal((await read("strava_connections/u")).athlete_id, 7);
             assert.equal(await exists("strava_connections/other"), false);
             assert.equal(await exists("users/other/strava_activities/1"), false);
-            const queued = await db.collection("strava_events").where("uid", "==", "u").get();
-            assert.equal(queued.docs[0].data().type, "import");
+            assert.equal((await db.collection("strava_events").get()).size, 0);
         });
 
         test("stravaConnect refuses a code granted without the upload permission", async () => {

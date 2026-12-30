@@ -74,7 +74,7 @@ struct ProgressHeadline: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
             : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: Spacing.s))
         layout {
-            Figure(figure, unit: unit, font: .hero)
+            HeadlineFigure(value: figure, unit: unit)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if side != nil || sideDetail != nil {
                 VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {

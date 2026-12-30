@@ -119,7 +119,10 @@ struct AnalyticsView: View {
             .accessibilityHint("Opens weight")
             chart(series, goal: presenter.goal)
         }
+        // What it opens from is cut to its frame, which the line runs past.
+        .padding(.horizontal, Spacing.l)
         .plateZoomSource(ProgressMetric.weight.id)
+        .padding(.horizontal, -Spacing.l)
     }
 
     /// Off the screen's edges, as the line runs on past them.

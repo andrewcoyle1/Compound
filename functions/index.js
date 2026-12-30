@@ -14,7 +14,7 @@ import {
     isNudgeOnCooldown, toDate, offProductToFood, OFF_SEARCH_URL, OFF_SEARCH_FIELDS,
     offCountryTag, offSearchLangs, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
-    isCompoundUpload, stravaAthlete, stravaActivityDoc, parseStravaWebhook, isDeauthorization, basicAuthHeader,
+    stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
     stravaTokenNeedsRefresh,
 } from "./lib.js";
 import { genkit } from "genkit";
@@ -923,7 +923,8 @@ export const sessionPage = onRequest({ region: REGION }, async (req, res) => {
 // ---------------------------------------------------------------------------
 // The tokens live in strava_connections/{uid}, which no client can read. The app asks for a
 // short-lived access token when it uploads; the refresh token and the client secret never leave
-// the server. A webhook keeps imported activities current and drops a revoked connection.
+// the server. Compound only posts to Strava: nothing here reads an athlete's activities. A webhook
+// drops a revoked connection.
 
 const stravaConnections = () => getFirestore().collection("strava_connections");
 const stravaActivities = (uid) => getFirestore().collection("users").doc(uid).collection("strava_activities");
@@ -938,7 +939,7 @@ async function postStravaToken(form) {
 
 const stravaGet = (path, accessToken) => fetch(`${STRAVA_API}${path}`, { headers: { Authorization: `Bearer ${accessToken}` } });
 
-// Drops a connection and everything imported through it. Revoking is best-effort: the tokens are
+// Drops a connection, and anything an older version imported through it. Revoking is best-effort: the tokens are
 // gone from here either way. Strava's terms ask for the data to go when access does.
 async function forgetStrava(uid, { revoke }) {
     const ref = stravaConnections().doc(uid);
@@ -1019,7 +1020,6 @@ export const stravaConnect = onCall(STRAVA_CALLABLE_OPTIONS, async (request) => 
         athlete,
         connected_at: FieldValue.serverTimestamp(),
     });
-    await getFirestore().collection("strava_events").add({ type: "import", uid, created_at: FieldValue.serverTimestamp() });
     return { access_token: body.access_token, expires_at: body.expires_at, athlete };
 });
 
@@ -1040,8 +1040,9 @@ export const stravaDisconnect = onCall(STRAVA_CALLABLE_OPTIONS, async (request) 
     return {};
 });
 
-// Strava's push subscription calls this. It only queues the event: Strava wants an answer within
-// two seconds, and onStravaEventCreated does the work.
+// Strava's push subscription calls this. Only a revoked connection matters here; events about
+// activities are answered and dropped. It only queues: Strava wants an answer within two seconds,
+// and onStravaEventCreated does the work.
 export const stravaWebhook = onRequest({ region: REGION, secrets: [STRAVA_WEBHOOK_VERIFY_TOKEN] }, async (req, res) => {
     if (req.method === "GET") {
         const verified = req.query["hub.mode"] === "subscribe"
@@ -1051,65 +1052,33 @@ export const stravaWebhook = onRequest({ region: REGION, secrets: [STRAVA_WEBHOO
     if (req.method !== "POST") return res.status(405).send("");
     const event = parseStravaWebhook(req.body);
     if (!event) return res.status(400).send("");
-    await getFirestore().collection("strava_events").add({ type: "webhook", event, created_at: FieldValue.serverTimestamp() });
+    if (isDeauthorization(event)) {
+        await getFirestore().collection("strava_events").add({ type: "webhook", event, created_at: FieldValue.serverTimestamp() });
+    }
     return res.status(200).send("");
 });
 
-// The last year of activities, on connecting.
-async function importStravaActivities(uid) {
-    const { access_token: accessToken } = await validStravaToken(uid);
-    const after = Math.floor(Date.now() / 1000) - 365 * 86_400;
-    for (let page = 1; page <= 5; page++) {
-        const response = await stravaGet(`/athlete/activities?after=${after}&per_page=200&page=${page}`, accessToken);
-        if (!response.ok) throw new Error(`Strava activities returned ${response.status}`);
-        const activities = await response.json();
-        const batch = getFirestore().batch();
-        for (const activity of activities.filter((a) => !isCompoundUpload(a))) {
-            batch.set(stravaActivities(uid).doc(String(activity.id)), stravaActivityDoc(activity));
-        }
-        await batch.commit();
-        if (activities.length < 200) break;
-    }
-}
-
-async function handleStravaWebhook(event) {
+// Webhooks are unsigned, so the event alone is not believed: a forced refresh that Strava refuses
+// is what drops the connection (inside validStravaToken).
+async function handleStravaDeauthorization(event) {
     const owners = await stravaConnections().where("athlete_id", "==", event.owner_id).limit(1).get();
     if (owners.empty) return;
-    const uid = owners.docs[0].id;
-
-    if (isDeauthorization(event)) {
-        // Webhooks are unsigned, so the event alone is not believed: a forced refresh that Strava
-        // refuses is what drops the connection (inside validStravaToken).
-        try {
-            await validStravaToken(uid, { force: true });
-        } catch (error) {
-            if (error.code !== "permission-denied") throw error;
-        }
-        return;
+    try {
+        await validStravaToken(owners.docs[0].id, { force: true });
+    } catch (error) {
+        if (error.code !== "permission-denied") throw error;
     }
-    if (event.object_type !== "activity") return;
-
-    const ref = stravaActivities(uid).doc(String(event.object_id));
-    if (event.aspect_type === "delete") return ref.delete();
-    const { access_token: accessToken } = await validStravaToken(uid);
-    const response = await stravaGet(`/activities/${event.object_id}`, accessToken);
-    if (response.status === 404) return ref.delete();
-    if (!response.ok) throw new Error(`Strava activity returned ${response.status}`);
-    const activity = await response.json();
-    if (isCompoundUpload(activity)) return ref.delete();
-    await ref.set(stravaActivityDoc(activity));
 }
 
-// ponytail: a failed event is logged and dropped, not retried; the next import or webhook for
-// the activity puts it right. Turn on `retry` here if dropped events show up in the logs.
+// ponytail: a failed event is logged and dropped, not retried; the next refresh of the token finds
+// the connection revoked. Turn on `retry` here if dropped events show up in the logs.
 export const onStravaEventCreated = onDocumentCreated(
     { document: "strava_events/{eventId}", region: REGION, secrets: [STRAVA_CLIENT_SECRET] },
     async (event) => {
         const data = event.data?.data();
         if (!data) return;
         try {
-            if (data.type === "import") await importStravaActivities(data.uid);
-            else if (data.type === "webhook") await handleStravaWebhook(data.event);
+            if (data.type === "webhook" && isDeauthorization(data.event)) await handleStravaDeauthorization(data.event);
         } catch (error) {
             console.error(`Strava ${data.type} event failed: ${error.message}`);
         }

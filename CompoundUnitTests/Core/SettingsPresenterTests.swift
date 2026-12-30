@@ -42,8 +42,7 @@ struct SettingsPresenterTests {
     }
 
     private final class Router: SettingsRouter {
-        private(set) var coachChatsShown = 0
-        func showCoachChatsView(delegate: CoachChatsDelegate) { coachChatsShown += 1 }
+        func showCoachSettingsView() { shown.append("coach") }
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
 

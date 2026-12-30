@@ -7,7 +7,7 @@
 
 @MainActor
 protocol SettingsRouter: GlobalRouter, ShareSheetRouter, WeightGoalFlowRouter {
-    func showCoachChatsView(delegate: CoachChatsDelegate)
+    func showCoachSettingsView()
     func switchToOnboardingModule()
     /// For upgrading an anonymous account — the same screen onboarding uses.
     func showAuthView()

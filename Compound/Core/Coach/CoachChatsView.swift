@@ -2,7 +2,7 @@
 //  CoachChatsView.swift
 //  Compound
 //
-//  The coach's saved chats, and the permission behind them. Reached from the coach's menu and
+//  The coach's saved chats by day, and the permission behind them. Reached from the coach and
 //  from Settings; withdrawing the permission deletes every chat.
 //
 
@@ -28,7 +28,12 @@ class CoachChatsPresenter {
         self.delegate = delegate
     }
 
-    var chats: [CoachChat] { interactor.coachChats }
+    var days: [CoachChatDay] { CoachChatDay.days(of: interactor.coachChats) }
+
+    func title(of day: CoachChatDay) -> String {
+        Date(dayKey: day.day)?.formatted(date: .long, time: .omitted) ?? day.day
+    }
+
     var hasConsented: Bool { interactor.coachHasConsented }
 
     func onViewAppear() {
@@ -41,13 +46,10 @@ class CoachChatsPresenter {
 
     func onChatPressed(_ chat: CoachChat) {
         interactor.trackEvent(event: Event.chatPressed)
-        let kind = chat.contextKind.flatMap(CoachContext.Kind.init(rawValue:)) ?? delegate.context.kind
+        // One from before there was a chat a day is about what it was opened from.
+        let ownKind = chat.day == nil ? chat.contextKind : nil
+        let kind = ownKind.flatMap(CoachContext.Kind.init(rawValue:)) ?? delegate.context.kind
         router.showCoachChatView(delegate: CoachDelegate(context: CoachContext(kind: kind), chatId: chat.id, showsCloseButton: false))
-    }
-
-    func onNewChatPressed() {
-        interactor.trackEvent(event: Event.newChatPressed)
-        router.showCoachChatView(delegate: CoachDelegate(context: delegate.context, showsCloseButton: false))
     }
 
     func onDelete(_ chat: CoachChat) {
@@ -96,7 +98,6 @@ class CoachChatsPresenter {
         case onAppear
         case onDisappear
         case chatPressed
-        case newChatPressed
         case deleteStart
         case deleteSuccess
         case deleteFail(error: Error)
@@ -109,7 +110,6 @@ class CoachChatsPresenter {
             case .onAppear: return "CoachChatsView_Appear"
             case .onDisappear: return "CoachChatsView_Disappear"
             case .chatPressed: return "CoachChatsView_Chat_Press"
-            case .newChatPressed: return "CoachChatsView_NewChat_Press"
             case .deleteStart: return "CoachChatsView_DeleteChat_Start"
             case .deleteSuccess: return "CoachChatsView_DeleteChat_Success"
             case .deleteFail: return "CoachChatsView_DeleteChat_Fail"
@@ -142,21 +142,21 @@ struct CoachChatsView: View {
 
     var body: some View {
         List {
-            Section {
-                if presenter.chats.isEmpty {
+            if presenter.days.isEmpty {
+                Section {
                     ContentUnavailableView("No Chats Yet", systemImage: Symbol.coach, description: Text("Your conversations with the coach appear here."))
                 }
-                ForEach(presenter.chats) { chat in
-                    ListRowButton(
-                        title: chat.title,
-                        subtitle: chat.updatedAt.formatted(.relative(presentation: .named)),
-                        systemImage: Symbol.coach
-                    ) {
-                        presenter.onChatPressed(chat)
-                    }
-                    .swipeActions {
-                        Button("Delete", systemImage: Symbol.delete, role: .destructive) {
-                            presenter.onDelete(chat)
+            }
+            ForEach(presenter.days) { day in
+                Section(presenter.title(of: day)) {
+                    ForEach(day.chats) { chat in
+                        ListRowButton(title: chat.title, systemImage: Symbol.coach) {
+                            presenter.onChatPressed(chat)
+                        }
+                        .swipeActions {
+                            Button("Delete", systemImage: Symbol.delete, role: .destructive) {
+                                presenter.onDelete(chat)
+                            }
                         }
                     }
                 }
@@ -176,11 +176,6 @@ struct CoachChatsView: View {
         }
         .navigationTitle("Coach Chats")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("New Chat", systemImage: Symbol.add) { presenter.onNewChatPressed() }
-            }
-        }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }

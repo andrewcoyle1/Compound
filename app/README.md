@@ -1,4 +1,8 @@
-# Compound
+# Compound in Flutter (deprecated)
+
+> **Deprecated on 29 Dec 2026.** The app is now the React Native one in [`mobile/`](../mobile/README.md),
+> and no release builds this one. It gets fixes only. The code stays as the reference for what each
+> screen does, and `mobile/` still takes its strings and its local config from here.
 
 ![coverage][coverage_badge]
 [![style: very good analysis][very_good_analysis_badge]][very_good_analysis_link]

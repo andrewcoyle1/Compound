@@ -21,6 +21,8 @@ excluded:
   - Pods
   # The Flutter app (app/): its ios/ runner holds Flutter's generated Swift.
   - app
+  # The React Native app: its Swift modules have no access to this app's design system.
+  - mobile
   - Carthage
 
 # Design system rules (docs/specs/ui-framework/CONTRACT.md). Use a token or primitive from

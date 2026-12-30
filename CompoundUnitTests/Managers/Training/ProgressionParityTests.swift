@@ -4,7 +4,7 @@
 //
 //  The Flutter app's `training_rules` package is a Dart port of `ProgressionEngine`,
 //  `WeightRoundingRule` (with `WeightStep` and `PlateCalculator` under it) and `MesocycleDeload`.
-//  CompoundUnitTests/Fixtures/progression-parity.json holds a few hundred deterministic cases,
+//  contracts/fixtures/progression-parity.json holds a few hundred deterministic cases,
 //  generated here from a seeded generator, with what the Swift answers for each. This side checks
 //  the fixture still matches the Swift, and the Dart side checks its port against the same file,
 //  so a change to either that the other has not followed fails.
@@ -28,8 +28,9 @@ import Foundation
 struct ProgressionParityTests {
 
     private static let fixtureURL = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("Fixtures/progression-parity.json")
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("contracts/fixtures/progression-parity.json")
 
     private static var isRecording: Bool {
         ProcessInfo.processInfo.environment["RECORD_PARITY"] == "1"

@@ -82,8 +82,8 @@ Confirming a DOI does **not** mean the numbers were confirmed. The "What to chec
 | R50 | Devries MC, et al. (2018). Higher protein and kidney function. *J Nutr* 148:1760–1775 | https://doi.org/10.1093/jn/nxy197 | No adverse GFR effect → "2.6 g/kg is safe" copy. *Protein* | Abstract (confirmed) | DOI confirmed by search |
 | R64 | Garthe I, et al. (2011). Two weight-loss rates in elite athletes. *IJSNEM* 21:97–104 | https://doi.org/10.1123/ijsnem.21.2.97 | **0.7% vs 1.4%** BW/wk → rate copy. *Rates* | DOI (matches vol/issue/page pattern) | DOI recalled, unconfirmed |
 | R85 | Rogerson D, et al. (2024). Deloading practices: cross-sectional survey. *Sports Med Open* 10 | https://doi.org/10.1186/s40798-024-00691-y | **6.4 ± 1.7 days every 5.6 ± 2.3 weeks**; volume and effort cut, frequency kept → deload copy. *Resets and deloads* | Abstract (confirmed) | DOI confirmed by search |
-| R90 | Ribeiro B, et al. (2020). Warm-up load and squat/bench velocity. *IJERPH* 17:6882 | https://doi.org/10.3390/ijerph17186882 · https://pmc.ncbi.nlm.nih.gov/articles/PMC7558980 | 6 @ 40% + 6 @ 80% of training load; higher-load warm-up better → warm-up loads. *Warm-ups* | Title and authors; DOI | DOI recalled, unconfirmed (inferred from publisher record) |
-| R91 | Ribeiro B, et al. (2021). Warm-up and first-set velocity. *J Mens Health* 17:226–233 | https://doi.org/10.31083/jomh.2021.069 | 2×6 @ 40%/80% vs none. *Warm-ups* | Title and authors | DOI confirmed (from publisher URL) |
+| R90 | Ribeiro B, et al. (2020). Warm-up load and squat/bench velocity. *IJERPH* 17:6882 | https://doi.org/10.3390/ijerph17186882 · https://pmc.ncbi.nlm.nih.gov/articles/PMC7558980 | 6 @ 40% + 6 @ 80% of training load; higher-load warm-up better → warm-up loads. *Warm-ups* | Title and authors; DOI | Title, authors and DOI confirmed on Crossref, 26 Dec 2026 |
+| R91 | Ribeiro B, et al. (2021). Warm-up and first-set velocity. *J Mens Health* 17:226–233 | https://doi.org/10.31083/jomh.2021.069 | 2×6 @ 40%/80% vs none. *Warm-ups* | Title and authors | Title and DOI confirmed on Crossref, 26 Dec 2026 |
 
 ## Priority 2 — supporting and context sources
 

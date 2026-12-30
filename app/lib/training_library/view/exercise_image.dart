@@ -56,16 +56,10 @@ class _Initials extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final letters = initials(name);
     return ColoredBox(
-      color: AppColors.tintedSurface(scheme.primary),
-      child: Center(
-        child: Text(
-          letters,
-          style: AppTextStyles.sectionTitle.copyWith(color: scheme.primary),
-        ),
-      ),
+      color: context.appColors.raised,
+      child: Center(child: Text(letters, style: AppTextStyles.sectionTitle)),
     );
   }
 }

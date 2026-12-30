@@ -1,5 +1,8 @@
 # Compound in Flutter: build plan
 
+> **The Flutter app is deprecated (29 Dec 2026).** The app is the React Native one in `mobile/`; its plan,
+> rules and decisions are in `docs/specs/react-native/`. This page is kept for reference.
+
 Flutter replaces the SwiftUI app: Android first, then iOS. Agreed 14 Oct 2026; work started the same evening. Judgement calls made during the build are logged in [decisions.md](decisions.md).
 
 ### Decisions already made

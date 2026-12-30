@@ -102,6 +102,22 @@ void main() {
       });
     });
 
+    test('asks to regenerate only when told to', () async {
+      stream = () => Stream.value(Result(_result(_finishedData)));
+      await firebaseCoachChat(functions)(
+        'Hi',
+        chatId: 'chat-1',
+        regenerate: true,
+      ).drain<void>();
+
+      expect(
+        verify(() => callable.stream<Object?, Object?>(captureAny<Object?>()))
+            .captured
+            .single,
+        {'chatId': 'chat-1', 'message': 'Hi', 'ui': 1, 'regenerate': true},
+      );
+    });
+
     test('sends the chat and the whole context, less its title', () async {
       expect(
         await sent(
@@ -141,6 +157,52 @@ void main() {
     expect(finished.messageId, 'm-2');
     expect(finished.text, 'Hello there');
     expect(finished.remainingToday, 48);
+    verifyNever(() => callable.call<Object?>(any<Object?>()));
+  });
+
+  test('streams each tool status, unknown names too, ignoring a malformed '
+      'one', () async {
+    stream = () => Stream.fromIterable([
+      Chunk({
+        'text': '',
+        'status': {'tool': 'get_workout_history'},
+      }),
+      Chunk({
+        'text': '',
+        'status': {'tool': 'get_something_new'},
+      }),
+      Chunk({'text': '', 'status': 'show_block'}),
+      Chunk({'text': 'Hi'}),
+      Result(_result(_finishedData)),
+    ]);
+
+    final events = await send().toList();
+
+    expect(
+      [
+        for (final event in events)
+          if (event is CoachStatus) event.tool,
+      ],
+      ['get_workout_history', 'get_something_new'],
+    );
+    expect(events, hasLength(4));
+  });
+
+  test('a stream that drops after a status does not ask again', () async {
+    stream = () => Stream<StreamResponse<Object?, Object?>>.value(
+      Chunk({
+        'text': '',
+        'status': {'tool': 'get_nutrition'},
+      }),
+    );
+
+    await expectLater(
+      send(),
+      emitsInOrder([
+        isA<CoachStatus>(),
+        emitsError(_failure(CoachFailure.unavailable)),
+      ]),
+    );
     verifyNever(() => callable.call<Object?>(any<Object?>()));
   });
 
@@ -192,6 +254,7 @@ void main() {
                 switch (event) {
                   CoachText(:final text) => text,
                   CoachBlockShown(:final block) => block.surfaceId,
+                  CoachStatus(:final tool) => tool,
                   CoachFinished() => null,
                 },
             ],
@@ -229,6 +292,81 @@ void main() {
       },
     );
 
+    group('a reply that arrives whole', () {
+      /// The weight stream's blocks as the chat stores them, in the result.
+      List<Map<String, Object?>> storedBlocks() => [
+        for (final chunk
+            in (recorded('weight_stream.json')['chunks']! as List)
+                .cast<Map<String, Object?>>())
+          if (chunk['block'] case final Map<String, Object?> block)
+            {
+              for (final MapEntry(:key, :value) in block.entries)
+                if (key != 'asOf') key: value,
+              'as_of': block['asOf'],
+            },
+      ];
+
+      Future<List<String>> finishedBlocks(Object? blocks) async {
+        call = () async => _result({..._finishedData, 'blocks': blocks});
+        final finished = await send().single as CoachFinished;
+        return [for (final block in finished.blocks) block.surfaceId];
+      }
+
+      test('shows the blocks its result carries', () async {
+        final blocks = storedBlocks();
+        expect(blocks, hasLength(greaterThan(1)));
+
+        expect(await finishedBlocks(blocks), [
+          for (final block in blocks) block['surfaceId'],
+        ]);
+      });
+
+      test('drops one that does not decode', () async {
+        final [first, ...] = storedBlocks();
+
+        expect(
+          await finishedBlocks([
+            'not a block',
+            first,
+            {'surfaceId': 's'},
+          ]),
+          [first['surfaceId']],
+        );
+      });
+
+      test('shows none when the result carries none', () async {
+        expect(await finishedBlocks(null), isEmpty);
+        expect(await finishedBlocks('not a list'), isEmpty);
+        call = () async => _result(_finishedData);
+        expect((await send().single as CoachFinished).blocks, isEmpty);
+      });
+    });
+
+    test('a streamed answer keeps its streamed blocks, once', () async {
+      final fixture = recorded('weight_stream.json');
+      final chunks = fixture['chunks']! as List<Object?>;
+      stream = () => Stream.fromIterable([
+        for (final chunk in chunks) Chunk(chunk),
+        Result(
+          _result({
+            ...fixture['result']! as Map<String, Object?>,
+            'blocks': [
+              for (final chunk in chunks.cast<Map<String, Object?>>())
+                if (chunk['block'] case final Map<String, Object?> block)
+                  {...block, 'as_of': block['asOf']},
+            ],
+          }),
+        ),
+      ]);
+
+      final events = await send().toList();
+
+      expect((events.last as CoachFinished).blocks.map((b) => b.surfaceId), [
+        for (final event in events)
+          if (event is CoachBlockShown) event.block.surfaceId,
+      ]);
+    });
+
     test(
       'a block alone means it was answering: a drop is not asked again',
       () async {
@@ -252,6 +390,7 @@ void main() {
   group('a refusal the stream reports with its code', () {
     for (final (code, reason, failure) in [
       ('failed-precondition', 'consent', CoachFailure.consentRequired),
+      ('failed-precondition', 'past_day', CoachFailure.pastDay),
       ('failed-precondition', null, CoachFailure.failed),
       ('permission-denied', 'premium', CoachFailure.premiumRequired),
       ('permission-denied', null, CoachFailure.failed),

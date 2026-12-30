@@ -1,0 +1,38 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "Compound usa la cámara para escanear códigos de barras y etiquetas nutricionales, para fotografiar comidas y analizarlas, y para hacer fotos de progreso.",
+    "NSPhotoLibraryUsageDescription": "Compound usa tu fototeca para añadir las fotos de progreso y la foto de perfil que elijas.",
+    "NSHealthShareUsageDescription": "Compound lee tus pasos, tu peso y tu grasa corporal para seguir tu progreso, las calorías y los macros que registran otras apps para seguir tu nutrición, y tu fecha de nacimiento, sexo, altura o peso cuando tocas Rellenar desde Salud.",
+    "NSHealthUpdateUsageDescription": "Compound guarda en Salud tus entrenamientos y el peso que registras.",
+    "Localizable.strings": {
+      "Start Workout": "Empezar entrenamiento",
+      "Log Weight": "Registrar peso",
+      "Workouts This Week": "Entrenamientos esta semana",
+      "Today's Workout": "Entrenamiento de hoy",
+      "Recipes": "Recetas",
+      "Workout": "Entrenamiento",
+      "Unit": "Unidad",
+      "Weight": "Peso",
+      "kg": "kg",
+      "lb": "lb",
+      "Start one of your workouts and open the tracker.": "Empieza uno de tus entrenamientos y abre el registro.",
+      "Record today's body weight.": "Registra tu peso corporal de hoy.",
+      "How many workouts you've finished this week.": "Cuántos entrenamientos has terminado esta semana.",
+      "The workout your active mesocycle has for today.": "El entrenamiento que tu mesociclo activo tiene para hoy.",
+      "Start ${workout}": "Empezar ${workout}",
+      "Log ${value} ${unit}": "Registrar ${value} ${unit}",
+      "Open Compound and sign in first.": "Abre Compound e inicia sesión primero.",
+      "Open your recipes.": "Abre tus recetas.",
+      "Adjust Rest Timer": "Ajustar temporizador de descanso",
+      "Adjust the workout rest timer by adding or subtracting time": "Ajusta el temporizador de descanso sumando o restando tiempo",
+      "Skip Rest Timer": "Omitir temporizador de descanso",
+      "Skip the current rest timer and continue workout": "Omite el temporizador de descanso actual y continúa el entrenamiento",
+      "Complete Workout": "Completar entrenamiento",
+      "Finish and save the workout session": "Terminar y guardar la sesión de entrenamiento",
+      "Complete Set": "Completar serie",
+      "Mark the current set as complete and start rest": "Marca la serie actual como completada e inicia el descanso",
+      "Adjust Last Set Reps": "Ajustar repeticiones de la última serie",
+      "Correct the reps of the set that was just logged": "Corrige las repeticiones de la serie que acabas de registrar"
+    }
+  }
+}

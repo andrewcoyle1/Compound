@@ -1,5 +1,8 @@
 # Flutter UI contract
 
+> **The Flutter app is deprecated (29 Dec 2026).** The app is the React Native one in `mobile/`; its plan,
+> rules and decisions are in `docs/specs/react-native/`. This page is kept for reference.
+
 The rules every screen in `app/` follows. The owner set them on 18 Oct 2026, after the first
 TestFlight build worked but looked inconsistent: each screen had styled its own pieces (216
 private widgets in 83 files, 331 raw Material buttons, 83 ad-hoc text styles). Where a rule needs
@@ -9,6 +12,9 @@ names are below.
 The design system is the `app_ui` package (`app/packages/app_ui/`). Charts live in
 `compound_charts` (`app/packages/compound_charts/`), which draws on `app_ui`'s tokens and depends on
 nothing else. Feature code in `app/lib/` uses the two and styles nothing itself.
+
+What the app should look and feel like (the accent, type, cards, screen types, motion, voice) is
+`design-language.md`. This contract is how to build it.
 
 ## 1. Reuse before you build
 
@@ -26,8 +32,8 @@ nothing else. Feature code in `app/lib/` uses the two and styles nothing itself.
 
 | Instead of | Use |
 |---|---|
-| `Colors.white`, `Color(0x…)` | `context.appColors.*` (`canvas`, `surface`, `tintedSurface`, the macro, metric and status colours) or the `ColorScheme` (`primary` is the accent, `onPrimary` the text on it) |
-| `TextStyle(…)`, `fontSize:`, `fontWeight:` | `AppTextStyles.display`, `metricLarge`, `metric`, `metricSmall`, `sectionTitle`, `rowTitle`, `rowDetail`, `label` |
+| `Colors.white`, `Color(0x…)` | `context.appColors.*` (`canvas`, `surface`, `raised`, `secondaryLabel`, `tertiaryLabel`, `separator`, `accentInk`, `tintedSurface`, `muted`, the macro, metric and status colours; never an opacity typed in with `withValues(alpha:)`) or the `ColorScheme` (`primary` is the accent as a fill, `onPrimary` the text on it) |
+| `TextStyle(…)`, `fontSize:`, `fontWeight:`, a text style's `copyWith(color:, fontFeatures:, …)` | `AppTextStyles.largeTitle`, `display`, `metricLarge`, `metric`, `metricSmall`, `sectionTitle`, `rowTitle`, `rowDetail`, `label`, `overline`, `formula`; `.secondary(context)` for secondary text, `.accent(context)` for the accent as text, `.onAccent(context)` on a volt fill, `.semibold`, `.tabular` for a number in a reading style. A data or status colour goes on the icon beside the text, not the text |
 | A number in `EdgeInsets` or `SizedBox` | `AppSpacing.xxs` … `xxl` (2–32); `AppControlSize`, `AppChartHeight`, `AppContentWidth` for sizes |
 | `BorderRadius.circular(12)` | `AppRadius.s` … `xl` |
 | `Duration(…)` on an animation | `AppMotion.quick` / `standard` / `emphasis` / `progress`, through `durationOf` so reduced motion is honoured |
@@ -35,7 +41,8 @@ nothing else. Feature code in `app/lib/` uses the two and styles nothing itself.
 | Formatting a number by hand | `AppFormat` |
 | `DateFormat`, `formatTimeOfDay`, a date built by hand | `AppFormat.date` (with an `AppDateStyle`), `time`, `hour`, `dateTime`, passing `locale: context.dateLocale` and `use24HourFormat: context.use24HourFormat`: the app's language with the device's region and clock, as iOS does |
 
-- The accent is never written as its current value. Text on an accent fill is `onPrimary`.
+- The accent is never written as its current value. Text on an accent fill is `onPrimary`; the
+  accent as text, an icon or a line on the canvas or a surface is `appColors.accentInk`.
 - Status colours are never the only signal: pair them with an icon or text.
 - Exempt: share cards (`lib/sharing/share_card/`, `weekly_review_share_card.dart`), which render
   to fixed-size images, and user data such as a gym's chosen colour.
@@ -59,16 +66,20 @@ use the wrapper. Restyling the wrapper then restyles every screen.
 | A low-emphasis text action (See All, Not now) | `AppTextButton`, `isDestructive` for a removal |
 | An app bar button | `AppToolbarButton`; `.close` at a modal's leading edge, `.confirm` (with `isSaving`) at its trailing edge, `.avatar` for the profile button |
 | An icon-only button in content (a row's edit pencil) | `AppIconButton` |
+| Anything else that responds to a tap or long press (a tile, a cell, a photo, a custom row) | `AppPressable`: one pressed state, an optional `haptic`, button semantics and a 44 pt target; `color:` and `shape:` for a key or tile that draws its own surface. Never `InkWell`, `InkResponse` or a `GestureDetector` for a tap. A drag or swipe keeps its `GestureDetector` |
 | A row | `AppListRow`, `AppListRowButton`, `AppListRowToggle`, `AppSelectableRow` in an `AppSection` |
 | A picker row | `AppListRowMenu(value)` as the row's accessory: the value with an up-and-down chevron |
 | A destructive row | `AppListRowButton(destructive: true)`: the title in `appColors.danger` |
 | A section header's note or action | `AppSection(trailing:)`: a `Text` ("Required", a count) or an `AppChip` with `onPressed` ("See All", "New", "Hide") |
 | A search | `AppSearchField` |
+| Text entry | `AppTextFieldRow` in an `AppSection` (`prefixText`/`suffixText` for `@` or `%`); `AppTextField` anywhere else: `boxed` in a sheet or dialog, `composer` for a message bar, `plain` inside a row or title the screen lays out. Never `TextField` or `TextFormField` |
 | A choice between a few options | `AppSegmentedControl` |
 | The tab bar | `AppTabBar`: an inset card dock, with `accessory:` for the bars above it |
 | A bar above the tab bar (the workout under way, the unlogged meal) | `AppTabAccessory` |
 | A colour the user stored as `#RRGGBB` | `AppColors.fromHex` |
 | A card | `AppCard`, `AppStatTile` |
+| A colour or a mesocycle's glyph in a circle, as a picker or a row's thumbnail | `AppSwatch` |
+| A grid cell's selected state (a photo, a muscle, a day) | `AppSelectionRing` |
 | A value | `AppStat` |
 | A tag or filter | `AppChip` |
 | A number entry | `AppNumberField` |
@@ -81,6 +92,7 @@ use the wrapper. Restyling the wrapper then restyles every screen.
 | Nothing to show, or a failure | `AppEmptyState`, `AppErrorState` |
 | Loading | `AppPlaceholderRow` / `AppPlaceholder` in place of the content (they shimmer, and hold still under reduced motion); `AppLoadingView` for a screen's first load |
 | Work under way in a control or beside text (saving, connecting, looking up) | `AppSpinner`, `AppSpinnerSize.small` in a row, button or line of text; never `CircularProgressIndicator` or `CupertinoActivityIndicator`. A ring or bar showing real progress (a `value:`) is not a spinner |
+| A one-time tip on a feature hidden behind a gesture | `AppTip` around the target, inside the screen's `ScreenTips` (`lib/tips/`), which remembers it per device |
 | A chart, or the readout over one | `compound_charts`: `ChartCallout` with a `ChartCalloutSummary`. A new chart piece goes there, not in `app_ui` or the screen |
 
 Every icon-only button takes a required `semanticLabel`, which is also its tooltip.
@@ -127,7 +139,7 @@ device.
     Linux alike, because glyph rasterisation differs between the two and blocks do not. Up to 0.5% of pixels may
     differ (`test/flutter_test_config.dart`), for the anti-aliasing an arm64 Mac and the x86
     runner disagree on.
-  - `goldens/macos/`: the same images with real text (Nunito, Material Icons, and Roboto in place
+  - `goldens/macos/`: the same images with real text (Barlow Condensed, Material Icons, and Roboto in place
     of San Francisco, which may not be redistributed), for people to look at. They are made and
     checked only on request, on a Mac.
 - `compound_charts` has its own copy of `goldenStates` and `flutter_test_config.dart` in its
@@ -185,10 +197,16 @@ screens never branch on platform themselves.
 and 3 on `app/lib/` and `compound_charts/lib/` (and `framework-import` on `app/test/` and
 `compound_charts/test/`). Its `raw-haptic` rule holds rule 4's haptics to `AppHaptics` there and in
 `app_ui/lib/`, where only `AppHaptics` itself calls `HapticFeedback`. Its `raw-snackbar` rule holds snack bars to
-`showAppSnackBar` everywhere in `app/lib/`, share cards included. Its `raw-spinner` rule holds
+`showAppSnackBar` everywhere in `app/lib/`, share cards included. Its `showcase-import` rule keeps
+`showcaseview` inside `app_ui`. Its `raw-spinner` rule holds
 spinners to `AppSpinner` in `app/lib/` and `app_ui/lib/`: an indeterminate
 `CircularProgressIndicator`, `LinearProgressIndicator` or `CupertinoActivityIndicator` fails, and
-one given its own `value:` (the progress rings and macro bars) is allowed. Every screen was moved onto
+one given its own `value:` (the progress rings and macro bars) is allowed. Its `style-copywith` rule
+holds text styles in `app/lib` to those tokens, `alpha-literal` its colours' opacities, and `box-decoration` its boxes to app_ui's widgets, and `raw-tap` its taps to `AppPressable` (`InkWell`,
+`InkResponse` and `GestureDetector` fail; a drag or swipe is allowed); its `ALLOWED` list names each file a rule lets
+through, and why. Its `raw-text-field` rule holds text entry to `AppTextFieldRow`, `AppTextField`,
+`AppSearchField` and `AppNumberField`: `TextField`, `TextFormField` and `CupertinoTextField` fail.
+Every screen was moved onto
 `app_ui` by 19 Oct 2026 (#212–#217), so there is no baseline: any match fails CI.
 
 ```bash

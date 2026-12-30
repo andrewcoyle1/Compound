@@ -64,10 +64,7 @@ class SessionExerciseEditor extends StatelessWidget {
             if (warmups.isNotEmpty)
               ExpansionTile(
                 key: ValueKey('warmups-${exercise.id}'),
-                leading: Icon(
-                  AppSymbols.success,
-                  color: context.appColors.success,
-                ),
+                leading: const AppDoneMark(),
                 title: Text(
                   l10n.warmupCount(warmups.length),
                   style: AppTextStyles.rowDetail,
@@ -100,7 +97,6 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
     final exercise = member.exercise;
     final rules = rulesExercise(exercise);
     final logged = rules.loggedSetCount;
@@ -111,9 +107,6 @@ class _Header extends StatelessWidget {
       final note? when note.isNotEmpty => note,
       _ => null,
     };
-    final progressColor = isDone
-        ? context.appColors.success
-        : scheme.onSurfaceVariant;
     return Row(
       spacing: AppSpacing.m,
       children: [
@@ -141,18 +134,15 @@ class _Header extends StatelessWidget {
                 child: Row(
                   spacing: AppSpacing.xs,
                   children: [
-                    if (isDone)
-                      Icon(
-                        AppSymbols.success,
-                        size: AppIconSize.small.of(context),
-                        color: progressColor,
-                      ),
+                    if (isDone) const AppDoneMark(size: AppIconSize.small),
                     Text(
                       l10n.sessionSetProgress(
                         logged + 1 < total ? logged + 1 : total,
                         total,
                       ),
-                      style: AppTextStyles.label.copyWith(color: progressColor),
+                      style: isDone
+                          ? AppTextStyles.label.accent(context)
+                          : AppTextStyles.label.secondary(context),
                     ),
                   ],
                 ),
@@ -162,9 +152,7 @@ class _Header extends StatelessWidget {
                   note,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.label.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+                  style: AppTextStyles.label.secondary(context),
                 ),
               if (sessionNote != null)
                 Row(

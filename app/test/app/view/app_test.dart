@@ -19,7 +19,6 @@ import 'package:compound/sign_in/sign_in.dart';
 import 'package:compound/weight_metric/weight_metric.dart';
 import 'package:compound/workout_history/workout_history.dart';
 import 'package:compound/workout_tracker/workout_tracker.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPicker;
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -687,7 +686,7 @@ void main() {
     });
 
     testWidgets('on a wide window, spans the app bar across it, centres '
-        'each screen in a readable column and gives Today a dashboard', (
+        "each screen in a readable column, the coach's Today too", (
       tester,
     ) async {
       tester.useSize(const Size(1366, 1024));
@@ -732,7 +731,9 @@ void main() {
       }
 
       expect(barWidth('Today'), 1366);
-      expect(columnWidth('Today'), AppContentWidth.dashboard);
+      // Today is the coach's day chat: one readable column. With the coach
+      // off it is a dashboard (today_page_test).
+      expect(columnWidth('Today'), AppContentWidth.readable);
 
       await tester.tap(
         find.descendant(
@@ -742,7 +743,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(barWidth('Training'), 1366);
-      expect(columnWidth('Training'), AppContentWidth.readable);
+      // Training is a dashboard, in two columns at this width.
+      expect(columnWidth('Training'), AppContentWidth.dashboard);
       // The dock spans the window; its tabs keep to the readable column.
       expect(tester.getSize(find.byType(AppTabBar)).width, 1366);
       expect(
@@ -829,10 +831,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      // Below the header carousel.
-      await reveal(tester, find.text('Weight Trend'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Weight Trend'));
+      // The tab's hero; its title is an overline.
+      await tester.tap(find.text('WEIGHT TREND'));
       await tester.pumpAndSettle();
       expect(find.byType(WeightMetricView), findsOneWidget);
       expect(find.widgetWithText(AppBar, 'Weight Trend'), findsOneWidget);
@@ -900,7 +900,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Scale Weight'),
+        find.text('SCALE WEIGHT'),
         200,
         scrollable: find
             .descendant(
@@ -910,7 +910,7 @@ void main() {
             .first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Scale Weight'));
+      await tester.tap(find.text('SCALE WEIGHT'));
       await tester.pumpAndSettle();
 
       await tester.tap(find.byTooltip('Log Weight'));
@@ -920,7 +920,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byType(LogWeightView),
-          matching: find.text('80 kg'),
+          matching: find.text('80'),
         ),
         findsOneWidget,
       );
@@ -928,9 +928,12 @@ void main() {
       // The test window is short: drag the sheet up to full height.
       await tester.drag(find.text('Date'), const Offset(0, -400));
       await tester.pumpAndSettle();
-      await tester.drag(
-        find.byType(CupertinoPicker).first,
-        const Offset(0, -64),
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(LogWeightView),
+          matching: find.byType(TextField),
+        ),
+        '82',
       );
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Save'));

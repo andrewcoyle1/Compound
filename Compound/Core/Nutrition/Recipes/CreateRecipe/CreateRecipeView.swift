@@ -68,8 +68,10 @@ struct CreateRecipeView: View {
     // MARK: - Its photo and its name
 
     private var top: some View {
-        HStack(spacing: PlateMetrics.gap) {
-            PhotosPicker(selection: $presenter.selectedPhotoItem, matching: .images) { photo }
+        // Read here: the picker's label is built outside the main actor.
+        let (image, side) = (presenter.image, photoSide)
+        return HStack(spacing: PlateMetrics.gap) {
+            PhotosPicker(selection: $presenter.selectedPhotoItem, matching: .images) { RecipePhotoTile(image: image, side: side) }
                 .buttonStyle(.platePress)
                 .accessibilityLabel("Choose recipe photo")
             VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -84,24 +86,6 @@ struct CreateRecipeView: View {
             .padding(PlateMetrics.padding)
             .frame(maxWidth: .infinity, minHeight: photoSide, alignment: .leading)
             .plateSurface()
-        }
-    }
-
-    @ViewBuilder
-    private var photo: some View {
-        if let image = presenter.image {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: photoSide, height: photoSide)
-                .plateSurface()
-        } else {
-            VStack(spacing: Spacing.xs) {
-                Image(systemName: Symbol.camera).plateFont(.title)
-                Text("Photo").plateFont(.detail)
-            }
-            .frame(width: photoSide, height: photoSide)
-            .plateSurface(.missing)
         }
     }
 
@@ -247,6 +231,28 @@ extension IngredientAmountUnit {
     }
 }
 
+private struct RecipePhotoTile: View {
+    let image: UIImage?
+    let side: CGFloat
+
+    var body: some View {
+        if let image {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: side, height: side)
+                .plateSurface()
+        } else {
+            VStack(spacing: Spacing.xs) {
+                Image(systemName: Symbol.camera).plateFont(.title)
+                Text("Photo").plateFont(.detail)
+            }
+            .frame(width: side, height: side)
+            .plateSurface(.missing)
+        }
+    }
+}
+
 extension CoreBuilder {
     func createRecipeView(router: AnyRouter, delegate: CreateRecipeDelegate) -> some View {
         CreateRecipeView(
@@ -283,7 +289,7 @@ extension CoreRouter {
             router: CoreRouter(router: router, builder: builder),
             delegate: CreateRecipeDelegate(name: "Margherita")
         )
-        CreateRecipeView(presenter: presenter)
+        return CreateRecipeView(presenter: presenter)
             .onAppear { presenter.draft.add(RecipeTemplateModel.mock.ingredients) }
     }
 }

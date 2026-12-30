@@ -49,7 +49,7 @@ struct RecipesView: View {
         }
         PlateGrid {
             ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                LibraryPlate(
+                FoodLibraryPlate(
                     name: entry.recipe.name,
                     detail: entry.recipe.summary,
                     isFavourite: entry.isFavourite,

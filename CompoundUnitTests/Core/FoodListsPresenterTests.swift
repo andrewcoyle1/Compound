@@ -202,11 +202,17 @@ struct RecipesPresenterTests {
         )
     }
 
-    private func makeScreen(_ recipes: [RecipeTemplateModel]) -> (presenter: RecipesPresenter, interactor: Interactor, router: Router) {
+    private struct Screen {
+        let presenter: RecipesPresenter
+        let interactor: Interactor
+        let router: Router
+    }
+
+    private func makeScreen(_ recipes: [RecipeTemplateModel]) -> Screen {
         let interactor = Interactor()
         interactor.userRecipeTemplates = recipes
         let router = Router()
-        return (RecipesPresenter(interactor: interactor, router: router), interactor, router)
+        return Screen(presenter: RecipesPresenter(interactor: interactor, router: router), interactor: interactor, router: router)
     }
 
     @Test("Test Quickest Goes By Its Whole Time And Leaves Out The Untimed")

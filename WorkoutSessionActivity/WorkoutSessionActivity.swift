@@ -142,33 +142,8 @@ extension WorkoutActivityAttributes.ContentState {
 
     /// Mid-workout on the third set of bench press, then whatever `phase` needs changed.
     static func preview(_ phase: PreviewPhase) -> WorkoutActivityAttributes.ContentState {
-        var state = WorkoutActivityAttributes.ContentState(
-            isActive: phase != .paused,
-            completedSetsCount: 5,
-            totalSetsCount: 12,
-            currentExerciseName: "Bench Press",
-            currentExerciseImageName: "BarbellBenchPress",
-            currentExerciseIndex: 1,
-            totalExercisesCount: 4,
-            currentExerciseCompletedSetsCount: 2,
-            currentExerciseTotalSetsCount: 4,
-            targetSetId: "set-3",
-            targetWeightKg: 100,
-            targetReps: 8,
-            targetDistanceMeters: nil,
-            targetDurationSec: nil,
-            restEndsAt: nil,
-            progress: 5.0 / 12.0,
-            isWorkoutEnded: false,
-            finalDurationSeconds: nil,
-            finalVolumeKg: nil,
-            finalCompletedSetsCount: nil,
-            isProcessingIntent: false,
-            isAllSetsComplete: false,
-            startedAt: Date().addingTimeInterval(-372),
-            volumeKg: 2_150,
-            setGroups: [SetGroup(total: 3, completed: 3), SetGroup(total: 4, completed: 2), SetGroup(total: 3, completed: 0), SetGroup(total: 2, completed: 0)]
-        )
+        var state = midWorkout
+        state.isActive = phase != .paused
         switch phase {
         case .ready, .paused:
             break
@@ -197,6 +172,36 @@ extension WorkoutActivityAttributes.ContentState {
             state.finalCompletedSetsCount = 12
         }
         return state
+    }
+
+    private static var midWorkout: WorkoutActivityAttributes.ContentState {
+        WorkoutActivityAttributes.ContentState(
+            isActive: true,
+            completedSetsCount: 5,
+            totalSetsCount: 12,
+            currentExerciseName: "Bench Press",
+            currentExerciseImageName: "BarbellBenchPress",
+            currentExerciseIndex: 1,
+            totalExercisesCount: 4,
+            currentExerciseCompletedSetsCount: 2,
+            currentExerciseTotalSetsCount: 4,
+            targetSetId: "set-3",
+            targetWeightKg: 100,
+            targetReps: 8,
+            targetDistanceMeters: nil,
+            targetDurationSec: nil,
+            restEndsAt: nil,
+            progress: 5.0 / 12.0,
+            isWorkoutEnded: false,
+            finalDurationSeconds: nil,
+            finalVolumeKg: nil,
+            finalCompletedSetsCount: nil,
+            isProcessingIntent: false,
+            isAllSetsComplete: false,
+            startedAt: Date().addingTimeInterval(-372),
+            volumeKg: 2_150,
+            setGroups: [SetGroup(total: 3, completed: 3), SetGroup(total: 4, completed: 2), SetGroup(total: 3, completed: 0), SetGroup(total: 2, completed: 0)]
+        )
     }
 
     /// Set plan: drop 1 of 2 to log, or the breath before mini-set 3 of 4.

@@ -19,13 +19,14 @@ import SwiftUI
 final class AnalyticsNutritionInteractorDouble: SpyGlobalInteractor, NutritionAnalyticsInteractor {
     var userId: String? = "user-1"
     var draftMeal: MealLogModel?
-    var foodDays = FoodDays(meals: [], expenditure: { _ in 2_000 })
+    var givenFoodDays: FoodDays?
     var totalsByDay: [String: DailyMacroTarget] = [:]
     var breakdownByDay: [String: DailyNutritionBreakdown] = [:]
     var target: DailyMacroTarget?
     var targetError: Error?
     private(set) var requestedDayKeys: [String] = []
     var foodDays: FoodDays {
+        if let givenFoodDays { return givenFoodDays }
         let meals = totalsByDay.compactMap { key, totals in
             Date(dayKey: key).map { date in
                 MealLogModel(mealId: key, authorId: "user-1", dayKey: key, date: date, items: [MealItemModel(
@@ -441,13 +442,8 @@ struct AnalyticsNutritionMetricDetailTests {
             dayKey: key,
             date: Date(dayKey: key) ?? Date(),
             items: [MealItemModel(
-                itemId: "item-\(daysAgo)",
-                sourceType: .ingredient,
-                sourceId: "food",
-                displayName: "Food",
-                amount: 1,
-                unit: "serving",
-                nutrients: NutrientMap([.calories: kcal])
+                itemId: "item-\(daysAgo)", sourceType: .ingredient, sourceId: "food", displayName: "Food",
+                amount: 1, unit: "serving", nutrients: NutrientMap([.calories: kcal])
             )]
         )
     }
@@ -458,7 +454,7 @@ struct AnalyticsNutritionMetricDetailTests {
         let screen = makeScreen(metric: .calories)
         let eaten: [Int: Double] = [0: 500, 1: 2_000, 2: 2_400, 3: 90]
         screen.interactor.totalsByDay = Dictionary(uniqueKeysWithValues: eaten.map { (dayKey($0.key), totals(calories: $0.value, protein: 100)) })
-        screen.interactor.foodDays = FoodDays(meals: eaten.map { meal($0.key, kcal: $0.value) }, expenditure: { _ in 2_500 })
+        screen.interactor.givenFoodDays = FoodDays(meals: eaten.map { meal($0.key, kcal: $0.value) }, expenditure: { _ in 2_500 })
         screen.interactor.target = totals(calories: 2_300)
 
         await screen.presenter.onAppear()

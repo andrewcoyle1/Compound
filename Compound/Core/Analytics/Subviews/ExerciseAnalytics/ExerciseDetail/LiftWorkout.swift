@@ -10,7 +10,7 @@ struct LiftWorkout: Identifiable {
     struct LoggedSet: Identifiable {
         let set: WorkoutSetModel
         let exercise: WorkoutExerciseModel
-        var id: String { set.id }
+        var id: String { self.set.id }
     }
 
     let session: WorkoutSessionModel

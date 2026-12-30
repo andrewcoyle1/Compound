@@ -266,7 +266,7 @@ extension CoreBuilder {
 extension CoreRouter {
     
     func showBarcodeScannerView(delegate: BarcodeScannerDelegate) {
-        router.showScreen(.sheet, onDidDismiss: { delegate.onDidDismiss?() }) { router in
+        router.showScreen(.sheet, onDidDismiss: delegate.onDidDismiss) { router in
             builder.barcodeScannerView(router: router, delegate: delegate)
         }
     }
@@ -289,7 +289,7 @@ extension CoreRouter {
     let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
     RouterView { router in
         let router = CoreRouter(router: router, builder: builder)
-        UnknownBarcodeView(presenter: BarcodeScannerPresenter(
+        return UnknownBarcodeView(presenter: BarcodeScannerPresenter(
             interactor: CoreInteractor(container: DevPreview.shared.container()),
             router: router,
             delegate: BarcodeScannerDelegate(onJustCalories: { })

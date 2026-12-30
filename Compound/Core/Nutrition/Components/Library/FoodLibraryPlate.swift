@@ -1,5 +1,5 @@
 //
-//  LibraryPlate.swift
+//  FoodLibraryPlate.swift
 //  Compound
 //
 
@@ -7,7 +7,7 @@ import SwiftUI
 
 /// A food or a recipe of one's own: what it comes to, and a + that logs that much of it. The rest of the
 /// plate opens it.
-struct LibraryPlate: View {
+struct FoodLibraryPlate: View {
     let name: String
     var detail: String?
     var isFavourite = false
@@ -124,7 +124,7 @@ struct LibrarySearchField: View {
         PlateGrid {
             ForEach(FoodModel.mocks) { food in
                 let item = food.quickAddItem(lastLoggedIn: [])
-                LibraryPlate(
+                FoodLibraryPlate(
                     name: food.name,
                     detail: food.brandName,
                     isFavourite: food.id == "ing-1",

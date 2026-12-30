@@ -154,7 +154,7 @@ class CoachPresenter {
         let minutes = max(1, Int((start.timeIntervalSince(now()) / 60).rounded(.up)))
         let isHours = minutes >= 60
         let left: Duration = .seconds(isHours ? Int((Double(minutes) / 60).rounded()) * 3600 : minutes * 60)
-        return left.formatted(.units(allowed: isHours ? [.hours] : [.minutes], width: .wide))
+        return left.formatted(.units(allowed: [isHours ? .hours : .minutes], width: .wide))
     }
 
     /// Where the app itself has figures on what was asked about.

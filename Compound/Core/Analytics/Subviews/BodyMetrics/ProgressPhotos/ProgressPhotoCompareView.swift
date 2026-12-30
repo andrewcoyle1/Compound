@@ -124,8 +124,9 @@ struct PhotoPairCard: View {
 
     @MainActor
     static func render(_ pair: PhotoPair) async -> UIImage? {
-        async let before = ShareCardRenderer.loadAvatar(pair.before.imageUrl)
-        async let after = ShareCardRenderer.loadAvatar(pair.after.imageUrl)
+        let (beforeUrl, afterUrl) = (pair.before.imageUrl, pair.after.imageUrl)
+        async let before = ShareCardRenderer.loadAvatar(beforeUrl)
+        async let after = ShareCardRenderer.loadAvatar(afterUrl)
         guard let before = await before, let after = await after else { return nil }
         let renderer = ImageRenderer(content: PhotoPairCard(
             before: before,

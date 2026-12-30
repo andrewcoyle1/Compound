@@ -84,11 +84,7 @@ class TabBarPresenter {
                 parameters: ["has_active_session": activeSession != nil],
                 type: .analytic
             )
-            if activeSession != nil {
-                router.showWorkoutTrackerView()
-            } else {
-                selectedTab = .today
-            }
+            openWorkout()
         case .startWorkout:
             interactor.trackEvent(
                 eventName: "TabBarView_DeepLink_StartWorkout",
@@ -96,6 +92,14 @@ class TabBarPresenter {
                 type: .analytic
             )
             startTodaysWorkout()
+        }
+    }
+
+    private func openWorkout() {
+        if activeSession != nil {
+            router.showWorkoutTrackerView()
+        } else {
+            selectedTab = .today
         }
     }
 

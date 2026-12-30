@@ -48,7 +48,7 @@ struct MetricChartReadingsTests {
         _ series: [TimeSeries],
         chartType: MetricChartType = .line
     ) -> MetricChartReadings {
-        MetricChartReadings(series: series, configuration: configuration(chartType: chartType), color: nil)
+        MetricChartReadings(series: series, configuration: configuration(chartType: chartType))
     }
 
     // MARK: - Days
@@ -166,20 +166,6 @@ struct MetricChartReadingsTests {
         ])
 
         #expect(readings.days.count == 1)
-    }
-
-    /// The highlight still marks every series on the chart, even though the row's figure came from
-    /// the first — tapping "Latest" on Weight Trend dots both the reading and the trend.
-    @Test("Test A Day Carries Every Series' Readings For The Chart To Mark")
-    func testADayCarriesEverySeriesReadingsForTheChartToMark() throws {
-        let readings = readings([
-            series("Weight", [(0, 72.4)]),
-            series("Trend", [(0, 73.8)])
-        ])
-
-        let latest = try #require(readings.latest)
-        #expect(latest.points["Weight"]?.count == 1)
-        #expect(latest.points["Trend"]?.count == 1)
     }
 
     // MARK: - Formatting

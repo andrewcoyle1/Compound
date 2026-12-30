@@ -12,32 +12,32 @@ struct QuickAddHistory {
     static let days = 90
     static let fewestMeals = 5
 
-    struct Size: Identifiable, Equatable {
-        enum Name: String, CaseIterable {
-            case snack, light, usual, big
+    enum SizeName: String, CaseIterable {
+        case snack, light, usual, big
 
-            var title: String {
-                switch self {
-                case .snack: String(localized: "Snack")
-                case .light: String(localized: "Light")
-                case .usual: String(localized: "Usual")
-                case .big: String(localized: "Big")
-                }
-            }
-
-            fileprivate var share: Double {
-                switch self {
-                case .snack: 0.1
-                case .light: 0.25
-                case .usual: 0.5
-                case .big: 0.9
-                }
+        var title: String {
+            switch self {
+            case .snack: String(localized: "Snack")
+            case .light: String(localized: "Light")
+            case .usual: String(localized: "Usual")
+            case .big: String(localized: "Big")
             }
         }
 
-        let name: Name
+        fileprivate var share: Double {
+            switch self {
+            case .snack: 0.1
+            case .light: 0.25
+            case .usual: 0.5
+            case .big: 0.9
+            }
+        }
+    }
+
+    struct Size: Identifiable, Equatable {
+        let name: SizeName
         let calories: Double
-        var id: Name { name }
+        var id: SizeName { name }
     }
 
     /// Something quick added by its name before.
@@ -63,7 +63,7 @@ struct QuickAddHistory {
         let energies = past.map(\.totalCalories).filter { $0.isFinite && $0 > 0 }.sorted()
         if energies.count >= Self.fewestMeals {
             biggest = energies.last
-            sizes = Size.Name.allCases.reduce(into: []) { sizes, name in
+            sizes = SizeName.allCases.reduce(into: []) { sizes, name in
                 let calories = (Self.quantile(name.share, of: energies) / 10).rounded() * 10
                 // Someone who always eats the same has one size, not four of it.
                 if calories > (sizes.last?.calories ?? 0) { sizes.append(Size(name: name, calories: calories)) }

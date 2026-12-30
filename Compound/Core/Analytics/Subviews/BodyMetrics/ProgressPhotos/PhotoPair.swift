@@ -13,8 +13,8 @@ struct PhotoPair {
 
     /// Nil unless both photos carry the weight of their day.
     var weightChange: String? {
-        guard let from = before.weightKg, let to = after.weightKg else { return nil }
-        return figures.change(to - from, .bodyWeight)
+        guard let old = before.weightKg, let new = after.weightKg else { return nil }
+        return figures.change(new - old, .bodyWeight)
     }
 
     var weightUnit: String { figures.label(.bodyWeight) }
@@ -22,11 +22,11 @@ struct PhotoPair {
     /// "6 weeks", or days for photos closer than two weeks.
     var span: String {
         let calendar = Calendar.current
-        let from = calendar.startOfDay(for: before.date)
-        let to = max(from, calendar.startOfDay(for: after.date))
-        let days = calendar.dateComponents([.day], from: from, to: to).day ?? 0
+        let first = calendar.startOfDay(for: before.date)
+        let last = max(first, calendar.startOfDay(for: after.date))
+        let days = calendar.dateComponents([.day], from: first, to: last).day ?? 0
         guard days > 0 else { return String(localized: "the same day") }
-        return (from..<to).formatted(.components(style: .wide, fields: days < 14 ? [.day] : [.week]))
+        return (first..<last).formatted(.components(style: .wide, fields: [days < 14 ? .day : .week]))
     }
 
     static func weight(of photo: ProgressPhotoModel, figures: ProgressFigures) -> String? {

@@ -348,7 +348,7 @@ final class NutritionPresenter {
         router.showCalendarViewZoom(
             delegate: CalendarDelegate(
                 selectedDate: selectedDate,
-                onDateSelected: { [weak self] date, _ in self?.onDayPicked(date) },
+                onDateSelected: { [weak self] date in self?.onDayPicked(date) },
                 markersByDay: { [weak self] in self?.calorieMarkersByDay() ?? [:] }
             ),
             onDismiss: nil,

@@ -13704,6 +13704,16 @@
         }
       }
     },
+    "kcal a day in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal al día en %@"
+          }
+        }
+      }
+    },
     "kcal a day, %@" : {
       "localizations" : {
         "es" : {
@@ -16520,6 +16530,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se reconoció ningún alimento. Prueba a nombrar cada alimento y su cantidad."
+          }
+        }
+      }
+    },
+    "No full days in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún día completo en %@"
           }
         }
       }
@@ -25022,6 +25042,16 @@
         }
       }
     },
+    "The average is what you ate on the month's full days. A day counts once you logged at least half of what you burned, or said it was a fast. Days with less, days with nothing, days you marked as incomplete and breaks from logging are left out, never counted as zero. Today is left out until it is over." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La media es lo que comiste en los días completos del mes. Un día cuenta cuando registraste al menos la mitad de lo que gastaste, o dijiste que fue un ayuno. Los días con menos, los días sin nada, los que marcaste como incompletos y las pausas del registro se dejan fuera, y nunca cuentan como cero. Hoy no cuenta hasta que termine."
+          }
+        }
+      }
+    },
     "The bar is 20 kg, plates from 1.25. Change any of it later in your gym." : {
       "localizations" : {
         "es" : {
@@ -25258,6 +25288,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la meta que fijaste"
+          }
+        }
+      }
+    },
+    "The half a day has to reach is Compound's own choice. No study sets it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mitad que tiene que alcanzar un día es una elección propia de Compound. Ningún estudio la fija."
           }
         }
       }
@@ -29032,6 +29072,16 @@
         }
       }
     },
+    "What people log usually runs below what they ate, so the real average is probably higher. With only a few full days, one big meal moves it a lot, and the days you didn't log may have been different." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que la gente registra suele quedar por debajo de lo que comió, así que la media real probablemente sea más alta. Con pocos días completos, una comida grande la mueve mucho, y los días que no registraste pueden haber sido distintos."
+          }
+        }
+      }
+    },
     "What Progress shows" : {
       "localizations" : {
         "es" : {
@@ -31638,6 +31688,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus macros suman %@"
+          }
+        }
+      }
+    },
+    "Your Month's Average" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu media del mes"
           }
         }
       }
@@ -38727,16 +38787,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fecha de inicio del cálculo"
-          }
-        }
-      }
-    },
-    "Calendar" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calendario"
           }
         }
       }

@@ -50,6 +50,58 @@ struct DayRing: Identifiable, Equatable {
     let fraction: Double
 }
 
+/// One day, in the week strip and in the calendar: a ring filled by how far it got, with a dot under it
+/// when it is the picked one.
+struct DayRingCell: View {
+    let day: DayRing
+    let isPicked: Bool
+    /// Today, in the calendar, when another day is picked.
+    var isStrong = false
+    /// Off for a day to come, where an empty ring would look like a day missed.
+    var hasRing = true
+    var color: Color = .calories
+    var index = 0
+    let dots: Namespace.ID
+
+    var body: some View {
+        VStack(spacing: Spacing.xs) {
+            Group {
+                if hasRing {
+                    SweepRing(fraction: day.fraction, color: color, lineWidth: PlateMetrics.dayStroke, index: index) { letter }
+                } else {
+                    letter
+                }
+            }
+            .frame(width: PlateMetrics.dayRing, height: PlateMetrics.dayRing)
+            Circle()
+                .fill(.clear)
+                .frame(width: Spacing.xs + 1, height: Spacing.xs + 1)
+                .overlay {
+                    if isPicked { Circle().fill(.inkPrimary).matchedGeometryEffect(id: "picked", in: dots) }
+                }
+        }
+        .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
+        .contentShape(.rect)
+    }
+
+    private var letter: some View {
+        Text(verbatim: day.letter)
+            .plateFont(isPicked || isStrong ? .noteStrong : .note)
+            .foregroundStyle(isPicked || isStrong ? Color.inkPrimary : .inkSecondary)
+    }
+}
+
+extension View {
+    /// How a day's button presses, and what VoiceOver says of it.
+    func dayRingButton(_ day: DayRing, isPicked: Bool) -> some View {
+        buttonStyle(.platePress)
+            .accessibilityLabel(Text(verbatim: day.spoken))
+            .accessibilityValue(Text(verbatim: day.value))
+            .accessibilityAddTraits(isPicked ? .isSelected : [])
+            .accessibilityShowsLargeContentViewer { Text(verbatim: day.spoken) }
+    }
+}
+
 /// Seven days, each a ring filled by how far it got. The picked one has a dot under it.
 struct DayRings: View {
     /// A ring, its dot and the room between them.
@@ -66,28 +118,9 @@ struct DayRings: View {
             ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
                 let isPicked = day.id == selection
                 Button { selection = day.id } label: {
-                    VStack(spacing: Spacing.xs) {
-                        SweepRing(fraction: day.fraction, color: color, lineWidth: PlateMetrics.dayStroke, index: index) {
-                            Text(verbatim: day.letter)
-                                .plateFont(isPicked ? .noteStrong : .note)
-                                .foregroundStyle(isPicked ? Color.inkPrimary : .inkSecondary)
-                        }
-                        .frame(width: PlateMetrics.dayRing, height: PlateMetrics.dayRing)
-                        Circle()
-                            .fill(.clear)
-                            .frame(width: Spacing.xs + 1, height: Spacing.xs + 1)
-                            .overlay {
-                                if isPicked { Circle().fill(.inkPrimary).matchedGeometryEffect(id: "picked", in: dots) }
-                            }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
-                    .contentShape(.rect)
+                    DayRingCell(day: day, isPicked: isPicked, color: color, index: index, dots: dots)
                 }
-                .buttonStyle(.platePress)
-                .accessibilityLabel(Text(verbatim: day.spoken))
-                .accessibilityValue(Text(verbatim: day.value))
-                .accessibilityAddTraits(isPicked ? .isSelected : [])
-                .accessibilityShowsLargeContentViewer { Text(verbatim: day.spoken) }
+                .dayRingButton(day, isPicked: isPicked)
             }
         }
         // The rings can't grow: seven of them share the width.

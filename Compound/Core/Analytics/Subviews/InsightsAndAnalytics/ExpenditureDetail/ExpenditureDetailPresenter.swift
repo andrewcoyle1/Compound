@@ -57,7 +57,7 @@ class ExpenditureDetailPresenter {
         }
 
         cachedEntries = entries.reversed()
-        cachedTimeSeries = [TimeSeries(name: "Expenditure", data: data)]
+        cachedTimeSeries = [TimeSeries(name: String(localized: "Expenditure"), data: data)]
     }
 
     /// Ninety flat days, for the account that has logged nothing yet.
@@ -79,7 +79,7 @@ class ExpenditureDetailPresenter {
         }
 
         cachedEntries = entries.reversed()
-        cachedTimeSeries = [TimeSeries(name: "Expenditure", data: data)]
+        cachedTimeSeries = [TimeSeries(name: String(localized: "Expenditure"), data: data)]
     }
 }
 
@@ -108,12 +108,12 @@ extension ExpenditureDetailPresenter: @MainActor MetricDetailPresenter {
             title: String(localized: "Expenditure"),
             analyticsName: "ExpenditureDetailView",
             yAxisSuffix: "",
-            seriesNames: ["Expenditure"],
+            seriesNames: [String(localized: "Expenditure")],
             showsAddButton: true,
             sectionHeader: "Daily Expenditure",
             emptyStateMessage: String(localized: "No expenditure data"),
             chartType: .line,
-            addActionTitle: "Edit Profile",
+            addActionTitle: String(localized: "Edit Profile"),
             addActionSystemImage: "person.crop.circle"
         )
     }

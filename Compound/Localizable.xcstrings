@@ -214,6 +214,16 @@
         }
       }
     },
+    "%@ Circumference" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contorno: %@"
+          }
+        }
+      }
+    },
     "%@ comes to %@, %@" : {
       "localizations" : {
         "es" : {
@@ -6020,6 +6030,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir calorías"
+          }
+        }
+      }
+    },
+    "Add Entry" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir registro"
           }
         }
       }
@@ -20064,6 +20084,16 @@
         }
       }
     },
+    "No %@ measurement entries" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay registros de medida: %@"
+          }
+        }
+      }
+    },
     "No 1-RM data for %@" : {
       "localizations" : {
         "es" : {
@@ -24056,6 +24086,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prefiero no decirlo"
+          }
+        }
+      }
+    },
+    "Ratio" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Índice"
           }
         }
       }

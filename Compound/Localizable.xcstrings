@@ -21824,16 +21824,6 @@
         }
       }
     },
-    "On Another Day" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otro día"
-          }
-        }
-      }
-    },
     "on or off, if you only train" : {
       "localizations" : {
         "es" : {

@@ -42,8 +42,7 @@ struct MeasureView: View {
             Button(role: .close) { presenter.onClosePressed() }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Button { presenter.onAnotherDayPressed() } label: { Text("Today") }
-                .accessibilityHint("On Another Day")
+            Button { presenter.onAnotherDayPressed() } label: { Text("Another Day") }
         }
     }
 

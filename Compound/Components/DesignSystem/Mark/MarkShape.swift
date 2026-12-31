@@ -47,14 +47,26 @@ enum MarkShape {
         Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
     }
 
-    /// A hand hole between two angles, in degrees clockwise from three o'clock.
+    /// A hand hole between two angles, in degrees clockwise from three o'clock. Its outline is drawn point by point:
+    /// `strokedPath` makes one that crosses itself, and iOS 26 then leaves the hole at 234 degrees filled in.
     private static func grip(_ start: CGFloat, _ end: CGFloat) -> Path {
-        var line = Path()
-        line.addLines((0...60).map { step in
-            let angle = (start + (end - start) * CGFloat(step) / 60) * .pi / 180
-            return CGPoint(x: center.x + 260 * cos(angle), y: center.y + 260 * sin(angle))
-        })
-        return line.strokedPath(StrokeStyle(lineWidth: 64, lineCap: .round, lineJoin: .round))
+        let line: CGFloat = 260
+        let half: CGFloat = 32
+        func round(_ middle: CGPoint, _ radius: CGFloat, from first: CGFloat, to last: CGFloat) -> [CGPoint] {
+            (0...60).map { step in
+                let angle = (first + (last - first) * CGFloat(step) / 60) * .pi / 180
+                return CGPoint(x: middle.x + radius * cos(angle), y: middle.y + radius * sin(angle))
+            }
+        }
+        func along(_ degrees: CGFloat) -> CGPoint {
+            round(center, line, from: degrees, to: degrees)[0]
+        }
+        return polygon(
+            round(center, line + half, from: start, to: end)
+                + round(along(end), half, from: end, to: end + 180).dropFirst()
+                + round(center, line - half, from: end, to: start).dropFirst()
+                + round(along(start), half, from: start + 180, to: start + 360).dropFirst().dropLast()
+        )
     }
 
     /// The short way round from one tooth to the next, counterclockwise on screen.

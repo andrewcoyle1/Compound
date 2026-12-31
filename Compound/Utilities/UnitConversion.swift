@@ -165,18 +165,21 @@ struct UnitConversion {
         return convertDistance(meters, to: into)
     }
     
-    /// Format distance for display with appropriate decimal places
-    static func formatDistance(_ meters: Double, unit: ExerciseDistanceUnit) -> String {
+    /// Format distance for display with appropriate decimal places, with the decimal mark of the user's language
+    static func formatDistance(_ meters: Double, unit: ExerciseDistanceUnit, locale: Locale = .autoupdatingCurrent) -> String {
         let converted = convertDistance(meters, to: unit)
+        func number(_ value: Double, decimals: Int) -> String {
+            value.formatted(.number.precision(.fractionLength(decimals)).grouping(.never).locale(locale))
+        }
         switch unit {
         case .meters:
             // Show in km if over 1000m
             if converted >= 1000 {
-                return String(format: "%.2f km", converted / 1000)
+                return "\(number(converted / 1000, decimals: 2)) km"
             }
-            return String(format: "%.0f m", converted)
+            return "\(number(converted, decimals: 0)) m"
         case .miles:
-            return String(format: "%.2f", converted)
+            return number(converted, decimals: 2)
         }
     }
 }

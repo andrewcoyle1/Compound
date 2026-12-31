@@ -10,7 +10,7 @@ import SwiftUI
 struct SparklineChart: View {
     let data: [(date: Date, value: Double)]
     var color: Color = .accentColor
-    var height: CGFloat = AnalyticsCardChartConfiguration.compact.height
+    var height: CGFloat = 36
 
     var body: some View {
         ChartThumbnail(

@@ -104,7 +104,8 @@ struct BarcodeScannerView: View {
                 .id(presenter.scanningMode)
             }
             CameraBrackets(size: presenter.scanningMode == .barcode ? CGSize(width: 230, height: 140) : CGSize(width: 220, height: 190))
-                .padding(.vertical, PlateMetrics.target)
+                // Clear of the words at the foot, on a short screen too.
+                .padding(.vertical, PlateMetrics.target + CameraMetrics.edge)
                 .id(presenter.scanningMode)
         }
     }

@@ -18,8 +18,10 @@ extension Color {
     /// canvas, a gray fill and a done area: Apple's own is 3.4:1 on white. `InkContrastTests` checks it.
     static let inkSecondary = Color(uiColor: UIColor { traits in
         let label = UIColor.secondaryLabel.resolvedColor(with: traits)
+        // Increase Contrast darkens the canvas and the fills too, so light needs a little more there.
+        let light = traits.accessibilityContrast == .high ? 0.85 : 0.78
         // Never fainter than Apple's, which is stronger with Increase Contrast on.
-        return label.withAlphaComponent(max(label.cgColor.alpha, traits.userInterfaceStyle == .dark ? 0.64 : 0.78))
+        return label.withAlphaComponent(max(label.cgColor.alpha, traits.userInterfaceStyle == .dark ? 0.64 : light))
     })
     /// Dashed outlines, a ruler's marks, an empty check. Never words.
     static let inkTertiary = Color(uiColor: .tertiaryLabel)

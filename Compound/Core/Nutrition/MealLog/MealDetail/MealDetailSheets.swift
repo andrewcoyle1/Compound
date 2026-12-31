@@ -108,7 +108,7 @@ struct MealTimeSheet: View {
     }
 }
 
-private struct MealNoteSheet: View {
+struct MealNoteSheet: View {
     @State var note: String
     let onDone: (String) -> Void
 

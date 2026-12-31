@@ -9,7 +9,7 @@ It has the Flutter app's development id, `com.andrewcoyle.compound.dev`, so it i
 development app and takes over what that kept on the phone. The App Store app has another id and is not touched.
 
 The App Store app is the same code with `APP_FLAVOR=production` (`app.config.ts`): `com.andrewcoyle.compound`, on the
-production Firebase project. Only the release from `main` builds it (`.github/workflows/release.yml`).
+production Firebase project. The release from `main` built it until 31 Dec 2026, when it changed to the SwiftUI app.
 
 ## Get it through TestFlight
 

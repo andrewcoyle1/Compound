@@ -5,8 +5,8 @@
 [![CI](https://github.com/andrewcoyle1/Compound/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewcoyle1/Compound/actions/workflows/ci.yml)
 
 A fitness app for training, nutrition and body composition, for iPhone and iPad, built with SwiftUI on a
-Firebase backend. It is returning to SwiftUI from React Native: the release still ships the React Native app
-until the SwiftUI one has caught up.
+Firebase backend. It returned to SwiftUI from React Native in
+December 2026.
 
 ## Features
 
@@ -70,7 +70,7 @@ React Native app, see [mobile/README.md](mobile/README.md).
 - **`main` is protected**: it only accepts a pull request whose checks passed on a branch up to
   date with it. Work happens on `development`, which is merged into `main` to release.
 - **Release** (`release.yml`) runs on each merge to `main` and waits for the owner's approval. It
-  deploys Cloud Functions to production, then uploads the React Native app to TestFlight. Submitting to
+  deploys Cloud Functions to production, then uploads the SwiftUI app to TestFlight. Submitting to
   App Review stays manual.
 
 ## The older apps

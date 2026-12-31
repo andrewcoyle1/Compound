@@ -13,7 +13,7 @@ app gets fixes only, and stays on the owner's phone until this one replaces it.
 4. **The new design's shared parts:** colors, cards, rulers and motion. This can run beside 2 and 3.
 5. **The new screens:** Today, Nutrition and meal logging, the active workout, then the rest. A screen is done when it
    matches its artboard and the React Native app's behavior, passes its tests and works offline.
-6. **The release.** Changing `release.yml` from the React Native app to this one is its own pull request.
+6. **The release.** `release.yml` ships this app instead of the React Native one, from the next merge into `main`.
 
 Loading services by where the user is (signed out, onboarding, signed in) comes after the catch-up, as its own piece
 of work, and is measured first.
@@ -66,3 +66,6 @@ of work, and is measured first.
 | 30 Dec 2026 | Start on the wide widget | A link, `compound://workout/start`, that begins today's workout as Today's card does. A workout under way is opened, never replaced, and with nothing to begin Today shows | The app has to come forward to log sets, and the start needs the plan and the past sessions, which only the app has |
 | 30 Dec 2026 | Lock Screen and island | White on black in both appearances, with a mark for each set. The island's expanded content starts below the camera, not beside it as drawn | The camera covers the middle of that row |
 | 31 Dec 2026 | Speed | What a screen works out from all the logs is kept in memory until a log it read changes (`Remembered`), and never stored | Everything You Track took 3.5 s to draw on two years of logs, and Energy Balance 13 s. See [performance.md](performance.md) |
+| 31 Dec 2026 | Release config | Made from the two secrets the release already uses and `Keys.swift.example`, not from the older `KEYS_SWIFT` secret | Those two uploaded a build on 28 Dec. A copy of the whole file goes stale whenever a constant is added |
+| 31 Dec 2026 | Version | 1.3.0 | TestFlight's newest build is React Native's 1.2.0, and a lower version isn't offered as an update |
+| 31 Dec 2026 | Google client id | The project's `GID_CLIENT_ID` is now the client of the app's current bundle id, in each configuration | It still named the clients from before the app was renamed, so Google sign-in would prove itself as another app |

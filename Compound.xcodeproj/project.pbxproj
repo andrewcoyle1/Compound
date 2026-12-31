@@ -1017,7 +1017,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				GID_CLIENT_ID = "94958324260-t0henv0q8ij3cj1h80fr5ufh7ge3lehq.apps.googleusercontent.com";
+				GID_CLIENT_ID = "672259004423-rvgg7vb1i3h3pblateshvp0pbiut76ld.apps.googleusercontent.com";
 				INFOPLIST_FILE = Compound/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Compound - Mock";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -1046,7 +1046,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = "-ObjC";
 				OTHER_SWIFT_FLAGS = "-DMOCK";
 				PRODUCT_BUNDLE_IDENTIFIER = com.andrewcoyle.compound.mock;
@@ -1102,7 +1102,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.andrewcoyle.compound.dev.WorkoutSessionActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1140,7 +1140,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.andrewcoyle.compound.mock.WorkoutSessionActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1179,7 +1179,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.andrewcoyle.compound.WorkoutSessionActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -1378,7 +1378,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				GID_CLIENT_ID = "94958324260-t0henv0q8ij3cj1h80fr5ufh7ge3lehq.apps.googleusercontent.com";
+				GID_CLIENT_ID = "672259004423-rvgg7vb1i3h3pblateshvp0pbiut76ld.apps.googleusercontent.com";
 				INFOPLIST_FILE = Compound/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Compound - Dev";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -1407,7 +1407,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = "-ObjC";
 				OTHER_SWIFT_FLAGS = "-DDEV";
 				PRODUCT_BUNDLE_IDENTIFIER = com.andrewcoyle.compound.dev;
@@ -1472,7 +1472,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
-				GID_CLIENT_ID = "94958324260-bj1v2mbkjr92u8emp7li2i2157osija7.apps.googleusercontent.com";
+				GID_CLIENT_ID = "94958324260-bdpnp0a6eq64rp06ohfv5uip8b0obinb.apps.googleusercontent.com";
 				INFOPLIST_FILE = Compound/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Compound;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -1501,7 +1501,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.3.0;
 				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.andrewcoyle.compound;
 				PRODUCT_NAME = "$(TARGET_NAME)";

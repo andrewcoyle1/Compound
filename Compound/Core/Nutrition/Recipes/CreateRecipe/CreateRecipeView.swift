@@ -61,7 +61,7 @@ struct CreateRecipeView: View {
 
     // MARK: - Its name
 
-    /// With the drawing the name gets, if there is one.
+    /// With the dish it names, or a plate that fills as foods go in.
     private var top: some View {
         HStack(spacing: Spacing.m) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -73,7 +73,7 @@ struct CreateRecipeView: View {
                     .submitLabel(.done)
                     .accessibilityLabel("Recipe name")
             }
-            FoodArt(name: presenter.draft.name)
+            RecipeArt(picture: RecipePicture(name: presenter.draft.name, ingredients: presenter.draft.ingredients))
         }
         .padding(PlateMetrics.padding)
         .frame(maxWidth: .infinity, alignment: .leading)

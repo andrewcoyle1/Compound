@@ -46,8 +46,8 @@ enum SettingGroup: String, CaseIterable, Identifiable {
         case .train: String(localized: "for training")
         case .eat: String(localized: "for food")
         case .people: String(localized: "taps you can get from friends")
-        case .app:
-            CoachAccess.isReleased ? String(localized: "for reminders and the coach") : String(localized: "for reminders")
+        case .app where CoachAccess.isReleased: String(localized: "for reminders and the coach")
+        case .app: String(localized: "for reminders")
         }
     }
 }

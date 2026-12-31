@@ -64,6 +64,15 @@ test("the quota counts per day, rolls over and refuses past the limit", () => {
     assert.equal(nextDay.next.count, 1);
 });
 
+test("changing time zone back and forth does not start the count again", () => {
+    let usage = { day: "2026-10-05", count: COACH_DAILY_LIMIT, recent: [] };
+    usage = planCoachQuota(usage, { day: "2026-10-06", nowMs: 1e9 }).next;
+    // Back to the day before: still counted on the later one.
+    const back = planCoachQuota({ ...usage, count: COACH_DAILY_LIMIT }, { day: "2026-10-05", nowMs: 2e9 });
+    assert.equal(back.allowed, false);
+    assert.equal(back.reason, "quota");
+});
+
 test("a burst of messages in one minute is refused, and the minute passes", () => {
     const recent = Array.from({ length: COACH_BURST_LIMIT }, (_, i) => 1000 + i);
     assert.equal(planCoachQuota({ day: "d", count: 5, recent }, { day: "d", nowMs: 30_000 }).reason, "burst");

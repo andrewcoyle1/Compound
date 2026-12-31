@@ -446,6 +446,8 @@ test("planUserDeletion removes the user from others' data and skips what the rec
         { type: "delete", path: "usernames/jane" },
         { type: "delete", path: "exercise_templates/e1" },
         { type: "delete", path: "diet_plans/me" },
+        { type: "delete", path: "public_profiles/me" },
+        { type: "delete", path: "ai_usage/me" },
     ]]);
     assert.deepEqual(plan.storagePrefixes, ["users/me/"]);
     assert.deepEqual(plan.storageFiles, ["exercises/e1", "recipe_templates/r1", "ingredient_templates/f1"]);
@@ -455,13 +457,13 @@ test("planUserDeletion chunks its writes into batches of 400", () => {
     assert.equal(USER_DELETION_BATCH_SIZE, 400);
     const followers = Array.from({ length: 850 }, (_, i) => `users/u${i}`);
     const plan = planUserDeletion("me", { followers });
-    assert.deepEqual(plan.batches.map((batch) => batch.length), [400, 400, 51]);
-    assert.deepEqual(plan.batches.flat().at(-1), { type: "delete", path: "diet_plans/me" });
+    assert.deepEqual(plan.batches.map((batch) => batch.length), [400, 400, 53]);
+    assert.deepEqual(plan.batches.flat().at(-1), { type: "delete", path: "ai_usage/me" });
     assert.equal(plan.batches[1][0].path, "users/u400");
 
-    // Nothing to clean elsewhere: only the diet plan and the user's own Storage folder.
+    // Nothing to clean elsewhere: only what is kept under the user's own id, and their Storage folder.
     const empty = planUserDeletion("me");
-    assert.deepEqual(empty.batches, [[{ type: "delete", path: "diet_plans/me" }]]);
+    assert.deepEqual(empty.batches.flat().map((write) => write.path), ["diet_plans/me", "public_profiles/me", "ai_usage/me"]);
     assert.deepEqual(empty.storageFiles, []);
 });
 
@@ -920,4 +922,72 @@ test("stravaWebhook answers Strava's challenge only with the verify token, and r
     assert.equal((await call("GET", { "hub.mode": "subscribe", "hub.verify_token": "wrong", "hub.challenge": "abc" })).code, 403);
     assert.equal((await call("POST", {}, { object_type: "club" })).code, 400);
     assert.equal((await call("PUT")).code, 405);
+});
+
+// ---------------------------------------------------------------------------
+// Privacy and limits
+// ---------------------------------------------------------------------------
+
+import {
+    AI_BURST_LIMIT, AI_DAILY_LIMITS, AI_INPUT_LIMITS, PUBLIC_PROFILE_FIELDS, actorCorrection, aiInput, isTrustedReporter, planAiUsage,
+    publicProfile, publicProfileChanged,
+} from "./lib.js";
+
+test("the public profile holds none of the fields its owner is promised nobody sees", () => {
+    const full = JSON.parse(readFileSync(new URL("../contracts/firestore/user_model/full.json", import.meta.url), "utf8"));
+    const shown = Object.keys(publicProfile(full, full.user_id));
+    // Kept back by pattern, so a new profile field of these kinds is caught here too.
+    assert.deepEqual(shown.filter((key) => /email|phone|birth|gender|height|weight|fitness|activity|exercise|goal_id|gym|blocked|token|health|push/.test(key)), []);
+    // Sent only when asked for by name.
+    assert.deepEqual(shown.filter((key) => !PUBLIC_PROFILE_FIELDS.includes(key)), []);
+    assert.deepEqual(publicProfile({}, "u"), { did_complete_onboarding: false, user_id: "u" });
+});
+
+test("publicProfileChanged notices a shown field, and not a private one or an equal date", () => {
+    const user = { user_id: "u", username: "a", creation_date: new Date(5), email: "x" };
+    assert.equal(publicProfileChanged(user, { ...user, creation_date: { toDate: () => new Date(5) }, email: "y" }), false);
+    assert.equal(publicProfileChanged(user, { ...user, username: "b" }), true);
+    assert.equal(publicProfileChanged(user, { ...user, username: undefined }), true);
+    assert.equal(publicProfileChanged(undefined, user), true);
+    assert.equal(publicProfileChanged(user, undefined), true);
+});
+
+test("actorCorrection leaves an honest notification alone", () => {
+    const actor = { submitted_first_name: "Ann", last_name: "Lee", photo_url: "p" };
+    assert.equal(actorCorrection({ actor_name: "Ann Lee", actor_image_url: "p" }, actor), null);
+    assert.equal(actorCorrection({ actor_name: "Ann Lee" }, actor), null);
+    assert.deepEqual(actorCorrection({ actor_name: "Bob", actor_image_url: "q" }, actor), { actor_name: "Ann Lee", actor_image_url: "p" });
+    assert.deepEqual(actorCorrection({ actor_name: "Bob", actor_image_url: "q" }, undefined), { actor_name: "Someone", actor_image_url: null });
+});
+
+test("planAiUsage counts each function by day and everything by minute", () => {
+    const nowMs = Date.UTC(2026, 11, 31, 12);
+    const first = planAiUsage(undefined, "foodAnalyze", nowMs);
+    assert.deepEqual(first.next, { day: "2026-12-31", counts: { foodAnalyze: 1 }, recent: [nowMs] });
+    const full = { day: "2026-12-31", counts: { foodAnalyze: AI_DAILY_LIMITS.foodAnalyze }, recent: [] };
+    assert.equal(planAiUsage(full, "foodAnalyze", nowMs).reason, "quota");
+    assert.equal(planAiUsage(full, "mealDescribe", nowMs).allowed, true);
+    assert.equal(planAiUsage(full, "foodAnalyze", nowMs + 86_400_000).allowed, true);
+    const burst = { day: "2026-12-31", counts: {}, recent: Array(AI_BURST_LIMIT).fill(nowMs - 1000) };
+    assert.equal(planAiUsage(burst, "foodAnalyze", nowMs).reason, "burst");
+    assert.equal(planAiUsage(burst, "foodAnalyze", nowMs + 60_000).allowed, true);
+});
+
+test("aiInput refuses nothing, blanks, other types and too much", () => {
+    assert.equal(aiInput({ prompt: " oats " }, "prompt"), " oats ");
+    for (const prompt of [undefined, "  ", 5, "x".repeat(AI_INPUT_LIMITS.prompt + 1)]) {
+        assert.throws(() => aiInput({ prompt }, "prompt"), { code: "invalid-argument" });
+    }
+});
+
+test("isTrustedReporter wants a sign-in provider and three days", () => {
+    const now = Date.UTC(2026, 11, 31);
+    const account = (days, providers = 1, extra = {}) => ({
+        providerData: Array(providers).fill({}), metadata: { creationTime: new Date(now - days * 86_400_000).toUTCString() }, ...extra,
+    });
+    assert.equal(isTrustedReporter(account(3), now), true);
+    assert.equal(isTrustedReporter(account(2), now), false);
+    assert.equal(isTrustedReporter(account(30, 0), now), false);
+    assert.equal(isTrustedReporter(account(30, 1, { disabled: true }), now), false);
+    assert.equal(isTrustedReporter(undefined, now), false);
 });

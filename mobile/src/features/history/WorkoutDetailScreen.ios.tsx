@@ -132,7 +132,7 @@ export function OthersWorkoutScreen({ sessionId, authorId }: { sessionId: string
   const live = useWhileShown(sources.session(authorId, sessionId));
   const history = valueOf(useWhileShown(sources.sessionsBy(authorId))) ?? [];
   const session = valueOf(live);
-  const author = valueOf(useWhileShown(sources.profile(authorId)));
+  const author = valueOf(useWhileShown(sources.publicProfile(authorId)));
   const isThere = session && !session.deletedAt && !session.hidden && !hasBlocked(profile, authorId);
   return (
     <Toolbar modifiers={[navigationTitle(isThere ? session.name : ''), navigationBarTitleDisplayMode('inline')]}>

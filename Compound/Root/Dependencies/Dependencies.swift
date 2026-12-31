@@ -355,9 +355,9 @@ struct Dependencies {
         case .dev:
             logManager = LogManager(services: [
                 ConsoleService(printParameters: true),
-                FirebaseAnalyticsService(),
-                MixpanelService(euToken: Keys.mixpanelToken, buildConfiguration: "dev", loggingEnabled: false),
-                FirebaseCrashlyticsService()
+                PrivateLogService(service: FirebaseAnalyticsService()),
+                PrivateLogService(service: MixpanelService(euToken: Keys.mixpanelToken, buildConfiguration: "dev", loggingEnabled: false)),
+                PrivateLogService(service: FirebaseCrashlyticsService())
             ] + DataAccessLogging.devServices)
             
             authManager = AuthManager(service: FirebaseAuthService(), logger: logManager)
@@ -368,7 +368,7 @@ struct Dependencies {
                 logger: logManager
             )
             let followingUsersSyncEngine = CollectionSyncEngine<UserModel>(
-                remote: FirebaseRemoteCollectionService(collectionPath: { "users" }),
+                remote: FirebaseRemoteCollectionService(collectionPath: { FirebaseUserQueryService.publicProfiles }),
                 managerKey: Keys.followingUsersManagerKey,
                 enableLocalPersistence: true,
                 logger: logManager
@@ -542,7 +542,7 @@ struct Dependencies {
                 logger: logManager
             )
             let followingWorkoutSessionsSyncEngine = CollectionGroupSyncEngine<WorkoutSessionModel>(
-                remote: FirebaseRemoteCollectionGroupService(collectionGroupName: "workout_sessions"),
+                remote: SessionsByAuthorService(),
                 managerKey: Keys.followingWorkoutSessionsManagerKey,
                 enableLocalPersistence: true,
                 logger: logManager
@@ -725,9 +725,9 @@ struct Dependencies {
         case .prod:
             logManager = LogManager(services: [
 //                ConsoleService(),
-                FirebaseAnalyticsService(),
-                MixpanelService(euToken: Keys.mixpanelToken, buildConfiguration: "prod"),
-                FirebaseCrashlyticsService()
+                PrivateLogService(service: FirebaseAnalyticsService()),
+                PrivateLogService(service: MixpanelService(euToken: Keys.mixpanelToken, buildConfiguration: "prod")),
+                PrivateLogService(service: FirebaseCrashlyticsService())
             ])
             authManager = AuthManager(service: FirebaseAuthService(), logger: logManager)
             let userSyncEngine = DocumentSyncEngine<UserModel>(
@@ -737,7 +737,7 @@ struct Dependencies {
                 logger: logManager
             )
             let followingUsersSyncEngine = CollectionSyncEngine<UserModel>(
-                remote: FirebaseRemoteCollectionService(collectionPath: { "users" }),
+                remote: FirebaseRemoteCollectionService(collectionPath: { FirebaseUserQueryService.publicProfiles }),
                 managerKey: Keys.followingUsersManagerKey,
                 enableLocalPersistence: true,
                 logger: logManager
@@ -906,7 +906,7 @@ struct Dependencies {
                 logger: logManager
             )
             let followingWorkoutSessionsSyncEngine = CollectionGroupSyncEngine<WorkoutSessionModel>(
-                remote: FirebaseRemoteCollectionGroupService(collectionGroupName: "workout_sessions"),
+                remote: SessionsByAuthorService(),
                 managerKey: Keys.followingWorkoutSessionsManagerKey,
                 enableLocalPersistence: true,
                 logger: logManager

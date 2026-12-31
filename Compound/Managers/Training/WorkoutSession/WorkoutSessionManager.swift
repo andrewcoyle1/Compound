@@ -195,9 +195,9 @@ class WorkoutSessionManager {
     }
 
     /// Anyone's sessions, newest first. The user engine's path is the *reader's* own
-    /// `users/{uid}/workout_sessions`, so querying it for another author always came back empty;
-    /// the collection group spans every user's subcollection, which the rules let any signed-in
-    /// user read. Ordering needs the `author_id` + `date_created` index in `firestore.indexes.json`.
+    /// `users/{uid}/workout_sessions`, so querying it for another author always came back empty; the
+    /// following engine's remote reads the author's own. A private account the reader does not follow
+    /// answers with none.
     /// The filter repeats the query's because the mock remote ignores query filters.
     func getWorkoutSessionsForAuthor(authorId: String, limitTo: Int = 20) async throws -> [WorkoutSessionModel] {
         try await followingWorkoutSessionSyncEngine.getDocumentsAsync { query in
@@ -211,8 +211,7 @@ class WorkoutSessionManager {
 
     /// One session by anyone, for a notification tap. Already-synced sessions (the reader's own and
     /// those of people they follow) answer straight away; anything else is read through the same
-    /// collection group as `getWorkoutSessionsForAuthor`, which needs the `author_id` + `id` index in
-    /// `firestore.indexes.json`. The filter repeats the query's because the mock remote ignores it.
+    /// remote as `getWorkoutSessionsForAuthor`. The filter repeats the query's because the mock remote ignores it.
     func fetchWorkoutSession(id: String, authorId: String) async throws -> WorkoutSessionModel {
         if let synced = (workoutSessions + followingWorkoutSessions).first(where: { $0.id == id }) {
             return synced

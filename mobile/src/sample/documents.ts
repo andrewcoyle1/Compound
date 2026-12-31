@@ -70,12 +70,21 @@ type Sample = {
   hasTargets?: boolean;
 };
 
+/** The user's profile as the functions copy it for others: a few of its fields. */
+const publicCopy = (now: Date): Documents => {
+  const { userId, firstName, lastName, displayName, username, followingIds, isPrivate, weeklySessionGoal, didCompleteOnboarding } = profile(now);
+  return {
+    [`${paths.publicProfiles}/${uid}`]: user.user.encode({ userId, firstName, lastName, displayName, username, followingIds, isPrivate, weeklySessionGoal, didCompleteOnboarding }),
+  };
+};
+
 export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = true, isOnBreak = false, today, until, isOverYesterday = false, hasTargets = true }: Sample = {}): Documents {
   const { mesocycles, macrocycles, workout } = program(now);
   const eaten = [...meals(now), ...(today === 'done' ? [dinner(now)] : []), ...(isOverYesterday ? [iceCream(now)] : [])];
   const trained = today === 'done' ? [betterPull(now)] : today === 'rest' ? [restDay(now)] : [];
   return {
     [`users/${uid}`]: user.user.encode(profile(now)),
+    ...publicCopy(now),
     ...documents(paths.sessions(uid), training.workoutSession, [...sessions(now), ...trained], ({ id }) => id),
     ...documents(`users/${uid}/strava_activities`, training.stravaImportedActivity, runs(now), ({ id }) => id),
     ...documents(paths.mesocycles(uid), training.mesocycle, mesocycles, ({ id }) => id),
@@ -505,6 +514,7 @@ function friends(now: Date): Documents {
       };
       return {
         [`users/${id}`]: user.user.encode(person),
+        [`${paths.publicProfiles}/${id}`]: user.user.encode(person),
         ...documents(paths.sessions(id), training.workoutSession, own, (value) => value.id),
       };
     }),

@@ -277,8 +277,10 @@ class UserManager {
     
     // MARK: - User Lookup
 
+    /// The user's own profile, or what anyone may see of someone else's.
     func getUser(userId: String) async throws -> UserModel {
-        try await userSyncEngine.getDocumentAsync(id: userId)
+        if let currentUser, currentUser.userId == userId { return currentUser }
+        return try await queryService.fetchUser(userId: userId)
     }
 
     // MARK: - User Followers

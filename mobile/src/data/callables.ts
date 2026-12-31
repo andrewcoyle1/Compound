@@ -1,5 +1,6 @@
 import { sampleEstimates, sampleLabel, sampleProduct, sampleSearch } from '@/sample/foodAnswers';
 
+import { paths } from './sources';
 import type { DocumentStore } from './store';
 
 export type InviteOutcome = 'following' | 'requested';
@@ -43,7 +44,7 @@ export const memoryCallables = (store: DocumentStore, uid: string): Callables =>
     return { inviterId: String(invite.inviter_id), youFollow: 'following', theyFollow: 'following' };
   },
   async removeFollower(followerId) {
-    const path = `users/${followerId}`;
+    const path = `${paths.publicProfiles}/${followerId}`;
     const follower = await store.readFromServer(path);
     const ids = Array.isArray(follower?.following_ids) ? follower.following_ids : [];
     await store.update(path, { following_ids: ids.filter((id) => id !== uid) });

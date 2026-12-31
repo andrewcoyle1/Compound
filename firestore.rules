@@ -21,9 +21,28 @@ service cloud.firestore {
       return exists(owner) && request.auth.uid in get(owner).data.get('blocked_user_ids', []);
     }
 
+    // True when the caller may see ownerId's workouts: their own, or those of someone who has not
+    // blocked them and is either public or has accepted them as a follower. A follow lives in the
+    // follower's own following_ids, which the follower can edit, so it proves nothing here;
+    // users/{ownerId}/followers/{uid} is written only by the functions.
+    function canSeeWorkoutsOf(ownerId) {
+      let owner = /databases/$(database)/documents/users/$(ownerId);
+      return request.auth.uid == ownerId || (
+        exists(owner)
+        && !(request.auth.uid in get(owner).data.get('blocked_user_ids', []))
+        && (get(owner).data.get('is_private', false) != true
+            || exists(/databases/$(database)/documents/users/$(ownerId)/followers/$(request.auth.uid)))
+      );
+    }
+
+    // An update may not hand the document to someone else.
+    function authorUnchanged() {
+      return request.resource.data.author_id == resource.data.author_id;
+    }
+
     // Allow only a +1 change to clickCount and no other field changes
     function isClickCountIncrement() {
-      return request.resource.data.diff(resource.data).changedKeys().hasOnly(['click_count']) &&
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['click_count']) &&
              request.resource.data.click_count == resource.data.click_count + 1;
     }
 
@@ -44,13 +63,15 @@ service cloud.firestore {
     }
 
     // ---------------- USERS ----------------
+    // Owner only: it holds the email address, date of birth, height, weight and block list. Everyone
+    // else reads public_profiles/{user_id}, which the functions copy from here.
     match /users/{user_id} {
-      allow read: if isAuthed();
+      allow read: if isAuthed() && request.auth.uid == user_id;
       allow write: if isAuthed() && request.auth.uid == user_id
                    && (request.method == 'delete' || usernameIsHeldBy(user_id));
 
       // Private settings: users/{user_id}/private/settings holds the FCM token and the
-      // social_push_* opt-outs, which the public profile above exposes to every signed-in user.
+      // social_push_* opt-outs, which nobody else may read.
       // Owner only; the push Cloud Function reads it with the Admin SDK.
       match /private/{private_id} {
         allow read, write: if isAuthed() && request.auth.uid == user_id;
@@ -62,7 +83,7 @@ service cloud.firestore {
         allow create: if isAuthed() && request.auth.uid == user_id
                       && request.resource.data.author_id == user_id;
         allow update: if isAuthed() && request.auth.uid == user_id
-                      && resource.data.author_id == user_id;
+                      && resource.data.author_id == user_id && authorUnchanged();
         allow delete: if isAuthed() && request.auth.uid == user_id
                       && (resource == null || resource.data.author_id == user_id);
       }
@@ -73,7 +94,7 @@ service cloud.firestore {
         allow create: if isAuthed() && request.auth.uid == user_id
                       && request.resource.data.author_id == user_id;
         allow update: if isAuthed() && request.auth.uid == user_id
-                      && resource.data.author_id == user_id;
+                      && resource.data.author_id == user_id && authorUnchanged();
         allow delete: if isAuthed() && request.auth.uid == user_id
                       && (resource == null || resource.data.author_id == user_id);
       }
@@ -95,21 +116,24 @@ service cloud.firestore {
       match /gym_profiles/{gym_profile_id} {
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id;
-        allow update, delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged();
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
 
       // Mesocycles subcollection
       match /mesocycles/{mesocycle_id} {
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id;
-        allow update, delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged();
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
 
       // Macrocycles subcollection: the mesocycles being followed and progress through them
       match /macrocycles/{macrocycle_id} {
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id;
-        allow update, delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged();
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
 
       // Pre-rename copies of mesocycles and macrocycles, kept until
@@ -117,30 +141,42 @@ service cloud.firestore {
       match /training_programs/{training_program_id} {
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id;
-        allow update, delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged();
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
 
       match /training_plans/{training_plan_id} {
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id;
-        allow update, delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged();
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
+      }
+
+      // People this user has accepted while private: users/{target}/followers/{follower}. Only the
+      // functions write it; canSeeWorkoutsOf reads it.
+      match /followers/{follower_id} {
+        allow read: if isAuthed() && request.auth.uid == user_id;
+        allow write: if false;
       }
 
       // Workout Sessions subcollection
-      // Write rules are owner-only. Reads for the owner are covered here;
-      // reads for the following feed are covered by the collection group rule below.
+      // Writes are owner-only, likes apart. Others read them one author at a time, by this path, so
+      // the rule knows whose they are; there is no collection group read.
       match /workout_sessions/{workout_session_id} {
-        allow read: if isAuthed() && request.auth.uid == user_id;
-        allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id;
+        allow read: if isAuthed() && canSeeWorkoutsOf(user_id);
+        // A session hidden by report moderation cannot come back by being deleted and saved again.
+        allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id
+                      && (request.resource.data.get('hidden', false) == true
+                          || !exists(/databases/$(database)/documents/moderation_queue/$(workout_session_id)));
         allow update: if isAuthed() && (
           // Owner can update any field but `hidden`, which only report moderation sets
-          (request.auth.uid == user_id && resource.data.author_id == user_id
+          (request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged()
             && request.resource.data.get('hidden', false) == resource.data.get('hidden', false)) ||
           // Any authenticated user can toggle their own like (only their id in liked_by_user_ids
-          // may change), unless the session's author has blocked them.
+          // may change) on a session they may see.
           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['liked_by_user_ids'])
             && isOwnLikeToggle(resource.data.get('liked_by_user_ids', []), request.resource.data.liked_by_user_ids)
-            && !isBlockedBy(user_id))
+            && canSeeWorkoutsOf(user_id))
         );
         allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
@@ -149,7 +185,8 @@ service cloud.firestore {
       match /workout_templates/{workout_templates_id} {
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id;
-        allow update, delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged();
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
 
       // Workout Settings subcollection
@@ -189,7 +226,7 @@ service cloud.firestore {
         allow create: if isAuthed() && request.auth.uid == user_id
                       && request.resource.data.author_id == user_id;
         allow update: if isAuthed() && request.auth.uid == user_id
-                      && resource.data.author_id == user_id;
+                      && resource.data.author_id == user_id && authorUnchanged();
         allow delete: if isAuthed() && request.auth.uid == user_id
                       && (resource == null || resource.data.author_id == user_id);
       }
@@ -200,7 +237,7 @@ service cloud.firestore {
         allow create: if isAuthed() && request.auth.uid == user_id
                       && request.resource.data.author_id == user_id;
         allow update: if isAuthed() && request.auth.uid == user_id
-                      && resource.data.author_id == user_id;
+                      && resource.data.author_id == user_id && authorUnchanged();
         allow delete: if isAuthed() && request.auth.uid == user_id
                       && (resource == null || resource.data.author_id == user_id);
       }
@@ -210,7 +247,7 @@ service cloud.firestore {
         allow create: if isAuthed() && request.auth.uid == user_id
                       && request.resource.data.author_id == user_id;
         allow update: if isAuthed() && request.auth.uid == user_id
-                      && resource.data.author_id == user_id;
+                      && resource.data.author_id == user_id && authorUnchanged();
         allow delete: if isAuthed() && request.auth.uid == user_id
                       && (resource == null || resource.data.author_id == user_id);
       }
@@ -224,14 +261,16 @@ service cloud.firestore {
       match /recipe_templates/{workout_templates_id} {
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id;
-        allow update, delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged();
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
       
       // Food subcollection
       match /foods/{food_id} {
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id;
-        allow update, delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
+        allow update: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged();
+        allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
 
       // Follow requests to a private profile: users/{target}/follow_requests/{requester}.
@@ -262,17 +301,29 @@ service cloud.firestore {
       // overwrite of an earlier notification (the app writes with setData, so a repeat is an
       // update), both refuse a blocked actor. Their delete stays allowed, so taking back an old
       // follow notification still works.
+      // A client sends only the kinds below; the functions write the rest (followAccepted,
+      // challenge_complete), and put the actor's real name and picture on what clients send.
       match /notifications/{notification_id} {
+        function isValidActivity(data) {
+          return data.actor_id == request.auth.uid
+            && data.keys().hasOnly([
+                'type', 'actor_id', 'actor_name', 'actor_image_url', 'session_id', 'session_author_id',
+                'comment_text', 'date_created', 'is_read', 'share_id', 'is_reply', 'challenge_id'
+            ])
+            && data.type in ['like', 'comment', 'mention', 'follow', 'nudge', 'share']
+            && data.actor_name is string && data.actor_name.size() <= 200
+            && (data.get('comment_text', null) == null
+                || (data.comment_text is string && data.comment_text.size() <= 5000));
+        }
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow delete: if isAuthed() && (
           request.auth.uid == user_id ||
           resource.data.actor_id == request.auth.uid
         );
-        allow create: if isAuthed() && request.resource.data.actor_id == request.auth.uid
-                      && !isBlockedBy(user_id);
+        allow create: if isAuthed() && isValidActivity(request.resource.data) && !isBlockedBy(user_id);
         allow update: if isAuthed() && (
           request.auth.uid == user_id ||
-          (request.resource.data.actor_id == request.auth.uid && !isBlockedBy(user_id))
+          (resource.data.actor_id == request.auth.uid && isValidActivity(request.resource.data) && !isBlockedBy(user_id))
         );
       }
 
@@ -289,6 +340,14 @@ service cloud.firestore {
       }
     }
     
+    // ---------------- PUBLIC PROFILES ----------------
+    // public_profiles/{user_id}: the part of a profile other people may see (PUBLIC_PROFILE_FIELDS
+    // in functions/lib.js). Only the functions write it.
+    match /public_profiles/{user_id} {
+      allow read: if isAuthed();
+      allow write: if false;
+    }
+
     // ---------------- STREAKS ----------------
     match /user_streaks/{user_id} {
       allow read: if isAuthed();
@@ -326,12 +385,10 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
-    // ---------------- WORKOUT SESSIONS (collection group) ----------------
-    // Required for the following feed query (collectionGroup("workout_sessions")
-    // filtered by author_id). Any authenticated user can read any session.
-    // Writes are still enforced by the subcollection rule above (owner-only).
-    match /{path=**}/workout_sessions/{workout_session_id} {
-      allow read: if isAuthed();
+    // ---------------- AI ----------------
+    // How often each person has used the food and image functions. Only those functions touch it.
+    match /ai_usage/{user_id} {
+      allow read, write: if false;
     }
 
     // ---------------- FOLLOW REQUESTS (collection group) ----------------
@@ -346,14 +403,16 @@ service cloud.firestore {
     match /ingredient_templates/{ingredient_id} {
       allow read: if isAuthed();
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id;
-      allow update, delete: if isAuthed() && request.auth.uid == resource.data.author_id;
+      allow update: if isAuthed() && request.auth.uid == resource.data.author_id && authorUnchanged();
+      allow delete: if isAuthed() && request.auth.uid == resource.data.author_id;
     }
 
     // ---------------- RECIPES ----------------
     match /recipe_templates/{recipe_id} {
       allow read: if isAuthed();
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id;
-      allow update, delete: if isAuthed() && request.auth.uid == resource.data.author_id;
+      allow update: if isAuthed() && request.auth.uid == resource.data.author_id && authorUnchanged();
+      allow delete: if isAuthed() && request.auth.uid == resource.data.author_id;
     }
 
     // ---------------- DIET PLANS ----------------
@@ -367,20 +426,23 @@ service cloud.firestore {
     match /gym_profiles/{gym_profile_id} {
       allow read: if isAuthed();
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id;
-      allow update, delete: if isAuthed() && request.auth.uid == resource.data.author_id;
+      allow update: if isAuthed() && request.auth.uid == resource.data.author_id && authorUnchanged();
+      allow delete: if isAuthed() && request.auth.uid == resource.data.author_id;
     }
 
     // ---------------- EXERCISES ----------------
     match /exercise_templates/{exercise_id} {
       allow read: if isAuthed();
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id;
-      allow update, delete: if isAuthed() && request.auth.uid == resource.data.author_id;
+      allow update: if isAuthed() && request.auth.uid == resource.data.author_id && authorUnchanged();
+      allow delete: if isAuthed() && request.auth.uid == resource.data.author_id;
     }
 
     // ---------------- EXERCISE HISTORY ----------------
     match /exercise_history/{exercise_history_id} {
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id;
-      allow read, update, delete: if isAuthed() && request.auth.uid == resource.data.author_id;
+      allow read, delete: if isAuthed() && request.auth.uid == resource.data.author_id;
+      allow update: if isAuthed() && request.auth.uid == resource.data.author_id && authorUnchanged();
     }
 
     // ---------------- WORKOUT TEMPLATES ----------------
@@ -388,7 +450,7 @@ service cloud.firestore {
       allow read: if isAuthed();
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id;
       allow update: if isAuthed() && (
-        request.auth.uid == resource.data.author_id ||
+        (request.auth.uid == resource.data.author_id && authorUnchanged()) ||
         isClickCountIncrement()
       );
       allow delete: if isAuthed() && request.auth.uid == resource.data.author_id;
@@ -398,28 +460,33 @@ service cloud.firestore {
     match /workout_exercises/{exercise_id} {
       allow read: if isAuthed();
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id;
-      allow update, delete: if isAuthed() && request.auth.uid == resource.data.author_id;
+      allow update: if isAuthed() && request.auth.uid == resource.data.author_id && authorUnchanged();
+      allow delete: if isAuthed() && request.auth.uid == resource.data.author_id;
     }
 
     // ---------------- WORKOUT SETS ----------------
     match /workout_sets/{set_id} {
       allow read: if isAuthed();
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id;
-      allow update, delete: if isAuthed() && request.auth.uid == resource.data.author_id;
+      allow update: if isAuthed() && request.auth.uid == resource.data.author_id && authorUnchanged();
+      allow delete: if isAuthed() && request.auth.uid == resource.data.author_id;
     }
 
     // ---------------- PROGRAM TEMPLATES ----------------
     match /program_templates/{program_template_id} {
       allow read: if isAuthed();
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id;
-      allow update, delete: if isAuthed() && request.auth.uid == resource.data.author_id;
+      allow update: if isAuthed() && request.auth.uid == resource.data.author_id && authorUnchanged();
+      allow delete: if isAuthed() && request.auth.uid == resource.data.author_id;
     }
 
     // ---------------- TRAINING PLANS ----------------
     match /training_plans/{training_plan_id} {
       allow read: if isAuthed();
       allow create: if isAuthed() && request.auth.uid == request.resource.data.user_id;
-      allow update, delete: if isAuthed() && request.auth.uid == resource.data.user_id;
+      allow update: if isAuthed() && request.auth.uid == resource.data.user_id
+                    && request.resource.data.user_id == resource.data.user_id;
+      allow delete: if isAuthed() && request.auth.uid == resource.data.user_id;
     }
 
     // ---------------- TRAINING PROGRAMS ----------------
@@ -427,7 +494,8 @@ service cloud.firestore {
     match /training_programs/{training_program_id} {
       allow read: if isAuthed();
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id;
-      allow update, delete: if isAuthed() && request.auth.uid == resource.data.author_id;
+      allow update: if isAuthed() && request.auth.uid == resource.data.author_id && authorUnchanged();
+      allow delete: if isAuthed() && request.auth.uid == resource.data.author_id;
     }
 
     // ---------------- REPORTS ----------------
@@ -463,12 +531,13 @@ service cloud.firestore {
     match /workout_session_comments/{comment_id} {
       // Any authenticated user can read comments
       allow read: if isAuthed();
-      // Author can create their own comment, unless the session's author has blocked them.
-      // session_author_id is required: WorkoutSessionComment always writes it, and leaving it
-      // optional would let a client skip the block check by omitting it.
+      // Author can create their own comment on a workout they may see. The workout must be the named
+      // author's, so a false session_author_id cannot get round a block or a private account.
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id
                     && request.resource.data.session_author_id is string
-                    && !isBlockedBy(request.resource.data.session_author_id);
+                    && request.resource.data.session_id is string
+                    && canSeeWorkoutsOf(request.resource.data.session_author_id)
+                    && exists(/databases/$(database)/documents/users/$(request.resource.data.session_author_id)/workout_sessions/$(request.resource.data.session_id));
       // Only the comment author can soft-delete (set deleted_at); no other fields may change
       allow update: if isAuthed()
         && request.auth.uid == resource.data.author_id
@@ -580,8 +649,10 @@ service cloud.firestore {
     // invites/{code} = { code, inviter_id, date_created, uses, max_uses }: one per inviter, keyed by
     // an 8-character code (no 0/O, 1/I/L). Created by the inviter with no uses; never updated or
     // deleted by a client. The acceptInvite Cloud Function counts uses with the Admin SDK.
+    // Anyone may look up a code they were given; only the inviter can list, and only their own.
     match /invites/{code} {
-      allow read: if isAuthed();
+      allow get: if isAuthed();
+      allow list: if isAuthed() && resource.data.inviter_id == request.auth.uid;
       allow create: if isAuthed()
                     && code.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$')
                     && request.resource.data.keys().hasOnly(['code', 'inviter_id', 'date_created', 'uses', 'max_uses'])

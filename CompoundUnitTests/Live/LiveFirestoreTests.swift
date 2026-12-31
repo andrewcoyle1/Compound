@@ -52,7 +52,7 @@ struct LiveFirestoreTests {
         for id in ["like_\(saved.session.id)_\(live.reader)", "comment_\(saved.comment.id)", "follow_\(live.reader)"] {
             #expect(try await live.onServer("users/\(live.friend)/notifications/\(id)") != nil, "No notification \(id)")
         }
-        let following = try await live.onServer("users/\(live.reader)")?["following_ids"] as? [String]
+        let following = try await live.myProfileOnServer()?["following_ids"] as? [String]
         #expect(following?.contains(live.friend) == true)
         #expect(try await live.mineOnServer("workout_sessions/\(saved.workoutId)") != nil)
         #expect(try await live.mineOnServer("meal_logs/\(saved.mealId)") != nil)
@@ -94,7 +94,7 @@ struct LiveFirestoreTests {
         try await expectOnServer(saved, live)
         #expect(try await live.mineOnServer("workout_sessions/\(edited.id)")?["name"] as? String == "After")
         #expect(try await live.mineOnServer("workout_sessions/\(old.id)") == nil)
-        let following = try await live.onServer("users/\(live.reader)")?["following_ids"] as? [String]
+        let following = try await live.myProfileOnServer()?["following_ids"] as? [String]
         #expect(Set(following ?? []) == [live.friend, "someone-else"])
         #expect(refusals.errors.isEmpty)
 

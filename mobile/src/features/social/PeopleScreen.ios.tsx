@@ -31,7 +31,7 @@ export function PeopleScreen({ list, userId }: PeopleScreenProps) {
   const { profile } = useUserData();
   const social = useFollowing();
   const isMine = userId === profile.userId;
-  const person = useWhileShown(sources.profile(userId));
+  const person = useWhileShown(sources.publicProfile(userId));
   const ids = isMine ? profile.followingIds : person.status === 'ready' ? person.value?.followingIds : undefined;
   const shownIds = (ids ?? []).filter((id) => list === 'following' || profile.followingIds?.includes(id));
   const people = useWhileShown(list === 'followers' ? sources.followers(userId) : shownIds.length > 0 ? sources.people(shownIds) : nothing<User>('nobody'));

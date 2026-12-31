@@ -86,8 +86,10 @@ export function hasCoachConsent(privateSettings) {
 // MARK: - Quota
 
 /// The day's count and the last minute's messages, after one more message, or why it is refused.
-/// `usage` is coach_usage/{uid}: { day, count, recent: [epoch ms] }.
-export function planCoachQuota(usage, { day, nowMs }) {
+/// `usage` is coach_usage/{uid}: { day, count, recent: [epoch ms] }. The day is the user's own, from a
+/// time zone they can set, so it only moves forward: going back a day keeps the later day's count.
+export function planCoachQuota(usage, { day: today, nowMs }) {
+    const day = usage?.day > today ? usage.day : today;
     const count = usage?.day === day ? (usage.count ?? 0) : 0;
     const recent = (usage?.recent ?? []).filter((ms) => nowMs - ms < COACH_BURST_WINDOW_MS);
     if (count >= COACH_DAILY_LIMIT) return { allowed: false, reason: "quota", remaining: 0 };

@@ -570,6 +570,19 @@ prompt, the tools or the model.
 (`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`) and pushes only
 when every remaining day of the week is needed and none is logged today.
 
+**What others may read.** The rules let only its owner read `users/{uid}`.
+- `onUserPublicProfileChanged` copies the fields in `PUBLIC_PROFILE_FIELDS` (`functions/lib.js`) to
+  `public_profiles/{uid}`, which any signed-in user reads and no client writes. A new profile field
+  stays private unless it is added there. Clients read and search other people only through that copy.
+- A private account's workouts are read by the followers it accepted, in `users/{uid}/followers`,
+  which only the functions write. The rules can check that only by path, so a client reads each
+  person's `workout_sessions` on their own (`SessionsByAuthorService`), never as a collection group.
+- `prepareAccountPrivacy` filled both in once for the accounts that were there already, and marks it
+  in `server_state/account_privacy`.
+- The food and image functions count each user's calls in `ai_usage/{uid}` (`AI_DAILY_LIMITS`).
+- Reports hide a workout only when three accounts that `isTrustedReporter` accepts agree.
+- Analytics go through `PrivateLogService`, which leaves out names, addresses and measurements.
+
 **App Check.** Every callable shares `CALLABLE_OPTIONS = { region: REGION, enforceAppCheck: true }`
 (the Strava ones extend it as `STRAVA_CALLABLE_OPTIONS` with the secret) and calls
 `requireAuth(request)`, which throws `unauthenticated` when `request.auth` is missing. Keep both
@@ -659,7 +672,7 @@ The export is not internal-only, so a release build can go to external testers a
 - `KEYS_SWIFT`, `GOOGLE_SERVICE_INFO_PROD` and `FLUTTER_FIREBASE_OPTIONS_PROD` are older copies of the same
   config; nothing reads them.
 
-**Cloud Functions job**: deploys the functions, `firestore.rules` and `firestore.indexes.json` (never `storage.rules`) to
+**Cloud Functions job**: deploys the functions, `firestore.rules`, `firestore.indexes.json` and `storage.rules` to
 `dialed-c3cb5` as the **`github-release`** service account
 through workload identity federation; no key is stored anywhere.
 
@@ -685,6 +698,8 @@ through workload identity federation; no key is stored anywhere.
     account.
   - Project: `roles/datastore.indexAdmin`, for deploying the indexes (granted 31 Dec 2026). Without it the job stops and
     names the refusal, and nothing is uploaded to TestFlight. No release has used it yet.
+  - `firebasestorage.defaultBucket.get`, in `releaseDeployReads`, for the Storage rules: firebase-tools looks up the
+    bucket first. No release has used it yet.
 - Not yet exercised: deploying a **new** callable, which sets its invoker policy and may need one
   more permission. If a deploy fails on a permission, add it to `releaseDeployReads` (reads) or the
   narrowest role that grants it, and record it here.

@@ -121,6 +121,19 @@ struct Keypad: View {
     }
 }
 
+extension Binding where Value == KeypadEntry {
+    /// What is being typed, for as long as something is. `Binding($typing)` does the same but crashes when the
+    /// keypad closes: SwiftUI reads it once more on the way out, when there is nothing left to unwrap.
+    init?(whileTyping typing: Binding<KeypadEntry?>) {
+        guard let last = typing.wrappedValue else { return nil }
+        self.init(
+            get: { typing.wrappedValue ?? last },
+            // A key pressed as the keypad leaves doesn't open it again.
+            set: { if typing.wrappedValue != nil { typing.wrappedValue = $0 } }
+        )
+    }
+}
+
 /// A number over the keypad. The one being typed is ringed.
 struct KeypadField: View {
     let text: String

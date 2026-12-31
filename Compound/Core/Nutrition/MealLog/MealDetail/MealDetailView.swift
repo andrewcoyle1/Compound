@@ -169,7 +169,7 @@ struct MealDetailView: View {
 
     private var foot: some View {
         VStack(spacing: PlateMetrics.gap) {
-            if let typing = Binding($presenter.typing) {
+            if let typing = Binding(whileTyping: $presenter.typing) {
                 Keypad(entry: typing)
             } else {
                 DayLeftCard(day: presenter.dayLeft)

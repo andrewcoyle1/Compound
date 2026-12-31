@@ -127,7 +127,8 @@ extension MuscleGroupDetailPresenter: @MainActor MetricDetailPresenter {
             chartColor: Color.Metric.muscleGroups,
             chartType: .bar,
             addActionTitle: "Start Workout",
-            addActionSystemImage: "figure.run"
+            addActionSystemImage: "figure.run",
+            keepsHalves: true
         )
     }
 

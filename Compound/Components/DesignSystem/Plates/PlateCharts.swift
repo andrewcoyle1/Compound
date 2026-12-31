@@ -255,7 +255,11 @@ struct BandBars: View {
             .frame(height: height)
             HStack(spacing: Spacing.m) {
                 ForEach(Array(values.enumerated()), id: \.offset) { _, value in
-                    Text(verbatim: format(value)).plateFont(.figureSmall).frame(maxWidth: .infinity)
+                    Text(verbatim: format(value))
+                        .plateFont(.figureSmall)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity)
                 }
             }
         }

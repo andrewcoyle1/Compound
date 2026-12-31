@@ -183,6 +183,19 @@ struct MetricChartReadingsTests {
         #expect(72.44.formatted(lines.valueFormat) == 72.4.formatted(lines.valueFormat))
     }
 
+    /// 2.5 used to read 2, and 3.5 read 4.
+    @Test("Test A Muscle's Half Sets Are Kept")
+    func testAMusclesHalfSetsAreKept() {
+        let configuration = MetricConfiguration(
+            title: "Chest", analyticsName: "Test", yAxisSuffix: " sets", seriesNames: ["Sets"], showsAddButton: false,
+            sectionHeader: "Test", emptyStateMessage: "None", chartType: .bar, keepsHalves: true
+        )
+        let format = MetricChartReadings(series: [series("Sets", [(0, 2.5)])], configuration: configuration).valueFormat
+
+        #expect(2.5.formatted(format) == 2.5.formatted(.number.precision(.fractionLength(1))))
+        #expect(3.0.formatted(format) == 3.formatted())
+    }
+
     @Test("Test The Unit Comes From The Configuration")
     func testTheUnitComesFromTheConfiguration() {
         #expect(readings([series("Weight", [(0, 72.0)])]).unit == "kg")

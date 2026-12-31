@@ -383,7 +383,7 @@ struct GymProfilePresenterTests {
         screen.presenter.onViewAppear()
         screen.presenter.gymProfile.name = "Garage Gym"
 
-        #expect(await TestManagers.eventually(timeout: .seconds(10)) { screen.interactor.savedProfiles.map(\.name) == ["Garage Gym"] })
+        #expect(await TestManagers.eventually { screen.interactor.savedProfiles.map(\.name) == ["Garage Gym"] })
         #expect(screen.interactor.playedHaptics.isEmpty)
     }
 

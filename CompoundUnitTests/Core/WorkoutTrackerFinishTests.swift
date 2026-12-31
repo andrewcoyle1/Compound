@@ -101,8 +101,9 @@ struct WorkoutTrackerFinishTests {
         screen.interactor.endWorkoutSessionErrors = [URLError(.networkConnectionLost), URLError(.timedOut)]
 
         screen.presenter.finishWorkout()
+        await screen.presenter.pendingFinishTask?.value
 
-        #expect(await TestManagers.eventually { screen.interactor.endedSessions.map(\.id) == ["session-1"] })
+        #expect(screen.interactor.endedSessions.map(\.id) == ["session-1"])
         #expect(screen.interactor.endWorkoutSessionAttempts == 3)
         #expect(screen.interactor.shownToasts.map(\.message) == [
             Self.retryingMessage,

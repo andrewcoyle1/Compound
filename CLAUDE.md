@@ -5,10 +5,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Compound is a training, nutrition and body-composition app for iPhone and iPad. **It is being brought back to
 SwiftUI** (owner, 29 Dec 2026). Its backend is Firebase, with Cloud Functions in `functions/`. The clients:
 
-- the **SwiftUI** app in `Compound/`, where all new client work goes. The plan and decisions are in
+- the **SwiftUI** app in `Compound/`, where all new client work goes and what `main` ships. The plan and decisions are in
   `docs/specs/swiftui/`;
-- the **React Native** app in `mobile/`, which is the reference for behavior and what `main` still ships. It
-  gets fixes only until the SwiftUI app replaces it;
+- the **React Native** app in `mobile/`, which is the reference for behavior. It gets fixes only;
 - the **Flutter** app in `app/`, which is **deprecated** and stays as a reference.
 
 Delete nothing from `mobile/`, `app/` or `maths/`, and start no Android work, unless the owner asks.
@@ -464,8 +463,7 @@ actually checked.
 ## React Native app (`mobile/`)
 
 The newest client, and the reference for behavior. It gets fixes only: new screens and designs go in the SwiftUI
-app. The release from `main` still builds this one (see [Release](#release)), until changing that is its own
-deliberate pull request. The plan and decisions are in `docs/specs/react-native/`; `mobile/README.md` says how to run it.
+app, which the release from `main` builds (see [Release](#release)). The plan and decisions are in `docs/specs/react-native/`; `mobile/README.md` says how to run it.
 
 - **Stack:** Expo SDK 58 (development builds, not Expo Go), strict TypeScript, Expo Router. iOS
   screens are real SwiftUI through `@expo/ui/swift-ui`. `mobile/ios` is generated and gitignored.
@@ -500,7 +498,7 @@ deliberate pull request. The plan and decisions are in `docs/specs/react-native/
   app in a simulator and attaches screenshots of the screens the PR changed, `all-screens` of every screen.
   It is not a required check.
 - **Flavors:** `mobile/app.config.ts` builds the development app unless `APP_FLAVOR=production` is in
-  `mobile/.env.local`, which only the release writes (`scripts/mobile-config.mjs production`). It
+  `mobile/.env.local` (`scripts/mobile-config.mjs production`). No release builds that one now. It
   refuses a Firebase config for the other app, and production without one or without RevenueCat's key.
 - **Test builds:** `.github/workflows/mobile-testflight.yml` uploads `development` to TestFlight as
   `com.andrewcoyle.compound.dev`, for internal testers, when started by hand (merges no longer start it:
@@ -600,7 +598,7 @@ is only ever deployed by hand. In `functions/`:
 These workflows run on pull requests, and none takes a Mac unless a label asks (owner, 30 Dec 2026).
 - **`.github/workflows/swift.yml`** runs on a PR that touches the SwiftUI app or `contracts/`: `SwiftLint` on Linux,
   from the official 0.59.1 image pinned by digest. The label `on-a-mac` also builds and tests on GitHub's Mac, for
-  when the mini can't; it is the same label `mobile.yml` uses. Neither is a required check.
+  when the mini can't, and archives the app as the release does, unsigned; it is the same label `mobile.yml` uses. Neither is a required check.
 
 `mobile.yml` is described under [React Native app](#react-native-app-mobile).
 
@@ -634,12 +632,12 @@ needs approving again. The TestFlight job `needs` the Cloud Functions job, so th
 always deployed first and a failed deploy stops the upload; it therefore asks for its own approval
 once the deploy finishes. App Review submission stays manual in App Store Connect.
 
-**TestFlight job**: still the React Native app, production flavor, with Xcode 27.2. Its config comes from
+**TestFlight job**: the SwiftUI app, `Compound` scheme, with Xcode 27.2. Its config comes from
 two secrets that keep the Flutter app's names (`FLUTTER_DART_DEFINES` and
 `FLUTTER_GOOGLE_SERVICE_INFO_PROD`, base64 of `app/dart_defines.json` and
 `app/ios/flavors/production/GoogleService-Info.plist`; update a secret whenever its file changes).
-`scripts/mobile-config.mjs production` hands them to `mobile/`, and `scripts/mobile-archive.sh`
-generates the Xcode project, archives it and uploads it with an App Store Connect API key
+`scripts/swift-release-config.mjs` fills in `Keys.swift.example` from them and checks that the project's
+Google client id is the plist's. `scripts/swift-archive.sh` archives and uploads with an App Store Connect API key
 (`ASC_API_KEY_P8`, `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`; Admin role, because cloud-managed
 distribution signing needs it). `manageAppVersionAndBuildNumber` takes the next free build number.
 The export is not internal-only, so a release build can go to external testers and App Review.
@@ -652,13 +650,17 @@ The export is not internal-only, so a release build can go to external testers a
   the owner's name and are never touched.
 - It runs on the **`xcode-27`** runner image, unknown to actionlint, hence the `-ignore` above.
   GitHub cancels a job that waits 15 minutes for a Mac: re-run it, which asks for approval again.
-- A PR that changes how the app is built (`mobile/app.config.ts`, the two scripts, `release.yml` or
-  `mobile-testflight.yml`) archives the production app unsigned with made-up config, in
-  `mobile-testflight.yml`. Signing and the upload are tried only by a release.
-- `KEYS_SWIFT`, `GOOGLE_SERVICE_INFO_PROD` and `FLUTTER_FIREBASE_OPTIONS_PROD` are the older apps'
-  secrets; nothing reads them now. The first two will be needed when the release changes to SwiftUI.
+- **The version** is `MARKETING_VERSION`, in the app's and the extension's settings alike. TestFlight offers a build as
+  an update only when it is above the last: React Native shipped 1.2.0, so SwiftUI starts at 1.3.0.
+- To try the release's build without its secrets: `scripts/swift-made-up-release-config.sh` (with
+  `GITHUB_ACTIONS=true`, and never in a checkout that holds real keys), then
+  `scripts/swift-archive.sh archive --unsigned`. The label `on-a-mac` does both on the release's own Mac image.
+  Signing and the upload are tried only by a release.
+- `KEYS_SWIFT`, `GOOGLE_SERVICE_INFO_PROD` and `FLUTTER_FIREBASE_OPTIONS_PROD` are older copies of the same
+  config; nothing reads them.
 
-**Cloud Functions job**: deploys to `dialed-c3cb5` as the **`github-release`** service account
+**Cloud Functions job**: deploys the functions, `firestore.rules` and `firestore.indexes.json` (never `storage.rules`) to
+`dialed-c3cb5` as the **`github-release`** service account
 through workload identity federation; no key is stored anywhere.
 
 - Pool `github`, provider `github-actions` (issuer `https://token.actions.githubusercontent.com`,
@@ -681,6 +683,9 @@ through workload identity federation; no key is stored anywhere.
     runtime account) and `dialed-c3cb5@appspot` (firebase-tools checks actAs on it before every
     deploy, though nothing runs as it). Never project-wide: that would let it act as the Admin SDK
     account.
+  - Needed before the first release that deploys the indexes: `roles/datastore.indexAdmin` on the project. It manages
+    indexes. Without it the job stops and names the refusal, and nothing is uploaded to TestFlight. Granted: not yet
+    (31 Dec 2026).
 - Not yet exercised: deploying a **new** callable, which sets its invoker policy and may need one
   more permission. If a deploy fails on a permission, add it to `releaseDeployReads` (reads) or the
   narrowest role that grants it, and record it here.

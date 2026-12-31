@@ -71,6 +71,13 @@ enum PlateMetrics {
     // Corners
     static let keyRadius: CGFloat = 18
     static let footRadius: CGFloat = 32
+    /// Round the button in the foot card once it has folded beside the tab.
+    static let foldedInset: CGFloat = 2
+    /// More than the tab bar's accessory lifts the foot card, and less than a keyboard does.
+    static let accessoryReach: CGFloat = 100
+    /// What a page should have to scroll while the foot card is folded, so that a scroll brings the tab
+    /// bar back. One with less keeps some of the whole card's room, and at most all of it.
+    static let unfoldingScroll: CGFloat = 120
 
     // Controls
     static let target: CGFloat = 44
@@ -136,5 +143,32 @@ struct FootSurface: View {
             .overlay { shape.stroke(Color.hairline, lineWidth: 0.5) }
             .shadow(color: .shade, radius: 14, y: -6)
             .ignoresSafeArea(edges: [.horizontal, .bottom])
+    }
+}
+
+/// The same card on a tab's own screen, where it can fold into a capsule beside the collapsed tab.
+/// `reach` is how far it runs on below, behind the tab bar.
+struct FoldingFootSurface: View {
+    let isFolded: Bool
+    let reach: CGFloat
+
+    private var shape: UnevenRoundedRectangle {
+        let bottom: CGFloat = isFolded ? PlateMetrics.footRadius : 0
+        return UnevenRoundedRectangle(
+            topLeadingRadius: PlateMetrics.footRadius,
+            bottomLeadingRadius: bottom,
+            bottomTrailingRadius: bottom,
+            topTrailingRadius: PlateMetrics.footRadius,
+            style: .continuous
+        )
+    }
+
+    var body: some View {
+        shape
+            .fill(.regularMaterial)
+            .overlay { shape.fill(Color.surface.opacity(isFolded ? 0.7 : 1)) }
+            .overlay { shape.stroke(Color.hairline, lineWidth: 0.5) }
+            .shadow(color: .shade, radius: 14, y: isFolded ? 6 : -6)
+            .padding(.bottom, isFolded ? 0 : -reach)
     }
 }

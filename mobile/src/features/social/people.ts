@@ -1,5 +1,6 @@
 /** Finding people: by name or username, and whom to suggest (`social_repository.dart`, `people_search_bloc.dart`). */
 import { type DocumentStore, type Query, reportError } from '@/data/store';
+import { paths } from '@/data/sources';
 import { type User, user } from '@/models/user';
 import { normalized, search } from '@/search';
 
@@ -7,7 +8,7 @@ import { hasBlocked } from './circle';
 import { firstName, fullName } from './profile';
 
 async function readPeople(store: DocumentStore, query: Omit<Query, 'collection'>, me: User): Promise<User[]> {
-  const found = await store.readAll({ collection: 'users', ...query });
+  const found = await store.readAll({ collection: paths.publicProfiles, ...query });
   return found.flatMap(({ path, data }) => {
     try {
       const person = user.decode(data);

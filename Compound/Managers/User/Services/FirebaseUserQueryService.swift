@@ -4,9 +4,13 @@ import FirebaseFunctions
 
 struct FirebaseUserQueryService: UserQueryService {
 
+    /// What anyone signed in may read of a profile, copied from `users` by the Cloud Functions. Only
+    /// its owner can read a profile itself.
+    static let publicProfiles = "public_profiles"
+
     func fetchFollowers(userId: String) async throws -> [UserModel] {
         try await Firestore.firestore()
-            .collection("users")
+            .collection(Self.publicProfiles)
             .whereField(UserModel.CodingKeys.followingIds.rawValue, arrayContains: userId)
             .limit(to: 200)
             .getAllDocuments()
@@ -20,7 +24,7 @@ struct FirebaseUserQueryService: UserQueryService {
         let field = UserModel.CodingKeys.submittedFirstName.rawValue
 
         return try await Firestore.firestore()
-            .collection("users")
+            .collection(Self.publicProfiles)
             .whereField(field, isGreaterThanOrEqualTo: capitalizedQuery)
             .whereField(field, isLessThan: capitalizedQuery + "\u{f8ff}")
             .limit(to: 20)
@@ -30,7 +34,7 @@ struct FirebaseUserQueryService: UserQueryService {
     // ponytail: newest accounts, not the most active — swap for a follower-count order once one is stored
     func fetchSuggestedUsers(limit: Int) async throws -> [UserModel] {
         try await Firestore.firestore()
-            .collection("users")
+            .collection(Self.publicProfiles)
             .order(by: UserModel.CodingKeys.creationDate.rawValue, descending: true)
             .limit(to: limit)
             .getAllDocuments()
@@ -42,12 +46,18 @@ struct FirebaseUserQueryService: UserQueryService {
         for start in stride(from: 0, to: userIds.count, by: 30) {
             let chunk = Array(userIds[start..<min(start + 30, userIds.count)])
             let page: [UserModel] = try await Firestore.firestore()
-                .collection("users")
+                .collection(Self.publicProfiles)
                 .whereField(UserModel.CodingKeys.userId.rawValue, in: chunk)
                 .getAllDocuments()
             users += page
         }
         return users
+    }
+
+    func fetchUser(userId: String) async throws -> UserModel {
+        let snapshot = try await Firestore.firestore().collection(Self.publicProfiles).document(userId).getDocument()
+        guard snapshot.exists else { throw URLError(.fileDoesNotExist) }
+        return try snapshot.data(as: UserModel.self)
     }
 
     // MARK: Follow requests
@@ -142,7 +152,7 @@ extension FirebaseUserQueryService {
     func searchUsers(usernamePrefix: String) async throws -> [UserModel] {
         let field = UserModel.CodingKeys.username.rawValue
         return try await Firestore.firestore()
-            .collection("users")
+            .collection(Self.publicProfiles)
             .whereField(field, isGreaterThanOrEqualTo: usernamePrefix)
             .whereField(field, isLessThan: usernamePrefix + "\u{f8ff}")
             .limit(to: 20)

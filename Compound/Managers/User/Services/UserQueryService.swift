@@ -1,3 +1,5 @@
+import Foundation
+
 @MainActor
 protocol UserQueryService {
     func fetchFollowers(userId: String) async throws -> [UserModel]
@@ -7,6 +9,8 @@ protocol UserQueryService {
     func fetchSuggestedUsers(limit: Int) async throws -> [UserModel]
     /// Profiles by id, in no particular order; ids with no profile are skipped.
     func fetchUsers(userIds: [String]) async throws -> [UserModel]
+    /// What anyone may see of one person's profile. Throws when there is none.
+    func fetchUser(userId: String) async throws -> UserModel
 
     // MARK: Follow requests — users/{targetId}/follow_requests/{requesterId}
 
@@ -35,4 +39,11 @@ protocol UserQueryService {
     func reserveUsername(_ handle: String, userId: String) async throws
     /// Users whose `username` starts with `prefix`.
     func searchUsers(usernamePrefix: String) async throws -> [UserModel]
+}
+
+extension UserQueryService {
+    func fetchUser(userId: String) async throws -> UserModel {
+        guard let user = try await fetchUsers(userIds: [userId]).first else { throw URLError(.fileDoesNotExist) }
+        return user
+    }
 }

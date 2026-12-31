@@ -35,7 +35,7 @@ export function CommentsScreen({ sessionId, authorId }: { sessionId: string; aut
   const { following } = useFollowing();
   const live = useWhileShown(sources.comments(sessionId));
   // Known by name before they have commented.
-  const author = valueOf(useWhileShown(sources.profile(authorId)));
+  const author = valueOf(useWhileShown(sources.publicProfile(authorId)));
   const all = valueOf(live);
   const comments = useMemo(() => visibleComments(all ?? [], profile), [all, profile]);
   const known = useMemo(() => mentionables([profile, ...following, ...(author ? [author] : [])], comments), [profile, following, author, comments]);

@@ -31,7 +31,7 @@ Everything is in `Compound/Components/DesignSystem/Plates/`. To look at it all, 
 | An amount | `StepperPlate` for a step either way, `Ruler` for the exact number, `Keypad` for typing it |
 | Going somewhere | `LinkPlate`, four across |
 | Words a person wrote | `NotePlate` |
-| The foot of a tab | `.footCard { FootFigure(…) }`; `.footAction(_:)` for a form |
+| The foot of a tab | `.footCard { FootFigure(…) }`, with `foldsBesideTab: true` on a tab's own screen and `.leftOutWhenFolded()` on what doesn't fit beside the tab; `.footAction(_:)` for a form |
 | Buttons | `.platePrimary`, `.plateQuiet`, `.plateRound`, and their `Stage` and `Wide` sizes |
 | Progress | `GrowBar`, `SweepRing`, `MacroBars`, `DayRings`, `RoundRings`, `GoalPath` |
 | Charts | `TrendPlate` and `TrendLine`, `WeekBars`, `BandBars`, `BandScale` |
@@ -70,7 +70,7 @@ Each is one line to change.
 
 | Question | Where | Now | The other choice |
 |---|---|---|---|
-| How the foot card meets the tab bar | `FootCardModifier` in `FootCard.swift` | The card runs on behind Apple's own bar | The system's slot above the bar, `tabViewBottomAccessory`. It is one low capsule, so the figure would shrink, and the workout under way already uses it |
+| How the foot card meets the tab bar | `FootCardModifier` and `FoldedFoot` in `FootCard.swift` | The card runs on behind Apple's own bar. On the tabs' own screens it folds into the room beside the tab when the bar collapses, unless a workout or a draft meal is there | Leave out `foldsBesideTab: true` and the card stays whole. The system's slot above the bar, `tabViewBottomAccessory`, is one low capsule, so the figure would shrink, and the workout under way already uses it |
 | Black equipment on dark cards | `ExerciseArt(isRimmed:)` | A thin light edge round equipment pictures, in dark only. Exercises have a picture of their own for dark | 0 for `darkRim` takes it away |
 
 ## Decisions
@@ -86,3 +86,5 @@ Each is one line to change.
 | 30 Dec 2026 | The launch screen shows the whole plate | Plain, it was a blank gray screen before the opening (owner). [Apple advises](https://developer.apple.com/design/human-interface-guidelines/launching) against a logo there, but the opening has to start from something |
 | 30 Dec 2026 | `LoadBar` is used for sending past workouts to Strava, not for importing a program | Reading a program file has no count to show; the Strava upload is long and counted |
 | 31 Dec 2026 | The small gray words are Apple's secondary label at 78% in light and 64% in dark, not its 60% | At 60% they were 3.4:1 on white and 3.1:1 on a gray fill, under the 4.5:1 [WCAG](https://www.w3.org/TR/WCAG22/#contrast-minimum) asks of small text. These are the faintest round figures that pass on every surface of the plates style |
+| 31 Dec 2026 | The foot card folds beside the collapsed tab bar, and stays whole above a workout or a draft meal (Andrew) | Collapsed, the bar left a blank space with the card still stacked on top. One card changes size and place with `Animation.plate`, so nothing jumps. A page that would fit the screen once it has folded keeps the room it had, as Apple's bar only comes back on a scroll |
+| 31 Dec 2026 | `TabBarWatcher` learns that the bar has collapsed by asking `UITabBar` what a touch would reach | SwiftUI says so only inside the bar's accessory, and the safe area and the bar's frame don't change (iOS 27.3). It uses public UIKit. If a later iOS answers differently, the card stays whole |

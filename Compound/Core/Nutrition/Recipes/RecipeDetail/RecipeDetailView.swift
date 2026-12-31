@@ -68,7 +68,7 @@ struct RecipeDetailView: View {
                         font: .figureHuge
                     )
                     Spacer(minLength: 0)
-                    FoodArt(name: recipe.name)
+                    RecipeArt(picture: recipe.shownPicture, size: RecipeArt.pageSize)
                 }
                 MacroFigures(items: [serving], font: .figure)
             }

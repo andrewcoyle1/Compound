@@ -197,7 +197,7 @@ struct PhotoFoot: View {
     var body: some View {
         let typing = Binding(get: { presenter.photo?.typing }, set: { presenter.photo?.typing = $0 })
         VStack(spacing: Spacing.m) {
-            if let entry = Binding(typing), let edit = presenter.photo?.edit {
+            if let entry = Binding(whileTyping: typing), let edit = presenter.photo?.edit {
                 Keypad(entry: entry)
                 Button(
                     "Set \(entry.wrappedValue.display()) \(edit.shownUnit)",

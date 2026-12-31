@@ -15,6 +15,8 @@ import { decodeEach } from './store';
  * (the `*_repository` packages of the Flutter app).
  */
 export const paths = {
+  /** What anyone signed in may read of a profile. The functions write it; the profile itself is only its owner's. */
+  publicProfiles: 'public_profiles',
   sessions: (uid: string) => `users/${uid}/workout_sessions`,
   meals: (uid: string) => `users/${uid}/meal_logs`,
   measurements: (uid: string) => `users/${uid}/body_measurements`,
@@ -71,8 +73,10 @@ export function withoutDuplicateHealthImports(meals: MealLog[]): MealLog[] {
 export const mostFollowers = 200;
 
 export const sources = {
-  /** Anyone's public profile. */
+  /** The signed-in user's own profile. */
   profile: (uid: string) => documentSource(`users/${uid}`, user),
+  /** What anyone may see of someone's profile. */
+  publicProfile: (uid: string) => documentSource(`${paths.publicProfiles}/${uid}`, user),
   sessions: (uid: string) => querySource(mine(paths.sessions(uid), uid), workoutSession),
   meals: (uid: string) => querySource(mine(paths.meals(uid), uid), mealLog, withoutDuplicateHealthImports),
   /** Oldest first, without deleted ones. */
@@ -107,22 +111,20 @@ export const sources = {
   /** Imported by the backend, and only ever shown to the user themselves. */
   stravaActivities: (uid: string) => querySource({ collection: `users/${uid}/strava_activities` }, stravaImportedActivity),
   /** The first `mostFollowers` of them, with any the user has blocked. */
-  followers: (uid: string) => querySource({ collection: 'users', where: [[user.keys.followingIds, 'array-contains', uid]], limit: mostFollowers }, user),
+  followers: (uid: string) => querySource({ collection: paths.publicProfiles, where: [[user.keys.followingIds, 'array-contains', uid]], limit: mostFollowers }, user),
   /** The people the user follows. */
   following: (profile: User) => sources.people(followedIds(profile)),
   /** The newest workouts of the people the user follows. */
   followingSessions: (profile: User) => {
-    const groups = inGroups(followedIds(profile));
-    if (groups.length === 0) return nothing<WorkoutSession>('followingSessions');
-    return joinedSource(
-      groups.map((ids) => querySource({ collection: 'workout_sessions', isGroup: true, where: [['author_id', 'in', ids]], newestFirstBy: 'date_created', limit: 200 }, workoutSession)),
-    );
+    const ids = followedIds(profile);
+    // Each person's on their own: the server refuses those of a private profile the user does not follow, and one such must not hide the rest.
+    return ids.length > 0 ? joinedSource(ids.map((id) => orNone(newestSessions(id, 20)))) : nothing<WorkoutSession>('followingSessions');
   },
   people: (ids: readonly string[]) =>
-    ids.length > 0 ? joinedSource(inGroups(ids).map((some) => querySource({ collection: 'users', where: [['user_id', 'in', some]] }, user))) : nothing<User>('people'),
+    ids.length > 0 ? joinedSource(inGroups(ids).map((some) => querySource({ collection: paths.publicProfiles, where: [['user_id', 'in', some]] }, user))) : nothing<User>('people'),
   /** Someone else's newest workouts. */
   sessionsBy: (authorId: string) =>
-    querySource({ collection: 'workout_sessions', isGroup: true, where: [['author_id', '==', authorId]], newestFirstBy: 'date_created', limit: 30 }, workoutSession),
+    newestSessions(authorId, 30),
   session: (authorId: string, sessionId: string) => documentSource(`${paths.sessions(authorId)}/${sessionId}`, workoutSession),
   /** A workout's comments, without deleted ones. */
   comments: (sessionId: string) =>
@@ -197,6 +199,14 @@ const progressOf = (challengeId: string): Source<MemberProgress[]> => ({
       stop();
     };
   },
+});
+
+const newestSessions = (authorId: string, limit: number) => querySource({ collection: paths.sessions(authorId), newestFirstBy: 'date_created', limit }, workoutSession);
+
+/** A list that is empty, not failed, when the server refuses it. */
+const orNone = <T>(source: Source<T[]>): Source<T[]> => ({
+  key: `orNone:${source.key}`,
+  watch: (store, onChange, _onError, report) => source.watch(store, onChange, () => onChange([]), report),
 });
 
 /** Whom the user follows, without anyone they have blocked. */

@@ -246,11 +246,11 @@ struct NutritionPickerPresenterTests {
     func testChoosingAModeSwitchesToIt() {
         let screen = makeScreen()
 
-        screen.presenter.onModePressed(.barcode)
-        #expect(screen.presenter.mode == .barcode)
-
         screen.presenter.onModePressed(.quickAdd)
         #expect(screen.presenter.mode == .quickAdd)
+
+        screen.presenter.onModePressed(.library)
+        #expect(screen.presenter.mode == .library)
     }
 
     /// Switching mode is a segment change, so it clicks; tapping the mode already shown does not.
@@ -258,8 +258,8 @@ struct NutritionPickerPresenterTests {
     func testSwitchingModePlaysASelectionHapticOnce() {
         let screen = makeScreen()
 
-        screen.presenter.onModePressed(.barcode)
-        screen.presenter.onModePressed(.barcode)
+        screen.presenter.onModePressed(.quickAdd)
+        screen.presenter.onModePressed(.quickAdd)
 
         #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["selection"])
     }
@@ -286,18 +286,5 @@ struct NutritionPickerPresenterTests {
             #expect(!mode.title.isEmpty)
             #expect(!mode.systemName.isEmpty)
         }
-    }
-
-    /// The logger takes a scanned food, and changes its amount once the scanner has gone.
-    @Test("Test A Scanned Food Is Handed To The Plate")
-    func testAScannedFoodIsHandedToThePlate() {
-        let screen = makeScreen(mode: .barcode)
-        var scanned: [String] = []
-        let delegate = NutritionLibraryPickerDelegate(opensOn: .barcode, plate: { [] }, onPick: { _ in }, onFoodScanned: { scanned.append($0.name) })
-
-        screen.presenter.onFoodScanned(FoodModel(ingredientId: "off-1", name: "Oat Milk"), delegate: delegate)
-
-        #expect(scanned == ["Oat Milk"])
-        #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["success"])
     }
 }

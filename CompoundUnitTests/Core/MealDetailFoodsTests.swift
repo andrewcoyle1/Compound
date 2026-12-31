@@ -235,14 +235,14 @@ extension MealDetailPresenterTests {
 
         screen.presenter.onReadLabelPressed()
         #expect(screen.presenter.sheet == nil)
-        #expect(screen.router.scanners.isEmpty)
+        #expect(screen.presenter.scan == nil)
         screen.presenter.onSheetDismissed()
-        #expect(screen.router.scanners.count == 1)
-        screen.router.scanners.first?.onDidDismiss?()
+        #expect(screen.presenter.scan?.onLabelRead != nil)
+        screen.presenter.scan?.onClose?()
 
         #expect(screen.presenter.sheet == .figures)
         screen.presenter.onSheetDismissed()
-        #expect(screen.router.scanners.count == 1)
+        #expect(screen.presenter.scan == nil)
     }
 
     // MARK: - Deleting

@@ -94,9 +94,6 @@ struct AddMealPresenterTests {
             shown.append("photoDisclosure")
             onChoosePhoto = onChoose
         }
-        func showNoCamera(onChoose: @escaping @Sendable () -> Void, onOpenSettings: (@Sendable () -> Void)?) {
-            shown.append(onOpenSettings == nil ? "noCamera" : "cameraOff")
-        }
     }
 
     struct Screen {
@@ -413,25 +410,11 @@ struct AddMealPresenterTests {
         await TestManagers.eventually { screen.presenter.isPhotoLibraryShown }
 
         screen.presenter.onPhotographPressed()
-        await TestManagers.eventually { screen.presenter.isCameraShown }
+        await TestManagers.eventually { screen.presenter.cameraAccess == .authorized }
 
         #expect(screen.presenter.isPhotoLibraryShown)
-        #expect(screen.presenter.isCameraShown)
+        #expect(screen.presenter.camera == .meal)
         #expect(screen.router.shown == ["photoDisclosure"])
-    }
-
-    @Test("Test A Camera Turned Off Offers Settings")
-    func testACameraTurnedOffOffersSettings() async {
-        let screen = makeScreen { $0.cameraPermission = .denied }
-        screen.presenter.onPhotographPressed()
-        screen.router.onChoosePhoto?()
-        await TestManagers.eventually { screen.presenter.isPhotoLibraryShown }
-
-        screen.presenter.onPhotographPressed()
-        await TestManagers.eventually { screen.router.shown.count == 2 }
-
-        #expect(screen.router.shown.last == "cameraOff")
-        #expect(!screen.presenter.isCameraShown)
     }
 
     /// Another photo replaces the first one's foods, and leaves what was picked by hand.
@@ -563,20 +546,6 @@ struct AddMealPresenterTests {
 
     // MARK: - The picker
 
-    /// The day's barcode button opens the logger with the scanner over it, and only once: closing it back to
-    /// the tiles must not reopen it.
-    @Test("Test Opening On The Barcode Opens The Scanner Once")
-    func testOpeningOnTheBarcodeOpensTheScannerOnce() async {
-        let screen = makeScreen(opensOn: .barcode)
-
-        screen.presenter.onViewAppear()
-        screen.presenter.onViewAppear()
-        await TestManagers.eventually { !screen.router.shown.isEmpty }
-
-        #expect(screen.router.shown == ["picker"])
-        #expect(screen.router.pickerDelegate?.opensOn == .barcode)
-    }
-
     @Test("Test Opening On Search Asks For The Keyboard")
     func testOpeningOnSearchAsksForTheKeyboard() async {
         let screen = makeScreen(opensOn: .search)
@@ -642,32 +611,5 @@ struct AddMealPresenterTests {
         delegate?.onTakeOff(item(id: "a", calories: 100))
 
         #expect(delegate?.plate().map(\.itemId) == ["b"])
-    }
-
-    /// A scanned food is on the plate at its usual amount, which can be changed once the scanner has gone.
-    @Test("Test A Scanned Food Is On The Plate And Asks How Much")
-    func testAScannedFoodIsOnThePlateAndAsksHowMuch() {
-        let screen = makeScreen()
-        screen.presenter.onPickerPressed(.barcode)
-
-        screen.router.pickerDelegate?.onFoodScanned(food("oats", authorId: nil))
-        #expect(names(screen) == ["Food oats"])
-        #expect(screen.presenter.editing == nil)
-
-        screen.router.pickerDelegate?.onDidDismiss()
-        #expect(screen.presenter.editing?.original.displayName == "Food oats")
-    }
-
-    /// With Quick Add on, the amount isn't asked for.
-    @Test("Test Quick Add Leaves A Scanned Foods Amount")
-    func testQuickAddLeavesAScannedFoodsAmount() {
-        let screen = makeScreen { $0.foodLogSettings.quickAddEnabled = true }
-        screen.presenter.onPickerPressed(.barcode)
-
-        screen.router.pickerDelegate?.onFoodScanned(food("oats"))
-        screen.router.pickerDelegate?.onDidDismiss()
-
-        #expect(names(screen) == ["Food oats"])
-        #expect(screen.presenter.editing == nil)
     }
 }

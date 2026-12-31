@@ -165,6 +165,7 @@ struct TraySearch: View {
             isOnPlate: plated != nil,
             shows: FoodLibraryPlate.Shows(presenter.settings),
             picture: pick.picture,
+            recipe: pick.recipePicture,
             onOpen: { presenter.onResultPressed(pick) },
             onLog: { presenter.onResultPressed(pick) }
         )

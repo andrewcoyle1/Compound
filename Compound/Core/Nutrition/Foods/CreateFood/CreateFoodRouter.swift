@@ -6,10 +6,6 @@
 //
 
 @MainActor
-protocol CreateFoodRouter: GlobalRouter {
-#if !targetEnvironment(macCatalyst)
-    func showBarcodeScannerView(delegate: BarcodeScannerDelegate)
-#endif
-}
+protocol CreateFoodRouter: GlobalRouter { }
 
 extension CoreRouter: CreateFoodRouter { }

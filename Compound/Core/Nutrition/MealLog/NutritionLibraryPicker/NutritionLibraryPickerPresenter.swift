@@ -40,13 +40,6 @@ class NutritionLibraryPickerPresenter {
         interactor.trackEvent(event: Event.tabSelected(mode: mode))
     }
     
-    /// A scanned food goes on the plate, and the picker goes, so that its amount can be changed there.
-    func onFoodScanned(_ food: FoodModel, delegate: NutritionLibraryPickerDelegate) {
-        interactor.playHaptic(option: .success)
-        delegate.onFoodScanned(food)
-        router.dismissScreen()
-    }
-
     func dismissScreen() {
         router.dismissScreen()
     }
@@ -85,17 +78,11 @@ enum NutritionPickerMode: String, CaseIterable, DataSyncModelProtocol {
     
     var id: String { self.rawValue }
     
-#if !targetEnvironment(macCatalyst)
-    case barcode
-#endif
     case library
     case quickAdd
     
     var title: String {
         switch self {
-#if !targetEnvironment(macCatalyst)
-        case .barcode: return String(localized: "Barcode")
-#endif
         case .quickAdd: return String(localized: "Quick Add")
         case .library: return String(localized: "Library")
         }
@@ -103,9 +90,6 @@ enum NutritionPickerMode: String, CaseIterable, DataSyncModelProtocol {
     
     var systemName: String {
         switch self {
-#if !targetEnvironment(macCatalyst)
-        case .barcode: return Symbol.barcode
-#endif
         case .quickAdd: return "hare"
         case .library: return Symbol.library
         }

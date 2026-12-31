@@ -193,6 +193,7 @@ extension BarcodeScannerPresenterTests {
         screen.presenter.onTypeItInPressed()
         #expect(screen.router.created.first?.barcode == "5012345678900")
         screen.router.created.first?.onSaved?(FoodModel(name: "Corner Shop Bar"))
+        screen.router.created.first?.onDidDismiss?()
         #expect(picked == ["Corner Shop Bar"])
 
         screen.presenter.onScanLabelPressed()

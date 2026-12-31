@@ -83,7 +83,7 @@ struct LiveFirebase {
         let users = UserManager(
             queryService: FirebaseUserQueryService(),
             userSyncEngine: engine(FirebaseRemoteDocumentService(collectionPath: { "users" }, deletesOnServer: true)),
-            followingUsersSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users" })),
+            followingUsersSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { FirebaseUserQueryService.publicProfiles })),
             privateSettingsSyncEngine: engine(FirebaseRemoteDocumentService(collectionPath: { "users/\(reader)/private" }))
         )
         let sessions = WorkoutSessionManager(
@@ -91,7 +91,7 @@ struct LiveFirebase {
             activeWorkoutSessionPersistence: MockLocalDocumentPersistence<WorkoutSessionModel>(),
             userWorkoutSessionSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/workout_sessions" })),
             followingWorkoutSessionSyncEngine: CollectionGroupSyncEngine<WorkoutSessionModel>(
-                remote: FirebaseRemoteCollectionGroupService(collectionGroupName: "workout_sessions"),
+                remote: SessionsByAuthorService(),
                 managerKey: TestManagers.key("live"),
                 enableLocalPersistence: false
             )
@@ -156,6 +156,11 @@ struct LiveFirebase {
     /// The reader's own documents, which only they may read.
     func mineOnServer(_ path: String) async throws -> [String: Any]? {
         try await firestore.document("users/\(reader)/\(path)").getDocument(source: .server).data()
+    }
+
+    /// The reader's profile, which only they may read.
+    func myProfileOnServer() async throws -> [String: Any]? {
+        try await firestore.document("users/\(reader)").getDocument(source: .server).data()
     }
 
     // MARK: - Another device

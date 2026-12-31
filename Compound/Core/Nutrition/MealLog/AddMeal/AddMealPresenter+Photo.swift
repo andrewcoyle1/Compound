@@ -70,17 +70,22 @@ extension AddMealPresenter {
     /// Kept once the user has been told where a meal's photo goes.
     static let photoDisclosedKey = "meal_photo_disclosed"
 
-    /// Straight to the camera, but for the first time, when it says where the photo goes.
+    /// Straight to the camera, but for the first time, when it says where the photo goes. Pressed again, it
+    /// closes.
     func onPhotographPressed() {
+        guard camera != .meal else {
+            closeCamera()
+            return
+        }
         guard !defaults.bool(forKey: Self.photoDisclosedKey) else {
-            Task { await openCamera() }
+            Task { await openMealCamera() }
             return
         }
         router.showPhotoDisclosure(
             onTake: { [weak self] in
                 Task { @MainActor in
                     self?.defaults.set(true, forKey: Self.photoDisclosedKey)
-                    await self?.openCamera()
+                    await self?.openMealCamera()
                 }
             },
             onChoose: { [weak self] in
@@ -96,23 +101,9 @@ extension AddMealPresenter {
         isPhotoLibraryShown = true
     }
 
-    private func openCamera() async {
-        let access = await interactor.resolveCameraAccess(isSupported: isCameraSupported)
-        if access == .authorized {
-            isCameraShown = true
-            return
-        }
-        let choose: @Sendable () -> Void = { [weak self] in
-            Task { @MainActor in self?.isPhotoLibraryShown = true }
-        }
-        let openSettings: @Sendable () -> Void = { [weak self] in
-            Task { @MainActor in self?.interactor.openAppSettings() }
-        }
-        router.showNoCamera(onChoose: choose, onOpenSettings: access == .denied ? openSettings : nil)
-    }
-
     /// Another photo takes the last one's foods off the plate, and what is found in it goes on.
     func onPhotoPicked(_ image: UIImage) async {
+        closeCamera()
         let last = photo?.foods ?? []
         brought = last.reduce(brought) { Tray.without($0, $1) }
         if !last.isEmpty { setItems(last.reduce(mealLog.items) { Tray.without($0, $1) }) }

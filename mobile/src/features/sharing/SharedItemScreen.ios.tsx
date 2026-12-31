@@ -32,7 +32,7 @@ function SharedItem({ share }: { share: Share }) {
   const { pop } = useNavigation();
   const save = useSocialSaveOnce();
   const library = valueOf(useLive(sources.exercises(uid)));
-  const sender = valueOf(useWhileShown(sources.profile(share.fromUserId)));
+  const sender = valueOf(useWhileShown(sources.publicProfile(share.fromUserId)));
   const senderName = sender && fullName(sender);
 
   const keep = async () => {

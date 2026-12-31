@@ -29,7 +29,7 @@ export function PersonScreen({ userId }: { userId: string }) {
   const { profile } = useUserData();
   const { present } = useNavigation();
   const social = useFollowing();
-  const live = useWhileShown(sources.profile(userId));
+  const live = useWhileShown(sources.publicProfile(userId));
   // Someone followed is known already.
   const person = valueOf(live) ?? social.following.find((one) => one.userId === userId);
   const isBlocked = hasBlocked(profile, userId);

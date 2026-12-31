@@ -49,6 +49,8 @@ class FoodsPresenter {
     var isAddingFigures = false
     /// The sheet makes room for the camera, and comes back after it.
     private var isReadingLabel = false
+    /// What the camera in the foot is reading, while it is open.
+    private(set) var scan: BarcodeScannerDelegate?
     private var logged = LoggedBefore()
 
     init(
@@ -126,12 +128,14 @@ class FoodsPresenter {
     }
 
     func onFoodPressed(_ food: FoodModel) {
+        scan = nil
         router.showFoodAmountView(delegate: FoodAmountDelegate(pick: .food(food)))
     }
 
     /// A food with no calories has nothing to show for an amount, so it asks for them first.
     func onEntryPressed(_ entry: Entry) {
         guard entry.asksForCalories else { return onFoodPressed(entry.food) }
+        scan = nil
         figures = FoodFigures(food: entry.food, userId: interactor.currentUser?.userId)
         labelNote = nil
         figures?.open(.calories)
@@ -200,17 +204,20 @@ class FoodsPresenter {
         isAddingFigures = false
     }
 
-    /// One sheet has to be away before the next can open.
+    /// The camera is in the foot of this screen, under where the sheet was.
     func onFiguresDismissed() {
         guard isReadingLabel else { return }
         isReadingLabel = false
-        router.showBarcodeScannerView(delegate: BarcodeScannerDelegate(
+        scan = BarcodeScannerDelegate(
             onLabelRead: { [weak self] label in
                 self?.labelNote = self?.figures?.problem(with: label)
                 if self?.labelNote == nil { self?.figures?.read(label) }
             },
-            onDidDismiss: { [weak self] in self?.isAddingFigures = true }
-        ))
+            onClose: { [weak self] in
+                self?.scan = nil
+                self?.isAddingFigures = true
+            }
+        )
     }
 #endif
 
@@ -219,30 +226,25 @@ class FoodsPresenter {
     /// What was searched for is most likely its name.
     func onCreatePressed() {
         let name = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        scan = nil
         router.showCreateFoodView(delegate: CreateFoodDelegate(name: name))
     }
 
 #if !targetEnvironment(macCatalyst)
     /// A product that is known goes on to its amount.
     func onScanPressed() {
-        var found: FoodModel?
-        router.showBarcodeScannerView(delegate: BarcodeScannerDelegate(
-            onFoodFound: { found = $0 },
-            onDidDismiss: { [weak self] in
-                if let found { self?.onFoodPressed(found) }
-            }
-        ))
+        scan = BarcodeScannerDelegate(
+            onFoodFound: { [weak self] in self?.onFoodPressed($0) },
+            onClose: { [weak self] in self?.scan = nil }
+        )
     }
 
     /// What the label says fills in a new food.
     func onPhotographLabelPressed() {
-        var label: FoodModel?
-        router.showBarcodeScannerView(delegate: BarcodeScannerDelegate(
-            onLabelRead: { label = $0 },
-            onDidDismiss: { [weak self] in
-                if let label { self?.router.showCreateFoodView(delegate: CreateFoodDelegate(label: label)) }
-            }
-        ))
+        scan = BarcodeScannerDelegate(
+            onLabelRead: { [weak self] in self?.router.showCreateFoodView(delegate: CreateFoodDelegate(label: $0)) },
+            onClose: { [weak self] in self?.scan = nil }
+        )
     }
 #endif
 }

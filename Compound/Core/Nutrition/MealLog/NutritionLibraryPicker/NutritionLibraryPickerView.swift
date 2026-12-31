@@ -17,8 +17,6 @@ struct NutritionLibraryPickerDelegate {
     var onPick: (MealItemModel) -> Void
     /// Takes a food off the plate again.
     var onTakeOff: (MealItemModel) -> Void = { _ in }
-    /// A food found by its barcode, for the plate to take at its usual amount.
-    var onFoodScanned: (FoodModel) -> Void = { _ in }
     /// Logs the plate as it stands and closes the logger, from here or from an amount screen.
     var onLog: () -> Void = {}
     /// Called once the picker has gone, however it was closed.
@@ -26,7 +24,6 @@ struct NutritionLibraryPickerDelegate {
 }
 
 struct NutritionLibraryPickerView<
-    BarcodeScanner: View,
     FoodQuickAdd: View,
     FoodLibrary: View
 >: View {
@@ -35,7 +32,6 @@ struct NutritionLibraryPickerView<
 
     var delegate: NutritionLibraryPickerDelegate
 
-    @ViewBuilder var barcodeScanner: (BarcodeScannerDelegate) -> BarcodeScanner
     @ViewBuilder var foodQuickAdd: (FoodItemQuickAddDelegate) -> FoodQuickAdd
     @ViewBuilder var foodLibrary: (FoodLibraryDelegate) -> FoodLibrary
 
@@ -52,12 +48,6 @@ struct NutritionLibraryPickerView<
         let plate = delegate.plate()
         Group {
             switch presenter.mode {
-#if !targetEnvironment(macCatalyst)
-            case .barcode:
-                barcodeScanner(BarcodeScannerDelegate(onFoodFound: { food in
-                    presenter.onFoodScanned(food, delegate: delegate)
-                }, onJustCalories: { presenter.onModePressed(.quickAdd) }, isEmbedded: true))
-#endif
             case .quickAdd:
                 foodQuickAdd(FoodItemQuickAddDelegate(
                     plate: plate,
@@ -93,10 +83,6 @@ struct NutritionLibraryPickerView<
                 }
             }
         }
-        // Log logs the plate without going back to it first. Pinned to the bottom rather than in
-        // the toolbar, which search hides while it is active — right when "+" has just added.
-        // Quick Add has its own, which logs what is typed there too, and the Library's is under its search.
-        .modifier(PickerFoot(isShown: !plate.isEmpty && presenter.mode != .quickAdd && presenter.mode != .library, onLog: delegate.onLog))
     }
 
     /// One chip per mode, in the pinned bar's `BarChip` style that the exercise picker's filter
@@ -132,19 +118,6 @@ struct NutritionLibraryPickerView<
 
 }
 
-private struct PickerFoot: ViewModifier {
-    let isShown: Bool
-    let onLog: () -> Void
-
-    func body(content: Content) -> some View {
-        if isShown {
-            content.footAction(String(localized: "Log"), action: onLog)
-        } else {
-            content
-        }
-    }
-}
-
 extension CoreBuilder {
     private func nutritionLibraryPickerPresenter(router: AnyRouter, opensOn: NutritionPickerMode) -> NutritionLibraryPickerPresenter {
         NutritionLibraryPickerPresenter(
@@ -155,13 +128,9 @@ extension CoreBuilder {
     }
 
     func nutritionLibraryPickerView(router: AnyRouter, delegate: NutritionLibraryPickerDelegate) -> some View {
-#if !targetEnvironment(macCatalyst)
         NutritionLibraryPickerView(
             presenter: nutritionLibraryPickerPresenter(router: router, opensOn: delegate.opensOn),
             delegate: delegate,
-            barcodeScanner: { scannerDelegate in
-                self.barcodeScannerView(router: router, delegate: scannerDelegate)
-            },
             foodQuickAdd: { quickAddDelegate in
                 self.foodItemQuickAddView(router: router, delegate: quickAddDelegate)
             },
@@ -169,22 +138,6 @@ extension CoreBuilder {
                 self.foodLibraryView(router: router, delegate: foodLibraryDelegate)
             }
         )
-        #else
-        NutritionLibraryPickerView(
-            presenter: nutritionLibraryPickerPresenter(router: router, opensOn: delegate.opensOn),
-            delegate: delegate,
-            barcodeScanner: { _ in
-                EmptyView()
-            },
-            foodQuickAdd: { quickAddDelegate in
-                self.foodItemQuickAddView(router: router, delegate: quickAddDelegate)
-            },
-            foodLibrary: { foodLibraryDelegate in
-                self.foodLibraryView(router: router, delegate: foodLibraryDelegate)
-            }
-        )
-
-        #endif
     }
 }
 

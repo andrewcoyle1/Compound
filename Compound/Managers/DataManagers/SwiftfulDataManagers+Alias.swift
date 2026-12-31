@@ -17,7 +17,6 @@ typealias DataSyncModelProtocol = SwiftfulDataManagers.DataSyncModelProtocol
 // The app's own services, which wrap the package's to save `ReplacesClearedFields` models whole.
 typealias FirebaseRemoteDocumentService = FirestoreDocumentService
 typealias FirebaseRemoteCollectionService = FirestoreCollectionService
-typealias FirebaseRemoteCollectionGroupService = SwiftfulDataManagersFirebase.FirebaseRemoteCollectionGroupService
 typealias MockRemoteDocumentService = SwiftfulDataManagers.MockRemoteDocumentService
 typealias MockRemoteCollectionService = SwiftfulDataManagers.MockRemoteCollectionService
 typealias MockRemoteCollectionGroupService = SwiftfulDataManagers.MockRemoteCollectionGroupService

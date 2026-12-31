@@ -10,9 +10,6 @@ import SwiftUI
 @MainActor
 protocol MealDetailRouter: GlobalRouter {
     func showAddMealView(delegate: AddMealDelegate)
-#if !targetEnvironment(macCatalyst)
-    func showBarcodeScannerView(delegate: BarcodeScannerDelegate)
-#endif
     /// Leaving with changes that aren't saved.
     func showUnsavedChanges(count: Int, onSave: @escaping @Sendable () -> Void, onDiscard: @escaping @Sendable () -> Void)
 }

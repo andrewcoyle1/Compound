@@ -8,20 +8,37 @@
 //  area inset whose surface runs on behind the bar, so the bar stays the system's own, scrolling
 //  content ends clear of the card, and the card and bar read as one. The system's slot above the bar,
 //  `tabViewBottomAccessory`, is one low capsule that can't hold a 42 point figure, and the workout or
-//  draft meal under way already uses it. To try another way, change it here.
+//  draft meal under way already uses it.
+//
+//  On the tabs' own screens (`foldsBesideTab`), the card folds when the bar collapses: it becomes one
+//  row in the room beside the tab that is left, with the figure and the main button. With a workout or
+//  a draft meal under way that room is theirs, so the card stays whole and only settles lower. It is
+//  one card throughout, so every change of its size and place springs. `TabBarWatcher` says when the
+//  bar has collapsed, `FoldedFoot` decides, and what a folded card leaves out says so itself with
+//  `leftOutWhenFolded()`. To try another way, change it here.
 //
 
 import SwiftUI
 
 extension View {
     /// Puts `content` on the card at the screen's foot. When a task takes over, change what is in it and
-    /// the card springs to its new height; `phase` says when that is.
-    func footCard<Phase: Equatable, Content: View>(phase: Phase, @ViewBuilder content: () -> Content) -> some View {
-        modifier(FootCardModifier(phase: phase, card: content()))
+    /// the card springs to its new height; `phase` says when that is. `foldsBesideTab` is for the screens
+    /// the tab bar opens.
+    func footCard<Phase: Equatable, Content: View>(
+        phase: Phase,
+        foldsBesideTab: Bool = false,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        modifier(FootCardModifier(phase: phase, folds: foldsBesideTab, card: content()))
     }
 
-    func footCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        footCard(phase: 0, content: content)
+    func footCard<Content: View>(foldsBesideTab: Bool = false, @ViewBuilder content: () -> Content) -> some View {
+        footCard(phase: 0, foldsBesideTab: foldsBesideTab, content: content)
+    }
+
+    /// Something on the foot card that there is no room for beside the collapsed tab.
+    func leftOutWhenFolded() -> some View {
+        modifier(LeftOutWhenFolded())
     }
 
     /// One thing to finish, across the foot of a form or a sheet.
@@ -60,56 +77,202 @@ extension View {
     }
 }
 
-private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
-    let phase: Phase
-    let card: Card
+// MARK: - Folding
+
+/// Where the card goes when it folds: the room the collapsed tab leaves in its row.
+struct FoldedFoot: Equatable {
+    /// From the screen's leading edge, and from its trailing one.
+    let leading: CGFloat
+    let trailing: CGFloat
+    let height: CGFloat
+    /// The row's bottom, from the window's top.
+    let bottom: CGFloat
+
+    /// Nil keeps the card whole. `tab` is the collapsed tab in its window, or nil while the bar is whole.
+    init?(tab: CGRect?, windowWidth: CGFloat, hasAccessory: Bool, isCompact: Bool, typeSize: DynamicTypeSize, isMirrored: Bool = false) {
+        // The largest words need more than a row, and an accessory already has the room.
+        guard let tab, !hasAccessory, isCompact, !typeSize.isAccessibilitySize else { return nil }
+        let margin = isMirrored ? windowWidth - tab.maxX : tab.minX
+        leading = margin + tab.width + Spacing.s
+        trailing = margin
+        height = tab.height
+        bottom = tab.maxY
+        guard windowWidth - leading - trailing >= PlateMetrics.narrowest else { return nil }
+    }
+}
+
+extension EnvironmentValues {
+    /// The height of the row the foot card has folded into, or nil while it is whole.
+    @Entry var foldedFootHeight: CGFloat?
+    /// Folded, the main button takes the whole row, unless there is a figure beside it.
+    @Entry var footButtonFills = true
+    /// A workout or a draft meal is in the tab bar's accessory.
+    @Entry var hasTabAccessory = false
+}
+
+private struct LeftOutWhenFolded: ViewModifier {
+    @Environment(\.foldedFootHeight) private var foldedHeight
 
     func body(content: Content) -> some View {
-        content.safeAreaInset(edge: .bottom, spacing: 0) {
-            card
-                .padding(.horizontal, PlateMetrics.footPadding)
-                .padding(.top, Spacing.l)
-                .padding(.bottom, Spacing.m)
-                .frame(maxWidth: ContentWidth.readable)
-                .frame(maxWidth: .infinity)
-                .background { FootSurface() }
-                .reducedMotionAnimation(.plate, value: phase)
+        if foldedHeight == nil {
+            // Only over the card: gone before it has moved off, and back once it is there.
+            content.transition(.asymmetric(insertion: .opacity.animation(.press.delay(0.15)), removal: .opacity.animation(.press)))
         }
     }
 }
 
+private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
+    let phase: Phase
+    let folds: Bool
+    let card: Card
+
+    @Environment(\.hasTabAccessory) private var hasAccessory
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.layoutDirection) private var layoutDirection
+    @State private var collapsedTab: CGRect?
+    @State private var isScrolling = false
+    @State private var screen = Screen()
+    /// How much of the screen the content leaves empty, less than nothing when it is longer.
+    @State private var spareHeight: CGFloat = 0
+    /// The whole card's height, above the tab bar.
+    @State private var wholeHeight: CGFloat = 0
+    /// How far below its place the card is drawn, on its way there.
+    @State private var lag: CGFloat = 0
+
+    /// The screen above the tab bar and its accessory, and how much of the window they take.
+    private struct Screen: Equatable {
+        var width: CGFloat = 0
+        var bottom: CGFloat = 0
+        var bar: CGFloat = 0
+    }
+
+    func body(content: Content) -> some View {
+        if folds {
+            content
+                .onScrollPhaseChange { _, phase in isScrolling = phase != .idle }
+                .onScrollGeometryChange(for: CGFloat.self) { scroll in
+                    scroll.containerSize.height + scroll.contentInsets.bottom - scroll.contentSize.height
+                } action: { _, spare in
+                    spareHeight = spare
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) { foldingCard }
+                .onGeometryChange(for: Screen.self) { geometry in
+                    let frame = geometry.frame(in: .global)
+                    return Screen(width: frame.width, bottom: frame.maxY, bar: geometry.safeAreaInsets.bottom)
+                } action: { old, new in
+                    screen = new
+                    // An accessory that comes or goes moves the safe area in one step, and the card with
+                    // it. So the card is put back where it was, and springs from there.
+                    // The keyboard moves it further, and brings its own animation.
+                    let step = old.bottom - new.bottom
+                    if old.bar > 0, new.width == old.width, abs(step) < PlateMetrics.accessoryReach { lag = step }
+                }
+                .onChange(of: lag) {
+                    if lag != 0 { withReducedMotionAnimation(.plate) { lag = 0 } }
+                }
+                .background { TabBarWatcher(isScrolling: isScrolling) { collapsedTab = $0 } }
+        } else {
+            content.safeAreaInset(edge: .bottom, spacing: 0) {
+                padded(nil)
+                    .background { FootSurface() }
+                    .reducedMotionAnimation(.plate, value: phase)
+            }
+        }
+    }
+
+    private func padded(_ row: FoldedFoot?) -> some View {
+        card
+            .padding(.horizontal, row == nil ? PlateMetrics.footPadding : 0)
+            .padding(.top, row == nil ? Spacing.l : 0)
+            .padding(.bottom, row == nil ? Spacing.m : 0)
+            .frame(height: row?.height)
+            .frame(maxWidth: ContentWidth.readable)
+            .frame(maxWidth: .infinity)
+    }
+
+    private var foldingCard: some View {
+        let row = FoldedFoot(
+            tab: collapsedTab,
+            windowWidth: screen.width,
+            hasAccessory: hasAccessory,
+            isCompact: horizontalSizeClass == .compact,
+            typeSize: dynamicTypeSize,
+            isMirrored: layoutDirection == .rightToLeft
+        )
+        // Down into the tab's row, which is under the safe area.
+        let drop = row.map { $0.bottom - screen.bottom } ?? 0
+        // Apple's bar only comes back on a scroll, and a page that would now fit has none. So a short
+        // page keeps the room it had under the whole card, and the bar comes back as it always did.
+        let slack = min(wholeHeight, max(0, spareHeight + PlateMetrics.unfoldingScroll - screen.bar))
+        return padded(row)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if row == nil { wholeHeight = $0 } }
+            .environment(\.foldedFootHeight, row?.height)
+            .background { FoldingFootSurface(isFolded: row != nil, reach: screen.bar + max(0, -lag)) }
+            .padding(.leading, row?.leading ?? 0)
+            .padding(.trailing, row?.trailing ?? 0)
+            // An inset can't be less than nothing, so a row all of the way down takes up its drop.
+            .padding(.top, row.map { max(0, drop - $0.height) + slack } ?? 0)
+            .padding(.bottom, -drop)
+            .reducedMotionAnimation(.plate, value: phase)
+            .reducedMotionAnimation(.plate, value: row)
+            .offset(y: lag)
+    }
+}
+
 /// What a tab's foot card holds: a figure, one line on what it is, up to two round quiet buttons and
-/// the main one. At the accessibility sizes the buttons go under the figure.
+/// the main one. At the accessibility sizes the buttons go under the figure. Folded, the figure and its
+/// words share a line.
 struct FootFigure<Actions: View>: View {
     let figure: String
     var unit: String?
     let detail: String
+    /// The figure says enough without `detail`, which is too long for the row beside the tab.
+    var standsAlone = false
     var method: MethodInfo?
     @ViewBuilder var actions: Actions
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.foldedFootHeight) private var foldedHeight
 
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.m))
             : AnyLayout(HStackLayout(spacing: Spacing.m))
+        let isFolded = foldedHeight != nil
+        let lines = isFolded
+            ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))
+            : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
         layout {
-            VStack(alignment: .leading, spacing: 0) {
-                Figure(figure, unit: unit, font: .footFigure)
+            lines {
+                Figure(figure, unit: unit, font: isFolded ? .figure : .footFigure)
                     // Any larger and the card would leave too little of the screen.
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                    // Folded, the words give way before the figure does.
+                    .layoutPriority(isFolded ? 1 : 0)
                 HStack(spacing: Spacing.xs) {
-                    Text(verbatim: detail)
-                        .plateFont(.detailStrong)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                    if let method { MethodInfoButton(method, color: .inkSecondary) }
+                    if standsAlone { words(isFolded).leftOutWhenFolded() } else { words(isFolded) }
+                    if let method { MethodInfoButton(method, color: .inkSecondary).leftOutWhenFolded() }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: Spacing.s) { actions }
                 // The buttons take their width first: the figure can shrink, and "Log" can't.
                 .layoutPriority(1)
+                // Set in from the row's edge, and beside the figure rather than across the row.
+                .environment(\.foldedFootHeight, foldedHeight.map { $0 - 2 * PlateMetrics.foldedInset })
+                .environment(\.footButtonFills, false)
         }
+        .padding(.leading, isFolded ? PlateMetrics.footPadding : 0)
+        .padding(.trailing, isFolded ? PlateMetrics.foldedInset : 0)
+        // The row is as high as the tab beside it whatever the text size, so its words don't grow either.
+        .dynamicTypeSize(...(isFolded ? DynamicTypeSize.large : .accessibility5))
+    }
+
+    private func words(_ isFolded: Bool) -> some View {
+        Text(verbatim: detail)
+            .plateFont(.detailStrong)
+            .lineLimit(isFolded ? 1 : 2)
+            .minimumScaleFactor(isFolded ? 0.6 : 0.8)
     }
 }

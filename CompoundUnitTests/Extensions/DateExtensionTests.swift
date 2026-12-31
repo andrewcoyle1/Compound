@@ -57,6 +57,31 @@ struct DateExtensionTests {
         #expect(keys.sorted() == ["2025-11-30", "2026-02-03", "2026-02-20", "2026-12-01"])
     }
 
+    /// The key is put together by hand for speed, and stored under forever: it has to be the formatter's.
+    @Test("Test Day Keys Are What The Formatter Writes And Reads")
+    func testDayKeysMatchTheFormatter() {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        for offset in stride(from: 0, to: 9_000, by: 7) {
+            let day = calendar.date(byAdding: .day, value: offset, to: date(2010, 1, 1, 23, 30))!
+            let key = formatter.string(from: day)
+            #expect(day.dayKey == key)
+            #expect(Date(dayKey: key) == formatter.date(from: key).map(calendar.startOfDay))
+        }
+    }
+
+    /// Kept as it always was, since a stored log may have such a key: February 30 is read as March 2.
+    @Test("Test A Day There Isn't Is Read As Before")
+    func testNoSuchDay() {
+        for key in ["2026-13-01", "2026-00-10", "2026-0a-01", ""] {
+            #expect(Date(dayKey: key) == nil, "\(key)")
+        }
+        #expect(Date(dayKey: "2026-02-30")?.dayKey == "2026-03-02")
+        #expect(Date(dayKey: "2028-02-29")?.dayKey == "2028-02-29")
+    }
+
     // MARK: - Parsing a day key
 
     @Test("Test A Day Key Round Trips")

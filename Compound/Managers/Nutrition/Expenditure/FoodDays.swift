@@ -45,10 +45,12 @@ struct FoodDays {
         calendar: Calendar = .current,
         expenditure: @escaping (Date) -> Double
     ) {
+        var byKey: [String: Double] = [:]
+        for meal in meals { byKey[meal.dayKey, default: 0] += meal.totalCalories }
         var intake: [Date: Double] = [:]
-        for meal in meals {
-            guard let date = Date(dayKey: meal.dayKey) else { continue }
-            intake[calendar.startOfDay(for: date), default: 0] += meal.totalCalories
+        for (key, kcal) in byKey {
+            guard let date = Date(dayKey: key) else { continue }
+            intake[calendar.startOfDay(for: date), default: 0] += kcal
         }
         self.intake = intake.filter { $0.value > 0 }
         self.annotations = Dictionary(
@@ -85,15 +87,17 @@ struct FoodDays {
 
 extension CoreInteractor {
     var foodDays: FoodDays {
-        FoodDays(
-            meals: userMeals,
-            annotations: nutritionDayAnnotations,
-            loggingBreak: loggingBreak,
-            expenditure: EnergyBalanceSummary.expenditureLookup(
-                history: expenditureHistory,
-                formulaKcal: estimateTDEE(user: currentUser),
-                calendar: .current
+        remembered.foodDays.value(on: Date()) {
+            FoodDays(
+                meals: userMeals,
+                annotations: nutritionDayAnnotations,
+                loggingBreak: loggingBreak,
+                expenditure: EnergyBalanceSummary.expenditureLookup(
+                    history: expenditureHistory,
+                    formulaKcal: estimateTDEE(user: currentUser),
+                    calendar: .current
+                )
             )
-        )
+        }
     }
 }

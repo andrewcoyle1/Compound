@@ -12,29 +12,27 @@ extension CoreInteractor {
     /// One estimate per day from the user's first logged day through today.
     ///
     /// The engine is pure, so everything it needs is gathered here: the three logs, the settings,
-    /// the existing formula TDEE as the prior, and today. Recomputed on every read — it is a few
-    /// thousand arithmetic operations over a year of data, and the alternative is a stored estimate
-    /// that has to be migrated forever.
+    /// the existing formula TDEE as the prior, and today. Never stored, which would have to be
+    /// migrated forever. Kept in memory until a log it read changes or the day does (`Remembered`):
+    /// it goes through every log there is, and one screen can ask for it several times.
     var expenditureHistory: [ExpenditureEstimate] {
-        ExpenditureEngine().history(
-            samples: expenditureSamples,
-            priorKcal: estimateTDEE(user: currentUser),
-            settings: nutritionStrategySettings,
-            today: expenditureToday,
-            calendar: .current,
-            kcalPerKg: expenditureKcalPerKg
-        )
+        remembered.expenditure.value(on: Date()) {
+            ExpenditureEngine().history(
+                samples: expenditureSamples,
+                priorKcal: estimateTDEE(user: currentUser),
+                settings: nutritionStrategySettings,
+                today: expenditureToday,
+                calendar: .current,
+                kcalPerKg: expenditureKcalPerKg
+            )
+        }
     }
 
     /// Today's estimate — the figure the settings screen shows and the proposal is built on.
     var currentExpenditure: ExpenditureEstimate {
-        ExpenditureEngine().current(
-            samples: expenditureSamples,
-            priorKcal: estimateTDEE(user: currentUser),
-            settings: nutritionStrategySettings,
-            today: expenditureToday,
-            calendar: .current,
-            kcalPerKg: expenditureKcalPerKg
+        expenditureHistory.last ?? ExpenditureEngine.priorEstimate(
+            day: Calendar.current.startOfDay(for: expenditureToday),
+            kcal: estimateTDEE(user: currentUser)
         )
     }
 

@@ -70,6 +70,8 @@ struct CoreInteractor: GlobalInteractor {
     let inviteManager: InviteManager
     // MARK: - ProgressPhotos
     let progressPhotoManager: ProgressPhotoManager
+    /// Shared by every copy of this struct, as the managers are.
+    let remembered = RememberedFigures()
 
     init(container: DependencyContainer) {
         // Safe: Dependencies registers every one of these for every BuildConfiguration.

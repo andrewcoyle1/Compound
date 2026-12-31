@@ -53,8 +53,20 @@ final class ProgressComparePresenter {
 
     var figures: ProgressFigures { interactor.progressFigures }
 
-    /// Read once for each drawing of the screen: it goes through every log.
+    private struct Shown: Hashable {
+        let picked: ProgressMetric?
+        let range: ProgressRange
+    }
+
+    @ObservationIgnored private let remembered = Remembered<Page>()
+
+    /// It goes through every log, so it is kept until one of them changes: a finger along the lines draws the
+    /// screen again and again.
     var page: Page {
+        remembered.value(on: Date(), for: Shown(picked: picked, range: range)) { readPage() }
+    }
+
+    private func readPage() -> Page {
         let reader = interactor.progressReader(range: range, calendar: calendar)
         let settings = interactor.analyticsSettings
         let fixed: [ProgressMetric] = [.weight, .eaten, .protein, .expenditure, .steps, .bodyFat]

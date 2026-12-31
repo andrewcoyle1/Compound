@@ -127,7 +127,7 @@ struct LastSetCard: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
                 : AnyLayout(HStackLayout(spacing: Spacing.s))
             layout {
-                Text(verbatim: figure).plateFont(.figure).lineLimit(1).minimumScaleFactor(0.7)
+                Text(verbatim: figure).plateFont(.figure).plateLines(1).minimumScaleFactor(0.7)
                 if let reps {
                     if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     HStack(spacing: Spacing.s) {
@@ -179,7 +179,7 @@ struct NextSetCard: View {
                 HStack(spacing: Spacing.m) {
                     Text(verbatim: figure)
                         .plateFont(.footFigure)
-                        .lineLimit(1)
+                        .plateLines(1)
                         .minimumScaleFactor(0.5)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let loading {
@@ -214,7 +214,7 @@ struct NextExerciseCard: View {
                 ExerciseArt(imageName: imageName).frame(width: 84, height: 84)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: title).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
-                    Text(verbatim: name).plateFont(.title).lineLimit(2).minimumScaleFactor(0.8)
+                    Text(verbatim: name).plateFont(.title).plateLines(2).minimumScaleFactor(0.8)
                     Text(verbatim: detail).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
                 }
                 .multilineTextAlignment(.leading)

@@ -105,9 +105,9 @@ struct AllDoneStage: View {
                         HStack(spacing: Spacing.s) {
                             ExerciseArt(imageName: exercise.imageName).frame(width: 52, height: 52)
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(verbatim: exercise.name).plateFont(.noteStrong).lineLimit(4).minimumScaleFactor(0.8)
+                                Text(verbatim: exercise.name).plateFont(.noteStrong).plateLines(4).minimumScaleFactor(0.8)
                                 HStack(spacing: Spacing.xs) {
-                                    Text(verbatim: exercise.figure).plateFont(.figureMini).lineLimit(1).minimumScaleFactor(0.7)
+                                    Text(verbatim: exercise.figure).plateFont(.figureMini).plateLines(1).minimumScaleFactor(0.7)
                                     Image(systemName: Symbol.selected).plateFont(.noteStrong)
                                 }
                             }
@@ -155,9 +155,9 @@ struct EmptyStage: View {
                         VStack(alignment: .leading, spacing: Spacing.xs) {
                             ExerciseArt(imageName: Constants.exerciseImageName(for: exercise.model)).frame(width: 72, height: 72)
                             Spacer(minLength: 0)
-                            Text(verbatim: exercise.model.name).plateFont(.plateTitle).lineLimit(2)
+                            Text(verbatim: exercise.model.name).plateFont(.plateTitle).plateLines(2)
                             if let last = exercise.last {
-                                Text("last \(last)").plateFont(.detailStrong).foregroundStyle(.inkSecondary).lineLimit(1).minimumScaleFactor(0.7)
+                                Text("last \(last)").plateFont(.detailStrong).foregroundStyle(.inkSecondary).plateLines(1).minimumScaleFactor(0.7)
                             }
                         }
                         .multilineTextAlignment(.leading)

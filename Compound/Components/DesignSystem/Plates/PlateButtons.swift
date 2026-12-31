@@ -178,13 +178,16 @@ struct SegmentPills<Option: Hashable>: View {
 
 /// White on the canvas, over or beside the orange button.
 struct PlateCanvasStyle: ButtonStyle {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .plateFont(.action)
-            .lineLimit(1)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
             .padding(.horizontal, Spacing.m)
+            .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
             .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionStage)
             .background(Color.surface, in: .capsule)
             .contentShape(.capsule)

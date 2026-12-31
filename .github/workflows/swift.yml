@@ -113,8 +113,9 @@ jobs:
           test "$count" -gt 0
 
       # The release's own build, up to the signing, with made-up keys. The tests build without the optimizer, which has
-      # crashed on code they passed.
+      # crashed on code they passed. It says something of its own, so a failed test does not skip it; the job still fails.
       - name: Archive the app as it ships, unsigned
+        if: ${{ !cancelled() }}
         run: |
           scripts/swift-made-up-release-config.sh
           scripts/swift-archive.sh archive --unsigned

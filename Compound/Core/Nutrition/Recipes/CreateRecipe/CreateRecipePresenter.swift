@@ -21,6 +21,7 @@ class CreateRecipePresenter {
     var typing: KeypadEntry?
     var isShowingMethod = false
     var isAddingLink = false
+    var isChoosingPicture = false
 
     /// Set while the recipe is being saved, so a second tap cannot save a second copy.
     private(set) var isSaving = false
@@ -115,6 +116,28 @@ class CreateRecipePresenter {
         isAddingLink = true
     }
 
+    // MARK: - Its picture
+
+    func onPicturePressed() {
+        stopTyping()
+        interactor.trackEvent(event: Event.pictureStart)
+        isChoosingPicture = true
+    }
+
+    func onPicturePicked(_ picture: FoodPicture) {
+        interactor.playHaptic(option: .selection)
+        interactor.trackEvent(event: Event.pictureChosen(picture))
+        draft.picture = picture
+        isChoosingPicture = false
+    }
+
+    /// Back to its dish, or its plate.
+    func onPictureCleared() {
+        interactor.playHaptic(option: .selection)
+        draft.picture = nil
+        isChoosingPicture = false
+    }
+
     // MARK: - Closing it
 
     /// Anything entered that closing would throw away.
@@ -173,6 +196,8 @@ extension CreateRecipePresenter {
     enum Event: LoggableEvent {
         case onAppear
         case onDisappear
+        case pictureStart
+        case pictureChosen(FoodPicture)
         case createRecipeStart
         case createRecipeSuccess
         case createRecipeFail(error: Error)
@@ -181,6 +206,8 @@ extension CreateRecipePresenter {
             switch self {
             case .onAppear:             "CreateRecipeView_Appear"
             case .onDisappear:          "CreateRecipeView_Disappear"
+            case .pictureStart:         "CreateRecipeView_Picture_Start"
+            case .pictureChosen:        "CreateRecipeView_Picture_Chosen"
             case .createRecipeStart:    "CreateRecipeView_CreateRecipe_Start"
             case .createRecipeSuccess:  "CreateRecipeView_CreateRecipe_Success"
             case .createRecipeFail:     "CreateRecipeView_CreateRecipe_Fail"
@@ -189,6 +216,7 @@ extension CreateRecipePresenter {
 
         var parameters: [String: Any]? {
             switch self {
+            case .pictureChosen(let picture): ["picture": picture.rawValue]
             case .createRecipeFail(let error): error.eventParameters
             default: nil
             }

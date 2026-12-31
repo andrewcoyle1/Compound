@@ -18,6 +18,8 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
     let description: String?
     /// A photo from an older build or another app. Kept as stored, and not shown: this app uploads none.
     let imageURL: String?
+    /// The drawing picked for it, by its `FoodPicture` name. Kept as text, so that one a newer version drew survives here.
+    let picture: String?
     let dateCreated: Date
     let dateModified: Date
     var ingredients: [RecipeIngredientModel]
@@ -37,6 +39,7 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
         name: String,
         description: String? = nil,
         imageURL: String? = nil,
+        picture: String? = nil,
         dateCreated: Date,
         dateModified: Date,
         ingredients: [RecipeIngredientModel] = [],
@@ -55,6 +58,7 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
         self.name = name
         self.description = description
         self.imageURL = imageURL
+        self.picture = picture
         self.dateCreated = dateCreated
         self.dateModified = dateModified
         self.ingredients = ingredients
@@ -78,6 +82,7 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
         case name = "name"
         case description = "description"
         case imageURL = "image_url"
+        case picture
         case dateCreated = "date_created"
         case dateModified = "date_modified"
         case ingredients = "ingredients"
@@ -99,6 +104,7 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
         name = try container.decode(String.self, forKey: .name)
         description = try container.decodeIfPresent(String.self, forKey: .description)
         imageURL = try container.decodeIfPresent(String.self, forKey: .imageURL)
+        picture = try container.decodeIfPresent(String.self, forKey: .picture)
         dateCreated = try container.decode(Date.self, forKey: .dateCreated)
         dateModified = try container.decode(Date.self, forKey: .dateModified)
         ingredients = try container.decodeIfPresent([RecipeIngredientModel].self, forKey: .ingredients) ?? []
@@ -120,6 +126,7 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
             "recipe_\(CodingKeys.name.rawValue)": name,
             "recipe_\(CodingKeys.description.rawValue)": description,
             "recipe_\(CodingKeys.imageURL.rawValue)": imageURL,
+            "recipe_\(CodingKeys.picture.rawValue)": picture,
             "recipe_\(CodingKeys.dateCreated.rawValue)": dateCreated,
             "recipe_\(CodingKeys.dateModified.rawValue)": dateModified,
             "recipe_\(CodingKeys.ingredients.rawValue)": ingredients.map { $0.ingredient.ingredientId },
@@ -135,6 +142,7 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
         authorId: String,
         description: String? = nil,
         imageURL: String? = nil,
+        picture: String? = nil,
         ingredients: [RecipeIngredientModel] = [],
         clickCount: Int? = 0,
         bookmarkCount: Int? = 0,
@@ -152,6 +160,7 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
             name: name,
             description: description,
             imageURL: imageURL,
+            picture: picture,
             dateCreated: .now,
             dateModified: .now,
             ingredients: ingredients,

@@ -108,11 +108,13 @@ struct ActiveMesocycleFoot: View {
             FootFigure(
                 figure: presenter.footFigure(of: item),
                 detail: presenter.footDetail(of: item),
+                standsAlone: true,
                 // In an easy round, what it cuts and why.
                 method: presenter.isDeloadCycle && !item.isCompleted ? .mesocycleDeload : nil
             ) {
                 Button("Start Empty Workout", systemImage: Symbol.quickStart, action: onStartEmptyWorkout)
                     .buttonStyle(.plateRound)
+                    .leftOutWhenFolded()
                 if presenter.canStart(item) {
                     Button(presenter.isUnderWay(item) ? "Resume" : "Start") { presenter.onStartPressed(item) }
                         .buttonStyle(.platePrimary)

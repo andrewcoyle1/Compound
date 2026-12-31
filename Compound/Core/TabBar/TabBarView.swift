@@ -73,6 +73,8 @@ struct TabBarView<TrainingTabAccessory: View, MealTabAccessory: View>: View {
         // is where `.sidebarAdaptable` shows the sidebar.
         .layoutMode(horizontalSizeClass == .compact ? .tabBar : .splitView)
         .tabBarMinimizeBehavior(.onScrollDown)
+        // The foot card folds beside the collapsed bar, unless the accessory has that room.
+        .environment(\.hasTabAccessory, presenter.showTabAccessory)
         // A workout in progress and a draft meal can both exist; only the workout shows here —
         // the draft meal stays reachable from the Nutrition tab. No horizontal scroll: the
         // second item used to sit off-screen with no indicator that it was there.

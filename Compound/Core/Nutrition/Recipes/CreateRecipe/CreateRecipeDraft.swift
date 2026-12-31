@@ -23,6 +23,8 @@ struct CreateRecipeDraft {
     /// Grams the finished dish weighs.
     var cookedWeight: Double?
     var link = ""
+    /// Picked by hand, in place of the one it gets by itself.
+    var picture: FoodPicture?
 
     init(name: String = "") {
         self.name = name
@@ -39,7 +41,7 @@ struct CreateRecipeDraft {
 
     var isEmpty: Bool {
         trimmedName.isEmpty && ingredients.isEmpty && writtenSteps.isEmpty && trimmedLink.isEmpty
-            && prepMinutes == nil && cookMinutes == nil && cookedWeight == nil
+            && prepMinutes == nil && cookMinutes == nil && cookedWeight == nil && picture == nil
     }
 
     /// The same food twice is once, at both amounts: a recipe's ingredients go by their food's id.
@@ -62,6 +64,9 @@ struct CreateRecipeDraft {
         ingredient.ingredient.nutrients.scaled(by: NutritionScaling.baseAmount(of: ingredient) / 100)
     }
 
+    /// What it is shown with.
+    var shownPicture: RecipePicture { RecipePicture(name: name, ingredients: ingredients, picked: picture) }
+
     /// What was filled in beyond the ingredients.
     var extras: String? {
         let time = [prepMinutes, cookMinutes].compactMap { $0 }.reduce(0, +)
@@ -78,6 +83,7 @@ struct CreateRecipeDraft {
         return RecipeTemplateModel.newRecipeTemplate(
             name: trimmedName,
             authorId: authorId,
+            picture: picture?.rawValue,
             ingredients: ingredients,
             servingQuantity: servings,
             totalWeight: cookedWeight.flatMap { $0 > 0 ? $0 : nil },

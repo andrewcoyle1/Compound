@@ -23,6 +23,8 @@ struct PlatePrimaryStyle: ButtonStyle {
 
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.foldedFootHeight) private var foldedHeight
+    @Environment(\.footButtonFills) private var fillsFoot
 
     func makeBody(configuration: Configuration) -> some View {
         PlateButtonBody(configuration: configuration) {
@@ -33,7 +35,7 @@ struct PlatePrimaryStyle: ButtonStyle {
                 .foregroundStyle(isEnabled ? Color.onAction : .inkSecondary)
                 .padding(.horizontal, Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
-                .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
+                .frame(maxWidth: isWide || foldedHeight != nil && fillsFoot ? .infinity : nil, minHeight: foldedHeight ?? height)
                 // Gray while it can't be pressed: faded orange loses its black words in the dark.
                 .background(isEnabled ? Color.action : .quietFill, in: dynamicTypeSize.plateButtonShape)
         }
@@ -47,6 +49,8 @@ struct PlateQuietStyle: ButtonStyle {
 
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.foldedFootHeight) private var foldedHeight
+    @Environment(\.footButtonFills) private var fillsFoot
 
     func makeBody(configuration: Configuration) -> some View {
         PlateButtonBody(configuration: configuration) {
@@ -57,7 +61,7 @@ struct PlateQuietStyle: ButtonStyle {
                 .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
                 .padding(.horizontal, Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
-                .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
+                .frame(maxWidth: isWide || foldedHeight != nil && fillsFoot ? .infinity : nil, minHeight: foldedHeight ?? height)
                 .background(.quietFill, in: dynamicTypeSize.plateButtonShape)
                 .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
         }
@@ -67,6 +71,7 @@ struct PlateQuietStyle: ButtonStyle {
 /// The main button once it has been pressed and stays that way, such as a cheer: soft orange. Give it a check.
 struct PlateDoneStyle: ButtonStyle {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.foldedFootHeight) private var foldedHeight
 
     func makeBody(configuration: Configuration) -> some View {
         PlateButtonBody(configuration: configuration) {
@@ -77,7 +82,7 @@ struct PlateDoneStyle: ButtonStyle {
                 .foregroundStyle(.inkPrimary)
                 .padding(.horizontal, Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
-                .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionWide)
+                .frame(maxWidth: .infinity, minHeight: foldedHeight ?? PlateMetrics.actionWide)
                 .background(.doneArea, in: dynamicTypeSize.plateButtonShape)
         }
     }

@@ -261,10 +261,7 @@ class AddMealPresenter {
     func onAmountPressed(_ item: MealItemModel) {
         guard let item = onPlate(item) else { return }
         let food = item.sourceType == .ingredient ? self.food(item.sourceId) : nil
-        let recipe = item.sourceType == .recipe
-            ? interactor.userRecipeTemplates.first { $0.recipeId == item.sourceId }
-            : nil
-        let pick = food.map(RecentPick.food) ?? recipe.map(RecentPick.recipe)
+        let pick = food.map(RecentPick.food) ?? recipe(of: item).map(RecentPick.recipe)
         closeCamera()
         isAmountOfScan = false
         editing = AmountEdit(item: item, food: food, usual: pick?.item(lastLoggedIn: interactor.userMeals))
@@ -300,6 +297,16 @@ class AddMealPresenter {
     /// The drawing picked for a food of the user's own.
     func picture(of item: MealItemModel) -> FoodPicture? {
         item.sourceType == .ingredient ? food(item.sourceId)?.chosenPicture : nil
+    }
+
+    /// A recipe's picture. One that was deleted since has only its name to go by.
+    func recipePicture(of item: MealItemModel) -> RecipePicture? {
+        recipe(of: item)?.shownPicture
+    }
+
+    private func recipe(of item: MealItemModel) -> RecipeTemplateModel? {
+        guard item.sourceType == .recipe else { return nil }
+        return interactor.userRecipeTemplates.first { $0.recipeId == item.sourceId }
     }
 
     // MARK: - Searching

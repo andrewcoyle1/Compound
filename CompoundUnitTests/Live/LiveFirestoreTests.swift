@@ -26,15 +26,15 @@ struct LiveFirestoreTests {
     /// Everything a person might do on a train: like, comment, follow, finish a workout, log a meal
     /// and a weigh-in. Each has to return at once.
     private func saveEverything(on app: LiveFirebase.App, as live: LiveFirebase, about session: WorkoutSessionModel) async throws -> Saved {
-        let workout = WorkoutSessionModel(authorId: live.me, name: "Offline", dateCreated: Date(), endedAt: Date(), exercises: [])
-        let meal = MealLogModel(authorId: live.me, dayKey: Date().dayKey, date: Date(), items: [])
-        let weighIn = BodyMeasurementEntry(authorId: live.me, weightKg: 80, date: Date())
+        let workout = WorkoutSessionModel(authorId: live.reader, name: "Offline", dateCreated: Date(), endedAt: Date(), exercises: [])
+        let meal = MealLogModel(authorId: live.reader, dayKey: Date().dayKey, date: Date(), items: [])
+        let weighIn = BodyMeasurementEntry(authorId: live.reader, weightKg: 80, date: Date())
         let comment = WorkoutSessionComment(
-            id: UUID().uuidString, sessionId: session.id, sessionAuthorId: live.friend, authorId: live.me, authorName: "Me",
+            id: UUID().uuidString, sessionId: session.id, sessionAuthorId: live.friend, authorId: live.reader, authorName: "Me",
             authorImageUrl: nil, text: "From a train", dateCreated: Date()
         )
         let started = ContinuousClock.now
-        try await app.interactor.likeSession(sessionId: session.id, authorId: live.friend, userId: live.me)
+        try await app.interactor.likeSession(sessionId: session.id, authorId: live.friend, userId: live.reader)
         try await app.interactor.addComment(comment, replyingTo: nil)
         try await app.sessions.saveWorkoutSession(workout)
         try await app.meals.saveMeal(meal)
@@ -47,12 +47,12 @@ struct LiveFirestoreTests {
 
     private func expectOnServer(_ saved: Saved, _ live: LiveFirebase) async throws {
         let session = try await live.onServer("users/\(live.friend)/workout_sessions/\(saved.session.id)")
-        #expect(session?["liked_by_user_ids"] as? [String] == [live.me])
+        #expect(session?["liked_by_user_ids"] as? [String] == [live.reader])
         #expect(try await live.onServer("workout_session_comments/\(saved.comment.id)")?["text"] as? String == saved.comment.text)
-        for id in ["like_\(saved.session.id)_\(live.me)", "comment_\(saved.comment.id)", "follow_\(live.me)"] {
+        for id in ["like_\(saved.session.id)_\(live.reader)", "comment_\(saved.comment.id)", "follow_\(live.reader)"] {
             #expect(try await live.onServer("users/\(live.friend)/notifications/\(id)") != nil, "No notification \(id)")
         }
-        let following = try await live.onServer("users/\(live.me)")?["following_ids"] as? [String]
+        let following = try await live.onServer("users/\(live.reader)")?["following_ids"] as? [String]
         #expect(following?.contains(live.friend) == true)
         #expect(try await live.mineOnServer("workout_sessions/\(saved.workoutId)") != nil)
         #expect(try await live.mineOnServer("meal_logs/\(saved.mealId)") != nil)
@@ -67,8 +67,8 @@ struct LiveFirestoreTests {
         let refusals = recordRefusals()
         let session = try await live.friendTrains()
         let app = try await live.app()
-        let old = WorkoutSessionModel(authorId: live.me, name: "Old", dateCreated: Date(), endedAt: Date(), exercises: [])
-        let edited = WorkoutSessionModel(authorId: live.me, name: "Before", dateCreated: Date(), endedAt: Date(), exercises: [])
+        let old = WorkoutSessionModel(authorId: live.reader, name: "Old", dateCreated: Date(), endedAt: Date(), exercises: [])
+        let edited = WorkoutSessionModel(authorId: live.reader, name: "Before", dateCreated: Date(), endedAt: Date(), exercises: [])
         try await app.sessions.saveWorkoutSession(old)
         try await app.sessions.saveWorkoutSession(edited)
         try await live.goOnline()
@@ -94,7 +94,7 @@ struct LiveFirestoreTests {
         try await expectOnServer(saved, live)
         #expect(try await live.mineOnServer("workout_sessions/\(edited.id)")?["name"] as? String == "After")
         #expect(try await live.mineOnServer("workout_sessions/\(old.id)") == nil)
-        let following = try await live.onServer("users/\(live.me)")?["following_ids"] as? [String]
+        let following = try await live.onServer("users/\(live.reader)")?["following_ids"] as? [String]
         #expect(Set(following ?? []) == [live.friend, "someone-else"])
         #expect(refusals.errors.isEmpty)
 

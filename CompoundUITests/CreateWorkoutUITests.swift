@@ -25,6 +25,8 @@ final class CreateWorkoutUITests: XCTestCase {
         app.pickExercise("Plank")
         app.pickExercise("Push Up")
         app.tap("ExercisesPicker.confirm")
+        app.waitFor(app.button("CreateWorkout.exercise.Plank"))
+        app.waitFor(app.button("CreateWorkout.exercise.Push Up"))
 
         app.tap("CreateWorkout.save")
         app.assertDismissed("CreateWorkout.save")

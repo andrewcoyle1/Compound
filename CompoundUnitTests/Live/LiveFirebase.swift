@@ -25,7 +25,7 @@ struct LiveFirebase {
     private static let projectId = "compound-development"
     private static let friendAppName = "friend"
 
-    let me: String
+    let reader: String
     let friend: String
 
     var firestore: Firestore { Firestore.firestore() }
@@ -49,7 +49,7 @@ struct LiveFirebase {
             try await mine.signInAnonymously()
             try await friends.signInAnonymously()
         }
-        return LiveFirebase(me: try #require(mine.currentUser?.uid), friend: try #require(friends.currentUser?.uid))
+        return LiveFirebase(reader: try #require(mine.currentUser?.uid), friend: try #require(friends.currentUser?.uid))
     }
 
     private static func friendApp() -> FirebaseApp {
@@ -79,17 +79,17 @@ struct LiveFirebase {
 
     /// The managers `Dependencies` builds for `.dev`, without their files on disk.
     func app(isNewUser: Bool = true) async throws -> App {
-        let me = me
+        let reader = reader
         let users = UserManager(
             queryService: FirebaseUserQueryService(),
             userSyncEngine: engine(FirebaseRemoteDocumentService(collectionPath: { "users" }, deletesOnServer: true)),
             followingUsersSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users" })),
-            privateSettingsSyncEngine: engine(FirebaseRemoteDocumentService(collectionPath: { "users/\(me)/private" }))
+            privateSettingsSyncEngine: engine(FirebaseRemoteDocumentService(collectionPath: { "users/\(reader)/private" }))
         )
         let sessions = WorkoutSessionManager(
             likeService: FirebaseWorkoutSessionLikeService(),
             activeWorkoutSessionPersistence: MockLocalDocumentPersistence<WorkoutSessionModel>(),
-            userWorkoutSessionSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users/\(me)/workout_sessions" })),
+            userWorkoutSessionSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/workout_sessions" })),
             followingWorkoutSessionSyncEngine: CollectionGroupSyncEngine<WorkoutSessionModel>(
                 remote: FirebaseRemoteCollectionGroupService(collectionGroupName: "workout_sessions"),
                 managerKey: TestManagers.key("live"),
@@ -98,17 +98,17 @@ struct LiveFirebase {
         )
         let meals = MealLogManager(
             draftMealLogPersistence: MockLocalDocumentPersistence<MealLogModel>(),
-            mealLogSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users/\(me)/meal_logs" })),
+            mealLogSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/meal_logs" })),
             healthKitService: nil
         )
         let measurements = BodyMeasurementsManager(
-            bodyMeasurementsSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users/\(me)/body_measurements" })),
+            bodyMeasurementsSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/body_measurements" })),
             healthKitService: MockHealthKitWeightService()
         )
-        try await users.signIn(auth: UserAuthInfo(uid: me), isNewUser: isNewUser)
-        await sessions.signIn(userId: me)
-        await meals.signIn(userId: me)
-        await measurements.signIn(userId: me)
+        try await users.signIn(auth: UserAuthInfo(uid: reader), isNewUser: isNewUser)
+        await sessions.signIn(userId: reader)
+        await meals.signIn(userId: reader)
+        await measurements.signIn(userId: reader)
         #expect(await TestManagers.eventually { users.currentUser != nil })
 
         let container = DevPreview().container()
@@ -145,7 +145,7 @@ struct LiveFirebase {
     }
 
     func friendBlocksMe() async throws {
-        try await friendsFirestore.document("users/\(friend)").updateData(["blocked_user_ids": [me]])
+        try await friendsFirestore.document("users/\(friend)").updateData(["blocked_user_ids": [reader]])
     }
 
     /// What the server holds, read on the friend's connection. Nil when there is no such document.
@@ -155,7 +155,7 @@ struct LiveFirebase {
 
     /// The reader's own documents, which only they may read.
     func mineOnServer(_ path: String) async throws -> [String: Any]? {
-        try await firestore.document("users/\(me)/\(path)").getDocument(source: .server).data()
+        try await firestore.document("users/\(reader)/\(path)").getDocument(source: .server).data()
     }
 
     // MARK: - Another device
@@ -173,7 +173,7 @@ struct LiveFirebase {
             request.setValue(appCheck.token, forHTTPHeaderField: "X-Firebase-AppCheck")
         }
         let change: [String: Any] = ["fieldPath": "following_ids", "appendMissingElements": ["values": [["stringValue": userId]]]]
-        let write: [String: Any] = ["transform": ["document": "\(root)/users/\(me)", "fieldTransforms": [change]]]
+        let write: [String: Any] = ["transform": ["document": "\(root)/users/\(reader)", "fieldTransforms": [change]]]
         request.httpBody = try JSONSerialization.data(withJSONObject: ["writes": [write]])
         let (_, response) = try await URLSession.shared.data(for: request)
         try #require((response as? HTTPURLResponse)?.statusCode == 200)
@@ -188,7 +188,7 @@ struct LiveFirebase {
         for id in comments {
             try? await firestore.document("workout_session_comments/\(id)").updateData(["deleted_at": Timestamp(date: Date())])
         }
-        for (uid, database) in [(me, firestore), (friend, friendsFirestore)] {
+        for (uid, database) in [(reader, firestore), (friend, friendsFirestore)] {
             for name in ["workout_sessions", "meal_logs", "body_measurements", "notifications", "private"] {
                 let documents = try await database.collection("users/\(uid)/\(name)").getDocuments().documents
                 for document in documents { try await document.reference.delete() }

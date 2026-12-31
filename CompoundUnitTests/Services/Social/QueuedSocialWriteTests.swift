@@ -177,7 +177,7 @@ struct QueuedSocialWriteTests {
             [blocked: .adding("friend"), following: .removing("friend")],
             [blocked: .removing("rude")]
         ])
-        #expect(device.writer.updates.allSatisfy(\.fields.isEmpty))
+        #expect(device.writer.updates.allSatisfy { $0.fields.isEmpty })
     }
 
     @Test("Other profile updates are still written as values")
@@ -187,7 +187,7 @@ struct QueuedSocialWriteTests {
         try await device.users.updatePrivacy(isPrivate: true)
 
         #expect(device.writer.updates.map(\.fields) == [[UserModel.CodingKeys.isPrivate.rawValue]])
-        #expect(device.writer.updates.allSatisfy(\.listChanges.isEmpty))
+        #expect(device.writer.updates.allSatisfy { $0.listChanges.isEmpty })
     }
 
     @Test("Following someone loads their workouts before the profile shows the follow, and tells them first")

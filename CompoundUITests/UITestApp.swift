@@ -57,7 +57,9 @@ extension XCUIApplication {
     func pickExercise(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
         waitFor(button("ExercisesPicker.close"), file: file, line: line)
         let exercise = button("ExerciseList.\(name)")
-        for _ in 0..<25 where !(exercise.exists && exercise.isHittable) { swipeUp() }
+        // Clear of the search panel at the foot, which would take the tap and still reads as hittable.
+        let limit = windows.firstMatch.frame.height * 0.75
+        for _ in 0..<25 where !(exercise.exists && exercise.frame.midY < limit) { swipeUp() }
         tap("ExerciseList.\(name)", file: file, line: line)
     }
 

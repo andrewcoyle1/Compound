@@ -168,6 +168,14 @@ struct UnitConversionTests {
         #expect(UnitConversion.formatDistance(1609.344, unit: .miles) == "1.00")
     }
 
+    @Test("Test Distance Takes The Decimal Mark Of Its Language")
+    func testDistanceTakesTheDecimalMarkOfItsLanguage() {
+        let spanish = Locale(identifier: "es_ES")
+        #expect(UnitConversion.formatDistance(5000, unit: .meters, locale: spanish) == "5,00 km")
+        #expect(UnitConversion.formatDistance(400, unit: .meters, locale: spanish) == "400 m")
+        #expect(UnitConversion.formatDistance(1609.344, unit: .miles, locale: spanish) == "1,00")
+    }
+
     // MARK: - Abbreviations
     //
     // These label the values above, so a chart showing kilograms under a "lb" axis is a bug this

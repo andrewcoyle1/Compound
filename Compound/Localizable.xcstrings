@@ -18780,6 +18780,16 @@
         }
       }
     },
+    "Logged %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrado: %@."
+          }
+        }
+      }
+    },
     "logged %lld of the last %lld" : {
       "localizations" : {
         "es" : {
@@ -27198,6 +27208,16 @@
         }
       }
     },
+    "Starting %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezando %@."
+          }
+        }
+      }
+    },
     "Starts at block %lld, round %lld" : {
       "localizations" : {
         "es" : {
@@ -30718,6 +30738,16 @@
         }
       }
     },
+    "Today is a rest day in %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoy es día de descanso en %@."
+          }
+        }
+      }
+    },
     "Today isn't over yet" : {
       "localizations" : {
         "es" : {
@@ -30754,6 +30784,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoy se queda en %@."
+          }
+        }
+      }
+    },
+    "Today's workout is %@, %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El entrenamiento de hoy es %1$@, %2$@."
           }
         }
       }
@@ -33978,6 +34018,16 @@
         }
       }
     },
+    "You already have %@ in progress, so I've opened that instead." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya tienes %@ en curso, así que lo he abierto."
+          }
+        }
+      }
+    },
     "You and the ones who trained last. Choose who." : {
       "localizations" : {
         "es" : {
@@ -34258,6 +34308,16 @@
         }
       }
     },
+    "You don't have an active mesocycle. Pick one in the Training tab." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tienes un mesociclo activo. Elige uno en la pestaña Entrenamiento."
+          }
+        }
+      }
+    },
     "You eat what you burn" : {
       "localizations" : {
         "es" : {
@@ -34324,6 +34384,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este ya lo tienes"
+          }
+        }
+      }
+    },
+    "You haven't trained yet this week. Your goal is %lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no has entrenado esta semana. Tu objetivo es %lld."
           }
         }
       }
@@ -34748,12 +34818,64 @@
         }
       }
     },
+    "You've already done today's workout, %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya has hecho el entrenamiento de hoy, %@."
+          }
+        }
+      }
+    },
     "you've been at it for %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "llevas %@ con ello"
+          }
+        }
+      }
+    },
+    "You've done %@ this week, %lld to go to hit your goal of %lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has hecho %1$@ esta semana, %#@remaining@ para alcanzar tu objetivo de %3$lld."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "te falta %arg"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "te faltan %arg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "You've done %@ this week, so you've hit your goal of %lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has hecho %1$@ esta semana, así que has alcanzado tu objetivo de %2$lld."
           }
         }
       }

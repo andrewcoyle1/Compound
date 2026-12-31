@@ -134,13 +134,13 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
                 .frame(height: ControlSize.icon)
 
                 HStack {
-                    weightLabel("Start", goal.startingWeightKg)
+                    weightLabel(String(localized: "goalProgress.start", defaultValue: "Start"), goal.startingWeightKg)
                     Spacer()
                     if let current = currentWeightKg {
-                        weightLabel("Trend", current)
+                        weightLabel(String(localized: "Trend"), current)
                         Spacer()
                     }
-                    weightLabel("Target", goal.targetWeightKg)
+                    weightLabel(String(localized: "Target"), goal.targetWeightKg)
                 }
                 .plateFont(.note)
                 .foregroundStyle(.inkSecondary)
@@ -154,9 +154,9 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
         Format.weight(kg: kilos, unit: weightUnit)
     }
 
-    private func weightLabel(_ title: LocalizedStringKey, _ kilos: Double) -> some View {
+    private func weightLabel(_ title: String, _ kilos: Double) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
-            Text(title)
+            Text(verbatim: title)
             Text(weightText(kilos))
                 .plateFont(.figureMini)
                 .foregroundStyle(.inkPrimary)

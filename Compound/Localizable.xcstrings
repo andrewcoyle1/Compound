@@ -15308,6 +15308,22 @@
         }
       }
     },
+    "goalProgress.start" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicio"
+          }
+        }
+      }
+    },
     "goes first" : {
       "localizations" : {
         "es" : {

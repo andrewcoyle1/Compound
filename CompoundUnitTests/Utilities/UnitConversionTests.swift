@@ -150,6 +150,13 @@ struct UnitConversionTests {
         #expect(UnitConversion.formatWeight(0, unit: ExerciseWeightUnit.kilograms) == "0.0")
     }
 
+    @Test("Test Weight Takes The Decimal Mark Of Its Language")
+    func testWeightTakesTheDecimalMarkOfItsLanguage() {
+        let spanish = Locale(identifier: "es_ES")
+        #expect(UnitConversion.formatWeight(45.5, unit: ExerciseWeightUnit.kilograms, locale: spanish) == "45,5")
+        #expect(UnitConversion.formatWeight(60, unit: ExerciseWeightUnit.pounds, locale: spanish) == "132,3")
+    }
+
     /// Metres switch to kilometres past 1,000 so a 5 km run does not read as "5000 m", while miles
     /// always keep two decimals.
     @Test("Test Distance Formats By Size")

@@ -96,7 +96,7 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
 
     var timeSeries: [TimeSeries] {
         guard activeGoal != nil else { return [] }
-        return [TimeSeries(name: "Progress", data: entries.map { TimeSeriesDatapoint(id: $0.id, date: $0.date, value: $0.progressPercent) })]
+        return [TimeSeries(name: String(localized: "Progress"), data: entries.map { TimeSeriesDatapoint(id: $0.id, date: $0.date, value: $0.progressPercent) })]
     }
 
     var customChartView: AnyView? {
@@ -168,7 +168,7 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
             title: String(localized: "Goal Progress"),
             analyticsName: "GoalProgressView",
             yAxisSuffix: "%",
-            seriesNames: ["Progress"],
+            seriesNames: [String(localized: "Progress")],
             showsAddButton: activeGoal != nil,
             sectionHeader: "Weight History",
             emptyStateMessage: activeGoal == nil

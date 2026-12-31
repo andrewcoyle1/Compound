@@ -155,7 +155,7 @@ final class BodyRatioPresenter: @MainActor MetricDetailPresenter {
 
     var timeSeries: [TimeSeries] {
         let data = entries.map { TimeSeriesDatapoint(id: $0.id, date: $0.date, value: $0.ratio) }
-        return [TimeSeries(name: "Ratio", data: data)]
+        return [TimeSeries(name: String(localized: "Ratio"), data: data)]
     }
 
     var configuration: MetricConfiguration {
@@ -163,13 +163,13 @@ final class BodyRatioPresenter: @MainActor MetricDetailPresenter {
             title: kind.title,
             analyticsName: "BodyRatioView_\(kind.rawValue)",
             yAxisSuffix: "",
-            seriesNames: ["Ratio"],
+            seriesNames: [String(localized: "Ratio")],
             // Derived from other metrics — there is nothing to add or delete on this screen.
             showsAddButton: true,
             sectionHeader: "Entries",
             emptyStateMessage: kind.requirement,
             chartColor: Color.Metric.measurements,
-            addActionTitle: "Log Waist",
+            addActionTitle: String(localized: "Log Waist"),
             addActionSystemImage: "plus",
             decimals: 2
         )

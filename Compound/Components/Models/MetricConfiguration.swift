@@ -62,7 +62,7 @@ struct MetricConfiguration {
         lineSeriesColor: Color? = nil,
         isMacrosChart: Bool = false,
         macrosYAxisSuffix: String? = nil,
-        addActionTitle: String = "Add Entry",
+        addActionTitle: String = String(localized: "Add Entry"),
         addActionSystemImage: String = "plus",
         contributionUnit: String = "",
         decimals: Int = 1,

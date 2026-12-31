@@ -53,9 +53,9 @@ final class NutritionMetricDetailPresenter: @MainActor MetricDetailPresenter {
                 return TimeSeriesDatapoint(id: "\(entry.id)-f", date: entry.date, value: fats)
             }
             return [
-                TimeSeries(name: "Protein", data: proteinData),
-                TimeSeries(name: "Carbs", data: carbsData),
-                TimeSeries(name: "Fat", data: fatData)
+                TimeSeries(name: String(localized: "Protein"), data: proteinData),
+                TimeSeries(name: String(localized: "Carbs"), data: carbsData),
+                TimeSeries(name: String(localized: "Fat"), data: fatData)
             ]
         }
         let data = entries.map { TimeSeriesDatapoint(id: $0.id, date: $0.date, value: $0.value) }
@@ -68,7 +68,7 @@ final class NutritionMetricDetailPresenter: @MainActor MetricDetailPresenter {
                 title: metric.title,
                 analyticsName: "NutritionMetricDetail_Macros",
                 yAxisSuffix: "",
-                seriesNames: ["Protein", "Carbs", "Fat"],
+                seriesNames: [String(localized: "Protein"), String(localized: "Carbs"), String(localized: "Fat")],
                 showsAddButton: true,
                 sectionHeader: "Daily Values",
                 emptyStateMessage: String(localized: "No macro data. Log meals to see your nutrition over time."),
@@ -76,7 +76,7 @@ final class NutritionMetricDetailPresenter: @MainActor MetricDetailPresenter {
                 chartType: .stackedBar,
                 isMacrosChart: true,
                 macrosYAxisSuffix: " g",
-                addActionTitle: "Log Meal",
+                addActionTitle: String(localized: "Log Meal"),
                 addActionSystemImage: "plus"
             )
         }
@@ -90,7 +90,7 @@ final class NutritionMetricDetailPresenter: @MainActor MetricDetailPresenter {
             emptyStateMessage: String(localized: "No \(metric.title.lowercased()) data. Log meals to see your nutrition over time."),
             chartColor: metric.chartColor,
             chartType: .bar,
-            addActionTitle: "Log Meal",
+            addActionTitle: String(localized: "Log Meal"),
             addActionSystemImage: "plus"
         )
     }

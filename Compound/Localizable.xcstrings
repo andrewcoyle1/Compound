@@ -17738,6 +17738,22 @@
         }
       }
     },
+    "keypad.set" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner"
+          }
+        }
+      }
+    },
     "Kilometers" : {
       "localizations" : {
         "es" : {

@@ -72,6 +72,9 @@ struct KeypadEntry: Equatable {
 /// so the system's keyboard never covers what is being edited. Give it the entry being typed; the fields
 /// above it are `KeypadField`.
 struct Keypad: View {
+    /// Keeps the number. It has a key of its own because "Set" alone is a workout's.
+    static var setTitle: String { String(localized: "keypad.set", defaultValue: "Set") }
+
     @Binding var entry: KeypadEntry
 
     @State private var presses = 0

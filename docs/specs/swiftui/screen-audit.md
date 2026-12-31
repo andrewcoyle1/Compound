@@ -60,7 +60,7 @@ At `c06fdaab`: 54 new, 3 partly old, 32 old.
 - Sets and reps of an exercise (`showSetTargetView`)
 - Something a friend shared (`showSharedItemView`)
 - This Week (`showThisWeekView`)
-- Timeline Actions (copy, clear a day) (`showTimelineActionsView`)
+- Copy or Clear Day (`showTimelineActionsView`)
 - Timeline food tiles (`showTimelineFoodTilesView`)
 - Weekly goal (`showWeeklyGoalView`)
 - Weekly targets (`showWeeklyTargetsView`)

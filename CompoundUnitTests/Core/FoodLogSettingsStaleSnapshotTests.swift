@@ -10,7 +10,7 @@ import Foundation
 import SwiftUI
 @testable import Compound
 
-/// The six screens that share the `FoodLogSettings` document.
+/// The screens that share the `FoodLogSettings` document.
 ///
 /// Each one edits a copy of the whole document and writes the whole thing back, so the copy has to
 /// be the current one. Taken at init and never refreshed, it silently reverts whatever a sibling
@@ -20,7 +20,7 @@ import SwiftUI
 struct FoodLogSettingsStaleSnapshotTests {
 
     /// Food Log Settings and its three sub-screens all declare the same two requirements, so one
-    /// double serves them all. Timeline Actions needs more, and gets its own below.
+    /// double serves them all.
     private final class Interactor: SpyGlobalInteractor,
                                     TimelineFoodTilesInteractor,
                                     LoggerFoodTilesInteractor,
@@ -115,6 +115,19 @@ struct FoodLogSettingsStaleSnapshotTests {
         #expect(interactor.foodLogSettings.startHour == 5)
     }
 
+    @Test("Test Hiding Food Details Does Not Revert Settings Changed Elsewhere")
+    func testHidingFoodDetailsDoesNotRevertSettingsChangedElsewhere() async {
+        let interactor = interactorWithChangeMadeElsewhere()
+        let presenter = FoodLogSettingsPresenter(interactor: interactor, router: Router())
+
+        presenter.onViewAppear()
+        presenter.hideFoodDetails = true
+
+        #expect(await TestManagers.eventually { interactor.foodLogSettings.hideFoodDetails })
+        #expect(interactor.foodLogSettings.favouriteFoodIds == ["food-1"])
+        #expect(interactor.foodLogSettings.startHour == 5)
+    }
+
     /// And a re-read must not undo the user's own choice when the screen appears again after
     /// saving it.
     @Test("Test A Saved Choice Survives The Screen Reappearing")
@@ -127,50 +140,5 @@ struct FoodLogSettingsStaleSnapshotTests {
         presenter.onViewAppear()
 
         #expect(presenter.quickAddEnabled)
-    }
-}
-
-/// Timeline Actions lives on the nutrition tab rather than in settings, but writes the same
-/// document from its own snapshot, so it carries the same hazard.
-@MainActor
-struct TimelineActionsStaleSnapshotTests {
-
-    private final class Interactor: SpyGlobalInteractor, TimelineActionsInteractor {
-        var currentUser: UserModel?
-        var foodLogSettings = FoodLogSettings(authorId: "user-1")
-
-        func saveFoodLogSettings(_ settings: FoodLogSettings) async throws {
-            foodLogSettings = settings
-        }
-
-        func getMeals(for dayKey: String) throws -> [MealLogModel] { [] }
-        func saveMeal(_ meal: MealLogModel) async throws { }
-        func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws { }
-    }
-
-    private final class Router: TimelineActionsRouter {
-        let router: AnyRouter = TestRouting.anyRouter
-
-        func showAlert(error: Error) { }
-        func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { }
-        func showSimpleAlert(title: String, subtitle: String?) { }
-    }
-
-    @Test("Test Hiding Food Details Does Not Revert Settings Changed Elsewhere")
-    func testHidingFoodDetailsDoesNotRevertSettingsChangedElsewhere() async {
-        let interactor = Interactor()
-        let presenter = TimelineActionsPresenter(interactor: interactor, router: Router())
-
-        var changedElsewhere = interactor.foodLogSettings
-        changedElsewhere.favouriteFoodIds = ["food-1"]
-        changedElsewhere.showCaloriesRing = false
-        interactor.foodLogSettings = changedElsewhere
-
-        presenter.onViewAppear(delegate: TimelineActionsDelegate())
-        presenter.hideFoodDetails = true
-
-        #expect(await TestManagers.eventually { interactor.foodLogSettings.hideFoodDetails })
-        #expect(interactor.foodLogSettings.favouriteFoodIds == ["food-1"])
-        #expect(interactor.foodLogSettings.showCaloriesRing == false)
     }
 }

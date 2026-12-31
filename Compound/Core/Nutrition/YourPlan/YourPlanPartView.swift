@@ -64,23 +64,16 @@ struct YourPlanGoalView: View {
                 if let limit = presenter.limit { warning(limit) }
                 if let sum = presenter.draftSum { EatRow(kcal: sum.eatKcal) }
                 if !presenter.objectives.contains(.loseWeight) { notOffered }
+                if presenter.canStartFresh {
+                    ChoiceRow(title: String(localized: "Start Again from Today's Weight"), symbol: Symbol.finish, isPicked: false) {
+                        presenter.onStartFreshPressed()
+                    }
+                }
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
         }
         .planPart("Your Goal", subtitle)
-        .toolbar {
-            if presenter.canStartFresh {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("Start Again from Today's Weight", systemImage: Symbol.finish) { presenter.onStartFreshPressed() }
-                    } label: {
-                        Image(systemName: Symbol.more)
-                    }
-                    .accessibilityLabel("More")
-                }
-            }
-        }
         .footCard(phase: presenter.possibleRateKg == nil) { foot }
     }
 

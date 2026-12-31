@@ -6,6 +6,8 @@
 //
 
 @MainActor
-protocol CalendarRouter: GlobalRouter { }
+protocol CalendarRouter: GlobalRouter {
+    func dismissScreen()
+}
 
 extension CoreRouter: CalendarRouter { }

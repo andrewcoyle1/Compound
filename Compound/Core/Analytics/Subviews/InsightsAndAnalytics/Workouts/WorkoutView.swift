@@ -76,7 +76,6 @@ struct WorkoutView: View {
         Menu("More", systemImage: Symbol.more) {
             Button("What Counts?", systemImage: Symbol.info) { presenter.onWhatCountsPressed() }
             Button("This Year", systemImage: Symbol.calendar) { presenter.onYearPressed() }
-            Button("Past Workouts", systemImage: Symbol.history) { presenter.onPastWorkoutsPressed() }
         }
     }
 }

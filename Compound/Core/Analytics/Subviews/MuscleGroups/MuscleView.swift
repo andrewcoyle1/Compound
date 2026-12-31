@@ -148,6 +148,12 @@ struct MuscleView: View {
                     .id(load.muscle)
                     ProgressNote(title: presenter.headline(load), detail: load.tier.explanation, method: .weeklyVolumeTiers)
                 }
+                ChoiceRow(
+                    title: String(localized: "Every Day"),
+                    detail: String(localized: "its sets, day by day"),
+                    symbol: Symbol.set,
+                    isPicked: false
+                ) { presenter.onEveryDayPressed() }
                 if let recommendation = presenter.recommendation {
                     ProgressNote(
                         symbol: recommendation.action.systemImage,
@@ -175,14 +181,6 @@ struct MuscleView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             AskCoachToolbarItem { presenter.onAskCoachPressed() }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Every Day", systemImage: Symbol.set) { presenter.onEveryDayPressed() }
-                } label: {
-                    Image(systemName: Symbol.more)
-                }
-                .accessibilityLabel("More")
-            }
         }
         .onAppear { presenter.onViewAppear() }
     }

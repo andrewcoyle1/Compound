@@ -85,6 +85,7 @@ struct AppView<Content: View>: View {
             .reducedMotionAnimation(.spring, value: presenter.activityBanner?.id)
         }
         .environment(\.isCoachOn, presenter.isCoachOn)
+        .environment(\.bodyFigure, presenter.bodyFigure)
         .onAppear {
             presenter.onViewAppear()
         }

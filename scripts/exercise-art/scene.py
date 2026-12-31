@@ -74,7 +74,7 @@ class Kit:
 def fit(lift,st):
     st='toy' if st=='toy' else 'form'
     import os
-    p=f'{B}/fit/{lift}-{st}.json'
+    p=f'{B}/fit/{lift}-{st}{"-f" if FIG["tail"] else ""}.json'
     if os.path.exists(p): return json.load(open(p))
     L=LIFTS[lift]; az,elv=L['cam']; d=np.array([np.sin(az*D)*np.cos(elv*D),np.cos(az*D)*np.cos(elv*D),np.sin(elv*D)]); r=np.cross([0,0,1.],d); r/=np.linalg.norm(r); u=np.cross(d,r); lo,hi=np.full(2,9.),np.full(2,-9.)
     for t in(0,.5,1):

@@ -31,16 +31,6 @@ struct MacrocyclesView: View {
                 ForEach(presenter.others) { row($0, isPicked: false) }
             }
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Import a Program", systemImage: Symbol.importFile) { presenter.onImportProgramPressed() }
-                } label: {
-                    Image(systemName: Symbol.more)
-                }
-                .accessibilityLabel("More")
-            }
-        }
         .footCard(phase: presenter.isEmpty) {
             if !presenter.isEmpty {
                 Button("New Season", systemImage: Symbol.add) { presenter.onNewMacrocyclePressed() }

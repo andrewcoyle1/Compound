@@ -20,6 +20,10 @@ class AppPresenter {
         interactor.coachIsOffered
     }
 
+    var bodyFigure: BodyFigure {
+        BodyFigure(interactor.currentUser?.submittedGender)
+    }
+
     var auth: UserAuthInfo? {
         interactor.auth
     }

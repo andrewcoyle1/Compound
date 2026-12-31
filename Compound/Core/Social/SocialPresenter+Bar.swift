@@ -23,6 +23,10 @@ struct SocialPage {
         }
     }
 
+    var isAlone: Bool {
+        if case .alone = stage { true } else { false }
+    }
+
     /// Moves the foot when what it is for changes.
     var phase: String {
         switch stage {

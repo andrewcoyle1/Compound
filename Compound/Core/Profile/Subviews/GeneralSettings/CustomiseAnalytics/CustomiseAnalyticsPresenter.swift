@@ -30,6 +30,16 @@ class CustomiseAnalyticsPresenter {
         save()
     }
 
+    /// The figure itself, not a section: it goes from the plan and the goal too.
+    var isWeightShown: Bool {
+        get { !settings.isWeightHidden }
+        set {
+            settings.isWeightHidden = !newValue
+            interactor.trackEvent(event: Event.weightVisibilityChanged(isVisible: newValue))
+            save()
+        }
+    }
+
     /// Hiding every section would leave the tab with only its header and the More list, which is
     /// recoverable but reads as a broken screen — so the last visible one cannot be switched off.
     func canHide(_ section: AnalyticsSection) -> Bool {
@@ -83,6 +93,7 @@ extension CustomiseAnalyticsPresenter {
         case onAppear
         case onDisappear
         case sectionVisibilityChanged(section: AnalyticsSection, isVisible: Bool)
+        case weightVisibilityChanged(isVisible: Bool)
         case showAllPressed
         case saveStart
         case saveSuccess
@@ -96,6 +107,7 @@ extension CustomiseAnalyticsPresenter {
             case .onAppear:                 return "CustomiseAnalyticsView_Appear"
             case .onDisappear:              return "CustomiseAnalyticsView_Disappear"
             case .sectionVisibilityChanged: return "CustomiseAnalyticsView_SectionVisibility_Changed"
+            case .weightVisibilityChanged:  return "CustomiseAnalyticsView_WeightVisibility_Changed"
             case .showAllPressed:           return "CustomiseAnalyticsView_ShowAll_Press"
             }
         }
@@ -105,6 +117,8 @@ extension CustomiseAnalyticsPresenter {
             case .saveFail(error: let error): return error.eventParameters
             case .sectionVisibilityChanged(section: let section, isVisible: let isVisible):
                 return ["section": section.rawValue, "is_visible": isVisible]
+            case .weightVisibilityChanged(isVisible: let isVisible):
+                return ["is_visible": isVisible]
             default:
                 return nil
             }

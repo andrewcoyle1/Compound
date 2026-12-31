@@ -7,6 +7,7 @@
 
 @MainActor
 protocol CalendarInteractor {
+    var foodDays: FoodDays { get }
     func trackEvent(event: LoggableEvent)
     func trackScreenEvent(event: LoggableEvent)
 }

@@ -20,12 +20,13 @@ extension WidgetSnapshot {
         run: MesocycleSchedule.Run?,
         sessions: [WorkoutSessionModel],
         weeklyGoal: Int,
+        figure: BodyFigure = .man,
         now: Date = Date(),
         calendar: Calendar = .current
     ) -> WidgetSnapshot {
         func workout(on date: Date) -> TodaysWorkout? {
             MesocycleSchedule.todayItem(run: run, sessions: sessions, now: date, calendar: calendar).map {
-                TodaysWorkout(item: $0, mesocycle: run?.mesocycle, sessions: sessions)
+                TodaysWorkout(item: $0, mesocycle: run?.mesocycle, sessions: sessions, figure: figure)
             }
         }
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))
@@ -46,7 +47,7 @@ extension WidgetSnapshot.TodaysWorkout {
     /// The sets are this microcycle's own, cut as a deload cuts them, so the count is the one the
     /// tracker opens with.
     @MainActor
-    init(item: MicrocycleWorkoutTemplateModelItem, mesocycle: Mesocycle?, sessions: [WorkoutSessionModel]) {
+    init(item: MicrocycleWorkoutTemplateModelItem, mesocycle: Mesocycle?, sessions: [WorkoutSessionModel], figure: BodyFigure = .man) {
         let exercises = item.dayPlan.exercises
         let isDeload = item.cycleIndex.flatMap { cycle in
             mesocycle.map { MesocycleSchedule.isDeload(cycleIndex: cycle, of: $0) }
@@ -67,7 +68,7 @@ extension WidgetSnapshot.TodaysWorkout {
             setCount: exercises.isEmpty ? nil : sets,
             minutes: exercises.isEmpty ? nil : TodaysWorkoutCardPresenter.aboutMinutes(seconds),
             // Only pictures the app ships: the widget cannot fetch one.
-            imageNames: Array(exercises.compactMap { Constants.exerciseImageName(for: $0.exercise) }.filter { !$0.contains("/") }.prefix(4))
+            imageNames: Array(exercises.compactMap { Constants.exerciseImageName(for: $0.exercise) }.filter { !$0.contains("/") }.prefix(4).map(figure.picture))
         )
     }
 }
@@ -90,7 +91,8 @@ func refreshWidgetSnapshot(
         userId: user.userId,
         run: run,
         sessions: sessions,
-        weeklyGoal: weeklyGoal ?? CircleWeek.goal(for: user)
+        weeklyGoal: weeklyGoal ?? CircleWeek.goal(for: user),
+        figure: BodyFigure(user.submittedGender)
     ))
 }
 

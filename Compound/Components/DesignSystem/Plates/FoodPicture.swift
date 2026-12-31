@@ -124,7 +124,7 @@ struct FoodArt: View {
     var size: CGFloat = ControlSize.thumbnail
 
     var body: some View {
-        if let picture = picked ?? FoodPicture(named: name) {
+        if let picture = picked ?? FoodPicture.shown(for: name) {
             Image(picture.assetName)
                 .resizable()
                 .scaledToFit()

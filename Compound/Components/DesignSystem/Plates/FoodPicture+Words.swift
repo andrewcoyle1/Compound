@@ -7,11 +7,16 @@ import Foundation
 
 /// Which drawing a food's name gets, in English or Spanish.
 extension FoodPicture {
-    /// The drawing for a name, and an empty plate when none fits. Nothing only when nothing is typed.
+    /// The drawing a name says, and nothing when none fits.
     init?(named name: String) {
-        guard name.contains(where: \.isLetter) else { return nil }
         // The first part that says a food: "Chicken breast, grilled with lemon" is the chicken.
-        self = Self.parts(of: name).lazy.compactMap(Self.picture(in:)).first ?? .plate
+        guard let picture = Self.parts(of: name).lazy.compactMap(Self.picture(in:)).first else { return nil }
+        self = picture
+    }
+
+    /// What a food with a name is shown with: an empty plate when no drawing fits, and nothing until a name is typed.
+    static func shown(for name: String) -> FoodPicture? {
+        FoodPicture(named: name) ?? (name.contains(where: \.isLetter) ? .plate : nil)
     }
 
     private struct Match {

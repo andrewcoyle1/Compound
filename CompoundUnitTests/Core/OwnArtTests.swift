@@ -146,7 +146,6 @@ struct OwnArtTests {
         ("Zumo de naranja", .juice),
         ("Café con leche", .coffee),
         ("Pan de ajo", .bread),
-        ("Xyzzy", .plate),
         ("Beef mince 5% fat", .groundBeef),
         ("Lean ground beef", .groundBeef),
         ("Steak pie", .pie),
@@ -240,9 +239,16 @@ struct OwnArtTests {
         #expect(FoodPicture(named: name) == picture)
     }
 
+    @Test("Test A Name Nothing Fits Is Shown With An Empty Plate")
+    func testNoFit() {
+        #expect(FoodPicture(named: "Xyzzy") == nil)
+        #expect(FoodPicture.shown(for: "Xyzzy") == .plate)
+        #expect(FoodPicture.shown(for: "Garlic") == .garlic)
+    }
+
     @Test("Test A Food With No Name Gets None", arguments: ["", "  ", "100 %"])
-    func testNoPicture(name: String) {
-        #expect(FoodPicture(named: name) == nil)
+    func testNoName(name: String) {
+        #expect(FoodPicture.shown(for: name) == nil)
     }
 
     // MARK: - Weight plates

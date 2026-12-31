@@ -161,7 +161,7 @@ class CreateFoodPresenter {
     // MARK: - Its picture
 
     /// What it is shown with: the drawing picked, else the one its name gets.
-    var shownPicture: FoodPicture? { draft.picture ?? FoodPicture(named: draft.name) }
+    var shownPicture: FoodPicture? { draft.picture ?? FoodPicture.shown(for: draft.name) }
 
     func onPicturePressed() {
         typing = nil

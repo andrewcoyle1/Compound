@@ -45,7 +45,12 @@ struct EditWeightRangeView: View {
         .navigationTitle(Text(verbatim: presenter.equipmentName))
         .navigationSubtitle("read it off the stack")
         .navigationBarTitleDisplayMode(.inline)
-        .footAction(String(localized: "That’s the Stack"), symbol: Symbol.selected, action: presenter.onDismissPressed)
+        .footActions {
+            if let typing = presenter.typing {
+                Keypad(entry: Binding(get: { presenter.typing?.entry ?? typing.entry }, set: { presenter.onTyped($0) }))
+            }
+            Button("That’s the Stack", systemImage: Symbol.selected, action: presenter.onDismissPressed).buttonStyle(.platePrimaryWide)
+        }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }
@@ -84,32 +89,27 @@ struct EditWeightRangeView: View {
 
     private var controls: some View {
         VStack(spacing: Spacing.s) {
-            if presenter.imageName != nil {
+            if presenter.typing == nil, presenter.imageName != nil {
                 ExerciseArt(imageName: presenter.imageName)
                     .frame(maxWidth: .infinity)
                     .frame(height: Self.art)
                     .padding(PlateMetrics.padding)
                     .plateSurface()
             }
-            if let index = presenter.pickedSlab, let step = presenter.stack.step(at: index) {
+            if let index = presenter.pickedSlab, presenter.stack.step(at: index) != nil {
                 stepper(
                     index == 0 ? String(localized: "Top plate") : String(localized: "From here, steps of"),
-                    figure: WeightStepper.format(step),
-                    unit: unit.abbreviation,
+                    weight: .slab(index),
                     onStep: presenter.onSlabStepped
                 )
                 note(String(localized: "Those under it follow."))
             } else {
-                stepper(String(localized: "Top plate"), figure: WeightStepper.format(presenter.slabs.first ?? 0), unit: unit.abbreviation, onStep: presenter.onTopPlateStepped)
+                stepper(String(localized: "Top plate"), weight: .topPlate, onStep: presenter.onTopPlateStepped)
                 if !presenter.isUneven {
-                    stepper(
-                        String(localized: "Then steps of"),
-                        figure: WeightStepper.format(presenter.stack.increment),
-                        unit: unit.abbreviation,
-                        onStep: presenter.onStepStepped
-                    )
+                    stepper(String(localized: "Then steps of"), weight: .step, onStep: presenter.onStepStepped)
                 }
-                stepper(String(localized: "Plates"), figure: presenter.slabs.count.formatted(), unit: nil, onStep: presenter.onCountStepped)
+                stepper(String(localized: "Plates"), figure: presenter.slabs.count.formatted(), onStep: presenter.onCountStepped)
+                note(String(localized: "Tap a weight to type it exactly."))
                 note(String(localized: "Do the steps change? Tap the first plate that’s different."))
             }
             if presenter.isUneven {
@@ -131,19 +131,63 @@ struct EditWeightRangeView: View {
             .padding(.horizontal, Spacing.xs)
     }
 
-    private func stepper(_ title: String, figure: String, unit: String?, onStep: @escaping (_ isUp: Bool) -> Void) -> some View {
+    /// A weight: minus and plus go through the usual ones, and a tap on the number types any other.
+    private func stepper(
+        _ title: String, weight: EditWeightRangePresenter.TypedWeight, onStep: @escaping (_ isUp: Bool) -> Void
+    ) -> some View {
+        stepper(
+            title,
+            figure: presenter.figure(of: weight),
+            unit: unit.abbreviation,
+            isTyping: presenter.typing?.weight == weight,
+            onType: { presenter.onFigurePressed(weight) },
+            onStep: onStep
+        )
+        .accessibilityHint("Opens the keypad")
+        .accessibilityAction { presenter.onFigurePressed(weight) }
+    }
+
+    private func stepper(
+        _ title: String,
+        figure: String,
+        unit: String? = nil,
+        isTyping: Bool = false,
+        onType: (() -> Void)? = nil,
+        onStep: @escaping (_ isUp: Bool) -> Void
+    ) -> some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(verbatim: title).plateFont(.noteStrong).foregroundStyle(.inkSecondary)
             HStack(spacing: 0) {
                 Button("Less", systemImage: Symbol.decrease) { onStep(false) }
-                Figure(figure, unit: unit, font: .figureSmall).frame(maxWidth: .infinity)
+                if let onType {
+                    Button(action: onType) {
+                        // The unit goes under the number where there is no room beside it.
+                        ViewThatFits(in: .horizontal) {
+                            Figure(figure, unit: unit, font: .figureSmall)
+                            VStack(spacing: 0) {
+                                Figure(figure, font: .figureSmall)
+                                if let unit {
+                                    Text(verbatim: unit).plateFont(PlateFont.figureSmall.unit).foregroundStyle(.inkSecondary)
+                                }
+                            }
+                        }
+                        .padding(.horizontal, Spacing.xs)
+                        .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.platePress)
+                    // Held, it would open and close the keypad over and over.
+                    .buttonRepeatBehavior(.disabled)
+                } else {
+                    Figure(figure, unit: unit, font: .figureSmall).frame(maxWidth: .infinity)
+                }
                 Button("More", systemImage: Symbol.add) { onStep(true) }
             }
             .buttonStyle(PlateRoundStyle(size: PlateMetrics.target))
             .buttonRepeatBehavior(.enabled)
         }
         .padding(Spacing.m)
-        .plateSurface()
+        .plateSurface(isRinged: isTyping)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: title))
         .accessibilityValue(Text(verbatim: [figure, unit].compactMap { $0 }.joined(separator: " ")))

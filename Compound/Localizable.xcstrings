@@ -24402,6 +24402,16 @@
         }
       }
     },
+    "Tap a weight to type it exactly." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un peso para escribirlo exacto."
+          }
+        }
+      }
+    },
     "Tap any number to fix it" : {
       "localizations" : {
         "es" : {

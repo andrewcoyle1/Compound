@@ -72,33 +72,90 @@ class EditWeightRangePresenter {
 
     func onSlabPressed(_ index: Int) {
         interactor.playHaptic(option: .selection)
+        typing = nil
         pickedSlab = pickedSlab == index ? nil : index
     }
 
     func onTopPlateStepped(up isUp: Bool) {
+        typing = nil
         guard let top = slabs.first else { return }
         change { $0.setTopPlate(WeightStack.usualStep(from: top, up: isUp)) }
     }
 
     func onStepStepped(up isUp: Bool) {
+        typing = nil
         change { $0.setStep(WeightStack.usualStep(from: $0.increment, up: isUp)) }
     }
 
     func onCountStepped(up isUp: Bool) {
+        typing = nil
         change { $0.setSlabCount(slabs.count + (isUp ? 1 : -1)) }
         if let pickedSlab, pickedSlab >= slabs.count { self.pickedSlab = nil }
     }
 
     /// The picked plate's step, and that of those under it.
     func onSlabStepped(up isUp: Bool) {
+        typing = nil
         guard let pickedSlab, let step = stack.step(at: pickedSlab) else { return }
         change { $0.setStep(WeightStack.usualStep(from: step, up: isUp), from: pickedSlab) }
     }
 
     /// Back to one step all the way down.
     func onEvenPressed() {
+        typing = nil
         pickedSlab = nil
         change { $0.setStep(openingIncrement > 0 ? openingIncrement : Self.fallbackIncrement(for: $0.unit)) }
+    }
+
+    // MARK: - Typing a weight
+
+    /// A weight on this page that can be typed, for one the minus and plus don't stop at.
+    enum TypedWeight: Equatable {
+        case topPlate, step
+        /// The picked plate's step.
+        case slab(Int)
+    }
+
+    struct Typing: Equatable {
+        let weight: TypedWeight
+        var entry: KeypadEntry
+    }
+
+    private(set) var typing: Typing?
+
+    /// Opens the keypad on this weight, or closes it when it is the one being typed.
+    func onFigurePressed(_ weight: TypedWeight) {
+        interactor.playHaptic(option: .selection)
+        guard typing?.weight != weight, let value = value(of: weight) else {
+            typing = nil
+            return
+        }
+        typing = Typing(weight: weight, entry: KeypadEntry(value, fractionDigits: 2, wholeDigits: 3))
+    }
+
+    /// The stack follows each key. Nothing, or a zero on the way to 0.5, leaves it as it was.
+    func onTyped(_ entry: KeypadEntry) {
+        guard let weight = typing?.weight else { return }
+        typing?.entry = entry
+        switch weight {
+        case .topPlate: stack.setTopPlate(entry.value)
+        case .step: stack.setStep(entry.value)
+        case .slab(let index): stack.setStep(entry.value, from: index)
+        }
+    }
+
+    /// What the page shows for this weight: the keys pressed so far, or what it is.
+    func figure(of weight: TypedWeight) -> String {
+        if let typing, typing.weight == weight { return typing.entry.display() }
+        return WeightStepper.format(value(of: weight) ?? 0)
+    }
+
+    private func value(of weight: TypedWeight) -> Double? {
+        switch weight {
+        case .topPlate: slabs.first
+        case .step: stack.increment
+        case .slab(let index): stack.step(at: index)
+        }
     }
 
     private func change(_ edit: (inout WeightStack) -> Void) {

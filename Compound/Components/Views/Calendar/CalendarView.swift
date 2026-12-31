@@ -15,86 +15,81 @@ struct CalendarDelegate {
     var markersByDay: () -> [Date: CalendarDayMarker] = { [:] }
 }
 
-/// The week strip's days, a month to a page, over what that month came to. A tap opens the day.
+/// The week strip's days, month under month, over what the month at the top came to. The scroll settles
+/// on a month, and a tap opens the day.
 struct CalendarView: View {
 
     @State var presenter: CalendarPresenter
 
-    /// The month on the page. Kept here, because the scroll view writes it.
-    @State private var page: Date?
+    /// The month at the top. Kept here, because the scroll view writes it.
+    @State private var topMonth: Date?
+    /// Until it is on the month it opens at, what it scrolls past is not what is being looked at.
+    @State private var isOpen = false
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private static let gap = Spacing.xs
     private static let mostWeeks: CGFloat = 6
-    /// Room for six weeks, so that nothing jumps between a short month and a long one.
-    private static let pageHeight = mostWeeks * DayRings.height + (mostWeeks - 1) * gap + 2 * PlateMetrics.padding
+    /// Six weeks of rings, the most a month has.
+    private static let mostRings = mostWeeks * DayRings.height + (mostWeeks - 1) * gap
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: Spacing.s) {
-                header
-                weekdays
-                pages
-            }
-            .padding(.top, Spacing.xl)
-            .padding(.bottom, Spacing.s)
-            .frame(maxWidth: ContentWidth.readable)
-            .frame(maxWidth: .infinity)
+        // Opening goes through a proxy: `scrollPosition(id:)` can't open on a month the lazy stack hasn't built.
+        ScrollViewReader { proxy in
+            months
+                .safeAreaInset(edge: .top, spacing: 0) { header(proxy) }
+                .task {
+                    // After the first layout, and with no animation: this is where it opens, not a movement.
+                    await Task.yield()
+                    bringToTop(presenter.shownMonth, proxy)
+                    await Task.yield()
+                    isOpen = true
+                }
         }
-        .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.basedOnSize)
         .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
         .footCard(phase: presenter.food) { foot }
-        .onAppear {
-            if page == nil { page = presenter.shownMonth }
-            presenter.onViewAppear()
-        }
+        .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
-        .onChange(of: page) { _, shown in
-            if let shown { presenter.onMonthShown(shown) }
+        .onChange(of: topMonth) { _, shown in
+            if isOpen, let shown { presenter.onMonthShown(shown) }
         }
         .sensoryFeedback(.selection, trigger: presenter.shownMonth)
         .presentationDragIndicator(.visible)
     }
 
-    // MARK: - The month's name
+    /// The proxy moves it, and never tells `topMonth`.
+    private func bringToTop(_ month: Date, _ proxy: ScrollViewProxy) {
+        topMonth = month
+        proxy.scrollTo(month, anchor: .top)
+    }
 
-    private var header: some View {
-        HStack(spacing: Spacing.s) {
-            Text(verbatim: presenter.title)
-                .plateFont(.title)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if !presenter.isThisMonth {
-                Button("Today") { turn(to: presenter.currentMonth) }
-                    .buttonStyle(PickStyle(isPicked: false))
-                    .transition(.opacity)
+    // MARK: - The top
+
+    private func header(_ proxy: ScrollViewProxy) -> some View {
+        VStack(spacing: Spacing.s) {
+            HStack(spacing: Spacing.s) {
+                Text("Calendar")
+                    .plateFont(.title)
+                    .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Today") {
+                    withReducedMotionAnimation(.plate) { bringToTop(presenter.currentMonth, proxy) }
+                }
+                .buttonStyle(PickStyle(isPicked: false))
             }
-            turnButton("Month Before", symbol: Symbol.back, by: -1)
-            turnButton("Month After", symbol: "chevron.right", by: 1)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .padding(.leading, Spacing.xl)
+            .padding(.trailing, Spacing.l)
+            weekdays
         }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .padding(.leading, Spacing.xl)
-        .padding(.trailing, Spacing.l)
-        .reducedMotionAnimation(.quick, value: presenter.isThisMonth)
+        .padding(.top, Spacing.xl)
+        .padding(.bottom, Spacing.s)
+        .frame(maxWidth: ContentWidth.readable)
+        .frame(maxWidth: .infinity)
+        .background(Color.canvas)
     }
-
-    private func turnButton(_ title: LocalizedStringKey, symbol: String, by offset: Int) -> some View {
-        let month = presenter.month(by: offset)
-        return Button(title, systemImage: symbol) { turn(to: month) }
-            .buttonStyle(.plateRoundOnCanvas)
-            .disabled(month == nil)
-    }
-
-    private func turn(to month: Date?) {
-        guard let month else { return }
-        withReducedMotionAnimation(.plate) { page = month }
-    }
-
-    // MARK: - The days
 
     private var weekdays: some View {
         LazyVGrid(columns: columns, spacing: 0) {
@@ -108,26 +103,41 @@ struct CalendarView: View {
         .padding(.horizontal, Spacing.l + Spacing.s)
     }
 
-    private var pages: some View {
-        ScrollView(.horizontal) {
-            LazyHStack(alignment: .top, spacing: 0) {
+    // MARK: - The months
+
+    private var months: some View {
+        ScrollView {
+            LazyVStack(spacing: PlateMetrics.gap) {
                 ForEach(presenter.months, id: \.start) { month in
-                    MonthOfRings(presenter: presenter, month: month, columns: columns, gap: Self.gap)
-                        .padding(.vertical, PlateMetrics.padding)
-                        .padding(.horizontal, Spacing.s)
-                        .plateSurface()
-                        .padding(.horizontal, Spacing.l)
-                        .containerRelativeFrame(.horizontal)
-                        // The next month is built before it is turned to.
-                        .accessibilityHidden(month.start != presenter.shownMonth)
+                    if month.start == presenter.months.last?.start {
+                        // Room under the last one, so that it can come to the top too.
+                        plate(month).containerRelativeFrame(.vertical, alignment: .top) { length, _ in max(length, Self.mostRings) }
+                    } else {
+                        plate(month)
+                    }
                 }
             }
             .scrollTargetLayout()
+            .padding(.horizontal, Spacing.l)
+            .frame(maxWidth: ContentWidth.readable)
+            .frame(maxWidth: .infinity)
         }
-        .scrollTargetBehavior(.paging)
-        .scrollPosition(id: $page)
+        .modifier(SettlesOnAMonth())
+        .scrollPosition(id: $topMonth, anchor: .top)
         .scrollIndicators(.hidden)
-        .frame(height: Self.pageHeight)
+    }
+
+    private func plate(_ month: HabitMonth) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(verbatim: presenter.title(of: month.start))
+                .plateFont(.plateTitle)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, Spacing.s)
+            MonthOfRings(presenter: presenter, month: month, columns: columns, gap: Self.gap)
+        }
+        .padding(.vertical, PlateMetrics.padding)
+        .padding(.horizontal, Spacing.s)
+        .plateSurface()
     }
 
     // MARK: - What the month came to
@@ -135,7 +145,8 @@ struct CalendarView: View {
     private var foot: some View {
         FootFigure(figure: presenter.averageText, detail: presenter.averageDetail, method: .monthAverage) {
             if let logged = presenter.loggedText {
-                VStack(alignment: .trailing, spacing: 0) {
+                // At the largest sizes it goes under the average, not beside it.
+                VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 0) {
                     Text(verbatim: logged)
                         .plateFont(.figureSmall)
                         .contentTransition(.numericText())
@@ -144,6 +155,20 @@ struct CalendarView: View {
                 .lineLimit(1)
                 .accessibilityElement(children: .combine)
             }
+        }
+    }
+}
+
+/// As far as it is thrown, and then onto a month. Not at the largest text sizes: the foot card leaves less
+/// than a month's height there, and settling would keep the last weeks out of reach.
+private struct SettlesOnAMonth: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            content
+        } else {
+            content.scrollTargetBehavior(.viewAligned(limitBehavior: .never))
         }
     }
 }
@@ -197,7 +222,7 @@ extension CoreBuilder {
 
 extension CoreRouter {
 
-    /// Tall enough for a month's name, six weeks and the card at the foot.
+    /// Tall enough for the top, a month of six weeks and the card at the foot.
     static let calendarSheetHeight: CGFloat = 620
 
     /// `onDidDismiss` runs after the router has finished tearing the sheet down, which is the

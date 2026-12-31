@@ -16,16 +16,16 @@ class CalendarPresenter {
     private let delegate: CalendarDelegate
     private let calendar: Calendar
 
-    /// How far the pages go by themselves. An older day with something on it takes them further back.
+    /// How far the months go by themselves. An older day with something on it takes them further back.
     private static let monthsBack = 18
     private static let monthsForward = 6
 
     let months: [HabitMonth]
     let today: Date
     let selectedDay: Date
-    /// The month on the page, by its first day.
+    /// The month at the top, by its first day. It starts as the picked day's.
     private(set) var shownMonth: Date
-    /// What the month on the page came to.
+    /// What the month at the top came to.
     private(set) var food: MonthOfFood
 
     /// The same markers the week strip shows, so the two never disagree about a day.
@@ -77,18 +77,7 @@ class CalendarPresenter {
 
     // MARK: - The month
 
-    var currentMonth: Date { month(by: 0, from: today) ?? today }
-    var isThisMonth: Bool { shownMonth == currentMonth }
-
-    /// The month so many pages from the one shown, or nil past either end.
-    func month(by offset: Int) -> Date? {
-        month(by: offset, from: shownMonth)
-    }
-
-    private func month(by offset: Int, from date: Date) -> Date? {
-        guard let index = months.lastIndex(where: { $0.start <= date }), months.indices.contains(index + offset) else { return nil }
-        return months[index + offset].start
-    }
+    var currentMonth: Date { months.last { $0.start <= today }?.start ?? today }
 
     func onMonthShown(_ start: Date) {
         guard start != shownMonth, let month = months.first(where: { $0.start == start }) else { return }
@@ -97,10 +86,10 @@ class CalendarPresenter {
     }
 
     /// "December", and its year when that isn't this one.
-    var title: String {
-        calendar.isDate(shownMonth, equalTo: today, toGranularity: .year)
-            ? shownMonth.formatted(.dateTime.month(.wide))
-            : shownMonth.formatted(.dateTime.month(.wide).year())
+    func title(of month: Date) -> String {
+        calendar.isDate(month, equalTo: today, toGranularity: .year)
+            ? month.formatted(.dateTime.month(.wide))
+            : month.formatted(.dateTime.month(.wide).year())
     }
 
     /// One letter for each column.

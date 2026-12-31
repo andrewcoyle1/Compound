@@ -7,7 +7,7 @@ import Testing
 import Foundation
 @testable import Compound
 
-/// Nutrition's calendar: a month to a page, and what each month of food came to.
+/// Nutrition's calendar: month under month, and what each month of food came to.
 @MainActor
 struct CalendarPresenterTests {
 
@@ -50,11 +50,11 @@ struct CalendarPresenterTests {
         return MealLogModel(mealId: UUID().uuidString, authorId: "me", dayKey: date.dayKey, date: date, items: [item])
     }
 
-    private func presenter(on day: Date = now, markers: [Date: CalendarDayMarker] = [:]) -> CalendarPresenter {
+    private func presenter(on day: Date? = nil, markers: [Date: CalendarDayMarker] = [:]) -> CalendarPresenter {
         CalendarPresenter(
             interactor: interactor,
             router: router,
-            delegate: CalendarDelegate(selectedDate: day, onDateSelected: { [host] in host.picked.append($0) }, markersByDay: { markers }),
+            delegate: CalendarDelegate(selectedDate: day ?? Self.now, onDateSelected: { [host] in host.picked.append($0) }, markersByDay: { markers }),
             now: Self.now
         )
     }
@@ -87,46 +87,50 @@ struct CalendarPresenterTests {
         #expect(food.logged == 2)
     }
 
-    @Test("Test Turning The Page Averages The Month On It")
-    func testTurningThePageAveragesTheMonthOnIt() throws {
+    @Test("Test Scrolling To A Month Averages That Month")
+    func testScrollingToAMonthAveragesIt() {
         interactor.meals = [meal(1, kcal: 2_000), meal(10, month: 11, kcal: 2_500), meal(11, month: 11, kcal: 2_700)]
         let presenter = presenter()
 
-        presenter.onMonthShown(try #require(presenter.month(by: -1)))
+        presenter.onMonthShown(Self.date(1, month: 11))
 
         #expect(presenter.shownMonth == Self.date(1, month: 11))
         #expect(presenter.food.averageKcal == 2_600)
         #expect(presenter.food.over == 30)
-        #expect(!presenter.isThisMonth)
+        #expect(presenter.currentMonth == Self.date(1))
     }
 
     @Test("Test A Month To Come Has No Average And Counts No Days")
-    func testAMonthToComeHasNoAverage() throws {
+    func testAMonthToComeHasNoAverage() {
         let presenter = presenter()
 
-        presenter.onMonthShown(try #require(presenter.month(by: 1)))
+        presenter.onMonthShown(Self.date(1, month: 1, year: 2027))
 
         #expect(presenter.averageText == Format.placeholder)
         #expect(presenter.loggedText == nil)
     }
 
-    // MARK: - The pages
+    // MARK: - The months
 
     @Test("Test It Opens On The Picked Day's Month")
     func testItOpensOnThePickedDaysMonth() {
         #expect(presenter(on: Self.date(18, month: 10, hour: 9)).shownMonth == Self.date(1, month: 10))
     }
 
-    @Test("Test The Pages Reach The Oldest Day With Food, And Stop There")
-    func testThePagesReachTheOldestDayWithFood() {
+    @Test("Test The Months Reach The Oldest Day With Food, And Stop There")
+    func testTheMonthsReachTheOldestDayWithFood() {
         let old = Self.date(9, month: 2, year: 2023)
 
         let presenter = presenter(markers: [old: .count(1)])
 
         #expect(presenter.months.first?.start == Self.date(1, month: 2, year: 2023))
         #expect(presenter.months.last?.start == Self.date(1, month: 6, year: 2027))
-        presenter.onMonthShown(Self.date(1, month: 2, year: 2023))
-        #expect(presenter.month(by: -1) == nil)
+    }
+
+    @Test("Test A Month Says Its Year Only When It Isn't This One")
+    func testAMonthSaysItsYearOnlyWhenItIsNotThisOne() {
+        #expect(!presenter().title(of: Self.date(1)).contains("2026"))
+        #expect(presenter().title(of: Self.date(1, year: 2025)).contains("2025"))
     }
 
     // MARK: - A day

@@ -38791,6 +38791,16 @@
         }
       }
     },
+    "Calendar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendario"
+          }
+        }
+      }
+    },
     "Calendar Week Banner" : {
       "localizations" : {
         "es" : {

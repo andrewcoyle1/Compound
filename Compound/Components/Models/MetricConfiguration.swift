@@ -34,6 +34,8 @@ struct MetricConfiguration {
     let decimals: Int
     /// Daily totals are whole numbers, but a muscle's sets can end in a half.
     let keepsHalves: Bool
+    /// The unit after a figure of exactly one, where it differs: "1 set".
+    let singularUnit: String?
 
     /// `yAxisSuffix` carries a leading space because a chart axis wants one (" kg"). An entry row
     /// builds its own spacing, so it needs the bare unit — concatenating the suffix there produced
@@ -64,7 +66,8 @@ struct MetricConfiguration {
         addActionSystemImage: String = "plus",
         contributionUnit: String = "",
         decimals: Int = 1,
-        keepsHalves: Bool = false
+        keepsHalves: Bool = false,
+        singularUnit: String? = nil
     ) {
         self.title = title
         self.analyticsName = analyticsName
@@ -84,5 +87,6 @@ struct MetricConfiguration {
         self.contributionUnit = contributionUnit
         self.decimals = decimals
         self.keepsHalves = keepsHalves
+        self.singularUnit = singularUnit
     }
 }

@@ -233,7 +233,7 @@ struct WeekBars: View {
 struct BandBars: View {
     let values: [Double]
     let band: ClosedRange<Double>
-    /// "10 to 20", written in the band.
+    /// "10 to 20", written over the chart beside a piece of the band: in the band, a tall bar ran into it.
     let bandLabel: String
     var height: CGFloat = 200
     let format: (Double) -> String
@@ -242,6 +242,13 @@ struct BandBars: View {
 
     var body: some View {
         VStack(spacing: Spacing.s) {
+            HStack(spacing: Spacing.xs) {
+                RoundedRectangle(cornerRadius: Radius.s, style: .continuous)
+                    .fill(Color.canvas)
+                    .frame(width: Spacing.l, height: Spacing.m)
+                Text(verbatim: bandLabel).plateFont(.noteStrong).foregroundStyle(.inkSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
             HStack(alignment: .bottom, spacing: Spacing.m) {
                 ForEach(Array(values.enumerated()), id: \.offset) { index, value in
                     RisingBar(
@@ -262,6 +269,8 @@ struct BandBars: View {
                         .frame(maxWidth: .infinity)
                 }
             }
+            // Eight in a row: any larger, they are cut to dots.
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .accessibilityElement(children: .combine)
     }
@@ -271,12 +280,6 @@ struct BandBars: View {
             let unit = geometry.size.height / top
             RoundedRectangle(cornerRadius: PlateMetrics.padding, style: .continuous)
                 .fill(Color.canvas)
-                .overlay(alignment: .topTrailing) {
-                    Text(verbatim: bandLabel)
-                        .plateFont(.noteStrong)
-                        .foregroundStyle(.inkSecondary)
-                        .padding(Spacing.s)
-                }
                 .frame(height: (band.upperBound - band.lowerBound) * unit)
                 .offset(y: geometry.size.height - band.upperBound * unit)
         }

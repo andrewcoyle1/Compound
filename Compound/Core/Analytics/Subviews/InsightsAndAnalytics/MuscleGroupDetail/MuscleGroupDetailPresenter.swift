@@ -119,7 +119,7 @@ extension MuscleGroupDetailPresenter: @MainActor MetricDetailPresenter {
         MetricConfiguration(
             title: muscle.name,
             analyticsName: "MuscleGroupDetailView",
-            yAxisSuffix: " sets",
+            yAxisSuffix: " " + String(localized: "sets"),
             seriesNames: ["Sets"],
             showsAddButton: true,
             sectionHeader: "Daily Sets",
@@ -128,7 +128,8 @@ extension MuscleGroupDetailPresenter: @MainActor MetricDetailPresenter {
             chartType: .bar,
             addActionTitle: "Start Workout",
             addActionSystemImage: "figure.run",
-            keepsHalves: true
+            keepsHalves: true,
+            singularUnit: String(localized: "set")
         )
     }
 

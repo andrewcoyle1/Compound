@@ -101,6 +101,7 @@ struct MetricChartReadings {
     let days: [Day]
     let isTotal: Bool
     let unit: String
+    let singularUnit: String?
     let valueFormat: FloatingPointFormatStyle<Double>
 
     var latest: Day? { days.last }
@@ -109,6 +110,7 @@ struct MetricChartReadings {
     var lowest: Day? { days.last { $0.value == days.map(\.value).min() } }
     /// Whether the days differ at all, so Highest and Lowest say something Latest doesn't.
     var hasSpread: Bool { Set(days.map(\.value)).count > 1 }
+    func unit(for value: Double) -> String { value == 1 ? singularUnit ?? unit : unit }
     var average: Double? {
         days.isEmpty ? nil : days.map(\.value).reduce(0, +) / Double(days.count)
     }
@@ -137,6 +139,7 @@ struct MetricChartReadings {
         .sorted { $0.date < $1.date }
         self.isTotal = isTotal
         self.unit = chartConfiguration.unit
+        self.singularUnit = configuration.singularUnit
         self.valueFormat = configuration.valueFormat
     }
 }

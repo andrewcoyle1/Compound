@@ -188,12 +188,25 @@ struct MetricChartReadingsTests {
     func testAMusclesHalfSetsAreKept() {
         let configuration = MetricConfiguration(
             title: "Chest", analyticsName: "Test", yAxisSuffix: " sets", seriesNames: ["Sets"], showsAddButton: false,
-            sectionHeader: "Test", emptyStateMessage: "None", chartType: .bar, keepsHalves: true
+            sectionHeader: "Test", emptyStateMessage: "None", chartType: .bar, keepsHalves: true, singularUnit: "set"
         )
         let format = MetricChartReadings(series: [series("Sets", [(0, 2.5)])], configuration: configuration).valueFormat
 
         #expect(2.5.formatted(format) == 2.5.formatted(.number.precision(.fractionLength(1))))
         #expect(3.0.formatted(format) == 3.formatted())
+    }
+
+    @Test("Test One Set Is Not One Sets")
+    func testOneSetIsNotOneSets() {
+        let configuration = MetricConfiguration(
+            title: "Chest", analyticsName: "Test", yAxisSuffix: " sets", seriesNames: ["Sets"], showsAddButton: false,
+            sectionHeader: "Test", emptyStateMessage: "None", chartType: .bar, keepsHalves: true, singularUnit: "set"
+        )
+        let readings = MetricChartReadings(series: [series("Sets", [(0, 1)])], configuration: configuration)
+
+        #expect(readings.unit(for: 1) == "set")
+        #expect(readings.unit(for: 0.5) == "sets")
+        #expect(readings.unit(for: 2) == "sets")
     }
 
     @Test("Test The Unit Comes From The Configuration")

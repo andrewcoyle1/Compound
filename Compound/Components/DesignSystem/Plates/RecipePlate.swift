@@ -118,7 +118,7 @@ private struct RecipePlate: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: size * place.size, height: size * place.size)
-                    .position(x: size * place.x, y: size * place.y)
+                    .position(x: size * place.center.x, y: size * place.center.y)
                     .transition(.opacity)
             }
         }
@@ -126,14 +126,20 @@ private struct RecipePlate: View {
 
     /// Where a drawing sits and how big it is, as shares of the plate.
     private struct Place {
-        let x, y, size: CGFloat
+        let center: UnitPoint
+        let size: CGFloat
     }
 
     private var places: [Place] {
         switch foods.count {
-        case 0, 1: [Place(x: 0.5, y: 0.49, size: 0.62)]
-        case 2: [Place(x: 0.35, y: 0.42, size: 0.47), Place(x: 0.65, y: 0.57, size: 0.44)]
-        default: [Place(x: 0.5, y: 0.31, size: 0.44), Place(x: 0.31, y: 0.62, size: 0.4), Place(x: 0.68, y: 0.62, size: 0.4)]
+        case 0, 1: [Place(center: UnitPoint(x: 0.5, y: 0.49), size: 0.62)]
+        case 2: [Place(center: UnitPoint(x: 0.35, y: 0.42), size: 0.47), Place(center: UnitPoint(x: 0.65, y: 0.57), size: 0.44)]
+        default:
+            [
+                Place(center: UnitPoint(x: 0.5, y: 0.31), size: 0.44),
+                Place(center: UnitPoint(x: 0.31, y: 0.62), size: 0.4),
+                Place(center: UnitPoint(x: 0.68, y: 0.62), size: 0.4)
+            ]
         }
     }
 }

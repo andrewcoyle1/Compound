@@ -672,7 +672,7 @@ The export is not internal-only, so a release build can go to external testers a
 - `KEYS_SWIFT`, `GOOGLE_SERVICE_INFO_PROD` and `FLUTTER_FIREBASE_OPTIONS_PROD` are older copies of the same
   config; nothing reads them.
 
-**Cloud Functions job**: deploys the functions, `firestore.rules`, `firestore.indexes.json` and `storage.rules` to
+**Cloud Functions job**: deploys the functions, `firestore.rules` and `firestore.indexes.json` (never `storage.rules`) to
 `dialed-c3cb5` as the **`github-release`** service account
 through workload identity federation; no key is stored anywhere.
 
@@ -698,8 +698,9 @@ through workload identity federation; no key is stored anywhere.
     account.
   - Project: `roles/datastore.indexAdmin`, for deploying the indexes (granted 31 Dec 2026). Without it the job stops and
     names the refusal, and nothing is uploaded to TestFlight. No release has used it yet.
-  - `firebasestorage.defaultBucket.get`, in `releaseDeployReads`, for the Storage rules: firebase-tools looks up the
-    bucket first. No release has used it yet.
+  - `firebasestorage.defaultBucket.get`, in `releaseDeployReads`, for the Storage rules. The release doesn't deploy them:
+    on 31 Dec 2026 firebase-tools stopped before deploying anything, because this account got a 404 for the default
+    bucket. The bucket exists, and the owner's account can read it, so this account may need another permission.
 - Not yet exercised: deploying a **new** callable, which sets its invoker policy and may need one
   more permission. If a deploy fails on a permission, add it to `releaseDeployReads` (reads) or the
   narrowest role that grants it, and record it here.

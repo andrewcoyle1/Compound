@@ -35,6 +35,18 @@ struct OFFProductDTO: Decodable {
         case imageUrl = "image_url"
     }
 
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        productName = try container.decodeIfPresent(String.self, forKey: .productName)
+        brands = try container.decodeIfPresent(String.self, forKey: .brands)
+        nutriments = try container.decodeIfPresent(OFFNutrimentsDTO.self, forKey: .nutriments)
+        servingSize = try container.decodeIfPresent(String.self, forKey: .servingSize)
+        // Can be text ("30"). Read strictly, that failed the lookup, and the scanner said it couldn’t reach them.
+        servingQuantity = container.looseNumber(forKey: .servingQuantity)
+        imageFrontSmallUrl = try container.decodeIfPresent(String.self, forKey: .imageFrontSmallUrl)
+        imageUrl = try container.decodeIfPresent(String.self, forKey: .imageUrl)
+    }
+
     func toFoodModel(barcode: String) -> FoodModel? {
         guard let name = productName, !name.isEmpty else { return nil }
         let now = Date()

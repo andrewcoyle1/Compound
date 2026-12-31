@@ -279,6 +279,11 @@ class AddMealPresenter {
         interactor.foods.first { $0.ingredientId == id } ?? external[id]
     }
 
+    /// The drawing picked for a food of the user's own.
+    func picture(of item: MealItemModel) -> FoodPicture? {
+        item.sourceType == .ingredient ? food(item.sourceId)?.chosenPicture : nil
+    }
+
     // MARK: - Searching
 
     func onSearchTextChanged() {

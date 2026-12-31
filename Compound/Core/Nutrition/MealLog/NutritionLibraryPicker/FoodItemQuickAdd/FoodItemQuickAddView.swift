@@ -232,7 +232,7 @@ struct FoodItemQuickAddView: View {
 
     private var foot: some View {
         VStack(spacing: PlateMetrics.gap) {
-            if let typing = Binding($presenter.typing) {
+            if let typing = Binding(whileTyping: $presenter.typing) {
                 Keypad(entry: typing)
                 Button(
                     "Set \(typing.wrappedValue.display()) \(presenter.field == .energy ? presenter.unitOfEnergy.acronym : "g")",

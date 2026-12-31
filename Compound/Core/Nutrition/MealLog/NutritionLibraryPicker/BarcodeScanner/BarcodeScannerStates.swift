@@ -9,7 +9,7 @@
 import PhotosUI
 import SwiftUI
 
-/// A barcode nobody has added a product for. Made once, it is found from then on.
+/// A barcode nobody has added a product for, or not its figures. Made once, it is found from then on.
 struct UnknownBarcodeView: View {
     let presenter: BarcodeScannerPresenter
 
@@ -17,11 +17,11 @@ struct UnknownBarcodeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
-                    Text("New to Us").plateFont(.figureLarge).accessibilityAddTraits(.isHeader)
+                    title.plateFont(.figureLarge).accessibilityAddTraits(.isHeader)
                     if let barcode = presenter.unknownBarcode {
                         Text(verbatim: barcode).plateFont(.detail).monospacedDigit().foregroundStyle(.inkSecondary)
                     }
-                    Text("Nobody has added this product yet. You’ll only do this once: next time, just scan it.")
+                    explanation
                         .plateFont(.body)
                         .foregroundStyle(.inkSecondary)
                 }
@@ -37,6 +37,10 @@ struct UnknownBarcodeView: View {
                     }
                     SheetTile(title: "Scan Again", symbol: Symbol.barcode, action: presenter.onRescanPressed)
                         .settles(3)
+                    if presenter.productWithoutFigures != nil {
+                        SheetTile(title: "Use Without Calories", symbol: Symbol.add, action: presenter.onUseWithoutFiguresPressed)
+                            .settles(4)
+                    }
                 }
             }
             .padding(Spacing.l)
@@ -45,6 +49,16 @@ struct UnknownBarcodeView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .foregroundStyle(.inkPrimary)
+    }
+
+    private var title: Text {
+        presenter.productWithoutFigures.map { Text(verbatim: $0.name) } ?? Text("New to Us")
+    }
+
+    private var explanation: Text {
+        presenter.productWithoutFigures == nil
+            ? Text("Nobody has added this product yet. You’ll only do this once: next time, just scan it.")
+            : Text("Nobody has added this product’s calories yet. You’ll only do this once: next time, just scan it.")
     }
 }
 

@@ -40,6 +40,26 @@ struct OpenFoodFactsDecodingTests {
         #expect(food[.fiber] == nil)
     }
 
+    /// A number can arrive as text. One in the serving used to fail the whole lookup, and one
+    /// among the nutrients was dropped.
+    @Test("Test Numbers Written As Text Are Read")
+    func testNumbersWrittenAsTextAreRead() throws {
+        let data = Data("""
+        {"status":1,"product":{"product_name":"Oat Bar","serving_quantity":"30",
+          "nutriments":{"energy-kcal_100g":"410","proteins_100g":" 8.5 ","fat_100g":"nan","carbohydrates_100g":"trace"}}}
+        """.utf8)
+        let food = try #require(try JSONDecoder().decode(OFFBarcodeResponse.self, from: data).product?.toFoodModel(barcode: "1"))
+
+        #expect(food.servingWeight == 30)
+        #expect(food[.calories] == 410)
+        #expect(food[.protein] == 8.5)
+        #expect(food[.fatTotal] == nil)
+        #expect(food[.carbs] == nil)
+
+        let odd = Data(#"{"status":1,"product":{"product_name":"Oat Bar","serving_quantity":"a few"}}"#.utf8)
+        #expect(try JSONDecoder().decode(OFFBarcodeResponse.self, from: odd).product?.servingQuantity == nil)
+    }
+
     @Test("Test An Unknown Barcode Has No Product")
     func testAnUnknownBarcodeHasNoProduct() throws {
         let data = Data(#"{"code":"00000001","status":0,"status_verbose":"no code or invalid code"}"#.utf8)

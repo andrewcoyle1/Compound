@@ -173,6 +173,7 @@ struct AddMealView: View {
                     showsCalories: presenter.settings.showCaloriesInLogger,
                     showsAmount: presenter.settings.showPortionInLogger,
                     showsPicture: presenter.settings.showFoodImageInLogger,
+                    picture: presenter.picture(of: item),
                     onToggle: { presenter.onTilePressed(item) },
                     onNudge: { presenter.onNudged(item, isUp: $0) },
                     onEdit: { center in

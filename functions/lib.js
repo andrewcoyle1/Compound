@@ -20,6 +20,27 @@ export function foodItems(parsed) {
     return Array.isArray(parsed?.items) ? parsed.items : null;
 }
 
+// What a label's figures can be for, as `nutritionLabelAnalyze` asks the model to say.
+const LABEL_FIGURES = [
+    "calories", "protein", "carbs", "fatTotal", "fatSaturated", "fiber", "sugar", "sodiumMg", "potassiumMg", "calciumMg", "ironMg",
+];
+
+// A label as the apps read it: the same fields, with every figure per 100 g or 100 ml. The model
+// only copies what is printed and says what it is for (`figuresFor`, `servingAmount`), and the sum is
+// done here. A serving of no known size can't be converted, so its figures are null: the apps show
+// those as blank, where they used to be stored as if a serving weighed 100 g.
+export function labelPer100(label) {
+    const { figuresFor, servingAmount, ...food } = label;
+    if (figuresFor !== "serving") return food;
+    const amount = typeof servingAmount === "number" && Number.isFinite(servingAmount) && servingAmount > 0 ? servingAmount : null;
+    for (const key of LABEL_FIGURES) {
+        const value = food[key];
+        if (typeof value !== "number") continue;
+        food[key] = amount == null ? null : Math.round((value * 100 / amount) * 100) / 100;
+    }
+    return food;
+}
+
 export function normaliseName(name) {
     return name.trim().toLowerCase();
 }

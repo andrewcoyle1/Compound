@@ -266,7 +266,7 @@ private struct MovedSheet: View {
         case .dayActions: builder.timelineActionsView(router: router, delegate: TimelineActionsDelegate())
         case .calendar: builder.calendarView(router: router, delegate: CalendarDelegate(onDateSelected: { _, _ in }))
         case .nutrients: AllNutrientsSheet(title: String(localized: "Lunch"), nutrients: MealLogModel.mock.totalNutrients)
-        case .moreNutrients: MoreNutrientsSheet(nutrients: .constant(MealLogModel.mock.totalNutrients))
+        case .moreNutrients: MoreNutrientsSheet(nutrients: .constant(MealLogModel.mock.totalNutrients), amount: "100 g")
         case .mealTime: MealTimeSheet(date: Date()) { _ in }
         case .setRest: SetRestSheet(minutes: .constant(1), seconds: .constant(30)) { }
         case .startTime: WorkoutSessionStartTimeSheet(date: Date()) { _ in }

@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "ReverseNordic-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "ReverseNordic-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

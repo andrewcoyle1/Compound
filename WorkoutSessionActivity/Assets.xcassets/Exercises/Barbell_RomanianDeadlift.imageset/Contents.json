@@ -1,18 +1,51 @@
 {
   "images" : [
     {
-      "filename" : "BarbellRomanianDeadlift 2.png",
+      "filename" : "Barbell_RomanianDeadlift-light@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "BarbellRomanianDeadlift 1.png",
+      "filename" : "Barbell_RomanianDeadlift-light@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "BarbellRomanianDeadlift.png",
+      "filename" : "Barbell_RomanianDeadlift-light@3x.png",
       "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "Barbell_RomanianDeadlift-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "Barbell_RomanianDeadlift-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "Barbell_RomanianDeadlift-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
       "scale" : "3x"
     }
   ],

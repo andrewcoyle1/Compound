@@ -21,7 +21,8 @@ struct ExerciseModelDetailView: View {
             StageTitle(
                 title: exercise.name,
                 lines: [presenter.muscles(of: exercise)].filter { !$0.isEmpty },
-                imageName: Constants.exerciseImageName(for: exercise)
+                imageName: Constants.exerciseImageName(for: exercise),
+                isMoving: true
             )
             if presenter.stats.isEmpty {
                 notDoneYet

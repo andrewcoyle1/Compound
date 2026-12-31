@@ -1,19 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "EZ_BarbellPreacherCurlUpperArms 2.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "EZBarbell_PreacherCurl-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename" : "EZ_BarbellPreacherCurlUpperArms 1.png",
+      "filename" : "EZBarbell_PreacherCurl-dark.png",
       "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "EZ_BarbellPreacherCurlUpperArms.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
   "info" : {

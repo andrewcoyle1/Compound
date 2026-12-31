@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "SmithMachineBenchPress-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "SmithMachineBenchPress-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

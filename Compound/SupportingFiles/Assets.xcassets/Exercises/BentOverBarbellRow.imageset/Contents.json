@@ -1,23 +1,22 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "BentOverBarbellRow.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "BentOverBarbellRow-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename": "BentOverBarbellRow@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "filename": "BentOverBarbellRow@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "BentOverBarbellRow-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

@@ -37,6 +37,9 @@ docs/                     # specs (docs/specs/swiftui/ for the app), research, r
 firestore.rules, storage.rules, firestore.indexes.json, firebase.json
 ```
 
+The exercise library's pictures and moving reps are Compound's own, drawn by `scripts/exercise-art/` (its README says how
+to add one). Never add a bought or traced picture.
+
 The SwiftUI app's icon is drawn by `scripts/app-icon.py`, which writes `Compound/SupportingFiles/AppIcon.icon` and
 the Development and Mock schemes' `AppIcon-dev.icon`. Change the script, not the files. The React Native app's icons
 are in `mobile/assets/`. The old exercise source art (`AppIcons/`) and `Dialed.icon` are only in tag `swift-final`.

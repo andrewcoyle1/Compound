@@ -1,23 +1,56 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "SeatedPlateLoadedMachineCalfRaise.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "SeatedPlateLoadedMachineCalfRaise-light@1x.png",
+      "idiom" : "universal",
+      "scale" : "1x"
     },
     {
-      "filename": "SeatedPlateLoadedMachineCalfRaise@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
+      "filename" : "SeatedPlateLoadedMachineCalfRaise-light@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
     },
     {
-      "filename": "SeatedPlateLoadedMachineCalfRaise@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "SeatedPlateLoadedMachineCalfRaise-light@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "SeatedPlateLoadedMachineCalfRaise-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "SeatedPlateLoadedMachineCalfRaise-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "SeatedPlateLoadedMachineCalfRaise-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "3x"
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

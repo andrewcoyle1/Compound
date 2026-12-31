@@ -1,23 +1,22 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "WideGripCableRow.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "WideGripCableRow-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename": "WideGripCableRow@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "filename": "WideGripCableRow@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "WideGripCableRow-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

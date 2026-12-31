@@ -140,6 +140,8 @@ struct StageTitle: View {
     var imageName: String?
     /// With more under it than a line.
     var isShort = false
+    /// The picture does a few reps, and does them again when tapped.
+    var isMoving = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -149,7 +151,7 @@ struct StageTitle: View {
             // The largest words need the whole width, so the picture goes under them.
             words(hasArt: imageName?.isEmpty == false && !isLarge)
             if isLarge, let imageName, !imageName.isEmpty {
-                ExerciseArt(imageName: imageName)
+                picture(imageName)
                     .frame(maxWidth: .infinity)
                     .frame(height: StageMetrics.shortArt.height)
             }
@@ -184,11 +186,20 @@ struct StageTitle: View {
         .frame(maxWidth: .infinity, minHeight: hasArt ? art.height : nil, alignment: .topLeading)
         .background(alignment: .topTrailing) {
             if let imageName, hasArt {
-                ExerciseArt(imageName: imageName)
+                picture(imageName)
                     .frame(width: art.width, height: art.height)
                     .offset(x: StageMetrics.bleed)
                     .entersStage(from: StageMetrics.artTravel)
             }
+        }
+    }
+
+    @ViewBuilder
+    private func picture(_ imageName: String) -> some View {
+        if isMoving {
+            ExerciseMove(imageName: imageName)
+        } else {
+            ExerciseArt(imageName: imageName)
         }
     }
 }

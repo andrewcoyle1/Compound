@@ -1,19 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "SingleArmRow 2.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "SingleArmRow-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename" : "SingleArmRow 1.png",
+      "filename" : "SingleArmRow-dark.png",
       "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "SingleArmRow.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
   "info" : {

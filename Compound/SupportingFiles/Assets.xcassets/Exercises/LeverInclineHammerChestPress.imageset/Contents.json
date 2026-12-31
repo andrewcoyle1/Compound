@@ -1,17 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "LeverInclineHammerChestPress.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "LeverInclineHammerChestPress-light.png",
+      "idiom" : "universal"
     },
     {
+      "filename" : "LeverInclineHammerChestPress-dark.png",
       "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
   "info" : {

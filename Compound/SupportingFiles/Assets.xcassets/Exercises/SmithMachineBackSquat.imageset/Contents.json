@@ -1,23 +1,22 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "SmithMachineBackSquat.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "SmithMachineBackSquat-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename": "SmithMachineBackSquat@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "filename": "SmithMachineBackSquat@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "SmithMachineBackSquat-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

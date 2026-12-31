@@ -1,19 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "DumbbellShoulderPress 2.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "DumbbellSeatedShoulderPress-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename" : "DumbbellShoulderPress 1.png",
+      "filename" : "DumbbellSeatedShoulderPress-dark.png",
       "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "DumbbellShoulderPress.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
   "info" : {

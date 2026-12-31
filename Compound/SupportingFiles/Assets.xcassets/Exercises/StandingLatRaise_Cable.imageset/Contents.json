@@ -1,19 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "CableLateralRaise 2.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "StandingLatRaise_Cable-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename" : "CableLateralRaise.png",
+      "filename" : "StandingLatRaise_Cable-dark.png",
       "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "CableLateralRaise 1.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
   "info" : {

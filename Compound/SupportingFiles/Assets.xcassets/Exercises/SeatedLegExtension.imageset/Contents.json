@@ -1,19 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "SeatedLegExtension 2.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "SeatedLegExtension-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename" : "SeatedLegExtension 1.png",
+      "filename" : "SeatedLegExtension-dark.png",
       "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "SeatedLegExtension.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
   "info" : {

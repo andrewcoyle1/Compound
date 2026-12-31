@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "DumbbellSkullCrusher-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "DumbbellSkullCrusher-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

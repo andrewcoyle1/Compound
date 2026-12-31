@@ -1,23 +1,56 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "MachineCrunchWithOverheadHandles.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "MachineCrunchWithOverheadHandles-light@1x.png",
+      "idiom" : "universal",
+      "scale" : "1x"
     },
     {
-      "filename": "MachineCrunchWithOverheadHandles@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
+      "filename" : "MachineCrunchWithOverheadHandles-light@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
     },
     {
-      "filename": "MachineCrunchWithOverheadHandles@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "MachineCrunchWithOverheadHandles-light@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "MachineCrunchWithOverheadHandles-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "MachineCrunchWithOverheadHandles-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "MachineCrunchWithOverheadHandles-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "3x"
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

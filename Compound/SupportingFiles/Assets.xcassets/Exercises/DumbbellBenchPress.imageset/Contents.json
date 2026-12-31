@@ -1,19 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "DumbbellBenchPress 2.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "DumbbellBenchPress-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename" : "DumbbellBenchPress.png",
+      "filename" : "DumbbellBenchPress-dark.png",
       "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "DumbbellBenchPress 1.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
   "info" : {

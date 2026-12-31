@@ -67,7 +67,7 @@ extension WidgetSnapshot.TodaysWorkout {
             setCount: exercises.isEmpty ? nil : sets,
             minutes: exercises.isEmpty ? nil : TodaysWorkoutCardPresenter.aboutMinutes(seconds),
             // Only pictures the app ships: the widget cannot fetch one.
-            imageNames: Array(exercises.compactMap(\.exercise.imageURL).filter { !$0.isEmpty && !$0.contains("/") }.prefix(4))
+            imageNames: Array(exercises.compactMap { Constants.exerciseImageName(for: $0.exercise) }.filter { !$0.contains("/") }.prefix(4))
         )
     }
 }

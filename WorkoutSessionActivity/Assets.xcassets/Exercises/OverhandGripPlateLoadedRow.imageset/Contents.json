@@ -1,23 +1,56 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "OverhandGripPlateLoadedRow.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "OverhandGripPlateLoadedRow-light@1x.png",
+      "idiom" : "universal",
+      "scale" : "1x"
     },
     {
-      "filename": "OverhandGripPlateLoadedRow@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
+      "filename" : "OverhandGripPlateLoadedRow-light@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
     },
     {
-      "filename": "OverhandGripPlateLoadedRow@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "OverhandGripPlateLoadedRow-light@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "OverhandGripPlateLoadedRow-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "OverhandGripPlateLoadedRow-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "OverhandGripPlateLoadedRow-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "3x"
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

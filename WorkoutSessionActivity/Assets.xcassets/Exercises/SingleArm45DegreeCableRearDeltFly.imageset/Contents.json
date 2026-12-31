@@ -1,23 +1,56 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "SingleArm45DegreeCableRearDeltFly.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "SingleArm45DegreeCableRearDeltFly-light@1x.png",
+      "idiom" : "universal",
+      "scale" : "1x"
     },
     {
-      "filename": "SingleArm45DegreeCableRearDeltFly@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
+      "filename" : "SingleArm45DegreeCableRearDeltFly-light@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
     },
     {
-      "filename": "SingleArm45DegreeCableRearDeltFly@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "SingleArm45DegreeCableRearDeltFly-light@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "SingleArm45DegreeCableRearDeltFly-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "SingleArm45DegreeCableRearDeltFly-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "SingleArm45DegreeCableRearDeltFly-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "3x"
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

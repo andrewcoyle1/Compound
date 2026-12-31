@@ -485,6 +485,8 @@ struct ExercisePicture: View {
                         .resizable()
                         .scaledToFit()
                         .padding(size * 0.08)
+                        // The tile is white whatever the activity is, so the picture for light goes on it.
+                        .environment(\.colorScheme, .light)
                 } else {
                     Image(systemName: "dumbbell.fill")
                         .font(.system(size: size * 0.4))

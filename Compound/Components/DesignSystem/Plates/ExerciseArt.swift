@@ -8,10 +8,11 @@ import SwiftUI
 /// An exercise's drawing, cut out, straight on a plate or a stage. It is art: nothing to tap, and
 /// VoiceOver skips it, so its exercise is always named beside it.
 ///
-/// Its barbells and plates are black, which dark mode's cards swallow. `darkRim` is the one place that
-/// deals with it: a thin light edge round the drawing, in dark only.
+/// The library's pictures come in light and dark. Equipment's come in one, with black plates that dark
+/// mode's cards swallow, so `isRimmed` puts a thin light edge round those, in dark only.
 struct ExerciseArt: View {
     let imageName: String?
+    var isRimmed = false
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -21,7 +22,7 @@ struct ExerciseArt: View {
 
     var body: some View {
         if let imageName, !imageName.isEmpty {
-            let rim = Color.white.opacity(colorScheme == .dark ? Self.darkRim : 0)
+            let rim = Color.white.opacity(isRimmed && colorScheme == .dark ? Self.darkRim : 0)
             ImageLoaderView(urlString: imageName, resizingMode: .fit, clipShape: AnyShape(Rectangle()))
                 .shadow(color: rim, radius: Self.darkRimWidth)
                 .shadow(color: rim, radius: Self.darkRimWidth)

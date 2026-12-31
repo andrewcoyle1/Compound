@@ -1,23 +1,56 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "45DegreeInclineDumbbellPress.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "45DegreeInclineDumbbellPress-light@1x.png",
+      "idiom" : "universal",
+      "scale" : "1x"
     },
     {
-      "filename": "45DegreeInclineDumbbellPress@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
+      "filename" : "45DegreeInclineDumbbellPress-light@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
     },
     {
-      "filename": "45DegreeInclineDumbbellPress@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "45DegreeInclineDumbbellPress-light@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "45DegreeInclineDumbbellPress-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "45DegreeInclineDumbbellPress-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "45DegreeInclineDumbbellPress-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "3x"
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

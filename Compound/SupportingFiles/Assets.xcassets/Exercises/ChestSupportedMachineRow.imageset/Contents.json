@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "ChestSupportedMachineRow-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "ChestSupportedMachineRow-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

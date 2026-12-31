@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "HelmsRow-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "HelmsRow-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

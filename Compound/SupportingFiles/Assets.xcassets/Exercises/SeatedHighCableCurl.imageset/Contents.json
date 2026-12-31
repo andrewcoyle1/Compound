@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "SeatedHighCableCurl-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "SeatedHighCableCurl-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

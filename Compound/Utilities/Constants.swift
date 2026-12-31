@@ -100,7 +100,7 @@ struct Constants {
         let normalized = exerciseName
             .lowercased()
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        return exerciseImageMap[normalized] ?? libraryPictures[normalized]
+        return exerciseImageMap[normalized] ?? libraryPicture(for: normalized)
     }
 
     private static let exerciseImageMap: [String: String] = [

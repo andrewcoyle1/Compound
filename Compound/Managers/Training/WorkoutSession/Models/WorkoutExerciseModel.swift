@@ -138,7 +138,7 @@ struct WorkoutExerciseModel: Identifiable, DataSyncModelProtocol, Equatable {
         trackingMode = try container.decode(TrackingMode.self, forKey: .trackingMode)
         index = try container.decode(Int.self, forKey: .index)
         notes = try container.decodeIfPresent(String.self, forKey: .notes)
-        imageName = try container.decodeIfPresent(String.self, forKey: .imageName)
+        imageName = try container.decodeIfPresent(String.self, forKey: .imageName) ?? Constants.libraryPicture(for: name)
         sets = try container.decode([WorkoutSetModel].self, forKey: .sets)
         setTargets = try container.decodeIfPresent([SetTarget].self, forKey: .setTargets) ?? []
         chosenVariationId = try container.decodeIfPresent(String.self, forKey: .chosenVariationId)
@@ -166,7 +166,10 @@ struct WorkoutExerciseModel: Identifiable, DataSyncModelProtocol, Equatable {
         try container.encode(trackingMode, forKey: .trackingMode)
         try container.encode(index, forKey: .index)
         try container.encodeIfPresent(notes, forKey: .notes)
-        try container.encodeIfPresent(imageName, forKey: .imageName)
+        // The other apps have no such picture, so it is left out, and found again by name when read.
+        if imageName != Constants.libraryPicture(for: name) {
+            try container.encodeIfPresent(imageName, forKey: .imageName)
+        }
         try container.encode(sets, forKey: .sets)
         try container.encode(setTargets, forKey: .setTargets)
         try container.encodeIfPresent(chosenVariationId, forKey: .chosenVariationId)

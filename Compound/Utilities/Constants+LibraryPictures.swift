@@ -3,7 +3,14 @@
 //  Compound
 //
 
+import Foundation
+
 extension Constants {
+
+    /// The picture only this app has for an exercise of this name, if there is one.
+    static func libraryPicture(for exerciseName: String) -> String? {
+        libraryPictures[exerciseName.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)]
+    }
 
     /// The library's exercises whose catalog entry names no picture, and the picture Compound has of each.
     /// The catalog is shared with the other clients, so the names are here and not in it.

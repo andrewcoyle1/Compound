@@ -37,6 +37,18 @@ struct ExerciseMoveTests {
         #expect(ExerciseMove.url(of: ExerciseMove.strip(name, isDark: true)) != nil)
     }
 
+    @Test func aSessionStoresNoPictureTheOtherAppsLack() throws {
+        for (name, picture) in ["Dumbbell Curl": "DumbbellCurl", "Hack Squat": "HackSquat"] {
+            var exercise = WorkoutExerciseModel.mock
+            exercise.name = name
+            exercise.imageName = picture
+            let data = try JSONEncoder().encode(exercise)
+            let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+            #expect(json["image_name"] as? String == (name == "Hack Squat" ? picture : nil))
+            #expect(try JSONDecoder().decode(WorkoutExerciseModel.self, from: data).imageName == picture)
+        }
+    }
+
     @Test func theLibraryHasAllItsExercises() {
         #expect(ExerciseModel.mocks.count == 136)
     }

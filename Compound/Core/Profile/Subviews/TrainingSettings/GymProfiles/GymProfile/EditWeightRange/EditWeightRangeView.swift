@@ -161,9 +161,19 @@ struct EditWeightRangeView: View {
                 Button("Less", systemImage: Symbol.decrease) { onStep(false) }
                 if let onType {
                     Button(action: onType) {
-                        Figure(figure, unit: unit, font: .figureSmall)
-                            .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
-                            .contentShape(.rect)
+                        // The unit goes under the number where there is no room beside it.
+                        ViewThatFits(in: .horizontal) {
+                            Figure(figure, unit: unit, font: .figureSmall)
+                            VStack(spacing: 0) {
+                                Figure(figure, font: .figureSmall)
+                                if let unit {
+                                    Text(verbatim: unit).plateFont(PlateFont.figureSmall.unit).foregroundStyle(.inkSecondary)
+                                }
+                            }
+                        }
+                        .padding(.horizontal, Spacing.xs)
+                        .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
+                        .contentShape(.rect)
                     }
                     .buttonStyle(.platePress)
                     // Held, it would open and close the keypad over and over.

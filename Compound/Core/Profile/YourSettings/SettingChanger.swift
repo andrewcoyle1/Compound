@@ -86,7 +86,7 @@ final class SettingChanger {
     /// changed and Start Over leaves it alone.
     func isChanged(_ key: SettingKey) -> Bool { key != .coachReads && value(key) != ours(key) }
 
-    var changed: [SettingKey] { SettingKey.allCases.filter(isChanged) }
+    var changed: [SettingKey] { SettingKey.offered.filter(isChanged) }
 
     func text(_ key: SettingKey) -> String { key.text(value(key)) }
 

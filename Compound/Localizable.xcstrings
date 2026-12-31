@@ -14548,6 +14548,16 @@
         }
       }
     },
+    "for reminders" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para recordatorios"
+          }
+        }
+      }
+    },
     "for reminders and the coach" : {
       "localizations" : {
         "es" : {
@@ -17724,6 +17734,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesas rusas"
+          }
+        }
+      }
+    },
+    "keypad.set" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner"
           }
         }
       }

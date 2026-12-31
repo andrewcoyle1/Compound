@@ -37,6 +37,7 @@ protocol CoachInteractor: GlobalInteractor {
 
 extension CoreInteractor: CoachInteractor {
     var coachIsOn: Bool { coachManager.isOn }
+    var coachIsOffered: Bool { coachManager.isOffered }
     var coachHasConsented: Bool { coachManager.hasConsented }
     var coachChats: [CoachChat] { coachManager.chats }
     var coachRemainingToday: Int? { coachManager.remainingToday }

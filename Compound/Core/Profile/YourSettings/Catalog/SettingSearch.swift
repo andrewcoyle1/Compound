@@ -20,7 +20,7 @@ enum SettingFind: Hashable, Identifiable {
         }
     }
 
-    static var all: [SettingFind] { SettingKey.allCases.map(SettingFind.setting) + SettingPlace.allCases.map(SettingFind.place) }
+    static var all: [SettingFind] { SettingKey.offered.map(SettingFind.setting) + SettingPlace.allCases.filter(\.isInApp).map(SettingFind.place) }
 
     var title: String {
         switch self {

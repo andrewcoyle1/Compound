@@ -46,7 +46,8 @@ enum SettingGroup: String, CaseIterable, Identifiable {
         case .train: String(localized: "for training")
         case .eat: String(localized: "for food")
         case .people: String(localized: "taps you can get from friends")
-        case .app: String(localized: "for reminders and the coach")
+        case .app where CoachAccess.isReleased: String(localized: "for reminders and the coach")
+        case .app: String(localized: "for reminders")
         }
     }
 }
@@ -200,7 +201,12 @@ enum SettingKey: String, CaseIterable, Identifiable {
         }
     }
 
-    static func all(in group: SettingGroup) -> [SettingKey] { allCases.filter { $0.group == group } }
+    /// Whether Settings shows it. One that isn't shown keeps what is stored.
+    var isOffered: Bool { page != .coach || CoachAccess.isReleased }
+
+    static var offered: [SettingKey] { allCases.filter(\.isOffered) }
+
+    static func all(in group: SettingGroup) -> [SettingKey] { offered.filter { $0.group == group } }
 }
 
 /// A page of settings that belong together.

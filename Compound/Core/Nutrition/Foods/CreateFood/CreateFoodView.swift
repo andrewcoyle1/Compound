@@ -299,7 +299,7 @@ struct CreateFoodView: View {
                 Keypad(entry: typing)
                 HStack(spacing: PlateMetrics.gap) {
                     Button("Clear", action: presenter.onClearPressed).buttonStyle(.plateQuietWide)
-                    Button("Set", systemImage: Symbol.selected, action: presenter.onTypedPressed).buttonStyle(.platePrimaryWide)
+                    Button(Keypad.setTitle, systemImage: Symbol.selected, action: presenter.onTypedPressed).buttonStyle(.platePrimaryWide)
                 }
             }
         } else {

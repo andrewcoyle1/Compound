@@ -11,7 +11,7 @@ import SwiftUI
 /// Put words beside it that say what is happening: VoiceOver skips the drawing.
 struct MarkLoader: View {
     enum Style {
-        /// The middle goes round. For the coach, signing in, and anything else that isn't food.
+        /// The plate and its middle turn opposite ways. For the coach, signing in, and anything else that isn't food.
         case turn
         /// The plate is eaten and comes back. For food being recognized.
         case eaten

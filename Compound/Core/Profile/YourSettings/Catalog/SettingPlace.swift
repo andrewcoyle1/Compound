@@ -17,6 +17,9 @@ enum SettingPlace: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// Whether the app has it at all, for anyone.
+    var isInApp: Bool { self != .coach || CoachAccess.isReleased }
+
     var group: SettingGroup {
         switch self {
         case .profile, .username, .keepAccount, .takeOut, .signOut, .delete, .subscription: .you

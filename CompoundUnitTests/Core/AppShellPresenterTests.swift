@@ -33,7 +33,7 @@ struct AppShellAppPresenterTests {
     private final class Interactor: SpyGlobalInteractor, AppInteractor {
         var auth: UserAuthInfo?
         var startingModuleId: String = Constants.onboardingModuleId
-        var coachIsOn = true
+        var coachIsOffered = true
         var currentUser: UserModel?
 
         /// Errors are consumed one per call, so a test can say "fails once, then works" — which is

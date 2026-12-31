@@ -53,6 +53,7 @@ struct KitTile<Extra: View>: View {
                 Text(verbatim: title)
                     .plateFont(hasArt ? .noteStrong : .figureMini)
                     .lineLimit(2, reservesSpace: hasArt)
+                    .minimumScaleFactor(0.8)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Image(systemName: isHere ? Symbol.selected : Symbol.notDone)

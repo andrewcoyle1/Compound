@@ -182,11 +182,24 @@ struct GymAddBodyWeightPresenterTests {
     func testTheFirstBodyWeightCanAlwaysBeAdded() {
         let box = GymEquipmentBox(GymEquipmentFixtures.bodyWeights())
         let presenter = makePresenter(box)
-        presenter.bodyWeightAvailable.availableWeights = 0
+        presenter.bodyWeightAvailable.availableWeights = 10
 
         presenter.onSavePressed()
 
         #expect(box.value.range.count == 1)
+    }
+
+    /// A weight of nothing is not a weight: Add waits for one.
+    @Test("Test A Body Weight Of Zero Cannot Be Added")
+    func testABodyWeightOfZeroCannotBeAdded() {
+        let box = GymEquipmentBox(GymEquipmentFixtures.bodyWeights())
+        let presenter = makePresenter(box)
+        presenter.bodyWeightAvailable.availableWeights = 0
+
+        presenter.onSavePressed()
+
+        #expect(box.value.range.isEmpty)
+        #expect(presenter.validationMessage != nil)
     }
 }
 

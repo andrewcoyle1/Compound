@@ -139,6 +139,7 @@ struct YourPlanSample: GoalReachedInteractor {
             submittedDateOfBirth: Calendar.current.date(byAdding: .year, value: -34, to: Date()),
             submittedGender: .male,
             submittedHeightCentimeters: 180,
+            submittedWeightKilograms: currentWeightKilograms,
             submittedExerciseFrequency: .threeToFour,
             submittedDailyActivityLevel: .moderate,
             submittedWeightUnitPreference: .kilograms

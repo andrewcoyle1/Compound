@@ -48,7 +48,7 @@ struct FoodLibraryPlate: View {
     private var face: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             HStack(alignment: .top, spacing: Spacing.xs) {
-                Text(verbatim: name).plateFont(.plateTitle).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: name).plateFont(.plateTitle).lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if isFavourite {
                     Image(systemName: Symbol.favoriteOn)

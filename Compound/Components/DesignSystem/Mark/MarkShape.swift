@@ -47,8 +47,9 @@ enum MarkShape {
         Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
     }
 
-    /// A hand hole between two angles, in degrees clockwise from three o'clock. Its outline is drawn point by point:
-    /// `strokedPath` makes one that crosses itself, and iOS 26 then leaves the hole at 234 degrees filled in.
+    /// A hand hole between two angles, in degrees clockwise from three o'clock. Its outline is drawn point by point.
+    /// With `strokedPath`, iOS 26.5 paints the same three holes, but SwiftUI's `Path.contains` calls the middle of the one
+    /// at 234 degrees filled. It can be wrong along a whole row of points there, where `cgPath.contains` is right.
     private static func grip(_ start: CGFloat, _ end: CGFloat) -> Path {
         let line: CGFloat = 260
         let half: CGFloat = 32

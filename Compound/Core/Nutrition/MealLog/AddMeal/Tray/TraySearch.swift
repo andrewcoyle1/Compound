@@ -18,12 +18,12 @@ struct TraySearch: View {
             if recent.isEmpty {
                 note("Type a food to find it, or a whole meal to have it estimated.")
             } else {
-                section("Recent") { rows(recent.map(\.pick)) }
+                section("Recent", isOnPlate: false) { plates(recent.map(\.pick)) }
             }
         } else {
             let own = search.ownResults
             if !own.isEmpty {
-                section("Yours") { rows(own) }
+                section("Yours", isOnPlate: false) { plates(own) }
             }
             if search.searchesOnline {
                 online(hasOwn: !own.isEmpty)
@@ -47,7 +47,7 @@ struct TraySearch: View {
                 Button("Try Again") { search.onTextChanged() }.buttonStyle(.plateQuiet)
             }
         } else if !search.onlineResults.isEmpty {
-            section("Open Food Facts") { rows(search.onlineResults) }
+            section("Open Food Facts", isOnPlate: false) { plates(search.onlineResults) }
         } else if !hasOwn {
             nothingFound
         }
@@ -128,46 +128,46 @@ struct TraySearch: View {
 
     // MARK: - Pieces
 
-    private func section<Rows: View>(_ title: LocalizedStringKey, @ViewBuilder rows: () -> Rows) -> some View {
+    /// `isOnPlate` lays words and buttons on a plate. Foods are plates of their own.
+    private func section<Rows: View>(
+        _ title: LocalizedStringKey,
+        isOnPlate: Bool = true,
+        @ViewBuilder rows: () -> Rows
+    ) -> some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             Text(title).plateFont(.title).accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: Spacing.m) { rows() }
-                .padding(Spacing.l)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .plateSurface()
-        }
-    }
-
-    private func rows(_ picks: [RecentPick]) -> some View {
-        ForEach(picks, id: \.foodKey) { pick in
-            if pick.foodKey != picks.first?.foodKey { Divider() }
-            row(pick)
-        }
-    }
-
-    private func row(_ pick: RecentPick) -> some View {
-        let settings = presenter.settings
-        let item = presenter.item(of: pick)
-        let isOn = presenter.onPlate(item) != nil
-        let detail = (presenter.onPlate(item) ?? item).detail(
-            showsCalories: settings.showCaloriesInLogger,
-            showsMacros: settings.showMacrosInLogger,
-            showsAmount: settings.showPortionInLogger
-        )
-        return Button { presenter.onResultPressed(pick) } label: {
-            HStack(spacing: Spacing.m) {
-                Image(systemName: isOn ? Symbol.success : Symbol.notDone)
-                    .plateFont(.title)
-                    .foregroundStyle(isOn ? Color.accentColor : .inkTertiary)
-                    .contentTransition(.symbolEffect(.replace))
-                    .accessibilityHidden(true)
-                ListRow(title: item.displayName, subtitle: detail.isEmpty ? nil : detail)
-                if settings.showFoodImageInLogger { FoodArt(name: item.displayName, imageUrl: pick.imageURL) }
+            if isOnPlate {
+                VStack(alignment: .leading, spacing: Spacing.m) { rows() }
+                    .padding(Spacing.l)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .plateSurface()
+            } else {
+                rows()
             }
-            .contentShape(.rect)
         }
-        .buttonStyle(.platePress)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private func plates(_ picks: [RecentPick]) -> some View {
+        PlateGrid {
+            ForEach(picks, id: \.foodKey) { plate($0) }
+        }
+    }
+
+    /// The same plate as in Your Foods, whose + puts the food on the meal.
+    private func plate(_ pick: RecentPick) -> some View {
+        let item = presenter.item(of: pick)
+        let plated = presenter.onPlate(item)
+        return FoodLibraryPlate(
+            name: item.displayName,
+            detail: pick.maker,
+            nutrients: (plated ?? item).nutrients,
+            amount: AmountFigure.text(of: plated ?? item),
+            isOnPlate: plated != nil,
+            shows: FoodLibraryPlate.Shows(presenter.settings),
+            imageUrl: pick.imageURL,
+            onOpen: { presenter.onResultPressed(pick) },
+            onLog: { presenter.onResultPressed(pick) }
+        )
     }
 
     private func waiting(_ text: LocalizedStringKey) -> some View {
@@ -187,6 +187,12 @@ struct TraySearch: View {
 }
 
 private extension RecentPick {
+    /// Who makes it, which tells two results of the same name apart.
+    var maker: String? {
+        guard case .food(let food) = self else { return nil }
+        return food.brandName
+    }
+
     var imageURL: String? {
         switch self {
         case .food(let food): return food.imageURL

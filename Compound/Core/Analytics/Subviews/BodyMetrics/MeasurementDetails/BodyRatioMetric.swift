@@ -194,21 +194,18 @@ final class BodyRatioPresenter: @MainActor MetricDetailPresenter {
         let sex = interactor.currentUser?.submittedGender
         let band = BodyRatioBand.band(kind: kind, ratio: latest.ratio, sex: sex)
         return AnyView(
-            Section {
-                LabeledContent(String(localized: "Latest"), value: latest.displayValue)
+            PlateRows(title: String(localized: "Screening"), note: kind.bandsText(sex: sex)) {
+                ValueRow(name: String(localized: "Latest"), value: latest.displayValue)
                 if let band {
-                    LabeledContent(String(localized: "Screening Band")) {
-                        Label {
-                            Text(band.label)
-                        } icon: {
-                            if band.isConcern { WarningMark() } else { Image(systemName: Symbol.success).foregroundStyle(.success) }
-                        }
+                    HStack(spacing: Spacing.s) {
+                        Text("Screening Band").plateFont(.body).frame(maxWidth: .infinity, alignment: .leading)
+                        if band.isConcern { WarningMark() } else { Image(systemName: Symbol.success).foregroundStyle(.doneMark) }
+                        Text(verbatim: band.label).plateFont(.detailStrong).multilineTextAlignment(.trailing)
                     }
+                    .padding(.vertical, Spacing.s)
+                    .frame(minHeight: PlateMetrics.target)
+                    .accessibilityElement(children: .combine)
                 }
-            } header: {
-                Text("Screening")
-            } footer: {
-                Text(kind.bandsText(sex: sex))
             }
         )
     }

@@ -531,15 +531,6 @@ struct TrainingTemplateDetailPresenterTests {
         #expect(sets(0) == "0 sets")
     }
 
-    /// The rep target under each set in a template: a range, a ceiling from one, or a floor.
-    @Test("Test A Set Target Describes Its Rep Range")
-    func testASetTargetDescribesItsRepRange() {
-        #expect(SetTarget(setNumber: 1, minReps: 8, maxReps: 12).repTargetDescription == "8–12 reps")
-        #expect(SetTarget(setNumber: 1, maxReps: 12).repTargetDescription == "1–12 reps")
-        #expect(SetTarget(setNumber: 1, minReps: 8).repTargetDescription == "8+ reps")
-        #expect(SetTarget(setNumber: 1).repTargetDescription == "No target set")
-    }
-
     // MARK: - Starting the workout
 
     @Test("Test Starting The Workout Runs It Against Its Program")

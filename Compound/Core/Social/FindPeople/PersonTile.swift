@@ -9,7 +9,8 @@ import SwiftUI
 struct PersonTile: View {
     let user: UserModel
     let detail: String
-    let state: FollowState
+    /// Nil for the reader, who has no button.
+    let state: FollowState?
     let onPerson: () -> Void
     let onFollow: () -> Void
 
@@ -32,11 +33,13 @@ struct PersonTile: View {
             }
             .buttonStyle(.platePress)
             Spacer(minLength: 0)
-            Button(action: onFollow) {
-                Text(verbatim: state.title(isPrivate: user.isPrivate == true)).lineLimit(1).minimumScaleFactor(0.7)
+            if let state {
+                Button(action: onFollow) {
+                    Text(verbatim: state.title(isPrivate: user.isPrivate == true)).lineLimit(1).minimumScaleFactor(0.7)
+                }
+                .buttonStyle(PickStyle(isPicked: state == .follow, isWide: true, isOnCanvas: false))
+                .accessibilityLabel("\(state.title(isPrivate: user.isPrivate == true)), \(name)")
             }
-            .buttonStyle(PickStyle(isPicked: state == .follow, isWide: true, isOnCanvas: false))
-            .accessibilityLabel("\(state.title(isPrivate: user.isPrivate == true)), \(name)")
         }
         .padding(PlateMetrics.padding)
         .frame(maxHeight: .infinity)

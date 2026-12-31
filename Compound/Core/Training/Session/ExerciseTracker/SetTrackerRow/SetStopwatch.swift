@@ -35,7 +35,7 @@ struct SetStopwatch<Field: View>: View {
                 if let startedAt = stopwatch.startedAt {
                     VStack(spacing: Spacing.xxs) {
                         Text(timerInterval: startedAt...Date.distantFuture, countsDown: false)
-                            .font(.body.monospacedDigit())
+                            .plateFont(.body).monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                         if let target = stopwatch.targetInterval {
@@ -49,13 +49,13 @@ struct SetStopwatch<Field: View>: View {
                     .padding(.horizontal, Spacing.xs)
                 } else {
                     Image(systemName: Symbol.start)
-                        .font(.rowDetail)
+                        .plateFont(.detail)
                 }
             }
             .foregroundStyle(stopwatch.isRunning ? AnyShapeStyle(.onAccent) : AnyShapeStyle(.tint))
             .frame(minWidth: ControlSize.row, maxWidth: stopwatch.isRunning ? .infinity : ControlSize.row, minHeight: ControlSize.row)
             .background(
-                stopwatch.isRunning ? AnyShapeStyle(.tint) : AnyShapeStyle(.fill.secondary),
+                stopwatch.isRunning ? AnyShapeStyle(.tint) : AnyShapeStyle(.quietFill),
                 in: .rect(cornerRadius: Radius.s, style: .continuous)
             )
             .contentShape(.rect)

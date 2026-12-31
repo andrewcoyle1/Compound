@@ -13,72 +13,49 @@ struct ExerciseSettingsView: View {
     let delegate: ExerciseSettingsDelegate
 
     var body: some View {
-        List {
-            Section {
-                ListRowButton(
+        PlanPage(title: String(localized: "Exercise Settings"), subtitle: delegate.exercise.name) {
+            PlateRows {
+                TapRow(
                     title: String(localized: "Info"),
-                    subtitle: delegate.exercise.description ?? String(localized: "View instructions, exercise details, and history"),
-                    systemImage: Symbol.info
-                ) {
-                    presenter.onInfoPressed()
-                }
-                Picker(selection: Binding(get: { presenter.unitPreference.weightUnit }, set: { presenter.onSelectWeightUnit($0) })) {
-                    ForEach(ExerciseWeightUnit.allCases, id: \.self) { unit in
-                        Text(unit.displayName).tag(unit)
-                    }
-                } label: {
-                    Label("Weight Unit", systemImage: Symbol.weight)
-                }
-                .pickerStyle(.menu)
-                Picker(selection: Binding(get: { presenter.unitPreference.distanceUnit }, set: { presenter.onSelectDistanceUnit($0) })) {
-                    ForEach(ExerciseDistanceUnit.allCases, id: \.self) { unit in
-                        Text(unit.displayName).tag(unit)
-                    }
-                } label: {
-                    Label("Distance Unit", systemImage: Symbol.cardio)
-                }
-                .pickerStyle(.menu)
-                editRow(title: String(localized: "Rest Timer"), subtitle: presenter.restSubtitle, systemImage: Symbol.rest) {
+                    detail: delegate.exercise.description ?? String(localized: "View instructions, exercise details, and history"),
+                    symbol: Symbol.info
+                ) { presenter.onInfoPressed() }
+                TapRow(title: String(localized: "Rest Timer"), detail: presenter.restSubtitle, symbol: Symbol.rest) {
                     presenter.onRestTimerPressed()
                 }
-                // Shown for exercises worked one limb at a time, which is read off the metrics
-                // the exercise is tracked by. It used to be gated on `laterality`, which nearly
-                // every exercise leaves empty, so the row almost never appeared.
+                // For exercises worked one limb at a time, read off the metrics the exercise is tracked by.
                 if presenter.isPerSide {
-                    editRow(
+                    TapRow(
                         title: String(localized: "Rest Between Left/Right Sets"),
-                        subtitle: presenter.sideSetRestSubtitle,
-                        systemImage: "arrow.trianglehead.branch"
-                    ) {
-                        presenter.onSideSetRestPressed()
-                    }
+                        detail: presenter.sideSetRestSubtitle,
+                        symbol: Symbol.splitSides
+                    ) { presenter.onSideSetRestPressed() }
                 }
-                editRow(title: String(localized: "Exercise Note"), subtitle: presenter.noteSubtitle, systemImage: Symbol.note) {
+                TapRow(title: String(localized: "Exercise Note"), detail: presenter.noteSubtitle, symbol: Symbol.note) {
                     presenter.onNotePressed()
                 }
-                // Two rows removed rather than left inert:
-                // - "Do Not Recommend" was a disabled toggle bound to .constant(false), and there
-                //   is no mesocycle-suggestion engine for it to exclude an exercise from.
-                // - "Edit Duplicate" needs CreateExercise to accept a prefill; showCreateExerciseView
-                //   takes no delegate today, so routing there would open an empty form, not a copy.
-            } header: {
-                Text(delegate.exercise.name)
             }
-            .listSectionMargins(.top, 0)
+            PlateRows {
+                MenuRow(
+                    name: String(localized: "Weight Unit"),
+                    options: Array(ExerciseWeightUnit.allCases),
+                    selection: Binding(get: { presenter.unitPreference.weightUnit }, set: { presenter.onSelectWeightUnit($0) }),
+                    title: \.displayName
+                )
+                MenuRow(
+                    name: String(localized: "Distance Unit"),
+                    options: Array(ExerciseDistanceUnit.allCases),
+                    selection: Binding(get: { presenter.unitPreference.distanceUnit }, set: { presenter.onSelectDistanceUnit($0) }),
+                    title: \.displayName
+                )
+            }
         }
-        .navigationTitle("Exercise Settings")
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             presenter.onViewAppear(delegate: delegate)
         }
         .onDisappear {
             presenter.onViewDisappear(delegate: delegate)
         }
-    }
-
-    /// The whole row opens the editor. Only a 20 pt "Edit" chip at its end used to.
-    private func editRow(title: String, subtitle: String, systemImage: String, action: @escaping () -> Void) -> some View {
-        ListRowButton(title: title, subtitle: subtitle, systemImage: systemImage, action: action)
     }
 }
 
@@ -87,7 +64,7 @@ struct ExerciseSettingsView: View {
     let interactor = CoreInteractor(container: container)
     let builder = CoreBuilder(interactor: interactor)
     let delegate = ExerciseSettingsDelegate(exercise: ExerciseModel.mock)
-    
+
     return RouterView { router in
         builder.exerciseSettingsView(router: router, delegate: delegate)
     }
@@ -109,11 +86,11 @@ extension CoreBuilder {
 }
 
 extension CoreRouter {
-    
+
     func showExerciseSettingsView(delegate: ExerciseSettingsDelegate) {
         router.showScreen(.push) { router in
             builder.exerciseSettingsView(router: router, delegate: delegate)
         }
     }
-    
+
 }

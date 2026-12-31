@@ -18,6 +18,8 @@ struct ExerciseTrackerDelegate {
     var previousNote: String?
     var onSetSupersetGroup: @MainActor (String, String?) -> Void = { _, _ in }
     var onDeleteExercise: @MainActor () -> Void = { }
+    /// Moves the exercise a place earlier (-1) or later (1); `nil` where the order isn't changed here.
+    var onMove: (@MainActor (Int) -> Void)?
     /// Saves this session's note on the exercise; an empty string clears it.
     var onUpdateNote: @MainActor (String) -> Void = { _ in }
     /// Saves the exercise's mesocycle note; `nil` outside a mesocycle, where there is none to edit.

@@ -3,11 +3,10 @@
 //  Compound
 //
 //  What the tabs' own search fields share. There is no Search tab: Training searches exercises and
-//  workouts, Nutrition foods and recipes, Social people. They match the same way and draw their
-//  result rows the same way.
+//  workouts, Nutrition foods and recipes, Social people. They match the same way.
 //
 
-import SwiftUI
+import Foundation
 
 protocol SearchListItem: Identifiable {
     var id: String { get }
@@ -36,31 +35,5 @@ enum SearchMatch {
 
     static func isSearching(_ query: String) -> Bool {
         !normalised(query).isEmpty
-    }
-}
-
-/// One titled group of results, each row opening its item.
-struct SearchResultSection<Item: SearchListItem>: View {
-
-    let title: String
-    let items: [Item]
-    let onPressed: (Item) -> Void
-
-    var body: some View {
-        if !items.isEmpty {
-            Section {
-                ForEach(items) { item in
-                    Button {
-                        onPressed(item)
-                    } label: {
-                        ListRow(title: item.name, subtitle: item.description, imageName: item.imageURL, accessory: .chevron)
-                            .contentShape(.rect)
-                    }
-                    .foregroundStyle(.primary)
-                }
-            } header: {
-                Text(title)
-            }
-        }
     }
 }

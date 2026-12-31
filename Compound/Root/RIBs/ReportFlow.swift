@@ -76,7 +76,7 @@ final class ReportFlow {
         reason = nil
         note = ""
         validationMessage = nil
-        router.router.showScreen(.sheetConfig(config: .half)) { sheetRouter in
+        router.router.showScreen(.sheet) { sheetRouter in
             ReportSheetView(flow: self, onClose: { sheetRouter.dismissScreen() })
         }
     }
@@ -167,30 +167,20 @@ struct ReportSheetView: View {
     let onClose: () -> Void
 
     var body: some View {
-        List {
-            Section {
+        SheetFrame(detents: [.large]) {
+            SheetTitle(title: flow.title, detail: flow.reasonPrompt)
+            PlateRows {
                 ForEach(ReportReason.allCases) { reason in
-                    SelectableRow(title: reason.displayName, isSelected: flow.reason == reason) {
-                        flow.onReasonSelected(reason)
-                    }
+                    TapRow(title: reason.displayName, isPicked: flow.reason == reason) { flow.onReasonSelected(reason) }
                 }
-            } header: {
-                Text(flow.reasonPrompt)
             }
-
-            Section {
-                TextField("Note", text: $flow.note, axis: .vertical)
-                    .lineLimit(3...6)
-            } footer: {
-                Text(flow.notePrompt)
-            }
-
+            TextPlate(title: "Note", text: $flow.note, lines: 3...6)
             if let message = flow.validationMessage {
                 InlineMessage(.error, message)
+            } else {
+                Text(verbatim: flow.notePrompt).plateFont(.note).foregroundStyle(.inkSecondary)
             }
         }
-        .navigationTitle(flow.title)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) {
@@ -198,11 +188,12 @@ struct ReportSheetView: View {
                     onClose()
                 }
             }
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Send", role: .confirm) {
-                    if flow.onSendPressed() { onClose() }
-                }
+        }
+        .footActions {
+            Button("Send") {
+                if flow.onSendPressed() { onClose() }
             }
+            .buttonStyle(.platePrimaryWide)
         }
     }
 }

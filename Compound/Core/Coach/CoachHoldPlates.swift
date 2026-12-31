@@ -79,7 +79,7 @@ struct CoachKeptPlates: View {
                 }
             } else {
                 Text(verbatim: presenter.keptTitle)
-                    .font(.display)
+                    .plateFont(.title)
                     .accessibilityAddTraits(.isHeader)
                 CoachLine(
                     symbol: Symbol.question, title: kept.text,

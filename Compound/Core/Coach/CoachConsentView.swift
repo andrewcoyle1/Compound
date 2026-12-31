@@ -30,7 +30,7 @@ struct CoachConsentView: View {
             VStack(alignment: .leading, spacing: Spacing.xl) {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("Before You Ask")
-                        .font(.display)
+                        .plateFont(.title)
                         .accessibilityAddTraits(.isHeader)
                     Text("To answer, the coach reads your data in Compound and sends what each question needs to Google's Gemini model, running in the EU through Google Cloud.")
                         .plateFont(.detail)

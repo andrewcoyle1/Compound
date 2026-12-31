@@ -13,7 +13,7 @@ import SwiftUI
 struct SetColumnValue: View {
 
     let text: String
-    var font: Font = .label
+    var font: PlateFont = .note
     var lineLimit: Int?
     var footnote: String?
     var onFill: (() -> Void)?
@@ -37,14 +37,14 @@ struct SetColumnValue: View {
     private var content: some View {
         VStack(spacing: 0) {
             Text(text)
-                .font(font)
-                .foregroundStyle(.secondary)
+                .plateFont(font)
+                .foregroundStyle(.inkSecondary)
                 .lineLimit(lineLimit)
                 .frame(minHeight: cellHeight)
             if let footnote {
                 Text(footnote)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
             }
         }
     }

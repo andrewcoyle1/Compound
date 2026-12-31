@@ -1,34 +1,6 @@
 import SwiftUI
 import PhotosUI
 
-// MARK: - Active Sorted Weight Subtitle Helper
-
-private enum ActiveSortedWeightSubtitle {
-    struct Config<T> {
-        let isActive: (T) -> Bool
-        let value: (T) -> Double
-        let unit: (T) -> ExerciseWeightUnit
-        let formatter: (T) -> String
-        let separator: String
-    }
-
-    static func format<T>(items: [T], config: Config<T>) -> String {
-        let sortedItems = items
-            .filter(config.isActive)
-            .enumerated()
-            .sorted { lhs, rhs in
-                let lhsValue = UnitConversion.convertWeightToKg(config.value(lhs.element), from: config.unit(lhs.element))
-                let rhsValue = UnitConversion.convertWeightToKg(config.value(rhs.element), from: config.unit(rhs.element))
-                if lhsValue == rhsValue {
-                    return lhs.offset < rhs.offset
-                }
-                return lhsValue < rhsValue
-            }
-            .map { $0.element }
-        return sortedItems.map(config.formatter).joined(separator: config.separator)
-    }
-}
-
 struct GymProfileDelegate {
     let onCompleted: (() -> Void)?
     let gymProfile: GymProfileModel
@@ -63,515 +35,257 @@ struct GymProfileDelegate {
 }
 
 struct GymProfileView: View {
-    
+
     @Environment(\.scenePhase) private var scenePhase
     @State var presenter: GymProfilePresenter
     let delegate: GymProfileDelegate
-    
+
     var body: some View {
-        List {
+        PlanPage(title: delegate.title ?? String(localized: "Equipment"), subtitle: String(localized: "what's here")) {
             if !delegate.isScoped {
-                imageHeader
+                if let photo = presenter.gymProfile.imageUrl { header(photo) }
+                TextPlate(title: "Name", text: $presenter.gymProfile.name, prompt: "Untitled Gym Profile")
             }
-
-            equipmentHeader
-            if !presenter.filteredFreeWeights.isEmpty {
-                freeWeightsSection
-            }
-
-            if !presenter.filteredLoadableBars.isEmpty {
-                loadableBarsSection
-            }
-
-            if !presenter.filteredFixedWeightBars.isEmpty {
-                fixedWeightBarsSection
-            }
-
-            if !presenter.filteredBands.isEmpty {
-                bandsSection
-            }
-            
-            if !presenter.filteredBodyWeights.isEmpty {
-                bodyWeightsSection
-            }
-            
-            if !presenter.filteredSupportEquipment.isEmpty {
-                benchesAndRacksSection
-            }
-
-            if !presenter.filteredAccessoryEquipment.isEmpty {
-                accessoriesSection
-            }
-
-            if !presenter.filteredLoadableAccessoryEquipment.isEmpty {
-                loadableAccessoriesSection
-            }
-
-            if !presenter.filteredCableMachines.isEmpty || !presenter.filteredPlateLoadedMachines.isEmpty || !presenter.filteredPinLoadedMachines.isEmpty {
-                GymProfileMachineSectionsView(presenter: $presenter)
-            }
+            SegmentPills(options: ListFilter.allCases, selection: $presenter.filter) { $0.description }
+            weightSections
+            otherSections
+            GymProfileMachineSections(presenter: presenter)
             if presenter.hasNoMatchingEquipment {
-                ContentUnavailableView.search(text: presenter.searchQuery)
+                EmptyPlate(
+                    title: String(localized: "Nothing Found"),
+                    detail: String(localized: "No equipment has “\(presenter.searchQuery)” in its name.")
+                )
             }
         }
-        .scrollIndicators(.hidden)
-        .ignoresSafeArea(edges: delegate.isScoped ? [] : .top)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { presenter.onAppInactive() }
         }
         .searchable(text: $presenter.searchQuery, prompt: String(localized: "Filter equipment by name"))
-        .toolbar {
-            toolbarContent
-        }
+        .toolbar { toolbarContent }
         .photosPicker(isPresented: $presenter.isImagePickerPresented, selection: $presenter.selectedPhotoItem, matching: .images)
         .onChange(of: presenter.selectedPhotoItem) {
             guard let newItem = presenter.selectedPhotoItem else { return }
-
-            Task {
-                await presenter.onImageSelectorChanged(newItem)
-            }
+            Task { await presenter.onImageSelectorChanged(newItem) }
         }
-        .bottomCTA {
+        .footActions {
             if delegate.onCompleted != nil {
-                CallToActionButton {
-                    presenter.onContinuePressed(delegate: delegate)
-                } label: {
-                    Text("Continue")
-                }
+                Button("Continue") { presenter.onContinuePressed(delegate: delegate) }
+                    .buttonStyle(.platePrimaryWide)
             }
-        }
-    }
-    
-    private var imageHeader: some View {
-        Section {
-            ImageLoaderView(
-                urlString: presenter.gymProfile.imageUrl ?? Constants.randomImage,
-                resizingMode: .fill,
-                imageDescription: presenter.gymProfile.imageUrl == nil ? nil : String(localized: "Gym photo")
-            )
-                .frame(height: 300)
-                .removeListRowFormatting()
-        }
-        .listSectionMargins(.top, 0)
-        .listSectionMargins(.horizontal, 0)
-    }
-    
-    private var equipmentHeader: some View {
-        Section {
-            HStack {
-                Text("Equipment")
-                    .font(.sectionTitle)
-                Spacer()
-                Picker("Filter", selection: $presenter.filter) {
-                    ForEach(ListFilter.allCases, id: \.self) { option in
-                        Text(option.description)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-            .removeListRowFormatting()
-        }
-        .listSectionMargins(.vertical, 0)
-
-    }
-    
-    private var freeWeightsSection: some View {
-        Section {
-            ForEach(presenter.filteredFreeWeights) { $freeWeight in
-                GymEquipmentRow(
-                    name: freeWeight.name,
-                    imageName: freeWeight.imageName,
-                    detail: ActiveSortedWeightSubtitle.format(items: freeWeight.range, config: .init(
-                        isActive: { $0.isActive },
-                        value: { $0.availableWeights },
-                        unit: { $0.unit },
-                        formatter: { GymEquipmentFormat.weight($0.availableWeights, $0.unit) },
-                        separator: ", "
-                    )),
-                    editTitle: "Edit Weights",
-                    isActive: $freeWeight.isActive
-                ) {
-                    presenter.onEditFreeWeightPressed(freeWeight: $freeWeight)
-                }
-            }
-        } header: {
-            Text("Free Weights")
-        }
-        .listSectionMargins(.top, 0)
-    }
-
-    private var loadableBarsSection: some View {
-        Section {
-            ForEach(presenter.filteredLoadableBars) { $loadableBar in
-                GymEquipmentRow(
-                    name: loadableBar.name,
-                    imageName: loadableBar.imageName,
-                    detail: ActiveSortedWeightSubtitle.format(items: loadableBar.baseWeights, config: .init(
-                        isActive: { $0.isActive },
-                        value: { $0.baseWeight },
-                        unit: { $0.unit },
-                        formatter: { GymEquipmentFormat.weight($0.baseWeight, $0.unit) },
-                        separator: ", "
-                    )),
-                    editTitle: "Edit Weights",
-                    isActive: $loadableBar.isActive
-                ) {
-                    presenter.onEditLoadableBarPressed(loadableBar: $loadableBar)
-                }
-            }
-        } header: {
-            Text("Loadable Bars")
         }
     }
 
-    private var fixedWeightBarsSection: some View {
-        Section {
-            ForEach(presenter.filteredFixedWeightBars) { $fixedWeightBar in
-                GymEquipmentRow(
-                    name: fixedWeightBar.name,
-                    imageName: fixedWeightBar.imageName,
-                    detail: ActiveSortedWeightSubtitle.format(items: fixedWeightBar.baseWeights, config: .init(
-                        isActive: { $0.isActive },
-                        value: { $0.baseWeight },
-                        unit: { $0.unit },
-                        formatter: { GymEquipmentFormat.weight($0.baseWeight, $0.unit) },
-                        separator: ", "
-                    )),
-                    editTitle: "Edit Weights",
-                    isActive: $fixedWeightBar.isActive
-                ) {
-                    presenter.onEditFixedWeightBarPressed(fixedWeightBar: $fixedWeightBar)
-                }
-            }
-        } header: {
-            Text("Fixed Weight Bars")
+    private func header(_ photo: String) -> some View {
+        ImageLoaderView(
+            urlString: photo,
+            resizingMode: .fill,
+            clipShape: AnyShape(.rect(cornerRadius: Radius.xl, style: .continuous)),
+            imageDescription: String(localized: "Gym photo")
+        )
+        .frame(height: ChartHeight.regular)
+    }
+
+    // MARK: - The kit
+
+    /// What has a list of weights.
+    @ViewBuilder
+    private var weightSections: some View {
+        KitSection(title: "Free Weights", items: presenter.filteredFreeWeights) { $item in
+            GymKitTile(
+                name: item.name, imageName: item.imageName,
+                detail: KitWeights.list(item.range.filter(\.isActive).map { ($0.availableWeights, $0.unit) }),
+                editTitle: "Weights", isHere: $item.isActive
+            ) { presenter.onEditFreeWeightPressed(freeWeight: $item) }
+        }
+        KitSection(title: "Loadable Bars", items: presenter.filteredLoadableBars) { $item in
+            GymKitTile(
+                name: item.name, imageName: item.imageName,
+                detail: KitWeights.list(item.baseWeights.filter(\.isActive).map { ($0.baseWeight, $0.unit) }),
+                editTitle: "Weights", isHere: $item.isActive
+            ) { presenter.onEditLoadableBarPressed(loadableBar: $item) }
+        }
+        KitSection(title: "Fixed Weight Bars", items: presenter.filteredFixedWeightBars) { $item in
+            GymKitTile(
+                name: item.name, imageName: item.imageName,
+                detail: KitWeights.list(item.baseWeights.filter(\.isActive).map { ($0.baseWeight, $0.unit) }),
+                editTitle: "Weights", isHere: $item.isActive
+            ) { presenter.onEditFixedWeightBarPressed(fixedWeightBar: $item) }
+        }
+        KitSection(title: "Bands", items: presenter.filteredBands) { $item in
+            GymKitTile(
+                name: item.name, imageName: item.imageName,
+                detail: KitWeights.list(item.range.filter(\.isActive).map { ($0.availableResistance, $0.unit) }),
+                editTitle: "Bands", isHere: $item.isActive
+            ) { presenter.onEditBandPressed(band: $item) }
+        }
+        KitSection(title: "Body Weights", items: presenter.filteredBodyWeights) { $item in
+            GymKitTile(
+                name: item.name, imageName: item.imageName,
+                detail: KitWeights.list(item.range.filter(\.isActive).map { ($0.availableWeights, $0.unit) }),
+                editTitle: "Weights", isHere: $item.isActive
+            ) { presenter.onEditBodyWeightPressed(bodyWeight: $item) }
         }
     }
 
-    private var bandsSection: some View {
-        Section {
-            ForEach(presenter.filteredBands) { $band in
-                GymEquipmentRow(
-                    name: band.name,
-                    imageName: band.imageName,
-                    detail: ActiveSortedWeightSubtitle.format(items: band.range, config: .init(
-                        isActive: { $0.isActive },
-                        value: { $0.availableResistance },
-                        unit: { $0.unit },
-                        formatter: { GymEquipmentFormat.weight($0.availableResistance, $0.unit) },
-                        separator: ", "
-                    )),
-                    editTitle: "Edit Inventory",
-                    isActive: $band.isActive
-                ) {
-                    presenter.onEditBandPressed(band: $band)
-                }
-            }
-        } header: {
-            Text("Bands")
+    @ViewBuilder
+    private var otherSections: some View {
+        KitSection(title: "Benches & Racks", items: presenter.filteredSupportEquipment) { $item in
+            GymKitTile(name: item.name, imageName: item.imageName, isHere: $item.isActive)
         }
-    }
-
-    private var bodyWeightsSection: some View {
-        Section {
-            ForEach(presenter.filteredBodyWeights) { $bodyWeight in
-                GymEquipmentRow(
-                    name: bodyWeight.name,
-                    imageName: bodyWeight.imageName,
-                    detail: ActiveSortedWeightSubtitle.format(items: bodyWeight.range, config: .init(
-                        isActive: { $0.isActive },
-                        value: { $0.availableWeights },
-                        unit: { $0.unit },
-                        formatter: { GymEquipmentFormat.weight($0.availableWeights, $0.unit) },
-                        separator: ", "
-                    )),
-                    editTitle: "Edit Weights",
-                    isActive: $bodyWeight.isActive
-                ) {
-                    presenter.onEditBodyWeightPressed(bodyWeight: $bodyWeight)
-                }
-            }
-        } header: {
-            Text("Body Weights")
+        KitSection(title: "Accessories", items: presenter.filteredAccessoryEquipment) { $item in
+            GymKitTile(name: item.name, imageName: item.imageName, isHere: $item.isActive)
         }
-        .listSectionMargins(.top, 0)
-    }
-
-    private var benchesAndRacksSection: some View {
-        Section {
-            ForEach(presenter.filteredSupportEquipment) { $supportEquipment in
-                GymEquipmentRow(name: supportEquipment.name, imageName: supportEquipment.imageName, isActive: $supportEquipment.isActive)
-            }
-        } header: {
-            Text("Benches & Racks")
-        }
-    }
-
-    private var accessoriesSection: some View {
-        Section {
-            ForEach(presenter.filteredAccessoryEquipment) { $accessoryEquipment in
-                GymEquipmentRow(name: accessoryEquipment.name, imageName: accessoryEquipment.imageName, isActive: $accessoryEquipment.isActive)
-            }
-        } header: {
-            Text("Accessories")
-        }
-    }
-
-    private var loadableAccessoriesSection: some View {
-        Section {
-            ForEach(presenter.filteredLoadableAccessoryEquipment) { $loadableAccessoryEquipment in
-                GymEquipmentRow(
-                    name: loadableAccessoryEquipment.name,
-                    imageName: loadableAccessoryEquipment.imageName,
-                    detail: GymEquipmentFormat.weight(loadableAccessoryEquipment.baseWeight, loadableAccessoryEquipment.unit),
-                    editTitle: "Edit Base Weights",
-                    isActive: $loadableAccessoryEquipment.isActive
-                ) {
-                    presenter.onEditLoadableAccessoryEquipmentPressed(loadableAccessoryEquipment: $loadableAccessoryEquipment)
-                }
-            }
-        } header: {
-            Text("Loadable Accessories")
+        KitSection(title: "Loadable Accessories", items: presenter.filteredLoadableAccessoryEquipment) { $item in
+            GymKitTile(
+                name: item.name, imageName: item.imageName,
+                detail: GymEquipmentFormat.weight(item.baseWeight, item.unit),
+                editTitle: "Weight", isHere: $item.isActive
+            ) { presenter.onEditLoadableAccessoryEquipmentPressed(loadableAccessoryEquipment: $item) }
         }
     }
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        if let title = delegate.title {
-            ToolbarItem(placement: .title) {
-                Text(title)
-                    .font(.headline)
-            }
-        } else {
-            ToolbarItem(placement: .title) {
-                TextField(text: $presenter.gymProfile.name) {
-                    Text("Untitled Gym Profile")
-                }
-            }
-        }
-
         if !delegate.isScoped {
             ToolbarItemGroup(placement: .topBarTrailing) {
-                gymToolbarButtons
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var gymToolbarButtons: some View {
-        Group {
-            Menu {
-                Button("Add Machine…", systemImage: Symbol.add) {
-                    presenter.onAddMachinePressed()
+                Button("Add Machine", systemImage: Symbol.add) { presenter.onAddMachinePressed() }
+                Button { presenter.onAddImagePressed() } label: {
+                    Image(systemName: presenter.gymProfile.imageUrl == nil ? "photo.badge.plus" : "photo.badge.checkmark")
                 }
-            } label: {
-                Image(systemName: Symbol.add)
+                .accessibilityLabel(presenter.gymProfile.imageUrl == nil ? String(localized: "Add gym photo") : String(localized: "Change gym photo"))
             }
-            .accessibilityLabel("Add")
-
-            Button {
-                presenter.onAddImagePressed()
-            } label: {
-                Image(systemName: presenter.gymProfile.imageUrl == nil ? "photo.badge.plus" : "photo.badge.checkmark")
-            }
-            .accessibilityLabel(presenter.gymProfile.imageUrl == nil ? String(localized: "Add gym photo") : String(localized: "Change gym photo"))
         }
     }
-
 }
 
-// MARK: - Machine Sections (extracted for type_body_length)
+// MARK: - Machines
 
-private struct GymProfileMachineSectionsView: View {
-    @Binding var presenter: GymProfilePresenter
+private struct GymProfileMachineSections: View {
+    let presenter: GymProfilePresenter
 
     var body: some View {
-        Group {
-            if !presenter.filteredCableMachines.isEmpty {
-                cableMachinesSection
-            }
-            if !presenter.filteredPlateLoadedMachines.isEmpty {
-                plateLoadedMachineSection
-            }
-            if !presenter.filteredPinLoadedMachines.isEmpty {
-                pinLoadedMachineSection
-            }
+        KitSection(title: "Cable Machines", items: presenter.filteredCableMachines) { $item in
+            GymKitTile(
+                name: item.name, imageName: item.imageName, detail: stackText(item),
+                editTitle: "Edit Machine", isHere: $item.isActive,
+                onEdit: { presenter.onEditStackMachinePressed(machine: $item) },
+                onDuplicate: { presenter.onDuplicateMachinePressed(in: \.cableMachines, id: item.id) },
+                onDelete: item.isCustom ? { presenter.onDeleteMachinePressed(machine: item) } : nil
+            )
+        }
+        KitSection(title: "Plate Loaded Machines", items: presenter.filteredPlateLoadedMachines) { $item in
+            GymKitTile(
+                name: item.name, imageName: item.imageName, detail: baseText(item),
+                editTitle: "Edit Machine", isHere: $item.isActive,
+                onEdit: { presenter.onEditPlateLoadedMachinePressed(plateLoadedMachine: $item) },
+                onDuplicate: { presenter.onDuplicateMachinePressed(in: \.plateLoadedMachines, id: item.id) },
+                onDelete: item.isCustom ? { presenter.onDeleteMachinePressed(machine: item) } : nil
+            )
+        }
+        KitSection(title: "Pin Loaded Machines", items: presenter.filteredPinLoadedMachines) { $item in
+            GymKitTile(
+                name: item.name, imageName: item.imageName, detail: stackText(item),
+                editTitle: "Edit Machine", isHere: $item.isActive,
+                onEdit: { presenter.onEditStackMachinePressed(machine: $item) },
+                onDuplicate: { presenter.onDuplicateMachinePressed(in: \.pinLoadedMachines, id: item.id) },
+                onDelete: item.isCustom ? { presenter.onDeleteMachinePressed(machine: item) } : nil
+            )
         }
     }
 
-    private var cableMachinesSection: some View {
-        Section {
-            ForEach(presenter.filteredCableMachines) { $cableMachines in
-                GymEquipmentRow(
-                    name: cableMachines.name,
-                    imageName: cableMachines.imageName,
-                    detail: MachineLevels.text(cableMachines.levels) ?? ActiveSortedWeightSubtitle.format(items: cableMachines.ranges, config: .init(
-                        isActive: { $0.isActive },
-                        value: { $0.lightestPin },
-                        unit: { $0.unit },
-                        formatter: { GymEquipmentFormat.stack($0) },
-                        separator: "\n"
-                    )),
-                    editTitle: "Edit Machine",
-                    isActive: $cableMachines.isActive
-                ) {
-                    presenter.onEditStackMachinePressed(machine: $cableMachines)
-                }
-                // One set of actions, so the swipe and the context menu offer the same.
-                .rowActions(allowsFullSwipe: false) {
-                    machineActions(in: \.cableMachines, machine: cableMachines)
-                }
-            }
-        } header: {
-            Text("Cable Machines")
-        }
+    private func stackText<Machine: StackMachine>(_ machine: Machine) -> String {
+        MachineLevels.text(machine.levels)
+            ?? machine.ranges.filter(\.isActive).map { GymEquipmentFormat.stack($0) }.joined(separator: "\n")
     }
 
-    private var plateLoadedMachineSection: some View {
-        Section {
-            ForEach(presenter.filteredPlateLoadedMachines) { $plateLoadedMachines in
-                GymEquipmentRow(
-                    name: plateLoadedMachines.name,
-                    imageName: plateLoadedMachines.imageName,
-                    detail: plateLoadedMachines.sleeves == 1
-                        ? String(localized: "Base \(GymEquipmentFormat.weight(plateLoadedMachines.baseWeight, plateLoadedMachines.unit)) · one side")
-                        : GymEquipmentFormat.weight(plateLoadedMachines.baseWeight, plateLoadedMachines.unit),
-                    editTitle: "Edit Base Weight",
-                    isActive: $plateLoadedMachines.isActive
-                ) {
-                    presenter.onEditPlateLoadedMachinePressed(plateLoadedMachine: $plateLoadedMachines)
-                }
-                // One set of actions, so the swipe and the context menu offer the same.
-                .rowActions(allowsFullSwipe: false) {
-                    machineActions(in: \.plateLoadedMachines, machine: plateLoadedMachines)
-                }
-            }
-        } header: {
-            Text("Plate Loaded Machines")
-        }
+    private func baseText(_ machine: PlateLoadedMachine) -> String {
+        let base = GymEquipmentFormat.weight(machine.baseWeight, machine.unit)
+        return machine.sleeves == 1 ? String(localized: "Base \(base) · one side") : base
+    }
+}
+
+// MARK: - Pieces
+
+private enum KitWeights {
+    /// The weights that are here, lightest first: "5 kg, 10 kg, 45 lb".
+    static func list(_ weights: [(value: Double, unit: ExerciseWeightUnit)]) -> String {
+        weights
+            .sorted { UnitConversion.convertWeightToKg($0.value, from: $0.unit) < UnitConversion.convertWeightToKg($1.value, from: $1.unit) }
+            .map { GymEquipmentFormat.weight($0.value, $0.unit) }
+            .joined(separator: ", ")
+    }
+}
+
+/// One kind of kit, with nothing drawn when the gym's list has none of it.
+private struct KitSection<Item: Identifiable, Tile: View>: View {
+    let title: LocalizedStringKey
+    let items: [Binding<Item>]
+    @ViewBuilder let tile: (Binding<Item>) -> Tile
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: PlateMetrics.gap, alignment: .top), count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
     }
 
-    /// Duplicate for every machine; Delete, last and destructive, only for the user's own and
-    /// duplicated ones, since a catalogue machine would come back on the next load.
-    @ViewBuilder
-    private func machineActions<Machine: CustomizableMachine>(
-        in list: WritableKeyPath<GymProfileModel, [Machine]>,
-        machine: Machine
-    ) -> some View {
-        Button {
-            presenter.onDuplicateMachinePressed(in: list, id: machine.id)
-        } label: {
-            Label("Duplicate", systemImage: Symbol.duplicate)
-        }
-        .tint(.accentColor)
-        if machine.isCustom {
-            Button(role: .destructive) {
-                presenter.onDeleteMachinePressed(machine: machine)
-            } label: {
-                Label("Delete", systemImage: Symbol.delete)
+    var body: some View {
+        if !items.isEmpty {
+            Text(title).plateFont(.title).padding(.top, Spacing.s).accessibilityAddTraits(.isHeader)
+            // Lazy, because a gym's whole list is long and each has its picture.
+            LazyVGrid(columns: columns, spacing: PlateMetrics.gap) {
+                ForEach(items) { tile($0) }
             }
-        }
-    }
-
-    private var pinLoadedMachineSection: some View {
-        Section {
-            ForEach(presenter.filteredPinLoadedMachines) { $pinLoadedMachines in
-                GymEquipmentRow(
-                    name: pinLoadedMachines.name,
-                    imageName: pinLoadedMachines.imageName,
-                    detail: MachineLevels.text(pinLoadedMachines.levels) ?? ActiveSortedWeightSubtitle.format(items: pinLoadedMachines.ranges, config: .init(
-                        isActive: { $0.isActive },
-                        value: { $0.lightestPin },
-                        unit: { $0.unit },
-                        formatter: { GymEquipmentFormat.stack($0) },
-                        separator: "\n"
-                    )),
-                    editTitle: "Edit Machine",
-                    isActive: $pinLoadedMachines.isActive
-                ) {
-                    presenter.onEditStackMachinePressed(machine: $pinLoadedMachines)
-                }
-                // One set of actions, so the swipe and the context menu offer the same.
-                .rowActions(allowsFullSwipe: false) {
-                    machineActions(in: \.pinLoadedMachines, machine: pinLoadedMachines)
-                }
-            }
-        } header: {
-            Text("Pin Loaded Machines")
         }
     }
 }
 
-// MARK: - Equipment Row
-
-/// One piece of equipment: thumbnail, name, what is available, an edit link and the toggle that
-/// includes it in this gym. The edit link and the toggle are separate controls in one row, so the
-/// link uses `.borderless` to keep the List from turning the whole row into its tap target.
-private struct GymEquipmentRow: View {
+/// One thing in the catalogue: here or not, with the way to its weights.
+private struct GymKitTile: View {
     let name: String
     let imageName: String?
     var detail: String?
     var editTitle: LocalizedStringKey?
-    @Binding var isActive: Bool
+    @Binding var isHere: Bool
     var onEdit: (() -> Void)?
-
-    @ScaledMetric(relativeTo: .body) private var thumbnailSide = ControlSize.thumbnail
+    var onDuplicate: (() -> Void)?
+    /// Only for the user's own machines: a catalogue one would come back on the next load.
+    var onDelete: (() -> Void)?
 
     var body: some View {
-        HStack(spacing: Spacing.m) {
-            Group {
-                if let imageName {
-                    ImageLoaderView(urlString: imageName)
-                } else {
-                    Rectangle().fill(.quaternary)
+        KitTile(title: name, detail: detail, imageName: imageName, hasArt: true, isHere: $isHere) {
+            Spacer(minLength: 0)
+            if let editTitle, let onEdit {
+                HStack(spacing: Spacing.xs) {
+                    Button(editTitle, action: onEdit)
+                        .buttonStyle(PickStyle(isPicked: false, isWide: true, isOnCanvas: false))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityHint(Text(verbatim: name))
+                    if let onDuplicate { more(onDuplicate) }
                 }
             }
-            .frame(width: thumbnailSide, height: thumbnailSide)
-            .clipShape(.rect(cornerRadius: Radius.s, style: .continuous))
-            .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: Spacing.xxs) {
-                Text(name)
-                    .font(.rowTitle)
-                if let detail, !detail.isEmpty {
-                    Text(detail)
-                        .font(.rowDetail)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                }
-                if let editTitle, let onEdit {
-                    Button(action: onEdit) {
-                        // Padded to the 44 pt minimum; the text alone was about 20 pt tall.
-                        Text(editTitle)
-                            .frame(minHeight: ControlSize.row, alignment: .leading)
-                            .contentShape(.rect)
-                    }
-                    .font(.rowDetail.weight(.semibold))
-                    .foregroundStyle(.tint)
-                    .buttonStyle(.borderless)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Toggle(isOn: $isActive) {
-                Text(name)
-            }
-            .labelsHidden()
         }
+    }
+
+    private func more(_ onDuplicate: @escaping () -> Void) -> some View {
+        Menu {
+            Button("Duplicate", systemImage: Symbol.duplicate, action: onDuplicate)
+            if let onDelete { Button("Delete", systemImage: Symbol.delete, role: .destructive, action: onDelete) }
+        } label: {
+            Image(systemName: Symbol.more)
+                .plateFont(.detailStrong)
+                .foregroundStyle(.inkPrimary)
+                .frame(width: PlateMetrics.target, height: PlateMetrics.target)
+                .contentShape(.rect)
+        }
+        .accessibilityLabel(Text("More for \(name)"))
     }
 }
 
 extension CoreBuilder {
-    
+
     func gymProfileView(router: AnyRouter, delegate: GymProfileDelegate) -> some View {
         GymProfileView(
             presenter: GymProfilePresenter(
@@ -585,11 +299,11 @@ extension CoreBuilder {
             delegate: delegate
         )
     }
-    
+
 }
 
 extension CoreRouter {
-    
+
     func showGymProfileView(delegate: GymProfileDelegate) {
         guard !delegate.opensRack else { return showGymRackView(delegate: delegate) }
         showGymEquipmentListView(delegate: delegate)
@@ -601,7 +315,7 @@ extension CoreRouter {
             builder.gymProfileView(router: router, delegate: delegate)
         }
     }
-    
+
 }
 
 #Preview {
@@ -611,5 +325,5 @@ extension CoreRouter {
     return RouterView { router in
         builder.gymProfileView(router: router, delegate: delegate)
     }
-    
+
 }

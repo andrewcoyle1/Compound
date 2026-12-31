@@ -20,13 +20,10 @@ struct FeatureUnavailableView: View {
     let summary: String
 
     var body: some View {
-        ContentUnavailableView {
-            Label(title, systemImage: systemImage)
-        } description: {
-            Text(summary)
+        PlanPage(title: title, subtitle: "") {
+            Image(systemName: systemImage).plateFont(.hero).foregroundStyle(.inkSecondary).accessibilityHidden(true)
+            Text(summary).plateFont(.body).foregroundStyle(.inkSecondary)
         }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

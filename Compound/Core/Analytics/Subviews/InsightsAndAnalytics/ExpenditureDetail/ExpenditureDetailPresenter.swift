@@ -100,14 +100,7 @@ extension ExpenditureDetailPresenter: @MainActor MetricDetailPresenter {
 
     /// Today's figure with its 80% interval and confidence, or that it is still calibrating.
     var summarySection: AnyView? {
-        guard let currentEstimate else { return nil }
-        return AnyView(
-            Section {
-                ExpenditureEstimateSummary(estimate: currentEstimate)
-            } header: {
-                Text("Today")
-            }
-        )
+        currentEstimate.map { AnyView(ExpenditureEstimateSummary(estimate: $0)) }
     }
 
     var configuration: MetricConfiguration {
@@ -118,7 +111,7 @@ extension ExpenditureDetailPresenter: @MainActor MetricDetailPresenter {
             seriesNames: ["Expenditure"],
             showsAddButton: true,
             sectionHeader: "Daily Expenditure",
-            emptyStateMessage: "No expenditure data",
+            emptyStateMessage: String(localized: "No expenditure data"),
             chartType: .line,
             addActionTitle: "Edit Profile",
             addActionSystemImage: "person.crop.circle"

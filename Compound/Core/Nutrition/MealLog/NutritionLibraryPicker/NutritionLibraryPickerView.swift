@@ -80,7 +80,7 @@ struct NutritionLibraryPickerView<
         .navigationTitle("Add Item")
         // A count, not a control: as a toolbar item it drew as a greyed-out button.
         .navigationSubtitle(Text("\(plate.count) on plate"))
-        .navigationBarTitleDisplayMode(.inline)
+        .toolbarTitleDisplayMode(.inlineLarge)
         .safeAreaBar(edge: .top) {
             modeChips
         }
@@ -95,16 +95,8 @@ struct NutritionLibraryPickerView<
         }
         // Log logs the plate without going back to it first. Pinned to the bottom rather than in
         // the toolbar, which search hides while it is active — right when "+" has just added.
-        .bottomCTA {
-            // Quick Add has its own, which logs what is typed there too, and the Library's is under its search.
-            if !plate.isEmpty, presenter.mode != .quickAdd, presenter.mode != .library {
-                CallToActionButton {
-                    delegate.onLog()
-                } label: {
-                    Text("Log")
-                }
-            }
-        }
+        // Quick Add has its own, which logs what is typed there too, and the Library's is under its search.
+        .modifier(PickerFoot(isShown: !plate.isEmpty && presenter.mode != .quickAdd && presenter.mode != .library, onLog: delegate.onLog))
     }
 
     /// One chip per mode, in the pinned bar's `BarChip` style that the exercise picker's filter
@@ -112,20 +104,21 @@ struct NutritionLibraryPickerView<
     private var modeChips: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal) {
-                GlassEffectContainer(spacing: Spacing.s) {
-                    HStack(spacing: Spacing.s) {
-                        ForEach(NutritionPickerMode.allCases) { mode in
-                            Button {
-                                presenter.onModePressed(mode)
-                            } label: {
-                                BarChip(title: mode.title, systemImage: mode.systemName, isActive: mode == presenter.mode)
-                            }
-                            .buttonStyle(.plain)
-                            .id(mode)
+                HStack(spacing: Spacing.s) {
+                    ForEach(NutritionPickerMode.allCases) { mode in
+                        let isOpen = mode == presenter.mode
+                        Button {
+                            presenter.onModePressed(mode)
+                        } label: {
+                            BarChip(title: mode.title, systemImage: mode.systemName, isActive: isOpen)
                         }
+                        .buttonStyle(.platePress)
+                        .accessibilityAddTraits(isOpen ? .isSelected : [])
+                        .id(mode)
                     }
-                    .padding(.horizontal)
                 }
+                .padding(.horizontal, Spacing.l)
+                .padding(.bottom, Spacing.s)
             }
             .scrollIndicators(.hidden)
             // The bar is rebuilt with each mode's content and starts from the leading edge again,
@@ -137,6 +130,19 @@ struct NutritionLibraryPickerView<
         }
     }
 
+}
+
+private struct PickerFoot: ViewModifier {
+    let isShown: Bool
+    let onLog: () -> Void
+
+    func body(content: Content) -> some View {
+        if isShown {
+            content.footAction(String(localized: "Log"), action: onLog)
+        } else {
+            content
+        }
+    }
 }
 
 extension CoreBuilder {
@@ -204,5 +210,5 @@ extension CoreRouter {
     RouterView { router in
         builder.nutritionLibraryPickerView(router: router, delegate: delegate)
     }
-    
+
 }

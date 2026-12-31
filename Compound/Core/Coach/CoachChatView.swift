@@ -81,7 +81,7 @@ struct CoachChatView: View {
         if messages.isEmpty && !presenter.isReadOnly && presenter.kept == nil {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Ask about your training, food or progress")
-                    .font(.display)
+                    .plateFont(.title)
                     .accessibilityAddTraits(.isHeader)
                 Text("Answers come from what you've logged.")
                     .plateFont(.body)

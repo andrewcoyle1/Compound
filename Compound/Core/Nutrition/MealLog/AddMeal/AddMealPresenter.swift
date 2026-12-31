@@ -51,9 +51,6 @@ class AddMealPresenter {
     var nutritionScope: NutritionScope = .plate
     /// Presents the time picker behind the toolbar's time.
     var isEditingMealTime = false
-    /// The time before the picker opened, so Cancel can put it back. The picker applies each
-    /// change as it is made.
-    private var mealTimeBeforeEditing: Date?
 
     /// Goes up each time the search field should take the keyboard.
     private(set) var searchRequests = 0
@@ -452,15 +449,7 @@ class AddMealPresenter {
     // MARK: - When it was eaten
 
     func onEditMealTimePressed() {
-        mealTimeBeforeEditing = mealLog.date
         isEditingMealTime = true
-    }
-
-    func onMealTimeCancelled() {
-        if let mealTimeBeforeEditing, mealTimeBeforeEditing != mealLog.date {
-            updateMealTime(mealTimeBeforeEditing)
-        }
-        isEditingMealTime = false
     }
 
     /// `MealLogModel.date` and `dayKey` are both `let`, so moving a meal means rebuilding it. The

@@ -12,24 +12,21 @@ struct MoreNutrientsSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            Form {
-                ForEach(Macros.allCases, id: \.self) { group in
-                    Section(group.name) {
-                        ForEach(group.details.filter { !CreateFoodDraft.mainKeys.contains($0) }, id: \.self) { key in
-                            NumberField("0", value: value(of: key), unit: key.unit, label: key.name)
+        SheetFrame(detents: [.large]) {
+            SheetTitle(title: String(localized: "More Nutrients"), detail: String(localized: "One left blank isn't known."))
+            ForEach(Macros.allCases, id: \.self) { group in
+                let keys = group.details.filter { !CreateFoodDraft.mainKeys.contains($0) }
+                if !keys.isEmpty {
+                    PlateRows(title: group.name) {
+                        ForEach(keys, id: \.self) { key in
+                            NumberRow(name: key.name, value: value(of: key), unit: key.unit, prompt: Format.placeholder)
                         }
                     }
                 }
             }
-            .navigationTitle("More Nutrients")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { dismiss() }
-                }
-            }
         }
+        .scrollDismissesKeyboard(.interactively)
+        .footAction(String(localized: "Done"), symbol: Symbol.selected) { dismiss() }
     }
 
     private func value(of key: NutrientKey) -> Binding<Double?> {

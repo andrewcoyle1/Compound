@@ -19,7 +19,7 @@ struct BlockEndView: View {
                 }
                 moved
             } else {
-                ContentUnavailableView("Nothing Is Waiting", systemImage: Symbol.macrocycle, description: Text("What comes next is picked already."))
+                EmptyPlate(title: String(localized: "Nothing Is Waiting"), detail: String(localized: "What comes next is picked already."))
             }
         }
         .toolbar {

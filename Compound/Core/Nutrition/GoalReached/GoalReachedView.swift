@@ -13,7 +13,11 @@ struct GoalReachedView: View {
     var body: some View {
         PlanPage(title: String(localized: "Your Goal"), subtitle: presenter.subtitle) {
             if presenter.goal == nil {
-                ContentUnavailableView("No Goal to Pick Up From", systemImage: Symbol.goal, description: Text("Set one in your plan."))
+                ProgressNote(
+                    symbol: Symbol.goal,
+                    title: String(localized: "No Goal to Pick Up From"),
+                    detail: String(localized: "Set one in your plan.")
+                )
             } else {
                 headline
                 if presenter.plan.saved == nil { choices } else { afterwards }

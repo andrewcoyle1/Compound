@@ -4,7 +4,7 @@ struct EquipmentPickerDelegate {
     let items: [AnyEquipment]
     let headerTitle: String
     var chosenItem: Binding<[EquipmentRef]>
-    
+
     init(
         items: [AnyEquipment],
         headerTitle: String = String(localized: "Equipment"),
@@ -17,71 +17,50 @@ struct EquipmentPickerDelegate {
 }
 
 struct EquipmentPickerView: View {
-    
+
     @State var presenter: EquipmentPickerPresenter
     let delegate: EquipmentPickerDelegate
     @Binding private var chosenItems: [EquipmentRef]
     @State private var searchQuery: String = ""
-    
+
     init(presenter: EquipmentPickerPresenter, delegate: EquipmentPickerDelegate) {
         self.presenter = presenter
         self.delegate = delegate
         self._chosenItems = delegate.chosenItem
     }
-    
+
     var body: some View {
-        List {
-            equipmentSections
-        }
-        .overlay {
-            if sectionedEquipment.isEmpty && !searchQuery.isEmpty {
-                ContentUnavailableView.search(text: searchQuery)
+        PlanPage(title: delegate.headerTitle, subtitle: String(localized: "\(chosenItems.count) picked")) {
+            let sections = sectionedEquipment
+            if sections.isEmpty, !searchQuery.isEmpty {
+                Text("No results for “\(searchQuery)”").plateFont(.body).foregroundStyle(.inkSecondary)
             }
-        }
-        .navigationTitle(delegate.headerTitle)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .searchable(text: $searchQuery, prompt: String(localized: "Filter equipment by name"))
-        .toolbar {
-            toolbarContent
-        }
-    }
-    
-    private var equipmentSections: some View {
-        ForEach(sectionedEquipment, id: \.kind) { section in
-            Section {
-                ForEach(section.items, id: \.self) { item in
-                    rowItem(item: item)
+            ForEach(sections) { section in
+                Text(section.kind.sectionTitle).plateFont(.title).accessibilityAddTraits(.isHeader).padding(.top, Spacing.s)
+                PlateGrid {
+                    ForEach(section.items, id: \.self) { plate($0) }
                 }
-            } header: {
-                Text(section.kind.sectionTitle)
+            }
+        }
+        .footCard {
+            SearchFoot(prompt: String(localized: "Filter equipment by name"), text: $searchQuery)
+        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) { presenter.onDismissPressed() }
             }
         }
     }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
+
+    private func plate(_ item: AnyEquipment) -> some View {
+        let isPicked = chosenItems.contains(item.ref)
+        return Button { presenter.onSelect(item: item, binding: $chosenItems) } label: {
+            ArtPlate(title: item.name, imageName: item.imageName, surface: isPicked ? .picked : .surface)
         }
-    }
-    
-    private func rowItem(item: AnyEquipment) -> some View {
-        let isSelected = chosenItems.contains(item.ref)
-        return Button {
-            presenter.onSelect(item: item, binding: $chosenItems)
-        } label: {
-            ListRow(title: item.name, imageName: item.imageName, accessory: .checkmark(isSelected))
-                .contentShape(.rect)
-        }
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .buttonStyle(.platePress)
+        .accessibilityAddTraits(isPicked ? .isSelected : [])
     }
 }
 
@@ -126,7 +105,7 @@ private extension EquipmentPickerView {
 }
 
 extension CoreBuilder {
-    
+
     func equipmentPickerView(router: AnyRouter, delegate: EquipmentPickerDelegate) -> some View {
         EquipmentPickerView(
             presenter: EquipmentPickerPresenter(
@@ -136,17 +115,17 @@ extension CoreBuilder {
             delegate: delegate
         )
     }
-    
+
 }
 
 extension CoreRouter {
-    
+
     func showEquipmentPickerView(delegate: EquipmentPickerDelegate) {
         router.showScreen(.sheet) { router in
             builder.equipmentPickerView(router: router, delegate: delegate)
         }
     }
-    
+
 }
 
 #Preview {
@@ -157,9 +136,9 @@ extension CoreRouter {
         headerTitle: "Free Weights",
         chosenItem: .constant([FreeWeights.mock.equipmentRef])
     )
-    
+
     return RouterView { router in
         builder.equipmentPickerView(router: router, delegate: delegate)
     }
-    
+
 }

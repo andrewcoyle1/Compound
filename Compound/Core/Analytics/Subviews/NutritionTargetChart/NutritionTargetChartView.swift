@@ -11,32 +11,19 @@ struct NutritionTargetChartView: View {
     @State var presenter: NutritionTargetChartPresenter
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            // Nothing on screen named this chart or its custom marks before: a bar's fill is what
-            // was eaten, the tick is the target, and the caret is for going well over it.
-            SectionHeaderView(title: String(localized: "This Week Against Your Targets"))
-                .methodInfo(.macroSplit)
-                .carouselTitleStyle()
-            Group {
-                if let planDays = presenter.planDays {
-                    if let loggedDays = presenter.loggedDays {
-                        VStack(alignment: .leading, spacing: Spacing.s) {
-                            grid(planDays: planDays, loggedDays: loggedDays)
-                            // The key sits at the foot of the page, level with the other pages' toggles.
-                            Spacer(minLength: 0)
-                            key
-                        }
-                    } else {
-                        // The week's totals are read in `.task` below. Until they arrive there is
-                        // nothing truthful to put in the logged half of each cell.
-                        ProgressView()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
+        WeekPart(title: String(localized: "This Week Against Your Targets"), method: .macroSplit) {
+            if let planDays = presenter.planDays {
+                if let loggedDays = presenter.loggedDays {
+                    grid(planDays: planDays, loggedDays: loggedDays)
+                    key
                 } else {
-                    noPlanState
+                    // Nothing truthful to draw until the week's figures are read, in `.task` below.
+                    ProgressView().frame(maxWidth: .infinity, minHeight: PlateMetrics.chartHeight)
                 }
+            } else {
+                noPlanState
             }
-        }
+        } choice: { }
         .task {
             await presenter.loadCurrentWeekLoggedTotals()
         }
@@ -44,27 +31,20 @@ struct NutritionTargetChartView: View {
 
     private var key: some View {
         Text("Bar shows what you ate, the tick is your target, and a caret means you went over.")
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            .plateFont(.note)
+            .foregroundStyle(.inkSecondary)
             .accessibilityHidden(true)
     }
 
-    /// Shown when the user has no diet plan. The grid used to draw a week of `DailyMacroTarget.mock`
-    /// here, which read as the user's own targets in a screen people take dietary decisions from.
+    /// Without a diet plan there is nothing to be against: never a week of made-up targets.
     private var noPlanState: some View {
-        ContentUnavailableView {
-            Label("No Diet Plan", systemImage: Symbol.meal)
-        } description: {
-            Text("Create a diet plan and your daily calorie and macro targets appear here.")
-        } actions: {
-            Button {
-                presenter.onCreatePlanPressed()
-            } label: {
-                Text("Create Diet Plan")
-                    .foregroundStyle(.onAction)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.action)
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            SheetTitle(
+                title: String(localized: "No Diet Plan"),
+                detail: String(localized: "Create a diet plan and your daily calorie and macro targets appear here.")
+            )
+            Button("Create Diet Plan", systemImage: Symbol.add) { presenter.onCreatePlanPressed() }
+                .buttonStyle(.plateQuiet)
         }
     }
 
@@ -113,9 +93,8 @@ struct NutritionTargetChartView: View {
         GridRow {
             ForEach(Array(presenter.dayAbbrevs.enumerated()), id: \.offset) { idx, day in
                 Text(day)
-                    .font(.label)
-                    .fontWeight(idx == presenter.selectedDayIndex ? .bold : .regular)
-                    .foregroundStyle(idx == presenter.todayIndexInWeek ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .plateFont(idx == presenter.selectedDayIndex || idx == presenter.todayIndexInWeek ? .noteStrong : .note)
+                    .foregroundStyle(idx == presenter.todayIndexInWeek ? .inkPrimary : .inkSecondary)
                     .padding(.horizontal, Spacing.xxs)
                     .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
@@ -123,9 +102,9 @@ struct NutritionTargetChartView: View {
             }
             // Names what the last column holds while it holds the week.
             Text("Week")
-                .font(.label)
+                .plateFont(.note)
                 .accessibilityHidden(true)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.inkSecondary)
                 .opacity(presenter.selectedDayIndex == nil ? 1 : 0)
                 .gridColumnAlignment(.leading)
         }

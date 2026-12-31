@@ -114,7 +114,6 @@ struct WorkoutTrackerGymProfileTests {
         let router: AnyRouter = TestRouting.anyRouter
         func showRestModal(
             primaryButtonAction: @escaping () -> Void,
-            secondaryButtonAction: @escaping () -> Void,
             minutesSelection: Binding<Int>,
             secondsSelection: Binding<Int>
         ) { }

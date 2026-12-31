@@ -49,7 +49,7 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         self.authorHeader = authorHeader
         self.exerciseEditor = exerciseEditor
     }
-    
+
     private var isAuthor: Bool { presenter.isAuthor(sessionAuthorId: session.authorId) }
 
     var body: some View {
@@ -229,84 +229,79 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
 
     // MARK: - Order, supersets and everything else
 
-    /// The tracker's own rows, for what a tap on a number can't change.
+    /// What a tap on a number can't change: the order, supersets and every set's kind.
     private var editor: some View {
-        List {
-            Section {
-                ListRowButton(
-                    title: String(localized: "Start Time"),
-                    subtitle: session.dateCreated.formatted(date: .long, time: .shortened),
-                    systemImage: Symbol.calendar
-                ) {
-                    presenter.onEditStartTimePressed(session: $session)
-                }
-                if let duration = session.activeDuration {
-                    ListRowButton(
-                        title: String(localized: "Duration"),
-                        subtitle: Format.duration(duration),
-                        systemImage: Symbol.duration
-                    ) {
-                        presenter.onEditDurationPressed(session: $session)
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.m) {
+                PlateRows {
+                    TapRow(
+                        title: String(localized: "Start Time"),
+                        detail: session.dateCreated.formatted(date: .long, time: .shortened),
+                        symbol: Symbol.calendar
+                    ) { presenter.onEditStartTimePressed(session: $session) }
+                    if let duration = session.activeDuration {
+                        TapRow(
+                            title: String(localized: "Duration"),
+                            detail: Format.duration(duration),
+                            symbol: Symbol.duration
+                        ) { presenter.onEditDurationPressed(session: $session) }
                     }
                 }
-                notesEditor
-            } header: {
-                Text("Workout Details")
+                TextPlate(title: "Workout notes", text: notes, prompt: "Add notes here...", lines: 1...8)
+                Text("Exercises").plateFont(.title).accessibilityAddTraits(.isHeader).padding(.top, Spacing.s)
+                ForEach($session.exercises) { $exercise in
+                    exerciseEditor(editorDelegate(for: $exercise), isExpanded(exercise.id))
+                }
+                AddPlate(title: String(localized: "Add an Exercise")) { presenter.onAddExercisePressed() }
             }
-            exerciseEditorSection
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
+            .frame(maxWidth: ContentWidth.readable)
+            .frame(maxWidth: .infinity)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .foregroundStyle(.inkPrimary)
+        .background(Color.canvas)
+        .reducedMotionAnimation(.plate, value: session.exercises.map(\.id))
     }
 
-    private var exerciseEditorSection: some View {
-        Section {
-            ForEach($session.exercises) { $exercise in
-                let exerciseId = exercise.id
-                exerciseEditor(
-                    ExerciseTrackerDelegate(
-                        exercise: $exercise,
-                        lastExercise: nil,
-                        allWorkoutExercises: session.exercises,
-                        onSetSupersetGroup: { exerciseId, groupId in
-                            presenter.setSupersetGroupId(session: $session, groupId, forExerciseId: exerciseId)
-                        },
-                        onDeleteExercise: {
-                            presenter.deleteExercise(session: $session, id: exerciseId)
-                        },
-                        onUpdateNote: { note in
-                            presenter.updateExerciseNotes(session: $session, note, exerciseId: exerciseId)
-                        }
-                    ),
-                    Binding(
-                        get: { !collapsedExerciseIds.contains(exerciseId) },
-                        set: { isExpanded in
-                            if isExpanded {
-                                collapsedExerciseIds.remove(exerciseId)
-                            } else {
-                                collapsedExerciseIds.insert(exerciseId)
-                            }
-                        }
-                    )
-                )
+    private func editorDelegate(for exercise: Binding<WorkoutExerciseModel>) -> ExerciseTrackerDelegate {
+        let exerciseId = exercise.wrappedValue.id
+        return ExerciseTrackerDelegate(
+            exercise: exercise,
+            lastExercise: nil,
+            allWorkoutExercises: session.exercises,
+            onSetSupersetGroup: { exerciseId, groupId in
+                presenter.setSupersetGroupId(session: $session, groupId, forExerciseId: exerciseId)
+            },
+            onDeleteExercise: {
+                presenter.deleteExercise(session: $session, id: exerciseId)
+            },
+            onMove: { places in
+                presenter.moveExercise(session: $session, id: exerciseId, by: places)
+            },
+            onUpdateNote: { note in
+                presenter.updateExerciseNotes(session: $session, note, exerciseId: exerciseId)
             }
-        } header: {
-            HStack {
-                Text("Exercise Details")
-                Spacer()
-                Button {
-                    presenter.onAddExercisePressed()
-                } label: {
-                    Image(systemName: Symbol.add)
+        )
+    }
+
+    private func isExpanded(_ exerciseId: String) -> Binding<Bool> {
+        Binding(
+            get: { !collapsedExerciseIds.contains(exerciseId) },
+            set: { isExpanded in
+                if isExpanded {
+                    collapsedExerciseIds.remove(exerciseId)
+                } else {
+                    collapsedExerciseIds.insert(exerciseId)
                 }
-                .accessibilityLabel("Add exercise")
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.circle)
             }
-        }
+        )
     }
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        
+
         if presenter.isEditMode {
             ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) {
@@ -381,18 +376,11 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         .accessibilityIdentifier("SessionDetail.more")
     }
 
-    private var notesEditor: some View {
-        TextField(
-            "Workout notes",
-            text: Binding(
-                get: { session.notes ?? "" },
-                set: { newValue in session.notes = newValue.isEmpty ? nil : newValue }
-            ),
-            prompt: Text("Add notes here..."),
-            axis: .vertical
+    private var notes: Binding<String> {
+        Binding(
+            get: { session.notes ?? "" },
+            set: { session.notes = $0.isEmpty ? nil : $0 }
         )
-        .lineLimit(3...)
-        .textInputAutocapitalization(.sentences)
     }
 }
 
@@ -453,5 +441,5 @@ extension CoreRouter {
     RouterView { router in
         builder.workoutSessionDetailView(router: router, delegate: delegate)
     }
-    
+
 }

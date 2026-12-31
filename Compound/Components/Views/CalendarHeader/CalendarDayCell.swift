@@ -22,16 +22,17 @@ struct CalendarDayCell: View {
     var body: some View {
         VStack(spacing: Spacing.xxs) {
             Text(day.formatted(.dateTime.day()))
-                .font(.body)
-                .foregroundStyle(dayNumberStyle)
+                .plateFont(.figureMini)
+                .foregroundStyle(isSelected ? Color.onAccent : .inkPrimary)
             Text(day.formatted(.dateTime.weekday(.short)))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .plateFont(.note)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(isSelected ? Color.onAccent : .inkSecondary)
 
             todayDot
         }
         .monospacedDigit()
-        .fontWeight(isToday ? .semibold : .regular)
         .padding(.vertical, Spacing.m)
         .frame(maxWidth: .infinity)
         .background {
@@ -68,12 +69,7 @@ struct CalendarDayCell: View {
     }
 
     private var todayDotStyle: AnyShapeStyle {
-        AnyShapeStyle(.tint)
-    }
-
-    /// The selection is the soft fill behind the day, so the text keeps its own colours on it.
-    private var dayNumberStyle: AnyShapeStyle {
-        isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary)
+        isSelected ? AnyShapeStyle(.onAccent) : AnyShapeStyle(.tint)
     }
 
     /// The capsule behind the day, and its stroke.
@@ -86,13 +82,10 @@ struct CalendarDayCell: View {
     @ViewBuilder
     private var outline: some View {
         ZStack {
-            // The selected day is a soft system fill in place of its outline, as the system's own
-            // date strips mark it: quieter than the solid tint capsule it replaces, which drew
-            // the eye to the selection rather than to the days' rings. The fill adapts to light
-            // and dark, so the ring keeps its contrast on it.
+            // The picked day is black, as everything picked is.
             if isSelected {
                 Capsule()
-                    .fill(.fill.secondary)
+                    .fill(.tint)
             } else if workoutColours.isEmpty {
                 // No track behind workouts' strokes: they go round the whole day, and the gaps
                 // between them stay clear.

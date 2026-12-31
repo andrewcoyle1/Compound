@@ -319,6 +319,22 @@ struct WorkoutSessionDetailPresenterTests {
         #expect(workout.value.exercises.map(\.index) == [1, 2])
     }
 
+    @Test("Test An Exercise Moves A Place And Stops At The End")
+    func testAnExerciseMovesAPlaceAndStopsAtTheEnd() {
+        let screen = makeScreen()
+        let workout = MutableSession(session(exercises: [
+            exercise(id: "e1", index: 1, sets: [set(1)]),
+            exercise(id: "e2", index: 2, sets: [set(2)])
+        ]))
+
+        screen.presenter.moveExercise(session: workout.binding, id: "e1", by: 1)
+        #expect(workout.value.exercises.map(\.id) == ["e2", "e1"])
+        #expect(workout.value.exercises.map(\.index) == [1, 2])
+
+        screen.presenter.moveExercise(session: workout.binding, id: "e1", by: 1)
+        #expect(workout.value.exercises.map(\.id) == ["e2", "e1"])
+    }
+
     @Test("Test An Exercise Note Is Saved Trimmed And Cleared When Empty")
     func testAnExerciseNoteIsSavedTrimmedAndClearedWhenEmpty() {
         let screen = makeScreen()

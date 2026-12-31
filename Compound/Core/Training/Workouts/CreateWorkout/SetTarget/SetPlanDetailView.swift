@@ -11,96 +11,60 @@ struct SetPlanDetailView: View {
 
     @State var presenter: SetPlanDetailPresenter
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        Form {
-            Section {
-                Picker(selection: $presenter.setType) {
-                    ForEach(presenter.kinds) { kind in
-                        Text(presenter.kindTitle(kind)).tag(kind)
-                    }
-                } label: {
-                    Text("Set Type")
-                }
-                .pickerStyle(.menu)
-                .accessibilityLabel(presenter.setTypeAccessibilityLabel)
-
+        SheetFrame {
+            SheetTitle(
+                title: presenter.title,
+                detail: String(localized: "Drops and mini-sets count with their set. Progression plans from the first piece.")
+            )
+            PlateRows {
+                MenuRow(name: String(localized: "Set Type"), options: presenter.kinds, selection: $presenter.setType) { presenter.kindTitle($0) }
                 if presenter.showsDrops {
-                    dropRows
+                    count(presenter.dropCountTitle, $presenter.dropCount, in: presenter.dropCountRange)
+                    NumberRow(name: String(localized: "Reps on Each Drop"), value: $presenter.dropReps, prompt: String(localized: "To failure"))
                 }
                 if presenter.showsMiniSets {
-                    Stepper(presenter.miniSetCountTitle, value: $presenter.miniSetCount, in: presenter.miniSetCountRange)
+                    count(presenter.miniSetCountTitle, $presenter.miniSetCount, in: presenter.miniSetCountRange)
                 }
                 if presenter.showsAMRAPTarget {
-                    NumberField(String(localized: "Optional"), value: $presenter.amrapTargetReps, label: String(localized: "Target Reps"))
+                    NumberRow(name: String(localized: "Target Reps"), value: $presenter.amrapTargetReps, prompt: String(localized: "Optional"))
                 }
                 if presenter.showsPartialReps {
-                    Picker("Partial Reps", selection: $presenter.partialReps) {
-                        ForEach(presenter.partialRepsChoices, id: \.self) { reps in
-                            Text(presenter.partialRepsTitle(reps)).tag(reps)
-                        }
-                    }
-                    .pickerStyle(.menu)
+                    MenuRow(
+                        name: String(localized: "Partial Reps"),
+                        options: presenter.partialRepsChoices,
+                        selection: $presenter.partialReps
+                    ) { presenter.partialRepsTitle($0) }
                 }
                 if presenter.showsHoldSeconds {
-                    Picker("Duration", selection: $presenter.holdSeconds) {
-                        ForEach(presenter.holdSecondsChoices, id: \.self) { seconds in
-                            Text(presenter.holdSecondsTitle(seconds)).tag(seconds)
-                        }
+                    MenuRow(
+                        name: String(localized: "Duration"),
+                        options: presenter.holdSecondsChoices,
+                        selection: $presenter.holdSeconds
+                    ) { presenter.holdSecondsTitle($0) }
+                }
+            }
+            if presenter.showsDrops {
+                Text("Each Drop").plateFont(.plateTitle).accessibilityAddTraits(.isHeader)
+                AdaptiveStack(spacing: Spacing.s) {
+                    ForEach(presenter.dropSteps, id: \.self) { percent in
+                        let isPicked = presenter.dropStep == percent
+                        Button(presenter.dropStepTitle(percent)) { presenter.onDropStepPressed(percent) }
+                            .buttonStyle(PickStyle(isPicked: isPicked, isWide: true, isOnCanvas: true))
+                            .accessibilityAddTraits(isPicked ? .isSelected : [])
                     }
-                    .pickerStyle(.menu)
-                }
-            } footer: {
-                Text("Drops and mini-sets count with their set. Progression plans from the first piece.")
-            }
-        }
-        .navigationTitle(presenter.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(role: .confirm) {
-                    presenter.onDonePressed()
                 }
             }
         }
+        .footAction(String(localized: "Done"), symbol: Symbol.selected) { presenter.onDonePressed() }
         .onAppear {
             presenter.onViewAppear()
         }
     }
 
-    @ViewBuilder
-    private var dropRows: some View {
-        Stepper(presenter.dropCountTitle, value: $presenter.dropCount, in: presenter.dropCountRange)
-
-        // The three steps beside their label, or under it at the accessibility sizes.
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
-            : AnyLayout(HStackLayout(spacing: Spacing.s))
-        layout {
-            Text("Each Drop")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            // In a row while they fit unbroken, else one above the other.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Spacing.xs) { dropStepChips }
-                VStack(alignment: .leading, spacing: 0) { dropStepChips }
-            }
-        }
-        .accessibilityElement(children: .contain)
-
-        NumberField(String(localized: "To failure"), value: $presenter.dropReps, label: String(localized: "Reps on Each Drop"))
-    }
-
-    private var dropStepChips: some View {
-        ForEach(presenter.dropSteps, id: \.self) { percent in
-            Button {
-                presenter.onDropStepPressed(percent)
-            } label: {
-                Chip(presenter.dropStepTitle(percent), isSelected: presenter.dropStep == percent)
-                    .fixedSize()
-                    .chipTapTarget()
-            }
-            .buttonStyle(.plain)
+    private func count(_ title: String, _ value: Binding<Int>, in range: ClosedRange<Int>) -> some View {
+        StepRow(title: title, canDecrease: value.wrappedValue > range.lowerBound, canIncrease: value.wrappedValue < range.upperBound) {
+            value.wrappedValue += $0
         }
     }
 }
@@ -122,7 +86,7 @@ extension CoreBuilder {
 extension CoreRouter {
 
     func showSetPlanDetailView(delegate: SetPlanDetailDelegate) {
-        router.showScreen(.sheetConfig(config: .half)) { router in
+        router.showScreen(.sheet) { router in
             builder.setPlanDetailView(router: router, delegate: delegate)
         }
     }

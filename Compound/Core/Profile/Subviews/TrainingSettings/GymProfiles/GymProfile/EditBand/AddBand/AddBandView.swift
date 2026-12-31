@@ -6,93 +6,31 @@ struct AddBandDelegate {
 }
 
 struct AddBandView: View {
-    
+
     @State var presenter: AddBandPresenter
-    
+
     var body: some View {
-        Form {
-            Section {
-                colourSection
-                labelSection
-                weightSection
+        KitAddSheet(
+            detail: presenter.band.wrappedValue.name,
+            message: presenter.validationMessage,
+            onClose: presenter.onDismissPressed,
+            onSave: presenter.onSavePressed
+        ) {
+            EquipmentColourPicker(title: "Band Color", colours: presenter.colours, selectedColour: presenter.selectedColour) {
+                presenter.onColourPressed(colour: $0)
             }
-            .listSectionMargins(.vertical, 0)
-            if let message = presenter.validationMessage {
-                Section {
-                    InlineMessage(.info, message)
-                }
-            }
-        }
-        .navigationTitle("Add")
-        .navigationSubtitle(presenter.band.wrappedValue.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .scrollIndicators(.hidden)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .toolbar {
-            toolbarContent
-        }
-    }
-    
-    private var colourSection: some View {
-        EquipmentColourPicker(
-            title: "Band Color",
-            colours: presenter.colours,
-            selectedColour: presenter.selectedColour
-        ) { colour in
-            presenter.onColourPressed(colour: colour)
-        }
-    }
-
-    private var labelSection: some View {
-        VStack(alignment: .leading) {
-            Text("Label")
-                .font(.sectionTitle)
-            ZStack(alignment: .trailing) {
-                TextField(text: $presenter.bandAvailable.name, label: { Text("Label") })
-                    .textFieldStyle(.roundedBorder)
-                    .keyboardType(.default)
+            TextPlate(title: "Label", text: $presenter.bandAvailable.name)
+            PlateRows {
+                NumberRow(name: String(localized: "Weight"), value: $presenter.bandAvailable.availableResistance.blankAtZero, unit: presenter.unit.abbreviation)
             }
         }
-    }
-
-    private var weightSection: some View {
-        VStack(alignment: .leading) {
-            Text("Weight")
-                .font(.sectionTitle)
-            ZStack(alignment: .trailing) {
-                TextField("Weight", value: $presenter.bandAvailable.availableResistance, format: .number, prompt: Text("0"))
-                    .textFieldStyle(.roundedBorder)
-                    .keyboardType(.decimalPad)
-                Text(presenter.unit.abbreviation)
-                    .padding(.trailing)
-            }
-        }
-    }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
-        }
-        
-        ToolbarItem(placement: .confirmationAction) {
-            Button(role: .confirm) {
-                presenter.onSavePressed()
-            }
-            .disabled(presenter.validationMessage != nil)
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 }
 
 extension CoreBuilder {
-    
+
     func addBandView(router: AnyRouter, delegate: AddBandDelegate) -> some View {
         AddBandView(
             presenter: AddBandPresenter(
@@ -106,13 +44,13 @@ extension CoreBuilder {
 }
 
 extension CoreRouter {
-    
+
     func showAddBandView(delegate: AddBandDelegate) {
-        router.showScreen(.sheetConfig(config: .half)) { router in
+        router.showScreen(.sheet) { router in
             builder.addBandView(router: router, delegate: delegate)
         }
     }
-    
+
 }
 
 #Preview {
@@ -121,9 +59,9 @@ extension CoreRouter {
     let container = DevPreview.shared.container()
     let builder = CoreBuilder(interactor: CoreInteractor(container: container))
     let delegate = AddBandDelegate(band: $band, unit: unit)
-    
+
     return RouterView { router in
         builder.addBandView(router: router, delegate: delegate)
     }
-    
+
 }

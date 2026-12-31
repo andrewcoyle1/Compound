@@ -1,92 +1,38 @@
 import SwiftUI
 
 struct EditBandView: View {
-    
+
     @State var presenter: EditBandPresenter
-    
+
     var body: some View {
-        @Bindable var presenter = presenter
-        List {
-            weightsList
-        }
-        .navigationTitle(presenter.band.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .scrollIndicators(.hidden)
-        .toolbar {
-            toolbarContent
-        }
-    }
-        
-    private var weightsList: some View {
-        Section {
-            let unit = presenter.selectedUnit
-            let weightIDs = presenter.filteredWeightIDs(for: unit)
-                .sorted { presenter.weightValue(for: $0) < presenter.weightValue(for: $1) }
-            if weightIDs.isEmpty {
-                ContentUnavailableView(
-                    "No \(presenter.selectedUnit.displayName) weights",
-                    systemImage: Symbol.equipment,
-                    description: Text("There are no weights for the selected unit.")
+        let unit = presenter.selectedUnit
+        let ids = presenter.filteredWeightIDs(for: unit).sorted { presenter.weightValue(for: $0) < presenter.weightValue(for: $1) }
+        KitWeightsPage(
+            title: presenter.band.name,
+            unit: $presenter.selectedUnit,
+            ids: ids,
+            addTitle: String(localized: "Add a Band"),
+            onAdd: presenter.onAddPressed,
+            onDelete: { presenter.deleteWeights(at: IndexSet(integer: $0), weightIDs: ids) },
+            before: { EmptyView() },
+            tile: {
+                let band = presenter.bindingForWeight(id: $0, fallbackUnit: unit)
+                KitTile(
+                    title: band.wrappedValue.name,
+                    detail: String(localized: "Up to \(GymEquipmentFormat.weight(band.wrappedValue.availableResistance, band.wrappedValue.unit))"),
+                    colour: Color(hex: band.wrappedValue.bandColour),
+                    isHere: band.isActive
                 )
-            } else {
-                ForEach(weightIDs, id: \.self) { weightID in
-                    let weight = presenter.bindingForWeight(id: weightID, fallbackUnit: unit)
-                    HStack {
-                        Circle()
-                            .frame(maxHeight: 20)
-                            .foregroundStyle(Color(hex: weight.wrappedValue.bandColour))
-                        VStack(alignment: .leading) {
-                            Text(weight.wrappedValue.name)
-                                .fontWeight(.semibold)
-                            Text("Up to \(GymEquipmentFormat.weight(weight.wrappedValue.availableResistance, weight.wrappedValue.unit))")
-                                .font(.rowDetail)
-                        }
-                        Spacer()
-                        Toggle("Available", isOn: weight.isActive)
-                            .labelsHidden()
-                    }
-                }
-                .onDelete { offsets in
-                    presenter.deleteWeights(at: offsets, weightIDs: weightIDs)
-                }
-            }
-        } header: {
-            HStack {
-                Text("Weights")
-                Spacer()
-                Picker("Unit", selection: $presenter.selectedUnit) {
-                    ForEach(ExerciseWeightUnit.allCases, id: \.self) { unit in
-                        Text(unit.abbreviation)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
-            }
-        }
-    }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                presenter.onAddPressed()
-            } label: {
-                Image(systemName: Symbol.add)
-            }
-            .accessibilityLabel("Add band")
-        }
+             },
+            after: { EmptyView() }
+        )
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 }
 
 extension CoreBuilder {
-    
+
     func editBandView(router: AnyRouter, band: Binding<Bands>) -> some View {
         EditBandView(
             presenter: EditBandPresenter(
@@ -99,7 +45,7 @@ extension CoreBuilder {
 }
 
 extension CoreRouter {
-    
+
     func showEditBandView(band: Binding<Bands>) {
         // Pushed inside the Profile sheet: browsing a list is a push, and only the Add form above it
         // is a sheet, so at most one modal sits over Profile.
@@ -116,5 +62,5 @@ extension CoreRouter {
     return RouterView { router in
         builder.editBandView(router: router, band: Binding.constant(band))
     }
-    
+
 }

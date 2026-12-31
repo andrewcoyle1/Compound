@@ -23,6 +23,7 @@ struct TrainingView: View {
     private let profileTransitionId = "profile_button_transition"
 
     @Namespace private var namespace
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         content
@@ -41,8 +42,13 @@ struct TrainingView: View {
     @ViewBuilder
     private var content: some View {
         if presenter.isSearching {
-            List { searchResults }
-                .scrollIndicators(.hidden)
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: PlateMetrics.gap) { searchResults }
+                    .padding(.horizontal, Spacing.l)
+                    .padding(.vertical, Spacing.s)
+            }
+            .scrollIndicators(.hidden)
+            .background(Color.canvas)
         } else if let ended = presenter.endedBlock {
             page { waitingBlock(ended) }
         } else if let mesocycle = presenter.activeMesocycle {
@@ -232,42 +238,61 @@ struct TrainingView: View {
 
     // MARK: - Search
 
+    /// Exercises as they look in their library, and workouts with their way to start.
     @ViewBuilder
     private var searchResults: some View {
-        if presenter.hasSearchResults {
-            SearchResultSection(title: String(localized: "Exercises"), items: presenter.filteredExercises) {
-                presenter.onExerciseResultPressed($0)
-            }
-            if !presenter.filteredWorkoutTemplates.isEmpty {
-                Section("Workouts") {
-                    ForEach(presenter.filteredWorkoutTemplates) { workout in
-                        workoutResultRow(workout)
+        let exercises = presenter.filteredExercises
+        let workouts = presenter.filteredWorkoutTemplates
+        if exercises.isEmpty, workouts.isEmpty {
+            EmptyPlate(
+                title: String(localized: "Nothing Found"),
+                detail: String(localized: "No exercise or workout has “\(presenter.searchString)” in it.")
+            )
+        }
+        if !workouts.isEmpty {
+            heading("Workouts")
+            ForEach(workouts) { workoutResult($0) }
+        }
+        if !exercises.isEmpty {
+            heading("Exercises")
+            LazyVGrid(columns: ExerciseTile.columns(dynamicTypeSize), spacing: PlateMetrics.gap) {
+                ForEach(exercises) { exercise in
+                    ExerciseTile(name: exercise.name, imageName: Constants.exerciseImageName(for: exercise), focus: MuscleFocus(exercise)) {
+                        presenter.onExerciseResultPressed(exercise)
                     }
                 }
             }
-        } else {
-            ContentUnavailableView.search(text: presenter.searchString)
-                .removeListRowFormatting()
         }
     }
 
-    private func workoutResultRow(_ workout: WorkoutTemplateModel) -> some View {
-        let subtitle = workout.exercises.map { $0.exercise.name }.joined(separator: ", ")
-        return HStack(spacing: Spacing.m) {
-            Button {
-                presenter.onWorkoutResultPressed(workout)
-            } label: {
-                ListRow(title: workout.name, subtitle: subtitle.isEmpty ? nil : subtitle, imageName: workout.imageURL)
-                    .contentShape(.rect)
+    private func heading(_ title: LocalizedStringKey) -> some View {
+        Text(title).plateFont(.title).padding(.top, Spacing.s).accessibilityAddTraits(.isHeader)
+    }
+
+    private func workoutResult(_ workout: WorkoutTemplateModel) -> some View {
+        HStack(spacing: Spacing.m) {
+            Button { presenter.onWorkoutResultPressed(workout) } label: {
+                HStack(spacing: Spacing.m) {
+                    ExerciseArtSpace(imageName: workout.artName, focus: workout.exercises.first.flatMap { MuscleFocus($0.exercise) })
+                        .frame(width: PlateMetrics.actionWide, height: PlateMetrics.actionWide)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: workout.name).plateFont(.plateTitle)
+                        Text(verbatim: workout.exercises.map(\.exercise.name).formatted(.list(type: .and)))
+                            .plateFont(.note)
+                            .foregroundStyle(.inkSecondary)
+                            .lineLimit(2)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .contentShape(.rect)
             }
-            .foregroundStyle(.primary)
-            Button("Start") {
-                presenter.onStartWorkoutResultPressed(workout)
-            }
-            .buttonStyle(.borderedProminent)
-            // The label is drawn on the accent, so it needs onAccent, not the accent's own colour.
-            .foregroundStyle(.onAccent)
+            .buttonStyle(.platePress)
+            Button("Start") { presenter.onStartWorkoutResultPressed(workout) }
+                .buttonStyle(PlateCanvasStyle())
         }
+        .padding(PlateMetrics.padding)
+        .plateSurface()
     }
 
     @ToolbarContentBuilder
@@ -296,7 +321,7 @@ struct TrainingView: View {
         }
 
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        
+
         ToolbarItem(placement: .topBarTrailing) {
             ProfileButton(
                 action: {

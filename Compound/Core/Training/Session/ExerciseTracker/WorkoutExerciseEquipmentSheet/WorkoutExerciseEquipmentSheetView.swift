@@ -20,30 +20,18 @@ struct WorkoutExerciseEquipmentSheetView: View {
     let delegate: WorkoutExerciseEquipmentSheetDelegate
 
     var body: some View {
-        Group {
+        PlanPage(title: delegate.exercise.wrappedValue.name, subtitle: String(localized: "Equipment")) {
             if presenter.isLoading {
-                ProgressView("Loading variations...")
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                HStack(spacing: Spacing.s) {
+                    MarkLoader()
+                    Text("Loading variations...").plateFont(.detail).foregroundStyle(.inkSecondary)
+                }
             } else if let error = presenter.loadError {
-                ContentUnavailableView {
-                    Label("No Equipment", systemImage: Symbol.equipment)
-                } description: {
-                    Text(error)
-                }
+                ProgressNote(symbol: Symbol.equipment, title: String(localized: "No Equipment"), detail: error)
             } else {
-                List {
-                    Section {
-                        ForEach(presenter.variationItems) { item in
-                            variationRow(item: item)
-                        }
-                    }
-                    .listSectionMargins(.top, 0)
-                }
-                .listStyle(.insetGrouped)
+                ForEach(presenter.variationItems) { variation($0) }
             }
         }
-        .navigationTitle(delegate.exercise.wrappedValue.name)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // Picking a row applies it and closes; Close leaves the exercise as it was.
             ToolbarItem(placement: .cancellationAction) {
@@ -63,25 +51,22 @@ struct WorkoutExerciseEquipmentSheetView: View {
         }
     }
 
-    private func variationRow(item: VariationDisplayItem) -> some View {
+    private func variation(_ item: VariationDisplayItem) -> some View {
         HStack(spacing: Spacing.s) {
-            SelectableRow(
+            ChoiceRow(
                 title: item.name,
-                subtitle: presenter.detail(for: item),
-                isSelected: presenter.chosenVariationId == item.id
+                detail: presenter.detail(for: item),
+                symbol: Symbol.equipment,
+                isPicked: presenter.chosenVariationId == item.id
             ) {
                 presenter.onSelectVariation(id: item.id, onSelect: delegate.onSelect)
             }
             if presenter.canEditEquipment {
-                // Borderless, so the List keeps the row's tap for choosing the variation.
-                Button {
+                Button("Edit \(item.name) equipment", systemImage: Symbol.edit) {
                     presenter.onEditVariationPressed(item, onGymEdited: delegate.onGymEdited)
-                } label: {
-                    Image(systemName: Symbol.more)
-                        .tapTarget()
                 }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("Edit \(item.name) equipment")
+                .labelStyle(.iconOnly)
+                .buttonStyle(.plateRoundOnCanvas)
             }
         }
     }

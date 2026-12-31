@@ -55,7 +55,8 @@ struct MetricAllDataView<Presenter: MetricDetailPresenter>: View {
         .overlay {
             // Deleting the last entry leaves nothing.
             if months.isEmpty {
-                ContentUnavailableView(configuration.title, systemImage: Symbol.analytics, description: Text(configuration.emptyStateMessage))
+                ProgressNote(symbol: Symbol.analytics, title: configuration.title, detail: configuration.emptyStateMessage)
+                    .padding(Spacing.l)
             }
         }
         .navigationTitle("Every Entry")

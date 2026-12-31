@@ -8,28 +8,14 @@ struct TimelineFoodTilesView: View {
     let delegate: TimelineFoodTilesDelegate
 
     var body: some View {
-        List {
-            Section {
-                ListRowToggle(
-                    title: String(localized: "Show Calories"),
-                    subtitle: String(localized: "Display calorie count in timeline rows"),
-                    isOn: $presenter.showCaloriesInTimeline
-                )
-                ListRowToggle(
-                    title: String(localized: "Show Macros"),
-                    subtitle: String(localized: "Display P/F/C macros in timeline rows"),
-                    isOn: $presenter.showMacrosInTimeline
-                )
+        PlanPage(title: String(localized: "Timeline Food Tiles"), subtitle: "") {
+            PlateGrid {
+                SwitchPlate(title: String(localized: "Show Calories"), detail: String(localized: "Display calorie count in timeline rows"), isOn: $presenter.showCaloriesInTimeline)
+                SwitchPlate(title: String(localized: "Show Macros"), detail: String(localized: "Display P/F/C macros in timeline rows"), isOn: $presenter.showMacrosInTimeline)
             }
         }
-        .navigationTitle("Timeline Food Tiles")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 }
 

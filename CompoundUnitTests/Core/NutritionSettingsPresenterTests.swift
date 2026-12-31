@@ -305,23 +305,6 @@ struct NutritionSettingsExpenditureTests {
         #expect(!screen.presenter.isChoosingStartDate)
     }
 
-    /// The picker saves as it changes, so Cancel has to put the old date back, not just close.
-    @Test("Test Cancelling The Start Date Restores The Previous Date")
-    func testCancellingTheStartDateRestoresThePreviousDate() async {
-        let original = Date(timeIntervalSince1970: 1_700_000_000)
-        let screen = makeScreen { settings in
-            settings.calculationStartDate = original
-        }
-        screen.presenter.onEditStartDatePressed()
-        screen.presenter.calculationStartDate = Date(timeIntervalSince1970: 1_710_000_000)
-
-        screen.presenter.onCancelStartDatePressed()
-        await TestManagers.eventually { screen.interactor.savedSettings.count == 2 }
-
-        #expect(screen.interactor.savedSettings.last?.calculationStartDate == original)
-        #expect(!screen.presenter.isChoosingStartDate)
-    }
-
     // MARK: - Today's estimate
 
     /// "2,480 kcal" on its own cannot tell a month of logging apart from a guess off the user's

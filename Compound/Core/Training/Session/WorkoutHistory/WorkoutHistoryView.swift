@@ -74,14 +74,20 @@ struct WorkoutHistoryView: View {
     }
 
     private var emptyState: some View {
-        ContentUnavailableView {
-            Label { Text("No Workout History") } icon: { EmptyBar() }
-        } description: {
-            Text("Complete your first workout to see it here.")
-        } actions: {
-            Button("Reload") { presenter.onReloadPressed() }.buttonStyle(.bordered)
-            if !presenter.deleted.isEmpty { deletedButton }
+        ScrollView {
+            VStack(spacing: PlateMetrics.gap) {
+                EmptyPlate(
+                    title: String(localized: "No Workout History"),
+                    detail: String(localized: "Complete your first workout to see it here."),
+                    actionTitle: String(localized: "Reload"),
+                    scene: .bar
+                ) { presenter.onReloadPressed() }
+                if !presenter.deleted.isEmpty { deletedButton }
+            }
+            .padding(.horizontal, Spacing.l)
+            .padding(.vertical, Spacing.s)
         }
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     private var history: some View {
@@ -270,7 +276,7 @@ extension CoreRouter {
         remote: MockRemoteCollectionGroupService(collection: []),
         managerKey: Keys.followingWorkoutSessionsManagerKey
     )
-    
+
     let activeWorkoutSessionPersistence = FileManagerDocumentPersistence<WorkoutSessionModel>()
     let mockLikeService = MockWorkoutSessionLikeService()
     container.register(
@@ -286,5 +292,5 @@ extension CoreRouter {
     return RouterView { router in
         builder.workoutHistoryView(router: router)
     }
-    
+
 }

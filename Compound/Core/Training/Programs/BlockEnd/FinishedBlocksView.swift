@@ -13,10 +13,10 @@ struct FinishedBlocksView: View {
         let blocks = interactor.finishedBlocks
         PlanPage(title: String(localized: "Plans You Finished"), subtitle: String(localized: "\(blocks.count) blocks")) {
             if blocks.isEmpty {
-                ContentUnavailableView(
-                    "No Finished Blocks Yet",
-                    systemImage: Symbol.macrocycle,
-                    description: Text("A block shows up here once its last workout is done.")
+                EmptyPlate(
+                    title: String(localized: "No Finished Blocks Yet"),
+                    detail: String(localized: "A block shows up here once its last workout is done."),
+                    scene: .bar
                 )
             }
             LazyVStack(spacing: PlateMetrics.gap) {

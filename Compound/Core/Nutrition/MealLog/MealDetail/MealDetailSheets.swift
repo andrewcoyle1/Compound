@@ -100,34 +100,11 @@ private struct MealMoreSheet: View {
 
 /// When a meal was eaten. The meal keeps its own time until Save.
 struct MealTimeSheet: View {
-    @State var date: Date
+    let date: Date
     let onDone: (Date) -> Void
 
-    @Environment(\.dismiss) private var dismiss
-
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                DatePicker("Eaten at", selection: $date, displayedComponents: [.date, .hourAndMinute])
-                    .datePickerStyle(.graphical)
-                    .padding(.horizontal)
-            }
-            .navigationTitle("When was it?")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .cancel) { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) {
-                        onDone(date)
-                        dismiss()
-                    }
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        WhenSheet(title: String(localized: "When was it?"), date: date, onDone: onDone)
     }
 }
 
@@ -139,36 +116,23 @@ private struct MealNoteSheet: View {
     @FocusState private var isTyping: Bool
 
     var body: some View {
-        NavigationStack {
+        SheetFrame(detents: [.medium]) {
+            SheetTitle(title: String(localized: "Note"))
             TextField("Where you were, how it was made", text: $note, axis: .vertical)
                 .plateFont(.body)
                 .lineLimit(4...12)
                 .focused($isTyping)
                 .padding(PlateMetrics.padding)
                 .plateSurface()
-                .padding(.horizontal, Spacing.l)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .background(Color.canvas)
-                .navigationTitle("Note")
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .cancel) { dismiss() }
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(role: .confirm) {
-                            onDone(note.trimmingCharacters(in: .whitespacesAndNewlines))
-                            dismiss()
-                        }
-                    }
-                }
         }
-        .presentationDetents([.medium])
+        .footAction(String(localized: "Done"), symbol: Symbol.selected) {
+            onDone(note.trimmingCharacters(in: .whitespacesAndNewlines))
+            dismiss()
+        }
         .onAppear { isTyping = true }
     }
 }
 
-/// The same meal at another time, whole or half.
 private struct LogAgainSheet: View {
     @Bindable var presenter: MealDetailPresenter
 
@@ -218,27 +182,17 @@ struct AllNutrientsSheet: View {
     let title: String
     let nutrients: NutrientMap
 
-    @Environment(\.dismiss) private var dismiss
-
     var body: some View {
-        NavigationStack {
-            List {
-                ForEach(Macros.allCases, id: \.self) { category in
-                    let keys = nutrients.recordedKeys(in: category)
-                    if !keys.isEmpty {
-                        Section(category.name) {
-                            ForEach(keys, id: \.self) { key in
-                                LabeledContent(key.name, value: text(of: key))
-                            }
+        SheetFrame(detents: [.large]) {
+            SheetTitle(title: title, detail: String(localized: "All Nutrients"))
+            ForEach(Macros.allCases, id: \.self) { category in
+                let keys = nutrients.recordedKeys(in: category)
+                if !keys.isEmpty {
+                    PlateRows(title: category.name) {
+                        ForEach(keys, id: \.self) { key in
+                            ValueRow(name: key.name, value: text(of: key))
                         }
                     }
-                }
-            }
-            .navigationTitle(Text(verbatim: title))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
                 }
             }
         }

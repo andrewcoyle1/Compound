@@ -29,7 +29,7 @@ struct LoggedWarmupsGroup<Row: View>: View {
                     Image(systemName: Symbol.success)
                         .foregroundStyle(.warmup)
                 }
-                .font(.rowDetail)
+                .plateFont(.detail)
                 .frame(minHeight: ControlSize.row)
                 .padding(.leading, Spacing.l)
             }

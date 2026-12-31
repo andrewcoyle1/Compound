@@ -3,10 +3,10 @@ import SwiftUI
 @Observable
 @MainActor
 class ExpenditureSettingsPresenter {
-    
+
     private let interactor: ExpenditureSettingsInteractor
     private let router: ExpenditureSettingsRouter
-    
+
     private var settings: NutritionStrategySettings
     private var estimate: ExpenditureEstimate
 
@@ -97,20 +97,8 @@ class ExpenditureSettingsPresenter {
         return date.formatted(date: .abbreviated, time: .omitted)
     }
 
-    /// The date as it was when the picker opened, so Cancel can put it back: the picker saves as
-    /// it changes.
-    private var startDateBeforeEditing: Date?
-
     func onEditStartDatePressed() {
-        startDateBeforeEditing = settings.calculationStartDate
         isChoosingStartDate = true
-    }
-
-    func onCancelStartDatePressed() {
-        isChoosingStartDate = false
-        guard settings.calculationStartDate != startDateBeforeEditing else { return }
-        settings.calculationStartDate = startDateBeforeEditing
-        save()
     }
 
     func onClearStartDatePressed() {
@@ -134,7 +122,7 @@ class ExpenditureSettingsPresenter {
             estimate = interactor.currentExpenditure
         }
     }
-    
+
     /// Re-read rather than trusting the snapshot taken at init: `save()` writes the whole
     /// `NutritionStrategySettings` document, which the Strategy screen edits too, so a stale copy
     /// would revert whatever was saved over there.
@@ -143,11 +131,11 @@ class ExpenditureSettingsPresenter {
         estimate = interactor.currentExpenditure
         interactor.trackScreenEvent(event: Event.onAppear)
     }
-    
+
     func onViewDisappear() {
         interactor.trackEvent(event: Event.onDisappear)
     }
-    
+
 }
 
 extension ExpenditureSettingsPresenter {
@@ -157,7 +145,7 @@ extension ExpenditureSettingsPresenter {
         case saveStart
         case saveSuccess
         case saveFail(error: Error)
-        
+
         var eventName: String {
             switch self {
             case .saveStart: return "ExpenditureSettingsView_Save_Start"
@@ -167,7 +155,7 @@ extension ExpenditureSettingsPresenter {
             case .onDisappear: return "ExpenditureSettingsView_Disappear"
             }
         }
-        
+
         var parameters: [String: Any]? {
             switch self {
             case .saveFail(error: let error): return error.eventParameters
@@ -175,7 +163,7 @@ extension ExpenditureSettingsPresenter {
                 return nil
             }
         }
-        
+
         var type: LogType {
             switch self {
             case .saveFail: return .severe

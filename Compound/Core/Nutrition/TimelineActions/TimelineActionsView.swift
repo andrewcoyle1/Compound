@@ -15,37 +15,32 @@ struct TimelineActionsView: View {
     let delegate: TimelineActionsDelegate
 
     var body: some View {
-        List {
-            Section {
-                ListRowButton(title: String(localized: "Copy Day"), systemImage: "doc.on.doc", accessory: .none) {
-                    presenter.onCopyDayPressed(delegate: delegate)
-                }
-                ListRowButton(title: String(localized: "Clear Day"), systemImage: Symbol.delete, tint: .danger, accessory: .none) {
-                    presenter.onClearDayPressed(delegate: delegate)
-                }
+        SheetFrame {
+            SheetTitle(title: String(localized: "Timeline Actions"), detail: delegate.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            PlateGrid {
+                SheetTile(title: "Copy Day", symbol: "doc.on.doc") { presenter.onCopyDayPressed(delegate: delegate) }
+                SheetTile(
+                    title: "Hide Food Details",
+                    detail: presenter.hideFoodDetails ? String(localized: "On") : String(localized: "Off"),
+                    symbol: "eye.slash"
+                ) { presenter.hideFoodDetails.toggle() }
+                .accessibilityAddTraits(presenter.hideFoodDetails ? .isSelected : [])
+            }
+            Button("Clear Day", systemImage: Symbol.delete, role: .destructive) { presenter.onClearDayPressed(delegate: delegate) }
+                .buttonStyle(PlateCanvasStyle())
                 .disabled(presenter.isWorking)
-                ListRowToggle(
-                    title: String(localized: "Hide Food Details"),
-                    systemImage: "eye.slash",
-                    isOn: Binding(
-                        get: { presenter.hideFoodDetails },
-                        set: { presenter.hideFoodDetails = $0 }
-                    )
-                )
-            }
-            .listSectionMargins(.vertical, 0)
-        }
-        .navigationTitle("Timeline Actions")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button(role: .close) {
-                    presenter.onDismissPressed()
-                }
-            }
         }
         .sheet(isPresented: $presenter.isChoosingCopyDestination) {
-            copyDestinationSheet
+            WhenSheet(
+                title: String(localized: "Copy Day"),
+                detail: String(localized: "Pick the day to copy it to."),
+                components: .date,
+                actionTitle: String(localized: "Copy"),
+                date: presenter.copyDestination
+            ) { day in
+                presenter.copyDestination = day
+                presenter.onCopyDayConfirmed(delegate: delegate)
+            }
         }
         .onAppear {
             presenter.onViewAppear(delegate: delegate)
@@ -53,37 +48,6 @@ struct TimelineActionsView: View {
         .onDisappear {
             presenter.onViewDisappear(delegate: delegate)
         }
-    }
-
-    private var copyDestinationSheet: some View {
-        NavigationStack {
-            DatePicker(
-                "Copy to",
-                selection: $presenter.copyDestination,
-                displayedComponents: .date
-            )
-            .datePickerStyle(.graphical)
-            .padding(.horizontal)
-            .navigationTitle("Copy Day")
-            .navigationBarTitleDisplayMode(.inline)
-            .bottomCTA {
-                CallToActionButton(isLoading: presenter.isWorking) {
-                    presenter.onCopyDayConfirmed(delegate: delegate)
-                } label: {
-                    Text("Copy")
-                }
-            }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        presenter.isChoosingCopyDestination = false
-                    }
-                }
-            }
-        }
-        // A native sheet: the date picker binds the presenter's copy destination.
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
     }
 }
 

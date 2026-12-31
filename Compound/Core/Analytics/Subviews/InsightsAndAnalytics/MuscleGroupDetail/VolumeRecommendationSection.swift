@@ -13,32 +13,28 @@ struct VolumeRecommendationSection: View {
     let result: VolumeRecommendation.Result
 
     var body: some View {
-        Section {
-            ListRow(title: result.action.headline, subtitle: result.action.detail, systemImage: result.action.systemImage, tint: tint)
-            LabeledContent(String(localized: "Your recent weeks"), value: Format.sets(result.baselineSets))
-            if let suggested = result.suggestedSets {
-                LabeledContent(String(localized: "Suggested"), value: suggestedText(suggested))
+        VStack(alignment: .leading, spacing: PlateMetrics.gap) {
+            ProgressNote(
+                symbol: result.action.systemImage,
+                title: result.action.headline,
+                detail: result.action.detail,
+                method: .volumeRecommendation
+            )
+            PlateRows(note: result.isHighVolume
+                ? String(localized: "Over 20 sets a week is high volume: fine while you keep progressing and recovering.")
+                : nil
+            ) {
+                ValueRow(name: String(localized: "Your recent weeks"), value: Format.sets(result.baselineSets))
+                if let suggested = result.suggestedSets {
+                    ValueRow(name: String(localized: "Suggested"), value: suggestedText(suggested))
+                }
+                if let trend = result.trendPercentPerWeek {
+                    ValueRow(name: String(localized: "Strength trend"), value: trendText(trend))
+                }
+                if let adherence = result.adherence {
+                    ValueRow(name: String(localized: "Planned sets done"), value: adherence.formatted(.percent.precision(.fractionLength(0))))
+                }
             }
-            if let trend = result.trendPercentPerWeek {
-                LabeledContent(String(localized: "Strength trend"), value: trendText(trend))
-            }
-            if let adherence = result.adherence {
-                LabeledContent(String(localized: "Planned sets done"), value: adherence.formatted(.percent.precision(.fractionLength(0))))
-            }
-        } header: {
-            MethodInfoHeader(title: "Adjusts Based on Your Progress", info: .volumeRecommendation)
-        } footer: {
-            if result.isHighVolume {
-                Text("Over 20 sets a week is high volume: fine while you keep progressing and recovering.")
-            }
-        }
-    }
-
-    private var tint: Color {
-        switch result.action {
-        case .keep: return .success
-        case .reduce: return .warning
-        case .add, .beConsistent, .needsMoreData: return .accentColor
         }
     }
 

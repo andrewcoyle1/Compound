@@ -112,11 +112,20 @@ final class WorkoutTrackerUITests: XCTestCase {
             attach(app, "7-largest-text-\(moment)")
             try audit(app, "AX5 \(moment)")
             // What only scrolling shows, for reading by eye.
-            for page in 1...3 {
-                app.swipeUp()
+            for page in 1...(["LIST", "ALL_DONE"].contains(moment) ? 12 : 4) {
+                scrollStage(app)
                 attach(app, "7-largest-text-\(moment)-\(page)")
             }
+            // They come after the last exercise there, so all of it can be reached.
+            if moment == "ALL_DONE" { XCTAssertTrue(app.buttons["Add a Note"].firstMatch.isHittable) }
         }
+    }
+
+    /// A quarter of the screen, from a point above the foot, which would take a swipe from the middle.
+    private func scrollStage(_ app: XCUIApplication) {
+        let window = app.windows.firstMatch
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
+        start.press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.17)))
     }
 
     /// Runs every audit type and reports every issue, not only the first. One the audit cannot name

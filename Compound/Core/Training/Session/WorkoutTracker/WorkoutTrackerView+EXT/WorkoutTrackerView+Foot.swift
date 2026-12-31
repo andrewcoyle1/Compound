@@ -94,11 +94,8 @@ extension WorkoutTrackerView {
             }
             .buttonStyle(PlateCanvasStyle())
         case .allDone:
-            buttonPair {
-                Button("One More Set", systemImage: Symbol.add, action: presenter.onAddSetPressed)
-                Button("Add a Note", systemImage: Symbol.note, action: presenter.onWorkoutNotesPressed)
-            }
-            .buttonStyle(PlateCanvasStyle())
+            // Stacked, they would take half the screen from what was done, so there they scroll after it.
+            if !dynamicTypeSize.isAccessibilitySize { allDoneButtons }
         case .holding:
             Button("Type It Instead", systemImage: Symbol.keypad, action: presenter.onTypeTimePressed)
                 .buttonStyle(PlateCanvasStyle())
@@ -109,6 +106,14 @@ extension WorkoutTrackerView {
         case .empty, .list, .between:
             EmptyView()
         }
+    }
+
+    var allDoneButtons: some View {
+        buttonPair {
+            Button("One More Set", systemImage: Symbol.add, action: presenter.onAddSetPressed)
+            Button("Add a Note", systemImage: Symbol.note, action: presenter.onWorkoutNotesPressed)
+        }
+        .buttonStyle(PlateCanvasStyle())
     }
 
     @ViewBuilder

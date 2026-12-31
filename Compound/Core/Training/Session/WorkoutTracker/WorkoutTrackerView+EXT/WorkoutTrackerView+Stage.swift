@@ -110,6 +110,7 @@ extension WorkoutTrackerView {
                     exercises: presenter.doneExercises,
                     onExercise: { presenter.onExerciseSelected($0) }
                 )
+                if dynamicTypeSize.isAccessibilitySize { allDoneButtons.padding(.top, Spacing.s) }
             }
         case .set, .fixing:
             // The way out of a weight that can't be loaded is under both rulers, so it's brought into sight.

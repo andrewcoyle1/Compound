@@ -290,19 +290,11 @@ extension CoreBuilder {
 #if !targetEnvironment(macCatalyst)
 private struct ScannerPreview: View {
     let delegate: BarcodeScannerDelegate
-    var open: (BarcodeScannerPresenter) -> Void = { _ in }
 
     var body: some View {
         let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
         RouterView { router in
-            let presenter = BarcodeScannerPresenter(
-                interactor: builder.interactor,
-                router: CoreRouter(router: router, builder: builder),
-                delegate: delegate
-            )
-            Color.canvas
-                .footCard { BarcodeScannerView(presenter: presenter, delegate: delegate) }
-                .onAppear { open(presenter) }
+            Color.canvas.footCard { builder.barcodeScannerView(router: router, delegate: delegate) }
         }
     }
 }

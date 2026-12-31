@@ -152,7 +152,7 @@ struct AmountUnitPicker: View {
         if edit.units.isEmpty {
             Text(verbatim: edit.base).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
         } else {
-            Picker("Unit", selection: Binding(get: { edit.unitName }, set: onPick)) {
+            Picker("Unit", selection: Binding(get: { edit.unitName }, set: { onPick($0) })) {
                 ForEach(edit.units.map(\.name) + [edit.base], id: \.self) { Text(verbatim: $0).tag($0) }
             }
             .pickerStyle(.menu)

@@ -21,9 +21,13 @@ enum StillCameraError: LocalizedError {
 
 /// The back camera, for one still at a time. Its work waits on the hardware, so it is kept off the main actor.
 actor StillCamera {
-    nonisolated let session = AVCaptureSession()
+    /// Unsafe only to the compiler, which can't tell that a session may be shown on the main thread while it is
+    /// worked elsewhere, as Apple advises. Outside this actor it is handed to the preview layer and nothing else.
+    nonisolated(unsafe) let session = AVCaptureSession()
     private let output = AVCapturePhotoOutput()
     private var isSetUp = false
+    /// Kept until it has answered: Apple doesn't promise that the output holds on to it.
+    private var taking: PhotoTaken?
 
     /// The one with the closest focus comes first: a plate is near. The same one each time it is asked for.
     static var device: AVCaptureDevice? {
@@ -78,13 +82,16 @@ actor StillCamera {
             throw StillCameraError.unavailable
         }
         if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
+        defer { taking = nil }
         return try await withCheckedThrowingContinuation { continuation in
-            output.capturePhoto(with: AVCapturePhotoSettings(), delegate: PhotoTaken(continuation: continuation))
+            let taking = PhotoTaken(continuation: continuation)
+            self.taking = taking
+            output.capturePhoto(with: AVCapturePhotoSettings(), delegate: taking)
         }
     }
 }
 
-/// Answers once with the photo. The output holds on to it until then.
+/// Answers once with the photo.
 private final class PhotoTaken: NSObject, AVCapturePhotoCaptureDelegate {
     private let continuation: CheckedContinuation<Data, Error>
 

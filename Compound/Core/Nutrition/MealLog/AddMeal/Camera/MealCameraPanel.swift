@@ -72,6 +72,9 @@ struct MealCameraPanel: View {
                 .padding(5)
                 .overlay { Circle().strokeBorder(.white, lineWidth: 3) }
                 .frame(width: CameraMetrics.shutter, height: CameraMetrics.shutter)
+                // A plate is often as white as the button.
+                .padding(Spacing.xs)
+                .background(.black.opacity(0.55), in: .circle)
                 .contentShape(.circle)
         }
         .buttonStyle(.platePress)

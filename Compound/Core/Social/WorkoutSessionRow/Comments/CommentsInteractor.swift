@@ -11,7 +11,8 @@ protocol CommentsInteractor: ReportInteractor {
     var followingUsers: [UserModel] { get }
     func getUser(userId: String) async throws -> UserModel
     func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment]
-    func addComment(_ comment: WorkoutSessionComment) async throws
+    /// `parent` is the comment it answers, whose author hears about the reply.
+    func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws
     func deleteComment(id: String) async throws
     func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws
 }

@@ -148,7 +148,7 @@ class CommentsPresenter {
         interactor.trackEvent(event: Event.addCommentStart)
         Task {
             do {
-                try await interactor.addComment(comment)
+                try await interactor.addComment(comment, replyingTo: parent)
                 interactor.trackEvent(event: Event.addCommentSuccess)
                 interactor.playHaptic(option: .success)
             } catch {

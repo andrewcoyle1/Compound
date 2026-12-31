@@ -54,6 +54,15 @@ enum FirestoreFieldWrite {
     /// the model alone.
     @TaskLocal static var changes: FieldChanges?
 
+    /// What an update made inside `withValue` does to these lists, by field. The engine is still handed
+    /// the resulting list, for the mocks, but Firestore is sent only the change: a queued write of the
+    /// whole list would drop whatever the server or another device added before it arrived.
+    @TaskLocal static var listChanges: [String: ListChange] = [:]
+
+    enum ListChange: Equatable {
+        case adding(String), removing(String)
+    }
+
     /// The data and merge fields for saving `model`, or nil when it keeps the package's merge.
     /// `stored` is asked only when the answer matters: a narrowed save whose document has not loaded.
     @MainActor
@@ -118,7 +127,7 @@ struct FieldChanges {
 @MainActor
 protocol FirestoreWriting {
     func set(_ data: [String: Any], mergeFields: [String]?, path: String, id: String)
-    func update(_ data: [String: Any], path: String, id: String)
+    func update(_ data: [String: Any], listChanges: [String: FirestoreFieldWrite.ListChange], path: String, id: String)
     func delete(path: String, id: String)
     /// Returns once the server has deleted it.
     func deleteOnServer(path: String, id: String) async throws
@@ -149,8 +158,14 @@ struct FirestoreWriter: FirestoreWriting {
         }
     }
 
-    func update(_ data: [String: Any], path: String, id: String) {
-        reference(path, id).updateData(data, completion: Self.reportingRefusal)
+    func update(_ data: [String: Any], listChanges: [String: FirestoreFieldWrite.ListChange], path: String, id: String) {
+        let changes: [String: Any] = listChanges.mapValues { change in
+            switch change {
+            case .adding(let element): FieldValue.arrayUnion([element])
+            case .removing(let element): FieldValue.arrayRemove([element])
+            }
+        }
+        reference(path, id).updateData(data.merging(changes) { $1 }, completion: Self.reportingRefusal)
     }
 
     func delete(path: String, id: String) {
@@ -202,7 +217,9 @@ private struct FirestoreWrites {
     }
 
     func update(id: String, data: [String: any DMCodableSendable]) throws {
-        writer.update(data.mapValues { $0 as Any }, path: try path(), id: id)
+        let listChanges = FirestoreFieldWrite.listChanges.filter { data[$0.key] != nil }
+        let values = data.filter { listChanges[$0.key] == nil }.mapValues { $0 as Any }
+        writer.update(values, listChanges: listChanges, path: try path(), id: id)
     }
 
     func delete(id: String, waitsForServer: Bool = false) async throws {

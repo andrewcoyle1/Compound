@@ -200,9 +200,6 @@ struct ProgressPhotosView: View {
         if !presenter.photos.isEmpty {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    if presenter.pair != nil {
-                        Button("Compare", systemImage: Symbol.splitSides) { presenter.onComparePressed() }
-                    }
                     Button("Choose from Library", systemImage: Symbol.photo) { presenter.onLibraryPressed() }
                         .disabled(presenter.isUploading)
                     Section { deleteButtons }

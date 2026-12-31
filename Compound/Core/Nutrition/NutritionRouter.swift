@@ -14,7 +14,6 @@ protocol NutritionRouter: GlobalRouter, CalendarHeaderRouter, AskCoachRouter, Yo
     func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID)
 
     func showTimelineActionsView(delegate: TimelineActionsDelegate)
-    func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate)
     func showNutritionOverviewView(delegate: NutritionOverviewDelegate)
     func showFoodsView()
     func showRecipesView()

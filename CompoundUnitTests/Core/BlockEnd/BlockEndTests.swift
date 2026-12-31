@@ -293,7 +293,6 @@ struct BlockEndPresenterTests {
         func showBlockNextView(presenter: BlockEndPresenter) { shown.append("next") }
         func showPlanBreakView(presenter: BlockEndPresenter) { shown.append("break") }
         func dismissScreen() { shown.append("dismiss") }
-        func showFinishedBlocksView() { shown.append("finished") }
         func showMesocycleLibraryView() { shown.append("library") }
         func showAlert(title: String, error: Error) { alerts.append(title) }
     }

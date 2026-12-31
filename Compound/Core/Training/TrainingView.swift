@@ -298,31 +298,13 @@ struct TrainingView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                if presenter.endedBlock == nil, let mesocycle = presenter.activeMesocycle { planActions(mesocycle) }
-                Section("New") {
-                    Button("Program", systemImage: Symbol.mesocycle) { presenter.onNewMesocyclePressed() }
-                    Button("Season", systemImage: Symbol.macrocycle) { presenter.onNewMacrocyclePressed() }
-                    Button("Workout", systemImage: Symbol.workout) { presenter.onNewWorkoutPressed() }
-                    Button("Exercise", systemImage: Symbol.exercise) { presenter.onNewExercisePressed() }
-                }
-                Button("Start Empty Workout", systemImage: Symbol.quickStart) { presenter.onStartEmptyWorkoutPressed() }
-            } label: {
-                Image(systemName: Symbol.add)
+        if presenter.endedBlock == nil, let mesocycle = presenter.activeMesocycle {
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu { planActions(mesocycle) } label: { Image(systemName: Symbol.more) }
+                    .accessibilityLabel("More")
             }
-            .accessibilityLabel("Add training")
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
-
-        ToolbarItem(placement: .topBarTrailing) {
-            Button { presenter.onWorkoutHistoryPressed() } label: {
-                Image(systemName: Symbol.calendar)
-            }
-            .accessibilityLabel("Workout History")
-        }
-
-        ToolbarSpacer(.fixed, placement: .topBarTrailing)
-
         ToolbarItem(placement: .topBarTrailing) {
             ProfileButton(
                 action: {
@@ -334,6 +316,7 @@ struct TrainingView: View {
         }
     }
 
+    /// Only what is about the plan being followed: anything new is made in its own library.
     private func planActions(_ mesocycle: Mesocycle) -> some View {
         Section {
             if let next = plan.next(in: plan.microcycleItems(mesocycle: mesocycle)), next.canSkip {

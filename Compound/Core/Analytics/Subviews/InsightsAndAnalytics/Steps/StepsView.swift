@@ -41,17 +41,7 @@ struct StepsView: View {
         .background(Color.canvas)
         .navigationTitle("Steps")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Sync from Apple Health", systemImage: Symbol.regenerate) { presenter.onAddPressed() }
-                        .disabled(presenter.isSyncing)
-                } label: {
-                    Image(systemName: Symbol.more)
-                }
-                .accessibilityLabel("More")
-            }
-        }
+        .refreshable { await presenter.sync() }
         .footAction(String(localized: "Change Your Goal"), symbol: Symbol.goal) { presenter.onChangeGoalPressed() }
         .sheet(isPresented: $presenter.isChangingGoal) {
             StepGoalSheet(goal: presenter.stepGoal) { goal in

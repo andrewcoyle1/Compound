@@ -213,6 +213,15 @@ final class NutritionPresenter {
         return MacroBars.Shown(protein: settings.showProteinRing, carbs: settings.showCarbsRing, fat: settings.showFatRing)
     }
 
+    /// Whether the foot has any bar to tap for the day's figures.
+    var showsMacros: Bool {
+        let shown = macrosShown
+        return dailyTarget != nil && (shown.protein || shown.carbs || shown.fat)
+    }
+
+    /// Something to copy or clear.
+    var hasMeals: Bool { !mealsForSelectedDate.isEmpty }
+
     var showCalendarWeekBanner: Bool { interactor.foodLogSettings.showCalendarWeekBanner }
 
     var userImageUrl: String? { interactor.userImageUrl }
@@ -360,10 +369,6 @@ final class NutritionPresenter {
 
     func onTimelineActionsPressed() {
         router.showTimelineActionsView(delegate: TimelineActionsDelegate(date: selectedDate))
-    }
-
-    func onCustomiseFoodLogPressed() {
-        router.showFoodLogSettingsView(delegate: FoodLogSettingsDelegate())
     }
 
     func onNutritionOverviewPressed() {

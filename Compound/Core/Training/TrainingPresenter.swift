@@ -93,20 +93,6 @@ class TrainingPresenter {
         interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
     }
     
-    // MARK: - Add Menu
-
-    func onNewMesocyclePressed() {
-        router.showCreateMesocycleView(delegate: CreateMesocycleDelegate())
-    }
-
-    func onNewWorkoutPressed() {
-        router.showCreateWorkoutView(delegate: CreateWorkoutDelegate())
-    }
-
-    func onNewExercisePressed() {
-        router.showCreateExerciseView()
-    }
-    
     func onProfilePressed(transitionId: String, namespace: Namespace.ID) {
         router.showProfileViewZoom(transitionId: transitionId, namespace: namespace)
     }
@@ -212,10 +198,6 @@ class TrainingPresenter {
         router.showMesocycleLibraryView()
     }
 
-    func onNewMacrocyclePressed() {
-        router.showMacrocycleDetailView(delegate: MacrocycleDetailDelegate())
-    }
-    
     func onChooseMesocyclePressed() {
         router.showMesocycleLibraryView()
     }

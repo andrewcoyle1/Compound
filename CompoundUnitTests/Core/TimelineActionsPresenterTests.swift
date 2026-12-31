@@ -23,21 +23,15 @@ struct TimelineActionsPresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, TimelineActionsInteractor {
         var currentUser: UserModel? = UserModel(userId: "user-1")
-        var foodLogSettings: FoodLogSettings = FoodLogSettings(authorId: "user-1")
 
         /// The meals the day holds, keyed by day.
         var mealsByDayKey: [String: [MealLogModel]] = [:]
 
-        private(set) var savedSettings: [FoodLogSettings] = []
         private(set) var savedMeals: [MealLogModel] = []
         private(set) var deletedMealIds: [String] = []
 
         var saveMealError: Error?
         var deleteError: Error?
-
-        func saveFoodLogSettings(_ settings: FoodLogSettings) async throws {
-            savedSettings.append(settings)
-        }
 
         func getMeals(for dayKey: String) throws -> [MealLogModel] {
             mealsByDayKey[dayKey] ?? []
@@ -128,37 +122,6 @@ struct TimelineActionsPresenterTests {
             router: router,
             delegate: TimelineActionsDelegate(date: monday)
         )
-    }
-
-    // MARK: - The display toggles
-
-    /// The toggle writes straight through. It changes how the meals behind the sheet draw,
-    /// so a flick that is not persisted reverts the moment the screen is rebuilt.
-    @Test("Test Toggling Hide Food Details Saves It")
-    func testTogglingHideFoodDetailsSavesIt() async {
-        let screen = makeScreen()
-
-        screen.presenter.hideFoodDetails = true
-
-        #expect(screen.presenter.hideFoodDetails)
-        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
-        #expect(screen.interactor.savedSettings.last?.hideFoodDetails == true)
-    }
-
-    /// The settings carry every other preference on the screen too, so a save must not reset the
-    /// ones this sheet does not show.
-    @Test("Test Saving A Toggle Leaves The Other Settings Alone")
-    func testSavingAToggleLeavesTheOtherSettingsAlone() async {
-        let screen = makeScreen()
-        screen.interactor.foodLogSettings.startHour = 5
-        screen.interactor.foodLogSettings.endHour = 21
-        let presenter = TimelineActionsPresenter(interactor: screen.interactor, router: screen.router)
-
-        presenter.hideFoodDetails = true
-        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
-
-        #expect(screen.interactor.savedSettings.last?.startHour == 5)
-        #expect(screen.interactor.savedSettings.last?.endHour == 21)
     }
 
     // MARK: - Copy day

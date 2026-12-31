@@ -198,9 +198,9 @@ struct ProgressPhotosPresenterTests {
         await screen.presenter.onDeleteConfirmed()
 
         #expect(screen.presenter.photoPendingDelete == nil)
-        #expect(screen.presenter.pair == nil, "one photo has nothing to stand beside")
         #expect(await screen.service.deletedPaths == ["users/me/progress_photos/new.jpg"])
         #expect(await TestManagers.eventually { screen.presenter.photos.map(\.id) == ["old"] })
+        #expect(screen.presenter.pair == nil, "one photo has nothing to stand beside")
     }
 
     // MARK: Compare

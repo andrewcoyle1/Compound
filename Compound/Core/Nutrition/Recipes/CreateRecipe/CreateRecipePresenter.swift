@@ -152,7 +152,7 @@ class CreateRecipePresenter {
         Task {
             defer { isSaving = false }
             do {
-                try await interactor.saveRecipeTemplate(recipe, image: nil)
+                try await interactor.saveRecipeTemplate(recipe)
                 interactor.trackEvent(event: Event.createRecipeSuccess)
                 interactor.playHaptic(option: .success)
                 router.dismissScreen()

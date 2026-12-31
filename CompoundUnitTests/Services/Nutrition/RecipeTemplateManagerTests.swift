@@ -72,7 +72,7 @@ struct RecipeTemplateManagerTests {
     func testSavingANewRecipeAddsIt() async throws {
         let manager = await TestManagers.signedInRecipeTemplateManager(recipes: [])
 
-        try await manager.saveRecipeTemplate(recipe(id: "r3", name: "Chilli"), image: nil)
+        try await manager.saveRecipeTemplate(recipe(id: "r3", name: "Chilli"))
 
         #expect(await TestManagers.eventually { manager.userRecipeTemplates.count == 1 })
         #expect(manager.userRecipeTemplates.first?.name == "Chilli")
@@ -82,7 +82,7 @@ struct RecipeTemplateManagerTests {
     func testSavingAnExistingRecipeReplacesItRatherThanDuplicating() async throws {
         let manager = await TestManagers.signedInRecipeTemplateManager(recipes: twoRecipes)
 
-        try await manager.saveRecipeTemplate(recipe(id: "r1", name: "Overnight Oats"), image: nil)
+        try await manager.saveRecipeTemplate(recipe(id: "r1", name: "Overnight Oats"))
 
         #expect(await TestManagers.eventually {
             manager.userRecipeTemplates.first(where: { $0.id == "r1" })?.name == "Overnight Oats"
@@ -101,8 +101,7 @@ struct RecipeTemplateManagerTests {
         ]
 
         try await manager.saveRecipeTemplate(
-            recipe(id: "r4", name: "Porridge", ingredients: ingredients, steps: ["Boil", "Stir"]),
-            image: nil
+            recipe(id: "r4", name: "Porridge", ingredients: ingredients, steps: ["Boil", "Stir"])
         )
         #expect(await TestManagers.eventually { manager.userRecipeTemplates.count == 1 })
 
@@ -167,7 +166,7 @@ struct RecipeTemplateManagerTests {
             )
         ])
 
-        try await foodManager.saveFood(food(id: "f1", name: "Jumbo Oats"), image: nil)
+        try await foodManager.saveFood(food(id: "f1", name: "Jumbo Oats"))
         #expect(await TestManagers.eventually { foodManager.foods.first?.name == "Jumbo Oats" })
 
         #expect(recipeManager.userRecipeTemplates.first?.ingredients.first?.name == "Oats")

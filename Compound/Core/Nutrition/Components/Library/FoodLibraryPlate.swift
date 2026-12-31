@@ -26,6 +26,8 @@ struct FoodLibraryPlate: View {
     var isOnPlate: Bool?
     var shows = Shows()
     var picture: FoodPicture?
+    /// The food's calories aren't known and can be filled in, which is then what opening it does.
+    var asksForCalories = false
     let onOpen: () -> Void
     let onLog: () -> Void
 
@@ -62,11 +64,20 @@ struct FoodLibraryPlate: View {
                 Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary).lineLimit(1)
             }
             Spacer(minLength: Spacing.s)
-            if shows.calories {
+            if asksForCalories {
+                Text("Add Calories")
+                    .plateFont(.detailStrong)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, Spacing.m)
+                    .padding(.vertical, Spacing.s)
+                    .background(.quietFill, in: .capsule)
+                    .padding(.trailing, PlateMetrics.target)
+            } else if shows.calories {
                 Figure(nutrients[.calories].map(NutrientLine.whole) ?? "?", unit: "kcal", font: .figure)
                     .padding(.trailing, PlateMetrics.target)
             }
-            if shows.amount {
+            if shows.amount, !asksForCalories {
                 (shows.calories ? Text("in \(amount)") : Text(verbatim: amount))
                     .plateFont(.note)
                     .foregroundStyle(.inkSecondary)

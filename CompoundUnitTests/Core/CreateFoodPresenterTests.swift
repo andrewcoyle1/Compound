@@ -127,7 +127,7 @@ struct CreateFoodPresenterTests {
         private(set) var savedFoods: [FoodModel] = []
         var saveError: Error?
 
-        func saveFood(_ ingredient: FoodModel, image: PlatformImage?) async throws {
+        func saveFood(_ ingredient: FoodModel) async throws {
             if let saveError { throw saveError }
             savedFoods.append(ingredient)
         }
@@ -311,7 +311,7 @@ struct CreateFoodPresenterTests {
     func testTheNamePicksThePictureUntilTheUserDoes() {
         let presenter = makeScreen(CreateFoodDelegate(name: "Banana Bread")).presenter
         #expect(presenter.shownPicture == .bread)
-        #expect(!presenter.hasPickedPicture)
+        #expect(presenter.draft.picture == nil)
 
         presenter.onPicturePressed()
         #expect(presenter.isChoosingPicture)
@@ -321,7 +321,7 @@ struct CreateFoodPresenterTests {
 
         presenter.onPictureCleared()
         #expect(presenter.shownPicture == .bread)
-        #expect(!presenter.hasPickedPicture)
+        #expect(presenter.draft.picture == nil)
     }
 
     @Test("Test A Picked Picture Is Saved With No Photo")

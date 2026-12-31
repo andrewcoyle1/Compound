@@ -230,7 +230,7 @@ class BarcodeScannerPresenter {
     /// Caching the looked-up food is a side effect; the scan itself still succeeds.
     private func keep(_ food: FoodModel) async {
         do {
-            try await interactor.saveFood(food.withAuthorId(interactor.currentUser?.userId ?? ""), image: nil)
+            try await interactor.saveFood(food.withAuthorId(interactor.currentUser?.userId ?? ""))
         } catch {
             interactor.trackEvent(event: Event.cacheFoodFail(error: error))
         }

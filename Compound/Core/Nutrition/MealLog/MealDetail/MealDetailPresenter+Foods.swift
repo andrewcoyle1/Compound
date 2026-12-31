@@ -91,7 +91,7 @@ extension MealDetailPresenter {
             defer { isSaving = false }
             interactor.trackEvent(event: FoodEvent.recipeStart)
             do {
-                try await interactor.saveRecipeTemplate(recipe.recipe(authorId: logged.authorId), image: nil)
+                try await interactor.saveRecipeTemplate(recipe.recipe(authorId: logged.authorId))
                 interactor.playHaptic(option: .success)
                 interactor.trackEvent(event: FoodEvent.recipeSuccess)
                 interactor.showAppToast(AppToast(style: .success, message: String(localized: "Saved to your recipes.")))
@@ -147,14 +147,8 @@ extension MealDetailPresenter {
 
     func onLabelRead(_ label: FoodModel) {
         guard let figures else { return }
-        guard figures.canRead(label) else {
-            labelNote = figures.isLiquid
-                ? String(localized: "That label is by weight, and this is counted in milliliters.")
-                : String(localized: "That label is in milliliters, and this is counted by weight.")
-            return
-        }
-        labelNote = nil
-        self.figures?.read(label)
+        labelNote = figures.problem(with: label)
+        if labelNote == nil { self.figures?.read(label) }
     }
     #endif
 
@@ -167,7 +161,7 @@ extension MealDetailPresenter {
             interactor.trackEvent(event: FoodEvent.figuresStart)
             do {
                 if let food = figures.fixedFood(now: .now) {
-                    try await interactor.saveFood(food, image: nil)
+                    try await interactor.saveFood(food)
                 }
                 if figures.food == nil || figures.reach == .mealToo { try await fixMeal(figures) }
                 interactor.playHaptic(option: .success)

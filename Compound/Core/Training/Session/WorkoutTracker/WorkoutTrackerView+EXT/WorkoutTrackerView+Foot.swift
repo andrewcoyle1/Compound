@@ -79,17 +79,14 @@ extension WorkoutTrackerView {
     private var quietRow: some View {
         switch presenter.moment {
         case .paused:
-            HStack(spacing: Spacing.s) {
+            PlateButtonPair {
                 Button("Finish Early", systemImage: Symbol.finish, action: presenter.onFinishPressed)
                 Button("Discard", systemImage: Symbol.delete, role: .destructive, action: presenter.onDiscardWorkoutPressed)
             }
             .buttonStyle(PlateCanvasStyle())
         case .allDone:
-            HStack(spacing: Spacing.s) {
-                Button("One More Set", systemImage: Symbol.add, action: presenter.onAddSetPressed)
-                Button("Add a Note", systemImage: Symbol.note, action: presenter.onWorkoutNotesPressed)
-            }
-            .buttonStyle(PlateCanvasStyle())
+            // Stacked, they would take half the screen from what was done, so there they scroll after it.
+            if !dynamicTypeSize.isAccessibilitySize { allDoneButtons }
         case .holding:
             Button("Type It Instead", systemImage: Symbol.keypad, action: presenter.onTypeTimePressed)
                 .buttonStyle(PlateCanvasStyle())
@@ -102,6 +99,14 @@ extension WorkoutTrackerView {
         }
     }
 
+    var allDoneButtons: some View {
+        PlateButtonPair {
+            Button("One More Set", systemImage: Symbol.add, action: presenter.onAddSetPressed)
+            Button("Add a Note", systemImage: Symbol.note, action: presenter.onWorkoutNotesPressed)
+        }
+        .buttonStyle(PlateCanvasStyle())
+    }
+
     @ViewBuilder
     private var fixRow: some View {
         if let fixing = presenter.stage.fixing {
@@ -111,7 +116,7 @@ extension WorkoutTrackerView {
                         presenter.stage.sheet = .move(setId: fixing.draft.id)
                     }
                 }
-                HStack(spacing: Spacing.s) {
+                PlateButtonPair {
                     Button("Cancel", action: presenter.onCancelFixPressed)
                     Button("Delete This Set", systemImage: Symbol.delete, role: .destructive) { deleteSet(fixing) }
                         .accessibilityIdentifier("WorkoutTracker.deleteSet")

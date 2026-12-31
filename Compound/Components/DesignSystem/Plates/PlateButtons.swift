@@ -5,6 +5,14 @@
 
 import SwiftUI
 
+extension DynamicTypeSize {
+    /// A plate button's outline. At the accessibility sizes its words take several lines, and a tall
+    /// capsule's ends would cut into the first and the last, so the corners stay a plate's.
+    var plateButtonShape: AnyShape {
+        isAccessibilitySize ? AnyShape(.rect(cornerRadius: Radius.xl, style: .continuous)) : AnyShape(.capsule)
+    }
+}
+
 /// The one orange button: what this screen is for. One on a screen.
 ///
 ///     Button("Start", systemImage: Symbol.start, action: start).buttonStyle(.platePrimary)
@@ -20,14 +28,14 @@ struct PlatePrimaryStyle: ButtonStyle {
         PlateButtonBody(configuration: configuration) {
             configuration.label
                 .plateFont(.action)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(isEnabled ? Color.onAction : .inkSecondary)
                 .padding(.horizontal, Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                 .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
                 // Gray while it can't be pressed: faded orange loses its black words in the dark.
-                .background(isEnabled ? Color.action : .quietFill, in: .capsule)
+                .background(isEnabled ? Color.action : .quietFill, in: dynamicTypeSize.plateButtonShape)
         }
     }
 }
@@ -50,7 +58,7 @@ struct PlateQuietStyle: ButtonStyle {
                 .padding(.horizontal, Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                 .frame(maxWidth: isWide ? .infinity : nil, minHeight: height)
-                .background(.quietFill, in: .capsule)
+                .background(.quietFill, in: dynamicTypeSize.plateButtonShape)
                 .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
         }
     }
@@ -70,7 +78,7 @@ struct PlateDoneStyle: ButtonStyle {
                 .padding(.horizontal, Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                 .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionWide)
-                .background(.doneArea, in: .capsule)
+                .background(.doneArea, in: dynamicTypeSize.plateButtonShape)
         }
     }
 }
@@ -104,10 +112,11 @@ private struct PlateButtonBody<Content: View>: View {
     @ViewBuilder let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         content
-            .contentShape(.capsule)
+            .contentShape(dynamicTypeSize.plateButtonShape)
             .scaleEffect(configuration.isPressed && !reduceMotion ? PlateTiming.pressedScale : 1)
             .opacity(configuration.isPressed && reduceMotion ? 0.6 : 1)
             .reducedMotionAnimation(.press, value: configuration.isPressed)
@@ -178,17 +187,37 @@ struct SegmentPills<Option: Hashable>: View {
 
 /// White on the canvas, over or beside the orange button.
 struct PlateCanvasStyle: ButtonStyle {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .plateFont(.action)
-            .lineLimit(1)
+            // An exercise's name can be in it, so at the accessibility sizes it takes the lines it needs.
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
             .padding(.horizontal, Spacing.m)
+            .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
             .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionStage)
-            .background(Color.surface, in: .capsule)
-            .contentShape(.capsule)
+            .background(Color.surface, in: dynamicTypeSize.plateButtonShape)
+            .contentShape(dynamicTypeSize.plateButtonShape)
             .opacity(configuration.isPressed ? 0.6 : 1)
+    }
+}
+
+/// Two buttons side by side, or one over the other at the accessibility sizes, where half the width
+/// breaks their words.
+struct PlateButtonPair<Buttons: View>: View {
+    var spacing: CGFloat = Spacing.s
+    @ViewBuilder let buttons: Buttons
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: spacing))
+            : AnyLayout(HStackLayout(spacing: spacing))
+        layout { buttons }
     }
 }
 

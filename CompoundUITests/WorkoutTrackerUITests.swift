@@ -36,7 +36,8 @@ final class WorkoutTrackerUITests: XCTestCase {
 
         tapSlot(button)
         app.waitFor(app.button("WorkoutTracker.oneMoreSet"))
-        XCTAssertTrue(button.label.hasPrefix("Log Set 1 of "), button.label)
+        // The next exercise opens on its warm-up.
+        XCTAssertEqual(button.label, "Log Warm-Up of Barbell Incline Bench Press")
         attach(app, "3-next-exercise")
     }
 
@@ -69,7 +70,8 @@ final class WorkoutTrackerUITests: XCTestCase {
         app.waitFor(app.buttons["7"].firstMatch).tap()
         app.waitFor(app.buttons["0"].firstMatch).tap()
 
-        XCTAssertTrue(app.button("WorkoutTracker.figure.weight").label.contains("70"), app.button("WorkoutTracker.figure.weight").label)
+        let weight = app.button("WorkoutTracker.figure.weight").value as? String ?? ""
+        XCTAssertTrue(weight.contains("70"), weight)
         attach(app, "5-keypad")
         tapSlot(button)
         app.waitFor(app.button("WorkoutTracker.undo"))
@@ -89,7 +91,8 @@ final class WorkoutTrackerUITests: XCTestCase {
         XCUIDevice.shared.appearance = .light
         for moment in ["SET", "RESTING", "NEXT_EXERCISE", "KEYPAD", "LIST", "ALL_DONE"] {
             let app = UITestApp.launch(startScreen: "STARTSCREEN_TRACKER_\(moment)")
-            app.waitFor(logButton(app))
+            // The list has no log button: its foot finishes the workout.
+            app.waitFor(moment == "LIST" ? app.button("WorkoutTracker.addExercise") : logButton(app))
             Thread.sleep(forTimeInterval: 1)
             try audit(app, moment)
         }
@@ -99,16 +102,30 @@ final class WorkoutTrackerUITests: XCTestCase {
     func testTheLargestTextPassesTheAccessibilityAudit() throws {
         XCUIDevice.shared.appearance = .dark
         defer { XCUIDevice.shared.appearance = .light }
-        for moment in ["SET", "RESTING"] {
+        for moment in ["SET", "RESTING", "NEXT_EXERCISE", "LIST", "ALL_DONE"] {
             let app = UITestApp.launch(
                 startScreen: "STARTSCREEN_TRACKER_\(moment)",
                 arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
             )
-            app.waitFor(logButton(app))
+            app.waitFor(moment == "LIST" ? app.button("WorkoutTracker.more") : logButton(app))
             Thread.sleep(forTimeInterval: 1)
             attach(app, "7-largest-text-\(moment)")
             try audit(app, "AX5 \(moment)")
+            // What only scrolling shows, for reading by eye.
+            for page in 1...(["LIST", "ALL_DONE"].contains(moment) ? 12 : 4) {
+                scrollStage(app)
+                attach(app, "7-largest-text-\(moment)-\(page)")
+            }
+            // They come after the last exercise there, so all of it can be reached.
+            if moment == "ALL_DONE" { XCTAssertTrue(app.buttons["Add a Note"].firstMatch.isHittable) }
         }
+    }
+
+    /// A quarter of the screen, from a point above the foot, which would take a swipe from the middle.
+    private func scrollStage(_ app: XCUIApplication) {
+        let window = app.windows.firstMatch
+        let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
+        start.press(forDuration: 0.05, thenDragTo: window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.17)))
     }
 
     /// Runs every audit type and reports every issue, not only the first. One the audit cannot name

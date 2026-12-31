@@ -253,7 +253,7 @@ struct FoodItemQuickAddView: View {
     }
 
     private var buttons: some View {
-        HStack(spacing: PlateMetrics.gap) {
+        PlateButtonPair(spacing: PlateMetrics.gap) {
             if let onLog = delegate.onLog {
                 Button("Add to Plate", systemImage: Symbol.add) { presenter.onQuickAddPressed(delegate: delegate) }
                     .buttonStyle(PlateCanvasStyle())

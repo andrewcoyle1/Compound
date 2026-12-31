@@ -454,14 +454,9 @@ extension CoreInteractor {
         try await commentsManager.fetchComments(sessionId: sessionId)
     }
 
-    func addComment(_ comment: WorkoutSessionComment) async throws {
+    func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws {
         try await commentsManager.addComment(comment)
-        var parentAuthorId: String?
-        if let parentId = comment.parentId {
-            parentAuthorId = try? await commentsManager.fetchComments(sessionId: comment.sessionId)
-                .first(where: { $0.id == parentId })?.authorId
-        }
-        for (recipient, notification) in comment.activityNotifications(parentAuthorId: parentAuthorId) {
+        for (recipient, notification) in comment.activityNotifications(parentAuthorId: parent?.authorId) {
             try? await activityNotificationManager.addNotification(notification, userId: recipient)
         }
     }

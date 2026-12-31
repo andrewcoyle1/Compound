@@ -24,7 +24,7 @@ struct BlockedCommentsTests {
         private(set) var reports: [String] = []
 
         func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] { fetched }
-        func addComment(_ comment: WorkoutSessionComment) async throws { }
+        func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws { }
         func deleteComment(id: String) async throws { }
         func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws { }
 

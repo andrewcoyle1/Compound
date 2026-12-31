@@ -102,7 +102,7 @@ struct FirestoreServiceWriteTests {
             sets.append(data)
             calls.append("set")
         }
-        func update(_ data: [String: Any], path: String, id: String) { calls.append("update") }
+        func update(_ data: [String: Any], listChanges: [String: FirestoreFieldWrite.ListChange], path: String, id: String) { calls.append("update") }
         func delete(path: String, id: String) { calls.append("delete") }
         func deleteOnServer(path: String, id: String) async throws { calls.append("deleteOnServer") }
         func stored(path: String, id: String) async -> FirestoreFieldWrite.StoredDocument { known }

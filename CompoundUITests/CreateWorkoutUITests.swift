@@ -22,9 +22,11 @@ final class CreateWorkoutUITests: XCTestCase {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_WORKOUT")
         startAdding(app)
 
-        app.tap("ExerciseList.Plank")
-        app.tap("ExerciseList.Push Up")
+        app.pickExercise("Plank")
+        app.pickExercise("Push Up")
         app.tap("ExercisesPicker.confirm")
+        app.waitFor(app.button("CreateWorkout.exercise.Plank"))
+        app.waitFor(app.button("CreateWorkout.exercise.Push Up"))
 
         app.tap("CreateWorkout.save")
         app.assertDismissed("CreateWorkout.save")
@@ -43,12 +45,13 @@ final class CreateWorkoutUITests: XCTestCase {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_WORKOUT")
         startAdding(app)
 
-        app.tap("ExerciseList.Plank")
-        app.tap("ExerciseList.Push Up")
+        app.pickExercise("Plank")
+        app.pickExercise("Push Up")
         app.tap("ExercisesPicker.confirm")
 
         app.tap("CreateWorkout.exercise.Plank")
-        app.tap("SetTarget.warmupSets")
+        // Only the value at the row's end opens the menu.
+        app.waitFor(app.button("SetTarget.warmupSets")).coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         app.waitFor(app.buttons["2"].firstMatch).tap()
         app.tap("SetTarget.save")
         assertLabel(of: app.button("CreateWorkout.exercise.Plank"), contains: "2 warm-ups")

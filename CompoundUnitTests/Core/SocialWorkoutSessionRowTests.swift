@@ -387,7 +387,7 @@ struct SocialCommentsPresenterTests {
             return fetched.filter { $0.sessionId == sessionId }
         }
 
-        func addComment(_ comment: WorkoutSessionComment) async throws {
+        func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws {
             if let addError { throw addError }
             added.append(comment)
         }

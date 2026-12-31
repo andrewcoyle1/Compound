@@ -50,7 +50,7 @@ struct TrackerExerciseList: View {
         VStack(spacing: Spacing.s) {
             if let now = items.first(where: { $0.id == nowId }) {
                 moving(nowCard(now), now)
-                HStack(spacing: Spacing.s) {
+                PlateButtonPair {
                     if canDoLater {
                         Button("Do It Later", systemImage: Symbol.doLater, action: onDoLater)
                     }
@@ -98,7 +98,7 @@ struct TrackerExerciseList: View {
             HStack(spacing: Spacing.m) {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text("Now").plateFont(.detailStrong)
-                    Text(verbatim: item.name).plateFont(.title).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(verbatim: item.name).plateFont(.title).plateLines(2).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                     progress(item, track: Color.onAccent.opacity(0.3))
                 }
@@ -133,7 +133,7 @@ struct TrackerExerciseList: View {
                     }
                 }
                 Spacer(minLength: 0)
-                Text(verbatim: item.name).plateFont(.plateTitle).lineLimit(2).multilineTextAlignment(.leading)
+                Text(verbatim: item.name).plateFont(.plateTitle).plateLines(2).multilineTextAlignment(.leading)
                 progress(item, track: .inkQuaternary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -165,7 +165,7 @@ struct TrackerExerciseList: View {
             } else {
                 Text("\(item.logged) of \(item.sets)").plateFont(.detailStrong)
             }
-            Text(verbatim: item.figure).plateFont(.detailStrong).lineLimit(1).minimumScaleFactor(0.6)
+            Text(verbatim: item.figure).plateFont(.detailStrong).plateLines(1).minimumScaleFactor(0.6)
         }
     }
 

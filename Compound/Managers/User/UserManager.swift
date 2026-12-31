@@ -323,53 +323,42 @@ class UserManager {
     /// Blocking also takes back the reader's follow, in the same write, so there is no moment where
     /// the block has landed and the follow has not.
     func blockUser(userId: String) async throws {
-        var blockList = currentUser?.blockedUserIds ?? []
-        if !blockList.contains(userId) {
-            blockList.append(userId)
-        }
-        let followingIds = (currentUser?.followingIds ?? []).filter { $0 != userId }
-
-        try await userSyncEngine.updateDocument(data: [
-            UserModel.CodingKeys.blockedUserIds.rawValue: blockList,
-            UserModel.CodingKeys.followingIds.rawValue: followingIds
-        ])
+        try await updateLists([.blockedUserIds: .adding(userId), .followingIds: .removing(userId)])
     }
-    
-    func unblockUser(userId: String) async throws {
-        var blockedUserIds = currentUser?.blockedUserIds ?? []
-        if let index = blockedUserIds.firstIndex(of: userId) {
-            blockedUserIds.remove(at: index)
-        }
 
-        try await userSyncEngine.updateDocument(data: [
-            UserModel.CodingKeys.blockedUserIds.rawValue: blockedUserIds
-        ])
+    func unblockUser(userId: String) async throws {
+        try await updateLists([.blockedUserIds: .removing(userId)])
     }
 
     // MARK: - User Following
 
     func followUser(userId: String) async throws {
-        var followingIds = currentUser?.followingIds ?? []
-        if !followingIds.contains(userId) {
-            followingIds.append(userId)
-        }
-
-        try await userSyncEngine.updateDocument(data: [
-            UserModel.CodingKeys.followingIds.rawValue: followingIds
-        ])
+        try await updateLists([.followingIds: .adding(userId)])
     }
 
     func unfollowUser(userId: String) async throws {
-        var followingIds = currentUser?.followingIds ?? []
-        if let index = followingIds.firstIndex(of: userId) {
-            followingIds.remove(at: index)
-        }
-
-        try await userSyncEngine.updateDocument(data: [
-            UserModel.CodingKeys.followingIds.rawValue: followingIds
-        ])
+        try await updateLists([.followingIds: .removing(userId)])
     }
-    
+
+    /// Adds or removes one person in the profile's lists of people. The server writes these too (an
+    /// accepted request or invite, a removed follower), so only the change is sent.
+    private func updateLists(_ changes: [UserModel.CodingKeys: FirestoreFieldWrite.ListChange]) async throws {
+        var lists: [String: any DMCodableSendable] = [:]
+        for (key, change) in changes {
+            let stored = (key == .blockedUserIds ? currentUser?.blockedUserIds : currentUser?.followingIds) ?? []
+            let list: [String] = switch change {
+            case .adding(let id): stored.contains(id) ? stored : stored + [id]
+            case .removing(let id): stored.filter { $0 != id }
+            }
+            lists[key.rawValue] = list
+        }
+        let data = lists
+        let byField = Dictionary(uniqueKeysWithValues: changes.map { ($0.key.rawValue, $0.value) })
+        try await FirestoreFieldWrite.$listChanges.withValue(byField) {
+            try await userSyncEngine.updateDocument(data: data)
+        }
+    }
+
     // MARK: - Follow Requests
 
     /// Asks to follow a private profile. Nothing is followed until its owner accepts.
@@ -580,27 +569,35 @@ extension CoreInteractor {
 
     func followUser(userId: String) async throws {
         try await userManager.followUser(userId: userId)
-        let ids = userManager.currentUser?.followingIds ?? []
+        // The followed user hears about it the same way they hear about a like: a notification in
+        // their own collection, keyed so that an unfollow can take it back. Queued before the
+        // refreshes, which offline take seconds, so closing the app cannot lose it.
+        if let actor = userManager.currentUser {
+            let notification = ActivityNotificationModel(
+                id: "follow_\(actor.userId)",
+                type: .follow,
+                actorId: actor.userId,
+                actorName: actor.fullNameCalculated ?? "Someone",
+                actorImageUrl: actor.submittedProfileImage,
+                sessionId: "",
+                sessionAuthorId: userId,
+                commentText: nil,
+                dateCreated: .now,
+                isRead: false
+            )
+            try? await activityNotificationManager.addNotification(notification, userId: userId)
+        }
+        // Added explicitly: the write is only queued, and the profile's listener may not have
+        // delivered it yet.
+        let ids = (userManager.currentUser?.followingIds ?? []).filter { $0 != userId } + [userId]
+        await refreshFollowing(ids: ids)
+    }
+
+    private func refreshFollowing(ids: [String]) async {
         async let refreshSessions: () = workoutSessionManager.refreshFollowingSync(followingIds: ids)
         async let refreshProfiles: () = userManager.refreshFollowingUsers(followingIds: ids)
         await refreshSessions
         await refreshProfiles
-        // The followed user hears about it the same way they hear about a like: a notification in
-        // their own collection, keyed so that an unfollow can take it back.
-        guard let actor = userManager.currentUser else { return }
-        let notification = ActivityNotificationModel(
-            id: "follow_\(actor.userId)",
-            type: .follow,
-            actorId: actor.userId,
-            actorName: actor.fullNameCalculated ?? "Someone",
-            actorImageUrl: actor.submittedProfileImage,
-            sessionId: "",
-            sessionAuthorId: userId,
-            commentText: nil,
-            dateCreated: .now,
-            isRead: false
-        )
-        try? await activityNotificationManager.addNotification(notification, userId: userId)
     }
 
     /// The people the user has already nudged today (local day).
@@ -639,13 +636,10 @@ extension CoreInteractor {
     /// notification. `userId` is removed explicitly because the engine may not have applied the
     /// write yet.
     private func didUnfollow(userId: String) async {
-        let ids = (userManager.currentUser?.followingIds ?? []).filter { $0 != userId }
-        async let refreshSessions: () = workoutSessionManager.refreshFollowingSync(followingIds: ids)
-        async let refreshProfiles: () = userManager.refreshFollowingUsers(followingIds: ids)
-        await refreshSessions
-        await refreshProfiles
-        guard let actorId = userManager.currentUser?.userId else { return }
-        try? await activityNotificationManager.deleteNotification(id: "follow_\(actorId)", userId: userId)
+        if let actorId = userManager.currentUser?.userId {
+            try? await activityNotificationManager.deleteNotification(id: "follow_\(actorId)", userId: userId)
+        }
+        await refreshFollowing(ids: (userManager.currentUser?.followingIds ?? []).filter { $0 != userId })
     }
 
     func fetchFollowers(userId: String) async throws -> [UserModel] {

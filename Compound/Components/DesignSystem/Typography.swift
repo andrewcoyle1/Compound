@@ -165,9 +165,24 @@ extension View {
         modifier(PlateFontModifier(font: font))
     }
 
+    /// Up to `count` lines, or as many as the words need at the accessibility sizes, where a limit cuts
+    /// them off.
+    func plateLines(_ count: Int) -> some View {
+        modifier(PlateLinesModifier(count: count))
+    }
+
     /// A stage's title at the size its words fit, from `PosterText`. Fixed.
     func posterFont(size: CGFloat) -> some View {
         font(.system(size: size, weight: .heavy))
+    }
+}
+
+private struct PlateLinesModifier: ViewModifier {
+    let count: Int
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        content.lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : count)
     }
 }
 

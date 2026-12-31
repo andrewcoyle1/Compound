@@ -186,7 +186,7 @@ struct FoodAmountView: View {
     }
 
     private var buttons: some View {
-        HStack(spacing: PlateMetrics.gap) {
+        PlateButtonPair(spacing: PlateMetrics.gap) {
             if presenter.isForPlate, presenter.canLogPlate {
                 Button("Add to Plate", systemImage: Symbol.add, action: presenter.onAddPressed)
                     .buttonStyle(PlateCanvasStyle())

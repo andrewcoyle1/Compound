@@ -180,3 +180,21 @@ Ten single-line `swiftlint:disable:next` comments also exist:
 - `cyclomatic_complexity` in `WeightStepper.swift`.
 - `no_rgb_color_literal` in `SignInWithGoogleButtonView.swift`, for the dark fill Google's
   branding guidelines fix.
+
+## Tests against the development Firebase
+
+`CompoundUnitTests/Live/` saves with no connection against `compound-development` and its deployed rules. Every other
+run skips it. It needs the real development `GoogleService-Info-Dev.plist` in the worktree, and refuses to run against
+any other project. It signs in as two new anonymous people and deletes them and their documents when it passes. Their
+comments can only be marked deleted, because the rules allow nothing else.
+
+```bash
+# One launch: saves offline then reconnects, and writes the server refuses.
+TEST_RUNNER_LIVE_FIRESTORE=1 scripts/with-build-lock.sh xcodebuild test -project Compound.xcodeproj \
+  -scheme 'Compound - Development' -destination 'platform=iOS Simulator,id=<udid>' \
+  -parallel-testing-enabled NO -only-testing:CompoundUnitTests/LiveFirestoreTests
+
+# Two launches: saves offline and closes, then opens and sends. Same command, in this order.
+TEST_RUNNER_LIVE_FIRESTORE=queue …
+TEST_RUNNER_LIVE_FIRESTORE=send …
+```

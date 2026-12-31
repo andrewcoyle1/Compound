@@ -74,9 +74,10 @@ extension WorkoutTrackerView {
                 Button("Back", systemImage: Symbol.back, action: presenter.onNamePressed)
             }
             VStack(alignment: .leading, spacing: 0) {
-                if let title { Text(verbatim: title).plateFont(.title).lineLimit(1).minimumScaleFactor(0.7) }
-                if let detail { Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary).lineLimit(2) }
+                if let title { Text(verbatim: title).plateFont(.title).plateLines(1).minimumScaleFactor(0.7) }
+                if let detail { Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary).plateLines(2) }
             }
+            .accessibilityElement(children: .combine)
             .frame(maxWidth: .infinity, alignment: .leading)
             Button("Workout options", systemImage: Symbol.more) { presenter.stage.sheet = .more }
                 .accessibilityIdentifier("WorkoutTracker.more")
@@ -109,6 +110,7 @@ extension WorkoutTrackerView {
                     exercises: presenter.doneExercises,
                     onExercise: { presenter.onExerciseSelected($0) }
                 )
+                if dynamicTypeSize.isAccessibilitySize { allDoneButtons.padding(.top, Spacing.s) }
             }
         case .set, .fixing:
             // The way out of a weight that can't be loaded is under both rulers, so it's brought into sight.

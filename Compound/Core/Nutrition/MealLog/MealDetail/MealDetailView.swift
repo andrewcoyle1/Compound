@@ -73,7 +73,7 @@ struct MealDetailView: View {
                 .disabled(!presenter.isEditable)
         }
         if presenter.isEditable {
-            HStack(spacing: PlateMetrics.gap) {
+            PlateButtonPair(spacing: PlateMetrics.gap) {
                 Button("Log Again", systemImage: Symbol.logAgain, action: presenter.onLogAgainPressed)
                 Button("Ate Part of It", systemImage: Symbol.part, action: presenter.onPartPressed)
             }

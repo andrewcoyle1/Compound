@@ -278,15 +278,17 @@ struct CreateFoodView: View {
 
     // MARK: - The foot
 
-    /// What is being typed, and for how much: the choice itself can be scrolled away by now.
-    private var typingTitle: some View {
+    /// What is being typed, for how much, and the number itself: the keypad can cover the plate it goes in.
+    private func typingTitle(_ entry: KeypadEntry) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
             Text(verbatim: name(of: presenter.field)).plateFont(.detailStrong)
             Text("in \(presenter.draft.basisAmount)").plateFont(.detail).foregroundStyle(.inkSecondary)
-            Spacer(minLength: 0)
+            Spacer(minLength: Spacing.s)
+            Figure(entry.display(), unit: presenter.unit(of: presenter.field), font: .footFigure).layoutPriority(1)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .combine)
     }
 
@@ -294,7 +296,7 @@ struct CreateFoodView: View {
     private var foot: some View {
         if let typing = Binding(whileTyping: $presenter.typing) {
             VStack(spacing: PlateMetrics.gap) {
-                typingTitle
+                typingTitle(typing.wrappedValue)
                 Keypad(entry: typing)
                 HStack(spacing: PlateMetrics.gap) {
                     Button("Clear", action: presenter.onClearPressed).buttonStyle(.plateQuietWide)

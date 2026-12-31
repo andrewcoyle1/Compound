@@ -26,7 +26,8 @@ struct FoodLibraryPlate: View {
     var isOnPlate: Bool?
     var shows = Shows()
     var imageUrl: String?
-    /// The food's calories aren't known and can be filled in, which is then what opening it does.
+    /// The food's calories aren't known and can be filled in, which is then what opening it does. Logged
+    /// without them it would count for nothing, so there is no +.
     var asksForCalories = false
     let onOpen: () -> Void
     let onLog: () -> Void
@@ -43,7 +44,7 @@ struct FoodLibraryPlate: View {
         // The + is laid over the button, not in it: a button inside a button never gets its tap.
         Button(action: onOpen) { face }
             .buttonStyle(.platePress)
-            .overlay(alignment: .bottomTrailing) { add }
+            .overlay(alignment: .bottomTrailing) { if !asksForCalories { add } }
             .accessibilityElement(children: .contain)
     }
 
@@ -72,7 +73,6 @@ struct FoodLibraryPlate: View {
                     .padding(.horizontal, Spacing.m)
                     .padding(.vertical, Spacing.s)
                     .background(.quietFill, in: .capsule)
-                    .padding(.trailing, PlateMetrics.target)
             } else if shows.calories {
                 Figure(nutrients[.calories].map(NutrientLine.whole) ?? "?", unit: "kcal", font: .figure)
                     .padding(.trailing, PlateMetrics.target)

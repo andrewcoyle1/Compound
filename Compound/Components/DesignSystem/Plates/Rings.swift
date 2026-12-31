@@ -252,7 +252,8 @@ struct MacroBars: View {
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))
             layout {
-                Text(name).plateFont(.noteStrong)
+                // Each word and not the row: that would close the gap that puts the figure at the bar's end.
+                Text(name).plateFont(.noteStrong).fixedSize(horizontal: heading == .whole, vertical: false)
                 if heading != .nameAbove { Spacer(minLength: 0) }
                 Text(verbatim: isStacked ? "\(written) g" : written)
                     .plateFont(.note)
@@ -260,10 +261,10 @@ struct MacroBars: View {
                     .foregroundStyle(.inkSecondary)
                     .contentTransition(.numericText())
                     .reducedMotionAnimation(.plate, value: written)
+                    .fixedSize(horizontal: heading == .whole, vertical: false)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .fixedSize(horizontal: heading == .whole, vertical: false)
             // The check goes at the bar's end: beside the name it left the figure too little room.
             HStack(spacing: Spacing.xs) {
                 GrowBar(

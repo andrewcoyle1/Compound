@@ -269,6 +269,8 @@ struct BandBars: View {
                         .frame(maxWidth: .infinity)
                 }
             }
+            // Eight in a row: any larger, they are cut to dots.
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .accessibilityElement(children: .combine)
     }

@@ -67,5 +67,6 @@ of work, and is measured first.
 | 30 Dec 2026 | Lock Screen and island | White on black in both appearances, with a mark for each set. The island's expanded content starts below the camera, not beside it as drawn | The camera covers the middle of that row |
 | 31 Dec 2026 | Speed | What a screen works out from all the logs is kept in memory until a log it read changes (`Remembered`), and never stored | Everything You Track took 3.5 s to draw on two years of logs, and Energy Balance 13 s. See [performance.md](performance.md) |
 | 31 Dec 2026 | Release config | Made from the two secrets the release already uses and `Keys.swift.example`, not from the older `KEYS_SWIFT` secret | Those two uploaded a build on 28 Dec. A copy of the whole file goes stale whenever a constant is added |
+| 31 Dec 2026 | Firestore indexes | The release deploys them with the rules, and never deletes one | They were left to a hand deploy, and the friends' feed fails without its index |
 | 31 Dec 2026 | Version | 1.3.0 | TestFlight's newest build is React Native's 1.2.0, and a lower version isn't offered as an update |
 | 31 Dec 2026 | Google client id | The project's `GID_CLIENT_ID` is now the client of the app's current bundle id, in each configuration | It still named the clients from before the app was renamed, so Google sign-in would prove itself as another app |

@@ -67,7 +67,16 @@ struct CreateFoodView: View {
             guard let picked else { return }
             Task { await presenter.onImageSelectorChanged(picked) }
         }
-        .photosPicker(isPresented: $presenter.isImagePickerPresented, selection: $presenter.selectedPhotoItem, matching: .images)
+        .sheet(isPresented: $presenter.isChoosingPicture) {
+            FoodPictureSheet(
+                chosen: presenter.selectedImageData == nil ? presenter.shownPicture : nil,
+                canClear: presenter.hasPickedPicture,
+                onChoose: presenter.onPicturePicked,
+                onPhoto: presenter.onImageSelectorPressed,
+                onClear: presenter.onPictureCleared
+            )
+            .photosPicker(isPresented: $presenter.isImagePickerPresented, selection: $presenter.selectedPhotoItem, matching: .images)
+        }
         .sheet(isPresented: $presenter.isShowingMore) { MoreNutrientsSheet(nutrients: $presenter.draft.nutrients, amount: presenter.draft.basisAmount) }
     }
 
@@ -242,7 +251,7 @@ struct CreateFoodView: View {
             }
 #endif
             if let image = presenter.selectedImageData.flatMap({ UIImage(data: $0) }) {
-                Button(action: presenter.onImageSelectorPressed) {
+                Button(action: presenter.onPicturePressed) {
                     Color.clear
                         .aspectRatio(2, contentMode: .fit)
                         .overlay { Image(uiImage: image).resizable().scaledToFill() }
@@ -252,22 +261,30 @@ struct CreateFoodView: View {
                 .accessibilityLabel("Choose food image")
             } else {
                 row(
-                    String(localized: "Photo"),
-                    detail: String(localized: "photo.none", defaultValue: "None"),
+                    String(localized: "Picture"),
+                    detail: presenter.shownPicture?.title ?? String(localized: "photo.none", defaultValue: "None"),
                     symbol: Symbol.photo,
-                    action: presenter.onImageSelectorPressed
+                    picture: presenter.shownPicture,
+                    action: presenter.onPicturePressed
                 )
             }
         }
     }
 
-    private func row(_ title: String, detail: String, symbol: String, action: @escaping () -> Void) -> some View {
+    private func row(
+        _ title: String,
+        detail: String,
+        symbol: String,
+        picture: FoodPicture? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             HStack(spacing: Spacing.m) {
                 Image(systemName: symbol).plateFont(.action).accessibilityHidden(true)
                 Text(verbatim: title).plateFont(.plateTitle)
                 Spacer(minLength: Spacing.s)
                 Text(verbatim: detail).plateFont(.detail).monospacedDigit().foregroundStyle(.inkSecondary)
+                if let picture { FoodArt(name: "", picked: picture, size: ControlSize.icon) }
             }
             .padding(PlateMetrics.padding)
             .frame(maxWidth: .infinity, minHeight: PlateMetrics.action)

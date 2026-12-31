@@ -304,4 +304,62 @@ struct CreateFoodPresenterTests {
         screen.router.scanners.first?.onBarcodeScanned?("5012345678900")
         #expect(screen.presenter.draft.barcode == "5012345678900")
     }
+
+    // MARK: - Its picture
+
+    @Test("Test The Name Picks The Picture Until The User Does")
+    func testTheNamePicksThePictureUntilTheUserDoes() {
+        let presenter = makeScreen(CreateFoodDelegate(name: "Banana Bread")).presenter
+        #expect(presenter.shownPicture == .bread)
+        #expect(!presenter.hasPickedPicture)
+
+        presenter.onPicturePressed()
+        #expect(presenter.isChoosingPicture)
+        presenter.onPicturePicked(.banana)
+        #expect(!presenter.isChoosingPicture)
+        #expect(presenter.shownPicture == .banana)
+
+        presenter.onPictureCleared()
+        #expect(presenter.shownPicture == .bread)
+        #expect(!presenter.hasPickedPicture)
+    }
+
+    @Test("Test A Picked Picture Is Saved With No Photo")
+    func testAPickedPictureIsSaved() async {
+        let screen = makeScreen(CreateFoodDelegate(name: "Nan's Tart"))
+        screen.presenter.draft.energy = 250
+        screen.presenter.onPicturePicked(.apple)
+
+        screen.presenter.onSavePressed()
+        await TestManagers.eventually { !screen.interactor.savedFoods.isEmpty }
+
+        #expect(screen.interactor.savedFoods.first?.picture == "apple")
+        #expect(screen.interactor.savedFoods.first?.chosenPicture == .apple)
+        #expect(screen.interactor.savedFoods.first?.imageURL == nil)
+    }
+
+    @Test("Test A Picture Of The Name's Choosing Isn't Stored")
+    func testANamesPictureIsNotStored() {
+        var draft = CreateFoodDraft(name: "Bread")
+        draft.energy = 250
+        #expect(draft.food(authorId: "me")?.picture == nil)
+    }
+
+    @Test("Test A Label Keeps The Picture, And Closing Asks About It")
+    func testALabelKeepsThePicture() {
+        let screen = makeScreen()
+        screen.presenter.onPicturePicked(.shake)
+        #expect(screen.presenter.hasUnsavedChanges)
+        screen.presenter.onPhotographLabelPressed()
+        screen.router.scanners.first?.onLabelRead?(.mockRolledOats)
+        #expect(screen.presenter.draft.picture == .shake)
+    }
+
+    /// One drawn in a newer build isn't here to show, and must not be lost.
+    @Test("Test A Picture This Build Lacks Is Kept")
+    func testAPictureThisBuildLacksIsKept() {
+        let food = FoodModel(name: "Bread", picture: "croissant")
+        #expect(food.chosenPicture == nil)
+        #expect(food.withAuthorId("me").picture == "croissant")
+    }
 }

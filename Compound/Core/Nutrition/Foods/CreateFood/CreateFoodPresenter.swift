@@ -39,6 +39,7 @@ class CreateFoodPresenter {
 
     var selectedPhotoItem: PhotosPickerItem?
     var isImagePickerPresented = false
+    var isChoosingPicture = false
     private(set) var selectedImageData: Data?
 
     /// Set while the food is being saved, so a second tap cannot save a second copy.
@@ -161,7 +162,39 @@ class CreateFoodPresenter {
         isShowingMore = true
     }
 
-    // MARK: - Its photo
+    // MARK: - Its picture
+
+    /// What it is shown with when it has no photo: the drawing picked, else the one its name gets.
+    var shownPicture: FoodPicture? { draft.picture ?? FoodPicture(named: draft.name) }
+
+    var hasPickedPicture: Bool { draft.picture != nil || selectedImageData != nil }
+
+    func onPicturePressed() {
+        typing = nil
+        interactor.trackEvent(event: Event.pictureStart)
+        isChoosingPicture = true
+    }
+
+    /// A food has a drawing or a photo, never both.
+    func onPicturePicked(_ picture: FoodPicture) {
+        interactor.playHaptic(option: .selection)
+        interactor.trackEvent(event: Event.pictureChosen(picture))
+        dropPhoto()
+        draft.picture = picture
+        isChoosingPicture = false
+    }
+
+    func onPictureCleared() {
+        interactor.playHaptic(option: .selection)
+        dropPhoto()
+        draft.picture = nil
+        isChoosingPicture = false
+    }
+
+    private func dropPhoto() {
+        selectedPhotoItem = nil
+        selectedImageData = nil
+    }
 
     func onImageSelectorPressed() {
         interactor.trackEvent(event: Event.imageSelectorStart)
@@ -170,8 +203,13 @@ class CreateFoodPresenter {
 
     func onImageSelectorChanged(_ newItem: PhotosPickerItem) async {
         do {
-            if let data = try await newItem.loadTransferable(type: Data.self) {
+            let data = try await newItem.loadTransferable(type: Data.self)
+            // A drawing, or another photo, was picked while this one was loading.
+            guard selectedPhotoItem == newItem else { return }
+            if let data {
                 selectedImageData = data
+                draft.picture = nil
+                isChoosingPicture = false
                 interactor.trackEvent(event: Event.imageSelectorSuccess)
             } else {
                 interactor.trackEvent(event: Event.imageSelectorCancel)
@@ -258,6 +296,7 @@ class CreateFoodPresenter {
         if !draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { read.name = draft.name }
         if !draft.brandName.isEmpty { read.brandName = draft.brandName }
         read.barcode = draft.barcode ?? read.barcode
+        read.picture = draft.picture
         draft = read
         isFromLabel = true
     }
@@ -267,6 +306,8 @@ extension CreateFoodPresenter {
     enum Event: LoggableEvent {
         case onAppear
         case onDisappear
+        case pictureStart
+        case pictureChosen(FoodPicture)
         case imageSelectorStart
         case imageSelectorSuccess
         case imageSelectorCancel
@@ -279,6 +320,8 @@ extension CreateFoodPresenter {
             switch self {
             case .onAppear:              "CreateFoodView_Appear"
             case .onDisappear:           "CreateFoodView_Disappear"
+            case .pictureStart:          "CreateFoodView_Picture_Start"
+            case .pictureChosen:         "CreateFoodView_Picture_Chosen"
             case .imageSelectorStart:    "IngredientImageSelector_Start"
             case .imageSelectorSuccess:  "IngredientImageSelector_Success"
             case .imageSelectorCancel:   "IngredientImageSelector_Cancel"
@@ -291,6 +334,7 @@ extension CreateFoodPresenter {
 
         var parameters: [String: Any]? {
             switch self {
+            case .pictureChosen(let picture): ["picture": picture.rawValue]
             case .imageSelectorFail(let error), .createFoodFail(let error): error.eventParameters
             default: nil
             }

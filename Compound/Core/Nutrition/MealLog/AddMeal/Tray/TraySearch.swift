@@ -164,6 +164,7 @@ struct TraySearch: View {
             amount: AmountFigure.text(of: plated ?? item),
             isOnPlate: plated != nil,
             shows: FoodLibraryPlate.Shows(presenter.settings),
+            picture: pick.picture,
             imageUrl: pick.imageURL,
             onOpen: { presenter.onResultPressed(pick) },
             onLog: { presenter.onResultPressed(pick) }

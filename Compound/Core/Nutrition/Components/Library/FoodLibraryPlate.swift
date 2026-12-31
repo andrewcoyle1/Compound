@@ -25,6 +25,7 @@ struct FoodLibraryPlate: View {
     /// Whether it is on the meal being logged, or `nil` where the + logs at once.
     var isOnPlate: Bool?
     var shows = Shows()
+    var picture: FoodPicture?
     var imageUrl: String?
     let onOpen: () -> Void
     let onLog: () -> Void
@@ -56,7 +57,7 @@ struct FoodLibraryPlate: View {
                         .foregroundStyle(.inkSecondary)
                         .accessibilityLabel("Favorite")
                 }
-                if shows.picture { FoodArt(name: name, imageUrl: imageUrl) }
+                if shows.picture { FoodArt(name: name, picked: picture, imageUrl: imageUrl) }
             }
             if let detail {
                 Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary).lineLimit(1)

@@ -26,6 +26,8 @@ struct CreateFoodDraft {
     var name = ""
     var brandName = ""
     var barcode: String?
+    /// One of the app's drawings, in place of a photo.
+    var picture: FoodPicture?
     var basis: Basis = .hundredGrams
     /// "bar", "slice". Nothing is a portion.
     var portionName = ""
@@ -90,7 +92,7 @@ struct CreateFoodDraft {
     }
 
     var isEmpty: Bool {
-        trimmed(name).isEmpty && trimmed(brandName).isEmpty && barcode == nil && energy == nil
+        trimmed(name).isEmpty && trimmed(brandName).isEmpty && barcode == nil && picture == nil && energy == nil
             && !nutrients.contains { _ in true } && portionAmount == nil && trimmed(portionName).isEmpty
     }
 
@@ -115,7 +117,8 @@ struct CreateFoodDraft {
             portionName: grams == nil ? nil : unitName,
             portionVolume: milliliters,
             volumePortionSize: milliliters == nil ? nil : 1,
-            volumePortionName: milliliters == nil ? nil : unitName
+            volumePortionName: milliliters == nil ? nil : unitName,
+            picture: picture?.rawValue
         )
     }
 

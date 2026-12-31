@@ -57,6 +57,7 @@ struct FoodsView: View {
                     isFavourite: entry.isFavourite,
                     nutrients: entry.item.nutrients,
                     amount: AmountFigure.text(of: entry.item),
+                    picture: entry.food.chosenPicture,
                     onOpen: { presenter.onFoodPressed(entry.food) },
                     onLog: { presenter.onLogPressed(entry) }
                 )

@@ -13,6 +13,34 @@ enum FoodPicture: String, CaseIterable {
 
     var assetName: String { "FoodArt/\(rawValue)" }
 
+    /// What VoiceOver calls it, and what the picker says is chosen.
+    var title: String {
+        switch self {
+        case .eggs: String(localized: "foodPicture.eggs", defaultValue: "Eggs")
+        case .chicken: String(localized: "foodPicture.chicken", defaultValue: "Chicken")
+        case .steak: String(localized: "foodPicture.steak", defaultValue: "Steak")
+        case .salmon: String(localized: "foodPicture.salmon", defaultValue: "Salmon")
+        case .rice: String(localized: "foodPicture.rice", defaultValue: "Rice")
+        case .oats: String(localized: "foodPicture.oats", defaultValue: "Oats")
+        case .pasta: String(localized: "foodPicture.pasta", defaultValue: "Pasta")
+        case .bread: String(localized: "foodPicture.bread", defaultValue: "Bread")
+        case .potato: String(localized: "foodPicture.potato", defaultValue: "Potato")
+        case .banana: String(localized: "foodPicture.banana", defaultValue: "Banana")
+        case .apple: String(localized: "foodPicture.apple", defaultValue: "Apple")
+        case .berries: String(localized: "foodPicture.berries", defaultValue: "Berries")
+        case .broccoli: String(localized: "foodPicture.broccoli", defaultValue: "Broccoli")
+        case .avocado: String(localized: "foodPicture.avocado", defaultValue: "Avocado")
+        case .yogurt: String(localized: "foodPicture.yogurt", defaultValue: "Yogurt")
+        case .milk: String(localized: "foodPicture.milk", defaultValue: "Milk")
+        case .cheese: String(localized: "foodPicture.cheese", defaultValue: "Cheese")
+        case .nuts: String(localized: "foodPicture.nuts", defaultValue: "Nuts")
+        case .shake: String(localized: "foodPicture.shake", defaultValue: "Shake")
+        case .coffee: String(localized: "foodPicture.coffee", defaultValue: "Coffee")
+        case .pizza: String(localized: "foodPicture.pizza", defaultValue: "Pizza")
+        case .oil: String(localized: "foodPicture.oil", defaultValue: "Oil")
+        }
+    }
+
     init?(named name: String) {
         let words = Self.words(in: name)
         guard !words.isEmpty, Self.others.isDisjoint(with: words) else { return nil }
@@ -80,18 +108,32 @@ enum FoodPicture: String, CaseIterable {
     }()
 }
 
-/// A food's own photo, else the drawing that fits its name, else nothing.
+extension FoodModel {
+    /// The drawing its owner picked for it. A photo of its own is never beside one.
+    var chosenPicture: FoodPicture? { picture.flatMap(FoodPicture.init(rawValue:)) }
+}
+
+extension RecentPick {
+    /// The drawing picked for it. A recipe has none to pick.
+    var picture: FoodPicture? {
+        guard case .food(let food) = self else { return nil }
+        return food.chosenPicture
+    }
+}
+
+/// The drawing picked for a food, else its own photo, else the drawing that fits its name, else nothing.
 struct FoodArt: View {
     let name: String
+    var picked: FoodPicture?
     var imageUrl: String?
     var size: CGFloat = ControlSize.thumbnail
 
     var body: some View {
-        if let imageUrl, !imageUrl.isEmpty {
+        if picked == nil, let imageUrl, !imageUrl.isEmpty {
             ImageLoaderView(urlString: imageUrl, clipShape: AnyShape(RoundedRectangle(cornerRadius: Radius.s, style: .continuous)))
                 .frame(width: size, height: size)
                 .accessibilityHidden(true)
-        } else if let picture = FoodPicture(named: name) {
+        } else if let picture = picked ?? FoodPicture(named: name) {
             Image(picture.assetName)
                 .resizable()
                 .scaledToFit()

@@ -58,7 +58,7 @@ private struct MealMoreSheet: View {
                 }
                 SheetTile(title: "All Nutrients", symbol: Symbol.nutrition) { presenter.sheet = .nutrients }
             }
-            HStack(spacing: PlateMetrics.gap) {
+            PlateButtonPair(spacing: PlateMetrics.gap) {
                 Button("Make a Recipe", systemImage: Symbol.recipe, action: presenter.onMakeRecipePressed)
                     .disabled(presenter.meal.items.isEmpty)
                 Button("Delete Meal", systemImage: Symbol.delete, role: .destructive, action: presenter.onDeletePressed)

@@ -50,7 +50,7 @@ struct TrackerExerciseList: View {
         VStack(spacing: Spacing.s) {
             if let now = items.first(where: { $0.id == nowId }) {
                 moving(nowCard(now), now)
-                HStack(spacing: Spacing.s) {
+                PlateButtonPair {
                     if canDoLater {
                         Button("Do It Later", systemImage: Symbol.doLater, action: onDoLater)
                     }

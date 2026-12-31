@@ -205,6 +205,22 @@ struct PlateCanvasStyle: ButtonStyle {
     }
 }
 
+/// Two buttons side by side, or one over the other at the accessibility sizes, where half the width
+/// breaks their words.
+struct PlateButtonPair<Buttons: View>: View {
+    var spacing: CGFloat = Spacing.s
+    @ViewBuilder let buttons: Buttons
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: spacing))
+            : AnyLayout(HStackLayout(spacing: spacing))
+        layout { buttons }
+    }
+}
+
 /// One of a few, picked or not: black when it is.
 struct PickStyle: ButtonStyle {
     let isPicked: Bool

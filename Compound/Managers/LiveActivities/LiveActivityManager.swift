@@ -177,6 +177,9 @@ class LiveActivityManager: LiveActivityUpdating {
         currentExerciseIndex: Int = 0,
         restEndsAt: Date? = nil
     ) {
+        // Left showing after a UI test, it has the system open the app as the next test does, without
+        // that test's launch arguments.
+        guard !Utilities.isUITesting else { return }
         logger.trackEvent(event: Event.startLiveActivityStart)
 
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {

@@ -34843,7 +34843,29 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Has hecho %1$@ esta semana, te faltan %2$lld para alcanzar tu objetivo de %3$lld."
+            "value" : "Has hecho %1$@ esta semana, %#@remaining@ para alcanzar tu objetivo de %3$lld."
+          },
+          "substitutions" : {
+            "remaining" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "te falta %arg"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "te faltan %arg"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

@@ -7,8 +7,6 @@ class TimelineActionsPresenter {
     private let interactor: TimelineActionsInteractor
     private let router: TimelineActionsRouter
 
-    private var settings: FoodLogSettings
-
     /// Set when Copy Day is chosen, which presents the destination picker.
     var isChoosingCopyDestination: Bool = false
     var copyDestination: Date = Date()
@@ -20,26 +18,6 @@ class TimelineActionsPresenter {
     init(interactor: TimelineActionsInteractor, router: TimelineActionsRouter) {
         self.interactor = interactor
         self.router = router
-        self.settings = interactor.foodLogSettings
-    }
-
-    var hideFoodDetails: Bool {
-        get { settings.hideFoodDetails }
-        set { settings.hideFoodDetails = newValue; save() }
-    }
-
-    private func save() {
-        Task {
-            interactor.trackEvent(event: Event.saveStart)
-            do {
-                try await interactor.saveFoodLogSettings(settings)
-                interactor.trackEvent(event: Event.saveSuccess)
-            } catch {
-                interactor.trackEvent(event: Event.saveFail(error: error))
-                interactor.playHaptic(option: .error)
-                router.showSimpleAlert(title: String(localized: "Unable to Save Settings"), subtitle: String(localized: "Please try again."))
-            }
-        }
     }
 
     func onCopyDayPressed(delegate: TimelineActionsDelegate) {
@@ -144,12 +122,7 @@ class TimelineActionsPresenter {
         }
     }
 
-    /// Re-read rather than trusting the snapshot taken at init: `save()` writes the whole
-    /// `FoodLogSettings` document, so a stale copy would revert whatever the Food Log settings
-    /// screens — or the favourite food and recipe ids written from this same tab — saved in the
-    /// meantime.
     func onViewAppear(delegate: TimelineActionsDelegate) {
-        settings = interactor.foodLogSettings
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
     }
     
@@ -166,18 +139,12 @@ extension TimelineActionsPresenter {
         case onCopyDay(count: Int)
         case onClearDay(count: Int)
         case onActionFail(error: Error)
-        case saveFail(error: Error)
-        case saveStart
-        case saveSuccess
         case copyDaySuccess(count: Int)
         case clearDaySuccess(count: Int)
         case getMealsFail(error: Error)
 
         var eventName: String {
             switch self {
-            case .saveFail: return "TimelineActionsView_Save_Fail"
-            case .saveStart:                return "TimelineActionsView_Save_Start"
-            case .saveSuccess:              return "TimelineActionsView_Save_Success"
             case .copyDaySuccess:           return "TimelineActionsView_CopyDay_Success"
             case .clearDaySuccess:          return "TimelineActionsView_ClearDay_Success"
             case .getMealsFail:             return "TimelineActionsView_GetMeals_Fail"
@@ -191,7 +158,6 @@ extension TimelineActionsPresenter {
         
         var parameters: [String: Any]? {
             switch self {
-            case .saveFail(error: let error): return error.eventParameters
             case .onAppear(delegate: let delegate), .onDisappear(delegate: let delegate):
                 return delegate.eventParameters
             case .onCopyDay(count: let count), .onClearDay(count: let count),
@@ -199,14 +165,11 @@ extension TimelineActionsPresenter {
                 return ["meal_count": count]
             case .onActionFail(error: let error), .getMealsFail(error: let error):
                 return error.eventParameters
-            case .saveStart, .saveSuccess:
-                return nil
             }
         }
         
         var type: LogType {
             switch self {
-            case .saveFail: return .severe
             case .onActionFail:
                 return .severe
             case .getMealsFail:

@@ -28,8 +28,9 @@ WIDGET = ROOT / "WorkoutSessionActivity/Assets.xcassets"
 SIZE = 1024
 CENTER = (506, 512)
 PLATE, MIDDLE, HOLE = 344, 176, 110  # radii
-GRIP_RADIUS, GRIP_WIDTH = 260, 64  # the two hand holes: a line this far out, this wide
-GRIPS = ((74, 122), (210, 258))  # degrees, clockwise from three o'clock
+GRIP_RADIUS, GRIP_WIDTH = 260, 64  # the three hand holes: a line this far out, this wide
+# Degrees, clockwise from three o'clock. The bite takes the whole of the last, so only the unbitten plate shows it.
+GRIPS = ((74, 122), (210, 258), (322, 370))
 # The bite: one jaw, as arcs from tooth to tooth (radius, then where the arc ends).
 BITE_START = (727.4, 218.6)
 TEETH = (

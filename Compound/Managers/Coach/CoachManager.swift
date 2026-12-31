@@ -92,7 +92,12 @@ class CoachManager {
 
     // MARK: - Settings
 
-    /// Whether the app offers the coach at all. On until it is switched off.
+    /// Whether screens offer the coach to this person.
+    var isOffered: Bool {
+        CoachAccess.isOffered(hasConsented: hasConsented, isOn: isOn)
+    }
+
+    /// The person's own switch. On until it is switched off.
     var isOn: Bool {
         users.privateSettings.coachEnabled ?? true
     }

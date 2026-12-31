@@ -22,15 +22,6 @@ struct BlockEndView: View {
                 EmptyPlate(title: String(localized: "Nothing Is Waiting"), detail: String(localized: "What comes next is picked already."))
             }
         }
-        .toolbar {
-            if presenter.hasOtherBlocks {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu("More", systemImage: Symbol.more) {
-                        Button("Plans You Finished", systemImage: Symbol.history) { presenter.onEarlierBlocksPressed() }
-                    }
-                }
-            }
-        }
         .footCard(phase: presenter.ended == nil) {
             if presenter.ended != nil {
                 Button("See What's Next", systemImage: Symbol.nextField) { presenter.onNextPressed() }

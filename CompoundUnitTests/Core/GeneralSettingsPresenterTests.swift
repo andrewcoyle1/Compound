@@ -119,6 +119,23 @@ struct GeneralSettingsAnalyticsTests {
         #expect(screen.interactor.savedSettings.count == 1)
     }
 
+    /// The weight is kept among the hidden sections, so neither may undo the other.
+    @Test("Test Hiding The Weight Leaves The Sections Alone")
+    func testHidingTheWeightLeavesTheSectionsAlone() async {
+        let screen = makeScreen(hidden: [.habits])
+        #expect(screen.presenter.isWeightShown)
+
+        screen.presenter.isWeightShown = false
+        await TestManagers.eventually { screen.interactor.savedSettings.count == 1 }
+        #expect(screen.interactor.savedSettings.last?.isWeightHidden == true)
+        #expect(screen.presenter.hiddenCount == 1)
+
+        screen.presenter.onShowAllPressed()
+        await TestManagers.eventually { screen.interactor.savedSettings.count == 2 }
+        #expect(!screen.presenter.isWeightShown)
+        #expect(screen.interactor.savedSettings.last?.isVisible(.habits) == true)
+    }
+
     @Test("Test Changing A Section Is Tracked")
     func testChangingASectionIsTracked() {
         let screen = makeScreen()

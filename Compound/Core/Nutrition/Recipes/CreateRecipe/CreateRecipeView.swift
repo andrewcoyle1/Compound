@@ -189,7 +189,7 @@ struct CreateRecipeView: View {
                 Keypad(entry: typing)
                 HStack(spacing: PlateMetrics.gap) {
                     Button("Remove", systemImage: Symbol.delete, action: presenter.onRemovePressed).buttonStyle(.plateQuietWide)
-                    Button("Set", systemImage: Symbol.selected, action: presenter.onTypedPressed).buttonStyle(.platePrimaryWide)
+                    Button(Keypad.setTitle, systemImage: Symbol.selected, action: presenter.onTypedPressed).buttonStyle(.platePrimaryWide)
                 }
             }
         } else {

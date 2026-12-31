@@ -173,7 +173,9 @@ struct RunsWhoSeesSheet: View {
         SheetFrame {
             Text("Only You See These").plateFont(.title).accessibilityAddTraits(.isHeader)
             ProgressNote(title: String(localized: "Your friends"), detail: String(localized: "see workouts, never these"))
-            ProgressNote(title: String(localized: "The coach"), detail: String(localized: "can’t read them"))
+            if CoachAccess.isReleased {
+                ProgressNote(title: String(localized: "The coach"), detail: String(localized: "can’t read them"))
+            }
             ProgressNote(title: String(localized: "Shared cards"), detail: String(localized: "leave them out"))
             Text("They stay on this phone.").plateFont(.detail).foregroundStyle(.inkSecondary)
         }

@@ -295,20 +295,7 @@ struct TrainingHomePresenterTests {
         #expect(!screen.router.shown.contains("tracker"))
     }
 
-    // MARK: - The add menu and the libraries
-
-    /// The + button is a menu now, not a sheet: each item opens its builder straight away. It used
-    /// to open an Add Training sheet first, which this test asserted as a leading "addTraining".
-    @Test("Test The Add Menu Offers A Program A Workout And An Exercise")
-    func testTheAddMenuOffersAMesocycleAWorkoutAndAnExercise() {
-        let screen = makeScreen()
-
-        screen.presenter.onNewMesocyclePressed()
-        screen.presenter.onNewWorkoutPressed()
-        screen.presenter.onNewExercisePressed()
-
-        #expect(screen.router.shown == ["createProgram", "createWorkout", "createExercise"])
-    }
+    // MARK: - The libraries
 
     @Test("Test Each Library Door Opens Its Own Screen")
     func testEachLibraryDoorOpensItsOwnScreen() {

@@ -127,7 +127,7 @@ extension SettingPlace {
         case .legal: String(localized: "policy, gdpr, conditions, rights, data", comment: "Search words for Terms and privacy, separated by commas.")
         case .about: String(localized: "version, build, update, licence, license, credits", comment: "Search words for About, separated by commas.")
         case .startOver: String(localized: "reset, default, defaults, undo, original, restore, start over", comment: "Search words for Put it all back, separated by commas.")
-        default: String(localized: "charts, graphs, dashboard, sections, reorder, hide, analytics, metrics", comment: "Search words for What Progress shows, separated by commas.")
+        default: String(localized: "charts, graphs, dashboard, sections, reorder, hide, analytics, metrics, weight, scale", comment: "Search words for What Progress shows, separated by commas.")
         }
     }
 }

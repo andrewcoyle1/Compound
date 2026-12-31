@@ -5134,6 +5134,16 @@
         }
       }
     },
+    "a meal shows its name and no figures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una comida muestra su nombre, sin cifras"
+          }
+        }
+      }
+    },
     "A mesocycle is a block of training, usually a few weeks, that repeats the same days. Choose one to follow." : {
       "localizations" : {
         "es" : {
@@ -5830,16 +5840,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir un enlace"
-          }
-        }
-      }
-    },
-    "Add a program" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir un programa"
           }
         }
       }
@@ -8374,12 +8374,12 @@
         }
       }
     },
-    "charts, graphs, dashboard, sections, reorder, hide, analytics, metrics" : {
+    "charts, graphs, dashboard, sections, reorder, hide, analytics, metrics, weight, scale" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "graficos, graficas, panel, secciones, ordenar, ocultar, analisis, metricas"
+            "value" : "graficos, graficas, panel, secciones, ordenar, ocultar, analisis, metricas, peso, bascula"
           }
         }
       }
@@ -8740,6 +8740,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copia de %@"
+          }
+        }
+      }
+    },
+    "Copy or Clear Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar o borrar el día"
           }
         }
       }
@@ -14548,6 +14558,16 @@
         }
       }
     },
+    "for reminders" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para recordatorios"
+          }
+        }
+      }
+    },
     "for reminders and the coach" : {
       "localizations" : {
         "es" : {
@@ -16138,6 +16158,26 @@
         }
       }
     },
+    "every muscle, and its last 12 weeks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "todos los músculos y sus últimas 12 semanas"
+          }
+        }
+      }
+    },
+    "its sets, day by day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sus series, día a día"
+          }
+        }
+      }
+    },
     "Import a Program" : {
       "localizations" : {
         "es" : {
@@ -17258,6 +17298,16 @@
         }
       }
     },
+    "kcal a day in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kcal al día en %@"
+          }
+        }
+      }
+    },
     "kcal a day, %@" : {
       "localizations" : {
         "es" : {
@@ -17724,6 +17774,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pesas rusas"
+          }
+        }
+      }
+    },
+    "keypad.set" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poner"
           }
         }
       }
@@ -20078,6 +20144,16 @@
         }
       }
     },
+    "No full days in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún día completo en %@"
+          }
+        }
+      }
+    },
     "No Goal to Pick Up From" : {
       "localizations" : {
         "es" : {
@@ -21764,16 +21840,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En pausa"
-          }
-        }
-      }
-    },
-    "On Another Day" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Otro día"
           }
         }
       }
@@ -23704,16 +23770,6 @@
         }
       }
     },
-    "Program" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programa"
-          }
-        }
-      }
-    },
     "programs of your own" : {
       "localizations" : {
         "es" : {
@@ -25322,16 +25378,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca, escanea un código de barras, hazle una foto o descríbela. Lo que comes a menudo aparecerá aquí para añadirlo con un toque."
-          }
-        }
-      }
-    },
-    "Season" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temporada"
           }
         }
       }
@@ -28616,6 +28662,16 @@
         }
       }
     },
+    "The average is what you ate on the month's full days. A day counts once you logged at least half of what you burned, or said it was a fast. Days with less, days with nothing, days you marked as incomplete and breaks from logging are left out, never counted as zero. Today is left out until it is over." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La media es lo que comiste en los días completos del mes. Un día cuenta cuando registraste al menos la mitad de lo que gastaste, o dijiste que fue un ayuno. Los días con menos, los días sin nada, los que marcaste como incompletos y las pausas del registro se dejan fuera, y nunca cuentan como cero. Hoy no cuenta hasta que termine."
+          }
+        }
+      }
+    },
     "The bar is 20 kg, plates from 1.25. Change any of it later in your gym." : {
       "localizations" : {
         "es" : {
@@ -28796,6 +28852,16 @@
         }
       }
     },
+    "the figure, here and in your plan" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la cifra, aquí y en tu plan"
+          }
+        }
+      }
+    },
     "the figures already filled in" : {
       "localizations" : {
         "es" : {
@@ -28852,6 +28918,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "la meta que fijaste"
+          }
+        }
+      }
+    },
+    "The half a day has to reach is Compound's own choice. No study sets it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mitad que tiene que alcanzar un día es una elección propia de Compound. Ningún estudio la fija."
           }
         }
       }
@@ -32636,6 +32712,16 @@
         }
       }
     },
+    "What people log usually runs below what they ate, so the real average is probably higher. With only a few full days, one big meal moves it a lot, and the days you didn't log may have been different." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que la gente registra suele quedar por debajo de lo que comió, así que la media real probablemente sea más alta. Con pocos días completos, una comida grande la mueve mucho, y los días que no registraste pueden haber sido distintos."
+          }
+        }
+      }
+    },
     "What Progress shows" : {
       "localizations" : {
         "es" : {
@@ -35242,6 +35328,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus macros suman %@"
+          }
+        }
+      }
+    },
+    "Your Month's Average" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu media del mes"
           }
         }
       }
@@ -40507,16 +40603,6 @@
         }
       }
     },
-    "Add training" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir entrenamiento"
-          }
-        }
-      }
-    },
     "Add weight" : {
       "localizations" : {
         "es" : {
@@ -44211,16 +44297,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personalizar análisis"
-          }
-        }
-      }
-    },
-    "Customize Food Log" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personalizar registro de comidas"
           }
         }
       }
@@ -51313,6 +51389,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mis recetas"
+          }
+        }
+      }
+    },
+    "My Weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi peso"
           }
         }
       }
@@ -60075,16 +60161,6 @@
       }
     },
     "Timeline actions" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acciones de la cronología"
-          }
-        }
-      }
-    },
-    "Timeline Actions" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {

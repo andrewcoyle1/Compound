@@ -15,6 +15,7 @@ struct ExerciseArt: View {
     var isRimmed = false
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.bodyFigure) private var bodyFigure
 
     /// How strong the edge is in dark, 0 to 1, and how thick. 0 takes it away.
     static let darkRim = 0.5
@@ -23,7 +24,7 @@ struct ExerciseArt: View {
     var body: some View {
         if let imageName, !imageName.isEmpty {
             let rim = Color.white.opacity(isRimmed && colorScheme == .dark ? Self.darkRim : 0)
-            ImageLoaderView(urlString: imageName, resizingMode: .fit, clipShape: AnyShape(Rectangle()))
+            ImageLoaderView(urlString: bodyFigure.picture(imageName), resizingMode: .fit, clipShape: AnyShape(Rectangle()))
                 .shadow(color: rim, radius: Self.darkRimWidth)
                 .shadow(color: rim, radius: Self.darkRimWidth)
                 .allowsHitTesting(false)
@@ -40,10 +41,12 @@ struct ExerciseArtSpace: View {
     /// What the stand-in is drawn in, for a plate that isn't white.
     var ink: Color = .inkSecondary
 
+    @Environment(\.bodyFigure) private var bodyFigure
+
     var body: some View {
         ZStack {
             Color.clear
-            if imageName?.isEmpty ?? true, let focus, focus.frame != nil {
+            if imageName?.isEmpty ?? true, let focus, focus.frame(bodyFigure) != nil {
                 MuscleCloseUp(focus: focus)
             } else if imageName?.isEmpty ?? true {
                 Image(systemName: Symbol.equipment)

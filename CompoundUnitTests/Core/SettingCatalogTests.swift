@@ -106,6 +106,7 @@ struct SettingSearchTests {
         ("miles", .setting(.distance)),
         ("strava", .place(.connections)),
         ("reset", .place(.startOver)),
+        ("hide my weight", .place(.progress)),
         ("breakfast", .setting(.meals))
     ]
 

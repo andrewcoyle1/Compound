@@ -162,26 +162,28 @@ extension StepsPresenter: @MainActor MetricDetailPresenter {
     /// the authorisation request were already on the interactor with no caller on this screen, so
     /// an empty step history had nothing the user could do about it.
     func onAddPressed() {
+        Task { await sync() }
+    }
+
+    func sync() async {
         guard !isSyncing else { return }
         isSyncing = true
-        Task {
-            defer { isSyncing = false }
-            interactor.trackEvent(event: Event.syncStart)
-            if interactor.canRequestHealthDataAuthorisation() {
-                do {
-                    try await interactor.requestHealthKitAuthorisation(for: .steps)
-                } catch {
-                    interactor.trackEvent(event: Event.syncFail(error: error))
-                    router.showSimpleAlert(
-                        title: String(localized: "Unable to Access Apple Health"),
-                        subtitle: String(localized: "Allow step access in the Apple Health app to sync your steps.")
-                    )
-                    return
-                }
+        defer { isSyncing = false }
+        interactor.trackEvent(event: Event.syncStart)
+        if interactor.canRequestHealthDataAuthorisation() {
+            do {
+                try await interactor.requestHealthKitAuthorisation(for: .steps)
+            } catch {
+                interactor.trackEvent(event: Event.syncFail(error: error))
+                router.showSimpleAlert(
+                    title: String(localized: "Unable to Access Apple Health"),
+                    subtitle: String(localized: "Allow step access in the Apple Health app to sync your steps.")
+                )
+                return
             }
-            await interactor.syncStepsFromHealthKit(fromScratch: true)
-            interactor.trackEvent(event: Event.syncSuccess)
         }
+        await interactor.syncStepsFromHealthKit(fromScratch: true)
+        interactor.trackEvent(event: Event.syncSuccess)
     }
 
 }

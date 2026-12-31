@@ -133,9 +133,14 @@ struct ProgressPhotosView: View {
                     posePlate(pose, ratio: dynamicTypeSize.isAccessibilitySize ? 2 : 9 / 20).settles(index)
                 }
             }
-            ProgressNote(symbol: "lock", title: String(localized: "Only you can see these. Followers and the coach never do."))
+            ProgressNote(symbol: "lock", title: whoSees)
                 .settles(3)
         }
+    }
+
+    private var whoSees: String {
+        CoachAccess.isReleased
+            ? String(localized: "Only you can see these. Followers and the coach never do.") : String(localized: "Only you see these.")
     }
 
     /// A pose with nothing in it yet. A tap takes it, or chooses it where there is no camera.
@@ -195,9 +200,6 @@ struct ProgressPhotosView: View {
         if !presenter.photos.isEmpty {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    if presenter.pair != nil {
-                        Button("Compare", systemImage: Symbol.splitSides) { presenter.onComparePressed() }
-                    }
                     Button("Choose from Library", systemImage: Symbol.photo) { presenter.onLibraryPressed() }
                         .disabled(presenter.isUploading)
                     Section { deleteButtons }

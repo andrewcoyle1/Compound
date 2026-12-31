@@ -264,7 +264,10 @@ private struct MovedSheet: View {
         switch moment {
         case .method: MethodInfoSheet(info: .weightTrend)
         case .dayActions: builder.timelineActionsView(router: router, delegate: TimelineActionsDelegate())
-        case .calendar: builder.calendarView(router: router, delegate: CalendarDelegate(onDateSelected: { _, _ in }))
+        case .calendar:
+            builder.calendarView(router: router, delegate: CalendarDelegate(onDateSelected: { _ in }, markersByDay: {
+                NutritionPresenter(interactor: builder.interactor, router: CoreRouter(router: router, builder: builder)).calorieMarkersByDay()
+            }))
         case .nutrients: AllNutrientsSheet(title: String(localized: "Lunch"), nutrients: MealLogModel.mock.totalNutrients)
         case .moreNutrients: MoreNutrientsSheet(nutrients: .constant(MealLogModel.mock.totalNutrients), amount: "100 g")
         case .mealTime: MealTimeSheet(date: Date()) { _ in }

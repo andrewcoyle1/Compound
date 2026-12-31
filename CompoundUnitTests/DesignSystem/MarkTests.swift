@@ -49,6 +49,14 @@ struct MarkShapeTests {
         // Points on the very edge can fall either way: cutting one path from another moves an edge by up to half a unit.
         #expect(different <= 20, "\(different) of \(inside) points differ")
     }
+
+    /// The bite takes the third, so a plate that is not bitten yet has to have it.
+    @Test(arguments: [98.0, 234, 346])
+    func theWholePlateHasThreeHandHoles(degrees: Double) {
+        let angle = Angle.degrees(degrees).radians
+        let point = CGPoint(x: MarkShape.center.x + 260 * cos(angle), y: MarkShape.center.y + 260 * sin(angle))
+        #expect(!MarkShape.wholePlate.contains(point))
+    }
 }
 
 struct MarkPoseTests {
@@ -60,9 +68,20 @@ struct MarkPoseTests {
     }
 
     @Test func turningRestsLinedUp() {
-        #expect(MarkPose.turning(at: 0).middleTurn == .zero)
-        #expect(MarkPose.turning(at: 0.6).middleTurn == .degrees(180))
-        #expect(MarkPose.turning(at: 1.4).middleTurn == .degrees(360))
+        #expect(MarkPose.turning(at: 0) == MarkPose())
+        for time in [MarkPose.turnTime, 1.8, 2.09] {
+            #expect(MarkPose.turning(at: time).middleTurn == .degrees(360))
+            #expect(MarkPose.turning(at: time).plateTurn == .degrees(-360))
+        }
+        #expect(MarkPose.turning(at: MarkPose.turnLength) == MarkPose())
+    }
+
+    @Test(arguments: [0.3, 0.8, 1.2])
+    func thePlateTurnsAgainstItsMiddle(time: Double) {
+        let pose = MarkPose.turning(at: time)
+        #expect(pose.middleTurn > .zero)
+        #expect(pose.plateTurn == -pose.middleTurn)
+        #expect(MarkPose.turning(at: time + 0.1).middleTurn > pose.middleTurn)
     }
 
     @Test func thePlateIsEatenThenFresh() {

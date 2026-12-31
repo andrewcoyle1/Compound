@@ -17,6 +17,8 @@ struct GoneDelegate {
 }
 
 struct GoneView: View {
+    @Environment(\.bodyFigure) private var bodyFigure
+
     let delegate: GoneDelegate
     let onClose: () -> Void
 
@@ -36,7 +38,7 @@ struct GoneView: View {
                     .accessibilityAddTraits(.isHeader)
                 StageMessage(detail)
                 if let imageName = Constants.exerciseImageName(for: "Barbell Bench Press") {
-                    Image(imageName)
+                    Image(bodyFigure.picture(imageName))
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity)

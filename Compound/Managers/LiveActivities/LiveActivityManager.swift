@@ -31,6 +31,8 @@ class LiveActivityManager: LiveActivityUpdating {
     /// Workout Settings › Set Plan. On, the activity names the target's kind and piece and counts
     /// a set as done only once its drops and mini-sets are; off, it is exactly as it was.
     private let plansSets: () -> Bool
+    /// Whose body the exercise's picture shows.
+    private let figure: () -> BodyFigure
     /// The clock and the rest as their owner, `HKWorkoutManager`, last stored them.
     private let pausedDuration: () -> TimeInterval
     private let restStartedAt: () -> Date?
@@ -43,6 +45,7 @@ class LiveActivityManager: LiveActivityUpdating {
         weightUnit: @escaping (String) -> LiveActivityWeightUnit = { _ in .kilograms },
         distanceUnit: @escaping (String) -> LiveActivityDistanceUnit = { _ in .meters },
         plansSets: @escaping () -> Bool = { false },
+        figure: @escaping () -> BodyFigure = { .man },
         pausedDuration: @escaping () -> TimeInterval = { SharedWorkoutStorage.appGroup.pausedDuration },
         restStartedAt: @escaping () -> Date? = { SharedWorkoutStorage.appGroup.restStartedAt }
     ) {
@@ -51,6 +54,7 @@ class LiveActivityManager: LiveActivityUpdating {
         self.weightUnit = weightUnit
         self.distanceUnit = distanceUnit
         self.plansSets = plansSets
+        self.figure = figure
         self.pausedDuration = pausedDuration
         self.restStartedAt = restStartedAt
     }
@@ -322,7 +326,7 @@ class LiveActivityManager: LiveActivityUpdating {
             completedSetsCount: totals.completedSetsCount,
             totalSetsCount: totals.totalSetsCount,
             currentExerciseName: current.name,
-            currentExerciseImageName: current.imageName,
+            currentExerciseImageName: current.imageName.map(figure().picture),
             currentExerciseIndex: currentExerciseIndex,
             totalExercisesCount: session.exercises.count,
             currentExerciseCompletedSetsCount: current.position.completed,

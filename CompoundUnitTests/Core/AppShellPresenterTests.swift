@@ -34,6 +34,7 @@ struct AppShellAppPresenterTests {
         var auth: UserAuthInfo?
         var startingModuleId: String = Constants.onboardingModuleId
         var coachIsOffered = true
+        var currentUser: UserModel?
 
         /// Errors are consumed one per call, so a test can say "fails once, then works" — which is
         /// what the retry loop is for.

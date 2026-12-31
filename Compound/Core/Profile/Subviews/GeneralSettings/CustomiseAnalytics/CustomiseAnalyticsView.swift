@@ -23,6 +23,7 @@ struct CustomiseAnalyticsView: View {
             if presenter.hiddenCount > 0 {
                 Button("Show All Sections") { presenter.onShowAllPressed() }.buttonStyle(.plateQuietWide)
             }
+            SwitchPlate(title: String(localized: "My Weight"), detail: String(localized: "the figure, here and in your plan"), isOn: $presenter.isWeightShown)
         }
         .onAppear {
             presenter.onViewAppear()

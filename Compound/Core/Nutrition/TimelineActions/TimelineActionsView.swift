@@ -9,6 +9,7 @@ struct TimelineActionsDelegate {
     }
 }
 
+/// What can be done to a whole day of food.
 struct TimelineActionsView: View {
 
     @State var presenter: TimelineActionsPresenter
@@ -16,16 +17,10 @@ struct TimelineActionsView: View {
 
     var body: some View {
         SheetFrame {
-            SheetTitle(title: String(localized: "Timeline Actions"), detail: delegate.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-            PlateGrid {
-                SheetTile(title: "Copy Day", symbol: "doc.on.doc") { presenter.onCopyDayPressed(delegate: delegate) }
-                SheetTile(
-                    title: "Hide Food Details",
-                    detail: presenter.hideFoodDetails ? String(localized: "On") : String(localized: "Off"),
-                    symbol: "eye.slash"
-                ) { presenter.hideFoodDetails.toggle() }
-                .accessibilityAddTraits(presenter.hideFoodDetails ? .isSelected : [])
-            }
+            SheetTitle(title: String(localized: "Copy or Clear Day"), detail: delegate.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            Button("Copy Day", systemImage: Symbol.duplicate) { presenter.onCopyDayPressed(delegate: delegate) }
+                .buttonStyle(.plateQuietWide)
+                .disabled(presenter.isWorking)
             Button("Clear Day", systemImage: Symbol.delete, role: .destructive) { presenter.onClearDayPressed(delegate: delegate) }
                 .buttonStyle(PlateCanvasStyle())
                 .disabled(presenter.isWorking)

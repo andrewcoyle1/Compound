@@ -21,6 +21,7 @@ extension MethodInfo {
             proteinTarget,
             macroSplit,
             quickAdd,
+            monthAverage,
             calorieFloor,
             calorieCycling,
             weightChangeRate,
@@ -91,6 +92,20 @@ extension MethodInfo {
         limitations: "A guess stays a guess. Labels round their figures and fiber gives less than 4 kcal a gram, so macros and calories on the same label often differ a little. Drinks vary with their strength and their size.",
         ownChoices: "The four percentiles, the 90 days and needing at least five meals are Compound's choices. So is asking again about a meal more than twice as big as your biggest.",
         citations: [.fao2003, .medlinePlusAlcohol, .niaaaStandardDrink]
+    )
+
+    static let monthAverage = MethodInfo(
+        id: "month-average",
+        title: "Your Month's Average",
+        summary: "The average is what you ate on the month's full days. A day counts once you logged at least half of what you burned, or said it was a fast. Days with less, days with nothing, days you marked as incomplete and breaks from logging are left out, never counted as zero. Today is left out until it is over.",
+        formula: """
+        average = sum(eaten on full days) ÷ number of full days
+        full day: eaten ≥ 0.5 × burned that day, or marked as a fast
+        days logged = full days, of the month's days that are over
+        """,
+        limitations: "What people log usually runs below what they ate, so the real average is probably higher. With only a few full days, one big meal moves it a lot, and the days you didn't log may have been different.",
+        ownChoices: "The half a day has to reach is Compound's own choice. No study sets it.",
+        citations: [.lichtman1992]
     )
 
     static let calorieFloor = MethodInfo(

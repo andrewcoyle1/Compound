@@ -38,7 +38,6 @@ protocol BlockEndRouter: GlobalRouter {
     /// What comes next, on the same presenter.
     func showBlockNextView(presenter: BlockEndPresenter)
     func showPlanBreakView(presenter: BlockEndPresenter)
-    func showFinishedBlocksView()
     func showMesocycleLibraryView()
     func dismissScreen()
 }

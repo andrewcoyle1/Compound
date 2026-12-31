@@ -93,8 +93,6 @@ final class BlockEndPresenter {
 
     func unit(for lift: BlockLift) -> ExerciseWeightUnit { interactor.getPreference(templateId: lift.id).weightUnit }
 
-    var hasOtherBlocks: Bool { interactor.finishedBlocks.contains { $0.id != ended?.block.id } }
-
     func onViewAppear() {
         interactor.trackScreenEvent(event: Event.onAppear(isPlanDone: ended?.isPlanDone ?? false))
     }
@@ -105,10 +103,6 @@ final class BlockEndPresenter {
 
     func onNextPressed() {
         router.showBlockNextView(presenter: self)
-    }
-
-    func onEarlierBlocksPressed() {
-        router.showFinishedBlocksView()
     }
 
     // MARK: - What comes next

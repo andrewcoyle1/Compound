@@ -32,6 +32,8 @@ struct MetricConfiguration {
     let contributionUnit: String
     /// How many decimals a reading keeps. A ratio needs two.
     let decimals: Int
+    /// Daily totals are whole numbers, but a muscle's sets can end in a half.
+    let keepsHalves: Bool
 
     /// `yAxisSuffix` carries a leading space because a chart axis wants one (" kg"). An entry row
     /// builds its own spacing, so it needs the bare unit — concatenating the suffix there produced
@@ -61,7 +63,8 @@ struct MetricConfiguration {
         addActionTitle: String = "Add Entry",
         addActionSystemImage: String = "plus",
         contributionUnit: String = "",
-        decimals: Int = 1
+        decimals: Int = 1,
+        keepsHalves: Bool = false
     ) {
         self.title = title
         self.analyticsName = analyticsName
@@ -80,5 +83,6 @@ struct MetricConfiguration {
         self.addActionSystemImage = addActionSystemImage
         self.contributionUnit = contributionUnit
         self.decimals = decimals
+        self.keepsHalves = keepsHalves
     }
 }

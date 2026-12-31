@@ -57,6 +57,10 @@ xcrun xcresulttool get test-results summary \
   --path "$(ls -td ~/Library/Developer/Xcode/DerivedData/Compound-*/Logs/Test/*.xcresult | head -1)"
 ```
 
+**iOS 26 beside iOS 27.** The app supports both, so run a suite on both when it touches shapes or dates. Seen on 26.5 and not
+on 27.3 (31 Dec 2026): SwiftUI's `Path.contains` is wrong along whole rows of points though the path is painted right, so ask
+`path.cgPath.contains`; and `.hour(.defaultDigits(amPM: .omitted))` writes "05:30" in US English.
+
 The UI-test runner is flaky in the simulator: it either fails to launch
 (`FBSOpenApplicationServiceErrorDomain Code=1`) or drops the connection mid-test (`Failed to get
 matching snapshot: Lost connection to the application`). This **does** fail the run — the whole

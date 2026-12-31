@@ -10,6 +10,7 @@ import SwiftUI
 import Foundation
 @testable import Compound
 
+/// Every check here asks `cgPath` what is inside: on iOS 26, SwiftUI's own `Path.contains` is wrong along whole rows of points, though it paints them right.
 struct MarkShapeTests {
 
     private static let assets = URL(fileURLWithPath: #filePath)
@@ -33,14 +34,14 @@ struct MarkShapeTests {
 
     @Test(arguments: ["Plate", "Middle"])
     func isTheIconsOwnShape(name: String) throws {
-        let icon = try Self.icon(name)
-        let drawn = name == "Plate" ? MarkShape.plate : MarkShape.middle
+        let icon = try Self.icon(name).cgPath
+        let drawn = (name == "Plate" ? MarkShape.plate : MarkShape.middle).cgPath
         var inside = 0
         var different = 0
         for across in stride(from: 100.0, to: 924, by: 8) {
             for down in stride(from: 100.0, to: 924, by: 8) {
                 let point = CGPoint(x: across, y: down)
-                let isInIcon = icon.contains(point, eoFill: true)
+                let isInIcon = icon.contains(point, using: .evenOdd)
                 if isInIcon { inside += 1 }
                 if isInIcon != drawn.contains(point) { different += 1 }
             }
@@ -55,7 +56,7 @@ struct MarkShapeTests {
     func theWholePlateHasThreeHandHoles(degrees: Double) {
         let angle = Angle.degrees(degrees).radians
         let point = CGPoint(x: MarkShape.center.x + 260 * cos(angle), y: MarkShape.center.y + 260 * sin(angle))
-        #expect(!MarkShape.wholePlate.contains(point))
+        #expect(!MarkShape.wholePlate.cgPath.contains(point))
     }
 }
 

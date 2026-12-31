@@ -192,6 +192,17 @@ struct TodayMomentsTests {
         #expect(TodayMoment(id: "1", kind: .meals(two), isDone: true, time: at(26, 8)).caption(locale: american) == "2 meals")
     }
 
+    @Test("Test A Caption's Time Is Written As The Locale Writes It", arguments: [
+        ("en_US", "5:30", "7:05"), ("en_GB", "17:30", "07:05"), ("es_ES", "17:30", "7:05"), ("es_US", "5:30", "7:05"), ("ko_KR", "5:30", "7:05")
+    ])
+    func testCaptionTimes(locale: String, evening: String, morning: String) {
+        func caption(_ time: Date) -> String {
+            TodayMoment(id: "workout", kind: .workout, isDone: true, time: time).caption(locale: Locale(identifier: locale))
+        }
+        #expect(caption(at(26, 17, 30)) == evening)
+        #expect(caption(at(26, 7, 5)) == morning)
+    }
+
     @Test("Test A Guess Is Spoken As One")
     func testSpoken() {
         #expect(TodayMoment(id: "workout", kind: .workout, time: at(26, 17, 30)).spoken.hasSuffix("as last week"))

@@ -17,12 +17,12 @@ extension SettingsPresenter {
     var figureDetail: String {
         guard group == .yours else { return group.detail }
         // The coach's permission is asked for on its own screen, so it isn't one of ours.
-        let ours = SettingKey.allCases.count - 1 - figure
+        let ours = SettingKey.offered.filter { $0 != .coachReads }.count - figure
         return String(localized: "changed by you. \(ours) are ours.")
     }
 
     var pages: [SettingPage] {
-        SettingPage.allCases.filter { page in page.keys.contains { $0.group == group } }
+        SettingPage.allCases.filter { page in page.keys.contains { $0.group == group && $0.isOffered } }
     }
 
     var places: [SettingPlace] {
@@ -36,7 +36,7 @@ extension SettingsPresenter {
         case .signOut: !isAnonymousUser
         case .keepAccount: isAnonymousUser
         case .startOver: !changer.changed.isEmpty
-        default: true
+        default: place.isInApp
         }
     }
 

@@ -258,8 +258,8 @@ struct SettingsPresenterTests {
             screen.presenter.group = group
             pages += screen.presenter.pages
         }
-        #expect(pages.count == SettingPage.allCases.count)
-        #expect(Set(pages.flatMap(\.keys)) == Set(SettingKey.allCases))
+        #expect(pages.count == Set(SettingKey.offered.map(\.page)).count)
+        #expect(Set(pages.flatMap(\.keys)) == Set(SettingKey.offered))
     }
 
     @Test("Test The Figure Counts What Was Changed")
@@ -270,7 +270,23 @@ struct SettingsPresenterTests {
         screen.presenter.changer.set(.restSound, to: .flag(false))
         await screen.presenter.changer.finishSaving()
         #expect(screen.presenter.figure == 1)
-        #expect(screen.presenter.figureDetail.contains("\(SettingKey.allCases.count - 2)"))
+        #expect(screen.presenter.figureDetail.contains("\(SettingKey.offered.filter { $0 != .coachReads }.count - 1)"))
+    }
+
+    /// A choice made before the coach was hidden stays stored, and isn't shown or put back.
+    @Test("Test Settings Say Nothing Of A Coach That Isn't Released", .enabled(if: !CoachAccess.isReleased))
+    func testSettingsSayNothingOfAHiddenCoach() {
+        let screen = makeScreen()
+        screen.interactor.privateUserSettings.coachEnabled = false
+        screen.presenter.group = .app
+        #expect(!screen.presenter.pages.contains(.coach))
+        #expect(!screen.presenter.places.contains(.coach))
+        #expect(!screen.presenter.figureDetail.contains("coach"))
+        #expect(screen.presenter.changer.changed.isEmpty)
+
+        let hidden: [SettingFind] = [.setting(.coachOn), .setting(.coachReads), .place(.coach)]
+        let found = SettingFind.all + SettingSearch().results(for: "coach chat robot").found + FindMoment.anything.finds
+        #expect(Set(found).isDisjoint(with: hidden))
     }
 
     /// An anonymous account can't be signed back in to, so it is offered an account in place of Sign Out.

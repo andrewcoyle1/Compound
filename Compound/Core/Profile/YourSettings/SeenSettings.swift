@@ -37,7 +37,7 @@ struct SeenSettings {
         var kept = self.kept
         var changes: [SettingElsewhere] = []
         // The coach's permission is given on its own screen, and is no setting of ours.
-        for key in SettingKey.allCases where key != .coachReads {
+        for key in SettingKey.offered where key != .coachReads {
             let value = now(key)
             guard let before = kept[key.rawValue].flatMap(SettingValue.init(kept:)) else {
                 kept[key.rawValue] = value.kept

@@ -3,14 +3,14 @@
 //  Compound
 //
 //  The one way into the coach from a screen's toolbar, so every entry point looks and reads the
-//  same, and is gone when the coach is switched off.
+//  same, and is gone when the coach isn't offered (`CoachAccess`).
 //
 
 import SwiftUI
 
 extension EnvironmentValues {
-    /// Whether the app offers the coach. Set once, in `AppView`.
-    @Entry var isCoachOn = true
+    /// Whether the app offers the coach. Set once, in `AppView`. A screen that isn't told offers nothing.
+    @Entry var isCoachOn = false
 }
 
 struct AskCoachToolbarItem: ToolbarContent {
@@ -30,8 +30,8 @@ struct AskCoachToolbarItem: ToolbarContent {
     }
 }
 
-/// A way into the coach outside a toolbar, such as a row or a menu item. Gone when the coach is
-/// switched off.
+/// A way into the coach outside a toolbar, such as a row or a menu item. Gone when the coach isn't
+/// offered.
 struct CoachEntry<Content: View>: View {
 
     @Environment(\.isCoachOn) private var isCoachOn

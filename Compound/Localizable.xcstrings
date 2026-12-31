@@ -14548,6 +14548,16 @@
         }
       }
     },
+    "for reminders" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "para recordatorios"
+          }
+        }
+      }
+    },
     "for reminders and the coach" : {
       "localizations" : {
         "es" : {

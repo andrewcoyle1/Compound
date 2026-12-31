@@ -44,8 +44,18 @@ extension TodayMoment {
     func caption(locale: Locale = .autoupdatingCurrent) -> String {
         guard let time else { return name }
         if case .meals(let meals) = kind, meals.count > 1 { return name }
-        let clock = time.formatted(.dateTime.hour(.defaultDigits(amPM: .omitted)).minute().locale(locale))
+        let clock = Self.clock(time, locale: locale)
         return isDone ? clock : "~\(clock)"
+    }
+
+    /// The time as the locale writes it, less its AM or PM. Asking the format itself to omit them makes iOS 26 write "05:30" in US English.
+    private static func clock(_ time: Date, locale: Locale) -> String {
+        let whole = time.formatted(.dateTime.hour().minute().locale(locale).attributedStyle)
+        return whole.runs
+            .filter { $0.dateField != .amPM }
+            .map { String(whole[$0.range].characters) }
+            .joined()
+            .trimmingCharacters(in: .whitespaces)
     }
 
     var spoken: String {

@@ -144,6 +144,9 @@ struct MuscleView: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Sets each week, the latest last")
                     .accessibilityValue(Text(verbatim: load.weekly.map { Format.sets($0) }.formatted(.list(type: .and, width: .narrow))))
+                    // The band is the page's color, so it needs a plate behind it to be seen.
+                    .padding(Spacing.l)
+                    .plateSurface()
                     // Another muscle's bars rise for themselves.
                     .id(load.muscle)
                     ProgressNote(title: presenter.headline(load), detail: load.tier.explanation, method: .weeklyVolumeTiers)

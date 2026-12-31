@@ -15698,6 +15698,16 @@
         }
       }
     },
+    "Highest and lowest since %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máximo y mínimo desde el %@."
+          }
+        }
+      }
+    },
     "Hold at %@" : {
       "localizations" : {
         "es" : {

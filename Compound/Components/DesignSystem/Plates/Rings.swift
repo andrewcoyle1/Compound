@@ -211,21 +211,35 @@ struct MacroBars: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let layout = isStacked || dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: Spacing.l))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: PlateMetrics.padding))
-        layout {
-            // Protein is the one to reach; the others are to stay near.
-            if shown.protein { bar("Protein", .protein, \.protein, isToReach: true) }
-            if shown.carbs { bar("Carbs", .carbs, \.carbs) }
-            if shown.fat { bar("Fat", .fat, \.fat) }
+        if isStacked || dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: Spacing.l) { bars(.shrinks) }
+        } else {
+            // A long name, as in Spanish, goes over its figure in all three, so that the bars stay level.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: PlateMetrics.padding) { bars(.whole) }
+                HStack(alignment: .top, spacing: PlateMetrics.padding) { bars(.nameAbove) }
+            }
         }
+    }
+
+    /// How a bar's name and figure share the room.
+    private enum Heading {
+        case shrinks, whole, nameAbove
+    }
+
+    @ViewBuilder
+    private func bars(_ heading: Heading) -> some View {
+        // Protein is the one to reach; the others are to stay near.
+        if shown.protein { bar("Protein", .protein, \.protein, heading: heading, isToReach: true) }
+        if shown.carbs { bar("Carbs", .carbs, \.carbs, heading: heading) }
+        if shown.fat { bar("Fat", .fat, \.fat, heading: heading) }
     }
 
     private func bar(
         _ name: LocalizedStringKey,
         _ color: Color,
         _ amount: KeyPath<Amounts, Double>,
+        heading: Heading,
         isToReach: Bool = false
     ) -> some View {
         let target = targets[keyPath: amount]
@@ -234,9 +248,12 @@ struct MacroBars: View {
         let written = "\((now + added).formatted(.number.precision(.fractionLength(0))))/\(target.formatted(.number.precision(.fractionLength(0))))"
         let isReached = isToReach && target > 0 && (now + added).rounded() >= target.rounded()
         return VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            let layout = heading == .nameAbove
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))
+            layout {
                 Text(name).plateFont(.noteStrong)
-                Spacer(minLength: 0)
+                if heading != .nameAbove { Spacer(minLength: 0) }
                 Text(verbatim: isStacked ? "\(written) g" : written)
                     .plateFont(.note)
                     .monospacedDigit()
@@ -246,6 +263,7 @@ struct MacroBars: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
+            .fixedSize(horizontal: heading == .whole, vertical: false)
             // The check goes at the bar's end: beside the name it left the figure too little room.
             HStack(spacing: Spacing.xs) {
                 GrowBar(

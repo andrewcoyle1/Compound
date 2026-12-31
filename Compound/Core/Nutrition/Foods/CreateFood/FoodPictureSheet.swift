@@ -5,8 +5,9 @@
 
 import SwiftUI
 
-/// Which of the app's drawings a food is shown with.
+/// Which of the app's drawings a food or a recipe is shown with.
 struct FoodPictureSheet: View {
+    var detail = String(localized: "Shown wherever you see this food.")
     /// The drawing it has now, picked or by its name.
     let chosen: FoodPicture?
     /// Whether a drawing was picked, and can be taken off again.
@@ -16,10 +17,8 @@ struct FoodPictureSheet: View {
 
     var body: some View {
         SheetFrame(detents: [.large]) {
-            SheetTitle(title: String(localized: "Picture"), detail: String(localized: "Shown wherever you see this food."))
-            if canClear {
-                Button("Clear", action: onClear).buttonStyle(.plateQuietWide)
-            }
+            SheetTitle(title: String(localized: "Picture"), detail: detail)
+            if canClear, let chosen { picked(chosen) }
             ForEach(FoodPictureGroup.allCases, id: \.self) { group in
                 Text(verbatim: group.title).plateFont(.plateTitle).padding(.top, Spacing.s).accessibilityAddTraits(.isHeader)
                 PlateGrid(columns: 4) {
@@ -27,6 +26,18 @@ struct FoodPictureSheet: View {
                 }
             }
         }
+    }
+
+    /// Its ring can be a long way down, so it is named at the top, with the way back.
+    private func picked(_ picture: FoodPicture) -> some View {
+        HStack(spacing: Spacing.m) {
+            FoodArt(name: "", picked: picture)
+            Text(verbatim: picture.title).plateFont(.plateTitle)
+            Spacer(minLength: Spacing.s)
+            Button("Clear", action: onClear).buttonStyle(.plateQuiet)
+        }
+        .padding(PlateMetrics.padding)
+        .plateSurface()
     }
 
     private func drawing(_ picture: FoodPicture) -> some View {

@@ -128,6 +128,7 @@ extension Samples {
         name: "Overnight Oats",
         description: "Soaked overnight",
         imageURL: "https://example.com/overnight-oats.jpg",
+        picture: "oats",
         dateCreated: date("2026-07-03T08:00:00.250Z"),
         dateModified: date("2026-10-06T12:30:00.750Z"),
         ingredients: [

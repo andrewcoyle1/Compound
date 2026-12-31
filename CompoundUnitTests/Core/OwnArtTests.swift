@@ -310,6 +310,87 @@ struct OwnArtTests {
         #expect(FoodPicture.shown(for: name) == nil)
     }
 
+    // MARK: - A recipe's plate
+
+    private func ingredient(_ name: String, _ amount: Double, unit: IngredientAmountUnit = .grams, picked: FoodPicture? = nil) -> RecipeIngredientModel {
+        let food = FoodModel(ingredientId: name, authorId: "me", name: name, measurementMethod: .weight, nutrients: [:], picture: picked?.rawValue)
+        return RecipeIngredientModel(ingredient: food, amount: amount, unit: unit)
+    }
+
+    @Test("Test A Recipe's Plate Has Its Three Heaviest Foods")
+    func testHeaviest() {
+        let pictures = RecipePicture.heaviest(in: [
+            ingredient("Olive Oil", 20), ingredient("Broccoli", 300), ingredient("Chicken Breast", 600), ingredient("Rice", 450)
+        ])
+        #expect(pictures == [.chickenBreast, .rice, .broccoli])
+        #expect(RecipePicture.heaviest(in: []) == [])
+        #expect(UIImage(named: "FoodArt/recipePlate") != nil)
+    }
+
+    /// A unit is 100 g, as it is for the recipe's nutrients.
+    @Test("Test Each Way Of Measuring Is Weighed Alike")
+    func testUnits() {
+        let pictures = RecipePicture.heaviest(in: [
+            ingredient("Rice", 150), ingredient("Eggs", 3, unit: .units), ingredient("Milk", 200, unit: .milliliters)
+        ])
+        #expect(pictures == [.eggs, .milk, .rice])
+    }
+
+    @Test("Test A Food Added Twice Weighs Both")
+    func testTwice() {
+        let pictures = RecipePicture.heaviest(in: [ingredient("Rice", 100), ingredient("Eggs", 150), ingredient("Rice", 100)])
+        #expect(pictures == [.rice, .eggs])
+    }
+
+    @Test("Test The Next Food Takes The Place Of One With Nothing New To Show")
+    func testNextInLine() {
+        let pictures = RecipePicture.heaviest(in: [
+            ingredient("Chicken Stock", 1_000), ingredient("Chicken Thighs", 500), ingredient("Chicken Wings", 400),
+            ingredient("Xyzzy", 300), ingredient("Salt", 0), ingredient("Potatoes", 200), ingredient("Cheddar", 50)
+        ])
+        #expect(pictures == [.chicken, .potato, .cheese])
+    }
+
+    @Test("Test A Picked Drawing Goes On The Plate")
+    func testPickedOnPlate() {
+        #expect(RecipePicture.heaviest(in: [ingredient("Mystery", 100, picked: .avocado)]) == [.avocado])
+        #expect(RecipePicture.heaviest(in: [ingredient("Mystery", 100, picked: .plate)]) == [])
+    }
+
+    @Test("Test A Dish With A Drawing Of Its Own Gets It", arguments: [
+        ("Protein Pancakes", FoodPicture.pancakes), ("Banana Smoothie", .smoothie), ("Thai Green Curry", .curry),
+        ("Tomato Soup", .soup), ("Banana Bread", .bananaBread), ("Tortitas de avena", .pancakes)
+    ])
+    func testDish(name: String, dish: FoodPicture) {
+        #expect(RecipePicture(name: name, ingredients: [ingredient("Milk", 300)]) == .dish(dish))
+    }
+
+    @Test("Test Any Other Name Gets The Plate", arguments: ["Chicken and Rice", "Steak and Fries", "Salmon Bowl", "Tuesday's Dinner", ""])
+    func testPlate(name: String) {
+        #expect(RecipePicture(name: name, ingredients: [ingredient("Milk", 300)]) == .plate([.milk]))
+        #expect(RecipePicture(name: name, ingredients: []) == .plate([]))
+    }
+
+    /// A drawing from a newer version is not known here, so the recipe goes by its name again.
+    @Test("Test A Picked Drawing Comes Before The Dish And The Plate")
+    func testPickedForRecipe() {
+        func recipe(_ picture: String?) -> RecipeTemplateModel {
+            RecipeTemplateModel.newRecipeTemplate(name: "Protein Pancakes", authorId: "me", picture: picture, ingredients: [ingredient("Milk", 300)])
+        }
+        #expect(recipe("waffle").shownPicture == .dish(.waffle))
+        #expect(recipe("notDrawnYet").shownPicture == .dish(.pancakes))
+        #expect(recipe(nil).shownPicture == .dish(.pancakes))
+    }
+
+    @Test("Test Water And Stock Stay Off", arguments: [
+        ("Water", true), ("Boiling Water", true), ("Water (tap)", true), ("Vegetable Stock, low salt", true), ("Bone Broth", true),
+        ("Agua", true), ("Caldo de pollo", true),
+        ("Tuna in Water", false), ("Atún en agua", false), ("Water Chestnuts", false), ("Watermelon", false), ("", false)
+    ])
+    func testCookingLiquids(name: String, isLiquid: Bool) {
+        #expect(RecipePicture.isCookingLiquid(name) == isLiquid)
+    }
+
     // MARK: - Weight plates
 
     @Test("Test The Rack Holds What Is Earned And The Next One")

@@ -441,6 +441,17 @@ struct StepsPresenterTests {
         )
     }
 
+    @Test("Test Pulling Down Asks Apple Health Again")
+    func testPullingDownSyncs() async {
+        let screen = makeScreen([], canRequest: true)
+
+        await screen.presenter.sync()
+
+        #expect(screen.interactor.didRequestAuthorisation)
+        #expect(screen.interactor.didBackfill)
+        #expect(!screen.presenter.isSyncing)
+    }
+
     // MARK: - The goal
 
     @Test("Test Days At The Goal Leave Today Out Until It Is Over")

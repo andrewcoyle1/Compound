@@ -106,10 +106,6 @@ class MesocycleLibraryPresenter {
         router.showMacrocycleDetailView(delegate: MacrocycleDetailDelegate(macrocycle: macrocycle))
     }
 
-    func onNewSeasonPressed() {
-        router.showMacrocycleDetailView(delegate: MacrocycleDetailDelegate())
-    }
-
     func onAllSeasonsPressed() {
         router.showMacrocyclesView()
     }

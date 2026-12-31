@@ -5844,16 +5844,6 @@
         }
       }
     },
-    "Add a program" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir un programa"
-          }
-        }
-      }
-    },
     "Add a Reading" : {
       "localizations" : {
         "es" : {
@@ -12620,6 +12610,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "si sabes las cifras"
+          }
+        }
+      }
+    },
+    "every muscle, and its last 12 weeks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "todos los músculos y sus últimas 12 semanas"
+          }
+        }
+      }
+    },
+    "its sets, day by day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sus series, día a día"
           }
         }
       }

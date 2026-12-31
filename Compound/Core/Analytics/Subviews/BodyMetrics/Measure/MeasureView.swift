@@ -42,12 +42,8 @@ struct MeasureView: View {
             Button(role: .close) { presenter.onClosePressed() }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Button("On Another Day", systemImage: Symbol.calendar) { presenter.onAnotherDayPressed() }
-            } label: {
-                Image(systemName: Symbol.more)
-            }
-            .accessibilityLabel("More")
+            Button { presenter.onAnotherDayPressed() } label: { Text("Today") }
+                .accessibilityHint("On Another Day")
         }
     }
 

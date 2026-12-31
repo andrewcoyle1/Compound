@@ -38,18 +38,6 @@ struct MesocycleLibraryView: View {
             }
             .padding(.top, Spacing.s)
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("New Block", systemImage: Symbol.add) { presenter.onCreateMesocyclePressed() }
-                    Button("New Season", systemImage: Symbol.macrocycle) { presenter.onNewSeasonPressed() }
-                    Button("Import a Program", systemImage: Symbol.importFile) { presenter.onImportProgramPressed() }
-                } label: {
-                    Image(systemName: Symbol.add)
-                }
-                .accessibilityLabel("Add a program")
-            }
-        }
         .footCard { foot }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }

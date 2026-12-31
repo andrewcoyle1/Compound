@@ -17,11 +17,14 @@ struct FoodPictureSheet: View {
     var body: some View {
         SheetFrame(detents: [.large]) {
             SheetTitle(title: String(localized: "Picture"), detail: String(localized: "Shown wherever you see this food."))
-            PlateGrid(columns: 4) {
-                ForEach(FoodPicture.allCases, id: \.self) { drawing($0) }
-            }
             if canClear {
                 Button("Clear", action: onClear).buttonStyle(.plateQuietWide)
+            }
+            ForEach(FoodPictureGroup.allCases, id: \.self) { group in
+                Text(verbatim: group.title).plateFont(.plateTitle).padding(.top, Spacing.s).accessibilityAddTraits(.isHeader)
+                PlateGrid(columns: 4) {
+                    ForEach(group.pictures, id: \.self) { drawing($0) }
+                }
             }
         }
     }

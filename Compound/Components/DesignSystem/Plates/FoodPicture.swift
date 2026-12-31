@@ -6,106 +6,106 @@
 import SwiftUI
 
 /// The food drawings the app comes with: Claude's own, in `Assets.xcassets/FoodArt`. A food gets one by the
-/// words in its name, in English or Spanish, and none when no drawing fits.
+/// words in its name, in English or Spanish, and an empty plate when no drawing fits. The names are
+/// stored on foods: never rename or remove one.
 enum FoodPicture: String, CaseIterable {
-    case eggs, chicken, steak, salmon, rice, oats, pasta, bread, potato, banana, apple, berries, broccoli
-    case avocado, yogurt, milk, cheese, nuts, shake, coffee, pizza, oil
+    case garlic, onion, tomato, cherryTomatoes, carrot, broccoli, cauliflower, spinach, lettuce, cabbage, brusselsSprouts, bellPepper
+    case chili, cucumber, zucchini, eggplant, mushroom, corn, peas, greenBeans, asparagus, celery, leek, potato, sweetPotato, beetroot
+    case radish, pumpkin, ginger, olives, herbs
+    case apple, banana, orange, lemon, lime, grapefruit, berries, strawberry, raspberry, cherries, grapes, pear, peach, plum, mango
+    case pineapple, kiwi, watermelon, melon, coconut, pomegranate, fig, dates, raisins, avocado
+    case chicken, chickenBreast, turkey, steak, groundBeef, porkChop, ham, bacon, sausage, meatballs, nuggets, jerky, salmon, fish, shrimp
+    case sushi, eggs, boiledEgg, tofu, beans, chickpeas, lentils
+    case milk, plantMilk, yogurt, cheese, mozzarella, butter, cream
+    case bread, breadRoll, baguette, bagel, croissant, tortilla, crackers, riceCakes, rice, couscous, pasta, noodles, oats, cereal, granola
+    case pancakes, waffle, flour
+    case mixedPlate, salad, soup, stew, curry, stirFry, sandwich, burger, hotDog, burrito, taco, pizza, lasagna, fries, skewers, dumplings
+    case falafel, hummus, pie, readyMeal, bolognese, omelet, roastPotatoes, overnightOats, riceBowl, chiliBowl, risotto, friedRice
+    case macAndCheese, roastDinner, fishAndChips, breakfastPlate, mashedPotatoes, casserole, wrap, scrambledEggs, avocadoToast, enchiladas
+    case quesadilla, roastVegetables, smoothieBowl, yogurtBowl, frenchToast, cottagePie, stuffedPeppers, pokeBowl, plate
+    case chocolate, proteinBar, cookie, brownie, cake, bananaBread, energyBalls, muffin, donut, iceCream, pudding, candy, packet, popcorn
+    case pretzel, nuts, seeds, honey, jam, syrup, sugar
+    case water, coffee, tea, hotChocolate, juice, smoothie, shake, sportsDrink, soda, beer, wine, cocktail
+    case proteinPowder, pills, peanutButter, oil, vinegar, ketchup, mustard, mayo, soySauce, pastaSauce, spices, tub, can, jar, bottle, box
+    case pouch
 
     var assetName: String { "FoodArt/\(rawValue)" }
 
-    /// What VoiceOver calls it, and what the picker says is chosen.
+    /// What VoiceOver calls it, and what the picker says is chosen. One string each in `Localizable.xcstrings`,
+    /// kept by hand because Xcode can't see the key here.
+    var title: String { Bundle.main.localizedString(forKey: "foodPicture.\(rawValue)", value: nil, table: nil) }
+}
+
+/// How the picker sorts the drawings.
+enum FoodPictureGroup: CaseIterable {
+    case vegetables, fruit, protein, dairy, grains, meals, sweets, drinks, pantry
+
     var title: String {
         switch self {
-        case .eggs: String(localized: "foodPicture.eggs", defaultValue: "Eggs")
-        case .chicken: String(localized: "foodPicture.chicken", defaultValue: "Chicken")
-        case .steak: String(localized: "foodPicture.steak", defaultValue: "Steak")
-        case .salmon: String(localized: "foodPicture.salmon", defaultValue: "Salmon")
-        case .rice: String(localized: "foodPicture.rice", defaultValue: "Rice")
-        case .oats: String(localized: "foodPicture.oats", defaultValue: "Oats")
-        case .pasta: String(localized: "foodPicture.pasta", defaultValue: "Pasta")
-        case .bread: String(localized: "foodPicture.bread", defaultValue: "Bread")
-        case .potato: String(localized: "foodPicture.potato", defaultValue: "Potato")
-        case .banana: String(localized: "foodPicture.banana", defaultValue: "Banana")
-        case .apple: String(localized: "foodPicture.apple", defaultValue: "Apple")
-        case .berries: String(localized: "foodPicture.berries", defaultValue: "Berries")
-        case .broccoli: String(localized: "foodPicture.broccoli", defaultValue: "Broccoli")
-        case .avocado: String(localized: "foodPicture.avocado", defaultValue: "Avocado")
-        case .yogurt: String(localized: "foodPicture.yogurt", defaultValue: "Yogurt")
-        case .milk: String(localized: "foodPicture.milk", defaultValue: "Milk")
-        case .cheese: String(localized: "foodPicture.cheese", defaultValue: "Cheese")
-        case .nuts: String(localized: "foodPicture.nuts", defaultValue: "Nuts")
-        case .shake: String(localized: "foodPicture.shake", defaultValue: "Shake")
-        case .coffee: String(localized: "foodPicture.coffee", defaultValue: "Coffee")
-        case .pizza: String(localized: "foodPicture.pizza", defaultValue: "Pizza")
-        case .oil: String(localized: "foodPicture.oil", defaultValue: "Oil")
+        case .vegetables: String(localized: "foodPictureGroup.vegetables", defaultValue: "Vegetables")
+        case .fruit: String(localized: "foodPictureGroup.fruit", defaultValue: "Fruit")
+        case .protein: String(localized: "foodPictureGroup.protein", defaultValue: "Meat, Fish and Beans")
+        case .dairy: String(localized: "foodPictureGroup.dairy", defaultValue: "Dairy")
+        case .grains: String(localized: "foodPictureGroup.grains", defaultValue: "Bread and Grains")
+        case .meals: String(localized: "foodPictureGroup.meals", defaultValue: "Meals")
+        case .sweets: String(localized: "foodPictureGroup.sweets", defaultValue: "Sweets and Snacks")
+        case .drinks: String(localized: "foodPictureGroup.drinks", defaultValue: "Drinks")
+        case .pantry: String(localized: "foodPictureGroup.pantry", defaultValue: "Jars and Packets")
         }
     }
 
-    init?(named name: String) {
-        let words = Self.words(in: name)
-        guard !words.isEmpty, Self.others.isDisjoint(with: words) else { return nil }
-        // "Chicken and rice" is the chicken: the first word that has a drawing. But "peanut butter" and
-        // "protein yogurt" are said in full first.
-        let pairs = zip(words, words.dropFirst()).map { "\($0) \($1)" }
-        if let picture = pairs.lazy.compactMap({ Self.pairs[$0] }).first {
-            self = picture
-        } else if let picture = words.lazy.compactMap({ Self.names[$0] }).first {
-            self = picture
-        } else {
-            return nil
+    var pictures: [FoodPicture] {
+        switch self {
+        case .vegetables:
+            [
+                .garlic, .onion, .tomato, .cherryTomatoes, .carrot, .broccoli, .cauliflower, .spinach, .lettuce, .cabbage,
+                .brusselsSprouts, .bellPepper, .chili, .cucumber, .zucchini, .eggplant, .mushroom, .corn, .peas, .greenBeans,
+                .asparagus, .celery, .leek, .potato, .sweetPotato, .beetroot, .radish, .pumpkin, .ginger, .olives, .herbs
+            ]
+        case .fruit:
+            [
+                .apple, .banana, .orange, .lemon, .lime, .grapefruit, .berries, .strawberry, .raspberry, .cherries, .grapes,
+                .pear, .peach, .plum, .mango, .pineapple, .kiwi, .watermelon, .melon, .coconut, .pomegranate, .fig, .dates,
+                .raisins, .avocado
+            ]
+        case .protein:
+            [
+                .chicken, .chickenBreast, .turkey, .steak, .groundBeef, .porkChop, .ham, .bacon, .sausage, .meatballs, .nuggets,
+                .jerky, .salmon, .fish, .shrimp, .sushi, .eggs, .boiledEgg, .tofu, .beans, .chickpeas, .lentils
+            ]
+        case .dairy:
+            [
+                .milk, .plantMilk, .yogurt, .cheese, .mozzarella, .butter, .cream
+            ]
+        case .grains:
+            [
+                .bread, .breadRoll, .baguette, .bagel, .croissant, .tortilla, .crackers, .riceCakes, .rice, .couscous, .pasta,
+                .noodles, .oats, .cereal, .granola, .pancakes, .waffle, .flour
+            ]
+        case .meals:
+            [
+                .mixedPlate, .salad, .soup, .stew, .curry, .stirFry, .sandwich, .burger, .hotDog, .burrito, .taco, .pizza,
+                .lasagna, .fries, .skewers, .dumplings, .falafel, .hummus, .pie, .readyMeal, .bolognese, .omelet, .roastPotatoes,
+                .overnightOats, .riceBowl, .chiliBowl, .risotto, .friedRice, .macAndCheese, .roastDinner, .fishAndChips,
+                .breakfastPlate, .mashedPotatoes, .casserole, .wrap, .scrambledEggs, .avocadoToast, .enchiladas, .quesadilla,
+                .roastVegetables, .smoothieBowl, .yogurtBowl, .frenchToast, .cottagePie, .stuffedPeppers, .pokeBowl, .plate
+            ]
+        case .sweets:
+            [
+                .chocolate, .proteinBar, .cookie, .brownie, .cake, .bananaBread, .energyBalls, .muffin, .donut, .iceCream,
+                .pudding, .candy, .packet, .popcorn, .pretzel, .nuts, .seeds, .honey, .jam, .syrup, .sugar
+            ]
+        case .drinks:
+            [
+                .water, .coffee, .tea, .hotChocolate, .juice, .smoothie, .shake, .sportsDrink, .soda, .beer, .wine, .cocktail
+            ]
+        case .pantry:
+            [
+                .proteinPowder, .pills, .peanutButter, .oil, .vinegar, .ketchup, .mustard, .mayo, .soySauce, .pastaSauce, .spices,
+                .tub, .can, .jar, .bottle, .box, .pouch
+            ]
         }
     }
-
-    private static func words(in name: String) -> [String] {
-        name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-            .lowercased()
-            .split { !$0.isLetter }
-            .map(String.init)
-    }
-
-    /// With one of these, a food is something else: apple juice is no apple.
-    private static let others: Set<String> = [
-        "juice", "soup", "pie", "cake", "sauce", "crisps", "chips", "chocolate", "ice", "jam", "candy", "vinegar", "salad", "stock", "broth",
-        "cookie", "cookies", "muffin", "flavor", "flavour", "flavored", "flavoured", "beer", "wine", "liqueur", "tea",
-        "jugo", "zumo", "sopa", "tarta", "pastel", "salsa", "mermelada", "vinagre", "ensalada", "caldo", "galleta", "galletas", "helado", "sabor", "te"
-    ]
-
-    private static let pairs: [String: FoodPicture] = [
-        "peanut butter": .nuts, "almond butter": .nuts, "almond milk": .milk, "oat milk": .milk, "rice milk": .milk, "coconut milk": .milk,
-        "soy milk": .milk, "milk shake": .shake, "protein powder": .shake, "protein shake": .shake, "whey protein": .shake,
-        "avocado oil": .oil, "rice noodles": .pasta, "rice cakes": .bread, "cream cheese": .cheese, "cottage cheese": .cheese,
-        "sweet potato": .potato, "potato bread": .bread, "banana bread": .bread, "egg noodles": .pasta, "chicken pizza": .pizza, "cheese pizza": .pizza
-    ]
-
-    private static let names: [String: FoodPicture] = {
-        let words: [FoodPicture: String] = [
-            .eggs: "egg eggs omelet omelette huevo huevos",
-            .chicken: "chicken turkey pollo pavo",
-            .steak: "steak beef sirloin ribeye mince lamb pork bistec filete ternera res cerdo cordero",
-            .salmon: "salmon trout tuna cod fish trucha atun bacalao pescado",
-            .rice: "rice risotto arroz quinoa couscous cuscus",
-            .oats: "oats oatmeal porridge granola muesli cereal avena gachas cereales",
-            .pasta: "pasta spaghetti noodles macaroni penne lasagna lasagne espaguetis fideos macarrones lasana",
-            .bread: "bread toast bagel baguette sandwich pan tostada bocadillo",
-            .potato: "potato potatoes fries patata patatas papa papas boniato",
-            .banana: "banana bananas platano platanos",
-            .apple: "apple apples manzana manzanas",
-            .berries: "berries blueberries blueberry strawberries strawberry raspberries raspberry blackberries arandanos fresas frambuesas moras",
-            .broccoli: "broccoli cauliflower brocoli coliflor",
-            .avocado: "avocado avocados guacamole aguacate aguacates",
-            .yogurt: "yogurt yoghurt skyr quark yogur",
-            .milk: "milk kefir leche",
-            .cheese: "cheese cheddar mozzarella parmesan feta queso",
-            .nuts: "nuts almond almonds walnuts cashews peanut peanuts pistachios nueces almendras cacahuetes pistachos anacardos",
-            .shake: "shake whey casein smoothie batido caseina proteina",
-            .coffee: "coffee latte cappuccino espresso americano cafe",
-            .pizza: "pizza calzone",
-            .oil: "oil aceite"
-        ]
-        return words.reduce(into: [:]) { all, entry in
-            for word in entry.value.split(separator: " ") { all[String(word)] = entry.key }
-        }
-    }()
 }
 
 extension FoodModel {
@@ -121,7 +121,20 @@ extension RecentPick {
     }
 }
 
-/// The drawing picked for a food, else the one that fits its name, else nothing. Never a photo: `image_url` is
+extension FoodPicture {
+    /// Whether it is something made, which says more about a recipe than its foods do. A plate of separate foods is not.
+    var isDish: Bool { Self.dishes.contains(self) }
+
+    private static let dishes: Set<FoodPicture> = Set(FoodPictureGroup.meals.pictures)
+        .subtracting([.plate, .mixedPlate])
+        .union([
+            .sushi, .meatballs, .nuggets, .bread, .breadRoll, .baguette, .bagel, .croissant, .crackers, .granola, .pancakes, .waffle,
+            .proteinBar, .energyBalls, .bananaBread, .cookie, .brownie, .cake, .muffin, .donut, .iceCream, .pudding, .candy, .popcorn, .pretzel,
+            .jam, .pastaSauce, .ketchup, .mayo, .vinegar, .tub, .coffee, .tea, .hotChocolate, .juice, .smoothie, .shake, .cocktail
+        ])
+}
+
+/// The drawing picked for a food, else the one that fits its name, else an empty plate. Never a photo: `image_url` is
 /// kept as stored, for the other apps, and not shown here.
 struct FoodArt: View {
     let name: String
@@ -129,7 +142,7 @@ struct FoodArt: View {
     var size: CGFloat = ControlSize.thumbnail
 
     var body: some View {
-        if let picture = picked ?? FoodPicture(named: name) {
+        if let picture = picked ?? FoodPicture.shown(for: name) {
             Image(picture.assetName)
                 .resizable()
                 .scaledToFit()
@@ -140,11 +153,13 @@ struct FoodArt: View {
 }
 
 #Preview {
-    PlateGrid(columns: 4) {
-        ForEach(FoodPicture.allCases, id: \.self) { picture in
-            Image(picture.assetName).resizable().scaledToFit().frame(width: 64, height: 64)
+    ScrollView {
+        PlateGrid(columns: 6) {
+            ForEach(FoodPicture.allCases, id: \.self) { picture in
+                Image(picture.assetName).resizable().scaledToFit().frame(width: 48, height: 48)
+            }
         }
+        .padding()
     }
-    .padding()
     .background(Color.canvas)
 }

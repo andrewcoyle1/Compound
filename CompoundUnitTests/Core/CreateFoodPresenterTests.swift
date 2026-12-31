@@ -310,7 +310,7 @@ struct CreateFoodPresenterTests {
     @Test("Test The Name Picks The Picture Until The User Does")
     func testTheNamePicksThePictureUntilTheUserDoes() {
         let presenter = makeScreen(CreateFoodDelegate(name: "Banana Bread")).presenter
-        #expect(presenter.shownPicture == .bread)
+        #expect(presenter.shownPicture == .bananaBread)
         #expect(presenter.draft.picture == nil)
 
         presenter.onPicturePressed()
@@ -320,7 +320,7 @@ struct CreateFoodPresenterTests {
         #expect(presenter.shownPicture == .banana)
 
         presenter.onPictureCleared()
-        #expect(presenter.shownPicture == .bread)
+        #expect(presenter.shownPicture == .bananaBread)
         #expect(presenter.draft.picture == nil)
     }
 
@@ -358,8 +358,8 @@ struct CreateFoodPresenterTests {
     /// One drawn in a newer build isn't here to show, and must not be lost.
     @Test("Test A Picture This Build Lacks Is Kept")
     func testAPictureThisBuildLacksIsKept() {
-        let food = FoodModel(name: "Bread", picture: "croissant")
+        let food = FoodModel(name: "Bread", picture: "dragonFruit")
         #expect(food.chosenPicture == nil)
-        #expect(food.withAuthorId("me").picture == "croissant")
+        #expect(food.withAuthorId("me").picture == "dragonFruit")
     }
 }

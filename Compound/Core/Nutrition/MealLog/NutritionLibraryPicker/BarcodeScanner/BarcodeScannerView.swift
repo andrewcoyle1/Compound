@@ -143,7 +143,11 @@ private struct LabelBar: View {
         layout {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Read the Label").plateFont(.plateTitle).accessibilityAddTraits(.isHeader)
-                Text("Google’s AI reads it. We don’t store it.").plateFont(.note).foregroundStyle(.inkSecondary)
+                Text("Google’s AI reads it. We don’t store it.")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+                    // Never cut short, however tall the camera is.
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Button("Read") { Task { await presenter.onParseLabelPressed() } }

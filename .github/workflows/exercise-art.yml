@@ -1,0 +1,49 @@
+# Draws every exercise with both figures, on Linux. Temporary: runs only when this file is pushed.
+name: Exercise art
+on:
+  push:
+    branches: [claude/project-thread-gpc7ux]
+    paths: [.github/workflows/exercise-art.yml]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        figure: [male, female]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 >/dev/null
+          pipx install uv
+          uv venv -q --python 3.13 build/art
+          uv pip install -q --python build/art/bin/python bpy==5.3.1 numpy numba scipy scikit-image pillow imagequant
+      - name: Render
+        env:
+          FIGURE: ${{ matrix.figure }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          pids=()
+          for k in 0 1 2 3; do
+            build/art/bin/python scripts/exercise-art/render.py $((SHARD + 12 * k)) 48 "$FIGURE" > "render-$k.log" 2>&1 & pids+=($!)
+          done
+          ok=0; for p in "${pids[@]}"; do wait "$p" || ok=1; done
+          grep -h -E "^LIFT|Error" render-*.log || true
+          exit $ok
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: art-${{ matrix.figure }}-${{ matrix.shard }}
+          path: |
+            scripts/exercise-art/build/frames*
+            scripts/exercise-art/build/final*
+          retention-days: 5
+          compression-level: 0

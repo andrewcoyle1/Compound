@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "LongLeverPlank-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "LongLeverPlank-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

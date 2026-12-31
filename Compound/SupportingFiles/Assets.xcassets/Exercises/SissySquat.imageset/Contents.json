@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "SissySquat-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "SissySquat-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

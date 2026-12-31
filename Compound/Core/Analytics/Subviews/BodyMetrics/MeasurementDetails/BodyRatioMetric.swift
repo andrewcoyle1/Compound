@@ -170,7 +170,8 @@ final class BodyRatioPresenter: @MainActor MetricDetailPresenter {
             emptyStateMessage: kind.requirement,
             chartColor: Color.Metric.measurements,
             addActionTitle: "Log Waist",
-            addActionSystemImage: "plus"
+            addActionSystemImage: "plus",
+            decimals: 2
         )
     }
 

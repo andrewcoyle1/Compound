@@ -62,17 +62,20 @@ struct GymProfileView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { presenter.onAppInactive() }
         }
-        .searchable(text: $presenter.searchQuery, prompt: String(localized: "Filter equipment by name"))
+        .scrollDismissesKeyboard(.interactively)
         .toolbar { toolbarContent }
         .photosPicker(isPresented: $presenter.isImagePickerPresented, selection: $presenter.selectedPhotoItem, matching: .images)
         .onChange(of: presenter.selectedPhotoItem) {
             guard let newItem = presenter.selectedPhotoItem else { return }
             Task { await presenter.onImageSelectorChanged(newItem) }
         }
-        .footActions {
-            if delegate.onCompleted != nil {
-                Button("Continue") { presenter.onContinuePressed(delegate: delegate) }
-                    .buttonStyle(.platePrimaryWide)
+        .footCard {
+            VStack(spacing: Spacing.m) {
+                SearchFoot(prompt: String(localized: "Filter equipment by name"), text: $presenter.searchQuery)
+                if delegate.onCompleted != nil {
+                    Button("Continue") { presenter.onContinuePressed(delegate: delegate) }
+                        .buttonStyle(.platePrimaryWide)
+                }
             }
         }
     }

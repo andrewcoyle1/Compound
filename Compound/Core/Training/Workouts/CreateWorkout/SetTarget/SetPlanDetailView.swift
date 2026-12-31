@@ -86,7 +86,7 @@ extension CoreBuilder {
 extension CoreRouter {
 
     func showSetPlanDetailView(delegate: SetPlanDetailDelegate) {
-        router.showScreen(.sheet) { router in
+        router.showScreen(.sheetConfig(config: .half)) { router in
             builder.setPlanDetailView(router: router, delegate: delegate)
         }
     }

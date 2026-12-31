@@ -15,7 +15,7 @@ extension CoreRouter {
         minutesSelection: Binding<Int>,
         secondsSelection: Binding<Int>
     ) {
-        router.showScreen(.sheet) { router in
+        router.showScreen(.sheetConfig(config: .half)) { router in
             SetRestSheet(minutes: minutesSelection, seconds: secondsSelection) {
                 primaryButtonAction()
                 router.dismissScreen()

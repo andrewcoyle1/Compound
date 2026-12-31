@@ -113,8 +113,14 @@ struct WorkoutHistoryView: View {
         }
         .scrollIndicators(.hidden)
         .foregroundStyle(.inkPrimary)
-        .searchable(text: $presenter.searchText, prompt: Text("Workout or exercise"))
-        .footAction(String(localized: "Add One You Missed"), symbol: Symbol.add) { presenter.onAddMissedPressed() }
+        .scrollDismissesKeyboard(.interactively)
+        .footCard {
+            VStack(spacing: Spacing.m) {
+                SearchFoot(prompt: String(localized: "Workout or exercise"), text: $presenter.searchText)
+                Button("Add One You Missed", systemImage: Symbol.add) { presenter.onAddMissedPressed() }
+                    .buttonStyle(.platePrimaryWide)
+            }
+        }
     }
 
     private func pairPlate(_ pair: WorkoutPair) -> some View {

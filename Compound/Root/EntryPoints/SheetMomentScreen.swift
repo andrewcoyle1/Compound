@@ -22,6 +22,7 @@ enum SheetMoment: String, CaseIterable {
     case timerExercise = "STARTSCREEN_SHEET_TIMER_EXERCISE"
     case swapAny = "STARTSCREEN_SHEET_SWAP_ANY"
     case importCheck = "STARTSCREEN_SHEET_IMPORT_CHECK"
+    case mealSearch = "STARTSCREEN_SHEET_MEAL_SEARCH"
     // On their own
     case reminderHour = "STARTSCREEN_SHEET_REMINDER_HOUR"
     case pair = "STARTSCREEN_SHEET_PAIR"
@@ -73,7 +74,7 @@ struct SheetMomentScreen: View {
         }
         let builder = builder
         let moment = moment
-        router.showScreen(.sheet) { router in
+        router.showScreen(moment == .duration ? .sheetConfig(config: .half) : .sheet) { router in
             SheetAlone(builder: builder, router: router, moment: moment)
         }
     }
@@ -108,6 +109,10 @@ private struct SheetPage: View {
 
     private var coreRouter: CoreRouter { CoreRouter(router: router, builder: builder) }
     private var interactor: CoreInteractor { builder.interactor }
+
+    private var dinner: AddMealDelegate {
+        AddMealDelegate(mealLog: MealLogModel(authorId: "sample", dayKey: Date().dayKey, date: Date(), items: []))
+    }
 
     var body: some View {
         switch moment {
@@ -144,6 +149,15 @@ private struct SheetPage: View {
                 },
                 open: { $0.isWhyProteinShown = true },
                 page: { YourPlanPartView(part: .split, presenter: $0) }
+            )
+        case .mealSearch:
+            OpenedPage(
+                make: { AddMealPresenter(interactor: interactor, router: coreRouter, delegate: dinner) },
+                open: { presenter in
+                    presenter.search.text = "chicken"
+                    presenter.search.onTextChanged()
+                },
+                page: { AddMealView(presenter: $0, delegate: dinner) }
             )
         default: settings
         }

@@ -56,7 +56,7 @@ extension CoreRouter {
     }
 
     func showSessionDurationView(hours: Binding<Int>, minutes: Binding<Int>, onSave: @escaping () -> Void) {
-        router.showScreen(.sheet) { router in
+        router.showScreen(.sheetConfig(config: .half)) { router in
             WorkoutSessionDurationSheet(hours: hours, minutes: minutes) {
                 onSave()
                 router.dismissScreen()

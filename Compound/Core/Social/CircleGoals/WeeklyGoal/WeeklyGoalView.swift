@@ -68,7 +68,7 @@ extension CoreBuilder {
 extension CoreRouter {
 
     func showWeeklyGoalView() {
-        router.showScreen(.sheet) { router in
+        router.showScreen(.sheetConfig(config: .half)) { router in
             builder.weeklyGoalView(router: router)
         }
     }

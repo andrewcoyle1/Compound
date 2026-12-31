@@ -30,6 +30,8 @@ struct MetricConfiguration {
     /// What one unit of a contribution grid's day is called, e.g. "workouts" — the callout reads
     /// "2 workouts" when a day is pressed. Only used by the screens that show a grid.
     let contributionUnit: String
+    /// How many decimals a reading keeps. A ratio needs two.
+    let decimals: Int
 
     /// `yAxisSuffix` carries a leading space because a chart axis wants one (" kg"). An entry row
     /// builds its own spacing, so it needs the bare unit — concatenating the suffix there produced
@@ -58,7 +60,8 @@ struct MetricConfiguration {
         macrosYAxisSuffix: String? = nil,
         addActionTitle: String = "Add Entry",
         addActionSystemImage: String = "plus",
-        contributionUnit: String = ""
+        contributionUnit: String = "",
+        decimals: Int = 1
     ) {
         self.title = title
         self.analyticsName = analyticsName
@@ -76,5 +79,6 @@ struct MetricConfiguration {
         self.addActionTitle = addActionTitle
         self.addActionSystemImage = addActionSystemImage
         self.contributionUnit = contributionUnit
+        self.decimals = decimals
     }
 }

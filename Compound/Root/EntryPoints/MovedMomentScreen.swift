@@ -71,6 +71,17 @@ enum MovedMoment: String, CaseIterable {
     }
 }
 
+private extension MovedMoment {
+    /// As tall as the app opens it.
+    var size: ResizableSheetConfig? {
+        switch self {
+        case .dayActions: .compact
+        case .setRest, .variation, .setPlan, .rename, .weeklyGoal: .half
+        default: nil
+        }
+    }
+}
+
 struct MovedMomentScreen: View {
     let builder: CoreBuilder
     let router: AnyRouter
@@ -89,7 +100,7 @@ struct MovedMomentScreen: View {
         try? await Task.sleep(for: .milliseconds(700))
         let builder = builder
         let moment = moment
-        router.showScreen(.sheet) { router in
+        router.showScreen(moment.size.map { .sheetConfig(config: $0) } ?? .sheet) { router in
             MovedSheet(builder: builder, router: router, moment: moment)
         }
     }

@@ -46,7 +46,8 @@ struct KitTile<Extra: View>: View {
             }
             HStack(alignment: .top, spacing: Spacing.xs) {
                 if let colour {
-                    Circle().fill(colour).frame(width: PlateMetrics.check, height: PlateMetrics.check).accessibilityHidden(true)
+                    // The ring is for a black band on a black plate.
+                    Circle().fill(colour).strokeBorder(.inkSecondary, lineWidth: 1).frame(width: PlateMetrics.check, height: PlateMetrics.check).accessibilityHidden(true)
                 }
                 // Level with its neighbors when there is a picture over it.
                 Text(verbatim: title)

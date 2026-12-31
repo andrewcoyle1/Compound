@@ -289,7 +289,8 @@ struct TrainingView: View {
             }
             .buttonStyle(.platePress)
             Button("Start") { presenter.onStartWorkoutResultPressed(workout) }
-                .buttonStyle(PlateCanvasStyle())
+                .buttonStyle(.plateQuiet)
+                .fixedSize()
         }
         .padding(PlateMetrics.padding)
         .plateSurface()

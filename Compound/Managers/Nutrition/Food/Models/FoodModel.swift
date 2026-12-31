@@ -80,7 +80,9 @@ struct FoodModel: DataSyncModelProtocol, SearchListItem, ReplacesClearedFields {
     let volumePortionSize: Double?
     let volumePortionName: String?
 
-    private(set) var imageURL: String?
+    /// A photo from an older build or another app, or a product's from Open Food Facts. Kept as stored, and not
+    /// shown: this app uploads none.
+    let imageURL: String?
     /// The app's drawing picked for it, a `FoodPicture`'s raw value. Kept as text, so that one from a newer
     /// build is not lost here.
     let picture: String?
@@ -140,10 +142,6 @@ struct FoodModel: DataSyncModelProtocol, SearchListItem, ReplacesClearedFields {
         self.clickCount = clickCount
         self.bookmarkCount = bookmarkCount
         self.favouriteCount = favouriteCount
-    }
-
-    mutating func updateImageURL(imageUrl: String) {
-        self.imageURL = imageUrl
     }
 
     // MARK: Computed portion helpers

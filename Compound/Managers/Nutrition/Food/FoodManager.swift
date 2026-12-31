@@ -31,13 +31,7 @@ class FoodManager {
     
     // MARK: - Method Aliases for Backward Compatibility
     
-    func saveFood(_ ingredient: FoodModel, image: PlatformImage?) async throws {
-        var ingredient = ingredient
-        if let image {
-            let path = "ingredient_templates/\(ingredient.id)"
-            let url = try await FirebaseImageUploadService().uploadImage(image: image, path: path)
-            ingredient.updateImageURL(imageUrl: url.absoluteString)
-        }
+    func saveFood(_ ingredient: FoodModel) async throws {
         try await foodSyncEngine.saveDocument(ingredient)
     }
     
@@ -53,8 +47,8 @@ extension CoreInteractor {
         foodManager.foods
     }
     
-    func saveFood(_ ingredient: FoodModel, image: PlatformImage?) async throws {
-        try await foodManager.saveFood(ingredient, image: image)
+    func saveFood(_ ingredient: FoodModel) async throws {
+        try await foodManager.saveFood(ingredient)
     }
 
     func deleteFood(ingredientId: String) async throws {

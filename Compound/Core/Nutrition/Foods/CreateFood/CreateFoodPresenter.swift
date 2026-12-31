@@ -219,7 +219,7 @@ class CreateFoodPresenter {
         Task {
             defer { isSaving = false }
             do {
-                try await interactor.saveFood(food, image: nil)
+                try await interactor.saveFood(food)
                 interactor.trackEvent(event: Event.createFoodSuccess)
                 interactor.playHaptic(option: .success)
                 router.dismissScreen()

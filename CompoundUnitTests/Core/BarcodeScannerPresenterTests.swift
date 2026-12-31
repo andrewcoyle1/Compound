@@ -48,7 +48,7 @@ struct BarcodeScannerPresenterTests {
             return labelJson
         }
 
-        func saveFood(_ ingredient: FoodModel, image: PlatformImage?) async throws {
+        func saveFood(_ ingredient: FoodModel) async throws {
             if let saveError { throw saveError }
             savedFoods.append(ingredient)
         }

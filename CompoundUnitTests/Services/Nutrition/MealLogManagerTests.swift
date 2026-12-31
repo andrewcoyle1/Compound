@@ -72,6 +72,36 @@ struct MealLogManagerTests {
         #expect(manager.getMeals(for: "2027-01-01").isEmpty)
     }
 
+    @Test("Test Each Total Is The One All The Nutrients Add Up To")
+    func testTotalsAgree() {
+        let log = meal(id: "m1", dayKey: "2026-09-18", items: [
+            item(calories: 512.3, protein: 31.7, carbs: 40.1, fat: 12.9),
+            item(calories: 87.7, protein: 0.1, carbs: 20.2, fat: 0.3)
+        ])
+        let all = log.totalNutrients
+        #expect(log.totalCalories == all[.calories])
+        #expect(log.totalProteinGrams == all[.protein])
+        #expect(log.totalCarbGrams == all[.carbs])
+        #expect(log.totalFatGrams == all[.fatTotal])
+    }
+
+    @Test("Test A Range Is The Same As Its Days One By One")
+    func testRangeIsItsDays() async throws {
+        let container = DevPreview().container()
+        container.register(MealLogManager.self, service: await TestManagers.signedInMealLogManager(meals: threeDays))
+        let interactor = CoreInteractor(container: container)
+        let days = try interactor.getDailyTotals(startDayKey: "2026-09-17", endDayKey: "2026-09-21")
+        #expect(days.map(\.dayKey) == ["2026-09-17", "2026-09-18", "2026-09-19", "2026-09-20", "2026-09-21"])
+        #expect(days.map(\.totals.calories) == [0, 500, 1_000, 700, 0])
+        for day in days {
+            #expect(try day.totals == interactor.getDailyTotals(dayKey: day.dayKey))
+        }
+        for day in try interactor.getDailyNutritionBreakdown(startDayKey: "2026-09-17", endDayKey: "2026-09-21") {
+            let alone = try interactor.getDailyNutritionBreakdown(dayKey: day.dayKey)
+            #expect(String(describing: day.breakdown) == String(describing: alone))
+        }
+    }
+
     // MARK: - Reading a range
 
     @Test("Test A Range Includes Both Ends")

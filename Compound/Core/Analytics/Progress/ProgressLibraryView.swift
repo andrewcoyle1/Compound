@@ -97,20 +97,34 @@ final class ProgressLibraryPresenter {
     var isWeightHidden: Bool { interactor.analyticsSettings.isWeightHidden }
 
     var contents: Contents {
-        let reader = interactor.progressReader(range: range)
-        let settings = interactor.analyticsSettings
-        let tab = ProgressTab(reader: reader, goal: nil) { settings.hides($0) }
-        let weight = reader.weight
-        let onTab = (weight.isEmpty ? [] : [weight]) + tab.big + tab.small
-        let shown = Set(onTab.map(\.metric))
-        let others = [.expenditure, .eaten, .protein, .steps, .bodyFat].map(reader.series)
-            + reader.tapes.map { reader.tape($0) }
-            + reader.lifts.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        let everything = self.everything
         return Contents(
-            onTab: onTab.filter { matches($0.name) },
-            rest: others.filter { !$0.isEmpty && !shown.contains($0.metric) && matches($0.name) },
+            onTab: everything.onTab.filter { matches($0.name) },
+            rest: everything.rest.filter { matches($0.name) },
             overviews: Overview.allCases.filter { matches($0.title) }
         )
+    }
+
+    private struct Everything {
+        let onTab: [ProgressSeries]
+        let rest: [ProgressSeries]
+    }
+
+    @ObservationIgnored private let remembered = Remembered<Everything>()
+
+    /// Read from every log there is, so kept until one changes: typing in the search only looks through it.
+    private var everything: Everything {
+        remembered.value(on: Date()) {
+            let settings = interactor.analyticsSettings
+            let tab = ProgressTab(reader: interactor.progressReader(range: range), goal: nil) { settings.hides($0) }
+            let onTab = (tab.weight.isEmpty ? [] : [tab.weight]) + tab.big + tab.small
+            let shown = Set(onTab.map(\.metric))
+            let order: [ProgressMetric] = [.expenditure, .eaten, .protein, .steps, .bodyFat]
+            let rest = order.compactMap { metric in tab.others.first { $0.metric == metric } }
+                + tab.tapes
+                + tab.lifts.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            return Everything(onTab: onTab, rest: rest.filter { !$0.isEmpty && !shown.contains($0.metric) })
+        }
     }
 
     private func matches(_ name: String) -> Bool {

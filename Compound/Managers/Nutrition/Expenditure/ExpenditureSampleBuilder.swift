@@ -79,8 +79,18 @@ enum ExpenditureSampleBuilder {
     /// not logged at all.
     private static func intakeByDay(_ mealLogs: [MealLogModel], calendar: Calendar) -> [Date: Double] {
         var result: [Date: Double] = [:]
+        // A day's meals share its key, so it is read once.
+        var days: [String: Date] = [:]
         for meal in mealLogs {
-            let day = calendar.startOfDay(for: Date(dayKey: meal.dayKey) ?? meal.date)
+            let day: Date
+            if let known = days[meal.dayKey] {
+                day = known
+            } else if let date = Date(dayKey: meal.dayKey) {
+                day = calendar.startOfDay(for: date)
+                days[meal.dayKey] = day
+            } else {
+                day = calendar.startOfDay(for: meal.date)
+            }
             result[day, default: 0] += meal.totalCalories
         }
         return result

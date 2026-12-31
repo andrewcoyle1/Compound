@@ -489,7 +489,34 @@ struct CoachTests {
         #expect(users.privateSettings.coachEnabled == false)
     }
 
+    /// No screen offers it to someone who hasn't agreed: a tap that ends in a consent screen is still an offer.
+    @Test("Test The Coach Is Offered Only Once Released, Agreed To And Not Switched Off", arguments: [true, false], [true, false])
+    func testIsOffered(isReleased: Bool, hasConsented: Bool) {
+        #expect(CoachAccess.isOffered(isReleased: isReleased, hasConsented: hasConsented, isOn: true) == (isReleased && hasConsented))
+        #expect(!CoachAccess.isOffered(isReleased: isReleased, hasConsented: hasConsented, isOn: false))
+    }
+
+    @Test("Test The Manager Offers The Coach To Nobody Until It Is Released", .enabled(if: !CoachAccess.isReleased))
+    func testManagerOffersNothing() async throws {
+        let (manager, _) = try await makeManager()
+        try await manager.giveConsent()
+        #expect(await TestManagers.eventually { manager.hasConsented })
+        #expect(!manager.isOffered)
+    }
+
     // MARK: - The settings
+
+    @Test("Test Settings Are Where Someone Agrees To The Coach")
+    func testSettingsAskForConsent() {
+        let interactor = Interactor()
+        interactor.coachHasConsented = false
+        let router = Router()
+        let presenter = CoachSettingsPresenter(interactor: interactor, router: router)
+        #expect(!presenter.hasConsented)
+        presenter.onConsentPressed()
+        #expect(router.shown == ["chat"])
+        #expect(router.openedChats.first?.showsCloseButton == false)
+    }
 
     @Test("Test Settings Switch The Coach Off And Keep Its Chats In Reach")
     func testSettings() async {

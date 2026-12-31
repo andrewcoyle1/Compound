@@ -3,6 +3,9 @@
 A chat in which the user asks about their own training, nutrition and body data. Agreed
 5 Oct 2026; to be built after the Today redesign.
 
+**Hidden in the SwiftUI app since 31 Dec 2026** (owner), by `CoachAccess.isReleased`. When it returns, screens
+offer it only to someone who has consented, in Settings or during onboarding.
+
 ## Decisions
 
 | Question | Decision |

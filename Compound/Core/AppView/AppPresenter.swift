@@ -17,7 +17,7 @@ class AppPresenter {
     }
 
     var isCoachOn: Bool {
-        interactor.coachIsOn
+        interactor.coachIsOffered
     }
 
     var auth: UserAuthInfo? {

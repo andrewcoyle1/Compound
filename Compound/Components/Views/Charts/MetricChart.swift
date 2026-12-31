@@ -148,9 +148,11 @@ extension MetricConfiguration {
     /// put the two on different footings: both are averaged into a daily rate instead.
     fileprivate var isTotalChart: Bool { chartType == .bar || chartType == .stackedBar }
 
-    /// Totals are whole numbers, as are the combo chart's calories; readings keep the decimals they need.
+    /// Totals are whole numbers, save a muscle's half sets, as are the combo chart's calories; readings keep the
+    /// decimals they need.
     fileprivate var valueFormat: FloatingPointFormatStyle<Double> {
-        .number.precision(.fractionLength(isTotalChart || chartType == .combo ? 0 : decimals))
+        if keepsHalves { return .number.precision(.fractionLength(0...1)) }
+        return .number.precision(.fractionLength(isTotalChart || chartType == .combo ? 0 : decimals))
     }
 
     /// Bars are daily totals — steps, sets, calories — so a week or month bucket adds them up and the

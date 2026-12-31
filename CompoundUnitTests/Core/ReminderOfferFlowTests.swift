@@ -69,14 +69,16 @@ struct ReminderOfferFlowTests {
 
     // MARK: - Meal reminders
 
-    @Test("Test Meal Reminders Are Offered Once, On The First Visit")
-    func testMealRemindersAreOfferedOnce() {
+    /// They are offered on a card in Nutrition, which a dialog would have covered.
+    @Test("Test Meal Reminders Are Offered Until Answered, Without A Dialog")
+    func testMealRemindersAreOfferedUntilAnswered() async {
         let screen = makeScreen()
 
-        screen.flow.offerMealRemindersIfNeeded()
-        screen.flow.offerMealRemindersIfNeeded()
+        #expect(screen.flow.shouldOffer(.mealReminders))
+        screen.flow.trackMealRemindersShown()
+        #expect(screen.flow.shouldOffer(.mealReminders))
 
-        #expect(screen.router.dialogTitles == ["Meal Reminders"])
+        #expect(screen.router.dialogTitles.isEmpty)
         #expect(screen.interactor.trackedEventNames == ["ReminderOffer_Shown"])
     }
 
@@ -85,9 +87,7 @@ struct ReminderOfferFlowTests {
         let screen = makeScreen()
         screen.interactor.privateUserSettings.pushMealReminders = false
 
-        screen.flow.offerMealRemindersIfNeeded()
-
-        #expect(screen.router.dialogTitles.isEmpty)
+        #expect(!screen.flow.shouldOffer(.mealReminders))
     }
 
     @Test("Test Accepting Meal Reminders Asks For Permission Then Turns Them On")

@@ -24,15 +24,13 @@ struct NutritionView: View {
     private let calendarTransitionId = "calendar_button_transition"
 
     @Namespace private var namespace
-    @Environment(\.isOpeningDone) private var isOpeningDone
 
     var body: some View {
         // Drawn again each minute: the meal on offer, and the day itself, depend on the time.
         TimelineView(.everyMinute) { _ in
             screen
         }
-        .onAppear { presenter.onViewAppear(delegate: delegate, isOpeningDone: isOpeningDone) }
-        .onChange(of: isOpeningDone) { presenter.onOpeningFinished() }
+        .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
     }
 
@@ -56,6 +54,11 @@ struct NutritionView: View {
                         presenter.onHadBothPressed(twin)
                     }
                 }
+                if presenter.offersMealReminders {
+                    MealRemindersCard { accepted in
+                        Task { await presenter.onMealRemindersAnswered(accepted: accepted) }
+                    }
+                }
                 day
                     // Another day is another grid, so that its plates come in from their side.
                     .id(presenter.dayKey)
@@ -64,6 +67,7 @@ struct NutritionView: View {
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
             .reducedMotionAnimation(.plate, value: presenter.plates.map(\.id))
+            .reducedMotionAnimation(.plate, value: presenter.offersMealReminders)
         }
         .scrollIndicators(.hidden)
         .background(Color.canvas)

@@ -250,20 +250,31 @@ final class NutritionPresenter {
         self.arrivalDelay = arrivalDelay
     }
 
-    func onViewAppear(delegate: NutritionDelegate, isOpeningDone: Bool = true) {
+    func onViewAppear(delegate: NutritionDelegate) {
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
         refreshKeptPhotos()
-        if isOpeningDone { offerMealReminders() }
+        if offersMealReminders { reminderOffer.trackMealRemindersShown() }
         Task { await importFromAppleHealth() }
     }
 
-    /// The app can open on this tab, and the question would come up over the opening.
-    func onOpeningFinished() {
-        offerMealReminders()
+    // MARK: - Meal reminders
+
+    /// Set from the tap, so that the card goes at once. It comes back if the answer could not be saved.
+    private var isAnsweringReminders = false
+
+    private var reminderOffer: ReminderOfferFlow {
+        ReminderOfferFlow(interactor: interactor, router: router, defaults: defaults)
     }
 
-    private func offerMealReminders() {
-        ReminderOfferFlow(interactor: interactor, router: router).offerMealRemindersIfNeeded()
+    /// The card stays, on today only, until it is answered here or on another device.
+    var offersMealReminders: Bool {
+        isToday && !isAnsweringReminders && reminderOffer.shouldOffer(.mealReminders)
+    }
+
+    func onMealRemindersAnswered(accepted: Bool) async {
+        isAnsweringReminders = true
+        defer { isAnsweringReminders = false }
+        await reminderOffer.answer(.mealReminders, accepted: accepted)
     }
 
     /// Food logged in other apps comes in through Apple Health. HealthKit shows its sheet only the

@@ -140,7 +140,7 @@ struct MuscleView: View {
                         values: load.weekly,
                         band: MuscleVolume.productiveWeeklySets,
                         bandLabel: String(localized: "10 to 20")
-                    ) { $0.formatted(.number.precision(.fractionLength(0))) }
+                    ) { $0.formatted(.number.precision(.fractionLength(0...1))) }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Sets each week, the latest last")
                     .accessibilityValue(Text(verbatim: load.weekly.map { Format.sets($0) }.formatted(.list(type: .and, width: .narrow))))

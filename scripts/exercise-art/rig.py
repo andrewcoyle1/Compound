@@ -8,10 +8,10 @@ def rotz(a): c,s=np.cos(a),np.sin(a); return np.array([[c,-s,0],[s,c,0],[0,0,1]]
 def roty(a): c,s=np.cos(a),np.sin(a); return np.array([[c,0,s],[0,1,0],[-s,0,c]])
 D=np.pi/180
 UA,FA,TH,SH=.30,.265,.43,.43
-# Two figures on one skeleton, so that every pose and every machine fits both. Each number scales the man's: where the shoulders and hips
-# sit (sx, hx), how far out the parts of the chest, waist and hips lie (cx, wx, px), and how thick each part is.
-MAN=dict(sx=.19,hx=.092,cx=1.,wx=1.,px=1.,chest=1.,waist=1.,hip=1.,torso=1.,seat=1.,leg=1.13,calf=1.13,arm=1.2,hand=1.,neck=1.,face=1.,foot=1.,tc=1.,tw=1.,th=1.,sleeve=1.,sl=1.,hem=1.,inseam=.225,rise=0,bust=0,tail=0)
-WOMAN=dict(sx=.160,hx=.096,cx=.86,wx=.83,px=1.03,chest=.84,waist=.85,hip=.99,torso=.88,seat=1.03,leg=1.08,calf=1.00,arm=.92,hand=.88,neck=.78,face=.94,foot=.90,tc=.83,tw=.88,th=.95,sleeve=.80,sl=.78,hem=.93,inseam=.195,rise=.5,bust=1,tail=1)
+# Two figures on one skeleton, so that every pose and every machine fits both. Healthy and active, not bodybuilders (Andrew, 31 Dec 2026). Each number scales the first drawing: where the shoulders and hips
+# sit (sx, hx), how far out the parts of the chest, waist and hips lie (cx, wx, px), how thick each part is, how far a limb's muscles stand off its bone (m), and how softly shapes run together (k).
+MAN=dict(sx=.172,hx=.088,cx=.90,wx=.90,px=.92,chest=.88,waist=.92,hip=.88,torso=.78,seat=.86,leg=.89,calf=.86,arm=.86,delt=.75,trap=.62,m=.76,k=1.3,hand=.93,neck=.83,face=1.,foot=.96,sleeve=.76,sl=.96,hem=.87,inseam=.225,bust=0,tail=0)
+WOMAN=dict(sx=.150,hx=.088,cx=.80,wx=.76,px=.91,chest=.76,waist=.78,hip=.88,torso=.66,seat=.86,leg=.84,calf=.79,arm=.71,delt=.61,trap=.50,m=.71,k=1.3,hand=.84,neck=.70,face=.94,foot=.88,sleeve=.65,sl=.80,hem=.83,inseam=.195,bust=1,tail=1)
 FIG=dict(MAN)
 def figure(name): FIG.clear(); FIG.update(dict(male=MAN,female=WOMAN)[name])
 def ik(a,t,l1,l2,pole):
@@ -57,9 +57,9 @@ def hand(J,k):
 # ---- the body: tapered capsules and ellipsoids, each named for the muscle it is
 class Body:
     def __init__(s): s.p=[]; s.names=[]
-    g=1.
-    def cap(s,a,b,r1,r2,n='',k=.02): r1*=s.g; r2*=s.g; s.p.append([0,*a,*b,r1,r2,k]+[0]*9+[0]); s.names.append(n)
-    def ell(s,c,r,R,n='',k=.012): r=(r[0]*s.g,r[1]*s.g,r[2]); s.p.append([1,*c,*r,0,0,k]+list(np.asarray(R).T.ravel())+[0]); s.names.append(n)   # R columns = axes
+    g=1.; k=1.
+    def cap(s,a,b,r1,r2,n='',k=.02): r1*=s.g; r2*=s.g; s.p.append([0,*a,*b,r1,r2,k*s.k]+[0]*9+[0]); s.names.append(n)
+    def ell(s,c,r,R,n='',k=.012): r=(r[0]*s.g,r[1]*s.g,r[2]); s.p.append([1,*c,*r,0,0,k*s.k]+list(np.asarray(R).T.ravel())+[0]); s.names.append(n)   # R columns = axes
 def _box(s,c,h,r,R,n='',k=.006): s.p.append([2,*c,*h,r,0,k]+list(np.asarray(R).T.ravel())+[0]); s.names.append(n)
 def _cone(s,a,b,r1,r2,n='',k=.02,op=0): s.p.append([3,*a,*b,r1,r2,k]+[0]*9+[op]); s.names.append(n)
 def _cut(s,c,n): s.p.append([4,*c,*U(n),0,0,.004]+[0]*9+[2]); s.names.append('')
@@ -75,10 +75,10 @@ def grow(J,st='form'):
     for s in(1,-1): b.ell(L(H,Rh,s*.081,-.012,-.008),(.010,.019,.030),Rh,'',.006)
     b.cap(L(J['N'],Rc,0,-.014,-.04),L(H,Rh,0,-.022,-.04),.068*FIG_('neck'),.060*FIG_('neck'),'',.025)
     # torso
-    C,W,P=J['C'],J['W'],J['P']
-    b.ell(L(C,Rc,0,.0,.02),(.150*FIG_('chest'),.096*FIG_('chest'),.190),Rc,'',.03); b.ell(L(W,Rw,0,.004,.0),(.115*FIG_('waist'),.078*FIG_('waist'),.13),Rw,'',.04); b.ell(L(P,Rp,0,.0,.02),(.135*FIG_('hip'),.088,.095),Rp,'',.04)
+    C,W,P=J['C'],J['W'],J['P']; m_=FIG_('m')
+    b.ell(L(C,Rc,0,.0,.02),(.150*FIG_('chest'),.096*FIG_('chest'),.190),Rc,'core',.03); b.ell(L(W,Rw,0,.004,.0),(.115*FIG_('waist'),.078*FIG_('waist'),.13),Rw,'core',.04); b.ell(L(P,Rp,0,.0,.02),(.135*FIG_('hip'),.088,.095),Rp,'seat',.04)
     for s in(1,-1):
-        S=lambda x,y,z:V(s*x,y,z); Sc,Sw,Sp=(lambda x,y,z,q=FIG_(k_):V(s*x*q,y,z) for k_ in('cx','wx','px'))
+        b.k=FIG_('k'); S=lambda x,y,z:V(s*x,y,z); Sc,Sw,Sp=(lambda x,y,z,q=FIG_(k_):V(s*x*q,y,z) for k_ in('cx','wx','px'))
         k='R' if s>0 else 'L'; sh=J['sh'+k]; off=(sh-C)-Rc@V(s*FIG_('sx'),-.012,.142)
         b.g=FIG_('torso')
         # chest fans in from the arm
@@ -94,7 +94,7 @@ def grow(J,st='form'):
         lat0=C+Rc@Sc(.088,-.055,.02); d=U((W+Rw@Sw(.045,-.06,-.03))-(sh+(J['el'+k]-sh)*.12)); fr=frame(-d,Rc@V(0,-1,0)); b.ell((lat0+C+Rc@Sc(.105,-.04,.0))/2,(.055,.040,.158),fr,'lats',.013)
         b.ell(C+Rc@Sc(.066,-.078,.09)+off*.5,(.056,.030,.066),Rc@roty(-s*20*D),'upperBack',.012)
         b.ell(C+Rc@Sc(.036,-.080,.135)+off*.4,(.036,.026,.115),Rc@roty(-s*6*D),'traps',.012)
-        b.cap(C+Rc@Sc(.03,-.045,.245)+off*.2,sh+Rc@Sc(-.045,-.018,.045),.036,.026,'traps',.016)
+        b.cap(C+Rc@Sc(.03,-.045,.245)+off*.2,sh+Rc@Sc(-.045,-.018,.045-.05*(1-FIG_('trap'))),.036*FIG_('trap'),.026*FIG_('trap'),'traps',.016)
         b.cap(W+Rw@Sw(.033,-.062,-.12),C+Rc@Sc(.036,-.07,-.06),.030,.028,'lowerBack',.012)
         # hips
         hp,kn,an=J['hp'+k],J['kn'+k],J['an'+k]; td=U(kn-hp); sd=U(an-kn); kp=J['kp'+k]; tf=frame(-td,kp); sf=frame(-sd,kp-np.dot(kp,sd)*sd if np.linalg.norm(np.cross(kp,sd))>.2 else Rp@V(0,1,0))
@@ -103,7 +103,7 @@ def grow(J,st='form'):
         b.ell(P+Rp@Sp(.118,-.012,.028),(.040,.052,.060),Rp@roty(-s*12*D),'abductors',.016)
         b.g=FIG_('leg')
         # thigh: x across, y front (kneecap), z up the leg
-        T=lambda x,y,z:hp+tf@V(x*(1 if (tf@V(1,0,0))@(Rp@V(s,0,0))>0 else -1),y,-z)
+        T=lambda x,y,z:hp+tf@V(m_*x*(1 if (tf@V(1,0,0))@(Rp@V(s,0,0))>0 else -1),y*m_,-z)
         b.cap(hp,kn,.066,.044,'',.02)
         b.ell(T(.0,.036,.20),(.042,.036,.185),tf,'quads',.009); b.ell(T(.040,.018,.215),(.037,.046,.175),tf,'quads',.009); b.ell(T(-.034,.026,.315),(.032,.036,.088),tf,'quads',.009)
         b.ell(T(-.036,-.010,.14),(.040,.048,.15),tf,'adductors',.012)
@@ -111,13 +111,13 @@ def grow(J,st='form'):
         b.ell(kn+kp*.024,(.032,.026,.038),tf,'',.014)
         # calf
         b.g=FIG_('calf')
-        Q=lambda x,y,z:kn+sf@V(x*(1 if (sf@V(1,0,0))@(Rp@V(s,0,0))>0 else -1),y,-z)
+        Q=lambda x,y,z:kn+sf@V(m_*x*(1 if (sf@V(1,0,0))@(Rp@V(s,0,0))>0 else -1),y*m_,-z)
         b.cap(kn,an,.044,.031,'',.02); b.ell(Q(-.022,-.030,.125),(.032,.035,.108),sf,'calves',.009); b.ell(Q(.022,-.028,.115),(.031,.034,.098),sf,'calves',.009); b.ell(Q(.012,.018,.16),(.027,.026,.135),sf,'',.012)
         # foot
         # arm
         b.g=FIG_('arm')
         el,wr=J['el'+k],J['wr'+k]; ud=U(el-sh); fd=U(wr-el); flex=fd-np.dot(fd,ud)*ud; ap=J['ap'+k]
-        bf=U(flex) if np.linalg.norm(flex)>.12 else U(-ap); uf=frame(-ud,bf); A=lambda x,y,z:sh+uf@V(x,y,-z)
+        bf=U(flex) if np.linalg.norm(flex)>.12 else U(-ap); uf=frame(-ud,bf); A=lambda x,y,z:sh+uf@V(x*m_,y*m_,-z)
         b.cap(sh,el,.044,.034,'',.02)
         b.ell(A(0,.024,.175),(.034,.033+.006*np.linalg.norm(flex),.088),uf,'biceps',.009)
         b.ell(A(.018,-.022,.16),(.030,.034,.112),uf,'triceps',.009); b.ell(A(-.018,-.022,.15),(.030,.034,.115),uf,'triceps',.009)
@@ -125,10 +125,12 @@ def grow(J,st='form'):
         out=Rc@V(s,0,0); fw=Rc@V(0,1,0); o2=U(out-np.dot(out,ud)*ud*.98+Rc@V(0,0,.25)) ; f2=U(fw-np.dot(fw,ud)*ud); 
         if np.linalg.norm(fw-np.dot(fw,ud)*ud)<.35: f2=U(-(Rc@V(0,0,-1)-np.dot(Rc@V(0,0,-1),ud)*ud))
         o2=U(o2-np.dot(o2,f2)*f2-np.dot(o2,ud)*ud)
-        for n,v,r in(('sideDelts',o2,.034),('frontDelts',U(f2+o2*.35),.029),('rearDelts',U(-f2+o2*.35),.029)): b.ell(sh+ud*.050+v*r,(.034 if n!='sideDelts' else .044,.036,.078),frame(-U(ud*1.0+v*-.22),v),n,.008)
-        b.cap(el,wr,.036,.024,'',.02); ff_=frame(-fd,bf-np.dot(bf,fd)*fd if np.linalg.norm(np.cross(bf,fd))>.1 else Rc@V(0,1,.1)); F=lambda x,y,z:el+ff_@V(x,y,-z)
+        gd=b.g; b.g=FIG_('delt')*1.2
+        for n,v,r in(('sideDelts',o2,.034),('frontDelts',U(f2+o2*.35),.029),('rearDelts',U(-f2+o2*.35),.029)): b.ell(sh+ud*.050+v*r*FIG_('delt'),(.034 if n!='sideDelts' else .044,.036,.078),frame(-U(ud*1.0+v*-.22),v),n,.008)
+        b.g=gd; b.cap(el,wr,.036,.024,'',.02); ff_=frame(-fd,bf-np.dot(bf,fd)*fd if np.linalg.norm(np.cross(bf,fd))>.1 else Rc@V(0,1,.1)); F=lambda x,y,z:el+ff_@V(x*m_,y*m_,-z)
         b.ell(F(.016,.010,.075),(.028,.030,.092),ff_,'forearms',.010); b.ell(F(-.016,-.004,.085),(.026,.030,.092),ff_,'forearms',.010)
         # fist
+        b.k=1.
         b.g=1.05
         hd=J['hd'+k]; ax,pn,G=hand(J,k); hf=np.stack([ax,pn,hd],1)
         b.g=FIG_('hand'); b.ell(wr+hd*.030-pn*.016,(.040,.019,.046),hf,'',.012); b.ell(G-pn*.020,(.042,.015,.030),hf,'',.010)
@@ -139,23 +141,25 @@ def dress(J):
     """The kit: T-shirt, shorts, socks, shoes, hair. Each is its own surface, hung a little off the body, open at neck, sleeves and hems."""
     O={}; FIG_=FIG.get; Rc,Rp,Rw,Rh=(J[k] for k in('Rc','Rp','Rw','Rh')); C,W,P,H,N=(J[k] for k in 'CWPHN'); nude=grow(J); k3=.03
     t=Body(); 
-    for p,n in zip(nude.p[NHEAD:],nude.names[NHEAD:]):
-        pass
-    t.ell(C+Rc@V(0,-.002,.02),(.176*FIG_('tc'),.116*FIG_('tc'),.205),Rc,'',.03); t.ell(W+Rw@V(0,.004,0),(.138*FIG_('tw'),.103*FIG_('tw'),.16),Rw,'',.05); t.ell(P+Rp@V(0,-.004,.03),(.152*FIG_('th'),.118*FIG_('th'),.12),Rp,'',.05)
+    def over(to,names,gap,k): # cloth hangs off the body itself, so that skin never comes through it
+        for p,n in zip(nude.p,nude.names):
+            if n in names:
+                p=list(p); p[9]=p[9]*k
+                for a in((7,8) if p[0]==0 else (4,5,6)): p[a]+=gap
+                to.p.append(p); to.names.append('')
+    over(t,('core','seat','chest','lats','upperBack','abs','obliques','lowerBack','abductors'),.010,1.35)
     for s in(1,-1):
         S=lambda x,y,z:V(s*x,y,z); Sc,Sw,Sp=(lambda x,y,z,q=FIG_(k_):V(s*x*q,y,z) for k_ in('cx','wx','px')); k='R' if s>0 else 'L'; sh,el=J['sh'+k],J['el'+k]; ud=U(el-sh)
-        t.ell(C+Rc@Sc(.075,.074,.072),(.088*FIG_('tc'),.050,.078),Rc@roty(-s*12*D),'',k3); t.ell(C+Rc@Sc(.085,-.066,.06),(.085*FIG_('tc'),.050*FIG_('tc'),.125),Rc,'',k3)
         t.cap(C+Rc@Sc(.055,-.022,.222),sh+Rc@Sc(-.02,-.006,.028),.040*FIG_('sleeve'),.050*FIG_('sleeve'),'',k3); t.ell(sh+ud*.02,(.070*FIG_('sleeve'),.070*FIG_('sleeve'),.070*FIG_('sleeve')),np.eye(3),'',k3)
         t.cone(sh-ud*.01,sh+ud*.185*FIG_('sl'),.070*FIG_('sleeve'),.081*FIG_('sleeve'),'',.03)
-        if FIG_('bust'): t.ell(C+Rc@Sc(.074,.082,.040),(.066,.057,.068),Rc@roty(-s*8*D),'',.03)
         O.setdefault('_s',[]).append((sh,ud))
     for sh,ud in O.pop('_s'): t.cone(sh+ud*(.185*FIG_('sl')-.03),sh+ud*.25,.066*FIG_('sleeve'),.071*FIG_('sleeve'),'',.006,1)
     up=Rp@V(0,0,1); t.cut(P+up*.012,-up); t.cone(N+Rc@V(0,.004,-.045),H+Rh@V(0,-.02,-.02),.074*FIG_('neck'),.080*FIG_('neck'),'',.004,1)
     O['tee']=t
-    b=Body(); rz=FIG_('rise'); b.ell(P+Rp@V(0,-.002,.012-.022*rz),(.146*FIG_('hip'),.108,.112),Rp,'',.04); hem=[]
+    b=Body(); over(b,('seat','glutes','abductors'),.017,1.3); hem=[]
     for s in(1,-1):
         k='R' if s>0 else 'L'; hp,kn=J['hp'+k],J['kn'+k]; td=U(kn-hp); kp=J['kp'+k]; S=lambda x,y,z:V(s*x,y,z); Sc,Sw,Sp=(lambda x,y,z,q=FIG_(k_):V(s*x*q,y,z) for k_ in('cx','wx','px'))
-        b.ell(P+Rp@Sp(.076,-.066,-.028),(.092,.078,.098),Rp,'',.055); b.ell(P+Rp@Sp(.112,-.010,.02-.050*rz),(.052,.072,.080),Rp,'',.04); q=hp+td*.02+kp*.002
+        q=hp+td*.02+kp*.002
         b.cone(q,q+td*.265,.091*FIG_('hem'),.100*FIG_('hem'),'',.028); hem.append((q,td))
     for q,td in hem: b.cone(q+td*FIG_('inseam'),q+td*.33,.084*FIG_('hem'),.088*FIG_('hem'),'',.006,1)
     b.cut(P+up*.085,up); O['shorts']=b

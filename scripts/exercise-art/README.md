@@ -13,7 +13,7 @@ Blender renders it.
 | `scene.py` | Light, materials and camera, and one picture |
 | `render.py` | All pictures: 13 frames a rep, light and dark |
 | `pack.py` | Puts finished pictures into the app and the widget |
-| `woman_map.py` | Makes the muscle map's woman from its man |
+| `body_map.py`, `body_map.json` | Make the muscle map's man and woman from one first drawing |
 
 ## Add or change an exercise
 
@@ -33,7 +33,8 @@ build/art/bin/python scripts/exercise-art/pack.py
 
 Every exercise has both. They share one skeleton and one catalogue, so a pose is written once; `MAN` and `WOMAN` in `rig.py` hold
 what differs. Add `female` to draw and pack the woman (`render.py 0 1 female`, `pack.py female`). Her pictures are named with
-`-woman` at the end, and `BodyFigure.picture` picks them. After changing a shape in `BodyParts.swift`, run `woman_map.py`.
+`-woman` at the end, and `BodyFigure.picture` picks them. `body_map.py` writes the muscle map's shapes for both.
+Both are healthy and active, not bodybuilders.
 
 All 136 of one figure take about three hours on four cores, as four workers (`render.py 0 4` to `render.py 3 4`).
 `ExerciseMoveTests` fails when a library exercise lacks a picture or a moving rep.

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "WeightedHammerGripPullUpOnDip-light.png",
+      "filename" : "WeightedHammerGripPullUpOnDip-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "WeightedHammerGripPullUpOnDip-dark.png",
+      "filename" : "WeightedHammerGripPullUpOnDip-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

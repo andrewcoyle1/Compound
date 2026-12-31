@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SingleArmBayesianCurl-light.png",
+      "filename" : "SingleArmBayesianCurl-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SingleArmBayesianCurl-dark.png",
+      "filename" : "SingleArmBayesianCurl-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SingleArmRow-light.png",
+      "filename" : "SingleArmRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SingleArmRow-dark.png",
+      "filename" : "SingleArmRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

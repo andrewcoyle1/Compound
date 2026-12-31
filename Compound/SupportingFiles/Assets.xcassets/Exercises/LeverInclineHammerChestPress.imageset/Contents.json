@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "LeverInclineHammerChestPress-light.png",
+      "filename" : "LeverInclineHammerChestPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "LeverInclineHammerChestPress-dark.png",
+      "filename" : "LeverInclineHammerChestPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "Dumbbell_InclineFlyChest-light.png",
+      "filename" : "Dumbbell_InclineFlyChest-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "Dumbbell_InclineFlyChest-dark.png",
+      "filename" : "Dumbbell_InclineFlyChest-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

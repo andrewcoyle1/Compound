@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableHipAbduction-light.png",
+      "filename" : "CableHipAbduction-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableHipAbduction-dark.png",
+      "filename" : "CableHipAbduction-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "SingleArmRow-woman-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "SingleArmRow-woman-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

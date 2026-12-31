@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "HelmsRow-light.png",
+      "filename" : "HelmsRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "HelmsRow-dark.png",
+      "filename" : "HelmsRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "GobletRomanChairHipHinge-light.png",
+      "filename" : "GobletRomanChairHipHinge-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "GobletRomanChairHipHinge-dark.png",
+      "filename" : "GobletRomanChairHipHinge-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

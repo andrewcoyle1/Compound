@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "KatanaTricepsExtension-light.png",
+      "filename" : "KatanaTricepsExtension-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "KatanaTricepsExtension-dark.png",
+      "filename" : "KatanaTricepsExtension-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "ChestSupportedMachineRow-light.png",
+      "filename" : "ChestSupportedMachineRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "ChestSupportedMachineRow-dark.png",
+      "filename" : "ChestSupportedMachineRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

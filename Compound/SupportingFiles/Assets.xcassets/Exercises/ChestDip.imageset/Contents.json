@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "ChestDip-light.png",
+      "filename" : "ChestDip-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "ChestDip-dark.png",
+      "filename" : "ChestDip-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

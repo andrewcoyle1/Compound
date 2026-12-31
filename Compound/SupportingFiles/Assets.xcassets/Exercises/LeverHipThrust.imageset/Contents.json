@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "LeverHipThrust-light.png",
+      "filename" : "LeverHipThrust-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "LeverHipThrust-dark.png",
+      "filename" : "LeverHipThrust-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

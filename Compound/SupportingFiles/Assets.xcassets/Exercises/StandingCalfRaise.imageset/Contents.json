@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "StandingCalfRaise-light.png",
+      "filename" : "StandingCalfRaise-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "StandingCalfRaise-dark.png",
+      "filename" : "StandingCalfRaise-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

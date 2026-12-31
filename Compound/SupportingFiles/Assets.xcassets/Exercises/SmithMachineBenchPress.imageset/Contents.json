@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SmithMachineBenchPress-light.png",
+      "filename" : "SmithMachineBenchPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SmithMachineBenchPress-dark.png",
+      "filename" : "SmithMachineBenchPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

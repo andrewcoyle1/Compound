@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableWristCurl-light.png",
+      "filename" : "CableWristCurl-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableWristCurl-dark.png",
+      "filename" : "CableWristCurl-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

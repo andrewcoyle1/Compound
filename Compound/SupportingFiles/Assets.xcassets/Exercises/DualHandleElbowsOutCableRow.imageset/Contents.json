@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "DualHandleElbowsOutCableRow-light.png",
+      "filename" : "DualHandleElbowsOutCableRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "DualHandleElbowsOutCableRow-dark.png",
+      "filename" : "DualHandleElbowsOutCableRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

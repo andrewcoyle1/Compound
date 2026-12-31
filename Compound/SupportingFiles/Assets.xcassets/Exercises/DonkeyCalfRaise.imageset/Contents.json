@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "DonkeyCalfRaise-light.png",
+      "filename" : "DonkeyCalfRaise-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "DonkeyCalfRaise-dark.png",
+      "filename" : "DonkeyCalfRaise-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

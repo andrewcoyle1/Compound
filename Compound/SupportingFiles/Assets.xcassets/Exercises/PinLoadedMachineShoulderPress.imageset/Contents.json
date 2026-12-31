@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "PinLoadedMachineShoulderPress-light.png",
+      "filename" : "PinLoadedMachineShoulderPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "PinLoadedMachineShoulderPress-dark.png",
+      "filename" : "PinLoadedMachineShoulderPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

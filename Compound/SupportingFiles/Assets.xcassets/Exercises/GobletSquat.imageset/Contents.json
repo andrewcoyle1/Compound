@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "GobletSquat-light.png",
+      "filename" : "GobletSquat-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "GobletSquat-dark.png",
+      "filename" : "GobletSquat-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "DumbbellSeatedShoulderPress-light.png",
+      "filename" : "DumbbellSeatedShoulderPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "DumbbellSeatedShoulderPress-dark.png",
+      "filename" : "DumbbellSeatedShoulderPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

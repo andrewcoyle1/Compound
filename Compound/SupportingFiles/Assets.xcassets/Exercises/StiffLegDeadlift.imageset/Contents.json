@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "StiffLegDeadlift-light.png",
+      "filename" : "StiffLegDeadlift-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "StiffLegDeadlift-dark.png",
+      "filename" : "StiffLegDeadlift-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

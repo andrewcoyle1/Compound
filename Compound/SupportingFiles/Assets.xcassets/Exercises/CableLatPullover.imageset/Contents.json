@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableLatPullover-light.png",
+      "filename" : "CableLatPullover-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableLatPullover-dark.png",
+      "filename" : "CableLatPullover-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SeatedPlateLoadedMachineCalfRaise-light.png",
+      "filename" : "SeatedPlateLoadedMachineCalfRaise-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SeatedPlateLoadedMachineCalfRaise-dark.png",
+      "filename" : "SeatedPlateLoadedMachineCalfRaise-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

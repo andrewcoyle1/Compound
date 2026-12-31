@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "NeutralGripCableTricepsKickback-woman-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "NeutralGripCableTricepsKickback-woman-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

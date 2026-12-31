@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "PullUp-light.png",
+      "filename" : "PullUp-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "PullUp-dark.png",
+      "filename" : "PullUp-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

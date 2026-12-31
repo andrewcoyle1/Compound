@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "GluteHamRaise-light.png",
+      "filename" : "GluteHamRaise-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "GluteHamRaise-dark.png",
+      "filename" : "GluteHamRaise-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

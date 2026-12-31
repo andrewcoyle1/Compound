@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SissySquat-light.png",
+      "filename" : "SissySquat-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SissySquat-dark.png",
+      "filename" : "SissySquat-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

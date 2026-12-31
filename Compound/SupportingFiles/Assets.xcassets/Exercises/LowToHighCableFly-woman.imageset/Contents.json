@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "LowToHighCableFly-woman-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "LowToHighCableFly-woman-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

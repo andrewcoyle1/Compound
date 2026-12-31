@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableConcentrationCurl-light.png",
+      "filename" : "CableConcentrationCurl-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableConcentrationCurl-dark.png",
+      "filename" : "CableConcentrationCurl-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

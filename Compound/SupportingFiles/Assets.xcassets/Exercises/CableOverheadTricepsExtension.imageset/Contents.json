@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableOverheadTricepsExtension-light.png",
+      "filename" : "CableOverheadTricepsExtension-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableOverheadTricepsExtension-dark.png",
+      "filename" : "CableOverheadTricepsExtension-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

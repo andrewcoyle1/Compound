@@ -29,12 +29,23 @@ struct ExerciseMoveTests {
         }
     }
 
-    @Test("Every library exercise has its picture and its rep, in light and dark", arguments: ExerciseModel.mocks)
+    @Test("Every library exercise has both figures' picture and rep, in light and dark", arguments: ExerciseModel.mocks)
     func everyLibraryExerciseHasItsPictures(exercise: ExerciseModel) throws {
         let name = try #require(Constants.exerciseImageName(for: exercise))
-        #expect(UIImage(named: name) != nil)
-        #expect(ExerciseMove.url(of: ExerciseMove.strip(name, isDark: false)) != nil)
-        #expect(ExerciseMove.url(of: ExerciseMove.strip(name, isDark: true)) != nil)
+        #expect(BodyFigure.woman.picture(name) != name)
+        for figure in BodyFigure.allCases {
+            let picture = figure.picture(name)
+            #expect(UIImage(named: picture) != nil)
+            #expect(ExerciseMove.url(of: ExerciseMove.strip(picture, isDark: false)) != nil)
+            #expect(ExerciseMove.url(of: ExerciseMove.strip(picture, isDark: true)) != nil)
+        }
+    }
+
+    @Test func aStripDecodesToAllItsFrames() async {
+        for picture in ["BarbellSquat", "BarbellSquat-woman"] {
+            #expect(await ExerciseMove.load(ExerciseMove.strip(picture, isDark: false)).count == ExerciseReps.frames)
+        }
+        #expect(await ExerciseMove.load("NoSuchStrip").isEmpty)
     }
 
     @Test func aSessionStoresNoPictureTheOtherAppsLack() throws {

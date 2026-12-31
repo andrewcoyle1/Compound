@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "TBarRow-light.png",
+      "filename" : "TBarRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "TBarRow-dark.png",
+      "filename" : "TBarRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

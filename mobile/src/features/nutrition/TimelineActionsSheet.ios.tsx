@@ -44,7 +44,6 @@ export function TimelineActionsSheet({ day, onClose }: { day: string; onClose: (
           {settings ? (
             <Section>
               <ToggleRow title={t('timelineHideFoodDetails')} isOn={settings.hideFoodDetails} onChange={(hideFoodDetails) => change({ hideFoodDetails })} />
-              <ToggleRow title={t('timelineHideEmptyHours')} isOn={settings.hideEmptyHours} onChange={(hideEmptyHours) => change({ hideEmptyHours })} />
             </Section>
           ) : null}
         </List>

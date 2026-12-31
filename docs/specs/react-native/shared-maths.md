@@ -28,7 +28,8 @@ needs all of them. Sharing one copy keeps it from adding a third.
 2. `functions/coach-maths.test.js` runs unchanged against the generated file.
 3. The Dart tests not covered by a fixture are ported with the code they test.
 
-Until the switch the Dart copy stays, held to the same fixtures. After it, one copy is left.
+Since 29 Dec 2026 a calculation is changed in `maths/` only (owner). The Dart copy is frozen with the
+deprecated Flutter app, and tested against its own copy of the fixtures as they were that day.
 
 ## Alternatives
 

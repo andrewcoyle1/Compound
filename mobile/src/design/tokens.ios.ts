@@ -6,15 +6,33 @@ import { font } from '@expo/ui/swift-ui/modifiers';
  * Spacing, Radius, ControlSize, Palette and Typography. Screens use these and no raw values.
  */
 
-export const Spacing = { xxs: 2, xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, /** The column of times beside a day's meals. */ gutter: 64 } as const;
+export const Spacing = { xxs: 2, xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32 } as const;
 /** The widest a screen's content grows. */
 export const ContentWidth = { readable: 700, dashboard: 1100 } as const;
 export const Radius = { s: 8, m: 12, l: 16, xl: 24 } as const;
-export const ControlSize = { icon: 24, /** A day of the week's streak. */ day: 28, small: 32, thumbnail: 40, row: 44, /** An exercise in the workout's strip. */ strip: 52, portrait: 80, /** A face in the circle, and the room it and its name are given. */ face: 52, faceCell: 76, /** About five rows. */ wheel: 150, hero: 180 } as const;
+export const ControlSize = { icon: 24, /** A day of the week's streak. */ day: 28, /** What logs a meal, on the card at the Nutrition tab's foot. */ foot: 48, small: 32, thumbnail: 40, row: 44, /** An exercise in the workout's strip. */ strip: 52, portrait: 80, /** A face in the circle, and the room it and its name are given. */ face: 52, faceCell: 76, /** About five rows. */ wheel: 150, hero: 180 } as const;
 /** A card's chart, a carousel's, and a ring's stroke and widths. */
 export const ChartSize = { card: 36, trend: 72, wide: 150, stroke: 12, ring: 92, largeRing: 136, gauge: 170, /** A row's own ring, in place of its check. */ rowRing: 22, rowStroke: 3 } as const;
 /** A progress photo's shape, the least it is wide in a grid, the line around a picked one and the one that wipes between two, and the most two are given to be compared in. */
 export const PhotoSize = { ratio: 3 / 4, narrowest: 104, picked: 3, divider: 2, widest: 560 } as const;
+/**
+ * Today's stage: how tall it is, so its button stays put from one moment to the next, its corners, and the widest its content
+ * grows. Then an exercise's art, less tall with more under it, how far it runs off the edge, and the room for a title beside it or without it.
+ */
+export const StageSize = { height: 466, radius: 40, maxWidth: 560, art: 220, artHeight: 300, shortArtHeight: 186, bleed: 34, beside: 190, across: 350, chart: 110, rule: 0.4 } as const;
+/** A meal's card on the Nutrition tab: the least it is tall, the room inside it, and the corners of the card at the screen's foot. */
+export const PlateSize = { height: 222, inset: 14, footRadius: 32 } as const;
+/**
+ * The meal logger: the least a food's tile is tall, how wide a usual meal's card is and its mark, how tall a photographed meal is,
+ * a tile's − and + (their buttons are 44), and the widest an amount being typed grows.
+ */
+export const TraySize = { tile: 104, meal: 236, mark: 26, photo: 190, nudge: 32, amount: 160 } as const;
+/**
+ * How far things travel as they settle into place: the stage's words, the art, which comes from the edge it runs off, a day's
+ * cards from their side, and up from below. Then how long each card waits for the one before it, in seconds, how long each food of a
+ * meal picked whole does, and how long a logged meal does for the logger to get out of its way.
+ */
+export const Travel = { stage: 24, art: 64, plate: 44, rise: 18, stagger: 0.045, deal: 0.13, away: 0.35 } as const;
 /** The least a card on the Progress tab is tall, so a row of them lines up. */
 export const cardHeight = 120;
 /** Symbol sizes: a page's dot, an ⓘ, beside body text, a row's leading glyph, a card's glyph, an empty state. */
@@ -37,6 +55,8 @@ const wash = ([light, dark]: readonly [string, string], alpha: number, darkAlpha
 export const Colors = {
   /** The accent is monochrome: the label color, with its inverse drawn on it. */
   accent: PlatformColor('label'),
+  /** The line between rows. */
+  separator: PlatformColor('separator'),
   onAccent: dynamic('#FFFFFF', '#000000'),
   clear: 'transparent',
   /** A line over a photo, in light and dark alike. */
@@ -114,6 +134,13 @@ export const GoogleButton = {
 export const Type = {
   /** The app's name on the sign-in screen: the one display text that isn't rounded. */
   wordmark: font({ textStyle: 'largeTitle', weight: 'heavy' }),
+  /** The stage's title, as large as its words fit, and its figure. Both are past the largest text size already, so they don't grow with it. */
+  poster: (size: number) => font({ size, weight: 'heavy' }),
+  hero: font({ size: 104, design: 'rounded', weight: 'heavy' }),
+  /** A meal's calories on its card, and what the day has left. */
+  figure: font({ size: 44, design: 'rounded', weight: 'heavy' }),
+  /** The same for one that isn't logged. */
+  ghostFigure: font({ size: 32, design: 'rounded', weight: 'heavy' }),
   title: font({ textStyle: 'title2', weight: 'bold' }),
   button: font({ textStyle: 'title3', weight: 'medium' }),
   display: font({ textStyle: 'largeTitle', design: 'rounded', weight: 'bold' }),

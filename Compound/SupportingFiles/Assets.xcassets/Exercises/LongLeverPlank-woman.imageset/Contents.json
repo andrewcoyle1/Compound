@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "LongLeverPlank-woman-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "LongLeverPlank-woman-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

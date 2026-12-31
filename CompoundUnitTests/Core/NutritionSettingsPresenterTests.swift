@@ -1,0 +1,377 @@
+//
+//  NutritionSettingsPresenterTests.swift
+//  CompoundUnitTests
+//
+//  Created by Andrew Coyle on 21/09/2026.
+//
+
+import Testing
+import Foundation
+@testable import Compound
+
+// MARK: - Food Log Settings
+
+/// The Food Log Settings screen: six preferences edited in place, plus four rows that push a
+/// sub-screen editing the *same* settings document.
+///
+/// Every one of these presenters holds a copy of the stored settings and writes the whole document
+/// back on each change, so the failure to watch for is not "did the toggle save" but "did saving
+/// this toggle undo something else". That is what most of these tests are about.
+@MainActor
+struct NutritionSettingsFoodLogTests {
+
+    private final class Interactor: SpyGlobalInteractor, FoodLogSettingsInteractor {
+        var foodLogSettings = FoodLogSettings(authorId: "user-1")
+        private(set) var savedSettings: [FoodLogSettings] = []
+
+        func saveFoodLogSettings(_ settings: FoodLogSettings) async throws {
+            savedSettings.append(settings)
+            foodLogSettings = settings
+        }
+    }
+
+    /// `FoodLogSettingsRouter` requires only the four sub-screen destinations, so those are the only
+    /// calls a double sees.
+    private final class Router: FoodLogSettingsRouter {
+        let router: AnyRouter = TestRouting.anyRouter
+        private(set) var shown: [String] = []
+
+        func showTimelineFoodTilesView(delegate: TimelineFoodTilesDelegate) { shown.append("timelineFoodTiles") }
+        func showLoggerFoodTilesView(delegate: LoggerFoodTilesDelegate) { shown.append("loggerFoodTiles") }
+        func showLoggerBannerView(delegate: LoggerBannerDelegate) { shown.append("loggerBanner") }
+        func showFoodUnitsView() { shown.append("foodUnits") }
+    }
+
+    private struct Screen {
+        let presenter: FoodLogSettingsPresenter
+        let interactor: Interactor
+        let router: Router
+    }
+
+    private func makeScreen(_ configure: (inout FoodLogSettings) -> Void = { _ in }) -> Screen {
+        let interactor = Interactor()
+        configure(&interactor.foodLogSettings)
+        let router = Router()
+        return Screen(
+            presenter: FoodLogSettingsPresenter(interactor: interactor, router: router),
+            interactor: interactor,
+            router: router
+        )
+    }
+
+    // MARK: Toggles
+
+    @Test("Test Each Toggle Is Saved As It Is Flicked")
+    func testEachToggleIsSavedAsItIsFlicked() async {
+        let screen = makeScreen()
+
+        screen.presenter.showsFoodTimestamps = false
+        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
+
+        #expect(screen.presenter.showsFoodTimestamps == false)
+        #expect(screen.interactor.savedSettings.last?.showsFoodTimestamps == false)
+    }
+
+    /// The screen has no Save button, so every change writes the whole document. The second write
+    /// has to carry the first one's value with it rather than the value the screen opened with.
+    @Test("Test One Toggle Does Not Undo Another")
+    func testOneToggleDoesNotUndoAnother() async {
+        let screen = makeScreen()
+
+        screen.presenter.showsFoodTimestamps = false
+        screen.presenter.showCalendarWeekBanner = false
+        screen.presenter.showBrandedFoods = false
+        await TestManagers.eventually { screen.interactor.savedSettings.count == 3 }
+
+        let saved = screen.interactor.savedSettings.last
+        #expect(saved?.showsFoodTimestamps == false)
+        #expect(saved?.showCalendarWeekBanner == false)
+        #expect(saved?.showBrandedFoods == false)
+    }
+
+    /// The document also holds the user's favourited foods and recipes, written from the nutrition
+    /// tab rather than from here. A settings save must not wipe them.
+    @Test("Test Saving A Toggle Keeps The Favourites In The Document")
+    func testSavingAToggleKeepsTheFavouritesInTheDocument() async {
+        let screen = makeScreen { settings in
+            settings.favouriteFoodIds = ["food-1", "food-2"]
+            settings.favouriteRecipeIds = ["recipe-1"]
+        }
+
+        screen.presenter.showCalendarWeekBanner = false
+        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
+
+        #expect(screen.interactor.savedSettings.last?.favouriteFoodIds == ["food-1", "food-2"])
+        #expect(screen.interactor.savedSettings.last?.favouriteRecipeIds == ["recipe-1"])
+    }
+
+    /// Four rows on this screen push a sub-screen that edits the same document. Coming back and
+    /// flicking a toggle here used to save the copy taken when this screen was first opened, so the
+    /// tile and ring choices just made in the sub-screen silently reverted.
+    @Test("Test Returning From A Sub Screen Does Not Undo Its Changes")
+    func testReturningFromASubScreenDoesNotUndoItsChanges() async {
+        let screen = makeScreen()
+        screen.presenter.onViewAppear()
+
+        // The sub-screen is pushed, turns two things off, and is popped.
+        screen.presenter.onTimelineFoodTilesPressed()
+        screen.interactor.foodLogSettings.showCaloriesInTimeline = false
+        screen.interactor.foodLogSettings.showCaloriesRing = false
+        screen.presenter.onViewAppear()
+
+        screen.presenter.showsFoodTimestamps = false
+        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
+
+        let saved = screen.interactor.savedSettings.last
+        #expect(saved?.showCaloriesInTimeline == false)
+        #expect(saved?.showCaloriesRing == false)
+        #expect(saved?.showsFoodTimestamps == false)
+    }
+
+    // MARK: Logger switches
+
+    /// Quick Add used to sit alone on its own pushed screen. It is a switch here now, so it has to save
+    /// in both directions without touching the favorites in the same document.
+    @Test("Test Quick Add Is Saved Both Ways")
+    func testQuickAddIsSavedBothWays() async {
+        let screen = makeScreen { settings in
+            settings.favouriteFoodIds = ["food-1"]
+        }
+
+        screen.presenter.quickAddEnabled = true
+        await TestManagers.eventually { screen.interactor.savedSettings.count == 1 }
+        #expect(screen.interactor.savedSettings.last?.quickAddEnabled == true)
+
+        screen.presenter.quickAddEnabled = false
+        await TestManagers.eventually { screen.interactor.savedSettings.count == 2 }
+        #expect(screen.presenter.quickAddEnabled == false)
+        #expect(screen.interactor.savedSettings.last?.quickAddEnabled == false)
+        #expect(screen.interactor.savedSettings.last?.favouriteFoodIds == ["food-1"])
+    }
+
+    // MARK: Search sources
+
+    /// Both food-source filters are read by the food search, so switching one off must not switch
+    /// the other back on — that would put branded results back in front of someone who removed them.
+    @Test("Test The Two Food Source Filters Are Independent")
+    func testTheTwoFoodSourceFiltersAreIndependent() async {
+        let screen = makeScreen()
+
+        screen.presenter.showBrandedFoods = false
+        screen.presenter.showOpenFoodFactsFoods = false
+        await TestManagers.eventually { screen.interactor.savedSettings.count == 2 }
+
+        #expect(screen.interactor.savedSettings.last?.showBrandedFoods == false)
+        #expect(screen.interactor.savedSettings.last?.showOpenFoodFactsFoods == false)
+    }
+
+    // MARK: Navigation
+
+    @Test("Test Every Sub Screen Can Be Reached")
+    func testEverySubScreenCanBeReached() {
+        let screen = makeScreen()
+
+        screen.presenter.onLoggedBannerPressed()
+        screen.presenter.onTimelineFoodTilesPressed()
+        screen.presenter.onLoggerFoodTilesPressed()
+        screen.presenter.onFoodUnitsPressed()
+
+        #expect(screen.router.shown == [
+            "loggerBanner", "timelineFoodTiles", "loggerFoodTiles", "foodUnits"
+        ])
+    }
+
+    @Test("Test Appearing And Disappearing Are Tracked")
+    func testAppearingAndDisappearingAreTracked() {
+        let screen = makeScreen()
+
+        screen.presenter.onViewAppear()
+        screen.presenter.onViewDisappear()
+
+        #expect(screen.interactor.trackedScreenEventNames == ["FoodLogSettingsView_Appear"])
+        #expect(screen.interactor.trackedEventNames == ["FoodLogSettingsView_Disappear"])
+    }
+}
+
+// MARK: - Expenditure Settings
+
+/// How the app estimates what the user burns. Only `bmrEquation` currently changes a number — the
+/// rest record a choice an adaptive engine will read later — so the tests here are about the
+/// choices being stored faithfully rather than about arithmetic.
+@MainActor
+struct NutritionSettingsExpenditureTests {
+
+    private final class Interactor: SpyGlobalInteractor, ExpenditureSettingsInteractor {
+        var nutritionStrategySettings = NutritionStrategySettings(authorId: "user-1")
+        var currentExpenditure = ExpenditureEstimate.stub
+        private(set) var savedSettings: [NutritionStrategySettings] = []
+
+        func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws {
+            savedSettings.append(settings)
+            nutritionStrategySettings = settings
+        }
+    }
+
+    private final class Router: ExpenditureSettingsRouter {
+        let router: AnyRouter = TestRouting.anyRouter
+    }
+
+    private struct Screen {
+        let presenter: ExpenditureSettingsPresenter
+        let interactor: Interactor
+    }
+
+    private func makeScreen(_ configure: (inout NutritionStrategySettings) -> Void = { _ in }) -> Screen {
+        let interactor = Interactor()
+        configure(&interactor.nutritionStrategySettings)
+        return Screen(
+            presenter: ExpenditureSettingsPresenter(interactor: interactor, router: Router()),
+            interactor: interactor
+        )
+    }
+
+    /// The BMR equation is the one setting here that moves the calorie target, so it has to reach
+    /// the stored document exactly as picked.
+    @Test("Test The BMR Equation Is Saved")
+    func testTheBMREquationIsSaved() async {
+        let screen = makeScreen()
+
+        screen.presenter.bmrEquation = .cunningham
+        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
+
+        #expect(screen.interactor.savedSettings.last?.bmrEquation == .cunningham)
+        #expect(screen.presenter.bmrEquation == .cunningham)
+    }
+
+    /// This screen and the Strategy screen write the same document. Saving one field here must
+    /// carry the rest of it, including the strategy fields this screen never shows.
+    @Test("Test Saving One Choice Keeps The Others")
+    func testSavingOneChoiceKeepsTheOthers() async {
+        let screen = makeScreen { settings in
+            settings.checkInWeekday = 6
+            settings.fastingEnabled = false
+        }
+
+        screen.presenter.estimationMethod = .bodyFatAware
+        screen.presenter.calculationMode = .fixed
+        screen.presenter.stepInformedUpdates = true
+        await TestManagers.eventually { screen.interactor.savedSettings.count == 3 }
+
+        let saved = screen.interactor.savedSettings.last
+        #expect(saved?.estimationMethod == .bodyFatAware)
+        #expect(saved?.calculationMode == .fixed)
+        #expect(saved?.stepInformedUpdates == true)
+        // No longer on the screen, but still carried, so stored documents round-trip.
+        #expect(saved?.predictiveGoalAdjustments == true)
+        #expect(saved?.checkInWeekday == 6)
+        #expect(saved?.fastingEnabled == false)
+    }
+
+    /// Unset means "since you started logging". The row says "Default" rather than showing today's
+    /// date, which would read as a start date the user had chosen.
+    @Test("Test An Unset Start Date Reads As Default")
+    func testAnUnsetStartDateReadsAsDefault() {
+        let screen = makeScreen()
+
+        #expect(screen.presenter.calculationStartDateLabel == "Default")
+    }
+
+    @Test("Test Choosing A Start Date Saves And Shows It")
+    func testChoosingAStartDateSavesAndShowsIt() async {
+        let screen = makeScreen()
+        let chosen = Date(timeIntervalSince1970: 1_700_000_000)
+
+        screen.presenter.calculationStartDate = chosen
+        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
+
+        #expect(screen.interactor.savedSettings.last?.calculationStartDate == chosen)
+        #expect(screen.presenter.calculationStartDateLabel != "Default")
+    }
+
+    /// Clearing has to write the cleared document, not just close the picker — otherwise the date
+    /// is back the next time the screen is opened.
+    @Test("Test Clearing The Start Date Saves The Cleared Value")
+    func testClearingTheStartDateSavesTheClearedValue() async {
+        let screen = makeScreen { settings in
+            settings.calculationStartDate = Date(timeIntervalSince1970: 1_700_000_000)
+        }
+        screen.presenter.onEditStartDatePressed()
+
+        screen.presenter.onClearStartDatePressed()
+        await TestManagers.eventually { !screen.interactor.savedSettings.isEmpty }
+
+        #expect(screen.interactor.savedSettings.last?.calculationStartDate == nil)
+        #expect(screen.presenter.calculationStartDateLabel == "Default")
+        #expect(!screen.presenter.isChoosingStartDate)
+    }
+
+    // MARK: - Today's estimate
+
+    /// "2,480 kcal" on its own cannot tell a month of logging apart from a guess off the user's
+    /// height, so the line under it says which it is.
+    @Test("Test An Adaptive Estimate Says How Much Was Logged")
+    func testAnAdaptiveEstimateSaysHowMuchWasLogged() {
+        let interactor = Interactor()
+        interactor.currentExpenditure = .stub.with(kcal: 2480, source: .adaptive, loggedDays: 21, windowDays: 28)
+        let presenter = ExpenditureSettingsPresenter(interactor: interactor, router: Router())
+
+        #expect(presenter.expenditureValueText == Format.kcal(2480))
+        #expect(presenter.expenditureStatusText == "Adaptive \u{00B7} 21 of 28 days logged")
+    }
+
+    @Test("Test A Provisional Estimate Says It Is Still The Profile Figure")
+    func testAProvisionalEstimateSaysItIsStillTheProfileFigure() {
+        let interactor = Interactor()
+        interactor.currentExpenditure = .stub.with(source: .prior, isProvisional: true)
+        let presenter = ExpenditureSettingsPresenter(interactor: interactor, router: Router())
+
+        #expect(presenter.expenditureStatusText == "Calibrating: estimated from your profile until 21 days and 14 weigh-ins are logged")
+    }
+
+    @Test("Test A Fixed Estimate Says Fixed")
+    func testAFixedEstimateSaysFixed() {
+        let interactor = Interactor()
+        interactor.currentExpenditure = .stub.with(source: .fixed)
+        let presenter = ExpenditureSettingsPresenter(interactor: interactor, router: Router())
+
+        #expect(presenter.expenditureStatusText == "Fixed")
+    }
+
+    /// The nowcast is an adjustment on top of the measurement, so it is named separately rather
+    /// than folded silently into the figure.
+    @Test("Test A Step Nowcast Is Called Out Separately")
+    func testAStepNowcastIsCalledOutSeparately() {
+        let interactor = Interactor()
+        interactor.currentExpenditure = .stub.with(stepAdjustmentKcal: 120)
+        let presenter = ExpenditureSettingsPresenter(interactor: interactor, router: Router())
+
+        #expect(presenter.stepAdjustmentText == "Includes +120 kcal from your recent step count")
+
+        interactor.currentExpenditure = .stub.with(stepAdjustmentKcal: 0)
+        presenter.onViewAppear()
+        #expect(presenter.stepAdjustmentText == nil)
+    }
+
+    /// Every option the pickers offer has to be one the model can hold, or a choice silently does
+    /// nothing when it comes back from storage.
+    @Test("Test Every Offered Option Is A Storable Case")
+    func testEveryOfferedOptionIsAStorableCase() {
+        let screen = makeScreen()
+
+        #expect(screen.presenter.estimationMethods == ExpenditureEstimationMethod.allCases)
+        #expect(screen.presenter.bmrEquations == BMREquation.allCases)
+        #expect(screen.presenter.calculationModes == ExpenditureCalculationMode.allCases)
+        #expect(screen.presenter.algorithmVersions == ExpenditureAlgorithmVersion.allCases)
+    }
+
+    @Test("Test Appearing And Disappearing Are Tracked")
+    func testAppearingAndDisappearingAreTracked() {
+        let screen = makeScreen()
+
+        screen.presenter.onViewAppear()
+        screen.presenter.onViewDisappear()
+
+        #expect(screen.interactor.trackedScreenEventNames == ["ExpenditureSettingsView_Appear"])
+        #expect(screen.interactor.trackedEventNames == ["ExpenditureSettingsView_Disappear"])
+    }
+}

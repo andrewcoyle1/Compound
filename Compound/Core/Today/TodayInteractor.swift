@@ -1,0 +1,55 @@
+//
+//  TodayInteractor.swift
+//  Compound
+//
+
+import Foundation
+
+@MainActor
+protocol TodayInteractor: ReminderOfferInteractor {
+    var userId: String? { get }
+    var userImageUrl: String? { get }
+    var currentUser: UserModel? { get }
+    var activeMesocycle: Mesocycle? { get }
+    var activeMesocycleRun: MesocycleSchedule.Run? { get }
+    /// A block that is done and waits for what comes next.
+    var endedBlock: EndedBlock? { get }
+    var workoutSessions: [WorkoutSessionModel] { get }
+    var activeSession: WorkoutSessionModel? { get }
+    var draftMeal: MealLogModel? { get }
+    var bodyMeasurements: [BodyMeasurementEntry] { get }
+    var checkInState: CheckInState { get }
+    func startBlankWorkout() async throws
+    func deleteActiveSession() throws
+    func deleteDraftMeal() throws
+    func getDailyTotals(dayKey: String) throws -> DailyMacroTarget
+    func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget?
+    func markCheckInSkipped(weekStart: Date) async throws
+    var currentDietPlan: DietPlan? { get }
+    var openLoggingBreak: LoggingBreak? { get }
+    func endLoggingBreak() async throws
+
+    // MARK: - Setting up
+    /// What was picked on the first screen, once.
+    func takeFirstLog() -> FirstLog?
+    func saveOnboardingComplete() async throws
+    var isTrainingOnly: Bool { get }
+    func setTrainingOnly(_ isOn: Bool) async
+
+    // MARK: - Checklist
+    var userMeals: [MealLogModel] { get }
+    var currentGoal: WeightGoal? { get }
+    var stepsHistory: [StepsModel] { get }
+    func syncStepsFromHealthKit(fromScratch: Bool) async
+    func canRequestHealthDataAuthorisation() -> Bool
+    func requestHealthKitAuthorisation(for scope: HealthDataScope) async throws
+    var analyticsSettings: AnalyticsSettings { get }
+    func saveAnalyticsSettings(_ settings: AnalyticsSettings) async throws
+
+    // MARK: - Getting started and friends
+    var stravaIsConnected: Bool { get }
+    var followingWorkoutSessions: [WorkoutSessionModel] { get }
+    var followingUsers: [UserModel] { get }
+}
+
+extension CoreInteractor: TodayInteractor { }

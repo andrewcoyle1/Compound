@@ -1,10 +1,11 @@
 #!/bin/bash
 # Photographs the sample app's screens on an iOS simulator, in dark or light.
 #
-#   scripts/screenshots.sh <path to Compound.app> <out-dir> <dark|light> [part of 2: 1|2, or iPad]
+#   scripts/screenshots.sh <path to Compound.app> <out-dir> <dark|light> [part of 2: 1|2, or iPad, or a list of scenarios]
 #
 # Each scenario is a state the app can be launched in, listed in src/sample/scenario.ts. Given a part,
 # it takes every other one, so two machines can share them. On an iPad it takes the few whose layout differs.
+# A list, such as 'today workout', takes only those, on an iPhone.
 set -euo pipefail
 
 app=${1:?usage: $0 <Compound.app> <out-dir> <dark|light>}
@@ -39,6 +40,11 @@ scenarios=$(sed -n '/^const scenarios = \[/,/^\]/p' "$(dirname "$0")/../src/samp
 [[ -n $scenarios ]] || { echo "No scenarios found." >&2; exit 1; }
 if [[ $part == iPad ]]; then
   scenarios='today training nutrition progress workout workoutDetail createWorkout logMeal settings onboardingName signIn coachChat'
+elif [[ -n $part && $part != [12] ]]; then
+  for scenario in $part; do
+    grep -qx "$scenario" <<< "$scenarios" || { echo "No scenario is called $scenario." >&2; exit 1; }
+  done
+  scenarios=$part
 elif [[ -n $part ]]; then
   scenarios=$(awk -v part="$part" 'NR % 2 == part % 2' <<< "$scenarios")
 fi
@@ -50,6 +56,14 @@ for scenario in $scenarios; do
       sleep 1
       xcrun simctl io "$udid" screenshot "$out/$scenario-$appearance-$second.png"
     done
+  fi
+  # Today, Nutrition and the meal logger moving, which a picture can't show.
+  if [[ $scenario == *Motion ]]; then
+    xcrun simctl io "$udid" recordVideo --codec h264 --force "$out/$scenario-$appearance.mov" &
+    recording=$!
+    sleep 34
+    kill -INT "$recording"
+    wait "$recording" || true
   fi
   sleep 6
   # A busy machine can still be starting the app or opening a sheet, so it is photographed until two

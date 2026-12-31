@@ -15,7 +15,7 @@ import {
 } from "firebase/firestore";
 import {
     SOCIAL_PUSH_PREFERENCE_KEYS, buildFollowAcceptedNotification, buildFollowNotification, buildInviteFollowRequest,
-    planChallengeProgress, stravaActivityDoc,
+    planChallengeProgress,
 } from "./lib.js";
 
 const skip = !process.env.FIRESTORE_EMULATOR_HOST && "FIRESTORE_EMULATOR_HOST not set; run npm run test:rules";
@@ -47,9 +47,21 @@ const t = (name, fn) => test(name, { skip }, fn);
 
 // ---------------- USERS ----------------
 
-t("users: any signed-in user reads a profile; signed-out does not", async () => {
-    await assertSucceeds(getDoc(doc(db(BOB), `users/${ALICE}`)));
+t("users: only the owner reads the profile, and nobody lists them", async () => {
+    await assertSucceeds(getDoc(doc(db(ALICE), `users/${ALICE}`)));
+    await assertFails(getDoc(doc(db(BOB), `users/${ALICE}`)));
     await assertFails(getDoc(doc(db(), `users/${ALICE}`)));
+    await assertFails(getDocs(query(collection(db(BOB), "users"), limit(5))));
+});
+
+t("public_profiles: read and searched by anyone signed in, written by no client", async () => {
+    await seed(`public_profiles/${ALICE}`, { user_id: ALICE, submitted_first_name: "Alice", following_ids: [BOB] });
+    await assertSucceeds(getDoc(doc(db(BOB), `public_profiles/${ALICE}`)));
+    await assertFails(getDoc(doc(db(), `public_profiles/${ALICE}`)));
+    const people = collection(db(BOB), "public_profiles");
+    await assertSucceeds(getDocs(query(people, where("following_ids", "array-contains", BOB), limit(200))));
+    await assertSucceeds(getDocs(query(people, where("user_id", "in", [ALICE, BOB]))));
+    await assertFails(setDoc(doc(db(ALICE), `public_profiles/${ALICE}`), { user_id: ALICE }));
 });
 
 t("users: owner writes their own profile, nobody else's", async () => {
@@ -71,6 +83,14 @@ t("users: only the owner deletes their profile, whatever its username (account d
     await seed(`users/${BOB}`, { id: BOB, username: "unreserved" });
     await assertFails(deleteDoc(doc(db(ALICE), `users/${BOB}`)));
     await assertSucceeds(deleteDoc(doc(db(BOB), `users/${BOB}`)));
+});
+
+t("ai_usage and server_state: closed to every client", async () => {
+    for (const path of [`ai_usage/${ALICE}`, "server_state/account_privacy"]) {
+        await seed(path, { n: 1 });
+        await assertFails(getDoc(doc(db(ALICE), path)));
+        await assertFails(setDoc(doc(db(ALICE), path), { n: 0 }));
+    }
 });
 
 t("users/private: owner only", async () => {
@@ -275,9 +295,17 @@ t("contract: the actor writes a notification to its recipient, who alone reads i
     await assertFails(setDoc(doc(db(ACTOR), path("again")), contractFixture("activity_notification")));
 });
 
+// The workout a comment is on, which the rules look for under its named author.
+const seedCommentedSession = async ({ session_id: id, session_author_id: author }) => {
+    await seed(`users/${author}`, { user_id: author });
+    await seed(`users/${author}/workout_sessions/${id}`, { id, author_id: author });
+};
+
 t("contract: a comment is created by its author, soft-deleted by them and liked one id at a time", async () => {
     const created = contractFixture("session_comment", "minimal");
     const ref = (as) => doc(db(as), `workout_session_comments/${created.id}`);
+    await seedCommentedSession(created);
+    await seedCommentedSession(contractFixture("session_comment"));
     await assertFails(setDoc(ref(BOB), created));
     await assertSucceeds(setDoc(ref(ACTOR), created));
     const full = contractFixture("session_comment");
@@ -388,19 +416,6 @@ test("coachChat writes and reads the coach_chat fixture's shape", () => {
         assert.deepEqual(Object.keys(block).sort(), Object.keys(storedBlock({ ...block, asOf: block.as_of })).sort());
         assert.deepEqual(block.messages.map((m) => Object.keys(m).find((k) => k !== "version")), ["createSurface", "updateComponents", "updateDataModel"]);
     }
-});
-
-test("stravaActivityDoc writes the strava_imported_activity fixture's shape", () => {
-    // Every field, from a full Strava activity; a missing heart rate is left out, as minimal has.
-    const full = stravaActivityDoc({
-        id: 12345678901, name: "Morning Run", sport_type: "Run", start_date: "2026-10-11T06:30:00Z",
-        elapsed_time: 2100, moving_time: 1980, distance: 6200.5, total_elevation_gain: 45.5, average_heartrate: 151.25,
-    });
-    assert.deepEqual(Object.keys(full).sort(), keysOf("strava_imported_activity").sort());
-    const bare = stravaActivityDoc({ id: 1, start_date: "2026-10-11T06:30:00Z" });
-    for (const key of keysOf("strava_imported_activity", "minimal")) assert.ok(key in bare, `activity lacks ${key}`);
-    assertKeysIn(Object.keys(bare), "strava_imported_activity");
-    assert.equal(typeof full.id, "string");
 });
 
 test("functions read only fields the social fixtures have", () => {
@@ -672,6 +687,7 @@ t("flutter: updateEditedSession writes only the edited fields; the owner deletes
     const session = contractFixture("workout_session");
     const uid = session.author_id;
     const ref = (as) => doc(db(as), `users/${uid}/workout_sessions/${session.id}`);
+    await seed(`users/${uid}`, { user_id: uid });
     await assertSucceeds(merge(ref(uid), session));
     // A like made while the author edits.
     await assertSucceeds(updateDoc(ref(BOB), { liked_by_user_ids: arrayUnion(BOB) }));
@@ -829,6 +845,7 @@ t("flutter social: a like adds or removes only the liker's id; its notification 
     const session = contractFixture("workout_session");
     const path = `users/${FRIEND}/workout_sessions/${session.id}`;
     await seed(path, { ...session, author_id: FRIEND, liked_by_user_ids: [] });
+    await seed(`users/${FRIEND}`, { user_id: FRIEND });
     const ref = (as) => doc(db(as), path);
     await assertSucceeds(updateDoc(ref(ACTOR), { liked_by_user_ids: arrayUnion(ACTOR) }));
     await assertFails(updateDoc(ref(BOB), { liked_by_user_ids: arrayUnion(ACTOR) }));
@@ -844,6 +861,7 @@ t("flutter social: a like adds or removes only the liker's id; its notification 
 t("flutter social: a comment is set whole by its author, soft-deleted by them, liked one id at a time", async () => {
     const comment = contractFixture("session_comment", "minimal");
     const ref = (as) => doc(db(as), `workout_session_comments/${comment.id}`);
+    await seedCommentedSession(comment);
     await assertFails(setDoc(ref(BOB), comment));
     await assertSucceeds(setDoc(ref(ACTOR), comment));
     await assertSucceeds(getDocs(query(collection(db(BOB), "workout_session_comments"),
@@ -1066,11 +1084,55 @@ t("users/workout_sessions: the owner cannot change hidden", async () => {
     await assertFails(updateDoc(doc(db(ALICE), SESSION), { hidden: false }));
 });
 
-t("workout_sessions collection group: any signed-in user queries the feed; signed-out does not", async () => {
+const sessionsOf = (as, uid) => getDocs(query(collection(db(as), `users/${uid}/workout_sessions`), orderBy("date_created", "desc"), limit(30)));
+
+t("users/workout_sessions: a public account's are read by anyone signed in whom it has not blocked", async () => {
+    await seedSession({ date_created: now() });
+    await assertSucceeds(sessionsOf(BOB, ALICE));
+    await assertSucceeds(getDoc(doc(db(BOB), SESSION)));
+    await assertFails(sessionsOf(MALLORY, ALICE));
+    await assertFails(getDoc(doc(db(MALLORY), SESSION)));
+    await assertFails(sessionsOf(null, ALICE));
+});
+
+t("users/workout_sessions: a private account's are read only by the followers it accepted", async () => {
+    await seedSession({ date_created: now() });
+    await seed(`users/${ALICE}`, { user_id: ALICE, is_private: true });
+    // Saying so in one's own following_ids is not enough.
+    await seed(`users/${BOB}`, { user_id: BOB, following_ids: [ALICE] });
+    await seed(`users/${ALICE}/followers/carol`, { date_created: now() });
+    await assertSucceeds(sessionsOf("carol", ALICE));
+    await assertSucceeds(sessionsOf(ALICE, ALICE));
+    await assertFails(sessionsOf(BOB, ALICE));
+    await assertFails(updateDoc(doc(db(BOB), SESSION), { liked_by_user_ids: arrayUnion(BOB) }));
+    await assertFails(setDoc(doc(db(BOB), "workout_session_comments/c9"), comment(BOB)));
+    await assertFails(setDoc(doc(db(BOB), `users/${ALICE}/followers/${BOB}`), { date_created: now() }));
+});
+
+t("workout_sessions collection group: closed, as it cannot tell whose sessions a query reaches", async () => {
     await seedSession();
-    const feed = (d) => getDocs(query(collectionGroup(d, "workout_sessions"), where("author_id", "==", ALICE)));
-    await assertSucceeds(feed(db(BOB)));
-    await assertFails(feed(db()));
+    await assertFails(getDocs(query(collectionGroup(db(BOB), "workout_sessions"), where("author_id", "==", ALICE))));
+});
+
+t("users/workout_sessions: a hidden session cannot be deleted and saved again as shown", async () => {
+    await seedSession({ hidden: true });
+    await seed("moderation_queue/s1", { target_id: "s1", hidden: true });
+    await assertSucceeds(deleteDoc(doc(db(ALICE), SESSION)));
+    await assertFails(setDoc(doc(db(ALICE), SESSION), { author_id: ALICE }));
+    await assertSucceeds(setDoc(doc(db(ALICE), SESSION), { author_id: ALICE, hidden: true }));
+});
+
+t("an update cannot give a document to someone else", async () => {
+    for (const path of [
+        SESSION, `users/${ALICE}/foods/x`, `users/${ALICE}/recipe_templates/x`, `users/${ALICE}/workout_templates/x`,
+        `users/${ALICE}/gym_profiles/x`, `users/${ALICE}/mesocycles/x`, `users/${ALICE}/macrocycles/x`, `users/${ALICE}/steps/x`,
+        `users/${ALICE}/body_measurements/x`, "exercise_templates/x", "recipe_templates/x", "ingredient_templates/x",
+        "workout_templates/x", "exercise_history/x", "program_templates/x",
+    ]) {
+        await seed(path, { author_id: ALICE });
+        await assertSucceeds(updateDoc(doc(db(ALICE), path), { name: "New" }));
+        await assertFails(updateDoc(doc(db(ALICE), path), { author_id: BOB }));
+    }
 });
 
 // ---------------- FOLLOW REQUESTS ----------------
@@ -1113,16 +1175,25 @@ t("follow_requests collection group: a requester lists only their own outgoing r
 const NOTE = `users/${ALICE}/notifications/n1`;
 
 t("users/notifications: an actor writes as themselves; not as someone else, and cannot read", async () => {
-    await assertSucceeds(setDoc(doc(db(BOB), NOTE), { actor_id: BOB, type: "like" }));
-    await assertFails(setDoc(doc(db(BOB), `users/${ALICE}/notifications/n2`), { actor_id: "carol" }));
+    const note = { actor_id: BOB, actor_name: "Bob", type: "like" };
+    const second = `users/${ALICE}/notifications/n2`;
+    await assertSucceeds(setDoc(doc(db(BOB), NOTE), note));
+    await assertSucceeds(setDoc(doc(db(BOB), NOTE), { ...note, is_read: false }));
+    await assertFails(setDoc(doc(db(BOB), second), { ...note, actor_id: "carol" }));
+    // Kinds only the server sends, fields no app writes, and text past any real comment.
+    await assertFails(setDoc(doc(db(BOB), second), { ...note, type: "followAccepted" }));
+    await assertFails(setDoc(doc(db(BOB), second), { ...note, title: "You won" }));
+    await assertFails(setDoc(doc(db(BOB), second), { ...note, type: "comment", comment_text: "x".repeat(5001) }));
+    // Not over a notification someone else sent.
+    await assertFails(setDoc(doc(db("carol"), NOTE), { ...note, actor_id: "carol" }));
     await assertFails(getDoc(doc(db(BOB), NOTE)));
     await assertSucceeds(getDoc(doc(db(ALICE), NOTE)));
 });
 
 t("users/notifications: a blocked actor can neither create nor overwrite, but may delete their old one", async () => {
-    await assertFails(setDoc(doc(db(MALLORY), NOTE), { actor_id: MALLORY }));
+    await assertFails(setDoc(doc(db(MALLORY), NOTE), { actor_id: MALLORY, actor_name: "M", type: "like" }));
     await seed(NOTE, { actor_id: MALLORY });
-    await assertFails(setDoc(doc(db(MALLORY), NOTE), { actor_id: MALLORY, type: "follow" }));
+    await assertFails(setDoc(doc(db(MALLORY), NOTE), { actor_id: MALLORY, actor_name: "M", type: "follow" }));
     await assertSucceeds(deleteDoc(doc(db(MALLORY), NOTE)));
 });
 
@@ -1185,6 +1256,14 @@ for (const [col, key] of [
     });
 }
 
+t("workout_templates: a click adds and removes no other field", async () => {
+    await seed("workout_templates/w9", { author_id: ALICE, name: "Push", click_count: 1 });
+    const ref = doc(db(BOB), "workout_templates/w9");
+    await assertFails(updateDoc(ref, { click_count: 2, name: deleteField() }));
+    await assertFails(updateDoc(ref, { click_count: 2, note: "added" }));
+    await assertSucceeds(updateDoc(ref, { click_count: 2 }));
+});
+
 t("workout_templates: anyone bumps click_count by exactly one", async () => {
     await seed("workout_templates/w", { author_id: ALICE, click_count: 3 });
     await assertSucceeds(updateDoc(doc(db(BOB), "workout_templates/w"), { click_count: 4 }));
@@ -1219,11 +1298,17 @@ t("reports: reporter files an open report as themselves; nobody reads it", async
 // ---------------- COMMENTS ----------------
 
 const COMMENT = "workout_session_comments/c1";
-const comment = (author, over = {}) => ({ author_id: author, session_author_id: ALICE, text: "nice", ...over });
+const comment = (author, over = {}) => ({ author_id: author, session_id: "s1", session_author_id: ALICE, text: "nice", ...over });
 
 t("workout_session_comments: author comments; a blocked user and a missing session_author_id do not", async () => {
+    await seedSession();
+    await seed(`users/${ALICE}`, { user_id: ALICE, blocked_user_ids: [MALLORY] });
     await assertSucceeds(setDoc(doc(db(BOB), COMMENT), comment(BOB)));
     await assertFails(setDoc(doc(db(MALLORY), "workout_session_comments/c2"), comment(MALLORY)));
+    // Naming someone else as the workout's author does not get round the block.
+    await seed(`users/${BOB}`, { user_id: BOB });
+    await assertFails(setDoc(doc(db(MALLORY), "workout_session_comments/c2"), comment(MALLORY, { session_author_id: BOB })));
+    await assertFails(setDoc(doc(db(MALLORY), "workout_session_comments/c2"), comment(MALLORY, { session_author_id: MALLORY })));
     const { session_author_id: _, ...bare } = comment(BOB);
     await assertFails(setDoc(doc(db(BOB), "workout_session_comments/c3"), bare));
 });
@@ -1322,6 +1407,8 @@ t("invites: inviter creates an unused code of the right shape; nobody edits it",
     await assertFails(setDoc(doc(db(BOB), "invites/ABCD0O1I"), invite("ABCD0O1I")));
     await assertFails(setDoc(doc(db(BOB), "invites/WXYZ2345"), invite("WXYZ2345", { uses: 5 })));
     await assertSucceeds(getDoc(doc(db(ALICE), "invites/ABCD2345")));
+    await assertFails(getDocs(query(collection(db(ALICE), "invites"), limit(5))));
+    await assertFails(getDocs(query(collection(db(ALICE), "invites"), where("inviter_id", "==", BOB))));
     await assertFails(updateDoc(doc(db(BOB), "invites/ABCD2345"), { uses: 1 }));
 });
 

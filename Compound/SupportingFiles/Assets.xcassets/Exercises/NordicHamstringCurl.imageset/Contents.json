@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "NordicHamstringCurl-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "NordicHamstringCurl-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

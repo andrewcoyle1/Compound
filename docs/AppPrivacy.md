@@ -30,14 +30,15 @@ Siri intent handled in-process, a share card saved to Photos) is not collection.
 Every type below is **linked to the user**. The Firebase `uid` is on every Firestore document,
 analytics events carry `user_id` (for example `TrainingProgramManager`), and in the dev
 configuration RevenueCat receives the email together with the Mixpanel and Firebase analytics IDs.
-None of them is used for tracking.
+None of them is used for tracking. `PrivateLogService` keeps names, email addresses, dates of birth and
+body measurements out of what Mixpanel, Firebase Analytics and Crashlytics are sent.
 
 | Data type (App Store Connect) | Collected | Linked | Tracking | Purposes | Where it comes from |
 |---|---|---|---|---|---|
 | Contact Info → Name | Yes | Yes | No | App Functionality | First/last name on the profile (`UserModel`), shown to circle members |
 | Contact Info → Email Address | Yes | Yes | No | App Functionality | Sign in with Apple / Google via Firebase Auth. Also sent to RevenueCat as a subscriber attribute (dev) |
 | Health & Fitness → Health | Yes | Yes | No | App Functionality | Body weight, circumference measurements, body fat and HealthKit reads (weight, steps, daily calorie and macro totals), synced to Firestore |
-| Health & Fitness → Fitness | Yes | Yes | No | App Functionality | Workout sessions, sets, PRs, programs, streaks, steps, Strava imports. Shared with the user's accountability circle |
+| Health & Fitness → Fitness | Yes | Yes | No | App Functionality | Workout sessions, sets, PRs, programs, streaks, steps. Shared with the user's accountability circle |
 | User Content → Photos or Videos | Yes | Yes | No | App Functionality | Profile photo, progress photos, and food / recipe / gym / workout images, uploaded to Firebase Storage |
 | User Content → Other User Content | Yes | Yes | No | App Functionality | Meal and food logs, custom foods, recipes, exercises, templates, session and exercise notes, mentions, nudges, AI chat messages, reports |
 | Identifiers → User ID | Yes | Yes | No | App Functionality, Analytics | Firebase `uid`, the RevenueCat app user ID, and `user_id` on analytics events |
@@ -54,7 +55,7 @@ None of them is used for tracking.
 | Data type | Why not |
 |---|---|
 | Contacts | Invites are links. The app never reads the address book (no `Contacts` framework) |
-| Precise Location | No Core Location. Strava imports carry no route data into the app |
+| Precise Location | No Core Location. Nothing is read from Strava |
 | Phone Number, Physical Address, Other Contact Info | Never asked for |
 | Financial Info, Payment Info, Credit Info | Apple / RevenueCat handle payment. The app sees entitlements only |
 | Sensitive Info | Not collected |
@@ -94,7 +95,7 @@ full list on the device.
 | Permission | Purpose string key | Used for |
 |---|---|---|
 | Health (read / write) | `NSHealthShareUsageDescription`, `NSHealthUpdateUsageDescription` | Weight, steps, workouts with heart rate and active energy, daily calorie and macro totals (read only) |
-| Camera | `NSCameraUsageDescription` | Barcode scanning, food photo recognition |
+| Camera | `NSCameraUsageDescription` | Barcode scanning, food photo recognition, progress photos, reading a workout plan from a photo (on the device; the photo is not kept) |
 | Photo library (add only) | `NSPhotoLibraryAddUsageDescription` | Saving share cards and images. Picking photos uses `PhotosPicker`, which needs no permission |
 | Notifications | none | Pushes for nudges, follows and mentions |
 | App Group | entitlement | Widgets and Live Activity read the workout snapshot |

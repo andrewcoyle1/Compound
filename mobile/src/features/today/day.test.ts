@@ -84,7 +84,7 @@ describe('the sample account', () => {
     expect(hasWeekToReview(logs, now, 1)).toBe(true);
     expect(remainingStarterSteps(logs, now)).toEqual([]);
   });
-  it('names the friends who trained today in order', () => expect(trainedToday(friends, friendSessions, now)).toEqual(['Bob', 'Charlie', 'Dana']));
+  it('names the friends who trained today in order', () => expect(trainedToday(friends, friendSessions, now).map(({ name }) => name)).toEqual(['Bob', 'Charlie', 'Dana']));
 });
 
 test('a new account has every step left, and rest days and deleted workouts are nothing to review', () => {

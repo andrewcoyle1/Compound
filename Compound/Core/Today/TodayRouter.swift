@@ -1,0 +1,31 @@
+//
+//  TodayRouter.swift
+//  Compound
+//
+
+import SwiftUI
+
+@MainActor
+protocol TodayRouter: AskCoachRouter, BlockEndEntryRouter, YourPlanEntryRouter {
+    #if DEV || MOCK
+    func showDevSettingsView()
+    #endif
+    func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID)
+    func showWorkoutTrackerView()
+    func showMesocycleLibraryView()
+    func showAddMealView(delegate: AddMealDelegate)
+    func showMealDetailView(delegate: MealDetailDelegate)
+    func showLogWeightView()
+    func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?)
+    func showWeekStoryView(delegate: WeekStoryDelegate)
+    func showWorkoutSessionDetailView(delegate: WorkoutSessionDetailDelegate)
+    func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate)
+    func showStepsView(delegate: StepsDelegate, themeColor: Color?)
+    func showAboutYouView()
+    func showGymPickView()
+    func showAuthView()
+    func showTrainingOnlyView()
+    func showIntegrationsView(delegate: IntegrationsDelegate)
+}
+
+extension CoreRouter: TodayRouter { }

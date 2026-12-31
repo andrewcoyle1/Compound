@@ -23,7 +23,7 @@ export type Route =
   | { screen: 'mesocycles'; isCreating?: boolean }
   | { screen: 'prebuiltMesocycle'; mesocycleId: string }
   | { screen: 'macrocycles'; isCreating?: boolean; opens?: string }
-  | { screen: 'mealDetail'; mealId: string }
+  | { screen: 'mealDetail'; mealId: string; /** Its card on the Nutrition tab, which the page opens out of. */ opensFrom?: 'plate' }
   | { screen: 'mealItemAmount'; mealId: string; itemId: string }
   | { screen: 'nutritionOverview'; day: string }
   /** The user's foods, or recipes. `isCreating` opens the form for a new one. */

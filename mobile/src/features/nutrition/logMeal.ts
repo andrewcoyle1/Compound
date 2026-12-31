@@ -1,14 +1,12 @@
 /** Logging a meal and changing one that was logged (`meal_logging.dart`, `nutrition_day_bloc.dart`, `timeline_day_cubit.dart`). */
-import type { Macros } from '@maths';
-
 import type { Change } from '@/data/changes';
 import { paths } from '@/data/sources';
 import { dayKeyOf, startOfDay } from '@/day';
-import { locale } from '@/l10n';
+import { locale, t } from '@/l10n';
 import type { Stored } from '@/models/codec';
 import { type MealItem, type MealLog, mealLog } from '@/models/nutrition';
 
-import { mealsOnDay, totalsOf } from './mealDay';
+import { mealsOnDay } from './mealDay';
 import { type Amount, type ServingUnit, scaled } from './portions';
 
 // When it was eaten
@@ -20,9 +18,6 @@ export function timeOnDay(day: string, now: Date): Date {
   midday.setHours(12);
   return midday;
 }
-
-/** For a meal logged from an hour's +: that hour, or now when the settings ask for it and the hour is today. */
-export const timeInHour = (hour: Date, now: Date, usesCurrentTime: boolean): Date => (usesCurrentTime && dayKeyOf(hour) === dayKeyOf(now) ? now : hour);
 
 export const emptyMeal = (uid: string, mealId: string, date: Date): MealLog => ({ mealId, authorId: uid, dayKey: dayKeyOf(date), date, items: [] });
 
@@ -85,8 +80,6 @@ export type Scope = 'plate' | 'day';
 export const mealsInScope = (plate: MealLog, logged: readonly MealLog[], scope: Scope): MealLog[] =>
   scope === 'plate' ? [plate] : [...mealsOnDay(logged, plate.dayKey).filter(({ mealId }) => mealId !== plate.mealId), plate];
 
-export const totalsInScope = (plate: MealLog, logged: readonly MealLog[], scope: Scope): Macros => totalsOf(mealsInScope(plate, logged, scope));
-
 // Quick add
 
 export type QuickAdd = {
@@ -115,14 +108,14 @@ export const macroEnergy = (form: QuickAdd) =>
   form.energyUnit === 'kJ' ? Math.round(macroKilocalories(form) * kilojoulesPerKilocalorie) : macroKilocalories(form);
 
 /**
- * What quick add logs, once there is a name and some energy: energy typed wins over the macros'.
+ * What quick add logs, once there is some energy: energy typed wins over the macros'.
  * A macro left blank is absent, not zero. Alcohol only counts toward the energy.
  */
 export function quickAddItem(form: QuickAdd, newId: () => string): MealItem | undefined {
   const typed = enteredAmount(form.energy) / (form.energyUnit === 'kJ' ? kilojoulesPerKilocalorie : 1);
   const calories = typed || macroKilocalories(form);
-  const displayName = form.name.trim();
-  if (!displayName || calories <= 0) return undefined;
+  const displayName = form.name.trim() || t('addMealModeQuickAdd');
+  if (calories <= 0) return undefined;
   const macros = { protein: gramsOf(form.protein, form), carbs: gramsOf(form.carbs, form), fat_total: gramsOf(form.fat, form) };
   return {
     itemId: newId(), sourceType: 'quick_add', sourceId: newId(), displayName, amount: 1, unit: 'serving',

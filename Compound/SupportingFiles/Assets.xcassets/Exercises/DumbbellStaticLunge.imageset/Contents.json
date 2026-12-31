@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "DumbbellStaticLunge-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "DumbbellStaticLunge-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

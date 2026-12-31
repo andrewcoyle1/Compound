@@ -93,6 +93,8 @@ export const food = model({
   volumePortionSize: optional(double),
   volumePortionName: optional(string),
   imageUrl: optional(string),
+  /** The drawing picked for it in the SwiftUI app, kept as stored. */
+  picture: optional(string),
   dateCreated: date,
   dateModified: date,
   clickCount: optional(int),
@@ -118,6 +120,8 @@ export const recipeTemplate = model({
   name: string,
   description: optional(string),
   imageUrl: optional(string),
+  /** The drawing picked for it in the SwiftUI app, kept as stored. */
+  picture: optional(string),
   dateCreated: date,
   dateModified: date,
   ingredients: withDefault(list(recipeIngredient), []),
@@ -146,6 +150,15 @@ export const dietPlan = model(
     calorieDistribution: string,
     proteinIntake: string,
     days: list(dailyMacroTarget),
+    /** Written by the SwiftUI app: the weekdays picked for more, when `days` begins, and the targets before it. */
+    highDays: optional(list(int)),
+    startsOn: optional(string),
+    earlier: optional(list(model({ startsOn: optional(string), days: list(dailyMacroTarget) }, { naming: 'camel' }))),
+    /** Also the SwiftUI app's: days that are different and end by themselves, and numbers the person set. */
+    spells: optional(
+      list(model({ kind: string, startsOn: string, endsOn: string, days: list(dailyMacroTarget) }, { naming: 'camel' })),
+    ),
+    isOwn: optional(boolean),
   },
   { naming: 'camel' },
 );

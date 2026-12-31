@@ -1,0 +1,21 @@
+//
+//  ExerciseModelDetailInteractor.swift
+//  Compound
+//
+//  Created by Andrew Coyle on 28/11/2025.
+//
+
+@MainActor
+protocol ExerciseModelDetailInteractor: GlobalInteractor {
+    var currentUser: UserModel? { get }
+    var allEquipmentTypes: [AnyEquipment] { get }
+    var workoutSessions: [WorkoutSessionModel] { get }
+    var allWorkoutTemplates: [WorkoutTemplateModel] { get }
+    var activeMesocycleRun: MesocycleSchedule.Run? { get }
+    func plannedSession(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws -> WorkoutSessionModel
+    func deloadRounding(for exercise: WorkoutExerciseModel) -> (Double) -> Double
+    func getPreference(templateId: String) -> ExerciseUnitPreference
+    func deleteExerciseModel(exerciseId: String) async throws
+}
+
+extension CoreInteractor: ExerciseModelDetailInteractor { }

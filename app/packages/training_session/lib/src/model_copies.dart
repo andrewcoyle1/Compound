@@ -49,6 +49,7 @@ extension WorkoutSetModelCopy on WorkoutSetModel {
     weightUnitRawValue: _or(weightUnitRawValue, this.weightUnitRawValue),
     loadCount: _or(loadCount, this.loadCount),
     machineBaseKg: _or<num>(machineBaseKg, this.machineBaseKg)?.toDouble(),
+    level: level,
     completedAt: _or(completedAt, this.completedAt),
   );
 }
@@ -98,6 +99,7 @@ extension WorkoutExerciseModelCopy on WorkoutExerciseModel {
     weightUnit: _or(weightUnit, this.weightUnit),
     loadsPerSet: _or(loadsPerSet, this.loadsPerSet),
     machineBaseKg: _or<num>(machineBaseKg, this.machineBaseKg)?.toDouble(),
+    levels: levels,
   );
 
   /// The variation it is lifted on: the chosen one, else the first

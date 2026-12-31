@@ -159,8 +159,8 @@ function ExpenditureSummary({ progress }: { progress: Progress }) {
   const chip = {
     calibrating: { text: t('expenditureCalibrating'), ink: Ink.secondary },
     low: { text: t('expenditureLowConfidence'), ink: Ink.secondary },
-    medium: { text: t('expenditureMediumConfidence'), ink: Colors.warning },
-    high: { text: t('expenditureHighConfidence'), ink: Colors.success },
+    medium: { text: t('expenditureMediumConfidence'), ink: Ink.primary },
+    high: { text: t('expenditureHighConfidence'), ink: Ink.primary },
   }[confidence];
   return (
     <Section title={t('expenditureToday')}>

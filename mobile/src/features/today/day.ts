@@ -175,8 +175,8 @@ export function hasWeekToReview({ uid, sessions, meals }: Pick<Logs, 'uid' | 'se
   return countedSessions(sessions, uid, now).some(({ dateCreated }) => isLastWeek(dayKeyOf(dateCreated))) || meals.some(({ dayKey }) => isLastWeek(dayKey));
 }
 
-export type StarterStep = 'firstWorkout' | 'firstMeal' | 'firstWeighIn' | 'appleHealth' | 'strava';
-export const starterSteps: readonly StarterStep[] = ['firstWorkout', 'firstMeal', 'firstWeighIn', 'appleHealth', 'strava'];
+const starterSteps = ['firstWorkout', 'firstMeal', 'firstWeighIn', 'appleHealth'] as const;
+export type StarterStep = (typeof starterSteps)[number];
 
 /** What a new account has still to do, Strava aside. */
 export function remainingStarterSteps({ uid, sessions, meals, measurements, steps }: Logs, now: Date): StarterStep[] {
@@ -185,18 +185,18 @@ export function remainingStarterSteps({ uid, sessions, meals, measurements, step
     firstMeal: meals.length > 0,
     firstWeighIn: measurements.some(({ weightKg }) => weightKg !== undefined),
     appleHealth: steps.length > 0,
-    strava: true,
   };
   return starterSteps.filter((step) => !isDone[step]);
 }
 
-/** The first names of the people followed who finished a workout today, in the order they did. */
-export function trainedToday(following: readonly User[], sessions: readonly WorkoutSession[], now: Date): string[] {
+/** The people followed who finished a workout today, in the order they did, by the name to call them. */
+export function trainedToday(following: readonly User[], sessions: readonly WorkoutSession[], now: Date): { user: User; name: string }[] {
   const finished = sessions
     .filter((session) => isFinishedWorkout(session) && isSameDay(session.endedAt!, now))
     .sort((a, b) => a.endedAt!.getTime() - b.endedAt!.getTime());
   return [...new Set(finished.map(({ authorId }) => authorId))].flatMap((authorId) => {
-    const friend = following.find(({ userId }) => userId === authorId);
-    return friend?.submittedFirstName || friend?.firstName || friend?.displayName || [];
+    const user = following.find(({ userId }) => userId === authorId);
+    const name = user?.submittedFirstName || user?.firstName || user?.displayName;
+    return user && name ? { user, name } : [];
   });
 }

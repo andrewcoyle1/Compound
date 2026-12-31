@@ -106,20 +106,28 @@ export function highDayIndices(count: number): number[] {
   return Array.from({ length: Math.min(count, 7) }, (_, i) => Math.floor((i * 7) / count));
 }
 
-type CalorieWeek = { target: number; floor: number; distribution: CalorieDistribution; trainingDaysPerWeek: number };
+type CalorieWeek = {
+  target: number;
+  floor: number;
+  distribution: CalorieDistribution;
+  trainingDaysPerWeek: number;
+  /** The weekdays picked to be high (Monday = 0), in place of ones spread through the week. */
+  highDays?: readonly number[] | null;
+};
 
 /**
  * Seven daily calorie targets, Monday first, that total seven times `target`: even, or one high day per
  * training day with the rest lowered, none under 85% of the target nor the floor.
  */
-export function dailyCalories({ target, floor, distribution, trainingDaysPerWeek }: CalorieWeek): number[] {
-  const highDays = Math.min(Math.max(trainingDaysPerWeek, 0), 7);
+export function dailyCalories({ target, floor, distribution, trainingDaysPerWeek, highDays: picked }: CalorieWeek): number[] {
+  const pickedDays = picked == null ? null : new Set(picked.filter((day) => Number.isInteger(day) && day >= 0 && day < 7));
+  const highDays = pickedDays?.size ?? Math.min(Math.max(trainingDaysPerWeek, 0), 7);
   if (distribution !== 'varied' || highDays === 0 || highDays === 7) return Array<number>(7).fill(Math.max(target, floor));
   const restDays = 7 - highDays;
   const bonus = Math.min(NUTRITION_TARGETS.highDayBonus, ((1 - NUTRITION_TARGETS.lowestDayShare) * restDays) / highDays);
   const high = target * (1 + bonus);
   const low = target * (1 - (bonus * highDays) / restDays);
-  const highIndices = new Set(highDayIndices(highDays));
+  const highIndices = pickedDays ?? new Set(highDayIndices(highDays));
   return Array.from({ length: 7 }, (_, i) => Math.max(highIndices.has(i) ? high : low, floor));
 }
 
@@ -140,6 +148,7 @@ export type DietPlanInput = {
   /** Whole years from the date of birth. */
   ageYears?: number | null;
   trainingDaysPerWeek?: number;
+  highDays?: readonly number[] | null;
 };
 
 /** A week of macro targets, Monday first. */
@@ -148,7 +157,7 @@ export function dietPlanDays(input: DietPlanInput): Macros[] {
   const target = Math.max(input.targetKcal ?? goalTargetKcal(input.expenditureKcal, input.goalWeeklyChangeKg), floor);
   const referenceKg = referenceWeightKg({ ...input, weightKg: clamp(input.weightKg ?? 70, 30, 500, 70) });
   const grams = proteinGrams(input.protein, referenceKg, input.ageYears);
-  return dailyCalories({ target, floor, distribution: input.distribution, trainingDaysPerWeek: input.trainingDaysPerWeek ?? 0 }).map(
+  return dailyCalories({ target, floor, distribution: input.distribution, trainingDaysPerWeek: input.trainingDaysPerWeek ?? 0, highDays: input.highDays }).map(
     (calories) => dailyMacros({ calories, proteinGrams: grams, diet: input.diet, referenceKg }),
   );
 }

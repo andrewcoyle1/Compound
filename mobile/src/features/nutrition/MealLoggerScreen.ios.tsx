@@ -1,200 +1,332 @@
+import { BottomSheet, Button, ContentUnavailableView, DatePicker, Group, HStack, Host, Image, List, Menu, Picker, ScrollView, Section, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  BottomSheet, Button, ContentUnavailableView, ContextMenu, DatePicker, DisclosureGroup, Group, HStack, Host, List, Picker, Section, Spacer, SwipeActions, Text, Toolbar,
-  ToolbarItem,
-} from '@expo/ui/swift-ui';
-import {
-  buttonStyle, datePickerStyle, fixedSize, foregroundStyle, labelsHidden, navigationBarTitleDisplayMode, navigationTitle, pickerStyle, presentationDetents,
-  scrollIndicators, tag, tint,
+  accessibilityAddTraits, accessibilityHidden, accessibilityLabel, accessibilityValue, aspectRatio, background, buttonStyle, clipShape, contentShape, datePickerStyle, fixedSize, foregroundStyle, frame,
+  lineLimit, minimumScaleFactor, pickerStyle, presentationDetents, resizable, scrollClipDisabled, scrollIndicators, shapes, tag, tint,
 } from '@expo/ui/swift-ui/modifiers';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-import { planDayTarget } from '@maths';
-
-import { useLive, useUserData, valueOf } from '@/data/LiveProvider';
-import { newId } from '@/data/newId';
-import { sources } from '@/data/sources';
-import { CallToActionButton, ListRow, ListRowButton, RowValue } from '@/design/components';
+import { LoadFailure } from '@/data/LoadFailure';
+import { ListRow, LoadingView, QuietButton, RowValue, bareRow } from '@/design/components';
 import { Symbol } from '@/design/symbols';
-import { Colors } from '@/design/tokens';
-import { CardGrid, FootButton } from '@/design/views';
-import { CardFace, cardRow } from '@/features/progress/MetricCard';
-import { macroCard } from '@/features/progress/metrics';
+import { Colors, ControlSize, Ink, Radius, Spacing, Travel, TraySize, Type } from '@/design/tokens';
+import { Lift, PlateGrid, TrayScreen } from '@/design/views';
 import * as format from '@/format';
-import { t } from '@/l10n';
-import type { MealItem, MealLog } from '@/models/nutrition';
-import { PathStack, usePath } from '@/navigation';
+import { mealNames } from '@/features/today/momentText';
+import type { MealName } from '@/features/today/moments';
+import { type MessageKey, t } from '@/l10n';
+import type { MealItem } from '@/models/nutrition';
+import { SheetPage } from '@/navigation';
+import { useTour } from '@/sample/useTour';
 
-import { type AddMode, AddItemSheet } from './AddItemSheet';
-import { type Scope, emptyMeal, mealsInScope, movedTo, totalsInScope } from './logMeal';
-import { defaultFoodLog, macroOf, macros } from './mealDay';
-import { mealDraft } from './mealDraft';
-import { ItemAmount } from './MealItemAmountScreen';
+import { AddItemSheet, type SheetMode } from './AddItemSheet';
+import { RoundButton } from './DayFoot';
+import { type Scope, withAmount } from './logMeal';
+import { type FoodLog, defaultFoodLog } from './mealDay';
 import { allNutrientSections, nutrientBreakdown } from './nutrients';
-import { itemAmount, itemDetail } from './text';
+import { foodKey, pickId } from './portions';
+import { isTaken, nudged, onPlate } from './tray';
+import { AmountFoot, type SearchFieldRef, TrayFoot } from './TrayFoot';
+import { TraySearch } from './TraySearch';
+import { FoodTile, UsualMealCard, amountSpot } from './TrayTiles';
 import { useFoodLog } from './useFoodLog';
-import { useMealActions } from './useMealActions';
+import type { AddMode } from './useLogMeal';
+import { type Tray, useTray } from './useTray';
+import { type TrayEstimates, useTrayEstimates } from './useTrayEstimates';
+import { Problem, Waiting } from './Waiting';
 
-/** iOS drops a sheet asked for while the screen under it is still sliding in. */
-const slideIn = 600;
+/** iOS drops a sheet, or the camera, asked for while the screen under it is still coming in. */
+const comesIn = 600;
 
-/** Builds a meal and logs it. What is on the plate is kept on the device until then. */
+type LoggerParams = {
+  /** How it first finds food, when not by its tiles, and a meal already described. */
+  adds?: AddMode;
+  says?: string;
+  /** The id of a food or recipe to put on the plate, and how many of the recipe's servings. */
+  food?: string;
+  recipe?: string;
+  servings?: string;
+};
+type OpenSheet = SheetMode | 'time' | 'nutrients';
+
+const usualTitles: Record<MealName, MessageKey> = { breakfast: 'trayYourBreakfasts', lunch: 'trayYourLunches', dinner: 'trayYourDinners', snack: 'trayYourSnacks' };
+
+/**
+ * Builds a meal and logs it: whole meals the user has had before, then foods, all on one screen over what the day would
+ * have left. What is on the plate is kept on the device until then.
+ */
 export function MealLoggerScreen() {
-  const { uid } = useUserData();
-  const { at, adds, says } = useLocalSearchParams<{ at?: string; /** How the picker first finds foods. */ adds?: AddMode; says?: string }>();
-  const { log } = useMealActions();
+  const { adds, says, food, recipe, servings } = useLocalSearchParams<LoggerParams>();
   const settings = useFoodLog() ?? defaultFoodLog;
-  const path = usePath<{ itemId: string }>();
-  const [plate, setPlate] = useState(() => mealDraft.read(uid) ?? emptyMeal(uid, newId(), at ? new Date(Number(at)) : new Date()));
-  // Two quick taps on + come before a render: each must see the other's food.
-  const latest = useRef(plate);
-  const [isAdding, setIsAdding] = useState(false);
-  const isEmpty = plate.items.length === 0;
-  const isLogging = useRef(false);
+  const tray = useTray();
+  const estimates = useTrayEstimates(tray);
+  const { plate } = tray;
 
-  const change = (changed: (current: MealLog) => MealLog) => {
-    const next = changed(latest.current);
-    latest.current = next;
-    setPlate(next);
-    mealDraft.keep(next);
+  const search = useRef<SearchFieldRef>(null);
+  const [typed, setTyped] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const isSearching = isTyping || typed !== '';
+  const type = (text: string) => {
+    if (text !== typed) estimates.forgetWords();
+    setTyped(text);
   };
-  const setItems = (changed: (items: MealItem[]) => MealItem[]) => change((current) => ({ ...current, items: changed(current.items) }));
 
-  const opensEmpty = useRef(isEmpty);
+  /** The food whose amount is being changed, as it was when that began. */
+  const [editing, setEditing] = useState<{ key: string; item: MealItem }>();
+  const [returns, setReturns] = useState<Record<string, number>>({});
+  const edit = (key: string, item = tray.itemOf(key)) => item && setEditing({ key, item });
+  const stopEditing = () => {
+    if (editing) setReturns((known) => ({ ...known, [editing.key]: (known[editing.key] ?? 0) + 1 }));
+    setEditing(undefined);
+  };
+
+  const [sheet, setSheet] = useState<OpenSheet>('time');
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const open = (next: OpenSheet) => {
+    setSheet(next);
+    setIsSheetOpen(true);
+  };
+  /** A food picked in the sheet, whose amount is changed once that has gone. */
+  const editsNext = useRef<string>(undefined);
+
+  const isReady = tray.status === 'ready';
+  const hasBegun = useRef(false);
+  const begin = () => {
+    const asked = food ? { of: 'food', id: food } : recipe ? { of: 'recipe', id: recipe } : undefined;
+    if (asked) {
+      const pick = tray.picks.find((one) => one.of === asked.of && pickId(one) === asked.id);
+      if (pick) edit(tray.bringPick(pick, Number(servings) || undefined));
+    } else if (adds === 'scan' || adds === 'library' || adds === 'quickAdd') open(adds);
+    else if (adds === 'photo') estimates.photograph();
+    else if (adds === 'search') search.current?.focus();
+    else if (adds === 'describe') {
+      search.current?.type(says ?? '');
+      if (says) void estimates.describe(says).then((isFound) => isFound && search.current?.clear(true));
+      else search.current?.focus();
+    }
+  };
   useEffect(() => {
-    if (!opensEmpty.current) return;
-    const timer = setTimeout(() => setIsAdding(true), slideIn);
+    if (!isReady || hasBegun.current) return;
+    const timer = setTimeout(() => {
+      hasBegun.current = true;
+      begin();
+    }, comesIn);
     return () => clearTimeout(timer);
-  }, []);
+  });
 
-  /** Whether the logger closes once the picker over it has gone. */
-  const leaves = useRef(false);
-  const submit = async (item?: MealItem) => {
-    if (isLogging.current) return;
-    isLogging.current = true;
-    // `item` isn't put on the plate first: after a failure, a second Log would add it twice.
-    const isLogged = await log(item ? { ...plate, items: [...plate.items, item] } : plate);
-    isLogging.current = false;
-    if (!isLogged) return;
-    mealDraft.clear(uid);
-    if (!isAdding) return router.back();
-    leaves.current = true;
-    setIsAdding(false);
-  };
+  const [first] = tray.dinners;
+  const tour = first?.items[0];
+  useTour('logMealMotion', [
+    [2500, () => first && tray.take(first)],
+    [5000, () => tour && nudge(tray, foodKey(tour), 1)],
+    [7000, () => tour && edit(foodKey(tour))],
+    [9500, stopEditing],
+    [11_500, () => search.current?.focus()],
+    [13_000, () => search.current?.type('Ban')],
+    [15_000, () => {
+      const banana = tray.picks.find((pick) => pickId(pick) === 'sample-food-banana');
+      if (banana) tray.togglePick(banana);
+      search.current?.clear(true);
+    }],
+    [17_500, () => void tray.submit()],
+  ]);
 
   return (
     <Host style={{ flex: 1 }}>
       <BottomSheet
-        isPresented={isAdding}
-        onIsPresentedChange={setIsAdding}
-        // Closing the picker over an empty plate leaves nothing to log.
-        onDismiss={() => (leaves.current || isEmpty) && router.back()}
+        isPresented={isSheetOpen}
+        onIsPresentedChange={setIsSheetOpen}
+        onDismiss={() => {
+          if (editsNext.current) edit(editsNext.current);
+          editsNext.current = undefined;
+        }}
         anchor={
-          <PathStack
-            path={path}
-            render={({ itemId }) => {
-              const item = plate.items.find((one) => one.itemId === itemId);
-              return item ? (
-                <ItemAmount
-                  item={item}
-                  onSave={(changed) => {
-                    setItems((items) => items.map((one) => (one.itemId === itemId ? changed : one)));
-                    path.pop();
-                  }}
+          <TrayScreen
+            page={isSearching ? 'search' : 'pick'}
+            isLeaving={tray.isLeaving}
+            footHolds={editing ? 'amount' : isSearching ? 'search' : 'pick'}
+            header={<Header tray={tray} onOpen={open} />}
+            foot={
+              editing ? (
+                <AmountFoot key={`amount ${editing.key}`} tray={tray} settings={settings} editing={editing} onDone={stopEditing} />
+              ) : (
+                <TrayFoot
+                  key="tray"
+                  tray={tray}
+                  settings={settings}
+                  isSearching={isSearching}
+                  search={search}
+                  onType={type}
+                  onFocusChange={setIsTyping}
+                  onScan={() => open('scan')}
+                  onPhotograph={estimates.photograph}
                 />
-              ) : null;
-            }}>
-            <Toolbar modifiers={[navigationTitle(t('addMealTitle')), navigationBarTitleDisplayMode('inline')]}>
-              <FootButton button={<CallToActionButton label={t('addMealLog')} isDisabled={isEmpty} onPress={() => void submit()} />}>
-                <List modifiers={[scrollIndicators('hidden')]}>
-                  <Section>
-                    <DatePicker
-                      title={t('addMealTimeTitle')}
-                      selection={plate.date}
-                      displayedComponents={['date', 'hourAndMinute']}
-                      onDateChange={(date) => change((current) => movedTo(current, date))}
-                      modifiers={[datePickerStyle('compact')]}
-                    />
-                  </Section>
-                  <Plate
-                    items={plate.items}
-                    onAdd={() => setIsAdding(true)}
-                    onEdit={({ itemId }) => path.push({ itemId })}
-                    onDelete={({ itemId }) => setItems((items) => items.filter((one) => one.itemId !== itemId))}
-                  />
-                  <Totals plate={plate} />
-                </List>
-              </FootButton>
-              <Toolbar.Content>
-                <ToolbarItem placement="cancellationAction">
-                  <Button role="close" onPress={() => router.back()} />
-                </ToolbarItem>
-              </Toolbar.Content>
-            </Toolbar>
-          </PathStack>
+              )
+            }>
+            {tray.status === 'failed' ? (
+              <LoadFailure title={t('foodsLoadFailure')} />
+            ) : !isReady ? (
+              <LoadingView />
+            ) : isSearching && !editing ? (
+              <TraySearch tray={tray} settings={settings} estimates={estimates} typed={typed} onFound={() => search.current?.clear()} />
+            ) : (
+              <Offered tray={tray} settings={settings} estimates={estimates} returns={returns} onEdit={(key) => edit(key)} />
+            )}
+          </TrayScreen>
         }>
-        <Group modifiers={[presentationDetents(['large']), tint(Colors.accent)]}>
-          <AddItemSheet
-            opensOn={adds || undefined}
-            opensWith={says}
-            items={plate.items}
-            settings={settings}
-            onAdd={(item) => setItems((items) => [...items, item])}
-            onLog={(item) => void submit(item)}
-            onClose={() => setIsAdding(false)}
-          />
+        <Group modifiers={[presentationDetents(sheet === 'time' ? ['medium', 'large'] : ['large']), tint(Colors.accent)]}>
+          {sheet === 'time' ? (
+            <SheetPage title={t('addMealTimeTitle')} onClose={() => setIsSheetOpen(false)}>
+              <List>
+                <DatePicker title={t('addMealTimeTitle')} selection={plate.date} displayedComponents={['date', 'hourAndMinute']} onDateChange={tray.moveTo} modifiers={[datePickerStyle('graphical')]} />
+              </List>
+            </SheetPage>
+          ) : sheet === 'nutrients' ? (
+            <Nutrients tray={tray} onClose={() => setIsSheetOpen(false)} />
+          ) : (
+            <AddItemSheet
+              key={sheet}
+              mode={sheet}
+              tray={tray}
+              settings={settings}
+              onEdit={(key) => {
+                editsNext.current = key;
+                setIsSheetOpen(false);
+              }}
+              onClose={() => setIsSheetOpen(false)}
+            />
+          )}
         </Group>
       </BottomSheet>
     </Host>
   );
 }
 
-type PlateProps = { items: readonly MealItem[]; onAdd: () => void; onEdit: (item: MealItem) => void; onDelete: (item: MealItem) => void };
+function nudge(tray: Tray, key: string, by: 1 | -1) {
+  const item = tray.itemOf(key);
+  if (!item) return;
+  const amount = nudged(item.amount, item.unit, by);
+  if (amount > 0) tray.setItem(withAmount(item, amount));
+  else tray.remove(key);
+}
 
-function Plate({ items, onAdd, onEdit, onDelete }: PlateProps) {
-  if (items.length === 0) {
-    return (
-      <Section title={t('addMealPlate')}>
-        <ContentUnavailableView
-          title={t('addMealPlateEmpty')}
-          systemImage={Symbol.meal}
-          actions={
-            <Button onPress={onAdd} modifiers={[buttonStyle('borderedProminent')]}>
-              <Text modifiers={[foregroundStyle(Colors.onAccent)]}>{t('addMealAddFood')}</Text>
-            </Button>
-          }
-        />
-      </Section>
-    );
-  }
-  return (
-    <Section title={t('addMealPlate')}>
+/** Which meal it is, when, and the less usual ways to fill it. */
+const Header = ({ tray: { name, plate, leave }, onOpen }: { tray: Tray; onOpen: (sheet: OpenSheet) => void }) => (
+  <HStack spacing={Spacing.s}>
+    <Text modifiers={[Type.display, foregroundStyle(Ink.primary), lineLimit(1), minimumScaleFactor(0.6), accessibilityAddTraits(['isHeader'])]}>{t(mealNames[name])}</Text>
+    <Button onPress={() => onOpen('time')} modifiers={[buttonStyle('plain'), accessibilityLabel(t('addMealTimeTitle')), accessibilityValue(format.time(plate.date))]}>
+      <HStack spacing={Spacing.xs} modifiers={[frame({ minHeight: ControlSize.row }), contentShape(shapes.rectangle()), fixedSize()]}>
+        <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>{format.time(plate.date)}</Text>
+        <Image systemName={Symbol.choose} modifiers={[Type.label, foregroundStyle(Ink.secondary)]} />
+      </HStack>
+    </Button>
+    <Spacer minLength={0} />
+    <Menu
+      label={
+        <HStack modifiers={[frame({ width: ControlSize.row, height: ControlSize.row }), background(Colors.secondaryFill, shapes.circle()), accessibilityLabel(t('programMore'))]}>
+          <Image systemName={Symbol.more} modifiers={[Type.rowTitle, foregroundStyle(Ink.primary)]} />
+        </HStack>
+      }>
+      <Button label={t('addMealModeLibrary')} systemImage={Symbol.library} onPress={() => onOpen('library')} />
+      <Button label={t('addMealModeQuickAdd')} systemImage={Symbol.calories} onPress={() => onOpen('quickAdd')} />
+      <Button label={t('trayNutrients')} systemImage={Symbol.nutrition} onPress={() => onOpen('nutrients')} />
+    </Menu>
+    <RoundButton label={t('socialClose')} systemImage={Symbol.close} onPress={leave} />
+  </HStack>
+);
+
+type OfferedProps = { tray: Tray; settings: FoodLog; estimates: TrayEstimates; returns: Record<string, number>; onEdit: (key: string) => void };
+
+/** What there is to pick with one tap: usual meals, usual foods, and what was eaten lately. */
+function Offered({ tray, settings, estimates, returns, onEdit }: OfferedProps) {
+  const { plate, dinners, dealt } = tray;
+  const usual = tray.usual.map((pick) => tray.asItem(pick));
+  const lately = tray.lately.map((pick) => tray.asItem(pick));
+  const has = (items: readonly MealItem[]) => (item: MealItem) => onPlate(items, foodKey(item)) !== undefined;
+  const isOffered = has([...usual, ...lately]);
+  const brought = tray.brought.filter((item) => !isOffered(item));
+  // Below the usual foods, so nothing moves under the finger that picked the meal.
+  const others = tray.dinnerFoods.filter((item) => !isOffered(item) && !has(brought)(item));
+
+  const tilesOf = (items: readonly MealItem[]) => (
+    <PlateGrid>
       {items.map((item) => {
-        const remove = <Button label={t('nutritionDeleteItem')} systemImage={Symbol.delete} role="destructive" onPress={() => onDelete(item)} />;
+        const key = foodKey(item);
+        const on = onPlate(plate.items, key);
         return (
-          <SwipeActions key={item.itemId}>
-            <ContextMenu>
-              <ContextMenu.Trigger>
-                <ListRowButton
-                  title={item.displayName}
-                  subtitle={itemDetail(item, { calories: true, macros: true, amount: false })}
-                  detail={itemAmount(item)}
-                  onPress={() => onEdit(item)}
-                />
-              </ContextMenu.Trigger>
-              <ContextMenu.Items>
-                <Button label={t('nutritionEditItem', { name: item.displayName })} systemImage={Symbol.edit} onPress={() => onEdit(item)} />
-                {remove}
-              </ContextMenu.Items>
-            </ContextMenu>
-            <SwipeActions.Actions edge="trailing" allowsFullSwipe={false}>
-              {remove}
-            </SwipeActions.Actions>
-          </SwipeActions>
+          <FoodTile
+            key={key}
+            item={on ?? item}
+            isOn={on !== undefined}
+            settings={settings}
+            delay={Math.max(0, dealt.indexOf(key)) * Travel.deal}
+            returns={returns[key] ?? 0}
+            spot={amountSpot(key)}
+            onToggle={() => tray.toggle(on ?? item)}
+            onNudge={(by) => nudge(tray, key, by)}
+            onEdit={() => onEdit(key)}
+          />
         );
       })}
-      <Button label={t('addMealAddFood')} systemImage={Symbol.add} onPress={onAdd} />
-    </Section>
+    </PlateGrid>
+  );
+  const hasMeals = dinners.length > 0;
+  const isNew = !hasMeals && usual.length + lately.length + brought.length === 0 && !estimates.photo;
+  return (
+    <>
+      {estimates.photo ? <Photo photo={estimates.photo} estimates={estimates} /> : null}
+      {brought.length > 0 ? <Offer title={t('trayAdded')}>{tilesOf(brought)}</Offer> : null}
+      {hasMeals ? (
+        <Offer title={t(usualTitles[tray.name])}>
+          <ScrollView axes="horizontal" modifiers={[scrollIndicators('hidden'), scrollClipDisabled()]}>
+            <HStack spacing={Spacing.s} modifiers={[fixedSize({ horizontal: false, vertical: true })]}>
+              {dinners.map((meal) => (
+                <UsualMealCard key={meal.key} meal={meal} isOn={isTaken(plate.items, meal)} settings={settings} onPress={() => tray.take(meal)} />
+              ))}
+            </HStack>
+          </ScrollView>
+        </Offer>
+      ) : null}
+      {usual.length + others.length > 0 ? <Offer title={t(hasMeals ? 'trayOrPickFoods' : 'trayPickFoods')}>{tilesOf([...usual, ...others])}</Offer> : null}
+      {lately.length > 0 ? <Offer title={t('trayLately')}>{tilesOf(lately)}</Offer> : null}
+      {isNew ? <ContentUnavailableView title={t('trayNewTitle')} systemImage={Symbol.meal} description={t('trayNewMessage')} /> : null}
+    </>
+  );
+}
+
+const Offer = ({ title, children }: { title: string; children: ReactNode }) => (
+  <VStack alignment="leading" spacing={Spacing.s}>
+    <Text modifiers={[Type.tabSection, foregroundStyle(Ink.primary), accessibilityAddTraits(['isHeader'])]}>{title}</Text>
+    {children}
+  </VStack>
+);
+
+/** A photo of the meal, shrunk in from the camera's, over what was made of it. */
+function Photo({ photo, estimates: { photoState, photograph, take } }: { photo: string; estimates: TrayEstimates }) {
+  return (
+    <VStack alignment="leading" spacing={Spacing.m}>
+      <Lift key={photo} from="screen">
+        <Image
+          uiImage={photo}
+          modifiers={[
+            resizable(), aspectRatio({ contentMode: 'fill' }), frame({ minWidth: 0, maxWidth: Infinity, minHeight: TraySize.photo, maxHeight: TraySize.photo }), clipShape('roundedRectangle', Radius.xl), accessibilityHidden(true),
+          ]}
+        />
+      </Lift>
+      {photoState.status === 'found' ? (
+        <Text modifiers={[Type.rowDetail, foregroundStyle(Ink.secondary)]}>
+          {photoState.estimates.length > 0 ? t('trayPhotoFound', { count: photoState.estimates.length }) : `${t('aiScanNoFoodsTitle')}. ${t('aiScanNoFoodsMessage')}`}
+        </Text>
+      ) : photoState.status === 'offline' || photoState.status === 'failed' ? (
+        <Problem text={t(photoState.status === 'offline' ? 'aiScanOffline' : 'aiScanFailed')} />
+      ) : (
+        <Waiting text={t('aiScanAnalyzing')} />
+      )}
+      <HStack spacing={Spacing.s}>
+        <QuietButton label={t('aiScanRetake')} systemImage={Symbol.camera} onPress={photograph} />
+        <QuietButton label={t('labelChooseFromLibrary')} systemImage={Symbol.photo} onPress={() => void take('library')} />
+      </HStack>
+    </VStack>
   );
 }
 
@@ -203,48 +335,36 @@ const scopes: { scope: Scope; title: 'addMealScopePlate' | 'addMealScopeDay' }[]
   { scope: 'day', title: 'addMealScopeDay' },
 ];
 
-/** What the plate comes to, alone or with the rest of its day, against the day's targets when there is a plan. */
-function Totals({ plate }: { plate: MealLog }) {
-  const { uid } = useUserData();
-  const logged = valueOf(useLive(sources.meals(uid))) ?? [];
-  const plan = valueOf(useLive(sources.dietPlan(uid)));
+/** Every nutrient of the plate, alone or with the rest of its day. */
+function Nutrients({ tray, onClose }: { tray: Tray; onClose: () => void }) {
   const [scope, setScope] = useState<Scope>('plate');
-  const [showsNutrients, setShowsNutrients] = useState(false);
-  const eaten = totalsInScope(plate, logged, scope);
-  const target = plan && planDayTarget(plan.days, plate.dayKey);
-  const breakdown = nutrientBreakdown(mealsInScope(plate, logged, scope), allNutrientSections);
-  const scopeName = t(scope === 'plate' ? 'addMealScopePlate' : 'addMealScopeDay');
+  const breakdown = nutrientBreakdown(tray.mealsIn(scope), allNutrientSections);
   return (
-    <>
-      <Section
-        header={
-          <HStack>
-            <Text>{t('tabNutrition')}</Text>
-            <Spacer />
-            <Picker label={t('tabNutrition')} selection={scope} onSelectionChange={setScope} modifiers={[pickerStyle('segmented'), labelsHidden(), fixedSize()]}>
-              {scopes.map(({ scope: one, title }) => (
-                <Text key={one} modifiers={[tag(one)]}>
-                  {t(title)}
-                </Text>
-              ))}
-            </Picker>
-          </HStack>
-        }>
-        <CardGrid modifiers={cardRow}>
-          {macros.map((macro) => (
-            <CardFace key={macro} card={macroCard(macro, macroOf(macro, eaten), target && macroOf(macro, target), scopeName)} />
-          ))}
-        </CardGrid>
-      </Section>
-      {breakdown.length > 0 ? (
+    <SheetPage title={t('trayNutrients')} onClose={onClose}>
+      <List>
         <Section>
-          <DisclosureGroup label={t('addMealShowAllNutrients')} isExpanded={showsNutrients} onIsExpandedChange={setShowsNutrients}>
-            {breakdown.flatMap(({ lines }) =>
-              lines.map(({ key, name, value, unit }) => <ListRow key={key} title={t(name)} accessory={<RowValue>{format.nutrient(value, unit)}</RowValue>} />),
-            )}
-          </DisclosureGroup>
+          <Picker label={t('tabNutrition')} selection={scope} onSelectionChange={setScope} modifiers={[pickerStyle('segmented'), ...bareRow]}>
+            {scopes.map(({ scope: one, title }) => (
+              <Text key={one} modifiers={[tag(one)]}>
+                {t(title)}
+              </Text>
+            ))}
+          </Picker>
         </Section>
-      ) : null}
-    </>
+        {breakdown.length > 0 ? (
+          breakdown.map(({ title, lines }) => (
+            <Section key={title} title={t(title)}>
+              {lines.map(({ key, name, value, unit }) => (
+                <ListRow key={key} title={t(name)} accessory={<RowValue>{format.nutrient(value, unit)}</RowValue>} />
+              ))}
+            </Section>
+          ))
+        ) : (
+          <Section>
+            <ContentUnavailableView title={t('addMealPlateEmpty')} systemImage={Symbol.meal} />
+          </Section>
+        )}
+      </List>
+    </SheetPage>
   );
 }

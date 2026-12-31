@@ -217,7 +217,7 @@ function RateQuestion({ direction, rates, pick, unitName, aim, weightKg, startsA
           </HStack>
         </VStack>
         {pace === 'aggressive' ? (
-          <IconLine systemImage={Symbol.warning} title={t(isLosing ? 'onboardingRateLossWarning' : 'onboardingRateGainWarning')} modifiers={[foregroundStyle(Colors.warning)]} />
+          <IconLine systemImage={Symbol.warning} title={t(isLosing ? 'onboardingRateLossWarning' : 'onboardingRateGainWarning')} iconInk={Colors.warning} modifiers={[foregroundStyle(Ink.primary)]} />
         ) : null}
         <Text>{weekly}</Text>
         <Text>{t('onboardingMonthlyChange', change(rateKg * weeksInMonth))}</Text>

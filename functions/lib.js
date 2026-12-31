@@ -20,6 +20,27 @@ export function foodItems(parsed) {
     return Array.isArray(parsed?.items) ? parsed.items : null;
 }
 
+// What a label's figures can be for, as `nutritionLabelAnalyze` asks the model to say.
+const LABEL_FIGURES = [
+    "calories", "protein", "carbs", "fatTotal", "fatSaturated", "fiber", "sugar", "sodiumMg", "potassiumMg", "calciumMg", "ironMg",
+];
+
+// A label as the apps read it: the same fields, with every figure per 100 g or 100 ml. The model
+// only copies what is printed and says what it is for (`figuresFor`, `servingAmount`), and the sum is
+// done here. A serving of no known size can't be converted, so its figures are null: the apps show
+// those as blank, where they used to be stored as if a serving weighed 100 g.
+export function labelPer100(label) {
+    const { figuresFor, servingAmount, ...food } = label;
+    if (figuresFor !== "serving") return food;
+    const amount = typeof servingAmount === "number" && Number.isFinite(servingAmount) && servingAmount > 0 ? servingAmount : null;
+    for (const key of LABEL_FIGURES) {
+        const value = food[key];
+        if (typeof value !== "number") continue;
+        food[key] = amount == null ? null : Math.round((value * 100 / amount) * 100) / 100;
+    }
+    return food;
+}
+
 export function normaliseName(name) {
     return name.trim().toLowerCase();
 }
@@ -437,6 +458,14 @@ export function planUserDeletion(uid, lists = {}) {
     for (const path of lists.usernames ?? []) remove(path);
     for (const id of lists.exercises ?? []) remove(`exercise_templates/${id}`);
     remove(`diet_plans/${uid}`);
+    remove(`public_profiles/${uid}`);
+    remove(`ai_usage/${uid}`);
+    // Whom they followed: a private account keeps its accepted followers under itself.
+    for (const id of new Set(lists.following ?? [])) remove(`users/${id}/followers/${uid}`);
+    for (const path of lists.owned ?? []) remove(path);
+    // A challenge someone else runs goes on without them.
+    pull(lists.joinedChallenges, "member_ids");
+    for (const path of new Set(lists.joinedChallenges ?? [])) remove(`${path}/progress/${uid}`);
 
     const batches = [];
     for (let start = 0; start < writes.length; start += USER_DELETION_BATCH_SIZE) {
@@ -456,6 +485,15 @@ export function planUserDeletion(uid, lists = {}) {
 // ---------------------------------------------------------------------------
 
 export const REPORT_HIDE_THRESHOLD = 3;
+export const REPORTER_MIN_AGE_MS = 3 * DAY_MS;
+
+// Whether an account's reports count towards hiding something: it signed in with a provider and is
+// at least three days old. Anonymous accounts are free and instant, so three of them prove nothing.
+// `account` is the Admin SDK's UserRecord.
+export function isTrustedReporter(account, nowMs) {
+    const createdAt = Date.parse(account?.metadata?.creationTime ?? "");
+    return !account?.disabled && (account?.providerData?.length ?? 0) > 0 && nowMs - createdAt >= REPORTER_MIN_AGE_MS;
+}
 
 // Decides what onReportCreated writes for a new report, given every report on the same target_id
 // (the new one included). Only open reports that agree on target type and author count, and each
@@ -924,36 +962,13 @@ export function grantsUpload(scope) {
     return String(scope).split(/[,\s]+/).includes("activity:write");
 }
 
-// Compound's own uploads carry external_id "compound-<session id>". Importing them would count
-// a workout twice: once as the session, once as the activity it became.
-export function isCompoundUpload(activity) {
-    return typeof activity?.external_id === "string" && activity.external_id.startsWith("compound-");
-}
-
 // What the app reads of an athlete: name and avatar for "Connected as".
 export function stravaAthlete(athlete) {
     return { id: athlete.id, firstname: athlete.firstname ?? "", lastname: athlete.lastname ?? "", profile: athlete.profile ?? "" };
 }
 
-// A Strava activity as users/{uid}/strava_activities stores it. The Date becomes a Timestamp in
-// Firestore; absent optionals are left out rather than written as null.
-export function stravaActivityDoc(activity) {
-    const doc = {
-        id: String(activity.id),
-        name: activity.name ?? "",
-        sport_type: activity.sport_type ?? activity.type ?? "Workout",
-        start_date: new Date(activity.start_date),
-        elapsed_time: Math.trunc(activity.elapsed_time ?? 0),
-        moving_time: Math.trunc(activity.moving_time ?? 0),
-        distance: activity.distance ?? 0,
-        total_elevation_gain: activity.total_elevation_gain ?? 0,
-    };
-    if (typeof activity.average_heartrate === "number") doc.average_heartrate = activity.average_heartrate;
-    return doc;
-}
-
 // The webhook body, checked and reduced to the fields Compound uses, or null when it is not a
-// Strava event. Webhooks are unsigned, so nothing here is trusted beyond triggering a re-read.
+// Strava event. Webhooks are unsigned, so nothing here is trusted beyond triggering a check.
 export function parseStravaWebhook(body) {
     if (!body || typeof body !== "object") return null;
     const { object_type: objectType, aspect_type: aspectType, object_id: objectId, owner_id: ownerId } = body;
@@ -976,4 +991,90 @@ export function basicAuthHeader(clientId, clientSecret) {
 // Strava tokens last six hours; one expiring within the minute is refreshed first.
 export function stravaTokenNeedsRefresh(expiresAt, nowSeconds) {
     return !(expiresAt > nowSeconds + 60);
+}
+
+// ---------------------------------------------------------------------------
+// Public profiles: public_profiles/{uid}, what other people may see of users/{uid}
+// ---------------------------------------------------------------------------
+
+// Everything else on the profile stays with its owner: email, phone number, date of birth, body
+// details, block list, consents. Add a field here only if a screen shows it about someone else.
+// The names and types are the profile's own, so the apps decode both with the same model.
+export const PUBLIC_PROFILE_FIELDS = [
+    "user_id", "display_name", "first_name", "last_name", "submitted_first_name", "submitted_last_name",
+    "photo_url", "submitted_profile_image", "username", "is_private", "creation_date", "following_ids",
+    "weekly_session_goal", "did_complete_onboarding",
+];
+
+export function publicProfile(user, uid) {
+    const shown = Object.fromEntries(PUBLIC_PROFILE_FIELDS.filter((key) => user[key] != null).map((key) => [key, user[key]]));
+    // The apps cannot decode a profile without these two.
+    return { did_complete_onboarding: false, ...shown, user_id: uid };
+}
+
+// Whether a write to users/{uid} changed anything other people see.
+export function publicProfileChanged(before, after) {
+    if (!before || !after) return true;
+    const text = (user) => JSON.stringify(PUBLIC_PROFILE_FIELDS.map((key) => {
+        const value = user[key] ?? null;
+        return toDate(value)?.getTime() ?? value;
+    }));
+    return text(before) !== text(after);
+}
+
+// Whether a profile has just gone private: the people following it then are its accepted followers.
+export function wentPrivate(before, after) {
+    return after?.is_private === true && before?.is_private !== true;
+}
+
+// The followers a private profile starts with: everyone following it that it has not blocked.
+export function initialFollowers(uid, user, followerIds) {
+    const blocked = new Set(user?.blocked_user_ids ?? []);
+    return [...new Set(followerIds)].filter((id) => id !== uid && !blocked.has(id));
+}
+
+// ---------------------------------------------------------------------------
+// Notifications: who they really come from
+// ---------------------------------------------------------------------------
+
+// A client writes the actor's name and picture on the notification it sends, and could write anyone's.
+// Returns what to change so that both are the actor's own, or null when they already are.
+export function actorCorrection(notification, actor) {
+    const name = userDisplayName(actor);
+    const pictures = [actor?.submitted_profile_image, actor?.photo_url].filter(Boolean);
+    const change = {};
+    if (notification.actor_name !== name) change.actor_name = name;
+    if (notification.actor_image_url && !pictures.includes(notification.actor_image_url)) change.actor_image_url = pictures[0] ?? null;
+    return Object.keys(change).length > 0 ? change : null;
+}
+
+// ---------------------------------------------------------------------------
+// AI limits: ai_usage/{uid} = { day, counts: { [function]: n }, recent: [epoch ms] }
+// ---------------------------------------------------------------------------
+
+// Calls each person may make in a UTC day: far more than a day of logging needs, and a ceiling on
+// what one account can cost.
+export const AI_DAILY_LIMITS = { foodAnalyze: 60, mealDescribe: 100, nutritionLabelAnalyze: 60, imageGenerate: 10 };
+export const AI_BURST_LIMIT = 10;
+const AI_BURST_WINDOW_MS = 60_000;
+
+// The longest input each takes: characters of text, or of base64 for the photo (about 7.5 MB).
+export const AI_INPUT_LIMITS = { imageBase64: 10_000_000, description: 2_000, labelText: 10_000, prompt: 1_000 };
+
+export function planAiUsage(usage, name, nowMs) {
+    const day = new Date(nowMs).toISOString().slice(0, 10);
+    const counts = usage?.day === day ? (usage.counts ?? {}) : {};
+    const recent = (usage?.recent ?? []).filter((ms) => nowMs - ms < AI_BURST_WINDOW_MS);
+    const used = counts[name] ?? 0;
+    if (used >= AI_DAILY_LIMITS[name]) return { allowed: false, reason: "quota", limit: AI_DAILY_LIMITS[name] };
+    if (recent.length >= AI_BURST_LIMIT) return { allowed: false, reason: "burst", limit: AI_BURST_LIMIT };
+    return { allowed: true, next: { day, counts: { ...counts, [name]: used + 1 }, recent: [...recent, nowMs] } };
+}
+
+// The text a callable was sent under `key`, refused when it is missing, blank or too long.
+export function aiInput(data, key) {
+    const value = data?.[key];
+    if (typeof value !== "string" || value.trim().length === 0) throw new HttpsError("invalid-argument", `${key} is required`);
+    if (value.length > AI_INPUT_LIMITS[key]) throw new HttpsError("invalid-argument", `${key} is too long`);
+    return value;
 }

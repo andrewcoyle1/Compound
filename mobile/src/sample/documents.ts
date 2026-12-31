@@ -56,29 +56,55 @@ export function onboardingDocuments(now: Date, step: OnboardingStep): Documents 
   };
 }
 
-export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = true } = {}): Documents {
+type Sample = {
+  checkInIsDue?: boolean;
+  hasCoach?: boolean;
+  isOnBreak?: boolean;
+  /** Everything done, or a day of rest. Otherwise the pull day and dinner are still to come. */
+  today?: 'done' | 'rest';
+  /** Nothing eaten today after this. */
+  until?: Date;
+  /** Ice cream last night. */
+  isOverYesterday?: boolean;
+  /** Calories and macros to eat to. */
+  hasTargets?: boolean;
+};
+
+/** The user's profile as the functions copy it for others: a few of its fields. */
+const publicCopy = (now: Date): Documents => {
+  const { userId, firstName, lastName, displayName, username, followingIds, isPrivate, weeklySessionGoal, didCompleteOnboarding } = profile(now);
+  return {
+    [`${paths.publicProfiles}/${uid}`]: user.user.encode({ userId, firstName, lastName, displayName, username, followingIds, isPrivate, weeklySessionGoal, didCompleteOnboarding }),
+  };
+};
+
+export function sampleDocuments(now: Date, { checkInIsDue = false, hasCoach = true, isOnBreak = false, today, until, isOverYesterday = false, hasTargets = true }: Sample = {}): Documents {
   const { mesocycles, macrocycles, workout } = program(now);
+  const eaten = [...meals(now), ...(today === 'done' ? [dinner(now)] : []), ...(isOverYesterday ? [iceCream(now)] : [])];
+  const trained = today === 'done' ? [betterPull(now)] : today === 'rest' ? [restDay(now)] : [];
   return {
     [`users/${uid}`]: user.user.encode(profile(now)),
-    ...documents(paths.sessions(uid), training.workoutSession, sessions(now), ({ id }) => id),
+    ...publicCopy(now),
+    ...documents(paths.sessions(uid), training.workoutSession, [...sessions(now), ...trained], ({ id }) => id),
     ...documents(`users/${uid}/strava_activities`, training.stravaImportedActivity, runs(now), ({ id }) => id),
     ...documents(paths.mesocycles(uid), training.mesocycle, mesocycles, ({ id }) => id),
     ...documents(paths.macrocycles(uid), training.macrocycle, macrocycles, ({ id }) => id),
     ...documents(paths.workouts(uid), training.workoutTemplate, [workout], ({ workoutId }) => workoutId),
-    ...documents(paths.meals(uid), nutrition.mealLog, meals(now), ({ mealId }) => mealId),
+    ...documents(paths.meals(uid), nutrition.mealLog, eaten.filter(({ date, dayKey }) => !until || date <= until || dayKey !== dayKeyOf(now)), ({ mealId }) => mealId),
     ...documents(paths.progressPhotos(uid), user.progressPhoto, progressPhotos(now), ({ id }) => id),
     ...documents(paths.measurements(uid), user.bodyMeasurement, weighIns(now), ({ id }) => id),
     ...documents(paths.steps(uid), user.steps, steps(now), ({ id }) => id),
     ...documents(paths.foods(uid), nutrition.food, sampleFoods(now), ({ ingredientId }) => ingredientId),
     ...documents(paths.recipes(uid), nutrition.recipeTemplate, recipes(now), ({ recipeId }) => recipeId),
     ...documents(paths.gyms(uid), gymProfile, gyms(now), ({ id }) => id),
-    [paths.dietPlan(uid)]: nutrition.dietPlan.encode(dietPlan(now)),
+    ...(hasTargets ? { [paths.dietPlan(uid)]: nutrition.dietPlan.encode(dietPlan(now)) } : {}),
     [paths.goal(uid)]: user.weightGoal.encode({
       goalId: uid, userId: uid, objective: 'loseWeight', startingWeightKg: 84, targetWeightKg: 78, weeklyChangeKg: 0.4, createdAt: ago(now, 40, 9), status: 'active',
     }),
     [paths.checkInRecord(uid)]: nutrition.checkInRecord.encode({
       id: 'check_in_record', authorId: uid, lastCompletedWeekStart: ago(now, ((now.getDay() + 6) % 7) + (checkInIsDue ? 7 : 0), 0),
     }),
+    ...(isOnBreak ? { [paths.loggingBreak(uid)]: nutrition.loggingBreak.encode({ id: 'logging_break', authorId: uid, startDate: ago(now, 2, 9) }) } : {}),
     [paths.privateSettings(uid)]: user.privateUserSettings.encode({ pushMealReminders: true, socialPushStreakReminder: true, coachConsent: hasCoach, coachConsentAt: hasCoach ? ago(now, 7, 9) : undefined }),
     ...(hasCoach ? documents(paths.coachChats(uid), coachChat, [sampleChat(now)], ({ id }) => id) : {}),
     ...friends(now),
@@ -237,6 +263,20 @@ function session({ id, name, lifts }: SampleWorkout, now: Date, daysAgo: number,
   };
 }
 
+/** Today's pull day, with more on the bar than ever. */
+function betterPull(now: Date): training.WorkoutSession {
+  const done = session({ ...pull, lifts: pull.lifts.map((lift, index) => (index === 0 ? { ...lift, kg: lift.kg + lift.step } : lift)) }, now, 0, 0);
+  return { ...done, id: 'sample-session-today' };
+}
+
+function restDay(now: Date): training.WorkoutSession {
+  const at = ago(now, 0, 7);
+  return {
+    id: 'sample-rest-today', authorId: uid, name: 'Rest', workoutTemplateId: 'sample-rest', mesocycleId: activeMesocycleId, dateCreated: at, dateModified: at, endedAt: at, exercises: [], isRestDay: true,
+    likedByUserIds: [],
+  };
+}
+
 const setTargets = ({ id, reps }: Lift): training.SetTarget[] =>
   reps.map((_, index) => ({ id: `${id}-${index + 1}`, setNumber: index + 1, minReps: 8, maxReps: 12, rirTarget: 2, setType: 'standard' }));
 
@@ -289,6 +329,7 @@ function program(now: Date): { mesocycles: training.Mesocycle[]; macrocycles: tr
 
 /** Per 100 g: calories, protein, carbs, fat, fiber, sugar, and sodium in milligrams. */
 const foods = {
+  'Ice Cream': [207, 3.5, 23.6, 11, 0.7, 21.2, 80],
   'Rolled Oats': [379, 13.2, 67.7, 6.5, 10.1, 1, 6],
   'Reduced-Fat Milk': [46, 3.5, 4.7, 1.7, 0, 4.7, 44],
   Banana: [89, 1.1, 22.8, 0.3, 2.6, 12.2, 1],
@@ -378,6 +419,22 @@ export function meals(now: Date): nutrition.MealLog[] {
     });
 }
 
+/** What is left of the day's target. */
+const dinner = (now: Date): nutrition.MealLog => {
+  const at = ago(now, 0, 19, 20);
+  const plate: Plate = { Salmon: 200, 'Sweet Potato': 350, Avocado: 100, 'Greek Yogurt': 250 };
+  return {
+    mealId: 'sample-dinner', authorId: uid, dayKey: dayKeyOf(at), date: at,
+    items: Object.entries(plate).map(([name, amount], item) => mealItem(name as keyof typeof foods, amount, `sample-dinner-${item}`)),
+  };
+};
+
+/** What takes yesterday past its target. */
+const iceCream = (now: Date): nutrition.MealLog => {
+  const at = ago(now, 1, 21, 40);
+  return { mealId: 'sample-ice-cream', authorId: uid, dayKey: dayKeyOf(at), date: at, items: [mealItem('Ice Cream', 155, 'sample-ice-cream-0')] };
+};
+
 function dietPlan(now: Date): nutrition.DietPlan {
   const day = (calories: number) => ({ calories, proteinGrams: 165, fatGrams: 75, carbGrams: (calories - 165 * 4 - 75 * 9) / 4 });
   return {
@@ -457,6 +514,7 @@ function friends(now: Date): Documents {
       };
       return {
         [`users/${id}`]: user.user.encode(person),
+        [`${paths.publicProfiles}/${id}`]: user.user.encode(person),
         ...documents(paths.sessions(id), training.workoutSession, own, (value) => value.id),
       };
     }),

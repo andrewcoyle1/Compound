@@ -10,7 +10,7 @@ import { CheckRow, PickerRow, ToggleRow } from '@/design/rows';
 import { Symbol } from '@/design/symbols';
 import { Ink, Spacing, Type } from '@/design/tokens';
 import { useProgress } from '@/features/progress/useProgress';
-import { hourName, kcal, weekdayName } from '@/format';
+import { kcal, weekdayName } from '@/format';
 import { type MessageKey, t } from '@/l10n';
 import type { FoodLogSettings, NutritionStrategySettings } from '@/models/nutrition';
 import { useNavigation } from '@/navigation';
@@ -19,7 +19,7 @@ import { MethodInfoHeader } from '@/science/MethodInfoButton';
 import { DocumentPage } from './SettingsPage';
 import { foodLog, strategy } from './documents';
 import type { SettingsPageId } from './pages';
-import { endHours, measurements, startHours, toggled } from './rules';
+import { measurements, toggled } from './rules';
 
 type Flags<T> = { [K in keyof T]: T[K] extends boolean ? K : never }[keyof T];
 type FoodLogFlag = Flags<FoodLogSettings>;
@@ -39,16 +39,13 @@ const ToggleRows = ({ rows, settings, change }: RowsProps) =>
   ));
 
 const timelineToggles: readonly Toggle[] = [
-  { field: 'showAddFoodsButton', title: 'foodLogSettingsAddFoods', detail: 'foodLogSettingsAddFoodsDetail', systemImage: Symbol.add },
   { field: 'showsFoodTimestamps', title: 'foodLogSettingsTimestamps', detail: 'foodLogSettingsTimestampsDetail', systemImage: Symbol.duration },
-  { field: 'showHourlyMacroTotals', title: 'foodLogSettingsHourlyTotals', systemImage: Symbol.sum },
   { field: 'showCalendarWeekBanner', title: 'foodLogSettingsWeekBanner', systemImage: Symbol.calendar },
 ];
 const searchToggles: readonly Toggle[] = [
   { field: 'showBrandedFoods', title: 'foodLogSettingsBranded' },
   { field: 'showOpenFoodFactsFoods', title: 'foodLogSettingsOpenFoodFacts' },
 ];
-const autoTime: readonly Toggle[] = [{ field: 'autoSetCurrentTime', title: 'foodLogSettingsAutoTime', detail: 'foodLogSettingsAutoTimeDetail' }];
 const quickAdd: readonly Toggle[] = [{ field: 'quickAddEnabled', title: 'foodLogSettingsQuickAdd', detail: 'foodLogSettingsQuickAddDetail' }];
 
 export function FoodLogPage() {
@@ -56,38 +53,11 @@ export function FoodLogPage() {
   const link = (page: SettingsPageId, title: MessageKey, detail: MessageKey) => (
     <ListRowButton title={t(title)} subtitle={t(detail)} onPress={() => push({ screen: 'settings', page })} />
   );
-  const hours = (options: number[]) => options.map((hour) => ({ value: hour, label: hourName(hour) }));
   return (
     <DocumentPage title={t('foodLogSettingsTitle')} document={foodLog}>
       {(settings, change) => (
         <>
-          <Section title={t('foodLogSettingsReportingHeader')}>
-            <ToggleRow
-              title={t('foodLogSettingsShowOverages')}
-              subtitle={t(settings.showOverages ? 'foodLogSettingsOveragesOn' : 'foodLogSettingsOveragesOff')}
-              isOn={settings.showOverages}
-              onChange={(showOverages) => change({ showOverages })}
-            />
-          </Section>
           <Section title={t('foodLogSettingsTimelineHeader')}>
-            <PickerRow
-              title={t('foodLogSettingsStartHour')}
-              options={hours(startHours(settings.endHour))}
-              selected={settings.startHour}
-              onChange={(startHour) => change({ startHour })}
-            />
-            <PickerRow
-              title={t('foodLogSettingsEndHour')}
-              options={hours(endHours(settings.startHour))}
-              selected={settings.endHour}
-              onChange={(endHour) => change({ endHour })}
-            />
-            <PickerRow
-              title={t('foodLogSettingsTimestampSide')}
-              options={[{ value: 'left', label: t('foodLogSettingsLeft') }, { value: 'right', label: t('foodLogSettingsRight') }]}
-              selected={settings.timestampSide}
-              onChange={(timestampSide) => change({ timestampSide })}
-            />
             <ToggleRows rows={timelineToggles} settings={settings} change={change} />
           </Section>
           <Section title={t('foodLogSettingsSearchHeader')}>
@@ -99,7 +69,6 @@ export function FoodLogPage() {
           </Section>
           <Section title={t('foodLogSettingsLoggerHeader')}>
             {link('loggerBanner', 'foodLogSettingsLoggerBanner', 'foodLogSettingsLoggerBannerDetail')}
-            <ToggleRows rows={autoTime} settings={settings} change={change} />
             {link('measurements', 'foodLogSettingsFavourites', 'foodLogSettingsFavouritesDetail')}
             <ToggleRows rows={quickAdd} settings={settings} change={change} />
           </Section>
@@ -113,7 +82,6 @@ const togglePages = {
   timelineTiles: {
     title: 'foodLogSettingsTimelineTiles',
     rows: [
-      { field: 'showFoodImageInTimeline', title: 'timelineTilesImage', detail: 'timelineTilesImageDetail' },
       { field: 'showCaloriesInTimeline', title: 'timelineTilesCalories', detail: 'timelineTilesCaloriesDetail' },
       { field: 'showMacrosInTimeline', title: 'timelineTilesMacros', detail: 'timelineTilesMacrosDetail' },
     ],

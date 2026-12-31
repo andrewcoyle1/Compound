@@ -1,5 +1,8 @@
 # Flutter build: decisions log
 
+> **The Flutter app is deprecated (29 Dec 2026).** The app is the React Native one in `mobile/`; its plan,
+> rules and decisions are in `docs/specs/react-native/`. This page is kept for reference.
+
 Judgement calls made while building without the owner present. Each entry says what was decided,
 why, and what would change it. Review these with the `feature/flutter` → `development` PR.
 

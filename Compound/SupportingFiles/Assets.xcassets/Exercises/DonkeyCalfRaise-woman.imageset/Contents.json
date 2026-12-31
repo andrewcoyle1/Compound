@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "DonkeyCalfRaise-woman-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "DonkeyCalfRaise-woman-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

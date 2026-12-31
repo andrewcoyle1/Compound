@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "ReverseFly-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "ReverseFly-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

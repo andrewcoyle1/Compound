@@ -258,25 +258,3 @@ private struct TargetCell: View {
     .frame(maxWidth: .infinity)
   }
 }
-
-final class CardSliceProps: UIBaseViewProps {
-  @Field var isFirst: Bool = false
-  @Field var isLast: Bool = false
-}
-
-/// One row's part of a card that runs over several rows of a list, so each can still be swiped.
-struct CardSliceView: ExpoSwiftUI.View {
-  @ObservedObject var props: CardSliceProps
-
-  private static let radius: CGFloat = 24
-
-  var body: some View {
-    let top = props.isFirst ? Self.radius : 0
-    let bottom = props.isLast ? Self.radius : 0
-    Children()
-      .background(
-        Color(uiColor: .secondarySystemGroupedBackground),
-        in: UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous)
-      )
-  }
-}

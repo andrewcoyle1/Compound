@@ -15,7 +15,7 @@ Pod::Spec.new do |s|
   spm_dependency(
     s,
     url: 'https://github.com/andrewcoyle1/QuickCharts',
-    requirement: { kind: 'exactVersion', version: '0.7.0' },
+    requirement: { kind: 'exactVersion', version: '0.7.2' },
     products: ['QuickCharts']
   )
 

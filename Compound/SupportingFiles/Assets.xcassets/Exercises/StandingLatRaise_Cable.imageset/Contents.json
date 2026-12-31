@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "StandingLatRaise_Cable-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "StandingLatRaise_Cable-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

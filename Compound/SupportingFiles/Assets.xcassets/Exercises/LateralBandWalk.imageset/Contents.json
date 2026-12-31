@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "LateralBandWalk-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "LateralBandWalk-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

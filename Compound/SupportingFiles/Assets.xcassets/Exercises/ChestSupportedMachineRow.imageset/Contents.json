@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "ChestSupportedMachineRow-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "ChestSupportedMachineRow-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

@@ -61,6 +61,9 @@ abstract final class GymEquipmentKeys {
   /// `defaultRangeId`.
   static const defaultRangeId = 'defaultRangeId';
 
+  /// `levels`.
+  static const levels = 'levels';
+
   /// `ranges`.
   static const ranges = 'ranges';
 
@@ -144,6 +147,7 @@ abstract final class GymEquipmentKeys {
   static const List<String> stackMachineFields = [
     ..._item,
     defaultRangeId,
+    levels,
     ranges,
   ];
 
@@ -796,6 +800,9 @@ class const StackMachine({
 
   /// The stack offered first.
   final String? defaultRangeId,
+
+  /// How many levels it has, where it has levels and no weights.
+  final int? levels,
 }) implements GymEquipmentItem {
   /// Creates a [StackMachine].
   this;
@@ -808,6 +815,7 @@ class const StackMachine({
     imageName: _imageName(data),
     description: _description(data),
     defaultRangeId: data[GymEquipmentKeys.defaultRangeId] as String?,
+    levels: lenientInt(data[GymEquipmentKeys.levels]),
     ranges: _entries(data[GymEquipmentKeys.ranges], WeightStack.fromFirestore),
     isActive: _isActive(data),
   );
@@ -820,6 +828,7 @@ class const StackMachine({
     GymEquipmentKeys.imageName: ?imageName,
     GymEquipmentKeys.description: ?description,
     GymEquipmentKeys.defaultRangeId: ?defaultRangeId,
+    GymEquipmentKeys.levels: ?levels,
     GymEquipmentKeys.ranges: [for (final stack in ranges) stack.toFirestore()],
     GymEquipmentKeys.isActive: isActive,
   };

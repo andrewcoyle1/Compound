@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "MachineLatPullover-woman-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "MachineLatPullover-woman-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

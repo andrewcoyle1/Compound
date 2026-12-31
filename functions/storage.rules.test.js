@@ -84,8 +84,6 @@ t("users: only images under 10 MB", async () => {
 
 for (const [folder, collection] of [
     ["exercises", "exercise_templates"],
-    ["ingredient_templates", "ingredient_templates"],
-    ["recipe_templates", "recipe_templates"],
 ]) {
     const path = `${folder}/x1`;
 
@@ -119,6 +117,30 @@ for (const [folder, collection] of [
         await assertFails(upload(ALICE, `${folder}/x2`, { contentType: "application/pdf" }));
     });
 }
+
+t("food and recipe photos live under their owner, and only the owner replaces, lists or deletes them", async () => {
+    for (const folder of ["foods", "recipes"]) {
+        const path = `users/${ALICE}/${folder}/x1`;
+        await assertSucceeds(upload(ALICE, path));
+        await assertSucceeds(upload(ALICE, path));
+        await assertFails(upload(BOB, path));
+        await assertFails(remove(BOB, path));
+        await assertFails(list(BOB, `users/${ALICE}/${folder}`));
+        await assertSucceeds(remove(ALICE, path));
+    }
+});
+
+t("the older shared photo folders can't be written, deleted or listed", async () => {
+    for (const folder of ["ingredient_templates", "recipe_templates"]) {
+        await seedFile(`${folder}/x1`);
+        await assertFails(upload(BOB, `${folder}/x1`));
+        await assertFails(upload(BOB, `${folder}/new`));
+        await assertFails(remove(BOB, `${folder}/x1`));
+        await assertFails(list(BOB, folder));
+        await assertSucceeds(read(BOB, `${folder}/x1`));
+    }
+    await assertFails(list(BOB, "exercises"));
+});
 
 // ---------------- EVERYTHING ELSE ----------------
 

@@ -55,6 +55,8 @@ export function storedSet(set: rules.WorkoutSet, original: WorkoutSet | undefine
     weightUnit: kept(set.weightUnit, before?.weightUnit, original?.weightUnit, set.weightUnit ?? undefined),
     loadCount: set.loadCount ?? undefined,
     machineBaseKg: set.machineBaseKg ?? undefined,
+    // The rules have no levels: the stored set keeps its own.
+    level: original?.level,
     isWarmup: set.isWarmup,
     completedAt: set.completedAt === null ? undefined : new Date(set.completedAt),
     dateCreated: original?.dateCreated ?? now,

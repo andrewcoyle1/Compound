@@ -1,7 +1,7 @@
 import { addDays, daysBetween, isoWeekday } from './dayKey.ts';
 
 // The app's one streak: weeks in a row in which the user finished at least their weekly session goal. A
-// rest day never breaks it.
+// rest day never breaks it, and neither does a week with nothing in it: only a week begun and left short does.
 
 /** The user's weekly goal: 3 until they pick one, held to 1–7 whatever the document says. */
 export const weeklySessionGoal = (stored: number | null | undefined): number => Math.min(Math.max(stored ?? 3, 1), 7);
@@ -11,7 +11,10 @@ export const weekStartOf = (dayKey: string, firstWeekday: number): string =>
   addDays(dayKey, -((isoWeekday(dayKey) - firstWeekday + 7) % 7));
 
 export type WeeklyStreak = {
-  /** Weeks in a row the goal was met, this week included once it is. A week under way does not break it. */
+  /**
+   * Weeks the goal was met since the last short week, this week included once it is. A week under way does
+   * not break it, and an empty one neither counts nor breaks it.
+   */
   weeks: number;
   /** The longest run of met weeks. */
   best: number;
@@ -23,7 +26,7 @@ export type WeeklyStreak = {
   daysRemaining: number;
   trainedToday: boolean;
   /**
-   * `atRisk`: a streak to lose, nothing logged today, and every day left is needed. `none`: no streak and
+   * `atRisk`: a streak to lose, a week begun, nothing logged today, and every day left is needed. `none`: no streak and
    * nothing logged this week.
    */
   state: 'met' | 'onTrack' | 'atRisk' | 'none';
@@ -45,17 +48,15 @@ export function weeklyStreak({ sessionDays, today, goal, firstWeekday }: {
     const week = weekStartOf(day, firstWeekday);
     perWeek.set(week, (perWeek.get(week) ?? 0) + 1);
   }
-  const isMet = (week: string) => (perWeek.get(week) ?? 0) >= goal;
 
   const thisWeek = weekStartOf(today, firstWeekday);
+  // Only the weeks with something in them are read, so an empty one changes nothing.
   let weeks = 0;
-  for (let week = isMet(thisWeek) ? thisWeek : addDays(thisWeek, -7); isMet(week); week = addDays(week, -7)) weeks++;
-
-  let best = weeks;
-  let run = 0;
-  for (let week = [...perWeek.keys()].sort()[0] ?? addDays(thisWeek, 7); week <= thisWeek; week = addDays(week, 7)) {
-    run = isMet(week) ? run + 1 : 0;
-    best = Math.max(best, run);
+  let best = 0;
+  for (const week of [...perWeek.keys()].filter((key) => key <= thisWeek).sort()) {
+    if (perWeek.get(week)! >= goal) weeks++;
+    else if (week < thisWeek) weeks = 0;
+    best = Math.max(best, weeks);
   }
 
   const sessionsThisWeek = perWeek.get(thisWeek) ?? 0;
@@ -64,7 +65,7 @@ export function weeklyStreak({ sessionDays, today, goal, firstWeekday }: {
   const trainedToday = sessionDays.includes(today);
   const state = (): WeeklyStreak['state'] => {
     if (sessionsRemaining === 0) return 'met';
-    if (weeks > 0 && !trainedToday && sessionsRemaining >= daysRemaining) return 'atRisk';
+    if (weeks > 0 && sessionsThisWeek > 0 && !trainedToday && sessionsRemaining >= daysRemaining) return 'atRisk';
     return weeks === 0 && sessionsThisWeek === 0 ? 'none' : 'onTrack';
   };
   return { weeks, best, sessionsThisWeek, sessionsRemaining, goal, daysRemaining, trainedToday, state: state() };

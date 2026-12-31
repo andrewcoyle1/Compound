@@ -68,8 +68,91 @@ const pictures: Record<string, ImageSourcePropType> = {
   WideGripPullUp: require('@assets/exercises/WideGripPullUp.webp'),
 };
 
+/** The same at up to 1,000 px and without a margin, for where one fills half a screen. */
+const largePictures: Record<string, ImageSourcePropType> = {
+  '45DegreeInclineDumbbellPress': require('@assets/exercises/large/45DegreeInclineDumbbellPress.webp'),
+  '45DegreeLegPress': require('@assets/exercises/large/45DegreeLegPress.webp'),
+  AbWheelRollout: require('@assets/exercises/large/AbWheelRollout.webp'),
+  BarbellBenchPress: require('@assets/exercises/large/BarbellBenchPress.webp'),
+  BarbellInclineBenchPress: require('@assets/exercises/large/BarbellInclineBenchPress.webp'),
+  BarbellShrug: require('@assets/exercises/large/BarbellShrug.webp'),
+  BarbellSquat: require('@assets/exercises/large/BarbellSquat.webp'),
+  BarbellSumoDeadlift: require('@assets/exercises/large/BarbellSumoDeadlift.webp'),
+  Barbell_RomanianDeadlift: require('@assets/exercises/large/Barbell_RomanianDeadlift.webp'),
+  BentOverBarbellRow: require('@assets/exercises/large/BentOverBarbellRow.webp'),
+  BulgarianSplitSquat: require('@assets/exercises/large/BulgarianSplitSquat.webp'),
+  CableBicepCurl_StraightBar: require('@assets/exercises/large/CableBicepCurl_StraightBar.webp'),
+  CableNeutralGripLatPulldown: require('@assets/exercises/large/CableNeutralGripLatPulldown.webp'),
+  CableOverheadTricepsExtension: require('@assets/exercises/large/CableOverheadTricepsExtension.webp'),
+  CablePushdown_StraightBar: require('@assets/exercises/large/CablePushdown_StraightBar.webp'),
+  CableRopeHammerCurl: require('@assets/exercises/large/CableRopeHammerCurl.webp'),
+  CableStandingSupinatedFacePull: require('@assets/exercises/large/CableStandingSupinatedFacePull.webp'),
+  CalfPressOnLegPress: require('@assets/exercises/large/CalfPressOnLegPress.webp'),
+  CaptainsChairKneeRaise: require('@assets/exercises/large/CaptainsChairKneeRaise.webp'),
+  ChestDip: require('@assets/exercises/large/ChestDip.webp'),
+  DeficitPendlayRow: require('@assets/exercises/large/DeficitPendlayRow.webp'),
+  DumbbellBenchPress: require('@assets/exercises/large/DumbbellBenchPress.webp'),
+  DumbbellConcentrationCurl: require('@assets/exercises/large/DumbbellConcentrationCurl.webp'),
+  DumbbellFly: require('@assets/exercises/large/DumbbellFly.webp'),
+  DumbbellReverseLunge: require('@assets/exercises/large/DumbbellReverseLunge.webp'),
+  DumbbellSeatedShoulderPress: require('@assets/exercises/large/DumbbellSeatedShoulderPress.webp'),
+  Dumbbell_InclineFlyChest: require('@assets/exercises/large/Dumbbell_InclineFlyChest.webp'),
+  EZBarSkullCrusher: require('@assets/exercises/large/EZBarSkullCrusher.webp'),
+  EZBarbell_PreacherCurl: require('@assets/exercises/large/EZBarbell_PreacherCurl.webp'),
+  GobletRomanChairHipHinge: require('@assets/exercises/large/GobletRomanChairHipHinge.webp'),
+  HackSquat: require('@assets/exercises/large/HackSquat.webp'),
+  KneelingCableCrunch: require('@assets/exercises/large/KneelingCableCrunch.webp'),
+  LatPrayer_StraightBar: require('@assets/exercises/large/LatPrayer_StraightBar.webp'),
+  LeverHipThrust: require('@assets/exercises/large/LeverHipThrust.webp'),
+  LeverInclineHammerChestPress: require('@assets/exercises/large/LeverInclineHammerChestPress.webp'),
+  LeverPecDeckFlyChest: require('@assets/exercises/large/LeverPecDeckFlyChest.webp'),
+  LeverPendulumSquat: require('@assets/exercises/large/LeverPendulumSquat.webp'),
+  LowToHighCableFly: require('@assets/exercises/large/LowToHighCableFly.webp'),
+  LyingLegCurl: require('@assets/exercises/large/LyingLegCurl.webp'),
+  MachineCrunchWithOverheadHandles: require('@assets/exercises/large/MachineCrunchWithOverheadHandles.webp'),
+  NeutralGripCableTricepsKickback: require('@assets/exercises/large/NeutralGripCableTricepsKickback.webp'),
+  OverhandGripCableLatPulldown: require('@assets/exercises/large/OverhandGripCableLatPulldown.webp'),
+  OverhandGripPlateLoadedRow: require('@assets/exercises/large/OverhandGripPlateLoadedRow.webp'),
+  OverheadExtensionStraightBar: require('@assets/exercises/large/OverheadExtensionStraightBar.webp'),
+  PauseCableShrugIn: require('@assets/exercises/large/PauseCableShrugIn.webp'),
+  PinLoadedMachineShoulderPress: require('@assets/exercises/large/PinLoadedMachineShoulderPress.webp'),
+  ReverseFly: require('@assets/exercises/large/ReverseFly.webp'),
+  SeatedHamstringCurl: require('@assets/exercises/large/SeatedHamstringCurl.webp'),
+  SeatedLegExtension: require('@assets/exercises/large/SeatedLegExtension.webp'),
+  SeatedMachineHipAbduction: require('@assets/exercises/large/SeatedMachineHipAbduction.webp'),
+  SeatedMachineHipAdduction: require('@assets/exercises/large/SeatedMachineHipAdduction.webp'),
+  SeatedPlateLoadedMachineCalfRaise: require('@assets/exercises/large/SeatedPlateLoadedMachineCalfRaise.webp'),
+  SeatedRow: require('@assets/exercises/large/SeatedRow.webp'),
+  SingleArm45DegreeCableRearDeltFly: require('@assets/exercises/large/SingleArm45DegreeCableRearDeltFly.webp'),
+  SingleArmBayesianCurl: require('@assets/exercises/large/SingleArmBayesianCurl.webp'),
+  SingleArmRow: require('@assets/exercises/large/SingleArmRow.webp'),
+  SmithMachineBackSquat: require('@assets/exercises/large/SmithMachineBackSquat.webp'),
+  SmithMachineFrontFootElevatedSplitSquat: require('@assets/exercises/large/SmithMachineFrontFootElevatedSplitSquat.webp'),
+  StandingLatRaise_Cable: require('@assets/exercises/large/StandingLatRaise_Cable.webp'),
+  TBarRow: require('@assets/exercises/large/TBarRow.webp'),
+  WeightedHammerGripPullUpOnDip: require('@assets/exercises/large/WeightedHammerGripPullUpOnDip.webp'),
+  WideGripCableLatPulldown: require('@assets/exercises/large/WideGripCableLatPulldown.webp'),
+  WideGripCableRow: require('@assets/exercises/large/WideGripCableRow.webp'),
+  WideGripPullUp: require('@assets/exercises/large/WideGripPullUp.webp'),
+};
+
+/** Those with a face or the main equipment at the trailing edge, which must not be cut off. */
+const wholePictures = new Set([
+  '45DegreeInclineDumbbellPress', 'AbWheelRollout', 'BentOverBarbellRow', 'CalfPressOnLegPress', 'GobletRomanChairHipHinge',
+  'HackSquat', 'LeverPendulumSquat', 'LowToHighCableFly', 'SeatedHamstringCurl', 'SeatedLegExtension',
+  'SeatedMachineHipAbduction', 'SeatedMachineHipAdduction', 'SeatedPlateLoadedMachineCalfRaise', 'SeatedRow', 'WideGripCableRow',
+]);
+
 /** An exercise's picture: a web address, or a bundled picture's name. */
 export function exercisePicture(image: string | undefined): ImageSourcePropType | undefined {
   if (!image) return undefined;
   return /^https?:/.test(image) ? { uri: image } : pictures[image];
+}
+
+export type LargePicture = { source: ImageSourcePropType; /** Whether it can run off the screen's edge. */ canBleed: boolean };
+
+/** A bundled picture, large. One on the web isn't bundled, so it has none. */
+export function largeExercisePicture(image: string | undefined): LargePicture | undefined {
+  const source = image ? largePictures[image] : undefined;
+  return image && source ? { source, canBleed: !wholePictures.has(image) } : undefined;
 }

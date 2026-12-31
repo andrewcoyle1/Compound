@@ -28,12 +28,15 @@ export function defaultRestSeconds(type: ExerciseType, reps?: number | null): nu
   return positive(reps) != null && reps! <= HEAVY_REP_CEILING ? 180 : 120;
 }
 
-/** The unscaled rest, narrowest setting first: the plan's, the exercise's, the user's for its type, the type's default, then the global default. */
+/** The unscaled rest, narrowest setting first: the plan's, the exercise's, the user's for heavy sets, the user's for its type, the type's default, then the global default. */
 export function baseRestSeconds(settings: WorkoutSettings, context: RestContext, reps?: number | null): number {
   const chosen = positive(context.planRestSeconds) ?? positive(context.restOverrideSeconds);
   if (chosen != null) return chosen;
   const type = context.exerciseType;
   if (type == null) return settings.defaultRestDurationSeconds;
+  const { heavy } = settings.restDurationsByExerciseType;
+  const isHeavy = type.startsWith('compound') && positive(reps) != null && reps! <= HEAVY_REP_CEILING;
+  if (isHeavy && heavy != null) return heavy;
   return settings.restDurationsByExerciseType[type] ?? defaultRestSeconds(type, reps);
 }
 

@@ -29,6 +29,8 @@ final class CalendarStripProps: UIBaseViewProps {
   @Field var markers: [DayMarkerRecord] = []
   /// Without the strip, only the month calendar it opens.
   @Field var showsStrip: Bool = true
+  /// Days as rings with a dot under the one picked, the last seven at first, in place of capsules by the week.
+  @Field var showsRings: Bool = false
   /// Whether the month calendar is open.
   @Field var isExpanded: Bool = false
   @Field var progressColor: Color = .accentColor
@@ -47,11 +49,15 @@ struct CalendarStripView: ExpoSwiftUI.View {
   @State private var leadingDay: Date?
   @State private var today = Calendar.current.startOfDay(for: .now)
   @State private var isExpanded = false
-  @ScaledMetric(relativeTo: .subheadline) private var rowHeight: CGFloat = 84
+  @ScaledMetric(relativeTo: .subheadline) private var capsuleHeight: CGFloat = 84
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Namespace private var dots
 
   private static let visibleDays = 7
   static let sideMargin: CGFloat = 16 - CalendarDayCell.capsuleInset
   private let calendar = Calendar.current
+
+  private var rowHeight: CGFloat { props.showsRings ? DayRingCell.height : capsuleHeight }
 
   private var selected: Date { DayKey.date(props.selectedDay) ?? today }
 
@@ -65,7 +71,7 @@ struct CalendarStripView: ExpoSwiftUI.View {
       }
     }
     .onAppear {
-      if leadingDay == nil { leadingDay = weekStart(selected) }
+      if leadingDay == nil { leadingDay = leading(for: selected) }
       isExpanded = props.isExpanded
     }
     .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in
@@ -73,7 +79,7 @@ struct CalendarStripView: ExpoSwiftUI.View {
     }
     // Follows a day picked elsewhere, but never moves under a finger that tapped a visible one.
     .onChange(of: props.selectedDay) {
-      if !isVisible(selected) { withAnimation { leadingDay = weekStart(selected) } }
+      if !isVisible(selected) { withAnimation { leadingDay = leading(for: selected) } }
     }
     .onChange(of: props.isExpanded) { isExpanded = props.isExpanded }
     .onChange(of: isExpanded) {
@@ -107,6 +113,7 @@ struct CalendarStripView: ExpoSwiftUI.View {
         }
       }
       .scrollTargetLayout()
+      .animation(props.showsRings && !reduceMotion ? .snappy(duration: 0.35) : nil, value: props.selectedDay)
     }
     .frame(height: rowHeight)
     // A content margin rather than padding, so the days still scroll out to the screen's edges.
@@ -129,6 +136,11 @@ struct CalendarStripView: ExpoSwiftUI.View {
     calendar.dateInterval(of: .weekOfYear, for: day)?.start ?? day
   }
 
+  /// The day at the leading edge that shows `day`: the first of its week, or for rings the one that puts it last.
+  private func leading(for day: Date) -> Date {
+    props.showsRings ? calendar.date(byAdding: .day, value: 1 - Self.visibleDays, to: day) ?? day : weekStart(day)
+  }
+
   private func isVisible(_ day: Date) -> Bool {
     guard let leadingDay, let last = calendar.date(byAdding: .day, value: Self.visibleDays - 1, to: leadingDay) else { return true }
     return day >= leadingDay && day <= last
@@ -137,14 +149,29 @@ struct CalendarStripView: ExpoSwiftUI.View {
   private var isTodayAhead: Bool { leadingDay.map { today > $0 } ?? false }
 
   private func cell(_ day: Date, marker: DayMarkerRecord?, action: @escaping () -> Void) -> some View {
-    CalendarDayCell(
-      day: day,
-      marker: marker,
-      isToday: day == today,
-      isSelected: props.showsSelection && day == selected,
-      todayLabel: props.todayLabel,
-      progressColor: props.progressColor
-    )
+    Group {
+      if props.showsRings {
+        DayRingCell(
+          day: day,
+          marker: marker,
+          isToday: day == today,
+          isRecent: day <= today && day >= leading(for: today),
+          isSelected: props.showsSelection && day == selected,
+          todayLabel: props.todayLabel,
+          color: props.progressColor,
+          dots: dots
+        )
+      } else {
+        CalendarDayCell(
+          day: day,
+          marker: marker,
+          isToday: day == today,
+          isSelected: props.showsSelection && day == selected,
+          todayLabel: props.todayLabel,
+          progressColor: props.progressColor
+        )
+      }
+    }
     .onTapGesture(perform: action)
     .accessibilityAddTraits(.isButton)
   }
@@ -153,7 +180,7 @@ struct CalendarStripView: ExpoSwiftUI.View {
   private var returnToToday: some View {
     let isHidden = isVisible(today)
     return Button {
-      withAnimation { leadingDay = weekStart(today) }
+      withAnimation { leadingDay = leading(for: today) }
     } label: {
       Image(systemName: isTodayAhead ? "chevron.forward" : "chevron.backward")
         .font(.title3.weight(.semibold))
@@ -164,7 +191,8 @@ struct CalendarStripView: ExpoSwiftUI.View {
     .buttonStyle(.plain)
     .containerRelativeFrame(.horizontal) { length, _ in (length - 2 * Self.sideMargin) / CGFloat(Self.visibleDays) }
     .padding(.horizontal, Self.sideMargin)
-    .padding(.vertical, 8)
+    .padding(.top, props.showsRings ? 0 : 8)
+    .padding(.bottom, props.showsRings ? DayRingCell.height - DayRingCell.ring : 8)
     .opacity(isHidden ? 0 : 1)
     .allowsHitTesting(!isHidden)
     .accessibilityHidden(isHidden)
@@ -261,6 +289,61 @@ struct CalendarDayCell: View {
     case .met: AnyShapeStyle(Color.green.opacity(0.5))
     case .over: AnyShapeStyle(Color.red.opacity(0.5))
     }
+  }
+}
+
+/// A day as a ring that fills toward its goal, with a dot under the one picked.
+private struct DayRingCell: View {
+  let day: Date
+  let marker: DayMarkerRecord?
+  let isToday: Bool
+  /// One of the last seven, which its weekday's letter is enough to name.
+  let isRecent: Bool
+  let isSelected: Bool
+  let todayLabel: String
+  let color: Color
+  let dots: Namespace.ID
+
+  static let ring: CGFloat = 40
+  static let height: CGFloat = 58
+  private static let line: CGFloat = 4
+  private static let dot: CGFloat = 6
+
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    let fraction = marker?.fraction ?? 0
+    let format: Date.FormatStyle = isRecent ? .dateTime.weekday(.narrow) : .dateTime.day()
+    VStack(spacing: 6) {
+      ZStack {
+        Circle().inset(by: Self.line / 2).stroke(Color(uiColor: .systemFill), lineWidth: Self.line)
+        Circle()
+          .inset(by: Self.line / 2)
+          .trim(from: 0, to: fraction)
+          .stroke(color, style: StrokeStyle(lineWidth: Self.line, lineCap: .round))
+          .rotationEffect(.degrees(-90))
+          .animation(reduceMotion ? nil : .smooth(duration: 0.7), value: fraction)
+        Text(day, format: format)
+          .font(.footnote.weight(isSelected ? .heavy : .medium))
+          .foregroundStyle(isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+      }
+      .frame(width: Self.ring, height: Self.ring)
+      ZStack {
+        if isSelected {
+          Circle().fill(.primary).matchedGeometryEffect(id: "picked", in: dots)
+        }
+      }
+      .frame(width: Self.dot, height: Self.dot)
+      Spacer(minLength: 0)
+    }
+    .frame(maxWidth: .infinity)
+    // The letters can't outgrow their rings.
+    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    .contentShape(.rect)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+    .accessibilityValue([isToday ? todayLabel : nil, marker?.spoken].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
   }
 }
 

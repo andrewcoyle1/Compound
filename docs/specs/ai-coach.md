@@ -3,6 +3,9 @@
 A chat in which the user asks about their own training, nutrition and body data. Agreed
 5 Oct 2026; to be built after the Today redesign.
 
+**Hidden in the SwiftUI app since 31 Dec 2026** (owner), by `CoachAccess.isReleased`. When it returns, screens
+offer it only to someone who has consented, in Settings or during onboarding.
+
 ## Decisions
 
 | Question | Decision |
@@ -17,7 +20,7 @@ A chat in which the user asks about their own training, nutrition and body data.
 | History | Saved under `users/{uid}/coach_chats`, deletable per chat, removed by `onUserDeleted`. |
 | Limit | 50 messages per user per day, counted in Firestore by the function, plus a burst limit. |
 | Entry points | A coach button on Today's toolbar, and "Ask about this" on the weight trend, exercise history and check-in. No new tab. |
-| Generative UI | Since 19 Oct 2026, the Flutter app can ask for cards under an answer (charts, target bars, stats, buttons that open screens, follow-up questions). The model picks them; the server fills and lays them out. See [Generative UI (v1)](#generative-ui-v1). |
+| Generative UI | Since 19 Oct 2026, the app (React Native, and Flutter before it) can ask for cards under an answer (charts, target bars, stats, buttons that open screens, follow-up questions). The model picks them; the server fills and lays them out. See [Generative UI (v1)](#generative-ui-v1). |
 
 ## What the model may read
 
@@ -122,7 +125,7 @@ build.
 ## Generative UI (v1)
 
 Owner decisions, 19 Oct 2026. Blocks may show and navigate, never write. Saved chats keep a dated
-snapshot. Flutter only: Swift and old builds get the text and ignore blocks. The client renders
+snapshot. SwiftUI (since 30 Dec 2026), React Native and Flutter draw them; old builds get the text and ignore blocks. The client renders
 them with its own renderer on the **A2UI v0.9** message format (not the genui package). The
 **model picks blocks; the server lays them out.** Code: `functions/coach-blocks.js`.
 
@@ -214,7 +217,7 @@ The assistant message in `users/{uid}/coach_chats/{id}` gains an optional `block
 is absent when a reply has no blocks. Old chats replay offline from the snapshot, labelled "as of
 <date>". If a chat would outgrow its document, the oldest blocks' `messages` are emptied first, so
 they show their fallback (`fitStoredBlocks`). The contract fixture is
-`contracts/firestore/coach_chat/with-blocks.json`; Swift ignores the field, Dart keeps it
+`contracts/firestore/coach_chat/with-blocks.json`; Swift, TypeScript and Dart keep it
 (`CoachBlock`).
 
 The model's history for later turns is the reply's text plus one line per block:

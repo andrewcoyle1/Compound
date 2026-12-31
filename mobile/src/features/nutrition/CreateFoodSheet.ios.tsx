@@ -65,7 +65,7 @@ function CreateFood({ onClose, onAdd }: CreateFoodProps) {
     isSaving.current = true;
     try {
       const id = newId();
-      const imageUrl = await upload(form.photo, `ingredient_templates/${id}`);
+      const imageUrl = await upload(form.photo, `users/${uid}/foods/${id}`);
       const made = createdFood(form, { id, uid, now: new Date(), imageUrl });
       if (!made) return;
       await store.merge(`${paths.foods(uid)}/${made.ingredientId}`, food.encode(made));

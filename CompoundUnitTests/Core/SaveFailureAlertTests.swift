@@ -1,0 +1,163 @@
+//
+//  SaveFailureAlertTests.swift
+//  CompoundUnitTests
+//
+
+import Testing
+import Foundation
+import SwiftUI
+@testable import Compound
+
+/// Every settings screen saves the whole document when a control changes. The save used to be a
+/// `try?`, so a rejected write left the control showing a value that was never stored and told
+/// nobody. Each screen now raises exactly one alert and tracks exactly one `_Save_Fail` event.
+@MainActor
+struct SaveFailureAlertTests {
+
+    private struct SaveFailed: Error { }
+
+    /// One double serves every settings screen: each save throws.
+    private final class Interactor: SpyGlobalInteractor,
+                                    CustomiseAnalyticsInteractor,
+                                    ExpenditureSettingsInteractor,
+                                    FoodLogSettingsInteractor,
+                                    TimelineFoodTilesInteractor,
+                                    LoggerFoodTilesInteractor,
+                                    LoggerBannerInteractor,
+                                    WorkoutSettingsInteractor,
+                                    SmartProgressionSettingsInteractor,
+                                    RestTimerSettingsInteractor {
+        var currentUser: UserModel? = UserModel(userId: "user-1")
+        var analyticsSettings = AnalyticsSettings(authorId: "user-1")
+        var nutritionStrategySettings = NutritionStrategySettings(authorId: "user-1")
+        var currentExpenditure = ExpenditureEstimate.stub
+        var foodLogSettings = FoodLogSettings(authorId: "user-1")
+        var workoutSettings = WorkoutSettings(authorId: "user-1")
+
+        func saveAnalyticsSettings(_ settings: AnalyticsSettings) async throws { throw SaveFailed() }
+        func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws { throw SaveFailed() }
+        func saveFoodLogSettings(_ settings: FoodLogSettings) async throws { throw SaveFailed() }
+        func saveWorkoutSettings(_ workoutSettings: WorkoutSettings) async throws { throw SaveFailed() }
+    }
+
+    private final class Router: CustomiseAnalyticsRouter,
+                                ExpenditureSettingsRouter,
+                                FoodLogSettingsRouter,
+                                TimelineFoodTilesRouter,
+                                LoggerFoodTilesRouter,
+                                LoggerBannerRouter,
+                                WorkoutSettingsRouter,
+                                SmartProgressionSettingsRouter,
+                                RestTimerSettingsRouter {
+        let router: AnyRouter = TestRouting.anyRouter
+        private(set) var alertTitles: [String] = []
+
+        func showAlert(error: Error) { alertTitles.append("error") }
+        func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }
+        func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
+
+        func showDevSettingsView() { }
+        func showTimelineFoodTilesView(delegate: TimelineFoodTilesDelegate) { }
+        func showLoggerFoodTilesView(delegate: LoggerFoodTilesDelegate) { }
+        func showLoggerBannerView(delegate: LoggerBannerDelegate) { }
+        func showFoodUnitsView() { }
+        func showRestTimerSettingsView(delegate: RestTimerSettingsDelegate) { }
+        func showSmartProgressionSettingsView(delegate: SmartProgressionSettingsDelegate) { }
+        func showExerciseAssessmentView(delegate: ExerciseAssessmentDelegate) { }
+        func showTimerDurationView(delegate: TimerDurationDelegate) { }
+    }
+
+    /// Runs `change` and waits for the failed save to report, then asserts it reported once.
+    private func expectOneFailure(
+        _ eventName: String,
+        _ change: (Interactor, Router) -> Void,
+        sourceLocation: SourceLocation = #_sourceLocation
+    ) async {
+        let interactor = Interactor()
+        let router = Router()
+        change(interactor, router)
+
+        #expect(await TestManagers.eventually(timeout: .seconds(5)) { !router.alertTitles.isEmpty }, sourceLocation: sourceLocation)
+        for _ in 0..<10 { await Task.yield() }
+        #expect(router.alertTitles == ["Unable to Save Settings"], sourceLocation: sourceLocation)
+        #expect(interactor.trackedEventNames.filter { $0.hasSuffix("_Fail") } == [eventName], sourceLocation: sourceLocation)
+    }
+
+    @Test("Test Customise Analytics Reports A Failed Save")
+    func testCustomiseAnalyticsReportsAFailedSave() async {
+        await expectOneFailure("CustomiseAnalyticsView_Save_Fail") { interactor, router in
+            CustomiseAnalyticsPresenter(interactor: interactor, router: router).onShowAllPressed()
+        }
+    }
+
+    @Test("Test Expenditure Settings Reports A Failed Save")
+    func testExpenditureSettingsReportsAFailedSave() async {
+        await expectOneFailure("ExpenditureSettingsView_Save_Fail") { interactor, router in
+            ExpenditureSettingsPresenter(interactor: interactor, router: router).stepInformedUpdates.toggle()
+        }
+    }
+
+    @Test("Test Food Log Settings Reports A Failed Save")
+    func testFoodLogSettingsReportsAFailedSave() async {
+        await expectOneFailure("FoodLogSettingsView_Save_Fail") { interactor, router in
+            FoodLogSettingsPresenter(interactor: interactor, router: router).showBrandedFoods.toggle()
+        }
+    }
+
+    @Test("Test Timeline Food Tiles Reports A Failed Save")
+    func testTimelineFoodTilesReportsAFailedSave() async {
+        await expectOneFailure("TimelineFoodTilesView_Save_Fail") { interactor, router in
+            TimelineFoodTilesPresenter(interactor: interactor, router: router).showCaloriesInTimeline.toggle()
+        }
+    }
+
+    @Test("Test Logger Food Tiles Reports A Failed Save")
+    func testLoggerFoodTilesReportsAFailedSave() async {
+        await expectOneFailure("LoggerFoodTilesView_Save_Fail") { interactor, router in
+            LoggerFoodTilesPresenter(interactor: interactor, router: router).showPortionInLogger.toggle()
+        }
+    }
+
+    @Test("Test Logger Banner Reports A Failed Save")
+    func testLoggerBannerReportsAFailedSave() async {
+        await expectOneFailure("LoggerBannerView_Save_Fail") { interactor, router in
+            LoggerBannerPresenter(interactor: interactor, router: router).showProteinRing.toggle()
+        }
+    }
+
+    @Test("Test Food Log Quick Add Reports A Failed Save")
+    func testFoodLogQuickAddReportsAFailedSave() async {
+        await expectOneFailure("FoodLogSettingsView_Save_Fail") { interactor, router in
+            FoodLogSettingsPresenter(interactor: interactor, router: router).quickAddEnabled.toggle()
+        }
+    }
+
+    @Test("Test Workout Settings Reports A Failed Save")
+    func testWorkoutSettingsReportsAFailedSave() async {
+        await expectOneFailure("WorkoutSettingsView_Save_Fail") { interactor, router in
+            WorkoutSettingsPresenter(interactor: interactor, router: router).rirTracking.toggle()
+        }
+    }
+
+    @Test("Test Smart Progression Settings Reports A Failed Save")
+    func testSmartProgressionSettingsReportsAFailedSave() async {
+        await expectOneFailure("SmartProgressionSettingsView_Save_Fail") { interactor, router in
+            SmartProgressionSettingsPresenter(interactor: interactor, router: router).applyInSession.toggle()
+        }
+    }
+
+    @Test("Test Rest Timer Settings Reports A Failed Save")
+    func testRestTimerSettingsReportsAFailedSave() async {
+        await expectOneFailure("RestTimerSettingsView_Save_Fail") { interactor, router in
+            RestTimerSettingsPresenter(interactor: interactor, router: router).restBetweenExercises.toggle()
+        }
+    }
+
+    @Test("Test Workout Settings Previous Reference Reports A Failed Save")
+    func testWorkoutSettingsPreviousReferenceReportsAFailedSave() async {
+        await expectOneFailure("WorkoutSettingsView_Save_Fail") { interactor, router in
+            let presenter = WorkoutSettingsPresenter(interactor: interactor, router: router)
+            presenter.previousWorkoutReference = PreviousWorkoutReferenceOption.allCases.last ?? presenter.previousWorkoutReference
+        }
+    }
+}

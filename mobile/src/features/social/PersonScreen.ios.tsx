@@ -29,7 +29,7 @@ export function PersonScreen({ userId }: { userId: string }) {
   const { profile } = useUserData();
   const { present } = useNavigation();
   const social = useFollowing();
-  const live = useWhileShown(sources.profile(userId));
+  const live = useWhileShown(sources.publicProfile(userId));
   // Someone followed is known already.
   const person = valueOf(live) ?? social.following.find((one) => one.userId === userId);
   const isBlocked = hasBlocked(profile, userId);
@@ -108,7 +108,7 @@ function Header({ person, isBlocked, isPrivate, finished, social, now }: HeaderP
           <Text modifiers={[Type.pageTitle]}>{fullName(person) ?? person.displayName ?? t('socialUnknown')}</Text>
           {person.followingIds?.includes(profile.userId) ? <Text modifiers={detail}>{t('socialFollowsYou')}</Text> : null}
           {streak ? (
-            <IconLine title={t('highlightStreak', { weeks: streak })} systemImage={Symbol.streak} modifiers={[Type.labelStrong, foregroundStyle(Colors.metric.workouts)]} />
+            <IconLine title={t('highlightStreak', { weeks: streak })} systemImage={Symbol.streak} iconInk={Colors.metric.workouts} modifiers={[Type.labelStrong, foregroundStyle(Ink.primary)]} />
           ) : null}
         </VStack>
         {isBlocked ? null : <FollowButton state={social.stateOf(userId)} onPress={() => void social.pressFollow(person)} />}

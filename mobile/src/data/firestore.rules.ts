@@ -81,7 +81,7 @@ describe('under firestore.rules', () => {
         'foodLogSettings', 'workoutSettings', 'exerciseSettings', 'privateSettings', 'coachChats', 'strategySettings', 'checkInRecord', 'loggingBreak', 'stravaActivities', 'followers', 'notifications', 'challenges', 'sentFollowRequests',
       ] as const).map((name) => [name, () => sources[name](uid) as Source<unknown>]),
     ),
-    'a friend’s profile': () => sources.profile(them),
+    publicProfile: () => sources.publicProfile(them),
     following: () => sources.following(me),
     followingSessions: () => sources.followingSessions(me),
     sessionsBy: () => sources.sessionsBy(them),

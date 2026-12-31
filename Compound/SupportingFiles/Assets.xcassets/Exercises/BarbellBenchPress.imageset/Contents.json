@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "BarbellBenchPress-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "BarbellBenchPress-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

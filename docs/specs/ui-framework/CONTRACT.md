@@ -54,9 +54,10 @@ After WP-01, nothing outside `DesignSystem/` writes `Color(red:…)`. The except
 
 ### Accent
 
-The accent is the brand colour. Today it is monochrome: `AccentColor` = `labelColor`. Changing
-it later must be **one edit to two assets**, `AccentColor` and `OnAccent` together, and must
-recolour the whole app. That only holds if code never bypasses it.
+**Orange leads** (owner, 30 Dec 2026). `Palette.swift` has one token for each job: `action` for a screen's
+one main button, `doneArea` and `doneMark` for what is done in training, and the accent for what is now
+or picked. The accent stays black, white in dark (`AccentColor` = `labelColor`): it is also the app's
+tint, so making it orange would color every tab, toolbar symbol, text button and alert.
 
 **Spelling.**
 - Use `.tint` as a `ShapeStyle` (`.foregroundStyle(.tint)`, `.fill(.tint)`) wherever a view
@@ -65,7 +66,6 @@ recolour the whole app. That only holds if code never bypasses it.
 - `Color.accent` and bare `.accent` (about 40 sites today) are retired.
 
 **Use the accent for:**
-- primary buttons (`.borderedProminent` in content and `.glassProminent` in the navigation layer both take the tint)
 - selected state in chips, segments and selectable rows (the checkmark)
 - toggles, sliders and progress indicators that are not data
 - links, and "See All" style actions
@@ -74,6 +74,7 @@ recolour the whole app. That only holds if code never bypasses it.
 - goal progress, where the goal is the user's own target and not a metric colour
 
 **Never use the accent for:**
+- a screen's main button, which is `.tint(.action)` with its label in `.onAction` (`CallToActionButton` and `.platePrimary` do this themselves)
 - data meaning: macros, metrics, status, warmup and similar
 - body text
 - surfaces
@@ -257,5 +258,5 @@ for picker and segment changes. There are no raw `UI*FeedbackGenerator`s.
 | Destructive | `Button(role: .destructive)`. Irreversible ones confirm through `router.showConfirmationDialog` / alert with a Cancel. |
 | Selection | Anything showing selected state adds `.accessibilityAddTraits(.isSelected)` when selected. |
 | Status | Never colour alone. Pair it with a symbol or text. |
-| Buttons | In content: `.borderedProminent` primary (label in `.onAccent`), `.bordered` secondary, `ListRowButton` for rows in a List, `.anyButton(.press)` for tappable cards. Glass (`.glass`, `.glassProminent`, `.glassEffect`) only in the navigation layer the HIG reserves it for: toolbar items, the pinned `.bottomCTA`, bars pinned over a scrolling list, and controls floating over media, toasts and modals. Never on a button inside a card, a row or an empty state. |
+| Buttons | In content: `.borderedProminent` with `.tint(.action)` for the screen's one main button (label in `.onAction`), `.bordered` secondary, `ListRowButton` for rows in a List, `.anyButton(.press)` for tappable cards. Glass (`.glass`, `.glassProminent`, `.glassEffect`) only in the navigation layer the HIG reserves it for: toolbar items, the pinned `.bottomCTA`, bars pinned over a scrolling list, and controls floating over media, toasts and modals. Never on a button inside a card, a row or an empty state. |
 | Deprecated APIs | `.foregroundColor` becomes `.foregroundStyle`. `.cornerRadius` becomes a clip shape. `.navigationBar*` placements become `.topBar*`. |

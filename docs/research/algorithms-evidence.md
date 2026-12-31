@@ -691,3 +691,5 @@ Each entry gives the DOI as a link where one exists; otherwise a stable URL or f
 - **R111.** Paluch AE, et al. (2022). Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts. *Lancet Public Health* 7(3):e219–e228. https://doi.org/10.1016/S2468-2667(21)00302-9
 - **R112.** Ding D, et al. (2025). Daily steps and health outcomes in adults: a systematic review and dose-response meta-analysis. *Lancet Public Health* 10(8):e668–e681. https://doi.org/10.1016/S2468-2667(25)00164-1
 - **R113.** World Health Organization (2011). *Waist circumference and waist–hip ratio: report of a WHO expert consultation, Geneva, 8–11 December 2008.* ISBN 9789241501491. https://iris.who.int/handle/10665/44583
+- **R114.** MedlinePlus Medical Encyclopedia, US National Library of Medicine (reviewed 2026). *Calorie count – Alcoholic beverages.* https://medlineplus.gov/ency/patientinstructions/000886.htm
+- **R115.** National Institute on Alcohol Abuse and Alcoholism. *What is a standard drink?* https://www.niaaa.nih.gov/alcohols-effects-health/what-standard-drink

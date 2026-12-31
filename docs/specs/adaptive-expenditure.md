@@ -164,6 +164,13 @@ kcalPerStepPerKg × trend weight`, capped at ±300 kcal, added for display and p
 equation, R21, at 1,300–1,400 steps/km — the step length is an assumption); 0.0005 was roughly the
 gross figure.
 
+### 3.8 What counts as a change (`RealChange`, `maths/src/realChange.ts`)
+
+Progress says a figure moved only when `|last − first| > 1.28·√(SD_first² + SD_last²)`, the 80% range of the
+difference. Expenditure uses the filter's own SD at each end. The weight trend uses one weigh-in's noise (§3.1) at
+each end, which is stricter than the trend needs: Compound's own choice. Anything smaller is "level". Lifts, tape
+measurements and steps have no published noise in the app, so their change is shown with no verdict.
+
 ## 4. Proposal (`TargetProposal`)
 
 Propose-and-confirm is unchanged: the estimate never rewrites a `DietPlan` by itself. The
@@ -172,7 +179,7 @@ controller is feedforward with a deadband, evaluated at most weekly:
 ```
 target = T + ρ·r_goal/7            r_goal = active goal's signedWeeklyChangeKg (0 without one)
 target = max(target, CalorieFloor.minimumValue(for: sex))
-nil unless calibrated, not Fixed, a plan exists
+nil unless calibrated, not Fixed, a plan exists, and the goal isn't reached
 nil unless |target − current| > max(50, sdKcal)
 adherence: if target < current, recentIntakeKcal > 1.10·current and weeklyTrendChangeKg > r_goal
            → AdherenceNote (shown in the check-in), no proposal
@@ -181,12 +188,20 @@ proposed = current + clamp(target − current, −150, +150), rounded
 dismissal: hidden while within 50 kcal of the dismissed figure
 ```
 
+**Reaching the goal** (SwiftUI app, `WeightGoal.isReached`): a goal is reached when the trend weight
+has got to its target since it was set, and stays reached while the trend is no more than
+max(0.7 kg, 1% of the target) short of it. That band is the report's, and a design choice. While it
+is reached there is no proposal and no adherence note: the app asks what comes next
+(`GoalReachedPresenter`: hold, lose or gain), and the calories change only once that is picked. Holding saves a goal
+to maintain at the old target, and Progress says when the trend leaves the same band around it. The React Native and
+Flutter apps still pass on the goal's rate.
+
 The old rate-error term, clamp((goal − trend rate)·7700/7, ±200), is **deleted**: the filter is
 already an integral-type estimator, so when the rate was off because TDEE was wrong it counted the
 gap twice, and when it was off because the user ate above target it lowered a target they were
 already missing. `Reason` keeps only `.expenditureMoved`. The 50 kcal, the SD deadband, the 150 kcal
 step, the 7 days and the 10% margin are design choices; the structure follows SmartLoss (R43) and
-MacroFactor's published logic (R42, unreviewed). The optional maintenance band and the
+MacroFactor's published logic (R42, unreviewed). The optional maintenance rate and the
 glycogen-burst level noise from the report are not implemented.
 
 ## 5. Integration points

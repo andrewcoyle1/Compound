@@ -8,9 +8,9 @@ import type { Logs } from '@/features/today/day';
 import { sampleDocuments } from './documents';
 
 /** The sample account read through the same sources as the screens, for tests. */
-export function sampleLogs(now: Date) {
+export function sampleLogs(now: Date, documents = sampleDocuments(now)) {
   const { uid } = sampleUser;
-  const live = liveData(memoryStore(sampleDocuments(now)), (context, error) => {
+  const live = liveData(memoryStore(documents), (context, error) => {
     throw new Error(`${context}: ${String(error)}`);
   });
   const read = <T>(source: Source<T>): T => {
@@ -40,6 +40,7 @@ export function sampleLogs(now: Date) {
   return {
     logs,
     workout: todaysWorkout(programs, now),
+    checkIn: { settings: read(sources.strategySettings(uid)), record: read(sources.checkInRecord(uid)), pause: read(sources.loggingBreak(uid)), dietPlan: logs.dietPlan },
     friends: read(sources.following(profile)),
     friendSessions: read(sources.followingSessions(profile)),
   };

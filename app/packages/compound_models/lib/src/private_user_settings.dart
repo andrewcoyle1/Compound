@@ -1,3 +1,5 @@
+import 'package:compound_models/src/firestore_values.dart';
+
 /// Field names of `users/{uid}/private/settings`, exactly as the Swift
 /// `CodingKeys` spell them.
 ///
@@ -69,6 +71,12 @@ abstract final class PrivateUserSettingsKeys {
   /// `coach_enabled`.
   static const coachEnabled = 'coach_enabled';
 
+  /// `muted_user_ids`.
+  static const mutedUserIds = 'muted_user_ids';
+
+  /// `bar_user_ids`.
+  static const barUserIds = 'bar_user_ids';
+
   /// Every field, in declaration order.
   static const List<String> all = [
     fcmToken,
@@ -93,6 +101,8 @@ abstract final class PrivateUserSettingsKeys {
     coachConsent,
     coachConsentAt,
     coachEnabled,
+    mutedUserIds,
+    barUserIds,
   ];
 }
 
@@ -168,6 +178,13 @@ class const PrivateUserSettings({
   /// The Coach switch in Settings; absent means on. Off hides the coach
   /// without withdrawing consent.
   final bool? coachEnabled,
+
+  /// People the user stays friends with and hears less from.
+  final List<String>? mutedUserIds,
+
+  /// Who the user chose for the shared bar; absent means whoever trained
+  /// last.
+  final List<String>? barUserIds,
 }) {
   /// Creates a [PrivateUserSettings].
   this;
@@ -204,6 +221,14 @@ class const PrivateUserSettings({
     coachConsent: data[PrivateUserSettingsKeys.coachConsent] as bool?,
     coachConsentAt: data[PrivateUserSettingsKeys.coachConsentAt] as DateTime?,
     coachEnabled: data[PrivateUserSettingsKeys.coachEnabled] as bool?,
+    mutedUserIds: switch (data[PrivateUserSettingsKeys.mutedUserIds]) {
+      null => null,
+      final Object ids => readStringList(ids),
+    },
+    barUserIds: switch (data[PrivateUserSettingsKeys.barUserIds]) {
+      null => null,
+      final Object ids => readStringList(ids),
+    },
   );
 
   /// The Firestore-shaped map Swift writes: a null field is left out,
@@ -231,5 +256,7 @@ class const PrivateUserSettings({
     PrivateUserSettingsKeys.coachConsent: ?coachConsent,
     PrivateUserSettingsKeys.coachConsentAt: ?coachConsentAt,
     PrivateUserSettingsKeys.coachEnabled: ?coachEnabled,
+    PrivateUserSettingsKeys.mutedUserIds: ?mutedUserIds,
+    PrivateUserSettingsKeys.barUserIds: ?barUserIds,
   };
 }

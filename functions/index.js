@@ -7,15 +7,15 @@ import { randomUUID } from "node:crypto";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
 import {
-    requireAuth, cleanJson, foodItems, normaliseName, buildActivityPush, newlyBlockedIds, pushRecipientSettings,
+    requireAuth, cleanJson, foodItems, labelPer100, normaliseName, buildActivityPush, newlyBlockedIds, pushRecipientSettings,
     planFollowAccepted, buildFollowAcceptedNotification,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
     buildStreakReminderPush, isWeeklyDigestDue, digestWindowStart, countTrainingSessions, buildWeeklyDigestPush,
     isNudgeOnCooldown, toDate, offProductToFood, OFF_SEARCH_URL, OFF_SEARCH_FIELDS,
     offCountryTag, offSearchLangs, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
-    isCompoundUpload, stravaAthlete, stravaActivityDoc, parseStravaWebhook, isDeauthorization, basicAuthHeader,
-    stravaTokenNeedsRefresh,
+    stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
+    stravaTokenNeedsRefresh, planAiUsage, aiInput, actorCorrection, userDisplayName,
 } from "./lib.js";
 import { genkit } from "genkit";
 import { vertexAI } from "@genkit-ai/google-genai";
@@ -68,6 +68,19 @@ const ai = genkit({
 // Thinking is off: these callables want a fast JSON answer.
 const TEXT_MODEL = vertexAI.model(GEMINI_MODEL, { thinkingConfig: { thinkingBudget: 0 } });
 
+
+// Counts one call against ai_usage/{uid} before anything is generated, so that no account can run up
+// an unlimited Vertex bill.
+async function countAiCall(uid, name) {
+    const ref = getFirestore().collection("ai_usage").doc(uid);
+    await getFirestore().runTransaction(async (tx) => {
+        const plan = planAiUsage((await tx.get(ref)).data(), name, Date.now());
+        if (!plan.allowed) {
+            throw new HttpsError("resource-exhausted", "Too many requests; try again later", { reason: plan.reason, limit: plan.limit });
+        }
+        tx.set(ref, plan.next);
+    });
+}
 
 async function findOrCreateIngredient(uid, item) {
     const db = getFirestore();
@@ -126,6 +139,8 @@ const FOOD_ITEMS_SCHEMA = `{
 const FOOD_LABEL_SCHEMA = `{
   "name": "Product Name",
   "measurementMethod": "weight",
+  "figuresFor": "100",
+  "servingAmount": 30,
   "calories": 380,
   "protein": 30.0,
   "carbs": 45.0,
@@ -145,10 +160,8 @@ const FOOD_LABEL_SCHEMA = `{
 
 export const foodAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
-    const { imageBase64 } = request.data;
-    if (!imageBase64 || typeof imageBase64 !== "string") {
-        throw new HttpsError("invalid-argument", "imageBase64 is required");
-    }
+    const imageBase64 = aiInput(request.data, "imageBase64");
+    await countAiCall(uid, "foodAnalyze");
 
     const systemPrompt = `You are a nutrition expert. Analyse the food in the image.
 Return ONLY valid JSON matching this exact schema — no markdown fences, no extra text:
@@ -191,10 +204,8 @@ calculate macronutrients per portion. All numeric fields must be numbers, not st
 
 export const mealDescribe = onCall(CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
-    const { description } = request.data;
-    if (!description || typeof description !== "string" || description.trim().length === 0) {
-        throw new HttpsError("invalid-argument", "description is required");
-    }
+    const description = aiInput(request.data, "description");
+    await countAiCall(uid, "mealDescribe");
 
     const prompt = `You are a nutrition expert. The user described their meal as:
 "${description.trim()}"
@@ -231,11 +242,9 @@ All numeric fields must be numbers, not strings.`;
 // ---------------------------------------------------------------------------
 
 export const nutritionLabelAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
-    requireAuth(request);
-    const { labelText } = request.data;
-    if (!labelText || typeof labelText !== "string" || labelText.trim().length === 0) {
-        throw new HttpsError("invalid-argument", "labelText is required");
-    }
+    const uid = requireAuth(request);
+    const labelText = aiInput(request.data, "labelText");
+    await countAiCall(uid, "nutritionLabelAnalyze");
 
     const prompt = `You are a nutrition expert. Extract all nutrition information from the
 following label text and return ONLY valid JSON matching this exact schema — no markdown
@@ -243,6 +252,13 @@ fences, no extra text:
 ${FOOD_LABEL_SCHEMA}
 Use null for any field that is not present in the label.
 measurementMethod should be "weight" (per grams) or "volume" (per mL).
+Copy the figures as printed. Never scale them to another amount. Convert units only: calories are
+in kcal, not kJ, and a label that prints salt in grams has 400 mg of sodium for each gram of salt.
+Take every figure from one column. If there is a column per 100 g or per 100 ml, use only that
+one and set figuresFor to "100". Otherwise use the column for one serving or portion and set
+figuresFor to "serving".
+servingAmount is the size of one serving in grams, or in ml when measurementMethod is "volume",
+as printed on the label (for example 30 for "3 biscuits (30 g)"). Use null if it is not printed.
 All numeric values must be numbers, not strings.
 
 Label text:
@@ -254,7 +270,7 @@ ${labelText.trim()}`;
         config: { responseMimeType: "application/json" },
     });
 
-    return { result: cleanJson(text) };
+    return { result: JSON.stringify(labelPer100(JSON.parse(cleanJson(text)))) };
 });
 
 // ---------------------------------------------------------------------------
@@ -262,11 +278,9 @@ ${labelText.trim()}`;
 // ---------------------------------------------------------------------------
 
 export const imageGenerate = onCall(CALLABLE_OPTIONS, async (request) => {
-    requireAuth(request);
-    const { prompt } = request.data;
-    if (!prompt || typeof prompt !== "string" || prompt.trim().length === 0) {
-        throw new HttpsError("invalid-argument", "prompt is required");
-    }
+    const uid = requireAuth(request);
+    const prompt = aiInput(request.data, "prompt");
+    await countAiCall(uid, "imageGenerate");
 
     const response = await ai.generate({
         model: vertexAI.model("imagen-3.0-fast-generate-001"),
@@ -379,6 +393,35 @@ async function unreadBadgeCount(userRef) {
     }
 }
 
+// The notification with its actor's own name and picture, corrected where it is stored too: a client
+// writes both, so neither can be believed.
+async function withRealActor(snapshot) {
+    const notification = snapshot.data();
+    if (!notification.actor_id) return notification;
+    const actor = await getFirestore().collection("users").doc(notification.actor_id).get();
+    const change = actorCorrection(notification, actor.data());
+    if (!change) return notification;
+    try {
+        await snapshot.ref.update(change);
+    } catch (error) {
+        if (error.code !== 5) throw error; // 5 = NOT_FOUND: taken back already, as an unlike does.
+    }
+    return { ...notification, ...change };
+}
+
+// The actor may write their own notification again (a second like, say), so an overwrite is held to
+// the same names. Marking one read changes neither, and costs nothing here.
+export const onActivityNotificationUpdated = onDocumentUpdated(
+    { document: "users/{userId}/notifications/{notificationId}", region: REGION },
+    async (event) => {
+        const before = event.data?.before?.data();
+        const after = event.data?.after?.data();
+        if (!before || !after) return;
+        if (before.actor_name === after.actor_name && before.actor_image_url === after.actor_image_url) return;
+        await withRealActor(event.data.after);
+    }
+);
+
 // The app writes users/{uid}/notifications for the in-app bell; this turns each new doc into a
 // push so it still arrives when the app is closed. The token and opt-outs are private to the owner,
 // in users/{uid}/private/settings; pushRecipientSettings falls back to the legacy user-doc fields.
@@ -386,8 +429,8 @@ async function unreadBadgeCount(userRef) {
 export const onActivityNotificationCreated = onDocumentCreated(
     { document: "users/{userId}/notifications/{notificationId}", region: REGION },
     async (event) => {
-        const notification = event.data?.data();
-        if (!notification) return;
+        if (!event.data?.data()) return;
+        const notification = await withRealActor(event.data);
 
         const userId = event.params.userId;
         const userRef = getFirestore().collection("users").doc(userId);
@@ -435,8 +478,9 @@ export const onUserBlockListChanged = onDocumentUpdated(
         const results = await Promise.allSettled(blocked.flatMap((blockedId) => [
             // update, not set: a deleted account must not come back as a stub document.
             users.doc(blockedId).update({ following_ids: FieldValue.arrayRemove(uid) }),
-            // A no-op when there is no request, or no follow_requests collection at all.
+            // No-ops when there is no such document, or no such collection at all.
             users.doc(uid).collection("follow_requests").doc(blockedId).delete(),
+            users.doc(uid).collection("followers").doc(blockedId).delete(),
         ]));
         for (const result of results) {
             if (result.status === "rejected") {
@@ -471,6 +515,9 @@ export const onFollowRequestUpdated = onDocumentUpdated(
             db.collection("users").doc(plan.requesterId).collection("notifications").doc(plan.notificationId),
             buildFollowAcceptedNotification(targetDoc.data(), plan)
         );
+        // What lets them read a private profile's workouts (firestore.rules, canSeeWorkoutsOf). In the
+        // same batch as the follow, so their app never asks before it is there.
+        batch.set(followerRef(plan.targetId, plan.requesterId), { date_created: FieldValue.serverTimestamp() });
         batch.delete(event.data.after.ref);
         await batch.commit();
     }
@@ -490,11 +537,14 @@ export const onFollowRequestCreated = onDocumentCreated(
 
         const targetId = event.params.targetId;
         const userRef = getFirestore().collection("users").doc(targetId);
-        const [userDoc, privateDoc] = await Promise.all([
+        const [userDoc, privateDoc, requesterDoc] = await Promise.all([
             userRef.get(),
             userRef.collection("private").doc("settings").get(),
+            getFirestore().collection("users").doc(event.params.requesterId).get(),
         ]);
-        const message = buildFollowRequestPush(request, pushRecipientSettings(privateDoc.data(), userDoc.data()), userDoc.data(), await unreadBadgeCount(userRef));
+        // The requester's own name, whatever the request says.
+        const named = { ...request, requester_name: userDisplayName(requesterDoc.data()) };
+        const message = buildFollowRequestPush(named, pushRecipientSettings(privateDoc.data(), userDoc.data()), userDoc.data(), await unreadBadgeCount(userRef));
         if (!message) return;
 
         try {
@@ -522,12 +572,14 @@ export const removeFollower = onCall(CALLABLE_OPTIONS, async (request) => {
     } catch (error) {
         if (error.code !== 5) throw error; // 5 = NOT_FOUND: the follower's account is gone already.
     }
+    await followerRef(uid, followerId).delete();
     await users.doc(uid).collection("notifications").doc(`follow_${followerId}`).delete();
     return { removed: followerId };
 });
 
 // When following_ids loses an id (an unfollow, a block, or removeFollower), any pending request
-// between the pair is deleted, in both directions.
+// between the pair is deleted, in both directions, and so is the leaver's place among the other's
+// accepted followers.
 export const onUserFollowingChanged = onDocumentUpdated(
     { document: "users/{uid}", region: REGION },
     async (event) => {
@@ -539,6 +591,7 @@ export const onUserFollowingChanged = onDocumentUpdated(
         const results = await Promise.allSettled(removed.flatMap((otherId) => [
             users.doc(otherId).collection("follow_requests").doc(uid).delete(),
             users.doc(uid).collection("follow_requests").doc(otherId).delete(),
+            followerRef(otherId, uid).delete(),
         ]));
         for (const result of results) {
             if (result.status === "rejected") {
@@ -548,27 +601,82 @@ export const onUserFollowingChanged = onDocumentUpdated(
     }
 );
 
+// A private profile's accepted followers. Only these functions write them, so unlike the follower's
+// own following_ids they can be believed.
+const followerRef = (uid, followerId) => getFirestore().collection("users").doc(uid).collection("followers").doc(followerId);
+
+async function writeAll(writes) {
+    // A batch takes at most 500 writes.
+    for (let start = 0; start < writes.length; start += 500) {
+        const batch = getFirestore().batch();
+        for (const write of writes.slice(start, start + 500)) write(batch);
+        await batch.commit();
+    }
+}
+
+// Whoever follows a profile when it goes private stays a follower.
+async function keepFollowers(uid, user) {
+    const following = await getFirestore().collection("users").where("following_ids", "array-contains", uid).select().get();
+    const ids = initialFollowers(uid, user, following.docs.map((doc) => doc.id));
+    await writeAll(ids.map((id) => (batch) => batch.set(followerRef(uid, id), { date_created: FieldValue.serverTimestamp() })));
+}
+
+// Copies what other people may see of users/{uid} to public_profiles/{uid}. It reads the profile
+// again, so two quick saves handled out of order still end on the newest.
+async function copyPublicProfile(uid) {
+    const db = getFirestore();
+    const ref = db.collection("public_profiles").doc(uid);
+    await db.runTransaction(async (tx) => {
+        const user = (await tx.get(db.collection("users").doc(uid))).data();
+        if (user) tx.set(ref, publicProfile(user, uid));
+        else tx.delete(ref);
+    });
+}
+
+export const onUserPublicProfileChanged = onDocumentWritten(
+    { document: "users/{uid}", region: REGION },
+    async (event) => {
+        if (!publicProfileChanged(event.data?.before?.data(), event.data?.after?.data())) return;
+        await copyPublicProfile(event.params.uid);
+    }
+);
+
+// Profiles saved before public_profiles and followers existed. It runs through them once per project,
+// within an hour of the deploy, and then costs one read an hour. Raise the version to run it again,
+// as a change to PUBLIC_PROFILE_FIELDS needs.
+export const ACCOUNT_PRIVACY_VERSION = 1;
+export const prepareAccountPrivacy = onSchedule(
+    { schedule: "every 60 minutes", timeZone: "Etc/UTC", region: REGION, timeoutSeconds: 540 },
+    async () => {
+        const db = getFirestore();
+        const state = db.collection("server_state").doc("account_privacy");
+        if ((await state.get()).data()?.version === ACCOUNT_PRIVACY_VERSION) return;
+        const users = await db.collection("users").select("is_private", "blocked_user_ids").get();
+        for (const user of users.docs) {
+            await copyPublicProfile(user.id);
+            if (user.data().is_private === true) await keepFollowers(user.id, user.data());
+        }
+        await state.set({ version: ACCOUNT_PRIVACY_VERSION, date_completed: FieldValue.serverTimestamp() });
+        console.log(`Prepared ${users.size} profiles.`);
+    }
+);
+
 // A profile going from private to public accepts every pending request, as Instagram does. Each
 // becomes an ordinary acceptance, so onFollowRequestUpdated writes the follow and the notification.
+// One going private keeps the followers it has.
 export const onUserPrivacyChanged = onDocumentUpdated(
     { document: "users/{uid}", region: REGION },
     async (event) => {
         const before = event.data?.before?.data();
         const after = event.data?.after?.data();
+        if (wentPrivate(before, after)) return keepFollowers(event.params.uid, after);
         if (!planAutoAccept(before, after, [])) return;
 
         const requestsRef = getFirestore().collection("users").doc(event.params.uid).collection("follow_requests");
         const pending = await requestsRef.where("status", "==", "pending").get();
         const accept = planAutoAccept(before, after, pending.docs.map((doc) => ({ id: doc.id, data: doc.data() })));
 
-        // A batch takes at most 500 writes.
-        for (let start = 0; start < accept.length; start += 500) {
-            const batch = getFirestore().batch();
-            for (const requesterId of accept.slice(start, start + 500)) {
-                batch.update(requestsRef.doc(requesterId), { status: "accepted" });
-            }
-            await batch.commit();
-        }
+        await writeAll(accept.map((requesterId) => (batch) => batch.update(requestsRef.doc(requesterId), { status: "accepted" })));
     }
 );
 
@@ -577,7 +685,9 @@ export const onUserPrivacyChanged = onDocumentUpdated(
 // ---------------------------------------------------------------------------
 
 import { onDocumentWritten } from "firebase-functions/v2/firestore";
-import { planUsernameRelease, shouldReleaseReservation } from "./lib.js";
+import {
+    planUsernameRelease, shouldReleaseReservation, publicProfile, publicProfileChanged, wentPrivate, initialFollowers,
+} from "./lib.js";
 
 // The app reserves usernames/{handle} before setting users/{uid}.username, and rules only let the
 // owner delete a reservation. When a username changes, or the account is deleted, the old handle is
@@ -679,8 +789,8 @@ import { planUserDeletion } from "./lib.js";
 // The app deletes only users/{uid} (after stopping its listeners) and then the Auth user. This removes
 // everything else: every subcollection, the user's id in other people's following_ids,
 // blocked_user_ids and liked_by_user_ids, their sent follow requests, comments (theirs, and others' on
-// their sessions), notifications they caused, username reservations, exercises, diet plan and Storage
-// uploads. What to write is decided by planUserDeletion in lib.js.
+// their sessions), notifications they caused, username reservations, exercises, diet plan, shares,
+// challenges, invites, reports by or about them, streaks, their public profile and Storage uploads. What to write is decided by planUserDeletion in lib.js.
 export const onUserDeleted = onDocumentDeleted(
     { document: "users/{uid}", region: REGION, timeoutSeconds: 540, memory: "512MiB", secrets: [STRAVA_CLIENT_SECRET] },
     async (event) => {
@@ -694,7 +804,7 @@ export const onUserDeleted = onDocumentDeleted(
         const comments = db.collection("workout_session_comments");
         const [
             followers, blockers, followRequests, likedSessions, commentsByUser, commentsOnSessions,
-            notifications, usernames, exercises, recipeTemplates, foods,
+            notifications, usernames, exercises, recipeTemplates, foods, owned, challenges,
         ] = await Promise.all([
             paths(db.collection("users").where("following_ids", "array-contains", uid)),
             paths(db.collection("users").where("blocked_user_ids", "array-contains", uid)),
@@ -708,18 +818,28 @@ export const onUserDeleted = onDocumentDeleted(
                 .then((snap) => snap.docs.map((doc) => doc.id)),
             ids(userRef.collection("recipe_templates")),
             ids(userRef.collection("foods")),
+            Promise.all([
+                ["shares", "from_user_id"], ["shares", "to_user_id"], ["invites", "inviter_id"],
+                ["reports", "reporter_id"], ["reports", "target_author_id"], ["moderation_queue", "target_author_id"],
+            ].map(([collection, field]) => paths(db.collection(collection).where(field, "==", uid)))).then((lists) => lists.flat()),
+            db.collection("challenges").where("member_ids", "array-contains", uid).select("owner_id").get().then((snap) => snap.docs),
         ]);
+        const ownChallenges = challenges.filter((doc) => doc.data().owner_id === uid);
 
         await db.recursiveDelete(userRef);
         // The strava_activities and coach_chats went with the user document; the tokens and the
         // coach's usage count live outside it.
         await forgetStrava(uid, { revoke: true });
         await db.collection("coach_usage").doc(uid).delete();
+        // Each with what is under it: everyone's progress, and the streak's days.
+        await Promise.all([db.collection("user_streaks").doc(uid), ...ownChallenges.map((doc) => doc.ref)].map((ref) => db.recursiveDelete(ref)));
 
         const plan = planUserDeletion(uid, {
             followers, blockers, followRequests, likedSessions,
             comments: [...commentsByUser, ...commentsOnSessions],
-            notifications, usernames, exercises, recipeTemplates, foods,
+            notifications, usernames, exercises, recipeTemplates, foods, owned,
+            following: event.data?.data()?.following_ids,
+            joinedChallenges: challenges.filter((doc) => !ownChallenges.includes(doc)).map((doc) => doc.ref.path),
         });
         for (const writes of plan.batches) {
             const batch = db.batch();
@@ -752,9 +872,20 @@ export const onUserDeleted = onDocumentDeleted(
 // Report moderation
 // ---------------------------------------------------------------------------
 
-import { planReportModeration } from "./lib.js";
+import { getAuth } from "firebase-admin/auth";
+import { planReportModeration, isTrustedReporter } from "./lib.js";
 
-// A new reports/{id}: once three distinct people have open reports on the same session or comment,
+// Which of these accounts' reports count. Firebase looks up at most 100 accounts at a time.
+async function trustedReporters(ids) {
+    const trusted = new Set();
+    for (let start = 0; start < ids.length; start += 100) {
+        const { users } = await getAuth().getUsers(ids.slice(start, start + 100).map((uid) => ({ uid })));
+        for (const account of users) if (isTrustedReporter(account, Date.now())) trusted.add(account.uid);
+    }
+    return trusted;
+}
+
+// A new reports/{id}: once three distinct people, with accounts that count, have open reports on the same session or comment,
 // set hidden: true on it (the app then shows it only to its author) and queue it for review in
 // moderation_queue/{targetId}. What to write is decided by planReportModeration in lib.js. Queries on
 // target_id alone, a single-field index, and filters status and type there.
@@ -765,7 +896,11 @@ export const onReportCreated = onDocumentCreated(
         if (!report?.target_id) return;
         const db = getFirestore();
         const snap = await db.collection("reports").where("target_id", "==", report.target_id).get();
-        const plan = planReportModeration(report, snap.docs.map((doc) => doc.data()));
+        const reports = snap.docs.map((doc) => doc.data());
+        // Nothing to look up until three people have reported it.
+        if (!planReportModeration(report, reports)) return;
+        const trusted = await trustedReporters([...new Set(reports.map((other) => other.reporter_id).filter(Boolean))]);
+        const plan = planReportModeration(report, reports.filter((other) => trusted.has(other.reporter_id)));
         if (!plan) return;
 
         await db.collection("moderation_queue").doc(plan.queueId).set(
@@ -923,7 +1058,8 @@ export const sessionPage = onRequest({ region: REGION }, async (req, res) => {
 // ---------------------------------------------------------------------------
 // The tokens live in strava_connections/{uid}, which no client can read. The app asks for a
 // short-lived access token when it uploads; the refresh token and the client secret never leave
-// the server. A webhook keeps imported activities current and drops a revoked connection.
+// the server. Compound only posts to Strava: nothing here reads an athlete's activities. A webhook
+// drops a revoked connection.
 
 const stravaConnections = () => getFirestore().collection("strava_connections");
 const stravaActivities = (uid) => getFirestore().collection("users").doc(uid).collection("strava_activities");
@@ -938,7 +1074,7 @@ async function postStravaToken(form) {
 
 const stravaGet = (path, accessToken) => fetch(`${STRAVA_API}${path}`, { headers: { Authorization: `Bearer ${accessToken}` } });
 
-// Drops a connection and everything imported through it. Revoking is best-effort: the tokens are
+// Drops a connection, and anything an older version imported through it. Revoking is best-effort: the tokens are
 // gone from here either way. Strava's terms ask for the data to go when access does.
 async function forgetStrava(uid, { revoke }) {
     const ref = stravaConnections().doc(uid);
@@ -1019,7 +1155,6 @@ export const stravaConnect = onCall(STRAVA_CALLABLE_OPTIONS, async (request) => 
         athlete,
         connected_at: FieldValue.serverTimestamp(),
     });
-    await getFirestore().collection("strava_events").add({ type: "import", uid, created_at: FieldValue.serverTimestamp() });
     return { access_token: body.access_token, expires_at: body.expires_at, athlete };
 });
 
@@ -1040,8 +1175,9 @@ export const stravaDisconnect = onCall(STRAVA_CALLABLE_OPTIONS, async (request) 
     return {};
 });
 
-// Strava's push subscription calls this. It only queues the event: Strava wants an answer within
-// two seconds, and onStravaEventCreated does the work.
+// Strava's push subscription calls this. Only a revoked connection matters here; events about
+// activities are answered and dropped. It only queues: Strava wants an answer within two seconds,
+// and onStravaEventCreated does the work.
 export const stravaWebhook = onRequest({ region: REGION, secrets: [STRAVA_WEBHOOK_VERIFY_TOKEN] }, async (req, res) => {
     if (req.method === "GET") {
         const verified = req.query["hub.mode"] === "subscribe"
@@ -1051,65 +1187,33 @@ export const stravaWebhook = onRequest({ region: REGION, secrets: [STRAVA_WEBHOO
     if (req.method !== "POST") return res.status(405).send("");
     const event = parseStravaWebhook(req.body);
     if (!event) return res.status(400).send("");
-    await getFirestore().collection("strava_events").add({ type: "webhook", event, created_at: FieldValue.serverTimestamp() });
+    if (isDeauthorization(event)) {
+        await getFirestore().collection("strava_events").add({ type: "webhook", event, created_at: FieldValue.serverTimestamp() });
+    }
     return res.status(200).send("");
 });
 
-// The last year of activities, on connecting.
-async function importStravaActivities(uid) {
-    const { access_token: accessToken } = await validStravaToken(uid);
-    const after = Math.floor(Date.now() / 1000) - 365 * 86_400;
-    for (let page = 1; page <= 5; page++) {
-        const response = await stravaGet(`/athlete/activities?after=${after}&per_page=200&page=${page}`, accessToken);
-        if (!response.ok) throw new Error(`Strava activities returned ${response.status}`);
-        const activities = await response.json();
-        const batch = getFirestore().batch();
-        for (const activity of activities.filter((a) => !isCompoundUpload(a))) {
-            batch.set(stravaActivities(uid).doc(String(activity.id)), stravaActivityDoc(activity));
-        }
-        await batch.commit();
-        if (activities.length < 200) break;
-    }
-}
-
-async function handleStravaWebhook(event) {
+// Webhooks are unsigned, so the event alone is not believed: a forced refresh that Strava refuses
+// is what drops the connection (inside validStravaToken).
+async function handleStravaDeauthorization(event) {
     const owners = await stravaConnections().where("athlete_id", "==", event.owner_id).limit(1).get();
     if (owners.empty) return;
-    const uid = owners.docs[0].id;
-
-    if (isDeauthorization(event)) {
-        // Webhooks are unsigned, so the event alone is not believed: a forced refresh that Strava
-        // refuses is what drops the connection (inside validStravaToken).
-        try {
-            await validStravaToken(uid, { force: true });
-        } catch (error) {
-            if (error.code !== "permission-denied") throw error;
-        }
-        return;
+    try {
+        await validStravaToken(owners.docs[0].id, { force: true });
+    } catch (error) {
+        if (error.code !== "permission-denied") throw error;
     }
-    if (event.object_type !== "activity") return;
-
-    const ref = stravaActivities(uid).doc(String(event.object_id));
-    if (event.aspect_type === "delete") return ref.delete();
-    const { access_token: accessToken } = await validStravaToken(uid);
-    const response = await stravaGet(`/activities/${event.object_id}`, accessToken);
-    if (response.status === 404) return ref.delete();
-    if (!response.ok) throw new Error(`Strava activity returned ${response.status}`);
-    const activity = await response.json();
-    if (isCompoundUpload(activity)) return ref.delete();
-    await ref.set(stravaActivityDoc(activity));
 }
 
-// ponytail: a failed event is logged and dropped, not retried; the next import or webhook for
-// the activity puts it right. Turn on `retry` here if dropped events show up in the logs.
+// ponytail: a failed event is logged and dropped, not retried; the next refresh of the token finds
+// the connection revoked. Turn on `retry` here if dropped events show up in the logs.
 export const onStravaEventCreated = onDocumentCreated(
     { document: "strava_events/{eventId}", region: REGION, secrets: [STRAVA_CLIENT_SECRET] },
     async (event) => {
         const data = event.data?.data();
         if (!data) return;
         try {
-            if (data.type === "import") await importStravaActivities(data.uid);
-            else if (data.type === "webhook") await handleStravaWebhook(data.event);
+            if (data.type === "webhook" && isDeauthorization(data.event)) await handleStravaDeauthorization(data.event);
         } catch (error) {
             console.error(`Strava ${data.type} event failed: ${error.message}`);
         }

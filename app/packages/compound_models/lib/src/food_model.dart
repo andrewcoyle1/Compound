@@ -60,6 +60,9 @@ abstract final class FoodModelKeys {
   /// `image_url`.
   static const imageUrl = 'image_url';
 
+  /// `picture`, from the SwiftUI app.
+  static const picture = 'picture';
+
   /// `date_created`.
   static const dateCreated = 'date_created';
 
@@ -95,6 +98,7 @@ abstract final class FoodModelKeys {
     volumePortionSize,
     volumePortionName,
     imageUrl,
+    picture,
     dateCreated,
     dateModified,
     clickCount,
@@ -172,6 +176,9 @@ class const FoodModel({
   /// Its picture.
   final String? imageUrl,
 
+  /// The drawing picked for it. Kept as stored: only the SwiftUI app reads it.
+  final String? picture,
+
   /// How often it has been opened.
   final int? clickCount,
 
@@ -216,6 +223,7 @@ class const FoodModel({
     ),
     volumePortionName: data[FoodModelKeys.volumePortionName] as String?,
     imageUrl: data[FoodModelKeys.imageUrl] as String?,
+    picture: data[FoodModelKeys.picture] as String?,
     dateCreated: data[FoodModelKeys.dateCreated]! as DateTime,
     dateModified: data[FoodModelKeys.dateModified]! as DateTime,
     clickCount: readOptionalInt(data[FoodModelKeys.clickCount]),
@@ -243,6 +251,7 @@ class const FoodModel({
     FoodModelKeys.volumePortionSize: ?volumePortionSize,
     FoodModelKeys.volumePortionName: ?volumePortionName,
     FoodModelKeys.imageUrl: ?imageUrl,
+    FoodModelKeys.picture: ?picture,
     FoodModelKeys.dateCreated: dateCreated,
     FoodModelKeys.dateModified: dateModified,
     FoodModelKeys.clickCount: ?clickCount,

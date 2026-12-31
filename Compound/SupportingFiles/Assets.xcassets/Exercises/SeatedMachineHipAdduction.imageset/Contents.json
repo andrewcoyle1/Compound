@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "SeatedMachineHipAdduction-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "SeatedMachineHipAdduction-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

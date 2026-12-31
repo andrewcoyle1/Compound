@@ -86,6 +86,21 @@ abstract final class DietPlanKeys {
   /// `days`.
   static const days = 'days';
 
+  /// `highDays`, from the SwiftUI app.
+  static const highDays = 'highDays';
+
+  /// `startsOn`, from the SwiftUI app.
+  static const startsOn = 'startsOn';
+
+  /// `earlier`, from the SwiftUI app.
+  static const earlier = 'earlier';
+
+  /// `spells`, from the SwiftUI app.
+  static const spells = 'spells';
+
+  /// `isOwn`, from the SwiftUI app.
+  static const isOwn = 'isOwn';
+
   /// Every field, in declaration order.
   static const List<String> all = [
     planId,
@@ -98,6 +113,11 @@ abstract final class DietPlanKeys {
     calorieDistribution,
     proteinIntake,
     days,
+    highDays,
+    startsOn,
+    earlier,
+    spells,
+    isOwn,
   ];
 }
 
@@ -137,6 +157,22 @@ class const DietPlan({
 
   /// The owner.
   final String? userId,
+
+  /// The weekdays picked for more calories. Kept as stored, like the two below:
+  /// only the SwiftUI app reads them.
+  final List<Object?>? highDays,
+
+  /// The day [days] begins.
+  final String? startsOn,
+
+  /// The targets before this one.
+  final List<Object?>? earlier,
+
+  /// Days with targets of their own that end by themselves.
+  final List<Object?>? spells,
+
+  /// Whether the person set the numbers.
+  final bool? isOwn,
 }) {
   /// Creates a [DietPlan].
   this;
@@ -157,6 +193,11 @@ class const DietPlan({
       for (final day in data[DietPlanKeys.days]! as List<Object?>)
         DailyMacroTarget.fromFirestore(readMap(day)),
     ],
+    highDays: data[DietPlanKeys.highDays] as List<Object?>?,
+    startsOn: data[DietPlanKeys.startsOn] as String?,
+    earlier: data[DietPlanKeys.earlier] as List<Object?>?,
+    spells: data[DietPlanKeys.spells] as List<Object?>?,
+    isOwn: data[DietPlanKeys.isOwn] as bool?,
   );
 
   /// The Firestore-shaped map Swift writes: a null `userId` is left out.
@@ -171,5 +212,10 @@ class const DietPlan({
     DietPlanKeys.calorieDistribution: calorieDistribution,
     DietPlanKeys.proteinIntake: proteinIntake,
     DietPlanKeys.days: [for (final day in days) day.toFirestore()],
+    DietPlanKeys.highDays: ?highDays,
+    DietPlanKeys.startsOn: ?startsOn,
+    DietPlanKeys.earlier: ?earlier,
+    DietPlanKeys.spells: ?spells,
+    DietPlanKeys.isOwn: ?isOwn,
   };
 }

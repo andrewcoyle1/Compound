@@ -15,6 +15,8 @@ import { WorkoutKeeper } from '@/features/workout/WorkoutKeeper';
 import { formatNumber, t } from '@/l10n';
 import { launchScenario, openScenario, scenarioTab } from '@/sample/scenario';
 
+export { ScreenError as ErrorBoundary } from '@/ScreenError';
+
 /** The five tabs, in the system's own tab bar, with the workout under way above it. */
 export default function TabsLayout() {
   const tracker = useTracker();

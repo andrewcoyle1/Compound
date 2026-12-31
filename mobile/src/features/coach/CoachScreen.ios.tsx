@@ -281,7 +281,7 @@ function Unanswered({ chat: { unanswered, answering, retry }, question }: { chat
   if (!why) return null;
   return (
     <HStack spacing={Spacing.s} modifiers={[frame({ maxWidth: Infinity, alignment: 'trailing' })]}>
-      <IconLine title={t(failureText[why])} systemImage={Symbol.warning} modifiers={[Type.rowDetail, foregroundStyle(why === 'stopped' ? Ink.secondary : Colors.warning)]} />
+      <IconLine title={t(failureText[why])} systemImage={Symbol.warning} iconInk={why === 'stopped' ? undefined : Colors.warning} modifiers={[Type.rowDetail, foregroundStyle(why === 'stopped' ? Ink.secondary : Ink.primary)]} />
       {why === 'dailyLimit' ? null : <QuietButton label={t('coachRetry')} onPress={() => retry(question)} modifiers={[disabled(answering !== undefined)]} />}
     </HStack>
   );

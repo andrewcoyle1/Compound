@@ -1,0 +1,17 @@
+{
+  "realChange": [
+    {"input": {"change": 183, "firstSD": 100, "lastSD": 100}, "expected": true},
+    {"input": {"change": -183, "firstSD": 100, "lastSD": 100}, "expected": true},
+    {"input": {"change": 180, "firstSD": 100, "lastSD": 100}, "expected": false},
+    {"input": {"change": 129, "firstSD": 0, "lastSD": 100}, "expected": true},
+    {"input": {"change": 0, "firstSD": 0, "lastSD": 0}, "expected": false}
+  ],
+  "realWeightChange": [
+    {"input": {"firstKg": 85.5, "lastKg": 82.4}, "expected": true},
+    {"input": {"firstKg": 82.4, "lastKg": 83.2}, "expected": true},
+    {"input": {"firstKg": 82.4, "lastKg": 83.1}, "expected": false},
+    {"input": {"firstKg": 50, "lastKg": 50.6}, "expected": true},
+    {"input": {"firstKg": 50, "lastKg": 50.5}, "expected": false},
+    {"input": {"firstKg": 82.4, "lastKg": 82.4}, "expected": false}
+  ]
+}

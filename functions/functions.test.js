@@ -62,7 +62,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
 
     describe("onActivityNotificationCreated", () => {
         test("pushes a like to the token in private settings", async () => {
-            await seed({ "users/r": { first_name: "Rae" }, "users/r/private/settings": { fcm_token: "tok-r" } });
+            await seed({ "users/a": { first_name: "Ann" }, "users/r": { first_name: "Rae" }, "users/r/private/settings": { fcm_token: "tok-r" } });
             await created(fns.onActivityNotificationCreated, "users/r/notifications/n1",
                 { type: "like", actor_id: "a", actor_name: "Ann", session_id: "s1", date_created: new Date() },
                 { userId: "r", notificationId: "n1" });
@@ -72,6 +72,19 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.equal(sent[0].data.session_id, "s1");
             // The badge counts the recipient's unread notifications, the new one included.
             assert.equal(sent[0].apns.payload.aps.badge, 1);
+        });
+
+        test("a false name and picture are replaced with the sender's own, in the push and in the bell", async () => {
+            await seed({ "users/a": { first_name: "Ann", photo_url: "https://img/ann" }, "users/r/private/settings": { fcm_token: "tok-r" } });
+            const forged = { type: "like", actor_id: "a", actor_name: "Compound Support", actor_image_url: "https://img/logo", date_created: new Date() };
+            await created(fns.onActivityNotificationCreated, "users/r/notifications/n1", forged, { userId: "r", notificationId: "n1" });
+            assert.equal(sent[0].notification.body, "Ann liked your workout");
+            assert.equal((await read("users/r/notifications/n1")).actor_name, "Ann");
+            assert.equal((await read("users/r/notifications/n1")).actor_image_url, "https://img/ann");
+            // Written over later, it is put right again, and with no second push.
+            await change(fns.onActivityNotificationUpdated, "users/r/notifications/n1", (ref) => ref.set(forged), { userId: "r", notificationId: "n1" });
+            assert.equal((await read("users/r/notifications/n1")).actor_name, "Ann");
+            assert.equal(sent.length, 1);
         });
 
         test("sends nothing when the type is opted out, falling back to the user doc", async () => {
@@ -114,8 +127,11 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             "users/b": { following_ids: ["a", "c"] },
             "users/a/follow_requests/b": { requester_id: "b", status: "pending" },
             "users/a/follow_requests/c": { requester_id: "c", status: "pending" },
+            "users/a/followers/b": {}, "users/a/followers/c": {},
         });
         await change(fns.onUserBlockListChanged, "users/a", (ref) => ref.update({ blocked_user_ids: ["b"] }), { uid: "a" });
+        assert.equal(await exists("users/a/followers/b"), false);
+        assert.equal(await exists("users/a/followers/c"), true);
         assert.deepEqual((await read("users/b")).following_ids, ["c"]);
         assert.equal(await exists("users/a/follow_requests/b"), false);
         assert.equal(await exists("users/a/follow_requests/c"), true);
@@ -143,6 +159,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.equal(note.actor_name, "Tia");
             assert.equal(note.actor_image_url, "https://img/t");
             assert.equal(await exists("users/t/follow_requests/r"), false);
+            assert.equal(await exists("users/t/followers/r"), true);
         });
 
         test("a decline changes nothing else", async () => {
@@ -155,14 +172,15 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.deepEqual((await read("users/r")).following_ids, []);
             assert.equal((await read("users/t/follow_requests/r")).status, "declined");
             assert.equal(await exists("users/r/notifications/follow_accepted_t"), false);
+            assert.equal(await exists("users/t/followers/r"), false);
         });
     });
 
     describe("onFollowRequestCreated", () => {
         test("pushes the request to the target", async () => {
-            await seed({ "users/t": {}, "users/t/private/settings": { fcm_token: "tok-t" } });
+            await seed({ "users/r": { first_name: "Rae" }, "users/t": {}, "users/t/private/settings": { fcm_token: "tok-t" } });
             await created(fns.onFollowRequestCreated, "users/t/follow_requests/r",
-                { requester_id: "r", requester_name: "Rae", status: "pending" }, { targetId: "t", requesterId: "r" });
+                { requester_id: "r", requester_name: "Someone Famous", status: "pending" }, { targetId: "t", requesterId: "r" });
             assert.equal(sent.length, 1);
             assert.equal(sent[0].token, "tok-t");
             assert.equal(sent[0].data.type, "follow_request");
@@ -179,11 +197,12 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
 
     describe("removeFollower", () => {
         test("takes the caller out of the follower's following_ids and drops the follow notification", async () => {
-            await seed({ "users/f": { following_ids: ["u", "x"] }, "users/u/notifications/follow_f": { type: "follow" } });
+            await seed({ "users/f": { following_ids: ["u", "x"] }, "users/u/notifications/follow_f": { type: "follow" }, "users/u/followers/f": {} });
             const result = await run(fns.removeFollower, { data: { followerId: "f" }, auth: { uid: "u" } });
             assert.deepEqual(result, { removed: "f" });
             assert.deepEqual((await read("users/f")).following_ids, ["x"]);
             assert.equal(await exists("users/u/notifications/follow_f"), false);
+            assert.equal(await exists("users/u/followers/f"), false);
         });
 
         test("tolerates a follower whose account is gone, without recreating it", async () => {
@@ -199,11 +218,14 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             "users/x/follow_requests/u": { requester_id: "u", status: "pending" },
             "users/u/follow_requests/x": { requester_id: "x", status: "pending" },
             "users/u/follow_requests/y": { requester_id: "y", status: "pending" },
+            "users/x/followers/u": {}, "users/y/followers/u": {},
         });
         await change(fns.onUserFollowingChanged, "users/u", (ref) => ref.update({ following_ids: ["y"] }), { uid: "u" });
         assert.equal(await exists("users/x/follow_requests/u"), false);
         assert.equal(await exists("users/u/follow_requests/x"), false);
         assert.equal(await exists("users/u/follow_requests/y"), true);
+        assert.equal(await exists("users/x/followers/u"), false);
+        assert.equal(await exists("users/y/followers/u"), true);
     });
 
     describe("onUserPrivacyChanged", () => {
@@ -220,14 +242,58 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.equal((await read("users/u/follow_requests/c")).status, "pending");
         });
 
-        test("going private accepts nothing", async () => {
+        test("going private accepts nothing, and keeps the followers it has but not whom it blocked", async () => {
             await seed({
-                "users/u": { is_private: false },
+                "users/f": { following_ids: ["u"] }, "users/b": { following_ids: ["u"] }, "users/z": { following_ids: ["f"] },
+                "users/u": { is_private: false, blocked_user_ids: ["b"] },
                 "users/u/follow_requests/a": { requester_id: "a", status: "pending" },
             });
             await change(fns.onUserPrivacyChanged, "users/u", (ref) => ref.update({ is_private: true }), { uid: "u" });
             assert.equal((await read("users/u/follow_requests/a")).status, "pending");
+            assert.deepEqual((await db.collection("users/u/followers").get()).docs.map((d) => d.id), ["f"]);
         });
+    });
+
+    describe("public profiles", () => {
+        const profile = {
+            user_id: "u", submitted_first_name: "Uma", email: "u@example.com", submitted_weight_kilograms: 60,
+            submitted_date_of_birth: new Date(0), blocked_user_ids: ["b"], following_ids: ["f"], did_complete_onboarding: true,
+        };
+        const shown = { user_id: "u", submitted_first_name: "Uma", following_ids: ["f"], did_complete_onboarding: true };
+
+        test("a new profile is copied without anything private, follows its changes and goes with it", async () => {
+            await change(fns.onUserPublicProfileChanged, "users/u", (ref) => ref.set(profile), { uid: "u" });
+            assert.deepEqual(await read("public_profiles/u"), shown);
+            await change(fns.onUserPublicProfileChanged, "users/u", (ref) => ref.update({ username: "uma" }), { uid: "u" });
+            assert.equal((await read("public_profiles/u")).username, "uma");
+            await change(fns.onUserPublicProfileChanged, "users/u", (ref) => ref.delete(), { uid: "u" });
+            assert.equal(await exists("public_profiles/u"), false);
+        });
+
+        test("a change to a private field alone writes nothing", async () => {
+            await seed({ "users/u": profile });
+            await change(fns.onUserPublicProfileChanged, "users/u", (ref) => ref.update({ submitted_weight_kilograms: 61 }), { uid: "u" });
+            assert.equal(await exists("public_profiles/u"), false);
+        });
+
+        test("prepareAccountPrivacy fills in what older profiles lack, once", async () => {
+            await seed({ "users/u": { ...profile, is_private: true }, "users/f": { following_ids: ["u"] }, "users/b": { following_ids: ["u"] } });
+            await run(fns.prepareAccountPrivacy, {});
+            assert.equal((await read("public_profiles/u")).submitted_first_name, "Uma");
+            assert.equal((await read("public_profiles/f")).user_id, "f");
+            assert.equal(await exists("users/u/followers/f"), true);
+            assert.equal(await exists("users/u/followers/b"), false);
+            await doc("public_profiles/f").delete();
+            await run(fns.prepareAccountPrivacy, {});
+            assert.equal(await exists("public_profiles/f"), false);
+        });
+    });
+
+    test("an AI call past its limit is refused before anything is generated", async () => {
+        const today = new Date().toISOString().slice(0, 10);
+        await seed({ "ai_usage/u": { day: today, counts: { imageGenerate: 10 }, recent: [] } });
+        await assert.rejects(run(fns.imageGenerate, { data: { prompt: "A bowl of oats" }, auth: { uid: "u" } }), { code: "resource-exhausted" });
+        assert.equal((await read("ai_usage/u")).counts.imageGenerate, 10);
     });
 
     describe("onUsernameChanged", () => {
@@ -274,6 +340,16 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             "diet_plans/u": { calories: 2000 },
             "users/u/coach_chats/c1": { id: "c1", messages: [] },
             "coach_usage/u": { day: "2026-10-05", count: 3 },
+            "ai_usage/u": { day: "2026-10-05" }, "public_profiles/u": { user_id: "u" }, "users/t/followers/u": {},
+            "user_streaks/u": { n: 1 }, "user_streaks/u/workout/w": { n: 1 },
+            "shares/a": { from_user_id: "u", to_user_id: "t" }, "shares/b": { from_user_id: "t", to_user_id: "u" },
+            "shares/c": { from_user_id: "t", to_user_id: "f" },
+            "invites/ABCD2345": { inviter_id: "u" },
+            "reports/r1": { reporter_id: "u", target_author_id: "t" }, "reports/r2": { reporter_id: "t", target_author_id: "u" },
+            "reports/r3": { reporter_id: "t", target_author_id: "f" }, "moderation_queue/own": { target_author_id: "u" },
+            "challenges/mine": { owner_id: "u", member_ids: ["u", "t"] }, "challenges/mine/progress/t": { sessions: 1 },
+            "challenges/theirs": { owner_id: "t", member_ids: ["t", "u"] },
+            "challenges/theirs/progress/u": { sessions: 2 }, "challenges/theirs/progress/t": { sessions: 1 },
         });
         // onDocumentDeleted wants the pre-delete snapshot as its data; the handler does the delete.
         await run(fns.onUserDeleted, { data: await doc("users/u").get(), params: { uid: "u" } });
@@ -297,6 +373,13 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         assert.equal(await exists("diet_plans/u"), false);
         assert.equal(await exists("users/u/coach_chats/c1"), false);
         assert.equal(await exists("coach_usage/u"), false);
+        for (const path of [
+            "ai_usage/u", "public_profiles/u", "users/t/followers/u", "user_streaks/u", "user_streaks/u/workout/w", "shares/a", "shares/b",
+            "invites/ABCD2345", "reports/r1", "reports/r2", "moderation_queue/own", "challenges/mine", "challenges/mine/progress/t",
+            "challenges/theirs/progress/u",
+        ]) assert.equal(await exists(path), false, path);
+        for (const path of ["shares/c", "reports/r3", "challenges/theirs/progress/t"]) assert.equal(await exists(path), true, path);
+        assert.deepEqual((await read("challenges/theirs")).member_ids, ["t"]);
         assert.deepEqual(storage.prefixes, ["users/u/"]);
         assert.deepEqual(storage.files.sort(), ["exercises/e1", "ingredient_templates/food1", "recipe_templates/rec1"]);
     });
@@ -305,6 +388,24 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         const report = (id, reporter) => [`reports/${id}`, {
             id, reporter_id: reporter, target_id: "s1", target_type: "session", target_author_id: "t", reason: "spam", status: "open",
         }];
+
+        // Every account is an old one with a sign-in provider, but those whose id starts with "anon".
+        const accountOf = ({ uid }) => ({
+            uid, providerData: uid.startsWith("anon") ? [] : [{ providerId: "apple.com" }],
+            metadata: { creationTime: new Date(Date.now() - 30 * 24 * HOUR).toUTCString() },
+        });
+        before(async () => {
+            const { getAuth } = await import("firebase-admin/auth");
+            mock.method(Object.getPrototypeOf(Object.getPrototypeOf(getAuth())), "getUsers", async (ids) => ({ users: ids.map(accountOf) }));
+        });
+
+        test("three anonymous accounts hide nothing", async () => {
+            await seed({ "users/t/workout_sessions/s1": { name: "Legs" }, ...Object.fromEntries([report("r1", "anon1"), report("r2", "anon2")]) });
+            const [path, data] = report("r3", "c");
+            await created(fns.onReportCreated, path, data, { reportId: "r3" });
+            assert.equal((await read("users/t/workout_sessions/s1")).hidden, undefined);
+            assert.equal(await exists("moderation_queue/s1"), false);
+        });
 
         test("the third distinct reporter hides the session and queues it", async () => {
             await seed({ "users/t/workout_sessions/s1": { name: "Legs" }, ...Object.fromEntries([report("r1", "a"), report("r2", "b")]) });
@@ -533,28 +634,29 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             client_id: "42", athlete_id: 7, access_token: "at", refresh_token: "rt", expires_at: future(),
             scope: "read,activity:write", athlete: { id: 7, firstname: "Ann", lastname: "Lee", profile: "" }, ...over,
         });
-        const run1 = { id: 1, name: "Run", sport_type: "Run", start_date: "2026-10-01T06:00:00Z", elapsed_time: 1800, moving_time: 1700, distance: 5000, total_elevation_gain: 10 };
-        const upload = { ...run1, id: 2, sport_type: "WeightTraining", external_id: "compound-s1" };
         const event = (path, data) => created(fns.onStravaEventCreated, path, data, { eventId: path.split("/")[1] });
 
-        test("an import stores the athlete's activities but not Compound's own uploads, then drops the event", async () => {
+        test("events about activities, and imports left in the queue, ask Strava for nothing and store nothing", async () => {
             await seed({ "strava_connections/u": connection() });
-            replies = [["/athlete/activities", () => json(200, [run1, upload])]];
             await event("strava_events/e1", { type: "import", uid: "u" });
-            assert.equal((await read("users/u/strava_activities/1")).sport_type, "Run");
-            assert.equal(await exists("users/u/strava_activities/2"), false);
+            await event("strava_events/e2", { type: "webhook", event: { object_type: "activity", aspect_type: "create", object_id: 1, owner_id: 7, updates: {} } });
+            assert.deepEqual(calls, []);
+            assert.equal(await exists("users/u/strava_activities/1"), false);
             assert.equal(await exists("strava_events/e1"), false);
-            assert.match(calls[0].init.headers.Authorization, /Bearer at/);
+            assert.equal(await exists("strava_events/e2"), false);
         });
 
-        test("a webhook create fetches and stores the activity; a delete removes it", async () => {
-            await seed({ "strava_connections/u": connection() });
-            replies = [["/activities/1", () => json(200, run1)]];
-            const webhook = (aspect) => ({ type: "webhook", event: { object_type: "activity", aspect_type: aspect, object_id: 1, owner_id: 7, updates: {} } });
-            await event("strava_events/e2", webhook("create"));
-            assert.equal((await read("users/u/strava_activities/1")).name, "Run");
-            await event("strava_events/e3", webhook("delete"));
-            assert.equal(await exists("users/u/strava_activities/1"), false);
+        test("stravaWebhook queues a revoked connection and answers activity events without queueing them", async () => {
+            process.env.STRAVA_WEBHOOK_VERIFY_TOKEN = "verify-me";
+            const post = (body) => new Promise((resolve) => {
+                const res = { status(code) { this.code = code; return this; }, send() { resolve(this.code); return this; } };
+                fns.stravaWebhook({ method: "POST", query: {}, body, headers: {} }, res);
+            });
+            const queued = async () => (await db.collection("strava_events").get()).size;
+            assert.equal(await post({ object_type: "activity", aspect_type: "create", object_id: 1, owner_id: 7 }), 200);
+            assert.equal(await queued(), 0);
+            assert.equal(await post({ object_type: "athlete", aspect_type: "update", object_id: 7, owner_id: 7, updates: { authorized: "false" } }), 200);
+            assert.equal(await queued(), 1);
         });
 
         test("a deauthorization is believed only when Strava refuses a refresh", async () => {
@@ -579,7 +681,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             await assert.rejects(fns.stravaAccessToken.run({ data: {}, auth: { uid: "nobody" } }), { code: "not-found" });
         });
 
-        test("stravaConnect migrates a refresh token, takes the athlete from another account and queues an import", async () => {
+        test("stravaConnect migrates a refresh token, takes the athlete from another account and imports nothing", async () => {
             await seed({ "strava_connections/other": connection(), "users/other/strava_activities/1": { id: "1" } });
             replies = [
                 ["/oauth/token", () => json(200, { access_token: "at3", refresh_token: "rt3", expires_at: 99 })],
@@ -590,8 +692,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.equal((await read("strava_connections/u")).athlete_id, 7);
             assert.equal(await exists("strava_connections/other"), false);
             assert.equal(await exists("users/other/strava_activities/1"), false);
-            const queued = await db.collection("strava_events").where("uid", "==", "u").get();
-            assert.equal(queued.docs[0].data().type, "import");
+            assert.equal((await db.collection("strava_events").get()).size, 0);
         });
 
         test("stravaConnect refuses a code granted without the upload permission", async () => {

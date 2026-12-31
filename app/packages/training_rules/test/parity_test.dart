@@ -6,7 +6,7 @@ import 'dart:io';
 import 'package:test/test.dart';
 import 'package:training_rules/training_rules.dart';
 
-const _fixturePath = '../../../contracts/fixtures/progression-parity.json';
+const _fixturePath = 'test/fixtures/progression-parity.json';
 
 typedef Json = Map<String, dynamic>;
 

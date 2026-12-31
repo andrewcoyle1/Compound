@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "GluteKickback-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "GluteKickback-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

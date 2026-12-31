@@ -1,6 +1,6 @@
 # Compound in React Native
 
-The app that will replace the Flutter one in `app/`. The reading screens are in place, and it logs
+The app. It replaced the Flutter one in `app/`, which is deprecated. The reading screens are in place, and it logs
 workouts, meals, weights and measurements. What each screen still lacks is in
 `docs/specs/react-native/parity.md`; the plan and the decisions are beside it. Without a Firebase
 config it runs on a made-up account, and what you log there is not saved to a server.
@@ -9,12 +9,13 @@ It has the Flutter app's development id, `com.andrewcoyle.compound.dev`, so it i
 development app and takes over what that kept on the phone. The App Store app has another id and is not touched.
 
 The App Store app is the same code with `APP_FLAVOR=production` (`app.config.ts`): `com.andrewcoyle.compound`, on the
-production Firebase project. Only the release from `main` builds it (`.github/workflows/release.yml`).
+production Firebase project. The release from `main` built it until 31 Dec 2026, when it changed to the SwiftUI app.
 
 ## Get it through TestFlight
 
-Each merge into `development` that changes `mobile/` or `maths/` is uploaded to TestFlight
-(`.github/workflows/mobile-testflight.yml`), for internal testers only. Set it up once:
+`.github/workflows/mobile-testflight.yml` uploads `development` to TestFlight, for internal testers only. Start it on
+GitHub: Actions, React Native TestFlight, Run workflow, `development`. Merges no longer start it: that is paused until
+TestFlight installs the app again. Set it up once:
 
 1. In App Store Connect, add an app (iOS) with the bundle id `com.andrewcoyle.compound.dev`. Its name must be free
    on the App Store, though it is never published.
@@ -36,7 +37,7 @@ Each merge into `development` that changes `mobile/` or `maths/` is uploaded to 
    | `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID` | From App Store Connect, Users and Access, Integrations |
    | `REVENUECAT_APPLE_API_KEY`, `STRAVA_CLIENT_ID`, `MIXPANEL_TOKEN` | Optional. See [What it connects to](#what-it-connects-to) |
 
-Until then a merge uploads nothing. The run's first job says what is missing or was pasted wrong. GitHub sometimes
+Until then a run uploads nothing. The run's first job says what is missing or was pasted wrong. GitHub sometimes
 has no Mac free and cancels the build: re-run it from the Actions tab.
 
 ## Build it from your Mac
@@ -100,8 +101,13 @@ After changing a dependency, run `scripts/mobile-licences.mjs` (its header has t
 After changing a string in `app/lib/l10n/arb/`, run `node scripts/mobile-strings.mjs` from the
 repository root.
 
-Each pull request also builds the app on GitHub and attaches screenshots of every state in
-`src/sample/scenario.ts` as the `screenshots-dark-1`, `-dark-2`, `-light-1` and `-light-2` artifacts.
+A pull request runs the type check and the tests on GitHub (`.github/workflows/mobile.yml`), and takes no Mac. Add the
+label `on-a-mac` to run the app in a simulator and attach a `screenshots` artifact, in light and dark, of up to twelve
+screens whose code changed. The run's summary names them and those left out. Add the label `all-screens` to photograph every state in `src/sample/scenario.ts`, on iPhone and
+iPad. A new scenario also goes in the list in `scripts/screens.ts`.
+
+The native half of the app is built once for a pull request, and again only when a file outside `src/` that could change
+it did, or Xcode did (`scripts/native-key.ts`). Otherwise the last one built there is used, with the new JavaScript.
 
 ## Layout
 

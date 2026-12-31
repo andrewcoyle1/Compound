@@ -94,6 +94,7 @@ export const workoutSet = model({
   weightUnit: lenient(openOneOf(exerciseWeightUnit.values)),
   loadCount: lenient(int),
   machineBaseKg: lenient(double),
+  level: lenient(int),
   isWarmup: named('isWarmup', boolean),
   completedAt: optional(date),
   dateCreated: date,
@@ -121,6 +122,7 @@ export const workoutExercise = model({
   weightUnit: lenient(exerciseWeightUnit),
   loadsPerSet: lenient(int),
   machineBaseKg: lenient(double),
+  levels: lenient(int),
 });
 
 /** `workout_sessions/{id}` */
@@ -238,6 +240,18 @@ export const mesocycle = model({
 
 const cycleSkip = model({ mesocycleIndex: int, cycleIndex: int, position: int, templateId: string, date });
 
+const finishedRound = model({ planned: int, done: int, skipped: int, sets: int });
+
+/** A block as it was when it ended. Written by the SwiftUI app, and kept as it is here. */
+const finishedBlock = model({
+  mesocycleId: string,
+  name: string,
+  iteration: int,
+  startedAt: date,
+  endedAt: date,
+  rounds: list(finishedRound),
+});
+
 export const macrocycle = model({
   id: string,
   authorId: string,
@@ -249,6 +263,7 @@ export const macrocycle = model({
   startMicrocycleIndex: optional(int),
   skips: list(cycleSkip),
   iteration: int,
+  finishedBlocks: optional(list(finishedBlock)),
   dateCreated: date,
   dateModified: date,
 });

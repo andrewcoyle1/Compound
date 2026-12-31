@@ -25,10 +25,12 @@ type FlowInput = {
   expenditureKcal: number;
   meals: readonly MealLog[];
   measurements: readonly BodyMeasurement[];
+  /** Whether a logging break is open. */
+  isPaused: boolean;
 };
 
 /** Worked out once, when it opens: a step that appeared halfway through would move the finish line. */
-export function checkInFlow({ settings, expenditureKcal, meals, measurements }: FlowInput, now: Date) {
+export function checkInFlow({ settings, expenditureKcal, meals, measurements, isPaused }: FlowInput, now: Date) {
   const today = dayKeyOf(now);
   const days = Array.from({ length: 7 }, (_, index): CheckInDay => {
     const dayKey = addDays(today, index - 7);
@@ -48,7 +50,8 @@ export function checkInFlow({ settings, expenditureKcal, meals, measurements }: 
     partialLogging: settings.partialLoggingEnabled && logged.length > 0 && partialDays.length > 0,
     weighIn: settings.weighInEnabled && !hasRecentWeighIn,
     fasting: settings.fastingEnabled && fastingDays.length > 0,
-    loggingBreak: settings.loggingBreakEnabled,
+    // Starting one is offered on the last step: few weeks need it, so it isn't a question every week.
+    loggingBreak: settings.loggingBreakEnabled && isPaused,
     programUpdate: true,
   };
   return {

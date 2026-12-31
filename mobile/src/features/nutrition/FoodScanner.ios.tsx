@@ -23,9 +23,10 @@ import { tellFailure } from '@/tellFailure';
 
 import type { PickListProps } from './AddItemSheet';
 import { nutrientGroups, nutrientUnit } from './createFood';
-import { Problem, Waiting } from './EstimateSection';
+import { Problem, Waiting } from './Waiting';
 import { FoodPickRow } from './FoodPickRow';
-import { type Pick, addedCount } from './portions';
+import { type Pick, pickKey } from './portions';
+import { onPlate } from './tray';
 import { knownMacros } from './text';
 import { useBarcode } from './useBarcode';
 import { useLabel } from './useLabel';
@@ -249,8 +250,8 @@ const Card = ({ children }: { children: ReactNode }) => (
   </VStack>
 );
 
-const FoundFood = ({ pick, settings, items, onPress, onQuickAdd }: PickListProps & { pick: Pick }) => (
-  <FoodPickRow pick={pick} settings={settings} added={addedCount(items, pick)} onPress={() => onPress(pick)} onQuickAdd={() => onQuickAdd(pick)} />
+const FoundFood = ({ pick, settings, items, usualOf, onPress, onQuickAdd }: PickListProps & { pick: Pick }) => (
+  <FoodPickRow pick={pick} at={usualOf(pick)} settings={settings} isAdded={onPlate(items, pickKey(pick)) !== undefined} onPress={() => onPress(pick)} onQuickAdd={() => onQuickAdd(pick)} />
 );
 
 /** The other figures a label gives. */

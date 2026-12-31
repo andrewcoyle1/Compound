@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "Dumbbell_InclineFlyChest-woman-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "Dumbbell_InclineFlyChest-woman-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

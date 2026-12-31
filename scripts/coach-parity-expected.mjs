@@ -1,11 +1,11 @@
 // Rewrites the `expected` value of every case in contracts/fixtures/coach-parity.json
-// from functions/coach-maths.js. Run it after changing the maths in both languages
-// (`maths/`, then `npm run build` there, and compound_maths):
+// from functions/coach-maths.js. Run it after changing the maths in `maths/` and
+// running `npm run build` there, and read the diff:
 //
 //   node scripts/coach-parity-expected.mjs
 //
-// The JS is generated from the TypeScript in maths/. The Flutter app's compound_maths checks the Dart against the same values, so a change the Dart has not
-// followed fails there.
+// The JS is generated from the TypeScript in maths/. The deprecated Flutter app has its
+// own frozen copy of these cases, so this doesn't change its tests.
 import { readFileSync, writeFileSync } from "node:fs";
 
 const root = new URL("..", import.meta.url).pathname;

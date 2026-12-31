@@ -89,7 +89,7 @@ function Header({ finished, now }: { finished: number; now: Date }) {
           {name ? <Text modifiers={[Type.pageTitle]}>{name}</Text> : null}
           <Text modifiers={detail}>{t('socialWorkoutCount', { count: finished })}</Text>
           {streak > 1 ? (
-            <IconLine title={t('highlightStreak', { weeks: streak })} systemImage={Symbol.streak} modifiers={[Type.labelStrong, foregroundStyle(Colors.metric.workouts)]} />
+            <IconLine title={t('highlightStreak', { weeks: streak })} systemImage={Symbol.streak} iconInk={Colors.metric.workouts} modifiers={[Type.labelStrong, foregroundStyle(Ink.primary)]} />
           ) : null}
           {mesocycle ? <Text modifiers={detail}>{t('profileFollowingMesocycle', { name: mesocycle.name })}</Text> : null}
           <Button onPress={() => present({ sheet: 'weeklyGoal' })} modifiers={[Type.labelStrong, buttonStyle('borderless'), accessibilityHint(t('socialChangeGoalHint'))]}>

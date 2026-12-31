@@ -76,7 +76,7 @@ function CreateRecipe({ onClose }: CreateRecipeProps) {
     isSaving.current = true;
     try {
       const id = newId();
-      const imageUrl = await upload(form.photo, `recipe_templates/${id}`);
+      const imageUrl = await upload(form.photo, `users/${uid}/recipes/${id}`);
       const recipe = createdRecipe(form, { id, uid, now: new Date(), imageUrl });
       if (!recipe) return;
       await store.merge(`${paths.recipes(uid)}/${recipe.recipeId}`, recipeTemplate.encode(recipe));
@@ -211,10 +211,11 @@ function IngredientPicker({ ingredients, onAdd, onOpen }: IngredientPickerProps)
               <Section title={query ? undefined : t('foodsCustomFoods')}>
                 {found.map((food) => (
                   <FoodPickRow
+                    at={defaultPortion({ of: 'food', food })}
                     key={food.ingredientId}
                     pick={{ of: 'food', food }}
                     settings={settings}
-                    added={amountIn(ingredients, food.ingredientId) !== undefined}
+                    isAdded={amountIn(ingredients, food.ingredientId) !== undefined}
                     onPress={() => onOpen(food.ingredientId)}
                     // One that is in already opens, so its amount isn't put back to a portion.
                     onQuickAdd={() => (amountIn(ingredients, food.ingredientId) ? onOpen(food.ingredientId) : addPortion(food))}
@@ -251,7 +252,8 @@ function IngredientAmount({ food, ingredients, onSave }: IngredientAmountProps) 
       unitName={baseUnit(food)}
       units={servingUnits(food)}
       itemOf={(amount) => pickedItem(pick, amount, '')}
-      actions={{ onSave: (item) => onSave(ingredientOf(food, item)), label: current ? undefined : t('recipeIngredientAdd') }}
+      onSave={(item) => onSave(ingredientOf(food, item))}
+      saveLabel={current ? undefined : t('recipeIngredientAdd')}
     />
   );
 }

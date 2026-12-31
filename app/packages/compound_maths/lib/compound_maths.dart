@@ -4,10 +4,9 @@
 /// weekly training streak, and the nutrition targets, target proposals and
 /// check-in schedule built on them.
 ///
-/// Ported from the Swift app, now archived. `functions/coach-maths.js` is the
-/// server's copy, and `contracts/fixtures/coach-parity.json` holds cases both
-/// are checked against; `nutrition-parity.json` beside it holds the nutrition
-/// cases the Swift app recorded for this port.
+/// Ported from the Swift app, now archived. Frozen on 29 Dec 2026: the
+/// calculations are changed only in `maths/` at the repository root.
+/// `test/fixtures/` holds this port's own copy of the parity cases.
 library;
 
 export 'src/body_ratio.dart';

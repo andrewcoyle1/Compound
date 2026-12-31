@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableYRaise-light.png",
+      "filename" : "CableYRaise-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableYRaise-dark.png",
+      "filename" : "CableYRaise-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "DumbbellBenchPress-light.png",
+      "filename" : "DumbbellBenchPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "DumbbellBenchPress-dark.png",
+      "filename" : "DumbbellBenchPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

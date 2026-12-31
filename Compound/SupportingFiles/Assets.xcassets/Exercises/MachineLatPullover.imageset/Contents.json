@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "MachineLatPullover-light.png",
+      "filename" : "MachineLatPullover-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "MachineLatPullover-dark.png",
+      "filename" : "MachineLatPullover-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "BenchDip-light.png",
+      "filename" : "BenchDip-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "BenchDip-dark.png",
+      "filename" : "BenchDip-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

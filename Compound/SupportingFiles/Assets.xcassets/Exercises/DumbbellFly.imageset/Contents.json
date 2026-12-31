@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "DumbbellFly-light.png",
+      "filename" : "DumbbellFly-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "DumbbellFly-dark.png",
+      "filename" : "DumbbellFly-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

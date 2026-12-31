@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "DumbbellSkullCrusher-light.png",
+      "filename" : "DumbbellSkullCrusher-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "DumbbellSkullCrusher-dark.png",
+      "filename" : "DumbbellSkullCrusher-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

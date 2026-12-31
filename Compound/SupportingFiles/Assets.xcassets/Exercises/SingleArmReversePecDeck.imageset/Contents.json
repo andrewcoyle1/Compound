@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SingleArmReversePecDeck-light.png",
+      "filename" : "SingleArmReversePecDeck-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SingleArmReversePecDeck-dark.png",
+      "filename" : "SingleArmReversePecDeck-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

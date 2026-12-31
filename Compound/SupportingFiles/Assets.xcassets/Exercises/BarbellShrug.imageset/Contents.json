@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "BarbellShrug-light.png",
+      "filename" : "BarbellShrug-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "BarbellShrug-dark.png",
+      "filename" : "BarbellShrug-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "KneelingCableCrunch-light.png",
+      "filename" : "KneelingCableCrunch-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "KneelingCableCrunch-dark.png",
+      "filename" : "KneelingCableCrunch-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

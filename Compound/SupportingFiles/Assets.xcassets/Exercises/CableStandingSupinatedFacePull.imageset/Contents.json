@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableStandingSupinatedFacePull-light.png",
+      "filename" : "CableStandingSupinatedFacePull-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableStandingSupinatedFacePull-dark.png",
+      "filename" : "CableStandingSupinatedFacePull-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

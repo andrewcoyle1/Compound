@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SeatedSmithMachineShoulderPress-light.png",
+      "filename" : "SeatedSmithMachineShoulderPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SeatedSmithMachineShoulderPress-dark.png",
+      "filename" : "SeatedSmithMachineShoulderPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

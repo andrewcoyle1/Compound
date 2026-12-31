@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "HangingLegRaise-light.png",
+      "filename" : "HangingLegRaise-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "HangingLegRaise-dark.png",
+      "filename" : "HangingLegRaise-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

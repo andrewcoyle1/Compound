@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "NeutralGripCableTricepsKickback-light.png",
+      "filename" : "NeutralGripCableTricepsKickback-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "NeutralGripCableTricepsKickback-dark.png",
+      "filename" : "NeutralGripCableTricepsKickback-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

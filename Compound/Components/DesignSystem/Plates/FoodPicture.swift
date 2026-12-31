@@ -20,9 +20,11 @@ enum FoodPicture: String, CaseIterable {
     case bread, breadRoll, baguette, bagel, croissant, tortilla, crackers, riceCakes, rice, couscous, pasta, noodles, oats, cereal, granola
     case pancakes, waffle, flour
     case mixedPlate, salad, soup, stew, curry, stirFry, sandwich, burger, hotDog, burrito, taco, pizza, lasagna, fries, skewers, dumplings
-    case falafel, hummus, pie, readyMeal, plate
-    case chocolate, proteinBar, cookie, brownie, cake, muffin, donut, iceCream, pudding, candy, packet, popcorn, pretzel, nuts, seeds
-    case honey, jam, syrup, sugar
+    case falafel, hummus, pie, readyMeal, bolognese, omelet, roastPotatoes, overnightOats, riceBowl, chiliBowl, risotto, friedRice
+    case macAndCheese, roastDinner, fishAndChips, breakfastPlate, mashedPotatoes, casserole, wrap, scrambledEggs, avocadoToast, enchiladas
+    case quesadilla, roastVegetables, smoothieBowl, yogurtBowl, frenchToast, cottagePie, stuffedPeppers, pokeBowl, plate
+    case chocolate, proteinBar, cookie, brownie, cake, bananaBread, energyBalls, muffin, donut, iceCream, pudding, candy, packet, popcorn
+    case pretzel, nuts, seeds, honey, jam, syrup, sugar
     case water, coffee, tea, hotChocolate, juice, smoothie, shake, sportsDrink, soda, beer, wine, cocktail
     case proteinPowder, pills, peanutButter, oil, vinegar, ketchup, mustard, mayo, soySauce, pastaSauce, spices, tub, can, jar, bottle, box
     case pouch
@@ -83,12 +85,15 @@ enum FoodPictureGroup: CaseIterable {
         case .meals:
             [
                 .mixedPlate, .salad, .soup, .stew, .curry, .stirFry, .sandwich, .burger, .hotDog, .burrito, .taco, .pizza,
-                .lasagna, .fries, .skewers, .dumplings, .falafel, .hummus, .pie, .readyMeal, .plate
+                .lasagna, .fries, .skewers, .dumplings, .falafel, .hummus, .pie, .readyMeal, .bolognese, .omelet, .roastPotatoes,
+                .overnightOats, .riceBowl, .chiliBowl, .risotto, .friedRice, .macAndCheese, .roastDinner, .fishAndChips,
+                .breakfastPlate, .mashedPotatoes, .casserole, .wrap, .scrambledEggs, .avocadoToast, .enchiladas, .quesadilla,
+                .roastVegetables, .smoothieBowl, .yogurtBowl, .frenchToast, .cottagePie, .stuffedPeppers, .pokeBowl, .plate
             ]
         case .sweets:
             [
-                .chocolate, .proteinBar, .cookie, .brownie, .cake, .muffin, .donut, .iceCream, .pudding, .candy, .packet,
-                .popcorn, .pretzel, .nuts, .seeds, .honey, .jam, .syrup, .sugar
+                .chocolate, .proteinBar, .cookie, .brownie, .cake, .bananaBread, .energyBalls, .muffin, .donut, .iceCream,
+                .pudding, .candy, .packet, .popcorn, .pretzel, .nuts, .seeds, .honey, .jam, .syrup, .sugar
             ]
         case .drinks:
             [
@@ -114,6 +119,19 @@ extension RecentPick {
         guard case .food(let food) = self else { return nil }
         return food.chosenPicture
     }
+}
+
+extension FoodPicture {
+    /// Whether it is something made, which says more about a recipe than its foods do. A plate of separate foods is not.
+    var isDish: Bool { Self.dishes.contains(self) }
+
+    private static let dishes: Set<FoodPicture> = Set(FoodPictureGroup.meals.pictures)
+        .subtracting([.plate, .mixedPlate])
+        .union([
+            .sushi, .meatballs, .nuggets, .bread, .breadRoll, .baguette, .bagel, .croissant, .crackers, .granola, .pancakes, .waffle,
+            .proteinBar, .energyBalls, .bananaBread, .cookie, .brownie, .cake, .muffin, .donut, .iceCream, .pudding, .candy, .popcorn, .pretzel,
+            .jam, .pastaSauce, .ketchup, .mayo, .vinegar, .tub, .coffee, .tea, .hotChocolate, .juice, .smoothie, .shake, .cocktail
+        ])
 }
 
 /// The drawing picked for a food, else the one that fits its name, else an empty plate. Never a photo: `image_url` is

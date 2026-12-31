@@ -10965,6 +10965,23 @@
         }
       }
     },
+    "foodPicture.avocadoToast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avocado Toast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tostada de aguacate"
+          }
+        }
+      }
+    },
     "foodPicture.bacon" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11029,6 +11046,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plátano"
+          }
+        }
+      }
+    },
+    "foodPicture.bananaBread" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banana Bread"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pan de plátano"
           }
         }
       }
@@ -11135,6 +11169,23 @@
         }
       }
     },
+    "foodPicture.bolognese" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bolognese"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boloñesa"
+          }
+        }
+      }
+    },
     "foodPicture.bottle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11199,6 +11250,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Panecillo"
+          }
+        }
+      }
+    },
+    "foodPicture.breakfastPlate" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cooked Breakfast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desayuno completo"
           }
         }
       }
@@ -11390,6 +11458,23 @@
         }
       }
     },
+    "foodPicture.casserole" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casserole"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratinado"
+          }
+        }
+      }
+    },
     "foodPicture.cauliflower" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11560,6 +11645,23 @@
         }
       }
     },
+    "foodPicture.chiliBowl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chili"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chili con carne"
+          }
+        }
+      }
+    },
     "foodPicture.chocolate" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11658,6 +11760,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maíz"
+          }
+        }
+      }
+    },
+    "foodPicture.cottagePie" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shepherd’s Pie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pastel de carne"
           }
         }
       }
@@ -11849,6 +11968,40 @@
         }
       }
     },
+    "foodPicture.enchiladas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enchiladas"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enchiladas"
+          }
+        }
+      }
+    },
+    "foodPicture.energyBalls" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energy Balls"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bolitas energéticas"
+          }
+        }
+      }
+    },
     "foodPicture.falafel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11900,6 +12053,23 @@
         }
       }
     },
+    "foodPicture.fishAndChips" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fish and Chips"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pescado con patatas"
+          }
+        }
+      }
+    },
     "foodPicture.flour" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -11913,6 +12083,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Harina"
+          }
+        }
+      }
+    },
+    "foodPicture.frenchToast" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "French Toast"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torrijas"
+          }
+        }
+      }
+    },
+    "foodPicture.friedRice" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fried Rice"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arroz frito"
           }
         }
       }
@@ -12376,6 +12580,23 @@
         }
       }
     },
+    "foodPicture.macAndCheese" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac and Cheese"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macarrones con queso"
+          }
+        }
+      }
+    },
     "foodPicture.mango" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12389,6 +12610,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mango"
+          }
+        }
+      }
+    },
+    "foodPicture.mashedPotatoes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mashed Potatoes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puré de patatas"
           }
         }
       }
@@ -12648,6 +12886,23 @@
         }
       }
     },
+    "foodPicture.omelet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omelet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tortilla de huevo"
+          }
+        }
+      }
+    },
     "foodPicture.onion" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12678,6 +12933,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Naranja"
+          }
+        }
+      }
+    },
+    "foodPicture.overnightOats" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overnight Oats"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avena nocturna"
           }
         }
       }
@@ -12937,6 +13209,23 @@
         }
       }
     },
+    "foodPicture.pokeBowl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poke Bowl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poke"
+          }
+        }
+      }
+    },
     "foodPicture.pomegranate" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13107,6 +13396,23 @@
         }
       }
     },
+    "foodPicture.quesadilla" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quesadilla"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quesadilla"
+          }
+        }
+      }
+    },
     "foodPicture.radish" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13192,6 +13498,23 @@
         }
       }
     },
+    "foodPicture.riceBowl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rice Bowl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bol de arroz"
+          }
+        }
+      }
+    },
     "foodPicture.riceCakes" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13205,6 +13528,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tortitas de arroz"
+          }
+        }
+      }
+    },
+    "foodPicture.risotto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risotto"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Risotto"
+          }
+        }
+      }
+    },
+    "foodPicture.roastDinner" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roast Dinner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asado"
+          }
+        }
+      }
+    },
+    "foodPicture.roastPotatoes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roast Potatoes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patatas asadas"
+          }
+        }
+      }
+    },
+    "foodPicture.roastVegetables" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roast Vegetables"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verduras asadas"
           }
         }
       }
@@ -13273,6 +13664,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salchicha"
+          }
+        }
+      }
+    },
+    "foodPicture.scrambledEggs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrambled Eggs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huevos revueltos"
           }
         }
       }
@@ -13358,6 +13766,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Batido de frutas"
+          }
+        }
+      }
+    },
+    "foodPicture.smoothieBowl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smoothie Bowl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bol de batido"
           }
         }
       }
@@ -13528,6 +13953,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fresa"
+          }
+        }
+      }
+    },
+    "foodPicture.stuffedPeppers" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuffed Peppers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pimientos rellenos"
           }
         }
       }
@@ -13804,6 +14246,23 @@
         }
       }
     },
+    "foodPicture.wrap" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrap"
+          }
+        }
+      }
+    },
     "foodPicture.yogurt" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13817,6 +14276,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yogur"
+          }
+        }
+      }
+    },
+    "foodPicture.yogurtBowl" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yogurt Bowl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bol de yogur"
           }
         }
       }

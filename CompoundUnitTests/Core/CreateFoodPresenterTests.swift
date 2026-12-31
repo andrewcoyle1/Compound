@@ -310,7 +310,7 @@ struct CreateFoodPresenterTests {
     @Test("Test The Name Picks The Picture Until The User Does")
     func testTheNamePicksThePictureUntilTheUserDoes() {
         let presenter = makeScreen(CreateFoodDelegate(name: "Banana Bread")).presenter
-        #expect(presenter.shownPicture == .bread)
+        #expect(presenter.shownPicture == .bananaBread)
         #expect(presenter.draft.picture == nil)
 
         presenter.onPicturePressed()
@@ -320,7 +320,7 @@ struct CreateFoodPresenterTests {
         #expect(presenter.shownPicture == .banana)
 
         presenter.onPictureCleared()
-        #expect(presenter.shownPicture == .bread)
+        #expect(presenter.shownPicture == .bananaBread)
         #expect(presenter.draft.picture == nil)
     }
 

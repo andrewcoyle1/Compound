@@ -63,7 +63,9 @@ extension FoodPicture {
         while index < words.count {
             let word = words[index]
             if let (picture, length) = longestFood(in: words[index...]) {
-                part.sides[part.sides.count - 1].append(Match(picture: picture, isFlavor: length == 1 && flavors.contains(picture)))
+                // "Chicken rice bowl" is the chicken: only a plain "rice bowl" gets the bowl.
+                let isFlavor = (length == 1 && flavors.contains(picture)) || picture == .riceBowl
+                part.sides[part.sides.count - 1].append(Match(picture: picture, isFlavor: isFlavor))
                 index += length
                 continue
             }
@@ -81,7 +83,7 @@ extension FoodPicture {
     }
 
     private static func longestFood(in words: ArraySlice<String>) -> (picture: FoodPicture, length: Int)? {
-        for length in [3, 2, 1] where words.count >= length {
+        for length in [4, 3, 2, 1] where words.count >= length {
             if let picture = lookUp(words.prefix(length).joined(separator: " ")) { return (picture, length) }
         }
         return nil
@@ -128,7 +130,7 @@ extension FoodPicture {
         .cabbage: "cabbage, sauerkraut, kimchi, col, repollo, chucrut, lombarda",
         .brusselsSprouts: "brussels sprout, brussel sprout, sprout, coles de bruselas, col de bruselas",
         .bellPepper: "bell pepper, red pepper, green pepper, yellow pepper, sweet pepper, capsicum, pepper, pimiento",
-        .chili: "chili, chilli, jalapeno, chili pepper, chilli pepper, guindilla, chile",
+        .chili: "jalapeno, chili pepper, chilli pepper, guindilla, chile, red chili, green chili, red chilli, green chilli",
         .cucumber: "cucumber, pickle, gherkin, pepino, pepinillo",
         .zucchini: "zucchini, courgette, calabacin",
         .eggplant: "eggplant, aubergine, berenjena",
@@ -139,7 +141,7 @@ extension FoodPicture {
         .asparagus: "asparagus, esparrago",
         .celery: "celery, fennel, apio, hinojo",
         .leek: "leek, puerro",
-        .potato: "potato, new potato, baked potato, jacket potato, mashed potato, patata, papa",
+        .potato: "potato, new potato, baked potato, jacket potato, patata, papa",
         .sweetPotato: "sweet potato, yam, boniato, batata, camote",
         .beetroot: "beet, beetroot, remolacha, betabel",
         .radish: "radish, turnip, rabano, nabo",
@@ -197,10 +199,7 @@ extension FoodPicture {
             """,
         .shrimp: "shrimp, prawn, scampi, seafood, crab, lobster, gamba, camaron, langostino, marisco",
         .sushi: "sushi, sashimi, nigiri, maki, california roll",
-        .eggs: """
-            egg, omelet, omelette, frittata, quiche, egg white, huevo, clara de huevo, tortilla de patata, tortilla de patatas,
-            tortilla espanola, tortilla francesa
-            """,
+        .eggs: "egg, egg white, huevo, clara de huevo",
         .boiledEgg: "boiled egg, hard boiled egg, soft boiled egg, huevo cocido, huevo duro, huevos cocidos, huevos duros",
         .tofu: "tofu, tempeh, seitan",
         .beans: "bean, kidney bean, black bean, baked bean, butter bean, alubia, frijol, judia, judias blancas",
@@ -224,12 +223,9 @@ extension FoodPicture {
         .tortilla: "tortilla, flatbread, flat bread, pita, pitta, naan, chapati, roti, tortilla de trigo, tortilla de maiz",
         .crackers: "cracker, crispbread, oatcake, breadstick, galleta salada, galletas saladas",
         .riceCakes: "rice cake, corn cake, tortita de arroz, tortitas de arroz, tortitas de maiz",
-        .rice: "rice, risotto, arroz con leche, paella, rice bowl, arroz",
+        .rice: "rice, arroz con leche, paella, arroz",
         .couscous: "couscous, quinoa, bulgur, cuscus",
-        .pasta: """
-            pasta, spaghetti, macaroni, penne, fusilli, linguine, tagliatelle, ravioli, gnocchi, carbonara, bolognese, mac n cheese,
-            mac and cheese, mac, espagueti, macarron, noquis
-            """,
+        .pasta: "pasta, spaghetti, macaroni, penne, fusilli, linguine, tagliatelle, ravioli, gnocchi, carbonara, mac, espagueti, macarron, noquis",
         .noodles: "noodle, ramen, udon, pad thai, pho, chow mein, lo mein, egg noodle, rice noodle, fideo",
         .oats: "oat, oatmeal, porridge, avena, gachas",
         .cereal: "cereal, cornflake, corn flake, bran flake, cheerio, weetabix",
@@ -237,26 +233,57 @@ extension FoodPicture {
         .pancakes: "pancake, crepe, tortita, panqueque",
         .waffle: "waffle, gofre",
         .flour: "flour, baking powder, cornstarch, harina, levadura, maicena",
-        .mixedPlate: "roast dinner, sunday roast, mixed plate, dinner plate, meal prep, plato combinado",
-        .salad: "salad, coleslaw, slaw, buddha bowl, poke bowl, ensalada",
+        .mixedPlate: "mixed plate, dinner plate, meal prep, plato combinado",
+        .salad: "salad, coleslaw, slaw, buddha bowl, ensalada",
         .soup: "soup, stock, broth, bouillon, gazpacho, noodle soup, sopa, caldo, crema de verduras",
-        .stew: "stew, casserole, goulash, bean chili, bean chilli, beef chili, turkey chili, chili con carne, chilli con carne, guiso, estofado",
+        .stew: "stew, goulash, guiso, estofado",
         .curry: "curry, tikka masala, korma, chicken tikka, butter chicken, dal, dahl, biryani, madras, jalfrezi",
         .stirFry: "stir fry, salteado, fajita",
         .sandwich: "sandwich, blt, panini, toastie, bocadillo, sandwich de pollo",
         .burger: "burger, hamburger, cheeseburger, beefburger, hamburguesa",
         .hotDog: "hot dog, hotdog, perrito caliente",
-        .burrito: "burrito, wrap, quesadilla, enchilada, doner, shawarma, gyro",
+        .burrito: "burrito, doner, shawarma, gyro",
         .taco: "taco",
         .pizza: "pizza, calzone",
         .lasagna: "lasagna, lasagne, moussaka, lasana, musaca",
-        .fries: "french fries, fries, fish and chips, wedges, oven chips, patatas fritas, papas fritas",
+        .fries: "french fries, fries, wedges, oven chips, patatas fritas, papas fritas",
         .skewers: "skewer, kebab, satay, souvlaki, brocheta, pincho",
         .dumplings: "dumpling, gyoza, dim sum, wonton, pierogi, spring roll, empanadilla",
         .falafel: "falafel",
         .hummus: "hummus, houmous, tzatziki, humus, hummus de garbanzo",
-        .pie: "pie, tart, empanada",
+        .pie: "pie, tart, empanada, quiche",
         .readyMeal: "ready meal, frozen meal, microwave meal, tv dinner, plato preparado",
+        .bolognese: "bolognese, ragu, bolonesa, espaguetis a la bolonesa, pasta a la bolonesa",
+        .omelet: "omelet, omelette, frittata, tortilla de patata, tortilla de patatas, tortilla espanola, tortilla francesa, tortilla de huevo",
+        .roastPotatoes: "roast potato, roasted potato, crispy potato, patatas asadas, patatas al horno, papas asadas, papas al horno",
+        .overnightOats: "overnight oat, chia pudding, avena nocturna, pudin de chia",
+        .riceBowl: "rice bowl, bol de arroz, tazon de arroz",
+        .chiliBowl: "chili, chilli, chili con carne, chilli con carne",
+        .risotto: "risotto",
+        .friedRice: "fried rice, nasi goreng, arroz frito, arroz tres delicias",
+        .macAndCheese: "mac n cheese, mac and cheese, mac cheese, macaroni and cheese, macaroni cheese, macarrones con queso",
+        .roastDinner: "roast dinner, sunday roast, pot roast, sunday dinner, asado",
+        .fishAndChips: "fish and chips, fish n chips, battered fish, pescado frito, pescado con patatas",
+        .breakfastPlate: """
+            breakfast plate, full english, full irish, english breakfast, irish breakfast, cooked breakfast, full breakfast, fry up,
+            desayuno ingles, desayuno completo
+            """,
+        .mashedPotatoes: "mashed potato, mash, pure de patata, pure de patatas, pure de papa, pure de papas",
+        .casserole: "casserole, bake, gratin, gratinado, pasta al horno",
+        .wrap: "wrap",
+        .scrambledEggs: "scrambled egg, egg scramble, scramble, huevos revueltos, revuelto",
+        .avocadoToast: "avocado toast, avocado on toast, tostada de aguacate, tostadas de aguacate, tostada con aguacate",
+        .enchiladas: "enchilada",
+        .quesadilla: "quesadilla",
+        .roastVegetables: """
+            vegetable, veggie, veg, roast vegetable, roasted vegetable, ratatouille, verdura, verduras asadas, verduras al horno, pisto
+            """,
+        .smoothieBowl: "smoothie bowl, acai bowl, acai, bol de batido, bol de acai",
+        .yogurtBowl: "yogurt bowl, yoghurt bowl, parfait, yogurt and granola, yogurt with granola, bol de yogur, yogur con granola",
+        .frenchToast: "french toast, eggy bread, torrija, tostada francesa, tostadas francesas",
+        .cottagePie: "cottage pie, shepherds pie, shepherd s pie, fish pie, pastel de carne, pastel de papa",
+        .stuffedPeppers: "stuffed pepper, stuffed bell pepper, pimiento relleno, pimientos rellenos",
+        .pokeBowl: "poke bowl, poke, sushi bowl",
         .chocolate: """
             chocolate, chocolate chip, chocolate bar, milk chocolate, dark chocolate, white chocolate, nutella, tableta de chocolate,
             chocolate con leche
@@ -268,6 +295,8 @@ extension FoodPicture {
         .cookie: "cookie, biscuit, digestive, shortbread, galleta",
         .brownie: "brownie, fudge",
         .cake: "cake, cheesecake, gateau, tiramisu, tarta, pastel, bizcocho",
+        .bananaBread: "banana bread, banana loaf, loaf cake, zucchini bread, pan de platano, bizcocho de platano",
+        .energyBalls: "energy ball, protein ball, energy bite, protein bite, bliss ball, bolitas energeticas, bolitas de energia",
         .muffin: "muffin, cupcake, scone, magdalena",
         .donut: "donut, doughnut, churro",
         .iceCream: "ice cream, gelato, sorbet, frozen yogurt, frozen yoghurt, ice lolly, popsicle, helado, sorbete",
@@ -318,7 +347,7 @@ extension FoodPicture {
         .pastaSauce: "sauce, pasta sauce, tomato sauce, tomato paste, passata, marinara, salsa, gravy, pesto, salsa de tomate, tomate frito",
         .spices: """
             salt, spice, seasoning, black pepper, cinnamon, paprika, cumin, garlic powder, onion powder, sal, especia, pimienta, canela,
-            pimenton, comino
+            pimenton, comino, chili powder, chilli powder, chili flake, chilli flake
             """,
         .tub: "dip, spread, pate, sour cream, creme fraiche, cream cheese, cottage cheese, nata agria, queso crema, queso cottage, requeson",
         .can: "tinned, canned, tin, can, spam, lata",

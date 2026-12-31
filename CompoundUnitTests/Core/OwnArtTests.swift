@@ -86,7 +86,7 @@ struct OwnArtTests {
         ("Almond Milk", .plantMilk),
         ("Whey Protein", .proteinPowder),
         ("Plátano", .banana),
-        ("Huevos revueltos", .eggs),
+        ("Huevos revueltos", .scrambledEggs),
         ("Sweet Potato", .sweetPotato),
         ("Garlic", .garlic),
         ("Cherry Tomatoes", .cherryTomatoes),
@@ -96,7 +96,7 @@ struct OwnArtTests {
         ("Eggplant", .eggplant),
         ("Tomato", .tomato),
         ("Rice Pudding Ice Cream", .iceCream),
-        ("Banana Bread", .bread),
+        ("Banana Bread", .bananaBread),
         ("Strawberry yogurt", .yogurt),
         ("Greek Yogurt Strawberry", .yogurt),
         ("Yogur de fresa", .yogurt),
@@ -119,8 +119,8 @@ struct OwnArtTests {
         ("Olive oil", .oil),
         ("Potato salad", .salad),
         ("Pechuga de pollo", .chickenBreast),
-        ("Tortilla de patatas", .eggs),
-        ("Tortilla wrap", .burrito),
+        ("Tortilla de patatas", .omelet),
+        ("Tortilla wrap", .wrap),
         ("Tortilla chips", .packet),
         ("Salted crisps", .packet),
         ("Coca-Cola Zero", .soda),
@@ -168,12 +168,12 @@ struct OwnArtTests {
         ("Prawn curry", .curry),
         ("Cream cheese", .tub),
         ("Honey nut cereal", .cereal),
-        ("Fish and chips", .fries),
+        ("Fish and chips", .fishAndChips),
         ("Steak and eggs", .steak),
-        ("Mac & cheese", .pasta),
+        ("Mac & cheese", .macAndCheese),
         ("Garlic mushrooms", .mushroom),
         ("Tuna sandwich", .sandwich),
-        ("Egg fried rice", .rice),
+        ("Egg fried rice", .friedRice),
         ("Chocolate chip cookie", .cookie),
         ("Beef", .steak),
         ("2% milk", .milk),
@@ -187,13 +187,13 @@ struct OwnArtTests {
         ("Turkey bacon", .bacon),
         ("Ham and cheese sandwich", .sandwich),
         ("Ice cream sandwich", .sandwich),
-        ("Chilli con carne", .stew),
+        ("Chilli con carne", .chiliBowl),
         ("Chicken noodle soup", .soup),
         ("Pain au chocolat", .croissant),
         ("Judías verdes", .greenBeans),
         ("Patatas fritas", .fries),
         ("Medjool dates", .dates),
-        ("Mashed potatoes", .potato),
+        ("Mashed potatoes", .mashedPotatoes),
         ("Watermelon", .watermelon),
         ("Tinned peaches", .peach),
         ("Tomato ketchup", .ketchup),
@@ -205,7 +205,7 @@ struct OwnArtTests {
         ("Cinnamon roll", .breadRoll),
         ("Caramel latte", .coffee),
         ("Vanilla protein powder", .proteinPowder),
-        ("Scrambled eggs on toast", .eggs),
+        ("Scrambled eggs on toast", .scrambledEggs),
         ("Salmón ahumado", .salmon),
         ("Gambas al ajillo", .shrimp),
         ("Cherry tomatoes, vine", .cherryTomatoes),
@@ -224,7 +224,7 @@ struct OwnArtTests {
         ("Protein shake", .shake),
         ("Cheese & onion crisps", .packet),
         ("Salt & vinegar crisps", .packet),
-        ("Mac n cheese", .pasta),
+        ("Mac n cheese", .macAndCheese),
         ("Ham and cheese", .ham),
         ("Chicken and salad", .chicken),
         ("Chicken & mushroom pie", .pie),
@@ -233,10 +233,52 @@ struct OwnArtTests {
         ("Galletas de avena y pasas", .cookie),
         ("Black beans", .beans),
         ("Eggs and bacon", .eggs),
-        ("Rice and beans", .rice)
+        ("Rice and beans", .rice),
+        ("Spaghetti Bolognese", .bolognese),
+        ("Espaguetis a la boloñesa", .bolognese),
+        ("Cheese omelette", .omelet),
+        ("Roast potatoes", .roastPotatoes),
+        ("Overnight oats with berries", .overnightOats),
+        ("Rice bowl", .riceBowl),
+        ("Chicken Rice Bowl", .chicken),
+        ("Salmon rice bowl", .salmon),
+        ("Turkey chili", .chiliBowl),
+        ("Beef and bean chili", .chiliBowl),
+        ("Sweet chilli chicken", .chicken),
+        ("Red chili", .chili),
+        ("Chilli flakes", .spices),
+        ("Mushroom risotto", .risotto),
+        ("Sunday roast", .roastDinner),
+        ("Full English breakfast", .breakfastPlate),
+        ("Tuna pasta bake", .casserole),
+        ("Chicken wrap", .wrap),
+        ("Avocado toast", .avocadoToast),
+        ("Avocado on toast with egg", .avocadoToast),
+        ("Chicken enchiladas", .enchiladas),
+        ("Roasted vegetables", .roastVegetables),
+        ("Vegetable soup", .soup),
+        ("Greek yogurt with granola", .yogurtBowl),
+        ("Shepherd's pie", .cottagePie),
+        ("Stuffed peppers", .stuffedPeppers),
+        ("Salmon poke bowl", .pokeBowl),
+        ("Peanut butter energy balls", .energyBalls),
+        ("Chicken pasta", .pasta),
+        ("Banana shake", .shake),
+        ("Tarta de manzana", .cake)
     ])
     func testNames(name: String, picture: FoodPicture) {
         #expect(FoodPicture(named: name) == picture)
+    }
+
+    @Test("Test A Dish Is Something Made, And A Plate Of Foods Is Not")
+    func testDishes() {
+        #expect(FoodPicture(named: "Bolognese")?.isDish == true)
+        #expect(FoodPicture(named: "Banana Shake")?.isDish == true)
+        #expect(FoodPicture(named: "Rice Bowl")?.isDish == true)
+        for name in ["Chicken Rice Bowl", "Chicken Pasta", "Meal Prep", "Salmon & Avocado"] {
+            #expect(FoodPicture(named: name)?.isDish == false, "\(name)")
+        }
+        #expect(!FoodPicture.plate.isDish)
     }
 
     @Test("Test A Name Nothing Fits Is Shown With An Empty Plate")

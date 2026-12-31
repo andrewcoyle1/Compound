@@ -3,9 +3,23 @@
 Read from the code of `development` at `c06fdaab` on 31 Dec 2026, starting from what the app can open and following every way on.
 Screens that nothing opens are left out. Each was marked from what its code draws; pictures of the main screens were checked too, but not of every one. "Old" means it is still made of system lists and forms with the old type; "partly" means one part of it is.
 
-**233 places: 170 new, 10 partly old, 53 old.**
+**At `c06fdaab`, the build of 31 Dec 2026, 01:50 UTC: 238 places: 167 new, 18 partly old, 53 old.** This corrects the first list, which said 233 places, 170 new, 10 partly old and 53 old: seven screens marked new had an old part, and five places were missing.
+
+**Since then all 71 are moved to the new design**, on the branch that carries this file. The names below are kept so that each can be checked.
 
 Set aside: Why Subscribe and the paywall (no paywall for now) and the developer settings, which are also in the old look.
+
+## Every sheet and full screen cover
+
+Found from each place in the code that presents one, not from the list above. 89, not counting the developer settings, the paywall, and what iOS draws itself (camera, photo and file pickers, share sheets, alerts, confirmation dialogs).
+
+At `c06fdaab`: 54 new, 3 partly old, 32 old.
+
+**Old then (32):** calendar; timeline actions, copy a day; meal time (while logging, afterwards); all nutrients (while logging, of a meal or food); more nutrients of your own food; times and method of a recipe; how a figure is worked out (every ⓘ); expenditure start date; timer length, timer exercise; rest after a set; set plan; set target; equipment for one exercise; equipment for a new exercise; when it started; how long it took; rename a workout; match an exercise while importing; weekly goal; report; in the gym: new machine, band, bodyweight aid, fixed bar, free weight, loadable bar, loading accessory, weight stack.
+
+**Partly old then (3):** add meal and the food library, in their lists of foods and recipes; swap exercise, behind Any Exercise.
+
+**New then (54):** log weight, log a measurement, measure, step goal; coach; notifications, reminder hour; create food, barcode scanner, type a barcode, create recipe, why this protein; a meal: more, log again, note, move a food, make a recipe, fix its figures; edit profile, one setting; share to a friend, person more, comments, create challenge, week story; create exercise, create plan, import a plan, plan design, edit plan, create workout, exercises picker, plate calculator, workout notes, workout tracker; tracker: add, more, finish, still training, swap, move a set; past workouts: one you missed, two that look like one, deleted, who sees runs; finished workout: a set, a forgotten set, wrong exercise, time, left running, pounds, note, delete, nothing left.
 
 ## Old (53)
 
@@ -63,7 +77,7 @@ Set aside: Why Subscribe and the paywall (no paywall for now) and the developer 
 - Times and Method of a recipe
 - Expenditure: pick the start date
 
-## Partly old (10)
+## Partly old (18)
 
 - Body ratio: the screening band (`showBodyRatioView`)
 - Expenditure detail: the estimate at the top (`showExpenditureDetailView`)
@@ -75,11 +89,18 @@ Set aside: Why Subscribe and the paywall (no paywall for now) and the developer 
 - Unlogged meal, above the tabs: old type and icon
 - Messages that slide in: old type
 - A friend’s activity, sliding in: old type
+- Add meal: the search results for foods and recipes (`showAddMealView`)
+- Nutrition library picker: the lists of foods and recipes (`showNutritionLibraryPickerView`)
+- Body measurement detail: the range picker on its chart (`showBodyMeasurementDetailView`)
+- Nutrition metric detail: the range picker on its chart (`showNutritionMetricDetailView`)
+- Weight trend: the range picker on its chart (`showWeightTrendView`)
+- Visual body fat: the range picker on its chart (`showVisualBodyFatView`)
+- Goal progress: the range picker on its chart (`showGoalProgressView`)
+- How bodyweight counts, from the badge beside an exercise: old type (a popover)
 
-## New (170)
+## New (167)
 
 - About you (`showAboutYouView`)
-- Add meal (`showAddMealView`)
 - Auth (`showAuthView`)
 - Balance plan (`showBalancePlanView`)
 - Balance scale (`showBalanceScaleView`)
@@ -88,7 +109,6 @@ Set aside: Why Subscribe and the paywall (no paywall for now) and the developer 
 - Barcode scanner (`showBarcodeScannerView`)
 - Block end (`showBlockEndView`)
 - Block next (`showBlockNextView`)
-- Body measurement detail (`showBodyMeasurementDetailView`)
 - Body metrics (`showBodyMetricsView`)
 - Challenge detail (`showChallengeDetailView`)
 - Circle people (`showCirclePeopleView`)
@@ -122,7 +142,6 @@ Set aside: Why Subscribe and the paywall (no paywall for now) and the developer 
 - Food log settings (`showFoodLogSettingsView`)
 - Food units (`showFoodUnitsView`)
 - Foods (`showFoodsView`)
-- Goal progress (`showGoalProgressView`)
 - Goal reached (`showGoalReachedView`)
 - Gone (`showGoneView`)
 - Gym pick (`showGymPickView`)
@@ -152,8 +171,6 @@ Set aside: Why Subscribe and the paywall (no paywall for now) and the developer 
 - Notification settings (`showNotificationSettingsView`)
 - Notifications (`showNotificationsView`)
 - Nutrition analytics (`showNutritionAnalyticsView`)
-- Nutrition library picker (`showNutritionLibraryPickerView`)
-- Nutrition metric detail (`showNutritionMetricDetailView`)
 - Person more (`showPersonMoreView`)
 - Photo disclosure (`showPhotoDisclosure`)
 - Plan add day (`showPlanAddDayView`)
@@ -196,9 +213,7 @@ Set aside: Why Subscribe and the paywall (no paywall for now) and the developer 
 - Undone block (`showUndoneBlockView`)
 - Unsent work (`showUnsentWorkView`)
 - Visit gym (`showVisitGymView`)
-- Visual body fat (`showVisualBodyFatView`)
 - Week story (`showWeekStoryView`)
-- Weight trend (`showWeightTrendView`)
 - What counts (`showWhatCountsView`)
 - Who sees (`showWhoSeesView`)
 - Workout history (`showWorkoutHistoryView`)
@@ -248,3 +263,7 @@ Set aside: Why Subscribe and the paywall (no paywall for now) and the developer 
 - Tracker: swap
 - Tracker: move a set
 - Workout under way, above the tabs
+- Exercise assessment (`showExerciseAssessmentView`)
+- One coach chat (`showCoachChatView`)
+- A day of food, from the energy balance (`showFoodDayView`)
+- Finished workout: nothing left in it

@@ -21,8 +21,8 @@ struct OFFNutrimentsDTO: Decodable {
         let container = try decoder.container(keyedBy: AnyKey.self)
         var values: [String: Double] = [:]
         for key in container.allKeys where key.stringValue.hasSuffix("_100g") {
-            // Numbers only: a few products carry a string such as "" in a nutrient field.
-            if let value = try? container.decode(Double.self, forKey: key), value.isFinite {
+            // A few products carry a number as text, or a string such as "" that is no number.
+            if let value = container.looseNumber(forKey: key) {
                 values[String(key.stringValue.dropLast("_100g".count))] = value
             }
         }
@@ -34,5 +34,17 @@ struct OFFNutrimentsDTO: Decodable {
         var intValue: Int? { nil }
         init(stringValue: String) { self.stringValue = stringValue }
         init?(intValue: Int) { nil }
+    }
+}
+
+extension KeyedDecodingContainer {
+    /// A number, or a number written as text, as Open Food Facts sends some of them. Anything else is `nil`,
+    /// and never fails the product it is in.
+    func looseNumber(forKey key: Key) -> Double? {
+        // Silent: a field that is neither is one the product doesn't have.
+        let value = (try? decode(Double.self, forKey: key)) ?? (try? decode(String.self, forKey: key)).flatMap {
+            Double($0.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
+        return value.flatMap { $0.isFinite ? $0 : nil }
     }
 }

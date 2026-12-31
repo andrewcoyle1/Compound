@@ -30,7 +30,7 @@ extension BarcodeScannerPresenterTests {
     @Test("Test An Unknown Barcode Is Fetched And Saved To The Library")
     func testAnUnknownBarcodeIsFetchedAndSavedToTheLibrary() async {
         let screen = makeScreen()
-        screen.interactor.remoteFood = FoodModel(name: "Vendor Oat Milk", barcode: "5012345678900")
+        screen.interactor.remoteFood = FoodModel(name: "Vendor Oat Milk", nutrients: [.calories: 46], barcode: "5012345678900")
 
         await detect("5012345678900", on: screen)
 
@@ -45,11 +45,11 @@ extension BarcodeScannerPresenterTests {
     func testAProductFoundWhileLoggingGoesStraightOn() async {
         var handedOn: [String] = []
         let logging = makeScreen(delegate: BarcodeScannerDelegate(onFoodFound: { handedOn.append($0.name) }))
-        logging.interactor.remoteFood = FoodModel(name: "Vendor Oat Milk", barcode: "5012345678900")
+        logging.interactor.remoteFood = FoodModel(name: "Vendor Oat Milk", nutrients: [.calories: 46], barcode: "5012345678900")
         await detect("5012345678900", on: logging)
 
         let browsing = makeScreen()
-        browsing.interactor.remoteFood = FoodModel(name: "Vendor Oat Milk", barcode: "5012345678900")
+        browsing.interactor.remoteFood = FoodModel(name: "Vendor Oat Milk", nutrients: [.calories: 46], barcode: "5012345678900")
         await detect("5012345678900", on: browsing)
 
         #expect(handedOn == ["Vendor Oat Milk"])
@@ -64,7 +64,7 @@ extension BarcodeScannerPresenterTests {
     @Test("Test A Typed Barcode Is Only Looked Up Once")
     func testATypedBarcodeIsOnlyLookedUpOnce() async {
         let screen = makeScreen()
-        screen.interactor.remoteFood = FoodModel(name: "Vendor Oat Milk", barcode: "5012345678900")
+        screen.interactor.remoteFood = FoodModel(name: "Vendor Oat Milk", nutrients: [.calories: 46], barcode: "5012345678900")
         screen.presenter.manualEntryText = "5012345678900"
 
         screen.presenter.onManualEntrySubmitted()
@@ -173,7 +173,7 @@ extension BarcodeScannerPresenterTests {
     @Test("Test A Found Product Is Shown Even If It Cannot Be Saved")
     func testAFoundProductIsShownEvenIfItCannotBeSaved() async {
         let screen = makeScreen()
-        screen.interactor.remoteFood = FoodModel(name: "Vendor Oat Milk", barcode: "5012345678900")
+        screen.interactor.remoteFood = FoodModel(name: "Vendor Oat Milk", nutrients: [.calories: 46], barcode: "5012345678900")
         screen.interactor.saveError = URLError(.networkConnectionLost)
 
         await detect("5012345678900", on: screen)
@@ -217,5 +217,62 @@ extension BarcodeScannerPresenterTests {
         #expect(screen.interactor.lookedUpCodes.count == 2)
         #expect(screen.presenter.barcodeError == nil)
         #expect(screen.presenter.parsedIngredient != nil)
+    }
+
+    // MARK: - A product with no calories
+
+    /// Open Food Facts has products by name alone. One used to go into the library as it was, and every later
+    /// scan found that empty copy.
+    @Test("Test A Product With No Calories Is Not Saved Or Handed On")
+    func testAProductWithNoCaloriesIsNotSavedOrHandedOn() async {
+        var picked: [String] = []
+        let screen = makeScreen(delegate: BarcodeScannerDelegate(onFoodFound: { picked.append($0.name) }))
+        screen.interactor.remoteFood = FoodModel(name: "Corner Shop Bar", brandName: "Corner", nutrients: [.protein: 5])
+        await detect("5012345678900", on: screen)
+
+        #expect(screen.interactor.savedFoods.isEmpty)
+        #expect(picked.isEmpty)
+        #expect(screen.presenter.productWithoutFigures?.name == "Corner Shop Bar")
+        #expect(screen.presenter.unknownBarcode == "5012345678900")
+
+        screen.presenter.onTypeItInPressed()
+        #expect(screen.router.created.last?.name == "Corner Shop Bar")
+        #expect(screen.router.created.last?.brandName == "Corner")
+        #expect(screen.router.created.last?.barcode == "5012345678900")
+
+        screen.presenter.onScanLabelPressed()
+        screen.interactor.labelJson = labelJson(name: "Nutrition Information")
+        screen.presenter.scannedCode = "Energy 46kcal"
+        await screen.presenter.onParseLabelPressed()
+        #expect(screen.router.created.last?.label?.name == "Corner Shop Bar")
+        #expect(screen.router.created.last?.label?.brandName == "Corner")
+        #expect(screen.router.created.last?.label?.calories == 46)
+    }
+
+    /// Zero is a figure: water with its calories recorded goes straight on.
+    @Test("Test A Product With Zero Calories Is Found")
+    func testAProductWithZeroCaloriesIsFound() async {
+        let screen = makeScreen()
+        screen.interactor.remoteFood = FoodModel(name: "Water", nutrients: [.calories: 0])
+        await detect("5012345678900", on: screen)
+
+        #expect(screen.presenter.parsedIngredient?.name == "Water")
+        #expect(screen.presenter.productWithoutFigures == nil)
+    }
+
+    @Test("Test A Product With No Calories Can Still Be Used")
+    func testAProductWithNoCaloriesCanStillBeUsed() async {
+        var handedOn: [String] = []
+        let screen = makeScreen(delegate: BarcodeScannerDelegate(onFoodFound: { handedOn.append($0.name) }))
+        screen.interactor.remoteFood = FoodModel(name: "Sea Salt")
+        await detect("5012345678900", on: screen)
+
+        screen.presenter.onUseWithoutFiguresPressed()
+        screen.presenter.onUseWithoutFiguresPressed()
+        await TestManagers.eventually { !handedOn.isEmpty }
+
+        #expect(handedOn == ["Sea Salt"])
+        #expect(screen.interactor.savedFoods.map(\.name) == ["Sea Salt"])
+        #expect(screen.interactor.savedFoods.first?.authorId == "user-1")
     }
 }

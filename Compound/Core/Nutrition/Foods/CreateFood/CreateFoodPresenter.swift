@@ -51,7 +51,7 @@ class CreateFoodPresenter {
         self.router = router
         isFromLabel = delegate.label != nil
         onSaved = delegate.onSaved
-        draft = delegate.label.map { CreateFoodDraft(label: $0) } ?? CreateFoodDraft(name: delegate.name)
+        draft = delegate.label.map { CreateFoodDraft(label: $0) } ?? CreateFoodDraft(name: delegate.name, brandName: delegate.brandName)
         if let barcode = delegate.barcode { draft.barcode = barcode }
     }
 

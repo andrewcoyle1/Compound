@@ -70,3 +70,4 @@ of work, and is measured first.
 | 31 Dec 2026 | Firestore indexes | The release deploys them with the rules, and never deletes one | They were left to a hand deploy, and the friends' feed fails without its index |
 | 31 Dec 2026 | Version | 1.3.0 | TestFlight's newest build is React Native's 1.2.0, and a lower version isn't offered as an update |
 | 31 Dec 2026 | Google client id | The project's `GID_CLIENT_ID` is now the client of the app's current bundle id, in each configuration | It still named the clients from before the app was renamed, so Google sign-in would prove itself as another app |
+| 31 Dec 2026 | Scanned product with no calories | It isn't saved. The scanner asks for its label or its figures, with its name and brand filled in, and "Use Without Calories" keeps it as it is | Open Food Facts lists some products by name alone. Saved on the scan, they logged as nothing, and every later scan found the empty copy. Search has left them out since 4 Oct |

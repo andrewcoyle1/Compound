@@ -10,6 +10,7 @@ import SwiftUI
 
 struct CreateFoodDelegate {
     var name = ""
+    var brandName = ""
     /// What a photographed label said, to be checked.
     var label: FoodModel?
     /// The barcode this food is being made for.

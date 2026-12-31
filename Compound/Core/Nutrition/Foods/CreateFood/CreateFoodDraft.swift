@@ -38,8 +38,9 @@ struct CreateFoodDraft {
     /// Every figure but the energy. One left blank is not in it: that is not known, and not zero.
     var nutrients = NutrientMap()
 
-    init(name: String = "", barcode: String? = nil) {
+    init(name: String = "", brandName: String = "", barcode: String? = nil) {
         self.name = name
+        self.brandName = brandName
         self.barcode = barcode
     }
 

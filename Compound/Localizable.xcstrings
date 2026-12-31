@@ -16944,6 +16944,16 @@
         }
       }
     },
+    "Nobody has added this product’s calories yet. You’ll only do this once: next time, just scan it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie ha añadido las calorías de este producto todavía. Solo lo harás una vez: la próxima vez, escanéalo y ya está."
+          }
+        }
+      }
+    },
     "Nobody has added this product yet. You’ll only do this once: next time, just scan it." : {
       "localizations" : {
         "es" : {
@@ -27888,6 +27898,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar este nombre"
+          }
+        }
+      }
+    },
+    "Use Without Calories" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar sin calorías"
           }
         }
       }

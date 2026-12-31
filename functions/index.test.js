@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-    buildActivityPush, buildFollowAcceptedNotification, cleanJson, foodItems, newlyBlockedIds, normaliseName,
+    buildActivityPush, buildFollowAcceptedNotification, cleanJson, foodItems, labelPer100, newlyBlockedIds, normaliseName,
     planFollowAccepted, pushRecipientSettings, requireAuth, userDisplayName,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
     buildStreakReminderPush, buildWeeklyDigestPush, countTrainingSessions, digestWindowStart, isNudgeOnCooldown,
@@ -25,6 +25,18 @@ test("foodItems reads Gemini's items whether or not it wrapped them in an object
     assert.deepEqual(foodItems([item, item]), [item, item]);
     assert.equal(foodItems({ name: "x" }), null);
     assert.equal(foodItems(null), null);
+});
+
+test("labelPer100 answers per 100, whatever the label's figures were for", () => {
+    const label = { name: "Oat Bar", measurementMethod: "weight", calories: 129, protein: 3.1, fiber: null };
+    assert.deepEqual(labelPer100({ ...label, figuresFor: "100", servingAmount: 30 }), label);
+    assert.deepEqual(labelPer100({ ...label, figuresFor: "serving", servingAmount: 30 }), { ...label, calories: 430, protein: 10.33 });
+    // Without the serving's size nothing can be worked out, and a blank is better than a wrong figure.
+    for (const servingAmount of [null, undefined, 0, "30"]) {
+        assert.deepEqual(labelPer100({ ...label, figuresFor: "serving", servingAmount }), { ...label, calories: null, protein: null });
+    }
+    // An answer that doesn't say is passed on as it always was.
+    assert.deepEqual(labelPer100(label), label);
 });
 
 test("normaliseName folds case and whitespace so the same ingredient is found again", () => {

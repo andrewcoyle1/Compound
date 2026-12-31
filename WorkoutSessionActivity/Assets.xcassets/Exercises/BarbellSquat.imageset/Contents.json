@@ -1,18 +1,51 @@
 {
   "images" : [
     {
-      "filename" : "BarbellSquat.png",
+      "filename" : "BarbellSquat-light@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "BarbellSquat 1.png",
+      "filename" : "BarbellSquat-light@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "BarbellSquat 2.png",
+      "filename" : "BarbellSquat-light@3x.png",
       "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "BarbellSquat-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "BarbellSquat-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "BarbellSquat-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
       "scale" : "3x"
     }
   ],

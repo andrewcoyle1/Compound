@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "DumbbellCurl-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "DumbbellCurl-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

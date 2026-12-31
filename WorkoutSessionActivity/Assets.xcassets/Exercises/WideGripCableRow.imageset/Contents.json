@@ -1,23 +1,56 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "WideGripCableRow.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "WideGripCableRow-light@1x.png",
+      "idiom" : "universal",
+      "scale" : "1x"
     },
     {
-      "filename": "WideGripCableRow@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
+      "filename" : "WideGripCableRow-light@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
     },
     {
-      "filename": "WideGripCableRow@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "WideGripCableRow-light@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "WideGripCableRow-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "WideGripCableRow-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "WideGripCableRow-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "3x"
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

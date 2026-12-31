@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "CableShoulderPress-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "CableShoulderPress-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

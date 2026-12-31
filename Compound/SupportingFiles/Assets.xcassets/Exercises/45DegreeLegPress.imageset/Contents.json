@@ -1,23 +1,22 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "45DegreeLegPress.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "45DegreeLegPress-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename": "45DegreeLegPress@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "filename": "45DegreeLegPress@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "45DegreeLegPress-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

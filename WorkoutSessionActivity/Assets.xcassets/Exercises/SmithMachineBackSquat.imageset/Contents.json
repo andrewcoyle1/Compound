@@ -1,23 +1,56 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "SmithMachineBackSquat.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "SmithMachineBackSquat-light@1x.png",
+      "idiom" : "universal",
+      "scale" : "1x"
     },
     {
-      "filename": "SmithMachineBackSquat@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
+      "filename" : "SmithMachineBackSquat-light@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
     },
     {
-      "filename": "SmithMachineBackSquat@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "SmithMachineBackSquat-light@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "SmithMachineBackSquat-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "SmithMachineBackSquat-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "SmithMachineBackSquat-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "3x"
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

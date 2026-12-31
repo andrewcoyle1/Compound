@@ -1,19 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "BarbellRomanianDeadlift 2.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "Barbell_RomanianDeadlift-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename" : "BarbellRomanianDeadlift 1.png",
+      "filename" : "Barbell_RomanianDeadlift-dark.png",
       "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "BarbellRomanianDeadlift.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
   "info" : {

@@ -1,19 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "ReverseFly 2.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "ReverseFly-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename" : "ReverseFly 1.png",
+      "filename" : "ReverseFly-dark.png",
       "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "ReverseFly.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
   "info" : {

@@ -1,19 +1,18 @@
 {
   "images" : [
     {
-      "filename" : "BulgarianSplitSquat.png",
-      "idiom" : "universal",
-      "scale" : "1x"
+      "filename" : "BulgarianSplitSquat-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename" : "BulgarianSplitSquat 1.png",
+      "filename" : "BulgarianSplitSquat-dark.png",
       "idiom" : "universal",
-      "scale" : "2x"
-    },
-    {
-      "filename" : "BulgarianSplitSquat 2.png",
-      "idiom" : "universal",
-      "scale" : "3x"
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
   "info" : {

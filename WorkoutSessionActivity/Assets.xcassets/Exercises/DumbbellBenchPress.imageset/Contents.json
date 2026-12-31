@@ -1,18 +1,51 @@
 {
   "images" : [
     {
-      "filename" : "DumbbellBenchPress 2.png",
+      "filename" : "DumbbellBenchPress-light@1x.png",
       "idiom" : "universal",
       "scale" : "1x"
     },
     {
-      "filename" : "DumbbellBenchPress.png",
+      "filename" : "DumbbellBenchPress-light@2x.png",
       "idiom" : "universal",
       "scale" : "2x"
     },
     {
-      "filename" : "DumbbellBenchPress 1.png",
+      "filename" : "DumbbellBenchPress-light@3x.png",
       "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "DumbbellBenchPress-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "DumbbellBenchPress-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "DumbbellBenchPress-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
       "scale" : "3x"
     }
   ],

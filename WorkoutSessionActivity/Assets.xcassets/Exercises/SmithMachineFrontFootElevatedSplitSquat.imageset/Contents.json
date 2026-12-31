@@ -1,23 +1,56 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "SmithMachineFrontFootElevatedSplitSquat.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "SmithMachineFrontFootElevatedSplitSquat-light@1x.png",
+      "idiom" : "universal",
+      "scale" : "1x"
     },
     {
-      "filename": "SmithMachineFrontFootElevatedSplitSquat@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
+      "filename" : "SmithMachineFrontFootElevatedSplitSquat-light@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
     },
     {
-      "filename": "SmithMachineFrontFootElevatedSplitSquat@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "SmithMachineFrontFootElevatedSplitSquat-light@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    },
+    {
+      "filename" : "SmithMachineFrontFootElevatedSplitSquat-dark@1x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "1x"
+    },
+    {
+      "filename" : "SmithMachineFrontFootElevatedSplitSquat-dark@2x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "2x"
+    },
+    {
+      "filename" : "SmithMachineFrontFootElevatedSplitSquat-dark@3x.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "scale" : "3x"
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

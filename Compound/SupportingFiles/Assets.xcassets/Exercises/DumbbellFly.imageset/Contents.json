@@ -1,23 +1,22 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "DumbbellFly.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "DumbbellFly-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename": "DumbbellFly@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "filename": "DumbbellFly@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "DumbbellFly-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

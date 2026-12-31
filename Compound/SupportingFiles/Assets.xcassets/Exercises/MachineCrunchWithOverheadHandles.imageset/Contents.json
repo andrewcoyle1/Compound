@@ -1,23 +1,22 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "MachineCrunchWithOverheadHandles.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "MachineCrunchWithOverheadHandles-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename": "MachineCrunchWithOverheadHandles@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "filename": "MachineCrunchWithOverheadHandles@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "MachineCrunchWithOverheadHandles-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

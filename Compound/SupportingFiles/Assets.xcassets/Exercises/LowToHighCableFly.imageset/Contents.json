@@ -1,23 +1,22 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "LowToHighCableFly.png",
-      "idiom": "universal",
-      "scale": "1x"
+      "filename" : "LowToHighCableFly-light.png",
+      "idiom" : "universal"
     },
     {
-      "filename": "LowToHighCableFly@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "filename": "LowToHighCableFly@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "LowToHighCableFly-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

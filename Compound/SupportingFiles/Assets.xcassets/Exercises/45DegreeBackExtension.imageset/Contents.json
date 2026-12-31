@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "45DegreeBackExtension-light.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "45DegreeBackExtension-dark.png",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

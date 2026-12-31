@@ -358,8 +358,8 @@ struct CreateFoodPresenterTests {
     /// One drawn in a newer build isn't here to show, and must not be lost.
     @Test("Test A Picture This Build Lacks Is Kept")
     func testAPictureThisBuildLacksIsKept() {
-        let food = FoodModel(name: "Bread", picture: "croissant")
+        let food = FoodModel(name: "Bread", picture: "dragonFruit")
         #expect(food.chosenPicture == nil)
-        #expect(food.withAuthorId("me").picture == "croissant")
+        #expect(food.withAuthorId("me").picture == "dragonFruit")
     }
 }

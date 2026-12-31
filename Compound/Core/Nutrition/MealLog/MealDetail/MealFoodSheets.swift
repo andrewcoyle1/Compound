@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// The top of a sheet that does one thing: what, and to what.
-private struct SheetHeading: View {
+struct SheetHeading: View {
     let title: String
     let detail: String
 
@@ -200,84 +200,41 @@ struct MakeRecipeSheet: View {
 // MARK: - Figures
 
 struct FixFiguresSheet: View {
-    @Bindable var presenter: MealDetailPresenter
+    let presenter: MealDetailPresenter
 
     var body: some View {
         if let figures = presenter.figures {
-            SheetFrame(detents: [.large]) {
-                SheetHeading(title: String(localized: "Fix Its Figures"), detail: subtitle(figures))
-                PlateGrid {
-                    ForEach(FoodFigures.keys, id: \.self) { tile($0, figures) }
-                }
-                #if !targetEnvironment(macCatalyst)
-                Button("Read Them from the Label", systemImage: Symbol.camera, action: presenter.onReadLabelPressed)
-                    .buttonStyle(PlateCanvasStyle())
-                #endif
-                if let note = presenter.labelNote {
-                    ProgressNote(symbol: Symbol.warning, title: String(localized: "Another Measure"), detail: note, isWarning: true)
-                } else if figures.fromLabel > 0 {
-                    ProgressNote(symbol: Symbol.selected, title: String(localized: "\(figures.fromLabel) figures read from the label"))
-                }
-                if figures.food == nil {
-                    Text("This food isn’t yours to change, so only this meal is put right.")
-                        .plateFont(.body)
-                        .foregroundStyle(.inkSecondary)
-                } else {
-                    reach(figures.reach)
-                }
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                VStack(spacing: PlateMetrics.gap) {
-                    if let entry = figures.entry {
-                        Keypad(entry: Binding(get: { entry }, set: { presenter.figures?.type($0) }))
-                    }
-                    Button("Save the Figures", systemImage: Symbol.selected, action: presenter.onSaveFiguresPressed)
-                        .buttonStyle(.platePrimaryWide)
-                        .disabled(!figures.hasChanges || presenter.isSaving)
-                }
-                .padding(.horizontal, Spacing.l)
-                .padding(.vertical, Spacing.s)
-                .background(Color.canvas)
-            }
-            .reducedMotionAnimation(.plate, value: figures.open)
+            FoodFiguresSheet(
+                title: String(localized: "Fix Its Figures"),
+                figures: figures,
+                labelNote: presenter.labelNote,
+                canSave: figures.hasChanges && !presenter.isSaving,
+                onPress: presenter.onFigureTilePressed,
+                onType: { presenter.figures?.type($0) },
+                onReadLabel: readLabel,
+                onSave: presenter.onSaveFiguresPressed,
+                footer: { changes(figures) }
+            )
         }
     }
 
-    private func subtitle(_ figures: FoodFigures) -> String {
-        figures.isLiquid
-            ? String(localized: "\(figures.item.displayName), in 100 ml")
-            : String(localized: "\(figures.item.displayName), in 100 g")
+    private var readLabel: (() -> Void)? {
+        #if targetEnvironment(macCatalyst)
+        return nil
+        #else
+        return presenter.onReadLabelPressed
+        #endif
     }
 
-    private func tile(_ key: NutrientKey, _ figures: FoodFigures) -> some View {
-        let isOpen = figures.open == key
-        let surface: PlateSurface = isOpen ? .picked : .surface
-        let unit = key == .calories ? "kcal" : "g"
-        let shown = isOpen ? figures.entry?.display() : figures.value(of: key).map { text($0, key) }
-        return Button { presenter.onFigureTilePressed(key) } label: {
-            VStack(alignment: .leading, spacing: Spacing.xs) {
-                HStack(spacing: Spacing.xs) {
-                    Circle().fill(color(key)).frame(width: Spacing.s, height: Spacing.s)
-                    Text(name(key)).plateFont(.plateTitle)
-                }
-                Spacer(minLength: 0)
-                Figure(shown ?? "?", unit: unit, font: .figure, unitColor: surface.softInk)
-                if figures.changed[key] != nil {
-                    Text(was(figures.original[key], key, unit)).plateFont(.note).foregroundStyle(surface.softInk)
-                }
-            }
-            .padding(PlateMetrics.padding)
-            .frame(maxWidth: .infinity, minHeight: 100, maxHeight: .infinity, alignment: .topLeading)
-            .plateSurface(surface)
+    @ViewBuilder
+    private func changes(_ figures: FoodFigures) -> some View {
+        if figures.food == nil {
+            Text("This food isn’t yours to change, so only this meal is put right.")
+                .plateFont(.body)
+                .foregroundStyle(.inkSecondary)
+        } else {
+            reach(figures.reach)
         }
-        .buttonStyle(.platePress)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(isOpen ? .isSelected : [])
-    }
-
-    private func was(_ value: Double?, _ key: NutrientKey, _ unit: String) -> LocalizedStringKey {
-        guard let value else { return "was not known" }
-        return "was \(text(value, key) + " " + unit)"
     }
 
     private func reach(_ picked: FoodFigures.Reach) -> some View {
@@ -295,27 +252,5 @@ struct FixFiguresSheet: View {
         .padding(PlateMetrics.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .plateSurface()
-    }
-
-    private func text(_ value: Double, _ key: NutrientKey) -> String {
-        value.formatted(.number.precision(.fractionLength(0...(key == .calories ? 0 : 1))))
-    }
-
-    private func name(_ key: NutrientKey) -> LocalizedStringKey {
-        switch key {
-        case .calories: "Calories"
-        case .protein: "Protein"
-        case .carbs: "Carbs"
-        default: "Fat"
-        }
-    }
-
-    private func color(_ key: NutrientKey) -> Color {
-        switch key {
-        case .calories: .calories
-        case .protein: .protein
-        case .carbs: .carbs
-        default: .fat
-        }
     }
 }

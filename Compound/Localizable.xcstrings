@@ -6014,6 +6014,16 @@
         }
       }
     },
+    "Add Calories" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir calorías"
+          }
+        }
+      }
+    },
     "Add Exercises" : {
       "localizations" : {
         "es" : {
@@ -11284,12 +11294,12 @@
         }
       }
     },
-    "From the label. Tap a figure if we misread it." : {
+    "From the label. Check how much its figures are for, and tap any we misread." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De la etiqueta. Toca una cifra si la hemos leído mal."
+            "value" : "De la etiqueta. Comprueba para qué cantidad son las cifras y toca las que hayamos leído mal."
           }
         }
       }
@@ -12600,6 +12610,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importar un programa"
+          }
+        }
+      }
+    },
+    "In %@. One left blank isn't known." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En %@. Lo que queda en blanco no se conoce."
           }
         }
       }
@@ -16940,6 +16960,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nadie ve nunca"
+          }
+        }
+      }
+    },
+    "Nobody has added this product’s calories yet. You’ll only do this once: next time, just scan it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie ha añadido las calorías de este producto todavía. Solo lo harás una vez: la próxima vez, escanéalo y ya está."
           }
         }
       }
@@ -27888,6 +27918,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usar este nombre"
+          }
+        }
+      }
+    },
+    "Use Without Calories" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar sin calorías"
           }
         }
       }

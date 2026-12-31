@@ -18,7 +18,7 @@ class CreateFoodPresenter {
 
     /// What the keypad is setting, in the order it goes through them.
     enum Field: Hashable, CaseIterable {
-        case energy, protein, carbs, fat, portion
+        case portion, energy, protein, carbs, fat
 
         var key: NutrientKey? {
             switch self {
@@ -51,7 +51,7 @@ class CreateFoodPresenter {
         self.router = router
         isFromLabel = delegate.label != nil
         onSaved = delegate.onSaved
-        draft = delegate.label.map { CreateFoodDraft(label: $0) } ?? CreateFoodDraft(name: delegate.name)
+        draft = delegate.label.map { CreateFoodDraft(label: $0) } ?? CreateFoodDraft(name: delegate.name, brandName: delegate.brandName)
         if let barcode = delegate.barcode { draft.barcode = barcode }
     }
 
@@ -114,7 +114,10 @@ class CreateFoodPresenter {
         if !typing.isFresh { set(field, to: typing.value) }
         interactor.playHaptic(option: .selection)
         let fields = Field.allCases.filter { $0 != .portion || draft.basis == .portion }
-        let next = fields.drop { $0 != field }.dropFirst().first { value(of: $0) == nil }
+        let blank = { (field: Field) in self.value(of: field) == nil }
+        // A portion's size comes first, and is asked for again at the end: without it nothing can be saved.
+        let next = fields.drop { $0 != field }.dropFirst().first(where: blank)
+            ?? (field != .portion ? fields.first { $0 == .portion && blank($0) } : nil)
         if let next { open(next) } else { self.typing = nil }
     }
 

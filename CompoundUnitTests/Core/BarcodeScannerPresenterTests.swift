@@ -56,7 +56,7 @@ struct BarcodeScannerPresenterTests {
         func lookupBarcode(_ code: String) async throws -> FoodModel {
             lookedUpCodes.append(code)
             if let lookupError { throw lookupError }
-            return remoteFood ?? FoodModel(name: "Remote Food", barcode: code)
+            return remoteFood ?? FoodModel(name: "Remote Food", nutrients: [.calories: 100], barcode: code)
         }
 
         func findLocalFood(withBarcode barcode: String) -> FoodModel? {

@@ -178,7 +178,7 @@ struct CreateRecipeView: View {
 
     @ViewBuilder
     private var foot: some View {
-        if let typing = Binding($presenter.typing) {
+        if let typing = Binding(whileTyping: $presenter.typing) {
             VStack(spacing: PlateMetrics.gap) {
                 Keypad(entry: typing)
                 HStack(spacing: PlateMetrics.gap) {

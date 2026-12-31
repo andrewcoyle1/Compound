@@ -38,8 +38,9 @@ struct CreateFoodDraft {
     /// Every figure but the energy. One left blank is not in it: that is not known, and not zero.
     var nutrients = NutrientMap()
 
-    init(name: String = "", barcode: String? = nil) {
+    init(name: String = "", brandName: String = "", barcode: String? = nil) {
         self.name = name
+        self.brandName = brandName
         self.barcode = barcode
     }
 
@@ -55,6 +56,13 @@ struct CreateFoodDraft {
     }
 
     var isLiquid: Bool { basis == .hundredMilliliters || (basis == .portion && isPortionLiquid) }
+
+    /// What the figures are for, as it reads after "in": "100 g", "1 bar".
+    var basisAmount: String { basis == .portion ? "1 \(unitName)" : basis.title }
+
+    private var unitName: String {
+        trimmed(portionName).isEmpty ? String(localized: "portion") : trimmed(portionName)
+    }
 
     var kilocalories: Double? {
         energyUnit == .kjoule ? energy.map { $0 / Self.kilojoulesPerKilocalorie } : energy
@@ -93,7 +101,6 @@ struct CreateFoodDraft {
         figures[.calories] = kilocalories
         let portion = basis == .portion ? portionAmount : nil
         if let portion { figures = figures.mapValues { $0 * 100 / portion } }
-        let unitName = trimmed(portionName).isEmpty ? String(localized: "portion") : trimmed(portionName)
         let grams = isLiquid ? nil : portion
         let milliliters = isLiquid ? portion : nil
         return FoodModel(

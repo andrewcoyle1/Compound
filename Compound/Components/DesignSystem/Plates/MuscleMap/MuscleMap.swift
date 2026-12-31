@@ -62,20 +62,12 @@ struct MuscleMap: View {
 private enum BodyDrawing {
     /// The figure under the muscles, and a muscle nothing trained.
     static let bodyOpacity = 0.16
+    static let hairOpacity = 0.36
     static let untrained = 0.62
-    /// Closes the gaps between the parts of the figure.
-    static let seam: CGFloat = 5
 
     static func draw(_ side: BodySide, of figure: BodyFigure, shades: [Muscles: MuscleShade], in context: inout GraphicsContext) {
-        context.drawLayer { layer in
-            let silhouette = side.silhouette(of: figure)
-            layer.opacity = bodyOpacity
-            // One flat color inside the layer, so that overlapping parts don't darken each other.
-            layer.drawLayer { flat in
-                flat.fill(silhouette, with: .color(.inkPrimary), style: FillStyle(eoFill: false))
-                flat.stroke(silhouette, with: .color(.inkPrimary), style: StrokeStyle(lineWidth: seam, lineJoin: .round))
-            }
-        }
+        context.fill(side.silhouette(of: figure), with: .color(.inkPrimary.opacity(bodyOpacity)))
+        context.fill(side.hair(of: figure), with: .color(.inkPrimary.opacity(hairOpacity)))
         for (muscle, path) in side.muscles(of: figure) {
             if let shade = shades[muscle] {
                 context.fill(path, with: .color(shade.color))

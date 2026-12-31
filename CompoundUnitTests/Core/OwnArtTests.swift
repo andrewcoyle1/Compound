@@ -27,6 +27,7 @@ struct OwnArtTests {
         let box = CGRect(origin: .zero, size: BodySide.size)
         for side in BodySide.allCases {
             #expect(box.contains(side.silhouette(of: figure).boundingRect))
+            #expect(box.contains(side.hair(of: figure).boundingRect))
         }
     }
 

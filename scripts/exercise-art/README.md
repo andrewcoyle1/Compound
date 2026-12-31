@@ -13,7 +13,7 @@ Blender renders it.
 | `scene.py` | Light, materials and camera, and one picture |
 | `render.py` | All pictures: 13 frames a rep, light and dark |
 | `pack.py` | Puts finished pictures into the app and the widget |
-| `body_map.py`, `body_map.json` | Make the muscle map's man and woman from one first drawing |
+| `body_map.py` | Draws the muscle map's man and woman and writes their shapes into the app |
 
 ## Add or change an exercise
 

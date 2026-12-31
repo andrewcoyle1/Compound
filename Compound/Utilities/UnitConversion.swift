@@ -51,15 +51,10 @@ struct UnitConversion {
         return convertWeight(kilograms, to: into)
     }
     
-    /// Format weight for display with appropriate decimal places
-    static func formatWeight(_ kilograms: Double, unit: ExerciseWeightUnit) -> String {
-        let converted = convertWeight(kilograms, to: unit)
-        switch unit {
-        case .kilograms:
-            return String(format: "%.1f", converted)
-        case .pounds:
-            return String(format: "%.1f", converted)
-        }
+    /// Format weight for display to one decimal place, with the decimal mark of the user's language
+    static func formatWeight(_ kilograms: Double, unit: ExerciseWeightUnit, locale: Locale = .autoupdatingCurrent) -> String {
+        convertWeight(kilograms, to: unit)
+            .formatted(.number.precision(.fractionLength(1)).locale(locale))
     }
     
     // MARK: - User-Level Preferences

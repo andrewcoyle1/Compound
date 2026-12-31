@@ -121,6 +121,15 @@ private struct LeftOutWhenFolded: ViewModifier {
     }
 }
 
+/// The screen above the tab bar and its accessory, and how much of the window they take. Outside the
+/// modifier, because in it this would be generic too, and reading it off the main actor would capture
+/// the modifier's types, which aren't `Sendable`.
+private struct FootScreen: Equatable {
+    var width: CGFloat = 0
+    var bottom: CGFloat = 0
+    var bar: CGFloat = 0
+}
+
 private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
     let phase: Phase
     let folds: Bool
@@ -132,20 +141,13 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
     @Environment(\.layoutDirection) private var layoutDirection
     @State private var collapsedTab: CGRect?
     @State private var isScrolling = false
-    @State private var screen = Screen()
+    @State private var screen = FootScreen()
     /// How much of the screen the content leaves empty, less than nothing when it is longer.
     @State private var spareHeight: CGFloat = 0
     /// The whole card's height, above the tab bar.
     @State private var wholeHeight: CGFloat = 0
     /// How far below its place the card is drawn, on its way there.
     @State private var lag: CGFloat = 0
-
-    /// The screen above the tab bar and its accessory, and how much of the window they take.
-    private struct Screen: Equatable {
-        var width: CGFloat = 0
-        var bottom: CGFloat = 0
-        var bar: CGFloat = 0
-    }
 
     func body(content: Content) -> some View {
         if folds {
@@ -157,9 +159,9 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
                     spareHeight = spare
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { foldingCard }
-                .onGeometryChange(for: Screen.self) { geometry in
+                .onGeometryChange(for: FootScreen.self) { geometry in
                     let frame = geometry.frame(in: .global)
-                    return Screen(width: frame.width, bottom: frame.maxY, bar: geometry.safeAreaInsets.bottom)
+                    return FootScreen(width: frame.width, bottom: frame.maxY, bar: geometry.safeAreaInsets.bottom)
                 } action: { old, new in
                     screen = new
                     // An accessory that comes or goes moves the safe area in one step, and the card with

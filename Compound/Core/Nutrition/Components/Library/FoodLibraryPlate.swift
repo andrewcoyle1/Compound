@@ -26,7 +26,6 @@ struct FoodLibraryPlate: View {
     var isOnPlate: Bool?
     var shows = Shows()
     var picture: FoodPicture?
-    var imageUrl: String?
     let onOpen: () -> Void
     let onLog: () -> Void
 
@@ -57,7 +56,7 @@ struct FoodLibraryPlate: View {
                         .foregroundStyle(.inkSecondary)
                         .accessibilityLabel("Favorite")
                 }
-                if shows.picture { FoodArt(name: name, picked: picture, imageUrl: imageUrl) }
+                if shows.picture { FoodArt(name: name, picked: picture) }
             }
             if let detail {
                 Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary).lineLimit(1)

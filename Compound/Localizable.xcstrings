@@ -8524,16 +8524,6 @@
         }
       }
     },
-    "Choose recipe photo" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir foto de la receta"
-          }
-        }
-      }
-    },
     "Clear Filters" : {
       "localizations" : {
         "es" : {
@@ -19046,16 +19036,6 @@
         }
       }
     },
-    "One of our drawings, or a photo of your own." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uno de nuestros dibujos o una foto tuya."
-          }
-        }
-      }
-    },
     "One of Yours" : {
       "localizations" : {
         "es" : {
@@ -22950,6 +22930,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visible"
+          }
+        }
+      }
+    },
+    "Shown wherever you see this food." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se muestra dondequiera que veas este alimento."
           }
         }
       }
@@ -39725,16 +39715,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elegir ejercicio"
-          }
-        }
-      }
-    },
-    "Choose food image" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir imagen del alimento"
           }
         }
       }

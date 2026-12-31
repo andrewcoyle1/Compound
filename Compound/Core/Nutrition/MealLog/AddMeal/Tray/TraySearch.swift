@@ -165,7 +165,6 @@ struct TraySearch: View {
             isOnPlate: plated != nil,
             shows: FoodLibraryPlate.Shows(presenter.settings),
             picture: pick.picture,
-            imageUrl: pick.imageURL,
             onOpen: { presenter.onResultPressed(pick) },
             onLog: { presenter.onResultPressed(pick) }
         )
@@ -192,12 +191,5 @@ private extension RecentPick {
     var maker: String? {
         guard case .food(let food) = self else { return nil }
         return food.brandName
-    }
-
-    var imageURL: String? {
-        switch self {
-        case .food(let food): return food.imageURL
-        case .recipe(let recipe): return recipe.imageURL
-        }
     }
 }

@@ -5,23 +5,21 @@
 
 import SwiftUI
 
-/// What a food is shown with: one of the app's drawings, or a photo of one's own.
+/// Which of the app's drawings a food is shown with.
 struct FoodPictureSheet: View {
     /// The drawing it has now, picked or by its name.
     let chosen: FoodPicture?
-    /// Whether a drawing or a photo was picked, and can be taken off again.
+    /// Whether a drawing was picked, and can be taken off again.
     let canClear: Bool
     let onChoose: (FoodPicture) -> Void
-    let onPhoto: () -> Void
     let onClear: () -> Void
 
     var body: some View {
         SheetFrame(detents: [.large]) {
-            SheetTitle(title: String(localized: "Picture"), detail: String(localized: "One of our drawings, or a photo of your own."))
+            SheetTitle(title: String(localized: "Picture"), detail: String(localized: "Shown wherever you see this food."))
             PlateGrid(columns: 4) {
                 ForEach(FoodPicture.allCases, id: \.self) { drawing($0) }
             }
-            Button("Choose a Photo", systemImage: Symbol.photo, action: onPhoto).buttonStyle(.plateQuietWide)
             if canClear {
                 Button("Clear", action: onClear).buttonStyle(.plateQuietWide)
             }
@@ -42,10 +40,10 @@ struct FoodPictureSheet: View {
 }
 
 #Preview("By its name") {
-    FoodPictureSheet(chosen: .bread, canClear: false, onChoose: { _ in }, onPhoto: { }, onClear: { })
+    FoodPictureSheet(chosen: .bread, canClear: false, onChoose: { _ in }, onClear: { })
 }
 
 #Preview("Picked, dark") {
-    FoodPictureSheet(chosen: .shake, canClear: true, onChoose: { _ in }, onPhoto: { }, onClear: { })
+    FoodPictureSheet(chosen: .shake, canClear: true, onChoose: { _ in }, onClear: { })
         .preferredColorScheme(.dark)
 }

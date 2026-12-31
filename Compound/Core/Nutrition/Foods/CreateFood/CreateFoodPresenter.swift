@@ -5,7 +5,6 @@
 //  Created by Andrew Coyle on 26/10/2025.
 //
 
-import PhotosUI
 import SwiftUI
 
 /// A new food, on one screen.
@@ -37,10 +36,7 @@ class CreateFoodPresenter {
     var typing: KeypadEntry?
     var isShowingMore = false
 
-    var selectedPhotoItem: PhotosPickerItem?
-    var isImagePickerPresented = false
     var isChoosingPicture = false
-    private(set) var selectedImageData: Data?
 
     /// Set while the food is being saved, so a second tap cannot save a second copy.
     private(set) var isSaving = false
@@ -164,10 +160,8 @@ class CreateFoodPresenter {
 
     // MARK: - Its picture
 
-    /// What it is shown with when it has no photo: the drawing picked, else the one its name gets.
+    /// What it is shown with: the drawing picked, else the one its name gets.
     var shownPicture: FoodPicture? { draft.picture ?? FoodPicture(named: draft.name) }
-
-    var hasPickedPicture: Bool { draft.picture != nil || selectedImageData != nil }
 
     func onPicturePressed() {
         typing = nil
@@ -175,54 +169,23 @@ class CreateFoodPresenter {
         isChoosingPicture = true
     }
 
-    /// A food has a drawing or a photo, never both.
     func onPicturePicked(_ picture: FoodPicture) {
         interactor.playHaptic(option: .selection)
         interactor.trackEvent(event: Event.pictureChosen(picture))
-        dropPhoto()
         draft.picture = picture
         isChoosingPicture = false
     }
 
     func onPictureCleared() {
         interactor.playHaptic(option: .selection)
-        dropPhoto()
         draft.picture = nil
         isChoosingPicture = false
-    }
-
-    private func dropPhoto() {
-        selectedPhotoItem = nil
-        selectedImageData = nil
-    }
-
-    func onImageSelectorPressed() {
-        interactor.trackEvent(event: Event.imageSelectorStart)
-        isImagePickerPresented = true
-    }
-
-    func onImageSelectorChanged(_ newItem: PhotosPickerItem) async {
-        do {
-            let data = try await newItem.loadTransferable(type: Data.self)
-            // A drawing, or another photo, was picked while this one was loading.
-            guard selectedPhotoItem == newItem else { return }
-            if let data {
-                selectedImageData = data
-                draft.picture = nil
-                isChoosingPicture = false
-                interactor.trackEvent(event: Event.imageSelectorSuccess)
-            } else {
-                interactor.trackEvent(event: Event.imageSelectorCancel)
-            }
-        } catch {
-            interactor.trackEvent(event: Event.imageSelectorFail(error: error))
-        }
     }
 
     // MARK: - Closing it
 
     /// Anything entered that closing would throw away.
-    var hasUnsavedChanges: Bool { !draft.isEmpty || selectedImageData != nil }
+    var hasUnsavedChanges: Bool { !draft.isEmpty }
 
     /// Closing asks first when there is something to lose.
     func onCancelPressed() {
@@ -256,7 +219,7 @@ class CreateFoodPresenter {
         Task {
             defer { isSaving = false }
             do {
-                try await interactor.saveFood(food, image: selectedImageData.flatMap { PlatformImage(data: $0) })
+                try await interactor.saveFood(food, image: nil)
                 interactor.trackEvent(event: Event.createFoodSuccess)
                 interactor.playHaptic(option: .success)
                 router.dismissScreen()
@@ -308,10 +271,6 @@ extension CreateFoodPresenter {
         case onDisappear
         case pictureStart
         case pictureChosen(FoodPicture)
-        case imageSelectorStart
-        case imageSelectorSuccess
-        case imageSelectorCancel
-        case imageSelectorFail(error: Error)
         case createFoodStart
         case createFoodSuccess
         case createFoodFail(error: Error)
@@ -322,10 +281,6 @@ extension CreateFoodPresenter {
             case .onDisappear:           "CreateFoodView_Disappear"
             case .pictureStart:          "CreateFoodView_Picture_Start"
             case .pictureChosen:         "CreateFoodView_Picture_Chosen"
-            case .imageSelectorStart:    "IngredientImageSelector_Start"
-            case .imageSelectorSuccess:  "IngredientImageSelector_Success"
-            case .imageSelectorCancel:   "IngredientImageSelector_Cancel"
-            case .imageSelectorFail:     "IngredientImageSelector_Fail"
             case .createFoodStart:       "CreateFoodView_CreateFood_Start"
             case .createFoodSuccess:     "CreateFoodView_CreateFood_Success"
             case .createFoodFail:        "CreateFoodView_CreateFood_Fail"
@@ -335,14 +290,14 @@ extension CreateFoodPresenter {
         var parameters: [String: Any]? {
             switch self {
             case .pictureChosen(let picture): ["picture": picture.rawValue]
-            case .imageSelectorFail(let error), .createFoodFail(let error): error.eventParameters
+            case .createFoodFail(let error): error.eventParameters
             default: nil
             }
         }
 
         var type: LogType {
             switch self {
-            case .imageSelectorFail, .createFoodFail: .severe
+            case .createFoodFail: .severe
             default: .analytic
             }
         }

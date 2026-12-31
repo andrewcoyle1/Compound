@@ -5,7 +5,6 @@
 //  Created by Andrew Coyle on 27/09/2025.
 //
 
-import PhotosUI
 import SwiftUI
 
 struct CreateFoodDelegate {
@@ -63,19 +62,13 @@ struct CreateFoodView: View {
         .onChange(of: isWriting) { if isWriting { presenter.onStopTypingPressed() } }
         .onChange(of: presenter.typing != nil) { _, isTyping in if isTyping { isWriting = false } }
         .onChange(of: presenter.draft.basis) { presenter.onBasisChanged() }
-        .onChange(of: presenter.selectedPhotoItem) { _, picked in
-            guard let picked else { return }
-            Task { await presenter.onImageSelectorChanged(picked) }
-        }
         .sheet(isPresented: $presenter.isChoosingPicture) {
             FoodPictureSheet(
-                chosen: presenter.selectedImageData == nil ? presenter.shownPicture : nil,
-                canClear: presenter.hasPickedPicture,
+                chosen: presenter.shownPicture,
+                canClear: presenter.draft.picture != nil,
                 onChoose: presenter.onPicturePicked,
-                onPhoto: presenter.onImageSelectorPressed,
                 onClear: presenter.onPictureCleared
             )
-            .photosPicker(isPresented: $presenter.isImagePickerPresented, selection: $presenter.selectedPhotoItem, matching: .images)
         }
         .sheet(isPresented: $presenter.isShowingMore) { MoreNutrientsSheet(nutrients: $presenter.draft.nutrients, amount: presenter.draft.basisAmount) }
     }
@@ -250,24 +243,13 @@ struct CreateFoodView: View {
                     .plateSurface()
             }
 #endif
-            if let image = presenter.selectedImageData.flatMap({ UIImage(data: $0) }) {
-                Button(action: presenter.onPicturePressed) {
-                    Color.clear
-                        .aspectRatio(2, contentMode: .fit)
-                        .overlay { Image(uiImage: image).resizable().scaledToFill() }
-                        .plateSurface()
-                }
-                .buttonStyle(.platePress)
-                .accessibilityLabel("Choose food image")
-            } else {
-                row(
-                    String(localized: "Picture"),
-                    detail: presenter.shownPicture?.title ?? String(localized: "photo.none", defaultValue: "None"),
-                    symbol: Symbol.photo,
-                    picture: presenter.shownPicture,
-                    action: presenter.onPicturePressed
-                )
-            }
+            row(
+                String(localized: "Picture"),
+                detail: presenter.shownPicture?.title ?? String(localized: "photo.none", defaultValue: "None"),
+                symbol: Symbol.photo,
+                picture: presenter.shownPicture,
+                action: presenter.onPicturePressed
+            )
         }
     }
 

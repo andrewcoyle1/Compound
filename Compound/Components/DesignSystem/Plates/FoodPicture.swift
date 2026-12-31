@@ -109,7 +109,7 @@ enum FoodPicture: String, CaseIterable {
 }
 
 extension FoodModel {
-    /// The drawing its owner picked for it. A photo of its own is never beside one.
+    /// The drawing its owner picked for it.
     var chosenPicture: FoodPicture? { picture.flatMap(FoodPicture.init(rawValue:)) }
 }
 
@@ -121,19 +121,15 @@ extension RecentPick {
     }
 }
 
-/// The drawing picked for a food, else its own photo, else the drawing that fits its name, else nothing.
+/// The drawing picked for a food, else the one that fits its name, else nothing. Never a photo: `image_url` is
+/// kept as stored, for the other apps, and not shown here.
 struct FoodArt: View {
     let name: String
     var picked: FoodPicture?
-    var imageUrl: String?
     var size: CGFloat = ControlSize.thumbnail
 
     var body: some View {
-        if picked == nil, let imageUrl, !imageUrl.isEmpty {
-            ImageLoaderView(urlString: imageUrl, clipShape: AnyShape(RoundedRectangle(cornerRadius: Radius.s, style: .continuous)))
-                .frame(width: size, height: size)
-                .accessibilityHidden(true)
-        } else if let picture = picked ?? FoodPicture(named: name) {
+        if let picture = picked ?? FoodPicture(named: name) {
             Image(picture.assetName)
                 .resizable()
                 .scaledToFit()

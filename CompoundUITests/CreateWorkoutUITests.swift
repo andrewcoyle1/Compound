@@ -50,7 +50,8 @@ final class CreateWorkoutUITests: XCTestCase {
         app.tap("ExercisesPicker.confirm")
 
         app.tap("CreateWorkout.exercise.Plank")
-        app.tap("SetTarget.warmupSets")
+        // Only the value at the row's end opens the menu.
+        app.waitFor(app.button("SetTarget.warmupSets")).coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
         app.waitFor(app.buttons["2"].firstMatch).tap()
         app.tap("SetTarget.save")
         assertLabel(of: app.button("CreateWorkout.exercise.Plank"), contains: "2 warm-ups")

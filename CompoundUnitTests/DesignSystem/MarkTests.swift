@@ -49,6 +49,14 @@ struct MarkShapeTests {
         // Points on the very edge can fall either way: cutting one path from another moves an edge by up to half a unit.
         #expect(different <= 20, "\(different) of \(inside) points differ")
     }
+
+    /// The bite takes the third, so a plate that is not bitten yet has to have it.
+    @Test(arguments: [98.0, 234, 346])
+    func theWholePlateHasThreeHandHoles(degrees: Double) {
+        let angle = Angle.degrees(degrees).radians
+        let point = CGPoint(x: MarkShape.center.x + 260 * cos(angle), y: MarkShape.center.y + 260 * sin(angle))
+        #expect(!MarkShape.wholePlate.contains(point))
+    }
 }
 
 struct MarkPoseTests {

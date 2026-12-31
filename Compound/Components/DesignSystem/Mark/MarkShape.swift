@@ -16,8 +16,9 @@ enum MarkShape {
     /// The square the mark sits in when it stands alone, without the icon's margin.
     static let bounds = CGRect(x: 152, y: 158, width: 708, height: 708)
 
-    // Unbitten
-    static let wholePlate = disc(plateRadius).subtracting(disc(172)).subtracting(grip(74, 122)).subtracting(grip(210, 258))
+    // Unbitten. The bite takes the whole of the third hand hole, so the icon has two.
+    static let wholePlate = disc(plateRadius).subtracting(disc(172))
+        .subtracting(grip(74, 122)).subtracting(grip(210, 258)).subtracting(grip(322, 370))
     static let wholeMiddle = disc(176).subtracting(disc(holeRadius))
     // As the icon has them
     static let plate = wholePlate.subtracting(bite)

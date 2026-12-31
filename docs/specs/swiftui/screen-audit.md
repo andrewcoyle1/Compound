@@ -106,7 +106,7 @@ At `c06fdaab`: 54 new, 3 partly old, 32 old.
 - Balance scale (`showBalanceScaleView`)
 - Bar people (`showBarPeopleView`)
 - Bar weigh (`showBarWeighView`)
-- Barcode scanner (`showBarcodeScannerView`)
+- Barcode scanner (`barcodeScannerView`, a panel in the foot card since 31 Dec)
 - Block end (`showBlockEndView`)
 - Block next (`showBlockNextView`)
 - Body metrics (`showBodyMetricsView`)

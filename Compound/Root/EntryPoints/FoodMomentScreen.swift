@@ -66,6 +66,10 @@ struct FoodMomentScreen: View {
         }
     }
 
+    private func scanner(_ delegate: BarcodeScannerDelegate) -> some View {
+        builder.barcodeScannerView(router: router, delegate: delegate)
+    }
+
     // MARK: - A logged meal
 
     /// Today's, so that the day has something left and another meal to move a food to.
@@ -85,7 +89,7 @@ struct FoodMomentScreen: View {
         let delegate = MealDetailDelegate(meal: lunch)
         let presenter = MealDetailPresenter(interactor: builder.interactor, router: coreRouter, delegate: delegate)
         reach(moment, in: presenter)
-        return MealDetailView(presenter: presenter, delegate: delegate).any()
+        return MealDetailView(presenter: presenter, delegate: delegate, scanner: scanner).any()
     }
 
     private func reach(_ moment: FoodMoment, in presenter: MealDetailPresenter) {
@@ -168,7 +172,7 @@ struct FoodMomentScreen: View {
         if moment == .foodsAddFigures, let garlic = presenter.entries.first(where: { $0.id == "garlic" }) {
             presenter.onEntryPressed(garlic)
         }
-        return FoodsView(presenter: presenter).any()
+        return FoodsView(presenter: presenter, scanner: scanner).any()
     }
 
     // MARK: - A photo
@@ -184,7 +188,7 @@ struct FoodMomentScreen: View {
         }
         await presenter.onPhotoPicked(picture)
         if moment == .photoFood, let first = presenter.photoItems.first { presenter.onGuessPressed(first) }
-        return AddMealView(presenter: presenter, delegate: delegate).any()
+        return AddMealView(presenter: presenter, delegate: delegate, scanner: scanner).any()
     }
 }
 

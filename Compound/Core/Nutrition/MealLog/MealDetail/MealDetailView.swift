@@ -17,16 +17,17 @@ struct MealDetailDelegate {
 
 /// A meal that has already been logged: what it came to, and its foods, each of which opens here to have
 /// its amount corrected. Nothing changes until Save.
-struct MealDetailView: View {
+struct MealDetailView<Scanner: View>: View {
 
     @State var presenter: MealDetailPresenter
 
     let delegate: MealDetailDelegate
+    @ViewBuilder let scanner: (BarcodeScannerDelegate) -> Scanner
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// More than this many foods go three across.
-    private static let mostWideTiles = 6
+    private let mostWideTiles = 6
 
     var body: some View {
         ScrollView {
@@ -44,9 +45,11 @@ struct MealDetailView: View {
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
+        // The label is for the food that is open, so another can't be opened under the camera.
+        .allowsHitTesting(presenter.scan == nil)
         .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
-        .safeAreaInset(edge: .bottom, spacing: 0) { foot }
+        .modifier(MealDetailFoot(scan: presenter.scan, scanner: scanner, foot: foot))
         .navigationTitle(Text(verbatim: title))
         .navigationBarTitleDisplayMode(.inline)
         // Leaving with changes asks first, so the system's button and swipe make way for one that does.
@@ -98,7 +101,7 @@ struct MealDetailView: View {
         MacroFigures(items: meal.items.map(\.nutrients))
     }
 
-    private var isCompact: Bool { presenter.foods.count > Self.mostWideTiles }
+    private var isCompact: Bool { presenter.foods.count > mostWideTiles }
 
     private func tiles<Tile: View>(@ViewBuilder tile: @escaping (MealChanges.Food) -> Tile) -> some View {
         PlateGrid(columns: isCompact ? 3 : 2) {
@@ -251,6 +254,33 @@ struct MealDetailView: View {
     }
 }
 
+/// Its own foot, or the camera in a card.
+private struct MealDetailFoot<Scanner: View, Foot: View>: ViewModifier {
+    let scan: BarcodeScannerDelegate?
+    let scanner: (BarcodeScannerDelegate) -> Scanner
+    let foot: Foot
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let scan {
+                    scanner(scan)
+                        .padding(.horizontal, PlateMetrics.footPadding)
+                        .padding(.top, Spacing.l)
+                        .padding(.bottom, Spacing.m)
+                        .frame(maxWidth: ContentWidth.readable)
+                        .frame(maxWidth: .infinity)
+                        .background { FootSurface() }
+                        .transition(.move(edge: .bottom))
+                } else {
+                    foot
+                }
+            }
+            .toolbarVisibility(scan == nil ? .automatic : .hidden, for: .tabBar)
+            .reducedMotionAnimation(.plate, value: scan != nil)
+    }
+}
+
 extension CoreBuilder {
     func mealDetailView(router: AnyRouter, delegate: MealDetailDelegate) -> some View {
         MealDetailView(
@@ -259,7 +289,8 @@ extension CoreBuilder {
                 router: CoreRouter(router: router, builder: self),
                 delegate: delegate
             ),
-            delegate: delegate
+            delegate: delegate,
+            scanner: { self.barcodeScannerView(router: router, delegate: $0) }
         )
     }
 }

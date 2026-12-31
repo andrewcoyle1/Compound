@@ -16,12 +16,15 @@ struct CreateFoodDelegate {
     var barcode: String?
     /// Where the food goes once it is saved: a plate, or its amount. This screen has closed by then.
     var onSaved: ((FoodModel) -> Void)?
+    /// Called once it has gone, saved or not, for something that opens after it.
+    var onDidDismiss: (() -> Void)?
 }
 
 /// A food copied off its label: photograph it, or tap each figure and type.
-struct CreateFoodView: View {
+struct CreateFoodView<Scanner: View>: View {
 
     @State var presenter: CreateFoodPresenter
+    @ViewBuilder let scanner: (BarcodeScannerDelegate) -> Scanner
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var isWriting: Bool
@@ -54,13 +57,14 @@ struct CreateFoodView: View {
                 Button(role: .close) { presenter.onCancelPressed() }
             }
         }
-        .footCard(phase: presenter.typing != nil) { foot }
+        .footCard(phase: phase) { foot }
         .reducedMotionAnimation(.plate, value: presenter.draft.basis)
-        .interactiveDismissDisabled(presenter.hasUnsavedChanges)
+        .interactiveDismissDisabled(presenter.hasUnsavedChanges || presenter.scan != nil)
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
         .onChange(of: isWriting) { if isWriting { presenter.onStopTypingPressed() } }
         .onChange(of: presenter.typing != nil) { _, isTyping in if isTyping { isWriting = false } }
+        .onChange(of: presenter.scan != nil) { _, isScanning in if isScanning { isWriting = false } }
         .onChange(of: presenter.draft.basis) { presenter.onBasisChanged() }
         .sheet(isPresented: $presenter.isChoosingPicture) {
             FoodPictureSheet(
@@ -291,9 +295,18 @@ struct CreateFoodView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private enum Phase { case food, typing, scanning }
+
+    private var phase: Phase {
+        if presenter.scan != nil { return .scanning }
+        return presenter.typing == nil ? .food : .typing
+    }
+
     @ViewBuilder
     private var foot: some View {
-        if let typing = Binding(whileTyping: $presenter.typing) {
+        if let scan = presenter.scan {
+            scanner(scan).transition(.opacity)
+        } else if let typing = Binding(whileTyping: $presenter.typing) {
             VStack(spacing: PlateMetrics.gap) {
                 typingTitle(typing.wrappedValue)
                 Keypad(entry: typing)
@@ -322,14 +335,15 @@ extension CoreBuilder {
                 interactor: interactor,
                 router: CoreRouter(router: router, builder: self),
                 delegate: delegate
-            )
+            ),
+            scanner: { self.barcodeScannerView(router: router, delegate: $0) }
         )
     }
 }
 
 extension CoreRouter {
     func showCreateFoodView(delegate: CreateFoodDelegate) {
-        router.showScreen(.sheet) { router in
+        router.showScreen(.sheet, onDidDismiss: delegate.onDidDismiss) { router in
             builder.createFoodView(router: router, delegate: delegate)
         }
     }

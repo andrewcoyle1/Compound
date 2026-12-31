@@ -8,9 +8,10 @@
 import SwiftUI
 
 /// The user's own foods, each a tap from being logged at the amount it usually is.
-struct FoodsView: View {
+struct FoodsView<Scanner: View>: View {
 
     @State var presenter: FoodsPresenter
+    @ViewBuilder let scanner: (BarcodeScannerDelegate) -> Scanner
 
     var body: some View {
         ScrollView {
@@ -33,7 +34,7 @@ struct FoodsView: View {
                 Button("New Food", systemImage: Symbol.add, action: presenter.onCreatePressed)
             }
         }
-        .modifier(FoodsFoot(presenter: presenter))
+        .modifier(FoodsFoot(presenter: presenter, scanner: scanner))
         .modifier(FoodsFigures(presenter: presenter))
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
@@ -142,22 +143,34 @@ private struct FoodsFigures: ViewModifier {
 }
 
 /// Finding one takes a library to look in.
-private struct FoodsFoot: ViewModifier {
+private struct FoodsFoot<Scanner: View>: ViewModifier {
     @Bindable var presenter: FoodsPresenter
+    @ViewBuilder let scanner: (BarcodeScannerDelegate) -> Scanner
 
     func body(content: Content) -> some View {
-        if presenter.isEmpty {
+        if presenter.isEmpty, presenter.scan == nil {
             content
         } else {
-            content.footCard {
-                HStack(spacing: Spacing.s) {
-                    LibrarySearchField(prompt: "Search your foods", text: $presenter.searchText)
-#if !targetEnvironment(macCatalyst)
-                    Button("Scan Barcode", systemImage: Symbol.barcode, action: presenter.onScanPressed)
-                        .buttonStyle(.plateRound)
-#endif
+            content
+                .footCard(phase: presenter.scan != nil) {
+                    if let scan = presenter.scan {
+                        scanner(scan).transition(.opacity)
+                    } else {
+                        search.transition(.opacity)
+                    }
                 }
-            }
+                // The camera goes down to the screen's edge.
+                .toolbarVisibility(presenter.scan == nil ? .automatic : .hidden, for: .tabBar)
+        }
+    }
+
+    private var search: some View {
+        HStack(spacing: Spacing.s) {
+            LibrarySearchField(prompt: "Search your foods", text: $presenter.searchText)
+#if !targetEnvironment(macCatalyst)
+            Button("Scan Barcode", systemImage: Symbol.barcode, action: presenter.onScanPressed)
+                .buttonStyle(.plateRound)
+#endif
         }
     }
 }
@@ -168,7 +181,8 @@ extension CoreBuilder {
             presenter: FoodsPresenter(
                 interactor: interactor,
                 router: CoreRouter(router: router, builder: self)
-            )
+            ),
+            scanner: { self.barcodeScannerView(router: router, delegate: $0) }
         )
     }
 }

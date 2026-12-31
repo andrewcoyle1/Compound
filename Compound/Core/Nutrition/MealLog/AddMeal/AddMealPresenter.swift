@@ -33,9 +33,21 @@ class AddMealPresenter {
     /// The food whose amount is being changed in the foot.
     private(set) var editing: AmountEdit?
 
+    // MARK: Camera
+
+    /// Which camera the foot holds.
+    enum Camera { case barcode, meal }
+
+    private(set) var camera: Camera?
+    /// Whether the meal's camera can be used, and if not, why not.
+    private(set) var cameraAccess: CameraAccess = .notDetermined
+    /// The scanner is on a label, which has its own main button.
+    private(set) var isReadingLabel = false
+    /// The amount being changed is of a food just scanned, so there may be another to scan.
+    private(set) var isAmountOfScan = false
+
     // MARK: Photo
 
-    var isCameraShown = false
     var isPhotoLibraryShown = false
     /// The photo, and its foods as they are checked.
     var photo: PhotoCheck?
@@ -101,13 +113,17 @@ class AddMealPresenter {
         interactor.trackEvent(event: Event.onAppear)
         guard let start = opensOn else { return }
         opensOn = nil
+        if start == .barcode {
+            // In the foot already as the logger arrives: nothing opens over it.
+            #if !targetEnvironment(macCatalyst)
+            onBarcodePressed()
+            #endif
+            return
+        }
         Task {
             try? await Task.sleep(for: arrivalDelay)
             switch start {
-            case .barcode:
-                #if !targetEnvironment(macCatalyst)
-                onPickerPressed(.barcode)
-                #endif
+            case .barcode: break
             case .photo: onPhotographPressed()
             case .search: searchRequests += 1
             case .kept(let photo): await onKeptPhotoOpened(photo)
@@ -246,6 +262,8 @@ class AddMealPresenter {
         guard let item = onPlate(item) else { return }
         let food = item.sourceType == .ingredient ? self.food(item.sourceId) : nil
         let pick = food.map(RecentPick.food) ?? recipe(of: item).map(RecentPick.recipe)
+        closeCamera()
+        isAmountOfScan = false
         editing = AmountEdit(item: item, food: food, usual: pick?.item(lastLoggedIn: interactor.userMeals))
     }
 
@@ -333,9 +351,6 @@ class AddMealPresenter {
 
     // MARK: - The less usual ways
 
-    /// A food found by its barcode, whose amount is changed once the scanner has gone.
-    private var editsNext: MealItemModel?
-
     func onPickerPressed(_ mode: NutritionPickerMode) {
         router.showNutritionLibraryPickerView(delegate: NutritionLibraryPickerDelegate(
             opensOn: mode,
@@ -343,7 +358,6 @@ class AddMealPresenter {
             plateDate: mealLog.date,
             onPick: { [weak self] in self?.bring([$0]) },
             onTakeOff: { [weak self] in self?.takeOff($0) },
-            onFoodScanned: { [weak self] in self?.onFoodScanned($0) },
             onLog: { [weak self] in self?.logFromPicker() },
             onDidDismiss: { [weak self] in self?.onPickerGone() }
         ))
@@ -353,21 +367,86 @@ class AddMealPresenter {
         setItems(Tray.without(mealLog.items, item.foodKey))
     }
 
+    private func onPickerGone() {
+        if closeOnceThePickerHasGone { router.dismissScreen() }
+    }
+
+    // MARK: - The cameras
+
+    /// Opens the scanner in the foot, or closes it again.
+    func onBarcodePressed() {
+        interactor.playHaptic(option: .selection)
+        open(camera == .barcode ? nil : .barcode)
+    }
+
+    /// With Quick Add on nothing is asked after a scan, so the camera stays for the next one.
+    var scannerDelegate: BarcodeScannerDelegate {
+        BarcodeScannerDelegate(
+            onFoodFound: { [weak self] in self?.onFoodScanned($0) },
+            onJustCalories: { [weak self] in
+                self?.closeCamera()
+                self?.onPickerPressed(.quickAdd)
+            },
+            onReadsLabel: { [weak self] in self?.isReadingLabel = $0 },
+            onClose: { [weak self] in self?.closeCamera() },
+            staysOpen: settings.quickAddEnabled
+        )
+    }
+
     private func onFoodScanned(_ food: FoodModel) {
         keep(.food(food))
         let item = food.quickAddItem(lastLoggedIn: interactor.userMeals)
         // Scanned again, it keeps the amount it has.
         if onPlate(item) == nil { bring([item]) }
-        if !settings.quickAddEnabled { editsNext = item }
+        guard !settings.quickAddEnabled else { return }
+        onAmountPressed(item)
+        isAmountOfScan = editing != nil
     }
 
-    private func onPickerGone() {
-        if closeOnceThePickerHasGone {
-            router.dismissScreen()
-        } else if let editsNext {
-            onAmountPressed(editsNext)
+    /// Keeps the amount as it stands, and goes back to the camera.
+    func onScanAnotherPressed() {
+        onAmountDone()
+        open(.barcode)
+    }
+
+    func onCameraClosed() {
+        closeCamera()
+    }
+
+    /// In words instead, in the search field.
+    func onDescribePressed() {
+        closeCamera()
+        isCheckingPhoto = false
+        searchRequests += 1
+    }
+
+    func onOpenSettingsPressed() {
+        interactor.openAppSettings()
+    }
+
+    func onCameraFailed(_ error: Error) {
+        interactor.trackEvent(event: Event.cameraFail(error: error))
+        router.showSimpleAlert(title: String(localized: "Camera Unavailable"), subtitle: String(localized: "Please try again."))
+    }
+
+    /// The meal's camera, or why it can't be used.
+    func openMealCamera() async {
+        open(.meal)
+        cameraAccess = await interactor.resolveCameraAccess(isSupported: isCameraSupported)
+    }
+
+    func closeCamera() {
+        open(nil)
+    }
+
+    private func open(_ camera: Camera?) {
+        if camera != nil {
+            // Opened again, it starts from the permission as it is then.
+            cameraAccess = .notDetermined
+            editing = nil
         }
-        editsNext = nil
+        isReadingLabel = false
+        self.camera = camera
     }
 
     // MARK: - Logging

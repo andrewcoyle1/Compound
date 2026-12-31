@@ -100,6 +100,7 @@ extension AddMealPresenter {
         case saveMealFail(error: Error)
         case saveDraftFail(error: Error)
         case deleteDraftFail(error: Error)
+        case cameraFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -110,12 +111,14 @@ extension AddMealPresenter {
             case .saveMealFail:     return "AddMealView_SaveMeal_Fail"
             case .saveDraftFail:    return "AddMealView_SaveDraft_Fail"
             case .deleteDraftFail:  return "AddMealView_DeleteDraft_Fail"
+            case .cameraFail:       return "AddMealView_Camera_Fail"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
-            case .saveMealFail(error: let error), .saveDraftFail(error: let error), .deleteDraftFail(error: let error):
+            case .saveMealFail(error: let error), .saveDraftFail(error: let error), .deleteDraftFail(error: let error),
+                 .cameraFail(error: let error):
                 return error.eventParameters
             default:
                 return nil
@@ -124,7 +127,7 @@ extension AddMealPresenter {
 
         var type: LogType {
             switch self {
-            case .saveMealFail, .saveDraftFail:
+            case .saveMealFail, .saveDraftFail, .cameraFail:
                 return .severe
             case .deleteDraftFail:
                 return .warning

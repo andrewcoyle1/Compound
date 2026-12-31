@@ -135,10 +135,8 @@ struct CreateFoodPresenterTests {
 
     private final class Router: CreateFoodRouter {
         let router: AnyRouter = TestRouting.anyRouter
-        private(set) var scanners: [BarcodeScannerDelegate] = []
         private(set) var alertTitles: [String] = []
 
-        func showBarcodeScannerView(delegate: BarcodeScannerDelegate) { scanners.append(delegate) }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
     }
 
@@ -289,7 +287,7 @@ struct CreateFoodPresenterTests {
     func testALabelKeepsWhatIsThere() {
         let screen = makeScreen(CreateFoodDelegate(name: "Nan's Oats", barcode: "123"))
         screen.presenter.onPhotographLabelPressed()
-        screen.router.scanners.first?.onLabelRead?(.mockRolledOats)
+        screen.presenter.scan?.onLabelRead?(.mockRolledOats)
 
         #expect(screen.presenter.draft.name == "Nan's Oats")
         #expect(screen.presenter.draft.barcode == "123")
@@ -301,8 +299,24 @@ struct CreateFoodPresenterTests {
     func testAScannedBarcodeLandsInTheFood() {
         let screen = makeScreen()
         screen.presenter.onBarcodeScannerPressed()
-        screen.router.scanners.first?.onBarcodeScanned?("5012345678900")
+        screen.presenter.scan?.onBarcodeScanned?("5012345678900")
+        screen.presenter.scan?.onClose?()
+        #expect(screen.presenter.scan == nil)
         #expect(screen.presenter.draft.barcode == "5012345678900")
+    }
+
+    /// The keypad and the camera take the same place in the foot.
+    @Test("Test The Camera And The Keypad Take Turns")
+    func testTheCameraAndTheKeypadTakeTurns() {
+        let presenter = makeScreen().presenter
+        presenter.onFieldPressed(.protein)
+        presenter.onPhotographLabelPressed()
+        #expect(presenter.typing == nil)
+        #expect(presenter.scan?.onLabelRead != nil)
+
+        presenter.onFieldPressed(.protein)
+        #expect(presenter.typing != nil)
+        #expect(presenter.scan == nil)
     }
 
     // MARK: - Its picture
@@ -351,7 +365,7 @@ struct CreateFoodPresenterTests {
         screen.presenter.onPicturePicked(.shake)
         #expect(screen.presenter.hasUnsavedChanges)
         screen.presenter.onPhotographLabelPressed()
-        screen.router.scanners.first?.onLabelRead?(.mockRolledOats)
+        screen.presenter.scan?.onLabelRead?(.mockRolledOats)
         #expect(screen.presenter.draft.picture == .shake)
     }
 

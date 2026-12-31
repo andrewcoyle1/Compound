@@ -19,8 +19,12 @@ class BarcodeScannerPresenter {
     /// Takes what a label says as it was read, to be checked where it is going.
     private let onLabelRead: ((FoodModel) -> Void)?
     private let onJustCalories: (() -> Void)?
-    /// One mode of another screen, which closes it.
-    private let isEmbedded: Bool
+    private let onReadsLabel: ((Bool) -> Void)?
+    private let onClose: (() -> Void)?
+    /// Goes on to the next one after a scan.
+    private let staysOpen: Bool
+    /// The camera has been closed, so an answer that is still on its way is no longer wanted.
+    private var isGone = false
 
     var returnsBarcodeOnly: Bool { onBarcodeScanned != nil }
     /// Whether it can read either, and so needs the choice.
@@ -83,7 +87,9 @@ class BarcodeScannerPresenter {
         self.onFoodFound = delegate.onFoodFound
         self.onLabelRead = delegate.onLabelRead
         self.onJustCalories = delegate.onJustCalories
-        self.isEmbedded = delegate.isEmbedded
+        self.onReadsLabel = delegate.onReadsLabel
+        self.onClose = delegate.onClose
+        self.staysOpen = delegate.staysOpen
         if delegate.onLabelRead != nil {
             scanningMode = .label
             recognisedTypes = ScanningMode.label.recognisedTypes
@@ -91,9 +97,8 @@ class BarcodeScannerPresenter {
     }
 
     func onViewAppear(delegate: BarcodeScannerDelegate) {
-        if !delegate.isEmbedded {
-            interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
-        }
+        interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
+        isGone = false
         isScanning = true
     }
 
@@ -112,9 +117,8 @@ class BarcodeScannerPresenter {
     }
 
     func onViewDisappear(delegate: BarcodeScannerDelegate) {
-        if !delegate.isEmbedded {
-            interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
-        }
+        interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
+        isGone = true
         isScanning = false
     }
 
@@ -147,6 +151,8 @@ class BarcodeScannerPresenter {
 
         switch scanningMode {
         case .barcode:
+            // Typed on purpose, it counts even when it is the one just read.
+            resolvedBarcode = nil
             onBarcodeDetected(text)
         case .label:
             scannedCode = text
@@ -186,8 +192,9 @@ class BarcodeScannerPresenter {
 
     /// What a label says is checked before it is kept: here, or by whoever asked for it.
     private func handOn(label food: FoodModel) {
+        guard !isGone else { return }
         guard let onLabelRead else {
-            router.showCreateFoodView(delegate: CreateFoodDelegate(label: food, onSaved: { [weak self] in self?.found($0) }))
+            make(CreateFoodDelegate(label: food))
             return
         }
         onLabelRead(food)
@@ -206,15 +213,33 @@ class BarcodeScannerPresenter {
         startOver()
         unknownBarcode = barcode
         productWithoutFigures = product
+        onReadsLabel?(true)
+    }
+
+    /// The camera reads one kind of thing at a time. This points it at the other.
+    func onModePressed(_ mode: ScanningMode) {
+        scanningMode = mode
+        onScanningModeChanged()
     }
 
     func onTypeItInPressed() {
-        router.showCreateFoodView(delegate: CreateFoodDelegate(
+        make(CreateFoodDelegate(
             name: productWithoutFigures?.name ?? "",
             brandName: productWithoutFigures?.brandName ?? "",
-            barcode: unknownBarcode,
-            onSaved: { [weak self] in self?.found($0) }
+            barcode: unknownBarcode
         ))
+    }
+
+    /// A food made for what was scanned goes on once its screen has gone: what it goes on to can be another one,
+    /// and two can't be on their way at once.
+    private func make(_ delegate: CreateFoodDelegate) {
+        var delegate = delegate
+        var made: FoodModel?
+        delegate.onSaved = { made = $0 }
+        delegate.onDidDismiss = { [weak self] in
+            if let made { self?.found(made) }
+        }
+        router.showCreateFoodView(delegate: delegate)
     }
 
     /// Some things have next to none, such as water or a spice.
@@ -245,7 +270,11 @@ class BarcodeScannerPresenter {
     /// A barcode if there is one in it, and otherwise the words of a label.
     func onPhotoPicked(_ image: UIImage) async {
         if onLabelRead == nil, let code = await photoReader.barcode(image) {
-            scanningMode = .barcode
+            if scanningMode != .barcode {
+                scanningMode = .barcode
+                recognisedTypes = scanningMode.recognisedTypes
+                onReadsLabel?(false)
+            }
             onBarcodeDetected(code)
             return
         }
@@ -259,6 +288,8 @@ class BarcodeScannerPresenter {
             return
         }
         scanningMode = .label
+        recognisedTypes = scanningMode.recognisedTypes
+        onReadsLabel?(true)
         scannedCode = text
         await onParseLabelPressed()
     }
@@ -269,6 +300,7 @@ class BarcodeScannerPresenter {
         interactor.playHaptic(option: .selection)
         recognisedTypes = scanningMode.recognisedTypes
         onRescanPressed()
+        onReadsLabel?(scanningMode == .label)
     }
 
     func onRescanPressed() {
@@ -302,7 +334,7 @@ class BarcodeScannerPresenter {
         if let onBarcodeScanned {
             interactor.playHaptic(option: .success)
             onBarcodeScanned(code)
-            router.dismissScreen()
+            close()
             return
         }
         isLookingUpBarcode = true
@@ -346,20 +378,37 @@ class BarcodeScannerPresenter {
     }
 
     func onDismissPressed() {
-        router.dismissScreen()
-    }
-
-    /// Hands the food back to whoever opened this, and goes. As one mode of the food picker it doesn't: that
-    /// would close the picker, which goes by itself.
-    private func found(_ food: FoodModel) {
-        parsedIngredient = food
-        interactor.playHaptic(option: .success)
-        onFoodFound?(food)
         close()
     }
 
+    /// Hands the food back to whoever opened this, and goes or waits for the next one.
+    private func found(_ food: FoodModel) {
+        guard !isGone else { return }
+        parsedIngredient = food
+        interactor.playHaptic(option: .success)
+        onFoodFound?(food)
+        if staysOpen { scanNext() } else { close() }
+    }
+
+    /// The code just read is still in front of the camera, and isn't read again until another one is.
+    private func scanNext() {
+        let last = resolvedBarcode
+        if scanningMode != .barcode {
+            scanningMode = .barcode
+            recognisedTypes = scanningMode.recognisedTypes
+            onReadsLabel?(false)
+        }
+        let food = parsedIngredient
+        startOver()
+        parsedIngredient = food
+        resolvedBarcode = last
+    }
+
+    /// Whether the camera has read this one already, and should look past it.
+    func isRead(_ code: String) -> Bool { resolvedBarcode == code }
+
     private func close() {
-        if !isEmbedded { router.dismissScreen() }
+        onClose?()
     }
 }
 

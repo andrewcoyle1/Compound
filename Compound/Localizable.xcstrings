@@ -8034,12 +8034,32 @@
         }
       }
     },
+    "Camera" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cámara"
+          }
+        }
+      }
+    },
     "Camera Is Off" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La cámara está desactivada"
+          }
+        }
+      }
+    },
+    "Camera size" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tamaño de la cámara"
           }
         }
       }
@@ -8550,6 +8570,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Borrar búsqueda"
+          }
+        }
+      }
+    },
+    "Close the Camera" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar la cámara"
           }
         }
       }
@@ -9234,6 +9264,16 @@
         }
       }
     },
+    "Describe It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describirla"
+          }
+        }
+      }
+    },
     "Describe this step" : {
       "localizations" : {
         "es" : {
@@ -9380,6 +9420,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cambian los saltos? Toca la primera placa distinta."
+          }
+        }
+      }
+    },
+    "Do this once, and next time it scans." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazlo una vez y la próxima se escaneará."
           }
         }
       }
@@ -15278,6 +15328,16 @@
         }
       }
     },
+    "Google’s AI reads it. We don’t store it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lee la IA de Google. No la guardamos."
+          }
+        }
+      }
+    },
     "Got It" : {
       "localizations" : {
         "es" : {
@@ -20574,22 +20634,12 @@
         }
       }
     },
-    "Nobody has added this product’s calories yet. You’ll only do this once: next time, just scan it." : {
+    "Nobody has added its calories yet. Do this once, and next time it scans." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nadie ha añadido las calorías de este producto todavía. Solo lo harás una vez: la próxima vez, escanéalo y ya está."
-          }
-        }
-      }
-    },
-    "Nobody has added this product yet. You’ll only do this once: next time, just scan it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nadie ha añadido este producto todavía. Solo lo harás una vez: la próxima vez, escanéalo y ya está."
+            "value" : "Nadie ha añadido sus calorías todavía. Hazlo una vez y la próxima se escaneará."
           }
         }
       }
@@ -21490,16 +21540,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya le has dado un toque hoy"
-          }
-        }
-      }
-    },
-    "Nutrition Label" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etiqueta nutricional"
           }
         }
       }
@@ -23650,6 +23690,16 @@
         }
       }
     },
+    "Point at a barcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apunta a un código de barras"
+          }
+        }
+      }
+    },
     "Point at It" : {
       "localizations" : {
         "es" : {
@@ -23660,22 +23710,12 @@
         }
       }
     },
-    "Point the camera at a barcode" : {
+    "Point at the nutrition table" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apunta la cámara a un código de barras"
-          }
-        }
-      }
-    },
-    "Point the camera at the nutrition table" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apunta la cámara a la tabla nutricional"
+            "value" : "Apunta a la tabla nutricional"
           }
         }
       }
@@ -24030,6 +24070,16 @@
         }
       }
     },
+    "Read" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer"
+          }
+        }
+      }
+    },
     "Read all of it" : {
       "localizations" : {
         "es" : {
@@ -24066,6 +24116,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se leen en este teléfono"
+          }
+        }
+      }
+    },
+    "Read the Label" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer la etiqueta"
           }
         }
       }
@@ -25262,6 +25322,16 @@
         }
       }
     },
+    "Scan Another" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear otro"
+          }
+        }
+      }
+    },
     "Scan the Label" : {
       "localizations" : {
         "es" : {
@@ -26108,6 +26178,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compartir, Apps, Compound, Activar todo."
+          }
+        }
+      }
+    },
+    "Short" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja"
           }
         }
       }
@@ -27972,6 +28052,16 @@
         }
       }
     },
+    "Tall" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alta"
+          }
+        }
+      }
+    },
     "Tap a day that is missing something." : {
       "localizations" : {
         "es" : {
@@ -29582,16 +29672,6 @@
         }
       }
     },
-    "The words on it are sent to Google’s AI service and aren’t stored by Compound." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El texto se envía al servicio de IA de Google y Compound no lo guarda."
-          }
-        }
-      }
-    },
     "The workout screen" : {
       "localizations" : {
         "es" : {
@@ -30068,6 +30148,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este dispositivo no puede escanear con su cámara, pero hay otras formas."
+          }
+        }
+      }
+    },
+    "This device has no camera, but there are other ways." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo no tiene cámara, pero hay otras formas."
           }
         }
       }
@@ -30898,6 +30988,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Actívala en Ajustes cuando quieras"
+          }
+        }
+      }
+    },
+    "Turn it on in Settings to photograph a meal. Until then, there are other ways." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actívala en Ajustes para fotografiar una comida. Hasta entonces, hay otras formas."
           }
         }
       }
@@ -40948,16 +41048,6 @@
         }
       }
     },
-    "Allow camera access in Settings to photograph a meal. You can still add foods with Search or Describe." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permite el acceso a la cámara en Ajustes para fotografiar una comida. Aún puedes añadir alimentos con Buscar o Describir."
-          }
-        }
-      }
-    },
     "Allow camera access in Settings to scan barcodes and nutrition labels, or type the barcode in." : {
       "localizations" : {
         "es" : {
@@ -42559,16 +42649,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pantorrillas"
-          }
-        }
-      }
-    },
-    "Camera Access Is Off" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El acceso a la cámara está desactivado"
           }
         }
       }
@@ -58707,7 +58787,6 @@
       }
     },
     "Take Photo" : {
-      "extractionState" : "stale",
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -59920,16 +59999,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este dispositivo no puede escanear códigos de barras. Puedes escribir el código."
-          }
-        }
-      }
-    },
-    "This device has no camera. You can still add foods with Search or Describe." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este dispositivo no tiene cámara. Aún puedes añadir alimentos con Buscar o Describir."
           }
         }
       }

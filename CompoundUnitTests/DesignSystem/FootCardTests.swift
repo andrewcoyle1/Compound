@@ -33,9 +33,9 @@ struct FoldedFootTests {
         #expect(row.bottom == tab.maxY)
     }
 
-    @Test func measuresFromTheRightInARightToLeftLanguage() throws {
+    @Test func measuresFromTheRightInARightToLeftLanguage() {
         let mirrored = CGRect(x: 402 - tab.maxX, y: tab.minY, width: tab.width, height: tab.height)
-        #expect(try #require(fold(tab: mirrored, isMirrored: true)) == fold(tab: tab))
+        #expect(fold(tab: mirrored, isMirrored: true) == fold(tab: tab))
     }
 
     @Test func staysWholeWhileTheBarIsWhole() {

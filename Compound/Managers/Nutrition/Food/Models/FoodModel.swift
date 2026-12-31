@@ -80,7 +80,12 @@ struct FoodModel: DataSyncModelProtocol, SearchListItem, ReplacesClearedFields {
     let volumePortionSize: Double?
     let volumePortionName: String?
 
-    private(set) var imageURL: String?
+    /// A photo from an older build or another app, or a product's from Open Food Facts. Kept as stored, and not
+    /// shown: this app uploads none.
+    let imageURL: String?
+    /// The app's drawing picked for it, a `FoodPicture`'s raw value. Kept as text, so that one from a newer
+    /// build is not lost here.
+    let picture: String?
     let dateCreated: Date
     let dateModified: Date
     let clickCount: Int?
@@ -106,6 +111,7 @@ struct FoodModel: DataSyncModelProtocol, SearchListItem, ReplacesClearedFields {
         volumePortionSize: Double? = nil,
         volumePortionName: String? = nil,
         imageURL: String? = nil,
+        picture: String? = nil,
         dateCreated: Date = Date(),
         dateModified: Date = Date(),
         clickCount: Int? = nil,
@@ -130,15 +136,12 @@ struct FoodModel: DataSyncModelProtocol, SearchListItem, ReplacesClearedFields {
         self.volumePortionSize = volumePortionSize
         self.volumePortionName = volumePortionName
         self.imageURL = imageURL
+        self.picture = picture
         self.dateCreated = dateCreated
         self.dateModified = dateModified
         self.clickCount = clickCount
         self.bookmarkCount = bookmarkCount
         self.favouriteCount = favouriteCount
-    }
-
-    mutating func updateImageURL(imageUrl: String) {
-        self.imageURL = imageUrl
     }
 
     // MARK: Computed portion helpers
@@ -173,7 +176,7 @@ struct FoodModel: DataSyncModelProtocol, SearchListItem, ReplacesClearedFields {
             portionWeight: portionWeight, weightPortionSize: weightPortionSize,
             weightPortionName: weightPortionName,
             portionVolume: portionVolume, volumePortionSize: volumePortionSize,
-            volumePortionName: volumePortionName, imageURL: imageURL,
+            volumePortionName: volumePortionName, imageURL: imageURL, picture: picture,
             dateCreated: dateCreated, dateModified: dateModified,
             clickCount: clickCount, bookmarkCount: bookmarkCount, favouriteCount: favouriteCount
         )
@@ -198,6 +201,7 @@ struct FoodModel: DataSyncModelProtocol, SearchListItem, ReplacesClearedFields {
         case volumePortionSize  = "volume_portion_size"
         case volumePortionName  = "volume_portion_name"
         case imageURL        = "image_url"
+        case picture
         case dateCreated     = "date_created"
         case dateModified    = "date_modified"
         case clickCount      = "click_count"
@@ -218,6 +222,7 @@ struct FoodModel: DataSyncModelProtocol, SearchListItem, ReplacesClearedFields {
             "user_carbs": carbs,
             "user_fat_total": fatTotal,
             "user_image_url": imageURL,
+            "user_picture": picture,
             "user_date_created": dateCreated,
             "user_date_modified": dateModified,
             "user_click_count": clickCount,
@@ -411,6 +416,7 @@ extension FoodModel {
             volumePortionSize: try container.decodeIfPresent(Double.self, forKey: .volumePortionSize),
             volumePortionName: try container.decodeIfPresent(String.self, forKey: .volumePortionName),
             imageURL: try container.decodeIfPresent(String.self, forKey: .imageURL),
+            picture: try container.decodeIfPresent(String.self, forKey: .picture),
             dateCreated: try container.decode(Date.self, forKey: .dateCreated),
             dateModified: try container.decode(Date.self, forKey: .dateModified),
             clickCount: try container.decodeIfPresent(Int.self, forKey: .clickCount),

@@ -16,7 +16,8 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
     let authorId: String?
     let name: String
     let description: String?
-    private(set) var imageURL: String?
+    /// A photo from an older build or another app. Kept as stored, and not shown: this app uploads none.
+    let imageURL: String?
     let dateCreated: Date
     let dateModified: Date
     var ingredients: [RecipeIngredientModel]
@@ -66,10 +67,6 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
         self.prepTimeMins = prepTimeMins
         self.cookTimeMins = cookTimeMins
         self.sourceURL = sourceURL
-    }
-    
-    mutating func updateImageURL(imageUrl: String) {
-        self.imageURL = imageUrl
     }
     
     /// Counted elsewhere.

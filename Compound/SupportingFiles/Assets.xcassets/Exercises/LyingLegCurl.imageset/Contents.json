@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "LyingLegCurl-light.png",
+      "filename" : "LyingLegCurl-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "LyingLegCurl-dark.png",
+      "filename" : "LyingLegCurl-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

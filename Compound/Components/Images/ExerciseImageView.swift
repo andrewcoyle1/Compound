@@ -14,9 +14,11 @@ struct ExerciseImageView: View {
     var resizingMode: ContentMode = .fit
     var clipShape: AnyShape = AnyShape(.rect(cornerRadius: Radius.s, style: .continuous))
 
+    @Environment(\.bodyFigure) private var bodyFigure
+
     var body: some View {
         if let imageName, !imageName.isEmpty {
-            ImageLoaderView(urlString: imageName, resizingMode: resizingMode, clipShape: clipShape)
+            ImageLoaderView(urlString: bodyFigure.picture(imageName), resizingMode: resizingMode, clipShape: clipShape)
         } else {
             clipShape
                 .fill(.secondary)

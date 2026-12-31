@@ -122,6 +122,7 @@ struct AnalyticsView: View {
         // What it opens from is cut to its frame, which the line runs past.
         .padding(.horizontal, Spacing.l)
         .plateZoomSource(ProgressMetric.weight.id)
+        .contextMenu { hideWeight }
         .padding(.horizontal, -Spacing.l)
     }
 
@@ -150,6 +151,14 @@ struct AnalyticsView: View {
             .plateSurface()
         }
         .buttonStyle(.platePress)
+        .contextMenu { hideWeight }
+    }
+
+    /// Also a switch in Settings, under What Progress Shows.
+    private var hideWeight: some View {
+        Button(presenter.isWeightHidden ? "Show My Weight" : "Hide My Weight", systemImage: presenter.isWeightHidden ? Symbol.shown : Symbol.hidden) {
+            presenter.onHideWeightPressed()
+        }
     }
 
     private func heading(_ title: String, _ detail: String) -> some View {
@@ -288,18 +297,6 @@ struct AnalyticsView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         AskCoachToolbarItem { presenter.onAskCoachPressed() }
-        ToolbarSpacer(.fixed, placement: .topBarTrailing)
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Button("Weekly Review", systemImage: Symbol.week) { presenter.onWeeklyReviewPressed() }
-                Button(presenter.isWeightHidden ? "Show My Weight" : "Hide My Weight", systemImage: presenter.isWeightHidden ? Symbol.shown : Symbol.hidden) {
-                    presenter.onHideWeightPressed()
-                }
-            } label: {
-                Image(systemName: Symbol.more)
-            }
-            .accessibilityLabel("More")
-        }
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
         ToolbarItem(placement: .topBarTrailing) {
             ProfileButton(

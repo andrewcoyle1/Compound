@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "HackSquat-light.png",
+      "filename" : "HackSquat-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "HackSquat-dark.png",
+      "filename" : "HackSquat-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

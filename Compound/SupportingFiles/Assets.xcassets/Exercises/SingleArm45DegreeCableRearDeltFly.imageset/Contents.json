@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SingleArm45DegreeCableRearDeltFly-light.png",
+      "filename" : "SingleArm45DegreeCableRearDeltFly-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SingleArm45DegreeCableRearDeltFly-dark.png",
+      "filename" : "SingleArm45DegreeCableRearDeltFly-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

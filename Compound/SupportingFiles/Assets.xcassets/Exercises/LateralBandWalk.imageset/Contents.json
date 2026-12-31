@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "LateralBandWalk-light.png",
+      "filename" : "LateralBandWalk-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "LateralBandWalk-dark.png",
+      "filename" : "LateralBandWalk-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

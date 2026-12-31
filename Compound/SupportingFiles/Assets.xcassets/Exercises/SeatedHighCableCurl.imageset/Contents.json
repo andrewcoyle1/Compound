@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SeatedHighCableCurl-light.png",
+      "filename" : "SeatedHighCableCurl-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SeatedHighCableCurl-dark.png",
+      "filename" : "SeatedHighCableCurl-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

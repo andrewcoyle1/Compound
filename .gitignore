@@ -63,3 +63,6 @@ docs/codebase-map.md
 
 # Firebase CLI deploy cache
 .firebase/
+
+# Python
+__pycache__/

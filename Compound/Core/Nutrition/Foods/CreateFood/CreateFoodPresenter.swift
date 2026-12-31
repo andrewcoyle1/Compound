@@ -5,7 +5,6 @@
 //  Created by Andrew Coyle on 26/10/2025.
 //
 
-import PhotosUI
 import SwiftUI
 
 /// A new food, on one screen.
@@ -18,7 +17,7 @@ class CreateFoodPresenter {
 
     /// What the keypad is setting, in the order it goes through them.
     enum Field: Hashable, CaseIterable {
-        case energy, protein, carbs, fat, portion
+        case portion, energy, protein, carbs, fat
 
         var key: NutrientKey? {
             switch self {
@@ -37,9 +36,7 @@ class CreateFoodPresenter {
     var typing: KeypadEntry?
     var isShowingMore = false
 
-    var selectedPhotoItem: PhotosPickerItem?
-    var isImagePickerPresented = false
-    private(set) var selectedImageData: Data?
+    var isChoosingPicture = false
 
     /// Set while the food is being saved, so a second tap cannot save a second copy.
     private(set) var isSaving = false
@@ -51,7 +48,7 @@ class CreateFoodPresenter {
         self.router = router
         isFromLabel = delegate.label != nil
         onSaved = delegate.onSaved
-        draft = delegate.label.map { CreateFoodDraft(label: $0) } ?? CreateFoodDraft(name: delegate.name)
+        draft = delegate.label.map { CreateFoodDraft(label: $0) } ?? CreateFoodDraft(name: delegate.name, brandName: delegate.brandName)
         if let barcode = delegate.barcode { draft.barcode = barcode }
     }
 
@@ -114,7 +111,10 @@ class CreateFoodPresenter {
         if !typing.isFresh { set(field, to: typing.value) }
         interactor.playHaptic(option: .selection)
         let fields = Field.allCases.filter { $0 != .portion || draft.basis == .portion }
-        let next = fields.drop { $0 != field }.dropFirst().first { value(of: $0) == nil }
+        let blank = { (field: Field) in self.value(of: field) == nil }
+        // A portion's size comes first, and is asked for again at the end: without it nothing can be saved.
+        let next = fields.drop { $0 != field }.dropFirst().first(where: blank)
+            ?? (field != .portion ? fields.first { $0 == .portion && blank($0) } : nil)
         if let next { open(next) } else { self.typing = nil }
     }
 
@@ -158,30 +158,34 @@ class CreateFoodPresenter {
         isShowingMore = true
     }
 
-    // MARK: - Its photo
+    // MARK: - Its picture
 
-    func onImageSelectorPressed() {
-        interactor.trackEvent(event: Event.imageSelectorStart)
-        isImagePickerPresented = true
+    /// What it is shown with: the drawing picked, else the one its name gets.
+    var shownPicture: FoodPicture? { draft.picture ?? FoodPicture.shown(for: draft.name) }
+
+    func onPicturePressed() {
+        typing = nil
+        interactor.trackEvent(event: Event.pictureStart)
+        isChoosingPicture = true
     }
 
-    func onImageSelectorChanged(_ newItem: PhotosPickerItem) async {
-        do {
-            if let data = try await newItem.loadTransferable(type: Data.self) {
-                selectedImageData = data
-                interactor.trackEvent(event: Event.imageSelectorSuccess)
-            } else {
-                interactor.trackEvent(event: Event.imageSelectorCancel)
-            }
-        } catch {
-            interactor.trackEvent(event: Event.imageSelectorFail(error: error))
-        }
+    func onPicturePicked(_ picture: FoodPicture) {
+        interactor.playHaptic(option: .selection)
+        interactor.trackEvent(event: Event.pictureChosen(picture))
+        draft.picture = picture
+        isChoosingPicture = false
+    }
+
+    func onPictureCleared() {
+        interactor.playHaptic(option: .selection)
+        draft.picture = nil
+        isChoosingPicture = false
     }
 
     // MARK: - Closing it
 
     /// Anything entered that closing would throw away.
-    var hasUnsavedChanges: Bool { !draft.isEmpty || selectedImageData != nil }
+    var hasUnsavedChanges: Bool { !draft.isEmpty }
 
     /// Closing asks first when there is something to lose.
     func onCancelPressed() {
@@ -215,7 +219,7 @@ class CreateFoodPresenter {
         Task {
             defer { isSaving = false }
             do {
-                try await interactor.saveFood(food, image: selectedImageData.flatMap { PlatformImage(data: $0) })
+                try await interactor.saveFood(food)
                 interactor.trackEvent(event: Event.createFoodSuccess)
                 interactor.playHaptic(option: .success)
                 router.dismissScreen()
@@ -255,6 +259,7 @@ class CreateFoodPresenter {
         if !draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { read.name = draft.name }
         if !draft.brandName.isEmpty { read.brandName = draft.brandName }
         read.barcode = draft.barcode ?? read.barcode
+        read.picture = draft.picture
         draft = read
         isFromLabel = true
     }
@@ -264,10 +269,8 @@ extension CreateFoodPresenter {
     enum Event: LoggableEvent {
         case onAppear
         case onDisappear
-        case imageSelectorStart
-        case imageSelectorSuccess
-        case imageSelectorCancel
-        case imageSelectorFail(error: Error)
+        case pictureStart
+        case pictureChosen(FoodPicture)
         case createFoodStart
         case createFoodSuccess
         case createFoodFail(error: Error)
@@ -276,10 +279,8 @@ extension CreateFoodPresenter {
             switch self {
             case .onAppear:              "CreateFoodView_Appear"
             case .onDisappear:           "CreateFoodView_Disappear"
-            case .imageSelectorStart:    "IngredientImageSelector_Start"
-            case .imageSelectorSuccess:  "IngredientImageSelector_Success"
-            case .imageSelectorCancel:   "IngredientImageSelector_Cancel"
-            case .imageSelectorFail:     "IngredientImageSelector_Fail"
+            case .pictureStart:          "CreateFoodView_Picture_Start"
+            case .pictureChosen:         "CreateFoodView_Picture_Chosen"
             case .createFoodStart:       "CreateFoodView_CreateFood_Start"
             case .createFoodSuccess:     "CreateFoodView_CreateFood_Success"
             case .createFoodFail:        "CreateFoodView_CreateFood_Fail"
@@ -288,14 +289,15 @@ extension CreateFoodPresenter {
 
         var parameters: [String: Any]? {
             switch self {
-            case .imageSelectorFail(let error), .createFoodFail(let error): error.eventParameters
+            case .pictureChosen(let picture): ["picture": picture.rawValue]
+            case .createFoodFail(let error): error.eventParameters
             default: nil
             }
         }
 
         var type: LogType {
             switch self {
-            case .imageSelectorFail, .createFoodFail: .severe
+            case .createFoodFail: .severe
             default: .analytic
             }
         }

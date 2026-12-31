@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "LeverPecDeckFlyChest-light.png",
+      "filename" : "LeverPecDeckFlyChest-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "LeverPecDeckFlyChest-dark.png",
+      "filename" : "LeverPecDeckFlyChest-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

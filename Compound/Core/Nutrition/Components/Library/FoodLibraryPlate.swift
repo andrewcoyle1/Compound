@@ -25,7 +25,10 @@ struct FoodLibraryPlate: View {
     /// Whether it is on the meal being logged, or `nil` where the + logs at once.
     var isOnPlate: Bool?
     var shows = Shows()
-    var imageUrl: String?
+    var picture: FoodPicture?
+    /// The food's calories aren't known and can be filled in, which is then what opening it does. Logged
+    /// without them it would count for nothing, so there is no +.
+    var asksForCalories = false
     let onOpen: () -> Void
     let onLog: () -> Void
 
@@ -41,7 +44,7 @@ struct FoodLibraryPlate: View {
         // The + is laid over the button, not in it: a button inside a button never gets its tap.
         Button(action: onOpen) { face }
             .buttonStyle(.platePress)
-            .overlay(alignment: .bottomTrailing) { add }
+            .overlay(alignment: .bottomTrailing) { if !asksForCalories { add } }
             .accessibilityElement(children: .contain)
     }
 
@@ -56,17 +59,25 @@ struct FoodLibraryPlate: View {
                         .foregroundStyle(.inkSecondary)
                         .accessibilityLabel("Favorite")
                 }
-                if shows.picture { FoodArt(name: name, imageUrl: imageUrl) }
+                if shows.picture { FoodArt(name: name, picked: picture) }
             }
             if let detail {
                 Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary).lineLimit(1)
             }
             Spacer(minLength: Spacing.s)
-            if shows.calories {
+            if asksForCalories {
+                Text("Add Calories")
+                    .plateFont(.detailStrong)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, Spacing.m)
+                    .padding(.vertical, Spacing.s)
+                    .background(.quietFill, in: .capsule)
+            } else if shows.calories {
                 Figure(nutrients[.calories].map(NutrientLine.whole) ?? "?", unit: "kcal", font: .figure)
                     .padding(.trailing, PlateMetrics.target)
             }
-            if shows.amount {
+            if shows.amount, !asksForCalories {
                 (shows.calories ? Text("in \(amount)") : Text(verbatim: amount))
                     .plateFont(.note)
                     .foregroundStyle(.inkSecondary)

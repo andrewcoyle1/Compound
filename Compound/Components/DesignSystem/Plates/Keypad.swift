@@ -72,6 +72,9 @@ struct KeypadEntry: Equatable {
 /// so the system's keyboard never covers what is being edited. Give it the entry being typed; the fields
 /// above it are `KeypadField`.
 struct Keypad: View {
+    /// Keeps the number. It has a key of its own because "Set" alone is a workout's.
+    static var setTitle: String { String(localized: "keypad.set", defaultValue: "Set") }
+
     @Binding var entry: KeypadEntry
 
     @State private var presses = 0
@@ -118,6 +121,19 @@ struct Keypad: View {
         case .delete:
             Image(systemName: Symbol.deleteBackward).accessibilityLabel("Delete")
         }
+    }
+}
+
+extension Binding where Value == KeypadEntry {
+    /// What is being typed, for as long as something is. `Binding($typing)` does the same but crashes when the
+    /// keypad closes: SwiftUI reads it once more on the way out, when there is nothing left to unwrap.
+    init?(whileTyping typing: Binding<KeypadEntry?>) {
+        guard let last = typing.wrappedValue else { return nil }
+        self.init(
+            get: { typing.wrappedValue ?? last },
+            // A key pressed as the keypad leaves doesn't open it again.
+            set: { if typing.wrappedValue != nil { typing.wrappedValue = $0 } }
+        )
     }
 }
 

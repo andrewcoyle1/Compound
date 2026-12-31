@@ -99,7 +99,6 @@ struct NutritionPresenterTests {
         }
         func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID) { shown.append("profile") }
         func showTimelineActionsView(delegate: TimelineActionsDelegate) { shown.append("timelineActions") }
-        func showFoodLogSettingsView(delegate: FoodLogSettingsDelegate) { shown.append("foodLogSettings") }
         func showNutritionOverviewView(delegate: NutritionOverviewDelegate) { shown.append("nutritionOverview") }
         func showFoodsView() { shown.append("foods") }
         func showRecipesView() { shown.append("recipes") }
@@ -374,10 +373,30 @@ struct NutritionPresenterTests {
 
         screen.presenter.onNutritionOverviewPressed()
         screen.presenter.onTimelineActionsPressed()
-        screen.presenter.onCustomiseFoodLogPressed()
         screen.presenter.onViewMealPressed(meal(id: "m1", hour: 9))
 
-        #expect(screen.router.shown == ["nutritionOverview", "timelineActions", "foodLogSettings", "mealDetail"])
+        #expect(screen.router.shown == ["nutritionOverview", "timelineActions", "mealDetail"])
+    }
+
+    /// The bars open the day's figures, so without them the library has to.
+    @Test("Test The Bars Show Only With Targets And One Macro On")
+    func testTheBarsShowOnlyWithTargetsAndOneMacroOn() {
+        #expect(!makeScreen(plan: nil).presenter.showsMacros)
+        let screen = makeScreen(plan: plan(days: weekOfTargets))
+        #expect(screen.presenter.showsMacros)
+        screen.interactor.foodLogSettings.showProteinRing = false
+        screen.interactor.foodLogSettings.showCarbsRing = false
+        #expect(screen.presenter.showsMacros)
+        screen.interactor.foodLogSettings.showFatRing = false
+        #expect(!screen.presenter.showsMacros)
+    }
+
+    @Test("Test Only A Day With Meals Can Be Copied Or Cleared")
+    func testOnlyADayWithMealsCanBeCopiedOrCleared() {
+        let screen = makeScreen(meals: [meal(id: "m1", hour: 9)])
+        #expect(screen.presenter.hasMeals)
+        screen.presenter.selectedDate = monday.addingTimeInterval(-7 * 86_400)
+        #expect(!screen.presenter.hasMeals)
     }
 
     // MARK: - Log meal and library

@@ -39,6 +39,12 @@ struct MuscleGroupsView: View {
                         ProgressNote(title: String(localized: "Not trained in 7 days"), detail: names)
                     }
                 }
+                ChoiceRow(
+                    title: String(localized: "Muscle Balance"),
+                    detail: String(localized: "every muscle, and its last 12 weeks"),
+                    symbol: Symbol.muscleGroup,
+                    isPicked: false
+                ) { presenter.onMuscleBalancePressed() }
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
@@ -51,14 +57,6 @@ struct MuscleGroupsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 MethodInfoButton(.weeklyHardSets)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Muscle Balance", systemImage: "square.grid.3x3.fill") { presenter.onMuscleBalancePressed() }
-                } label: {
-                    Image(systemName: Symbol.more)
-                }
-                .accessibilityLabel("More")
             }
         }
         .onAppear { presenter.onViewAppear() }

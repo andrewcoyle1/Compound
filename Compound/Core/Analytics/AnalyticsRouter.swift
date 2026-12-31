@@ -19,7 +19,6 @@ protocol AnalyticsRouter: GlobalRouter, AskCoachRouter, YourPlanEntryRouter, Goa
     func showIntegrationsView(delegate: IntegrationsDelegate)
     func showWorkoutTrackerView()
     func showAddMealView(delegate: AddMealDelegate)
-    func showYourWeeksView()
 }
 
 extension CoreRouter: AnalyticsRouter { }

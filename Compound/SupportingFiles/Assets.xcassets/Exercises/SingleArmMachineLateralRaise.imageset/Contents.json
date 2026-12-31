@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SingleArmMachineLateralRaise-light.png",
+      "filename" : "SingleArmMachineLateralRaise-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SingleArmMachineLateralRaise-dark.png",
+      "filename" : "SingleArmMachineLateralRaise-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

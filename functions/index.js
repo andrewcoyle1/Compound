@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
 import {
-    requireAuth, cleanJson, foodItems, normaliseName, buildActivityPush, newlyBlockedIds, pushRecipientSettings,
+    requireAuth, cleanJson, foodItems, labelPer100, normaliseName, buildActivityPush, newlyBlockedIds, pushRecipientSettings,
     planFollowAccepted, buildFollowAcceptedNotification,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
     buildStreakReminderPush, isWeeklyDigestDue, digestWindowStart, countTrainingSessions, buildWeeklyDigestPush,
@@ -126,6 +126,8 @@ const FOOD_ITEMS_SCHEMA = `{
 const FOOD_LABEL_SCHEMA = `{
   "name": "Product Name",
   "measurementMethod": "weight",
+  "figuresFor": "100",
+  "servingAmount": 30,
   "calories": 380,
   "protein": 30.0,
   "carbs": 45.0,
@@ -243,6 +245,13 @@ fences, no extra text:
 ${FOOD_LABEL_SCHEMA}
 Use null for any field that is not present in the label.
 measurementMethod should be "weight" (per grams) or "volume" (per mL).
+Copy the figures as printed. Never scale them to another amount. Convert units only: calories are
+in kcal, not kJ, and a label that prints salt in grams has 400 mg of sodium for each gram of salt.
+Take every figure from one column. If there is a column per 100 g or per 100 ml, use only that
+one and set figuresFor to "100". Otherwise use the column for one serving or portion and set
+figuresFor to "serving".
+servingAmount is the size of one serving in grams, or in ml when measurementMethod is "volume",
+as printed on the label (for example 30 for "3 biscuits (30 g)"). Use null if it is not printed.
 All numeric values must be numbers, not strings.
 
 Label text:
@@ -254,7 +263,7 @@ ${labelText.trim()}`;
         config: { responseMimeType: "application/json" },
     });
 
-    return { result: cleanJson(text) };
+    return { result: JSON.stringify(labelPer100(JSON.parse(cleanJson(text)))) };
 });
 
 // ---------------------------------------------------------------------------

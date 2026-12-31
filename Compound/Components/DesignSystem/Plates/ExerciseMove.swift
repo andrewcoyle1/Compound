@@ -3,6 +3,7 @@
 //  Compound
 //
 
+import ImageIO
 import SwiftUI
 
 /// Where a rep is, for a picture that does a few and then stands still.
@@ -41,6 +42,7 @@ struct ExerciseMove: View {
     let imageName: String
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.bodyFigure) private var bodyFigure
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var frames: [Image] = []
     @State private var start: Date?
@@ -77,7 +79,7 @@ struct ExerciseMove: View {
     }
 
     private var strip: String {
-        Self.strip(imageName, isDark: colorScheme == .dark)
+        Self.strip(bodyFigure.picture(imageName), isDark: colorScheme == .dark)
     }
 
     private func play() {
@@ -89,19 +91,22 @@ struct ExerciseMove: View {
         "\(imageName)-\(isDark ? "dark" : "light")"
     }
 
-    static func url(of strip: String) -> URL? {
-        Bundle.main.url(forResource: strip, withExtension: "webp")
+    nonisolated static func url(of strip: String) -> URL? {
+        Bundle.main.url(forResource: strip, withExtension: "avif")
     }
 
-    /// The strip's frames, decoded away from the main actor.
-    private static func load(_ strip: String) async -> [Image] {
-        guard let path = url(of: strip)?.path(percentEncoded: false),
-              let whole = await UIImage(contentsOfFile: path)?.byPreparingForDisplay()?.cgImage else { return [] }
-        let side = whole.width / ExerciseReps.frames
-        return (0..<ExerciseReps.frames).compactMap { index in
-            whole.cropping(to: CGRect(x: index * side, y: 0, width: side, height: whole.height))
-                .map { Image(decorative: $0, scale: 1) }
+    /// The strip's frames, decoded away from the main actor. Empty when one doesn't decode.
+    @concurrent
+    nonisolated static func load(_ strip: String) async -> [Image] {
+        guard let file = url(of: strip), let source = CGImageSourceCreateWithURL(file as CFURL, nil),
+              CGImageSourceGetCount(source) == ExerciseReps.frames else { return [] }
+        let options = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
+        var images: [Image] = []
+        for index in 0..<ExerciseReps.frames {
+            guard !Task.isCancelled, let frame = CGImageSourceCreateImageAtIndex(source, index, options) else { return [] }
+            images.append(Image(decorative: frame, scale: 1))
         }
+        return images
     }
 }
 

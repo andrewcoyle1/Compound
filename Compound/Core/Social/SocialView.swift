@@ -42,7 +42,7 @@ struct SocialView: View {
         .background(Color.canvas)
         .navigationTitle("Social")
         .toolbarTitleDisplayMode(.inlineLarge)
-        .toolbar { toolbarContent }
+        .toolbar { toolbarContent(page) }
         .footCard(phase: page?.phase, foldsBesideTab: true) {
             if let page, !presenter.isFeedLoading { foot(page) }
         }
@@ -249,9 +249,12 @@ struct SocialView: View {
     }
 
     @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("Find Someone", systemImage: Symbol.search) { presenter.onFindPeoplePressed() }
+    private func toolbarContent(_ page: SocialPage?) -> some ToolbarContent {
+        // With nobody followed, the foot has it.
+        if page?.isAlone != true || presenter.isFeedLoading {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Find Someone", systemImage: Symbol.search) { presenter.onFindPeoplePressed() }
+            }
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {

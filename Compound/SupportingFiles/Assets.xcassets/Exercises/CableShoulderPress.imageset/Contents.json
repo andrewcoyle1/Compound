@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableShoulderPress-light.png",
+      "filename" : "CableShoulderPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableShoulderPress-dark.png",
+      "filename" : "CableShoulderPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

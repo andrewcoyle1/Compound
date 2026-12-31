@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "RomanChairLegRaise-light.png",
+      "filename" : "RomanChairLegRaise-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "RomanChairLegRaise-dark.png",
+      "filename" : "RomanChairLegRaise-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

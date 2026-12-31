@@ -121,6 +121,10 @@ struct NutritionView: View {
                     .foregroundStyle(.inkSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            if presenter.hasMeals {
+                Button("Copy or Clear Day") { presenter.onTimelineActionsPressed() }
+                    .buttonStyle(.plateQuietWide)
+            }
         }
     }
 
@@ -171,14 +175,19 @@ struct NutritionView: View {
 
     // MARK: - Library
 
-    /// The foods and recipes the user has made.
+    /// The foods and recipes the user has made, and the day's figures when there are no bars to tap for them.
     private var library: some View {
-        PlateGrid {
+        PlateGrid(columns: presenter.showsMacros ? 2 : 3) {
             LinkPlate(title: String(localized: "Your Foods"), symbol: Symbol.food) {
                 presenter.onFoodsPressed()
             }
             LinkPlate(title: String(localized: "Your Recipes"), symbol: Symbol.recipe) {
                 presenter.onRecipesPressed()
+            }
+            if !presenter.showsMacros {
+                LinkPlate(title: String(localized: "Nutrition Overview"), symbol: Symbol.nutrition) {
+                    presenter.onNutritionOverviewPressed()
+                }
             }
         }
     }
@@ -225,13 +234,12 @@ struct NutritionView: View {
 
     @ViewBuilder
     private func macros(_ target: DailyMacroTarget) -> some View {
-        let shown = presenter.macrosShown
-        if shown.protein || shown.carbs || shown.fat {
+        if presenter.showsMacros {
             Button { presenter.onNutritionOverviewPressed() } label: {
                 MacroBars(
                     eaten: MacroBars.Amounts(presenter.dailyTotals),
                     targets: MacroBars.Amounts(target),
-                    shown: shown
+                    shown: presenter.macrosShown
                 )
                 .contentShape(.rect)
             }
@@ -266,16 +274,6 @@ struct NutritionView: View {
             }
             .accessibilityLabel("Show calendar")
             .matchedTransitionSource(id: calendarTransitionId, in: namespace)
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Button("Nutrition Overview", systemImage: Symbol.nutrition) { presenter.onNutritionOverviewPressed() }
-                Button("Timeline Actions", systemImage: Symbol.duplicate) { presenter.onTimelineActionsPressed() }
-                Button("Customize Food Log", systemImage: Symbol.settings) { presenter.onCustomiseFoodLogPressed() }
-            } label: {
-                Image(systemName: Symbol.more)
-            }
-            .accessibilityLabel("More")
         }
         ToolbarSpacer(.fixed, placement: .topBarTrailing)
 

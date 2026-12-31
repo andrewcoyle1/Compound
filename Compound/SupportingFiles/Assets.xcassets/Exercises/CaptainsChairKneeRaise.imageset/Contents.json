@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CaptainsChairKneeRaise-light.png",
+      "filename" : "CaptainsChairKneeRaise-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CaptainsChairKneeRaise-dark.png",
+      "filename" : "CaptainsChairKneeRaise-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

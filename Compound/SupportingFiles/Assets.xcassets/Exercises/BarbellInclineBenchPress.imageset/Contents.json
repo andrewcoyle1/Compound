@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "BarbellInclineBenchPress-light.png",
+      "filename" : "BarbellInclineBenchPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "BarbellInclineBenchPress-dark.png",
+      "filename" : "BarbellInclineBenchPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

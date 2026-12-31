@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "ChestSupportedDumbbellRow-light.png",
+      "filename" : "ChestSupportedDumbbellRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "ChestSupportedDumbbellRow-dark.png",
+      "filename" : "ChestSupportedDumbbellRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

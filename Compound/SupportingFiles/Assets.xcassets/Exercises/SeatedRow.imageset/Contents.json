@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SeatedRow-light.png",
+      "filename" : "SeatedRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SeatedRow-dark.png",
+      "filename" : "SeatedRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

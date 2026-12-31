@@ -14,6 +14,7 @@ struct MarkPose: Equatable {
     var bites: [CGFloat?] = [0]
     /// How hard the mark is shaking from a bite, about -1 to 1.
     var jolt: CGFloat = 0
+    var plateTurn: Angle = .zero
     var middleTurn: Angle = .zero
     var scale: CGFloat = 1
     /// Seconds since crumbs fell.
@@ -38,14 +39,16 @@ struct MarkPose: Equatable {
 
     // MARK: - Loading
 
-    static let turnLength = 1.5
+    static let turnTime = 1.6
+    /// One turn, and the beat of rest after it.
+    static let turnLength = 2.1
     static let eatenLength = 2.45
 
-    /// The middle goes once round, then rests lined up before it goes again.
+    /// The plate and its middle go once round in opposite directions, then rest lined up before they go again.
     static func turning(at time: Double) -> MarkPose {
-        let share = min(time.truncatingRemainder(dividingBy: turnLength) / 1.2, 1)
+        let share = min(time.truncatingRemainder(dividingBy: turnLength) / turnTime, 1)
         let eased = share < 0.5 ? 4 * share * share * share : 1 - pow(2 - 2 * share, 3) / 2
-        return MarkPose(middleTurn: .degrees(360 * eased))
+        return MarkPose(plateTurn: .degrees(-360 * eased), middleTurn: .degrees(360 * eased))
     }
 
     /// Five bites take the whole plate, and then there is a fresh one.
@@ -87,9 +90,12 @@ extension GraphicsContext {
         mark.translateBy(x: -MarkShape.center.x, y: -MarkShape.center.y)
 
         if pose.bites == [0] {
-            mark.fill(MarkShape.plate, with: .color(.inkPrimary))
-            mark.concatenate(MarkShape.turned(pose.middleTurn))
-            mark.fill(MarkShape.middle, with: .color(.markMiddle))
+            var plate = mark
+            plate.concatenate(MarkShape.turned(pose.plateTurn))
+            plate.fill(MarkShape.plate, with: .color(.inkPrimary))
+            var middle = mark
+            middle.concatenate(MarkShape.turned(pose.middleTurn))
+            middle.fill(MarkShape.middle, with: .color(.markMiddle))
         } else {
             for (index, travel) in pose.bites.enumerated() {
                 guard let travel else { continue }

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SeatedLegExtension-light.png",
+      "filename" : "SeatedLegExtension-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SeatedLegExtension-dark.png",
+      "filename" : "SeatedLegExtension-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

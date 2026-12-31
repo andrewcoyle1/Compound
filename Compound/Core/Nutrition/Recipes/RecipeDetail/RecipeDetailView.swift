@@ -55,25 +55,21 @@ struct RecipeDetailView: View {
     private var top: some View {
         let serving = NutritionScaling.perServing(recipe)
         return VStack(alignment: .leading, spacing: Spacing.m) {
-            if let url = recipe.imageURL {
-                // Decorative: the recipe's name is the title right above it.
-                Color.clear
-                    .frame(height: 180)
-                    .overlay { ImageLoaderView(urlString: url, resizingMode: .fill) }
-                    .plateSurface()
-                    .accessibilityHidden(true)
-            }
             if let timing = recipe.timing {
                 Text(verbatim: timing).plateFont(.body).foregroundStyle(.inkSecondary)
             } else if let description = recipe.description, !description.isEmpty {
                 Text(verbatim: description).plateFont(.body).foregroundStyle(.inkSecondary)
             }
             VStack(alignment: .leading, spacing: Spacing.m) {
-                Figure(
-                    serving[.calories].map(NutrientLine.whole) ?? "?",
-                    unit: String(localized: "kcal a serving"),
-                    font: .figureHuge
-                )
+                HStack(alignment: .top, spacing: Spacing.s) {
+                    Figure(
+                        serving[.calories].map(NutrientLine.whole) ?? "?",
+                        unit: String(localized: "kcal a serving"),
+                        font: .figureHuge
+                    )
+                    Spacer(minLength: 0)
+                    FoodArt(name: recipe.name)
+                }
                 MacroFigures(items: [serving], font: .figure)
             }
             .padding(PlateMetrics.padding)

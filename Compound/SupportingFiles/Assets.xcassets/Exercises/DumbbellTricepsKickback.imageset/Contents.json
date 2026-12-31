@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "DumbbellTricepsKickback-light.png",
+      "filename" : "DumbbellTricepsKickback-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "DumbbellTricepsKickback-dark.png",
+      "filename" : "DumbbellTricepsKickback-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

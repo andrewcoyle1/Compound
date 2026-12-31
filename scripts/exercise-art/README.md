@@ -13,6 +13,7 @@ Blender renders it.
 | `scene.py` | Light, materials and camera, and one picture |
 | `render.py` | All pictures: 13 frames a rep, light and dark |
 | `pack.py` | Puts finished pictures into the app and the widget |
+| `body_map.py` | Draws the muscle map's man and woman and writes their shapes into the app |
 
 ## Add or change an exercise
 
@@ -23,12 +24,19 @@ Blender renders it.
 4. Run it, then look at every frame in light and dark:
 
 ```bash
-python3.13 -m venv build/art && build/art/bin/pip install bpy numpy numba scipy scikit-image pillow imagequant
+python3.13 -m venv build/art && build/art/bin/pip install bpy numpy numba scipy scikit-image pillow pillow-heif imagequant
 build/art/bin/python scripts/exercise-art/render.py 0 1    # worker 0 of 1; it carries on where it stopped
 build/art/bin/python scripts/exercise-art/pack.py
 ```
 
-All 136 take about three hours on four cores, as four workers (`render.py 0 4` to `render.py 3 4`).
+## The man and the woman
+
+Every exercise has both. They share one skeleton and one catalogue, so a pose is written once; `MAN` and `WOMAN` in `rig.py` hold
+what differs. Add `female` to draw and pack the woman (`render.py 0 1 female`, `pack.py female`). Her pictures are named with
+`-woman` at the end, and `BodyFigure.picture` picks them. `body_map.py` writes the muscle map's shapes for both.
+Both are healthy and active, not bodybuilders.
+
+All 136 of one figure take about three hours on four cores, as four workers (`render.py 0 4` to `render.py 3 4`).
 `ExerciseMoveTests` fails when a library exercise lacks a picture or a moving rep.
 
 The indigo is the muscle map's: strong for the muscles an exercise is for, soft for those that help.

@@ -52,6 +52,7 @@ struct FoodLibraryView: View {
                     amount: AmountFigure.text(of: entry.item),
                     isOnPlate: entry.isOnPlate,
                     shows: FoodLibraryPlate.Shows(presenter.settings),
+                    picture: entry.pick.picture,
                     onOpen: { presenter.onEntryPressed(entry, delegate: delegate) },
                     onLog: { presenter.onTogglePressed(entry, delegate: delegate) }
                 )

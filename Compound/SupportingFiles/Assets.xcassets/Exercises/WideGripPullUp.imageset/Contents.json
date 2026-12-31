@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "WideGripPullUp-light.png",
+      "filename" : "WideGripPullUp-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "WideGripPullUp-dark.png",
+      "filename" : "WideGripPullUp-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

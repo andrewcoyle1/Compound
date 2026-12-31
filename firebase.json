@@ -22,7 +22,10 @@
       }
     ]
   },
-  "storage": {
-    "rules": "storage.rules"
-  }
+  "storage": [
+    {
+      "target": "photos",
+      "rules": "storage.rules"
+    }
+  ]
 }

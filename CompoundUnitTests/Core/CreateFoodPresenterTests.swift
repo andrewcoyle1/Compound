@@ -208,6 +208,31 @@ struct CreateFoodPresenterTests {
         presenter.onBasisChanged()
         #expect(presenter.field == .portion)
         #expect(presenter.typing != nil)
+
+        // Its figures follow, and a size left out is asked for again after them.
+        presenter.onTypedPressed()
+        #expect(presenter.field == .energy)
+        for _ in 0..<4 {
+            type([5], on: presenter)
+            presenter.onTypedPressed()
+        }
+        #expect(presenter.field == .portion)
+        type([6, 0], on: presenter)
+        presenter.onTypedPressed()
+        #expect(presenter.typing == nil)
+        #expect(presenter.draft.portionAmount == 60)
+    }
+
+    @Test("Test It Says What Its Figures Are For")
+    func testItSaysWhatItsFiguresAreFor() {
+        var draft = CreateFoodDraft()
+        #expect(draft.basisAmount == "100 g")
+        draft.basis = .hundredMilliliters
+        #expect(draft.basisAmount == "100 ml")
+        draft.basis = .portion
+        #expect(draft.basisAmount == "1 portion")
+        draft.portionName = " bar "
+        #expect(draft.basisAmount == "1 bar")
     }
 
     @Test("Test Saving Stores It Once And Hands It On")

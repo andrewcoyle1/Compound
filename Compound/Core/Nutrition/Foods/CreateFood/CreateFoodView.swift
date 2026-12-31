@@ -34,8 +34,9 @@ struct CreateFoodView: View {
             VStack(alignment: .leading, spacing: PlateMetrics.gap) {
                 label.settles(0)
                 names.settles(1)
-                figures.settles(2)
+                basis.settles(2)
                 if presenter.draft.basis == .portion { portion.settles(3) }
+                figures.settles(3)
                 others.settles(4)
             }
             .padding(.horizontal, Spacing.l)
@@ -67,7 +68,7 @@ struct CreateFoodView: View {
             Task { await presenter.onImageSelectorChanged(picked) }
         }
         .photosPicker(isPresented: $presenter.isImagePickerPresented, selection: $presenter.selectedPhotoItem, matching: .images)
-        .sheet(isPresented: $presenter.isShowingMore) { MoreNutrientsSheet(nutrients: $presenter.draft.nutrients) }
+        .sheet(isPresented: $presenter.isShowingMore) { MoreNutrientsSheet(nutrients: $presenter.draft.nutrients, amount: presenter.draft.basisAmount) }
     }
 
     // MARK: - The label
@@ -75,7 +76,7 @@ struct CreateFoodView: View {
     @ViewBuilder
     private var label: some View {
         if presenter.isFromLabel {
-            Text("From the label. Tap a figure if we misread it.")
+            Text("From the label. Check how much its figures are for, and tap any we misread.")
                 .plateFont(.body)
                 .foregroundStyle(.inkSecondary)
                 .padding(.vertical, Spacing.xs)
@@ -117,11 +118,22 @@ struct CreateFoodView: View {
         .plateSurface()
     }
 
+    // MARK: - What its figures are for
+
+    /// Before the figures: the same number is another food in 100 g than in one portion.
+    private var basis: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text("These figures are for").plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+            SegmentPills(options: CreateFoodDraft.Basis.allCases, selection: $presenter.draft.basis, title: \.title)
+        }
+        .padding(.vertical, Spacing.xs)
+    }
+
     // MARK: - Its figures
 
     private var figures: some View {
         PlateGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2) {
-            figure(.energy, name: String(localized: "Calories"))
+            figure(.energy)
                 .overlay(alignment: .topTrailing) {
                     Button(presenter.draft.energyUnit.acronym) { presenter.onEnergyUnitPressed() }
                         .plateFont(.noteStrong)
@@ -131,13 +143,24 @@ struct CreateFoodView: View {
                         .buttonStyle(.platePress)
                         .accessibilityHint("Switches between kilocalories and kilojoules")
                 }
-            figure(.protein, name: String(localized: "Protein"))
-            figure(.carbs, name: String(localized: "Carbs"))
-            figure(.fat, name: String(localized: "Fat"))
+            figure(.protein)
+            figure(.carbs)
+            figure(.fat)
         }
     }
 
-    private func figure(_ field: CreateFoodPresenter.Field, name: String) -> some View {
+    private func name(of field: CreateFoodPresenter.Field) -> String {
+        switch field {
+        case .energy: String(localized: "Calories")
+        case .protein: String(localized: "Protein")
+        case .carbs: String(localized: "Carbs")
+        case .fat: String(localized: "Fat")
+        case .portion: String(localized: "How Much")
+        }
+    }
+
+    private func figure(_ field: CreateFoodPresenter.Field) -> some View {
+        let name = name(of: field)
         let isOpen = presenter.typing != nil && presenter.field == field
         // These two have theirs at the corner, where it can be changed.
         let hasUnitButton = field == .energy || field == .portion
@@ -178,7 +201,7 @@ struct CreateFoodView: View {
             .padding(PlateMetrics.padding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .plateSurface()
-            figure(.portion, name: String(localized: "How Much"))
+            figure(.portion)
                 .overlay(alignment: .topTrailing) {
                     Button(presenter.unit(of: .portion)) {
                         presenter.onPortionUnitPressed(isLiquid: !presenter.draft.isPortionLiquid)
@@ -255,10 +278,23 @@ struct CreateFoodView: View {
 
     // MARK: - The foot
 
+    /// What is being typed, and for how much: the choice itself can be scrolled away by now.
+    private var typingTitle: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+            Text(verbatim: name(of: presenter.field)).plateFont(.detailStrong)
+            Text("in \(presenter.draft.basisAmount)").plateFont(.detail).foregroundStyle(.inkSecondary)
+            Spacer(minLength: 0)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityElement(children: .combine)
+    }
+
     @ViewBuilder
     private var foot: some View {
         if let typing = Binding(whileTyping: $presenter.typing) {
             VStack(spacing: PlateMetrics.gap) {
+                typingTitle
                 Keypad(entry: typing)
                 HStack(spacing: PlateMetrics.gap) {
                     Button("Clear", action: presenter.onClearPressed).buttonStyle(.plateQuietWide)
@@ -267,8 +303,6 @@ struct CreateFoodView: View {
             }
         } else {
             VStack(alignment: .leading, spacing: Spacing.m) {
-                Text("These figures are for").plateFont(.detailStrong).foregroundStyle(.inkSecondary)
-                SegmentPills(options: CreateFoodDraft.Basis.allCases, selection: $presenter.draft.basis, title: \.title)
                 if let missing = presenter.missing {
                     Text(verbatim: missing).plateFont(.note).foregroundStyle(.inkSecondary)
                 }

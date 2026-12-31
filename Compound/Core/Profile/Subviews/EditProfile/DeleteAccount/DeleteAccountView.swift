@@ -81,16 +81,14 @@ struct DeleteAccountView: View {
     }
 
     private var deletedContent: some View {
-        ContentUnavailableView {
-            Label("Account Deleted", systemImage: Symbol.success)
-        } description: {
+        PlanPage(title: String(localized: "Delete Account"), subtitle: "") {
+            StageTitle(title: String(localized: "Account Deleted"))
             Text("The rest of your data is removed from our servers within 30 days.")
-        } actions: {
-            CallToActionButton {
-                presenter.onDonePressed()
-            } label: {
-                Text("Done")
-            }
+                .plateFont(.body)
+                .foregroundStyle(.inkSecondary)
+        }
+        .footActions {
+            Button("Done") { presenter.onDonePressed() }.buttonStyle(.platePrimaryWide)
         }
     }
 }

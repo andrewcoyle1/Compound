@@ -24,10 +24,10 @@ struct SetTrackerRowDelegate {
 }
 
 struct SetTrackerRowView: View {
-    
+
     @State var presenter: SetTrackerRowPresenter
     let delegate: SetTrackerRowDelegate
-    
+
     /// The in-app keyboard all of this row's fields share.
     @State private var keyboardHost = SetKeyboardInputHost()
 
@@ -77,23 +77,12 @@ struct SetTrackerRowView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(rowAccessibilityLabel(units: units))
         .reducedMotionAnimation(.standard, value: isDone)
-        .listRowBackground(Color.surface)
-        // No full swipe: a set, logged or not, went with one long swipe and no undo.
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            deleteSetButton
-        }
-        // The rest timer's only way in. Rests run only on the live tracker, not in a finished
-        // workout's editor. VoiceOver lists it among the row's actions.
-        .swipeActions(edge: .leading, allowsFullSwipe: false) {
-            if delegate.onLogSet != nil {
-                restTimerButton
-            }
-        }
-        // The long press offers what the trailing swipe does.
+        // A drop or mini-set has no menu on its circle, so a long press deletes any set.
         .contextMenu {
+            // Rests run only on the live tracker, not in a finished workout's editor.
+            if delegate.onLogSet != nil { restTimerButton }
             deleteSetButton
         }
-        .moveDisabled(true)
     }
 
     /// "Set 2", "Set A1", "Warm-up set": what VoiceOver calls this row, and the start of each of
@@ -166,6 +155,8 @@ struct SetTrackerRowView: View {
             if ActiveWorkout.offersSetTypes(set) {
                 Menu {
                     setTypeItems
+                    Divider()
+                    deleteSetButton
                 } label: {
                     setCircle
                         .accessibilityHint("Set type")
@@ -270,12 +261,12 @@ struct SetTrackerRowView: View {
     @Previewable @State var set: WorkoutSetModel = .mock
     @Previewable @State var exercise: WorkoutExerciseModel = .mock
     let lastSet: WorkoutSetModel? = .mock
-    
+
     let container = DevPreview.shared.container()
     let interactor = CoreInteractor(container: container)
     let builder = CoreBuilder(interactor: interactor)
     let delegate = SetTrackerRowDelegate(exercise: $exercise, set: $set, lastSet: lastSet)
-    
+
     return RouterView { router in
         List {
             builder.setTrackerRowView(router: router, delegate: delegate)

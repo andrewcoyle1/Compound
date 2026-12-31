@@ -9,58 +9,35 @@ struct AddGymMachineView: View {
     @State var presenter: AddGymMachinePresenter
 
     var body: some View {
-        Form {
-            Section {
-                Picker("Kind", selection: $presenter.kind) {
-                    ForEach(AddGymMachinePresenter.kinds) { kind in
-                        Text(kind.machineKindTitle).tag(kind)
-                    }
+        SheetFrame(detents: [.large]) {
+            SheetTitle(title: String(localized: "Add Machine"))
+            SegmentPills(options: AddGymMachinePresenter.kinds, selection: $presenter.kind) { $0.machineKindTitle }
+            TextPlate(title: "Name", text: $presenter.name)
+            PlateRows(
+                note: String(localized: "Exercises for the chosen machine use this one too. With None, it is a machine of its own that you can pick when creating an exercise.")
+            ) {
+                let machines = presenter.catalogueMachines
+                MenuRow(
+                    name: String(localized: "Works as"),
+                    options: [nil] + machines.map { Optional($0.ref.equipmentId) },
+                    selection: $presenter.worksAs
+                ) { id in
+                    machines.first { $0.ref.equipmentId == id }?.name ?? String(localized: "None")
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                TextField(String(localized: "Name"), text: $presenter.name)
-                    .font(.rowTitle)
             }
-            Section {
-                Picker("Works as", selection: $presenter.worksAs) {
-                    Text("None").tag(String?.none)
-                    ForEach(presenter.catalogueMachines) { machine in
-                        Text(machine.name).tag(Optional(machine.ref.equipmentId))
-                    }
-                }
-                .pickerStyle(.navigationLink)
-            } footer: {
-                Text("Exercises for the chosen machine use this one too. With None, it is a machine of its own that you can pick when creating an exercise.")
-            }
-        }
-        .navigationTitle("Add Machine")
-        .navigationBarTitleDisplayMode(.inline)
-        .scrollIndicators(.hidden)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
         }
         .toolbar {
-            toolbarContent
-        }
-    }
-
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) { presenter.onDismissPressed() }
             }
         }
-
-        ToolbarItem(placement: .confirmationAction) {
-            Button(role: .confirm) {
-                presenter.onSavePressed()
-            }
-            .disabled(!presenter.canSave)
+        .footActions {
+            Button("Add Machine", systemImage: Symbol.add) { presenter.onSavePressed() }
+                .buttonStyle(.platePrimaryWide)
+                .disabled(!presenter.canSave)
         }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 }
 
@@ -84,7 +61,7 @@ extension CoreRouter {
     func showAddGymMachineView(delegate: AddGymMachineDelegate) {
         var added: GymMachineDraft?
         router.showScreen(
-            .sheetConfig(config: .half),
+            .sheet,
             onDidDismiss: {
                 if let added { delegate.onAdd(added) }
             },

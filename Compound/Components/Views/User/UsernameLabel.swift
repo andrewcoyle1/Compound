@@ -11,13 +11,12 @@ import SwiftUI
 struct UsernameLabel: View {
 
     let username: String?
-    var font: Font = .label
 
     var body: some View {
         if let username, !username.isEmpty {
             Text(verbatim: "@\(username)")
-                .font(font)
-                .foregroundStyle(.secondary)
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
                 .lineLimit(1)
         }
     }

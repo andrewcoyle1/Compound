@@ -3,7 +3,7 @@
 //  Compound
 //
 //  A finished workout's exercise (`WorkoutSessionDetailView`): a row that opens onto its sets,
-//  which stay editable, with the actions as chips over them.
+//  which stay editable, with everything else in its menu.
 //
 
 import SwiftUI
@@ -19,75 +19,75 @@ struct ExerciseEditorView<SetTrackerRow: View>: View {
     @ViewBuilder var setTrackerRow: (SetTrackerRowDelegate) -> SetTrackerRow
 
     var body: some View {
-        DisclosureGroup(isExpanded: isExpanded) {
-            Group {
-                VStack {
-                    actionBar
-                    ExerciseColumnHeadings(presenter: presenter, exercise: delegate.exercise)
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            HStack(spacing: 0) {
+                Button { isExpanded.wrappedValue.toggle() } label: {
+                    EditorExerciseHeader(
+                        exercise: exercise,
+                        imageName: presenter.imageName(for: exercise),
+                        exerciseNote: presenter.note(for: exercise)
+                    )
                 }
-                LoggedWarmupsGroup(sets: exercise.loggedWarmups) { set in
-                    row(for: set)
-                }
-                ForEach(exercise.unfoldedSets) { set in
-                    row(for: set)
-                }
-                AddSetButton {
-                    presenter.addSet(exercise: delegate.exercise)
-                }
+                .buttonStyle(.platePress)
+                .accessibilityValue(isExpanded.wrappedValue ? Text("Expanded") : Text("Collapsed"))
+                actions
             }
-            .setTableRow()
-            .listSectionMargins(.top, 0)
-        } label: {
-            EditorExerciseHeader(
-                exercise: exercise,
-                imageName: presenter.imageName(for: exercise),
-                exerciseNote: presenter.note(for: exercise),
-                onNotePressed: { presenter.openNotes(for: delegate) }
-            )
+            if isExpanded.wrappedValue { sets }
         }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
+        .reducedMotionAnimation(.plate, value: isExpanded.wrappedValue)
     }
-    
+
     private var exercise: WorkoutExerciseModel { delegate.exercise.wrappedValue }
 
-    /// The actions as chips over the table, as there is no title row to hold a menu.
-    private var actionBar: some View {
-        ScrollView(.horizontal) {
-            HStack {
-                Group {
-                    ExerciseActionButtons(presenter: presenter, delegate: delegate)
-                    Menu {
-                        Button {
-                            presenter.onExerciseSettingsPressed(exercise: delegate.exercise.wrappedValue)
-                        } label: {
-                            Label("Exercise Settings", systemImage: Symbol.settings)
-                        }
-
-                        Button(role: .destructive) {
-                            presenter.deleteExercise(delegate.exercise, onDelete: delegate.onDeleteExercise)
-                        } label: {
-                            Label("Delete", systemImage: Symbol.delete)
-                        }
-                    } label: {
-                        Label("More", systemImage: Symbol.more)
-                            .tapTarget()
-                    }
-                }
-                .font(.label)
-                .buttonStyle(.bordered)
-                .toggleStyle(.button)
-                .tint(.secondary)
-                .buttonBorderShape(.capsule)
+    private var sets: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ExerciseColumnHeadings(presenter: presenter, exercise: delegate.exercise)
+            LoggedWarmupsGroup(sets: exercise.loggedWarmups) { row(for: $0) }
+            ForEach(exercise.unfoldedSets) { row(for: $0) }
+            Divider()
+            AddSetButton {
+                presenter.addSet(exercise: delegate.exercise)
             }
-            // Room for each chip's 44 pt hit area, which the scroll view would otherwise clip.
-            .frame(minHeight: ControlSize.row)
         }
-        .scrollIndicators(.hidden)
+    }
+
+    private var actions: some View {
+        Menu {
+            Section {
+                Button(exercise.notes == nil ? "Add note" : "Edit note", systemImage: Symbol.note) { presenter.openNotes(for: delegate) }
+                ExerciseActionButtons(presenter: presenter, delegate: delegate)
+            }
+            if let onMove = delegate.onMove {
+                Section {
+                    let place = delegate.allWorkoutExercises.firstIndex { $0.id == exercise.id } ?? 0
+                    Button("Earlier", systemImage: Symbol.moveEarlier) { onMove(-1) }.disabled(place == 0)
+                    Button("Later", systemImage: Symbol.moveLater) { onMove(1) }.disabled(place >= delegate.allWorkoutExercises.count - 1)
+                }
+            }
+            Section {
+                Button("Exercise Settings", systemImage: Symbol.settings) { presenter.onExerciseSettingsPressed(exercise: exercise) }
+                Button("Delete", systemImage: Symbol.delete, role: .destructive) {
+                    presenter.deleteExercise(delegate.exercise, onDelete: delegate.onDeleteExercise)
+                }
+            }
+        } label: {
+            Image(systemName: Symbol.more)
+                .plateFont(.plateTitle)
+                .frame(width: PlateMetrics.target, height: PlateMetrics.target)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("More for \(exercise.name)")
     }
 
     private func row(for set: WorkoutSetModel) -> some View {
-        setTrackerRow(delegate.rowDelegate(for: set, showAutoRanges: showAutoRanges))
-            .listRowSeparator(.visible, edges: .top)
-            .listRowSeparator(.visible, edges: .bottom)
+        VStack(spacing: 0) {
+            Divider()
+            setTrackerRow(delegate.rowDelegate(for: set, showAutoRanges: showAutoRanges))
+        }
     }
 }
 
@@ -99,14 +99,12 @@ struct ExerciseEditorView<SetTrackerRow: View>: View {
     let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
 
     RouterView { router in
-        List {
-            Section {
-                builder.exerciseEditorView(
-                    router: router,
-                    delegate: ExerciseTrackerDelegate(exercise: $exercise, lastExercise: nil),
-                    isExpanded: $isExpanded
-                )
-            }
+        PlanPage(title: "Push", subtitle: "") {
+            builder.exerciseEditorView(
+                router: router,
+                delegate: ExerciseTrackerDelegate(exercise: $exercise, lastExercise: nil),
+                isExpanded: $isExpanded
+            )
         }
     }
 }

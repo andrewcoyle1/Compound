@@ -56,9 +56,10 @@ private struct BreathingPlate: View {
 struct EmptyPlate: View {
     let title: String
     let detail: String
-    let actionTitle: String
+    /// Nil where there is nothing to do about it from here.
+    var actionTitle: String?
     var scene: Scene?
-    let action: () -> Void
+    var action: () -> Void = {}
 
     /// What waits to be filled.
     enum Scene {
@@ -74,9 +75,11 @@ struct EmptyPlate: View {
             }
             Text(verbatim: title).plateFont(.title)
             Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary)
-            Button(actionTitle, action: action)
-                .buttonStyle(.plateQuiet)
-                .padding(.top, Spacing.s)
+            if let actionTitle {
+                Button(actionTitle, action: action)
+                    .buttonStyle(.plateQuiet)
+                    .padding(.top, Spacing.s)
+            }
         }
         .padding(Spacing.l)
         .frame(maxWidth: .infinity, alignment: .leading)

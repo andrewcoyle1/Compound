@@ -7,49 +7,31 @@ struct WeeklyGoalView: View {
     @State var presenter: WeeklyGoalPresenter
 
     var body: some View {
-        Form {
-            Section {
-                if let goal = presenter.selectedGoal {
-                    Text("^[\(goal) session](inflect: true) a week")
-                        .font(.sectionTitle)
-                } else {
-                    Text("Set your weekly session goal")
-                        .font(.sectionTitle)
-                }
-                Picker(String(localized: "Weekly Goal"), selection: goalSelection) {
-                    ForEach(CircleWeek.goalRange, id: \.self) { goal in
-                        Text(goal, format: .number).tag(Optional(goal))
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .disabled(presenter.isSaving)
-            } header: {
-                MethodInfoHeader(title: "Weekly Goal", info: .weeklySessionGoal)
-            } footer: {
-                Text("Your circle sees your progress towards this as a ring round your face.")
+        SheetFrame {
+            SheetTitle(
+                title: presenter.selectedGoal == nil ? String(localized: "Set your weekly session goal") : String(localized: "Weekly Goal"),
+                detail: String(localized: "Your circle sees your progress towards this as a ring round your face.")
+            )
+            SettingPicks(
+                title: String(localized: "Sessions a week"),
+                options: CircleWeek.goalRange.map(Optional.some),
+                selection: goalSelection,
+                name: { ($0 ?? 0).formatted() }
+            )
+            .disabled(presenter.isSaving)
+            HStack {
+                Text("Where this comes from").plateFont(.note).foregroundStyle(.inkSecondary)
+                Spacer(minLength: Spacing.s)
+                MethodInfoButton(.weeklySessionGoal)
             }
         }
-        .navigationTitle("Weekly Goal")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(role: .close) {
-                    presenter.onCancelPressed()
-                }
-            }
-            if presenter.isSaving {
-                ToolbarItem(placement: .confirmationAction) {
-                    ProgressView()
-                }
+                Button(role: .close) { presenter.onCancelPressed() }
             }
         }
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 
     private var goalSelection: Binding<Int?> {

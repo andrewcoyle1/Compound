@@ -139,6 +139,7 @@ struct YourPlanSample: GoalReachedInteractor {
             submittedDateOfBirth: Calendar.current.date(byAdding: .year, value: -34, to: Date()),
             submittedGender: .male,
             submittedHeightCentimeters: 180,
+            submittedWeightKilograms: currentWeightKilograms,
             submittedExerciseFrequency: .threeToFour,
             submittedDailyActivityLevel: .moderate,
             submittedWeightUnitPreference: .kilograms
@@ -243,7 +244,15 @@ struct YourPlanSample: GoalReachedInteractor {
     }
 
     func computeDietPlan(delegate: DietPlanDelegate, goal: WeightGoal?, expenditureKcal: Double, targetKcal: Double?) -> DietPlan {
-        base.computeDietPlan(delegate: delegate, goal: goal, expenditureKcal: expenditureKcal, targetKcal: targetKcal)
+        // For the sample's person, not the app's own mock user, who weighs something else.
+        base.nutritionManager.computeDietPlan(
+            user: currentUser,
+            delegate: delegate,
+            mesocycle: base.activeMesocycle,
+            expenditureKcal: expenditureKcal,
+            targetKcal: targetKcal,
+            goal: goal
+        )
     }
 
     // MARK: - Nothing is saved

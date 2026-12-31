@@ -24,11 +24,11 @@ class MuscleGroupDetailPresenter {
     var allExercises: [ExerciseModel] {
         interactor.allExercises
     }
-    
+
     var workoutSessions: [WorkoutSessionModel] {
         interactor.workoutSessions
     }
-    
+
     init(interactor: MuscleGroupDetailInteractor, router: MuscleGroupDetailRouter, muscle: Muscles) {
         self.interactor = interactor
         self.router = router
@@ -123,7 +123,7 @@ extension MuscleGroupDetailPresenter: @MainActor MetricDetailPresenter {
             seriesNames: ["Sets"],
             showsAddButton: true,
             sectionHeader: "Daily Sets",
-            emptyStateMessage: "No sets for \(muscle.name) in recent workouts",
+            emptyStateMessage: String(localized: "No sets for \(muscle.name) in recent workouts"),
             chartColor: Color.Metric.muscleGroups,
             chartType: .bar,
             addActionTitle: "Start Workout",

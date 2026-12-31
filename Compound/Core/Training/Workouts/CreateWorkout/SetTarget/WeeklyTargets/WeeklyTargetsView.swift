@@ -13,64 +13,34 @@ struct WeeklyTargetsView: View {
     @State var presenter: WeeklyTargetsPresenter
 
     var body: some View {
-        List {
-            Section {
-                Text(presenter.summary)
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
-            } footer: {
-                Text("Each round's targets apply from that round until the next one listed.")
-            }
-
+        PlanPage(title: String(localized: "Targets by Round"), subtitle: presenter.exerciseName) {
+            Text(presenter.summary).plateFont(.body).foregroundStyle(.inkSecondary)
             ForEach(presenter.variations) { variation in
-                Section {
-                    weekStepper(variation)
-                        .rowActions { deleteButton(variation) }
-                    ListRowButton(title: String(localized: "Targets"), subtitle: presenter.setsTitle(variation)) {
+                PlateRows {
+                    StepRow(
+                        title: presenter.weekTitle(variation),
+                        canDecrease: presenter.canStep(variation, by: -1),
+                        canIncrease: presenter.canStep(variation, by: 1)
+                    ) { presenter.onStep(variation, by: $0) }
+                    TapRow(title: String(localized: "Targets"), detail: presenter.setsTitle(variation)) {
                         presenter.onVariationPressed(variation)
                     }
-                    .rowActions { deleteButton(variation) }
+                    TapRow(title: String(localized: "Delete"), symbol: Symbol.delete, role: .destructive) {
+                        presenter.onDeletePressed(variation)
+                    }
                 }
             }
-
-            Section {
-                Button {
-                    presenter.onAddVariationPressed()
-                } label: {
-                    Label("Add a Round", systemImage: Symbol.add)
-                }
-                .disabled(!presenter.canAddVariation)
-                .accessibilityIdentifier("WeeklyTargets.add")
+            if presenter.canAddVariation {
+                AddPlate(title: String(localized: "Add a Round")) { presenter.onAddVariationPressed() }
+                    .accessibilityIdentifier("WeeklyTargets.add")
             }
+            Text("Each round's targets apply from that round until the next one listed.")
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
         }
-        .navigationTitle("Targets by Round")
-        .navigationSubtitle(presenter.exerciseName)
-        .navigationBarTitleDisplayMode(.inline)
+        .reducedMotionAnimation(.plate, value: presenter.variations.map(\.id))
         .onAppear {
             presenter.onViewAppear()
-        }
-    }
-
-    /// A step onto a week another variation starts on is disabled rather than refused with an alert:
-    /// a nil action greys out that half of the stepper.
-    private func weekStepper(_ variation: WeeklyTargetsPresenter.Variation) -> some View {
-        Stepper(
-            label: { Text(presenter.weekTitle(variation)) },
-            onIncrement: stepAction(variation, by: 1),
-            onDecrement: stepAction(variation, by: -1)
-        )
-    }
-
-    private func stepAction(_ variation: WeeklyTargetsPresenter.Variation, by delta: Int) -> (() -> Void)? {
-        guard presenter.canStep(variation, by: delta) else { return nil }
-        return { presenter.onStep(variation, by: delta) }
-    }
-
-    private func deleteButton(_ variation: WeeklyTargetsPresenter.Variation) -> some View {
-        Button(role: .destructive) {
-            presenter.onDeletePressed(variation)
-        } label: {
-            Label("Delete", systemImage: Symbol.delete)
         }
     }
 }

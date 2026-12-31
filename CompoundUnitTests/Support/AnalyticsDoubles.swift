@@ -10,6 +10,8 @@ import SwiftUI
 @testable import Compound
 
 /// Progress's interactor and router doubles, for the tab, a metric's screen and Everything You Track.
+/// Observable, as the managers are: the screens keep what they worked out until a log changes.
+@Observable
 @MainActor
 final class AnalyticsInteractorDouble: SpyGlobalInteractor, AnalyticsInteractor, ProgressMetricInteractor, ProgressLibraryInteractor, ProgressCompareInteractor {
     var analyticsSettings: AnalyticsSettings = AnalyticsSettings(authorId: "author-1")

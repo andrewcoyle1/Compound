@@ -15,7 +15,6 @@ struct EditorExerciseHeader: View {
     let imageName: String?
     /// The note kept on the exercise itself (`ExerciseTrackerPresenter.note(for:)`).
     let exerciseNote: String?
-    let onNotePressed: () -> Void
 
     @ScaledMetric(relativeTo: .body) private var thumbnailSide = ControlSize.thumbnail
 
@@ -28,37 +27,28 @@ struct EditorExerciseHeader: View {
 
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(exercise.name)
-                    .font(.sectionTitle)
-                    .foregroundStyle(.primary)
+                    .plateFont(.plateTitle)
+                    .foregroundStyle(.inkPrimary)
                     .multilineTextAlignment(.leading)
                 setProgress
                 if let exerciseNote {
                     Text(exerciseNote)
-                        .font(.label)
-                        .foregroundStyle(.secondary)
+                        .plateFont(.note)
+                        .foregroundStyle(.inkSecondary)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
                 }
                 if let sessionNote = exercise.notes {
                     Label(sessionNote, systemImage: Symbol.note)
-                        .font(.label)
-                        .foregroundStyle(.primary)
+                        .plateFont(.note)
+                        .foregroundStyle(.inkPrimary)
                         .lineLimit(2)
                 }
             }
 
             Spacer(minLength: 0)
-
-            // Borderless so a tap opens the note sheet rather than toggling the row it sits on.
-            Button(action: onNotePressed) {
-                Image(systemName: exercise.notes == nil ? Symbol.addNote : Symbol.note)
-                    .tapTarget()
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(exercise.notes == nil ? String(localized: "Add note") : String(localized: "Edit note"))
         }
         .tappableBackground()
-        .listRowInsets(.vertical, .zero)
     }
 
     /// Counted in sets, not rows: three sets a side reads "Set 2/3", not "Set 4/6". A finished
@@ -71,8 +61,8 @@ struct EditorExerciseHeader: View {
             }
             Text("Set \(min(exercise.loggedSetCount + 1, exercise.workingSetCount))/\(exercise.workingSetCount)")
         }
-        .font(.label)
-        .foregroundStyle(isDone ? .primary : .secondary)
+        .plateFont(.note)
+        .foregroundStyle(isDone ? Color.inkPrimary : .inkSecondary)
         .accessibilityElement(children: .combine)
         .accessibilityValue(isDone ? String(localized: "All sets done") : "")
     }

@@ -1,61 +1,29 @@
 import SwiftUI
 
 struct EditLoadableAccessoryView: View {
-    
+
     @State var presenter: EditLoadableAccessoryPresenter
-    
+
     var body: some View {
-        List {
-            pickerSection
-        }
-        .navigationTitle(presenter.loadableAccessory.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .toolbar {
-            toolbarContent
-        }
-    }
-    
-    private var pickerSection: some View {
-        Section {
-            VStack(alignment: .leading) {
-                Text("Weights")
-                    .font(.sectionTitle)
-                HStack {
-                    TextField("", value: $presenter.baseWeight, format: .number)
-                        .textFieldStyle(.roundedBorder)
-                    Spacer()
-                    Picker("Unit", selection: $presenter.loadableAccessory.unit) {
-                        ForEach(ExerciseWeightUnit.allCases, id: \.self) { unit in
-                            Text(unit.abbreviation)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .fixedSize()
-                }
+        SheetFrame {
+            SheetTitle(title: presenter.loadableAccessory.name, detail: String(localized: "with nothing on it"))
+            SegmentPills(options: ExerciseWeightUnit.allCases, selection: $presenter.loadableAccessory.unit) { $0.abbreviation }
+            PlateRows {
+                NumberRow(
+                    name: String(localized: "Weight"),
+                    value: $presenter.baseWeight.blankAtZero,
+                    unit: presenter.loadableAccessory.unit.abbreviation
+                )
             }
         }
-        .listSectionMargins(.vertical, 0)
-    }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
-        }
+        .footAction(String(localized: "Done"), symbol: Symbol.selected, action: presenter.onDismissPressed)
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 }
 
 extension CoreBuilder {
-    
+
     func editLoadableAccessoryView(router: AnyRouter, loadableAccessory: Binding<LoadableAccessoryEquipment>) -> some View {
         EditLoadableAccessoryView(
             presenter: EditLoadableAccessoryPresenter(
@@ -68,9 +36,9 @@ extension CoreBuilder {
 }
 
 extension CoreRouter {
-    
+
     func showEditLoadableAccessoryView(loadableAccessory: Binding<LoadableAccessoryEquipment>) {
-        router.showScreen(.sheetConfig(config: .compact)) { router in
+        router.showScreen(.sheet) { router in
             builder.editLoadableAccessoryView(router: router, loadableAccessory: loadableAccessory)
         }
     }
@@ -83,5 +51,5 @@ extension CoreRouter {
     return RouterView { router in
         builder.editLoadableAccessoryView(router: router, loadableAccessory: Binding.constant(loadableAccessory))
     }
-    
+
 }

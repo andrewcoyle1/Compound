@@ -37,7 +37,8 @@ struct ScaleWeightView: View {
         .background(Color.canvas)
         .overlay {
             if weighIns.items.isEmpty {
-                ContentUnavailableView("No Weigh-Ins", systemImage: Symbol.scaleWeight, description: Text("Weigh in to draw the line."))
+                EmptyPlate(title: String(localized: "No Weigh-Ins"), detail: String(localized: "Weigh in to draw the line."))
+                    .padding(.horizontal, Spacing.l)
             }
         }
         .navigationTitle("Every Weigh-In")

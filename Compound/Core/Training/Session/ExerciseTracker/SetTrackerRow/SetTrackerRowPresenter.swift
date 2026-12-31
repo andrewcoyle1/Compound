@@ -3,10 +3,10 @@ import SwiftUI
 @Observable
 @MainActor
 class SetTrackerRowPresenter {
-    
+
     private let interactor: SetTrackerRowInteractor
     private let router: SetTrackerRowRouter
-    
+
     var restPickerMinutesSelection: Int = 0
     var restPickerSecondsSelection: Int = 0
 
@@ -22,7 +22,7 @@ class SetTrackerRowPresenter {
         keyboard.openPlateCalculator = { [weak self] in self?.onPlateCalculatorPressed() }
         keyboard.onComplete = { [weak self] in self?.onKeyboardDone() ?? true }
     }
-    
+
     /// A left set and its right partner are one set, so swiping either away removes both — a
     /// surviving half would number and rest as a set of its own. Its drops and mini-sets go too.
     func deleteSet(setId: String, exercise: Binding<WorkoutExerciseModel>) {
@@ -129,7 +129,7 @@ class SetTrackerRowPresenter {
         let step = WeightStepper.steps(for: exercise, profile: interactor.workoutGymProfile, unit: unit)
         return ActiveWorkout.dropWeightKg(from: parent.weightKg, step: step, unit: unit)
     }
-    
+
     /// On the live tracker the set is logged by the tracker (`onLogSet`, from the row's delegate),
     /// which rests and re-suggests after it. Elsewhere (a finished workout's editor) the row ticks
     /// it itself. `customRestSeconds` is a rest set by hand on this set.
@@ -216,7 +216,6 @@ class SetTrackerRowPresenter {
             },
             // The sheet closes itself; there is nothing to undo, as the pickers write to this
             // presenter's selection and only Save applies it.
-            secondaryButtonAction: { },
             minutesSelection: Binding(
                 get: { self.restPickerMinutesSelection },
                 set: { self.restPickerMinutesSelection = $0 }
@@ -358,7 +357,7 @@ extension SetTrackerRowPresenter {
 }
 
 extension SetTrackerRowPresenter {
-    
+
     enum Event: LoggableEvent {
         /// Every set logged, from a row, the set keyboard or the tracker's log button, which
         /// `source` tells apart.

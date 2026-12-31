@@ -17,68 +17,63 @@ struct SharedItemDelegate {
 struct SharedItemView: View {
 
     @State var presenter: SharedItemPresenter
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var payload: ShareModel.Payload { presenter.delegate.share.payload }
 
     var body: some View {
-        List {
-            Section {
-                Text("\(presenter.delegate.senderName) shared this with you.")
-                    .foregroundStyle(.secondary)
+        PlanPage(title: payload.name, subtitle: String(localized: "\(presenter.delegate.senderName) shared this with you.")) {
+            if presenter.isAnswered {
+                ProgressNote(
+                    symbol: presenter.status == .accepted ? Symbol.success : Symbol.close,
+                    title: presenter.status == .accepted ? String(localized: "Added to your library") : String(localized: "Dismissed")
+                )
             }
-            if case .mesocycle(let mesocycle) = presenter.delegate.share.payload {
-                Section {
-                    MesocycleHeader(mesocycle: mesocycle)
-                }
-            }
-            ForEach(presenter.templates) { template in
-                Section {
-                    ForEach(template.exercises) { item in
-                        ListRow(
-                            title: item.exercise.name,
-                            imageName: Constants.exerciseImageName(for: item.exercise),
-                            resizingMode: .fit,
-                            initialsWhenMissing: true,
-                            accessory: .value(String(localized: "\(item.setTargets.count) sets"))
-                        )
-                    }
-                } header: {
-                    Text(template.name)
-                }
-            }
+            ForEach(presenter.templates) { workout($0) }
         }
-        .navigationTitle(presenter.delegate.share.payload.name)
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if !presenter.delegate.isPushed {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        presenter.onClosePressed()
+                    Button(role: .close) { presenter.onClosePressed() }
+                }
+            }
+        }
+        .footActions {
+            if !presenter.isAnswered {
+                Button("Decline") { presenter.onDismissSharePressed() }
+                    .buttonStyle(.plateQuiet)
+                    .disabled(presenter.isWorking)
+                Button("Add to Library") { presenter.onAddToLibraryPressed() }
+                    .buttonStyle(.platePrimaryWide)
+                    .disabled(presenter.isWorking)
+            }
+        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
+    }
+
+    /// One workout: each exercise with its sets.
+    private func workout(_ template: WorkoutTemplateModel) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Text(verbatim: template.name).plateFont(.title).accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: ExerciseTile.columns(dynamicTypeSize), spacing: PlateMetrics.gap) {
+                ForEach(template.exercises) { item in
+                    VStack(alignment: .leading, spacing: Spacing.xs) {
+                        ExerciseArtSpace(imageName: Constants.exerciseImageName(for: item.exercise), focus: MuscleFocus(item.exercise))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: PlateMetrics.actionWide)
+                        Text(verbatim: item.exercise.name)
+                            .plateFont(.noteStrong)
+                            .lineLimit(2, reservesSpace: true)
+                            .minimumScaleFactor(0.8)
+                        Text(Format.sets(Double(item.setTargets.count))).plateFont(.note).foregroundStyle(.inkSecondary)
                     }
+                    .padding(Spacing.m)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .plateSurface()
+                    .accessibilityElement(children: .combine)
                 }
             }
-        }
-        .bottomCTA {
-            if presenter.isAnswered {
-                Text(presenter.status == .accepted ? String(localized: "Added to your library") : String(localized: "Dismissed"))
-                    .foregroundStyle(.secondary)
-                    .padding()
-            } else {
-                CallToActionButton(isPrimaryAction: true, isLoading: presenter.isWorking) {
-                    presenter.onAddToLibraryPressed()
-                } label: {
-                    Text("Add to Library")
-                }
-                .disabled(presenter.isWorking)
-                Button("Decline") {
-                    presenter.onDismissSharePressed()
-                }
-                .disabled(presenter.isWorking)
-            }
-        }
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
         }
     }
 }

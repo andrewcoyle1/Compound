@@ -8,38 +8,16 @@ struct LoggerFoodTilesView: View {
     let delegate: LoggerFoodTilesDelegate
 
     var body: some View {
-        List {
-            Section {
-                ListRowToggle(
-                    title: String(localized: "Show Food Image"),
-                    subtitle: String(localized: "Display food image in search result rows"),
-                    isOn: $presenter.showFoodImageInLogger
-                )
-                ListRowToggle(
-                    title: String(localized: "Show Calories"),
-                    subtitle: String(localized: "Display calorie count in search result rows"),
-                    isOn: $presenter.showCaloriesInLogger
-                )
-                ListRowToggle(
-                    title: String(localized: "Show Macros"),
-                    subtitle: String(localized: "Display P/F/C macros in search result rows"),
-                    isOn: $presenter.showMacrosInLogger
-                )
-                ListRowToggle(
-                    title: String(localized: "Show Portion"),
-                    subtitle: String(localized: "Display portion size in search result rows"),
-                    isOn: $presenter.showPortionInLogger
-                )
+        PlanPage(title: String(localized: "Logger Food Tiles"), subtitle: "") {
+            PlateGrid {
+                SwitchPlate(title: String(localized: "Show Food Image"), detail: String(localized: "Display food image in search result rows"), isOn: $presenter.showFoodImageInLogger)
+                SwitchPlate(title: String(localized: "Show Calories"), detail: String(localized: "Display calorie count in search result rows"), isOn: $presenter.showCaloriesInLogger)
+                SwitchPlate(title: String(localized: "Show Macros"), detail: String(localized: "Display P/F/C macros in search result rows"), isOn: $presenter.showMacrosInLogger)
+                SwitchPlate(title: String(localized: "Show Portion"), detail: String(localized: "Display portion size in search result rows"), isOn: $presenter.showPortionInLogger)
             }
         }
-        .navigationTitle("Logger Food Tiles")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 }
 

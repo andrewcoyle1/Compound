@@ -10,6 +10,8 @@ struct SwapExercisePickerView: View {
 
     @State var presenter: SwapExercisePickerPresenter
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         content
             .toolbar {
@@ -64,28 +66,35 @@ struct SwapExercisePickerView: View {
     }
 
     private var library: some View {
-        List {
-            let alternatives = presenter.plannedAlternatives
+        let alternatives = presenter.plannedAlternatives
+        let exercises = presenter.filteredExercises
+        return PlanPage(title: String(localized: "Swap Exercise"), subtitle: String(localized: "just today")) {
             if !alternatives.isEmpty {
-                Section("Planned alternatives") {
-                    ForEach(alternatives) { row($0) }
-                }
+                Text("Planned alternatives").plateFont(.title).accessibilityAddTraits(.isHeader)
+                tiles(alternatives)
+                Text("All Exercises").plateFont(.title).accessibilityAddTraits(.isHeader).padding(.top, Spacing.s)
             }
-            Section {
-                ForEach(presenter.filteredExercises) { row($0) }
+            if exercises.isEmpty {
+                Text("No results for “\(presenter.searchText)”").plateFont(.body).foregroundStyle(.inkSecondary)
             }
+            tiles(exercises)
         }
-        .searchable(text: $presenter.searchText, prompt: String(localized: "Search exercises"))
-        .navigationTitle("Swap Exercise")
-        .navigationBarTitleDisplayMode(.inline)
+        .footCard {
+            SearchFoot(prompt: String(localized: "Search \(presenter.exerciseCount) exercises"), text: $presenter.searchText)
+        }
     }
 
-    private func row(_ exercise: ExerciseModel) -> some View {
-        Button {
-            presenter.onExerciseSelected(exercise)
-        } label: {
-            ListRow(title: exercise.name, imageName: Constants.exerciseImageName(for: exercise), resizingMode: .fit, initialsWhenMissing: true)
-                .contentShape(.rect)
+    private func tiles(_ exercises: [ExerciseModel]) -> some View {
+        LazyVGrid(columns: ExerciseTile.columns(dynamicTypeSize), spacing: PlateMetrics.gap) {
+            ForEach(exercises) { exercise in
+                ExerciseTile(
+                    name: exercise.name,
+                    imageName: Constants.exerciseImageName(for: exercise),
+                    focus: MuscleFocus(exercise)
+                ) {
+                    presenter.onExerciseSelected(exercise)
+                }
+            }
         }
     }
 }

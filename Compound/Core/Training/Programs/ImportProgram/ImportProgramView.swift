@@ -235,10 +235,10 @@ extension CoreBuilder {
             delegate: ExerciseListBuilderDelegate(onExerciseSelectionChanged: { exercise in
                 onSelect(exercise)
                 router.dismissScreen()
-            })
+            }),
+            title: String(localized: "Choose from library"),
+            subtitle: name
         )
-        .navigationTitle("Choose from library")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) {

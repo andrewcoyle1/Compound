@@ -6,68 +6,27 @@ struct AddBodyWeightDelegate {
 }
 
 struct AddBodyWeightView: View {
-    
+
     @State var presenter: AddBodyWeightPresenter
-    
+
     var body: some View {
-        Form {
-            Section {
-                weightSection
-            }
-            .listSectionMargins(.vertical, 0)
-            if let message = presenter.validationMessage {
-                Section {
-                    InlineMessage(.info, message)
-                }
-            }
-        }
-        .navigationTitle("Add")
-        .navigationSubtitle(presenter.bodyWeight.wrappedValue.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .toolbar {
-            toolbarContent
-        }
-    }
-        
-    private var weightSection: some View {
-        VStack(alignment: .leading) {
-            Text("Weight")
-                .font(.sectionTitle)
-            ZStack(alignment: .trailing) {
-                TextField("Weight", value: $presenter.bodyWeightAvailable.availableWeights, format: .number, prompt: Text("0"))
-                    .textFieldStyle(.roundedBorder)
-                    .keyboardType(.decimalPad)
-                Text(presenter.unit.abbreviation)
-                    .padding(.trailing)
+        KitAddSheet(
+            detail: presenter.bodyWeight.wrappedValue.name,
+            message: presenter.validationMessage,
+            onClose: presenter.onDismissPressed,
+            onSave: presenter.onSavePressed
+        ) {
+            PlateRows {
+                NumberRow(name: String(localized: "Weight"), value: $presenter.bodyWeightAvailable.availableWeights.blankAtZero, unit: presenter.unit.abbreviation)
             }
         }
-    }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
-        }
-        
-        ToolbarItem(placement: .confirmationAction) {
-            Button(role: .confirm) {
-                presenter.onSavePressed()
-            }
-            .disabled(presenter.validationMessage != nil)
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 }
 
 extension CoreBuilder {
-    
+
     func addBodyWeightView(router: AnyRouter, delegate: AddBodyWeightDelegate) -> some View {
         AddBodyWeightView(
             presenter: AddBodyWeightPresenter(
@@ -81,13 +40,13 @@ extension CoreBuilder {
 }
 
 extension CoreRouter {
-    
+
     func showAddBodyWeightView(delegate: AddBodyWeightDelegate) {
-        router.showScreen(.sheetConfig(config: .compact)) { router in
+        router.showScreen(.sheet) { router in
             builder.addBodyWeightView(router: router, delegate: delegate)
         }
     }
-    
+
 }
 
 #Preview {
@@ -96,9 +55,9 @@ extension CoreRouter {
     let container = DevPreview.shared.container()
     let builder = CoreBuilder(interactor: CoreInteractor(container: container))
     let delegate = AddBodyWeightDelegate(bodyWeight: $bodyWeight, unit: unit)
-    
+
     return RouterView { router in
         builder.addBodyWeightView(router: router, delegate: delegate)
     }
-    
+
 }

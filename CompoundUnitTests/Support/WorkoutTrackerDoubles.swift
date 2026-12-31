@@ -445,7 +445,6 @@ final class SetTrackerRowRouterDouble: SetTrackerRowRouter {
 
     func showRestModal(
         primaryButtonAction: @escaping () -> Void,
-        secondaryButtonAction: @escaping () -> Void,
         minutesSelection: Binding<Int>,
         secondsSelection: Binding<Int>
     ) { }

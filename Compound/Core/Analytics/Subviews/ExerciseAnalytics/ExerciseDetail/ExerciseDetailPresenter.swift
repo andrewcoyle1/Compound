@@ -171,7 +171,7 @@ extension ExerciseDetailPresenter: @MainActor MetricDetailPresenter {
             seriesNames: ["1-RM"],
             showsAddButton: true,
             sectionHeader: "Daily 1-RM",
-            emptyStateMessage: "No 1-RM data for \(name)",
+            emptyStateMessage: String(localized: "No 1-RM data for \(name)"),
             chartColor: Color.Metric.exercises,
             chartType: .line,
             addActionTitle: "Start Workout",

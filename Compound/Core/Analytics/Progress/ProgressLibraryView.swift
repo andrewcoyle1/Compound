@@ -97,20 +97,34 @@ final class ProgressLibraryPresenter {
     var isWeightHidden: Bool { interactor.analyticsSettings.isWeightHidden }
 
     var contents: Contents {
-        let reader = interactor.progressReader(range: range)
-        let settings = interactor.analyticsSettings
-        let tab = ProgressTab(reader: reader, goal: nil) { settings.hides($0) }
-        let weight = reader.weight
-        let onTab = (weight.isEmpty ? [] : [weight]) + tab.big + tab.small
-        let shown = Set(onTab.map(\.metric))
-        let others = [.expenditure, .eaten, .protein, .steps, .bodyFat].map(reader.series)
-            + reader.tapes.map { reader.tape($0) }
-            + reader.lifts.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        let everything = self.everything
         return Contents(
-            onTab: onTab.filter { matches($0.name) },
-            rest: others.filter { !$0.isEmpty && !shown.contains($0.metric) && matches($0.name) },
+            onTab: everything.onTab.filter { matches($0.name) },
+            rest: everything.rest.filter { matches($0.name) },
             overviews: Overview.allCases.filter { matches($0.title) }
         )
+    }
+
+    private struct Everything {
+        let onTab: [ProgressSeries]
+        let rest: [ProgressSeries]
+    }
+
+    @ObservationIgnored private let remembered = Remembered<Everything>()
+
+    /// Read from every log there is, so kept until one changes: typing in the search only looks through it.
+    private var everything: Everything {
+        remembered.value(on: Date()) {
+            let settings = interactor.analyticsSettings
+            let tab = ProgressTab(reader: interactor.progressReader(range: range), goal: nil) { settings.hides($0) }
+            let onTab = (tab.weight.isEmpty ? [] : [tab.weight]) + tab.big + tab.small
+            let shown = Set(onTab.map(\.metric))
+            let order: [ProgressMetric] = [.expenditure, .eaten, .protein, .steps, .bodyFat]
+            let rest = order.compactMap { metric in tab.others.first { $0.metric == metric } }
+                + tab.tapes
+                + tab.lifts.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            return Everything(onTab: onTab, rest: rest.filter { !$0.isEmpty && !shown.contains($0.metric) })
+        }
     }
 
     private func matches(_ name: String) -> Bool {
@@ -172,23 +186,27 @@ struct ProgressLibraryView: View {
 
     var body: some View {
         let contents = presenter.contents
-        List {
+        PlanPage(title: String(localized: "Everything You Track"), subtitle: "") {
+            LibrarySearchField(prompt: "A lift, a measurement, a food figure", text: $presenter.search)
             figures(String(localized: "On Your Tab"), contents.onTab)
             figures(String(localized: "The Rest"), contents.rest)
             if !contents.overviews.isEmpty {
-                Section("Several at Once") {
+                Text("Several at Once").plateFont(.title).padding(.top, Spacing.s).accessibilityAddTraits(.isHeader)
+                PlateGrid(columns: 3) {
                     ForEach(contents.overviews) { overview in
-                        ListRowButton(title: overview.title, systemImage: overview.symbol) { presenter.onOverviewPressed(overview) }
+                        LinkPlate(title: overview.title, symbol: overview.symbol) { presenter.onOverviewPressed(overview) }
                     }
                 }
             }
+            if contents.isEmpty {
+                ProgressNote(
+                    symbol: Symbol.search,
+                    title: String(localized: "Nothing called “\(presenter.search)”"),
+                    detail: String(localized: "Try a shorter word.")
+                )
+            }
         }
-        .overlay {
-            if contents.isEmpty { ContentUnavailableView.search(text: presenter.search) }
-        }
-        .searchable(text: $presenter.search, prompt: "A lift, a measurement, a food figure")
-        .navigationTitle("Everything You Track")
-        .navigationBarTitleDisplayMode(.inline)
+        .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Customize Analytics", systemImage: "slider.horizontal.3") { presenter.onCustomizePressed() }
@@ -200,20 +218,9 @@ struct ProgressLibraryView: View {
     @ViewBuilder
     private func figures(_ title: String, _ series: [ProgressSeries]) -> some View {
         if !series.isEmpty {
-            Section(title) {
+            PlateRows(title: title) {
                 ForEach(series) { series in
-                    Button { presenter.onMetricPressed(series.metric) } label: {
-                        HStack(spacing: Spacing.m) {
-                            Text(verbatim: series.name).font(.rowTitle)
-                            Spacer(minLength: Spacing.s)
-                            Text(verbatim: presenter.value(of: series))
-                                .font(.rowDetail)
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                        }
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
+                    TapRow(title: series.name, value: presenter.value(of: series)) { presenter.onMetricPressed(series.metric) }
                 }
             }
         }

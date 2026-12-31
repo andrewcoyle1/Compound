@@ -25,8 +25,8 @@ struct InlineMessage: View {
             switch self {
             case .error: return .danger
             // Yellow words can't be read, so the color is only behind the triangle.
-            case .warning: return .primary
-            case .info: return .secondary
+            case .warning: return .inkPrimary
+            case .info: return .inkSecondary
             }
         }
 
@@ -65,7 +65,7 @@ struct InlineMessage: View {
         } icon: {
             icon.accessibilityLabel(kind.accessibilityName)
         }
-        .font(.rowDetail)
+        .plateFont(.detail)
         .foregroundStyle(kind.color)
         .accessibilityElement(children: .combine)
     }

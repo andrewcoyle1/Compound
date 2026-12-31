@@ -76,12 +76,12 @@ struct PlateLoadingView: View {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 if !loading.perSide.isEmpty {
                     Text(loading.counts)
-                        .font(.rowTitle.monospacedDigit())
+                        .plateFont(.body).monospacedDigit()
                 }
                 if showsEquation {
                     Text(loading.equation)
-                        .font(.rowDetail.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .plateFont(.detail).monospacedDigit()
+                        .foregroundStyle(.inkSecondary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

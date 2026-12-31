@@ -94,14 +94,25 @@ final class ProgressMetricPresenter {
         }
     }
 
-    /// Read once for each drawing of the screen: it goes through every log.
+    private struct Shown: Hashable {
+        let metric: ProgressMetric
+        let range: ProgressRange
+    }
+
+    @ObservationIgnored private let remembered = Remembered<Page>()
+
+    /// It goes through every log, so it is kept until one of them changes.
     var page: Page {
+        remembered.value(on: Date(), for: Shown(metric: metric, range: range)) { readPage() }
+    }
+
+    private func readPage() -> Page {
         let reader = interactor.progressReader(range: range, calendar: calendar)
         let series = reader.series(metric)
         let settings = interactor.analyticsSettings
         let tab = ProgressTab(reader: reader, goal: nil) { settings.hides($0) }
         let isWeightShown = !settings.isWeightHidden || opened == .weight
-        var strip = (isWeightShown ? [reader.weight] : []) + tab.big + tab.small
+        var strip = (isWeightShown ? [tab.weight] : []) + tab.big + tab.small
         for wanted in [opened, metric] where !strip.contains(where: { $0.metric == wanted }) {
             strip.insert(reader.series(wanted), at: 0)
         }

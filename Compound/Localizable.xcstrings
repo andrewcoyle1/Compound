@@ -3424,6 +3424,46 @@
         }
       }
     },
+    "%lld picked" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld picked"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld picked"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld elegido"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld elegidos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld pieces of equipment" : {
       "localizations" : {
         "en" : {
@@ -4714,6 +4754,16 @@
         }
       }
     },
+    "6 Months" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 meses"
+          }
+        }
+      }
+    },
     "7 Days" : {
       "localizations" : {
         "es" : {
@@ -5714,6 +5764,16 @@
         }
       }
     },
+    "Add a Band" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir una banda"
+          }
+        }
+      }
+    },
     "Add a Block" : {
       "localizations" : {
         "es" : {
@@ -5820,6 +5880,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir una serie"
+          }
+        }
+      }
+    },
+    "Add a Stack" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir una pila"
+          }
+        }
+      }
+    },
+    "Add a Weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir un peso"
           }
         }
       }
@@ -6500,6 +6580,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo"
+          }
+        }
+      }
+    },
+    "All of it can be left out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo es opcional."
           }
         }
       }
@@ -8484,6 +8574,16 @@
         }
       }
     },
+    "Collapsed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contraído"
+          }
+        }
+      }
+    },
     "come back, miss you, nag, guilt, away, holiday, notification, alert, bothering" : {
       "localizations" : {
         "es" : {
@@ -8874,6 +8974,16 @@
         }
       }
     },
+    "Date selected: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha elegida: %@"
+          }
+        }
+      }
+    },
     "Day %lld" : {
       "localizations" : {
         "es" : {
@@ -9040,6 +9150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar temporada"
+          }
+        }
+      }
+    },
+    "Delete set %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar serie %lld"
           }
         }
       }
@@ -9744,6 +9864,16 @@
         }
       }
     },
+    "Edit Stack" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar pila"
+          }
+        }
+      }
+    },
     "eight letters and numbers" : {
       "localizations" : {
         "es" : {
@@ -9860,6 +9990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Máximo estimado a una repetición"
+          }
+        }
+      }
+    },
+    "estimated one-rep max" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "máximo estimado a una repetición"
           }
         }
       }
@@ -10170,6 +10310,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todo lo que registras"
+          }
+        }
+      }
+    },
+    "Expanded" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desplegado"
           }
         }
       }
@@ -11900,6 +12050,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ocultar mi peso"
+          }
+        }
+      }
+    },
+    "Hide What It Came From" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ocultar de dónde viene"
           }
         }
       }
@@ -14844,6 +15004,16 @@
         }
       }
     },
+    "Log Waist" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar cintura"
+          }
+        }
+      }
+    },
     "Log Warm-Up" : {
       "localizations" : {
         "es" : {
@@ -14870,6 +15040,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registra tu comida"
+          }
+        }
+      }
+    },
+    "Log your weight to track progress toward your target." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra tu peso para seguir tu progreso hacia el objetivo."
           }
         }
       }
@@ -15394,6 +15574,16 @@
         }
       }
     },
+    "Month" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes"
+          }
+        }
+      }
+    },
     "Month After" : {
       "localizations" : {
         "es" : {
@@ -15724,6 +15914,16 @@
         }
       }
     },
+    "Move Down" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bajar"
+          }
+        }
+      }
+    },
     "Move Food" : {
       "localizations" : {
         "es" : {
@@ -15770,6 +15970,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moverlos"
+          }
+        }
+      }
+    },
+    "Move Up" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subir"
           }
         }
       }
@@ -16154,12 +16364,42 @@
         }
       }
     },
+    "No %@ data. Log meals to see your nutrition over time." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay datos de %@. Registra comidas para ver tu nutrición a lo largo del tiempo."
+          }
+        }
+      }
+    },
+    "No 1-RM data for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay datos de 1RM de %@"
+          }
+        }
+      }
+    },
     "No account, no questions. Pick one and go." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin cuenta y sin preguntas. Elige y empieza."
+          }
+        }
+      }
+    },
+    "No body fat entries" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay registros de grasa corporal"
           }
         }
       }
@@ -16214,12 +16454,42 @@
         }
       }
     },
+    "No equipment has “%@” in its name." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún equipamiento tiene «%@» en el nombre."
+          }
+        }
+      }
+    },
+    "No exercise or workout has “%@” in it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún ejercicio ni entrenamiento tiene «%@»."
+          }
+        }
+      }
+    },
     "No exercises with sets and reps could be read in that photo. Try again closer, in good light." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo leer en esa foto ningún ejercicio con series y repeticiones. Prueba más cerca y con buena luz."
+          }
+        }
+      }
+    },
+    "No expenditure data" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay datos de gasto"
           }
         }
       }
@@ -16344,6 +16614,16 @@
         }
       }
     },
+    "No macro data. Log meals to see your nutrition over time." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay datos de macros. Registra comidas para ver tu nutrición a lo largo del tiempo."
+          }
+        }
+      }
+    },
     "No more that week once you reach the line" : {
       "localizations" : {
         "es" : {
@@ -16390,6 +16670,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nadie tiene este código"
+          }
+        }
+      }
+    },
+    "No One Here Yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no hay nadie"
           }
         }
       }
@@ -16534,12 +16824,32 @@
         }
       }
     },
+    "No sets for %@ in recent workouts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay series de %@ en los entrenamientos recientes"
+          }
+        }
+      }
+    },
     "No sets yet" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay series"
+          }
+        }
+      }
+    },
+    "No step data" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay datos de pasos"
           }
         }
       }
@@ -16600,6 +16910,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin pesajes"
+          }
+        }
+      }
+    },
+    "No weight entries" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay registros de peso"
           }
         }
       }
@@ -16904,6 +17224,16 @@
         }
       }
     },
+    "Not Logged Yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin registros"
+          }
+        }
+      }
+    },
     "Not measured yet" : {
       "localizations" : {
         "es" : {
@@ -17084,6 +17414,16 @@
         }
       }
     },
+    "Nothing called “%@”" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay nada llamado «%@»"
+          }
+        }
+      }
+    },
     "Nothing done yet this round" : {
       "localizations" : {
         "es" : {
@@ -17110,6 +17450,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "nada de ese día por ahora"
+          }
+        }
+      }
+    },
+    "Nothing Found" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin resultados"
           }
         }
       }
@@ -18204,6 +18554,16 @@
         }
       }
     },
+    "One left blank isn't known." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que queda en blanco no se conoce."
+          }
+        }
+      }
+    },
     "One missed day hardly moves it." : {
       "localizations" : {
         "es" : {
@@ -18810,6 +19170,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir la temporada"
+          }
+        }
+      }
+    },
+    "Opens in your browser" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se abre en tu navegador"
           }
         }
       }
@@ -19486,6 +19856,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elige el día"
+          }
+        }
+      }
+    },
+    "Pick the day to copy it to." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige el día al que copiarlo."
           }
         }
       }
@@ -21782,6 +22162,16 @@
         }
       }
     },
+    "Sessions a week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesiones por semana"
+          }
+        }
+      }
+    },
     "set" : {
       "localizations" : {
         "es" : {
@@ -23152,6 +23542,16 @@
         }
       }
     },
+    "Step %lld options" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opciones del paso %lld"
+          }
+        }
+      }
+    },
     "Step goal: %@ a day" : {
       "localizations" : {
         "es" : {
@@ -24078,6 +24478,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "toca uno para elegirlo y luego muévelo"
+          }
+        }
+      }
+    },
+    "Tap one to say whether it's here. Hold it to delete it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca uno para decir si está aquí. Mantenlo pulsado para eliminarlo."
           }
         }
       }
@@ -26732,6 +27142,16 @@
         }
       }
     },
+    "Try a shorter word." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba con una palabra más corta."
+          }
+        }
+      }
+    },
     "Try another word, or make it yourself." : {
       "localizations" : {
         "es" : {
@@ -27528,6 +27948,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo habitual: %@"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versión"
           }
         }
       }
@@ -28532,6 +28962,16 @@
         }
       }
     },
+    "What It Came From" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dónde viene"
+          }
+        }
+      }
+    },
     "What it may read" : {
       "localizations" : {
         "es" : {
@@ -28822,6 +29262,16 @@
         }
       }
     },
+    "what's here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lo que hay"
+          }
+        }
+      }
+    },
     "What's here?" : {
       "localizations" : {
         "es" : {
@@ -29068,6 +29518,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "a dónde fueron las series"
+          }
+        }
+      }
+    },
+    "Where this comes from" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dónde sale esto"
           }
         }
       }
@@ -31582,6 +32042,16 @@
         }
       }
     },
+    "Your training and nutrition platform. Every session builds on the last." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plataforma de entrenamiento y nutrición. Cada sesión se apoya en la anterior."
+          }
+        }
+      }
+    },
     "Your trend can be trusted" : {
       "localizations" : {
         "es" : {
@@ -32043,17 +32513,6 @@
         }
       }
     },
-    "/ %lld" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "/ %lld"
-          }
-        }
-      }
-    },
     "/ %lld kcal" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -32407,16 +32866,6 @@
         }
       }
     },
-    "%@ consumed" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ consumidas"
-          }
-        }
-      }
-    },
     "%@ each" : {
       "localizations" : {
         "es" : {
@@ -32474,16 +32923,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ en %2$@"
-          }
-        }
-      }
-    },
-    "%@ in total, the most in one bar %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ en total, el máximo en una barra %2$@"
           }
         }
       }
@@ -33540,6 +33979,24 @@
     },
     "%lld days" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
         "es" : {
           "variations" : {
             "plural" : {
@@ -34403,16 +34860,6 @@
         }
       }
     },
-    "%lld target" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Objetivo: %lld"
-          }
-        }
-      }
-    },
     "%lld to go" : {
       "localizations" : {
         "es" : {
@@ -34800,16 +35247,6 @@
         }
       }
     },
-    "%lld+ reps" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld+ reps"
-          }
-        }
-      }
-    },
     "%lldC" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -34901,26 +35338,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con ^[%lld sesión](inflect: true) más habrías alcanzado tu objetivo."
-          }
-        }
-      }
-    },
-    "^[%lld session](inflect: true) a week" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "^[%lld sesión](inflect: true) a la semana"
-          }
-        }
-      }
-    },
-    "^[%lld workout](inflect: true)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "^[%lld entrenamiento](inflect: true)"
           }
         }
       }
@@ -36080,26 +36497,6 @@
         }
       }
     },
-    "Add band" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir banda"
-          }
-        }
-      }
-    },
-    "Add body weight" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir peso corporal"
-          }
-        }
-      }
-    },
     "Add cable machine" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -36121,16 +36518,6 @@
         }
       }
     },
-    "Add exercise" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir ejercicio"
-          }
-        }
-      }
-    },
     "Add Exercise" : {
       "localizations" : {
         "es" : {
@@ -36147,16 +36534,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir temporizador de ejercicio"
-          }
-        }
-      }
-    },
-    "Add fixed-weight bar" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir barra de peso fijo"
           }
         }
       }
@@ -36187,16 +36564,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añade alimentos con Buscar, Escanear o IA."
-          }
-        }
-      }
-    },
-    "Add free weight" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir peso libre"
           }
         }
       }
@@ -36242,32 +36609,12 @@
         }
       }
     },
-    "Add loadable bar" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir barra cargable"
-          }
-        }
-      }
-    },
     "Add Machine" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir máquina"
-          }
-        }
-      }
-    },
-    "Add Machine…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir máquina…"
           }
         }
       }
@@ -36369,16 +36716,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir foto de perfil"
-          }
-        }
-      }
-    },
-    "Add Range" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir rango"
           }
         }
       }
@@ -37259,17 +37596,6 @@
         }
       }
     },
-    "Are you enjoying Compound?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Te está gustando Compound?"
-          }
-        }
-      }
-    },
     "Are you sure you want to delete '%@'? This action cannot be undone." : {
       "localizations" : {
         "es" : {
@@ -37593,16 +37919,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RPE promedio"
-          }
-        }
-      }
-    },
-    "Avg: %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Media: %@"
           }
         }
       }
@@ -38335,16 +38651,6 @@
         }
       }
     },
-    "C" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C"
-          }
-        }
-      }
-    },
     "Cable" : {
       "localizations" : {
         "es" : {
@@ -38664,16 +38970,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carbohidratos"
-          }
-        }
-      }
-    },
-    "Carbs %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carbohidratos %@"
           }
         }
       }
@@ -39515,16 +39811,6 @@
         }
       }
     },
-    "Compound is your training and nutrition platform. Every session builds on the last. You are currently on version %@ (%@)." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Compound es tu plataforma de entrenamiento y nutrición. Cada sesión se suma a la anterior. Actualmente usas la versión %1$@ (%2$@)."
-          }
-        }
-      }
-    },
     "Compound Pro" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -39791,16 +40077,6 @@
         }
       }
     },
-    "Contributors" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colaboradores"
-          }
-        }
-      }
-    },
     "Convert Values" : {
       "localizations" : {
         "es" : {
@@ -39857,16 +40133,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copiar enlace"
-          }
-        }
-      }
-    },
-    "Copy to" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copiar a"
           }
         }
       }
@@ -40087,16 +40353,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Crear plan de dieta"
-          }
-        }
-      }
-    },
-    "Create Exercise" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crear ejercicio"
           }
         }
       }
@@ -40441,26 +40697,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Promedio diario"
-          }
-        }
-      }
-    },
-    "Daily average: protein %@, carbs %@, fat %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Media diaria: proteína %1$@, carbohidratos %2$@, grasa %3$@"
-          }
-        }
-      }
-    },
-    "Daily Calorie Distribution" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Distribución diaria de calorías"
           }
         }
       }
@@ -41968,52 +42204,12 @@
         }
       }
     },
-    "Edit %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar %@"
-          }
-        }
-      }
-    },
     "Edit %@ equipment" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar el equipo de %@"
-          }
-        }
-      }
-    },
-    "Edit Base Weight" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar peso base"
-          }
-        }
-      }
-    },
-    "Edit Base Weights" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar pesos base"
-          }
-        }
-      }
-    },
-    "Edit Inventory" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar inventario"
           }
         }
       }
@@ -42076,26 +42272,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar perfil"
-          }
-        }
-      }
-    },
-    "Edit Range" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar rango"
-          }
-        }
-      }
-    },
-    "Edit Weights" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Editar pesos"
           }
         }
       }
@@ -42813,16 +42989,6 @@
         }
       }
     },
-    "Exercise Details" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Detalles del ejercicio"
-          }
-        }
-      }
-    },
     "Exercise Frequency" : {
       "localizations" : {
         "es" : {
@@ -43149,16 +43315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Grasa"
-          }
-        }
-      }
-    },
-    "Fat %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grasa %@"
           }
         }
       }
@@ -45621,26 +45777,6 @@
         }
       }
     },
-    "Last 7 Workouts" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Últimos 7 entrenamientos"
-          }
-        }
-      }
-    },
-    "Last 30 Days" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Últimos 30 días"
-          }
-        }
-      }
-    },
     "Last logged %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -46583,16 +46719,6 @@
         }
       }
     },
-    "Logged at" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrado a las"
-          }
-        }
-      }
-    },
     "Logged from Lock Screen: %@" : {
       "localizations" : {
         "es" : {
@@ -46843,16 +46969,6 @@
         }
       }
     },
-    "Macros, last %lld days" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Macros, últimos %lld días"
-          }
-        }
-      }
-    },
     "Magnesium" : {
       "localizations" : {
         "es" : {
@@ -46929,26 +47045,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Marca la serie actual como completada e inicia el descanso"
-          }
-        }
-      }
-    },
-    "Marks the rest day not taken" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desmarca el día de descanso"
-          }
-        }
-      }
-    },
-    "Marks the rest day taken" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marca el día de descanso como hecho"
           }
         }
       }
@@ -47938,16 +48034,6 @@
         }
       }
     },
-    "No" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No"
-          }
-        }
-      }
-    },
     "No %@ body muscles to show yet." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -48050,16 +48136,6 @@
         }
       }
     },
-    "No Custom Exercises" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay ejercicios personalizados"
-          }
-        }
-      }
-    },
     "No data" : {
       "localizations" : {
         "es" : {
@@ -48131,16 +48207,6 @@
         }
       }
     },
-    "No exercise matches every filter. Try clearing one." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ningún ejercicio cumple todos los filtros. Prueba a quitar uno."
-          }
-        }
-      }
-    },
     "No Exercises" : {
       "localizations" : {
         "es" : {
@@ -48178,16 +48244,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay favoritos"
-          }
-        }
-      }
-    },
-    "No Followers Yet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay seguidores"
           }
         }
       }
@@ -48492,16 +48548,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay opciones de suscripción disponibles ahora mismo."
-          }
-        }
-      }
-    },
-    "No target set" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin objetivo"
           }
         }
       }
@@ -48816,27 +48862,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin empezar"
-          }
-        }
-      }
-    },
-    "Not tracked" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin registrar"
-          }
-        }
-      }
-    },
-    "Not Tracked" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin seguimiento"
           }
         }
       }
@@ -49742,16 +49767,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Por encima del objetivo"
-          }
-        }
-      }
-    },
-    "P" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "P"
           }
         }
       }
@@ -50813,16 +50828,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proteína"
-          }
-        }
-      }
-    },
-    "Protein %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proteína %@"
           }
         }
       }
@@ -52622,16 +52627,6 @@
         }
       }
     },
-    "Scope" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alcance"
-          }
-        }
-      }
-    },
     "Screening" : {
       "localizations" : {
         "es" : {
@@ -52658,16 +52653,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar"
-          }
-        }
-      }
-    },
-    "Search exercises" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buscar ejercicios"
           }
         }
       }
@@ -52742,16 +52727,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sedentario"
-          }
-        }
-      }
-    },
-    "See All" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver todo"
           }
         }
       }
@@ -54315,16 +54290,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empieza un entrenamiento vacío y añade ejercicios sobre la marcha."
-          }
-        }
-      }
-    },
-    "Start date" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fecha de inicio"
           }
         }
       }
@@ -56573,17 +56538,6 @@
     "Tinted" : {
       "shouldTranslate" : false
     },
-    "Title Only" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo título"
-          }
-        }
-      }
-    },
     "To answer, the coach reads your data in Compound and sends what each question needs to Google's Gemini model, running in the EU through Google Cloud." : {
       "localizations" : {
         "es" : {
@@ -58659,16 +58613,6 @@
         }
       }
     },
-    "Upcoming" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Próximo"
-          }
-        }
-      }
-    },
     "Update targets during a workout as you log sets" : {
       "localizations" : {
         "es" : {
@@ -59609,17 +59553,6 @@
         }
       }
     },
-    "We'd love to hear your feedback!" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¡Nos encantaría conocer tu opinión!"
-          }
-        }
-      }
-    },
     "We'll start with a few questions to get you started." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -60373,17 +60306,6 @@
         }
       }
     },
-    "With Action" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Con acción"
-          }
-        }
-      }
-    },
     "Withdraw and Delete Chats" : {
       "localizations" : {
         "es" : {
@@ -60420,16 +60342,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dentro de una serie"
-          }
-        }
-      }
-    },
-    "Working sets" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Series efectivas"
           }
         }
       }
@@ -60472,16 +60384,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamiento %@"
-          }
-        }
-      }
-    },
-    "Workout Details" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Detalles del entrenamiento"
           }
         }
       }
@@ -60752,16 +60654,6 @@
         }
       }
     },
-    "Yes" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sí"
-          }
-        }
-      }
-    },
     "Yesterday" : {
       "localizations" : {
         "es" : {
@@ -60931,16 +60823,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Has bloqueado esta cuenta"
-          }
-        }
-      }
-    },
-    "You have no custom exercises." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No tienes ejercicios personalizados."
           }
         }
       }

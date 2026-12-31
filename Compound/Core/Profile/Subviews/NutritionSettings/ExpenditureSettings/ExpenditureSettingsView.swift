@@ -1,14 +1,14 @@
 import SwiftUI
 
 struct ExpenditureSettingsDelegate {
-    
+
 }
 
 struct ExpenditureSettingsView: View {
-    
+
     @State var presenter: ExpenditureSettingsPresenter
     let delegate: ExpenditureSettingsDelegate
-    
+
     var body: some View {
         PlanPage(title: String(localized: "What You Burn"), subtitle: "") {
             estimate
@@ -66,42 +66,15 @@ struct ExpenditureSettingsView: View {
     }
 
     private var startDatePicker: some View {
-        NavigationStack {
-            VStack {
-                DatePicker(
-                    "Start date",
-                    selection: Binding(
-                        get: { presenter.calculationStartDate },
-                        // Picking a day is the whole choice, so it closes the sheet too.
-                        set: {
-                            presenter.calculationStartDate = $0
-                            presenter.isChoosingStartDate = false
-                        }
-                    ),
-                    in: ...Date(),
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.graphical)
-                Button("Use Default") {
-                    presenter.onClearStartDatePressed()
-                }
-                .padding(.top)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal)
-            .navigationTitle("Calculation Start")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { presenter.onCancelStartDatePressed() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { presenter.isChoosingStartDate = false }
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        WhenSheet(
+            title: String(localized: "Calculation Start"),
+            components: .date,
+            range: Date.distantPast...Date(),
+            otherTitle: String(localized: "Use Default"),
+            onOther: { presenter.onClearStartDatePressed() },
+            date: presenter.calculationStartDate,
+            onDone: { presenter.calculationStartDate = $0 }
+        )
     }
 
     private func picks<Option: Hashable & ExpenditureOptionDescribing>(_ title: String, options: [Option], selection: Binding<Option>) -> some View {
@@ -121,7 +94,7 @@ extension ExpenditureCalculationMode: ExpenditureOptionDescribing { }
 extension ExpenditureAlgorithmVersion: ExpenditureOptionDescribing { }
 
 extension CoreBuilder {
-    
+
     func expenditureSettingsView(router: AnyRouter, delegate: ExpenditureSettingsDelegate) -> some View {
         ExpenditureSettingsView(
             presenter: ExpenditureSettingsPresenter(
@@ -131,26 +104,26 @@ extension CoreBuilder {
             delegate: delegate
         )
     }
-    
+
 }
 
 extension CoreRouter {
-    
+
     func showExpenditureSettingsView(delegate: ExpenditureSettingsDelegate) {
         router.showScreen(.push) { router in
             builder.expenditureSettingsView(router: router, delegate: delegate)
         }
     }
-    
+
 }
 
 #Preview {
     let container = DevPreview.shared.container()
     let builder = CoreBuilder(interactor: CoreInteractor(container: container))
     let delegate = ExpenditureSettingsDelegate()
-    
+
     return RouterView { router in
         builder.expenditureSettingsView(router: router, delegate: delegate)
     }
-    
+
 }

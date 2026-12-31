@@ -123,10 +123,12 @@ struct AddMealView: View {
             section("Eaten Lately") { tiles(lately, after: meals.count + usual.count) }
         }
         if presenter.isNew {
-            ContentUnavailableView {
-                Label { Text("What did you eat?") } icon: { EmptyDish() }
-            } description: {
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                EmptyDish().frame(maxWidth: .infinity).padding(.vertical, Spacing.l)
+                Text("What did you eat?").plateFont(.footFigure).accessibilityAddTraits(.isHeader)
                 Text("Search, scan a barcode, photograph it or describe it. What you eat often shows up here to add with one tap.")
+                    .plateFont(.body)
+                    .foregroundStyle(.inkSecondary)
             }
         }
     }

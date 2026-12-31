@@ -8,38 +8,16 @@ struct LoggerBannerView: View {
     let delegate: LoggerBannerDelegate
 
     var body: some View {
-        List {
-            Section {
-                ListRowToggle(
-                    title: String(localized: "Calories Ring"),
-                    subtitle: String(localized: "Show calorie ring in the logger banner"),
-                    isOn: $presenter.showCaloriesRing
-                )
-                ListRowToggle(
-                    title: String(localized: "Protein Ring"),
-                    subtitle: String(localized: "Show protein ring in the logger banner"),
-                    isOn: $presenter.showProteinRing
-                )
-                ListRowToggle(
-                    title: String(localized: "Fat Ring"),
-                    subtitle: String(localized: "Show fat ring in the logger banner"),
-                    isOn: $presenter.showFatRing
-                )
-                ListRowToggle(
-                    title: String(localized: "Carbs Ring"),
-                    subtitle: String(localized: "Show carbs ring in the logger banner"),
-                    isOn: $presenter.showCarbsRing
-                )
+        PlanPage(title: String(localized: "Logger Banner"), subtitle: "") {
+            PlateGrid {
+                SwitchPlate(title: String(localized: "Calories Ring"), detail: String(localized: "Show calorie ring in the logger banner"), isOn: $presenter.showCaloriesRing)
+                SwitchPlate(title: String(localized: "Protein Ring"), detail: String(localized: "Show protein ring in the logger banner"), isOn: $presenter.showProteinRing)
+                SwitchPlate(title: String(localized: "Fat Ring"), detail: String(localized: "Show fat ring in the logger banner"), isOn: $presenter.showFatRing)
+                SwitchPlate(title: String(localized: "Carbs Ring"), detail: String(localized: "Show carbs ring in the logger banner"), isOn: $presenter.showCarbsRing)
             }
         }
-        .navigationTitle("Logger Banner")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 }
 

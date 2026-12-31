@@ -10,53 +10,49 @@ struct FollowersListDelegate {
 }
 
 struct FollowersListView: View {
-    
+
     @State var presenter: FollowersListPresenter
     let delegate: FollowersListDelegate
 
     var body: some View {
-        List {
-            if delegate.followers.isEmpty {
-                // The list was drawn straight from the array, so an empty one was a blank screen.
-                ContentUnavailableView(
-                    "No Followers Yet",
-                    systemImage: Symbol.friends,
-                    description: Text("People will show up here once there are some.")
+        let people = presenter.visibleFollowers(delegate.followers)
+        PlanPage(title: delegate.title, subtitle: String(localized: "\(people.count) people")) {
+            if people.isEmpty {
+                EmptyPlate(
+                    title: String(localized: "No One Here Yet"),
+                    detail: String(localized: "People will show up here once there are some.")
                 )
-                .removeListRowFormatting()
-            } else {
-                ForEach(presenter.visibleFollowers(delegate.followers)) { user in
-                    UserRowView(user: user) {
-                        if presenter.showsFollowButton(for: user) {
-                            FollowButton(state: presenter.followState(for: user)) {
-                                presenter.onFollowButtonPressed(user: user)
-                            }
-                        }
-                    }
-                    .tappableBackground()
-                    .anyButton(.highlight) {
-                        presenter.onUserPressed(user: user)
-                    }
-                    .rowActions {
-                        if delegate.canRemoveFollowers {
-                            // Not `.destructive`: that role animates the row away before the
-                            // confirmation has been answered.
-                            Button {
-                                presenter.onRemoveFollowerPressed(user: user)
-                            } label: {
-                                Label("Remove", systemImage: Symbol.delete)
-                            }
-                            .tint(.danger)
-                        }
-                    }
-                }
+            }
+            PlateGrid {
+                ForEach(people) { user in tile(user) }
             }
         }
-        .navigationTitle(delegate.title)
-        .navigationBarTitleDisplayMode(.inline)
-        .scrollIndicators(.hidden)
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
+    }
+
+    private func tile(_ user: UserModel) -> some View {
+        PersonTile(
+            user: user,
+            detail: user.username.map { "@\($0)" } ?? " ",
+            state: presenter.showsFollowButton(for: user) ? presenter.followState(for: user) : nil,
+            onPerson: { presenter.onUserPressed(user: user) },
+            onFollow: { presenter.onFollowButtonPressed(user: user) }
+        )
+        .overlay(alignment: .topTrailing) {
+            if delegate.canRemoveFollowers {
+                Menu {
+                    Button("Remove", systemImage: Symbol.delete, role: .destructive) { presenter.onRemoveFollowerPressed(user: user) }
+                } label: {
+                    Image(systemName: Symbol.more)
+                        .plateFont(.detailStrong)
+                        .foregroundStyle(.inkSecondary)
+                        .frame(width: PlateMetrics.target, height: PlateMetrics.target)
+                        .contentShape(.rect)
+                }
+                .accessibilityLabel("More")
+            }
+        }
     }
 }
 
@@ -65,7 +61,7 @@ struct FollowersListView: View {
     let interactor = CoreInteractor(container: container)
     let builder = CoreBuilder(interactor: interactor)
     let delegate = FollowersListDelegate(followers: UserModel.mocks)
-    
+
     RouterView { router in
         builder.followersListView(router: router, delegate: delegate)
     }

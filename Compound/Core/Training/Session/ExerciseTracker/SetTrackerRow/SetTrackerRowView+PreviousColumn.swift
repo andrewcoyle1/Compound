@@ -76,7 +76,7 @@ extension SetTrackerRowView {
             let showsRIR = trackingMode == .weightReps || trackingMode == .repsOnly
             SetColumnValue(
                 text: text,
-                font: isDistance ? .caption2 : .label,
+                font: .note,
                 lineLimit: isDistance ? 2 : nil,
                 footnote: showsRIR ? prev.rpe.map { String(localized: "RIR \(WeightStepper.format(EffortScale.rir(fromRPE: $0)))") } : nil,
                 onFill: { presenter.onFillFromPrevious(prev, trackingMode: trackingMode, set: delegate.set) },

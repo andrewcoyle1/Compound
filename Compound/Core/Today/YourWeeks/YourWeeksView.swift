@@ -15,12 +15,12 @@ struct YourWeeksView: View {
         let weeks = presenter.weeks
         ScrollView {
             if weeks.isEmpty {
-                ContentUnavailableView {
-                    Label { Text("No Weeks Yet") } icon: { EmptyBar() }
-                } description: {
-                    Text("Your first full week shows up here once it is over.")
-                }
-                .padding(.top, Spacing.xxl)
+                EmptyPlate(
+                    title: String(localized: "No Weeks Yet"),
+                    detail: String(localized: "Your first full week shows up here once it is over."),
+                    scene: .bar
+                )
+                .padding(.horizontal, Spacing.l)
             } else {
                 PlateGrid {
                     ForEach(Array(weeks.enumerated()), id: \.element.id) { index, week in

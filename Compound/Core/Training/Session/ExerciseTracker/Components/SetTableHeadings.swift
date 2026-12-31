@@ -46,8 +46,8 @@ struct SetTableHeadings<FieldHeading: View>: View {
                 .multilineTextAlignment(.center)
             }
         }
-        .font(.caption2)
-        .foregroundStyle(.secondary)
+        .plateFont(.note)
+        .foregroundStyle(.inkSecondary)
     }
 
     private var fieldHeadings: some View {

@@ -24,6 +24,8 @@ enum FoodMoment: String, CaseIterable {
     case foodsAddFigures = "STARTSCREEN_FOODS_ADD_FIGURES"
     case photo = "STARTSCREEN_MEAL_PHOTO"
     case photoFood = "STARTSCREEN_MEAL_PHOTO_FOOD"
+    case recipePlates = "STARTSCREEN_RECIPE_PLATES"
+    case recipePlatePage = "STARTSCREEN_RECIPE_PLATE_PAGE"
     case recipeAmount = "STARTSCREEN_RECIPE_AMOUNT"
     case quickAdd = "STARTSCREEN_QUICK_ADD"
 }
@@ -57,6 +59,8 @@ struct FoodMomentScreen: View {
             return await deleted()
         case .foodsNoFigures, .foodsAddFigures:
             return await foods()
+        case .recipePlates, .recipePlatePage:
+            return await recipes()
         default:
             return await meal()
         }
@@ -119,6 +123,40 @@ struct FoodMomentScreen: View {
         let presenter = NutritionPresenter(interactor: builder.interactor, router: coreRouter)
         presenter.onDeleteMealPressed(lunch)
         return NutritionView(presenter: presenter, delegate: NutritionDelegate()).any()
+    }
+
+    // MARK: - Recipes
+
+    /// Three foods on a plate, two and one, a pot whose stock stays off it, and a dish with a drawing of its own.
+    private func recipes() async -> AnyView {
+        let authorId = builder.interactor.currentUser?.userId ?? MealLogModel.mock.authorId
+        let pots: [(String, [(String, Double)])] = [
+            ("Chicken Rice Bowl", [("Chicken Breast", 600), ("Rice", 450), ("Broccoli", 300), ("Olive Oil", 20)]),
+            ("Overnight Oats", [("Milk", 400), ("Rolled Oats", 200), ("Blueberries", 150)]),
+            ("Winter Warmer", [("Vegetable Stock", 1_200), ("Potatoes", 800), ("Cheddar", 100), ("Milk", 200)]),
+            ("Eggs and Cheddar", [("Eggs", 180), ("Cheddar", 40)]),
+            ("Protein Pancakes", [("Flour", 200), ("Milk", 200), ("Eggs", 120)]),
+            ("Baked Potatoes", [("Potatoes", 900)])
+        ]
+        for (name, foods) in pots {
+            let recipe = RecipeTemplateModel.newRecipeTemplate(
+                name: name,
+                authorId: authorId,
+                ingredients: foods.map { food, grams in
+                    let model = FoodModel(
+                        ingredientId: food, authorId: authorId, name: food, measurementMethod: .weight,
+                        nutrients: [.calories: 120, .protein: 9, .carbs: 12, .fatTotal: 4]
+                    )
+                    return RecipeIngredientModel(ingredient: model, amount: grams)
+                },
+                servingQuantity: 3
+            )
+            if moment == .recipePlatePage {
+                return builder.recipeDetailView(router: router, delegate: RecipeDetailDelegate(recipeTemplate: recipe)).any()
+            }
+            try? await builder.interactor.saveRecipeTemplate(recipe)
+        }
+        return builder.recipesView(router: router).any()
     }
 
     // MARK: - Your Foods

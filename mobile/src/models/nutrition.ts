@@ -120,6 +120,8 @@ export const recipeTemplate = model({
   name: string,
   description: optional(string),
   imageUrl: optional(string),
+  /** The drawing picked for it in the SwiftUI app, kept as stored. */
+  picture: optional(string),
   dateCreated: date,
   dateModified: date,
   ingredients: withDefault(list(recipeIngredient), []),

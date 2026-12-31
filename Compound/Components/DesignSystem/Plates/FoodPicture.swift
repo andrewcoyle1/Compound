@@ -114,7 +114,7 @@ extension FoodModel {
 }
 
 extension RecentPick {
-    /// The drawing picked for it. A recipe has none to pick.
+    /// The drawing picked for it. A recipe's is in its `RecipePicture`.
     var picture: FoodPicture? {
         guard case .food(let food) = self else { return nil }
         return food.chosenPicture
@@ -135,14 +135,18 @@ extension FoodPicture {
 }
 
 /// The drawing picked for a food, else the one that fits its name, else an empty plate. Never a photo: `image_url` is
-/// kept as stored, for the other apps, and not shown here.
+/// kept as stored, for the other apps, and not shown here. A recipe is shown as its own picture instead.
 struct FoodArt: View {
     let name: String
     var picked: FoodPicture?
+    /// `nil` for a food.
+    var recipe: RecipePicture?
     var size: CGFloat = ControlSize.thumbnail
 
     var body: some View {
-        if let picture = picked ?? FoodPicture.shown(for: name) {
+        if let recipe {
+            RecipeArt(picture: recipe)
+        } else if let picture = picked ?? FoodPicture.shown(for: name) {
             Image(picture.assetName)
                 .resizable()
                 .scaledToFit()

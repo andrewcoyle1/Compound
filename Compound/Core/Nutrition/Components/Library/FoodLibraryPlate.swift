@@ -26,6 +26,8 @@ struct FoodLibraryPlate: View {
     var isOnPlate: Bool?
     var shows = Shows()
     var picture: FoodPicture?
+    /// A recipe's picture, or `nil` for a food.
+    var recipe: RecipePicture?
     /// The food's calories aren't known and can be filled in, which is then what opening it does. Logged
     /// without them it would count for nothing, so there is no +.
     var asksForCalories = false
@@ -59,7 +61,7 @@ struct FoodLibraryPlate: View {
                         .foregroundStyle(.inkSecondary)
                         .accessibilityLabel("Favorite")
                 }
-                if shows.picture { FoodArt(name: name, picked: picture) }
+                if shows.picture { FoodArt(name: name, picked: picture, recipe: recipe) }
             }
             if let detail {
                 Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary).lineLimit(1)

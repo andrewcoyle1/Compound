@@ -121,6 +121,28 @@ extension AppViewForUITesting {
         return screenDeck.first { arguments.contains($0.argument) }?.screen
     }
 
+    /// The whole tab bar, with a six-day plan and enough eaten today that Training and Nutrition scroll:
+    /// the bar only collapses then.
+    private func tabBar(_ router: AnyRouter) -> some View {
+        let interactor = interactor
+        return builder.tabBarView(router: router)
+            .task {
+                if var plan = interactor.activeMesocycle {
+                    plan.workoutTemplates = Array(WorkoutTemplateModel.mocks.prefix(6))
+                    try? await interactor.saveMesocycle(mesocycle: plan)
+                }
+                let snack = MealItemModel(
+                    itemId: "strawberries", sourceType: .ingredient, sourceId: "strawberries", displayName: "Strawberries",
+                    amount: 50, unit: "g", resolvedGrams: 50, nutrients: [.calories: 16, .protein: 0.3, .carbs: 3.8, .fatTotal: 0.2]
+                )
+                guard let userId = interactor.auth?.uid else { return }
+                for hour in 5...8 {
+                    let date = Calendar.current.startOfDay(for: .now).addingTimeInterval(TimeInterval(hour) * 3600)
+                    try? await interactor.addMeal(MealLogModel(mealId: "snack-\(hour)", authorId: userId, dayKey: date.dayKey, date: date, items: [snack]))
+                }
+            }
+    }
+
     private var screenDeck: [(argument: String, screen: (AnyRouter) -> AnyView)] {
         let builder = builder
         let interactor = interactor
@@ -311,13 +333,26 @@ extension AppViewForUITesting {
                     .any()
             }),
             // MARK: - Tab bar accessory
+            // Without the draft meal an earlier run may have left on the device.
+            ("STARTSCREEN_TAB_BAR", { tabBar($0).task { try? interactor.deleteDraftMeal() }.any() }),
+            // A draft meal that comes after five seconds and goes five seconds later, over and over, to
+            // see the foot card make room for it.
+            ("STARTSCREEN_TAB_ACCESSORY_COMES_AND_GOES", { router in
+                tabBar(router)
+                    .task {
+                        while (try? await Task.sleep(for: .seconds(5))) != nil {
+                            if interactor.draftMeal == nil { try? interactor.updateDraftMeal(.mock) } else { try? interactor.deleteDraftMeal() }
+                        }
+                    }
+                    .any()
+            }),
             // The whole tab bar, so the accessory above it is in the shot: a workout, a workout
             // resting, and a draft meal.
             ("STARTSCREEN_TAB_ACCESSORY_WORKOUT", { router in
-                ActiveSessionScreen(interactor: interactor) { builder.tabBarView(router: router) }.any()
+                ActiveSessionScreen(interactor: interactor) { tabBar(router) }.any()
             }),
             ("STARTSCREEN_TAB_ACCESSORY_REST", { router in
-                ActiveSessionScreen(interactor: interactor) { builder.tabBarView(router: router) }
+                ActiveSessionScreen(interactor: interactor) { tabBar(router) }
                     .task {
                         try? await Task.sleep(for: .seconds(1))
                         guard let session = interactor.activeSession else { return }
@@ -328,7 +363,7 @@ extension AppViewForUITesting {
                     .any()
             }),
             ("STARTSCREEN_TAB_ACCESSORY_MEAL", { router in
-                builder.tabBarView(router: router)
+                tabBar(router)
                     .task { try? interactor.updateDraftMeal(.mock) }
                     .any()
             }),

@@ -34,10 +34,14 @@ class AnalyticsPresenter {
 
     // MARK: - What it shows
 
-    /// Read once for each drawing of the screen: it goes through every log.
+    @ObservationIgnored private let remembered = Remembered<ProgressTab>()
+
+    /// It goes through every log, so it is kept until one of them changes.
     var tab: ProgressTab {
-        ProgressTab(reader: interactor.progressReader(range: range, calendar: calendar), goal: goal, isGoalReached: isGoalReached) { [settings = interactor.analyticsSettings] metric in
-            settings.hides(metric)
+        remembered.value(on: Date(), for: range) {
+            let settings = interactor.analyticsSettings
+            let reader = interactor.progressReader(range: range, calendar: calendar)
+            return ProgressTab(reader: reader, goal: goal, isGoalReached: isGoalReached) { settings.hides($0) }
         }
     }
 

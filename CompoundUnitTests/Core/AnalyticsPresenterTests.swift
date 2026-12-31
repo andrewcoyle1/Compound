@@ -223,6 +223,21 @@ struct AnalyticsPresenterTests {
         #expect(presenter.contents.isEmpty)
     }
 
+    @Test("Test A New Log Shows In What Was Already Open")
+    func testNewLogsShow() {
+        interactor.bodyMeasurements = Logs.weighIns(from: 85, to: 82)
+        let library = ProgressLibraryPresenter(interactor: interactor, router: router, defaults: defaults)
+        let tab = AnalyticsPresenter(interactor: interactor, router: router, defaults: defaults)
+        #expect(library.contents.rest.isEmpty)
+        #expect(tab.tab.big.isEmpty)
+        interactor.workoutSessions = [Logs.session(9, [.init("bench", 80, 5)])]
+        #expect(library.contents.onTab.map(\.metric) == [.weight, .lift("bench")])
+        #expect(tab.tab.big.map(\.metric) == [.lift("bench")])
+        interactor.analyticsSettings.setVisible(false, for: .exercises)
+        #expect(library.contents.rest.map(\.metric) == [.lift("bench")])
+        #expect(tab.tab.big.isEmpty)
+    }
+
     @Test("Test A Hidden Weight Has No Figure In The List")
     func testLibraryHidesWeight() {
         interactor.bodyMeasurements = Logs.weighIns(from: 85, to: 82)

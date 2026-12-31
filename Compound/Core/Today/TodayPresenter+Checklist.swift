@@ -14,14 +14,16 @@ extension TodayPresenter {
     // MARK: - Checklist
 
     var checklist: TodayChecklist {
-        TodayChecklist.build(
+        let today = Date().dayKey
+        let nutritionTotals = self.nutritionTotals
+        return TodayChecklist.build(
             training: trainingStatus,
             nutrition: TodayChecklist.Nutrition(
                 calories: nutritionTotals?.calories ?? 0,
                 proteinGrams: nutritionTotals?.proteinGrams ?? 0,
                 calorieTarget: nutritionTarget?.calories,
                 proteinTarget: nutritionTarget?.proteinGrams,
-                mealsLoggedToday: interactor.userMeals.filter { $0.dayKey == Date().dayKey }.count
+                mealsLoggedToday: interactor.userMeals.count { $0.dayKey == today }
             ),
             weighIn: weighInStatus,
             steps: TodayChecklist.Steps(

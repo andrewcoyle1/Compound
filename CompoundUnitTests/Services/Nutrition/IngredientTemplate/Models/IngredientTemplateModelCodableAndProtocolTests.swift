@@ -32,8 +32,6 @@ struct FoodCodableTests {
         #expect(ingredient.ingredientId == randomIngredientId)
     }
     
-    // MARK: - Mutating Function Tests
-    
     // MARK: - Codable Tests
     
     @Test("Test Encoding And Decoding")

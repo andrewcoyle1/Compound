@@ -5,8 +5,9 @@
 
 import SwiftUI
 
-/// Which of the app's drawings a food is shown with.
+/// Which of the app's drawings a food or a recipe is shown with.
 struct FoodPictureSheet: View {
+    var detail = String(localized: "Shown wherever you see this food.")
     /// The drawing it has now, picked or by its name.
     let chosen: FoodPicture?
     /// Whether a drawing was picked, and can be taken off again.
@@ -16,7 +17,7 @@ struct FoodPictureSheet: View {
 
     var body: some View {
         SheetFrame(detents: [.large]) {
-            SheetTitle(title: String(localized: "Picture"), detail: String(localized: "Shown wherever you see this food."))
+            SheetTitle(title: String(localized: "Picture"), detail: detail)
             if canClear {
                 Button("Clear", action: onClear).buttonStyle(.plateQuietWide)
             }

@@ -123,6 +123,27 @@ struct CreateRecipePresenterTests {
         #expect(presenter.caloriesAServing == 300)
     }
 
+    @Test("Test A Picture Can Be Picked And Put Back")
+    func testPicture() async {
+        let screen = makeScreen(CreateRecipeDelegate(name: "Eggs and Rice"))
+        screen.presenter.draft.add([ingredient("Rice"), ingredient("Eggs", amount: 150)])
+        #expect(screen.presenter.draft.shownPicture == .plate([.eggs, .rice]))
+
+        screen.presenter.onPicturePressed()
+        #expect(screen.presenter.isChoosingPicture)
+        screen.presenter.onPicturePicked(.stirFry)
+        #expect(!screen.presenter.isChoosingPicture)
+        #expect(screen.presenter.draft.shownPicture == .dish(.stirFry))
+
+        screen.presenter.onPictureCleared()
+        #expect(screen.presenter.draft.shownPicture == .plate([.eggs, .rice]))
+
+        screen.presenter.onPicturePicked(.stirFry)
+        screen.presenter.onSavePressed()
+        await TestManagers.eventually { !screen.interactor.saved.isEmpty }
+        #expect(screen.interactor.saved.first?.picture == "stirFry")
+    }
+
     /// An empty row in the method is one nobody wrote, not a step.
     @Test("Test What Is Saved")
     func testWhatIsSaved() async {

@@ -26146,6 +26146,16 @@
         }
       }
     },
+    "Shown wherever you see this recipe." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se muestra dondequiera que veas esta receta."
+          }
+        }
+      }
+    },
     "Shows all exercises" : {
       "localizations" : {
         "es" : {

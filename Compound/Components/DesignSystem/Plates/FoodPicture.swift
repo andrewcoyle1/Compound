@@ -114,7 +114,7 @@ extension FoodModel {
 }
 
 extension RecentPick {
-    /// The drawing picked for it. A recipe has none to pick (`RecipePicture`).
+    /// The drawing picked for it. A recipe's is in its `RecipePicture`.
     var picture: FoodPicture? {
         guard case .food(let food) = self else { return nil }
         return food.chosenPicture

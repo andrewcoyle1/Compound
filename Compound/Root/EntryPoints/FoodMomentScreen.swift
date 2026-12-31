@@ -130,9 +130,9 @@ struct FoodMomentScreen: View {
             ("Chicken Rice Bowl", [("Chicken Breast", 600), ("Rice", 450), ("Broccoli", 300), ("Olive Oil", 20)]),
             ("Overnight Oats", [("Milk", 400), ("Rolled Oats", 200), ("Blueberries", 150)]),
             ("Winter Warmer", [("Vegetable Stock", 1_200), ("Potatoes", 800), ("Cheddar", 100), ("Milk", 200)]),
-            ("Cheese Omelet", [("Eggs", 180), ("Cheddar", 40)]),
+            ("Eggs and Cheddar", [("Eggs", 180), ("Cheddar", 40)]),
             ("Protein Pancakes", [("Flour", 200), ("Milk", 200), ("Eggs", 120)]),
-            ("Roast Potatoes", [("Potatoes", 900)])
+            ("Baked Potatoes", [("Potatoes", 900)])
         ]
         for (name, foods) in pots {
             let recipe = RecipeTemplateModel.newRecipeTemplate(

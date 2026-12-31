@@ -115,6 +115,9 @@ abstract final class RecipeTemplateModelKeys {
   /// `image_url`.
   static const imageUrl = 'image_url';
 
+  /// `picture`, from the SwiftUI app.
+  static const picture = 'picture';
+
   /// `date_created`.
   static const dateCreated = 'date_created';
 
@@ -158,6 +161,7 @@ abstract final class RecipeTemplateModelKeys {
     name,
     description,
     imageUrl,
+    picture,
     dateCreated,
     dateModified,
     ingredients,
@@ -197,6 +201,9 @@ class const RecipeTemplateModel({
 
   /// Its picture.
   final String? imageUrl,
+
+  /// The drawing picked for it in the SwiftUI app. Kept as stored.
+  final String? picture,
 
   /// What goes into the whole dish.
   final List<RecipeIngredientModel> ingredients = const [],
@@ -239,6 +246,7 @@ class const RecipeTemplateModel({
     name: data[RecipeTemplateModelKeys.name]! as String,
     description: data[RecipeTemplateModelKeys.description] as String?,
     imageUrl: data[RecipeTemplateModelKeys.imageUrl] as String?,
+    picture: data[RecipeTemplateModelKeys.picture] as String?,
     dateCreated: data[RecipeTemplateModelKeys.dateCreated]! as DateTime,
     dateModified: data[RecipeTemplateModelKeys.dateModified]! as DateTime,
     ingredients: [
@@ -274,6 +282,7 @@ class const RecipeTemplateModel({
     RecipeTemplateModelKeys.name: name,
     RecipeTemplateModelKeys.description: ?description,
     RecipeTemplateModelKeys.imageUrl: ?imageUrl,
+    RecipeTemplateModelKeys.picture: ?picture,
     RecipeTemplateModelKeys.dateCreated: dateCreated,
     RecipeTemplateModelKeys.dateModified: dateModified,
     RecipeTemplateModelKeys.ingredients: [

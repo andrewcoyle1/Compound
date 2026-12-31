@@ -342,7 +342,7 @@ struct OwnArtTests {
 
     @Test("Test A Dish With A Drawing Of Its Own Gets It", arguments: [
         ("Protein Pancakes", FoodPicture.pancakes), ("Banana Smoothie", .smoothie), ("Thai Green Curry", .curry),
-        ("Tomato Soup", .soup), ("Banana Bread", .bread), ("Tortitas de avena", .pancakes)
+        ("Tomato Soup", .soup), ("Banana Bread", .bananaBread), ("Tortitas de avena", .pancakes)
     ])
     func testDish(name: String, dish: FoodPicture) {
         #expect(RecipePicture(name: name, ingredients: [ingredient("Milk", 300)]) == .dish(dish))
@@ -352,6 +352,17 @@ struct OwnArtTests {
     func testPlate(name: String) {
         #expect(RecipePicture(name: name, ingredients: [ingredient("Milk", 300)]) == .plate([.milk]))
         #expect(RecipePicture(name: name, ingredients: []) == .plate([]))
+    }
+
+    /// A drawing from a newer version is not known here, so the recipe goes by its name again.
+    @Test("Test A Picked Drawing Comes Before The Dish And The Plate")
+    func testPickedForRecipe() {
+        func recipe(_ picture: String?) -> RecipeTemplateModel {
+            RecipeTemplateModel.newRecipeTemplate(name: "Protein Pancakes", authorId: "me", picture: picture, ingredients: [ingredient("Milk", 300)])
+        }
+        #expect(recipe("waffle").shownPicture == .dish(.waffle))
+        #expect(recipe("notDrawnYet").shownPicture == .dish(.pancakes))
+        #expect(recipe(nil).shownPicture == .dish(.pancakes))
     }
 
     @Test("Test Water And Stock Stay Off", arguments: [

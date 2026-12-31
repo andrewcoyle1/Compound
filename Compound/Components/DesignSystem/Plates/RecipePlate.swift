@@ -8,28 +8,27 @@ import SwiftUI
 /// What stands for a recipe. Worked out each time from its name and what goes in it, so it follows a change
 /// and nothing more is saved.
 enum RecipePicture: Equatable {
-    /// The dish has a drawing of its own: pancakes are pancakes, not flour, milk and eggs.
+    /// The one picked for it, or the dish has a drawing of its own: pancakes are pancakes, not flour, milk and eggs.
     case dish(FoodPicture)
     /// A plate with the foods that weigh the most, the heaviest first. With none, it waits to be filled.
     case plate([FoodPicture])
 
-    init(name: String, ingredients: [RecipeIngredientModel]) {
-        if let dish = FoodPicture(named: name), Self.dishes.contains(dish) {
+    /// "Chicken and Rice" names foods, not a dish, so it gets the plate.
+    init(name: String, ingredients: [RecipeIngredientModel], picked: FoodPicture? = nil) {
+        if let picked {
+            self = .dish(picked)
+        } else if let dish = FoodPicture(named: name), dish.isDish {
             self = .dish(dish)
         } else {
             self = .plate(Self.heaviest(in: ingredients))
         }
     }
 
-    /// The drawings of something made, not of something that goes in it. "Chicken and Rice" names foods, so it
-    /// gets the plate.
-    static let dishes: Set<FoodPicture> = [
-        .salad, .soup, .stew, .curry, .stirFry, .sandwich, .burger, .hotDog, .burrito, .taco, .pizza, .lasagna, .fries,
-        .skewers, .dumplings, .falafel, .hummus, .pie, .sushi, .meatballs, .pancakes, .waffle, .granola, .bread, .breadRoll,
-        .baguette, .bagel, .croissant, .crackers, .proteinBar, .cookie, .brownie, .cake, .muffin, .donut, .iceCream, .pudding,
-        .popcorn, .pretzel, .candy, .jam, .tea, .coffee, .hotChocolate, .juice, .smoothie, .shake, .sportsDrink, .soda, .cocktail,
-        .pastaSauce, .vinegar, .ketchup, .mayo, .tub
-    ]
+    /// The one drawing it is, if it is no plate.
+    var drawing: FoodPicture? {
+        guard case .dish(let drawing) = self else { return nil }
+        return drawing
+    }
 }
 
 // MARK: - The heaviest foods
@@ -71,7 +70,9 @@ extension RecipePicture {
 }
 
 extension RecipeTemplateModel {
-    var shownPicture: RecipePicture { RecipePicture(name: name, ingredients: ingredients) }
+    var shownPicture: RecipePicture {
+        RecipePicture(name: name, ingredients: ingredients, picked: picture.flatMap(FoodPicture.init(rawValue:)))
+    }
 }
 
 extension RecentPick {

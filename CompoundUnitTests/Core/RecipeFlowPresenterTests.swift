@@ -21,7 +21,7 @@ struct CreateRecipePresenterTests {
         private(set) var saved: [RecipeTemplateModel] = []
         var saveError: Error?
 
-        func saveRecipeTemplate(_ recipe: RecipeTemplateModel, image: PlatformImage?) async throws {
+        func saveRecipeTemplate(_ recipe: RecipeTemplateModel) async throws {
             if let saveError { throw saveError }
             saved.append(recipe)
         }

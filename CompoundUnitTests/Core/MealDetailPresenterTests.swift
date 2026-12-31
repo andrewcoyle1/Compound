@@ -24,8 +24,8 @@ struct MealDetailPresenterTests {
         private(set) var savedRecipes: [RecipeTemplateModel] = []
         private(set) var favourites: Set<String> = []
 
-        func saveFood(_ ingredient: FoodModel, image: PlatformImage?) async throws { savedFoods.append(ingredient) }
-        func saveRecipeTemplate(_ recipe: RecipeTemplateModel, image: PlatformImage?) async throws { savedRecipes.append(recipe) }
+        func saveFood(_ ingredient: FoodModel) async throws { savedFoods.append(ingredient) }
+        func saveRecipeTemplate(_ recipe: RecipeTemplateModel) async throws { savedRecipes.append(recipe) }
         func isFavouriteFood(id: String) -> Bool { favourites.contains(id) }
         func isFavouriteRecipe(id: String) -> Bool { favourites.contains(id) }
         func setFavouriteRecipe(id: String, isFavourite: Bool) async throws { }

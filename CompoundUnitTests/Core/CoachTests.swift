@@ -203,7 +203,8 @@ struct CoachTests {
         #expect(screen.presenter.messages.map(\.role) == [.user, .assistant])
         #expect(screen.interactor.asked.first?.context.id == "bench")
         #expect(screen.interactor.asked.first?.chatId == Date().dayKey)
-        #expect(screen.interactor.trackedEventNames.contains("CoachView_Send_Success"))
+        // Tracked once the stream closes, which is after the answer shows.
+        #expect(await TestManagers.eventually { screen.interactor.trackedEventNames.contains("CoachView_Send_Success") })
     }
 
     @Test("Test An Empty Message Is Not Sent")

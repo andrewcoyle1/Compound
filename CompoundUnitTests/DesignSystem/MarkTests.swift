@@ -68,9 +68,20 @@ struct MarkPoseTests {
     }
 
     @Test func turningRestsLinedUp() {
-        #expect(MarkPose.turning(at: 0).middleTurn == .zero)
-        #expect(MarkPose.turning(at: 0.6).middleTurn == .degrees(180))
-        #expect(MarkPose.turning(at: 1.4).middleTurn == .degrees(360))
+        #expect(MarkPose.turning(at: 0) == MarkPose())
+        for time in [MarkPose.turnTime, 1.8, 2.09] {
+            #expect(MarkPose.turning(at: time).middleTurn == .degrees(360))
+            #expect(MarkPose.turning(at: time).plateTurn == .degrees(-360))
+        }
+        #expect(MarkPose.turning(at: MarkPose.turnLength) == MarkPose())
+    }
+
+    @Test(arguments: [0.3, 0.8, 1.2])
+    func thePlateTurnsAgainstItsMiddle(time: Double) {
+        let pose = MarkPose.turning(at: time)
+        #expect(pose.middleTurn > .zero)
+        #expect(pose.plateTurn == -pose.middleTurn)
+        #expect(MarkPose.turning(at: time + 0.1).middleTurn > pose.middleTurn)
     }
 
     @Test func thePlateIsEatenThenFresh() {

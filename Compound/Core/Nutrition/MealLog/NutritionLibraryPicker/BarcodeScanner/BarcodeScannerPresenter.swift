@@ -47,6 +47,9 @@ class BarcodeScannerPresenter {
     /// A barcode nobody has added a product for yet. It is kept for the food made for it, so that the next
     /// scan finds it.
     private(set) var unknownBarcode: String?
+    /// The product behind `unknownBarcode` when Open Food Facts has it with no calories. It isn't kept as it is:
+    /// it would log as nothing, now and at every later scan.
+    private(set) var productWithoutFigures: FoodModel?
 
     /// The code the current result was produced from. The view feeds every `scannedCode` change
     /// back into `onBarcodeDetected`, so a typed barcode — which sets the code and calls through
@@ -164,7 +167,11 @@ class BarcodeScannerPresenter {
         do {
             let json = try await interactor.analyzeNutritionLabel(text: text)
             let decoded = try JSONDecoder().decode(NutritionLabelResponse.self, from: Data(json.utf8))
-            let food = decoded.toFood(authorId: interactor.currentUser?.userId, barcode: unknownBarcode)
+            let food = decoded.toFood(
+                authorId: interactor.currentUser?.userId,
+                barcode: unknownBarcode,
+                product: productWithoutFigures
+            )
             parsedIngredient = food
             interactor.trackEvent(event: Event.parseLabelSuccess)
             interactor.playHaptic(option: .success)
@@ -193,17 +200,40 @@ class BarcodeScannerPresenter {
     func onScanLabelPressed() {
         interactor.playHaptic(option: .selection)
         let barcode = unknownBarcode
+        let product = productWithoutFigures
         scanningMode = .label
         recognisedTypes = scanningMode.recognisedTypes
         startOver()
         unknownBarcode = barcode
+        productWithoutFigures = product
     }
 
     func onTypeItInPressed() {
         router.showCreateFoodView(delegate: CreateFoodDelegate(
+            name: productWithoutFigures?.name ?? "",
+            brandName: productWithoutFigures?.brandName ?? "",
             barcode: unknownBarcode,
             onSaved: { [weak self] in self?.found($0) }
         ))
+    }
+
+    /// Some things have next to none, such as water or a spice.
+    func onUseWithoutFiguresPressed() {
+        guard let product = productWithoutFigures, parsedIngredient == nil else { return }
+        parsedIngredient = product
+        Task {
+            await keep(product)
+            found(product)
+        }
+    }
+
+    /// Caching the looked-up food is a side effect; the scan itself still succeeds.
+    private func keep(_ food: FoodModel) async {
+        do {
+            try await interactor.saveFood(food.withAuthorId(interactor.currentUser?.userId ?? ""))
+        } catch {
+            interactor.trackEvent(event: Event.cacheFoodFail(error: error))
+        }
     }
 
     func onJustCaloriesPressed() {
@@ -254,6 +284,7 @@ class BarcodeScannerPresenter {
 
     private func startOver() {
         unknownBarcode = nil
+        productWithoutFigures = nil
         scannedCode = nil
         resolvedBarcode = nil
         parsedIngredient = nil
@@ -277,6 +308,7 @@ class BarcodeScannerPresenter {
         isLookingUpBarcode = true
         barcodeError = nil
         unknownBarcode = nil
+        productWithoutFigures = nil
         parsedIngredient = nil
         Task {
             defer { isLookingUpBarcode = false }
@@ -290,12 +322,14 @@ class BarcodeScannerPresenter {
                 guard interactor.ensureOnline(or: router) else { return }
                 let food = try await interactor.lookupBarcode(code)
                 interactor.trackEvent(event: Event.lookupBarcodeSuccess(source: "open_food_facts"))
-                // Caching the looked-up food is a side effect; the scan itself still succeeds.
-                do {
-                    try await interactor.saveFood(food.withAuthorId(interactor.currentUser?.userId ?? ""), image: nil)
-                } catch {
-                    interactor.trackEvent(event: Event.cacheFoodFail(error: error))
+                guard food.calories != nil else {
+                    productWithoutFigures = food
+                    unknownBarcode = code
+                    interactor.playHaptic(option: .warning)
+                    interactor.trackEvent(event: Event.onProductWithoutFigures)
+                    return
                 }
+                await keep(food)
                 found(food)
             } catch {
                 // Open Food Facts answers a burst of lookups with a 429 page, which used to read as
@@ -341,6 +375,7 @@ extension BarcodeScannerPresenter {
         case onTorchFail(error: Error)
         case parseLabelSuccess
         case lookupBarcodeSuccess(source: String)
+        case onProductWithoutFigures
         case cacheFoodFail(error: Error)
         case onCameraDenied
         case onOpenSettings
@@ -356,6 +391,7 @@ extension BarcodeScannerPresenter {
             case .onTorchFail:        return "BarcodeScanner_TorchFail"
             case .parseLabelSuccess:      return "BarcodeScannerView_ParseLabel_Success"
             case .lookupBarcodeSuccess:   return "BarcodeScannerView_LookupBarcode_Success"
+            case .onProductWithoutFigures: return "BarcodeScanner_ProductWithoutFigures"
             case .cacheFoodFail:          return "BarcodeScannerView_CacheFood_Fail"
             case .onCameraDenied:     return "BarcodeScanner_CameraDenied"
             case .onOpenSettings:     return "BarcodeScanner_OpenSettings"
@@ -428,7 +464,8 @@ private struct NutritionLabelResponse: Decodable {
     let calciumMg: Double?
     let ironMg: Double?
 
-    func toFood(authorId: String?, barcode: String?) -> FoodModel {
+    /// A product already known by name keeps it: a label's own words are mostly its table.
+    func toFood(authorId: String?, barcode: String?, product: FoodModel?) -> FoodModel {
         let method: MeasurementMethod = measurementMethod == "volume" ? .volume : .weight
         let now = Date()
         var nutrients: NutrientMap = NutrientMap()
@@ -449,7 +486,8 @@ private struct NutritionLabelResponse: Decodable {
         return FoodModel(
             ingredientId: UUID().uuidString,
             authorId: authorId,
-            name: name,
+            name: product?.name ?? name,
+            brandName: product?.brandName,
             measurementMethod: method,
             nutrients: nutrients,
             barcode: barcode,

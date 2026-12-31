@@ -34,6 +34,7 @@ struct FoodsView: View {
             }
         }
         .modifier(FoodsFoot(presenter: presenter))
+        .modifier(FoodsFigures(presenter: presenter))
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
         .onChange(of: presenter.mealCount) { presenter.refreshLogged() }
@@ -57,7 +58,9 @@ struct FoodsView: View {
                     isFavourite: entry.isFavourite,
                     nutrients: entry.item.nutrients,
                     amount: AmountFigure.text(of: entry.item),
-                    onOpen: { presenter.onFoodPressed(entry.food) },
+                    picture: entry.food.chosenPicture,
+                    asksForCalories: entry.asksForCalories,
+                    onOpen: { presenter.onEntryPressed(entry) },
                     onLog: { presenter.onLogPressed(entry) }
                 )
                 .settles(index)
@@ -96,6 +99,45 @@ struct FoodsView: View {
                     .settles(2)
             }
         }
+    }
+}
+
+/// Filling in a food that was saved without its figures.
+private struct FoodsFigures: ViewModifier {
+    @Bindable var presenter: FoodsPresenter
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: $presenter.isAddingFigures, onDismiss: onDismiss) {
+            if let figures = presenter.figures {
+                FoodFiguresSheet(
+                    title: String(localized: "Add Calories"),
+                    figures: figures,
+                    labelNote: presenter.labelNote,
+                    canSave: presenter.canSaveFigures,
+                    onPress: presenter.onFigurePressed,
+                    onType: presenter.onFigureTyped,
+                    onReadLabel: readLabel,
+                    onSave: presenter.onSaveFiguresPressed,
+                    footer: {
+                        Text("Older meals keep what they were logged with.").plateFont(.body).foregroundStyle(.inkSecondary)
+                    }
+                )
+            }
+        }
+    }
+
+    private var readLabel: (() -> Void)? {
+        #if targetEnvironment(macCatalyst)
+        return nil
+        #else
+        return presenter.onReadLabelPressed
+        #endif
+    }
+
+    private func onDismiss() {
+        #if !targetEnvironment(macCatalyst)
+        presenter.onFiguresDismissed()
+        #endif
     }
 }
 

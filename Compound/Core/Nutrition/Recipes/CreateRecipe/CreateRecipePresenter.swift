@@ -5,7 +5,6 @@
 //  Created by Andrew Coyle on 26/10/2025.
 //
 
-import PhotosUI
 import SwiftUI
 
 /// A new recipe, on one screen.
@@ -22,9 +21,6 @@ class CreateRecipePresenter {
     var typing: KeypadEntry?
     var isShowingMethod = false
     var isAddingLink = false
-
-    var selectedPhotoItem: PhotosPickerItem?
-    private(set) var image: PlatformImage?
 
     /// Set while the recipe is being saved, so a second tap cannot save a second copy.
     private(set) var isSaving = false
@@ -119,18 +115,10 @@ class CreateRecipePresenter {
         isAddingLink = true
     }
 
-    func onPhotoPicked(_ item: PhotosPickerItem) async {
-        do {
-            if let data = try await item.loadTransferable(type: Data.self) { image = PlatformImage(data: data) }
-        } catch {
-            interactor.trackEvent(event: Event.photoFail(error: error))
-        }
-    }
-
     // MARK: - Closing it
 
     /// Anything entered that closing would throw away.
-    var hasUnsavedChanges: Bool { !draft.isEmpty || image != nil }
+    var hasUnsavedChanges: Bool { !draft.isEmpty }
 
     /// Closing asks first when there is something to lose.
     func onDismissPressed() {
@@ -164,7 +152,7 @@ class CreateRecipePresenter {
         Task {
             defer { isSaving = false }
             do {
-                try await interactor.saveRecipeTemplate(recipe, image: image)
+                try await interactor.saveRecipeTemplate(recipe)
                 interactor.trackEvent(event: Event.createRecipeSuccess)
                 interactor.playHaptic(option: .success)
                 router.dismissScreen()
@@ -185,7 +173,6 @@ extension CreateRecipePresenter {
     enum Event: LoggableEvent {
         case onAppear
         case onDisappear
-        case photoFail(error: Error)
         case createRecipeStart
         case createRecipeSuccess
         case createRecipeFail(error: Error)
@@ -194,7 +181,6 @@ extension CreateRecipePresenter {
             switch self {
             case .onAppear:             "CreateRecipeView_Appear"
             case .onDisappear:          "CreateRecipeView_Disappear"
-            case .photoFail:            "CreateRecipeView_Photo_Fail"
             case .createRecipeStart:    "CreateRecipeView_CreateRecipe_Start"
             case .createRecipeSuccess:  "CreateRecipeView_CreateRecipe_Success"
             case .createRecipeFail:     "CreateRecipeView_CreateRecipe_Fail"
@@ -203,14 +189,14 @@ extension CreateRecipePresenter {
 
         var parameters: [String: Any]? {
             switch self {
-            case .photoFail(let error), .createRecipeFail(let error): error.eventParameters
+            case .createRecipeFail(let error): error.eventParameters
             default: nil
             }
         }
 
         var type: LogType {
             switch self {
-            case .photoFail, .createRecipeFail: .severe
+            case .createRecipeFail: .severe
             default: .analytic
             }
         }

@@ -93,6 +93,8 @@ export const food = model({
   volumePortionSize: optional(double),
   volumePortionName: optional(string),
   imageUrl: optional(string),
+  /** The drawing picked for it in the SwiftUI app, kept as stored. */
+  picture: optional(string),
   dateCreated: date,
   dateModified: date,
   clickCount: optional(int),

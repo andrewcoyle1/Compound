@@ -32,30 +32,6 @@ struct FoodCodableTests {
         #expect(ingredient.ingredientId == randomIngredientId)
     }
     
-    // MARK: - Mutating Function Tests
-    
-    @Test("Test Update Image URL")
-    func testUpdateImageURL() {
-        let randomIngredientId = String.random
-        let randomName = String.random
-        let randomDate = Date.random
-        let randomImageUrl = "https://example.com/\(String.random).jpg"
-        
-        var ingredient = FoodModel(
-            ingredientId: randomIngredientId,
-            name: randomName,
-            nutrients: [.calories: 100.0, .protein: 10.0, .carbs: 50.0, .fatTotal: 5.0],
-            dateCreated: randomDate,
-            dateModified: randomDate
-        )
-        
-        #expect(ingredient.imageURL == nil)
-        
-        ingredient.updateImageURL(imageUrl: randomImageUrl)
-        
-        #expect(ingredient.imageURL == randomImageUrl)
-    }
-    
     // MARK: - Codable Tests
     
     @Test("Test Encoding And Decoding")

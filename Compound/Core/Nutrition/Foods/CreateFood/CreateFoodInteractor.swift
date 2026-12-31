@@ -10,7 +10,7 @@ import SwiftUI
 @MainActor
 protocol CreateFoodInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
-    func saveFood(_ ingredient: FoodModel, image: PlatformImage?) async throws
+    func saveFood(_ ingredient: FoodModel) async throws
 }
 
 extension CoreInteractor: CreateFoodInteractor { }

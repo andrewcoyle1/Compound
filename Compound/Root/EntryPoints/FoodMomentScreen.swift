@@ -20,6 +20,8 @@ enum FoodMoment: String, CaseIterable {
     case mealRecipe = "STARTSCREEN_MEAL_RECIPE"
     case mealFigures = "STARTSCREEN_MEAL_FIGURES"
     case mealDeleted = "STARTSCREEN_MEAL_DELETED"
+    case foodsNoFigures = "STARTSCREEN_FOODS_NO_FIGURES"
+    case foodsAddFigures = "STARTSCREEN_FOODS_ADD_FIGURES"
     case photo = "STARTSCREEN_MEAL_PHOTO"
     case photoFood = "STARTSCREEN_MEAL_PHOTO_FOOD"
     case recipeAmount = "STARTSCREEN_RECIPE_AMOUNT"
@@ -53,6 +55,8 @@ struct FoodMomentScreen: View {
             return builder.foodItemQuickAddView(router: router, delegate: FoodItemQuickAddDelegate()).any()
         case .mealDeleted:
             return await deleted()
+        case .foodsNoFigures, .foodsAddFigures:
+            return await foods()
         default:
             return await meal()
         }
@@ -111,6 +115,22 @@ struct FoodMomentScreen: View {
         let presenter = NutritionPresenter(interactor: builder.interactor, router: coreRouter)
         presenter.onDeleteMealPressed(lunch)
         return NutritionView(presenter: presenter, delegate: NutritionDelegate()).any()
+    }
+
+    // MARK: - Your Foods
+
+    /// With two that were saved by name alone.
+    private func foods() async -> AnyView {
+        let authorId = builder.interactor.currentUser?.userId ?? MealLogModel.mock.authorId
+        for (id, name) in [("garlic", "Garlic"), ("cherry-tomatoes", "Cherry Tomatoes")] {
+            let food = FoodModel(ingredientId: id, authorId: authorId, name: name, measurementMethod: .weight, nutrients: [:])
+            try? await builder.interactor.saveFood(food)
+        }
+        let presenter = FoodsPresenter(interactor: builder.interactor, router: coreRouter)
+        if moment == .foodsAddFigures, let garlic = presenter.entries.first(where: { $0.id == "garlic" }) {
+            presenter.onEntryPressed(garlic)
+        }
+        return FoodsView(presenter: presenter).any()
     }
 
     // MARK: - A photo

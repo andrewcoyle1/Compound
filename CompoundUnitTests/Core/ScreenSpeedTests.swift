@@ -96,7 +96,7 @@ struct ScreenSpeedTests {
         (0..<days).map { StepsModel(id: "steps-\($0)", authorId: author, number: 7_000 + $0 % 900, date: Logs.date($0)) }
     }
 
-    private static func interactor() async throws -> CoreInteractor {
+    private static func container() async throws -> DependencyContainer {
         let container = DevPreview().container()
         let mealLog = TestManagers.mealLogManager(meals: meals())
         await mealLog.signIn(userId: author)
@@ -116,7 +116,7 @@ struct ScreenSpeedTests {
                 && walks.stepsHistory.count == days && !workouts.workoutSessions.isEmpty
         }
         #expect(arrived)
-        return CoreInteractor(container: container)
+        return container
     }
 
     // MARK: - Timing
@@ -131,7 +131,8 @@ struct ScreenSpeedTests {
 
     @Test("Time What The Screens Work Out")
     func testFigures() async throws {
-        let interactor = try await Self.interactor()
+        let container = try await Self.container()
+        let interactor = CoreInteractor(container: container)
         let defaults = TestManagers.scratchDefaults("speed")
         time("1,000 day keys read") { for _ in 0..<1_000 { _ = Date(dayKey: "2026-12-30") } }
         time("1,000 day keys written") { for _ in 0..<1_000 { _ = Date(timeIntervalSince1970: 1_798_700_000).dayKey } }
@@ -142,19 +143,26 @@ struct ScreenSpeedTests {
         time("ProgressReader.lifts") { _ = reader.lifts }
         time("ProgressReader.eaten") { _ = reader.series(.eaten) }
 
-        // A new presenter each time is what opening the screen costs; the same one again is a redraw.
+        time("Everything You Track, nothing worked out yet") {
+            let interactor = CoreInteractor(container: container)
+            _ = ProgressLibraryPresenter(interactor: interactor, router: AnalyticsRouterDouble(), defaults: defaults).contents
+        }
+        // The first is what opening the screen costs, and the rest what drawing it again does.
         let library = ProgressLibraryPresenter(interactor: interactor, router: AnalyticsRouterDouble(), defaults: defaults)
         time("Everything You Track, contents") { _ = library.contents }
         let tab = AnalyticsPresenter(interactor: interactor, router: AnalyticsRouterDouble(), defaults: defaults)
         time("Progress, tab") { _ = tab.tab }
         let metric = ProgressMetricPresenter(interactor: interactor, router: AnalyticsRouterDouble(), delegate: ProgressMetricDelegate(metric: .weight), defaults: defaults)
         time("One metric, page") { _ = metric.page }
+        let (first, last) = (Logs.date(Self.days).dayKey, Logs.date(0).dayKey)
+        time("A nutrient's two years, macros") { _ = try? interactor.getDailyTotals(startDayKey: first, endDayKey: last) }
+        time("A nutrient's two years, the rest") { _ = try? interactor.getDailyNutritionBreakdown(startDayKey: first, endDayKey: last) }
     }
 
     /// From nothing to laid out and drawn, as a push or a tab's first showing does it.
     @Test("Time Each Screen's First Drawing")
     func testScreens() async throws {
-        let builder = CoreBuilder(interactor: try await Self.interactor())
+        let builder = CoreBuilder(interactor: CoreInteractor(container: try await Self.container()))
         let screens: [(String, (AnyRouter) -> AnyView)] = [
             ("Today", { AnyView(builder.todayView(router: $0, delegate: TodayDelegate())) }),
             ("Training", { AnyView(builder.trainingView(delegate: TrainingDelegate(), router: $0)) }),

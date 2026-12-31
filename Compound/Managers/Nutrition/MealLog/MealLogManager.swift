@@ -29,6 +29,7 @@ class MealLogManager {
     /// because the import can run before the listener has delivered the day's meals.
     var userMeals: [MealLogModel] {
         let meals = mealLogSyncEngine.currentCollection
+        guard meals.contains(where: \.isHealthKitImport) else { return meals }
         let loggedDays = Set(meals.filter { !$0.isHealthKitImport }.map(\.dayKey))
         return meals.filter { !$0.isHealthKitImport || !loggedDays.contains($0.dayKey) }
     }
@@ -113,7 +114,11 @@ class MealLogManager {
     }
 
     func getDailyTotals(dayKey: String) -> DailyMacroTarget {
-        let meals = getMeals(for: dayKey)
+        Self.totals(of: getMeals(for: dayKey))
+    }
+
+    /// What some meals come to together.
+    static func totals(of meals: [MealLogModel]) -> DailyMacroTarget {
         let totals = meals.reduce((cal: 0.0, protein: 0.0, carbs: 0.0, fats: 0.0)) { acc, meal in
             (acc.cal + meal.totalCalories,
              acc.protein + meal.totalProteinGrams,
@@ -291,9 +296,10 @@ extension CoreInteractor {
         guard let startDate = Date(dayKey: startDayKey), let endDate = Date(dayKey: endDayKey), startDate <= endDate else {
             return []
         }
-        let keys = Date.dayKeys(from: startDate, to: endDate)
-        return keys.map { key in
-            (dayKey: key, totals: mealLogManager.getDailyTotals(dayKey: key))
+        // Sorted into days once. Asking for each day by itself went through every meal for every day.
+        let meals = Dictionary(grouping: userMeals, by: \.dayKey)
+        return Date.dayKeys(from: startDate, to: endDate).map { key in
+            (dayKey: key, totals: MealLogManager.totals(of: meals[key] ?? []))
         }
     }
 
@@ -307,16 +313,29 @@ extension CoreInteractor {
 
     func getDailyNutritionBreakdown(dayKey: String) throws -> DailyNutritionBreakdown {
         let meals = mealLogManager.getMeals(for: dayKey)
+        return breakdown(of: meals, foods: Self.byId(foods), recipes: Self.byId(userRecipeTemplates))
+    }
+
+    /// The first of each, as looking through the list for it finds.
+    private static func byId<Item: Identifiable>(_ items: [Item]) -> [Item.ID: Item] {
+        Dictionary(items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private func breakdown(
+        of meals: [MealLogModel],
+        foods: [String: FoodModel],
+        recipes: [String: RecipeTemplateModel]
+    ) -> DailyNutritionBreakdown {
         var breakdown = DailyNutritionBreakdown()
         for meal in meals {
             for item in meal.items {
                 if item.sourceType == .ingredient {
-                    if let ingredient = foods.first(where: { $0.id == item.sourceId }) {
+                    if let ingredient = foods[item.sourceId] {
                         let scale = ((item.resolvedGrams ?? item.resolvedMilliliters) ?? 0) / 100.0
                         addIngredientToBreakdown(ingredient, scale: scale, into: &breakdown)
                     }
                 } else if item.sourceType == .recipe {
-                    if let recipe = userRecipeTemplates.first(where: { $0.id == item.sourceId }) {
+                    if let recipe = recipes[item.sourceId] {
                         let recipeTotals = aggregateRecipeNutrients(recipe: recipe)
                         let scale = item.amount
                         addRecipeTotalsToBreakdown(recipeTotals, scale: scale, into: &breakdown)
@@ -325,7 +344,7 @@ extension CoreInteractor {
             }
         }
         if let fiber = breakdown.fiberGrams {
-            let carbs = mealLogManager.getDailyTotals(dayKey: dayKey).carbGrams
+            let carbs = MealLogManager.totals(of: meals).carbGrams
             breakdown.netCarbsGrams = max(0, carbs - fiber)
         }
         return breakdown
@@ -335,9 +354,11 @@ extension CoreInteractor {
         guard let startDate = Date(dayKey: startDayKey), let endDate = Date(dayKey: endDayKey), startDate <= endDate else {
             return []
         }
-        let keys = Date.dayKeys(from: startDate, to: endDate)
-        return keys.map { key in
-            (dayKey: key, breakdown: (try? getDailyNutritionBreakdown(dayKey: key)) ?? DailyNutritionBreakdown.empty)
+        let meals = Dictionary(grouping: userMeals, by: \.dayKey)
+        let foods = Self.byId(self.foods)
+        let recipes = Self.byId(userRecipeTemplates)
+        return Date.dayKeys(from: startDate, to: endDate).map { key in
+            (dayKey: key, breakdown: breakdown(of: meals[key] ?? [], foods: foods, recipes: recipes))
         }
     }
 

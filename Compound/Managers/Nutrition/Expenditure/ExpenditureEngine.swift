@@ -161,6 +161,9 @@ private struct Replay {
     private var weighInsUsed = 0
     /// The days whose intake the filter read: logged, not excluded, not partial.
     private var completeIntakeDays: Set<Date> = []
+    /// The days gone through so far, in order. A window is the last of these: working its dates out from the
+    /// calendar, 28 for every day, was most of the replay's time.
+    private var replayed: [Date] = []
 
     init(
         samples: [DailySample],
@@ -196,6 +199,7 @@ private struct Replay {
         var day = firstDay
         while day <= today {
             estimates.append(estimate(day: day, firstDay: firstDay))
+            replayed.append(day)
             if day < today {
                 process(day: day, seed: seed)
             }
@@ -237,19 +241,18 @@ private struct Replay {
         if filter != nil {
             // Worked out first: reading `self` inside the mutating call on `self.filter` is an
             // overlapping access.
-            let noiseSD = intakeNoise(endingOn: day)
+            let noiseSD = intakeNoise()
             filter?.observeIntake(intake, sdKcal: noiseSD)
         }
     }
 
-    /// σ_I for a logged day: the SD of the complete logged days in the 28 days ending on it, held
+    /// σ_I for the day being processed: the SD of the complete logged days in the 28 days ending on it, held
     /// inside 300–500 kcal, and doubled when fewer than 60% of those days are complete.
-    private func intakeNoise(endingOn day: Date) -> Double {
+    private func intakeNoise() -> Double {
         var values: [Double] = []
         var present = 0
-        for offset in stride(from: -(Constants.windowDays - 1), through: 0, by: 1) {
-            guard let date = calendar.date(byAdding: .day, value: offset, to: day),
-                  let sample = byDay[date] else { continue }
+        for date in replayed.suffix(Constants.windowDays) {
+            guard let sample = byDay[date] else { continue }
             present += 1
             if completeIntakeDays.contains(date), let intake = sample.intakeKcal {
                 values.append(intake)
@@ -276,7 +279,7 @@ private struct Replay {
 
     private func estimate(day: Date, firstDay: Date) -> ExpenditureEstimate {
         let stats = ExpenditureWindowStats(
-            window: window(endingBefore: day),
+            window: windowBefore,
             completeIntakeDays: completeIntakeDays,
             trendWeightKg: filter?.levelKg
         )
@@ -337,15 +340,9 @@ private struct Replay {
         let nowcast: Double
     }
 
-    /// The `windowDays` days ending the day before `day`, intersected with the samples there are.
-    private func window(endingBefore day: Date) -> [DailySample] {
-        var window: [DailySample] = []
-        for offset in stride(from: -Constants.windowDays, through: -1, by: 1) {
-            guard let date = calendar.date(byAdding: .day, value: offset, to: day),
-                  let sample = byDay[date] else { continue }
-            window.append(sample)
-        }
-        return window
+    /// The `windowDays` days before the one being estimated, intersected with the samples there are.
+    private var windowBefore: [DailySample] {
+        replayed.suffix(Constants.windowDays).compactMap { byDay[$0] }
     }
 
     // MARK: Samples

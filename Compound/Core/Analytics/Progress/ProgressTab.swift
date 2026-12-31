@@ -43,6 +43,12 @@ struct ProgressTab {
     /// Three across.
     var small: [ProgressSeries] = []
     var starters: [Starter] = []
+    /// Everything it was picked from, so that a screen that shows the rest too doesn't read the logs again.
+    let weight: ProgressSeries
+    let lifts: [ProgressSeries]
+    let tapes: [ProgressSeries]
+    /// Expenditure, steps, body fat, eaten and protein, with or without anything in them.
+    let others: [ProgressSeries]
 
     static let bigPlaces = 2
     static let smallPlaces = 3
@@ -56,6 +62,11 @@ struct ProgressTab {
         }
 
         let tapes = reader.tapes.map { reader.tape($0) }
+        let others = [ProgressMetric.expenditure, .steps, .bodyFat, .eaten, .protein].map { reader.series($0) }
+        self.weight = weight
+        self.lifts = lifts
+        self.tapes = tapes
+        self.others = others
         // The lift trained most and the waist first: the two that say what a change in weight was.
         var bigOnes: [ProgressSeries] = []
         for index in 0..<Self.bigPlaces {
@@ -64,8 +75,7 @@ struct ProgressTab {
         }
         big = Array(bigOnes.filter { !isHidden($0.metric) }.prefix(Self.bigPlaces))
 
-        let rest: [ProgressMetric] = [.expenditure, .steps, .bodyFat, .eaten, .protein]
-        small = Array(rest.filter { !isHidden($0) }.map(reader.series).filter { !$0.isEmpty }.prefix(Self.smallPlaces))
+        small = Array(others.filter { !isHidden($0.metric) && !$0.isEmpty }.prefix(Self.smallPlaces))
         starters = Self.starters(self, weight: weight, hasFood: !reader.meals.isEmpty, hasTape: !tapes.isEmpty)
     }
 

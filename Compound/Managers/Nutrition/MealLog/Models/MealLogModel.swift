@@ -26,16 +26,26 @@ struct MealLogModel: DataSyncModelProtocol, Hashable, ReplacesClearedFields {
     /// Derived from the day, so a run that cannot yet see the previous run's write, or another
     /// device importing the same day, overwrites rather than duplicates.
     static func healthKitMealId(dayKey: String) -> String {
-        "healthkit-nutrition-\(dayKey)"
+        healthKitMealIdPrefix + dayKey
     }
 
-    /// The day's totals imported from Apple Health, rather than a meal logged here.
-    var isHealthKitImport: Bool { mealId == Self.healthKitMealId(dayKey: dayKey) }
+    private static let healthKitMealIdPrefix = "healthkit-nutrition-"
 
-    var totalCalories: Double { totalNutrients[.calories] ?? 0 }
-    var totalProteinGrams: Double { totalNutrients[.protein] ?? 0 }
-    var totalCarbGrams: Double { totalNutrients[.carbs] ?? 0 }
-    var totalFatGrams: Double { totalNutrients[.fatTotal] ?? 0 }
+    /// The day's totals imported from Apple Health, rather than a meal logged here.
+    var isHealthKitImport: Bool {
+        // The prefix first: this is asked of every meal there is, and hardly any have it.
+        mealId.hasPrefix(Self.healthKitMealIdPrefix) && mealId == Self.healthKitMealId(dayKey: dayKey)
+    }
+
+    var totalCalories: Double { total(.calories) }
+    var totalProteinGrams: Double { total(.protein) }
+    var totalCarbGrams: Double { total(.carbs) }
+    var totalFatGrams: Double { total(.fatTotal) }
+
+    /// One nutrient by itself. `totalNutrients` adds up every one, vitamins and all.
+    private func total(_ nutrient: NutrientKey) -> Double {
+        items.reduce(0) { $0 + ($1.nutrients[nutrient] ?? 0) }
+    }
 
     init(
         mealId: String = UUID().uuidString,

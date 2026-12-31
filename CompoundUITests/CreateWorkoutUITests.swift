@@ -22,8 +22,8 @@ final class CreateWorkoutUITests: XCTestCase {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_WORKOUT")
         startAdding(app)
 
-        app.tap("ExerciseList.Plank")
-        app.tap("ExerciseList.Push Up")
+        app.pickExercise("Plank")
+        app.pickExercise("Push Up")
         app.tap("ExercisesPicker.confirm")
 
         app.tap("CreateWorkout.save")
@@ -43,8 +43,8 @@ final class CreateWorkoutUITests: XCTestCase {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_CREATE_WORKOUT")
         startAdding(app)
 
-        app.tap("ExerciseList.Plank")
-        app.tap("ExerciseList.Push Up")
+        app.pickExercise("Plank")
+        app.pickExercise("Push Up")
         app.tap("ExercisesPicker.confirm")
 
         app.tap("CreateWorkout.exercise.Plank")

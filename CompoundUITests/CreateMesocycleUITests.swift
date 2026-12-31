@@ -25,7 +25,7 @@ final class CreateMesocycleUITests: XCTestCase {
 
         app.tap("ProgramDesign.day.1")
         app.tap("PlanWorkout.main")
-        app.tap("ExerciseList.Plank")
+        app.pickExercise("Plank")
         app.tap("ExercisesPicker.confirm")
 
         app.waitFor(app.navigationBars.buttons.firstMatch).tap()

@@ -18,12 +18,12 @@ struct QueuedSocialWriteTests {
 
     // MARK: - Doubles
 
-    private final class Writer: FirestoreWriting {
-        struct Update {
-            let fields: Set<String>
-            let listChanges: [String: FirestoreFieldWrite.ListChange]
-        }
+    private struct Update {
+        let fields: Set<String>
+        let listChanges: [String: FirestoreFieldWrite.ListChange]
+    }
 
+    private final class Writer: FirestoreWriting {
         private(set) var updates: [Update] = []
 
         func set(_ data: [String: Any], mergeFields: [String]?, path: String, id: String) { }
@@ -105,8 +105,7 @@ struct QueuedSocialWriteTests {
     }
 
     private struct UnreachableComments: CommentsManagerService {
-        struct Offline: Error { }
-        func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] { throw Offline() }
+        func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] { throw URLError(.notConnectedToInternet) }
         func addComment(_ comment: WorkoutSessionComment) async throws { }
         func deleteComment(id: String) async throws { }
         func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws { }

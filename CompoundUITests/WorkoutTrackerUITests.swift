@@ -36,7 +36,8 @@ final class WorkoutTrackerUITests: XCTestCase {
 
         tapSlot(button)
         app.waitFor(app.button("WorkoutTracker.oneMoreSet"))
-        XCTAssertTrue(button.label.hasPrefix("Log Set 1 of "), button.label)
+        // The next exercise opens on its warm-up.
+        XCTAssertEqual(button.label, "Log Warm-Up of Barbell Incline Bench Press")
         attach(app, "3-next-exercise")
     }
 
@@ -69,7 +70,8 @@ final class WorkoutTrackerUITests: XCTestCase {
         app.waitFor(app.buttons["7"].firstMatch).tap()
         app.waitFor(app.buttons["0"].firstMatch).tap()
 
-        XCTAssertTrue(app.button("WorkoutTracker.figure.weight").label.contains("70"), app.button("WorkoutTracker.figure.weight").label)
+        let weight = app.button("WorkoutTracker.figure.weight").value as? String ?? ""
+        XCTAssertTrue(weight.contains("70"), weight)
         attach(app, "5-keypad")
         tapSlot(button)
         app.waitFor(app.button("WorkoutTracker.undo"))
@@ -89,7 +91,8 @@ final class WorkoutTrackerUITests: XCTestCase {
         XCUIDevice.shared.appearance = .light
         for moment in ["SET", "RESTING", "NEXT_EXERCISE", "KEYPAD", "LIST", "ALL_DONE"] {
             let app = UITestApp.launch(startScreen: "STARTSCREEN_TRACKER_\(moment)")
-            app.waitFor(logButton(app))
+            // The list has no log button: its foot finishes the workout.
+            app.waitFor(moment == "LIST" ? app.button("WorkoutTracker.addExercise") : logButton(app))
             Thread.sleep(forTimeInterval: 1)
             try audit(app, moment)
         }

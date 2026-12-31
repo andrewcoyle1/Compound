@@ -52,6 +52,15 @@ extension XCUIApplication {
         waitFor(button(identifier), file: file, line: line).tap()
     }
 
+    /// Taps an exercise in the picker, whose grid only builds the rows near the screen. It is in
+    /// alphabetical order, so pick them in that order: this only looks further down.
+    func pickExercise(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        waitFor(button("ExercisesPicker.close"), file: file, line: line)
+        let exercise = button("ExerciseList.\(name)")
+        for _ in 0..<25 where !(exercise.exists && exercise.isHittable) { swipeUp() }
+        tap("ExerciseList.\(name)", file: file, line: line)
+    }
+
     func type(_ text: String, into identifier: String, file: StaticString = #filePath, line: UInt = #line) {
         let field = waitFor(textFields[identifier].firstMatch, file: file, line: line)
         // On a cold launch the first tap can land while the flow is still presenting and be lost,

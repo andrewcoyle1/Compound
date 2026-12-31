@@ -17,7 +17,10 @@ final class EditWorkoutSessionUITests: XCTestCase {
     func testAnAddedSetCanBeSaved() {
         let app = UITestApp.launch(startScreen: "STARTSCREEN_SESSION_DETAIL")
         app.tap("SessionDetail.more")
-        app.tap("SessionDetail.edit")
+        // A menu's items lose their identifiers, and the first tap on a cold launch can be lost.
+        let edit = app.buttons["Order and Supersets"].firstMatch
+        if !edit.waitForExistence(timeout: 3) { app.tap("SessionDetail.more") }
+        app.waitFor(edit).tap()
 
         let save = app.waitFor(app.button("SessionDetail.save"))
         XCTAssertFalse(save.isEnabled)

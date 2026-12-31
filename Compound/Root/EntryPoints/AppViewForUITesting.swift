@@ -140,6 +140,10 @@ extension AppViewForUITesting {
             }),
             ("STARTSCREEN_SOCIAL", { builder.socialView(router: $0, delegate: SocialDelegate()).any() }),
             ("STARTSCREEN_TRAINING", { builder.trainingView(delegate: TrainingDelegate(), router: $0).any() }),
+            ("STARTSCREEN_LIBRARY", { builder.exercisesView(router: $0).any() }),
+            ("STARTSCREEN_LIBRARY_EXERCISE", {
+                builder.exerciseModelDetailView(router: $0, delegate: ExerciseModelDetailDelegate(exerciseModel: .mock)).any()
+            }),
             ("STARTSCREEN_WORKOUT_TRACKER", { router in
                 ActiveSessionScreen(interactor: interactor) { try? builder.workoutTrackerView(router: router) }.any()
             }),

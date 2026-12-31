@@ -33,6 +33,8 @@ class FoodsPresenter {
         let food: FoodModel
         let item: MealItemModel
         let isFavourite: Bool
+        /// It was saved without its calories, and is the user's to fill in.
+        var asksForCalories = false
 
         var id: String { food.id }
     }
@@ -40,6 +42,13 @@ class FoodsPresenter {
     var filter: Filter = .all
     var searchText = ""
     private(set) var isLogging = false
+    /// The figures of a food that was saved without them, while they are filled in.
+    private(set) var figures: FoodFigures?
+    private(set) var labelNote: String?
+    private(set) var isSaving = false
+    var isAddingFigures = false
+    /// The sheet makes room for the camera, and comes back after it.
+    private var isReadingLabel = false
     private var logged = LoggedBefore()
 
     init(
@@ -93,7 +102,15 @@ class FoodsPresenter {
                 times($0) == times($1) ? Self.byName($0, $1) : times($0) > times($1)
             }
         }
-        return shown.map { Entry(food: $0, item: logged.item(of: .food($0)), isFavourite: favourites.contains($0.id)) }
+        let userId = interactor.currentUser?.userId
+        return shown.map { food in
+            Entry(
+                food: food,
+                item: logged.item(of: .food(food)),
+                isFavourite: favourites.contains(food.id),
+                asksForCalories: food.calories == nil && FoodFigures(food: food, userId: userId) != nil
+            )
+        }
     }
 
     private func times(_ food: FoodModel) -> Int { logged.times[RecentPick.food(food).foodKey] ?? 0 }
@@ -112,6 +129,16 @@ class FoodsPresenter {
         router.showFoodAmountView(delegate: FoodAmountDelegate(pick: .food(food)))
     }
 
+    /// A food with no calories has nothing to show for an amount, so it asks for them first.
+    func onEntryPressed(_ entry: Entry) {
+        guard entry.asksForCalories else { return onFoodPressed(entry.food) }
+        figures = FoodFigures(food: entry.food, userId: interactor.currentUser?.userId)
+        labelNote = nil
+        figures?.open(.calories)
+        isAddingFigures = figures != nil
+        interactor.trackEvent(event: Event.figuresOpened)
+    }
+
     func onLogPressed(_ entry: Entry) {
         guard !isLogging else { return }
         isLogging = true
@@ -128,6 +155,64 @@ class FoodsPresenter {
             }
         }
     }
+
+    // MARK: - Figures it was saved without
+
+    func onFigurePressed(_ key: NutrientKey) {
+        interactor.playHaptic(option: .selection)
+        figures?.open(key)
+    }
+
+    func onFigureTyped(_ entry: KeypadEntry) {
+        figures?.type(entry)
+    }
+
+    /// Without calories the food would still count for nothing. None at all, for water, is typed as 0.
+    var canSaveFigures: Bool {
+        guard let figures, !isSaving else { return false }
+        return figures.hasChanges && figures.value(of: .calories) != nil
+    }
+
+    /// Meals it is in already keep what they were logged with.
+    func onSaveFiguresPressed() {
+        guard canSaveFigures, let food = figures?.fixedFood(now: .now) else { return }
+        isSaving = true
+        isAddingFigures = false
+        interactor.trackEvent(event: Event.figuresStart)
+        Task {
+            defer { isSaving = false }
+            do {
+                try await interactor.saveFood(food, image: nil)
+                interactor.playHaptic(option: .success)
+                interactor.trackEvent(event: Event.figuresSuccess)
+            } catch {
+                interactor.playHaptic(option: .error)
+                router.showFailure(String(localized: "Unable to Save Food"), error: error)
+                interactor.trackEvent(event: Event.figuresFail(error: error))
+            }
+        }
+    }
+
+#if !targetEnvironment(macCatalyst)
+    func onReadLabelPressed() {
+        interactor.playHaptic(option: .selection)
+        isReadingLabel = true
+        isAddingFigures = false
+    }
+
+    /// One sheet has to be away before the next can open.
+    func onFiguresDismissed() {
+        guard isReadingLabel else { return }
+        isReadingLabel = false
+        router.showBarcodeScannerView(delegate: BarcodeScannerDelegate(
+            onLabelRead: { [weak self] label in
+                self?.labelNote = self?.figures?.problem(with: label)
+                if self?.labelNote == nil { self?.figures?.read(label) }
+            },
+            onDidDismiss: { [weak self] in self?.isAddingFigures = true }
+        ))
+    }
+#endif
 
     // MARK: - A food it doesn't have
 
@@ -170,6 +255,10 @@ extension FoodsPresenter {
         case logStart
         case logSuccess
         case logFail(error: Error)
+        case figuresOpened
+        case figuresStart
+        case figuresSuccess
+        case figuresFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -179,20 +268,24 @@ extension FoodsPresenter {
             case .logStart:       "FoodsView_Log_Start"
             case .logSuccess:     "FoodsView_Log_Success"
             case .logFail:        "FoodsView_Log_Fail"
+            case .figuresOpened:  "FoodsView_AddFigures_Opened"
+            case .figuresStart:   "FoodsView_AddFigures_Start"
+            case .figuresSuccess: "FoodsView_AddFigures_Success"
+            case .figuresFail:    "FoodsView_AddFigures_Fail"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
             case .filterChanged(let filter): ["filter": String(describing: filter)]
-            case .logFail(error: let error): error.eventParameters
+            case .logFail(error: let error), .figuresFail(error: let error): error.eventParameters
             default: nil
             }
         }
 
         var type: LogType {
             switch self {
-            case .logFail: .severe
+            case .logFail, .figuresFail: .severe
             default: .analytic
             }
         }

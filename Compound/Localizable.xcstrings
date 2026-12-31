@@ -6014,6 +6014,16 @@
         }
       }
     },
+    "Add Calories" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir calorías"
+          }
+        }
+      }
+    },
     "Add Exercises" : {
       "localizations" : {
         "es" : {

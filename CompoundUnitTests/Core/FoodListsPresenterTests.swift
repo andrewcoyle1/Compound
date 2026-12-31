@@ -59,6 +59,14 @@ struct FoodsPresenterTests {
             if let addError { throw addError }
             added.append(meal)
         }
+
+        private(set) var saved: [FoodModel] = []
+        var saveError: Error?
+
+        func saveFood(_ ingredient: FoodModel, image: PlatformImage?) async throws {
+            if let saveError { throw saveError }
+            saved.append(ingredient)
+        }
     }
 
     private final class Router: FoodsRouter {
@@ -136,6 +144,80 @@ struct FoodsPresenterTests {
         await TestManagers.eventually { !screen.presenter.isLogging }
         #expect(screen.interactor.shownToasts.isEmpty)
         #expect(screen.interactor.trackedEventNames.contains("FoodsView_Log_Fail"))
+    }
+
+    // MARK: - Saved without figures
+
+    private func garlic(by author: String? = "user-1", _ nutrients: NutrientMap = [:]) -> FoodModel {
+        FoodModel(ingredientId: "garlic", authorId: author, name: "Garlic", measurementMethod: .weight, nutrients: nutrients)
+    }
+
+    @Test("Test Only The User's Own Food With No Calories Asks For Them")
+    func testOnlyAnEmptyFoodOfTheirsAsks() {
+        func asks(_ food: FoodModel) -> Bool? { makeScreen { $0.foods = [food] }.presenter.entries.first?.asksForCalories }
+        #expect(asks(garlic()) == true)
+        #expect(asks(garlic([.protein: 8])) == true)
+        #expect(asks(garlic([.calories: 98])) == false)
+        #expect(asks(garlic([.calories: 0])) == false)
+        #expect(asks(garlic(by: "someone")) == false)
+        #expect(asks(garlic(by: nil)) == false)
+    }
+
+    @Test("Test Figures Typed In Are Saved On The Food")
+    func testFiguresTypedInAreSaved() async throws {
+        let screen = makeScreen { $0.foods = [self.garlic([.sodiumMg: 17])] }
+        let presenter = screen.presenter
+        presenter.onEntryPressed(try #require(presenter.entries.first))
+        #expect(presenter.isAddingFigures)
+        #expect(screen.router.amounts.isEmpty)
+        #expect(presenter.figures?.open == .calories)
+
+        presenter.onFigurePressed(.protein)
+        presenter.onFigureTyped(KeypadEntry(7.9, fractionDigits: 1))
+        #expect(!presenter.canSaveFigures)
+        presenter.onFigurePressed(.calories)
+        presenter.onFigureTyped(KeypadEntry(98, fractionDigits: 0))
+        #expect(presenter.canSaveFigures)
+        presenter.onSaveFiguresPressed()
+        presenter.onSaveFiguresPressed()
+        await TestManagers.eventually { !presenter.isSaving }
+
+        #expect(screen.interactor.saved.count == 1)
+        #expect(screen.interactor.saved.first?.ingredientId == "garlic")
+        #expect(screen.interactor.saved.first?.nutrients == [.calories: 98, .protein: 7.9, .sodiumMg: 17])
+        #expect(screen.interactor.added.isEmpty)
+        #expect(!presenter.isAddingFigures)
+    }
+
+    @Test("Test A Food With Its Figures Opens Its Amount")
+    func testAFoodWithFiguresOpensItsAmount() throws {
+        let screen = makeScreen { $0.foods = [self.garlic([.calories: 98])] }
+        screen.presenter.onEntryPressed(try #require(screen.presenter.entries.first))
+        #expect(!screen.presenter.isAddingFigures)
+        #expect(screen.router.amounts.count == 1)
+    }
+
+    @Test("Test A Label Fills Them In Once The Sheet Has Made Room For The Camera")
+    func testALabelFillsThemIn() throws {
+        let screen = makeScreen { $0.foods = [self.garlic()] }
+        let presenter = screen.presenter
+        presenter.onEntryPressed(try #require(presenter.entries.first))
+
+        presenter.onReadLabelPressed()
+        #expect(!presenter.isAddingFigures)
+        #expect(screen.router.scanners.isEmpty)
+        presenter.onFiguresDismissed()
+        let scanner = try #require(screen.router.scanners.first)
+
+        scanner.onLabelRead?(FoodModel(name: "Drink", measurementMethod: .volume, nutrients: [.calories: 40]))
+        #expect(presenter.labelNote != nil)
+        #expect(presenter.figures?.hasChanges == false)
+
+        scanner.onLabelRead?(FoodModel(name: "Label", measurementMethod: .weight, nutrients: [.calories: 98]))
+        scanner.onDidDismiss?()
+        #expect(presenter.labelNote == nil)
+        #expect(presenter.isAddingFigures)
+        #expect(presenter.canSaveFigures)
     }
 
     @Test("Test A New Food Takes The Name Searched For")

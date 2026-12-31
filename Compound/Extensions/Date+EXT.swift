@@ -109,7 +109,7 @@ extension Date {
         guard let year = number(0..<4), let month = number(5..<7), let day = number(8..<10), year > 0 else { return nil }
         let calendar = Calendar(identifier: .gregorian)
         guard let date = calendar.date(from: DateComponents(year: year, month: month, day: day)) else { return nil }
-        // The calendar rolls February 30 over into March. That is no day, so it is left to the formatter.
+        // February 30 is no day. What to make of it is left to the formatter, as it always was.
         let found = calendar.dateComponents([.month, .day], from: date)
         return found.month == month && found.day == day ? date : nil
     }

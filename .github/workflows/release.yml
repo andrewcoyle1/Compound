@@ -153,8 +153,8 @@ jobs:
       # release reads collections only these rules open, and leaving them to a hand deploy left
       # prod nine days behind main (coach chats and Strava imports unreadable). So do the indexes, which the friends'
       # feed needs. Without --force, an index that only prod has is reported and kept. A new one takes a few
-      # minutes to build after the deploy. The Storage rules go too, because the app saves photos where only these
-      # rules allow.
+      # minutes to build after the deploy. The Storage rules stay out: firebase-tools looks
+      # up the project's default bucket before it deploys anything, and production answered that it has none (31 Dec 2026).
       - name: Deploy
         working-directory: .
-        run: npx --yes firebase-tools@15.17.0 deploy --only functions,firestore:rules,firestore:indexes,storage --project dialed-c3cb5 --non-interactive
+        run: npx --yes firebase-tools@15.17.0 deploy --only functions,firestore:rules,firestore:indexes --project dialed-c3cb5 --non-interactive

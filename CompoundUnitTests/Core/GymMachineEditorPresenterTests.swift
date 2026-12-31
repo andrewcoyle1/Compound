@@ -553,6 +553,78 @@ struct GymEditWeightRangePresenterTests {
         #expect(screen.interactor.trackedScreenEventNames == ["EditWeightRangeView_Appear"])
     }
 
+    // MARK: - Typing a weight
+
+    private func type(_ keys: [KeypadEntry.Key], into presenter: EditWeightRangePresenter) {
+        for key in keys {
+            guard var entry = presenter.typing?.entry else { return }
+            entry.press(key)
+            presenter.onTyped(entry)
+        }
+    }
+
+    @Test("Plus reaches 7.5 lb, and the plates follow")
+    func plusReachesAStepWithAFraction() {
+        let screen = makeScreen(min: 10, max: 40, increment: 5, unit: .pounds)
+
+        for _ in 0..<3 { screen.presenter.onStepStepped(up: true) }
+
+        #expect(screen.box.value.increment == 7.5)
+        #expect(screen.box.value.pinPositions == [10, 17.5, 25, 32.5, 40, 47.5, 55])
+    }
+
+    @Test("Any step can be typed, keeping the top plate and how many there are")
+    func aStepIsTyped() {
+        let screen = makeScreen(min: 10, max: 40, increment: 10, unit: .pounds)
+
+        screen.presenter.onFigurePressed(.step)
+        type([.digit(1), .digit(1), .point, .digit(2), .digit(5)], into: screen.presenter)
+
+        #expect(screen.box.value.increment == 11.25)
+        #expect(screen.box.value.pinPositions == [10, 21.25, 32.5, 43.75])
+        screen.presenter.onFigurePressed(.step)
+        #expect(screen.presenter.typing == nil)
+    }
+
+    @Test("A zero on the way to a fraction leaves the stack as it was")
+    func aZeroIsNotAStep() {
+        let screen = makeScreen(min: 5, max: 20, increment: 5)
+
+        screen.presenter.onFigurePressed(.step)
+        type([.digit(0), .point], into: screen.presenter)
+        #expect(screen.box.value.increment == 5)
+
+        type([.digit(5)], into: screen.presenter)
+        #expect(screen.box.value.pinPositions == [5, 5.5, 6, 6.5])
+    }
+
+    @Test("The top plate and the steps from a picked plate can be typed")
+    func theOtherWeightsAreTyped() {
+        let screen = makeScreen(min: 5, max: 20, increment: 5)
+
+        screen.presenter.onFigurePressed(.topPlate)
+        type([.digit(6), .point, .digit(5)], into: screen.presenter)
+        #expect(screen.box.value.pinPositions == [6.5, 11.5, 16.5, 21.5])
+
+        screen.presenter.onSlabPressed(2)
+        #expect(screen.presenter.typing == nil)
+        screen.presenter.onFigurePressed(.slab(2))
+        type([.digit(7), .point, .digit(5)], into: screen.presenter)
+        #expect(screen.box.value.pinPositions == [6.5, 11.5, 19, 26.5])
+    }
+
+    @Test("Plus carries on from a typed step, and closes the keypad")
+    func steppingAfterTyping() {
+        let screen = makeScreen(min: 5, max: 20, increment: 5)
+
+        screen.presenter.onFigurePressed(.step)
+        type([.digit(6), .point, .digit(8)], into: screen.presenter)
+        screen.presenter.onStepStepped(up: true)
+
+        #expect(screen.presenter.typing == nil)
+        #expect(screen.box.value.increment == 7)
+    }
+
     // MARK: - Add-ons
 
     /// Two equal add-ons are a real machine (a pair of 2 kg toggles), so the second is allowed.

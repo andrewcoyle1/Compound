@@ -126,7 +126,7 @@ struct MuscleView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
-                ProgressStrip(items: presenter.strip.map(item)) { id in
+                ProgressStrip(items: presenter.strip.map(item), maxChipWidth: nil) { id in
                     if let muscle = Muscles(rawValue: id) { presenter.onMusclePicked(muscle) }
                 }
                 if let load = presenter.load {

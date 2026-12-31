@@ -16,6 +16,9 @@ class MuscleGroupDetailPresenter {
     private let muscle: Muscles
     private let calendar = Calendar.current
 
+    /// The chart's header shows the series' name as it is, so it is translated here.
+    private static let seriesName = String(localized: "Sets")
+
     private(set) var cachedEntries: [MuscleGroupDetailEntry] = []
     private(set) var cachedTimeSeries: [TimeSeries] = []
     /// The suggestion for the next block's sets (`VolumeRecommendation`), worked out on load.
@@ -64,7 +67,7 @@ class MuscleGroupDetailPresenter {
         ))
         cachedTimeSeries = [
             TimeSeries(
-                name: "Sets",
+                name: Self.seriesName,
                 data: sortedDays.map { day in
                     TimeSeriesDatapoint(
                         id: day.timeIntervalSince1970.description,
@@ -120,13 +123,13 @@ extension MuscleGroupDetailPresenter: @MainActor MetricDetailPresenter {
             title: muscle.name,
             analyticsName: "MuscleGroupDetailView",
             yAxisSuffix: " " + String(localized: "sets"),
-            seriesNames: ["Sets"],
+            seriesNames: [Self.seriesName],
             showsAddButton: true,
             sectionHeader: "Daily Sets",
             emptyStateMessage: String(localized: "No sets for \(muscle.name) in recent workouts"),
             chartColor: Color.Metric.muscleGroups,
             chartType: .bar,
-            addActionTitle: "Start Workout",
+            addActionTitle: String(localized: "Start Workout"),
             addActionSystemImage: "figure.run",
             keepsHalves: true,
             singularUnit: String(localized: "set")

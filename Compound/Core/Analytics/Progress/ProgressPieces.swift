@@ -26,6 +26,8 @@ struct ProgressStrip: View {
     }
 
     let items: [Item]
+    /// Where a long name is cut, as an exercise's can be any length. Nil shows every name whole.
+    var maxChipWidth: CGFloat? = 148
     let action: (String) -> Void
 
     var body: some View {
@@ -60,7 +62,7 @@ struct ProgressStrip: View {
         }
         .lineLimit(1)
         .padding(.horizontal, Spacing.m)
-        .frame(minWidth: 74, maxWidth: 148, minHeight: 66)
+        .frame(minWidth: 74, maxWidth: maxChipWidth, minHeight: 66)
         .plateSurface(item.isPicked ? .picked : .surface, radius: PlateMetrics.keyRadius)
     }
 }

@@ -33,7 +33,7 @@ hosting/                  # Firebase Hosting public folder
 scripts/                  # Swift: swift-example-config.sh, with-build-lock.sh, codebase-map.py,
                           #   screenshots.sh, clean-simulators.sh. The rest serve mobile/, app/ and the release
 docs/                     # specs (docs/specs/swiftui/ for the app), research, reviews, privacy
-firestore.rules, storage.rules, firestore.indexes.json, firebase.json
+firestore.rules, storage.rules, firestore.indexes.json, firebase.json, .firebaserc (the photo buckets)
 ```
 
 The exercise library's pictures and moving reps are Compound's own, drawn by `scripts/exercise-art/` (its README says how
@@ -672,7 +672,7 @@ The export is not internal-only, so a release build can go to external testers a
 - `KEYS_SWIFT`, `GOOGLE_SERVICE_INFO_PROD` and `FLUTTER_FIREBASE_OPTIONS_PROD` are older copies of the same
   config; nothing reads them.
 
-**Cloud Functions job**: deploys the functions, `firestore.rules` and `firestore.indexes.json` (never `storage.rules`) to
+**Cloud Functions job**: deploys the functions, `firestore.rules` and `firestore.indexes.json`, then `storage.rules`, to
 `dialed-c3cb5` as the **`github-release`** service account
 through workload identity federation; no key is stored anywhere.
 
@@ -698,9 +698,10 @@ through workload identity federation; no key is stored anywhere.
     account.
   - Project: `roles/datastore.indexAdmin`, for deploying the indexes (granted 31 Dec 2026). Without it the job stops and
     names the refusal, and nothing is uploaded to TestFlight. No release has used it yet.
-  - `firebasestorage.defaultBucket.get`, in `releaseDeployReads`, for the Storage rules. The release doesn't deploy them:
-    on 31 Dec 2026 firebase-tools stopped before deploying anything, because this account got a 404 for the default
-    bucket. The bucket exists, and the owner's account can read it, so this account may need another permission.
+  - The Storage rules need only Firebase Rules Admin, because `firebase.json` gives them the deploy target `photos` and
+    `.firebaserc` names each project's bucket for it. Without a target, firebase-tools looks up the default bucket, and
+    this account got a 404 for it on 31 Dec 2026, though it exists and `releaseDeployReads` holds
+    `firebasestorage.defaultBucket.get`. No release has used this yet.
 - Not yet exercised: deploying a **new** callable, which sets its invoker policy and may need one
   more permission. If a deploy fails on a permission, add it to `releaseDeployReads` (reads) or the
   narrowest role that grants it, and record it here.

@@ -26,8 +26,7 @@ struct SaveFailureAlertTests {
                                     LoggerBannerInteractor,
                                     WorkoutSettingsInteractor,
                                     SmartProgressionSettingsInteractor,
-                                    RestTimerSettingsInteractor,
-                                    TimelineActionsInteractor {
+                                    RestTimerSettingsInteractor {
         var currentUser: UserModel? = UserModel(userId: "user-1")
         var analyticsSettings = AnalyticsSettings(authorId: "user-1")
         var nutritionStrategySettings = NutritionStrategySettings(authorId: "user-1")
@@ -39,10 +38,6 @@ struct SaveFailureAlertTests {
         func saveNutritionStrategySettings(_ settings: NutritionStrategySettings) async throws { throw SaveFailed() }
         func saveFoodLogSettings(_ settings: FoodLogSettings) async throws { throw SaveFailed() }
         func saveWorkoutSettings(_ workoutSettings: WorkoutSettings) async throws { throw SaveFailed() }
-
-        func getMeals(for dayKey: String) throws -> [MealLogModel] { [] }
-        func saveMeal(_ meal: MealLogModel) async throws { }
-        func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws { }
     }
 
     private final class Router: CustomiseAnalyticsRouter,
@@ -53,8 +48,7 @@ struct SaveFailureAlertTests {
                                 LoggerBannerRouter,
                                 WorkoutSettingsRouter,
                                 SmartProgressionSettingsRouter,
-                                RestTimerSettingsRouter,
-                                TimelineActionsRouter {
+                                RestTimerSettingsRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var alertTitles: [String] = []
 
@@ -164,13 +158,6 @@ struct SaveFailureAlertTests {
         await expectOneFailure("WorkoutSettingsView_Save_Fail") { interactor, router in
             let presenter = WorkoutSettingsPresenter(interactor: interactor, router: router)
             presenter.previousWorkoutReference = PreviousWorkoutReferenceOption.allCases.last ?? presenter.previousWorkoutReference
-        }
-    }
-
-    @Test("Test Timeline Actions Reports A Failed Save")
-    func testTimelineActionsReportsAFailedSave() async {
-        await expectOneFailure("TimelineActionsView_Save_Fail") { interactor, router in
-            TimelineActionsPresenter(interactor: interactor, router: router).hideFoodDetails.toggle()
         }
     }
 }

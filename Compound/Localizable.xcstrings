@@ -5134,6 +5134,16 @@
         }
       }
     },
+    "a meal shows its name and no figures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "una comida muestra su nombre, sin cifras"
+          }
+        }
+      }
+    },
     "A mesocycle is a block of training, usually a few weeks, that repeats the same days. Choose one to follow." : {
       "localizations" : {
         "es" : {
@@ -8364,12 +8374,12 @@
         }
       }
     },
-    "charts, graphs, dashboard, sections, reorder, hide, analytics, metrics" : {
+    "charts, graphs, dashboard, sections, reorder, hide, analytics, metrics, weight, scale" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "graficos, graficas, panel, secciones, ordenar, ocultar, analisis, metricas"
+            "value" : "graficos, graficas, panel, secciones, ordenar, ocultar, analisis, metricas, peso, bascula"
           }
         }
       }
@@ -8740,6 +8750,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copia de %@"
+          }
+        }
+      }
+    },
+    "Copy or Clear Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar o borrar el día"
           }
         }
       }
@@ -20140,16 +20160,6 @@
         }
       }
     },
-    "Program" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Programa"
-          }
-        }
-      }
-    },
     "programs of your own" : {
       "localizations" : {
         "es" : {
@@ -21758,16 +21768,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca, escanea un código de barras, hazle una foto o descríbela. Lo que comes a menudo aparecerá aquí para añadirlo con un toque."
-          }
-        }
-      }
-    },
-    "Season" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temporada"
           }
         }
       }
@@ -25208,6 +25208,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ronda suave"
+          }
+        }
+      }
+    },
+    "the figure, here and in your plan" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la cifra, aquí y en tu plan"
           }
         }
       }
@@ -36913,16 +36923,6 @@
         }
       }
     },
-    "Add training" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir entrenamiento"
-          }
-        }
-      }
-    },
     "Add weight" : {
       "localizations" : {
         "es" : {
@@ -40627,16 +40627,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personalizar análisis"
-          }
-        }
-      }
-    },
-    "Customize Food Log" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personalizar registro de comidas"
           }
         }
       }
@@ -47729,6 +47719,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mis recetas"
+          }
+        }
+      }
+    },
+    "My Weight" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi peso"
           }
         }
       }
@@ -56491,16 +56491,6 @@
       }
     },
     "Timeline actions" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acciones de la cronología"
-          }
-        }
-      }
-    },
-    "Timeline Actions" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {

@@ -218,10 +218,6 @@ class AnalyticsPresenter {
         router.showProfileViewZoom(transitionId: transitionId, namespace: namespace)
     }
 
-    func onWeeklyReviewPressed() {
-        router.showYourWeeksView()
-    }
-
     enum Event: LoggableEvent {
         case onAppear(delegate: AnalyticsDelegate)
         case onDisappear(delegate: AnalyticsDelegate)

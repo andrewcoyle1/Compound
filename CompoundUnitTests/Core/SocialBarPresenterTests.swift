@@ -111,6 +111,8 @@ struct SocialBarPresenterTests {
     @Test("Following nobody, it asks for someone to load it with")
     func alone() {
         #expect(makeScreen(following: []).stage == "alone")
+        #expect(makeScreen(following: []).presenter.page()?.isAlone == true)
+        #expect(makeScreen().presenter.page()?.isAlone == false)
     }
 
     @Test("With nothing on the bar it is a new week")

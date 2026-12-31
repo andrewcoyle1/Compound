@@ -16,6 +16,7 @@ struct FoodLogSettingsView: View {
                     SwitchPlate(title: String(localized: "Food Timestamps"), detail: String(localized: "when you ate it"), isOn: $presenter.showsFoodTimestamps)
                     SwitchPlate(title: String(localized: "Calendar Week Banner"), detail: String(localized: "your week over the day"), isOn: $presenter.showCalendarWeekBanner)
                 }
+                SwitchPlate(title: String(localized: "Hide Food Details"), detail: String(localized: "a meal shows its name and no figures"), isOn: $presenter.hideFoodDetails)
                 ChoiceRow(
                     title: String(localized: "Timeline Food Tiles"), detail: String(localized: "Customize how foods appear in your timeline"),
                     symbol: Symbol.food, isPicked: false

@@ -19,6 +19,11 @@ class FoodLogSettingsPresenter {
         set { settings.showCalendarWeekBanner = newValue; save() }
     }
 
+    var hideFoodDetails: Bool {
+        get { settings.hideFoodDetails }
+        set { settings.hideFoodDetails = newValue; save() }
+    }
+
     var premove: Bool {
         get { settings.premove }
         set { settings.premove = newValue; save() }

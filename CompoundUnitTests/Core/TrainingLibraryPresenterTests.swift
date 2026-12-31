@@ -629,6 +629,15 @@ struct MesocycleManagementPresenterTests {
         #expect(screen.router.editDelegates.first?.mesocycle.id == "ul")
     }
 
+    @Test("Test A New Season Opens An Empty One")
+    func testANewSeasonOpensAnEmptyOne() {
+        let screen = makeScreen()
+
+        screen.presenter.onNewSeasonPressed()
+
+        #expect(screen.router.shown == ["season:new"])
+    }
+
     @Test("Test Creating A Program Opens The Builder")
     func testCreatingAMesocycleOpensTheBuilder() {
         let screen = makeScreen()

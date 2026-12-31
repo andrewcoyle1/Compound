@@ -132,11 +132,6 @@ extension ActiveMesocyclePresenter {
         return TodaysWorkoutCardPresenter.aboutText(usual)
     }
 
-    /// "13 sets", for the folded card, which has no room for the round.
-    func footSets(of item: MicrocycleItem) -> String {
-        Format.sets(Double(session(of: item)?.loggedSetCount ?? planned(item).plannedSets))
-    }
-
     /// "13 sets, round 3 of 6"
     func footDetail(of item: MicrocycleItem) -> String {
         if let session = session(of: item) {

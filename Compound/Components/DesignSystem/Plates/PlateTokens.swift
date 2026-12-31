@@ -77,7 +77,7 @@ enum PlateMetrics {
     static let accessoryReach: CGFloat = 100
     /// What a page should have to scroll while the foot card is folded, so that a scroll brings the tab
     /// bar back. One with less keeps some of the whole card's room, and at most all of it.
-    static let unfoldingScroll: CGFloat = 200
+    static let unfoldingScroll: CGFloat = 120
 
     // Controls
     static let target: CGFloat = 44

@@ -108,7 +108,7 @@ struct ActiveMesocycleFoot: View {
             FootFigure(
                 figure: presenter.footFigure(of: item),
                 detail: presenter.footDetail(of: item),
-                foldedDetail: presenter.footSets(of: item),
+                standsAlone: true,
                 // In an easy round, what it cuts and why.
                 method: presenter.isDeloadCycle && !item.isCompleted ? .mesocycleDeload : nil
             ) {

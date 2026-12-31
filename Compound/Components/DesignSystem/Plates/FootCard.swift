@@ -227,8 +227,8 @@ struct FootFigure<Actions: View>: View {
     let figure: String
     var unit: String?
     let detail: String
-    /// What it says beside the figure when folded, where `detail` is too long for the row.
-    var foldedDetail: String?
+    /// The figure says enough without `detail`, which is too long for the row beside the tab.
+    var standsAlone = false
     var method: MethodInfo?
     @ViewBuilder var actions: Actions
 
@@ -240,21 +240,18 @@ struct FootFigure<Actions: View>: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.m))
             : AnyLayout(HStackLayout(spacing: Spacing.m))
         let isFolded = foldedHeight != nil
-        let words = isFolded
+        let lines = isFolded
             ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
         layout {
-            words {
+            lines {
                 Figure(figure, unit: unit, font: isFolded ? .figure : .footFigure)
                     // Any larger and the card would leave too little of the screen.
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     // Folded, the words give way before the figure does.
                     .layoutPriority(isFolded ? 1 : 0)
                 HStack(spacing: Spacing.xs) {
-                    Text(verbatim: isFolded ? foldedDetail ?? detail : detail)
-                        .plateFont(.detailStrong)
-                        .lineLimit(isFolded ? 1 : 2)
-                        .minimumScaleFactor(isFolded ? 0.6 : 0.8)
+                    if standsAlone { words(isFolded).leftOutWhenFolded() } else { words(isFolded) }
                     if let method { MethodInfoButton(method, color: .inkSecondary).leftOutWhenFolded() }
                 }
             }
@@ -270,5 +267,12 @@ struct FootFigure<Actions: View>: View {
         .padding(.trailing, isFolded ? PlateMetrics.foldedInset : 0)
         // The row is as high as the tab beside it whatever the text size, so its words don't grow either.
         .dynamicTypeSize(...(isFolded ? DynamicTypeSize.large : .accessibility5))
+    }
+
+    private func words(_ isFolded: Bool) -> some View {
+        Text(verbatim: detail)
+            .plateFont(.detailStrong)
+            .lineLimit(isFolded ? 1 : 2)
+            .minimumScaleFactor(isFolded ? 0.6 : 0.8)
     }
 }

@@ -37,6 +37,12 @@ struct CameraPanelTests {
         #expect(CameraPanelStop.low.height(in: 700, pulled: -5_000) > 0)
     }
 
+    @Test("Test At Its Tallest There Is Room For The Row Over It", arguments: [(709, 108), (590, 108), (709, 270), (590, 270)])
+    func testThereIsRoomForTheRowOverIt(length: CGFloat, row: CGFloat) {
+        #expect(CameraPanelStop.tall.height(in: length, under: row) + row <= length)
+        #expect(CameraPanelStop.tall.height(in: length, under: row) > CameraPanelStop.low.height(in: length, under: row))
+    }
+
     // MARK: - What a photo keeps
 
     /// Its middle, cut to the panel's shape, at the photo's own size along one side.

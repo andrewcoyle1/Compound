@@ -13,9 +13,10 @@ enum CameraPanelStop: Equatable {
     case tall
     case closed
 
-    /// Shares of the screen between its bars.
+    /// Its share of the screen between its bars.
     private static let lowShare: CGFloat = 0.4
-    private static let tallShare: CGFloat = 0.85
+    /// What the card's row over the camera takes at the usual text size.
+    static let row: CGFloat = 108
     /// Below this its buttons would run into each other.
     private static let least: CGFloat = 200
     /// How far a pull has to be headed before it counts.
@@ -31,10 +32,11 @@ enum CameraPanelStop: Equatable {
         }
     }
 
-    /// Its height on a screen this long, while it is pulled `pulled` points up.
-    func height(in length: CGFloat, pulled: CGFloat = 0) -> CGFloat {
-        let tall = max(Self.least, length * Self.tallShare)
-        let resting = self == .tall ? tall : max(Self.least, length * Self.lowShare)
+    /// Its height on a screen this long, under a row this tall, while it is pulled `pulled` points up.
+    func height(in length: CGFloat, under row: CGFloat = Self.row, pulled: CGFloat = 0) -> CGFloat {
+        let low = max(Self.least, length * Self.lowShare)
+        let tall = max(low, length - row)
+        let resting = self == .tall ? tall : low
         return min(tall, max(Self.least / 2, resting + pulled))
     }
 }
@@ -166,9 +168,12 @@ private struct CameraPanelFrame: ViewModifier {
     let stop: CameraPanelStop
     let pulled: CGFloat
 
+    /// Large text makes the row over the camera taller.
+    @ScaledMetric(relativeTo: .title2) private var row = CameraPanelStop.row
+
     func body(content: Content) -> some View {
         Color.clear
-            .containerRelativeFrame(.vertical) { length, _ in stop.height(in: length, pulled: pulled) }
+            .containerRelativeFrame(.vertical) { length, _ in stop.height(in: length, under: row, pulled: pulled) }
             .overlay {
                 content
                     .clipShape(.rect(

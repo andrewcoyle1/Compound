@@ -5,7 +5,7 @@ Screens that nothing opens are left out. Each was marked from what its code draw
 
 **At `c06fdaab`, the build of 31 Dec 2026, 01:50 UTC: 238 places: 167 new, 18 partly old, 53 old.** This corrects the first list, which said 233 places, 170 new, 10 partly old and 53 old: seven screens marked new had an old part, and five places were missing.
 
-**Since then all 71 are moved to the new design**, on the branch that carries this file. The names below are kept so that each can be checked.
+**Since then all 71 are moved to the new design**, merged in PR 379 on 31 Dec 2026. The names below are kept so that each can be checked.
 
 Set aside: Why Subscribe and the paywall (no paywall for now) and the developer settings, which are also in the old look.
 

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "BentOverBarbellRow-light.png",
+      "filename" : "BentOverBarbellRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "BentOverBarbellRow-dark.png",
+      "filename" : "BentOverBarbellRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

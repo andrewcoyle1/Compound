@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "DumbbellStepUp-light.png",
+      "filename" : "DumbbellStepUp-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "DumbbellStepUp-dark.png",
+      "filename" : "DumbbellStepUp-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "WideGripCableLatPulldown-light.png",
+      "filename" : "WideGripCableLatPulldown-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "WideGripCableLatPulldown-dark.png",
+      "filename" : "WideGripCableLatPulldown-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

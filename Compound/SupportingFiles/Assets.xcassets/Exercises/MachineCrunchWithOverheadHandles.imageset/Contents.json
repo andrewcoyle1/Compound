@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "MachineCrunchWithOverheadHandles-light.png",
+      "filename" : "MachineCrunchWithOverheadHandles-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "MachineCrunchWithOverheadHandles-dark.png",
+      "filename" : "MachineCrunchWithOverheadHandles-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

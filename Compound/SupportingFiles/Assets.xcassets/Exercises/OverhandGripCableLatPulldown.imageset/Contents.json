@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "OverhandGripCableLatPulldown-light.png",
+      "filename" : "OverhandGripCableLatPulldown-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "OverhandGripCableLatPulldown-dark.png",
+      "filename" : "OverhandGripCableLatPulldown-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

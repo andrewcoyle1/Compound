@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "ModifiedCandlestick-light.png",
+      "filename" : "ModifiedCandlestick-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "ModifiedCandlestick-dark.png",
+      "filename" : "ModifiedCandlestick-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

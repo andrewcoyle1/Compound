@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CopenhagenHipAdduction-light.png",
+      "filename" : "CopenhagenHipAdduction-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CopenhagenHipAdduction-dark.png",
+      "filename" : "CopenhagenHipAdduction-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

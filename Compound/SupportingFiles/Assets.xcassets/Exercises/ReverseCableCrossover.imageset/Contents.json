@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "ReverseCableCrossover-light.png",
+      "filename" : "ReverseCableCrossover-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "ReverseCableCrossover-dark.png",
+      "filename" : "ReverseCableCrossover-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

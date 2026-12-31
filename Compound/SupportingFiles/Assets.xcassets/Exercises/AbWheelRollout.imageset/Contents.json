@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "AbWheelRollout-light.png",
+      "filename" : "AbWheelRollout-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "AbWheelRollout-dark.png",
+      "filename" : "AbWheelRollout-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

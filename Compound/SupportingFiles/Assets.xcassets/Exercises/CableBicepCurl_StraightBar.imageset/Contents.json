@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableBicepCurl_StraightBar-light.png",
+      "filename" : "CableBicepCurl_StraightBar-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableBicepCurl_StraightBar-dark.png",
+      "filename" : "CableBicepCurl_StraightBar-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

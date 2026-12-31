@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CablePullThrough-light.png",
+      "filename" : "CablePullThrough-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CablePullThrough-dark.png",
+      "filename" : "CablePullThrough-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

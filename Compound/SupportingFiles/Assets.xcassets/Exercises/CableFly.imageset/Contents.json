@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableFly-light.png",
+      "filename" : "CableFly-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableFly-dark.png",
+      "filename" : "CableFly-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

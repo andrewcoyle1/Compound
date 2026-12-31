@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "DeficitPendlayRow-light.png",
+      "filename" : "DeficitPendlayRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "DeficitPendlayRow-dark.png",
+      "filename" : "DeficitPendlayRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "45DegreeLegPress-light.png",
+      "filename" : "45DegreeLegPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "45DegreeLegPress-dark.png",
+      "filename" : "45DegreeLegPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

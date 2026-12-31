@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "EzBarCurl-light.png",
+      "filename" : "EzBarCurl-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "EzBarCurl-dark.png",
+      "filename" : "EzBarCurl-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

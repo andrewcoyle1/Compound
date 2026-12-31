@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "LatPrayer_StraightBar-light.png",
+      "filename" : "LatPrayer_StraightBar-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "LatPrayer_StraightBar-dark.png",
+      "filename" : "LatPrayer_StraightBar-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

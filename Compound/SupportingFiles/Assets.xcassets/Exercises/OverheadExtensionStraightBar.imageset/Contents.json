@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "OverheadExtensionStraightBar-light.png",
+      "filename" : "OverheadExtensionStraightBar-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "OverheadExtensionStraightBar-dark.png",
+      "filename" : "OverheadExtensionStraightBar-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

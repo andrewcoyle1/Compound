@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "WeightedCrunch-light.png",
+      "filename" : "WeightedCrunch-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "WeightedCrunch-dark.png",
+      "filename" : "WeightedCrunch-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

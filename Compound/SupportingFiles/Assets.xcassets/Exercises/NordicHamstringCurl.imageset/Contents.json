@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "NordicHamstringCurl-light.png",
+      "filename" : "NordicHamstringCurl-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "NordicHamstringCurl-dark.png",
+      "filename" : "NordicHamstringCurl-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

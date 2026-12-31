@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "OverhandGripPlateLoadedRow-light.png",
+      "filename" : "OverhandGripPlateLoadedRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "OverhandGripPlateLoadedRow-dark.png",
+      "filename" : "OverhandGripPlateLoadedRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

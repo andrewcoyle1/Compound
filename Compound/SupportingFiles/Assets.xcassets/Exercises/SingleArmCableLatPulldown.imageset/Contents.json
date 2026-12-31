@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SingleArmCableLatPulldown-light.png",
+      "filename" : "SingleArmCableLatPulldown-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SingleArmCableLatPulldown-dark.png",
+      "filename" : "SingleArmCableLatPulldown-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

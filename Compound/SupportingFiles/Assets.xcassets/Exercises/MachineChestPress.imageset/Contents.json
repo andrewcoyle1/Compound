@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "MachineChestPress-light.png",
+      "filename" : "MachineChestPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "MachineChestPress-dark.png",
+      "filename" : "MachineChestPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

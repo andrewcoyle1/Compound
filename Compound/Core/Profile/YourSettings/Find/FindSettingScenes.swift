@@ -74,7 +74,7 @@ enum FindMoment: String, CaseIterable, Identifiable {
         case .people:
             [.place(.whoSees)] + ([.restSound] + SettingKey.all(in: .people)).map(SettingFind.setting)
         case .anything:
-            SettingKey.allCases.map(SettingFind.setting)
+            SettingKey.offered.map(SettingFind.setting)
         }
     }
 }

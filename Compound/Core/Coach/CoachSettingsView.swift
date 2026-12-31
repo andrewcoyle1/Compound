@@ -21,6 +21,7 @@ class CoachSettingsPresenter {
 
     var isPremium: Bool { interactor.isPremium }
     var isOn: Bool { interactor.coachIsOn }
+    var hasConsented: Bool { interactor.coachHasConsented }
 
     func onViewAppear() {
         interactor.trackScreenEvent(event: Event.onAppear)
@@ -41,6 +42,11 @@ class CoachSettingsPresenter {
 
     func onPremiumPressed() {
         router.showPaywall(isOnboarding: false)
+    }
+
+    /// The coach's screen asks for consent before anything else. No other screen offers the coach until then.
+    func onConsentPressed() {
+        router.showCoachChatView(delegate: CoachDelegate(showsCloseButton: false))
     }
 
     func onChatsPressed() {
@@ -83,7 +89,14 @@ struct CoachSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
                 PlateGrid {
-                    if presenter.isPremium {
+                    if presenter.isPremium, !presenter.hasConsented {
+                        ChoicePlate(
+                            title: String(localized: "The coach can read your logs"), detail: String(localized: "only when you ask it something"),
+                            symbol: Symbol.shown, isPicked: false
+                        ) {
+                            presenter.onConsentPressed()
+                        }
+                    } else if presenter.isPremium {
                         SwitchPlate(
                             title: String(localized: "AI Coach"), detail: String(localized: "on Today and other screens"),
                             isOn: Binding(get: { presenter.isOn }, set: { presenter.onIsOnChanged($0) })

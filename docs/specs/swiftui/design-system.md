@@ -64,14 +64,13 @@ they need. A screen adds two things: `.settles(index)` on its plates, and `.plat
 - A screen that asks something by itself waits for `isOpeningDone` in the environment, as Today and Nutrition do.
 - UI tests don't play it, because they build their own root.
 
-## Three things to judge on an iPhone
+## Two things to judge on an iPhone
 
 Each is one line to change.
 
 | Question | Where | Now | The other choice |
 |---|---|---|---|
 | How the foot card meets the tab bar | `FootCardModifier` in `FootCard.swift` | The card runs on behind Apple's own bar | The system's slot above the bar, `tabViewBottomAccessory`. It is one low capsule, so the figure would shrink, and the workout under way already uses it |
-| Whether the small gray words are too faint | `Color.inkSecondary` in `PlateTokens.swift` | Apple's secondary label, 3.4:1 on white | The main ink at 72% |
 | Black equipment on dark cards | `ExerciseArt(isRimmed:)` | A thin light edge round equipment pictures, in dark only. Exercises have a picture of their own for dark | 0 for `darkRim` takes it away |
 
 ## Decisions
@@ -86,3 +85,4 @@ Each is one line to change.
 | 30 Dec 2026 | The opening plays on every cold launch (owner) | Apple's guidance favors an instant launch and a splash only at onboarding. The owner prefers the brand moment, so the app loads underneath, and a tap skips it |
 | 30 Dec 2026 | The launch screen shows the whole plate | Plain, it was a blank gray screen before the opening (owner). [Apple advises](https://developer.apple.com/design/human-interface-guidelines/launching) against a logo there, but the opening has to start from something |
 | 30 Dec 2026 | `LoadBar` is used for sending past workouts to Strava, not for importing a program | Reading a program file has no count to show; the Strava upload is long and counted |
+| 31 Dec 2026 | The small gray words are Apple's secondary label at 78% in light and 64% in dark, not its 60% | At 60% they were 3.4:1 on white and 3.1:1 on a gray fill, under the 4.5:1 [WCAG](https://www.w3.org/TR/WCAG22/#contrast-minimum) asks of small text. These are the faintest round figures that pass on every surface of the plates style |

@@ -13,10 +13,14 @@ import SwiftUI
 extension Color {
     /// Figures, names and body text.
     static let inkPrimary = Color(uiColor: .label)
-    /// The line under a figure, units and captions. Every small gray word in the plates style takes
-    /// its color from here, so this is the one line to change if they are too faint on an iPhone:
-    /// `Color(uiColor: .label).opacity(0.72)` is the darker choice.
-    static let inkSecondary = Color(uiColor: .secondaryLabel)
+    /// The line under a figure, units and captions. Every small gray word in the plates style takes its
+    /// color from here. It is Apple's secondary label made just strong enough for 4.5:1 on a card, the
+    /// canvas, a gray fill and a done area: Apple's own is 3.4:1 on white. `InkContrastTests` checks it.
+    static let inkSecondary = Color(uiColor: UIColor { traits in
+        let label = UIColor.secondaryLabel.resolvedColor(with: traits)
+        // Never fainter than Apple's, which is stronger with Increase Contrast on.
+        return label.withAlphaComponent(max(label.cgColor.alpha, traits.userInterfaceStyle == .dark ? 0.64 : 0.78))
+    })
     /// Dashed outlines, a ruler's marks, an empty check. Never words.
     static let inkTertiary = Color(uiColor: .tertiaryLabel)
     /// A ring's track on the canvas. Never words.

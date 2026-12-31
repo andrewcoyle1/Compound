@@ -19,6 +19,8 @@ struct MuscleMap: View {
     var sides: [BodySide] = BodySide.allCases
     var onPick: ((Muscles) -> Void)?
 
+    @Environment(\.bodyFigure) private var bodyFigure
+
     private var box: CGSize { CGSize(width: BodySide.size.width * CGFloat(sides.count), height: BodySide.size.height) }
 
     var body: some View {
@@ -29,7 +31,7 @@ struct MuscleMap: View {
                 for (place, side) in sides.enumerated() {
                     context.drawLayer { layer in
                         layer.translateBy(x: BodySide.size.width * CGFloat(place), y: 0)
-                        BodyDrawing.draw(side, shades: shades, in: &layer)
+                        BodyDrawing.draw(side, of: bodyFigure, shades: shades, in: &layer)
                     }
                 }
             }
@@ -44,36 +46,37 @@ struct MuscleMap: View {
         SpatialTapGesture().onEnded { tap in
             guard scale > 0 else { return }
             let point = CGPoint(x: tap.location.x / scale, y: tap.location.y / scale)
-            if let muscle = Self.muscle(at: point, sides: sides) { onPick?(muscle) }
+            if let muscle = Self.muscle(at: point, sides: sides, of: bodyFigure) { onPick?(muscle) }
         }
     }
 
     /// The muscle drawn at a point, in the drawing's own units.
-    static func muscle(at point: CGPoint, sides: [BodySide]) -> Muscles? {
+    static func muscle(at point: CGPoint, sides: [BodySide], of figure: BodyFigure = .man) -> Muscles? {
         let place = Int(point.x / BodySide.size.width)
         guard point.x >= 0, sides.indices.contains(place) else { return nil }
         let inside = CGPoint(x: point.x - BodySide.size.width * CGFloat(place), y: point.y)
-        return sides[place].muscles.first { $0.value.contains(inside) }?.key
+        return sides[place].muscles(of: figure).first { $0.value.contains(inside) }?.key
     }
 }
 
 private enum BodyDrawing {
     /// The figure under the muscles, and a muscle nothing trained.
-    static let figure = 0.16
+    static let bodyOpacity = 0.16
     static let untrained = 0.62
     /// Closes the gaps between the parts of the figure.
     static let seam: CGFloat = 5
 
-    static func draw(_ side: BodySide, shades: [Muscles: MuscleShade], in context: inout GraphicsContext) {
+    static func draw(_ side: BodySide, of figure: BodyFigure, shades: [Muscles: MuscleShade], in context: inout GraphicsContext) {
         context.drawLayer { layer in
-            layer.opacity = figure
+            let silhouette = side.silhouette(of: figure)
+            layer.opacity = bodyOpacity
             // One flat color inside the layer, so that overlapping parts don't darken each other.
             layer.drawLayer { flat in
-                flat.fill(side.silhouette, with: .color(.inkPrimary), style: FillStyle(eoFill: false))
-                flat.stroke(side.silhouette, with: .color(.inkPrimary), style: StrokeStyle(lineWidth: seam, lineJoin: .round))
+                flat.fill(silhouette, with: .color(.inkPrimary), style: FillStyle(eoFill: false))
+                flat.stroke(silhouette, with: .color(.inkPrimary), style: StrokeStyle(lineWidth: seam, lineJoin: .round))
             }
         }
-        for (muscle, path) in side.muscles {
+        for (muscle, path) in side.muscles(of: figure) {
             if let shade = shades[muscle] {
                 context.fill(path, with: .color(shade.color))
             } else {
@@ -94,10 +97,10 @@ struct MuscleFocus: Equatable {
     init(_ exercise: ExerciseModel) { self.init(exercise.muscleGroups) }
 
     /// The side that shows more of its main muscles, and the square round them. Nil when the drawing has none.
-    var frame: (side: BodySide, square: CGRect)? {
+    func frame(_ figure: BodyFigure = .man) -> (side: BodySide, square: CGRect)? {
         let main = shades.filter { $0.value == .full }.keys
         let shown = main.isEmpty ? Array(shades.keys) : Array(main)
-        func drawn(_ side: BodySide) -> [Path] { shown.compactMap { side.muscles[$0] } }
+        func drawn(_ side: BodySide) -> [Path] { shown.compactMap { side.muscles(of: figure)[$0] } }
         let side: BodySide = drawn(.back).count > drawn(.front).count ? .back : .front
         let paths = drawn(side)
         guard let first = paths.first else { return nil }
@@ -115,14 +118,16 @@ struct MuscleFocus: Equatable {
 struct MuscleCloseUp: View {
     let focus: MuscleFocus
 
+    @Environment(\.bodyFigure) private var bodyFigure
+
     var body: some View {
-        if let frame = focus.frame {
+        if let frame = focus.frame(bodyFigure) {
             Canvas { context, size in
                 let scale = min(size.width, size.height) / frame.square.width
                 context.translateBy(x: size.width / 2, y: 0)
                 context.scaleBy(x: scale, y: scale)
                 context.translateBy(x: -frame.square.midX, y: -frame.square.minY)
-                BodyDrawing.draw(frame.side, shades: focus.shades, in: &context)
+                BodyDrawing.draw(frame.side, of: bodyFigure, shades: focus.shades, in: &context)
             }
             .mask { RoundedRectangle(cornerRadius: Radius.m, style: .continuous) }
             .allowsHitTesting(false)
@@ -138,4 +143,11 @@ struct MuscleCloseUp: View {
     }
     .padding()
     .background(Color.surface)
+}
+
+#Preview("Woman") {
+    MuscleMap(shades: [.chest: .full, .triceps: .soft, .glutes: .full, .quads: .soft])
+        .padding()
+        .background(Color.surface)
+        .environment(\.bodyFigure, .woman)
 }

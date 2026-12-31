@@ -1,7 +1,8 @@
-"""Final pictures. For each exercise and theme: 13 frames of 480 px in one strip, and both ends at 900 px. usage: render.py WORKER OF; resumes."""
+"""Final pictures. For each exercise and theme: 13 frames of 480 px in one strip, and both ends at 900 px. usage: render.py WORKER OF [female]; resumes."""
 import os,sys,math
-import scene; from cat136 import IDS; from PIL import Image
-O=scene.B+'/final'; W=scene.B+'/frames'; [os.makedirs(p,exist_ok=True) for p in(W,O+'/rep',O+'/still')]
+import scene,rig; from cat136 import IDS; from PIL import Image
+WHO=sys.argv[3] if len(sys.argv)>3 else 'male'; rig.figure(WHO); D='' if WHO=='male' else '-woman'
+O=scene.B+'/final'+D; W=scene.B+'/frames'+D; [os.makedirs(p,exist_ok=True) for p in(W,O+'/rep',O+'/still')]
 SOFT=dict(light='#3A4186',dark='#B9C0FF'); os.environ['HOT']='#6D7CFF'; w,n=int(sys.argv[1]),int(sys.argv[2])
 for l in IDS[w::n]:
     if all(os.path.exists(f'{O}/rep/{l}-{t}.webp') for t in SOFT): continue

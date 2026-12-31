@@ -42,18 +42,37 @@ enum BodySide: CaseIterable, Sendable {
 
     static let size = CGSize(width: 160, height: 446)
 
-    var parts: [BodyPart] { self == .front ? Self.frontParts : Self.backParts }
-
     /// Every muscle's own shapes, both halves.
-    var muscles: [Muscles: Path] { self == .front ? Self.frontMuscles : Self.backMuscles }
+    func muscles(of figure: BodyFigure) -> [Muscles: Path] {
+        switch (self, figure) {
+        case (.front, .man): Self.frontMuscles
+        case (.back, .man): Self.backMuscles
+        case (.front, .woman): Self.womanFrontMuscles
+        case (.back, .woman): Self.womanBackMuscles
+        }
+    }
 
     /// What joins the muscles up: the head, the torso, the limbs, and the parts that are no muscle.
-    var silhouette: Path { self == .front ? Self.frontSilhouette : Self.backSilhouette }
+    func silhouette(of figure: BodyFigure) -> Path {
+        switch (self, figure) {
+        case (.front, .man): Self.frontSilhouette
+        case (.back, .man): Self.backSilhouette
+        case (.front, .woman): Self.womanFrontSilhouette
+        case (.back, .woman): Self.womanBackSilhouette
+        }
+    }
 
     private static let frontMuscles = joined(frontParts)
     private static let backMuscles = joined(backParts)
-    private static let frontSilhouette = outline(frontParts)
-    private static let backSilhouette = outline(backParts)
+    private static let womanFrontMuscles = joined(WomanParts.front)
+    private static let womanBackMuscles = joined(WomanParts.back)
+
+    private static let head = CGRect(x: 65.5, y: 11.5, width: 29, height: 41)
+    private static let womanHead = CGRect(x: 66.8, y: 12.5, width: 26.4, height: 39)
+    private static let frontSilhouette = outline(joints + frontParts, head: head)
+    private static let backSilhouette = outline(joints + backParts, head: head)
+    private static let womanFrontSilhouette = outline(WomanParts.joints + WomanParts.front, head: womanHead, hair: WomanParts.hair.path(isLeft: false))
+    private static let womanBackSilhouette = outline(WomanParts.joints + WomanParts.back, head: womanHead, hair: WomanParts.hair.path(isLeft: true))
 
     private static func joined(_ parts: [BodyPart]) -> [Muscles: Path] {
         var all: [Muscles: Path] = [:]
@@ -65,9 +84,10 @@ enum BodySide: CaseIterable, Sendable {
         return all
     }
 
-    private static func outline(_ parts: [BodyPart]) -> Path {
-        var path = Path(ellipseIn: CGRect(x: 65.5, y: 11.5, width: 29, height: 41))
-        for part in joints + parts {
+    private static func outline(_ parts: [BodyPart], head: CGRect, hair: Path? = nil) -> Path {
+        var path = Path(ellipseIn: head)
+        if let hair { path.addPath(hair) }
+        for part in parts {
             path.addPath(part.path(isLeft: false))
             path.addPath(part.path(isLeft: true))
         }

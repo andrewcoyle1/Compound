@@ -41,6 +41,7 @@ struct ExerciseMove: View {
     let imageName: String
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.bodyFigure) private var bodyFigure
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var frames: [Image] = []
     @State private var start: Date?
@@ -77,7 +78,7 @@ struct ExerciseMove: View {
     }
 
     private var strip: String {
-        Self.strip(imageName, isDark: colorScheme == .dark)
+        Self.strip(bodyFigure.picture(imageName), isDark: colorScheme == .dark)
     }
 
     private func play() {

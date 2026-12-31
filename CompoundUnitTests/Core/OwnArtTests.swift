@@ -16,40 +16,56 @@ struct OwnArtTests {
     // MARK: - The muscle map
 
     /// Serratus is the one muscle with no shape of its own.
-    @Test("Test Every Muscle But One Is Drawn")
-    func testMusclesDrawn() {
-        let drawn = Set(BodySide.allCases.flatMap { $0.muscles.keys })
+    @Test("Test Every Muscle But One Is Drawn", arguments: BodyFigure.allCases)
+    func testMusclesDrawn(figure: BodyFigure) {
+        let drawn = Set(BodySide.allCases.flatMap { $0.muscles(of: figure).keys })
         #expect(Set(Muscles.allCases).subtracting(drawn) == [.serratus])
     }
 
-    @Test("Test Every Shape Is Inside Its Side")
-    func testInside() {
+    @Test("Test Every Shape Is Inside Its Side", arguments: BodyFigure.allCases)
+    func testInside(figure: BodyFigure) {
         let box = CGRect(origin: .zero, size: BodySide.size)
         for side in BodySide.allCases {
-            #expect(box.contains(side.silhouette.boundingRect))
+            #expect(box.contains(side.silhouette(of: figure).boundingRect))
         }
     }
 
-    @Test("Test A Tap Finds The Muscle Under It")
-    func testTap() {
+    @Test("Test A Tap Finds The Muscle Under It", arguments: BodyFigure.allCases)
+    func testTap(figure: BodyFigure) {
         let sides = BodySide.allCases
-        #expect(MuscleMap.muscle(at: CGPoint(x: 97, y: 108), sides: sides) == .chest)
-        #expect(MuscleMap.muscle(at: CGPoint(x: 63, y: 108), sides: sides) == .chest)
-        #expect(MuscleMap.muscle(at: CGPoint(x: 160 + 100, y: 230), sides: sides) == .glutes)
-        #expect(MuscleMap.muscle(at: CGPoint(x: 5, y: 5), sides: sides) == nil)
-        #expect(MuscleMap.muscle(at: CGPoint(x: -1, y: 108), sides: sides) == nil)
-        #expect(MuscleMap.muscle(at: CGPoint(x: 400, y: 108), sides: sides) == nil)
+        #expect(MuscleMap.muscle(at: CGPoint(x: 97, y: 108), sides: sides, of: figure) == .chest)
+        #expect(MuscleMap.muscle(at: CGPoint(x: 63, y: 108), sides: sides, of: figure) == .chest)
+        #expect(MuscleMap.muscle(at: CGPoint(x: 160 + 100, y: 230), sides: sides, of: figure) == .glutes)
+        #expect(MuscleMap.muscle(at: CGPoint(x: 5, y: 5), sides: sides, of: figure) == nil)
+        #expect(MuscleMap.muscle(at: CGPoint(x: -1, y: 108), sides: sides, of: figure) == nil)
+        #expect(MuscleMap.muscle(at: CGPoint(x: 400, y: 108), sides: sides, of: figure) == nil)
     }
 
     @Test("Test A Close-Up Shows The Side With The Main Muscles")
     func testFocus() throws {
-        let row = try #require(MuscleFocus([.lats: .primary, .biceps: .secondary]).frame)
+        let row = try #require(MuscleFocus([.lats: .primary, .biceps: .secondary]).frame())
         #expect(row.side == .back)
-        let press = try #require(MuscleFocus([.chest: .primary, .triceps: .secondary]).frame)
+        let press = try #require(MuscleFocus([.chest: .primary, .triceps: .secondary]).frame())
         #expect(press.side == .front)
         #expect(press.square.minY >= 4 && press.square.maxY <= BodySide.size.height)
-        #expect(MuscleFocus([:]).frame == nil)
-        #expect(MuscleFocus([.serratus: .primary]).frame == nil)
+        #expect(MuscleFocus([:]).frame() == nil)
+        #expect(MuscleFocus([.serratus: .primary]).frame() == nil)
+    }
+
+    @Test("Test The Figure Is The Man Unless They Said Female")
+    func testFigure() {
+        #expect(BodyFigure(.female) == .woman)
+        #expect(BodyFigure(.male) == .man)
+        #expect(BodyFigure(.preferNotToSay) == .man)
+        #expect(BodyFigure(nil) == .man)
+    }
+
+    @Test("Test A Picture With No Woman In It Keeps Its Name")
+    func testPictureNames() {
+        for name in ["https://example.com/mine.jpg", "NoSuchPicture", ""] {
+            #expect(BodyFigure.woman.picture(name) == name)
+        }
+        #expect(BodyFigure.man.picture("BarbellSquat") == "BarbellSquat")
     }
 
     // MARK: - Food

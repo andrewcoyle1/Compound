@@ -697,7 +697,8 @@ through workload identity federation; no key is stored anywhere.
     deploy, though nothing runs as it). Never project-wide: that would let it act as the Admin SDK
     account.
   - Project: `roles/datastore.indexAdmin`, for deploying the indexes (granted 31 Dec 2026). Without it the job stops and
-    names the refusal, and nothing is uploaded to TestFlight. No release has used it yet.
+    names the refusal, and nothing is uploaded to TestFlight. The 1.3.0 release
+    used it on 31 Dec 2026.
   - The Storage rules need only Firebase Rules Admin, because `firebase.json` gives them the deploy target `photos` and
     `.firebaserc` names each project's bucket for it. Without a target, firebase-tools looks up the default bucket, and
     this account got a 404 for it on 31 Dec 2026, though it exists and `releaseDeployReads` holds

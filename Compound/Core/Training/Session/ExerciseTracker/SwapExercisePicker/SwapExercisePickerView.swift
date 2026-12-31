@@ -84,7 +84,7 @@ struct SwapExercisePickerView: View {
         Button {
             presenter.onExerciseSelected(exercise)
         } label: {
-            ListRow(title: exercise.name, imageName: exercise.imageURL, resizingMode: .fit, initialsWhenMissing: true)
+            ListRow(title: exercise.name, imageName: Constants.exerciseImageName(for: exercise), resizingMode: .fit, initialsWhenMissing: true)
                 .contentShape(.rect)
         }
     }

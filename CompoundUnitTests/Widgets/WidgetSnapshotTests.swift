@@ -210,7 +210,8 @@ struct WidgetSnapshotTests {
         // Never done before, so 21 sets at two and a half minutes, to the nearest five.
         #expect(built?.minutes == 55)
         // Only the app's own pictures, and no more than the widget draws.
-        #expect(built?.imageNames == ["TBarRow", "Pullup", "Curl", "Shrug"])
+        // The one that names none takes the picture of its exercise.
+        #expect(built?.imageNames == ["TBarRow", "BarbellBenchPress", "Pullup", "Curl"])
     }
 
     @Test("Test A Deload Counts The Sets It Keeps")

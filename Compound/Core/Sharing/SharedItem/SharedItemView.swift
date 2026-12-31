@@ -34,7 +34,7 @@ struct SharedItemView: View {
                     ForEach(template.exercises) { item in
                         ListRow(
                             title: item.exercise.name,
-                            imageName: item.exercise.imageURL,
+                            imageName: Constants.exerciseImageName(for: item.exercise),
                             resizingMode: .fit,
                             initialsWhenMissing: true,
                             accessory: .value(String(localized: "\(item.setTargets.count) sets"))

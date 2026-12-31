@@ -125,7 +125,7 @@ struct ExerciseListBuilderView: View {
             ListRow(
                 title: exercise.name,
                 subtitle: exercise.description,
-                imageName: exercise.imageURL,
+                imageName: Constants.exerciseImageName(for: exercise),
                 resizingMode: .fit,
                 initialsWhenMissing: true,
                 accessory: accessory(for: exercise)

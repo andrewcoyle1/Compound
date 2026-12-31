@@ -44,7 +44,7 @@ struct ExercisePlanSection: View {
 
         Section("Substitutions") {
             ForEach(presenter.substitutes) { exercise in
-                ListRow(title: exercise.name, imageName: exercise.imageURL, initialsWhenMissing: true)
+                ListRow(title: exercise.name, imageName: Constants.exerciseImageName(for: exercise), initialsWhenMissing: true)
                     .rowActions {
                         Button(role: .destructive) {
                             presenter.onRemoveSubstitutionPressed(exercise)

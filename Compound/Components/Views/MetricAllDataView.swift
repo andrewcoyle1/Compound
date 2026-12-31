@@ -8,10 +8,13 @@
 import SwiftUI
 
 /// Every entry of a metric, newest first, by month: the day, and the value that leads. The page behind
-/// `AllEntriesPlate`, sharing its presenter. A list, for its swipe to delete.
+/// `AllEntriesPlate`, sharing its presenter. An entry kept here is deleted from the foot once it is tapped.
 struct MetricAllDataView<Presenter: MetricDetailPresenter>: View {
 
     let presenter: Presenter
+
+    @State private var pickedId: String?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private struct Month: Identifiable {
         let id: Date
@@ -32,71 +35,105 @@ struct MetricAllDataView<Presenter: MetricDetailPresenter>: View {
         let configuration = presenter.configuration
         let months = months
 
-        List {
-            ForEach(months) { month in
-                Section {
-                    ForEach(month.entries) { entry in
-                        row(entry, configuration: configuration)
+        ScrollView {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: PlateMetrics.gap) {
+                ForEach(months) { month in
+                    Section {
+                        ForEach(month.entries) { plate($0, configuration: configuration) }
+                    } header: {
+                        Text(month.id, format: .dateTime.month(.wide).year())
+                            .plateFont(.plateTitle)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, Spacing.s)
+                            .accessibilityAddTraits(.isHeader)
                     }
-                    // Only screens whose entries are stored here can delete them; the rest show values
-                    // derived from meals, workouts or the profile.
-                    .onDelete(perform: presenter.supportsDeletion ? { offsets in delete(offsets, from: month.entries) } : nil)
-                } header: {
-                    Text(month.id, format: .dateTime.month(.wide).year())
-                        .plateFont(.plateTitle)
-                        .foregroundStyle(.inkPrimary)
-                        .textCase(nil)
                 }
-                .listRowBackground(Color.surface)
             }
+            .padding(.horizontal, Spacing.l)
+            .padding(.bottom, Spacing.l)
         }
-        .scrollContentBackground(.hidden)
+        .scrollIndicators(.hidden)
+        .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
         .overlay {
             // Deleting the last entry leaves nothing.
             if months.isEmpty {
-                ProgressNote(symbol: Symbol.analytics, title: configuration.title, detail: configuration.emptyStateMessage)
-                    .padding(Spacing.l)
+                EmptyPlate(title: configuration.title, detail: configuration.emptyStateMessage)
+                    .padding(.horizontal, Spacing.l)
             }
         }
         .navigationTitle("Every Entry")
         .navigationSubtitle(Text(verbatim: configuration.title))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if presenter.supportsDeletion && !months.isEmpty {
-                ToolbarItem(placement: .topBarTrailing) {
-                    EditButton()
-                }
-            }
+        // Not a foot card, which would start the page again at the top when it came and went.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if let picked { foot(picked, configuration: configuration) }
         }
     }
 
-    private func row(_ entry: Presenter.Entry, configuration: MetricConfiguration) -> some View {
-        AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Spacing.s) {
-            Text(entry.date, format: .dateTime.weekday(.abbreviated).day())
-                .plateFont(.detailStrong)
-                .foregroundStyle(.inkSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            // A macro row carries three values ("148 g P · 214 g C · 69.7 g F"), so it scales down to
-            // fit on one line rather than wrapping mid-item.
-            Figure(
-                presenter.displayValue(for: entry),
-                unit: configuration.unitText.isEmpty ? nil : configuration.unitText,
-                font: .figureSmall
-            )
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+    private func foot(_ entry: Presenter.Entry, configuration: MetricConfiguration) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text(verbatim: value(of: entry, configuration: configuration)).plateFont(.plateTitle)
+                Text(entry.date, format: .dateTime.weekday(.wide).month(.wide).day())
+                    .plateFont(.detail)
+                    .foregroundStyle(.inkSecondary)
+            }
+            Button("Delete", systemImage: Symbol.delete, role: .destructive) {
+                pickedId = nil
+                Task { await presenter.onDeleteEntry(entry) }
+            }
+            .buttonStyle(.plateQuietWide)
         }
-        .frame(minHeight: PlateMetrics.target)
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.l)
+        .background(Color.surface.ignoresSafeArea(edges: .bottom))
     }
 
-    private func delete(_ offsets: IndexSet, from entries: [Presenter.Entry]) {
-        let deleted = offsets.map { entries[$0] }
-        Task {
-            for entry in deleted {
-                await presenter.onDeleteEntry(entry)
-            }
+    private var picked: Presenter.Entry? {
+        presenter.entries.first { $0.id == pickedId }
+    }
+
+    /// A day of macros says three values, so it takes the whole width.
+    private var columns: [GridItem] {
+        let isLong = presenter.entries.first.map { presenter.displayValue(for: $0).count > 8 } ?? false
+        let count = isLong || dynamicTypeSize.isAccessibilitySize ? 1 : 3
+        return Array(repeating: GridItem(.flexible(), spacing: PlateMetrics.gap), count: count)
+    }
+
+    private func value(of entry: Presenter.Entry, configuration: MetricConfiguration) -> String {
+        let figure = presenter.displayValue(for: entry)
+        return configuration.unitText.isEmpty ? figure : "\(figure) \(configuration.unitText)"
+    }
+
+    /// Only entries stored here can be deleted, so only they can be picked; the rest show values derived
+    /// from meals, workouts or the profile.
+    @ViewBuilder
+    private func plate(_ entry: Presenter.Entry, configuration: MetricConfiguration) -> some View {
+        if presenter.supportsDeletion {
+            let isPicked = entry.id == pickedId
+            Button { pickedId = isPicked ? nil : entry.id } label: { face(entry, configuration: configuration, isPicked: isPicked) }
+                .buttonStyle(.platePress)
+                .accessibilityAddTraits(isPicked ? .isSelected : [])
+        } else {
+            face(entry, configuration: configuration, isPicked: false)
         }
+    }
+
+    private func face(_ entry: Presenter.Entry, configuration: MetricConfiguration, isPicked: Bool) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(entry.date, format: .dateTime.month(.abbreviated).day())
+                .plateFont(.note)
+                .opacity(0.7)
+            Text(verbatim: presenter.displayValue(for: entry)).plateFont(.figure)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Spacing.m)
+        .plateSurface(isPicked ? .picked : .surface, radius: PlateMetrics.keyRadius)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(entry.date, format: .dateTime.month(.wide).day().year()))
+        .accessibilityValue(Text(verbatim: value(of: entry, configuration: configuration)))
     }
 }

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "EZBarSkullCrusher-light.png",
+      "filename" : "EZBarSkullCrusher-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "EZBarSkullCrusher-dark.png",
+      "filename" : "EZBarSkullCrusher-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

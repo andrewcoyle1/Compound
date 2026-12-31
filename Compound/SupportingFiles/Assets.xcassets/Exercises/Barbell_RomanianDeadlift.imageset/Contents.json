@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "Barbell_RomanianDeadlift-light.png",
+      "filename" : "Barbell_RomanianDeadlift-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "Barbell_RomanianDeadlift-dark.png",
+      "filename" : "Barbell_RomanianDeadlift-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

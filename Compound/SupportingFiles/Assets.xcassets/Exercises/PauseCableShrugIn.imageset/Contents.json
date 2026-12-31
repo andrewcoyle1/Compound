@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "PauseCableShrugIn-light.png",
+      "filename" : "PauseCableShrugIn-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "PauseCableShrugIn-dark.png",
+      "filename" : "PauseCableShrugIn-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

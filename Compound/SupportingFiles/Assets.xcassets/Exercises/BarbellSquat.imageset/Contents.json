@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "BarbellSquat-light.png",
+      "filename" : "BarbellSquat-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "BarbellSquat-dark.png",
+      "filename" : "BarbellSquat-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

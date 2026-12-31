@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "DumbbellConcentrationCurl-light.png",
+      "filename" : "DumbbellConcentrationCurl-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "DumbbellConcentrationCurl-dark.png",
+      "filename" : "DumbbellConcentrationCurl-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

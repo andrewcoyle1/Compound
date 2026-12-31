@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "LongLeverPlank-light.png",
+      "filename" : "LongLeverPlank-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "LongLeverPlank-dark.png",
+      "filename" : "LongLeverPlank-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

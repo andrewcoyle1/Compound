@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SeatedMachineHipAdduction-light.png",
+      "filename" : "SeatedMachineHipAdduction-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SeatedMachineHipAdduction-dark.png",
+      "filename" : "SeatedMachineHipAdduction-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

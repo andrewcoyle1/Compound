@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "BulgarianSplitSquat-light.png",
+      "filename" : "BulgarianSplitSquat-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "BulgarianSplitSquat-dark.png",
+      "filename" : "BulgarianSplitSquat-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

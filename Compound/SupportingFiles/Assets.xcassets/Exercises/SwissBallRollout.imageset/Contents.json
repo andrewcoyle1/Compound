@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SwissBallRollout-light.png",
+      "filename" : "SwissBallRollout-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SwissBallRollout-dark.png",
+      "filename" : "SwissBallRollout-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

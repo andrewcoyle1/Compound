@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CablePushdown_StraightBar-light.png",
+      "filename" : "CablePushdown_StraightBar-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CablePushdown_StraightBar-dark.png",
+      "filename" : "CablePushdown_StraightBar-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

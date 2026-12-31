@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "ReverseNordic-light.png",
+      "filename" : "ReverseNordic-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "ReverseNordic-dark.png",
+      "filename" : "ReverseNordic-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

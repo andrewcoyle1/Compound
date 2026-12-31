@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "GluteKickback-light.png",
+      "filename" : "GluteKickback-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "GluteKickback-dark.png",
+      "filename" : "GluteKickback-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

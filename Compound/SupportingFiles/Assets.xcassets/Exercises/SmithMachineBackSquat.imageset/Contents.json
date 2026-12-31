@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "SmithMachineBackSquat-light.png",
+      "filename" : "SmithMachineBackSquat-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "SmithMachineBackSquat-dark.png",
+      "filename" : "SmithMachineBackSquat-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

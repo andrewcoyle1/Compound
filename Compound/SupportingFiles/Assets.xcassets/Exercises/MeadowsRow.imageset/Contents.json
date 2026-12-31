@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "MeadowsRow-light.png",
+      "filename" : "MeadowsRow-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "MeadowsRow-dark.png",
+      "filename" : "MeadowsRow-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

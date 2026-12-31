@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CableRopeHammerCurl-light.png",
+      "filename" : "CableRopeHammerCurl-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CableRopeHammerCurl-dark.png",
+      "filename" : "CableRopeHammerCurl-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

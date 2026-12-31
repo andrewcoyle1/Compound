@@ -1,0 +1,22 @@
+{
+  "images" : [
+    {
+      "filename" : "BarbellInclineBenchPress-woman-light.heic",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "BarbellInclineBenchPress-woman-dark.heic",
+      "idiom" : "universal",
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ]
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

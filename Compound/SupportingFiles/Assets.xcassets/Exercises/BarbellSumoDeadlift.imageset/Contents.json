@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "BarbellSumoDeadlift-light.png",
+      "filename" : "BarbellSumoDeadlift-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "BarbellSumoDeadlift-dark.png",
+      "filename" : "BarbellSumoDeadlift-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "CalfPressOnLegPress-light.png",
+      "filename" : "CalfPressOnLegPress-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "CalfPressOnLegPress-dark.png",
+      "filename" : "CalfPressOnLegPress-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

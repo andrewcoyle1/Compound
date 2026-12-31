@@ -1,11 +1,11 @@
 {
   "images" : [
     {
-      "filename" : "MachineShrug-light.png",
+      "filename" : "MachineShrug-light.heic",
       "idiom" : "universal"
     },
     {
-      "filename" : "MachineShrug-dark.png",
+      "filename" : "MachineShrug-dark.heic",
       "idiom" : "universal",
       "appearances" : [
         {

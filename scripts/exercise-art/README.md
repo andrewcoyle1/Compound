@@ -24,7 +24,7 @@ Blender renders it.
 4. Run it, then look at every frame in light and dark:
 
 ```bash
-python3.13 -m venv build/art && build/art/bin/pip install bpy numpy numba scipy scikit-image pillow imagequant
+python3.13 -m venv build/art && build/art/bin/pip install bpy numpy numba scipy scikit-image pillow pillow-heif imagequant
 build/art/bin/python scripts/exercise-art/render.py 0 1    # worker 0 of 1; it carries on where it stopped
 build/art/bin/python scripts/exercise-art/pack.py
 ```

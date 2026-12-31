@@ -74,7 +74,7 @@ struct NutritionView: View {
         .safeAreaBar(edge: .top) {
             if presenter.showCalendarWeekBanner { strip }
         }
-        .footCard(phase: presenter.dailyTarget == nil) { foot }
+        .footCard(phase: presenter.dailyTarget == nil, foldsBesideTab: true) { foot }
     }
 
     private var strip: some View {
@@ -201,9 +201,9 @@ struct NutritionView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             if let target = presenter.dailyTarget {
-                macros(target)
+                macros(target).leftOutWhenFolded()
             } else {
-                setTargets
+                setTargets.leftOutWhenFolded()
             }
         }
     }
@@ -213,9 +213,11 @@ struct NutritionView: View {
         #if !targetEnvironment(macCatalyst)
         Button("Scan Barcode", systemImage: Symbol.barcode) { presenter.onLogMealPressed(mode: .barcode) }
             .buttonStyle(.plateRound)
+            .leftOutWhenFolded()
         #endif
         Button("Photograph a Meal", systemImage: Symbol.camera) { presenter.onLogMealPressed(mode: .photo) }
             .buttonStyle(.plateRound)
+            .leftOutWhenFolded()
         Button("Log") { presenter.onLogMealPressed() }
             .buttonStyle(.platePrimary)
             .accessibilityLabel("Log Meal")

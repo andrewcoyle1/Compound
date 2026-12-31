@@ -133,8 +133,14 @@ struct BarcodeScannerView: View {
 private struct LabelBar: View {
     let presenter: BarcodeScannerPresenter
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(spacing: Spacing.m) {
+        // Beside large words the button would leave them a word to a line.
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.s))
+            : AnyLayout(HStackLayout(spacing: Spacing.m))
+        layout {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Read the Label").plateFont(.plateTitle).accessibilityAddTraits(.isHeader)
                 Text("Google’s AI reads it. We don’t store it.").plateFont(.note).foregroundStyle(.inkSecondary)

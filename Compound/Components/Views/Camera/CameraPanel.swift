@@ -220,7 +220,7 @@ struct CameraPill<Content: View>: View {
             .frame(minHeight: PlateMetrics.target)
             .background(.black.opacity(0.55), in: .capsule)
             // Clear of the photo library's button.
-            .padding(.horizontal, PlateMetrics.target + CameraMetrics.edge)
+            .padding(.horizontal, PlateMetrics.target + CameraMetrics.edge + Spacing.s)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }

@@ -2,7 +2,7 @@
 //  FoodFigures.swift
 //  Compound
 //
-//  A food's own figures put right, from a meal it is in. Pure functions.
+//  A food's own figures put right, from a meal it is in or from Your Foods. Pure functions.
 //
 
 import Foundation
@@ -44,6 +44,12 @@ struct FoodFigures {
         original = food?.nutrients ?? item.nutrients.scaled(by: 100 / weight)
     }
 
+    /// One of the user's own foods with no meal about it: `nil` for anybody else's.
+    init?(food: FoodModel, userId: String?) {
+        guard let userId, food.authorId == userId else { return nil }
+        self.init(item: food.mealItem(amount: 100), foods: [food], userId: userId)
+    }
+
     var hasChanges: Bool { !changed.isEmpty }
 
     func value(of key: NutrientKey) -> Double? { changed[key] ?? original[key] }
@@ -73,6 +79,14 @@ struct FoodFigures {
 
     /// A label measured in the other way, by weight for a drink, would be taken for the wrong amount.
     func canRead(_ label: FoodModel) -> Bool { (label.measurementMethod == .volume) == isLiquid }
+
+    /// Why a label can't be read into it, or `nil` when it can.
+    func problem(with label: FoodModel) -> String? {
+        guard !canRead(label) else { return nil }
+        return isLiquid
+            ? String(localized: "That label is by weight, and this is counted in milliliters.")
+            : String(localized: "That label is in milliliters, and this is counted by weight.")
+    }
 
     /// Every figure on a label, in 100 g or 100 ml. What it doesn't say stays.
     mutating func read(_ label: FoodModel) {

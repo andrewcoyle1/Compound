@@ -147,14 +147,8 @@ extension MealDetailPresenter {
 
     func onLabelRead(_ label: FoodModel) {
         guard let figures else { return }
-        guard figures.canRead(label) else {
-            labelNote = figures.isLiquid
-                ? String(localized: "That label is by weight, and this is counted in milliliters.")
-                : String(localized: "That label is in milliliters, and this is counted by weight.")
-            return
-        }
-        labelNote = nil
-        self.figures?.read(label)
+        labelNote = figures.problem(with: label)
+        if labelNote == nil { self.figures?.read(label) }
     }
     #endif
 

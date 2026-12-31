@@ -73,6 +73,7 @@ def body(F,front):
         if F['bust'] and m=='.abs' and p[0][1]==140: p=[(u,max(y,143)) for u,y in p]
         if F['bust'] and m=='.obliques': p=[(u,y+(5 if y<146 else 0)) for u,y in p]
         s=curve([(at[f](u,y),y) for u,y in p]).intersection(inner).intersection(box(GAP,0,80,446))
+        if F['bust'] and m=='.forearms': s=s.intersection(box(0,0,80,217)) # her wrist is too thin for a muscle
         if used: s=s.difference(unary_union(used).buffer(2*GAP))
         s=s.buffer(-1.1).buffer(1.1)
         if s.geom_type!='Polygon': s=max(s.geoms,key=lambda g:g.area)

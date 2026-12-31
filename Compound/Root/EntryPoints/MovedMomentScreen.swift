@@ -12,6 +12,7 @@ import SwiftUI
 enum MovedMoment: String, CaseIterable {
     // Progress and food
     case library = "STARTSCREEN_MOVED_LIBRARY"
+    case everyEntry = "STARTSCREEN_MOVED_EVERY_ENTRY"
     case exerciseAnalytics = "STARTSCREEN_MOVED_EXERCISE_ANALYTICS"
     case ratio = "STARTSCREEN_MOVED_RATIO"
     case nutritionOverview = "STARTSCREEN_MOVED_NUTRITION_OVERVIEW"
@@ -104,6 +105,7 @@ private struct MovedPage: View {
     var body: some View {
         switch moment {
         case .library: builder.progressLibraryView(router: router)
+        case .everyEntry: MovedEntries(builder: builder, router: router)
         case .exerciseAnalytics: builder.exerciseAnalyticsView(router: router, delegate: ExerciseAnalyticsDelegate())
         case .ratio: builder.bodyRatioView(router: router, delegate: BodyRatioDelegate(kind: .waistToHeight))
         case .nutritionOverview: builder.nutritionOverviewView(router: router, delegate: NutritionOverviewDelegate())
@@ -153,6 +155,28 @@ private struct MovedPage: View {
         }
         .padding(Spacing.l)
         .background(Color.canvas)
+    }
+}
+
+/// Every waist measurement, once they are read.
+private struct MovedEntries: View {
+    let builder: CoreBuilder
+    let router: AnyRouter
+
+    @State private var presenter: BodyMeasurementDetailPresenter?
+
+    var body: some View {
+        if let presenter {
+            MetricAllDataView(presenter: presenter)
+        } else {
+            ProgressView().task {
+                let waist = BodyMeasurementDetailPresenter(
+                    kind: .waist, interactor: builder.interactor, router: CoreRouter(router: router, builder: builder)
+                )
+                await waist.onAppear()
+                presenter = waist
+            }
+        }
     }
 }
 

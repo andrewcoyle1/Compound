@@ -7,16 +7,39 @@
 
 import SwiftUI
 
-/// The chart at the top of `MetricDetailView`, drawn with QuickCharts: a D/W/M/6M/Y picker, a
-/// summary header, paged scrolling and press-and-hold selection.
+/// The chart at the top of `MetricDetailView`, drawn with QuickCharts: a summary header, paged
+/// scrolling and press-and-hold selection. The stretch of time is picked above it, with the app's own pills.
 struct MetricChart: View {
     let series: [TimeSeries]
     let configuration: MetricConfiguration
     /// Overrides `configuration.chartColor`, as `MetricDetailView`'s theme colour does.
     var color: Color?
 
+    @State private var scale: ChartTimeScale = .week
+
+    /// Every metric here has at most a reading or total a day, so a day would show one point.
+    private static let scales: [ChartTimeScale] = [.week, .month, .sixMonths, .year]
+
     var body: some View {
-        let chartConfiguration = configuration.quickChartsConfiguration(color: color)
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            SegmentPills(options: Self.scales, selection: $scale, title: Self.name(of:))
+            // The chart keeps the range it was made with, so another range is another chart.
+            chart.id(scale)
+        }
+    }
+
+    private static func name(of scale: ChartTimeScale) -> String {
+        switch scale {
+        case .day: String(localized: "Day")
+        case .week: String(localized: "Week")
+        case .month: String(localized: "Month")
+        case .sixMonths: String(localized: "6 Months")
+        case .year: String(localized: "Year")
+        }
+    }
+
+    @ViewBuilder private var chart: some View {
+        let chartConfiguration = configuration.quickChartsConfiguration(color: color, scale: scale)
 
         switch configuration.chartType ?? .line {
         case .line:
@@ -114,7 +137,7 @@ extension MetricConfiguration {
     /// Bars are daily totals — steps, sets, calories — so a week or month bucket adds them up and the
     /// header shows the daily average, as Health does for steps. Lines are readings such as weight or
     /// a one-rep max, so buckets average them.
-    fileprivate func quickChartsConfiguration(color: Color?) -> ChartConfiguration {
+    fileprivate func quickChartsConfiguration(color: Color?, scale: ChartTimeScale = .week) -> ChartConfiguration {
         let isTotal = isTotalChart
         let unit = isMacrosChart ? (macrosYAxisSuffix ?? " g") : yAxisSuffix
 
@@ -123,8 +146,9 @@ extension MetricConfiguration {
             summary: isTotal ? .dailyAverage : .combined,
             unit: unit.trimmingCharacters(in: .whitespaces),
             valueFormat: valueFormat,
-            // Every metric here has at most a reading or total a day, so D would show one point.
-            availableScales: [.week, .month, .sixMonths, .year],
+            // One range, so that the chart draws no picker of its own.
+            availableScales: [scale],
+            initialScale: scale,
             seriesColors: seriesColors(color: color ?? chartColor),
             height: 220,
             accessibilityTitle: title

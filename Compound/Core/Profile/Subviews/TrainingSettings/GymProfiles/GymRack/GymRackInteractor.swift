@@ -25,7 +25,7 @@ struct MachineArt {
     init(exercises: [ExerciseModel]) {
         var images: [EquipmentRef: String] = [:]
         for exercise in exercises {
-            guard let image = exercise.imageURL, !image.isEmpty else { continue }
+            guard let image = Constants.exerciseImageName(for: exercise) else { continue }
             for ref in exercise.equipmentVariations.flatMap(\.resistanceEquipment) where images[ref] == nil {
                 images[ref] = image
             }

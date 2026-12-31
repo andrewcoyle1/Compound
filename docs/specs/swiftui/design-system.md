@@ -39,7 +39,7 @@ Everything is in `Compound/Components/DesignSystem/Plates/`. To look at it all, 
 | A long wait | `MarkLoader` with words beside it: `.turn` for the coach, signing in and saving, `.eaten` for food being recognized. `LoadBar` where the parts are counted. Apple's `ProgressView` in a button, a search field and pull to refresh |
 | One big thing at the top of a screen | `StageScreen`, holding a `Stage` with a `StageTitle` or `StageFigure`, then `StageMessage`, `StageRows` or `StageMeter`. Every stage is the same height, so its button stays put |
 | The parts of a day, or of a story | `Ribbon` of `RibbonStop`s, with `.entersStage(from:)` on the stage under it |
-| An exercise's drawing | `ExerciseArt` |
+| An exercise's drawing | `ExerciseArt`. `ExerciseMove` where it does three reps, then stands still: a tap plays them again, and Reduce Motion never starts them |
 | Text | `.plateFont(_:)`, and `Figure` for a number with its unit |
 
 `Plate` is already a weight plate in the plate calculator, so the card is `PlateCard`.
@@ -72,7 +72,7 @@ Each is one line to change.
 |---|---|---|---|
 | How the foot card meets the tab bar | `FootCardModifier` in `FootCard.swift` | The card runs on behind Apple's own bar | The system's slot above the bar, `tabViewBottomAccessory`. It is one low capsule, so the figure would shrink, and the workout under way already uses it |
 | Whether the small gray words are too faint | `Color.inkSecondary` in `PlateTokens.swift` | Apple's secondary label, 3.4:1 on white | The main ink at 72% |
-| Black barbells on dark cards | `ExerciseArt.darkRim` | A thin light edge round the drawing, in dark only | 0 takes it away |
+| Black equipment on dark cards | `ExerciseArt(isRimmed:)` | A thin light edge round equipment pictures, in dark only. Exercises have a picture of their own for dark | 0 for `darkRim` takes it away |
 
 ## Decisions
 

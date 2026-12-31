@@ -7,7 +7,7 @@ import Testing
 import Foundation
 @testable import Compound
 
-/// What VoiceOver says a calendar day holds. The ring and badge are drawn, so this is the only
+/// What VoiceOver says a calendar day holds. The ring is drawn, so this is the only
 /// way a marked day sounds different from an empty one.
 struct CalendarDayMarkerAccessibilityTests {
 
@@ -23,16 +23,6 @@ struct CalendarDayMarkerAccessibilityTests {
         #expect(CalendarDayMarker.count(3).accessibilityDescription == "3 logged")
     }
 
-    /// One stroke per workout says how many, so there is no badge, and the strokes' colours are
-    /// spoken as a count like any other.
-    @Test("Test Workouts By Mesocycle Are Counted Without A Badge")
-    func testWorkoutsByMesocycleAreCountedWithoutABadge() {
-        #expect(CalendarDayMarker.sessions(colours: []).accessibilityDescription == nil)
-        #expect(CalendarDayMarker.sessions(colours: ["#FF0000"]).accessibilityDescription == "Logged")
-        #expect(CalendarDayMarker.sessions(colours: ["#FF0000", nil]).accessibilityDescription == "2 logged")
-        #expect(CalendarDayMarker.sessions(colours: ["#FF0000", nil]).badgeCount == nil)
-    }
-
     @Test("Test Progress Says How Far Toward The Goal")
     func testProgressSaysHowFarTowardTheGoal() {
         let description = CalendarDayMarker.goalProgress(value: 1100, goal: 2200, grace: 100).accessibilityDescription
@@ -41,7 +31,7 @@ struct CalendarDayMarkerAccessibilityTests {
         #expect(description?.contains("Over goal") == false)
     }
 
-    /// Met and over were told apart only by the ring's hue, so the words must differ.
+    /// Both are a whole ring, so the words must differ.
     @Test("Test Met And Over Goal Are Told Apart")
     func testMetAndOverGoalAreToldApart() {
         let met = CalendarDayMarker.goalProgress(value: 2250, goal: 2200, grace: 100).accessibilityDescription

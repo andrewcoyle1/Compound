@@ -30,7 +30,8 @@ Siri intent handled in-process, a share card saved to Photos) is not collection.
 Every type below is **linked to the user**. The Firebase `uid` is on every Firestore document,
 analytics events carry `user_id` (for example `TrainingProgramManager`), and in the dev
 configuration RevenueCat receives the email together with the Mixpanel and Firebase analytics IDs.
-None of them is used for tracking.
+None of them is used for tracking. `PrivateLogService` keeps names, email addresses, dates of birth and
+body measurements out of what Mixpanel, Firebase Analytics and Crashlytics are sent.
 
 | Data type (App Store Connect) | Collected | Linked | Tracking | Purposes | Where it comes from |
 |---|---|---|---|---|---|

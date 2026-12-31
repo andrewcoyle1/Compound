@@ -10,6 +10,7 @@ const person = (userId: string, more: Partial<User> = {}): User => ({ userId, di
 const me = person('me', { submittedFirstName: 'Me', submittedLastName: 'Too', followingIds: ['ann'] });
 
 const storeOf = (...people: User[]) => memoryStore(Object.fromEntries(people.map((one) => [`users/${one.userId}`, user.encode(one)])));
+const publicStoreOf = (...people: User[]) => memoryStore(Object.fromEntries(people.map((one) => [`public_profiles/${one.userId}`, user.encode(one)])));
 
 it('follows and unfollows whatever else the list holds, and tells the other person', async () => {
   // Followed on another device since this one last read the profile.
@@ -65,7 +66,7 @@ it('tells each person of a comment once, and never its author', () => {
 });
 
 describe('finding people', () => {
-  const store = storeOf(
+  const store = publicStoreOf(
     me, person('ann', { submittedFirstName: 'Ann', creationDate: new Date(2026, 1, 1) }), person('anna', { submittedFirstName: 'Anna', submittedLastName: 'Fox', creationDate: new Date(2026, 2, 1) }),
     person('troll', { submittedFirstName: 'Andy', creationDate: new Date(2026, 3, 1) }), person('zed', { username: 'annz', isPrivate: true, creationDate: new Date(2026, 4, 1) }),
   );

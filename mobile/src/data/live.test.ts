@@ -1,8 +1,9 @@
 import type { Stored } from '@/models/codec';
-import { steps } from '@/models/user';
+import { type User, steps } from '@/models/user';
 
 import { documentSource, liveData, querySource } from './live';
 import { memoryStore } from './memoryStore';
+import { sources } from './sources';
 import { type DocumentStore, emptyListIfMissing } from './store';
 
 const entry = (id: string, number: number, author = 'me'): Stored => {
@@ -77,4 +78,21 @@ it('reads a source once for every screen that shows it, and again only when it f
 
   live.stop();
   expect(listeners[1]!.stop).toHaveBeenCalled();
+});
+
+it('shows what the people followed have trained, though the server refuses one of them', async () => {
+  const profile = { userId: 'me', followingIds: ['open', 'closed', 'blocked'], blockedUserIds: ['blocked'] } as unknown as User;
+  const asked: string[] = [];
+  const store = {
+    watchAll: ({ collection }, show, refuse) => {
+      asked.push(collection);
+      if (collection === 'users/closed/workout_sessions') refuse(new Error('refused'));
+      else show([]);
+      return () => undefined;
+    },
+  } as Partial<DocumentStore> as DocumentStore;
+  const live = liveData(store, jest.fn());
+  live.subscribe(sources.followingSessions(profile), () => undefined);
+  expect(live.read(sources.followingSessions(profile))).toEqual({ status: 'ready', value: [] });
+  expect(asked).toEqual(['users/open/workout_sessions', 'users/closed/workout_sessions']);
 });

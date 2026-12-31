@@ -91,7 +91,7 @@ extension MealDetailPresenter {
             defer { isSaving = false }
             interactor.trackEvent(event: FoodEvent.recipeStart)
             do {
-                try await interactor.saveRecipeTemplate(recipe.recipe(authorId: logged.authorId), image: nil)
+                try await interactor.saveRecipeTemplate(recipe.recipe(authorId: logged.authorId))
                 interactor.playHaptic(option: .success)
                 interactor.trackEvent(event: FoodEvent.recipeSuccess)
                 interactor.showAppToast(AppToast(style: .success, message: String(localized: "Saved to your recipes.")))
@@ -161,7 +161,7 @@ extension MealDetailPresenter {
             interactor.trackEvent(event: FoodEvent.figuresStart)
             do {
                 if let food = figures.fixedFood(now: .now) {
-                    try await interactor.saveFood(food, image: nil)
+                    try await interactor.saveFood(food)
                 }
                 if figures.food == nil || figures.reach == .mealToo { try await fixMeal(figures) }
                 interactor.playHaptic(option: .success)

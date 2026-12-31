@@ -182,7 +182,7 @@ class FoodsPresenter {
         Task {
             defer { isSaving = false }
             do {
-                try await interactor.saveFood(food, image: nil)
+                try await interactor.saveFood(food)
                 interactor.playHaptic(option: .success)
                 interactor.trackEvent(event: Event.figuresSuccess)
             } catch {

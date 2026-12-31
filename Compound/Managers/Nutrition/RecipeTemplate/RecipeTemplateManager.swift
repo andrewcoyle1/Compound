@@ -31,13 +31,7 @@ class RecipeTemplateManager {
         userRecipeTemplateSyncEngine.stopListening()
     }
 
-    func saveRecipeTemplate(_ recipeTemplate: RecipeTemplateModel, image: PlatformImage?) async throws {
-        var recipeTemplate = recipeTemplate
-        if let image {
-            let path = "recipe_templates/\(recipeTemplate.id)"
-            let url = try await FirebaseImageUploadService().uploadImage(image: image, path: path)
-            recipeTemplate.updateImageURL(imageUrl: url.absoluteString)
-        }
+    func saveRecipeTemplate(_ recipeTemplate: RecipeTemplateModel) async throws {
         try await userRecipeTemplateSyncEngine.saveDocument(recipeTemplate)
     }
     
@@ -53,8 +47,8 @@ extension CoreInteractor {
         recipeTemplateManager.userRecipeTemplates
     }
     
-    func saveRecipeTemplate(_ recipe: RecipeTemplateModel, image: PlatformImage?) async throws {
-        try await recipeTemplateManager.saveRecipeTemplate(recipe, image: image)
+    func saveRecipeTemplate(_ recipe: RecipeTemplateModel) async throws {
+        try await recipeTemplateManager.saveRecipeTemplate(recipe)
     }
     
     func deleteRecipeTemplate(id: String) async throws {

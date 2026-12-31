@@ -124,7 +124,7 @@ struct FoodMomentScreen: View {
         let authorId = builder.interactor.currentUser?.userId ?? MealLogModel.mock.authorId
         for (id, name) in [("garlic", "Garlic"), ("cherry-tomatoes", "Cherry Tomatoes")] {
             let food = FoodModel(ingredientId: id, authorId: authorId, name: name, measurementMethod: .weight, nutrients: [:])
-            try? await builder.interactor.saveFood(food, image: nil)
+            try? await builder.interactor.saveFood(food)
         }
         let presenter = FoodsPresenter(interactor: builder.interactor, router: coreRouter)
         if moment == .foodsAddFigures, let garlic = presenter.entries.first(where: { $0.id == "garlic" }) {

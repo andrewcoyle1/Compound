@@ -5,7 +5,6 @@
 //  Created by Andrew Coyle on 27/09/2025.
 //
 
-import PhotosUI
 import SwiftUI
 
 struct CreateFoodDelegate {
@@ -63,11 +62,14 @@ struct CreateFoodView: View {
         .onChange(of: isWriting) { if isWriting { presenter.onStopTypingPressed() } }
         .onChange(of: presenter.typing != nil) { _, isTyping in if isTyping { isWriting = false } }
         .onChange(of: presenter.draft.basis) { presenter.onBasisChanged() }
-        .onChange(of: presenter.selectedPhotoItem) { _, picked in
-            guard let picked else { return }
-            Task { await presenter.onImageSelectorChanged(picked) }
+        .sheet(isPresented: $presenter.isChoosingPicture) {
+            FoodPictureSheet(
+                chosen: presenter.shownPicture,
+                canClear: presenter.draft.picture != nil,
+                onChoose: presenter.onPicturePicked,
+                onClear: presenter.onPictureCleared
+            )
         }
-        .photosPicker(isPresented: $presenter.isImagePickerPresented, selection: $presenter.selectedPhotoItem, matching: .images)
         .sheet(isPresented: $presenter.isShowingMore) { MoreNutrientsSheet(nutrients: $presenter.draft.nutrients, amount: presenter.draft.basisAmount) }
     }
 
@@ -241,33 +243,30 @@ struct CreateFoodView: View {
                     .plateSurface()
             }
 #endif
-            if let image = presenter.selectedImageData.flatMap({ UIImage(data: $0) }) {
-                Button(action: presenter.onImageSelectorPressed) {
-                    Color.clear
-                        .aspectRatio(2, contentMode: .fit)
-                        .overlay { Image(uiImage: image).resizable().scaledToFill() }
-                        .plateSurface()
-                }
-                .buttonStyle(.platePress)
-                .accessibilityLabel("Choose food image")
-            } else {
-                row(
-                    String(localized: "Photo"),
-                    detail: String(localized: "photo.none", defaultValue: "None"),
-                    symbol: Symbol.photo,
-                    action: presenter.onImageSelectorPressed
-                )
-            }
+            row(
+                String(localized: "Picture"),
+                detail: presenter.shownPicture?.title ?? String(localized: "photo.none", defaultValue: "None"),
+                symbol: Symbol.photo,
+                picture: presenter.shownPicture,
+                action: presenter.onPicturePressed
+            )
         }
     }
 
-    private func row(_ title: String, detail: String, symbol: String, action: @escaping () -> Void) -> some View {
+    private func row(
+        _ title: String,
+        detail: String,
+        symbol: String,
+        picture: FoodPicture? = nil,
+        action: @escaping () -> Void
+    ) -> some View {
         Button(action: action) {
             HStack(spacing: Spacing.m) {
                 Image(systemName: symbol).plateFont(.action).accessibilityHidden(true)
                 Text(verbatim: title).plateFont(.plateTitle)
                 Spacer(minLength: Spacing.s)
                 Text(verbatim: detail).plateFont(.detail).monospacedDigit().foregroundStyle(.inkSecondary)
+                if let picture { FoodArt(name: "", picked: picture, size: ControlSize.icon) }
             }
             .padding(PlateMetrics.padding)
             .frame(maxWidth: .infinity, minHeight: PlateMetrics.action)

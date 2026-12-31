@@ -63,7 +63,7 @@ struct FoodsPresenterTests {
         private(set) var saved: [FoodModel] = []
         var saveError: Error?
 
-        func saveFood(_ ingredient: FoodModel, image: PlatformImage?) async throws {
+        func saveFood(_ ingredient: FoodModel) async throws {
             if let saveError { throw saveError }
             saved.append(ingredient)
         }

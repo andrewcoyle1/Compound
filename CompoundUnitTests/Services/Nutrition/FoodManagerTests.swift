@@ -12,8 +12,7 @@ import Foundation
 /// The user's own food library.
 ///
 /// Every meal item refers back to one of these by id, so a food that quietly changes or
-/// disappears takes the meals that cite it with it. `image` is always nil here: the non-nil path
-/// uploads through `FirebaseImageUploadService` directly, which no unit test can reach.
+/// disappears takes the meals that cite it with it.
 @MainActor
 struct FoodManagerTests {
 
@@ -60,7 +59,7 @@ struct FoodManagerTests {
     func testSavingANewFoodAddsIt() async throws {
         let manager = await TestManagers.signedInFoodManager(foods: [])
 
-        try await manager.saveFood(food(id: "f3", name: "Chicken"), image: nil)
+        try await manager.saveFood(food(id: "f3", name: "Chicken"))
 
         #expect(await TestManagers.eventually { manager.foods.count == 1 })
         #expect(manager.foods.first?.name == "Chicken")
@@ -72,7 +71,7 @@ struct FoodManagerTests {
     func testSavingAnExistingFoodReplacesItRatherThanDuplicating() async throws {
         let manager = await TestManagers.signedInFoodManager(foods: twoFoods)
 
-        try await manager.saveFood(food(id: "f1", name: "Rolled Oats"), image: nil)
+        try await manager.saveFood(food(id: "f1", name: "Rolled Oats"))
 
         #expect(await TestManagers.eventually { manager.foods.first(where: { $0.id == "f1" })?.name == "Rolled Oats" })
         #expect(manager.foods.count == 2)
@@ -106,7 +105,7 @@ struct FoodManagerTests {
             .vitaminB12Mcg: 0.0001
         ]
 
-        try await manager.saveFood(food(id: "f9", name: "Oats", nutrients: nutrients), image: nil)
+        try await manager.saveFood(food(id: "f9", name: "Oats", nutrients: nutrients))
         #expect(await TestManagers.eventually { manager.foods.count == 1 })
 
         let saved = try #require(manager.foods.first)

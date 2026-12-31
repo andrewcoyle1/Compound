@@ -105,6 +105,7 @@ extension Samples {
         volumePortionSize: 1.25,
         volumePortionName: "cup",
         imageURL: "https://example.com/oat-milk.jpg",
+        picture: "milk",
         dateCreated: date("2026-07-01T08:00:00.250Z"),
         dateModified: date("2026-10-06T12:00:00.750Z"),
         clickCount: 12,

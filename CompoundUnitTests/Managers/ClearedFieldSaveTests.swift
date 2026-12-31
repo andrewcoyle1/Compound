@@ -142,7 +142,7 @@ struct ClearedFieldSaveTests {
         await manager.signIn()
         await TestManagers.eventually { manager.foods.count == 1 }
 
-        try await manager.saveFood(FoodModel(ingredientId: "food-1", authorId: "user-1", name: "Oats", nutrients: [.calories: 380, .protein: 13]), image: nil)
+        try await manager.saveFood(FoodModel(ingredientId: "food-1", authorId: "user-1", name: "Oats", nutrients: [.calories: 380, .protein: 13]))
 
         #expect(await TestManagers.eventually { manager.foods.first?.nutrients[.sodiumMg] == nil && manager.foods.first?.nutrients[.protein] == 13 })
     }

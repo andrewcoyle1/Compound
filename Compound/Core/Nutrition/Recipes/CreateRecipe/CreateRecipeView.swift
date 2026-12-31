@@ -5,7 +5,6 @@
 //  Created by Andrew Coyle on 27/09/2025.
 //
 
-import PhotosUI
 import SwiftUI
 
 struct CreateRecipeDelegate {
@@ -21,7 +20,6 @@ struct CreateRecipeView: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var isWriting: Bool
-    @ScaledMetric(relativeTo: .body) private var photoSide: CGFloat = 92
 
     var body: some View {
         ScrollView {
@@ -50,10 +48,6 @@ struct CreateRecipeView: View {
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
         .onChange(of: isWriting) { if isWriting { presenter.stopTyping() } }
-        .onChange(of: presenter.selectedPhotoItem) { _, picked in
-            guard let picked else { return }
-            Task { await presenter.onPhotoPicked(picked) }
-        }
         .sheet(isPresented: $presenter.isShowingMethod) { RecipeMethodSheet(presenter: presenter) }
         .alert("Add a Link", isPresented: $presenter.isAddingLink) {
             TextField(text: $presenter.draft.link, prompt: Text(verbatim: "https://")) { Text("Add a Link") }
@@ -65,15 +59,11 @@ struct CreateRecipeView: View {
         }
     }
 
-    // MARK: - Its photo and its name
+    // MARK: - Its name
 
+    /// With the drawing the name gets, if there is one.
     private var top: some View {
-        // Read here: the picker's label is built outside the main actor.
-        let (image, side) = (presenter.image, photoSide)
-        return HStack(spacing: PlateMetrics.gap) {
-            PhotosPicker(selection: $presenter.selectedPhotoItem, matching: .images) { RecipePhotoTile(image: image, side: side) }
-                .buttonStyle(.platePress)
-                .accessibilityLabel("Choose recipe photo")
+        HStack(spacing: Spacing.m) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Name").plateFont(.detail).foregroundStyle(.inkSecondary)
                 TextField("What is it?", text: $presenter.draft.name)
@@ -83,10 +73,11 @@ struct CreateRecipeView: View {
                     .submitLabel(.done)
                     .accessibilityLabel("Recipe name")
             }
-            .padding(PlateMetrics.padding)
-            .frame(maxWidth: .infinity, minHeight: photoSide, alignment: .leading)
-            .plateSurface()
+            FoodArt(name: presenter.draft.name)
         }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
     }
 
     // MARK: - What goes in it
@@ -227,28 +218,6 @@ extension IngredientAmountUnit {
         case .grams: "g"
         case .milliliters: "ml"
         case .units: String(localized: "units")
-        }
-    }
-}
-
-private struct RecipePhotoTile: View {
-    let image: UIImage?
-    let side: CGFloat
-
-    var body: some View {
-        if let image {
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFill()
-                .frame(width: side, height: side)
-                .plateSurface()
-        } else {
-            VStack(spacing: Spacing.xs) {
-                Image(systemName: Symbol.camera).plateFont(.title)
-                Text("Photo").plateFont(.detail)
-            }
-            .frame(width: side, height: side)
-            .plateSurface(.missing)
         }
     }
 }

@@ -150,6 +150,7 @@ private extension FoodModel {
             volumePortionSize: volumePortionSize,
             volumePortionName: volumePortionName,
             imageURL: imageURL,
+            picture: picture,
             dateCreated: dateCreated,
             dateModified: modified,
             clickCount: clickCount,

@@ -9,8 +9,6 @@ import SwiftUI
 struct MealRemindersCard: View {
     let onAnswer: (_ accepted: Bool) -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -19,7 +17,8 @@ struct MealRemindersCard: View {
                     .plateFont(.detail)
                     .foregroundStyle(.inkSecondary)
             }
-            PlateGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2) {
+            // One above the other: side by side, the Spanish words are cut off.
+            VStack(spacing: Spacing.s) {
                 Button("Not Now") { onAnswer(false) }
                     .buttonStyle(PickStyle(isPicked: false, isWide: true, isOnCanvas: false))
                 Button("Turn On Meal Reminders") { onAnswer(true) }

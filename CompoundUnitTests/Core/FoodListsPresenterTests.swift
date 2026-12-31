@@ -73,12 +73,10 @@ struct FoodsPresenterTests {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var amounts: [FoodAmountDelegate] = []
         private(set) var created: [CreateFoodDelegate] = []
-        private(set) var scanners: [BarcodeScannerDelegate] = []
         private(set) var alertTitles: [String] = []
 
         func showFoodAmountView(delegate: FoodAmountDelegate) { amounts.append(delegate) }
         func showCreateFoodView(delegate: CreateFoodDelegate) { created.append(delegate) }
-        func showBarcodeScannerView(delegate: BarcodeScannerDelegate) { scanners.append(delegate) }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
     }
 
@@ -205,16 +203,16 @@ struct FoodsPresenterTests {
 
         presenter.onReadLabelPressed()
         #expect(!presenter.isAddingFigures)
-        #expect(screen.router.scanners.isEmpty)
+        #expect(presenter.scan == nil)
         presenter.onFiguresDismissed()
-        let scanner = try #require(screen.router.scanners.first)
+        let scanner = try #require(presenter.scan)
 
         scanner.onLabelRead?(FoodModel(name: "Drink", measurementMethod: .volume, nutrients: [.calories: 40]))
         #expect(presenter.labelNote != nil)
         #expect(presenter.figures?.hasChanges == false)
 
         scanner.onLabelRead?(FoodModel(name: "Label", measurementMethod: .weight, nutrients: [.calories: 98]))
-        scanner.onDidDismiss?()
+        scanner.onClose?()
         #expect(presenter.labelNote == nil)
         #expect(presenter.isAddingFigures)
         #expect(presenter.canSaveFigures)
@@ -228,19 +226,21 @@ struct FoodsPresenterTests {
         #expect(screen.router.created.first?.name == "nan's bread")
     }
 
-    /// Two sheets can't be on their way at once, so what was found waits for the scanner to go.
-    @Test("Test What The Scanner Finds Opens Once It Has Gone")
-    func testWhatTheScannerFindsOpensOnceItHasGone() {
+    @Test("Test What The Scanner Finds Opens As The Camera Goes")
+    func testWhatTheScannerFindsOpensAsTheCameraGoes() throws {
         let screen = makeScreen()
         screen.presenter.onScanPressed()
-        screen.router.scanners[0].onFoodFound?(.mockBanana)
-        #expect(screen.router.amounts.isEmpty)
-        screen.router.scanners[0].onDidDismiss?()
+        let scanner = try #require(screen.presenter.scan)
+        scanner.onFoodFound?(.mockBanana)
+        scanner.onClose?()
+        #expect(screen.presenter.scan == nil)
         #expect(screen.router.amounts.count == 1)
 
         screen.presenter.onPhotographLabelPressed()
-        screen.router.scanners[1].onLabelRead?(.mockGreekYogurt)
-        screen.router.scanners[1].onDidDismiss?()
+        let label = try #require(screen.presenter.scan)
+        label.onLabelRead?(.mockGreekYogurt)
+        label.onClose?()
+        #expect(screen.presenter.scan == nil)
         #expect(screen.router.created.first?.label?.name == "Greek Yogurt")
     }
 
@@ -248,7 +248,8 @@ struct FoodsPresenterTests {
     func testClosingTheScannerOpensNothing() {
         let screen = makeScreen()
         screen.presenter.onScanPressed()
-        screen.router.scanners[0].onDidDismiss?()
+        screen.presenter.scan?.onClose?()
+        #expect(screen.presenter.scan == nil)
         #expect(screen.router.amounts.isEmpty)
     }
 }

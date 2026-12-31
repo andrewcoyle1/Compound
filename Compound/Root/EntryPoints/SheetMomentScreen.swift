@@ -12,7 +12,6 @@ import SwiftUI
 enum SheetMoment: String, CaseIterable {
     // Over the page that opens them
     case stepGoal = "STARTSCREEN_SHEET_STEP_GOAL"
-    case barcode = "STARTSCREEN_SHEET_BARCODE"
     case recipeMethod = "STARTSCREEN_SHEET_RECIPE_METHOD"
     case copyDay = "STARTSCREEN_SHEET_COPY_DAY"
     case whyProtein = "STARTSCREEN_SHEET_WHY_PROTEIN"
@@ -23,6 +22,14 @@ enum SheetMoment: String, CaseIterable {
     case swapAny = "STARTSCREEN_SHEET_SWAP_ANY"
     case importCheck = "STARTSCREEN_SHEET_IMPORT_CHECK"
     case mealSearch = "STARTSCREEN_SHEET_MEAL_SEARCH"
+    // The camera in the foot
+    case scanBarcode = "STARTSCREEN_CAMERA_BARCODE"
+    case scanAmount = "STARTSCREEN_CAMERA_AMOUNT"
+    case scanUnknown = "STARTSCREEN_CAMERA_UNKNOWN"
+    case scanNone = "STARTSCREEN_CAMERA_NONE"
+    case scanType = "STARTSCREEN_CAMERA_TYPE"
+    case scanLabel = "STARTSCREEN_CAMERA_LABEL"
+    case mealCamera = "STARTSCREEN_CAMERA_MEAL"
     // On their own
     case reminderHour = "STARTSCREEN_SHEET_REMINDER_HOUR"
     case pair = "STARTSCREEN_SHEET_PAIR"
@@ -122,12 +129,6 @@ private struct SheetPage: View {
                 open: { $0.isChangingGoal = true },
                 page: { StepsView(presenter: $0, delegate: StepsDelegate()) }
             )
-        case .barcode:
-            OpenedPage(
-                make: { BarcodeScannerPresenter(interactor: interactor, router: coreRouter, delegate: BarcodeScannerDelegate()) },
-                open: { $0.isEnteringManually = true },
-                page: { BarcodeScannerView(presenter: $0, delegate: BarcodeScannerDelegate()) }
-            )
         case .recipeMethod:
             OpenedPage(
                 make: { CreateRecipePresenter(interactor: interactor, router: coreRouter, delegate: CreateRecipeDelegate(name: "Chicken Chili")) },
@@ -157,10 +158,60 @@ private struct SheetPage: View {
                     presenter.search.text = "chicken"
                     presenter.search.onTextChanged()
                 },
-                page: { AddMealView(presenter: $0, delegate: dinner) }
+                page: { AddMealView(presenter: $0, delegate: dinner, scanner: { builder.barcodeScannerView(router: router, delegate: $0) }) }
             )
+        case .scanBarcode, .scanAmount, .scanUnknown, .scanNone, .scanType, .scanLabel, .mealCamera: camera
         default: settings
         }
+    }
+
+    @ViewBuilder private var camera: some View {
+        switch moment {
+        case .scanLabel:
+            OpenedPage(
+                make: { CreateFoodPresenter(interactor: interactor, router: coreRouter, delegate: CreateFoodDelegate(name: "Vanilla Skyr")) },
+                open: { presenter in
+                    #if !targetEnvironment(macCatalyst)
+                    presenter.onPhotographLabelPressed()
+                    #endif
+                },
+                page: { CreateFoodView(presenter: $0, scanner: { builder.barcodeScannerView(router: router, delegate: $0) }) }
+            )
+            .environment(\.showsSampleCamera, true)
+        default:
+            OpenedPage(
+                make: { AddMealPresenter(interactor: interactor, router: coreRouter, delegate: dinner) },
+                open: { presenter in
+                    switch moment {
+                    case .mealCamera: Task { await presenter.openMealCamera() }
+                    default: presenter.onBarcodePressed()
+                    }
+                    if moment == .scanAmount { presenter.scannerDelegate.onFoodFound?(FoodModel.mocks[0]) }
+                },
+                page: { AddMealView(presenter: $0, delegate: dinner, scanner: scanner) }
+            )
+            .environment(\.showsSampleCamera, moment != .scanNone)
+        }
+    }
+
+    /// Already at the moment that is wanted.
+    @ViewBuilder
+    private func scanner(_ delegate: BarcodeScannerDelegate) -> some View {
+        #if !targetEnvironment(macCatalyst)
+        let lookup = ScannerSample(base: interactor)
+        let presenter = BarcodeScannerPresenter(
+            interactor: lookup,
+            router: coreRouter,
+            delegate: delegate
+        )
+        BarcodeScannerView(presenter: presenter, delegate: delegate).onAppear {
+            switch moment {
+            case .scanUnknown: presenter.onBarcodeDetected("5690527104")
+            case .scanType: presenter.onManualEntryPressed()
+            default: break
+            }
+        }
+        #endif
     }
 
     @ViewBuilder private var settings: some View {
@@ -320,3 +371,27 @@ private struct SheetAlone: View {
     let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
     return RouterView { router in SheetMomentScreen(builder: builder, router: router, moment: .pair) }
 }
+
+#if !targetEnvironment(macCatalyst)
+/// The app's own interactor, but no barcode is known to it.
+@MainActor
+private struct ScannerSample: BarcodeScannerInteractor {
+    let base: CoreInteractor
+
+    func trackEvent(eventName: String, parameters: [String: Any]?, type: LogType) { base.trackEvent(eventName: eventName, parameters: parameters, type: type) }
+    func trackEvent(event: AnyLoggableEvent) { base.trackEvent(event: event) }
+    func trackEvent(event: LoggableEvent) { base.trackEvent(event: event) }
+    func trackScreenEvent(event: LoggableEvent) { base.trackScreenEvent(event: event) }
+    func playHaptic(option: HapticOption) { base.playHaptic(option: option) }
+    func showAppToast(_ toast: AppToast) { base.showAppToast(toast) }
+
+    var currentUser: UserModel? { base.currentUser }
+    var cameraPermission: CameraAccess { base.cameraPermission }
+    func requestCameraPermission() async -> Bool { await base.requestCameraPermission() }
+    func openAppSettings() { base.openAppSettings() }
+    func analyzeNutritionLabel(text: String) async throws -> String { try await base.analyzeNutritionLabel(text: text) }
+    func saveFood(_ ingredient: FoodModel) async throws { }
+    func lookupBarcode(_ code: String) async throws -> FoodModel { throw OFFError.productNotFound }
+    func findLocalFood(withBarcode barcode: String) -> FoodModel? { nil }
+}
+#endif

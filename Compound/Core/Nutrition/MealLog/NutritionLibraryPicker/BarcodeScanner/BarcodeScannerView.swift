@@ -1,8 +1,8 @@
 #if !targetEnvironment(macCatalyst)
 import PhotosUI
-import SwiftUI
 import VisionKit
 #endif
+import SwiftUI
 
 struct BarcodeScannerDelegate {
     var onFoodFound: ((FoodModel) -> Void)?
@@ -11,66 +11,55 @@ struct BarcodeScannerDelegate {
     var onLabelRead: ((FoodModel) -> Void)?
     /// Goes on to a quick add. `nil` where nothing is being logged.
     var onJustCalories: (() -> Void)?
-    /// Called once the scanner has gone, for a screen that opens another one with what it found: two of them
-    /// can't be on their way at once.
-    var onDidDismiss: (() -> Void)?
-    /// Set by the food picker, which shows the scanner as one of its modes: the picker logs the
-    /// screen, so the scanner logs its own Appear and Disappear only when it is routed on its own.
-    var isEmbedded: Bool = false
+    /// Called as it turns to a label, and back to a barcode.
+    var onReadsLabel: ((Bool) -> Void)?
+    /// It has what it was opened for, or was closed without: whoever shows it takes it away.
+    var onClose: (() -> Void)?
+    /// Goes on scanning after a food was found, in place of closing.
+    var staysOpen: Bool = false
     var eventParameters: [String: Any]? { nil }
 }
 
 #if !targetEnvironment(macCatalyst)
-/// A dark stage for the camera, and what to do when it finds nothing or can't be used.
+/// Reads a barcode or a label in a screen's foot card, and says what to do when it finds nothing or can't be used.
 struct BarcodeScannerView: View {
 
     @State var presenter: BarcodeScannerPresenter
     let delegate: BarcodeScannerDelegate
 
+    @Environment(\.showsSampleCamera) private var showsSample
+    @State private var isChoosingPhoto = false
     @State private var pickedPhoto: PhotosPickerItem?
 
-    /// Inside the food picker the scanner is one mode of a screen that already has a title and a
-    /// way out. Opened on its own it is a sheet and needs both.
-    var body: some View {
-        if delegate.isEmbedded {
-            scanner
-        } else {
-            scanner
-                .navigationTitle(presenter.scanningMode == .barcode ? Text("Scan Barcode") : Text("Nutrition Label"))
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { presenter.onDismissPressed() }
-                    }
-                }
-        }
+    private var isUnknown: Bool {
+        presenter.unknownBarcode != nil && presenter.scanningMode == .barcode && !presenter.isLookingUpBarcode
     }
 
-    private var scanner: some View {
-        ZStack {
-            if presenter.unknownBarcode != nil, presenter.scanningMode == .barcode, !presenter.isLookingUpBarcode {
+    private var hasCamera: Bool {
+        showsSample || presenter.cameraAccess == .authorized || presenter.cameraAccess == .notDetermined
+    }
+
+    var body: some View {
+        VStack(spacing: Spacing.m) {
+            if presenter.scanningMode == .label, hasCamera {
+                LabelBar(presenter: presenter).transition(.opacity)
+            }
+            if isUnknown {
                 UnknownBarcodeView(presenter: presenter)
+            } else if hasCamera {
+                camera
             } else {
-                switch presenter.cameraAccess {
-                case .authorized: camera
-                // The system alert is on screen, or about to be.
-                case .notDetermined: Color.canvas
-                case .denied, .unsupported: NoCameraView(presenter: presenter, pickedPhoto: $pickedPhoto)
-                }
+                NoCameraView(presenter: presenter, onChoosePhoto: choosePhoto)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.canvas)
         .task {
             await presenter.onCameraNeeded(isSupported: DataScannerViewController.isSupported)
-        }
-        .onChange(of: presenter.scanningMode) {
-            presenter.onScanningModeChanged()
         }
         .onChange(of: presenter.scannedCode) { _, newValue in
             guard let code = newValue, presenter.scanningMode == .barcode else { return }
             presenter.onBarcodeDetected(code)
         }
+        .photosPicker(isPresented: $isChoosingPhoto, selection: $pickedPhoto, matching: .images)
         .onChange(of: pickedPhoto) { _, picked in
             guard let picked else { return }
             pickedPhoto = nil
@@ -85,95 +74,122 @@ struct BarcodeScannerView: View {
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
     }
 
+    private func choosePhoto() { isChoosingPhoto = true }
+
     // MARK: - The camera
 
     private var camera: some View {
-        BarcodeScanner(
-            isScanning: $presenter.isScanning,
-            scannedCode: $presenter.scannedCode,
-            recognizedDataTypes: $presenter.recognisedTypes,
-            scanningMode: presenter.scanningMode
+        CameraPanel(
+            onClose: presenter.onDismissPressed,
+            onLibrary: choosePhoto,
+            feed: { feed },
+            menu: { menu },
+            control: { ScannerStatus(presenter: presenter) }
         )
-        // The camera reads one kind of thing for as long as it lives.
-        .id(presenter.scanningMode)
-        .ignoresSafeArea(edges: .bottom)
-        .overlay(alignment: .top) { controls }
-        .safeAreaInset(edge: .bottom, spacing: 0) { foot }
-        // Over the camera's picture everything is as it is in the dark.
-        .environment(\.colorScheme, .dark)
     }
 
-    private var controls: some View {
-        HStack(spacing: Spacing.s) {
-            if presenter.readsBoth {
-                SegmentPills(options: ScanningMode.allCases, selection: $presenter.scanningMode, title: \.title)
-                    .frame(maxWidth: 220)
-            }
-            Spacer(minLength: 0)
-            Button("Type It In", systemImage: Symbol.keypad, action: presenter.onManualEntryPressed)
-            if presenter.isTorchAvailable {
-                Button(
-                    presenter.isTorchOn ? "Turn off flashlight" : "Turn on flashlight",
-                    systemImage: presenter.isTorchOn ? "flashlight.on.fill" : "flashlight.off.fill",
-                    action: presenter.onTorchPressed
+    private var feed: some View {
+        ZStack {
+            if showsSample {
+                SampleScene(subject: presenter.scanningMode == .barcode ? .barcode : .label)
+            } else if presenter.cameraAccess == .authorized {
+                BarcodeScanner(
+                    isScanning: $presenter.isScanning,
+                    scannedCode: $presenter.scannedCode,
+                    recognizedDataTypes: $presenter.recognisedTypes,
+                    scanningMode: presenter.scanningMode,
+                    isRead: presenter.isRead
                 )
+                // The camera reads one kind of thing for as long as it lives.
+                .id(presenter.scanningMode)
             }
+            CameraBrackets(size: presenter.scanningMode == .barcode ? CGSize(width: 230, height: 140) : CGSize(width: 220, height: 190))
+                .padding(.vertical, PlateMetrics.target)
+                .id(presenter.scanningMode)
         }
-        .buttonStyle(.plateRoundOnCanvas)
-        .padding(Spacing.l)
     }
 
     @ViewBuilder
-    private var foot: some View {
-        VStack(spacing: Spacing.m) {
-            if presenter.isLookingUpBarcode {
-                waiting("Looking up product…")
-            } else if presenter.isParsingLabel {
-                waiting("Reading the label…")
-            } else if let error = presenter.barcodeError {
-                problem(error, retry: "Try Again", action: presenter.onRetryPressed)
-            } else if let error = presenter.labelError {
-                problem(error, retry: "Scan Again", action: presenter.onRescanPressed)
-            } else if presenter.scanningMode == .label, presenter.scannedCode != nil {
-                Button("Read This Label", systemImage: Symbol.coach) {
-                    Task { await presenter.onParseLabelPressed() }
-                }
-                .buttonStyle(.platePrimaryWide)
-                Text("The words on it are sent to Google’s AI service and aren’t stored by Compound.")
-                    .plateFont(.note)
-                    .foregroundStyle(.inkSecondary)
+    private var menu: some View {
+        if presenter.isTorchAvailable {
+            Button(
+                presenter.isTorchOn ? "Turn off flashlight" : "Turn on flashlight",
+                systemImage: presenter.isTorchOn ? "flashlight.off.fill" : "flashlight.on.fill",
+                action: presenter.onTorchPressed
+            )
+        }
+        Button("Type It In", systemImage: Symbol.keypad, action: presenter.onManualEntryPressed)
+        if presenter.readsBoth {
+            if presenter.scanningMode == .barcode {
+                Button("Scan the Label", systemImage: Symbol.camera) { presenter.onModePressed(.label) }
             } else {
-                Text(presenter.scanningMode == .barcode ? "Point the camera at a barcode" : "Point the camera at the nutrition table")
-                    .plateFont(.action)
-                    .frame(minHeight: PlateMetrics.target)
+                Button("Scan a Barcode", systemImage: Symbol.barcode) { presenter.onModePressed(.barcode) }
             }
         }
+    }
+}
+
+/// What reading a label does, and the button for it.
+private struct LabelBar: View {
+    let presenter: BarcodeScannerPresenter
+
+    var body: some View {
+        HStack(spacing: Spacing.m) {
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                Text("Read the Label").plateFont(.plateTitle).accessibilityAddTraits(.isHeader)
+                Text("Google’s AI reads it. We don’t store it.").plateFont(.note).foregroundStyle(.inkSecondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Button("Read") { Task { await presenter.onParseLabelPressed() } }
+                .buttonStyle(.platePrimary)
+                .disabled(presenter.scannedCode == nil || presenter.isParsingLabel)
+                .accessibilityLabel("Read This Label")
+        }
         .foregroundStyle(.inkPrimary)
-        .multilineTextAlignment(.center)
-        .padding(.horizontal, PlateMetrics.footPadding)
-        .padding(.top, Spacing.l)
-        .padding(.bottom, Spacing.m)
-        .frame(maxWidth: .infinity)
-        .background { FootSurface() }
+    }
+}
+
+/// What to point at, what it is waiting for, or what went wrong.
+private struct ScannerStatus: View {
+    let presenter: BarcodeScannerPresenter
+
+    var body: some View {
+        if presenter.isLookingUpBarcode {
+            waiting("Looking up product…")
+        } else if presenter.isParsingLabel {
+            waiting("Reading the label…")
+        } else if let error = presenter.barcodeError {
+            problem(error, retry: "Try Again", action: presenter.onRetryPressed)
+        } else if let error = presenter.labelError {
+            problem(error, retry: "Scan Again", action: presenter.onRescanPressed)
+        } else {
+            CameraPill {
+                Text(presenter.scanningMode == .barcode ? "Point at a barcode" : "Point at the nutrition table")
+                    .multilineTextAlignment(.center)
+            }
+        }
     }
 
     private func waiting(_ words: LocalizedStringKey) -> some View {
-        HStack(spacing: Spacing.s) {
+        CameraPill {
             MarkLoader(style: .eaten)
-            Text(words).plateFont(.action)
+            Text(words)
         }
-        .frame(minHeight: PlateMetrics.target)
     }
 
     private func problem(_ words: String, retry: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         VStack(spacing: Spacing.m) {
-            Text(verbatim: words).plateFont(.body)
-            HStack(spacing: Spacing.s) {
+            Text(verbatim: words).plateFont(.detail).multilineTextAlignment(.center)
+            PlateButtonPair {
                 Button(retry, action: action)
                 Button("Type It In", action: presenter.onTypeItInPressed)
             }
             .buttonStyle(.plateQuietWide)
         }
+        .foregroundStyle(.inkPrimary)
+        .padding(Spacing.m)
+        .background(Color.surface, in: .rect(cornerRadius: PlateMetrics.footRadius, style: .continuous))
+        .padding(.horizontal, CameraMetrics.edge)
     }
 }
 
@@ -184,6 +200,8 @@ struct BarcodeScanner: UIViewControllerRepresentable {
     @Binding var scannedCode: String?
     @Binding var recognizedDataTypes: Set<DataScannerViewController.RecognizedDataType>
     var scanningMode: ScanningMode
+    /// Whether a code has been dealt with, and is to be looked past.
+    var isRead: (String) -> Bool
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
         let controller = DataScannerViewController(
@@ -192,7 +210,7 @@ struct BarcodeScanner: UIViewControllerRepresentable {
             recognizesMultipleItems: false,
             isHighFrameRateTrackingEnabled: true,
             isPinchToZoomEnabled: true,
-            isGuidanceEnabled: true,
+            isGuidanceEnabled: false,
             isHighlightingEnabled: true
         )
         controller.delegate = context.coordinator
@@ -228,7 +246,8 @@ struct BarcodeScanner: UIViewControllerRepresentable {
             case .barcode:
                 guard let item = addedItems.first,
                       case let .barcode(barcode) = item,
-                      let payload = barcode.payloadStringValue else { return }
+                      let payload = barcode.payloadStringValue,
+                      !parent.isRead(payload) else { return }
                 parent.scannedCode = payload
                 parent.isScanning = false
             case .label:
@@ -244,11 +263,16 @@ struct BarcodeScanner: UIViewControllerRepresentable {
     }
 }
 
+#endif
+
 // MARK: - CoreBuilder
 
 extension CoreBuilder {
 
+    /// The scanner for a screen's foot card. A Mac has none.
+    @ViewBuilder
     func barcodeScannerView(router: AnyRouter, delegate: BarcodeScannerDelegate) -> some View {
+#if !targetEnvironment(macCatalyst)
         BarcodeScannerView(
             presenter: BarcodeScannerPresenter(
                 interactor: interactor,
@@ -257,43 +281,39 @@ extension CoreBuilder {
             ),
             delegate: delegate
         )
-    }
-
-}
-
-// MARK: CoreRouter
-
-extension CoreRouter {
-    
-    func showBarcodeScannerView(delegate: BarcodeScannerDelegate) {
-        router.showScreen(.sheet, onDidDismiss: delegate.onDidDismiss) { router in
-            builder.barcodeScannerView(router: router, delegate: delegate)
-        }
+#endif
     }
 }
 
 // MARK: - Preview
 
-#Preview("Camera") {
-    let container = DevPreview.shared.container()
-    let interactor = CoreInteractor(container: container)
-    let builder = CoreBuilder(interactor: interactor)
-    let delegate = BarcodeScannerDelegate()
+#if !targetEnvironment(macCatalyst)
+private struct ScannerPreview: View {
+    let delegate: BarcodeScannerDelegate
+    var open: (BarcodeScannerPresenter) -> Void = { _ in }
 
-    return RouterView { router in
-        builder.barcodeScannerView(router: router, delegate: delegate)
+    var body: some View {
+        let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+        RouterView { router in
+            let presenter = BarcodeScannerPresenter(
+                interactor: builder.interactor,
+                router: CoreRouter(router: router, builder: builder),
+                delegate: delegate
+            )
+            Color.canvas
+                .footCard { BarcodeScannerView(presenter: presenter, delegate: delegate) }
+                .onAppear { open(presenter) }
+        }
     }
 }
 
-#Preview("New to Us") {
-    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
-    RouterView { router in
-        let router = CoreRouter(router: router, builder: builder)
-        return UnknownBarcodeView(presenter: BarcodeScannerPresenter(
-            interactor: CoreInteractor(container: DevPreview.shared.container()),
-            router: router,
-            delegate: BarcodeScannerDelegate(onJustCalories: { })
-        ))
-    }
+#Preview("Barcode") {
+    ScannerPreview(delegate: BarcodeScannerDelegate()).environment(\.showsSampleCamera, true)
+}
+#Preview("Label") {
+    ScannerPreview(delegate: BarcodeScannerDelegate(onLabelRead: { _ in })).environment(\.showsSampleCamera, true)
+}
+#Preview("No Camera") {
+    ScannerPreview(delegate: BarcodeScannerDelegate())
 }
 #endif

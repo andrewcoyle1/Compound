@@ -55,6 +55,8 @@ class MealDetailPresenter {
     var figures: FoodFigures?
     /// The figures' sheet makes room for the camera, and comes back after it.
     var isReadingLabel = false
+    /// What the camera in the foot is reading, while it is open.
+    var scan: BarcodeScannerDelegate?
     /// Why a label wasn't used.
     var labelNote: String?
     /// The star of the food that is open.

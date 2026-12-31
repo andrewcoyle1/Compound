@@ -58,11 +58,6 @@ struct MealDetailPresenterTests {
             loggers.append(delegate)
         }
 
-        private(set) var scanners: [BarcodeScannerDelegate] = []
-        func showBarcodeScannerView(delegate: BarcodeScannerDelegate) {
-            scanners.append(delegate)
-        }
-
         func showUnsavedChanges(count: Int, onSave: @escaping @Sendable () -> Void, onDiscard: @escaping @Sendable () -> Void) {
             unsavedCounts.append(count)
         }

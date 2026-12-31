@@ -83,11 +83,13 @@ struct PlateDoneStyle: ButtonStyle {
     }
 }
 
-/// A round one, with a symbol only: gray on a card, white on the canvas, orange where it is the main one.
+/// A round one, with a symbol only: gray on a card, white on the canvas, orange where it is the main one, and
+/// black while what it opens is open.
 struct PlateRoundStyle: ButtonStyle {
     var size: CGFloat = PlateMetrics.action
     var isOnCanvas = false
     var isMain = false
+    var isPicked = false
 
     @Environment(\.isEnabled) private var isEnabled
 
@@ -96,9 +98,9 @@ struct PlateRoundStyle: ButtonStyle {
             configuration.label
                 .labelStyle(.iconOnly)
                 .plateFont(.action)
-                .foregroundStyle(isMain && isEnabled ? Color.onAction : .inkPrimary)
+                .foregroundStyle(isPicked ? Color.onAccent : isMain && isEnabled ? .onAction : .inkPrimary)
                 .frame(width: size, height: size)
-                .background(isMain && isEnabled ? Color.action : isOnCanvas ? .surface : .quietFill, in: .circle)
+                .background(isPicked ? Color.accentColor : isMain && isEnabled ? .action : isOnCanvas ? .surface : .quietFill, in: .circle)
                 .opacity(isEnabled ? 1 : PlateMetrics.leftOut)
         }
         // The circle can't grow in the foot, so holding it shows it large.

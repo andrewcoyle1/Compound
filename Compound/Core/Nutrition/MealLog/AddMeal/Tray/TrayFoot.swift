@@ -25,10 +25,10 @@ struct TrayFoot: View {
                             detail: figure.label,
                             method: figure.kind == .eaten ? nil : .calorieAdherenceBand
                         ) {
-                            logButton
+                            LogButton(presenter: presenter)
                         }
                     } else {
-                        logButton.frame(maxWidth: .infinity, alignment: .trailing)
+                        LogButton(presenter: presenter).frame(maxWidth: .infinity, alignment: .trailing)
                     }
                     TrayMeters(presenter: presenter)
                 }
@@ -44,7 +44,7 @@ struct TrayFoot: View {
                     .buttonStyle(.plateRound)
                 } else {
                     #if !targetEnvironment(macCatalyst)
-                    Button("Scan Barcode", systemImage: Symbol.barcode) { presenter.onPickerPressed(.barcode) }
+                    Button("Scan Barcode", systemImage: Symbol.barcode, action: presenter.onBarcodePressed)
                         .buttonStyle(.plateRound)
                     #endif
                     Button("Photograph a Meal", systemImage: Symbol.camera) { presenter.onPhotographPressed() }
@@ -54,7 +54,32 @@ struct TrayFoot: View {
         }
     }
 
-    private var logButton: some View {
+    private var field: some View {
+        @Bindable var search = presenter.search
+        return HStack(spacing: Spacing.s) {
+            Image(systemName: Symbol.search)
+                .plateFont(.detail)
+                .foregroundStyle(.inkSecondary)
+                .accessibilityHidden(true)
+            TextField("Search or describe", text: $search.text)
+                .plateFont(.body)
+                .focused($isTyping)
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+        }
+        .padding(.horizontal, Spacing.l)
+        .frame(maxWidth: .infinity, minHeight: PlateMetrics.action)
+        .background(.quietFill, in: .capsule)
+        .contentShape(.capsule)
+        .onTapGesture { isTyping = true }
+    }
+}
+
+/// Logs the plate, and says how much is on it.
+struct LogButton: View {
+    let presenter: AddMealPresenter
+
+    var body: some View {
         let calories = presenter.mealLog.totalCalories.formatted(.number.precision(.fractionLength(0)))
         let isEmpty = presenter.mealLog.items.isEmpty
         return Button { presenter.onLogPressed() } label: {
@@ -79,26 +104,6 @@ struct TrayFoot: View {
         if presenter.isPicking { return isEmpty ? Text("Add to Meal") : Text("Add to the meal, \(calories) kcal") }
         return isEmpty ? Text("Log Meal") : Text("Log this meal, \(calories) kcal")
     }
-
-    private var field: some View {
-        @Bindable var search = presenter.search
-        return HStack(spacing: Spacing.s) {
-            Image(systemName: Symbol.search)
-                .plateFont(.detail)
-                .foregroundStyle(.inkSecondary)
-                .accessibilityHidden(true)
-            TextField("Search or describe", text: $search.text)
-                .plateFont(.body)
-                .focused($isTyping)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-        }
-        .padding(.horizontal, Spacing.l)
-        .frame(maxWidth: .infinity, minHeight: PlateMetrics.action)
-        .background(.quietFill, in: .capsule)
-        .contentShape(.capsule)
-        .onTapGesture { isTyping = true }
-    }
 }
 
 /// The day's macros, with what the plate would add to them drawn fainter.
@@ -118,6 +123,45 @@ struct TrayMeters: View {
     }
 }
 
+/// What is being changed, and what it comes to.
+struct AmountTitle: View {
+    let edit: AmountEdit
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
+            Text(verbatim: edit.original.displayName).plateFont(.plateTitle).lineLimit(1)
+            Spacer(minLength: 0)
+            let calories = Format.kcal(edit.item.calories ?? 0)
+            Text(verbatim: calories)
+                .plateFont(.detail)
+                .monospacedDigit()
+                .foregroundStyle(.inkSecondary)
+                .contentTransition(.numericText())
+                .reducedMotionAnimation(.plate, value: calories)
+                .fixedSize()
+        }
+    }
+}
+
+/// The units a food can be counted in, or the only one it has.
+struct AmountUnitPicker: View {
+    let edit: AmountEdit
+    let onPick: (String) -> Void
+
+    var body: some View {
+        if edit.units.isEmpty {
+            Text(verbatim: edit.base).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+        } else {
+            Picker("Unit", selection: Binding(get: { edit.unitName }, set: onPick)) {
+                ForEach(edit.units.map(\.name) + [edit.base], id: \.self) { Text(verbatim: $0).tag($0) }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
+            .fixedSize()
+        }
+    }
+}
+
 /// How much of a food was eaten, typed in large where the tile's own amount has risen to. The plate follows
 /// as it is typed.
 struct AmountFoot: View {
@@ -133,18 +177,7 @@ struct AmountFoot: View {
 
     var body: some View {
         VStack(spacing: Spacing.m) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-                Text(verbatim: name).plateFont(.plateTitle).lineLimit(1)
-                Spacer(minLength: 0)
-                let calories = Format.kcal(edit.item.calories ?? 0)
-                Text(verbatim: calories)
-                    .plateFont(.detail)
-                    .monospacedDigit()
-                    .foregroundStyle(.inkSecondary)
-                    .contentTransition(.numericText())
-                    .reducedMotionAnimation(.plate, value: calories)
-                    .fixedSize()
-            }
+            AmountTitle(edit: edit)
             HStack(spacing: Spacing.s) {
                 Button("Less \(name)", systemImage: Symbol.decrease) { change { $0.nudge(isUp: false) } }
                     .buttonStyle(.plateRound)
@@ -189,16 +222,7 @@ struct AmountFoot: View {
             .fixedSize()
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .accessibilityLabel("Amount")
-            if edit.units.isEmpty {
-                Text(verbatim: edit.base).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
-            } else {
-                Picker("Unit", selection: Binding(get: { edit.unitName }, set: { name in change { $0.count(in: name) } })) {
-                    ForEach(edit.units.map(\.name) + [edit.base], id: \.self) { Text(verbatim: $0).tag($0) }
-                }
-                .pickerStyle(.menu)
-                .labelsHidden()
-                .fixedSize()
-            }
+            AmountUnitPicker(edit: edit) { name in change { $0.count(in: name) } }
         }
         .rises(from: start)
     }

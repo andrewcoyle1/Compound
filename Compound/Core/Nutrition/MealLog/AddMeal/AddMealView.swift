@@ -31,10 +31,11 @@ struct AddMealDelegate {
 
 /// Builds a meal and logs it: whole meals the user has had before, then foods, all on one screen over what
 /// the day would have left.
-struct AddMealView: View {
+struct AddMealView<Scanner: View>: View {
 
     @State var presenter: AddMealPresenter
     let delegate: AddMealDelegate
+    @ViewBuilder let scanner: (BarcodeScannerDelegate) -> Scanner
 
     @FocusState private var isTyping: Bool
     @State private var pickedPhoto: PhotosPickerItem?
@@ -44,11 +45,15 @@ struct AddMealView: View {
     private var isSearching: Bool { isTyping || !presenter.search.text.isEmpty }
 
     /// What the foot holds, so that the card springs to each one's height.
-    private enum Phase { case tray, search, amount, photo }
+    private enum Phase: Equatable { case tray, search, amount, photo, camera(readsLabel: Bool) }
+
+    /// The photo's foods stay in view while another is taken.
+    private var isOnPhoto: Bool { presenter.isCheckingPhoto && presenter.photo != nil && presenter.editing == nil }
 
     private var phase: Phase {
         if presenter.editing != nil { return .amount }
-        if presenter.isCheckingPhoto, presenter.photo != nil { return .photo }
+        if presenter.camera != nil { return .camera(readsLabel: presenter.isReadingLabel) }
+        if isOnPhoto { return .photo }
         return isSearching ? .search : .tray
     }
 
@@ -57,7 +62,7 @@ struct AddMealView: View {
             VStack(alignment: .leading, spacing: Spacing.xl) {
                 if phase == .search {
                     TraySearch(presenter: presenter)
-                } else if phase == .photo, let photo = presenter.photo {
+                } else if isOnPhoto, let photo = presenter.photo {
                     PhotoStage(presenter: presenter, photo: photo)
                 } else {
                     offered
@@ -71,8 +76,8 @@ struct AddMealView: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(Color.canvas)
-        .navigationTitle(phase == .photo ? Text("From Your Photo") : Text(verbatim: presenter.mealName.title))
-        .navigationSubtitle(phase == .photo && presenter.guessCount > 0 ? Text("\(presenter.guessCount) guesses to check") : Text(verbatim: ""))
+        .navigationTitle(isOnPhoto ? Text("From Your Photo") : Text(verbatim: presenter.mealName.title))
+        .navigationSubtitle(isOnPhoto && presenter.guessCount > 0 ? Text("\(presenter.guessCount) guesses to check") : Text(verbatim: ""))
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar { toolbarContent }
         .footCard(phase: phase) { foot }
@@ -82,13 +87,21 @@ struct AddMealView: View {
         .onChange(of: presenter.offersKey) { presenter.refreshOffers() }
         .onChange(of: presenter.search.text) { presenter.onSearchTextChanged() }
         .onChange(of: presenter.searchRequests) { isTyping = true }
+        .onChange(of: presenter.camera) { _, camera in if camera != nil { isTyping = false } }
     }
 
     @ViewBuilder
     private var foot: some View {
-        if let edit = presenter.editing {
+        if let edit = presenter.editing, presenter.isAmountOfScan {
+            ScannedAmountFoot(presenter: presenter, edit: edit)
+                .id(edit.key)
+                .transition(.opacity)
+        } else if let edit = presenter.editing {
             AmountFoot(presenter: presenter, edit: edit, start: amountStart)
                 .id(edit.key)
+                .transition(.opacity)
+        } else if let camera = presenter.camera {
+            CameraFoot(presenter: presenter, camera: camera, scanner: scanner)
                 .transition(.opacity)
         } else if phase == .photo {
             PhotoFoot(presenter: presenter)
@@ -190,7 +203,7 @@ struct AddMealView: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        if phase == .photo {
+        if isOnPhoto {
             ToolbarItem(placement: .topBarLeading) {
                 Button("The Whole Plate", systemImage: Symbol.back, action: presenter.onPhotoDone)
             }
@@ -247,7 +260,8 @@ extension CoreBuilder {
                 ),
                 delegate: delegate
             ),
-            delegate: delegate
+            delegate: delegate,
+            scanner: { self.barcodeScannerView(router: router, delegate: $0) }
         )
     }
 }

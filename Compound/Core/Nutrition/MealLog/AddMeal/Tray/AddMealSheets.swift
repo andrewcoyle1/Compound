@@ -15,12 +15,6 @@ struct AddMealSheets: ViewModifier {
         content
             .sheet(isPresented: $presenter.isEditingMealTime) { mealTime }
             .sheet(isPresented: $presenter.isShowingNutrients) { NutrientsSheet(presenter: presenter) }
-            .fullScreenCover(isPresented: $presenter.isCameraShown) {
-                ProgressPhotoCameraPicker { image in
-                    Task { await presenter.onPhotoPicked(image) }
-                }
-                .ignoresSafeArea()
-            }
             .photosPicker(isPresented: $presenter.isPhotoLibraryShown, selection: $pickedPhoto, matching: .images)
             .onChange(of: pickedPhoto) { _, picked in
                 guard let picked else { return }

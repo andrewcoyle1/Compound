@@ -135,14 +135,17 @@ extension MealDetailPresenter {
         sheet = nil
     }
 
-    /// One sheet has to be away before the next can open.
+    /// The camera is in the foot of this screen, under where the sheet was.
     func onSheetDismissed() {
         guard isReadingLabel else { return }
         isReadingLabel = false
-        router.showBarcodeScannerView(delegate: BarcodeScannerDelegate(
+        scan = BarcodeScannerDelegate(
             onLabelRead: { [weak self] in self?.onLabelRead($0) },
-            onDidDismiss: { [weak self] in self?.sheet = .figures }
-        ))
+            onClose: { [weak self] in
+                self?.scan = nil
+                self?.sheet = .figures
+            }
+        )
     }
 
     func onLabelRead(_ label: FoodModel) {

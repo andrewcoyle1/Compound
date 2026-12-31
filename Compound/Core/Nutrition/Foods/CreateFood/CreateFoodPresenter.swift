@@ -35,6 +35,8 @@ class CreateFoodPresenter {
     private(set) var field: Field = .energy
     var typing: KeypadEntry?
     var isShowingMore = false
+    /// What the camera in the foot is reading, while it is open.
+    private(set) var scan: BarcodeScannerDelegate?
 
     var isChoosingPicture = false
 
@@ -100,6 +102,7 @@ class CreateFoodPresenter {
     }
 
     private func open(_ field: Field) {
+        scan = nil
         self.field = field
         typing = KeypadEntry(value(of: field) ?? 0, fractionDigits: field == .energy ? 0 : 1, wholeDigits: field == .energy ? 5 : 4)
     }
@@ -242,15 +245,19 @@ class CreateFoodPresenter {
 #if !targetEnvironment(macCatalyst)
     func onBarcodeScannerPressed() {
         typing = nil
-        router.showBarcodeScannerView(delegate: BarcodeScannerDelegate(onBarcodeScanned: { [weak self] barcode in
-            self?.draft.barcode = barcode
-        }))
+        scan = BarcodeScannerDelegate(
+            onBarcodeScanned: { [weak self] in self?.draft.barcode = $0 },
+            onClose: { [weak self] in self?.scan = nil }
+        )
     }
 
     /// The label fills in the figures. What was typed already for a name, a brand or a barcode stays.
     func onPhotographLabelPressed() {
         typing = nil
-        router.showBarcodeScannerView(delegate: BarcodeScannerDelegate(onLabelRead: { [weak self] in self?.fillIn(from: $0) }))
+        scan = BarcodeScannerDelegate(
+            onLabelRead: { [weak self] in self?.fillIn(from: $0) },
+            onClose: { [weak self] in self?.scan = nil }
+        )
     }
 #endif
 

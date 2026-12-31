@@ -290,12 +290,6 @@ extension AppViewForUITesting {
             ("STARTSCREEN_COACH_CHATS", { builder.coachChatsView(router: $0, delegate: CoachChatsDelegate()).any() }),
             ("STARTSCREEN_COACH_SETTINGS", { builder.coachSettingsView(router: $0).any() }),
             ("STARTSCREEN_COACH_CONSENT", { _ in CoachConsentView(isSaving: false, onAllow: { }, onDecline: { }).any() }),
-            ("STARTSCREEN_SCANNER", {
-                builder.nutritionLibraryPickerView(
-                    router: $0,
-                    delegate: NutritionLibraryPickerDelegate(opensOn: .barcode, plate: { [] }, onPick: { _ in })
-                ).any()
-            }),
             ("STARTSCREEN_FOOD_UNITS", { builder.foodUnitsView(router: $0).any() }),
             ("STARTSCREEN_SETTINGS", { builder.settingsView(router: $0).any() }),
             ("STARTSCREEN_EDIT_PROFILE", { builder.editProfileView(router: $0, delegate: EditProfileDelegate()).any() }),

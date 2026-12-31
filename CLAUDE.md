@@ -673,8 +673,8 @@ through workload identity federation; no key is stored anywhere.
   `gh api repos/andrewcoyle1/Compound/actions/oidc/customization/sub`.
 - `github-release` holds the least the deploy was shown to need, found by re-running the job with
   nothing changed (every function is skipped, but every pre-deploy check runs):
-  - Project: Cloud Functions Admin, Cloud Scheduler Admin (the scheduled functions' jobs), Secret
-    Manager Viewer, and the custom role **Release deploy reads** (`releaseDeployReads`):
+  - Project: Cloud Functions Admin, Cloud Scheduler Admin (the scheduled functions' jobs), Firebase
+    Rules Admin, Secret Manager Viewer, and the custom role **Release deploy reads** (`releaseDeployReads`):
     `firebase.projects.get`, `datastore.databases.getMetadata`,
     `artifactregistry.repositories.get`, `resourcemanager.projects.get`,
     `serviceusage.services.get`. None of them reads app data, which is why no Firebase viewer role
@@ -683,9 +683,8 @@ through workload identity federation; no key is stored anywhere.
     runtime account) and `dialed-c3cb5@appspot` (firebase-tools checks actAs on it before every
     deploy, though nothing runs as it). Never project-wide: that would let it act as the Admin SDK
     account.
-  - Needed before the first release that deploys the indexes: `roles/datastore.indexAdmin` on the project. It manages
-    indexes. Without it the job stops and names the refusal, and nothing is uploaded to TestFlight. Granted: not yet
-    (31 Dec 2026).
+  - Project: `roles/datastore.indexAdmin`, for deploying the indexes (granted 31 Dec 2026). Without it the job stops and
+    names the refusal, and nothing is uploaded to TestFlight. No release has used it yet.
 - Not yet exercised: deploying a **new** callable, which sets its invoker policy and may need one
   more permission. If a deploy fails on a permission, add it to `releaseDeployReads` (reads) or the
   narrowest role that grants it, and record it here.

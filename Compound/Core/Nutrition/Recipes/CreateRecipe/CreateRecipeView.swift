@@ -49,6 +49,15 @@ struct CreateRecipeView: View {
         .onDisappear { presenter.onViewDisappear() }
         .onChange(of: isWriting) { if isWriting { presenter.stopTyping() } }
         .sheet(isPresented: $presenter.isShowingMethod) { RecipeMethodSheet(presenter: presenter) }
+        .sheet(isPresented: $presenter.isChoosingPicture) {
+            FoodPictureSheet(
+                detail: String(localized: "Shown wherever you see this recipe."),
+                chosen: presenter.draft.shownPicture.drawing,
+                canClear: presenter.draft.picture != nil,
+                onChoose: presenter.onPicturePicked,
+                onClear: presenter.onPictureCleared
+            )
+        }
         .alert("Add a Link", isPresented: $presenter.isAddingLink) {
             TextField(text: $presenter.draft.link, prompt: Text(verbatim: "https://")) { Text("Add a Link") }
                 .textInputAutocapitalization(.never)
@@ -61,7 +70,7 @@ struct CreateRecipeView: View {
 
     // MARK: - Its name
 
-    /// With the drawing the name gets, if there is one.
+    /// With the dish it names, or a plate that fills as foods go in.
     private var top: some View {
         HStack(spacing: Spacing.m) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
@@ -73,7 +82,7 @@ struct CreateRecipeView: View {
                     .submitLabel(.done)
                     .accessibilityLabel("Recipe name")
             }
-            FoodArt(name: presenter.draft.name)
+            RecipeArt(picture: presenter.draft.shownPicture)
         }
         .padding(PlateMetrics.padding)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,6 +144,12 @@ struct CreateRecipeView: View {
 
     private var more: some View {
         VStack(spacing: PlateMetrics.gap) {
+            row(
+                String(localized: "Picture"),
+                detail: presenter.draft.shownPicture.drawing?.title ?? String(localized: "Automatic"),
+                symbol: Symbol.photo,
+                action: presenter.onPicturePressed
+            )
             row(
                 String(localized: "Times and Method"),
                 detail: presenter.draft.extras ?? String(localized: "None"),

@@ -102,15 +102,20 @@ final class WorkoutTrackerUITests: XCTestCase {
     func testTheLargestTextPassesTheAccessibilityAudit() throws {
         XCUIDevice.shared.appearance = .dark
         defer { XCUIDevice.shared.appearance = .light }
-        for moment in ["SET", "RESTING"] {
+        for moment in ["SET", "RESTING", "NEXT_EXERCISE", "LIST", "ALL_DONE"] {
             let app = UITestApp.launch(
                 startScreen: "STARTSCREEN_TRACKER_\(moment)",
                 arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
             )
-            app.waitFor(logButton(app))
+            app.waitFor(moment == "LIST" ? app.button("WorkoutTracker.more") : logButton(app))
             Thread.sleep(forTimeInterval: 1)
             attach(app, "7-largest-text-\(moment)")
             try audit(app, "AX5 \(moment)")
+            // What only scrolling shows, for reading by eye.
+            for page in 1...3 {
+                app.swipeUp()
+                attach(app, "7-largest-text-\(moment)-\(page)")
+            }
         }
     }
 

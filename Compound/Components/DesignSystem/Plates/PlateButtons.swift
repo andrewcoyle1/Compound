@@ -20,7 +20,7 @@ struct PlatePrimaryStyle: ButtonStyle {
         PlateButtonBody(configuration: configuration) {
             configuration.label
                 .plateFont(.action)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(isEnabled ? Color.onAction : .inkSecondary)
                 .padding(.horizontal, Spacing.xl)

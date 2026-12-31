@@ -75,17 +75,26 @@ extension WorkoutTrackerView {
 
     // MARK: - Above it
 
+    /// Two buttons side by side, or one over the other at the accessibility sizes, where half the width
+    /// cuts their words off.
+    private func buttonPair(@ViewBuilder _ buttons: () -> some View) -> some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Spacing.s))
+            : AnyLayout(HStackLayout(spacing: Spacing.s))
+        return layout(buttons)
+    }
+
     @ViewBuilder
     private var quietRow: some View {
         switch presenter.moment {
         case .paused:
-            HStack(spacing: Spacing.s) {
+            buttonPair {
                 Button("Finish Early", systemImage: Symbol.finish, action: presenter.onFinishPressed)
                 Button("Discard", systemImage: Symbol.delete, role: .destructive, action: presenter.onDiscardWorkoutPressed)
             }
             .buttonStyle(PlateCanvasStyle())
         case .allDone:
-            HStack(spacing: Spacing.s) {
+            buttonPair {
                 Button("One More Set", systemImage: Symbol.add, action: presenter.onAddSetPressed)
                 Button("Add a Note", systemImage: Symbol.note, action: presenter.onWorkoutNotesPressed)
             }
@@ -111,7 +120,7 @@ extension WorkoutTrackerView {
                         presenter.stage.sheet = .move(setId: fixing.draft.id)
                     }
                 }
-                HStack(spacing: Spacing.s) {
+                buttonPair {
                     Button("Cancel", action: presenter.onCancelFixPressed)
                     Button("Delete This Set", systemImage: Symbol.delete, role: .destructive) { deleteSet(fixing) }
                         .accessibilityIdentifier("WorkoutTracker.deleteSet")

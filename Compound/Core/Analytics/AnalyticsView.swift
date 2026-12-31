@@ -46,7 +46,7 @@ struct AnalyticsView: View {
         .navigationTitle("Progress")
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar { toolbarContent }
-        .footCard { foot(tab) }
+        .footCard(foldsBesideTab: true) { foot(tab) }
         .onFirstTask { await presenter.onFirstTask() }
         .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
@@ -274,8 +274,10 @@ struct AnalyticsView: View {
                 primary(String(localized: "Weigh In"), Symbol.add) { presenter.onWeighInPressed() }
                 Button("Measure", systemImage: Symbol.measurement) { presenter.onMeasurePressed() }
                     .buttonStyle(.plateRound)
+                    .leftOutWhenFolded()
                 Button("Take a Photo", systemImage: Symbol.camera) { presenter.onPhotosPressed() }
                     .buttonStyle(.plateRound)
+                    .leftOutWhenFolded()
             }
         }
     }

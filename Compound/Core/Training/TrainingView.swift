@@ -56,7 +56,7 @@ struct TrainingView: View {
                 undone
                 ActiveMesocycleView(presenter: plan, mesocycle: mesocycle)
             }
-                .footCard(phase: plan.pickedItemId) {
+                .footCard(phase: plan.pickedItemId, foldsBesideTab: true) {
                     ActiveMesocycleFoot(presenter: plan, mesocycle: mesocycle) { presenter.onStartEmptyWorkoutPressed() }
                 }
         } else {
@@ -137,10 +137,11 @@ struct TrainingView: View {
                 .padding(.vertical, Spacing.xs)
                 freePlates(recent, picked: picked)
             }
-            .footCard(phase: picked.id) {
+            .footCard(phase: picked.id, foldsBesideTab: true) {
                 FootFigure(figure: presenter.minutes(of: picked), detail: Format.sets(Double(picked.template.plannedSets))) {
                     Button("Start Empty Workout", systemImage: Symbol.quickStart) { presenter.onStartEmptyWorkoutPressed() }
                         .buttonStyle(.plateRound)
+                        .leftOutWhenFolded()
                     Button("Start") { presenter.onStartWorkoutResultPressed(picked.template) }
                         .buttonStyle(.platePrimary)
                 }
@@ -150,10 +151,11 @@ struct TrainingView: View {
                 paused
                 emptyBar
             }
-                .footCard {
+                .footCard(foldsBesideTab: true) {
                     HStack(spacing: Spacing.s) {
                         Button("Start Empty Workout", systemImage: Symbol.quickStart) { presenter.onStartEmptyWorkoutPressed() }
                             .buttonStyle(.plateRound)
+                            .leftOutWhenFolded()
                         Button("Pick a Plan") { presenter.onChooseMesocyclePressed() }
                             .buttonStyle(.platePrimaryWide)
                     }

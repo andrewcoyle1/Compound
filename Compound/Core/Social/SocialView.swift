@@ -43,7 +43,7 @@ struct SocialView: View {
         .navigationTitle("Social")
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar { toolbarContent(page) }
-        .footCard(phase: page?.phase) {
+        .footCard(phase: page?.phase, foldsBesideTab: true) {
             if let page, !presenter.isFeedLoading { foot(page) }
         }
         .onAppear { presenter.onViewAppear(delegate: delegate) }
@@ -197,6 +197,7 @@ struct SocialView: View {
                     mine(workout)
                     Button("Comments", systemImage: Symbol.comment) { workout.onCommentButtonPressed() }
                         .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide))
+                        .leftOutWhenFolded()
                 }
             } else {
                 CheerFoot(workout: workout, firstName: member.firstName)
@@ -228,8 +229,10 @@ struct SocialView: View {
                     .buttonStyle(.platePrimaryWide)
                 Button("Enter a Code", systemImage: Symbol.inviteCode) { presenter.onEnterInviteCodePressed() }
                     .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide))
+                    .leftOutWhenFolded()
                 Button("Find Someone", systemImage: Symbol.search) { presenter.onFindPeoplePressed() }
                     .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide))
+                    .leftOutWhenFolded()
             }
         }
     }

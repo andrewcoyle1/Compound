@@ -26,8 +26,10 @@ struct CheerFoot: View {
             .accessibilityIdentifier("Social.cheer")
             Button("Comments", systemImage: Symbol.comment) { workout.onCommentButtonPressed() }
                 .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide))
+                .leftOutWhenFolded()
             Button("Copy to My Workouts", systemImage: Symbol.copy) { workout.onSaveAsTemplatePressed() }
                 .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide))
+                .leftOutWhenFolded()
         }
     }
 }

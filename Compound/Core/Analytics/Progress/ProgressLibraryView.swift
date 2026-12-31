@@ -186,23 +186,27 @@ struct ProgressLibraryView: View {
 
     var body: some View {
         let contents = presenter.contents
-        List {
+        PlanPage(title: String(localized: "Everything You Track"), subtitle: "") {
+            LibrarySearchField(prompt: "A lift, a measurement, a food figure", text: $presenter.search)
             figures(String(localized: "On Your Tab"), contents.onTab)
             figures(String(localized: "The Rest"), contents.rest)
             if !contents.overviews.isEmpty {
-                Section("Several at Once") {
+                Text("Several at Once").plateFont(.title).padding(.top, Spacing.s).accessibilityAddTraits(.isHeader)
+                PlateGrid(columns: 3) {
                     ForEach(contents.overviews) { overview in
-                        ListRowButton(title: overview.title, systemImage: overview.symbol) { presenter.onOverviewPressed(overview) }
+                        LinkPlate(title: overview.title, symbol: overview.symbol) { presenter.onOverviewPressed(overview) }
                     }
                 }
             }
+            if contents.isEmpty {
+                ProgressNote(
+                    symbol: Symbol.search,
+                    title: String(localized: "Nothing called “\(presenter.search)”"),
+                    detail: String(localized: "Try a shorter word.")
+                )
+            }
         }
-        .overlay {
-            if contents.isEmpty { ContentUnavailableView.search(text: presenter.search) }
-        }
-        .searchable(text: $presenter.search, prompt: "A lift, a measurement, a food figure")
-        .navigationTitle("Everything You Track")
-        .navigationBarTitleDisplayMode(.inline)
+        .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Customize Analytics", systemImage: "slider.horizontal.3") { presenter.onCustomizePressed() }
@@ -214,20 +218,9 @@ struct ProgressLibraryView: View {
     @ViewBuilder
     private func figures(_ title: String, _ series: [ProgressSeries]) -> some View {
         if !series.isEmpty {
-            Section(title) {
+            PlateRows(title: title) {
                 ForEach(series) { series in
-                    Button { presenter.onMetricPressed(series.metric) } label: {
-                        HStack(spacing: Spacing.m) {
-                            Text(verbatim: series.name).font(.rowTitle)
-                            Spacer(minLength: Spacing.s)
-                            Text(verbatim: presenter.value(of: series))
-                                .font(.rowDetail)
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                        }
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
+                    TapRow(title: series.name, value: presenter.value(of: series)) { presenter.onMetricPressed(series.metric) }
                 }
             }
         }

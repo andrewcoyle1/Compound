@@ -42,7 +42,7 @@ struct PlanExerciseDelegate {
 
 extension CoreRouter {
     func showRenameWorkoutTemplateModelView(delegate: RenameWorkoutTemplateModelDelegate) {
-        router.showScreen(.sheetConfig(config: .compact)) { router in
+        router.showScreen(.sheetConfig(config: .half)) { router in
             builder.renameWorkoutTemplateModelView(router: router, delegate: delegate)
         }
     }

@@ -41,13 +41,12 @@ struct ActivityNotificationBannerView: View {
     var body: some View {
         HStack(spacing: Spacing.m) {
             Image(systemName: Symbol.notifications + ".fill")
-                .foregroundStyle(.primary)
-                .font(.rowDetail)
+                .foregroundStyle(.inkPrimary)
+                .plateFont(.detailStrong)
 
             Text(message)
-                .font(.rowDetail)
-                .fontWeight(.medium)
-                .foregroundStyle(.primary)
+                .plateFont(.detailStrong)
+                .foregroundStyle(.inkPrimary)
                 .lineLimit(3)
 
             Spacer(minLength: 0)

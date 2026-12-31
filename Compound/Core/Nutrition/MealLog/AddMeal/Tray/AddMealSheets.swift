@@ -36,33 +36,7 @@ struct AddMealSheets: ViewModifier {
     }
 
     private var mealTime: some View {
-        NavigationStack {
-            VStack {
-                DatePicker(
-                    "Logged at",
-                    selection: Binding(
-                        get: { presenter.mealLog.date },
-                        set: { presenter.updateMealTime($0) }
-                    ),
-                    displayedComponents: [.date, .hourAndMinute]
-                )
-                .datePickerStyle(.graphical)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal)
-            .navigationTitle("Meal Time")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .cancel) { presenter.onMealTimeCancelled() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { presenter.isEditingMealTime = false }
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+        WhenSheet(title: String(localized: "Meal Time"), date: presenter.mealLog.date) { presenter.updateMealTime($0) }
     }
 }
 
@@ -74,47 +48,31 @@ private struct NutrientsSheet: View {
     @Bindable var presenter: AddMealPresenter
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Picker("Scope", selection: $presenter.nutritionScope) {
-                        ForEach(NutritionScope.allCases) { scope in
-                            Text(scope.title).tag(scope)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
-                    .removeListRowFormatting()
-                }
-                ForEach(Macros.allCases, id: \.self) { category in
-                    section(for: category)
-                }
-            }
-            .onChange(of: presenter.nutritionScope) { presenter.onNutritionScopeChanged() }
-            .navigationTitle("All Nutrients")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { presenter.isShowingNutrients = false }
-                }
+        SheetFrame(detents: [.large]) {
+            SheetTitle(title: String(localized: "All Nutrients"))
+            SegmentPills(options: NutritionScope.allCases, selection: $presenter.nutritionScope, title: \.title)
+            ForEach(Macros.allCases, id: \.self) { category in
+                section(for: category)
             }
         }
+        .onChange(of: presenter.nutritionScope) { presenter.onNutritionScopeChanged() }
     }
 
+    @ViewBuilder
     private func section(for category: Macros) -> some View {
-        Section {
-            let nutrients = presenter.breakdown(for: category)
+        let nutrients = presenter.breakdown(for: category)
+        PlateRows(title: category.name) {
             if nutrients.isEmpty {
                 Text("None of the foods on this plate record \(category.name.lowercased()) data.")
-                    .font(.rowDetail)
-                    .foregroundStyle(.secondary)
+                    .plateFont(.detail)
+                    .foregroundStyle(.inkSecondary)
+                    .padding(.vertical, Spacing.m)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 ForEach(nutrients) { nutrient in
-                    LabeledContent(nutrient.name, value: presenter.formatted(nutrient))
+                    ValueRow(name: nutrient.name, value: presenter.formatted(nutrient))
                 }
             }
-        } header: {
-            Text(category.name)
         }
     }
 }

@@ -10,34 +10,15 @@ struct RenameWorkoutTemplateModelView: View {
     let delegate: RenameWorkoutTemplateModelDelegate
 
     var body: some View {
-        Form {
-            Section("Name") {
-                TextField("Day name", text: $presenter.nameText)
-            }
+        SheetFrame {
+            SheetTitle(title: String(localized: "Rename Day"))
+            TextPlate(title: "Name", text: $presenter.nameText, prompt: "Day name")
+        }
+        .footAction(String(localized: "Done"), symbol: Symbol.selected, isEnabled: presenter.canSave) {
+            presenter.onSavePressed(onSave: delegate.onSave)
         }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
-        .navigationTitle("Rename Day")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            toolbarContent
-        }
-    }
-
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onCancelPressed()
-            }
-        }
-
-        ToolbarItem(placement: .confirmationAction) {
-            Button(role: .confirm) {
-                presenter.onSavePressed(onSave: delegate.onSave)
-            }
-            .disabled(!presenter.canSave)
-        }
     }
 }
 
@@ -67,5 +48,5 @@ extension CoreBuilder {
             )
         )
     }
-    
+
 }

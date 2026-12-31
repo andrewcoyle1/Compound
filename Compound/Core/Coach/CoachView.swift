@@ -43,7 +43,7 @@ struct CoachView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 Text("Coach Is Part of Premium")
-                    .font(.display)
+                    .plateFont(.title)
                     .accessibilityAddTraits(.isHeader)
                 Text("Ask about your training, nutrition and progress, answered from your own logs.")
                     .plateFont(.body)

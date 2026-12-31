@@ -25,6 +25,7 @@ struct FoodLibraryPlate: View {
     /// Whether it is on the meal being logged, or `nil` where the + logs at once.
     var isOnPlate: Bool?
     var shows = Shows()
+    var imageUrl: String?
     let onOpen: () -> Void
     let onLog: () -> Void
 
@@ -47,7 +48,7 @@ struct FoodLibraryPlate: View {
     private var face: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             HStack(alignment: .top, spacing: Spacing.xs) {
-                Text(verbatim: name).plateFont(.plateTitle).lineLimit(2)
+                Text(verbatim: name).plateFont(.plateTitle).lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if isFavourite {
                     Image(systemName: Symbol.favoriteOn)
@@ -55,7 +56,7 @@ struct FoodLibraryPlate: View {
                         .foregroundStyle(.inkSecondary)
                         .accessibilityLabel("Favorite")
                 }
-                if shows.picture { FoodArt(name: name) }
+                if shows.picture { FoodArt(name: name, imageUrl: imageUrl) }
             }
             if let detail {
                 Text(verbatim: detail).plateFont(.note).foregroundStyle(.inkSecondary).lineLimit(1)

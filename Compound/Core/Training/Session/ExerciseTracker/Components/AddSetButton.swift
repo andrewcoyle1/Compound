@@ -20,10 +20,10 @@ struct AddSetButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: Symbol.add)
-                .font(.label.weight(.semibold))
-                .foregroundStyle(.primary)
+                .plateFont(.noteStrong)
+                .foregroundStyle(.inkPrimary)
                 .frame(width: circleSide, height: circleSide)
-                .background(Color.tintedSurface(.secondary), in: .circle)
+                .background(Color.quietFill, in: .circle)
                 .overlay {
                     if colorSchemeContrast == .increased {
                         Circle().strokeBorder(.secondary, lineWidth: 1)
@@ -36,6 +36,5 @@ struct AddSetButton: View {
         .accessibilityLabel(accessibilityLabel)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, Spacing.xs)
-        .listRowInsets(.bottom, Spacing.s)
     }
 }

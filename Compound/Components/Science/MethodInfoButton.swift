@@ -36,8 +36,6 @@ struct MethodInfoButton: View {
         .accessibilityHint(Text("Shows the method and its sources"))
         .sheet(isPresented: $isPresented) {
             MethodInfoSheet(info: info)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
         }
     }
 }
@@ -60,52 +58,39 @@ struct MethodInfoHeader: View {
 struct MethodInfoSheet: View {
     let info: MethodInfo
 
-    @Environment(\.dismiss) private var dismiss
-
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Text(info.summary)
-                        .font(.rowDetail)
-                }
-                if let formula = info.formula {
-                    Section("Formula") {
-                        Text(verbatim: formula)
-                            .font(.rowDetail.monospaced())
-                            .textSelection(.enabled)
-                    }
-                }
-                if let limitations = info.limitations {
-                    Section("Limitations") {
-                        Text(limitations)
-                            .font(.rowDetail)
-                    }
-                }
-                if let ownChoices = info.ownChoices {
-                    Section("Compound's own choices") {
-                        Text(ownChoices)
-                            .font(.rowDetail)
-                    }
-                }
-                if !info.citations.isEmpty {
-                    Section("Sources") {
-                        ForEach(info.citations) { citation in
-                            CitationRow(citation: citation)
-                        }
-                    }
+        SheetFrame {
+            Text(info.title).plateFont(.title).accessibilityAddTraits(.isHeader)
+            Text(info.summary).plateFont(.body)
+            if let formula = info.formula {
+                part("Formula") {
+                    Text(verbatim: formula).monospaced().textSelection(.enabled)
                 }
             }
-            .navigationTitle(Text(info.title))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        dismiss()
+            if let limitations = info.limitations {
+                part("Limitations") { Text(limitations) }
+            }
+            if let ownChoices = info.ownChoices {
+                part("Compound's own choices") { Text(ownChoices) }
+            }
+            if !info.citations.isEmpty {
+                PlateRows(title: String(localized: "Sources")) {
+                    ForEach(info.citations) { citation in
+                        CitationRow(citation: citation)
                     }
                 }
             }
         }
+    }
+
+    private func part(_ title: LocalizedStringKey, @ViewBuilder text: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            Text(title).plateFont(.plateTitle).accessibilityAddTraits(.isHeader)
+            text().plateFont(.detail)
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
     }
 }
 
@@ -126,23 +111,25 @@ struct CitationRow: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text(verbatim: citation.reference)
-                .font(.rowDetail)
-                .foregroundStyle(.primary)
+                .plateFont(.detail)
+                .foregroundStyle(.inkPrimary)
             if !citation.isPeerReviewed {
                 Text("Not peer reviewed")
-                    .font(.label)
-                    .foregroundStyle(.secondary)
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
             }
             if let linkText = citation.linkText {
                 Text(verbatim: linkText)
-                    .font(.label)
+                    .plateFont(.noteStrong)
                     .foregroundStyle(.tint)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
         }
         .multilineTextAlignment(.leading)
+        .padding(.vertical, Spacing.m)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(.rect)
     }
 }
 

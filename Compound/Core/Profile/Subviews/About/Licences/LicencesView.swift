@@ -1,61 +1,44 @@
 import SwiftUI
 
 struct LicencesDelegate {
-    
+
 }
 
 struct LicencesView: View {
-    
+
     @State var presenter: LicencesPresenter
     let delegate: LicencesDelegate
-    
-    var body: some View {
-        List {
-            Section {
-                Text("Compound is built on the open-source packages below. Thank you to everyone who maintains them.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
 
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        PlanPage(title: String(localized: "Licenses"), subtitle: "") {
+            Text("Compound is built on the open-source packages below. Thank you to everyone who maintains them.")
+                .plateFont(.detail)
+                .foregroundStyle(.inkSecondary)
             ForEach(presenter.groups, id: \.licence) { group in
-                Section {
-                    ForEach(group.packages) { package in
-                        row(for: package)
-                    }
-                } header: {
-                    Text(group.licence)
+                PlateRows(title: group.licence) {
+                    ForEach(group.packages) { row(for: $0) }
                 }
             }
         }
-        .navigationTitle("Licenses")
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 
     @ViewBuilder
     private func row(for package: Licence) -> some View {
         if let url = package.repositoryURL {
-            Link(destination: url) {
-                rowLabel(for: package)
-            }
-            .foregroundStyle(.primary)
+            TapRow(title: package.name, detail: package.owner) { openURL(url) }
+                .accessibilityHint("Opens in your browser")
         } else {
-            rowLabel(for: package)
+            ValueRow(name: package.name, detail: package.owner, value: "")
         }
-    }
-
-    private func rowLabel(for package: Licence) -> some View {
-        ListRow(title: package.name, subtitle: package.owner)
     }
 }
 
 extension CoreBuilder {
-    
+
     func licencesView(router: AnyRouter, delegate: LicencesDelegate) -> some View {
         LicencesView(
             presenter: LicencesPresenter(
@@ -65,27 +48,27 @@ extension CoreBuilder {
             delegate: delegate
         )
     }
-    
+
 }
 
 extension CoreRouter {
-    
+
     func showLicencesView(delegate: LicencesDelegate) {
         // Pushed inside About, not a cover over two sheets.
         router.showScreen(.push) { router in
             builder.licencesView(router: router, delegate: delegate)
         }
     }
-    
+
 }
 
 #Preview {
     let container = DevPreview.shared.container()
     let builder = CoreBuilder(interactor: CoreInteractor(container: container))
     let delegate = LicencesDelegate()
-    
+
     return RouterView { router in
         builder.licencesView(router: router, delegate: delegate)
     }
-    
+
 }

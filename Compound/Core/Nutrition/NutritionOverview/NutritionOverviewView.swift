@@ -11,20 +11,16 @@ struct NutritionOverviewView: View {
     let delegate: NutritionOverviewDelegate
 
     var body: some View {
-        List {
-            checkInSection
-            proposalSection
-            caloriesSection
-            contributorsSection
-            macrosSection
-            nutrientSection("Carb Breakdown", carbs)
-            nutrientSection("Fat Breakdown", fats)
-            nutrientSection("Vitamins", vitamins)
-            nutrientSection("Minerals", minerals)
-            nutrientSection("Other", other)
+        PlanPage(title: String(localized: "Nutrition Overview"), subtitle: "") {
+            decision
+            calories
+            contributors
+            nutrients(String(localized: "Carb Breakdown"), carbs)
+            nutrients(String(localized: "Fat Breakdown"), fats)
+            nutrients(String(localized: "Vitamins"), vitamins)
+            nutrients(String(localized: "Minerals"), minerals)
+            nutrients(String(localized: "Other"), other)
         }
-        .navigationTitle("Nutrition Overview")
-        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             presenter.onViewAppear(delegate: delegate)
         }
@@ -33,174 +29,124 @@ struct NutritionOverviewView: View {
         }
     }
 
-    // MARK: - Weekly check-in
+    // MARK: - The one thing to decide
 
-    /// Takes the proposal card's place while a check-in is due, because the proposal is the
-    /// check-in's last step: two cards offering the same decision, one of them without the week's
-    /// context, is how a considered change turns into a stray tap.
+    /// The check-in takes the new target's place while it is due, because the target is the check-in's last
+    /// step: the same decision twice, once without the week's figures, invites a stray tap.
     @ViewBuilder
-    private var checkInSection: some View {
+    private var decision: some View {
         if presenter.dueCheckInWeekStart != nil {
-            Section {
-                decisionCard(
-                    title: "Weekly check-in ready",
-                    message: Text("Review the week and update your program."),
-                    primary: ("Start", presenter.onStartCheckInPressed),
-                    secondary: ("Skip This Week", presenter.onSkipCheckInPressed)
-                )
+            decisionPlate(
+                title: String(localized: "Weekly check-in ready"),
+                message: String(localized: "Review the week and update your program.")
+            ) {
+                Button("Start", action: presenter.onStartCheckInPressed).buttonStyle(.platePrimary)
+                Button("Skip This Week", action: presenter.onSkipCheckInPressed).buttonStyle(.plateQuiet)
+            }
+        } else if let summary = presenter.proposalSummary {
+            decisionPlate(title: String(localized: "New targets suggested"), message: summary, method: .targetProposal) {
+                Button("Accept", action: presenter.onAcceptProposalPressed).buttonStyle(.platePrimary)
+                Button("Not now", action: presenter.onDismissProposalPressed).buttonStyle(.plateQuiet)
             }
         }
     }
 
-    // MARK: - Target proposal
-
-    /// Deliberately plain. The weekly check-in flow will give this a proper home and a proper
-    /// look; until then it is two buttons and a sentence, which is enough to make the engine's
-    /// output actionable without pretending to be the finished feature.
-    @ViewBuilder
-    private var proposalSection: some View {
-        if let summary = presenter.proposalSummary, presenter.dueCheckInWeekStart == nil {
-            Section {
-                decisionCard(
-                    title: "New targets suggested",
-                    message: Text(summary),
-                    primary: ("Accept", presenter.onAcceptProposalPressed),
-                    secondary: ("Not now", presenter.onDismissProposalPressed),
-                    info: .targetProposal
-                )
-            }
-        }
-    }
-
-    private func decisionCard(
-        title: LocalizedStringKey,
-        message: Text,
-        primary: (LocalizedStringKey, () -> Void),
-        secondary: (LocalizedStringKey, () -> Void),
-        info: MethodInfo? = nil
+    private func decisionPlate(
+        title: String,
+        message: String,
+        method: MethodInfo? = nil,
+        @ViewBuilder buttons: () -> some View
     ) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            HStack(spacing: Spacing.xs) {
-                Text(title)
-                    .font(.sectionTitle)
-                if let info {
-                    Spacer(minLength: Spacing.xs)
-                    MethodInfoButton(info)
-                }
+        VStack(alignment: .leading, spacing: Spacing.m) {
+            HStack(alignment: .top) {
+                SheetTitle(title: title, detail: message).frame(maxWidth: .infinity, alignment: .leading)
+                if let method { MethodInfoButton(method, color: .inkSecondary) }
             }
-            message
-                .font(.rowDetail)
-                .foregroundStyle(.secondary)
-            HStack(spacing: Spacing.m) {
-                Button(action: primary.1) {
-                    Text(primary.0)
-                        .foregroundStyle(.onAction)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.action)
-                Button(secondary.0, action: secondary.1)
-                    .buttonStyle(.bordered)
-            }
+            AdaptiveStack(spacing: Spacing.s, content: buttons)
         }
-        .padding(.vertical, Spacing.xs)
+        .padding(Spacing.l)
+        .plateSurface()
     }
 
-    // MARK: - Calories
+    // MARK: - Calories and macros
 
-    private var caloriesSection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("\(Format.kcal(presenter.totals.calories)) consumed")
-                        .font(.sectionTitle)
-                    Spacer()
-                    if let target = presenter.target {
-                        Text("/ \(Format.kcal(target.calories))")
-                            .foregroundStyle(.secondary)
-                    }
+    private var calories: some View {
+        let totals = presenter.totals
+        return VStack(alignment: .leading, spacing: Spacing.m) {
+            ProgressHeadline(
+                figure: totals.calories.formatted(.number.precision(.fractionLength(0))),
+                unit: "kcal",
+                sideDetail: presenter.target.map { String(localized: "of \($0.calories.formatted(.number.precision(.fractionLength(0))))") }
+            )
+            if let target = presenter.target {
+                GrowBar(fraction: presenter.caloriesProgress, color: .calories).accessibilityHidden(true)
+                MacroBars(
+                    eaten: .init(protein: totals.proteinGrams, carbs: totals.carbGrams, fat: totals.fatGrams),
+                    targets: .init(protein: target.proteinGrams, carbs: target.carbGrams, fat: target.fatGrams)
+                )
+            } else {
+                PlateGrid(columns: 3) {
+                    macro(.protein, totals.proteinGrams)
+                    macro(.carbs, totals.carbGrams)
+                    macro(.fat, totals.fatGrams)
                 }
-                .monospacedDigit()
-                ProgressView(value: presenter.caloriesProgress)
-                    .tint(.calories)
             }
-            .padding(.vertical, Spacing.xs)
-        } header: {
-            HStack {
-                Text("Calories")
-                Spacer()
-                Toggle(isOn: $presenter.showsContributors) {
-                    Text("Contributors")
-                        .font(.rowDetail)
-                }
-                .fixedSize()
-            }
+        }
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
+        .overlay(alignment: .topTrailing) {
+            MethodInfoButton(.macroSplit, color: .inkSecondary).frame(width: PlateMetrics.target, height: PlateMetrics.target)
         }
     }
 
-    // MARK: - Contributors
+    private func macro(_ macro: Macro, _ grams: Double) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(macro.title).plateFont(.noteStrong)
+            Text(verbatim: grams > 0 ? Format.grams(grams) : Format.placeholder).plateFont(.figureSmall)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Where it came from
 
     @ViewBuilder
-    private var contributorsSection: some View {
+    private var contributors: some View {
+        Button(
+            presenter.showsContributors ? "Hide What It Came From" : "What It Came From",
+            systemImage: Symbol.nutrition
+        ) {
+            withReducedMotionAnimation(.plate) { presenter.showsContributors.toggle() }
+        }
+        .buttonStyle(PlateCanvasStyle())
         if presenter.showsContributors && !presenter.topContributors.isEmpty {
-            Section("Top Contributors") {
+            PlateRows(title: String(localized: "Top Contributors")) {
                 ForEach(presenter.topContributors) { contributor in
-                    ListRow(
-                        title: contributor.displayName,
-                        subtitle: [
+                    ValueRow(
+                        name: contributor.displayName,
+                        detail: [
                             String(localized: "\(Format.grams(contributor.proteinGrams)) P"),
                             String(localized: "\(Format.grams(contributor.fatGrams)) F"),
                             String(localized: "\(Format.grams(contributor.carbGrams)) C")
                         ].joined(separator: " · "),
-                        accessory: .value(Format.kcal(contributor.calories))
+                        value: Format.kcal(contributor.calories)
                     )
                 }
             }
         }
     }
 
-    // MARK: - Macros
-
-    private var macrosSection: some View {
-        Section {
-            macroRow(.protein, grams: presenter.totals.proteinGrams, target: presenter.target?.proteinGrams, progress: presenter.proteinProgress)
-            macroRow(.carbs, grams: presenter.totals.carbGrams, target: presenter.target?.carbGrams, progress: presenter.carbsProgress)
-            macroRow(.fat, grams: presenter.totals.fatGrams, target: presenter.target?.fatGrams, progress: presenter.fatProgress)
-        } header: {
-            MethodInfoHeader(title: "Macros", info: .macroSplit)
-        }
-    }
-
-    private func macroRow(_ macro: Macro, grams: Double, target: Double?, progress: Double) -> some View {
-        VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(macro.title)
-                Spacer()
-                Text(grams > 0 ? Format.grams(grams) : Format.placeholder)
-                    .foregroundStyle(.secondary)
-                if let target {
-                    Text("/ \(Format.grams(target))")
-                        .font(.label)
-                        .foregroundStyle(.tertiary)
-                }
-            }
-            .monospacedDigit()
-            ProgressView(value: progress)
-                .tint(macro.colour)
-        }
-        .padding(.vertical, Spacing.xxs)
-    }
-
     // MARK: - Nutrient breakdowns
 
-    /// A section of the nutrients the day has figures for; none, and the section is left out.
+    /// The nutrients the day has figures for; none, and there is no plate.
     @ViewBuilder
-    private func nutrientSection(_ title: LocalizedStringKey, _ items: [NutrientAmount]) -> some View {
+    private func nutrients(_ title: String, _ items: [NutrientAmount]) -> some View {
         let available = items.filter { $0.value != nil }
         if !available.isEmpty {
-            Section(title) {
+            PlateRows(title: title) {
                 ForEach(available, id: \.name) { nutrient in
-                    LabeledContent(nutrient.name, value: nutrient.formattedValue)
-                        .monospacedDigit()
+                    ValueRow(name: nutrient.name, value: nutrient.formattedValue)
                 }
             }
         }

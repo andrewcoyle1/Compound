@@ -152,7 +152,7 @@ private enum ReminderHour {
     }
 }
 
-private struct ReminderHourSheet: View {
+struct ReminderHourSheet: View {
     @State var hour: Int
     let onDone: (Int) -> Void
 

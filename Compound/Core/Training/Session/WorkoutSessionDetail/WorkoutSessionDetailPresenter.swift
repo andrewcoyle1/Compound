@@ -22,14 +22,14 @@ class WorkoutSessionDetailPresenter {
     /// so every session — including a stranger's from the feed — was shown as written by a
     /// fictional user, whose profile it opened on a tap.
     private(set) var author: UserModel?
-        
+
     var isSaving: Bool = false
     var isLoading: Bool {
         isSaving
     }
-    
+
     var selectedExerciseModels: [WorkoutTemplateExercise] = []
-    
+
     /// Whether the signed-in user wrote this workout, and so may edit or delete it.
     ///
     /// Both sides are optional, and comparing them directly made a signed-out reader the author of
@@ -38,7 +38,7 @@ class WorkoutSessionDetailPresenter {
         guard let userId = interactor.currentUser?.userId, let sessionAuthorId else { return false }
         return userId == sessionAuthorId
     }
-        
+
     /// What was last written to the backend from this screen. A timing edit saves the whole
     /// session, so after one the screen has nothing unsaved even though it no longer matches what
     /// it opened with.
@@ -50,7 +50,7 @@ class WorkoutSessionDetailPresenter {
     func hasUnsavedChanges(session: WorkoutSessionModel, editedSession: WorkoutSessionModel) -> Bool {
         editedSession != (lastSavedSession ?? session)
     }
-    
+
     /// The last page of the workout tracker rather than a screen browsed to: leaving it closes the
     /// tracker's cover, not just this page.
     private let isWorkoutSummary: Bool
@@ -85,7 +85,7 @@ class WorkoutSessionDetailPresenter {
     func onViewDisappear(delegate: WorkoutSessionDetailDelegate) {
         interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
     }
-    
+
     func loadAuthor(for session: WorkoutSessionModel) async {
         let authorId = session.authorId
         if let currentUser = interactor.currentUser, currentUser.userId == authorId {
@@ -105,7 +105,7 @@ class WorkoutSessionDetailPresenter {
     func totalSets(session: WorkoutSessionModel) -> Int {
         session.loggedSetCount
     }
-    
+
     /// At effective load: see `bodyweightContributionKg(for:)`.
     func totalVolume(session: WorkoutSessionModel) -> Double {
         session
@@ -129,7 +129,7 @@ class WorkoutSessionDetailPresenter {
         // the scale; snapshot it onto the session if history must stay fixed.
         return BodyweightLoad.contributionKg(bodyweightKg: interactor.currentWeightKilograms, percent: percent)
     }
-    
+
     /// Exercises are logged in different units, so the total is shown in the reader's own
     /// body-weight unit. Every set is stored in kilograms, so summing first and converting once is
     /// the same as converting each exercise. It used to be labelled kg whatever the user used.
@@ -138,7 +138,7 @@ class WorkoutSessionDetailPresenter {
         let unit = interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms
         return volume > 0 ? Format.weight(kg: volume, unit: unit) : Format.placeholder
     }
-    
+
     /// The weight unit this exercise is shown in.
     func weightUnit(for templateId: String) -> ExerciseWeightUnit {
         interactor.getPreference(templateId: templateId).weightUnit
@@ -162,7 +162,7 @@ class WorkoutSessionDetailPresenter {
     }
 
     // MARK: - Edit Mode Actions
-    
+
     /// Only the author edits. The rows that lead here were shown to everyone, so a reader of a
     /// friend's session from the feed could rewrite its start, duration or notes.
     func enterEditMode(session: WorkoutSessionModel) {
@@ -171,7 +171,7 @@ class WorkoutSessionDetailPresenter {
         fixing.isPickingExercise = false
         isEditMode = true
     }
-        
+
     /// Done on the workout summary: the workout is over, so the tracker goes with it.
     func onDonePressed() {
         router.dismissEnvironment()
@@ -264,7 +264,7 @@ class WorkoutSessionDetailPresenter {
             router.dismissModal()
             isSaving = false
         }
-        
+
         do {
             // Update dateModified using the model's method
             guard initialSession != session.wrappedValue else {
@@ -293,7 +293,7 @@ class WorkoutSessionDetailPresenter {
             )
         }
     }
-    
+
     // MARK: - Exercise Updates
 
     // Edit mode shows the tracker's own exercise rows, so sets are corrected the way they were
@@ -313,36 +313,48 @@ class WorkoutSessionDetailPresenter {
 
     func updateExercise(session: Binding<WorkoutSessionModel>, at index: Int, with updated: WorkoutExerciseModel) {
         guard session.wrappedValue.exercises.indices.contains(index) else { return }
-        
+
         var updatedExercises = session.wrappedValue.exercises
         updatedExercises[index] = updated
         session.wrappedValue.updateExercises(updatedExercises)
     }
-    
+
     // MARK: - Exercise Management
-    
+
     func deleteExercise(session: Binding<WorkoutSessionModel>, id: String) {
-        
+
         var updatedExercises = session.wrappedValue.exercises
         updatedExercises.removeAll { $0.id == id }
-        
+
         // Reindex remaining exercises
         for index in updatedExercises.indices {
             updatedExercises[index].index = index + 1
         }
-        
+
         session.wrappedValue.updateExercises(updatedExercises)
     }
-    
+
+    /// A place earlier (-1) or later (1).
+    func moveExercise(session: Binding<WorkoutSessionModel>, id: String, by places: Int) {
+        var exercises = session.wrappedValue.exercises
+        guard let from = exercises.firstIndex(where: { $0.id == id }), exercises.indices.contains(from + places) else { return }
+        exercises.insert(exercises.remove(at: from), at: from + places)
+        for index in exercises.indices {
+            exercises[index].index = index + 1
+        }
+        interactor.playHaptic(option: .selection)
+        session.wrappedValue.updateExercises(exercises)
+    }
+
     func addSelectedExercises(session: Binding<WorkoutSessionModel>) {
         guard !selectedExerciseModels.isEmpty,
               let userId = interactor.currentUser?.userId else {
             return
         }
-        
+
         var updated = session.wrappedValue.exercises
         let startIndex = updated.count
-        
+
         for (offset, template) in selectedExerciseModels.enumerated() {
             let index = startIndex + offset + 1
             let mode = WorkoutSessionModel.trackingMode(for: template.exercise)
@@ -358,7 +370,7 @@ class WorkoutSessionDetailPresenter {
                 perSide: WorkoutSessionModel.isPerSide(template.exercise)
             )
             let imageName = Constants.exerciseImageName(for: template.exercise)
-            
+
             let newExercise = WorkoutExerciseModel(
                 id: UUID().uuidString,
                 authorId: userId,
@@ -373,13 +385,13 @@ class WorkoutSessionDetailPresenter {
             )
             updated.append(newExercise)
         }
-        
+
         session.wrappedValue.updateExercises(updated)
         selectedExerciseModels.removeAll()
     }
-    
+
     // MARK: - Unit Preferences
-    
+
     func getUnitPreference(for templateId: String) -> (weightUnit: ExerciseWeightUnit, distanceUnit: ExerciseDistanceUnit) {
         let preference = interactor.getPreference(templateId: templateId)
         return (weightUnit: preference.weightUnit, distanceUnit: preference.distanceUnit)
@@ -392,9 +404,9 @@ class WorkoutSessionDetailPresenter {
     func updateDistanceUnit(_ unit: ExerciseDistanceUnit, for templateId: String) {
         interactor.setPreference(weightUnit: getUnitPreference(for: templateId).weightUnit, distanceUnit: unit, for: templateId)
     }
-    
+
     // MARK: - Delete Session
-    
+
     /// Dismisses only once the delete has landed, so a failure can still be shown on this screen.
     func deleteSession(session: WorkoutSessionModel) {
         Task {

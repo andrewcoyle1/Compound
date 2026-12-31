@@ -23,23 +23,3 @@ struct NutrientAmount {
         unit == "kcal" ? Format.kcal(value) : Format.nutrient(value, unit: unit)
     }
 }
-
-/// A calories and macros summary as `LabeledContent` rows, for the amount sheets. Nil shows
-/// `Format.placeholder`.
-struct EstimatedMacrosSection: View {
-    let title: LocalizedStringKey
-    var calories: Double?
-    var protein: Double?
-    var carbs: Double?
-    var fat: Double?
-
-    var body: some View {
-        Section(title) {
-            LabeledContent("Calories", value: calories.map { Format.kcal($0) } ?? Format.placeholder)
-            LabeledContent("Protein", value: protein.map { Format.grams($0) } ?? Format.placeholder)
-            LabeledContent("Carbs", value: carbs.map { Format.grams($0) } ?? Format.placeholder)
-            LabeledContent("Fat", value: fat.map { Format.grams($0) } ?? Format.placeholder)
-        }
-        .monospacedDigit()
-    }
-}

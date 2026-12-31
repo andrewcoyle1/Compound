@@ -49,8 +49,7 @@ struct Chip: View {
 extension View {
     /// The capsule `Chip` draws. `filled` is the selected look: solid `tint`, `onAccent` text.
     func chipStyle(tint: Color, filled: Bool) -> some View {
-        font(.label)
-            .fontWeight(.semibold)
+        plateFont(.noteStrong)
             .foregroundStyle(filled ? Color.onAccent : tint)
             .padding(.horizontal, Spacing.s)
             .padding(.vertical, Spacing.xs)
@@ -77,17 +76,19 @@ struct BarChip: View {
             Image(systemName: systemImage)
             Text(title)
             if count > 0 {
-                Text("\(count)")
-                    .font(.label)
+                Text(count, format: .number)
+                    .plateFont(.noteStrong)
                     .padding(.horizontal, Spacing.xs)
                     .background(Color.tintedSurface(.onAccent), in: .capsule)
             }
         }
+        .plateFont(.detailStrong)
         .lineLimit(1)
         .padding(.horizontal, Spacing.m)
-        .frame(minHeight: ControlSize.row)
-        .foregroundStyle(isActive ? AnyShapeStyle(.onAccent) : AnyShapeStyle(.primary))
-        .glassEffect(isActive ? .regular.tint(.accentColor).interactive() : .regular.interactive())
+        .frame(minHeight: PlateMetrics.target)
+        .foregroundStyle(isActive ? Color.onAccent : .inkPrimary)
+        .background(isActive ? Color.accentColor : .surface, in: .capsule)
+        .contentShape(.capsule)
         .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 }

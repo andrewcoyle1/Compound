@@ -172,7 +172,14 @@ struct EditWeightRangeView: View {
                 }
                 .buttonStyle(.platePress)
             }
-            NumberField(String(localized: "Weight"), value: $presenter.newAddOn, unit: unit.abbreviation, label: String(localized: "Add-on weight"))
+            HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
+                AutoSelectNumberField(prompt: String(localized: "Weight"), value: $presenter.newAddOn, alignment: .leading)
+                    .textFieldStyle(.plain)
+                    .plateFont(.figureSmall)
+                    .accessibilityLabel("Add-on weight")
+                Text(verbatim: unit.abbreviation).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
+            }
+            .frame(minHeight: PlateMetrics.target)
             Button("Add", action: presenter.onAddAddOnPressed)
                 .buttonStyle(PlateQuietStyle(isWide: true))
                 .disabled(!presenter.canAddAddOn)

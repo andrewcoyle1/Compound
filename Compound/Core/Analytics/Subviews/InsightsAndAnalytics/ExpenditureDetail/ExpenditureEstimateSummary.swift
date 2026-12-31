@@ -13,17 +13,21 @@ struct ExpenditureEstimateSummary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            HStack(alignment: .firstTextBaseline, spacing: Spacing.s) {
-                Text(Format.kcal(estimate.kcal))
-                    .font(.metricLarge)
-                Spacer(minLength: Spacing.xs)
-                Chip(confidenceTitle, tint: confidenceTint)
+            HStack(spacing: Spacing.s) {
+                Text("Today").plateFont(.plateTitle).frame(maxWidth: .infinity, alignment: .leading)
+                if isUnsure {
+                    Image(systemName: Symbol.warning).plateFont(.detailStrong).accessibilityHidden(true)
+                }
+                Text(verbatim: confidenceTitle).plateFont(.detailStrong)
             }
-            Text(detail)
-                .font(.rowDetail)
-                .foregroundStyle(.secondary)
+            Figure(estimate.kcal.formatted(.number.precision(.fractionLength(0))), unit: "kcal", font: .figureLarge)
+            Text(verbatim: detail)
+                .plateFont(.detail)
+                .foregroundStyle(.inkSecondary)
         }
-        .padding(.vertical, Spacing.xs)
+        .padding(Spacing.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
         .accessibilityElement(children: .combine)
     }
 
@@ -36,11 +40,10 @@ struct ExpenditureEstimateSummary: View {
         }
     }
 
-    private var confidenceTint: Color {
+    private var isUnsure: Bool {
         switch estimate.confidence {
-        case .calibrating, .low: return .secondary
-        case .medium: return .warning
-        case .high: return .success
+        case .calibrating, .low: return true
+        case .medium, .high: return false
         }
     }
 

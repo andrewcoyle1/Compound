@@ -55,7 +55,7 @@ struct SetDetailRow: View {
     var body: some View {
         HStack(spacing: Spacing.m) {
             Text(label)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.inkSecondary)
 
             if let valueText {
                 Text(valueText)
@@ -66,15 +66,15 @@ struct SetDetailRow: View {
 
             if let rpe = set.rpe {
                 Text("RPE \(rpe.formatted(.number.precision(.fractionLength(0...1))))")
-                    .font(.label)
-                    .foregroundStyle(.secondary)
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
             }
 
             if set.isWarmup {
                 Chip("Warm-up", systemImage: Symbol.warmup, tint: .warmup)
             }
         }
-        .font(.rowDetail)
+        .plateFont(.detail)
         .accessibilityElement(children: .combine)
     }
 }

@@ -111,7 +111,7 @@ private struct StepGoalSheet: View {
     let goal: Int
     let onSave: (Int) -> Void
 
-    private static let scale = RulerScale(range: 1_000...30_000, step: 250, marksPerNumber: 4)
+    private static let scale = RulerScale(range: 1_000...30_000, step: 250, marksPerNumber: 8)
 
     @State private var value: Double
     @State private var typing: KeypadEntry?

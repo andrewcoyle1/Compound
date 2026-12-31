@@ -538,7 +538,6 @@ struct SetTrackerRowKeyboardTests {
         private(set) var alerts: [String] = []
         func showRestModal(
             primaryButtonAction: @escaping () -> Void,
-            secondaryButtonAction: @escaping () -> Void,
             minutesSelection: Binding<Int>,
             secondsSelection: Binding<Int>
         ) { }

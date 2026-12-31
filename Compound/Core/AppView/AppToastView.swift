@@ -23,7 +23,7 @@ struct AppToastView: View {
 
     private var iconColour: Color {
         switch toast.style {
-        case .progress: return .secondary
+        case .progress: return .inkSecondary
         case .success:  return .success
         case .failure:  return .danger
         }
@@ -33,12 +33,11 @@ struct AppToastView: View {
         HStack(spacing: Spacing.m) {
             Image(systemName: iconName)
                 .foregroundStyle(iconColour)
-                .font(.rowDetail)
+                .plateFont(.detailStrong)
 
             Text(toast.message)
-                .font(.rowDetail)
-                .fontWeight(.medium)
-                .foregroundStyle(.primary)
+                .plateFont(.detailStrong)
+                .foregroundStyle(.inkPrimary)
                 .lineLimit(3)
 
             Spacer(minLength: 0)

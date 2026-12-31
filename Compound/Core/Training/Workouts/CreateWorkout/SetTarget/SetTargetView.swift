@@ -18,88 +18,34 @@ struct SetTargetDelegate {
 }
 
 struct SetTargetView: View {
-    
+
     @State var presenter: SetTargetPresenter
 
-    @ScaledMetric(relativeTo: .body) private var numberColumnWidth: CGFloat = 44
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        Form {
-            Section {
-                HStack {
-                    Text("Set")
-                        .frame(width: numberColumnWidth)
-                    Text("Reps Min")
-                        .frame(maxWidth: .infinity)
-                    Text("Reps Max")
-                        .frame(maxWidth: .infinity)
-                    Text("RIR")
-                        .frame(width: numberColumnWidth)
-                }
-                .font(.label)
-                .foregroundStyle(.secondary)
-                // Each field names its own column and set, so the headings would only be read twice.
-                .accessibilityHidden(true)
-
-                ForEach($presenter.workingExercise.setTargets) { $setTarget in
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack {
-                            numberBadge("\(setTarget.setNumber)")
-                                .accessibilityLabel("Set \(setTarget.setNumber)")
-
-                            TextField("Optional", text: repsTextBinding($setTarget.minReps))
-                                .keyboardType(.numberPad)
-                                .textFieldStyle(.roundedBorder)
-                                .accessibilityLabel("Set \(setTarget.setNumber), minimum reps")
-
-                            TextField("Optional", text: repsTextBinding($setTarget.maxReps))
-                                .keyboardType(.numberPad)
-                                .textFieldStyle(.roundedBorder)
-                                .accessibilityLabel("Set \(setTarget.setNumber), maximum reps")
-
-                            rirPicker($setTarget)
-                        }
-                        if presenter.plansSets {
-                            planButton(setTarget)
-                        }
-                    }
-                    .rowActions {
-                        Button(role: .destructive) {
-                            presenter.onDeleteSetPressed(setTarget)
-                        } label: {
-                            Label("Delete", systemImage: Symbol.delete)
-                        }
-                    }
-                    .listRowSeparator(.hidden, edges: .bottom)
-                    .listRowInsets(.vertical, 0)
-                }
-                Button {
-                    presenter.onAddSetPressed()
-                } label: {
-                    Label("Add Set", systemImage: Symbol.add)
-                }
-                .accessibilityLabel("Add set target")
+        PlanPage(title: presenter.title, subtitle: presenter.workingExercise.exercise.name) {
+            PlateRows {
+                ForEach($presenter.workingExercise.setTargets) { SetTargetRow(presenter: presenter, setTarget: $0) }
             }
-            
+            AddPlate(title: String(localized: "Add Set")) { presenter.onAddSetPressed() }
+                .accessibilityLabel("Add set target")
             if presenter.showsPlan {
                 ExercisePlanSection(presenter: presenter)
             }
-
             if presenter.showsRestTimers {
-                Section {
-                    ListRowToggle(
-                        title: String(localized: "Set Rest Timers"),
-                        subtitle: String(localized: "This will override default exercise settings."),
-                        systemImage: Symbol.rest,
-                        isOn: $presenter.workingExercise.setRestTimers
-                    )
-                }
+                SwitchPlate(
+                    title: String(localized: "Set Rest Timers"),
+                    detail: String(localized: "This will override default exercise settings."),
+                    isOn: $presenter.workingExercise.setRestTimers
+                )
             }
         }
-        .navigationTitle(presenter.title)
-        .navigationSubtitle(presenter.workingExercise.exercise.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .reducedMotionAnimation(.plate, value: presenter.workingExercise.setTargets.map(\.id))
+        .scrollDismissesKeyboard(.interactively)
+        .footActions {
+            Button("Save") { presenter.onSavePressed() }
+                .buttonStyle(.platePrimaryWide)
+                .accessibilityIdentifier("SetTarget.save")
+        }
         .onAppear {
             presenter.onViewAppear()
         }
@@ -107,98 +53,104 @@ struct SetTargetView: View {
             presenter.onViewDisappear()
         }
         .toolbar {
-            toolbarContent
+            ToolbarItem(placement: .cancellationAction) {
+                Button(role: .close) {
+                    presenter.onClosePressed()
+                }
+            }
         }
         .interactiveDismissDisabled(presenter.hasUnsavedChanges)
     }
-    
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onClosePressed()
-            }
-        }
-        
-        ToolbarItem(placement: .confirmationAction) {
-            Button(role: .confirm) {
-                presenter.onSavePressed()
-            }
-            .accessibilityIdentifier("SetTarget.save")
-        }
-    }
-    
-    /// With the set plan on, the set's kind and its plan under its reps, opening that set's plan.
-    /// A standard set names its kind without a chip, so it reads as nothing extra.
-    private func planButton(_ setTarget: SetTarget) -> some View {
-        Button {
-            presenter.onSetPlanPressed(setTarget)
-        } label: {
-            HStack(spacing: Spacing.s) {
-                AdaptiveStack(horizontalAlignment: .leading, spacing: Spacing.s) {
-                    if let chip = presenter.planChip(for: setTarget) {
-                        Chip(chip)
-                    } else {
-                        Text(presenter.planTitle(for: setTarget))
-                            .font(.rowDetail)
-                            .foregroundStyle(.secondary)
-                    }
-                    if let summary = presenter.planSummary(for: setTarget) {
-                        Text(summary)
-                            .font(.rowDetail)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.leading)
-                    }
-                }
+}
+
+/// One set: the reps from and to, and the reps to leave. With the set plan on, its kind under them.
+private struct SetTargetRow: View {
+    let presenter: SetTargetPresenter
+    @Binding var setTarget: SetTarget
+
+    private var number: Int { setTarget.setNumber }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            HStack {
+                Text("Set \(number)").plateFont(.plateTitle)
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.forward")
-                    .font(.rowDetail.weight(.semibold))
-                    .foregroundStyle(.tertiary)
+                Button("Delete set \(number)", systemImage: Symbol.delete) { presenter.onDeleteSetPressed(setTarget) }
+                    .labelStyle(.iconOnly)
+                    .buttonStyle(PlateRoundStyle(size: PlateMetrics.target))
             }
-            // Under the reps fields, or the full width at the accessibility sizes, where the
-            // number column is wide enough to break "Standard" over two lines.
-            .padding(.leading, dynamicTypeSize.isAccessibilitySize ? 0 : numberColumnWidth + Spacing.s)
-            .frame(minHeight: ControlSize.row)
-            .contentShape(.rect)
+            AdaptiveStack(spacing: Spacing.s) {
+                reps("Reps Min", $setTarget.minReps).accessibilityLabel("Set \(number), minimum reps")
+                reps("Reps Max", $setTarget.maxReps).accessibilityLabel("Set \(number), maximum reps")
+                left
+            }
+            if presenter.plansSets { plan }
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(presenter.planAccessibilityLabel(for: setTarget))
-        .accessibilityValue(presenter.planSummary(for: setTarget) ?? "")
-        .accessibilityAddTraits(.isButton)
+        .padding(.vertical, Spacing.m)
     }
 
-    /// The set number and RIR columns, as a badge that grows with its text rather than a fixed
-    /// circle the number overflowed at large sizes.
-    private func numberBadge(_ text: String) -> some View {
-        Text(text)
-            .font(.rowDetail)
-            .monospacedDigit()
-            .padding(.horizontal, Spacing.s)
-            .padding(.vertical, Spacing.xs)
-            .background(Color.tintedSurface(.secondary), in: .capsule)
-            .frame(width: numberColumnWidth)
+    private func reps(_ title: LocalizedStringKey, _ value: Binding<Int?>) -> some View {
+        field(title) {
+            TextField(title, text: repsText(value), prompt: Text(verbatim: Format.placeholder))
+                .keyboardType(.numberPad)
+                .plateFont(.figureSmall)
+        }
     }
 
     /// The reps in reserve the set aims for, 0 to 6+, or none. It is the RIR a logged set starts
     /// with in the tracker, and an AMRAP or failure set without one aims for none in reserve.
-    private func rirPicker(_ setTarget: Binding<SetTarget>) -> some View {
-        Menu {
-            Picker("Reps in reserve", selection: setTarget.rirTarget) {
+    private var left: some View {
+        let text = setTarget.rirTarget.map(EffortScale.rirText)
+        return Menu {
+            Picker("Reps in reserve", selection: $setTarget.rirTarget) {
                 Text("None").tag(Int?.none)
                 ForEach(EffortScale.rirChoices, id: \.self) { rir in
                     Text(verbatim: EffortScale.rirText(rir)).tag(Int?.some(rir))
                 }
             }
         } label: {
-            numberBadge(setTarget.wrappedValue.rirTarget.map(EffortScale.rirText) ?? Format.placeholder)
+            field("RIR") { Text(verbatim: text ?? Format.placeholder).plateFont(.figureSmall) }
         }
-        .accessibilityLabel("Set \(setTarget.wrappedValue.setNumber), reps in reserve")
-        .accessibilityValue(setTarget.wrappedValue.rirTarget.map(EffortScale.rirText) ?? String(localized: "None"))
+        .buttonStyle(.plain)
+        .accessibilityLabel("Set \(number), reps in reserve")
+        .accessibilityValue(text ?? String(localized: "None"))
+    }
+
+    private func field(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).plateFont(.note).foregroundStyle(.inkSecondary).lineLimit(1).accessibilityHidden(true)
+            content()
+        }
+        .padding(.horizontal, Spacing.m)
+        .padding(.vertical, Spacing.s)
+        .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionWide, alignment: .leading)
+        .background(.quietFill, in: .rect(cornerRadius: Radius.m, style: .continuous))
+        .contentShape(.rect)
+    }
+
+    /// The set's kind and its plan, which open that set's plan.
+    private var plan: some View {
+        let summary = presenter.planSummary(for: setTarget)
+        return Button { presenter.onSetPlanPressed(setTarget) } label: {
+            HStack(spacing: Spacing.s) {
+                Text(verbatim: presenter.planChip(for: setTarget) ?? presenter.planTitle(for: setTarget)).plateFont(.detailStrong)
+                if let summary { Text(verbatim: summary).plateFont(.detail).foregroundStyle(.inkSecondary) }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward").plateFont(.noteStrong).foregroundStyle(.inkTertiary)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(minHeight: PlateMetrics.target)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.platePress)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(presenter.planAccessibilityLabel(for: setTarget))
+        .accessibilityValue(summary ?? "")
+        .accessibilityAddTraits(.isButton)
     }
 
     /// A rep count is at least one: a target of 0 reps would be prescribed and then progressed.
-    private func repsTextBinding(_ value: Binding<Int?>) -> Binding<String> {
+    private func repsText(_ value: Binding<Int?>) -> Binding<String> {
         Binding(
             get: { value.wrappedValue.map(String.init) ?? "" },
             set: { newValue in
@@ -210,7 +162,7 @@ struct SetTargetView: View {
 }
 
 extension CoreBuilder {
-    
+
     func setTargetView(router: AnyRouter, delegate: SetTargetDelegate) -> some View {
         SetTargetView(
             presenter: SetTargetPresenter(
@@ -220,17 +172,17 @@ extension CoreBuilder {
             )
         )
     }
-    
+
 }
 
 extension CoreRouter {
-    
+
     func showSetTargetView(delegate: SetTargetDelegate) {
         router.showScreen(.sheet) { router in
             builder.setTargetView(router: router, delegate: delegate)
         }
     }
-    
+
 }
 
 #Preview {
@@ -238,9 +190,9 @@ extension CoreRouter {
     let container = DevPreview.shared.container()
     let builder = CoreBuilder(interactor: CoreInteractor(container: container))
     let delegate = SetTargetDelegate(exercise: $exercise, scope: .template)
-    
+
     return RouterView { router in
         builder.setTargetView(router: router, delegate: delegate)
     }
-    
+
 }

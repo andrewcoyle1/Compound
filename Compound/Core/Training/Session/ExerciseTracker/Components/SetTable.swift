@@ -33,13 +33,6 @@ extension View {
             frame(width: width, height: height, alignment: .center)
         }
     }
-
-    /// A row of the set table: no separator, and running to the card's edge.
-    func setTableRow() -> some View {
-        listRowSeparator(.hidden)
-            .listRowInsets(.vertical, 0)
-            .listRowInsets(.leading, 0)
-    }
 }
 
 extension SetKeyboardField {

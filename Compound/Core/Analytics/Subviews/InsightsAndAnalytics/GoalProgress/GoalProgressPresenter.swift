@@ -15,7 +15,7 @@ class GoalProgressPresenter {
     var activeGoal: WeightGoal? {
         interactor.currentGoal
     }
-    
+
     /// The user's own unit. Goals and weigh-ins are stored in kilograms.
     var weightUnit: WeightUnitPreference {
         interactor.currentUser?.submittedWeightUnitPreference ?? .kilograms
@@ -66,7 +66,7 @@ class GoalProgressPresenter {
 }
 
 extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
-    
+
     func onViewAppear() {
         interactor.trackScreenEvent(event: Event.onAppear)
     }
@@ -76,7 +76,7 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
     }
 
     func onAppear() async { }
-    
+
     typealias Entry = GoalProgressEntry
 
     /// Each weigh-in as logged, with the progress its trend weight stood at.
@@ -102,16 +102,11 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
     var customChartView: AnyView? {
         guard let goal = activeGoal else {
             return AnyView(
-                ContentUnavailableView {
-                    Label("No Active Weight Goal", systemImage: Symbol.goal)
-                } description: {
-                    Text("Set a weight goal to track your progress toward your target.")
-                } actions: {
-                    Button("Set Goal") { self.onSetGoalPressed() }
-                        .buttonStyle(.borderedProminent)
-                        .tint(.action)
-                        .foregroundStyle(.onAction)
-                }
+                EmptyPlate(
+                    title: String(localized: "No Active Weight Goal"),
+                    detail: String(localized: "Set a weight goal to track your progress toward your target."),
+                    actionTitle: String(localized: "Set Goal")
+                ) { self.onSetGoalPressed() }
             )
         }
 
@@ -122,10 +117,10 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
             VStack(alignment: .leading, spacing: Spacing.xl) {
                 VStack(alignment: .leading, spacing: Spacing.xs) {
                     Text(goal.objective.description)
-                        .font(.rowDetail)
-                        .foregroundStyle(.secondary)
+                        .plateFont(.detail)
+                        .foregroundStyle(.inkSecondary)
                     Text(Format.percent(progress))
-                        .font(.metricLarge)
+                        .plateFont(.hero)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -147,8 +142,8 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
                     }
                     weightLabel("Target", goal.targetWeightKg)
                 }
-                .font(.label)
-                .foregroundStyle(.secondary)
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
             }
             .padding()
         )
@@ -163,7 +158,8 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             Text(title)
             Text(weightText(kilos))
-                .fontWeight(.medium)
+                .plateFont(.figureMini)
+                .foregroundStyle(.inkPrimary)
         }
     }
 
@@ -176,8 +172,8 @@ extension GoalProgressPresenter: @MainActor MetricDetailPresenter {
             showsAddButton: activeGoal != nil,
             sectionHeader: "Weight History",
             emptyStateMessage: activeGoal == nil
-                ? "Set a weight goal to track your progress."
-                : "Log your weight to track progress toward your target.",
+                ? String(localized: "Set a weight goal to track your progress.")
+                : String(localized: "Log your weight to track progress toward your target."),
             chartColor: Color.Metric.goalProgress
         )
     }

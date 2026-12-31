@@ -7,137 +7,70 @@ struct ExerciseListBuilderDelegate {
     var selectedExercises: [ExerciseModel]?
 }
 
+/// The exercise library, to tap one of. What it is for is said by `title`.
 struct ExerciseListBuilderView: View {
-    
+
     @State var presenter: ExerciseListBuilderPresenter
-    
+
     let delegate: ExerciseListBuilderDelegate
-    
-    /// A checkmark only where the host tracks a selection; the plain library shows none.
-    private func accessory(for exercise: ExerciseModel) -> ListRow.Accessory {
-        guard let selected = delegate.selectedExercises else { return .none }
-        return .checkmark(selected.contains(exercise))
-    }
-    
+    var title = String(localized: "Exercises")
+    var subtitle = ""
+
+    @State private var area: BodyArea = .all
+    @State private var showsFilters = false
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        List {
-            if presenter.searchText.isEmpty {
-                userExercisesSection
-                systemExercisesSection
-                // A filter can empty both sections, and a list with two bare headers and nothing
-                // under them does not explain itself.
-                if presenter.filters.isActive,
-                   presenter.userExercises.isEmpty,
-                   presenter.systemExercises.isEmpty {
-                    noMatchesSection
-                }
+        let exercises = presenter.filteredExercises.filter { area.trains($0) }
+        PlanPage(title: title, subtitle: subtitle) {
+            PickRow(options: BodyArea.allCases, selection: $area, title: \.name)
+            if showsFilters || presenter.filters.isActive {
+                ExerciseFilterBar(presenter: presenter).padding(.horizontal, -Spacing.l)
+            }
+            if exercises.isEmpty {
+                NoExercisesFound(
+                    onClear: presenter.filters.isActive ? { presenter.onResetFiltersPressed() } : nil,
+                    onNew: { presenter.onAddExercisePressed() }
+                )
             } else {
-                filteredExercisesSection
-            }
-        }
-        .overlay {
-            if !presenter.searchText.isEmpty && presenter.filteredExercises.isEmpty {
-                ContentUnavailableView.search(text: presenter.searchText)
-            }
-        }
-        .searchable(text: $presenter.searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search exercises"))
-        .scrollIndicators(.hidden)
-        .toolbarVisibility(.hidden)
-        .safeAreaBar(edge: .top) {
-            ExerciseFilterBar(presenter: presenter)
-        }
-    }
-    
-    private var userExercisesSection: some View {
-        Section {
-            if !presenter.userExercises.isEmpty {
-                ForEach(presenter.userExercises) { exercise in
-                    exerciseRow(exercise)
-                }
-            } else {
-                ContentUnavailableView {
-                    Label("No Custom Exercises", systemImage: Symbol.exercise)
-                } description: {
-                    Text("You have no custom exercises.")
-                } actions: {
-                    Button {
-                        presenter.onAddExercisePressed()
-                    } label: {
-                        Text("Create Exercise")
-                            .foregroundStyle(.onAction)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.action)
+                LazyVGrid(columns: ExerciseTile.columns(dynamicTypeSize), spacing: PlateMetrics.gap) {
+                    ForEach(exercises) { tile($0) }
                 }
             }
-        } header: {
-            HStack {
-                Text("Custom Exercises")
-                Spacer()
-                // The add belongs to this section, not the whole screen, so it sits in the header.
-                Button {
-                    presenter.onAddExercisePressed()
-                } label: {
-                    Image(systemName: Symbol.add)
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Filters", systemImage: Symbol.filter) {
+                    withReducedMotionAnimation(.plate) { showsFilters.toggle() }
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.circle)
-                .accessibilityLabel("Add exercise")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("New Exercise", systemImage: Symbol.add) { presenter.onAddExercisePressed() }
             }
         }
-    }
-
-    private var systemExercisesSection: some View {
-        Section {
-            ForEach(presenter.systemExercises) { exercise in
-                exerciseRow(exercise)
-            }
-        } header: {
-            Text("Official Exercises")
+        .footCard {
+            SearchFoot(prompt: String(localized: "Search \(presenter.exerciseCount) exercises"), text: $presenter.searchText)
         }
     }
 
-    private var noMatchesSection: some View {
-        Section {
-            ContentUnavailableView(
-                "No Matching Exercises",
-                systemImage: Symbol.filter,
-                description: Text("No exercise matches every filter. Try clearing one.")
-            )
+    private func tile(_ exercise: ExerciseModel) -> some View {
+        let isPicked = delegate.selectedExercises?.contains(exercise) == true
+        return ExerciseTile(
+            name: exercise.name,
+            imageName: Constants.exerciseImageName(for: exercise),
+            focus: MuscleFocus(exercise),
+            isPicked: isPicked
+        ) {
+            presenter.onExercisePressed(exercise: exercise, onExerciseSelectionChanged: delegate.onExerciseSelectionChanged)
         }
-    }
-
-    private var filteredExercisesSection: some View {
-        Section {
-            ForEach(presenter.filteredExercises) { exercise in
-                exerciseRow(exercise)
-            }
-        }
-    }
-
-    private func exerciseRow(_ exercise: ExerciseModel) -> some View {
-        Button {
-            presenter.onExercisePressed(
-                exercise: exercise,
-                onExerciseSelectionChanged: delegate.onExerciseSelectionChanged
-            )
-        } label: {
-            ListRow(
-                title: exercise.name,
-                subtitle: exercise.description,
-                imageName: exercise.imageURL,
-                resizingMode: .fit,
-                initialsWhenMissing: true,
-                accessory: accessory(for: exercise)
-            )
-            .contentShape(.rect)
-        }
+        .accessibilityAddTraits(isPicked ? .isSelected : [])
         .accessibilityIdentifier("ExerciseList.\(exercise.name)")
     }
 }
 
 extension CoreBuilder {
-    
+
     func exerciseListBuilderView(router: AnyRouter, delegate: ExerciseListBuilderDelegate) -> some View {
         ExerciseListBuilderView(
             presenter: ExerciseListBuilderPresenter(
@@ -147,24 +80,24 @@ extension CoreBuilder {
             delegate: delegate
         )
     }
-    
+
 }
 
 extension CoreRouter {
-    
+
     func showExerciseListBuilderView(delegate: ExerciseListBuilderDelegate) {
         router.showScreen(.push) { router in
             builder.exerciseListBuilderView(router: router, delegate: delegate)
         }
     }
-    
+
 }
 
 #Preview {
     let container = DevPreview.shared.container()
     let builder = CoreBuilder(interactor: CoreInteractor(container: container))
     let delegate = ExerciseListBuilderDelegate()
-    
+
     return RouterView { router in
         builder.exerciseListBuilderView(router: router, delegate: delegate)
     }

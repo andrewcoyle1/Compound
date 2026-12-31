@@ -86,12 +86,7 @@ struct MetricDetailView<Presenter: MetricDetailPresenter>: View {
                         MetricReadingPlates(readings: MetricChartReadings(series: timeSeries, configuration: configuration))
                     }
                     if let summary = presenter.summarySection {
-                        VStack(alignment: .leading, spacing: Spacing.s) { summary }
-                            .plateFont(.detail)
-                            .padding(Spacing.l)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .plateSurface()
-                            .settles(2)
+                        summary.settles(2)
                     }
                     AllEntriesPlate(presenter: presenter).settles(3)
                 }

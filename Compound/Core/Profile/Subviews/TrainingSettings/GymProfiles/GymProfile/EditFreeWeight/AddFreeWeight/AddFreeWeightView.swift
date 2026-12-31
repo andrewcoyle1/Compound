@@ -6,98 +6,45 @@ struct AddFreeWeightDelegate {
 }
 
 struct AddFreeWeightView: View {
-    
+
     @State var presenter: AddFreeWeightPresenter
-    
+
+    private var count: Binding<Double?> {
+        Binding(
+            get: { presenter.freeWeightAvailable.count.map(Double.init) },
+            set: { value in presenter.freeWeightAvailable.count = value.flatMap { Int(exactly: max($0, 0).rounded(.down)) } }
+        )
+    }
+
     var body: some View {
-        Form {
-            Section {
-                if presenter.freeWeight.wrappedValue.needsColour {
-                    colourSection
-                }
-                weightSection
-                if presenter.freeWeight.wrappedValue.isPlates {
-                    countSection
-                }
-            }
-            .listSectionMargins(.vertical, 0)
-            if let message = presenter.validationMessage {
-                Section {
-                    InlineMessage(.info, message)
+        KitAddSheet(
+            detail: presenter.freeWeight.wrappedValue.name,
+            message: presenter.validationMessage,
+            onClose: presenter.onDismissPressed,
+            onSave: presenter.onSavePressed
+        ) {
+            if presenter.freeWeight.wrappedValue.needsColour {
+                EquipmentColourPicker(title: "Plate Color", colours: presenter.colours, selectedColour: presenter.selectedColour) {
+                    presenter.onColourPressed(colour: $0)
                 }
             }
-        }
-        .navigationTitle("Add")
-        .navigationSubtitle(presenter.freeWeight.wrappedValue.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .toolbar {
-            toolbarContent
-        }
-    }
-    
-    private var colourSection: some View {
-        EquipmentColourPicker(
-            title: "Plate Color",
-            colours: presenter.colours,
-            selectedColour: presenter.selectedColour
-        ) { colour in
-            presenter.onColourPressed(colour: colour)
-        }
-    }
-
-    private var weightSection: some View {
-        VStack(alignment: .leading) {
-            Text("Weight")
-                .font(.sectionTitle)
-            ZStack(alignment: .trailing) {
-                TextField("Weight", value: $presenter.freeWeightAvailable.availableWeights, format: .number, prompt: Text("0"))
-                    .textFieldStyle(.roundedBorder)
-                    .keyboardType(.decimalPad)
-                Text(presenter.unit.abbreviation)
-                    .padding(.trailing)
+            PlateRows {
+                NumberRow(name: String(localized: "Weight"), value: $presenter.freeWeightAvailable.availableWeights.blankAtZero, unit: presenter.unit.abbreviation)
+            }
+            // Empty is no limit, which is what every plate meant before counts existed.
+            if presenter.freeWeight.wrappedValue.isPlates {
+                PlateRows(note: String(localized: "A bar takes plates in pairs, so a single plate only loads a one-sleeve machine.")) {
+                    NumberRow(name: String(localized: "How many"), value: count, prompt: String(localized: "No limit"))
+                }
             }
         }
-    }
-    
-    /// Empty is no limit, which is what every plate meant before counts existed.
-    private var countSection: some View {
-        VStack(alignment: .leading) {
-            Text("How many")
-                .font(.sectionTitle)
-            TextField("How many", value: $presenter.freeWeightAvailable.count, format: .number, prompt: Text("No limit"))
-                .textFieldStyle(.roundedBorder)
-                .keyboardType(.numberPad)
-            Text("A bar takes plates in pairs, so a single plate only loads a one-sleeve machine.")
-                .font(.rowDetail)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
-        }
-        
-        ToolbarItem(placement: .confirmationAction) {
-            Button(role: .confirm) {
-                presenter.onSavePressed()
-            }
-            .disabled(presenter.validationMessage != nil)
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 }
 
 extension CoreBuilder {
-    
+
     func addFreeWeightView(router: AnyRouter, delegate: AddFreeWeightDelegate) -> some View {
         AddFreeWeightView(
             presenter: AddFreeWeightPresenter(
@@ -111,13 +58,13 @@ extension CoreBuilder {
 }
 
 extension CoreRouter {
-    
+
     func showAddFreeWeightView(delegate: AddFreeWeightDelegate) {
-        router.showScreen(.sheetConfig(config: .compact)) { router in
+        router.showScreen(.sheet) { router in
             builder.addFreeWeightView(router: router, delegate: delegate)
         }
     }
-    
+
 }
 
 #Preview {
@@ -126,9 +73,9 @@ extension CoreRouter {
     let container = DevPreview.shared.container()
     let builder = CoreBuilder(interactor: CoreInteractor(container: container))
     let delegate = AddFreeWeightDelegate(freeWeight: $freeWeight, unit: unit)
-    
+
     return RouterView { router in
         builder.addFreeWeightView(router: router, delegate: delegate)
     }
-    
+
 }

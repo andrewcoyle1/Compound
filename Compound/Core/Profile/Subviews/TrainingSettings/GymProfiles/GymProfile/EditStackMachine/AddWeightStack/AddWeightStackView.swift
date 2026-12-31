@@ -14,47 +14,18 @@ struct AddWeightStackView: View {
     @State var presenter: AddWeightStackPresenter
 
     var body: some View {
-        Form {
-            Section {
-                TextField(String(localized: "Label"), text: $presenter.range.name)
-                    .font(.rowTitle)
-                WeightStackGridFields(stack: $presenter.range)
-            }
-            if let message = presenter.validationMessage {
-                Section {
-                    InlineMessage(.info, message)
-                }
-            }
+        KitAddSheet(
+            title: String(localized: "Add a Stack"),
+            detail: presenter.delegate.machineName,
+            message: presenter.validationMessage,
+            onClose: presenter.onDismissPressed,
+            onSave: presenter.onSavePressed
+        ) {
+            TextPlate(title: "Label", text: $presenter.range.name)
+            PlateRows { WeightStackGridFields(stack: $presenter.range) }
         }
-        .navigationTitle("Add Range")
-        .navigationSubtitle(presenter.delegate.machineName)
-        .navigationBarTitleDisplayMode(.inline)
-        .scrollIndicators(.hidden)
-        .onAppear {
-            presenter.onViewAppear()
-        }
-        .onDisappear {
-            presenter.onViewDisappear()
-        }
-        .toolbar {
-            toolbarContent
-        }
-    }
-
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
-        }
-
-        ToolbarItem(placement: .confirmationAction) {
-            Button(role: .confirm) {
-                presenter.onSavePressed()
-            }
-            .disabled(presenter.validationMessage != nil)
-        }
+        .onAppear { presenter.onViewAppear() }
+        .onDisappear { presenter.onViewDisappear() }
     }
 }
 
@@ -65,9 +36,9 @@ struct WeightStackGridFields: View {
 
     var body: some View {
         let unit = stack.unit.abbreviation
-        NumberField("0", value: number(\.minWeight), unit: unit, label: String(localized: "Lightest pin"))
-        NumberField("0", value: number(\.maxWeight), unit: unit, label: String(localized: "Heaviest pin"))
-        NumberField("0", value: number(\.increment), unit: unit, label: String(localized: "Increment"))
+        NumberRow(name: String(localized: "Lightest pin"), value: number(\.minWeight), unit: unit)
+        NumberRow(name: String(localized: "Heaviest pin"), value: number(\.maxWeight), unit: unit)
+        NumberRow(name: String(localized: "Increment"), value: number(\.increment), unit: unit)
     }
 
     /// A cleared field reads as 0; the edit form repairs an unusable stack as it closes, and the
@@ -93,7 +64,7 @@ extension CoreBuilder {
 extension CoreRouter {
 
     func showAddWeightStackView(delegate: AddWeightStackDelegate) {
-        router.showScreen(.sheetConfig(config: .half)) { router in
+        router.showScreen(.sheet) { router in
             builder.addWeightStackView(router: router, delegate: delegate)
         }
     }

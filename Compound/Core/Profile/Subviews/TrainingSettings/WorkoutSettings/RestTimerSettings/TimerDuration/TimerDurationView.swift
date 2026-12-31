@@ -63,7 +63,7 @@ struct TimerDurationView: View {
             )
         }
         .sheet(isPresented: $presenter.isAddingExerciseTimer) {
-            exercisePicker
+            TimerExercisePicker(exercises: presenter.exercisesWithoutOverride) { presenter.onExercisePicked($0) }
         }
         .onAppear {
             presenter.onViewAppear(delegate: delegate)
@@ -73,59 +73,59 @@ struct TimerDurationView: View {
         }
     }
 
-    // MARK: - Duration Picker Sheet
+    // MARK: - Sheets
 
-    private var exercisePicker: some View {
-        NavigationStack {
-            List {
-                ForEach(presenter.exercisesWithoutOverride) { exercise in
-                    ListRowButton(title: exercise.name, accessory: .none) {
-                        presenter.onExercisePicked(exercise)
-                    }
+    private func durationPicker(title: String, onSave: @escaping () -> Void) -> some View {
+        WheelsSheet(title: title, onDone: onSave) {
+            Picker("Minutes", selection: $presenter.editMinutes) {
+                ForEach(0..<10, id: \.self) { min in
+                    Text("\(min) min").tag(min)
                 }
             }
-            .navigationTitle("Choose Exercise")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { presenter.isAddingExerciseTimer = false }
+            Picker("Seconds", selection: $presenter.editSeconds) {
+                ForEach([0, 15, 30, 45], id: \.self) { sec in
+                    Text("\(sec) sec").tag(sec)
                 }
             }
         }
     }
+}
 
-    @ViewBuilder
-    private func durationPicker(title: String, onSave: @escaping () -> Void) -> some View {
+/// The library, to pick the exercise a timer of its own is for.
+private struct TimerExercisePicker: View {
+    let exercises: [ExerciseModel]
+    let onPicked: (ExerciseModel) -> Void
+
+    @State private var searchText = ""
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let found = exercises.filter { searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText) }
         NavigationStack {
-            VStack(spacing: 0) {
-                HStack {
-                    Picker("Minutes", selection: $presenter.editMinutes) {
-                        ForEach(0..<10, id: \.self) { min in
-                            Text("\(min) min").tag(min)
-                        }
-                    }
-                    .pickerStyle(.wheel)
-
-                    Picker("Seconds", selection: $presenter.editSeconds) {
-                        ForEach([0, 15, 30, 45], id: \.self) { sec in
-                            Text("\(sec) sec").tag(sec)
-                        }
-                    }
-                    .pickerStyle(.wheel)
+            PlanPage(title: String(localized: "Choose Exercise"), subtitle: "") {
+                if found.isEmpty {
+                    Text("No results for “\(searchText)”").plateFont(.body).foregroundStyle(.inkSecondary)
                 }
-                .padding(.horizontal)
+                LazyVGrid(columns: ExerciseTile.columns(dynamicTypeSize), spacing: PlateMetrics.gap) {
+                    ForEach(found) { exercise in
+                        ExerciseTile(
+                            name: exercise.name,
+                            imageName: Constants.exerciseImageName(for: exercise),
+                            focus: MuscleFocus(exercise)
+                        ) {
+                            onPicked(exercise)
+                        }
+                    }
+                }
             }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .footCard {
+                SearchFoot(prompt: String(localized: "Search \(exercises.count) exercises"), text: $searchText)
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        presenter.isEditingType = false
-                        presenter.isEditingExercise = false
-                    }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { onSave() }
+                    Button(role: .close) { dismiss() }
                 }
             }
         }

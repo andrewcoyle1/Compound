@@ -49,36 +49,35 @@ struct MealAccessoryView: View {
 
     private var itemCountLine: Text {
         Text("^[\(presenter.draftMeal.items.count) item](inflect: true)")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.inkSecondary)
     }
 
     private var itemsLine: Text {
         Text("^[\(presenter.draftMeal.items.count) item](inflect: true) · \(Format.kcal(presenter.draftMeal.totalCalories))")
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.inkSecondary)
     }
 
     /// The same shape as the workout accessory: a leading symbol, title over subtitle.
     private var summary: some View {
         HStack(spacing: Spacing.m) {
             Image(systemName: Symbol.meal)
-                .font(.label.weight(.semibold))
-                .foregroundStyle(.tint)
+                .plateFont(.detailStrong)
+                .foregroundStyle(.inkPrimary)
                 .frame(width: 32, height: 32)
-                .background(Color.tintedSurface(.accentColor), in: .circle)
+                .background(.quietFill, in: .circle)
                 .accessibilityHidden(true)
             if isInline {
                 // Calories dropped inline: there is room for the title and the count, not both.
                 Text("\(Text("Unlogged meal").fontWeight(.semibold)) · \(itemCountLine)")
-                    .font(.rowDetail)
+                    .plateFont(.detail)
                     .lineLimit(1)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Unlogged meal")
-                        .font(.rowDetail)
-                        .fontWeight(.semibold)
+                        .plateFont(.detailStrong)
                         .lineLimit(1)
                     itemsLine
-                        .font(.rowDetail)
+                        .plateFont(.detail)
                         .lineLimit(1)
                 }
             }
@@ -114,7 +113,7 @@ extension CoreBuilder {
         }
         .tabViewBottomAccessory {
             builder.mealAccessoryView(
-                router: router, 
+                router: router,
                 delegate: MealAccessoryDelegate(draftMeal: .mock)
             )
         }

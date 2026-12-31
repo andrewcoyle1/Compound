@@ -139,7 +139,7 @@ extension StepsPresenter: @MainActor MetricDetailPresenter {
             seriesNames: ["Steps"],
             showsAddButton: true,
             sectionHeader: "Daily Steps",
-            emptyStateMessage: "No step data",
+            emptyStateMessage: String(localized: "No step data"),
             chartType: .bar,
             addActionTitle: "Sync from Apple Health",
             addActionSystemImage: "arrow.clockwise"

@@ -85,9 +85,8 @@ struct TargetCellView: View {
             .overlay(alignment: .topTrailing) {
                 if isOverTarget {
                     Image(systemName: "chevron.up")
-                        .font(.label)
-                        .fontWeight(.bold)
-                        .foregroundStyle(.secondary)
+                        .plateFont(.noteStrong)
+                        .foregroundStyle(.inkSecondary)
                         .padding(Spacing.xxs)
                 }
             }

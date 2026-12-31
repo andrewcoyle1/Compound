@@ -49,8 +49,8 @@ struct SetKeyboardView: View {
                 loadingBar
                 if let loading = presenter.plateLoading {
                     Text(loading.equation)
-                        .font(.rowDetail.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .plateFont(.detail).monospacedDigit()
+                        .foregroundStyle(.inkSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .padding(.horizontal, Spacing.s)
@@ -62,8 +62,8 @@ struct SetKeyboardView: View {
         }
         if let stackSummary = presenter.stackSummary {
             Text(stackSummary)
-                .font(.rowDetail.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .plateFont(.detail).monospacedDigit()
+                .foregroundStyle(.inkSecondary)
                 .frame(maxWidth: .infinity, minHeight: plateStripHeight)
         }
     }
@@ -106,15 +106,15 @@ struct SetKeyboardView: View {
                     .accessibilityHint("Opens the plate calculator")
                 } else if case let .notLoadable(below, above)? = presenter.plateLoad {
                     Label("Not loadable", systemImage: Symbol.warning)
-                        .font(.rowDetail)
+                        .plateFont(.detail)
                         .foregroundStyle(.danger)
                     ForEach([below, above].compactMap { $0 }, id: \.self) { value in
                         Button("\(presenter.shownLoad(value)) \(unit)") {
                             presenter.applyWeight(displayValue: value)
                             announceValue()
                         }
-                        .buttonStyle(.bordered)
-                        .font(.rowDetail.monospacedDigit())
+                        .buttonStyle(PlateCanvasStyle())
+                        .plateFont(.detail).monospacedDigit()
                         .accessibilityLabel("Use \(presenter.shownLoad(value)) \(unit)")
                     }
                 }
@@ -191,9 +191,8 @@ struct SetKeyboardView: View {
     /// A chip row's name, before its chips.
     private func rowHeading(_ title: LocalizedStringKey) -> some View {
         Text(title)
-            .font(.label)
-            .fontWeight(.bold)
-            .foregroundStyle(.secondary)
+            .plateFont(.noteStrong)
+            .foregroundStyle(.inkSecondary)
     }
 
     /// Digits on the left, sized and spaced as the system number pad. The right-hand column, top
@@ -265,11 +264,12 @@ struct SetKeyboardView: View {
     /// full 44 pt tall so it needs no padded hit area.
     private func keyChip(_ title: String, isSelected: Bool = false) -> some View {
         Text(title)
-            .font(.rowDetail.weight(isSelected ? .semibold : .regular).monospacedDigit())
+            .plateFont(.detailStrong)
+            .monospacedDigit()
             .lineLimit(1)
             .padding(.horizontal, Spacing.m)
             .frame(minHeight: ControlSize.row)
-            .foregroundStyle(isSelected ? AnyShapeStyle(.onAccent) : AnyShapeStyle(.primary))
+            .foregroundStyle(isSelected ? AnyShapeStyle(.onAccent) : AnyShapeStyle(.inkPrimary))
             .background(
                 isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.surface),
                 in: .rect(cornerRadius: SystemKeypad.keyRadius, style: .continuous)
@@ -346,9 +346,9 @@ struct SetKeyboardView: View {
                 case .image(let name): Image(systemName: name)
                 }
             }
-            .font(.title2.weight(prominent ? .semibold : .regular))
+            .plateFont(.title)
             .frame(maxWidth: .infinity, minHeight: keyHeight)
-            .foregroundStyle(prominent ? AnyShapeStyle(.onAccent) : AnyShapeStyle(.primary))
+            .foregroundStyle(prominent ? AnyShapeStyle(.onAccent) : AnyShapeStyle(.inkPrimary))
             .background(
                 prominent ? AnyShapeStyle(.tint) : isPlain ? AnyShapeStyle(.clear) : AnyShapeStyle(Color.surface),
                 in: .rect(cornerRadius: SystemKeypad.keyRadius, style: .continuous)

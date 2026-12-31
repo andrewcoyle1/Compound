@@ -23,10 +23,10 @@ struct OverallTargetCellView: View {
                     .accessibilityHidden(true)
                 Text(valueText)
             }
-            .font(.metricSmall)
+            .plateFont(.figureMini)
             Text("of \(targetText)")
-                .font(.label)
-                .foregroundStyle(.secondary)
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
         }
     }
 }

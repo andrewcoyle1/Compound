@@ -43,6 +43,8 @@ class SwapExercisePickerPresenter {
         interactor.allExercises.filter(matchesSearch)
     }
 
+    var exerciseCount: Int { interactor.allExercises.count }
+
     init(
         interactor: SwapExercisePickerInteractor,
         router: SwapExercisePickerRouter,

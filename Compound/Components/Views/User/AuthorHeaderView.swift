@@ -13,13 +13,18 @@ struct AuthorHeaderDelegate {
 }
 
 struct AuthorHeaderView: View {
-    
+
     @State var presenter: AuthorHeaderPresenter
     let delegate: AuthorHeaderDelegate
-    
+
     var body: some View {
         HStack(spacing: Spacing.m) {
-            UserAvatarView(imageUrl: delegate.author.profileImageNameCalculated, size: ControlSize.thumbnail)
+            PersonFace(
+                name: delegate.author.commonNameCalculated ?? delegate.author.fullNameCalculated ?? "",
+                imageUrl: delegate.author.profileImageNameCalculated,
+                hue: SharedBar.hue(for: delegate.author.userId),
+                size: ControlSize.row
+            )
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 // The handle drops under the name once both no longer fit on one line.
                 ViewThatFits(in: .horizontal) {
@@ -27,8 +32,8 @@ struct AuthorHeaderView: View {
                     VStack(alignment: .leading, spacing: Spacing.xxs) { nameAndHandle }
                 }
                 Text(delegate.date.formatted(date: .abbreviated, time: .shortened))
-                    .font(.label)
-                    .foregroundStyle(.secondary)
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
             }
         }
         .anyButton {
@@ -41,8 +46,7 @@ struct AuthorHeaderView: View {
     private var nameAndHandle: some View {
         if let name = delegate.author.fullNameCalculated {
             Text(name)
-                .font(.rowDetail)
-                .fontWeight(.semibold)
+                .plateFont(.detailStrong)
         }
         UsernameLabel(username: delegate.author.username)
     }
@@ -53,7 +57,7 @@ struct AuthorHeaderView: View {
     let interactor = CoreInteractor(container: container)
     let builder = CoreBuilder(interactor: interactor)
     let delegate = AuthorHeaderDelegate(author: .mock, date: .now)
-    
+
     RouterView { router in
         builder.authorHeaderView(router: router, delegate: delegate)
     }

@@ -23,40 +23,54 @@ struct CalendarView: View {
 
     @State var presenter: CalendarPresenter
 
-    /// Scrolling is driven through a `ScrollViewProxy` rather than `scrollPosition(id:)`,
-    /// because that binding resolves against the scroll target layout's immediate children and
-    /// a `Section` splits each month into two of them — header and grid — leaving the
-    /// initial position and the Today button without an anchor.
+    /// Scrolling goes through a proxy: `scrollPosition(id:)` can't open on a month the lazy stack hasn't built.
     @State private var scrollProxy: ScrollViewProxy?
 
     var body: some View {
         monthsScrollView
-            .navigationTitle("Calendar")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                toolbarContent
-            }
+            .foregroundStyle(.inkPrimary)
+            .background(Color.canvas)
+            .safeAreaInset(edge: .top, spacing: 0) { header }
             .onAppear { presenter.onViewAppear() }
             .onDisappear { presenter.onViewDisappear() }
+            .presentationDragIndicator(.visible)
+    }
+
+    private var header: some View {
+        HStack {
+            Text("Calendar").plateFont(.title).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: Spacing.s)
+            Button("Today") {
+                withReducedMotionAnimation(.standard) {
+                    scrollProxy?.scrollTo(presenter.currentMonth, anchor: .top)
+                }
+            }
+            .buttonStyle(PickStyle(isPicked: false))
+        }
+        .padding(.horizontal, Spacing.l)
+        .padding(.top, Spacing.xl)
+        .padding(.bottom, Spacing.s)
+        .background(Color.canvas)
     }
 
     private var monthsScrollView: some View {
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
-                // Month titles scroll with their month. Pinned, they sat over the day grid and
-                // needed a material of their own to stay legible.
-                LazyVStack(spacing: Spacing.l) {
+                LazyVStack(spacing: PlateMetrics.gap) {
                     ForEach(presenter.months) { month in
-                        Section {
+                        VStack(alignment: .leading, spacing: Spacing.s) {
+                            Text(verbatim: month.title)
+                                .plateFont(.plateTitle)
+                                .accessibilityAddTraits(.isHeader)
+                                .padding(.horizontal, Spacing.s)
                             monthGrid(month)
-                        } header: {
-                            // The id sits on the header rather than the `Section`, so
-                            // `scrollTo` has a plain view to find and lands on the month title.
-                            monthHeader(month)
-                                .id(month.id)
                         }
+                        .padding(PlateMetrics.padding)
+                        .plateSurface()
+                        .id(month.id)
                     }
                 }
+                .padding(.horizontal, Spacing.l)
             }
             .scrollIndicators(.hidden)
             .onAppear {
@@ -66,25 +80,14 @@ struct CalendarView: View {
                 // A hop after the first layout pass: scrolling straight from `onAppear` asks
                 // the lazy stack for a month it has not built yet.
                 await Task.yield()
-                // No animation — this is the sheet's opening position, not a movement.
+                // No animation: this is where the sheet opens, not a movement.
                 proxy.scrollTo(presenter.initialMonth, anchor: .top)
             }
         }
     }
 
-    private func monthHeader(_ month: CalendarPresenter.Month) -> some View {
-        Text(month.title)
-            .font(.headline)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.horizontal, Spacing.m)
-            .padding(.vertical, Spacing.xs)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal)
-            .padding(.vertical, Spacing.xs)
-    }
-
     private func monthGrid(_ month: CalendarPresenter.Month) -> some View {
-        LazyVGrid(columns: presenter.columns, spacing: Spacing.s) {
+        LazyVGrid(columns: presenter.columns, spacing: Spacing.xs) {
             ForEach(Array(month.days.enumerated()), id: \.offset) { _, day in
                 if let day {
                     dayCell(day)
@@ -95,47 +98,19 @@ struct CalendarView: View {
                 }
             }
         }
-        // The strip's margin, not the default 16 pt, so the columns are the same width as its
-        // cells.
-        .padding(.horizontal, CalendarHeaderView.sideMargin)
     }
 
-    /// The same cell the week strip draws, at the same size and with its weekday letter, so the
-    /// sheet reads as the expanded form of the header rather than a second calendar. The letter
-    /// in every cell is why there is no weekday row above the grid.
     private func dayCell(_ day: Date) -> some View {
-        CalendarDayCell(
-            day: day,
-            marker: presenter.marker(for: day),
-            isToday: presenter.isToday(day),
-            isSelected: presenter.isSelected(day)
-        )
-        .onTapGesture {
-            presenter.onDateSelected(day: day)
+        Button { presenter.onDateSelected(day: day) } label: {
+            CalendarDayCell(
+                day: day,
+                marker: presenter.marker(for: day),
+                isToday: presenter.isToday(day),
+                isSelected: presenter.isSelected(day)
+            )
         }
-        .accessibilityAddTraits(.isButton)
+        .buttonStyle(.platePress)
     }
-
-    @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-
-        ToolbarItem(placement: .cancellationAction) {
-            Button(role: .close) {
-                presenter.onDismissPressed()
-            }
-        }
-
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                withReducedMotionAnimation(.standard) {
-                    scrollProxy?.scrollTo(presenter.currentMonth, anchor: .top)
-                }
-            } label: {
-                Text("Today")
-            }
-        }
-    }
-
 }
 
 extension CoreBuilder {

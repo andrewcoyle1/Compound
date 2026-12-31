@@ -35,8 +35,8 @@ struct SetCircle: View {
                 Image(systemName: Symbol.subSet)
             }
         }
-        .font(isEmphasised ? .label.weight(.semibold) : .label)
-        .foregroundStyle(isMuted ? .secondary : .primary)
+        .plateFont(.noteStrong)
+        .foregroundStyle(isMuted ? Color.inkSecondary : .inkPrimary)
         // On the text, not a menu around it: the menu's button takes its accessibility from its label.
         .accessibilityLabel(accessibilityLabel)
         .frame(width: side, height: side)
@@ -62,7 +62,7 @@ struct SetKindChip: View {
 
     var body: some View {
         Text(text)
-            .foregroundStyle(Color.primary)
+            .foregroundStyle(.inkPrimary)
             .lineLimit(1)
             .fixedSize()
             .chipStyle(tint: tint, filled: false)

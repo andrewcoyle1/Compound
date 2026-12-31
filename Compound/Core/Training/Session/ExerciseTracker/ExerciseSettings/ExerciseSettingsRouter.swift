@@ -7,7 +7,6 @@ protocol ExerciseSettingsRouter: GlobalRouter {
     func showRestTimerSettingsView(delegate: RestTimerSettingsDelegate)
     func showRestModal(
         primaryButtonAction: @escaping () -> Void,
-        secondaryButtonAction: @escaping () -> Void,
         minutesSelection: Binding<Int>,
         secondsSelection: Binding<Int>
     )

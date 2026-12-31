@@ -73,7 +73,6 @@ struct TrainingExerciseSettingsPresenterTests {
 
         func showRestModal(
             primaryButtonAction: @escaping () -> Void,
-            secondaryButtonAction: @escaping () -> Void,
             minutesSelection: Binding<Int>,
             secondsSelection: Binding<Int>
         ) {

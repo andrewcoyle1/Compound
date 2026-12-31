@@ -16,28 +16,27 @@ struct EquipmentColourPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            Text(title)
-                .font(.sectionTitle)
-            HStack {
+            Text(title).plateFont(.note).foregroundStyle(.inkSecondary)
+            HStack(spacing: Spacing.xs) {
                 ForEach(colours, id: \.self) { colour in
                     let isSelected = colour == selectedColour
-                    Button {
-                        onSelect(colour)
-                    } label: {
+                    Button { onSelect(colour) } label: {
                         Circle()
-                            .fill(Color.tintedSurface(colour))
-                            .overlay {
-                                Circle()
-                                    .stroke(isSelected ? colour : Color.clear, lineWidth: 4)
-                            }
+                            .fill(colour)
+                            .padding(Spacing.xs)
+                            .overlay { Circle().strokeBorder(isSelected ? Color.inkPrimary : .clear, lineWidth: PlateMetrics.ring) }
+                            .frame(maxWidth: PlateMetrics.target, minHeight: PlateMetrics.target)
+                            .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.platePress)
                     .accessibilityLabel(Self.name(of: colour))
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
-            .padding(.horizontal)
         }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
     }
 
     /// The names of the swatches both presenters offer. `.primary` draws black in light mode and

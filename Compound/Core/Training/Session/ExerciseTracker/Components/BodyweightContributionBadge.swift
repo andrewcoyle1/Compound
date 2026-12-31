@@ -29,7 +29,7 @@ struct BodyweightContributionBadge: View {
             .buttonStyle(.plain)
             .popover(isPresented: $isExplaining) {
                 Text("Effective load = external load + \(Format.percent(share)) of your bodyweight")
-                    .font(.rowDetail)
+                    .plateFont(.detail)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(Spacing.l)
                     .frame(idealWidth: ContentWidth.readable / 2)
@@ -54,10 +54,10 @@ struct BodyweightContributionBadge: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(Format.weight(kg: bodyweightKg, unit: contribution.unit))
-                    .font(.label.weight(.semibold))
+                    .plateFont(.noteStrong)
                 Text("\(ActiveWorkout.signedWeight(addedKg, unit: contribution.unit)) (\(Format.percent(share)))")
-                    .font(.label)
-                    .foregroundStyle(.secondary)
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
             }
             .monospacedDigit()
             // Wraps rather than truncates when the badge sits under the name at large sizes.

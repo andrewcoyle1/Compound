@@ -116,7 +116,6 @@ class ExerciseSettingsPresenter {
                 }
                 self.router.dismissModal()
             },
-            secondaryButtonAction: { [weak self] in self?.router.dismissModal() },
             minutesSelection: Binding(
                 get: { self.restPickerMinutes },
                 set: { self.restPickerMinutes = $0 }

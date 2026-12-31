@@ -110,7 +110,7 @@ extension WeightTrendPresenter: @MainActor MetricDetailPresenter {
             seriesNames: ["Scale Weight", "Trend Weight"],
             showsAddButton: true,
             sectionHeader: "Trend History",
-            emptyStateMessage: "No weight entries",
+            emptyStateMessage: String(localized: "No weight entries"),
             chartColor: Color.Metric.scaleWeight,
             chartType: .combo,
             lineSeriesNames: ["Trend Weight"],

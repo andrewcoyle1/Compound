@@ -375,7 +375,8 @@ struct RecipesPresenterTests {
         presenter.searchText = "porrigde"
         #expect(presenter.entries.map(\.recipe.name) == ["Berry Porridge", "Porridge"])
         presenter.searchText = "porridge"
-        #expect(presenter.entries.map(\.recipe.name) == ["Porridge", "Berry Porridge"])
+        // Two letters away, so it comes last. In a list with an order of its own it would mix in, so there it stays out.
+        #expect(presenter.entries.map(\.recipe.name) == ["Porridge", "Berry Porridge", "Partridge"])
         presenter.filter = .quickest
         #expect(presenter.entries.map(\.recipe.name) == ["Berry Porridge", "Porridge"])
     }

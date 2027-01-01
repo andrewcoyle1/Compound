@@ -18,7 +18,7 @@ struct BlockNextView: View {
                 picking
             }
         }
-        .footCard(phase: presenter.started == nil) { foot }
+        .footCard(phase: presenter.started == nil, foldsBesideTab: true) { foot }
         .reducedMotionAnimation(.plate, value: presenter.choice)
         .reducedMotionAnimation(.plate, value: presenter.started == nil)
     }
@@ -119,7 +119,9 @@ struct BlockNextView: View {
                 .disabled(presenter.isStarting || presenter.choice == nil)
                 .accessibilityIdentifier("BlockNext.start")
                 if presenter.restsUntil == nil {
-                    Button("Take a Break First") { presenter.onBreakFirstPressed() }.buttonStyle(.plateQuietWide)
+                    Button("Take a Break First") { presenter.onBreakFirstPressed() }
+                        .buttonStyle(.plateQuietWide)
+                        .leftOutWhenFolded()
                 }
             }
         } else {
@@ -128,6 +130,7 @@ struct BlockNextView: View {
                     Button("Undo", systemImage: Symbol.undo) { Task { await presenter.onUndoPressed() } }
                         .buttonStyle(.plateQuietWide)
                         .disabled(presenter.isStarting)
+                        .leftOutWhenFolded()
                 }
                 Button("Done", systemImage: Symbol.selected) { presenter.onDonePressed() }
                     .buttonStyle(.platePrimaryWide)

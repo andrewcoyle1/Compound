@@ -22,7 +22,7 @@ struct BlockEndView: View {
                 EmptyPlate(title: String(localized: "Nothing Is Waiting"), detail: String(localized: "What comes next is picked already."))
             }
         }
-        .footCard(phase: presenter.ended == nil) {
+        .footCard(phase: presenter.ended == nil, foldsBesideTab: true, staysWhole: presenter.ended == nil) {
             if presenter.ended != nil {
                 Button("See What's Next", systemImage: Symbol.nextField) { presenter.onNextPressed() }
                     .buttonStyle(.platePrimaryWide)

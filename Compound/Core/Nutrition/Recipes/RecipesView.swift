@@ -96,7 +96,7 @@ private struct RecipesFoot: ViewModifier {
         if presenter.isEmpty {
             content
         } else {
-            content.footCard { LibrarySearchField(prompt: "Search your recipes", text: $presenter.searchText) }
+            content.footCard(foldsBesideTab: true) { LibrarySearchField(prompt: "Search your recipes", text: $presenter.searchText) }
         }
     }
 }

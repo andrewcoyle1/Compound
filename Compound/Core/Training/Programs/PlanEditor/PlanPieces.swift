@@ -43,6 +43,7 @@ struct PlanFoot: View {
                     Text(verbatim: detail).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
                 }
             }
+            .leftOutWhenFolded()
             Button(title, systemImage: symbol, action: action)
                 .buttonStyle(.platePrimaryWide)
                 .disabled(!isEnabled)

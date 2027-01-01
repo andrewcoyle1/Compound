@@ -40,8 +40,8 @@ struct PrebuiltMesocycleDetailView: View {
                 ProgressNote(symbol: Symbol.history, title: course, method: .mesocycleDeload)
             }
         }
-        .footCard {
-            FootFigure(figure: presenter.setsARound.formatted(), detail: presenter.unitText) {
+        .footCard(foldsBesideTab: true) {
+            FootFigure(figure: presenter.setsARound.formatted(), detail: presenter.unitText, foldsToButton: true) {
                 Button("Start It As It Is", systemImage: Symbol.start) { Task { await presenter.onStartPressed() } }
                     .buttonStyle(.platePrimary)
                     .disabled(presenter.isStarting)

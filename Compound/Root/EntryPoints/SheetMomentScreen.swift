@@ -22,6 +22,9 @@ enum SheetMoment: String, CaseIterable {
     case swapAny = "STARTSCREEN_SHEET_SWAP_ANY"
     case importCheck = "STARTSCREEN_SHEET_IMPORT_CHECK"
     case mealSearch = "STARTSCREEN_SHEET_MEAL_SEARCH"
+    case feedback = "STARTSCREEN_SHEET_FEEDBACK"
+    case feedbackOffer = "STARTSCREEN_SHEET_FEEDBACK_OFFER"
+    case feedbackPicture = "STARTSCREEN_SHEET_FEEDBACK_PICTURE"
     // The camera in the foot
     case scanBarcode = "STARTSCREEN_CAMERA_BARCODE"
     case scanAmount = "STARTSCREEN_CAMERA_AMOUNT"
@@ -116,6 +119,8 @@ private struct SheetPage: View {
 
     private var coreRouter: CoreRouter { CoreRouter(router: router, builder: builder) }
     private var interactor: CoreInteractor { builder.interactor }
+    /// Held here because nothing on the page keeps it.
+    private static var offer: ScreenshotOffer?
 
     private var dinner: AddMealDelegate {
         AddMealDelegate(mealLog: MealLogModel(authorId: "sample", dayKey: Date().dayKey, date: Date(), items: []))
@@ -161,8 +166,26 @@ private struct SheetPage: View {
                 page: { AddMealView(presenter: $0, delegate: dinner, scanner: { builder.barcodeScannerView(router: router, delegate: $0) }) }
             )
         case .scanBarcode, .scanAmount, .scanUnknown, .scanNone, .scanType, .scanLabel, .mealCamera: camera
+        case .feedback, .feedbackOffer, .feedbackPicture: feedback
         default: settings
         }
+    }
+
+    private var feedback: some View {
+        OpenedPage(
+            make: { SettingsPresenter(interactor: interactor, router: coreRouter) },
+            open: { presenter in
+                guard moment != .feedback else {
+                    presenter.onSupportPressed()
+                    return
+                }
+                let offer = ScreenshotOffer(builder: builder)
+                Self.offer = offer
+                offer.onScreenshotTaken()
+                if moment == .feedbackPicture { offer.onOfferPressed() }
+            },
+            page: { SettingsView(presenter: $0) }
+        )
     }
 
     @ViewBuilder private var camera: some View {

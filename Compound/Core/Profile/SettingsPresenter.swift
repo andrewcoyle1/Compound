@@ -159,20 +159,10 @@ class SettingsPresenter {
 
     // MARK: - Community & Support
 
-    /// Support was an empty closure, and email is support that exists today — no hosted help desk
-    /// needed. This is now the app's only way to contact us: the "Contact us" row that opened the
-    /// same mailto: sat on a screen nothing navigated to.
+    /// Their words, a picture and the app's version, sent from their own mail.
     func onSupportPressed() {
         interactor.trackEvent(eventName: "ProfileView_Support_Press", parameters: nil, type: .analytic)
-        let emailString = "mailto:\(Constants.supportEmail)"
-        guard let url = URL(string: emailString), UIApplication.shared.canOpenURL(url) else {
-            router.showSimpleAlert(
-                title: String(localized: "Unable to Open Mail"),
-                subtitle: String(localized: "Email \(Constants.supportEmail) and we will get back to you.")
-            )
-            return
-        }
-        UIApplication.shared.open(url)
+        router.showFeedbackView(delegate: FeedbackDelegate())
     }
 
     /// Creates the user's invite the first time, then hands the link to the share sheet.

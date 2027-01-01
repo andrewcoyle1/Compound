@@ -94,7 +94,7 @@ final class PlanSwapPresenter {
 
     /// Any exercise in the library. It joins the choices, picked, so its effect is read before it goes in.
     func onAnotherPressed() {
-        router.showSwapExercisePickerView(delegate: SwapExerciseDelegate(alternativeIds: exercise?.substituteExerciseIds ?? [])) { [weak self] exercise in
+        router.showSwapExercisePickerView(delegate: SwapExerciseDelegate(alternativeIds: exercise?.alternativeIds ?? [])) { [weak self] exercise in
             self?.onFound(exercise)
         }
     }

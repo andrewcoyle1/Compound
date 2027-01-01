@@ -40,7 +40,7 @@ struct ChallengeDetailView: View {
                 }
             }
         }
-        .footActions {
+        .footActions(foldsBesideTab: true, staysWhole: !presenter.isOver && !presenter.isMember) {
             if presenter.isOver {
                 Button("Go Again", systemImage: Symbol.logAgain) { presenter.onGoAgainPressed() }.buttonStyle(.platePrimaryWide)
             } else if presenter.isMember {

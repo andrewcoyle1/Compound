@@ -12,7 +12,7 @@ struct FindPeopleView: View {
         PlanPage(title: String(localized: "Find Someone"), subtitle: String(localized: "by name or @username")) {
             if presenter.search.isSearching { results } else { ideas }
         }
-        .footActions {
+        .footActions(foldsBesideTab: true) {
             SearchFoot(prompt: String(localized: "Name or @username"), text: $presenter.search.query)
         }
         .onChange(of: presenter.search.query) { presenter.search.onQueryChanged() }

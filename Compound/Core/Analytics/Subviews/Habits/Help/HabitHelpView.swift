@@ -52,12 +52,14 @@ struct HabitHelpView: View {
                 )
             }
         }
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             VStack(spacing: Spacing.s) {
                 Button("Remind Me", systemImage: Symbol.notifications) { Task { await presenter.onRemindPressed() } }
                     .buttonStyle(.platePrimaryWide)
                 if presenter.isReminderOn {
-                    Button("Stop Reminding Me") { Task { await presenter.onStopRemindingPressed() } }.buttonStyle(.plateQuietWide)
+                    Button("Stop Reminding Me") { Task { await presenter.onStopRemindingPressed() } }
+                        .buttonStyle(.plateQuietWide)
+                        .leftOutWhenFolded()
                 }
             }
             .disabled(presenter.isSaving)

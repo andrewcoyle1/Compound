@@ -115,7 +115,7 @@ struct UnsentWorkView: View {
                 )
             }
         }
-        .footCard { foot }
+        .footCard(foldsBesideTab: true) { foot }
         .onAppear { presenter.onViewAppear() }
     }
 
@@ -129,7 +129,9 @@ struct UnsentWorkView: View {
                 }
                 .buttonStyle(.platePrimaryWide)
                 .disabled(presenter.isSending)
-                Button("Sign Out Anyway", role: .destructive) { presenter.onSignOutPressed() }.buttonStyle(.plateQuietWide)
+                Button("Sign Out Anyway", role: .destructive) { presenter.onSignOutPressed() }
+                    .buttonStyle(.plateQuietWide)
+                    .leftOutWhenFolded()
             }
         }
     }

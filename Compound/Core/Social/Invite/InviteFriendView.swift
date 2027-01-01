@@ -115,7 +115,7 @@ struct InviteFriendView: View {
                 LoadingPlates(count: 1, height: PlateMetrics.chartHeight)
             }
         }
-        .footActions {
+        .footActions(foldsBesideTab: true) {
             HStack(spacing: Spacing.s) {
                 Button("Send the Link", systemImage: Symbol.share) { presenter.onSendPressed() }
                     .buttonStyle(.platePrimaryWide)
@@ -124,6 +124,7 @@ struct InviteFriendView: View {
                     systemImage: presenter.isCopied ? Symbol.selected : Symbol.copy
                 ) { presenter.onCopyPressed() }
                     .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide, isOnCanvas: true))
+                    .leftOutWhenFolded()
             }
             .disabled(presenter.invite == nil)
         }

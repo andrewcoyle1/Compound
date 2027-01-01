@@ -207,7 +207,7 @@ private struct ProfileFoot: ViewModifier {
 
     func body(content: Content) -> some View {
         if presenter.showsFollowButton, !presenter.isFollowing {
-            content.footActions {
+            content.footActions(foldsBesideTab: true) {
                 Button(
                     presenter.followState.title(isPrivate: presenter.user?.isPrivate == true),
                     systemImage: presenter.followState == .requested ? Symbol.selected : Symbol.addFriend
@@ -215,7 +215,7 @@ private struct ProfileFoot: ViewModifier {
                     .modifier(FollowLook(isAsked: presenter.followState == .requested))
             }
         } else if presenter.canSend {
-            content.footActions {
+            content.footActions(foldsBesideTab: true) {
                 Menu {
                     ForEach(Array(presenter.sendable.enumerated()), id: \.offset) { _, payload in
                         Button(payload.name) { presenter.onSendPressed(payload) }

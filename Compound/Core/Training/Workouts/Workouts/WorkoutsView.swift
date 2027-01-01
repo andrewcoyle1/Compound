@@ -49,7 +49,7 @@ struct WorkoutsView: View {
                 Button("New Workout", systemImage: Symbol.add) { list.onAddWorkoutPressed() }
             }
         }
-        .footCard { SearchFoot(prompt: String(localized: "Search your workouts"), text: $list.searchText) }
+        .footCard(foldsBesideTab: true) { SearchFoot(prompt: String(localized: "Search your workouts"), text: $list.searchText) }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }

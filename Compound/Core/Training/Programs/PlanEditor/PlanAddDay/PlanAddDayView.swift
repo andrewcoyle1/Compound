@@ -34,7 +34,7 @@ struct PlanAddDayView: View {
             }
             ProgressNote(symbol: Symbol.calendar, title: presenter.placeTitle, detail: presenter.placeDetail)
         }
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             PlanFoot(
                 figure: presenter.setsARound.formatted(),
                 unit: String(localized: "sets a round"),

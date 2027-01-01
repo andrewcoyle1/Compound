@@ -35,7 +35,7 @@ struct Figure: View {
             }
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        .minimumScaleFactor(0.5)
         .accessibilityElement(children: .combine)
     }
 

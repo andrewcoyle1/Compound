@@ -46,7 +46,7 @@ struct ExercisesView: View {
                 Button("New Exercise", systemImage: Symbol.add) { presenter.onNewPressed() }
             }
         }
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             SearchFoot(prompt: String(localized: "Search \(list.exerciseCount) exercises"), text: $list.searchText)
         }
         .onAppear { presenter.onViewAppear() }

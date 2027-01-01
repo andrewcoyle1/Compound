@@ -31,7 +31,7 @@ struct MacrocyclesView: View {
                 ForEach(presenter.others) { row($0, isPicked: false) }
             }
         }
-        .footCard(phase: presenter.isEmpty) {
+        .footCard(phase: presenter.isEmpty, foldsBesideTab: true, staysWhole: presenter.isEmpty) {
             if !presenter.isEmpty {
                 Button("New Season", systemImage: Symbol.add) { presenter.onNewMacrocyclePressed() }
                     .buttonStyle(.platePrimaryWide)

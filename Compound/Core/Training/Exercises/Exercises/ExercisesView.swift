@@ -16,7 +16,7 @@ struct ExercisesView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let exercises = presenter.shown(list.filteredExercises)
+        let exercises = presenter.shown(list.filteredExercises, isSearching: list.isSearching)
         PlanPage(title: String(localized: "Exercises"), subtitle: String(localized: "Your estimated max on each")) {
             PickRow(options: BodyArea.allCases, selection: $presenter.area, title: \.name)
             if presenter.showsFilters || list.filters.isActive {

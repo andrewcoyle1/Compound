@@ -104,6 +104,7 @@ screen, manager, component, model and test, and for renaming a screen. In short:
 - **Concurrency:** Swift 6 patterns with async/await. No `Task.detached`, `DispatchQueue` or
   `@unchecked Sendable` as a shortcut. Log through `LogManager`, never `print()`.
 - **Controls** are native SwiftUI ones. Show alerts through the router.
+- **Search** over a list on the phone goes through `FuzzySearch.narrow` or `.search`, never `contains`.
 - **Tests** are new in Swift Testing. Every screen and component has previews on mock data.
 - **Don't restructure** old code while catching up on features. A small new screen can skip a layer that adds
   nothing.

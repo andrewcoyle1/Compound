@@ -420,6 +420,18 @@ struct TrainingWorkoutHistoryPresenterTests {
         #expect(screen.presenter.listed.map(\.id) == ["old"])
     }
 
+    @Test("Test A Typo Finds Past Workouts, Still By Date")
+    func testATypoFindsPastWorkoutsStillByDate() {
+        let screen = makeScreen(sessions: [
+            TrainingTabFixture.session(id: "new", name: "Shoulders and Arms", on: TrainingTabFixture.date(day: 11)),
+            TrainingTabFixture.session(id: "legs", name: "Legs", on: TrainingTabFixture.date(day: 10)),
+            TrainingTabFixture.session(id: "old", name: "Shoulders", on: TrainingTabFixture.date(day: 9))
+        ])
+        let order = screen.presenter.workoutSessions.map(\.id).filter { $0 != "legs" }
+        screen.presenter.searchText = "sholuders"
+        #expect(screen.presenter.listed.map(\.id) == order)
+    }
+
     /// Reload is the empty state's retry. Sessions arrive through a live listener, so it re-runs
     /// the remote sync and reports both ends of it.
     @Test("Test Reload Re-Runs The Remote Sync")

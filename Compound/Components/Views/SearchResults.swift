@@ -2,8 +2,8 @@
 //  SearchResults.swift
 //  Compound
 //
-//  What the tabs' own search fields share. There is no Search tab: Training searches exercises and
-//  workouts, Nutrition foods and recipes, Social people. They match the same way.
+//  What the search fields share. There is no Search tab: each library has a field of its own, and they
+//  match the same way.
 //
 
 import Foundation
@@ -15,25 +15,20 @@ protocol SearchListItem: Identifiable {
     var imageURL: String? { get }
 }
 
-/// Every collection is matched the same way: a substring of the normalised query against each
-/// normalised field.
-enum SearchMatch {
+/// What a search of each looks through, the most telling first (see `FuzzySearch`).
 
-    static func normalised(_ text: String) -> String {
-        text
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .trimmingCharacters(in: .alphanumerics.inverted)
-            .lowercased()
+extension ExerciseModel {
+    /// Muscles too: "quads" finds a squat, though the word is in neither its name nor its description.
+    var searchFields: [[String]] {
+        [[name], alternateNames, muscleGroups.keys.map(\.name), [description ?? ""]]
     }
+}
 
-    /// False for a blank query, so a caller never has to ask whether it is searching.
-    static func matches(_ query: String, _ fields: [String?]) -> Bool {
-        let query = normalised(query)
-        guard !query.isEmpty else { return false }
-        return fields.contains { $0.map { normalised($0).contains(query) } == true }
-    }
+extension FoodModel {
+    var searchFields: [[String]] { [[name], [brandName ?? ""], [description ?? ""]] }
+}
 
-    static func isSearching(_ query: String) -> Bool {
-        !normalised(query).isEmpty
-    }
+extension RecipeTemplateModel {
+    /// Also found by what is in it.
+    var searchFields: [[String]] { [[name], ingredients.map(\.name), [description ?? ""]] }
 }

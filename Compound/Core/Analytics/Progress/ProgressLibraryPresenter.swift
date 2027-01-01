@@ -132,10 +132,15 @@ final class ProgressLibraryPresenter {
     var isSearching: Bool { !words.isEmpty }
 
     var found: [Found] {
-        let words = words
-        return library.sections.compactMap { section in
-            let rows = (section.rows + section.stale).filter { $0.name.localizedStandardContains(words) }
-            let overviews = ([section.group.main] + section.group.others).filter { $0.title.localizedStandardContains(words) }
+        let sections = library.sections
+        // Searched together, so that a typo in one group stays out when another has a match as typed.
+        let names = sections.flatMap { section in
+            (section.rows + section.stale).map(\.name) + ([section.group.main] + section.group.others).map(\.title)
+        }
+        let matches = Set(FuzzySearch.narrow(names, to: words, order: .asListed) { [[$0]] })
+        return sections.compactMap { section in
+            let rows = (section.rows + section.stale).filter { matches.contains($0.name) }
+            let overviews = ([section.group.main] + section.group.others).filter { matches.contains($0.title) }
             return rows.isEmpty && overviews.isEmpty ? nil : Found(group: section.group, rows: rows, overviews: overviews)
         }
     }

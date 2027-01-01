@@ -37,7 +37,7 @@ struct WorkoutTemplateQuery: EntityStringQuery {
 
     @MainActor
     func entities(matching string: String) async throws -> [WorkoutTemplateEntity] {
-        templates.filter { $0.name.localizedCaseInsensitiveContains(string) }.map(WorkoutTemplateEntity.init)
+        FuzzySearch.search(templates, for: string) { [[$0.name]] }.map(WorkoutTemplateEntity.init)
     }
 
     @MainActor

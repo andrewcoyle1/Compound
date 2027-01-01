@@ -657,7 +657,7 @@ export function planChallengeProgress(challenge, uid, sessionId, progress, user,
         completedFor: [],
     };
     if (target > 0 && previous < target && previous + 1 >= target) {
-        plan.completedFor = isTogether ? [...new Set(challenge.member_ids ?? [])] : [uid];
+        plan.completedFor = isTogether ? [...new Set(challenge.member_ids ?? [])].filter(isUsableId) : [uid];
         plan.notificationId = `challenge_complete_${challenge.id}`;
         plan.notification = {
             type: "challenge_complete",
@@ -704,6 +704,11 @@ export function normaliseInviteCode(raw) {
     return [...code].every((c) => INVITE_CODE_ALPHABET.includes(c)) ? code : null;
 }
 
+// Whether `id` can name a document. A client's list can hold anything, and one bad id must not stop the rest.
+export function isUsableId(id) {
+    return typeof id === "string" && id.length > 0 && id.length <= 128 && !id.includes("/") && id !== "." && id !== ".." && !/^__.*__$/.test(id);
+}
+
 // What a write to a challenge (or a group) asks of people, or null when it asks nobody anything new. Everyone it
 // put in member_ids or invited_ids is someone to ask, except one who was asked already and moved themselves,
 // which the rules let only that person do. Someone already in it stays, whoever they follow now.
@@ -715,14 +720,16 @@ export function newlyAsked(before, after) {
     return people.length > 0 ? { put, people } : null;
 }
 
-// The lists of `current` once `people` are asked and not in it: only those who follow the owner, so that a
-// stranger can't be asked. `invited` are the ones who really were.
-export function planAsking({ put, people }, current, followerIds) {
-    const followers = new Set(followerIds);
-    const members = (current?.member_ids ?? []).filter((id) => !put.includes(id));
-    const waiting = (current?.invited_ids ?? []).filter((id) => !people.includes(id));
+// The lists of `current` once `people` are asked and not in it: only those in `allowedIds`, so that a stranger
+// can't be asked. `invited` are the ones who really were. Someone who isn't allowed is out of it even where they
+// said yes before this ran.
+export function planAsking({ put, people }, current, allowedIds) {
+    const allowed = new Set(allowedIds);
+    const members = (current?.member_ids ?? [])
+        .filter((id) => isUsableId(id) && !put.includes(id) && (!people.includes(id) || allowed.has(id)));
+    const waiting = (current?.invited_ids ?? []).filter((id) => isUsableId(id) && !people.includes(id));
     const listed = new Set([...(current?.member_ids ?? []), ...(current?.invited_ids ?? [])]);
-    const invited = people.filter((id) => followers.has(id) && listed.has(id) && !members.includes(id));
+    const invited = people.filter((id) => isUsableId(id) && allowed.has(id) && listed.has(id) && !members.includes(id));
     return { member_ids: members, invited_ids: [...waiting, ...invited], invited };
 }
 
@@ -757,11 +764,13 @@ export function groupWithout(group, uid) {
 }
 
 // Who has to go from a group two people share, or are asked into, when one blocks the other: the one blocked
-// where the blocker owns it, else the blocker, who can't put out anyone else. Null when they don't share it.
+// where the blocker owns it or they are only asked, else the blocker, who can't put out anyone else. Null when they
+// don't share it.
 export function whoLeavesAfterBlock(group, blockerId, blockedId) {
     const people = [...(group?.member_ids ?? []), ...(group?.invited_ids ?? [])];
     if (!people.includes(blockerId) || !people.includes(blockedId)) return null;
-    return group.owner_id === blockerId ? blockedId : blockerId;
+    const isOnlyAsked = !(group.member_ids ?? []).includes(blockedId);
+    return group.owner_id === blockerId || isOnlyAsked ? blockedId : blockerId;
 }
 
 // Of `ids`, those who neither blocked anyone in `others` nor were blocked by them. `blocks` maps each person to

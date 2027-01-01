@@ -986,7 +986,7 @@ export const onReportCreated = onDocumentCreated(
 // ---------------------------------------------------------------------------
 
 import {
-    sessionJustEnded, activeChallengesFor, planChallengeProgress, newlyAsked, planAsking, buildInvitedNotification,
+    sessionJustEnded, activeChallengesFor, planChallengeProgress, isUsableId, newlyAsked, planAsking, buildInvitedNotification,
     withoutChallengeSession, TOGETHER, groupWithout, whoLeavesAfterBlock, withoutBlocks,
 } from "./lib.js";
 
@@ -1046,13 +1046,13 @@ export const onGroupChanged = onDocumentWritten(
         const after = event.data?.after?.data();
         const db = getFirestore();
         const weeks = db.collection("groups").doc(event.params.groupId).collection("weeks");
-        const left = (before?.member_ids ?? []).filter((id) => !(after?.member_ids ?? []).includes(id));
+        const left = (before?.member_ids ?? []).filter((id) => isUsableId(id) && !(after?.member_ids ?? []).includes(id));
         await Promise.all(left.map((id) => weeks.doc(id).delete()));
 
         const asking = after && newlyAsked(before, after);
         if (!asking) return;
         const followers = new Set(await followersOf(after.owner_id));
-        const everyone = [...new Set([...(after.member_ids ?? []), ...(after.invited_ids ?? [])])];
+        const everyone = [...new Set([...(after.member_ids ?? []), ...(after.invited_ids ?? [])])].filter(isUsableId);
         const people = await db.getAll(...everyone.map((id) => db.collection("users").doc(id)));
         const blocks = Object.fromEntries(people.map((doc) => [doc.id, doc.data()?.blocked_user_ids ?? []]));
         const allowed = withoutBlocks(asking.people.filter((id) => followers.has(id)), everyone, blocks);

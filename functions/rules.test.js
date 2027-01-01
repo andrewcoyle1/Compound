@@ -286,14 +286,27 @@ t("contract: a follow request is created by its requester and answered by its ta
 
 t("contract: the actor writes a notification to its recipient, who alone reads it; not once blocked", async () => {
     const path = (id) => `users/${FRIEND}/notifications/${id}`;
-    await assertSucceeds(setDoc(doc(db(ACTOR), path("full")), contractFixture("activity_notification")));
+    // Only the functions ask someone into a group, so no client names one.
+    const { group_id, ...full } = contractFixture("activity_notification");
+    await assertFails(setDoc(doc(db(ACTOR), path("full")), { ...full, group_id }));
+    await assertSucceeds(setDoc(doc(db(ACTOR), path("full")), full));
     await assertSucceeds(setDoc(doc(db(ACTOR), path("minimal")), contractFixture("activity_notification", "minimal")));
-    await assertFails(setDoc(doc(db(BOB), path("forged")), contractFixture("activity_notification")));
+    await assertFails(setDoc(doc(db(BOB), path("forged")), full));
     await assertFails(getDoc(doc(db(ACTOR), path("full"))));
     await assertSucceeds(getDoc(doc(db(FRIEND), path("full"))));
     await assertSucceeds(updateDoc(doc(db(FRIEND), path("full")), { is_read: true }));
     await friendBlocksActor();
-    await assertFails(setDoc(doc(db(ACTOR), path("again")), contractFixture("activity_notification")));
+    await assertFails(setDoc(doc(db(ACTOR), path("again")), full));
+});
+
+t("notifications: whoever asked someone in can't take the question back to ask again", async () => {
+    for (const type of ["challenge_invited", "group_invited", "follow"]) {
+        const path = `users/${FRIEND}/notifications/${type}`;
+        await seed(path, { ...contractFixture("activity_notification"), type, actor_id: ACTOR });
+        if (type === "follow") await assertSucceeds(deleteDoc(doc(db(ACTOR), path)));
+        else await assertFails(deleteDoc(doc(db(ACTOR), path)));
+        await assertSucceeds(deleteDoc(doc(db(FRIEND), path)));
+    }
 });
 
 // The workout a comment is on, which the rules look for under its named author.
@@ -321,11 +334,13 @@ t("contract: a comment is created by its author, soft-deleted by them and liked 
 
 t("contract: a challenge is created by its owner and read by its members only", async () => {
     for (const name of ["full", "minimal"]) {
-        const challenge = contractFixture("challenge", name);
+        // As it starts: with its owner alone.
+        const challenge = { ...contractFixture("challenge", name), member_ids: [contractFixture("challenge", name).owner_id] };
         await assertFails(setDoc(doc(db(BOB), `challenges/${challenge.id}`), challenge));
         await assertSucceeds(setDoc(doc(db(challenge.owner_id), `challenges/${challenge.id}`), challenge));
     }
     const full = contractFixture("challenge");
+    await seed(`challenges/${full.id}`, full);
     await assertSucceeds(getDoc(doc(db(FRIEND), `challenges/${full.id}`)));
     await assertFails(getDoc(doc(db(BOB), `challenges/${full.id}`)));
     await assertSucceeds(updateDoc(doc(db(FRIEND), `challenges/${full.id}`), { member_ids: arrayRemove(FRIEND) }));
@@ -371,8 +386,13 @@ t("challenges: one is created with a kind it can have, its owner in it, and fift
     await assertFails(create({ kind: "league" }));
     await assertFails(create({ invited_ids: [ACTOR] }));
     await assertFails(create({ invited_ids: FRIEND }));
+    // An older app puts people straight into a race. Nobody can into one done together.
+    await assertSucceeds(setDoc(doc(db(ACTOR), "challenges/race"), { ...challenge, id: "race", kind: "race", member_ids: [ACTOR, BOB] }));
+    await assertSucceeds(updateDoc(doc(db(ACTOR), "challenges/race"), { member_ids: [ACTOR, BOB, ALICE] }));
+    await assertFails(create({ member_ids: [ACTOR, BOB] }));
     await assertFails(create({ invited_ids: Array.from({ length: 50 }, (_, index) => `u${index}`) }));
     await assertSucceeds(create({}));
+    await assertFails(updateDoc(doc(db(ACTOR), `challenges/${challenge.id}`), { member_ids: [ACTOR, BOB] }));
 });
 
 t("contract: challenge progress is read by members and written by no client", async () => {
@@ -387,7 +407,7 @@ t("contract: challenge progress is read by members and written by no client", as
 
 t("groups: asked, joined, left and handed on, each by the person it is about", async () => {
     for (const name of ["full", "minimal"]) {
-        const fixture = contractFixture("group", name);
+        const fixture = { ...contractFixture("group", name), member_ids: [contractFixture("group", name).owner_id] };
         await assertFails(setDoc(doc(db(BOB), `groups/${fixture.id}`), fixture));
         await assertSucceeds(setDoc(doc(db(fixture.owner_id), `groups/${fixture.id}`), fixture));
     }
@@ -402,6 +422,8 @@ t("groups: asked, joined, left and handed on, each by the person it is about", a
     }
     await assertFails(getDocs(query(collection(db(FRIEND), "groups"), where("member_ids", "array-contains", ACTOR))));
     await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, ALICE, FRIEND], invited_ids: [BOB] }));
+    await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, ALICE, MALLORY] }));
+    await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, ALICE, ""] }));
     await assertFails(updateDoc(ref(ALICE), { name: "Mine" }));
     await assertFails(updateDoc(ref(ALICE), { invited_ids: [] }));
     await assertFails(updateDoc(ref(MALLORY), { member_ids: [ACTOR, ALICE, MALLORY] }));
@@ -420,12 +442,14 @@ t("groups: asked, joined, left and handed on, each by the person it is about", a
 });
 
 t("groups: eight people at most, a short name, and nothing else in it", async () => {
-    const group = contractFixture("group");
+    const group = { ...contractFixture("group"), member_ids: [contractFixture("group").owner_id] };
     const create = (change) => setDoc(doc(db(group.owner_id), `groups/${group.id}`), { ...group, ...change });
     await assertFails(create({ name: "" }));
     await assertFails(create({ name: "x".repeat(31) }));
-    await assertFails(create({ invited_ids: Array.from({ length: 7 }, (_, index) => `u${index}`) }));
+    await assertFails(create({ invited_ids: Array.from({ length: 8 }, (_, index) => `u${index}`) }));
     await assertFails(create({ note: "hi" }));
+    await assertFails(create({ member_ids: [group.owner_id, BOB] }));
+    await assertFails(create({ member_ids: [group.owner_id, ""] }));
     await assertSucceeds(create({ member_ids: [group.owner_id], invited_ids: Array.from({ length: 7 }, (_, index) => `u${index}`) }));
 });
 
@@ -1009,7 +1033,8 @@ t("flutter social: only the recipient pages, marks read in a batch and deletes n
 });
 
 t("flutter social: a challenge is created by its owner; a member leaves alone; members list theirs", async () => {
-    const challenge = contractFixture("challenge");
+    // An older app knows only races, and puts people straight in.
+    const { kind, ...challenge } = contractFixture("challenge");
     const ref = (as) => doc(db(as), `challenges/${challenge.id}`);
     await assertFails(setDoc(ref(BOB), challenge));
     await assertSucceeds(setDoc(ref(ACTOR), challenge));

@@ -114,6 +114,8 @@ extension CoreInteractor {
 
     func setSharesStatistics(_ isOn: Bool) {
         dataPermissionManager.setSharesStatistics(isOn)
+        // Switched on long after signing in: what is sent is found by this id when the account is deleted.
+        if isOn, let userId = auth?.uid { logManager.identifyUser(userId: userId, name: nil, email: nil) }
     }
 
     func askToKeepDataAgain() {

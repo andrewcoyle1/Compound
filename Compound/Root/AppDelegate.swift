@@ -240,7 +240,7 @@ enum BuildConfiguration {
             #endif
             FirebaseApp.configure(options: options)
             Self.configureGoogleSignInAppCheck(apiKey: options.apiKey)
-            StatisticsCollection.set(DataPermissionManager.storedSharesStatistics)
+            Analytics.setAnalyticsCollectionEnabled(DataPermissionManager.storedSharesStatistics)
             #if DEBUG
             if NetworkMonitor.isOfflineTesting {
                 Self.pointFirebaseAtUnreachableHost()
@@ -255,7 +255,7 @@ enum BuildConfiguration {
             AppCheck.setAppCheckProviderFactory(providerFactory)
             FirebaseApp.configure(options: options)
             Self.configureGoogleSignInAppCheck(apiKey: options.apiKey)
-            StatisticsCollection.set(DataPermissionManager.storedSharesStatistics)
+            Analytics.setAnalyticsCollectionEnabled(DataPermissionManager.storedSharesStatistics)
         }
         // Started now so it has a path by the time anything asks.
         _ = NetworkMonitor.shared

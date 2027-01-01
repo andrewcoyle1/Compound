@@ -58,6 +58,12 @@ final class StatisticsLogService: LogService {
 /// The two services collect some things by themselves, so they are told as well. Each remembers it between launches.
 enum StatisticsCollection {
     static func set(_ isOn: Bool) {
+        if !isOn {
+            // Kept on the phone otherwise, so the next person's first events would carry this one's id.
+            // Mixpanel's opt-out starts a new id by itself.
+            Analytics.setUserID(nil)
+            Analytics.resetAnalyticsData()
+        }
         Analytics.setAnalyticsCollectionEnabled(isOn)
         guard let mixpanel = Mixpanel.safeMainInstance() else { return }
         if isOn {

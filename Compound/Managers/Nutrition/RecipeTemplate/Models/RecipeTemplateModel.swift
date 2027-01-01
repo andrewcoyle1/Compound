@@ -35,7 +35,7 @@ struct RecipeTemplateModel: DataSyncModelProtocol, SearchListItem, ReplacesClear
 
     init(
         id: String,
-        authorId: String,
+        authorId: String?,
         name: String,
         description: String? = nil,
         imageURL: String? = nil,

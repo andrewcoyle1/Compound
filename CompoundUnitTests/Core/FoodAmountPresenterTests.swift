@@ -52,6 +52,11 @@ struct FoodAmountPresenterTests {
     private final class Router: FoodAmountRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var alertTitles: [String] = []
+        private(set) var foodForms: [CreateFoodDelegate] = []
+        private(set) var recipeForms: [CreateRecipeDelegate] = []
+
+        func showCreateFoodView(delegate: CreateFoodDelegate) { foodForms.append(delegate) }
+        func showCreateRecipeView(delegate: CreateRecipeDelegate) { recipeForms.append(delegate) }
 
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
@@ -302,6 +307,39 @@ struct FoodAmountPresenterTests {
         screen.presenter.onFavouritePressed()
         await TestManagers.eventually { screen.interactor.trackedEventNames.contains("FoodAmountView_Favourite_Fail") }
         #expect(screen.presenter.isFavourite)
+    }
+
+    @Test("Test An Edited Food Keeps Its Amount, Here And On The Plate")
+    func testEditingAFood() throws {
+        var picked: [MealItemModel] = []
+        let onPlate = bread.mealItem(amount: 80)
+        let screen = makeScreen(FoodAmountDelegate(pick: .food(bread), plate: [onPlate], onPick: { picked.append($0) }))
+        #expect(screen.presenter.canEdit)
+        screen.presenter.onEditPressed()
+        let form = try #require(screen.router.foodForms.first)
+        #expect(form.editing?.id == bread.id)
+
+        var draft = CreateFoodDraft(editing: bread)
+        draft.name = "Rye Bread"
+        draft.energy = 200
+        form.onSaved?(try #require(draft.food(authorId: "user-1")))
+        #expect(screen.presenter.name == "Rye Bread")
+        #expect(screen.presenter.item.amount == 80)
+        #expect(abs((screen.presenter.item.calories ?? 0) - 160) < 0.001)
+        #expect(picked.map(\.amount) == [80])
+        #expect(abs((picked.first?.calories ?? 0) - 160) < 0.001)
+    }
+
+    @Test("Test Only One's Own Can Be Edited")
+    func testOnlyOnesOwnCanBeEdited() {
+        let shared = FoodModel(ingredientId: "shared", authorId: "someone-else", name: "Oats")
+        #expect(!makeScreen(FoodAmountDelegate(pick: .food(shared))).presenter.canEdit)
+        let screen = makeScreen(FoodAmountDelegate(pick: .recipe(chili())))
+        #expect(screen.presenter.canEdit)
+        screen.presenter.onEditPressed()
+        screen.router.recipeForms.first?.onSaved?(chili(servings: 2))
+        #expect(screen.presenter.item.amount == 1)
+        #expect(screen.presenter.item.calories == 300)
     }
 
     @Test("Test Only One's Own Food Can Be Deleted, And It Asks First")

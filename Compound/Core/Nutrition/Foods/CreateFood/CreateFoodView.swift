@@ -14,6 +14,8 @@ struct CreateFoodDelegate {
     var label: FoodModel?
     /// The barcode this food is being made for.
     var barcode: String?
+    /// A saved food of the user's own, to be changed instead of making a new one.
+    var editing: FoodModel?
     /// Where the food goes once it is saved: a plate, or its amount. This screen has closed by then.
     var onSaved: ((FoodModel) -> Void)?
     /// Called once it has gone, saved or not, for something that opens after it.
@@ -37,9 +39,10 @@ struct CreateFoodView<Scanner: View>: View {
                 label.settles(0)
                 names.settles(1)
                 basis.settles(2)
-                if presenter.draft.basis == .portion { portion.settles(3) }
+                if presenter.isEditing || presenter.draft.basis == .portion { portion.settles(3) }
                 figures.settles(3)
                 others.settles(4)
+                if presenter.isEditing { reach.settles(5) }
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
@@ -50,7 +53,7 @@ struct CreateFoodView<Scanner: View>: View {
         .scrollDismissesKeyboard(.interactively)
         .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
-        .navigationTitle("New Food")
+        .navigationTitle(presenter.isEditing ? "Edit Food" : "New Food")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -130,7 +133,11 @@ struct CreateFoodView<Scanner: View>: View {
     private var basis: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             Text("These figures are for").plateFont(.detailStrong).foregroundStyle(.inkSecondary)
-            SegmentPills(options: CreateFoodDraft.Basis.allCases, selection: $presenter.draft.basis, title: \.title)
+            SegmentPills(
+                options: presenter.bases,
+                selection: Binding(get: { presenter.draft.basis }, set: { presenter.onBasisPicked($0) }),
+                title: \.title
+            )
         }
         .padding(.vertical, Spacing.xs)
     }
@@ -210,7 +217,7 @@ struct CreateFoodView<Scanner: View>: View {
             figure(.portion)
                 .overlay(alignment: .topTrailing) {
                     Button(presenter.unit(of: .portion)) {
-                        presenter.onPortionUnitPressed(isLiquid: !presenter.draft.isPortionLiquid)
+                        presenter.onPortionUnitPressed(isLiquid: !presenter.isPortionLiquid)
                     }
                     .plateFont(.noteStrong)
                     .foregroundStyle(.inkSecondary)
@@ -257,6 +264,18 @@ struct CreateFoodView<Scanner: View>: View {
         }
     }
 
+    /// What a change reaches, and what it doesn't.
+    private var reach: some View {
+        VStack(alignment: .leading, spacing: Spacing.xs) {
+            let recipes = presenter.recipesWithIt.count
+            if recipes > 0 { Text("It is in \(recipes) recipes, which change with it.") }
+            Text("Older meals keep what they were logged with.")
+        }
+        .plateFont(.body)
+        .foregroundStyle(.inkSecondary)
+        .padding(.vertical, Spacing.xs)
+    }
+
     private func row(
         _ title: String,
         detail: String,
@@ -285,7 +304,9 @@ struct CreateFoodView<Scanner: View>: View {
     private func typingTitle(_ entry: KeypadEntry) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
             Text(verbatim: name(of: presenter.field)).plateFont(.detailStrong)
-            Text("in \(presenter.draft.basisAmount)").plateFont(.detail).foregroundStyle(.inkSecondary)
+            if !presenter.isEditing || presenter.field != .portion {
+                Text("in \(presenter.draft.basisAmount)").plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
             Spacer(minLength: Spacing.s)
             Figure(entry.display(), unit: presenter.unit(of: presenter.field), font: .footFigure).layoutPriority(1)
         }
@@ -353,6 +374,13 @@ extension CoreRouter {
     let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
     RouterView { router in
         builder.createFoodView(router: router, delegate: CreateFoodDelegate())
+    }
+}
+
+#Preview("Editing") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.createFoodView(router: router, delegate: CreateFoodDelegate(editing: .mockGreekYogurt))
     }
 }
 

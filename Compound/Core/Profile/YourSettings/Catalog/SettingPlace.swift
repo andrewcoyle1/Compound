@@ -87,7 +87,7 @@ enum SettingPlace: String, CaseIterable, Identifiable {
         case .about: String(localized: "version and thanks")
         case .subscription: String(localized: "your plan and renewal")
         case .startOver: String(localized: "only settings, nothing you logged")
-        case .keepAccount: String(localized: "it's only on this phone")
+        case .keepAccount: String(localized: "only this device can open it")
         case .takeOut: String(localized: "files a spreadsheet can open")
         case .signOut: String(localized: "your account is kept")
         case .delete: String(localized: "and everything in it")

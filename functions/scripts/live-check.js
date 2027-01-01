@@ -43,7 +43,7 @@ const { getFirestore } = await import("firebase-admin/firestore");
 const { getAuth } = await import("firebase-admin/auth");
 const { COACH_TOOLS, coachEnvironment, firestoreSource } = await import("../coach.js");
 const { FIXTURE_ACCOUNTS, FIXTURE_NOW } = await import("../coach-fixtures.js");
-const { localTime } = await import("../lib.js");
+const { GUEST_UNUSED_DAYS, isUnusedGuest, localTime } = await import("../lib.js");
 const { aiVersions } = await import("./ai-versions.js");
 
 const db = getFirestore();
@@ -474,6 +474,19 @@ const SECTIONS = {
             await db.doc(`users/${leaver.uid}`).delete();
             await until("the clean-up", async () => (await Promise.all([...paths, `users/${leaver.uid}/meal_logs/m`, `public_profiles/${leaver.uid}`].map(gone))).every(Boolean)
                 && (await read(`users/${friend.uid}`)).following_ids.length === 0, 120);
+        });
+    },
+
+    // deleteUnusedGuests is never started from here: it would delete other people's old guests. This checks what it
+    // decides by, on a guest as Firebase really stores one.
+    async guests() {
+        await check("deleteUnusedGuests would keep a new guest, and delete it a year from now", async () => {
+            const { uid } = await signUp();
+            const account = await getAuth().getUser(uid);
+            const seen = JSON.stringify(account.metadata);
+            expect(!isUnusedGuest(account, Date.now()), `it would go now: ${seen}`);
+            expect(isUnusedGuest(account, Date.now() + (GUEST_UNUSED_DAYS + 1) * 24 * HOUR), `it would never go: ${seen}`);
+            return seen;
         });
     },
 

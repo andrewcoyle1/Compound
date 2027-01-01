@@ -153,10 +153,3 @@ extension View {
         }
     }
 }
-
-extension WorkoutTemplateModel {
-    /// The drawing that stands for it: its first exercise that has one.
-    var artName: String? {
-        exercises.lazy.compactMap { Constants.exerciseImageName(for: $0.exercise) }.first
-    }
-}

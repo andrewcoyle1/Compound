@@ -24,6 +24,7 @@ struct ExerciseModelDetailView: View {
                 title: exercise.name,
                 lines: [presenter.muscles(of: exercise)].filter { !$0.isEmpty },
                 imageName: Constants.exerciseImageName(for: exercise),
+                focus: MuscleFocus(exercise),
                 isMoving: true
             )
             if presenter.stats.isEmpty {

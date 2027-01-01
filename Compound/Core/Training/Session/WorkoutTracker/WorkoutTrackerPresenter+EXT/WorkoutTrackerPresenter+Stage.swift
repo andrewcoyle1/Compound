@@ -170,6 +170,7 @@ extension WorkoutTrackerPresenter {
                 id: exercise.id,
                 name: exercise.name,
                 imageName: exercise.imageName,
+                exerciseId: exercise.templateId,
                 figure: set.map { figuresText(StageSet(exercise: exercise, set: $0)) } ?? "",
                 sets: exercise.workingSetCount,
                 logged: exercise.loggedSetCount,
@@ -205,6 +206,7 @@ extension WorkoutTrackerPresenter {
                 id: exercise.id,
                 name: exercise.name,
                 imageName: exercise.imageName,
+                exerciseId: exercise.templateId,
                 figure: figuresText(StageSet(exercise: exercise, set: best))
             )
         }

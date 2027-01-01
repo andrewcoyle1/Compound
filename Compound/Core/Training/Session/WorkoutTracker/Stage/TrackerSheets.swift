@@ -176,7 +176,7 @@ struct FinishSheet: View {
             }
             ForEach(unfinished) { item in
                 HStack(spacing: Spacing.m) {
-                    ExerciseArt(imageName: item.exercise.imageName).frame(width: 52, height: 52)
+                    LoggedExerciseArt(imageName: item.exercise.imageName, exerciseId: item.exercise.templateId).frame(width: 52, height: 52)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(verbatim: item.exercise.name).plateFont(.plateTitle)
                         Text("\(item.sets) sets left").plateFont(.detail).foregroundStyle(.inkSecondary)
@@ -302,7 +302,7 @@ struct SwapSheet: View {
         let isPicked = choice.id == picked?.id
         return Button { pickedId = choice.id } label: {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                ExerciseArt(imageName: Constants.exerciseImageName(for: choice.model))
+                ExerciseArt(imageName: Constants.exerciseImageName(for: choice.model), focus: MuscleFocus(choice.model))
                     .padding(Spacing.xs)
                     .frame(width: 60, height: 60)
                     // The drawing is black and gray, so it keeps a light plate on black.
@@ -337,7 +337,7 @@ struct MoveSetSheet: View {
             ForEach(targets) { target in
                 Button { onMove(target.id) } label: {
                     HStack(spacing: Spacing.m) {
-                        ExerciseArt(imageName: target.imageName).frame(width: 52, height: 52)
+                        LoggedExerciseArt(imageName: target.imageName, exerciseId: target.templateId).frame(width: 52, height: 52)
                         Text(verbatim: target.name).plateFont(.plateTitle).multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                     }

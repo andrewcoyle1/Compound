@@ -186,9 +186,9 @@ extension MesocycleLibraryPresenter {
         return String(localized: "\(rounds), done in \(ended.formatted(.dateTime.month(.abbreviated)))")
     }
 
-    func artNames(of mesocycle: Mesocycle) -> [String] {
+    func pictures(of mesocycle: Mesocycle) -> [ExercisePicture] {
         // One from each workout, so that a plan's drawings say more than its first day.
-        WorkoutTemplateModel.artNames(of: mesocycle.workoutTemplates.compactMap(\.exercises.first))
+        ExercisePicture.few(of: mesocycle.workoutTemplates.compactMap(\.exercises.first).map(\.exercise))
     }
 }
 

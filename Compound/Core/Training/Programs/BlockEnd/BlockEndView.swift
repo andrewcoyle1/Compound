@@ -9,6 +9,8 @@ import SwiftUI
 struct BlockEndView: View {
     @State var presenter: BlockEndPresenter
 
+    @Environment(\.ownExerciseMuscles) private var ownExerciseMuscles
+
     var body: some View {
         PlanPage(title: presenter.title, subtitle: presenter.dates) {
             if let ended = presenter.ended {
@@ -69,7 +71,8 @@ struct BlockEndView: View {
                         figure: figure.value,
                         unit: figure.unit,
                         detail: BlockWords.change(lift, unit: unit),
-                        imageName: Constants.exerciseImageName(for: lift.name)
+                        imageName: Constants.exerciseImageName(for: lift.name),
+                        focus: ownExerciseMuscles[lift.id]
                     )
                 }
             }

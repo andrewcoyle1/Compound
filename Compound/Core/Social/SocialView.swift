@@ -17,6 +17,8 @@ struct SocialView: View {
     private let profileTransitionId: String = "profile_button_transition"
     @Namespace private var namespace
 
+    @Environment(\.ownExerciseMuscles) private var ownExerciseMuscles
+
     var body: some View {
         let page = presenter.page()
         ScrollView {
@@ -117,6 +119,7 @@ struct SocialView: View {
                 detail: presenter.detail(of: workout),
                 record: workout.personalRecords.first.map { "\($0.exerciseName), \($0.detail)" },
                 imageName: presenter.imageName(of: workout),
+                focus: ownExerciseMuscles.first(in: workout.session),
                 cheerFaces: cheers.faces,
                 cheers: cheers.text,
                 action: { workout.onWorkoutPressed() }

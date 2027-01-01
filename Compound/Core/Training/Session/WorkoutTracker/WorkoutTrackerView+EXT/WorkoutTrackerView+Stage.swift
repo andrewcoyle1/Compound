@@ -25,6 +25,7 @@ extension WorkoutTrackerView {
                 TrackerHeader(
                     name: presenter.currentExercise?.name ?? presenter.workoutSession.name,
                     imageName: presenter.currentExercise?.imageName,
+                    exerciseId: presenter.currentExercise?.templateId,
                     detail: headerDetail(at: context.date),
                     onMinimize: presenter.onMinimizePressed,
                     onName: presenter.onNamePressed,
@@ -216,6 +217,7 @@ extension WorkoutTrackerView {
                         name: next.exercise.name,
                         detail: [presenter.figuresText(next), presenter.loading(for: next)?.text].compactMap { $0 }.joined(separator: ", "),
                         imageName: next.exercise.imageName,
+                        exerciseId: next.exercise.templateId,
                         onOpen: presenter.onNextSetPressed
                     )
                     Button {

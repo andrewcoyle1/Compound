@@ -18,6 +18,8 @@ struct SocialProfileView: View {
     @State var presenter: SocialProfilePresenter
     let delegate: SocialProfileDelegate
 
+    @Environment(\.ownExerciseMuscles) private var ownExerciseMuscles
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) {
@@ -163,7 +165,8 @@ struct SocialProfileView: View {
             figure: figure.value,
             unit: figure.unit,
             detail: presenter.when(session),
-            imageName: presenter.imageName(of: session)
+            imageName: presenter.imageName(of: session),
+            focus: ownExerciseMuscles.first(in: session)
         )
     }
 

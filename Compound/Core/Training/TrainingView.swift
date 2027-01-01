@@ -154,7 +154,7 @@ struct TrainingView: View {
         BigWorkoutPlate(
             label: presenter.label(of: picked, in: recent),
             name: picked.template.name,
-            imageName: picked.template.artName,
+            picture: picked.template.picture,
             isRinged: picked.id == recent.first?.id
         ) {
             presenter.onWorkoutPressed(picked.template)
@@ -170,7 +170,7 @@ struct TrainingView: View {
         .settles(0)
         PlateGrid(columns: recent.count > 3 ? 3 : 2) {
             ForEach(Array(recent.filter { $0.id != picked.id }.enumerated()), id: \.element.id) { index, workout in
-                SmallWorkoutPlate(name: workout.template.name, imageName: workout.template.artName) {
+                SmallWorkoutPlate(name: workout.template.name, picture: workout.template.picture) {
                     presenter.onWorkoutPicked(workout)
                 } foot: {
                     Text(verbatim: TrainingPresenter.ago(workout.daysAgo)).plateFont(.note).foregroundStyle(.inkSecondary)

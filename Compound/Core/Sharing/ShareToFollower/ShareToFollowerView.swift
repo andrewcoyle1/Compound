@@ -58,16 +58,19 @@ struct ShareToFollowerView: View {
                 figure: template.exercises.count.formatted(),
                 unit: String(localized: "exercises"),
                 detail: sets > 0 ? Format.sets(Double(sets)) : nil,
-                imageName: template.artName
+                imageName: template.picture.imageName,
+                focus: template.picture.focus
             )
         case .mesocycle(let plan):
             let workouts = plan.workoutTemplates.filter { !$0.exercises.isEmpty }
+            let picture = ExercisePicture.first(of: workouts.flatMap(\.exercises).map(\.exercise))
             return ArtPlate(
                 title: plan.name,
                 figure: workouts.count.formatted(),
                 unit: String(localized: "workouts a round"),
                 detail: String(localized: "\(plan.numMicrocycles) rounds"),
-                imageName: workouts.lazy.compactMap(\.artName).first
+                imageName: picture.imageName,
+                focus: picture.focus
             )
         }
     }

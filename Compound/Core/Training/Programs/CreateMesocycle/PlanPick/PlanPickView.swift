@@ -47,7 +47,7 @@ struct PlanPickView: View {
     private func plate(_ mesocycle: Mesocycle, action: @escaping () -> Void) -> some View {
         LibraryPlate(
             title: mesocycle.name,
-            images: WorkoutTemplateModel.artNames(of: mesocycle.workoutTemplates.compactMap(\.exercises.first)),
+            pictures: ExercisePicture.few(of: mesocycle.workoutTemplates.compactMap(\.exercises.first).map(\.exercise)),
             figure: String(localized: "\(presenter.workoutsPerMicrocycle(of: mesocycle)) workouts"),
             detail: presenter.detail(of: mesocycle),
             action: action

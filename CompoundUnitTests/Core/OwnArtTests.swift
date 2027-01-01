@@ -51,6 +51,46 @@ struct OwnArtTests {
         #expect(press.square.minY >= 4 && press.square.maxY <= BodySide.size.height)
         #expect(MuscleFocus([:]).frame() == nil)
         #expect(MuscleFocus([.serratus: .primary]).frame() == nil)
+        // The drawing has no serratus, so what helps it is shown.
+        #expect(MuscleFocus([.serratus: .primary, .chest: .secondary]).frame()?.side == .front)
+    }
+
+    private func exercise(_ id: String, name: String = "My Own", muscles: [Muscles: MuscleTargetType]) -> ExerciseModel {
+        ExerciseModel(
+            id: id, authorId: "me", name: name, trackableMetrics: [.weight, .reps], type: nil, laterality: nil,
+            muscleGroups: muscles, isBodyweight: false, rangeOfMotion: 0, stability: 0, bodyWeightContribution: 0, alternateNames: []
+        )
+    }
+
+    @Test("Test An Exercise With No Picture Is Drawn By Its Muscles")
+    func testPicture() {
+        let row = exercise("row", muscles: [.lats: .primary])
+        let curl = exercise("curl", muscles: [.biceps: .primary])
+        let blank = exercise("blank", muscles: [:])
+        let squat = exercise("squat", name: "Barbell Squat", muscles: [.quads: .primary])
+
+        #expect(ExercisePicture(row).focus == MuscleFocus(row))
+        #expect(ExercisePicture(squat).imageName == "BarbellSquat")
+        #expect(ExercisePicture(squat).focus == nil)
+        #expect(ExercisePicture(blank).isEmpty)
+
+        // A picture stands for a workout before muscles do.
+        #expect(ExercisePicture.first(of: [blank, row, squat]).imageName == "BarbellSquat")
+        #expect(ExercisePicture.first(of: [blank, row]).focus == MuscleFocus(row))
+        #expect(ExercisePicture.first(of: [blank]).isEmpty)
+
+        #expect(ExercisePicture.few(of: [blank, row, row, squat, curl, exercise("press", muscles: [.chest: .primary])])
+            == [row, squat, curl].map { ExercisePicture($0) })
+    }
+
+    @Test("Test A Logged Exercise Finds Its Muscles By Id")
+    func testOwnMuscles() {
+        let row = exercise("row", muscles: [.lats: .primary])
+        let own = OwnExerciseMuscles([row, exercise("blank", muscles: [:])])
+        #expect(own["row"] == MuscleFocus(row))
+        #expect(own["blank"] == nil)
+        #expect(own["other"] == nil)
+        #expect(own[nil] == nil)
     }
 
     @Test("Test The Figure Is The Man Unless They Said Female")

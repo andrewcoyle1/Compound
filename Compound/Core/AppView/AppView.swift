@@ -88,6 +88,7 @@ struct AppView<Content: View, Permission: View>: View {
         }
         .environment(\.isCoachOn, presenter.isCoachOn)
         .environment(\.bodyFigure, presenter.bodyFigure)
+        .environment(\.ownExerciseMuscles, presenter.ownExerciseMuscles)
         .onAppear {
             presenter.onViewAppear()
         }

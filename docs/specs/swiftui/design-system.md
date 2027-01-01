@@ -39,7 +39,7 @@ Everything is in `Compound/Components/DesignSystem/Plates/`. To look at it all, 
 | A long wait | `MarkLoader` with words beside it: `.turn` for the coach, signing in and saving, `.eaten` for food being recognized. `LoadBar` where the parts are counted. Apple's `ProgressView` in a button, a search field and pull to refresh |
 | One big thing at the top of a screen | `StageScreen`, holding a `Stage` with a `StageTitle` or `StageFigure`, then `StageMessage`, `StageRows` or `StageMeter`. Every stage is the same height, so its button stays put |
 | The parts of a day, or of a story | `Ribbon` of `RibbonStop`s, with `.entersStage(from:)` on the stage under it |
-| An exercise's drawing | `ExerciseArt`. `ExerciseMove` where it does three reps, then stands still: a tap plays them again, and Reduce Motion never starts them |
+| An exercise's drawing | `ExerciseArt`, or `LoggedExerciseArt` for one in a workout, which is found by its id. With no picture, its muscles are drawn close up. With no muscles saved either, a tile shows the dumbbell (`ExerciseArtSpace`) and anything else leaves the room out. `ExerciseMove` where it does three reps, then stands still: a tap plays them again, and Reduce Motion never starts them |
 | Text | `.plateFont(_:)`, and `Figure` for a number with its unit |
 
 `Plate` is already a weight plate in the plate calculator, so the card is `PlateCard`.

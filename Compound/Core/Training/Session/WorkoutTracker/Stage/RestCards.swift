@@ -206,12 +206,13 @@ struct NextExerciseCard: View {
     let name: String
     let detail: String
     let imageName: String?
+    var exerciseId: String?
     let onOpen: () -> Void
 
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: Spacing.m) {
-                ExerciseArt(imageName: imageName).frame(width: 84, height: 84)
+                LoggedExerciseArt(imageName: imageName, exerciseId: exerciseId).frame(width: 84, height: 84)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: title).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
                     Text(verbatim: name).plateFont(.title).plateLines(2).minimumScaleFactor(0.8)

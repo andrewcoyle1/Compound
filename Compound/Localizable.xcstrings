@@ -854,6 +854,16 @@
         }
       }
     },
+    "%@ over today's target." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ por encima del objetivo de hoy."
+          }
+        }
+      }
+    },
     "%@ reached its best: %@" : {
       "localizations" : {
         "es" : {
@@ -2300,6 +2310,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld done" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hechos"
           }
         }
       }
@@ -7700,6 +7720,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "en %@"
+          }
+        }
+      }
+    },
+    "At %@, so it counts toward %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora: %1$@, así que cuenta para el %2$@."
           }
         }
       }
@@ -18195,92 +18225,12 @@
         }
       }
     },
-    "kcal at breakfast" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal en el desayuno"
-          }
-        }
-      }
-    },
-    "kcal at dinner" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal en la cena"
-          }
-        }
-      }
-    },
-    "kcal at lunch" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal en el almuerzo"
-          }
-        }
-      }
-    },
     "kcal eaten" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "kcal consumidas"
-          }
-        }
-      }
-    },
-    "kcal in %lld meals" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "kcal in %lld meal"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "kcal in %lld meals"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "kcal en %lld comida"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "kcal en %lld comidas"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "kcal in a snack" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kcal en un tentempié"
           }
         }
       }
@@ -18937,6 +18887,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "no las incluyen"
+          }
+        }
+      }
+    },
+    "Leaves %@ and %@ of protein." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja %1$@ y %2$@ de proteína."
+          }
+        }
+      }
+    },
+    "Leaves %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja %@."
+          }
+        }
+      }
+    },
+    "Leaves %@. Protein is done." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja %@. La proteína ya está."
           }
         }
       }
@@ -20463,6 +20443,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La mayoría de los pesajes caen a menos de %@ de la línea. Los puntos son pesajes; la línea es la tendencia."
+          }
+        }
+      }
+    },
+    "Mostly %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre todo %@."
           }
         }
       }
@@ -26841,16 +26831,6 @@
         }
       }
     },
-    "See Today's Food" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ver la comida de hoy"
-          }
-        }
-      }
-    },
     "see what each muscle gets" : {
       "localizations" : {
         "es" : {
@@ -27537,6 +27517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muestra todos los ejercicios"
+          }
+        }
+      }
+    },
+    "Shows each one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra cada uno"
           }
         }
       }
@@ -29867,6 +29857,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esa etiqueta va en mililitros y esto se cuenta por peso."
+          }
+        }
+      }
+    },
+    "That left %@ and %@ of protein." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con eso quedaban %1$@ y %2$@ de proteína."
+          }
+        }
+      }
+    },
+    "That left %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con eso quedaban %@."
+          }
+        }
+      }
+    },
+    "That left %@. Protein was done." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con eso quedaban %@. La proteína ya estaba."
           }
         }
       }

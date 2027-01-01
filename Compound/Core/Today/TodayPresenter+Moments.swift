@@ -260,56 +260,6 @@ extension TodayPresenter {
         return FoodStageContent(figure: whole(abs(left)), label: label, detail: detail, macros: .init(eaten: eaten, target: target))
     }
 
-    struct MealsStageContent: Equatable {
-        let figure: String
-        let label: String
-        let rows: [StageRows.Row]
-        /// The one meal, which opens; nil for several.
-        let meal: MealLogModel?
-    }
-
-    /// As many rows as there is room for.
-    static let mealRowsShown = 4
-
-    /// One meal and its foods, or several and what each came to.
-    func mealsStage(_ meals: [MealLogModel]) -> MealsStageContent {
-        let calories = meals.reduce(0) { $0 + $1.totalCalories }
-        let meal = meals.count == 1 ? meals.first : nil
-        var rows: [(name: String, value: String)]
-        let label: String
-        if let meal {
-            rows = meal.items.map { ($0.displayName, Format.kcal($0.calories ?? 0)) }
-            switch MealName(at: meal.date) {
-            case .breakfast: label = String(localized: "kcal at breakfast")
-            case .lunch: label = String(localized: "kcal at lunch")
-            case .dinner: label = String(localized: "kcal at dinner")
-            case .snack: label = String(localized: "kcal in a snack")
-            }
-        } else {
-            rows = meals.map { ($0.date.formatted(date: .omitted, time: .shortened), Format.kcal($0.totalCalories)) }
-            label = String(localized: "kcal in \(meals.count) meals")
-        }
-        if rows.count > Self.mealRowsShown {
-            let hidden = rows.count - (Self.mealRowsShown - 1)
-            rows = Array(rows.prefix(Self.mealRowsShown - 1))
-            rows.append((name: "+\(hidden.formatted())", value: ""))
-        }
-        return MealsStageContent(
-            figure: calories.formatted(.number.precision(.fractionLength(0))),
-            label: label,
-            rows: rows.enumerated().map { StageRows.Row(id: $0.offset, name: $0.element.name, value: $0.element.value) },
-            meal: meal
-        )
-    }
-
-    func onSeeMealPressed(_ meal: MealLogModel) {
-        router.showMealDetailView(delegate: MealDetailDelegate(meal: meal))
-    }
-
-    func onSeeFoodPressed() {
-        DeepLink.tab(.nutrition).post()
-    }
-
     // MARK: - Steps, training and the break
 
     func onSeeStepsPressed() {
@@ -385,7 +335,7 @@ extension TodayMoment {
         case .weighIn: return "weigh_in"
         case .workout: return "workout"
         case .rest: return "rest"
-        case .meals: return "meals"
+        case .meal: return "meals"
         case .nextMeal: return "next_meal"
         case .program: return "program"
         case .loggingBreak: return "logging_break"

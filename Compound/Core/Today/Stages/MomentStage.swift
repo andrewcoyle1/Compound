@@ -24,7 +24,7 @@ struct MomentStage<WorkoutStage: View>: View {
                 isDayComplete: presenter.checklist.isComplete,
                 onNotToday: presenter.greetsBack ? { presenter.onNotTodayPressed() } : nil
             ))
-        case .meals(let meals): logged(meals)
+        case .meal(let meal): MealStage(content: presenter.mealStage(meal)) { presenter.onSeeMealPressed(meal) }
         case .nextMeal(let meal, let isLast): food(next: meal, isLast: isLast)
         case .program: program
         case .loggingBreak: loggingBreak
@@ -88,22 +88,6 @@ struct MomentStage<WorkoutStage: View>: View {
     }
 
     // MARK: - Food
-
-    private func logged(_ meals: [MealLogModel]) -> some View {
-        let content = presenter.mealsStage(meals)
-        return Stage {
-            StageFigure(value: content.figure, label: content.label)
-            StageRows(rows: content.rows)
-        } actions: {
-            if let meal = content.meal {
-                Button("See the Meal") { presenter.onSeeMealPressed(meal) }
-                    .buttonStyle(.plateQuietWide)
-            } else {
-                Button("See Today's Food") { presenter.onSeeFoodPressed() }
-                    .buttonStyle(.plateQuietWide)
-            }
-        }
-    }
 
     private func food(next meal: MealName?, isLast: Bool) -> some View {
         let content = presenter.foodStage(next: meal, isLast: isLast)

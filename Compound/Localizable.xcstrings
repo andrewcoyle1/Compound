@@ -7024,16 +7024,6 @@
         }
       }
     },
-    "An account keeps what you logged if you lose it" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una cuenta guarda lo que registraste si lo pierdes"
-          }
-        }
-      }
-    },
     "An easy round first" : {
       "localizations" : {
         "es" : {
@@ -17685,16 +17675,6 @@
         }
       }
     },
-    "it's only on this phone" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "está solo en este teléfono"
-          }
-        }
-      }
-    },
     "It's Out of Order" : {
       "localizations" : {
         "es" : {
@@ -19617,12 +19597,12 @@
         }
       }
     },
-    "Lose the phone and they go with it. An account keeps them, and nothing else changes." : {
+    "Lose this device and you can't get them back. We also delete them if you don't open Compound for a year. An account keeps them, and nothing else changes." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si pierdes el teléfono, se van con él. Una cuenta los guarda y nada más cambia."
+            "value" : "Si pierdes este dispositivo, no podrás recuperarlos. También los borramos si no abres Compound durante un año. Una cuenta los guarda y nada más cambia."
           }
         }
       }
@@ -20803,6 +20783,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No hay datos de 1RM de %@"
+          }
+        }
+      }
+    },
+    "No account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin cuenta"
+          }
+        }
+      }
+    },
+    "No account yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin cuenta"
           }
         }
       }
@@ -23397,16 +23397,6 @@
         }
       }
     },
-    "Only on this phone" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo en este teléfono"
-          }
-        }
-      }
-    },
     "Only Round %lld" : {
       "localizations" : {
         "es" : {
@@ -23443,6 +23433,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo cambia el tiempo"
+          }
+        }
+      }
+    },
+    "only this device can open it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo se abre en este dispositivo"
           }
         }
       }
@@ -30611,12 +30611,12 @@
         }
       }
     },
-    "The very first start needs a signal for a moment. After that, everything is kept on this phone." : {
+    "The very first start needs a signal for a moment. After that, you can log without one." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La primera vez hace falta señal un momento. Después, todo se guarda en este teléfono."
+            "value" : "La primera vez hace falta señal un momento. Después, puedes registrar sin ella."
           }
         }
       }
@@ -34747,6 +34747,16 @@
         }
       }
     },
+    "Without one, you can't get this back on another device" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin ella, no podrás recuperar esto en otro dispositivo"
+          }
+        }
+      }
+    },
     "Work Them Out for Me" : {
       "localizations" : {
         "es" : {
@@ -34787,12 +34797,12 @@
         }
       }
     },
-    "workout is only on this phone" : {
+    "workout only this device can open" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "entrenamiento está solo en este teléfono"
+            "value" : "entrenamiento que solo se abre en este dispositivo"
           }
         }
       }
@@ -34837,16 +34847,6 @@
         }
       }
     },
-    "workouts are only on this phone" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "entrenamientos están solo en este teléfono"
-          }
-        }
-      }
-    },
     "Workouts count this bar’s weight." : {
       "localizations" : {
         "es" : {
@@ -34863,6 +34863,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "entrenamientos que te envían"
+          }
+        }
+      }
+    },
+    "workouts only this device can open" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamientos que solo se abren en este dispositivo"
           }
         }
       }
@@ -53869,16 +53879,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No lista, introduce primero la serie"
-          }
-        }
-      }
-    },
-    "Not saved" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin guardar"
           }
         }
       }

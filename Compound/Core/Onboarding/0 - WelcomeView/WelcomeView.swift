@@ -41,7 +41,7 @@ struct WelcomeView: View {
                 .padding(.horizontal, Spacing.xxl)
                 .accessibilityHidden(true)
             if presenter.needsSignal {
-                OfflineNote(text: String(localized: "The very first start needs a signal for a moment. After that, everything is kept on this phone."))
+                OfflineNote(text: String(localized: "The very first start needs a signal for a moment. After that, you can log without one."))
             }
             policyLinks
         }

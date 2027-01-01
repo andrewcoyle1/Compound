@@ -384,6 +384,53 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         assert.deepEqual(storage.files.sort(), ["exercises/e1", "ingredient_templates/food1", "recipe_templates/rec1"]);
     });
 
+    describe("deleteUnusedGuests", () => {
+        const old = new Date(Date.now() - 400 * 86_400_000).toUTCString();
+        const recent = new Date().toUTCString();
+        const account = (uid, { used = old, providers = [] } = {}) => ({
+            uid, providerData: providers.map((providerId) => ({ providerId })),
+            metadata: { creationTime: old, lastSignInTime: old, lastRefreshTime: used },
+        });
+        // `listed` is what the list says, a page each, and `current` what each account is by the time it is asked again.
+        async function runWith(listed, current = {}, deleteUser = () => {}) {
+            const { getAuth } = await import("firebase-admin/auth");
+            const auth = Object.getPrototypeOf(Object.getPrototypeOf(getAuth()));
+            const gone = [];
+            const mocks = [
+                mock.method(auth, "listUsers", async (_, token) => {
+                    const page = Number(token ?? 0);
+                    return { users: [listed[page]], pageToken: page + 1 < listed.length ? String(page + 1) : undefined };
+                }),
+                mock.method(auth, "getUser", async (uid) => current[uid] ?? listed.find((each) => each.uid === uid)),
+                mock.method(auth, "deleteUser", async (uid) => { deleteUser(uid); gone.push(uid); }),
+            ];
+            try {
+                await run(fns.deleteUnusedGuests, {});
+            } finally {
+                for (const each of mocks) each.mock.restore();
+            }
+            return gone;
+        }
+
+        test("deletes only guests unused for a year, and asks again first", async () => {
+            const uids = ["unused", "active", "real", "returned", "linked", "noProfile"];
+            await seed(Object.fromEntries(uids.filter((uid) => uid !== "noProfile").map((uid) => [`users/${uid}`, { user_id: uid }])));
+            const gone = await runWith(
+                [account("unused"), account("active", { used: recent }), account("real", { providers: ["apple.com"] }),
+                    account("returned"), account("linked"), account("noProfile")],
+                { returned: account("returned", { used: recent }), linked: account("linked", { providers: ["google.com"] }) },
+            );
+            assert.deepEqual(gone, ["unused", "noProfile"]);
+            for (const uid of uids) assert.equal(await exists(`users/${uid}`), !["unused", "noProfile"].includes(uid), uid);
+        });
+
+        test("stops at the first failure", async () => {
+            await seed({ "users/a": { user_id: "a" }, "users/b": { user_id: "b" } });
+            await assert.rejects(runWith([account("a"), account("b")], {}, () => { throw new Error("denied"); }), /denied/);
+            assert.equal(await exists("users/b"), true);
+        });
+    });
+
     describe("onReportCreated", () => {
         const report = (id, reporter) => [`reports/${id}`, {
             id, reporter_id: reporter, target_id: "s1", target_type: "session", target_author_id: "t", reason: "spam", status: "open",

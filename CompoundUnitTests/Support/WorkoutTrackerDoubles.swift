@@ -292,7 +292,11 @@ final class WorkoutTrackerRouterDouble: WorkoutTrackerRouter {
     let router: AnyRouter = TestRouting.anyRouter
     private(set) var shown: [String] = []
 
-    func showExercisesPickerView(delegate: ExercisesPickerDelegate) { shown.append("exercisesPicker") }
+    private(set) var pickerDelegate: ExercisesPickerDelegate?
+    func showExercisesPickerView(delegate: ExercisesPickerDelegate) {
+        shown.append("exercisesPicker")
+        pickerDelegate = delegate
+    }
     private(set) var notesDelegates: [WorkoutNotesDelegate] = []
     func showWorkoutNotesView(delegate: WorkoutNotesDelegate) {
         shown.append("workoutNotes")

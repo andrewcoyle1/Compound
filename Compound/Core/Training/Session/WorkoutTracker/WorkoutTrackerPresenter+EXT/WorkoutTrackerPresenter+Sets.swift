@@ -152,7 +152,7 @@ extension WorkoutTrackerPresenter {
     func onUsualExercisePressed(_ usual: UsualExercise) {
         pendingSelectedTemplates = [WorkoutTemplateExercise(
             exercise: usual.model,
-            setTargets: (1...3).map(SetTarget.standard(setNumber:)),
+            setTargets: SetTarget.forAddedExercise,
             setRestTimers: false
         )]
         addSelectedExercises()

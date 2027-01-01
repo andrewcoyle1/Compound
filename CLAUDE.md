@@ -609,7 +609,9 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
   app drops a comment without one) and deletes the notifications that quote it, and `clearDeletedComments` does the same
   daily for any it missed. No trigger here retries by itself, because the release can't deploy one without `--force`.
 - RevenueCat is told the user's id and nothing else (`PurchaseProfileAttributes.noneKept`).
-- `onUserDeleted` first writes `erasures/{uid}`, a server-only list of accounts whose records outside Firestore must go.
+- `onUserDeleted` first writes `erasures/{uid}`, a server-only list that `eraseOutsideRecords`
+  works through daily, asking RevenueCat, Mixpanel and Google Analytics to erase each account. Its keys, and the Mixpanel
+  token that expires every year, are in `docs/erasing-deleted-accounts.md`.
 - A workout's notes are in `users/{uid}/workout_notes/{session_id}`, which only its author reads: whoever may see a workout
   downloads all of it. `PrivateNotesSessionService` parts them on a save and joins them on a read, so the rest of the
   app sees whole workouts, and `withNotes` in `functions/coach.js` does the same for the coach.

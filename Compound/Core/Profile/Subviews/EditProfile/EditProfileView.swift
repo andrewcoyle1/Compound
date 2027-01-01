@@ -20,7 +20,7 @@ struct EditProfileView: View {
             activity
             SwitchPlate(
                 title: String(localized: "Private profile"),
-                detail: String(localized: "People must ask to follow a private profile. Until you accept, they see only your name and counts. Private profiles are left out of suggestions."),
+                detail: String(localized: "People must ask to follow a private profile. Until you accept, they see only your name and picture. Private profiles are left out of suggestions."),
                 isOn: $presenter.isPrivate
             )
         }

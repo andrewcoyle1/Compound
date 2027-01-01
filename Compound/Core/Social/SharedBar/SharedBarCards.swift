@@ -117,7 +117,7 @@ struct MissingPlates: View {
     }
 }
 
-/// Nobody followed yet: the reader's own face with an empty place on each side.
+/// Nobody on the bar yet: the reader's own face with an empty place on each side.
 struct LoadItWithSomeone: View {
     let name: String
     let imageUrl: String?

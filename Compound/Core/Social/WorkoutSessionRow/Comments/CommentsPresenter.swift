@@ -294,40 +294,6 @@ class CommentsPresenter {
         reportFlow.start(ReportedContent(type: .comment, id: comment.id, authorUserId: comment.authorId, noun: "comment"))
     }
 
-    // MARK: - Likes
-
-    func isLikedByReader(_ comment: WorkoutSessionComment) -> Bool {
-        guard let readerId = interactor.currentUser?.userId else { return false }
-        return comment.likedByUserIds.contains(readerId)
-    }
-
-    /// Flips the heart at once and writes in the background, putting it back if the write fails.
-    func onLikePressed(_ comment: WorkoutSessionComment) {
-        guard let readerId = interactor.currentUser?.userId,
-              let current = comments.first(where: { $0.id == comment.id }) else { return }
-        let isLiked = !current.likedByUserIds.contains(readerId)
-        setLike(isLiked, commentId: comment.id, userId: readerId)
-        interactor.trackEvent(event: Event.likeStart(liking: isLiked))
-        Task {
-            do {
-                try await interactor.toggleCommentLike(id: comment.id, userId: readerId, isLiked: isLiked)
-                interactor.trackEvent(event: Event.likeSuccess(liking: isLiked))
-            } catch {
-                interactor.trackEvent(event: Event.likeFail(liking: isLiked, error: error))
-                setLike(!isLiked, commentId: comment.id, userId: readerId)
-                interactor.playHaptic(option: .error)
-            }
-        }
-    }
-
-    private func setLike(_ isLiked: Bool, commentId: String, userId: String) {
-        guard let index = comments.firstIndex(where: { $0.id == commentId }) else { return }
-        comments[index].likedByUserIds.removeAll { $0 == userId }
-        if isLiked {
-            comments[index].likedByUserIds.append(userId)
-        }
-    }
-
     func onDeletePressed(_ comment: WorkoutSessionComment) {
         router.showAlert(title: String(localized: "Delete Comment?"), subtitle: String(localized: "Are you sure you want to delete your comment? This cannot be undone."), buttons: {
             AnyView(VStack {
@@ -367,9 +333,6 @@ extension CommentsPresenter {
         case addCommentStart
         case addCommentSuccess
         case addCommentFail(error: Error)
-        case likeStart(liking: Bool)
-        case likeSuccess(liking: Bool)
-        case likeFail(liking: Bool, error: Error)
         case deleteCommentStart
         case deleteCommentSuccess
         case deleteCommentFail(error: Error)
@@ -383,9 +346,6 @@ extension CommentsPresenter {
             case .addCommentStart:          return "CommentsView_AddComment_Start"
             case .addCommentSuccess:        return "CommentsView_AddComment_Success"
             case .addCommentFail:           return "CommentsView_AddComment_Fail"
-            case .likeStart(let liking):    return liking ? "CommentsView_LikeComment_Start" : "CommentsView_UnlikeComment_Start"
-            case .likeSuccess(let liking):  return liking ? "CommentsView_LikeComment_Success" : "CommentsView_UnlikeComment_Success"
-            case .likeFail(let liking, _):  return liking ? "CommentsView_LikeComment_Fail" : "CommentsView_UnlikeComment_Fail"
             case .deleteCommentStart:       return "CommentsView_DeleteComment_Start"
             case .deleteCommentSuccess:     return "CommentsView_DeleteComment_Success"
             case .deleteCommentFail:        return "CommentsView_DeleteComment_Fail"
@@ -395,7 +355,7 @@ extension CommentsPresenter {
         var parameters: [String: Any]? {
             switch self {
             case .loadCommentsFail(let error), .loadAuthorFail(let error), .addCommentFail(let error),
-                 .likeFail(_, let error), .deleteCommentFail(let error):
+                 .deleteCommentFail(let error):
                 return error.eventParameters
             default:
                 return nil
@@ -404,7 +364,7 @@ extension CommentsPresenter {
 
         var type: LogType {
             switch self {
-            case .loadCommentsFail, .addCommentFail, .likeFail, .deleteCommentFail:
+            case .loadCommentsFail, .addCommentFail, .deleteCommentFail:
                 return .severe
             case .loadAuthorFail:
                 return .warning

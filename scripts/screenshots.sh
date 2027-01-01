@@ -13,7 +13,7 @@
 #   APPEARANCES=light takes one appearance (default "light dark").
 #   TEXT_SIZE=accessibility-extra-large sets the text size (see `xcrun simctl ui`); it is put back to large after.
 #   SCROLLED=1 opens each screen at the end of its scroll view, to see what is below the fold.
-#   LANDSCAPE=1 turns the screen on its side.
+# For an iPad on its side, run ScreenDeckSmokeTests with TEST_RUNNER_LANDSCAPE=1.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -71,7 +71,7 @@ xcrun simctl ui "$UDID" content_size "${TEXT_SIZE:-large}"
 for appearance in ${APPEARANCES:-light dark}; do
     xcrun simctl ui "$UDID" appearance "$appearance"
     for arg in "${ARGS[@]}"; do
-        xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" UI_TESTING SIGNED_IN "$arg" ${SCROLLED:+SCROLLED_TO_END} ${LANDSCAPE:+LANDSCAPE} >/dev/null
+        xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE_ID" UI_TESTING SIGNED_IN "$arg" ${SCROLLED:+SCROLLED_TO_END} >/dev/null
         # Wait for the screen. The UI-testing root shows a blank frame while it signs in to the
         # mock scenario, then presents the screen as a cover. Anything before the blank frame is
         # the previous launch, so: wait (up to 10 s) for a blank frame, then poll (up to 6 s)

@@ -17,6 +17,15 @@ final class ScreenDeckSmokeTests: XCTestCase {
 
     override func setUpWithError() throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["SMOKE"] == "1", "Set TEST_RUNNER_SMOKE=1 to run the smoke suite")
+        // On its side, for pictures of the iPad: TEST_RUNNER_LANDSCAPE=1.
+        let isLandscape = ProcessInfo.processInfo.environment["LANDSCAPE"] == "1"
+        XCUIDevice.shared.orientation = isLandscape ? .landscapeLeft : .portrait
+    }
+
+    /// Only the screens named in `TEST_RUNNER_SCREENS="TODAY FINISHED"`, for a few pictures.
+    func testNamedScreens() {
+        let names = ProcessInfo.processInfo.environment["SCREENS"] ?? ""
+        for name in names.split(separator: " ") { smoke("STARTSCREEN_\(name)") }
     }
 
     /// The simulator runner sometimes fails to launch the app or loses its connection, so the

@@ -79,7 +79,7 @@ struct FinishedExercisePlate: View {
         HStack(alignment: .center, spacing: Spacing.xs) {
             Text(verbatim: name)
                 .plateFont(.plateTitle)
-                .plateLines(3)
+                .plateLines(2)
                 .multilineTextAlignment(.leading)
                 .foregroundStyle(.inkPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)

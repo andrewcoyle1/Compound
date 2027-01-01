@@ -183,6 +183,8 @@ struct MealDetailView<Scanner: View>: View {
         .padding(.vertical, Spacing.s)
         .frame(maxWidth: ContentWidth.readable)
         .frame(maxWidth: .infinity)
+        // A button that grows to two lines makes the foot taller, rather than squeezing the card over it.
+        .fixedSize(horizontal: false, vertical: true)
         .background(Color.canvas)
     }
 

@@ -155,36 +155,44 @@ struct NumberRow: View {
                 AutoSelectNumberField(prompt: prompt, value: $value, alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
                     .textFieldStyle(.plain)
                     .plateFont(.figureSmall)
-                    .frame(minWidth: PlateMetrics.actionWide)
+                    // A field is as wide as its prompt, and shrinks a longer figure to fit: given the row, it has no need to.
+                    .frame(minWidth: PlateMetrics.actionWide, maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil)
                     .accessibilityLabel(Text(verbatim: name))
                 if let unit { Text(verbatim: unit).plateFont(.detailStrong).foregroundStyle(.inkSecondary) }
             }
-            .fixedSize()
+            .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
         }
         .padding(.vertical, Spacing.s)
         .frame(minHeight: PlateMetrics.action)
     }
 }
 
-/// A day or a time up to now, from the system's own picker. Its name goes above it at the accessibility
-/// sizes, where beside it the words break.
+/// A day up to now, and a time if it asks for one, from the system's own pickers. Its name goes above
+/// them at the accessibility sizes, where beside them the words break.
 struct DateRow: View {
     let title: LocalizedStringKey
     @Binding var date: Date
-    var components: DatePickerComponents = [.date]
-    var font: PlateFont = .plateTitle
+    var hasTime = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         AdaptiveStack(spacing: Spacing.m) {
-            Text(title).plateFont(font).accessibilityHidden(true)
+            Text(title).plateFont(.plateTitle).accessibilityHidden(true)
             if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-            DatePicker(title, selection: $date, in: ...Date(), displayedComponents: components)
-                .datePickerStyle(.compact)
-                .labelsHidden()
+            // One picker for both cuts the year off.
+            HStack(spacing: Spacing.s) {
+                picker(.date)
+                if hasTime { picker(.hourAndMinute) }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func picker(_ components: DatePickerComponents) -> some View {
+        DatePicker(title, selection: $date, in: ...Date(), displayedComponents: components)
+            .datePickerStyle(.compact)
+            .labelsHidden()
     }
 }
 

@@ -108,7 +108,7 @@ struct EditProfileView: View {
     private var about: some View {
         SettingSection(title: "About You") {
             VStack(spacing: Spacing.m) {
-                DateRow(title: "Date of birth", date: $presenter.dateOfBirth, font: .body)
+                DateRow(title: "Date of birth", date: $presenter.dateOfBirth)
                 Divider()
                 // Typed in the Units screen's length unit; the presenter converts to centimetres on save.
                 LabeledContent("Height") {

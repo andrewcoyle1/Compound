@@ -38,7 +38,7 @@ struct MissedWorkoutSheet: View {
                     ) { pickedId = workout.id }
                 }
             }
-            DateRow(title: "Started at", date: $start, components: [.date, .hourAndMinute])
+            DateRow(title: "Started at", date: $start, hasTime: true)
                 .padding(Spacing.l)
                 .plateSurface()
             PlateGrid {

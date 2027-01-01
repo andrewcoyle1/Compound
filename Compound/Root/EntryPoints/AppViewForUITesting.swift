@@ -129,12 +129,7 @@ private struct SignedInRoot<Content: View>: View {
 }
 
 private extension CoreInteractor {
-    /// Signed in, and on its side for `LANDSCAPE`.
     func prepareForUITesting() async {
-        if ProcessInfo.processInfo.arguments.contains("LANDSCAPE") {
-            let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-            scene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
-        }
         if let auth {
             try? await logIn(user: auth, isNewUser: false)
         }

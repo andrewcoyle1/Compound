@@ -111,7 +111,7 @@ struct FixTimeSheet: View {
             }
             .padding(Spacing.l)
             .plateSurface()
-            DateRow(title: "Started at", date: startBinding, components: [.date, .hourAndMinute])
+            DateRow(title: "Started at", date: startBinding, hasTime: true)
                 .padding(Spacing.l)
                 .plateSurface()
             if let move = weekMove(newStart) {

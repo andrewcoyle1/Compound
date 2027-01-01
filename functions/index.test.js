@@ -11,6 +11,7 @@ import {
     offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, grantsUpload, stravaAthlete,
     parseStravaWebhook, isDeauthorization, basicAuthHeader, stravaTokenNeedsRefresh,
+    keepsDeletedWords, commentNotificationPaths,
 } from "./lib.js";
 
 test("foodItems keeps the foods that can be logged and numbers them", () => {
@@ -33,6 +34,23 @@ test("labelPer100 answers per 100, whatever the label's figures were for", () =>
     }
     // An answer that doesn't say is passed on as it always was.
     assert.deepEqual(labelPer100(label), label);
+});
+
+test("keepsDeletedWords finds only deleted comments that still say something", () => {
+    const deleted_at = new Date();
+    assert.equal(keepsDeletedWords({ text: "Hi", deleted_at }), true);
+    assert.equal(keepsDeletedWords({ text: "", mentioned_user_ids: ["a"], deleted_at }), true);
+    for (const comment of [undefined, { text: "Hi" }, { text: "Hi", deleted_at: null }, { text: "", mentioned_user_ids: [], deleted_at }]) {
+        assert.equal(keepsDeletedWords(comment), false);
+    }
+});
+
+test("commentNotificationPaths names each person's once, and no path a client made up", () => {
+    const comment = { session_author_id: "s", mentioned_user_ids: ["m", "s", "a/b", "", 4, null, "..", "__x__"] };
+    assert.deepEqual(commentNotificationPaths("c1", comment, "p"), ["s", "p", "m"]
+        .flatMap((uid) => [`users/${uid}/notifications/comment_c1`, `users/${uid}/notifications/mention_c1`]));
+    assert.deepEqual(commentNotificationPaths("c1", { session_author_id: "s", mentioned_user_ids: "m" }).length, 4);
+    assert.deepEqual(commentNotificationPaths("c1", {}), []);
 });
 
 test("normaliseName folds case and whitespace so the same ingredient is found again", () => {

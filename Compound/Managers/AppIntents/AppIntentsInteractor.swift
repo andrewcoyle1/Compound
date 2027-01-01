@@ -11,6 +11,7 @@ import Foundation
 
 @MainActor
 protocol AppIntentsInteractor {
+    var mayKeepData: Bool { get }
     var currentUser: UserModel? { get }
     var activeSession: WorkoutSessionModel? { get }
     var workoutSessions: [WorkoutSessionModel] { get }
@@ -41,12 +42,14 @@ enum AppIntentsBridge {
 }
 
 enum AppIntentsError: LocalizedError, Equatable {
+    case needsPermission
     case notSignedIn
     case workoutNotFound
     case weightOutOfRange
 
     var errorDescription: String? {
         switch self {
+        case .needsPermission: return String(localized: "Open Compound and give your permission first.")
         case .notSignedIn: return String(localized: "Open Compound and sign in first.")
         case .workoutNotFound: return String(localized: "That workout isn't in your library any more.")
         case .weightOutOfRange: return String(localized: "That doesn't look like a body weight. Try again with a number between 20 and 400 kg.")
@@ -57,6 +60,13 @@ enum AppIntentsError: LocalizedError, Equatable {
 // MARK: - Actions
 
 extension AppIntentsInteractor {
+
+    /// Somebody who is signed in and lets their data be kept.
+    private func readyUser() throws -> UserModel {
+        guard mayKeepData else { throw AppIntentsError.needsPermission }
+        guard let currentUser else { throw AppIntentsError.notSignedIn }
+        return currentUser
+    }
 
     /// The library plus the active programme's day plans, which are not always saved as templates.
     /// First id wins, so a library template is preferred over its programme copy.
@@ -69,7 +79,7 @@ extension AppIntentsInteractor {
     /// Starts `templateId` and asks for the tracker. An active session is kept, not replaced:
     /// a voice command should never throw away a half-logged workout.
     func startWorkoutFromIntent(templateId: String) async throws -> String {
-        guard currentUser != nil else { throw AppIntentsError.notSignedIn }
+        _ = try readyUser()
         if let active = activeSession {
             openWorkoutTracker()
             return AppIntentsPhrasing.alreadyInProgress(name: active.name)
@@ -97,7 +107,7 @@ extension AppIntentsInteractor {
     /// Writes the entry and the profile's current weight, as the Log Weight screen does.
     /// `unit` nil means the user's own preference.
     func logWeightFromIntent(value: Double, unit: WeightUnitPreference?, date: Date = Date()) async throws -> String {
-        guard let user = currentUser else { throw AppIntentsError.notSignedIn }
+        let user = try readyUser()
         let unit = unit ?? user.submittedWeightUnitPreference ?? .kilograms
         let weightKg = UnitConversion.convertWeightToKg(value, from: unit)
         guard (20...400).contains(weightKg) else { throw AppIntentsError.weightOutOfRange }
@@ -107,13 +117,13 @@ extension AppIntentsInteractor {
     }
 
     func workoutsThisWeek(now: Date = Date(), calendar: Calendar = .current) throws -> (count: Int, sentence: String) {
-        guard let user = currentUser else { throw AppIntentsError.notSignedIn }
+        let user = try readyUser()
         let count = CircleWeek.sessionCount(of: user.userId, inWeekOf: now, sessions: workoutSessions, calendar: calendar)
         return (count, AppIntentsPhrasing.workoutsThisWeek(count: count, goal: CircleWeek.goal(for: user)))
     }
 
     func nextWorkout(now: Date = Date(), calendar: Calendar = .current) throws -> (template: WorkoutTemplateModel?, sentence: String) {
-        guard currentUser != nil else { throw AppIntentsError.notSignedIn }
+        _ = try readyUser()
         guard let mesocycle = activeMesocycle else { return (nil, AppIntentsPhrasing.noMesocycle) }
         guard let item = MesocycleSchedule.todayItem(run: activeMesocycleRun, sessions: workoutSessions, now: now, calendar: calendar) else {
             return (nil, AppIntentsPhrasing.noMesocycle)

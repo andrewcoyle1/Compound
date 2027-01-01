@@ -71,14 +71,15 @@ struct UserModel: DataSyncModelProtocol, Equatable {
     /// `CircleWeek.goal(for:)`, which shows it as 3.
     let weeklySessionGoal: Int?
 
-    /// The health notices the app currently presents, and the versions an acceptance is recorded
-    /// against. `HealthNoticePresenter` stamps these onto the profile when the user confirms.
+    /// The health notice the app currently presents, and the version an acceptance is recorded
+    /// against. `HealthNoticePresenter` stamps it onto the profile when the user confirms.
     ///
-    /// Bumping either string sends every user who accepted an earlier one back through the
+    /// Bumping it sends every user who accepted an earlier one back through the
     /// disclaimer on their next launch, which is the point: `inferredOnboardingStep` compares
     /// against these rather than checking that some version was accepted.
     static let currentHealthDisclaimerVersion = "2025.10.05"
-    static let currentHealthPrivacyPolicyVersion = "2025.10.05"
+    /// What `DataPermissionView` asks for. Raising it asks everybody again, on their next open.
+    static let currentHealthPrivacyPolicyVersion = "2027.01.01"
 
     init(
         userId: String,
@@ -361,8 +362,8 @@ struct UserModel: DataSyncModelProtocol, Equatable {
         // is only consent to the wording the user actually read, so a reissued disclaimer has to
         // be accepted again — accepting the 2025 text cannot stand in for agreeing to a later one.
         //
-        // Only the disclaimer version is compared, because the one screen that records consent
-        // stamps both it and the privacy policy together, so they cannot drift apart in practice.
+        // Only the disclaimer version is compared: the privacy policy's is asked for before there is a
+        // profile at all, by `DataPermissionView`.
         guard acceptedHealthDisclaimerVersion == Self.currentHealthDisclaimerVersion else {
             return .healthDisclaimer
         }

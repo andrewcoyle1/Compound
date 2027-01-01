@@ -10,6 +10,7 @@ import SwiftUI
 
 /// Named by the launch argument that opens it, which `scripts/screenshots.sh` finds here.
 enum FirstRunMoment: String, CaseIterable {
+    case permission = "STARTSCREEN_FIRST_PERMISSION"
     case welcome = "STARTSCREEN_FIRST_WELCOME"
     case empty = "STARTSCREEN_FIRST_TODAY"
     case half = "STARTSCREEN_FIRST_HALF"
@@ -33,6 +34,8 @@ struct FirstRunMomentScreen: View {
         let sample = FirstRunSample(base: builder.interactor, moment: moment)
         let coreRouter = CoreRouter(router: router, builder: builder)
         switch moment {
+        case .permission:
+            DataPermissionView(presenter: DataPermissionPresenter(interactor: sample, router: coreRouter))
         case .welcome:
             WelcomeView(presenter: WelcomePresenter(interactor: sample, router: coreRouter), delegate: WelcomeDelegate())
         case .empty, .half, .loaded, .trainingOnly:
@@ -124,10 +127,12 @@ struct FirstRunSample {
     }
 }
 
-extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor, HealthNoticeInteractor, GymPickInteractor {
+extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor, HealthNoticeInteractor, GymPickInteractor, DataPermissionInteractor {
 
     // MARK: - The screens before Today
 
+    var auth: UserAuthInfo? { nil }
+    func agreeToKeepData(sharesStatistics: Bool) { }
     var isPremium: Bool { true }
     var isOffline: Bool { false }
     var currentWeightKilograms: Double? { currentUser?.submittedWeightKilograms }
@@ -141,7 +146,7 @@ extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor
     func readDateOfBirthFromAppleHealth() async -> Date? { nil }
     func readHeightCentimetersFromAppleHealth() async -> Double? { nil }
     func readWeightKilogramsFromAppleHealth() async -> Double? { nil }
-    func updateHealthConsents(disclaimerVersion: String, privacyVersion: String, acceptedAt: Date) async throws { }
+    func updateHealthConsents(disclaimerVersion: String, acceptedAt: Date) async throws { }
     func saveGymProfile(profile: GymProfileModel, image: PlatformImage?) async throws { }
     func updateFavouriteGymProfileId(profileId: String?) async throws { }
 

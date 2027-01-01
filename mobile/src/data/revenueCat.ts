@@ -28,11 +28,12 @@ export function revenueCatPurchases(apiKey: string, signedInAs: string | undefin
     hasStore: true,
     subscription: holder.subscription,
     watch: holder.watch,
-    async logIn(user, email) {
+    async logIn(user) {
       const { customerInfo } = await RevenueCat.logIn(user);
       uid = user;
       heard(customerInfo);
-      if (email) await RevenueCat.setEmail(email);
+      // The user's id is all it is told. Null has it delete any address it holds.
+      await RevenueCat.setEmail(null);
     },
     async logOut() {
       uid = undefined;

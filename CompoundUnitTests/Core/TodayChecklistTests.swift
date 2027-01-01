@@ -273,6 +273,22 @@ struct TodayChecklistTests {
         #expect(!screen.presenter.showsWeeklyReviewCard)
     }
 
+    /// Finishing a workout logs the rest days after it ahead of time. They said "0 of 3 workouts".
+    @Test("Rest days alone are no week to look back on")
+    func restDaysAreNoWeekToLookBackOn() {
+        let screen = makeScreen()
+        let thisWeek = Calendar.current.dateInterval(of: .weekOfYear, for: .now)?.start ?? .now
+        screen.interactor.workoutSessions = [-1, 0].map { offset in
+            let day = thisWeek.addingDays(offset)
+            return WorkoutSessionModel(authorId: "me", name: "Rest", dateCreated: day, endedAt: day, exercises: [], isRestDay: true)
+        }
+        #expect(!screen.presenter.showsWeeklyReviewCard)
+
+        // And midnight is the week that begins, not the one that ends.
+        screen.interactor.workoutSessions = [DashboardFixture.session(id: "w", author: "me", on: thisWeek)]
+        #expect(!screen.presenter.showsWeeklyReviewCard)
+    }
+
     @Test("Test Friends Who Trained Open Social")
     func testSocialPulseTracked() {
         let screen = makeScreen()

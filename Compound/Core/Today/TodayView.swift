@@ -33,11 +33,12 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
         // Drawn again each minute: what is next, and what is late, depend on the time.
         TimelineView(.everyMinute) { _ in
             StageScreen { day } under: { underneath }
+                // In here, so that it is the new day's after midnight.
+                .navigationTitle(Text(verbatim: presenter.title))
         }
         .onChange(of: presenter.checklist.isComplete, initial: true) { _, isComplete in
             presenter.onChecklistCompletionChanged(isComplete: isComplete)
         }
-        .navigationTitle(Text(verbatim: presenter.title))
         .toolbarTitleDisplayMode(.inlineLarge)
         .onAppear { presenter.onViewAppear(delegate: delegate, isOpeningDone: isOpeningDone) }
         .onChange(of: isOpeningDone) { presenter.onOpeningFinished() }

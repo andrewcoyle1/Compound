@@ -39692,6 +39692,16 @@
         }
       }
     },
+    "Your target is less than a week old, so it stays for now." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu objetivo tiene menos de una semana, así que por ahora se mantiene."
+          }
+        }
+      }
+    },
     "Your target is waiting at %@, and we won't ask about food." : {
       "localizations" : {
         "es" : {

@@ -100,10 +100,14 @@ struct SocialCirclePresenterTests {
 
     // MARK: Nudges
 
-    /// Only someone else who has not trained can be nudged.
-    @Test("Test Only An Untrained Friend Can Be Nudged")
+    private func followsBack(_ id: String, firstName: String? = nil) -> UserModel {
+        UserModel(userId: id, submittedFirstName: firstName ?? id, followingIds: ["me"], didCompleteOnboarding: true)
+    }
+
+    /// Only someone else who has not trained, and who follows the user back, can be nudged.
+    @Test("Test Only An Untrained Friend Who Follows Back Can Be Nudged")
     func testOnlyAnUntrainedFriendCanBeNudged() {
-        let screen = makeScreen(following: [DashboardFixture.user("amy"), DashboardFixture.user("bob")])
+        let screen = makeScreen(following: [followsBack("amy"), followsBack("bob"), DashboardFixture.user("cal")])
         screen.interactor.followingWorkoutSessions = [DashboardFixture.session(id: "a", author: "amy", on: earlyToday)]
 
         let nudgeable = screen.presenter.circleMembers.filter { $0.canNudge }.map(\.user.userId)
@@ -112,7 +116,7 @@ struct SocialCirclePresenterTests {
 
     @Test("Test A Nudge Is Written Once And The Button Goes")
     func testANudgeIsWrittenOnceAndTheButtonGoes() async throws {
-        let screen = makeScreen(following: [DashboardFixture.user("bob")])
+        let screen = makeScreen(following: [followsBack("bob")])
         let bob = try #require(screen.presenter.circleMembers.first { $0.user.userId == "bob" })
 
         screen.presenter.onNudgePressed(bob)
@@ -127,7 +131,7 @@ struct SocialCirclePresenterTests {
     /// The day's log is read on appearance, so a nudge sent earlier today is not offered again.
     @Test("Test Someone Already Nudged Today Cannot Be Nudged Again")
     func testSomeoneAlreadyNudgedTodayCannotBeNudgedAgain() {
-        let screen = makeScreen(following: [DashboardFixture.user("bob")])
+        let screen = makeScreen(following: [followsBack("bob")])
         screen.interactor.nudgedUserIdsToday = ["bob"]
 
         screen.presenter.onViewAppear(delegate: SocialDelegate())
@@ -137,7 +141,7 @@ struct SocialCirclePresenterTests {
 
     @Test("Test A Failed Nudge Gives The Button Back And Says So")
     func testAFailedNudgeGivesTheButtonBackAndSaysSo() async throws {
-        let screen = makeScreen(following: [DashboardFixture.user("bob", firstName: "Bob")])
+        let screen = makeScreen(following: [followsBack("bob", firstName: "Bob")])
         screen.interactor.nudgeError = DashboardTestError.failed
         let bob = try #require(screen.presenter.circleMembers.first { $0.user.userId == "bob" })
 
@@ -146,6 +150,46 @@ struct SocialCirclePresenterTests {
         #expect(await TestManagers.eventually { screen.router.alertTitles == ["Unable to nudge Bob"] })
         #expect(screen.presenter.circleMembers.first { $0.user.userId == "bob" }?.canNudge == true)
         #expect(screen.interactor.nudgeWrites.isEmpty)
+    }
+}
+
+// MARK: - Who sees the workouts
+
+/// Accounts start public, so Social asks once.
+@MainActor
+struct SocialWhoSeesTests {
+
+    private func makeScreen(isPrivate: Bool?) -> (SocialPresenter, SocialFeedPresenterTests.Interactor, SocialFeedPresenterTests.Router) {
+        let interactor = SocialFeedPresenterTests.Interactor()
+        // Before an account or a name, as most people start.
+        interactor.currentUser = UserModel(userId: "me", isAnonymous: true, isPrivate: isPrivate)
+        let router = SocialFeedPresenterTests.Router()
+        return (SocialPresenter(interactor: interactor, router: router), interactor, router)
+    }
+
+    @Test("Asked until there is an answer, whichever it is")
+    func asked() {
+        #expect(makeScreen(isPrivate: nil).0.asksWhoSees)
+        #expect(!makeScreen(isPrivate: false).0.asksWhoSees)
+        #expect(!makeScreen(isPrivate: true).0.asksWhoSees)
+    }
+
+    @Test("Either answer is stored once, and the card goes at once", arguments: [true, false])
+    func answered(isPrivate: Bool) async {
+        let (presenter, interactor, _) = makeScreen(isPrivate: nil)
+        presenter.onWhoSeesPicked(isPrivate: isPrivate)
+        presenter.onWhoSeesPicked(isPrivate: !isPrivate)
+        #expect(!presenter.asksWhoSees)
+        #expect(await TestManagers.eventually { interactor.privacyWrites == [isPrivate] })
+    }
+
+    @Test("A failed answer says so and asks again")
+    func failed() async {
+        let (presenter, interactor, router) = makeScreen(isPrivate: nil)
+        interactor.privacyError = DashboardTestError.failed
+        presenter.onWhoSeesPicked(isPrivate: true)
+        #expect(await TestManagers.eventually { router.alertTitles == ["Unable to Change Privacy"] })
+        #expect(presenter.asksWhoSees)
     }
 }
 

@@ -15,6 +15,7 @@ enum SocialMoment: String, CaseIterable {
     case full = "STARTSCREEN_SOCIAL_FULL"
     case newWeek = "STARTSCREEN_SOCIAL_NEW_WEEK"
     case alone = "STARTSCREEN_SOCIAL_ALONE"
+    case whoSees = "STARTSCREEN_SOCIAL_WHO_SEES"
     case findPeople = "STARTSCREEN_FIND_PEOPLE"
     case inviteFriend = "STARTSCREEN_MY_CODE"
     case inviteCode = "STARTSCREEN_ENTER_CODE"
@@ -46,7 +47,7 @@ struct SocialMomentScreen: View {
     private func screen(_ sample: SocialSample) -> some View {
         let coreRouter = CoreRouter(router: router, builder: builder)
         switch moment {
-        case .workout, .quiet, .full, .newWeek, .alone: social(sample, router: coreRouter)
+        case .workout, .quiet, .full, .newWeek, .alone, .whoSees: social(sample, router: coreRouter)
         case .findPeople: FindPeopleView(presenter: FindPeoplePresenter(interactor: sample, router: coreRouter))
         case .inviteFriend: InviteFriendView(presenter: InviteFriendPresenter(interactor: sample, router: coreRouter))
         case .inviteCode: InviteCodeView(presenter: InviteCodePresenter(interactor: sample, router: coreRouter))
@@ -95,7 +96,7 @@ struct SocialMomentScreen: View {
 final class SocialSample {
 
     private let base: CoreInteractor
-    let currentUser: UserModel?
+    private(set) var currentUser: UserModel?
     let followingUsers: [UserModel]
     private(set) var workoutSessions: [WorkoutSessionModel] = []
     private(set) var followingWorkoutSessions: [WorkoutSessionModel] = []
@@ -108,7 +109,7 @@ final class SocialSample {
         self.base = base
         let names = ["maya": "Maya", "tom": "Tom", "priya": "Priya"]
         let friends = moment == .alone ? [] : ["maya", "tom", "priya"]
-        currentUser = UserModel(userId: "sample", submittedFirstName: "Andrew", followingIds: friends, weeklySessionGoal: 4)
+        currentUser = Self.reader(following: friends, isPrivate: moment == .whoSees ? nil : false)
         followingUsers = friends.map { id in
             UserModel(userId: id, submittedFirstName: names[id], followingIds: ["sample", "sofia"], weeklySessionGoal: id == "maya" ? 4 : 3)
         }
@@ -120,6 +121,10 @@ final class SocialSample {
             memberIds: ["sample", "maya", "priya"]
         )]
         lay(moment, friends: friends)
+    }
+
+    private static func reader(following: [String], isPrivate: Bool?) -> UserModel {
+        UserModel(userId: "sample", submittedFirstName: "Andrew", followingIds: following, isPrivate: isPrivate, weeklySessionGoal: 4)
     }
 
     private func lay(_ moment: SocialMoment, friends: [String]) {
@@ -170,6 +175,7 @@ extension SocialSample: SocialInteractor, FindPeopleInteractor, InviteLinkIntera
     var nudgedUserIdsToday: Set<String> { nudged }
 
     func nudgeUser(userId: String) async throws { nudged.insert(userId) }
+    func updatePrivacy(isPrivate: Bool) async throws { currentUser = Self.reader(following: followingUsers.map(\.userId), isPrivate: isPrivate) }
     func fetchActivityNotifications() async throws { }
     func fetchWorkoutSession(id: String, authorId: String) async throws -> WorkoutSessionModel {
         try await base.fetchWorkoutSession(id: id, authorId: authorId)

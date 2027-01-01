@@ -35,6 +35,10 @@ struct AuthView: View {
                     .accessibilityIdentifier("Auth.apple")
                 SignInWithGoogleButtonView { presenter.onSignInGooglePressed() }
                 Text("You can hide your email. We never post anything.").plateFont(.note).foregroundStyle(.inkSecondary)
+                Text("Your profile and workouts are public until you make them private in Settings.")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+                    .multilineTextAlignment(.center)
                 tsAndCsSection
             }
             .frame(maxWidth: 408)

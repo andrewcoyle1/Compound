@@ -76,6 +76,10 @@ class EditUsernamePresenter {
             status = .invalid(message)
             return
         }
+        if BlockedWords.contains(in: handle) {
+            status = .invalid(BlockedWords.detail)
+            return
+        }
 
         // Offline, the read answers from the cache, which can call a taken handle available.
         guard !interactor.isOffline else {

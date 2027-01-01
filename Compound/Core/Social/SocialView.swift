@@ -21,6 +21,9 @@ struct SocialView: View {
         let page = presenter.page()
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
+                if presenter.asksWhoSees {
+                    WhoSeesCard { presenter.onWhoSeesPicked(isPrivate: $0) }
+                }
                 if presenter.needsUsername {
                     UsernameBannerView { presenter.onPickUsernamePressed() }
                 }
@@ -203,7 +206,7 @@ struct SocialView: View {
                 CheerFoot(workout: workout, firstName: member.firstName)
             }
         case .quiet(let member, _):
-            if member.isCurrentUser {
+            if member.isCurrentUser || !member.followsBack {
                 StartTodayButton(today: today)
             } else {
                 Button(member.canNudge ? String(localized: "Nudge \(member.firstName)") : String(localized: "Nudged Today"), systemImage: Symbol.nudge) {

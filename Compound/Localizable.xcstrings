@@ -8574,6 +8574,16 @@
         }
       }
     },
+    "Choose Other Words" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige otras palabras"
+          }
+        }
+      }
+    },
     "Clear Filters" : {
       "localizations" : {
         "es" : {
@@ -24678,6 +24688,16 @@
         }
       }
     },
+    "Right now, anyone on Compound can. You can change this later in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora mismo, cualquiera en Compound. Puedes cambiarlo más adelante en Ajustes."
+          }
+        }
+      }
+    },
     "Round %lld" : {
       "localizations" : {
         "es" : {
@@ -29258,6 +29278,16 @@
         }
       }
     },
+    "The link and the code to scan only open on a phone with Compound on it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El enlace y el código para escanear solo se abren en un teléfono que tenga Compound."
+          }
+        }
+      }
+    },
     "The logged meal stays as it is." : {
       "localizations" : {
         "es" : {
@@ -30018,6 +30048,16 @@
         }
       }
     },
+    "They need the app first" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primero necesitan la app"
+          }
+        }
+      }
+    },
     "They overlap by %@." : {
       "localizations" : {
         "es" : {
@@ -30274,6 +30314,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Con él se va"
+          }
+        }
+      }
+    },
+    "This has a word that isn’t allowed where other people can read it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contiene una palabra que no se permite donde otras personas pueden leerla."
           }
         }
       }
@@ -30944,6 +30994,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Entrenas otro día? Mueve el día de más"
+          }
+        }
+      }
+    },
+    "Train with me on Compound. Install the app first, then open %@ or enter the code %@ under Social." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Train with me on Compound. Install the app first, then open %1$@ or enter the code %2$@ under Social."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrena conmigo en Compound. Instala primero la app y luego abre %1$@ o escribe el código %2$@ en Social."
           }
         }
       }
@@ -33588,6 +33654,16 @@
         }
       }
     },
+    "Who Sees Your Workouts?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quién ve tus entrenamientos?"
+          }
+        }
+      }
+    },
     "Whoever Trained Last" : {
       "localizations" : {
         "es" : {
@@ -35786,6 +35862,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu plato"
+          }
+        }
+      }
+    },
+    "Your profile and workouts are public until you make them private in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu perfil y tus entrenamientos son públicos hasta que los hagas privados en Ajustes."
           }
         }
       }

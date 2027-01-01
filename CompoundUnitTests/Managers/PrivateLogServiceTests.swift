@@ -33,7 +33,7 @@ struct PrivateLogServiceTests {
         let parameters: [String: Any]? = [
             "user_user_id": "u", "user_email": "a@example.com", "uauth_name": "Ann", "uid_display_name": "Ann",
             "submitted_weight_kilograms": 60,
-        "food_name": "Oats", "kcal": 380, "session_name": "Push", "query": "oats",
+            "food_name": "Oats", "kcal": 380, "session_name": "Push", "query": "oats",
             "user_has_fcm_token": true, "count": 2
         ]
         let type = LogType.info

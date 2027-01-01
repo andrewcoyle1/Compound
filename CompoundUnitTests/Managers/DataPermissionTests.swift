@@ -150,8 +150,17 @@ struct DataPermissionTests {
         // No statistics either, before the answer.
         #expect(interactor.trackedEventNames.isEmpty)
 
+        presenter.isAdult = true
+        presenter.onAccountChanged()
+        #expect(presenter.saidNo && presenter.isAdult)
+
         presenter.onDeleteAccountPressed()
         #expect(router.deletions == [true])
+
+        // Gone: whoever comes next finds the question as it was.
+        interactor.auth = nil
+        presenter.onAccountChanged()
+        #expect(!presenter.saidNo && !presenter.isAdult)
     }
 
     // MARK: - Statistics

@@ -54,6 +54,15 @@ final class DataPermissionPresenter {
         saidNo = true
     }
 
+    /// Deleted from here: whoever comes next is asked from the start.
+    func onAccountChanged() {
+        guard !hasAccount else { return }
+        isAdult = false
+        agreesToHealthData = false
+        sharesStatistics = false
+        saidNo = false
+    }
+
     func onDeleteAccountPressed() {
         router.showDeleteAccountView(delegate: DeleteAccountDelegate(isBeforePermission: true))
     }
@@ -85,9 +94,10 @@ struct DataPermissionView: View {
                 .accessibilityIdentifier("DataPermission.health")
                 StatisticsSwitch(isOn: $presenter.sharesStatistics)
                 documents
-                if presenter.saidNo { no.id(Self.noId) }
+                if presenter.saidNo { refusal.id(Self.refusalId) }
             }
-            .onChange(of: presenter.saidNo) { proxy.scrollTo(Self.noId, anchor: .bottom) }
+            .onChange(of: presenter.hasAccount) { presenter.onAccountChanged() }
+            .onChange(of: presenter.saidNo) { proxy.scrollTo(Self.refusalId, anchor: .bottom) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.containerCornerInsets.topLeading.height } action: { windowControls = $0 }
         .footActions {
@@ -103,7 +113,7 @@ struct DataPermissionView: View {
         }
     }
 
-    private static let noId = "no"
+    private static let refusalId = "refusal"
 
     /// Not there until they are published.
     @ViewBuilder
@@ -123,7 +133,7 @@ struct DataPermissionView: View {
         }
     }
 
-    private var no: some View {
+    private var refusal: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Text("Compound needs your permission to keep what you log, so it can't work without it.").plateFont(.plateTitle)
             if presenter.hasAccount {

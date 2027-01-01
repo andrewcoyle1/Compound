@@ -140,6 +140,17 @@ struct AnalyticsPresenterTests {
         #expect(makeMetric(.weight).page.note.title == "Level: no real change")
     }
 
+    @Test("Test A Lift And A Tape Say Whether They Moved", arguments: [(80.0, true), (100.0, false)])
+    func testJudgedNotes(_ first: Double, _ isMoved: Bool) {
+        interactor.workoutSessions = Logs.weekly("bench", [first, first, first, 100, 100, 100])
+        interactor.bodyMeasurements = [Logs.waist(isMoved ? 90 : 84.5, 30), Logs.waist(84, 2)]
+        for metric in [ProgressMetric.lift("bench"), .tape(.waist)] {
+            let note = makeMetric(metric).page.note
+            #expect((note.title == "Level: no real change") == !isMoved)
+            #expect(note.method?.id == MethodInfo.realChange.id)
+        }
+    }
+
     @Test("Test Expenditure Says How Far It Has Learned")
     func testLearning() throws {
         interactor.expenditureHistory = [Logs.estimate(2_600, 0, isLearning: true)]

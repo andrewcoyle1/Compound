@@ -7,7 +7,8 @@
 //
 //  - A day with nothing logged is left out, never counted as zero.
 //  - Today is left out of the daily means until it is over.
-//  - Only the weight trend and expenditure say how sure they are, so only they are judged.
+//  - A change is judged wherever a published error or the log itself says how far the figure wobbles
+//    (`RealChange`), and the change shown is the one that was judged.
 //
 
 import Foundation
@@ -32,9 +33,15 @@ struct ProgressSeries: Identifiable, Equatable {
     /// Where it stands now, or the mean over the range's days.
     var figure: Double?
     var change: Double?
+    /// Where the change is counted from.
+    var start: Double?
+    /// Moved by enough to be picked out of many.
+    var isClear = false
     var verdict: ProgressVerdict = .needs(2)
     /// How many days the mean was taken over.
     var days: Int?
+    /// How many weeks' means it is the mean of, for steps that could be judged.
+    var weeks: Int?
     /// How many days each point stands for: a day, or a week's mean when there are too many days to draw.
     var pointDays = 1
     /// The longest time with nothing logged, when it is long enough to say so.
@@ -105,6 +112,7 @@ struct ProgressReader {
         series.settle(gapDays: Self.gapDays)
         if let first = series.points.first, let last = series.points.last, first != last {
             series.verdict = RealChange.isRealWeight(firstKg: first.value, lastKg: last.value) ? .moved : .level
+            series.isClear = RealChange.isRealWeight(firstKg: first.value, lastKg: last.value, z: RealChange.clearZ)
         }
         series.figure = series.figure ?? trend.last?.trendKg
         series.latest = trend.last?.entry.date
@@ -116,7 +124,9 @@ struct ProgressReader {
     }
 
     func tape(_ kind: BodyMeasurementKind) -> ProgressSeries {
-        measured(.tape(kind), name: kind.localizedName, unit: .length, kind.entryValue)
+        var series = measured(.tape(kind), name: kind.localizedName, unit: .length, kind.entryValue)
+        if let site = kind.tapeSite, let judged = RealChange.tape(series.points.map(\.value), at: site) { series.take(judged) }
+        return series
     }
 
     /// The places measured in the range, the waist first and then those measured most.
@@ -201,6 +211,14 @@ struct ProgressReader {
         var series = ProgressSeries(metric: .lift(templateId), name: history.name, unit: isLoaded ? .load(templateId: templateId) : .reps)
         series.points = onePerDay(all.filter { $0.date >= start }, highest: true)
         series.settle(gapDays: Self.gapDays)
+        let bests = series.points.map(\.value)
+        if let judged = isLoaded ? RealChange.lift(bests) : RealChange.reps(bests) {
+            series.take(judged)
+        } else {
+            series.change = nil
+            series.start = nil
+            series.verdict = .needs(RealChange.leastReadings - bests.count)
+        }
         series.figure = series.figure ?? all.last?.value
         series.latest = all.last?.date
         series.record = record(in: onePerDay(all, highest: true))
@@ -248,7 +266,9 @@ struct ProgressReader {
         }
         series.settle(gapDays: nil)
         if let first = within.first, let last = within.last, let firstSD = first.sdKcal, let lastSD = last.sdKcal, within.count > 1 {
-            series.verdict = RealChange.isReal(change: last.kcal - first.kcal, firstSD: firstSD, lastSD: lastSD) ? .moved : .level
+            let change = last.kcal - first.kcal
+            series.verdict = RealChange.isReal(change: change, firstSD: firstSD, lastSD: lastSD) ? .moved : .level
+            series.isClear = RealChange.isReal(change: change, firstSD: firstSD, lastSD: lastSD, z: RealChange.clearZ)
         }
         return series
     }
@@ -269,7 +289,24 @@ struct ProgressReader {
             let day = calendar.startOfDay(for: entry.date)
             amounts[day] = max(amounts[day] ?? 0, Double(entry.number))
         }
-        return daily(.steps, name: String(localized: "Steps"), unit: .steps, amounts: amounts)
+        var series = daily(.steps, name: String(localized: "Steps"), unit: .steps, amounts: amounts)
+        // Judged by whole weeks or not at all, so that the change shown is never one that wasn't judged.
+        series.change = nil
+        series.start = nil
+        let now = weeks(of: amounts, from: start)
+        if let judged = RealChange.steps(before: weeks(of: amounts, from: day(-range.days, from: start)), now: now) {
+            series.take(judged)
+            series.figure = judged.start + judged.change
+            series.weeks = now.count { $0.count >= RealChange.leastStepDays }
+        }
+        return series
+    }
+
+    /// The amounts of each week of a range that starts on `first`.
+    private func weeks(of amounts: [Date: Double], from first: Date) -> [[Double]] {
+        (0..<range.days / 7).map { week in
+            (0..<7).compactMap { amounts[day(7 * week + $0, from: first)] }
+        }
     }
 
     /// What was eaten of protein on each of the last seven days that are over, oldest first. Nil for a day
@@ -323,7 +360,9 @@ struct ProgressReader {
         let before = amounts.filter { $0.key >= earlier && $0.key < start }.values
         let least = Self.comparableShare * Double(range.days)
         if Double(before.count) >= least, Double(within.count) >= least {
-            series.change = mean - before.reduce(0, +) / Double(before.count)
+            let start = before.reduce(0, +) / Double(before.count)
+            series.start = start
+            series.change = mean - start
         }
         return series
     }
@@ -358,6 +397,14 @@ struct ProgressReader {
 }
 
 private extension ProgressSeries {
+    /// The change that was judged, in place of the last reading less the first.
+    mutating func take(_ judged: RealChange.Judged) {
+        start = judged.start
+        change = judged.change
+        verdict = judged.moved ? .moved : .level
+        isClear = judged.isClear
+    }
+
     /// The figure, the change and the time away that the points come to.
     mutating func settle(gapDays: Int?) {
         figure = points.last?.value
@@ -365,6 +412,7 @@ private extension ProgressSeries {
             verdict = .needs(2 - points.count)
             return
         }
+        start = first.value
         change = last.value - first.value
         verdict = .unjudged
         guard let gapDays else { return }

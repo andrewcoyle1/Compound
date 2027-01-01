@@ -74,18 +74,16 @@ struct ProgressTabTests {
     @Test("Test Someone Who Never Weighs In Sees Their Lifts")
     func testLiftsLead() throws {
         var reader = Logs.reader()
-        reader.sessions = [
-            Logs.session(30, [.init("bench", 80, 5), .init("row", 70, 5), .init("curl", 30, 5)]),
-            Logs.session(3, [.init("bench", 85, 5), .init("row", 60, 5)])
-        ]
+        reader.sessions = Logs.weekly("bench", [80, 80, 80, 90, 90, 90]) + Logs.weekly("row", [70, 70, 70, 60, 60, 60])
+            + Logs.weekly("squat", [100, 100, 100, 101, 101, 101]) + Logs.weekly("curl", [30, 40])
         let tab = ProgressTab(reader: reader, goal: nil)
         guard case .lifts(let risen, let compared) = tab.lead else {
             Issue.record("The lifts should lead")
             return
         }
-        // The curl was done once, so there is nothing to compare it with.
+        // The squat's rise is a wobble, and the curl was done too few times to compare.
         #expect(risen == 1)
-        #expect(compared == 2)
+        #expect(compared == 3)
     }
 
     @Test("Test The First Day Offers Every Start")

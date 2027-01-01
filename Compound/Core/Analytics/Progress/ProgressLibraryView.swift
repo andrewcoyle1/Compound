@@ -55,7 +55,7 @@ struct ProgressLibraryView: View {
             lookTitle
             ProgressNote(
                 title: String(localized: "Nothing to compare yet"),
-                detail: String(localized: "Each figure needs two readings before it can show a change.")
+                detail: String(localized: "Your weight and the tape need two readings before they can show a change. A lift needs six workouts.")
             )
         } else if !library.looked.isEmpty {
             lookTitle

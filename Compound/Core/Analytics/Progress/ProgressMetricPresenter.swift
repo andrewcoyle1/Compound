@@ -197,15 +197,47 @@ final class ProgressMetricPresenter {
         guard let best = series.points.max(by: { $0.value < $1.value }), let last = series.points.last, series.points.count > 1 else {
             return Note(title: String(localized: "One more workout draws the line"), detail: detail, method: isLoaded ? .estimatedOneRepMax : nil)
         }
-        let title = best.value <= last.value
+        let bestText = best.value <= last.value
             ? String(localized: "Your latest is your best here")
             : String(localized: "Your best here is \(figures.figure(best.value, series.unit)), on \(day(best.date))")
-        return Note(title: title, detail: detail, method: isLoaded ? .estimatedOneRepMax : nil)
+        switch series.verdict {
+        case .moved:
+            return Note(
+                title: bestText,
+                detail: String(localized: "The change is your last three workouts against your first three. It's bigger than a lift varies by itself."),
+                method: .realChange
+            )
+        case .level:
+            return Note(
+                title: String(localized: "Level: no real change"),
+                detail: String(localized: "Your last three workouts are too close to your first three to tell them apart."),
+                method: .realChange
+            )
+        case .needs(let count):
+            return Note(title: bestText, detail: String(localized: "\(count) more workouts in this time will show whether it moved."), method: .realChange)
+        case .unjudged:
+            return Note(title: bestText, detail: detail, method: isLoaded ? .estimatedOneRepMax : nil)
+        }
     }
 
     private func measuredNote(_ series: ProgressSeries) -> Note {
         guard let last = series.points.last else {
             return Note(title: String(localized: "Nothing measured in this time"))
+        }
+        switch series.verdict {
+        case .moved:
+            return Note(
+                title: String(localized: "Last measured \(day(last.date))"),
+                detail: String(localized: "It changed by more than a tape is usually off by. Measure the same way and at the same time of day."),
+                method: .realChange
+            )
+        case .level:
+            return Note(
+                title: String(localized: "Level: no real change"),
+                detail: String(localized: "A tape can be off by this much by itself. Measure the same way and at the same time of day."),
+                method: .realChange
+            )
+        case .needs, .unjudged: break
         }
         return Note(
             title: String(localized: "Last measured \(day(last.date))"),
@@ -235,6 +267,15 @@ final class ProgressMetricPresenter {
     private func dailyNote(_ series: ProgressSeries, reader: ProgressReader) -> Note {
         let days = series.days ?? 0
         let missing = max(0, reader.range.days - days)
+        if series.metric == .steps, let weeks = series.weeks {
+            return Note(
+                title: series.verdict == .level ? String(localized: "Level: no real change") : String(localized: "The mean of \(weeks) weeks"),
+                detail: series.verdict == .level
+                    ? String(localized: "The difference is no bigger than your own weeks differ by.")
+                    : String(localized: "It moved by more than your own weeks differ by. Weeks with under 4 days of steps are left out."),
+                method: .realChange
+            )
+        }
         if series.metric == .steps {
             return Note(
                 title: String(localized: "The mean of \(days) days"),

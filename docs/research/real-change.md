@@ -1,7 +1,7 @@
 # What counts as a real change in lifts, tape and steps
 
-1 January 2027. Research and a recommendation. Nothing here is built: `maths/` and the app's verdicts change only
-after the owner picks.
+1 January 2027. The owner chose the recommended rule the same day, and it is built: `maths/src/realChange.ts`, its Swift
+copy in `RealChange.swift`, and the verdicts in `ProgressReader`.
 
 ## The answer
 
@@ -213,28 +213,18 @@ None of these is a research finding, and the method note has to say so.
 - 9% and 1 rep for bodyweight exercises.
 - Four weeks on each side for steps, and weekly means.
 
-## Draft method note
+## What was built
 
-For `MethodInfo.realChange`, once the rule is chosen.
+- `liftChange`, `repsChange`, `tapeChange` and `stepsChange` in `maths/src/realChange.ts`, with cases in
+  `contracts/fixtures/progress-parity.json` whose expected values were worked out separately in Python.
+- A lift is judged on the logarithm of its loads, so the two ends are geometric means. The change shown is the difference
+  between them.
+- Student's t comes from its published expansion, within 0.002 of the tables at 6 degrees of freedom.
+- Worth a Look picks at most one lift, measurement or step count: the one that moved most, of those past 1.96.
+- The method note is `MethodInfo.realChange`. Worth a Look's own is `MethodInfo.worthALook`.
 
-> **Summary.** Your lifts, measurements and steps wobble even when nothing has changed. Compound says one really moved only
-> when the change is bigger than that wobble. For lifts it compares your first three workouts with your last three, and for
-> steps it compares whole weeks. The wobble comes from published studies, and from your own log when yours is larger.
->
-> **Limits.** About one unchanged figure in five will still be called moved, and more if your good and bad spells last for
-> weeks. A real but small change will often be called level. Stopping further from failure than usual looks like a weaker
-> lift. Measure at the same time of day, with the same tape. A new watch or a change of season can move your steps.
->
-> **Citations.** Hopkins 2000, Grgic 2020, Mitter 2022, Nácher-Fernández 2026, Barrios 2016, Bradley O'Connor 2026.
-
-## If this is chosen
-
-1. `maths/src/realChange.ts` gets the three rules, with cases added to `contracts/fixtures/progress-parity.json` on purpose.
-2. `RealChange.swift` mirrors them, and `ProgressReader` sets the verdict and shows the change that was judged.
-3. The method note, its citations and `docs/specs/adaptive-expenditure.md` §3.8 change together. §3.8 says these figures
-   have no published noise in the app, which would no longer be true.
-4. Replay the rule on a real log first. If most lifts come out level over 3 months, the floor is not the problem: the log's
-   own scatter is, and asking for reps in reserve would help more than a looser rule.
+**Still to do:** replay the rule on a real log. If most lifts come out level over 3 months, the floor is not the problem: the
+log's own scatter is, and asking for reps in reserve would help more than a looser rule.
 
 ## Coverage
 

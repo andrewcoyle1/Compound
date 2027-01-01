@@ -5,8 +5,8 @@
 //  What Everything You Track shows for the time picked: what is worth a look, and every figure in the group
 //  it belongs to, the biggest change first. Pure: what it is worked out from is passed in.
 //
-//  Two of its choices are kept in one place each, to be easy to change: which figures can be said to have
-//  moved (`ProgressFinding.judged`), and what makes one change bigger than another (`ProgressRow.size`).
+//  Two of its choices are kept in one place each, to be easy to change: which figures that moved are put first
+//  (`ProgressLibrary.moved`), and what makes one change bigger than another (`ProgressRow.size`).
 //
 
 import Foundation
@@ -19,11 +19,11 @@ struct ProgressRow: Identifiable, Equatable {
     }
 
     enum Change: Equatable {
-        /// Bigger than its give or take, for the two figures that have one.
+        /// Bigger than its give or take, for a figure that has one.
         case real(Double)
         /// Inside it.
         case level
-        /// Nothing published says how much it wobbles, so it is shown and not judged.
+        /// Nothing says how much it wobbles by itself, so it is shown and not judged.
         case plain(Double)
         /// Too small to write.
         case same
@@ -39,19 +39,19 @@ struct ProgressRow: Identifiable, Equatable {
     /// Where it stands now, or its mean.
     let figure: Double
     let change: Change
+    /// What the change is ranked by.
+    let size: Double
     var isOnTab = false
     /// When it was last logged, for one with nothing in the range.
     var lastLogged: Date?
 
     var id: Subject { subject }
 
-    /// What the change is ranked by: its share of the figure it started from, so that kilos, centimeters and
-    /// steps can stand in one list. Compound's own choice (`MethodInfo.worthALook`).
-    var size: Double {
+    /// A change as a share of the figure it started from, so that kilos, centimeters and steps can stand in one
+    /// list. Compound's own choice (`MethodInfo.worthALook`).
+    static func size(_ change: Change, from start: Double) -> Double {
         switch change {
-        case .real(let amount), .plain(let amount):
-            let start = figure - amount
-            return start > 0 ? abs(amount) / start : 1
+        case .real(let amount), .plain(let amount): return start > 0 ? abs(amount) / start : 1
         case .level, .same, .none: return 0
         }
     }
@@ -87,6 +87,7 @@ struct ProgressRow: Identifiable, Equatable {
         case .unjudged:
             change = series.change.map { figures.isNothing($0, series.unit) ? .same : .plain($0) } ?? .none(more: nil)
         }
+        size = Self.size(change, from: series.start ?? 0)
     }
 
     /// The least a week's count can differ by and still be written.
@@ -114,15 +115,17 @@ struct ProgressRow: Identifiable, Equatable {
         if Double(before.count) >= least, Double(within.count) >= least {
             let amount = mean(within) - mean(before)
             change = abs(amount) < Self.leastCount ? .same : .plain(amount)
+            size = Self.size(change, from: mean(before))
         } else {
             change = .none(more: nil)
+            size = 0
         }
     }
 }
 
 /// Something that happened, and is worth opening.
 enum ProgressFinding: Identifiable, Equatable {
-    /// A figure that moved by more than its own give or take.
+    /// A figure that moved by clearly more than its own give or take: 95%, as it is picked out of many.
     case moved(ProgressSeries)
     case best(ProgressSeries, ProgressSeries.Record)
     /// Trained in the last seven days, and under ten sets.
@@ -151,9 +154,6 @@ enum ProgressFinding: Identifiable, Equatable {
         var target: Double { days.last { $0.target != nil }?.target ?? 0 }
     }
 
-    /// The figures that can be said to have moved. Weight can too, and is left out because the Progress tab
-    /// already leads with it: put it first here to have it on both. Compound's own choice.
-    static let judged: [ProgressMetric] = [.expenditure]
     static let most = 3
     /// A best is news for this many days.
     static let newsDays = 28
@@ -191,7 +191,7 @@ struct ProgressLibrary {
 
     /// What was looked through for something worth a look.
     enum Looked: CaseIterable {
-        case lifts, muscles, protein, expenditure, weight
+        case lifts, tape, steps, muscles, protein, expenditure
     }
 
     /// What the findings are worked out from, beside the logs.
@@ -261,16 +261,24 @@ struct ProgressLibrary {
         var findings: [ProgressFinding] = []
         var looked: [Looked] = []
 
-        for series in ProgressFinding.judged.compactMap({ metric in ([tab.weight] + tab.others).first { $0.metric == metric } }) {
-            guard series.metric != .weight || !inputs.isWeightHidden else { continue }
-            if series.verdict == .moved { findings.append(.moved(series)) }
-            if series.verdict == .moved || series.verdict == .level { looked.append(series.metric == .weight ? .weight : .expenditure) }
+        if let burned = tab.others.first(where: { $0.metric == .expenditure }), burned.isJudged {
+            looked.append(.expenditure)
+            if burned.isClear { findings.append(.moved(burned)) }
         }
 
+        var news: ProgressMetric?
         if tab.lifts.contains(where: { $0.points.count > 1 }) {
             looked.append(.lifts)
-            if let best = best(among: tab.lifts, reader: reader, figures: inputs.figures) { findings.append(best) }
+            if let best = best(among: tab.lifts, reader: reader, figures: inputs.figures) {
+                findings.append(best)
+                if case .best(let series, _) = best { news = series.metric }
+            }
         }
+
+        let steps = tab.others.filter { $0.metric == .steps }
+        if tab.tapes.contains(where: \.isJudged) { looked.append(.tape) }
+        if steps.contains(where: \.isJudged) { looked.append(.steps) }
+        if let moved = moved(among: (tab.lifts + tab.tapes + steps).filter { $0.metric != news }) { findings.append(.moved(moved)) }
 
         // The same muscles as the Muscles screen counts, once there was a whole week to train them in.
         let trained = inputs.muscles.filter { $0.sets > 0 }
@@ -290,6 +298,14 @@ struct ProgressLibrary {
         return (Array(findings.prefix(ProgressFinding.most)), looked)
     }
 
+    /// The one that moved most, as a share, of those that clearly did: one place for all of them, so that what
+    /// can be done something about isn't crowded out. Weight is left out because the Progress tab already leads
+    /// with it. Compound's own choice.
+    private static func moved(among all: [ProgressSeries]) -> ProgressSeries? {
+        func size(_ series: ProgressSeries) -> Double { ProgressRow.size(.real(series.change ?? 0), from: series.start ?? 0) }
+        return all.filter(\.isClear).max { size($0) < size($1) }
+    }
+
     /// The new best of the lift trained most.
     private static func best(among lifts: [ProgressSeries], reader: ProgressReader, figures: ProgressFigures) -> ProgressFinding? {
         let since = reader.calendar.date(byAdding: .day, value: -ProgressFinding.newsDays, to: reader.today) ?? reader.today
@@ -300,6 +316,10 @@ struct ProgressLibrary {
         }
         return nil
     }
+}
+
+private extension ProgressSeries {
+    var isJudged: Bool { verdict == .moved || verdict == .level }
 }
 
 private extension ProgressReader {

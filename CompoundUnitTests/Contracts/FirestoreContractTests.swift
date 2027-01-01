@@ -406,7 +406,7 @@ struct FirestoreContractTests {
         return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
-    private static func firestoreDocument(_ directory: String, _ name: String) throws -> [String: Any] {
+    static func firestoreDocument(_ directory: String, _ name: String) throws -> [String: Any] {
         try ContractJSON.firestore(try taggedFixture(directory, name))
     }
 

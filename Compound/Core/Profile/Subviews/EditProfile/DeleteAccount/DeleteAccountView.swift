@@ -61,13 +61,16 @@ struct DeleteAccountView: View {
                 presenter.onManageSubscriptionPressed()
             }
         }
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             VStack(spacing: Spacing.s) {
                 Button("Delete Account", role: .destructive) { presenter.onDeletePressed() }
                     .buttonStyle(.plateQuietWide)
                     .disabled(presenter.isDeleting)
                 if presenter.asksToSignInAgain {
-                    Text("You'll be asked to sign in again to confirm.").plateFont(.note).foregroundStyle(.inkSecondary)
+                    Text("You'll be asked to sign in again to confirm.")
+                        .plateFont(.note)
+                        .foregroundStyle(.inkSecondary)
+                        .leftOutWhenFolded()
                 }
             }
         }

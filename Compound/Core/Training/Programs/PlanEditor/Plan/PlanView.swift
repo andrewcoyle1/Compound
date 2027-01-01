@@ -64,7 +64,7 @@ struct PlanView: View {
             }
         }
         .toolbar { toolbar }
-        .footCard(phase: presenter.main) { foot }
+        .footCard(phase: presenter.main, foldsBesideTab: true, staysWhole: presenter.movingPlace != nil) { foot }
         .reducedMotionAnimation(.plate, value: editor.plan.workoutTemplates.map(\.id))
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }

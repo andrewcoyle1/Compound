@@ -46,7 +46,7 @@ struct RackAddView: View {
                 action: presenter.onMachinePressed
             )
         }
-        .footActions { foot }
+        .footActions(foldsBesideTab: true, staysWhole: presenter.typing != nil) { foot }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }

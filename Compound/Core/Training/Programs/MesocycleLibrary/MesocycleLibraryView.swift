@@ -43,7 +43,7 @@ struct MesocycleLibraryView: View {
             }
             .padding(.top, Spacing.s)
         }
-        .footCard { foot }
+        .footCard(foldsBesideTab: true) { foot }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }
@@ -112,7 +112,9 @@ struct MesocycleLibraryView: View {
         if let following = presenter.following {
             FootFigure(figure: following.left.formatted(), detail: String(localized: "workouts to the end")) {
                 if let mesocycle = presenter.activeMesocycle {
-                    Button("Edit Plan", systemImage: Symbol.edit) { presenter.onSavedMesocyclePressed(mesocycle) }.buttonStyle(.plateRound)
+                    Button("Edit Plan", systemImage: Symbol.edit) { presenter.onSavedMesocyclePressed(mesocycle) }
+                        .buttonStyle(.plateRound)
+                        .leftOutWhenFolded()
                 }
                 newBlock
             }

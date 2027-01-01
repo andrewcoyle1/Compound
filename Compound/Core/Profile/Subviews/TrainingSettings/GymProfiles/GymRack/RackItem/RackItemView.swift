@@ -34,7 +34,7 @@ struct RackItemView: View {
                 detail: String(localized: "Taking it off changes what we suggest here, never what you did. Add it again and it’s back.")
             )
         }
-        .footActions {
+        .footActions(foldsBesideTab: true) {
             Button("Take It Off", role: .destructive, action: presenter.onTakeOffPressed)
                 .buttonStyle(PlateCanvasStyle())
         }

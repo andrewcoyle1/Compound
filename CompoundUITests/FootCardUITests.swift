@@ -60,6 +60,30 @@ final class FootCardUITests: XCTestCase {
         waitUntil("The card never came back") { !self.isBesideTheTab(start, in: app) }
     }
 
+    func testASearchFoldsIntoTheRowAndRisesToBeTypedIn() {
+        for (library, prompt) in [("Workouts", "Search your workouts"), ("Exercises", "Search "), ("History", "Workout or exercise")] {
+            let app = launch("STARTSCREEN_TAB_BAR")
+            open("Training", in: app)
+            let link = app.buttons[library].firstMatch
+            app.waitFor(link)
+            if !link.isHittable { app.swipeUp() }
+            link.tap()
+            let field = app.waitFor(app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH %@", prompt)).firstMatch)
+            capture(app, "\(library) whole")
+            app.swipeUp()
+            waitUntil("\(library): the search never folded") { self.isBesideTheTab(field, in: app) }
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+            capture(app, "\(library) folded")
+
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: field.frame.midX, dy: field.frame.midY)).tap()
+            let keyboard = app.waitFor(app.keyboards.firstMatch)
+            waitUntil("\(library): the search stayed under the keyboard") { field.frame.maxY <= keyboard.frame.minY }
+            field.typeText("pu")
+            XCTAssertEqual(field.value as? String, "pu")
+            capture(app, "\(library) typing")
+        }
+    }
+
     func testAWorkoutKeepsTheCardWhole() {
         let app = launch("STARTSCREEN_TAB_ACCESSORY_WORKOUT")
         open("Nutrition", in: app)

@@ -28,7 +28,7 @@ struct ProgressPhotosView: View {
         .navigationTitle("Progress Photos")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
-        .footCard(phase: presenter.pair == nil) { foot }
+        .footCard(phase: presenter.pair == nil, foldsBesideTab: true) { foot }
         .task { await presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
         .modifier(PhotoTaking(presenter: presenter))
@@ -175,12 +175,14 @@ struct ProgressPhotosView: View {
             unit: pair?.weightChange == nil ? nil : pair?.weightUnit,
             detail: pair != nil
                 ? String(localized: "between these two photos")
-                : count == 1 ? String(localized: "photo") : String(localized: "photos")
+                : count == 1 ? String(localized: "photo") : String(localized: "photos"),
+            standsAlone: pair != nil
         ) {
             if presenter.photos.isEmpty && hasCamera {
                 Button("Choose from Library", systemImage: Symbol.photo) { presenter.onLibraryPressed() }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.plateRoundOnCanvas)
+                    .leftOutWhenFolded()
             }
             Button { take(presenter.pose) } label: {
                 Label(hasCamera ? "Take a Photo" : "Choose a Photo", systemImage: hasCamera ? Symbol.camera : Symbol.photo)

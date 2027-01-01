@@ -100,9 +100,11 @@ struct PlateRoundStyle: ButtonStyle {
     var isPicked = false
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.foldedFootHeight) private var foldedHeight
 
     func makeBody(configuration: Configuration) -> some View {
-        PlateButtonBody(configuration: configuration) {
+        let size = min(size, foldedHeight ?? size)
+        return PlateButtonBody(configuration: configuration) {
             configuration.label
                 .labelStyle(.iconOnly)
                 .plateFont(.action)
@@ -200,6 +202,7 @@ struct SegmentPills<Option: Hashable>: View {
 /// White on the canvas, over or beside the orange button.
 struct PlateCanvasStyle: ButtonStyle {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.foldedFootHeight) private var foldedHeight
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -211,7 +214,7 @@ struct PlateCanvasStyle: ButtonStyle {
             .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
-            .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionStage)
+            .frame(maxWidth: .infinity, minHeight: foldedHeight ?? PlateMetrics.actionStage)
             .background(Color.surface, in: dynamicTypeSize.plateButtonShape)
             .contentShape(dynamicTypeSize.plateButtonShape)
             .opacity(configuration.isPressed ? 0.6 : 1)

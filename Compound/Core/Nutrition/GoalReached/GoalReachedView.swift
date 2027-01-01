@@ -27,7 +27,7 @@ struct GoalReachedView: View {
                 }
             }
         }
-        .footCard(phase: presenter.plan.saved == nil) { foot.disabled(presenter.plan.isSaving) }
+        .footCard(phase: presenter.plan.saved == nil, foldsBesideTab: true, staysWhole: presenter.goal == nil) { foot.disabled(presenter.plan.isSaving) }
         .reducedMotionAnimation(.plate, value: presenter.picked)
         .onAppear { presenter.onViewAppear() }
     }
@@ -115,7 +115,9 @@ struct GoalReachedView: View {
         } else {
             PlateButtonPair {
                 if presenter.canUndo {
-                    Button("Undo", systemImage: Symbol.undo) { Task { await presenter.onUndoPressed() } }.buttonStyle(.plateQuietWide)
+                    Button("Undo", systemImage: Symbol.undo) { Task { await presenter.onUndoPressed() } }
+                        .buttonStyle(.plateQuietWide)
+                        .leftOutWhenFolded()
                 }
                 Button("Done", systemImage: Symbol.selected) { presenter.onDonePressed() }.buttonStyle(.platePrimaryWide)
             }

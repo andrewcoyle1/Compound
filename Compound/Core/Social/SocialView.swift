@@ -161,7 +161,6 @@ struct SocialView: View {
 
     @ViewBuilder
     private func aloneCard(_ mine: CircleMember) -> some View {
-        LoadItWithSomeone(name: mine.firstName, imageUrl: mine.user.profileImageNameCalculated, fraction: mine.weeklyProgress)
         if presenter.waitsForFollowBack {
             ProgressNote(
                 symbol: Symbol.friends,
@@ -169,6 +168,7 @@ struct SocialView: View {
                 detail: String(localized: "A friend joins your bar once you follow each other.")
             )
         }
+        LoadItWithSomeone(name: mine.firstName, imageUrl: mine.user.profileImageNameCalculated, fraction: mine.weeklyProgress)
     }
 
     // MARK: - Under it

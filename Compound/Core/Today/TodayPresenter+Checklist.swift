@@ -38,11 +38,11 @@ extension TodayPresenter {
 
     /// Today's own finished workout, the newest if there are several.
     var sessionFinishedToday: WorkoutSessionModel? {
-        interactor.workoutSessions
+        let today = Calendar.current.dayRange(of: Date())
+        return interactor.workoutSessions
             .filter { session in
-                guard let ended = session.endedAt else { return false }
+                guard let ended = session.endedAt, today.contains(ended) else { return false }
                 return session.authorId == interactor.userId && !session.isRestDay && session.deletedAt == nil
-                    && Calendar.current.isDateInToday(ended)
             }
             .max { ($0.endedAt ?? .distantPast) < ($1.endedAt ?? .distantPast) }
     }
@@ -76,8 +76,9 @@ extension TodayPresenter {
     }
 
     var stepsToday: Int {
-        interactor.stepsHistory
-            .filter { $0.deletedAt == nil && Calendar.current.isDateInToday($0.date) }
+        let today = Calendar.current.dayRange(of: Date())
+        return interactor.stepsHistory
+            .filter { today.contains($0.date) && $0.deletedAt == nil }
             .reduce(0) { $0 + $1.number }
     }
 

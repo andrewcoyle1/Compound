@@ -44,6 +44,6 @@ final class BuiltInLibrary<T: DataSyncModelProtocol> {
     }
 
     private func sorted(_ items: [T]) -> [T] {
-        areInOrder.map(items.sorted) ?? items
+        areInOrder.map { items.sorted(by: $0) } ?? items
     }
 }

@@ -179,6 +179,27 @@ struct ScreenSpeedTests {
         Self.time("A nutrient's two years, the rest") { _ = try? interactor.getDailyNutritionBreakdown(startDayKey: first, endDayKey: last) }
     }
 
+    /// What one drawing of Today is made of, to see which part grows with the log.
+    @Test("Time What Today Works Out")
+    func testToday() async throws {
+        let interactor = CoreInteractor(container: try await Self.container())
+        let today = TodayPresenter(interactor: interactor, router: TodayPresenterTests.Router(), defaults: TestManagers.scratchDefaults("speed"))
+        Self.time("TODAY moments") { _ = today.moments }
+        Self.time("TODAY checklist") { _ = today.checklist }
+        Self.time("TODAY is it new") { _ = today.isNew }
+        Self.time("TODAY comeback") { _ = today.comeback }
+        Self.time("TODAY short day") { _ = today.shortDay }
+        Self.time("TODAY last week") { _ = (today.showsWeeklyReviewCard, today.lastWeekText) }
+        Self.time("TODAY week ready") { _ = today.weekFan }
+        Self.time("TODAY training days") { _ = today.trainingAgenda }
+        let card = WorkoutStreakPresenter(interactor: interactor, router: CardRouter())
+        Self.time("TODAY week card") { _ = (card.streak, card.plates, card.recordText, card.workoutDaysThisWeek) }
+    }
+
+    private struct CardRouter: WorkoutStreakRouter {
+        let router: AnyRouter = TestRouting.anyRouter
+    }
+
     /// From nothing to laid out and drawn, as a push or a tab's first showing does it.
     @Test("Time Each Screen's First Drawing")
     func testScreens() async throws {

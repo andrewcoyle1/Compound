@@ -174,19 +174,28 @@ struct TodayChecklist: Equatable {
         now: Date? = nil,
         calendar: Calendar = .current
     ) -> (latest: BodyMeasurementEntry?, weekChangeKg: Double?) {
-        let weighIns = measurements
-            .filter { $0.deletedAt == nil && $0.weightKg != nil }
-            .sorted { $0.date < $1.date }
-        guard let latest = weighIns.last, let latestKg = latest.weightKg else { return (nil, nil) }
+        guard let latest = lastWeighIn(in: measurements), let latestKg = latest.weightKg else { return (nil, nil) }
         if let now, let weekAgo = calendar.date(byAdding: .day, value: -7, to: calendar.startOfDay(for: now)),
            calendar.startOfDay(for: latest.date) <= weekAgo {
             return (latest, nil)
         }
         guard let weekBefore = calendar.date(byAdding: .day, value: -7, to: latest.date),
-              let baseline = weighIns.last(where: { $0.date <= weekBefore })?.weightKg else {
+              let baseline = lastWeighIn(in: measurements, by: weekBefore)?.weightKg else {
             return (latest, nil)
         }
         return (latest, latestKg - baseline)
+    }
+
+    /// Gone through once rather than sorted: Today asks several times over, and the log only grows.
+    private static func lastWeighIn(in measurements: [BodyMeasurementEntry], by end: Date = .distantFuture) -> BodyMeasurementEntry? {
+        var last: Int?
+        for index in measurements.indices {
+            let date = measurements[index].date
+            guard date <= end, last.map({ measurements[$0].date <= date }) ?? true,
+                  measurements[index].weightKg != nil, measurements[index].deletedAt == nil else { continue }
+            last = index
+        }
+        return last.map { measurements[$0] }
     }
 }
 

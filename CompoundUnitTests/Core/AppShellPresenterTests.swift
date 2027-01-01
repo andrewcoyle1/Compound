@@ -303,9 +303,7 @@ struct AppShellAppPresenterTests {
     func testATokenArrivingByNotificationIsSaved() async {
         let screen = makeScreen()
 
-        screen.presenter.onFCMTokenRecieved(
-            notification: Notification(name: .fcmToken, object: nil, userInfo: ["token": "abc-123"])
-        )
+        screen.presenter.onFCMTokenRecieved(notification: Notification(name: .fcmToken, object: nil, userInfo: ["token": "abc-123"]))
 
         #expect(await TestManagers.eventually { screen.interactor.savedTokens == ["abc-123"] })
         #expect(screen.interactor.trackedEventNames.contains("AppView_FCM_Success"))
@@ -333,9 +331,7 @@ struct AppShellAppPresenterTests {
         let screen = makeScreen()
         screen.interactor.saveTokenError = AppShellTestError.failed
 
-        screen.presenter.onFCMTokenRecieved(
-            notification: Notification(name: .fcmToken, object: nil, userInfo: ["token": "abc-123"])
-        )
+        screen.presenter.onFCMTokenRecieved(notification: Notification(name: .fcmToken, object: nil, userInfo: ["token": "abc-123"]))
 
         #expect(await TestManagers.eventually {
             screen.interactor.trackedEventNames.contains("AppView_FCM_Fail")

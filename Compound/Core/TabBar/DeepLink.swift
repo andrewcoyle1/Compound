@@ -142,16 +142,19 @@ enum DeepLink: Equatable {
         case .join(let code):
             NotificationCenter.default.post(name: Constants.acceptInvite, object: nil, userInfo: ["code": code])
         case .workout, .startWorkout, .startShortWorkout:
-            let url = switch self {
-            case .startWorkout: WidgetSnapshotStore.startURL
-            case .startShortWorkout: WidgetSnapshotStore.shortStartURL
-            default: WidgetSnapshotStore.workoutURL
-            }
             NotificationCenter.default.post(
                 name: Constants.selectTab,
                 object: nil,
-                userInfo: ["deep_link": url.absoluteString]
+                userInfo: ["deep_link": workoutURL.absoluteString]
             )
+        }
+    }
+
+    private var workoutURL: URL {
+        switch self {
+        case .startWorkout: WidgetSnapshotStore.startURL
+        case .startShortWorkout: WidgetSnapshotStore.shortStartURL
+        default: WidgetSnapshotStore.workoutURL
         }
     }
 

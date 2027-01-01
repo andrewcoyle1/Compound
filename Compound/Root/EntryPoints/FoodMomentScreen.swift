@@ -27,6 +27,10 @@ enum FoodMoment: String, CaseIterable {
     case foodsAddFigures = "STARTSCREEN_FOODS_ADD_FIGURES"
     case photo = "STARTSCREEN_MEAL_PHOTO"
     case photoFood = "STARTSCREEN_MEAL_PHOTO_FOOD"
+    case photoAdded = "STARTSCREEN_MEAL_PHOTO_ADDED"
+    case photoWaiting = "STARTSCREEN_MEAL_PHOTO_WAITING"
+    case words = "STARTSCREEN_MEAL_WORDS"
+    case mealEstimate = "STARTSCREEN_MEAL_ESTIMATE"
     case recipePlates = "STARTSCREEN_RECIPE_PLATES"
     case recipePlatePage = "STARTSCREEN_RECIPE_PLATE_PAGE"
     case recipeAmount = "STARTSCREEN_RECIPE_AMOUNT"
@@ -52,8 +56,8 @@ struct FoodMomentScreen: View {
 
     private func open() async -> AnyView {
         switch moment {
-        case .photo, .photoFood:
-            return await photo()
+        case .photo, .photoFood, .photoAdded, .photoWaiting, .words:
+            return await estimate()
         case .recipeAmount:
             return builder.foodAmountView(router: router, delegate: FoodAmountDelegate(pick: .recipe(.mock))).any()
         case .quickAdd:
@@ -92,6 +96,12 @@ struct FoodMomentScreen: View {
         if moment == .mealQuickAdd || moment == .mealQuickAddFigures {
             lunch = MealLogModel(mealId: "quick", authorId: lunch.authorId, dayKey: lunch.dayKey, date: lunch.date, items: [quickAdd])
         }
+        if moment == .mealEstimate {
+            lunch = MealLogModel(
+                mealId: "estimate", authorId: lunch.authorId, dayKey: lunch.dayKey, date: lunch.date,
+                items: lunch.items.enumerated().map { $1.marked(asEstimate: $0 < 2) }
+            )
+        }
         let delegate = MealDetailDelegate(meal: lunch)
         let presenter = MealDetailPresenter(interactor: builder.interactor, router: coreRouter, delegate: delegate)
         reach(moment, in: presenter)
@@ -110,6 +120,7 @@ struct FoodMomentScreen: View {
         case .mealPart: presenter.onPartPressed()
         case .mealAgain: presenter.onLogAgainPressed()
         case .mealRecipe: presenter.onMakeRecipePressed()
+        case .mealEstimate: break
         case .mealAdded: presenter.changes.add([MealItemModel.mocks[3], MealItemModel.mocks[0]])
         default:
             guard let food = presenter.foods.first else { return }
@@ -190,9 +201,9 @@ struct FoodMomentScreen: View {
         return FoodsView(presenter: presenter, scanner: scanner).any()
     }
 
-    // MARK: - A photo
+    // MARK: - An estimate
 
-    private func photo() async -> AnyView {
+    private func estimate() async -> AnyView {
         let date = Date()
         let delegate = AddMealDelegate(mealLog: MealLogModel(authorId: "user123", dayKey: date.dayKey, date: date, items: []))
         let presenter = AddMealPresenter(interactor: builder.interactor, router: coreRouter, delegate: delegate)
@@ -201,8 +212,18 @@ struct FoodMomentScreen: View {
             UIColor.systemBrown.setFill()
             context.fill(CGRect(origin: .zero, size: size))
         }
-        await presenter.onPhotoPicked(picture)
-        if moment == .photoFood, let first = presenter.photoItems.first { presenter.onGuessPressed(first) }
+        if moment == .words {
+            presenter.search.text = "Grilled chicken with brown rice and broccoli"
+            await presenter.onEstimateWordsPressed()
+        } else {
+            await presenter.onPhotoPicked(picture)
+        }
+        switch moment {
+        case .photoFood: presenter.guesses.first.map { presenter.onGuessPressed($0) }
+        case .photoAdded: presenter.onAddGuessesPressed()
+        case .photoWaiting: presenter.onCheckClosed()
+        default: break
+        }
         return AddMealView(presenter: presenter, delegate: delegate, scanner: scanner).any()
     }
 }

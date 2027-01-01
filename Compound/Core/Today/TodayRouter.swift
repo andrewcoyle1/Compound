@@ -12,6 +12,8 @@ protocol TodayRouter: AskCoachRouter, BlockEndEntryRouter, YourPlanEntryRouter {
     #endif
     func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID)
     func showWorkoutTrackerView()
+    func showWeekNoteView(delegate: WeekNoteDelegate)
+    func showHabitSetUpView(delegate: HabitSetUpDelegate)
     func showMesocycleLibraryView()
     func showMesocycleLibraryView(delegate: MesocycleLibraryDelegate)
     func showAddMealView(delegate: AddMealDelegate)

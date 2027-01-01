@@ -19,16 +19,18 @@ struct WorkoutStreakCard: View {
     var body: some View {
         let streak = presenter.streak
         VStack(alignment: .leading, spacing: Spacing.m) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("This Week")
-                    .plateFont(.plateTitle)
-                Spacer(minLength: Spacing.s)
-                stateLabel(streak.state)
+            Text("This Week")
+                .plateFont(.plateTitle)
+                .padding(.trailing, Spacing.xl)
+            AdaptiveStack(spacing: Spacing.s) {
+                Figure(streak.sessionsThisWeek.formatted(), unit: presenter.ofGoalText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: presenter.leftText)
+                    .plateFont(.noteStrong)
+                    .foregroundStyle(.inkSecondary)
             }
-            .padding(.trailing, Spacing.xl)
-            Figure(streak.sessionsThisWeek.formatted(), unit: presenter.ofGoalText)
-                .accessibilityLabel(Text(verbatim: presenter.thisWeekText))
-            days
+            .accessibilityElement(children: .combine)
+            WeekPlateBar(plates: presenter.plates, goal: streak.goal, spoken: presenter.thisWeekText)
             Text(verbatim: presenter.recordText)
                 .plateFont(.note)
                 .foregroundStyle(.inkSecondary)
@@ -39,58 +41,6 @@ struct WorkoutStreakCard: View {
         .overlay(alignment: .topTrailing) {
             MethodInfoButton(.weeklySessionGoal, color: .inkSecondary)
                 .frame(width: PlateMetrics.target, height: PlateMetrics.target)
-        }
-    }
-
-    @ViewBuilder
-    private func stateLabel(_ state: WeeklyStreak.State) -> some View {
-        switch state {
-        case .atRisk:
-            Label { Text("At Risk") } icon: { WarningMark() }
-                .plateFont(.noteStrong)
-        case .met:
-            Label("Goal Met", systemImage: Symbol.selected)
-                .plateFont(.noteStrong)
-        case .onTrack, .none:
-            EmptyView()
-        }
-    }
-
-    /// A block for each day, filled where a workout was finished, with a ring on today.
-    private var days: some View {
-        let calendar = Calendar.current
-        let startOfWeek = presenter.startOfWeek
-        let trained = presenter.workoutDaysThisWeek
-        return HStack(spacing: Spacing.s) {
-            ForEach(0..<7, id: \.self) { index in
-                let day = calendar.date(byAdding: .day, value: index, to: startOfWeek) ?? startOfWeek
-                let isTrained = trained.contains(day)
-                let isToday = calendar.isDateInToday(day)
-                VStack(spacing: Spacing.xs) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
-                            .fill(.quietFill)
-                        RisingBar(fraction: isTrained ? 1 : 0, index: index, color: Color.Metric.workouts)
-                        if isTrained {
-                            Image(systemName: Symbol.selected)
-                                .plateFont(.noteStrong)
-                                .foregroundStyle(.onMetric)
-                        }
-                        if isToday {
-                            RoundedRectangle(cornerRadius: Radius.m, style: .continuous)
-                                .strokeBorder(.tint, lineWidth: PlateMetrics.ring)
-                        }
-                    }
-                    .frame(height: PlateMetrics.dayRing)
-                    Text(verbatim: calendar.veryShortWeekdaySymbols[calendar.component(.weekday, from: day) - 1])
-                        .plateFont(.noteStrong)
-                        .foregroundStyle(isToday ? .inkPrimary : .inkSecondary)
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(day, format: .dateTime.weekday(.wide)))
-                .accessibilityValue(isTrained ? Text("Workout logged") : Text("No workout"))
-            }
         }
     }
 }

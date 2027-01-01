@@ -271,7 +271,12 @@ class MealDetailPresenter {
             defer { isSaving = false }
             interactor.trackEvent(event: Event.saveMealStart)
             do {
+                // Before it is saved: from then on its foods have been logged.
+                let newFoods = meal.items.newFoods(library: interactor.foods, loggedIn: interactor.userMeals)
                 try await interactor.addMeal(meal)
+                Task { [interactor] in
+                    for food in newFoods { await interactor.saveExternalFood(food) }
+                }
                 changes = MealChanges()
                 onMealPressed()
                 interactor.playHaptic(option: .success)

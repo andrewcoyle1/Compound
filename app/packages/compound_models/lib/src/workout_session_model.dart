@@ -60,6 +60,9 @@ abstract final class WorkoutSessionModelKeys {
   /// `is_deload`.
   static const isDeload = 'is_deload';
 
+  /// `is_short`.
+  static const isShort = 'is_short';
+
   /// `hidden`: set only by report moderation.
   static const hidden = 'hidden';
 
@@ -83,6 +86,7 @@ abstract final class WorkoutSessionModelKeys {
     stravaActivityId,
     gymProfileId,
     isDeload,
+    isShort,
     hidden,
   ];
 }
@@ -144,6 +148,9 @@ class const WorkoutSessionModel({
   /// Whether it was a deload week's session.
   final bool? isDeload,
 
+  /// Whether it was the ten-minute version of its workout.
+  final bool? isShort,
+
   /// Set by report moderation; the feed then shows it only to its author.
   final bool? hidden,
 }) {
@@ -186,6 +193,7 @@ class const WorkoutSessionModel({
     ),
     gymProfileId: data[WorkoutSessionModelKeys.gymProfileId] as String?,
     isDeload: data[WorkoutSessionModelKeys.isDeload] as bool?,
+    isShort: data[WorkoutSessionModelKeys.isShort] as bool?,
     hidden: data[WorkoutSessionModelKeys.hidden] as bool?,
   );
 
@@ -211,6 +219,7 @@ class const WorkoutSessionModel({
     WorkoutSessionModelKeys.stravaActivityId: ?stravaActivityId,
     WorkoutSessionModelKeys.gymProfileId: ?gymProfileId,
     WorkoutSessionModelKeys.isDeload: ?isDeload,
+    WorkoutSessionModelKeys.isShort: ?isShort,
     WorkoutSessionModelKeys.hidden: ?hidden,
   };
 }

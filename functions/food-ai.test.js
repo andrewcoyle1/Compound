@@ -29,3 +29,15 @@ test("the schemas refuse what the model sent without them", () => {
     assert.ok(!FOOD_ITEMS.safeParse({ items: ["id", "name", "amountGrams"] }).success);
     assert.ok(!FOOD_LABEL.safeParse({ items: [] }).success);
 });
+
+test("a photo's note and the app's language reach the model, and neither is made up", async () => {
+    const meals = fakeAi({ items: [crisps] });
+    await analyzePhoto(meals, "model", "AAAA", { note: "200 g rice", language: "Spanish" });
+    await analyzePhoto(meals, "model", "AAAA");
+    await describeMeal(meals, "model", "crisps", { language: "Spanish" });
+    const [noted, plain] = meals.asked.map((request) => request.prompt[1]?.text);
+    assert.match(noted, /"200 g rice"/);
+    assert.match(noted, /name in Spanish/);
+    assert.doesNotMatch(plain, /The user says|Write each/);
+    assert.match(meals.asked[2].prompt, /name in Spanish/);
+});

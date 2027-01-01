@@ -148,6 +148,7 @@ enum Tray {
     /// In the first one's unit. When nothing says how the two compare, none is made up.
     private static func together(_ item: MealItemModel, _ other: MealItemModel) -> MealItemModel {
         guard item.amount > 0 else { return other }
+        let item = item.isEstimate == other.isEstimate ? item : item.marked(asEstimate: true)
         if item.unit == other.unit { return item.with(amount: item.amount + other.amount) }
         let base = item.resolvedGrams ?? item.resolvedMilliliters ?? 0
         let more = other.resolvedGrams ?? other.resolvedMilliliters ?? 0
@@ -222,7 +223,24 @@ extension MealItemModel {
             unit: unit,
             resolvedGrams: resolvedGrams.map { $0 * factor },
             resolvedMilliliters: resolvedMilliliters.map { $0 * factor },
-            nutrients: nutrients.scaled(by: factor)
+            nutrients: nutrients.scaled(by: factor),
+            isEstimate: isEstimate
+        )
+    }
+
+    /// With or without the mark of an AI's estimate.
+    func marked(asEstimate isEstimate: Bool) -> MealItemModel {
+        MealItemModel(
+            itemId: itemId,
+            sourceType: sourceType,
+            sourceId: sourceId,
+            displayName: displayName,
+            amount: amount,
+            unit: unit,
+            resolvedGrams: resolvedGrams,
+            resolvedMilliliters: resolvedMilliliters,
+            nutrients: nutrients,
+            isEstimate: isEstimate ? true : nil
         )
     }
 
@@ -237,7 +255,8 @@ extension MealItemModel {
             unit: unit,
             resolvedGrams: resolvedGrams,
             resolvedMilliliters: resolvedMilliliters,
-            nutrients: nutrients
+            nutrients: nutrients,
+            isEstimate: isEstimate
         )
     }
 }

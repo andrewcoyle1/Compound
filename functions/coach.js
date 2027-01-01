@@ -210,6 +210,21 @@ export function withoutDuplicateHealthImports(meals) {
     return meals.filter((m) => !isImport(m) || !logged.has(m.day_key));
 }
 
+/// Workouts with their notes, which live apart because a workout's other readers must not get them. A note still in the
+/// workout came from an older version of the app and wins, as in the app (`WorkoutSessionModel.adding`).
+export function withNotes(sessions, notes) {
+    const byId = new Map(notes.map((n) => [n.session_id ?? n.id, n]));
+    return sessions.map((session) => {
+        const kept = byId.get(session.id);
+        if (!kept) return session;
+        return {
+            ...session,
+            notes: session.notes || kept.notes || null,
+            exercises: (session.exercises ?? []).map((e) => ({ ...e, notes: e.notes || kept.exercise_notes?.[e.id] || null })),
+        };
+    });
+}
+
 /// The caller's data in Firestore. Every read is under users/{uid}, the user's own diet plan, or
 /// their own exercises; nothing here can reach another account or an excluded collection.
 export function firestoreSource(db, uid) {
@@ -227,7 +242,9 @@ export function firestoreSource(db, uid) {
         annotations: () => all(user.collection("nutrition_day_annotations")),
         loggingBreak: async () => (await all(user.collection("logging_break")))[0] ?? null,
         checkInRecord: async () => (await all(user.collection("check_in_record")))[0] ?? null,
-        sessions: (from) => all(since("workout_sessions", "date_created", from)),
+        sessions: async (from) => withNotes(...await Promise.all([
+            all(since("workout_sessions", "date_created", from)), all(user.collection("workout_notes")),
+        ])),
         meals: async (from) => withoutDuplicateHealthImports(await all(since("meal_logs", "date", from))),
         measurements: (from) => all(since("body_measurements", "date", from)),
         steps: (from) => all(since("steps", "date", from)),

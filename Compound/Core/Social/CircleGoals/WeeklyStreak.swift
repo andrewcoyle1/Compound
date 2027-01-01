@@ -4,8 +4,8 @@
 //
 //  The app's one streak: consecutive weeks in which the user finished at least their weekly
 //  session goal. A rest day never breaks it, which a day streak did to anyone not training daily, and
-//  neither does a week with nothing in it: only a week begun and left short does. `maths/src/weeklyStreak.ts`
-//  is the reference.
+//  neither does a week with nothing in it: only a week begun and left short does, and only once there is
+//  no spare week left to fill it. `maths/src/weeklyStreak.ts` is the reference.
 //  Counted through `WorkoutSessionHighlights`' rule, like the circle's weekly goal, so the two
 //  cannot disagree about what a session is.
 //
@@ -13,6 +13,11 @@
 import Foundation
 
 struct WeeklyStreak: Equatable {
+
+    /// Every fourth met week in a row earns a spare week.
+    static let weeksPerSpare = 4
+    /// The most spare weeks held at once.
+    static let mostSpares = 2
 
     enum State: Equatable {
         /// This week's goal is met.
@@ -26,8 +31,8 @@ struct WeeklyStreak: Equatable {
         case none
     }
 
-    /// Weeks the goal was met since the last short week, this week included once it is met. A week still
-    /// under way does not break it, and an empty one neither counts nor breaks it.
+    /// Weeks the goal was met since the last short week with no spare to fill it, this week included once it
+    /// is met. A week still under way does not break it, and an empty or filled one neither counts nor breaks it.
     let weeks: Int
     let best: Int
     let sessionsThisWeek: Int
@@ -39,6 +44,16 @@ struct WeeklyStreak: Equatable {
     /// reminder needs to judge "at risk" on its own clock.
     let weekEndsAt: Date
     let lastTrainedAt: Date?
+    /// Spare weeks held: one for every `weeksPerSpare` met weeks in a row, `mostSpares` at most.
+    var spares = 0
+    /// The first instants of the short weeks a spare filled, oldest first.
+    var filledWeeks: [Date] = []
+    /// This week met the goal and earned a spare.
+    var earnedSpare = false
+    /// Met weeks still to go until the next spare. Nil while as many are held as can be.
+    var weeksToNextSpare: Int? = weeksPerSpare
+    /// The run that last week ended by coming up short with no spare. 0 when it ended none.
+    var endedLastWeek = 0
 
     var sessionsRemaining: Int { CircleWeek.remaining(sessions: sessionsThisWeek, goal: goal) }
 
@@ -67,31 +82,61 @@ struct WeeklyStreak: Equatable {
         }
         let perWeek = Dictionary(grouping: counted) { weekStart($0.dateCreated) }.mapValues(\.count)
 
-        // Only the weeks with something in them are read, so an empty one changes nothing.
         let thisWeek = weekStart(now)
-        var weeks = 0
-        var best = 0
-        for (week, count) in perWeek.sorted(by: { $0.key < $1.key }) {
-            if count >= goal {
-                weeks += 1
-            } else if week < thisWeek {
-                weeks = 0
-            }
-            best = max(best, weeks)
-        }
+        let run = Run(perWeek: perWeek, goal: goal, thisWeek: thisWeek, lastWeek: weekStart(thisWeek.addingTimeInterval(-1)))
 
         let today = calendar.startOfDay(for: now)
         let weekEnd = calendar.dateInterval(of: .weekOfYear, for: now)?.end ?? today.addingTimeInterval(86_400)
         return WeeklyStreak(
-            weeks: weeks,
-            best: best,
+            weeks: run.weeks,
+            best: run.best,
             sessionsThisWeek: perWeek[thisWeek] ?? 0,
             goal: goal,
             daysRemaining: max(calendar.dateComponents([.day], from: today, to: weekEnd).day ?? 1, 1),
             trainedToday: counted.contains { calendar.isDate($0.dateCreated, inSameDayAs: now) },
             weekEndsAt: weekEnd,
-            lastTrainedAt: counted.map(\.dateCreated).max()
+            lastTrainedAt: counted.map(\.dateCreated).max(),
+            spares: run.spares,
+            filledWeeks: run.filledWeeks,
+            earnedSpare: run.earnedSpare,
+            weeksToNextSpare: run.spares < mostSpares ? weeksPerSpare - run.weeks % weeksPerSpare : nil,
+            endedLastWeek: run.endedLastWeek
         )
+    }
+
+    /// The weeks with a session in them, read in order. An empty one isn't among them, so it changes nothing
+    /// and uses no spare.
+    private struct Run {
+        var weeks = 0
+        var best = 0
+        var spares = 0
+        var earnedSpare = false
+        var endedLastWeek = 0
+        var filledWeeks: [Date] = []
+
+        init(perWeek: [Date: Int], goal: Int, thisWeek: Date, lastWeek: Date) {
+            for (week, count) in perWeek.sorted(by: { $0.key < $1.key }) {
+                if count >= goal {
+                    weeks += 1
+                    let earns = weeks.isMultiple(of: weeksPerSpare) && spares < mostSpares
+                    if earns { spares += 1 }
+                    if week == thisWeek { earnedSpare = earns }
+                } else if week < thisWeek {
+                    fallShort(in: week, isLastWeek: week == lastWeek)
+                }
+                best = max(best, weeks)
+            }
+        }
+
+        private mutating func fallShort(in week: Date, isLastWeek: Bool) {
+            if spares > 0 {
+                spares -= 1
+                filledWeeks.append(week)
+            } else {
+                if isLastWeek { endedLastWeek = weeks }
+                weeks = 0
+            }
+        }
     }
 }
 

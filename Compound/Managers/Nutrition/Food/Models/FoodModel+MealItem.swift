@@ -79,6 +79,56 @@ extension FoodModel {
     }
 }
 
+extension FoodModel {
+    /// A food that an AI named and judged, for the library: its figures per 100 g.
+    init?(estimate item: MealItemModel) {
+        guard item.isEstimate == true, item.sourceType == .ingredient, item.calories != nil,
+              let grams = item.resolvedGrams, grams > 0 else { return nil }
+        self.init(ingredientId: item.sourceId, name: item.displayName, nutrients: item.nutrients.scaled(by: 100 / grams))
+    }
+}
+
+extension Array where Element == MealItemModel {
+    /// An AI's foods take the figures of the user's own food of the same name, at the weight the AI judged. One
+    /// with no calories has nothing to give, and one counted in milliliters would need a made-up conversion.
+    func takingFigures(from foods: [FoodModel], loggedIn meals: [MealLogModel]) -> [MealItemModel] {
+        var byName = Dictionary(grouping: foods.filter { $0.measurementMethod == .weight && $0.nutrients[.calories] != nil }) {
+            $0.name.foodNameKey
+        }
+        byName[""] = nil
+        return map { item in
+            guard let grams = item.resolvedGrams, let same = byName[item.displayName.foodNameKey] else { return item }
+            // Of two with the same name, the one eaten last.
+            let eaten = same.count == 1 ? nil : meals
+                .sorted { $0.date > $1.date }
+                .lazy.flatMap(\.items)
+                .compactMap { item in same.first { $0.ingredientId == item.sourceId } }
+                .first
+            let food = eaten ?? same.max { $0.dateModified < $1.dateModified }
+            return food?.mealItem(amount: grams).marked(asEstimate: true) ?? item
+        }
+    }
+
+    /// The foods an AI named that the library doesn't have, by name either, to save with their meal. One that was
+    /// logged before was saved then, so it has been deleted since and stays so.
+    func newFoods(library: [FoodModel], loggedIn meals: [MealLogModel]) -> [FoodModel] {
+        let estimates = compactMap(FoodModel.init(estimate:))
+        guard !estimates.isEmpty else { return [] }
+        let known = Set(library.map(\.ingredientId)).union(meals.flatMap(\.items).map(\.sourceId))
+        let names = Set(library.map(\.name.foodNameKey))
+        return estimates.filter { !known.contains($0.ingredientId) && !names.contains($0.name.foodNameKey) }
+    }
+}
+
+extension String {
+    /// What two names of one food have in common: not their case, accents or spaces.
+    var foodNameKey: String {
+        folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .split(whereSeparator: \.isWhitespace)
+            .joined(separator: " ")
+    }
+}
+
 extension RecipeTemplateModel {
 
     /// This recipe as a meal item of `servings` servings: per serving first, then by how many

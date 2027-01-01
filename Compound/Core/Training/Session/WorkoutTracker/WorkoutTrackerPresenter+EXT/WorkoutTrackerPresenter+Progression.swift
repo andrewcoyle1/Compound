@@ -209,7 +209,7 @@ extension WorkoutTrackerPresenter {
                 for entry in wanted where entry.templateId == exerciseTemplateId {
                     // The last time it was done, else the last time it was on the plan (for its note).
                     let candidates = sessions
-                        .filter { $0.isDeload != true }
+                        .filter(\.isWholeEffort)
                         .compactMap { $0.exercise(templateId: exerciseTemplateId, occurrence: entry.occurrence) }
                         .filter { WorkoutSessionModel.isSameLoad($0.activeVariation?.resistanceEquipment, entry.refs) }
                     let match = candidates.first { !$0.loggedWorkingSets.isEmpty } ?? candidates.first

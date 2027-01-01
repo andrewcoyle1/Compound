@@ -193,10 +193,10 @@ enum VolumeRecommendation {
         for session in recent {
             let date = session.endedAt ?? session.dateCreated
             // A deload week asks for about half the sets its targets list; read against them it
-            // would look like half the plan was skipped.
-            let isDeload = session.isDeload == true
+            // would look like half the plan was skipped, and so would ten minutes of a workout.
+            let isWhole = session.isWholeEffort
             for exercise in session.exercises where primaryIds.contains(exercise.templateId) {
-                if !exercise.setTargets.isEmpty, !isDeload {
+                if !exercise.setTargets.isEmpty, isWhole {
                     planned += exercise.setTargets.count
                     done += min(MuscleVolume.completedWorkingSets(exercise), exercise.setTargets.count)
                 }

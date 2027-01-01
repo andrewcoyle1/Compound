@@ -187,6 +187,14 @@ service cloud.firestore {
         allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
       
+      // A workout's notes, apart from the workout because its readers would download them with it.
+      match /workout_notes/{session_id} {
+        allow read, delete: if isAuthed() && request.auth.uid == user_id;
+        allow create, update: if isAuthed() && request.auth.uid == user_id
+                              && request.resource.data.author_id == user_id
+                              && request.resource.data.session_id == session_id;
+      }
+
       // Workout Templates subcollection
       match /workout_templates/{workout_templates_id} {
         allow read: if isAuthed() && request.auth.uid == user_id;

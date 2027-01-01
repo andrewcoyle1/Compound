@@ -21,8 +21,14 @@ class TodaysWorkoutCardPresenter {
 
     /// How many sets today's workout has, and how many a small start keeps. Nil until it is known.
     private(set) var setCounts: SetCounts?
-    /// After a long gap, whether to do only the first set of each exercise.
+    /// After a gap, whether to do only ten minutes of it.
     var startsSmall = true
+    /// What to do on a day there isn't time for all of it (`ShorterView`).
+    var shorterChoice = ShorterChoice.tenMinutes
+    /// Moving a workout is kept on the phone, where Observation can't see it.
+    private var movedRevision = 0
+
+    enum ShorterChoice: Hashable { case tenMinutes, tomorrow, skip }
 
     struct SetCounts: Equatable {
         let all: Int
@@ -47,7 +53,7 @@ class TodaysWorkoutCardPresenter {
                     }
                 },
                 isDeloadCycle: isTodayDeload,
-                microcycleIndex: todaysScheduledItem?.cycleIndex
+                microcycleIndex: planRests ? nextSlot.map { $0.cycleIndex + 1 } : todaysScheduledItem?.cycleIndex
             )
         )
     }
@@ -106,11 +112,7 @@ class TodaysWorkoutCardPresenter {
                 microcycleIndex: microcycleIndex,
                 isDeloadCycle: isDeloadCycle
             )
-            if isSmall, var session = interactor.activeSession {
-                session.keepFirstSets()
-                // It has started either way; a failed cut leaves the whole workout, not none.
-                try? interactor.updateActiveSession(session)
-            }
+            if isSmall { interactor.keepActiveSessionShort() }
             interactor.trackEvent(event: Event.startSuccess)
             router.showWorkoutTrackerView()
         } catch {
@@ -126,11 +128,24 @@ class TodaysWorkoutCardPresenter {
     }
     
     var todaysWorkoutTemplate: WorkoutTemplateModel? {
-        todaysScheduledItem?.dayPlan
+        planRests && !isTodayRestDay ? nextSlot?.dayPlan : todaysScheduledItem?.dayPlan
     }
 
+    /// A day picked to train on outranks the plan's rest: the day says when, and the plan only what.
     var isTodayRestDay: Bool {
-        todaysWorkoutTemplate?.exercises.isEmpty == true
+        planRests && !(agenda?.waitsToday == true && nextSlot != nil)
+    }
+
+    private var planRests: Bool { todaysScheduledItem?.dayPlan.exercises.isEmpty == true }
+
+    private var nextSlot: MesocycleSchedule.Slot? {
+        interactor.activeMesocycleRun.flatMap { MesocycleSchedule.progress(of: $0, sessions: interactor.workoutSessions).next }
+    }
+
+    /// What the days they picked wait on. Nil with none picked, and on a break.
+    var agenda: TrainingHabitAgenda? {
+        _ = movedRevision
+        return interactor.trainingAgenda(now: Date())
     }
 
     var isTodayCompleted: Bool {
@@ -142,23 +157,45 @@ class TodaysWorkoutCardPresenter {
         todaysOpenSlot != nil
     }
 
-    func onSkipPressed() {
-        guard let slot = todaysOpenSlot else { return }
-        interactor.trackEvent(event: Event.skipPressed)
-        router.showAlert(
-            title: String(localized: "Skip \(slot.dayPlan.name)?"),
-            subtitle: String(localized: "It will count as done for this microcycle, and the next workout moves up to today."),
-            buttons: {
-                AnyView(
-                    Group {
-                        Button("Skip", role: .destructive) {
-                            Task { await self.skip(slot) }
-                        }
-                        Button("Cancel", role: .cancel) { }
-                    }
-                )
-            }
-        )
+    // MARK: - Not all of it today
+
+    /// Ten minutes where that is any shorter, tomorrow, and skipping where there is something to skip.
+    var shorterChoices: [ShorterChoice] {
+        (offersSmallStart ? [.tenMinutes] : []) + [.tomorrow] + (canSkip ? [.skip] : [])
+    }
+
+    /// The workout after this one.
+    var workoutAfterName: String? {
+        guard let slot = todaysOpenSlot, let run = interactor.activeMesocycleRun else { return nil }
+        let workouts = MesocycleSchedule.progress(of: run, sessions: interactor.workoutSessions).cycles.joined().filter(\.isOpenWorkout)
+        return workouts.drop { $0.dayPlan.id != slot.dayPlan.id || $0.cycleIndex != slot.cycleIndex }.dropFirst().first?.dayPlan.name
+    }
+
+    func onShorterPressed(onPutOff: @escaping () -> Void) {
+        interactor.trackEvent(event: Event.shorterPressed)
+        shorterChoice = shorterChoices.first ?? .tomorrow
+        router.showShorterView(presenter: self, onPutOff: onPutOff)
+    }
+
+    func onShorterConfirmed(onPutOff: @escaping () -> Void) {
+        interactor.trackEvent(event: Event.shorterChosen(shorterChoice))
+        router.dismissLastScreen()
+        switch shorterChoice {
+        case .tenMinutes: onStartPressed(isSmall: true)
+        case .tomorrow: onPutOffPressed(onPutOff)
+        case .skip:
+            guard let slot = todaysOpenSlot else { return }
+            Task { await skip(slot) }
+        }
+    }
+
+    /// Tomorrow instead. The plan waits by itself; the days they picked have to be told.
+    func onPutOffPressed(_ onPutOff: @escaping () -> Void) {
+        Task {
+            await interactor.moveTrainingToTomorrow()
+            movedRevision += 1
+            onPutOff()
+        }
     }
 
     private func skip(_ slot: MesocycleSchedule.Slot) async {
@@ -176,7 +213,8 @@ class TodaysWorkoutCardPresenter {
 
     /// Today's workout when it is the next open slot: not a rest day and not already done.
     private var todaysOpenSlot: MesocycleSchedule.Slot? {
-        guard let item = todaysScheduledItem, !item.isCompleted, !isTodayRestDay,
+        if planRests { return isTodayRestDay ? nil : nextSlot }
+        guard let item = todaysScheduledItem, !item.isCompleted,
               let run = interactor.activeMesocycleRun,
               let next = MesocycleSchedule.progress(of: run, sessions: interactor.workoutSessions).next,
               next.dayPlan.id == item.dayPlan.id else { return nil }
@@ -186,9 +224,7 @@ class TodaysWorkoutCardPresenter {
     /// What Start begins: today's workout, or on a rest day the next one. Training then removes
     /// the day's rest, and the schedule shows it skipped.
     private var startableSlot: MesocycleSchedule.Slot? {
-        guard isTodayRestDay else { return todaysOpenSlot }
-        guard let run = interactor.activeMesocycleRun else { return nil }
-        return MesocycleSchedule.progress(of: run, sessions: interactor.workoutSessions).next
+        isTodayRestDay ? nextSlot : todaysOpenSlot
     }
 
     // MARK: - Before the workout
@@ -211,7 +247,7 @@ class TodaysWorkoutCardPresenter {
             )
             if isTodayDeload { session.applyDeload { interactor.deloadRounding(for: $0) } }
             var small = session
-            small.keepFirstSets()
+            small.keepShortSets()
             setCounts = SetCounts(
                 all: session.exercises.reduce(0) { $0 + $1.workingSets.pairedSetCount },
                 small: small.exercises.reduce(0) { $0 + $1.workingSets.pairedSetCount }
@@ -274,11 +310,11 @@ class TodaysWorkoutCardPresenter {
     /// Minutes per working set, rest included, for a workout never done before.
     static let minutesPerWorkingSet = 2.5
 
-    /// The median active time of the last five times this workout was done; with none, its
+    /// The median active time of the last five times the whole of this workout was done; with none, its
     /// working sets at `minutesPerWorkingSet` each.
     static func estimatedDuration(of template: WorkoutTemplateModel, history: [WorkoutSessionModel]) -> TimeInterval {
         let durations = history
-            .filter { $0.workoutTemplateId == template.id && $0.deletedAt == nil && !$0.isRestDay }
+            .filter { $0.workoutTemplateId == template.id && $0.deletedAt == nil && !$0.isRestDay && $0.isShort != true }
             .sorted { $0.dateCreated > $1.dateCreated }
             .prefix(5)
             .compactMap(\.activeDuration)
@@ -301,7 +337,7 @@ class TodaysWorkoutCardPresenter {
         String(localized: "~\(aboutMinutes(seconds)) min")
     }
 
-    static func aboutMinutes(_ seconds: TimeInterval) -> Int {
+    nonisolated static func aboutMinutes(_ seconds: TimeInterval) -> Int {
         max(5, Int((seconds / 300).rounded()) * 5)
     }
 
@@ -315,7 +351,7 @@ class TodaysWorkoutCardPresenter {
 
     /// The session that completed today's workout, once it has synced.
     var completedSession: WorkoutSessionModel? {
-        guard !isTodayRestDay, let id = todaysScheduledItem?.completedSessionId else { return nil }
+        guard !planRests, let id = todaysScheduledItem?.completedSessionId else { return nil }
         return interactor.workoutSessions.first { $0.id == id }
     }
 
@@ -358,7 +394,8 @@ class TodaysWorkoutCardPresenter {
 
 extension TodaysWorkoutCardPresenter {
     enum Event: LoggableEvent {
-        case skipPressed
+        case shorterPressed
+        case shorterChosen(ShorterChoice)
         case skipStart
         case skipSuccess
         case skipFail(error: Error)
@@ -372,7 +409,8 @@ extension TodaysWorkoutCardPresenter {
 
         var eventName: String {
             switch self {
-            case .skipPressed:  return "TodaysWorkoutCard_Skip_Pressed"
+            case .shorterPressed: return "TodaysWorkoutCard_Shorter_Pressed"
+            case .shorterChosen: return "TodaysWorkoutCard_Shorter_Chosen"
             case .skipStart:    return "TodaysWorkoutCard_Skip_Start"
             case .skipSuccess:  return "TodaysWorkoutCard_Skip_Success"
             case .skipFail:     return "TodaysWorkoutCard_Skip_Fail"
@@ -390,6 +428,7 @@ extension TodaysWorkoutCardPresenter {
             switch self {
             case .skipFail(let error), .startFail(let error), .deleteActiveSessionFail(let error), .loadTargetsFail(let error):
                 return error.eventParameters
+            case .shorterChosen(let choice): return ["choice": String(describing: choice)]
             default: return nil
             }
         }

@@ -145,6 +145,7 @@ export const workoutSession = model({
   stravaActivityId: optional(int),
   gymProfileId: optional(string),
   isDeload: optional(boolean),
+  isShort: optional(boolean),
   hidden: optional(boolean),
 });
 
@@ -304,6 +305,15 @@ export const workoutSettings = model({
   sideSetRestScaling: double,
   restDurationsByExerciseType: record(int),
   defaultRestDurationSeconds: int,
+});
+
+/** Kept apart from the workout by the SwiftUI app, so its readers can't get them. This app doesn't read or write it. */
+export const workoutNotes = model({
+  sessionId: string,
+  authorId: string,
+  notes: optional(string),
+  exerciseNotes: optional(record(string)),
+  dateModified: date,
 });
 
 /** Imported by the backend; the app only reads it, and shows it on the owner's own screens only. */

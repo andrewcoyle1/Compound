@@ -23,6 +23,7 @@ extension WorkoutTrackerPresenter {
         case onDisappear
         case loadGymProfileFail(error: Error)
         case healthKitAuthorisationFail(error: Error)
+        case restAdded
         case discardWorkoutStart
         case discardWorkoutSuccess
         case discardWorkoutFail(error: Error)
@@ -81,6 +82,7 @@ extension WorkoutTrackerPresenter {
             case .onDisappear:              return "WorkoutTrackerView_Disappear"
             case .loadGymProfileFail:       return "WorkoutTrackerView_LoadGymProfile_Fail"
             case .healthKitAuthorisationFail: return "WorkoutTrackerView_HealthKitAuthorisation_Fail"
+            case .restAdded:                return "WorkoutTrackerView_DoTheRest_Press"
             case .discardWorkoutStart:      return "WorkoutTrackerView_DiscardWorkout_Start"
             case .discardWorkoutSuccess:    return "WorkoutTrackerView_DiscardWorkout_Success"
             case .discardWorkoutFail:       return "WorkoutTrackerView_DiscardWorkout_Fail"
@@ -140,7 +142,7 @@ extension WorkoutTrackerPresenter {
                 return error.eventParameters
             case .finishWorkoutFail(let reason):
                 return ["reason": reason.rawValue]
-            case .onAppear, .onDisappear, .discardWorkoutStart, .discardWorkoutSuccess, .finishWorkoutStart, .finishWorkoutSuccess:
+            case .onAppear, .onDisappear, .restAdded, .discardWorkoutStart, .discardWorkoutSuccess, .finishWorkoutStart, .finishWorkoutSuccess:
                 return nil
             case .startRestTimerCalled(let inputDuration, let resolvedDuration):
                 return [

@@ -125,6 +125,14 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
             .accessibilityAction(named: Text("Hide")) { presenter.onAccountOfferDismissed() }
             .settles(0)
         }
+        if let question = presenter.wrongTimeQuestion {
+            TodayLinkPlate(title: question, detail: String(localized: "Change the moment, or the days")) {
+                presenter.onWrongTimePressed()
+            } leading: {
+                TodayLinkSymbol(symbol: Symbol.duration)
+            }
+            .settles(0)
+        }
         if presenter.showsWeeklyReviewCard {
             TodayLinkPlate(title: String(localized: "Last Week"), detail: presenter.lastWeekText) {
                 presenter.onWeeklyReviewPressed()

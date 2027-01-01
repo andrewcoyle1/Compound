@@ -128,6 +128,7 @@
   "id": "session_contract_full",
   "is_deload": true,
   "is_rest_day": false,
+  "is_short": false,
   "liked_by_user_ids": [
     "user_followed_1"
   ],

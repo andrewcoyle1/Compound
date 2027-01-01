@@ -144,7 +144,7 @@ struct InviteDeepLinkTests {
 
     private final class TabBarInteractorDouble: SpyGlobalInteractor, TabBarInteractor {
         func consumePendingDeepLink() -> DeepLink? { nil }
-        func startTodaysWorkout() async throws -> Bool { false }
+        func startTodaysWorkout(isShort: Bool) async throws -> Bool { false }
         var activeSession: WorkoutSessionModel?
         var draftMeal: MealLogModel?
         var activityNotifications: [ActivityNotificationModel] = []

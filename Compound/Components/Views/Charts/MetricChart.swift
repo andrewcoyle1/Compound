@@ -172,6 +172,7 @@ extension MetricConfiguration {
             aggregation: isTotal ? .sum : .average,
             summary: isTotal ? .dailyAverage : .combined,
             unit: unit.trimmingCharacters(in: .whitespaces),
+            singularUnit: singularUnit ?? "",
             valueFormat: valueFormat,
             // One range, so that the chart draws no picker of its own.
             availableScales: [scale],

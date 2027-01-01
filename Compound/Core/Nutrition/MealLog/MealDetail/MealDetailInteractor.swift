@@ -15,6 +15,7 @@ protocol MealDetailInteractor: GlobalInteractor {
     func addMeal(_ meal: MealLogModel) async throws
     var userRecipeTemplates: [RecipeTemplateModel] { get }
     func saveFood(_ ingredient: FoodModel) async throws
+    func saveExternalFood(_ food: FoodModel) async
     func saveRecipeTemplate(_ recipe: RecipeTemplateModel) async throws
     func isFavouriteFood(id: String) -> Bool
     func setFavouriteFood(id: String, isFavourite: Bool) async throws

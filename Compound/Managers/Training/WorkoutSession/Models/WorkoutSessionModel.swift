@@ -406,6 +406,11 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
         endedAt != nil && deletedAt == nil && !isRestDay
     }
 
+    /// Whether it is a finished workout that counts for `day`: the day it began, also when it ended past midnight.
+    func wasTrained(on day: Date, calendar: Calendar = .current) -> Bool {
+        isFinishedWorkout && calendar.isDate(dateCreated, inSameDayAs: day)
+    }
+
     /// The unit the author lifted in, for what followers read of the session: the unit most of
     /// its logged sets were entered in (`WorkoutSetModel.weightUnit`), else kilograms.
     var authorWeightUnit: ExerciseWeightUnit {

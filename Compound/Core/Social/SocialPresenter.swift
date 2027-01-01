@@ -44,10 +44,7 @@ class SocialPresenter {
 
         let trainedIds = Set(
             (interactor.workoutSessions + interactor.followingWorkoutSessions)
-                .filter { session in
-                    guard let endedAt = session.endedAt else { return false }
-                    return !session.isRestDay && session.deletedAt == nil && Calendar.current.isDateInToday(endedAt)
-                }
+                .filter { $0.wasTrained(on: Date()) }
                 .map(\.authorId)
         )
         return ([reader] + followed)

@@ -112,6 +112,7 @@ struct MonthOfUseTests {
             let morning = look(at: await phone.openedAfresh(), of: phone)
             #expect(leftOpen == morning, "Day \(day): left open overnight, Today is not the day's")
             diary.append(stamp() + morning.text)
+            #expect(phone.today.sessionFinishedToday == nil, "Day \(day): last night's workout counts for today")
             #expect(!morning.lastWeek.hasPrefix("0 of") || morning.notes.contains("ate last week"), "Day \(day): \(morning.lastWeek)")
 
             if !Self.noWeighIn.contains(day) { try await phone.weighIn(((kilograms + wobble(day, 0.5)) * 10).rounded() / 10) }

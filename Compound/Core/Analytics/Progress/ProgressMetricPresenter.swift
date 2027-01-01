@@ -190,6 +190,14 @@ final class ProgressMetricPresenter {
     }
 
     private func liftNote(_ series: ProgressSeries) -> Note {
+        if series.lacksMax {
+            let most = Int(ExerciseOneRMAggregator.maxRepsToFailure)
+            return Note(
+                title: String(localized: "Your latest sets were too long for a max"),
+                detail: String(localized: "A max is estimated from sets of \(most) reps or fewer, counting the reps you had left. At RPE 8, that's \(most - 2) reps or fewer. Longer sets still count toward your muscles."),
+                method: .estimatedOneRepMax
+            )
+        }
         let isLoaded = series.unit != .reps
         let detail = isLoaded
             ? String(localized: "One rep, estimated from your best set each workout.")

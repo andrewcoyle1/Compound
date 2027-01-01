@@ -51,6 +51,7 @@ Flutter app keeps its behavior.
 | Edit a finished workout | Changing the start time or duration also saved every other change made so far | They are changed outside the editor, so only its Save saves its changes |
 | Edit a finished workout | Superset opened a dialog of names | A menu under the chip lists them |
 | Workout start time | It could be set so late that the workout ended in the future | The latest offered ends now (`latestStart`) |
+| A workout that ends past midnight | It counted for the day it ended, so that day's own workout wasn't offered until the day after | It counts for the day it began (`beganAt` in `schedule.ts`), as in the SwiftUI app |
 | Workout duration | One left running past 12 hours opened at 12, and Save cut it short | The wheel goes as high as it took |
 | Exercise | The history was a dead end | Each row opens its workout |
 | Exercise | The top set chart showed 0 kg for a session with no load | That session is left out |

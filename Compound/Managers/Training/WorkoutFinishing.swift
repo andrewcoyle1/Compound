@@ -156,8 +156,8 @@ private func completeMacrocycle(using managers: WorkoutFinishManagers, sessions:
 
 /// Pre-creates a completed rest-day session for each rest day that follows the finished workout
 /// in its mesocycle, so the calendar shows them done rather than waiting on the user to tap through.
-/// First removes any rest day logged for today: the user trained through it, and the schedule
-/// then shows it skipped rather than taken.
+/// First removes any rest day logged for the day it was trained on: the user trained through it, and the
+/// schedule then shows it skipped rather than taken. That is the day it began, also past midnight.
 @MainActor
 func preCompleteConsecutiveRestDays(
     after session: WorkoutSessionModel,
@@ -168,9 +168,9 @@ func preCompleteConsecutiveRestDays(
           let templateId = session.workoutTemplateId else { return }
 
     let calendar = Calendar.current
-    let today = calendar.startOfDay(for: Date())
+    let trainedOn = calendar.startOfDay(for: session.dateCreated)
     for rest in sessions.workoutSessions where rest.isRestDay && rest.mesocycleId == mesocycle.id
-        && calendar.isDate(rest.dateCreated, inSameDayAs: today) {
+        && calendar.isDate(rest.dateCreated, inSameDayAs: trainedOn) {
         try? await sessions.deleteWorkoutSession(id: rest.id)
     }
 
@@ -180,7 +180,7 @@ func preCompleteConsecutiveRestDays(
 
     for (offset, restTemplate) in restTemplates.enumerated() {
         // Safe: adding days to a valid date never returns nil.
-        let restDate = calendar.date(byAdding: .day, value: offset + 1, to: today)!
+        let restDate = calendar.date(byAdding: .day, value: offset + 1, to: trainedOn)!
 
         let alreadyExists = existingSessions.contains { existing in
             existing.isRestDay &&

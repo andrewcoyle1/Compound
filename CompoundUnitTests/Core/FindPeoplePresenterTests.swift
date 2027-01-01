@@ -73,7 +73,7 @@ struct FindPeoplePresenterTests {
     @Test("Search finds a friend by a misspelt name, a full name or a handle", arguments: ["jonatan", "jonathan reed", "@jreed"])
     func searchForgivesTypos(query: String) {
         interactor.followingUsers = [
-            UserModel(userId: "jon", submittedFirstName: "Jonathan", submittedLastName: "Reed", username: "jreed"),
+            UserModel(userId: "jon", submittedFirstName: "Jonathan", submittedLastName: "Reed").withUsername("jreed"),
             UserModel(userId: "amy", submittedFirstName: "Amy")
         ]
         let presenter = makePresenter()

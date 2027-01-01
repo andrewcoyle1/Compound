@@ -228,8 +228,9 @@ log's own scatter is, and asking for reps in reserve would help more than a loos
 
 ## Coverage
 
-The papers came as an automatic summary of their full text, not the text itself, so check an exact number against the
-paper before it goes into code. Nácher-Fernández and Barrios matter most, because the tape table rests on them. Nothing
+The papers came as automatic summaries of their full text, not the text itself. The numbers in the rule were asked for
+twice and agreed, but nobody has read them in the papers' own tables. Check Nácher-Fernández and Barrios first, because the
+tape table rests on them. Nothing
 was found for a true deadlift max, self-measured limbs, shoulders, bust, or body fat by eye;
 that is not proof that no study exists.
 

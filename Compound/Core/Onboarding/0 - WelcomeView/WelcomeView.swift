@@ -19,6 +19,9 @@ struct WelcomeView: View {
     @State var presenter: WelcomePresenter
     let delegate: WelcomeDelegate
 
+    /// How far an iPad window's own controls reach into the page, which has no navigation bar to clear them.
+    @State private var windowControls: CGFloat = 0
+
     var body: some View {
         PlanPage(title: "", subtitle: "") {
             VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -28,6 +31,7 @@ struct WelcomeView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text("No account, no questions. Pick one and go.").plateFont(.title).foregroundStyle(.inkSecondary)
             }
+            .padding(.top, windowControls)
             PlateGrid {
                 ForEach(FirstLog.allCases, id: \.self) { log in
                     FirstLogPlate(log: log, isPicked: presenter.picked == log) { presenter.onPicked(log) }
@@ -41,6 +45,7 @@ struct WelcomeView: View {
             }
             policyLinks
         }
+        .onGeometryChange(for: CGFloat.self) { $0.containerCornerInsets.topLeading.height } action: { windowControls = $0 }
         .footActions {
             Button { presenter.onStartPressed() } label: {
                 if presenter.isWaiting {

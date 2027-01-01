@@ -12,6 +12,7 @@ protocol SocialInteractor: FollowInteractor, InviteAcceptInteractor, WorkoutSess
     var followingUsers: [UserModel] { get }
     var nudgedUserIdsToday: Set<String> { get }
     func nudgeUser(userId: String) async throws
+    func updatePrivacy(isPrivate: Bool) async throws
     func fetchActivityNotifications() async throws
     func fetchWorkoutSession(id: String, authorId: String) async throws -> WorkoutSessionModel
     // MARK: - Challenges

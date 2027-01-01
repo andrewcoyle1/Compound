@@ -32,12 +32,12 @@ enum WorkoutSessionTemplateBuilder {
             .compactMap { logged in
                 guard let exercise = resolve(logged, in: availableExercises) else { return nil }
                 // The plan the session was run from goes back on the template: its notes, rest,
-                // link, alternatives and superset.
+                // link, alternatives and superset. Someone else's notes stay theirs.
                 return WorkoutTemplateExercise(
                     exercise: exercise,
                     setTargets: setTargets(for: logged),
                     setRestTimers: false,
-                    notes: logged.planNotes,
+                    notes: session.authorId == authorId ? logged.planNotes : nil,
                     restSeconds: logged.restSeconds,
                     substituteExerciseIds: logged.substituteExerciseIds,
                     supersetGroupId: logged.supersetGroupId,

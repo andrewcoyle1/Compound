@@ -10,8 +10,10 @@ struct CircleMember: Identifiable {
     let user: UserModel
     /// Finished a non-rest session today, by the device's calendar.
     let trainedToday: Bool
-    /// Not trained, not the user, and not already nudged today.
+    /// Not trained, follows the user back, and not already nudged today.
     let canNudge: Bool
+    /// Only someone who follows the user back can be nudged at all.
+    var followsBack = false
     /// Finished sessions this week and the person's goal, for the ring round the face.
     var sessionsThisWeek = 0
     var weeklyGoal = CircleWeek.defaultGoal

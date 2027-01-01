@@ -40,9 +40,10 @@ struct InviteModel: Codable, Equatable, Sendable {
         URL(string: "compound://join/\(code)")!
     }
 
-    /// What the share sheet sends.
+    /// What the share sheet sends. The link opens only where the app is installed, so the message says
+    /// to get it first, and carries the code for when the link can't be tapped.
     var shareMessage: String {
-        "Train with me on Compound: \(link.absoluteString)"
+        String(localized: "Train with me on Compound. Install the app first, then open \(link.absoluteString) or enter the code \(code) under Social.")
     }
 }
 

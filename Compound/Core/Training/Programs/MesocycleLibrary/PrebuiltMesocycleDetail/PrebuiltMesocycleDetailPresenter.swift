@@ -77,7 +77,7 @@ class PrebuiltMesocycleDetailPresenter {
     }
 
     /// Copies the template under the user and makes the copy active, then returns to the library,
-    /// where it now shows as the active mesocycle, or hands back to onboarding.
+    /// where it now shows as the active mesocycle, or to whoever opened the library to pick one.
     func onStartPressed() async {
         guard !isStarting else { return }
         isStarting = true
@@ -91,6 +91,8 @@ class PrebuiltMesocycleDetailPresenter {
                 onStarted()
             } else if delegate.isMakingAPlan {
                 router.dismissEnvironment()
+            } else if delegate.leavesLibrary {
+                router.dismissPushStack()
             } else {
                 router.dismissScreen()
             }

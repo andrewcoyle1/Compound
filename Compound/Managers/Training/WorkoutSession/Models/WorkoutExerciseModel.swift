@@ -337,7 +337,8 @@ extension WorkoutExerciseModel {
                 weightKg: lastSet?.weightKg,
                 durationSec: lastSet?.durationSec,
                 distanceMeters: lastSet?.distanceMeters,
-                rpe: lastSet?.rpe,
+                // How hard a set was is an answer about that set. One still to do carries a target instead.
+                rpe: lastSet?.completedAt == nil ? lastSet?.rpe : nil,
                 side: side,
                 bands: lastSet?.bands,
                 isWarmup: false,

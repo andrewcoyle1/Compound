@@ -58,6 +58,30 @@ struct BodyMeasurementsManagerTests {
         #expect(added)
     }
 
+    /// The system's sheet can be the last thing an app sees. The first weigh-in used to go with it.
+    @Test("Test A Weigh-In Is Kept Before Apple Health Is Asked For, Then Linked To Its Sample")
+    func testAWeighInIsKeptBeforeHealth() async throws {
+        let manager = await TestManagers.signedInBodyMeasurementsManager(entries: [])
+        var wasKept = false
+
+        try await manager.saveBodyMeasurement(bodyMeasurement: entry(id: "new", weightKg: 72.0)) {
+            wasKept = await TestManagers.eventually { manager.bodyMeasurements.map(\.id) == ["new"] }
+        }
+
+        #expect(wasKept)
+        #expect(await TestManagers.eventually { manager.bodyMeasurements.first?.healthKitUUID != nil })
+        #expect(manager.bodyMeasurements.count == 1)
+    }
+
+    /// A waist has nothing to send to Apple Health, so nobody is asked.
+    @Test("Test A Measurement Without A Weight Doesn't Ask For Apple Health")
+    func testNoWeightAsksNothing() async throws {
+        let manager = await TestManagers.signedInBodyMeasurementsManager(entries: [])
+        var asked = false
+        try await manager.saveBodyMeasurement(bodyMeasurement: entry(id: "waist", weightKg: nil).withUpdated(.waist(81))) { asked = true }
+        #expect(!asked)
+    }
+
     /// Saving under an existing id corrects that weigh-in rather than logging a second one for the
     /// same moment.
     @Test("Test Saving Over A Measurement Replaces It")

@@ -22,6 +22,9 @@ class LogMeasurementPresenter {
     var selectedInchesTenths: Int = 0
     var unit: UnitOfLength = .centimeters
     var isLoading: Bool = false
+    /// Whether the value on show is somebody's: an earlier measurement, or one set here. With neither, the ruler
+    /// starts on a made-up figure, and that must not be saved by a tap.
+    private(set) var isSet = false
 
     private var measurementCm: Double {
         switch unit {
@@ -46,6 +49,7 @@ class LogMeasurementPresenter {
             let centimeters = unit == .centimeters ? newValue : newValue * 2.54
             (selectedCentimeters, selectedCentimetersTenths) = DecimalWheelValue.split(centimeters)
             (selectedInches, selectedInchesTenths) = DecimalWheelValue.split(unit == .inches ? newValue : newValue / 2.54)
+            isSet = true
         }
     }
 
@@ -95,6 +99,7 @@ class LogMeasurementPresenter {
             // A whole-number entry saved before the tenths wheel existed splits to tenths of 0.
             (selectedCentimeters, selectedCentimetersTenths) = DecimalWheelValue.split(circumference)
             (selectedInches, selectedInchesTenths) = DecimalWheelValue.split(circumference / 2.54)
+            isSet = true
         }
     }
 

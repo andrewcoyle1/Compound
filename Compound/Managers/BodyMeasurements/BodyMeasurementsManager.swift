@@ -53,11 +53,18 @@ class BodyMeasurementsManager {
     }
 
     // MARK: CREATE
-    func saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry) async throws {
-#if canImport(HealthKit)
-        try await bodyMeasurementsSyncEngine.saveDocument(await exportedToHealthKit(bodyMeasurement))
-#else
+
+    /// Keeps the entry first, then sends its weight to Apple Health. Asking for access (`beforeHealth`) puts up
+    /// a sheet of the system's, and an app closed at it used to lose the weigh-in.
+    func saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry, beforeHealth: () async -> Void = {}) async throws {
         try await bodyMeasurementsSyncEngine.saveDocument(bodyMeasurement)
+#if canImport(HealthKit)
+        guard bodyMeasurement.weightKg != nil else { return }
+        await beforeHealth()
+        // The weigh-in is safe by now: without the sample's id it only can't follow a deletion in Health.
+        if let exported = await exportedToHealthKit(bodyMeasurement) {
+            try? await bodyMeasurementsSyncEngine.saveDocument(exported)
+        }
 #endif
     }
 
@@ -203,14 +210,14 @@ class BodyMeasurementsManager {
         return entry == existing ? nil : entry
     }
 
-    /// A weigh-in logged here goes to Apple Health first, so the entry is written once with the
-    /// sample's UUID rather than twice.
-    private func exportedToHealthKit(_ entry: BodyMeasurementEntry) async -> BodyMeasurementEntry {
+    /// A weigh-in logged here, with the id of the sample it became in Apple Health. Nil when it isn't one to send,
+    /// or Health didn't take it.
+    private func exportedToHealthKit(_ entry: BodyMeasurementEntry) async -> BodyMeasurementEntry? {
         guard let healthKitService,
               entry.source != .healthkit, entry.healthKitUUID == nil,
               let weightKg = entry.weightKg,
               let uuid = try? await healthKitService.saveWeightSample(weightKg: weightKg, date: entry.date)
-        else { return entry }
+        else { return nil }
         var exported = entry
         exported.healthKitUUID = uuid
         return exported
@@ -236,10 +243,9 @@ extension CoreInteractor {
 
     /// CREATE
     func saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry) async throws {
-        if bodyMeasurement.weightKg != nil {
+        try await bodyMeasurementsManager.saveBodyMeasurement(bodyMeasurement: bodyMeasurement) {
             await requestBodyMeasurementHealthAccess()
         }
-        try await bodyMeasurementsManager.saveBodyMeasurement(bodyMeasurement: bodyMeasurement)
         await refreshWeighInReminder()
     }
 

@@ -31,10 +31,22 @@ enum LegalDocument: String, CaseIterable, Identifiable {
     // Pending: The four addresses behind this are placeholders in `Constants`; replace them there with the documents published on the owner's website before release.
     /// ⚠️ These are placeholders pointing at apple.com, inherited from `Constants.termsofServiceURL`
     /// and `privacyPolicyURL`. They must be replaced with the real published documents before
-    /// release — the App Store requires a working privacy policy link, and a health app shipping a
-    /// disclaimer that resolves to someone else's homepage is worse than not linking one at all.
-    var url: URL? {
-        URL(string: urlString)
+    /// release: the App Store requires a working privacy policy link. Until then there is no link,
+    /// because one that opens somebody else's homepage is worse than none.
+    var url: URL? { Self.published(urlString) }
+
+    static func published(_ address: String) -> URL? {
+        guard let url = URL(string: address), let host = url.host(), host != "www.apple.com" else { return nil }
+        return url
+    }
+
+    /// "By continuing, you agree to our Terms of Service and Privacy Policy", with both as links. Nil until both are
+    /// published. The links are read after the words are translated: inside a `Text` with the addresses put in, the
+    /// whole stays plain words that nobody can tap.
+    static func agreement(terms: URL? = Self.termsOfService.url, privacy: URL? = Self.privacyPolicy.url) -> AttributedString? {
+        guard let terms = terms?.absoluteString, let privacy = privacy?.absoluteString else { return nil }
+        let words = String(localized: "By continuing, you agree to our [Terms of Service](\(terms)) and [Privacy Policy](\(privacy))")
+        return try? AttributedString(markdown: words)
     }
 
     private var urlString: String {

@@ -21,6 +21,9 @@ class LogWeightPresenter {
     var notes: String = ""
     var unit: UnitOfWeight = .kilograms
     var isLoading: Bool = false
+    /// Whether the value on show is somebody's: an earlier weight, or one set here. With neither, the ruler starts
+    /// on a made-up weight, and that must not be saved by a tap.
+    private(set) var isSet = false
 
     private var weightKg: Double {
         switch unit {
@@ -46,6 +49,7 @@ class LogWeightPresenter {
             (selectedKilograms, selectedKilogramsTenths) = DecimalWheelValue.split(kilograms)
             let pounds = unit == .pounds ? newValue : UnitConversion.kgToLbs(newValue)
             (selectedPounds, selectedPoundsTenths) = DecimalWheelValue.split(pounds)
+            isSet = true
         }
     }
 
@@ -104,6 +108,7 @@ class LogWeightPresenter {
         if let currentWeight = latestWeighIn ?? user.submittedWeightKilograms {
             (selectedKilograms, selectedKilogramsTenths) = DecimalWheelValue.split(currentWeight)
             (selectedPounds, selectedPoundsTenths) = DecimalWheelValue.split(UnitConversion.kgToLbs(currentWeight))
+            isSet = true
         }
 
     }

@@ -29,7 +29,12 @@ struct MeasurePresenterTests {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var logged: [BodyMeasurementKind] = []
 
-        func showLogMeasurementView(kind: BodyMeasurementKind) { logged.append(kind) }
+        private(set) var onGone: (() -> Void)?
+
+        func showLogMeasurementView(kind: BodyMeasurementKind, onGone: @escaping () -> Void) {
+            logged.append(kind)
+            self.onGone = onGone
+        }
         func showDevSettingsView() { }
     }
 
@@ -50,6 +55,7 @@ struct MeasurePresenterTests {
         #expect(presenter.current == .waist)
         #expect(presenter.value == 80)
         #expect(presenter.lastTime(.waist) == nil)
+        #expect(!presenter.isSet)
     }
 
     @Test("Test It Starts With Last Times Places And Figures")
@@ -64,6 +70,21 @@ struct MeasurePresenterTests {
         presenter.onPlacePicked(.waist)
         #expect(presenter.value == 84.6)
         #expect(presenter.lastTime(.waist) == 84.6)
+        #expect(presenter.isSet)
+    }
+
+    @Test("Test Where The Ruler Starts Is Not Saved For A Place Never Measured")
+    func testNobodysFigure() async {
+        let presenter = make()
+        await presenter.onSavePressed()
+        #expect(interactor.saved.isEmpty)
+
+        presenter.value = 82
+        await presenter.onSavePressed()
+        #expect(interactor.saved.last?.waistCircumference == 82)
+        // The next place has no figure of its own yet.
+        #expect(presenter.current == .hips)
+        #expect(!presenter.isSet)
     }
 
     @Test("Test It Can Start At One Place")
@@ -103,7 +124,9 @@ struct MeasurePresenterTests {
         let presenter = make()
         presenter.onSkipPressed()
         #expect(presenter.current == .hips)
+        presenter.value = 98
         await presenter.onSavePressed()
+        presenter.value = 101
         await presenter.onSavePressed()
         #expect(presenter.current == .waist)
         #expect(presenter.next == nil)
@@ -122,6 +145,7 @@ struct MeasurePresenterTests {
     func testFailure() async {
         interactor.saveError = URLError(.cannotWriteToFile)
         let presenter = make()
+        presenter.value = 84
         await presenter.onSavePressed()
         #expect(presenter.current == .waist)
         #expect(presenter.done.isEmpty)
@@ -132,5 +156,38 @@ struct MeasurePresenterTests {
     func testAnotherDay() {
         make(.hips).onAnotherDayPressed()
         #expect(router.logged == [.hips])
+    }
+
+    /// The round held on to the day's entry as it was, so the next save put the older figure back.
+    @Test("Test A Figure Saved For Today From Another Day Is Kept")
+    func testAnotherDaySavedForToday() async {
+        interactor.bodyMeasurements = [BodyMeasurementEntry(id: "today", authorId: "user-1", waistCircumference: 74.5, date: now)]
+        let presenter = make(.waist)
+        presenter.onPlaceAdded(.hips)
+        presenter.value = 98
+        await presenter.onSavePressed()
+        #expect(presenter.current == .waist)
+        #expect(presenter.value == 74.5)
+
+        presenter.onAnotherDayPressed()
+        interactor.bodyMeasurements = [
+            BodyMeasurementEntry(id: "today", authorId: "user-1", waistCircumference: 76.5, hipCircumference: 98, date: now)
+        ]
+        router.onGone?()
+        #expect(presenter.value == 76.5)
+
+        await presenter.onSavePressed()
+        #expect(interactor.saved.last?.waistCircumference == 76.5)
+        #expect(interactor.saved.last?.hipCircumference == 98)
+    }
+
+    @Test("Test Closing Another Day Without Saving Keeps The Figure Being Set")
+    func testAnotherDayClosed() {
+        let presenter = make()
+        presenter.value = 83
+        presenter.onAnotherDayPressed()
+        router.onGone?()
+        #expect(presenter.value == 83)
+        #expect(presenter.isSet)
     }
 }

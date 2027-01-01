@@ -12,6 +12,7 @@ import SwiftUI
 class MesocycleLibraryPresenter {
     private let interactor: MesocycleLibraryInteractor
     private let router: MesocycleLibraryRouter
+    private let delegate: MesocycleLibraryDelegate
     
     var activeMesocycle: Mesocycle? {
         interactor.activeMesocycle
@@ -32,10 +33,12 @@ class MesocycleLibraryPresenter {
     
     init(
         interactor: MesocycleLibraryInteractor,
-        router: MesocycleLibraryRouter
+        router: MesocycleLibraryRouter,
+        delegate: MesocycleLibraryDelegate = MesocycleLibraryDelegate()
     ) {
         self.interactor = interactor
         self.router = router
+        self.delegate = delegate
     }
     
     /// The `onAppear`/`onDisappear` cases were declared here from the start but the screen had no
@@ -87,7 +90,9 @@ class MesocycleLibraryPresenter {
     }
         
     func onPrebuiltMesocyclePressed(_ mesocycle: Mesocycle) {
-        router.showPrebuiltMesocycleDetailView(mesocycle: mesocycle)
+        router.showPrebuiltMesocycleDetailView(
+            delegate: PrebuiltMesocycleDetailDelegate(mesocycle: mesocycle, leavesLibrary: delegate.isPicking)
+        )
     }
 
     func onImportProgramPressed() {

@@ -9,9 +9,8 @@ import Foundation
 
 /// The Finish Workout button that appears at the bottom of the tracker once every set is logged.
 ///
-/// It opens the same notes sheet as the menu's Finish, which is its confirmation: the button
-/// becomes Finish under a tap meant for the last set. The rest of the finish is shared too: the
-/// empty-workout check, the save and its retries.
+/// It finishes at once, as the menu's Finish does: a tap meant for the last set is dropped by the button's
+/// own wait. The rest of the finish is shared too: the empty-workout check, the save and its retries.
 @MainActor
 struct WorkoutTrackerQuickFinishTests {
 
@@ -89,29 +88,20 @@ struct WorkoutTrackerQuickFinishTests {
         #expect(!presenter.canQuickFinish)
     }
 
-    /// The bottom button's Finish asks for notes first, like the menu's, and only then ends the
-    /// workout and opens the summary.
-    @Test("Test The Bottom Button's Finish Opens The Notes Sheet")
-    func testTheBottomButtonsFinishOpensTheNotesSheet() throws {
+    /// Everything is logged, so there is nothing left to ask. A note is a button of its own.
+    @Test("Test The Bottom Button's Finish Ends The Workout At Once")
+    func testTheBottomButtonsFinishEndsTheWorkout() throws {
         let (presenter, router) = try makeScreen(sets: [set("a", done: true)])
-        #expect(presenter.canQuickFinish)
         #expect(presenter.primarySlot == .finish)
 
         presenter.onPrimarySlotPressed()
 
-        #expect(!presenter.isDone)
-        #expect(router.shown == ["workoutNotes"])
-        let delegate = try #require(router.notesDelegates.first)
-        #expect(delegate.title == "Finish Workout")
-        delegate.onSave()
-        delegate.onDidDismiss?()
-
         #expect(presenter.isDone)
-        #expect(router.shown == ["workoutNotes", "summary"])
+        #expect(router.shown == ["summary"])
         presenter.pendingFinishTask?.cancel()
     }
 
-    /// With sets left, what finishing leaves out is said first; Finish there goes on to the notes.
+    /// With sets left, what finishing leaves out is said first, once.
     @Test("Test Finishing With Sets Left Asks First")
     func testFinishingWithSetsLeftAsksFirst() throws {
         let (presenter, router) = try makeScreen(sets: [set("a", done: true), set("b", done: false)])
@@ -120,37 +110,11 @@ struct WorkoutTrackerQuickFinishTests {
         #expect(presenter.stage.sheet == .finish)
         #expect(router.shown.isEmpty)
         #expect(presenter.unfinished.map(\.sets) == [1])
+        #expect(!presenter.isDone)
 
         presenter.onFinishNowPressed()
-        #expect(router.shown == ["workoutNotes"])
-        #expect(!presenter.isDone)
-    }
-
-    /// Cancelling the sheet leaves the workout running.
-    @Test("Test Dismissing The Bottom Button's Notes Sheet Keeps The Workout Going")
-    func testDismissingTheNotesSheetKeepsTheWorkoutGoing() throws {
-        let (presenter, router) = try makeScreen(sets: [set("a", done: true)])
-
-        presenter.onPrimarySlotPressed()
-        try #require(router.notesDelegates.first).onDidDismiss?()
-
-        #expect(!presenter.isDone)
-        #expect(router.shown == ["workoutNotes"])
-    }
-
-    /// The menu's Finish still asks for notes first, then ends the workout through the same finish.
-    @Test("Test The Menu's Finish Opens The Notes Sheet")
-    func testTheMenusFinishOpensTheNotesSheet() throws {
-        let (presenter, router) = try makeScreen(sets: [set("a", done: true)])
-
-        presenter.onFinishPressed()
-        let delegate = try #require(router.notesDelegates.first)
-        #expect(delegate.title == "Finish Workout")
-        delegate.onSave()
-        delegate.onDidDismiss?()
-
         #expect(presenter.isDone)
-        #expect(router.shown == ["workoutNotes", "summary"])
+        #expect(router.shown == ["summary"])
         presenter.pendingFinishTask?.cancel()
     }
 }

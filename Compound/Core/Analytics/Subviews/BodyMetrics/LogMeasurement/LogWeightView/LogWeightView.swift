@@ -19,6 +19,7 @@ struct LogWeightView: View {
             unitName: presenter.name(of:),
             scale: presenter.scale,
             lastTime: presenter.lastTime,
+            isSet: presenter.isSet,
             isSaving: presenter.isLoading,
             value: $presenter.value,
             unit: $presenter.unit,
@@ -42,7 +43,8 @@ extension CoreBuilder {
 
 extension CoreRouter {
     func showLogWeightView() {
-        router.showScreen(.sheetConfig(config: .half)) { router in
+        // Half a screen hid the keypad's last row behind Save.
+        router.showScreen(.sheetConfig(config: .full)) { router in
             builder.logWeightView(router: router)
         }
     }

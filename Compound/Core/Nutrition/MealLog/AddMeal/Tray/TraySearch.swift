@@ -17,6 +17,7 @@ struct TraySearch: View {
             let recent = presenter.offers.recent
             if recent.isEmpty {
                 note("Type a food to find it, or a whole meal to have it estimated.")
+                others
             } else {
                 section("Recent", isOnPlate: false) { plates(recent.map(\.pick)) }
             }
@@ -73,7 +74,7 @@ struct TraySearch: View {
             problem("You're offline. Connect to the internet to estimate a meal.")
         case .failed:
             estimateButton
-            problem("Couldn't work out the foods in that description. Try naming each food and its amount, then try again.")
+            problem("Couldn't get an estimate right now. Try again, or add it another way below.")
         case .found(0):
             estimateButton
             problem("No foods recognized. Try naming each food and its amount.")

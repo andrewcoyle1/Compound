@@ -195,7 +195,7 @@ struct AppShellAppPresenterTests {
     /// whatever it launched into with no user behind it, and every screen would read as empty.
     @Test("Test A Failed Login Is Retried Rather Than Abandoned")
     func testAFailedLoginIsRetriedRatherThanAbandoned() async {
-        let screen = makeScreen(auth: UserAuthInfo(uid: "existing-1"))
+        let screen = makeScreen(auth: UserAuthInfo(uid: "existing-1"), startingModuleId: Constants.tabBarModuleId)
         screen.interactor.logInErrors = [AppShellTestError.failed]
 
         await screen.presenter.checkUserStatus()
@@ -205,6 +205,37 @@ struct AppShellAppPresenterTests {
         // The failure said why the app was waiting, once.
         let toastIds = screen.interactor.shownToasts.map(\.id)
         #expect(toastIds == [AppPresenter.connectionToastId])
+    }
+
+    /// The first screen says itself that it needs a signal; a toast over it only hid what it asks. And once the
+    /// network is back, nobody waits out the rest of the delay.
+    @Test("Test The First Screen Gets No Toast, And A Try As Soon As The Network Is Back")
+    func testTheFirstScreenRetriesOnceOnline() async {
+        let screen = makeScreen(auth: UserAuthInfo(uid: "existing-1"))
+        screen.interactor.isOffline = true
+        // The fourth wait is 40 seconds.
+        screen.interactor.logInErrors = [AppShellTestError.failed]
+        let started = ContinuousClock.now
+        async let check: Void = screen.presenter.checkUserStatus(attempt: 3)
+        try? await Task.sleep(for: .milliseconds(200))
+        screen.interactor.isOffline = false
+        await check
+
+        #expect(screen.interactor.loggedInUids == ["existing-1"])
+        #expect(screen.interactor.shownToasts.isEmpty)
+        #expect(ContinuousClock.now - started < .seconds(20))
+    }
+
+    /// A clean install has saved no module, so the one it reads is the routing package's own "root".
+    @Test("Test The First Failure Says Nothing Over The First Screen", arguments: [Constants.onboardingModuleId, "root"])
+    func testTheFirstFailureSaysNothingOverTheFirstScreen(moduleId: String) async {
+        let screen = makeScreen(auth: UserAuthInfo(uid: "existing-1"), startingModuleId: moduleId)
+        screen.interactor.logInErrors = [AppShellTestError.failed]
+
+        await screen.presenter.checkUserStatus()
+
+        #expect(screen.interactor.loggedInUids == ["existing-1"])
+        #expect(screen.interactor.shownToasts.isEmpty)
     }
 
     /// Retries back off from five seconds to a minute rather than hammering every five seconds.

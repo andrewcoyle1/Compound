@@ -56,6 +56,8 @@ struct SetFigures: View {
                 lastTime(ruler)
             }
             .layoutPriority(1)
+            // Clear of the ring around the figure being typed.
+            .padding(.trailing, typing == ruler.metric ? Spacing.m : 0)
         }
         if typing == nil {
             Ruler(
@@ -130,7 +132,8 @@ struct SetFigures: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint("Uses last time’s figure")
         } else if let aim = ruler.aim {
-            Text("your plan, \(Int(aim.lowerBound)) to \(Int(aim.upperBound))")
+            // Not "your plan": an exercise added on the day has a range to aim for and no plan behind it.
+            Text("aim for \(Int(aim.lowerBound)) to \(Int(aim.upperBound))")
                 .plateFont(.detail)
                 .foregroundStyle(.inkSecondary)
         }

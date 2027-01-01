@@ -19,6 +19,7 @@ struct LogMeasurementView: View {
             unitName: presenter.name(of:),
             scale: presenter.scale,
             lastTime: presenter.lastTime,
+            isSet: presenter.isSet,
             isSaving: presenter.isLoading,
             value: $presenter.value,
             unit: $presenter.unit,
@@ -46,7 +47,12 @@ extension CoreBuilder {
 
 extension CoreRouter {
     func showLogMeasurementView(kind: BodyMeasurementKind) {
-        router.showScreen(.sheetConfig(config: .half)) { router in
+        showLogMeasurementView(kind: kind, onGone: { })
+    }
+
+    func showLogMeasurementView(kind: BodyMeasurementKind, onGone: @escaping () -> Void) {
+        // Half a screen hid the keypad's last row behind Save.
+        router.showScreen(.sheetConfig(config: .full), onDidDismiss: onGone) { router in
             builder.logMeasurementView(router: router, kind: kind)
         }
     }

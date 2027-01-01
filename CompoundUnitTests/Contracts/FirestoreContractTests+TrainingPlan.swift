@@ -77,8 +77,8 @@ extension Samples {
         answers: PlanAnswers(
             usualMinutes: 330,
             mostMinutes: 540,
-            usualBySport: PlanMinutes(swim: 60, ride: 170, run: 100),
-            longest: PlanMinutes(swim: 40, ride: 110, run: 65),
+            usualBySport: BySport(swim: 60, ride: 170, run: 100),
+            longest: BySport(swim: 40, ride: 110, run: 65),
             longRideDay: 6,
             longRunDay: 7,
             poolDays: [2, 4],
@@ -114,7 +114,7 @@ extension Samples {
         answers: PlanAnswers(
             usualMinutes: 200,
             mostMinutes: 360,
-            longest: PlanMinutes(swim: 0, ride: 0, run: 60),
+            longest: BySport(swim: 0, ride: 0, run: 60),
             longRideDay: 6,
             longRunDay: 7,
             goal: .known(.finish)

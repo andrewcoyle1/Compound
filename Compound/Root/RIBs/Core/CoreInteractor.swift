@@ -122,8 +122,7 @@ struct CoreInteractor: GlobalInteractor {
         self.dataPermissionManager = container.resolve(DataPermissionManager.self)!
         self.premiumEntitlementResolution = container.resolve(PremiumEntitlementResolution.self)!
 
-        self.hapticManager = container.resolve(HapticManager.self)!
-        self.soundEffectManager = container.resolve(SoundEffectManager.self)!
+        (self.hapticManager, self.soundEffectManager) = (container.resolve(HapticManager.self)!, container.resolve(SoundEffectManager.self)!)
         // MARK: - Sharing
         self.shareManager = container.resolve(ShareManager.self)!
         // MARK: - Challenges

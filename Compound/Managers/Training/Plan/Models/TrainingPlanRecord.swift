@@ -70,20 +70,14 @@ struct PlanRace: Codable, Hashable, Sendable {
     let priority: StoredWord<RacePriority>
 }
 
-/// Minutes of each sport.
-struct PlanMinutes: Codable, Hashable, Sendable {
-    var swim: Int
-    var ride: Int
-    var run: Int
-}
-
 /// What someone answered when the plan was made. Weekdays are numbered from 1, Monday.
 struct PlanAnswers: Codable, Hashable, Sendable {
+    /// Minutes in a usual week, and in the biggest that fits.
     var usualMinutes: Int
     var mostMinutes: Int
-    var usualBySport: PlanMinutes?
+    var usualBySport: BySport<Int>?
     /// The longest of each in the last four weeks.
-    var longest: PlanMinutes
+    var longest: BySport<Int>
     var longRideDay: Int
     var longRunDay: Int
     var poolDays: [Int] = []
@@ -134,8 +128,8 @@ extension PlanAnswers {
         self.init(
             usualMinutes: try container.decode(Int.self, forKey: .usualMinutes),
             mostMinutes: try container.decode(Int.self, forKey: .mostMinutes),
-            usualBySport: try container.decodeIfPresent(PlanMinutes.self, forKey: .usualBySport),
-            longest: try container.decode(PlanMinutes.self, forKey: .longest),
+            usualBySport: try container.decodeIfPresent(BySport<Int>.self, forKey: .usualBySport),
+            longest: try container.decode(BySport<Int>.self, forKey: .longest),
             longRideDay: try container.decode(Int.self, forKey: .longRideDay),
             longRunDay: try container.decode(Int.self, forKey: .longRunDay),
             poolDays: try days(.poolDays),
@@ -218,7 +212,7 @@ extension TrainingPlanRecord {
             answers: PlanAnswers(
                 usualMinutes: 330,
                 mostMinutes: 540,
-                longest: PlanMinutes(swim: 40, ride: 110, run: 65),
+                longest: BySport(swim: 40, ride: 110, run: 65),
                 longRideDay: 6,
                 longRunDay: 7,
                 poolDays: [2, 4],

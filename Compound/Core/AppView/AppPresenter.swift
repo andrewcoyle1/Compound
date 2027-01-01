@@ -70,6 +70,7 @@ class AppPresenter {
     }
     
     func onViewAppear() {
+        LaunchClock.mark(.shown)
         interactor.trackScreenEvent(event: Event.onAppear)
     }
     

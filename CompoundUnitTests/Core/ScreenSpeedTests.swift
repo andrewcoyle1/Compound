@@ -17,12 +17,12 @@ struct ScreenSpeedTests {
 
     private typealias Logs = ProgressLogs
 
-    private static let author = "mock_user_123"
-    private static let days = 730
+    static let author = "mock_user_123"
+    static let days = 730
 
     // MARK: - Two years of logs
 
-    private static func meals() -> [MealLogModel] {
+    static func meals() -> [MealLogModel] {
         (0..<days).flatMap { daysAgo in
             (0..<4).map { index in
                 let date = Logs.date(daysAgo, hour: [8, 13, 16, 19][index])
@@ -43,7 +43,7 @@ struct ScreenSpeedTests {
         }
     }
 
-    private static func measurements() -> [BodyMeasurementEntry] {
+    static func measurements() -> [BodyMeasurementEntry] {
         (0..<days).map { daysAgo in
             BodyMeasurementEntry(
                 id: "body-\(daysAgo)",
@@ -56,7 +56,7 @@ struct ScreenSpeedTests {
         }
     }
 
-    private static func sessions() -> [WorkoutSessionModel] {
+    static func sessions() -> [WorkoutSessionModel] {
         stride(from: 1, to: days, by: 2).map { daysAgo in
             let done = Logs.date(daysAgo, hour: 18)
             return WorkoutSessionModel(
@@ -92,7 +92,7 @@ struct ScreenSpeedTests {
         }
     }
 
-    private static func steps() -> [StepsModel] {
+    static func steps() -> [StepsModel] {
         (0..<days).map { StepsModel(id: "steps-\($0)", authorId: author, number: 7_000 + $0 % 900, date: Logs.date($0)) }
     }
 
@@ -111,6 +111,7 @@ struct ScreenSpeedTests {
         container.register(BodyMeasurementsManager.self, service: body)
         container.register(WorkoutSessionManager.self, service: workouts)
         container.register(StepsManager.self, service: walks)
+        container.register(ExerciseModelManager.self, service: try await exerciseLibrary())
         let arrived = await TestManagers.eventually {
             mealLog.userMeals.count == days * 4 && body.bodyMeasurements.count == days
                 && walks.stepsHistory.count == days && !workouts.workoutSessions.isEmpty
@@ -119,10 +120,20 @@ struct ScreenSpeedTests {
         return container
     }
 
+    /// The built-in exercises on disk, where the app keeps them. The Mock scheme's are in memory, which hides what
+    /// reading them costs.
+    static func exerciseLibrary() async throws -> ExerciseModelManager {
+        let url = try #require(Bundle.main.url(forResource: "PrebuiltExercises", withExtension: "json"))
+        let exercises = try JSONDecoder().decode(PrebuiltExercisesContainer.self, from: Data(contentsOf: url)).exercises
+        let store = SwiftDataCollectionPersistence<ExerciseModel>(managerKey: "speed_exercises")
+        try await store.saveCollection(managerKey: "speed_exercises", exercises)
+        return ExerciseModelManager(userExerciseSyncEngine: TestManagers.collectionEngine([]), systemExercisePersistence: store)
+    }
+
     // MARK: - Timing
 
     /// The first run and the middle one of the rest, in milliseconds.
-    private func time(_ name: String, runs: Int = 5, _ work: () -> Void) {
+    static func time(_ name: String, runs: Int = 5, _ work: () -> Void) {
         let clock = ContinuousClock()
         let times = (0...runs).map { _ in clock.measure(work) / .milliseconds(1) }
         let later = times.dropFirst().sorted()
@@ -134,29 +145,29 @@ struct ScreenSpeedTests {
         let container = try await Self.container()
         let interactor = CoreInteractor(container: container)
         let defaults = TestManagers.scratchDefaults("speed")
-        time("1,000 day keys read") { for _ in 0..<1_000 { _ = Date(dayKey: "2026-12-30") } }
-        time("1,000 day keys written") { for _ in 0..<1_000 { _ = Date(timeIntervalSince1970: 1_798_700_000).dayKey } }
-        time("expenditureHistory") { _ = interactor.expenditureHistory }
-        time("foodDays") { _ = interactor.foodDays }
+        Self.time("1,000 day keys read") { for _ in 0..<1_000 { _ = Date(dayKey: "2026-12-30") } }
+        Self.time("1,000 day keys written") { for _ in 0..<1_000 { _ = Date(timeIntervalSince1970: 1_798_700_000).dayKey } }
+        Self.time("expenditureHistory") { _ = interactor.expenditureHistory }
+        Self.time("foodDays") { _ = interactor.foodDays }
         let reader = interactor.progressReader(range: .threeMonths)
-        time("ProgressReader.weight") { _ = reader.weight }
-        time("ProgressReader.lifts") { _ = reader.lifts }
-        time("ProgressReader.eaten") { _ = reader.series(.eaten) }
+        Self.time("ProgressReader.weight") { _ = reader.weight }
+        Self.time("ProgressReader.lifts") { _ = reader.lifts }
+        Self.time("ProgressReader.eaten") { _ = reader.series(.eaten) }
 
-        time("Everything You Track, nothing worked out yet") {
+        Self.time("Everything You Track, nothing worked out yet") {
             let interactor = CoreInteractor(container: container)
             _ = ProgressLibraryPresenter(interactor: interactor, router: AnalyticsRouterDouble(), defaults: defaults).library
         }
         // The first is what opening the screen costs, and the rest what drawing it again does.
         let library = ProgressLibraryPresenter(interactor: interactor, router: AnalyticsRouterDouble(), defaults: defaults)
-        time("Everything You Track, library") { _ = library.library }
+        Self.time("Everything You Track, library") { _ = library.library }
         let tab = AnalyticsPresenter(interactor: interactor, router: AnalyticsRouterDouble(), defaults: defaults)
-        time("Progress, tab") { _ = tab.tab }
+        Self.time("Progress, tab") { _ = tab.tab }
         let metric = ProgressMetricPresenter(interactor: interactor, router: AnalyticsRouterDouble(), delegate: ProgressMetricDelegate(metric: .weight), defaults: defaults)
-        time("One metric, page") { _ = metric.page }
+        Self.time("One metric, page") { _ = metric.page }
         let (first, last) = (Logs.date(Self.days).dayKey, Logs.date(0).dayKey)
-        time("A nutrient's two years, macros") { _ = try? interactor.getDailyTotals(startDayKey: first, endDayKey: last) }
-        time("A nutrient's two years, the rest") { _ = try? interactor.getDailyNutritionBreakdown(startDayKey: first, endDayKey: last) }
+        Self.time("A nutrient's two years, macros") { _ = try? interactor.getDailyTotals(startDayKey: first, endDayKey: last) }
+        Self.time("A nutrient's two years, the rest") { _ = try? interactor.getDailyNutritionBreakdown(startDayKey: first, endDayKey: last) }
     }
 
     /// From nothing to laid out and drawn, as a push or a tab's first showing does it.
@@ -189,7 +200,7 @@ struct ScreenSpeedTests {
         ]
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         for (name, screen) in screens {
-            time(name, runs: 2) {
+            Self.time(name, runs: 2) {
                 let window = UIWindow(windowScene: scene)
                 window.rootViewController = UIHostingController(rootView: RouterView { screen($0) })
                 window.isHidden = false

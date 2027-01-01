@@ -192,6 +192,7 @@ struct CoreInteractor: GlobalInteractor {
         await foodsSignIn
         await mealLogSignIn
         await bodyMeasurementsSignIn
+        LaunchClock.mark(.listening)
 
         // Seed system content after all sync engines have started listening,
         // so local persistence is loaded and allExercises is populated before
@@ -228,6 +229,7 @@ struct CoreInteractor: GlobalInteractor {
         logManager.addUserProperties(dict: Utilities.offDeviceEventParameters, isHighPriority: false)
 
         activityNotificationManager.startListening(userId: user.uid)
+        LaunchClock.mark(.signedIn)
     }
 
     func signOut() async throws {

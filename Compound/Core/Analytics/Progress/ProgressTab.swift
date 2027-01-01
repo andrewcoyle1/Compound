@@ -46,6 +46,8 @@ struct ProgressTab {
     /// Everything it was picked from, so that a screen that shows the rest too doesn't read the logs again.
     let weight: ProgressSeries
     let lifts: [ProgressSeries]
+    /// Those from before the range too.
+    let everyLift: [ProgressSeries]
     let tapes: [ProgressSeries]
     /// Expenditure, steps, body fat, eaten and protein, with or without anything in them.
     let others: [ProgressSeries]
@@ -55,7 +57,8 @@ struct ProgressTab {
 
     init(reader: ProgressReader, goal: WeightGoal?, isGoalReached: Bool = false, isHidden: (ProgressMetric) -> Bool = { _ in false }) {
         let weight = reader.weight
-        let lifts = reader.lifts
+        let everyLift = reader.everyLift
+        let lifts = ProgressReader.trained(everyLift)
         lead = Self.lead(weight: weight, lifts: lifts, goal: goal, isGoalReached: isGoalReached)
         if let goal, goal.isMaintaining, let trendKg = weight.points.last?.value, abs(trendKg - goal.targetWeightKg) > goal.bandKg {
             driftKg = trendKg - goal.targetWeightKg
@@ -65,6 +68,7 @@ struct ProgressTab {
         let others = [ProgressMetric.expenditure, .steps, .bodyFat, .eaten, .protein].map { reader.series($0) }
         self.weight = weight
         self.lifts = lifts
+        self.everyLift = everyLift
         self.tapes = tapes
         self.others = others
         // The lift trained most and the waist first: the two that say what a change in weight was.

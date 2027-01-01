@@ -2,212 +2,33 @@
 //  ProgressLibraryView.swift
 //  Compound
 //
-//  Everything You Track: every figure with something logged, and the screens that show several at once.
+//  Everything You Track: what is worth a look, then every figure with something logged, by group.
 //
 
 import SwiftUI
-
-@MainActor
-protocol ProgressLibraryInteractor: GlobalInteractor, ProgressReading { }
-
-extension CoreInteractor: ProgressLibraryInteractor { }
-
-@MainActor
-protocol ProgressLibraryRouter: GlobalRouter {
-    func showProgressMetricView(delegate: ProgressMetricDelegate)
-    func showGoalProgressView(delegate: GoalProgressDelegate, themeColor: Color?)
-    func showEnergyBalanceView(delegate: EnergyBalanceDelegate)
-    func showWorkoutView(delegate: WorkoutDelegate, themeColor: Color?)
-    func showHabitsView(delegate: HabitsDelegate)
-    func showNutritionAnalyticsView(delegate: NutritionAnalyticsDelegate)
-    func showBodyMetricsView(delegate: BodyMetricsDelegate)
-    func showMuscleGroupsView(delegate: MuscleGroupsDelegate)
-    func showExerciseAnalyticsView(delegate: ExerciseAnalyticsDelegate)
-    func showProgressPhotosView()
-    func showYourWeeksView()
-    func showThisWeekView()
-    func showCustomiseAnalyticsView(delegate: CustomiseAnalyticsDelegate)
-}
-
-extension CoreRouter: ProgressLibraryRouter { }
-
-@Observable
-@MainActor
-final class ProgressLibraryPresenter {
-    private let interactor: ProgressLibraryInteractor
-    private let router: ProgressLibraryRouter
-    private let range: ProgressRange
-
-    var search = ""
-
-    init(interactor: ProgressLibraryInteractor, router: ProgressLibraryRouter, defaults: UserDefaults = .standard) {
-        self.interactor = interactor
-        self.router = router
-        range = .stored(in: defaults)
-    }
-
-    /// The screens that show several figures at once.
-    enum Overview: String, CaseIterable, Identifiable {
-        case thisWeek, weeks, goal, energy, workouts, muscles, exercises, nutrition, body, photos, habits
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .thisWeek: return String(localized: "This Week")
-            case .weeks: return String(localized: "Weekly Review")
-            case .goal: return String(localized: "Goal Progress")
-            case .energy: return String(localized: "Energy Balance")
-            case .workouts: return String(localized: "Workouts")
-            case .muscles: return String(localized: "Muscle Groups")
-            case .exercises: return String(localized: "Exercises")
-            case .nutrition: return String(localized: "Nutrition")
-            case .body: return String(localized: "Body Metrics")
-            case .photos: return String(localized: "Progress Photos")
-            case .habits: return String(localized: "Habits")
-            }
-        }
-
-        var symbol: String {
-            switch self {
-            case .thisWeek: return Symbol.calendar
-            case .weeks: return Symbol.week
-            case .goal: return Symbol.goal
-            case .energy: return Symbol.expenditure
-            case .workouts: return Symbol.workout
-            case .muscles: return Symbol.muscleGroup
-            case .exercises: return Symbol.exercise
-            case .nutrition: return Symbol.nutrition
-            case .body: return Symbol.measurement
-            case .photos: return Symbol.camera
-            case .habits: return Symbol.habits
-            }
-        }
-    }
-
-    struct Contents {
-        var onTab: [ProgressSeries] = []
-        var rest: [ProgressSeries] = []
-        var overviews: [Overview] = []
-
-        var isEmpty: Bool { onTab.isEmpty && rest.isEmpty && overviews.isEmpty }
-    }
-
-    var figures: ProgressFigures { interactor.progressFigures }
-
-    var isWeightHidden: Bool { interactor.analyticsSettings.isWeightHidden }
-
-    var contents: Contents {
-        let everything = self.everything
-        return Contents(
-            onTab: everything.onTab.filter { matches($0.name) },
-            rest: everything.rest.filter { matches($0.name) },
-            overviews: Overview.allCases.filter { matches($0.title) }
-        )
-    }
-
-    private struct Everything {
-        let onTab: [ProgressSeries]
-        let rest: [ProgressSeries]
-    }
-
-    @ObservationIgnored private let remembered = Remembered<Everything>()
-
-    /// Read from every log there is, so kept until one changes: typing in the search only looks through it.
-    private var everything: Everything {
-        remembered.value(on: Date()) {
-            let settings = interactor.analyticsSettings
-            let tab = ProgressTab(reader: interactor.progressReader(range: range), goal: nil) { settings.hides($0) }
-            let onTab = (tab.weight.isEmpty ? [] : [tab.weight]) + tab.big + tab.small
-            let shown = Set(onTab.map(\.metric))
-            let order: [ProgressMetric] = [.expenditure, .eaten, .protein, .steps, .bodyFat]
-            let rest = order.compactMap { metric in tab.others.first { $0.metric == metric } }
-                + tab.tapes
-                + tab.lifts.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-            return Everything(onTab: onTab, rest: rest.filter { !$0.isEmpty && !shown.contains($0.metric) })
-        }
-    }
-
-    private func matches(_ name: String) -> Bool {
-        let words = search.trimmingCharacters(in: .whitespaces)
-        return words.isEmpty || name.localizedStandardContains(words)
-    }
-
-    /// "82.4 kg", and nothing for a weight that is hidden.
-    func value(of series: ProgressSeries) -> String {
-        guard let figure = series.figure, series.metric != .weight || !isWeightHidden else { return "" }
-        return "\(figures.figure(figure, series.unit)) \(figures.label(series.unit))"
-    }
-
-    func onViewAppear() {
-        interactor.trackScreenEvent(event: Event.onAppear)
-    }
-
-    func onMetricPressed(_ metric: ProgressMetric) {
-        router.showProgressMetricView(delegate: ProgressMetricDelegate(metric: metric))
-    }
-
-    func onOverviewPressed(_ overview: Overview) {
-        switch overview {
-        case .thisWeek: router.showThisWeekView()
-        case .weeks: router.showYourWeeksView()
-        case .goal: router.showGoalProgressView(delegate: GoalProgressDelegate(), themeColor: Color.Metric.goalProgress)
-        case .energy: router.showEnergyBalanceView(delegate: EnergyBalanceDelegate())
-        default: open(overview)
-        }
-    }
-
-    private func open(_ overview: Overview) {
-        switch overview {
-        case .workouts: router.showWorkoutView(delegate: WorkoutDelegate(), themeColor: Color.Metric.workouts)
-        case .muscles: router.showMuscleGroupsView(delegate: MuscleGroupsDelegate())
-        case .exercises: router.showExerciseAnalyticsView(delegate: ExerciseAnalyticsDelegate())
-        case .nutrition: router.showNutritionAnalyticsView(delegate: NutritionAnalyticsDelegate())
-        case .body: router.showBodyMetricsView(delegate: BodyMetricsDelegate(isPushed: true))
-        case .photos: router.showProgressPhotosView()
-        case .habits: router.showHabitsView(delegate: HabitsDelegate())
-        case .thisWeek, .weeks, .goal, .energy: break
-        }
-    }
-
-    func onCustomizePressed() {
-        router.showCustomiseAnalyticsView(delegate: CustomiseAnalyticsDelegate())
-    }
-
-    enum Event: LoggableEvent {
-        case onAppear
-        var eventName: String { "ProgressLibraryView_Appear" }
-        var parameters: [String: Any]? { nil }
-        var type: LogType { .analytic }
-    }
-}
 
 struct ProgressLibraryView: View {
     @State var presenter: ProgressLibraryPresenter
 
     var body: some View {
-        let contents = presenter.contents
         PlanPage(title: String(localized: "Everything You Track"), subtitle: "") {
-            LibrarySearchField(prompt: "A lift, a measurement, a food figure", text: $presenter.search)
-            figures(String(localized: "On Your Tab"), contents.onTab)
-            figures(String(localized: "The Rest"), contents.rest)
-            if !contents.overviews.isEmpty {
-                Text("Several at Once").plateFont(.title).padding(.top, Spacing.s).accessibilityAddTraits(.isHeader)
-                PlateGrid(columns: 3) {
-                    ForEach(contents.overviews) { overview in
-                        LinkPlate(title: overview.title, symbol: overview.symbol) { presenter.onOverviewPressed(overview) }
-                    }
-                }
-            }
-            if contents.isEmpty {
-                ProgressNote(
-                    symbol: Symbol.search,
-                    title: String(localized: "Nothing called “\(presenter.search)”"),
-                    detail: String(localized: "Try a shorter word.")
-                )
+            if presenter.isSearching {
+                results
+            } else {
+                let library = presenter.library
+                ProgressRangePicker(range: $presenter.range)
+                worthALook(library)
+                ForEach(library.sections) { group($0) }
+                legend(library)
             }
         }
+        .reducedMotionAnimation(.plate, value: presenter.range)
+        .reducedMotionAnimation(.plate, value: presenter.showsEveryLift)
         .scrollDismissesKeyboard(.interactively)
+        .searchable(text: $presenter.search, prompt: Text("A lift, a measurement, a food figure"))
+        .searchToolbarBehavior(.minimize)
         .toolbar {
+            DefaultToolbarItem(kind: .search, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Customize Analytics", systemImage: "slider.horizontal.3") { presenter.onCustomizePressed() }
             }
@@ -215,14 +36,161 @@ struct ProgressLibraryView: View {
         .onAppear { presenter.onViewAppear() }
     }
 
+    // MARK: - Worth a look
+
     @ViewBuilder
-    private func figures(_ title: String, _ series: [ProgressSeries]) -> some View {
-        if !series.isEmpty {
-            PlateRows(title: title) {
-                ForEach(series) { series in
-                    TapRow(title: series.name, value: presenter.value(of: series)) { presenter.onMetricPressed(series.metric) }
+    private func worthALook(_ library: ProgressLibrary) -> some View {
+        if let first = library.findings.first {
+            lookTitle
+            BigFinding(finding: first, figures: presenter.figures) { presenter.onFindingPressed(first) }
+            let others = library.findings.dropFirst()
+            if !others.isEmpty {
+                let plates = ForEach(others) { finding in
+                    SmallFinding(finding: finding, figures: presenter.figures) { presenter.onFindingPressed(finding) }
+                }
+                // One alone goes across.
+                if others.count == 1 { plates } else { PlateGrid { plates } }
+            }
+        } else if !library.hasChanges {
+            lookTitle
+            ProgressNote(
+                title: String(localized: "Nothing to compare yet"),
+                detail: String(localized: "Each figure needs two readings before it can show a change.")
+            )
+        } else if !library.looked.isEmpty {
+            lookTitle
+            ProgressNote(
+                title: String(localized: "Nothing stands out"),
+                detail: String(localized: "Compound looked at \(library.looked.map(\.name).formatted(.list(type: .and))).")
+            )
+        }
+    }
+
+    private var lookTitle: some View {
+        HStack {
+            Text("Worth a Look").plateFont(.figure).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: Spacing.s)
+            MethodInfoButton(.worthALook, color: .inkSecondary)
+        }
+        .padding(.top, Spacing.s)
+    }
+
+    // MARK: - A group
+
+    @ViewBuilder
+    private func group(_ section: ProgressLibrary.Section) -> some View {
+        groupTitle(section.group)
+        if !section.isEmpty {
+            PlateRows {
+                ForEach(presenter.rows(section)) { row($0) }
+                if presenter.moreLifts(section) > 0 { moreLifts(presenter.moreLifts(section)) }
+                if !section.stale.isEmpty {
+                    Text("Not logged lately")
+                        .plateFont(.noteStrong)
+                        .foregroundStyle(.inkSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, Spacing.s)
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(section.stale) { row($0) }
                 }
             }
+        } else if let starter = section.group.starter {
+            AddPlate(title: starter.title, detail: starter.detail, symbol: starter.symbol) { presenter.onStarterPressed(starter) }
+        }
+        PlateButtonPair {
+            ForEach(section.group.others) { overview in
+                Button(overview.title, systemImage: overview.symbol) { presenter.onOverviewPressed(overview) }
+                    .buttonStyle(PlateCanvasStyle())
+            }
+        }
+    }
+
+    private func groupTitle(_ group: ProgressLibrary.Group) -> some View {
+        Button { presenter.onOverviewPressed(group.main) } label: {
+            HStack(spacing: Spacing.xs) {
+                Text(verbatim: group.title).plateFont(.figure)
+                Image(systemName: "chevron.forward").plateFont(.plateTitle).foregroundStyle(.inkSecondary).accessibilityHidden(true)
+            }
+            .frame(minHeight: PlateMetrics.target)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.platePress)
+        .padding(.top, Spacing.s)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHint("Opens \(group.main.title)")
+    }
+
+    private func row(_ row: ProgressRow) -> some View {
+        ProgressLibraryRow(row: row, figures: presenter.figures, isHidden: presenter.isHidden(row)) { presenter.onRowPressed(row) }
+    }
+
+    private func moreLifts(_ count: Int) -> some View {
+        Button { presenter.onMoreLiftsPressed() } label: {
+            HStack {
+                Text(presenter.showsEveryLift ? "Show Fewer" : "\(count) More Lifts").plateFont(.detailStrong)
+                Spacer(minLength: Spacing.s)
+                Image(systemName: "chevron.down")
+                    .plateFont(.noteStrong)
+                    .foregroundStyle(.inkSecondary)
+                    .rotationEffect(.degrees(presenter.showsEveryLift ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: PlateMetrics.action)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.platePress)
+    }
+
+    /// What the two small marks mean. VoiceOver is told beside each.
+    private func legend(_ library: ProgressLibrary) -> some View {
+        let rows = library.sections.flatMap(\.rows)
+        let hasReal = rows.contains { if case .real = $0.change { return !presenter.isHidden($0) } else { return false } }
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: Spacing.l) { marks(rows, hasReal: hasReal) }
+            VStack(alignment: .leading, spacing: Spacing.xs) { marks(rows, hasReal: hasReal) }
+        }
+        .plateFont(.note)
+        .foregroundStyle(.inkSecondary)
+        .frame(maxWidth: .infinity)
+        .padding(.top, Spacing.s)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func marks(_ rows: [ProgressRow], hasReal: Bool) -> some View {
+        if rows.contains(where: \.isOnTab) {
+            HStack(spacing: Spacing.xs) {
+                Image(systemName: Symbol.onTab)
+                Text("on your Progress tab")
+            }
+        }
+        if hasReal {
+            HStack(spacing: Spacing.xs) {
+                RealChangeMark(isUp: true)
+                Text("bigger than its give or take")
+            }
+        }
+    }
+
+    // MARK: - Search
+
+    @ViewBuilder
+    private var results: some View {
+        let found = presenter.found
+        ForEach(found) { found in
+            PlateRows(title: found.group.title) {
+                ForEach(found.rows) { row($0) }
+                ForEach(found.overviews) { overview in
+                    TapRow(title: overview.title, symbol: overview.symbol) { presenter.onOverviewPressed(overview) }
+                }
+            }
+        }
+        if found.isEmpty {
+            ProgressNote(
+                symbol: Symbol.search,
+                title: String(localized: "Nothing called “\(presenter.search)”"),
+                detail: String(localized: "Try a shorter word.")
+            )
         }
     }
 }
@@ -251,4 +219,13 @@ extension CoreBuilder {
     RouterView { router in
         builder.progressLibraryView(router: router)
     }
+}
+
+#Preview("Large Text, Dark") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.progressLibraryView(router: router)
+    }
+    .dynamicTypeSize(.accessibility3)
+    .preferredColorScheme(.dark)
 }

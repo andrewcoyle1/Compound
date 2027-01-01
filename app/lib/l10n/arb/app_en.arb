@@ -9580,6 +9580,27 @@
             }
         }
     },
+    "inboxChallengeAdded": "{name} added you to a challenge",
+    "@inboxChallengeAdded": {
+        "description": "A friend put the user in a challenge",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "inboxChallengeAddedNamed": "{name} added you to \"{challenge}\"",
+    "@inboxChallengeAddedNamed": {
+        "description": "A friend put the user in a named challenge",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "challenge": {
+                "type": "String"
+            }
+        }
+    },
     "inboxActorsTwo": "{first} and {second}",
     "@inboxActorsTwo": {
         "description": "Two people in a grouped row",

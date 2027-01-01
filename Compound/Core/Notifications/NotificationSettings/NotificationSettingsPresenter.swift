@@ -17,10 +17,15 @@ class NotificationSettingsPresenter {
     init(interactor: NotificationSettingsInteractor, router: NotificationSettingsRouter) {
         self.interactor = interactor
         self.router = router
+        weighIn = interactor.weighInReminder
+        foodReminderAt = interactor.foodReminderAt
     }
 
     func onViewAppear() {
         interactor.trackScreenEvent(event: Event.onAppear)
+        // Either may have been changed on the page this one opened.
+        weighIn = interactor.weighInReminder
+        foodReminderAt = interactor.foodReminderAt
     }
 
     func onViewDisappear() {
@@ -156,7 +161,7 @@ class NotificationSettingsPresenter {
     }
 
     var isWeeklyDigestEnabled: Bool {
-        get { interactor.privateUserSettings.socialPushWeeklyDigest ?? true }
+        get { interactor.privateUserSettings.isWeeklyDigestEnabled }
         set { updateScheduledPush(.weeklyDigest(isEnabled: newValue)) { $0.socialPushWeeklyDigest = newValue } }
     }
 
@@ -164,16 +169,58 @@ class NotificationSettingsPresenter {
         save(event) { try await self.interactor.updatePrivateUserSettings(change) }
     }
 
-    /// Come-back reminders are on unless turned off; meal reminders off unless turned on. Both are
-    /// scheduled on this device, so the switch also schedules or withdraws them.
-    var isComeBackRemindersEnabled: Bool {
-        get { interactor.privateUserSettings.isComeBackRemindersEnabled }
-        set { save(.comeBackReminders(isEnabled: newValue)) { try await self.interactor.setComeBackReminders(isEnabled: newValue) } }
-    }
-
+    /// Scheduled on this device, so the switch also schedules or withdraws them, as the three below do.
     var isMealRemindersEnabled: Bool {
         get { interactor.privateUserSettings.isMealRemindersEnabled }
         set { save(.mealReminders(isEnabled: newValue)) { try await self.interactor.setMealReminders(isEnabled: newValue) } }
+    }
+
+    /// On the days and at the moment that were picked. With none picked there is nothing to turn on, so they
+    /// are asked for.
+    var isTrainingRemindersEnabled: Bool {
+        get { interactor.trainingHabit?.reminds == true }
+        set {
+            guard var habit = interactor.trainingHabit else {
+                if newValue { router.showHabitSetUpView(delegate: HabitSetUpDelegate()) }
+                return
+            }
+            habit.reminds = newValue
+            let changed = habit
+            save(.trainingReminders(isEnabled: newValue)) { try await self.interactor.setTrainingHabit(changed) }
+        }
+    }
+
+    var trainingRemindersDetail: String {
+        guard let habit = interactor.trainingHabit else { return String(localized: "on the days you pick") }
+        return String(localized: "\(habit.dayNames()), \(habit.timeText())")
+    }
+
+    /// Kept on this phone, where nothing says that it changed.
+    private(set) var weighIn: WeighInReminder
+
+    var isWeighInReminderEnabled: Bool {
+        get { weighIn.isOn }
+        set {
+            guard !newValue else {
+                router.showHabitHelpView(delegate: HabitHelpDelegate(page: .reminder))
+                return
+            }
+            weighIn.isOn = false
+            let changed = weighIn
+            save(.weighInReminder(isEnabled: false)) { await self.interactor.setWeighInReminder(changed) }
+        }
+    }
+
+    var weighInReminderDetail: String {
+        weighIn.isOn ? TrainingHabit.timeText(weighIn.minutes) : String(localized: "at the time you pick")
+    }
+
+    /// Asked for once, in Habits, for a day of food that tends to get away. Here only while it is to come.
+    private(set) var foodReminderAt: Date?
+
+    func onFoodReminderTurnedOff() {
+        foodReminderAt = nil
+        save(.foodReminder(isEnabled: false)) { await self.interactor.cancelFoodReminder() }
     }
 
     private func save(_ event: Event, _ write: @escaping () async throws -> Void) {
@@ -207,7 +254,9 @@ class NotificationSettingsPresenter {
         case streakReminder(isEnabled: Bool)
         case reminderHour(hour: Int)
         case weeklyDigest(isEnabled: Bool)
-        case comeBackReminders(isEnabled: Bool)
+        case trainingReminders(isEnabled: Bool)
+        case weighInReminder(isEnabled: Bool)
+        case foodReminder(isEnabled: Bool)
         case mealReminders(isEnabled: Bool)
 
         var eventName: String {
@@ -225,7 +274,9 @@ class NotificationSettingsPresenter {
             case .streakReminder: return "NotificationsView_StreakReminder_Toggle"
             case .reminderHour: return "NotificationsView_ReminderHour_Changed"
             case .weeklyDigest: return "NotificationsView_WeeklyDigest_Toggle"
-            case .comeBackReminders: return "NotificationSettingsView_ComeBackReminders_Toggle"
+            case .trainingReminders: return "NotificationSettingsView_TrainingReminders_Toggle"
+            case .weighInReminder: return "NotificationSettingsView_WeighInReminder_Toggle"
+            case .foodReminder: return "NotificationSettingsView_FoodReminder_Toggle"
             case .mealReminders: return "NotificationSettingsView_MealReminders_Toggle"
             }
         }
@@ -239,7 +290,8 @@ class NotificationSettingsPresenter {
             case .saveFail(let setting, let error): return error.eventParameters.merging(["setting": setting]) { current, _ in current }
             case .socialPushToggled(let type, let isEnabled): return ["type": type.rawValue, "is_enabled": isEnabled]
             case .streakReminder(let isEnabled), .weeklyDigest(let isEnabled),
-                 .comeBackReminders(let isEnabled), .mealReminders(let isEnabled):
+                 .trainingReminders(let isEnabled), .weighInReminder(let isEnabled),
+                 .foodReminder(let isEnabled), .mealReminders(let isEnabled):
                 return ["is_enabled": isEnabled]
             case .reminderHour(let hour): return ["hour": hour]
             }

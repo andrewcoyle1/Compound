@@ -77,6 +77,9 @@ struct AppShellAppPresenterTests {
 
         func syncAllRemoteDataIfLoggedIn() async { }
 
+        var unheard: Set<String> = []
+        func hears(_ userId: String) -> Bool { !unheard.contains(userId) }
+
         private(set) var widgetRefreshes = 0
         func refreshWidgetSnapshot(weeklyGoal: Int?) { widgetRefreshes += 1 }
     }
@@ -350,6 +353,16 @@ struct AppShellAppPresenterTests {
         screen.presenter.onNewActivityNotification(notification: notification(activity(id: "a")))
 
         #expect(screen.presenter.activityBanner?.id == "a")
+    }
+
+    @Test("Test Somebody Muted Or Blocked Raises No Banner")
+    func testSomebodyMutedRaisesNoBanner() {
+        let screen = makeScreen()
+        screen.interactor.unheard = ["actor-1"]
+
+        screen.presenter.onNewActivityNotification(notification: notification(activity(id: "a")))
+
+        #expect(screen.presenter.activityBanner == nil)
     }
 
     /// Anything that is not an activity is ignored. `NotificationCenter` is shared, so the guard is

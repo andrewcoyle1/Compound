@@ -41,5 +41,9 @@
   },
   "week_goal": 4,
   "week_sessions": 3,
-  "week_streak": 12
+  "week_spares": 1,
+  "week_streak": 12,
+  "workout_started_at": {
+    "$timestamp": "2026-10-13T17:02:10.500Z"
+  }
 }

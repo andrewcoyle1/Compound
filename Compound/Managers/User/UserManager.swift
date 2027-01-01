@@ -222,6 +222,9 @@ class UserManager {
     }
 
     // User FCM Token
+
+    /// Each device's push address, which `deviceTokens` in `functions/lib.js` reads.
+    static let deviceTokensField = "fcm_tokens"
     
     /// Written to the owner-only private document, which need not exist yet.
     func saveUserFCMToken(token: String) async throws {
@@ -229,6 +232,8 @@ class UserManager {
         settings.fcmToken = token
         settings.timezone = TimeZone.current.identifier
         try await privateSettingsDocument.save(settings, defaults: PrivateUserSettings())
+        // `fcm_token` above still reaches this phone when this one is refused.
+        try? await privateSettingsDocument.change(list: Self.deviceTokensField, .adding(token))
         // ponytail: legacy public copy for the Cloud Function deployed before the private doc.
         // Drop this write one release after the functions deploy that reads users/{uid}/private/settings.
         try await userSyncEngine.updateDocument(data: [
@@ -239,6 +244,7 @@ class UserManager {
     /// Takes this device's token off the account, so its pushes stop coming here. Another device's,
     /// saved since, is left alone.
     func removeUserFCMToken(_ token: String) async throws {
+        try? await privateSettingsDocument.change(list: Self.deviceTokensField, .removing(token))
         if privateSettings.fcmToken == token {
             try await updatePrivateSettings { $0.fcmToken = nil }
         }

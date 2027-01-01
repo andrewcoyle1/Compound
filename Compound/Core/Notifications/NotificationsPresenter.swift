@@ -166,7 +166,7 @@ class NotificationsPresenter {
 
     /// A like, comment or mention opens the session it is about — a comment or mention with its
     /// thread on top — a follow, an accepted request or a nudge opens the other person's profile, and
-    /// a share opens the shared template or mesocycle, and a finished challenge opens its standings.
+    /// a share opens the shared template or mesocycle, and a challenge opens its standings.
     func onNotificationPressed(_ notification: ActivityNotificationModel) {
         interactor.trackEvent(event: Event.notificationPressed(type: notification.type))
         loadingNotificationId = notification.id
@@ -189,8 +189,8 @@ class NotificationsPresenter {
                     }
                 case .share:
                     let share = try await interactor.fetchShare(id: notification.shareId ?? "")
-                    router.showSharedItemView(delegate: SharedItemDelegate(share: share, senderName: notification.actorName, isPushed: true))
-                case .challengeComplete:
+                    router.showSharedItemView(delegate: SharedItemDelegate(share: share, senderName: notification.actorDisplayName, isPushed: true))
+                case .challengeComplete, .challengeAdded:
                     let challenge = try await interactor.fetchChallenge(id: notification.challengeId ?? "")
                     router.showChallengeDetailView(delegate: ChallengeDetailDelegate(challenge: challenge))
                 }
@@ -219,7 +219,7 @@ class NotificationsPresenter {
         switch notification.type {
         case .like, .comment, .mention: ownerId = notification.sessionAuthorId
         case .share: ownerId = notification.actorId
-        case .follow, .followAccepted, .nudge, .challengeComplete: return false
+        case .follow, .followAccepted, .nudge, .challengeComplete, .challengeAdded: return false
         }
         guard ownerId != interactor.currentUser?.userId else {
             router.showGoneView(delegate: GoneDelegate())

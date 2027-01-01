@@ -15,7 +15,8 @@ Approved by the owner as drawn, 1 Jan 2027. Training only: calories and weight a
 - **Spare weeks:** one for every fourth met week in a row, two at most. A week that was started and came up short uses
   one once it is over. An empty week uses none. They are worked out from the workouts and never stored.
 - **Reminders** are local, one a day at most, and stop after three with no workout. After two missed days Today asks
-  whether the moment still fits. While they are on, the come-back and evening streak reminders stand down.
+  whether the moment still fits. While they are on, the evening streak reminder stands down. All of
+  the app's notifications are in [notifications.md](notifications.md).
 - **On a break** nothing asks.
 - No words tell someone that they missed a day, or that a streak is in danger. The pages that explain how the days and
   the plan fit together may say what happens when a day is missed.

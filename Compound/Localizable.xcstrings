@@ -904,6 +904,16 @@
         }
       }
     },
+    "%@ stops here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se detiene aquí"
+          }
+        }
+      }
+    },
     "%@ this morning" : {
       "localizations" : {
         "es" : {
@@ -1164,46 +1174,6 @@
         }
       }
     },
-    "%@, %lld rounds" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@, %2$lld round"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@, %2$lld rounds"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@, %2$lld ronda"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@, %2$lld rondas"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%@, %lld times" : {
       "localizations" : {
         "en" : {
@@ -1374,6 +1344,46 @@
         }
       }
     },
+    "%@, in %lld programs" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, in %2$lld program"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, in %2$lld programs"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, en %2$lld programa"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@, en %2$lld programas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%@, in 100 g" : {
       "localizations" : {
         "es" : {
@@ -1450,6 +1460,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿De verdad %@?"
+          }
+        }
+      }
+    },
+    "%@, round %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, ronda %2$lld de %3$lld"
           }
         }
       }
@@ -3544,16 +3564,6 @@
         }
       }
     },
-    "%lld of %lld workouts done" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld de %2$lld entrenamientos hechos"
-          }
-        }
-      }
-    },
     "%lld of %lld, set up when you like" : {
       "localizations" : {
         "es" : {
@@ -5464,6 +5474,16 @@
         }
       }
     },
+    "A New Block" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un bloque nuevo"
+          }
+        }
+      }
+    },
     "A new day has started, so this is today's chat. Your question is still in the field." : {
       "localizations" : {
         "es" : {
@@ -5490,16 +5510,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "una nota nueva"
-          }
-        }
-      }
-    },
-    "A New Plan" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un plan nuevo"
           }
         }
       }
@@ -5584,12 +5594,12 @@
         }
       }
     },
-    "A Photo of a Plan" : {
+    "A Photo of a Program" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Foto de un plan"
+            "value" : "Foto de un programa"
           }
         }
       }
@@ -5610,6 +5620,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un plan elige por ti el siguiente entrenamiento."
+          }
+        }
+      }
+    },
+    "A program is its blocks, one after another: a macrocycle. A block is a few weeks of the same workouts: a mesocycle. A round is each workout of the block once: a microcycle." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un programa son sus bloques, uno tras otro: un macrociclo. Un bloque son unas semanas con los mismos entrenamientos: un mesociclo. Una ronda es cada entrenamiento del bloque una vez: un microciclo."
           }
         }
       }
@@ -5664,12 +5684,12 @@
         }
       }
     },
-    "A Ready-Made Plan" : {
+    "A Ready-Made Block" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un plan ya hecho"
+            "value" : "Un bloque ya hecho"
           }
         }
       }
@@ -5744,16 +5764,6 @@
         }
       }
     },
-    "A season runs your blocks one after another." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una temporada encadena tus bloques, uno tras otro."
-          }
-        }
-      }
-    },
     "a serving" : {
       "localizations" : {
         "es" : {
@@ -5794,12 +5804,12 @@
         }
       }
     },
-    "a spreadsheet, or a shared plan" : {
+    "a spreadsheet, or a shared program" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "una hoja de cálculo o un plan compartido"
+            "value" : "una hoja de cálculo o un programa compartido"
           }
         }
       }
@@ -6114,6 +6124,16 @@
         }
       }
     },
+    "Add a Block After It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir un bloque después"
+          }
+        }
+      }
+    },
     "Add a brand" : {
       "localizations" : {
         "es" : {
@@ -6324,16 +6344,6 @@
         }
       }
     },
-    "Add blocks below. They run in this order." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade bloques abajo. Van en este orden."
-          }
-        }
-      }
-    },
     "add each exercise" : {
       "localizations" : {
         "es" : {
@@ -6504,6 +6514,16 @@
         }
       }
     },
+    "Add This Block" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir este bloque"
+          }
+        }
+      }
+    },
     "Add This Dumbbell" : {
       "localizations" : {
         "es" : {
@@ -6594,6 +6614,16 @@
         }
       }
     },
+    "Added. Undo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadido. Deshacer"
+          }
+        }
+      }
+    },
     "Adding a card…" : {
       "localizations" : {
         "es" : {
@@ -6630,16 +6660,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo añade a este gimnasio"
-          }
-        }
-      }
-    },
-    "Adds this block next" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añade este bloque a continuación"
           }
         }
       }
@@ -6904,12 +6924,42 @@
         }
       }
     },
+    "All %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los %lld"
+          }
+        }
+      }
+    },
+    "All %lld blocks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los %lld bloques"
+          }
+        }
+      }
+    },
     "All %lld did it" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los %lld lo han logrado"
+          }
+        }
+      }
+    },
+    "All %lld ready-made" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los %lld ya hechos"
           }
         }
       }
@@ -7030,6 +7080,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "También se llama"
+          }
+        }
+      }
+    },
+    "Also in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También en %@"
           }
         }
       }
@@ -8114,22 +8174,22 @@
         }
       }
     },
+    "Block %lld of %lld in %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloque %1$lld de %2$lld en %3$@"
+          }
+        }
+      }
+    },
     "Blocked" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bloqueados"
-          }
-        }
-      }
-    },
-    "blocks, one after another" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bloques, uno tras otro"
           }
         }
       }
@@ -8224,12 +8284,12 @@
         }
       }
     },
-    "Bring your plan" : {
+    "Bring your program" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trae tu plan"
+            "value" : "Trae tu programa"
           }
         }
       }
@@ -9395,6 +9455,16 @@
         }
       }
     },
+    "counts as done" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuenta como hecho"
+          }
+        }
+      }
+    },
     "cup" : {
       "localizations" : {
         "es" : {
@@ -9625,6 +9695,26 @@
         }
       }
     },
+    "Delete Block" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar bloque"
+          }
+        }
+      }
+    },
+    "Delete Block?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Eliminar bloque?"
+          }
+        }
+      }
+    },
     "Delete Meal" : {
       "localizations" : {
         "es" : {
@@ -9645,12 +9735,12 @@
         }
       }
     },
-    "Delete Season" : {
+    "Delete Program" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eliminar temporada"
+            "value" : "Eliminar programa"
           }
         }
       }
@@ -11231,6 +11321,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si terminas ahora, se quedan fuera. Todo lo que registraste se guarda."
+          }
+        }
+      }
+    },
+    "Finished Blocks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloques terminados"
           }
         }
       }
@@ -15309,6 +15409,16 @@
         }
       }
     },
+    "from a photo, a file or text" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "desde una foto, un archivo o texto"
+          }
+        }
+      }
+    },
     "From a shop" : {
       "localizations" : {
         "es" : {
@@ -15429,22 +15539,22 @@
         }
       }
     },
+    "From the block’s first round." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desde la primera ronda del bloque."
+          }
+        }
+      }
+    },
     "From the label. Check how much its figures are for, and tap any we misread." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "De la etiqueta. Comprueba para qué cantidad son las cifras y toca las que hayamos leído mal."
-          }
-        }
-      }
-    },
-    "From the plan’s first round." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde la primera ronda del plan."
           }
         }
       }
@@ -16255,6 +16365,16 @@
         }
       }
     },
+    "Hold a block to move it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado un bloque para moverlo."
+          }
+        }
+      }
+    },
     "Hold at %@" : {
       "localizations" : {
         "es" : {
@@ -16815,6 +16935,16 @@
         }
       }
     },
+    "Import" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importar"
+          }
+        }
+      }
+    },
     "in the last 7 days" : {
       "localizations" : {
         "es" : {
@@ -17205,16 +17335,6 @@
         }
       }
     },
-    "It changes everywhere" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cambia en todas partes"
-          }
-        }
-      }
-    },
     "It comes after %@." : {
       "localizations" : {
         "es" : {
@@ -17275,6 +17395,16 @@
         }
       }
     },
+    "It goes after the others." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va después de los demás."
+          }
+        }
+      }
+    },
     "it goes at the end" : {
       "localizations" : {
         "es" : {
@@ -17325,12 +17455,12 @@
         }
       }
     },
-    "It is the plan’s first day." : {
+    "It is the block’s first day." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Es el primer día del plan."
+            "value" : "Es el primer día del bloque."
           }
         }
       }
@@ -17765,12 +17895,22 @@
         }
       }
     },
-    "Its Blocks" : {
+    "Its blocks and your workouts stay." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sus bloques"
+            "value" : "Sus bloques y tus entrenamientos se conservan."
+          }
+        }
+      }
+    },
+    "Its blocks leave Finished Blocks." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus bloques salen de Bloques terminados."
           }
         }
       }
@@ -17801,6 +17941,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Su nombre, si quieres"
+          }
+        }
+      }
+    },
+    "Its workouts stay in your history." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sus entrenamientos se conservan en tu historial."
           }
         }
       }
@@ -17851,16 +18001,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unirlos"
-          }
-        }
-      }
-    },
-    "Joining part-way through? Pick your block and your round. What comes before counts as done." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Te incorporas a mitad? Elige tu bloque y tu ronda. Lo anterior cuenta como hecho."
           }
         }
       }
@@ -19787,6 +19927,16 @@
         }
       }
     },
+    "Make a new block" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crea un bloque nuevo"
+          }
+        }
+      }
+    },
     "Make a Recipe" : {
       "localizations" : {
         "es" : {
@@ -19843,16 +19993,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hacerlo tu habitual"
-          }
-        }
-      }
-    },
-    "Make or start a block first, then build a season from it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Crea o empieza un bloque primero y luego monta una temporada con él."
           }
         }
       }
@@ -20477,6 +20617,16 @@
         }
       }
     },
+    "Moved. Undo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movido. Deshacer"
+          }
+        }
+      }
+    },
     "Moving" : {
       "localizations" : {
         "es" : {
@@ -20617,16 +20767,6 @@
         }
       }
     },
-    "Name this season" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ponle nombre a esta temporada"
-          }
-        }
-      }
-    },
     "Neither number goes in your weight." : {
       "localizations" : {
         "es" : {
@@ -20687,16 +20827,6 @@
         }
       }
     },
-    "New Block" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nuevo bloque"
-          }
-        }
-      }
-    },
     "New Gym" : {
       "localizations" : {
         "es" : {
@@ -20747,12 +20877,12 @@
         }
       }
     },
-    "New Season" : {
+    "New Program" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nueva temporada"
+            "value" : "Nuevo programa"
           }
         }
       }
@@ -20843,6 +20973,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próximo peso"
+          }
+        }
+      }
+    },
+    "Next Workout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente entrenamiento"
           }
         }
       }
@@ -20977,12 +21117,12 @@
         }
       }
     },
-    "No Easy Round in This Plan" : {
+    "No Easy Round in This Block" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin ronda suave en este plan"
+            "value" : "Sin ronda suave en este bloque"
           }
         }
       }
@@ -21343,16 +21483,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aquí no hay escáner"
-          }
-        }
-      }
-    },
-    "No Seasons Yet" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aún no hay temporadas"
           }
         }
       }
@@ -22403,6 +22533,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ahora, %@"
+          }
+        }
+      }
+    },
+    "Now, round %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora, ronda %1$lld de %2$lld"
           }
         }
       }
@@ -23767,16 +23907,6 @@
         }
       }
     },
-    "Open the season" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abrir la temporada"
-          }
-        }
-      }
-    },
     "Opens %@" : {
       "localizations" : {
         "es" : {
@@ -23867,12 +23997,12 @@
         }
       }
     },
-    "Opens the plan to edit" : {
+    "Opens the program" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre el plan para editarlo"
+            "value" : "Abre el programa"
           }
         }
       }
@@ -23907,6 +24037,16 @@
         }
       }
     },
+    "Or make your own. You can change it at any time." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O crea el tuyo. Puedes cambiarlo cuando quieras."
+          }
+        }
+      }
+    },
     "or more when you train" : {
       "localizations" : {
         "es" : {
@@ -23933,6 +24073,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O haz una captura en cualquier pantalla y envíala desde ahí."
+          }
+        }
+      }
+    },
+    "Or start fresh" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O empieza de cero"
           }
         }
       }
@@ -24453,6 +24603,36 @@
         }
       }
     },
+    "Pick its first block. One is enough." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige su primer bloque. Con uno basta."
+          }
+        }
+      }
+    },
+    "pick its workouts yourself" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "elige tú sus entrenamientos"
+          }
+        }
+      }
+    },
+    "Pick one to follow" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige uno para seguir"
+          }
+        }
+      }
+    },
     "Pick Some" : {
       "localizations" : {
         "es" : {
@@ -24599,16 +24779,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planes"
-          }
-        }
-      }
-    },
-    "Plans You Finished" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planes que terminaste"
           }
         }
       }
@@ -24773,22 +24943,12 @@
         }
       }
     },
-    "programs of your own" : {
+    "Programs, Blocks and Rounds" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "programas propios"
-          }
-        }
-      }
-    },
-    "Progress in the season you're following stops counting. Your workout history is kept." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El progreso de la temporada que sigues deja de contar. Tu historial de entrenamientos se conserva."
+            "value" : "Programas, bloques y rondas"
           }
         }
       }
@@ -24915,16 +25075,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recuperar %@"
-          }
-        }
-      }
-    },
-    "Put Back “%@”" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volver a «%@»"
           }
         }
       }
@@ -25411,6 +25561,26 @@
         }
       }
     },
+    "Renamed. Undo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renombrado. Deshacer"
+          }
+        }
+      }
+    },
+    "Renames it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo renombra"
+          }
+        }
+      }
+    },
     "reply, replies, talk, message, notification, alert" : {
       "localizations" : {
         "es" : {
@@ -25611,6 +25781,16 @@
         }
       }
     },
+    "round" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ronda"
+          }
+        }
+      }
+    },
     "Round %lld" : {
       "localizations" : {
         "es" : {
@@ -25657,6 +25837,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ronda %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "Round %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ronda %1$lld de %2$lld"
           }
         }
       }
@@ -26481,16 +26671,6 @@
         }
       }
     },
-    "Seasons" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temporadas"
-          }
-        }
-      }
-    },
     "Second" : {
       "localizations" : {
         "es" : {
@@ -26611,12 +26791,12 @@
         }
       }
     },
-    "See the Ready-Made Plans" : {
+    "See the Ready-Made Blocks" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ver los planes ya hechos"
+            "value" : "Ver los bloques ya hechos"
           }
         }
       }
@@ -27981,6 +28161,16 @@
         }
       }
     },
+    "Start Again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar de nuevo"
+          }
+        }
+      }
+    },
     "Start Again from Today's Weight" : {
       "localizations" : {
         "es" : {
@@ -27991,12 +28181,42 @@
         }
       }
     },
+    "Start at %@, Round %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar en %1$@, ronda %2$lld"
+          }
+        }
+      }
+    },
     "Start each set with" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar cada serie con"
+          }
+        }
+      }
+    },
+    "Start from Here" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar desde aquí"
+          }
+        }
+      }
+    },
+    "Start from the Beginning" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar desde el principio"
           }
         }
       }
@@ -28061,22 +28281,12 @@
         }
       }
     },
-    "Start Over" : {
+    "Start Program" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Empezar de nuevo"
-          }
-        }
-      }
-    },
-    "Start Season" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar temporada"
+            "value" : "Empezar programa"
           }
         }
       }
@@ -28117,16 +28327,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empezar la ronda suave"
-          }
-        }
-      }
-    },
-    "Start This Plan" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empezar este plan"
           }
         }
       }
@@ -28241,6 +28441,16 @@
         }
       }
     },
+    "Started. Undo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezado. Deshacer"
+          }
+        }
+      }
+    },
     "Starting %@." : {
       "localizations" : {
         "es" : {
@@ -28251,32 +28461,12 @@
         }
       }
     },
-    "Starts at block %lld, round %lld" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empieza en el bloque %1$lld, ronda %2$lld"
-          }
-        }
-      }
-    },
     "starts from your new weights" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "empieza con tus nuevos pesos"
-          }
-        }
-      }
-    },
-    "Starts the season here" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empieza la temporada aquí"
           }
         }
       }
@@ -29121,12 +29311,12 @@
         }
       }
     },
-    "Take Out of the Plan" : {
+    "Take Out of the Block" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quitar del plan"
+            "value" : "Quitar del bloque"
           }
         }
       }
@@ -29147,6 +29337,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitado"
+          }
+        }
+      }
+    },
+    "Taken Out. Undo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitado. Deshacer"
           }
         }
       }
@@ -29991,16 +30191,6 @@
         }
       }
     },
-    "The blocks in it are kept. This can't be undone." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sus bloques se conservan. Esto no se puede deshacer."
-          }
-        }
-      }
-    },
     "The calories are enough. Add these if you know them." : {
       "localizations" : {
         "es" : {
@@ -30507,6 +30697,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El máximo de repeticiones en una serie, en cada entrenamiento."
+          }
+        }
+      }
+    },
+    "The new name shows there too." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre nuevo también aparece ahí."
           }
         }
       }
@@ -31321,12 +31521,12 @@
         }
       }
     },
-    "They’re swapped only when you train there. Your plan stays as it is, and the swaps are kept on this phone." : {
+    "They’re swapped only when you train there. Your block stays as it is, and the swaps are kept on this phone." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo se cambian cuando entrenas allí. Tu plan sigue igual, y los cambios se guardan en este teléfono."
+            "value" : "Solo se cambian cuando entrenas allí. Tu bloque sigue igual, y los cambios se guardan en este teléfono."
           }
         }
       }
@@ -31837,16 +32037,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "por venir"
-          }
-        }
-      }
-    },
-    "To come" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Por venir"
           }
         }
       }
@@ -32517,6 +32707,36 @@
         }
       }
     },
+    "Unable to Create Block" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo crear el bloque"
+          }
+        }
+      }
+    },
+    "Unable to Delete Block" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar el bloque"
+          }
+        }
+      }
+    },
+    "Unable to Delete Program" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo eliminar el programa"
+          }
+        }
+      }
+    },
     "Unable to End Your Break" : {
       "localizations" : {
         "es" : {
@@ -32597,12 +32817,32 @@
         }
       }
     },
+    "Unable to Save Block" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el bloque"
+          }
+        }
+      }
+    },
     "Unable to Save Food" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo guardar el alimento"
+          }
+        }
+      }
+    },
+    "Unable to Save Program" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar el programa"
           }
         }
       }
@@ -32653,6 +32893,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo empezar"
+          }
+        }
+      }
+    },
+    "Unable to Start Program" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo empezar el programa"
           }
         }
       }
@@ -33003,6 +33253,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Use one again in any program." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a usar uno en cualquier programa."
           }
         }
       }
@@ -34247,6 +34507,16 @@
         }
       }
     },
+    "What these words mean" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué significan estas palabras"
+          }
+        }
+      }
+    },
     "What Was It Really?" : {
       "localizations" : {
         "es" : {
@@ -34683,6 +34953,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Dónde entrenas?"
+          }
+        }
+      }
+    },
+    "Where do you start?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dónde empiezas?"
           }
         }
       }
@@ -35183,16 +35463,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "entrenamientos que solo se abren en este dispositivo"
-          }
-        }
-      }
-    },
-    "workouts to the end" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "entrenamientos hasta el final"
           }
         }
       }
@@ -35777,26 +36047,6 @@
         }
       }
     },
-    "You left them at %@. Your plan hasn’t changed." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los dejaste a las %@. Tu plan no ha cambiado."
-          }
-        }
-      }
-    },
-    "You left them on %@. Your plan hasn’t changed." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Los dejaste el %@. Tu plan no ha cambiado."
-          }
-        }
-      }
-    },
     "You log" : {
       "localizations" : {
         "es" : {
@@ -36265,46 +36515,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu historial de %@ se conserva y vuelve si cambias de nuevo."
-          }
-        }
-      }
-    },
-    "Your %lld finished workouts stay in it." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Your %lld finished workout stays in it."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Your %lld finished workouts stay in it."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Tu %lld entrenamiento terminado sigue en él."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Tus %lld entrenamientos terminados siguen en él."
-                }
-              }
-            }
           }
         }
       }
@@ -43033,16 +43243,6 @@
         }
       }
     },
-    "Are you sure you want to delete your active mesocycle '%@'? This will remove all scheduled workouts and you'll need to create or select a new mesocycle." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Seguro que quieres eliminar tu mesociclo activo «%@»? Se quitarán todos los entrenamientos programados y tendrás que crear o elegir un mesociclo nuevo."
-          }
-        }
-      }
-    },
     "Are you sure you want to delete your comment? This cannot be undone." : {
       "localizations" : {
         "es" : {
@@ -46390,16 +46590,6 @@
         }
       }
     },
-    "Delete '%@'? This can't be undone." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Eliminar «%@»? Esta acción no se puede deshacer."
-          }
-        }
-      }
-    },
     "Delete %@" : {
       "comment" : "A button that deletes a meal item. The argument is the name of the meal item.",
       "isCommentAutoGenerated" : true,
@@ -46540,26 +46730,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eliminar comida"
-          }
-        }
-      }
-    },
-    "Delete Mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar mesociclo"
-          }
-        }
-      }
-    },
-    "Delete Mesocycle?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Eliminar mesociclo?"
           }
         }
       }
@@ -47612,12 +47782,12 @@
         }
       }
     },
-    "Edit Mesocycle" : {
+    "Edit Block" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editar mesociclo"
+            "value" : "Editar bloque"
           }
         }
       }
@@ -54223,16 +54393,6 @@
         }
       }
     },
-    "Not started" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sin empezar"
-          }
-        }
-      }
-    },
     "not trained yet today" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -56809,16 +56969,6 @@
         }
       }
     },
-    "Replace %@?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Sustituir %@?"
-          }
-        }
-      }
-    },
     "Reply" : {
       "localizations" : {
         "es" : {
@@ -57356,16 +57506,6 @@
         }
       }
     },
-    "Restart %@?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Reiniciar %@?"
-          }
-        }
-      }
-    },
     "Resting Calories" : {
       "localizations" : {
         "es" : {
@@ -57888,16 +58028,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Guardar plantillas de entrenamiento?"
-          }
-        }
-      }
-    },
-    "Saved" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Guardados"
           }
         }
       }
@@ -62588,16 +62718,6 @@
         }
       }
     },
-    "Unable to Activate Mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo activar el mesociclo"
-          }
-        }
-      }
-    },
     "Unable to add" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -62835,16 +62955,6 @@
         }
       }
     },
-    "Unable to Create Mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo crear el mesociclo"
-          }
-        }
-      }
-    },
     "Unable to create the image" : {
       "localizations" : {
         "es" : {
@@ -62931,16 +63041,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo eliminar la comida"
-          }
-        }
-      }
-    },
-    "Unable to Delete Mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo eliminar el mesociclo"
           }
         }
       }
@@ -63339,16 +63439,6 @@
         }
       }
     },
-    "Unable to Save Mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo guardar el mesociclo"
-          }
-        }
-      }
-    },
     "Unable to Save Note" : {
       "localizations" : {
         "es" : {
@@ -63558,16 +63648,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo omitir el entrenamiento"
-          }
-        }
-      }
-    },
-    "Unable to Start Mesocycle" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo iniciar el mesociclo"
           }
         }
       }
@@ -65892,6 +65972,16 @@
         }
       }
     },
+    "workout to go" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamiento por hacer"
+          }
+        }
+      }
+    },
     "Workouts" : {
       "localizations" : {
         "es" : {
@@ -65924,6 +66014,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrenamientos esta semana: tú %1$@, tu círculo %2$@."
+          }
+        }
+      }
+    },
+    "workouts to go" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "entrenamientos por hacer"
           }
         }
       }
@@ -66184,6 +66284,36 @@
         }
       }
     },
+    "You left them at %@. Your block hasn’t changed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dejaste a las %@. Tu bloque no ha cambiado."
+          }
+        }
+      }
+    },
+    "You left them on %@. Your block hasn’t changed." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los dejaste el %@. Tu bloque no ha cambiado."
+          }
+        }
+      }
+    },
+    "You stop following it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dejas de seguirlo."
+          }
+        }
+      }
+    },
     "You will create a new workout for your library." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -66337,6 +66467,26 @@
         }
       }
     },
+    "Your Block" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu bloque"
+          }
+        }
+      }
+    },
+    "Your Blocks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus bloques"
+          }
+        }
+      }
+    },
     "Your circle sees your progress towards this as a ring round your face." : {
       "localizations" : {
         "es" : {
@@ -66454,6 +66604,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu repetición máxima se estima a partir de cada serie de trabajo completada con la ecuación de Epley, usando las repeticiones que podrías haber hecho: las registradas más las que te quedaban en reserva, deducidas del RPE que registraste (RPE 8 significa que te quedaban 2). Sin RPE, solo cuentan las repeticiones que hiciste. Una sola repetición llevada al fallo es su propio máximo. Las series que suman más de 10 repeticiones hasta el fallo no dan estimación, porque las ecuaciones de predicción coinciden mucho con pocas repeticiones y se separan a partir de unas 10. Esas series siguen contando para el volumen y los récords de repeticiones. Cada sesión muestra la estimación de su mejor serie. En una máquina de discos configurada para introducir solo los discos, el peso son los discos que cargaste, no el peso propio de la máquina."
+          }
+        }
+      }
+    },
+    "Your place in it moves. Your workouts stay." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia tu punto en él. Tus entrenamientos se conservan."
           }
         }
       }
@@ -66640,12 +66800,42 @@
         }
       }
     },
+    "You’re following this one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya sigues este"
+          }
+        }
+      }
+    },
+    "You’re following “%@”. It leaves every program it is in, and this can't be undone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás siguiendo «%@». Sale de todos los programas en los que está, y esto no se puede deshacer."
+          }
+        }
+      }
+    },
     "Zinc" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zinc"
+          }
+        }
+      }
+    },
+    "“%@” leaves every program it is in, and this can't be undone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» sale de todos los programas en los que está, y esto no se puede deshacer."
           }
         }
       }

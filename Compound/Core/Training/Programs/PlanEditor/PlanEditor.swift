@@ -16,7 +16,7 @@ final class PlanEditor {
     /// What a save did, until the plan is changed again.
     struct Saved: Equatable {
         let changes: Int
-        let before: Mesocycle
+        fileprivate(set) var before: Mesocycle
         /// Other plans it changed too, as they were.
         var others: [Mesocycle] = []
 
@@ -208,6 +208,26 @@ final class PlanEditor {
     }
 
     // MARK: - Its name
+
+    /// Saves the name alone, at once. The other changes still wait, and nothing kept here brings the old name back.
+    func rename(to name: String) async throws {
+        try await interactor.renameBlock(plan.id, to: name)
+        saved.name = name
+        plan.name = name
+        lastSave?.before.name = name
+        if let draft = interactor.planDraft(planId: plan.id) {
+            var was = draft.saved, edited = draft.edited
+            was.name = name
+            edited.name = name
+            interactor.keepPlanDraft(PlanDraft(saved: was, edited: edited, changedAt: draft.changedAt), planId: plan.id)
+        }
+        if let version = interactor.planVersion(planId: plan.id) {
+            var was = version.plan
+            was.name = name
+            interactor.keepPlanVersion(PlanVersion(plan: was, replacedAt: version.replacedAt), planId: plan.id)
+        }
+        refresh()
+    }
 
     /// Names made from what is in it, for one the user hasn't named.
     var nameSuggestions: [PlanNames.Suggestion] {

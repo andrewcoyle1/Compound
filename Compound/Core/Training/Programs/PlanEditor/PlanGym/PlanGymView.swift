@@ -15,7 +15,7 @@ struct PlanGymView: View {
             ProgressNote(
                 symbol: Symbol.gym,
                 title: presenter.title,
-                detail: String(localized: "They’re swapped only when you train there. Your plan stays as it is, and the swaps are kept on this phone.")
+                detail: String(localized: "They’re swapped only when you train there. Your block stays as it is, and the swaps are kept on this phone.")
             )
             PlateGrid {
                 ForEach(presenter.exercises) { slot in

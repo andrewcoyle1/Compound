@@ -212,6 +212,17 @@ final class PlanSample: PlanEditorInteractor {
     func setActiveMesocycle(mesocycleId: String) async throws { }
     func saveMesocycle(mesocycle: Mesocycle) async throws { plan = mesocycle }
     func deleteMesocycle(mesocycleId: String) async throws { }
+    let macrocycles: [Macrocycle] = []
+    let currentMacrocycle: Macrocycle? = nil
+    let endedBlock: EndedBlock? = nil
+    let programSnapshot = ProgramSnapshot(macrocycles: [], activeMesocycleId: nil)
+    func putBackPrograms(_ before: ProgramSnapshot) async throws { }
+    func saveMacrocycle(_ macrocycle: Macrocycle) async throws { }
+    func renameBlock(_ mesocycleId: String, to name: String) async throws { plan.name = name }
+    func programOfBlock(_ mesocycle: Mesocycle) async throws -> Macrocycle {
+        Macrocycle(authorId: "sample", name: mesocycle.name, mesocycleIds: [mesocycle.id], status: .notStarted)
+    }
+    func deleteProgram(_ macrocycle: Macrocycle) async throws { }
 
     func trackEvent(eventName: String, parameters: [String: Any]?, type: LogType) { base.trackEvent(eventName: eventName, parameters: parameters, type: type) }
     func trackEvent(event: AnyLoggableEvent) { base.trackEvent(event: event) }

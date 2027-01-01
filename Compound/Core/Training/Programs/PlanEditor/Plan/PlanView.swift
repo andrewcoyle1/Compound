@@ -12,6 +12,8 @@ struct MesocycleDesignDelegate {
     var onComplete: (@Sendable () -> Void)?
     /// The first page of its sheet, which then needs a way to close.
     var isFirst = false
+    /// Set when it is a block for a program, which takes it from here once it is saved.
+    var onMade: (@MainActor (Mesocycle) -> Void)?
 
     /// One day to start from, and no name until there is something to name it after.
     static func empty(authorId: String, onComplete: (@Sendable () -> Void)? = nil) -> MesocycleDesignDelegate {
@@ -28,6 +30,11 @@ struct MesocycleDesignDelegate {
 /// Opens the editor on a saved plan.
 struct EditMesocycleDelegate {
     var mesocycle: Mesocycle
+    /// The program it was opened from, and its place there.
+    var macrocycle: Macrocycle?
+    var place: Int?
+    /// Set for the page of a program of one block, which ends once there is another.
+    var onBlockAdded: (@MainActor (ProgramChange) -> Void)?
 }
 
 /// A plan: its workouts in order, how many rounds, and what it comes to. A change lands on its plate, and
@@ -39,7 +46,14 @@ struct PlanView: View {
     private var editor: PlanEditor { presenter.editor }
 
     var body: some View {
-        PlanPage(title: editor.displayName, subtitle: presenter.subtitle) {
+        PlanPage(title: "", subtitle: "") {
+            NameTitle(
+                name: editor.displayName,
+                subtitle: presenter.subtitle,
+                isEditing: $presenter.isNaming,
+                onInfo: presenter.isPage ? { presenter.onInfoPressed() } : nil,
+                onRename: { name in Task { await presenter.onRenamed(name) } }
+            )
             if let saved = editor.lastSave {
                 PlanSavedCard(changes: saved.changes, detail: String(localized: "from your next workout on"), isBusy: editor.isSaving) {
                     Task { await presenter.onUndoSavePressed() }
@@ -55,6 +69,10 @@ struct PlanView: View {
                     presenter.onGapsPressed()
                 }
             }
+            if presenter.isPage, presenter.movingId == nil {
+                AddRow(title: String(localized: "Add a Block After It")) { presenter.onAddBlockPressed() }
+                    .accessibilityIdentifier("Program.addBlock")
+            }
             if editor.lastSave != nil {
                 ProgressNote(
                     symbol: Symbol.history,
@@ -64,7 +82,8 @@ struct PlanView: View {
             }
         }
         .toolbar { toolbar }
-        .footCard(phase: presenter.main, foldsBesideTab: true, staysWhole: presenter.movingPlace != nil) { foot }
+        .scrollDismissesKeyboard(.interactively)
+        .footCard(phase: footPhase, foldsBesideTab: true, staysWhole: presenter.isNaming || presenter.movingPlace != nil) { foot }
         .reducedMotionAnimation(.plate, value: editor.plan.workoutTemplates.map(\.id))
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
@@ -101,10 +120,8 @@ struct PlanView: View {
                 ForEach(presenter.takenOut) { day in
                     PutBackPlate(name: day.name) { presenter.onPutBackPressed(day) }
                 }
-                if presenter.main != .add {
-                    AddPlate(title: String(localized: "Add a Workout")) { presenter.onAddPressed() }
-                        .accessibilityIdentifier("ProgramDesign.addWorkout")
-                }
+                AddPlate(title: String(localized: "Add a Workout")) { presenter.onAddPressed() }
+                    .accessibilityIdentifier("ProgramDesign.addWorkout")
             }
         }
     }
@@ -185,9 +202,28 @@ struct PlanView: View {
 
     // MARK: - The foot
 
+    private struct FootPhase: Equatable {
+        let main: PlanPresenter.Main
+        let isNaming: Bool
+        let isChanged: Bool
+    }
+
+    private var footPhase: FootPhase {
+        FootPhase(main: presenter.main, isNaming: presenter.isNaming, isChanged: presenter.change != nil)
+    }
+
     @ViewBuilder
     private var foot: some View {
-        if let place = presenter.movingPlace {
+        if presenter.isNaming {
+            NamingFoot(others: presenter.othersWithName) { presenter.isNaming = false }
+        } else if let change = presenter.change, presenter.movingId == nil {
+            ChangeFoot(change: change) { Task { await presenter.onUndoChangePressed() } } main: {
+                Button(mainTitle, systemImage: mainSymbol) { Task { await presenter.onMainPressed() } }
+                    .buttonStyle(.platePrimaryWide)
+                    .disabled(!presenter.isMainEnabled)
+                    .accessibilityIdentifier(mainIdentifier)
+            }
+        } else if let place = presenter.movingPlace {
             VStack(spacing: Spacing.m) {
                 AdaptiveStack(spacing: Spacing.s) {
                     Button("Earlier", systemImage: Symbol.moveEarlier) { presenter.onStepPressed(-1) }.disabled(place == 0)
@@ -207,9 +243,17 @@ struct PlanView: View {
                 title: mainTitle,
                 symbol: mainSymbol,
                 isEnabled: presenter.isMainEnabled,
-                identifier: presenter.main == .start ? "ProgramDesign.activate" : presenter.main == .save ? "ProgramDesign.save" : "ProgramDesign.main",
+                identifier: mainIdentifier,
                 action: { Task { await presenter.onMainPressed() } }
             )
+        }
+    }
+
+    private var mainIdentifier: String {
+        switch presenter.main {
+        case .start: return "ProgramDesign.activate"
+        case .save: return "ProgramDesign.save"
+        default: return "ProgramDesign.main"
         }
     }
 
@@ -217,8 +261,10 @@ struct PlanView: View {
         switch presenter.main {
         case .keepEditing: return String(localized: "Keep Editing")
         case .save: return String(localized: "Save \(editor.changes.count) Changes")
-        case .start: return String(localized: "Start This Plan")
-        case .add: return String(localized: "Add a Workout")
+        case .start: return String(localized: "Start Program")
+        case .addToProgram: return String(localized: "Add This Block")
+        case .nextWorkout: return String(localized: "Next Workout")
+        case .whatNext: return String(localized: "What's Next")
         case .done, .doneMoving: return String(localized: "Done")
         }
     }
@@ -226,8 +272,8 @@ struct PlanView: View {
     private var mainSymbol: String {
         switch presenter.main {
         case .keepEditing: return Symbol.edit
-        case .start: return Symbol.start
-        case .add: return Symbol.add
+        case .start, .nextWorkout, .whatNext: return Symbol.start
+        case .addToProgram: return Symbol.add
         case .save, .done, .doneMoving: return Symbol.selected
         }
     }
@@ -237,7 +283,8 @@ struct PlanView: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         // A plan being made keeps the system's back button, to step back to where it started from.
-        if !editor.isNew || isFirst {
+        // The page of a program does too.
+        if !presenter.isPage, !editor.isNew || isFirst {
             ToolbarItem(placement: .cancellationAction) {
                 Button(role: .close) { presenter.onClosePressed() }.accessibilityIdentifier("ProgramDesign.close")
             }
@@ -247,15 +294,25 @@ struct PlanView: View {
                 if presenter.canSaveWithoutStarting {
                     Button("Save Without Starting", systemImage: Symbol.selected) { Task { await presenter.onSaveWithoutStartingPressed() } }
                 }
-                Button("Name and Color", systemImage: Symbol.edit) { presenter.onNamePressed() }
+                if editor.isNew {
+                    Button("Name and Color", systemImage: Symbol.edit) { presenter.onNamePressed() }
+                } else {
+                    Button("Rename", systemImage: Symbol.edit) { presenter.onRenamePressed() }
+                    Button("Color", systemImage: Symbol.color) { presenter.onNamePressed() }
+                }
                 Button("Change the Order", systemImage: Symbol.swap) { presenter.onChangeOrderPressed() }
                     .disabled(!presenter.canTakeOut)
                 if presenter.earlierVersion != nil {
                     Button("The Way It Was", systemImage: Symbol.history) { presenter.onEarlierVersionPressed() }
                 }
+                if presenter.canStartAgain {
+                    Button("Start Again", systemImage: Symbol.undo) { presenter.onStartAgainPressed() }
+                }
                 if !editor.isNew {
                     Button("Share with Friends", systemImage: Symbol.share) { presenter.onSharePressed() }
-                    Button("Delete Mesocycle", systemImage: Symbol.delete, role: .destructive) { presenter.onDeletePressed() }
+                    Button(presenter.isPage ? "Delete Program" : "Delete Block", systemImage: Symbol.delete, role: .destructive) {
+                        presenter.onDeletePressed()
+                    }
                 }
             } label: {
                 Label("More", systemImage: Symbol.more)
@@ -274,7 +331,8 @@ extension CoreBuilder {
                 router: CoreRouter(router: router, builder: self),
                 plan: delegate.plan,
                 isNew: true,
-                onComplete: delegate.onComplete
+                onComplete: delegate.onComplete,
+                onMade: delegate.onMade
             ),
             isFirst: delegate.isFirst
         )
@@ -285,7 +343,8 @@ extension CoreBuilder {
             interactor: interactor,
             router: CoreRouter(router: router, builder: self),
             plan: delegate.mesocycle,
-            isNew: false
+            isNew: false,
+            program: delegate
         ))
     }
 }

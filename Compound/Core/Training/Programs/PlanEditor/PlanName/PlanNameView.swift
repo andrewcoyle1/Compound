@@ -14,28 +14,31 @@ struct PlanNameView: View {
     private var editor: PlanEditor { presenter.editor }
 
     var body: some View {
-        PlanPage(title: String(localized: "Your Plan"), subtitle: String(localized: "it has a name already")) {
+        PlanPage(
+            title: presenter.isNamed ? String(localized: "Color") : String(localized: "Your Block"),
+            subtitle: presenter.isNamed ? "" : String(localized: "it has a name already")
+        ) {
             card
             colours
-            VStack(spacing: Spacing.s) {
-                ForEach(presenter.suggestions) { suggestion in row(suggestion) }
-                own
-                if presenter.canPutBack {
-                    Button("Put Back “\(presenter.openedName)”", systemImage: Symbol.undo) { presenter.onPutBackPressed() }
-                        .buttonStyle(PlateCanvasStyle())
+            if !presenter.isNamed {
+                VStack(spacing: Spacing.s) {
+                    ForEach(presenter.suggestions) { suggestion in row(suggestion) }
+                    own
                 }
-            }
-            if let finished = presenter.finishedText {
-                ProgressNote(symbol: Symbol.edit, title: String(localized: "It changes everywhere"), detail: finished)
             }
         }
         .scrollDismissesKeyboard(.interactively)
         .footAction(
-            presenter.isStarting ? String(localized: "Start This Plan") : String(localized: "Use This Name"),
+            mainTitle,
             symbol: presenter.isStarting ? Symbol.start : Symbol.selected,
             isEnabled: presenter.canGoOn
         ) { Task { await presenter.onMainPressed() } }
         .onAppear { presenter.onViewAppear() }
+    }
+
+    private var mainTitle: String {
+        if presenter.isStarting { return String(localized: "Start Program") }
+        return presenter.isNamed ? String(localized: "Done") : String(localized: "Use This Name")
     }
 
     private var card: some View {

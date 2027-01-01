@@ -11,7 +11,7 @@ struct FinishedBlocksView: View {
 
     var body: some View {
         let blocks = interactor.finishedBlocks
-        PlanPage(title: String(localized: "Plans You Finished"), subtitle: String(localized: "\(blocks.count) blocks")) {
+        PlanPage(title: String(localized: "Finished Blocks"), subtitle: String(localized: "\(blocks.count) blocks")) {
             if blocks.isEmpty {
                 EmptyPlate(
                     title: String(localized: "No Finished Blocks Yet"),

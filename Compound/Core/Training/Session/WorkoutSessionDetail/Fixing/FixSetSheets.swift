@@ -165,6 +165,8 @@ struct FixForgottenSheet: View {
 
     private var day: String { session.dateCreated.formatted(.dateTime.weekday(.wide)) }
 
+    @Environment(\.ownExerciseMuscles) private var ownExerciseMuscles
+
     var body: some View {
         SheetFrame(detents: [.large]) {
             VStack(alignment: .leading, spacing: Spacing.xs) {
@@ -197,6 +199,7 @@ struct FixForgottenSheet: View {
                 title: exercise.name,
                 detail: String(localized: "after set \(exercise.loggedWorkingSets.pairedSetCount)"),
                 imageName: presenter.imageName(for: exercise),
+                focus: ownExerciseMuscles[exercise.templateId],
                 surface: isPicked ? .picked : .surface
             )
         }

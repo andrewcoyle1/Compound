@@ -26,6 +26,7 @@ struct SettingChangerTests {
         func showDeleteAccountView() { record("delete") }
         func showWorkoutSettingsView(delegate: WorkoutSettingsDelegate) { record("workout") }
         func showGymProfilesView() { record("gyms") }
+        func showFeedbackView(delegate: FeedbackDelegate) { record("feedback") }
         func showAboutView(delegate: AboutDelegate) { record("about") }
         func showIntegrationsView(delegate: IntegrationsDelegate) { record("integrations") }
         func showSiriView(delegate: SiriDelegate) { record("siri") }

@@ -69,7 +69,7 @@ struct CreateMesocycleView: View {
         Button { presenter.onRecentPressed() } label: {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack(spacing: Spacing.s) {
-                    ForEach(presenter.recentArt, id: \.self) { ExerciseArt(imageName: $0).frame(maxWidth: .infinity) }
+                    ForEach(presenter.recentArt, id: \.self) { ExerciseArt(imageName: $0.imageName, focus: $0.focus).frame(maxWidth: .infinity) }
                 }
                 .frame(height: PlateMetrics.ringSize)
                 Text("What you’ve been doing").plateFont(.title)

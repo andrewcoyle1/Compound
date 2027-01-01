@@ -70,7 +70,7 @@ private struct NewProgramPlate: View {
 
     var body: some View {
         LibraryPlate(
-            title: block.name, images: block.artNames, figure: block.workoutsText, detail: presenter.shelves.detail(of: block)
+            title: block.name, pictures: block.pictures, figure: block.workoutsText, detail: presenter.shelves.detail(of: block)
         ) { Task { await presenter.onBlockPressed(block, on: shelf) } }
         .accessibilityIdentifier("NewProgram.block.\(block.id)")
     }

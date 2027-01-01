@@ -82,7 +82,7 @@ private struct PlayLastWeek: ViewModifier {
 
     func body(content: Content) -> some View {
         if let latest = weeks.first {
-            content.footCard {
+            content.footCard(foldsBesideTab: true) {
                 FootFigure(
                     figure: weeks.filter(\.isFull).count.formatted(),
                     unit: String(localized: "of \(weeks.count)"),

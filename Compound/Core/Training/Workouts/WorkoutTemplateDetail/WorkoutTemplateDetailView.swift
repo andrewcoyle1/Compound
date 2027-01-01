@@ -57,7 +57,7 @@ struct WorkoutTemplateDetailView: View {
             planNotes
         }
         .toolbar { toolbarContent }
-        .footCard { foot }
+        .footCard(foldsBesideTab: true) { foot }
         .task(id: presenter.gym(delegate)?.id) { await presenter.onTargetsTask(delegate: delegate) }
         .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
@@ -167,12 +167,17 @@ struct WorkoutTemplateDetailView: View {
             figure: presenter.lengthText(delegate),
             detail: delegate.microcycleIndex.map { delegate.isDeloadCycle ? String(localized: "easy round \($0)") : String(localized: "round \($0)") }
                 ?? String(localized: "about how long it takes"),
+            standsAlone: true,
             method: delegate.isDeloadCycle ? .mesocycleDeload : .workoutLength
         ) {
             if let mesocycle = owningMesocycle {
-                Button("Edit Plan", systemImage: Symbol.edit) { presenter.onEditMesocyclePressed(mesocycle) }.buttonStyle(.plateRound)
+                Button("Edit Plan", systemImage: Symbol.edit) { presenter.onEditMesocyclePressed(mesocycle) }
+                    .buttonStyle(.plateRound)
+                    .leftOutWhenFolded()
             } else if isAuthor {
-                Button("Edit Workout", systemImage: Symbol.edit) { presenter.onEditWorkoutPressed(template: delegate.workoutTemplate) }.buttonStyle(.plateRound)
+                Button("Edit Workout", systemImage: Symbol.edit) { presenter.onEditWorkoutPressed(template: delegate.workoutTemplate) }
+                    .buttonStyle(.plateRound)
+                    .leftOutWhenFolded()
             }
             if delegate.allowsStart {
                 Button("Start") {

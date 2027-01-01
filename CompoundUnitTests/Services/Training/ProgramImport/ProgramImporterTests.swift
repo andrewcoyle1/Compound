@@ -87,6 +87,19 @@ struct ProgramImporterTests {
         #expect(exercise(result, 1).substituteExerciseIds == ["ex-cable-row"])
     }
 
+    /// "Paused Cable Row" only adds a word to "Cable Row", so the library holds both as one exercise.
+    @Test("Test A Substitution That Is The Exercise Itself Is Left Out, And Another Is Listed Once")
+    func testSubstitutionsNeverNameTheExercise() throws {
+        var sheet = try ProgramFixtures.xlsxSheet()
+        sheet.blocks[0].weeks[0].days[0].rows[0].exerciseName = "Cable Row"
+        sheet.blocks[0].weeks[1].days[0].rows[0].exerciseName = "Cable Row"
+        sheet.blocks[0].weeks[0].days[0].rows[0].substitutions = ["Paused Cable Row", "Machine Press", "Cable Row", "Paused Machine Press"]
+        #expect(exercise(try build(sheet), 0).substituteExerciseIds == ["ex-machine-press"])
+
+        sheet.blocks[0].weeks[0].days[0].rows[0].substitutions = ["Paused Cable Row"]
+        #expect(exercise(try build(sheet), 0).substituteExerciseIds.isEmpty)
+    }
+
     // MARK: - Techniques
 
     @Test("Test Each Technique Becomes The Last Set's Type")

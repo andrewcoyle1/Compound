@@ -154,6 +154,16 @@ struct GymProfilePresenterTests {
         #expect(screen.presenter.filteredFreeWeights.map(\.wrappedValue.name) == ["Dumbbells"])
     }
 
+    @Test("Test A Typo Counts Only When No Equipment Matches As Typed")
+    func testATypoCountsOnlyWhenNothingMatchesAsTyped() {
+        let screen = makeScreen(freeWeights: [freeWeight("Dumbbells"), freeWeight("Dumbells")])
+
+        screen.presenter.searchQuery = "dumbels"
+        #expect(screen.presenter.filteredFreeWeights.map(\.wrappedValue.name) == ["Dumbells"])
+        screen.presenter.searchQuery = "dumbbells"
+        #expect(screen.presenter.filteredFreeWeights.map(\.wrappedValue.name) == ["Dumbbells"])
+    }
+
     @Test("Test Search Ignores Case")
     func testSearchIgnoresCase() {
         let screen = makeScreen(freeWeights: [freeWeight("Dumbbells")])

@@ -62,7 +62,7 @@ struct TrainingAccessoryView: View {
     @ViewBuilder
     private var art: some View {
         if let exercise = presenter.next?.exercise {
-            ExerciseArt(imageName: exercise.imageName)
+            LoggedExerciseArt(imageName: exercise.imageName, exerciseId: exercise.templateId)
                 .padding(Spacing.xxs)
                 .frame(width: 40, height: 40)
                 // The drawing is black and gray, so it keeps a light plate.

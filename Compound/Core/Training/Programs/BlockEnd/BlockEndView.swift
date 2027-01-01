@@ -9,6 +9,8 @@ import SwiftUI
 struct BlockEndView: View {
     @State var presenter: BlockEndPresenter
 
+    @Environment(\.ownExerciseMuscles) private var ownExerciseMuscles
+
     var body: some View {
         PlanPage(title: presenter.title, subtitle: presenter.dates) {
             if let ended = presenter.ended {
@@ -22,7 +24,7 @@ struct BlockEndView: View {
                 EmptyPlate(title: String(localized: "Nothing Is Waiting"), detail: String(localized: "What comes next is picked already."))
             }
         }
-        .footCard(phase: presenter.ended == nil) {
+        .footCard(phase: presenter.ended == nil, foldsBesideTab: true, staysWhole: presenter.ended == nil) {
             if presenter.ended != nil {
                 Button("See What's Next", systemImage: Symbol.nextField) { presenter.onNextPressed() }
                     .buttonStyle(.platePrimaryWide)
@@ -69,7 +71,8 @@ struct BlockEndView: View {
                         figure: figure.value,
                         unit: figure.unit,
                         detail: BlockWords.change(lift, unit: unit),
-                        imageName: Constants.exerciseImageName(for: lift.name)
+                        imageName: Constants.exerciseImageName(for: lift.name),
+                        focus: ownExerciseMuscles[lift.id]
                     )
                 }
             }

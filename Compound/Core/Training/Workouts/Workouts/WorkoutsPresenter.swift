@@ -69,8 +69,8 @@ class WorkoutsPresenter {
             .map { Group(id: $0.id, title: $0.name, workouts: list.days(of: $0), mesocycle: $0) }
         let active = plans.filter { $0.id == activeId }
         guard scope == .all else { return active.filter { !$0.workouts.isEmpty } }
-        let own = Group(id: "own", title: String(localized: "Your Workouts"), workouts: list.userWorkoutTemplates.filter(list.isShown))
-        let ready = Group(id: "ready", title: String(localized: "Ready Made"), workouts: list.systemWorkoutTemplates.filter(list.isShown))
+        let own = Group(id: "own", title: String(localized: "Your Workouts"), workouts: list.shown(list.userWorkoutTemplates))
+        let ready = Group(id: "ready", title: String(localized: "Ready Made"), workouts: list.shown(list.systemWorkoutTemplates))
         return (active + [own] + plans.filter { $0.id != activeId } + [ready]).filter { !$0.workouts.isEmpty }
     }
 

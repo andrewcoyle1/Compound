@@ -21,6 +21,7 @@ protocol SettingsRouter: SettingChangerRouter, ShareSheetRouter, YourPlanEntryRo
     func showRestTimerSettingsView(delegate: RestTimerSettingsDelegate)
     func showWorkoutSettingsView(delegate: WorkoutSettingsDelegate)
     func showGymProfilesView()
+    func showFeedbackView(delegate: FeedbackDelegate)
     func showAboutView(delegate: AboutDelegate)
     func showIntegrationsView(delegate: IntegrationsDelegate)
     func showSiriView(delegate: SiriDelegate)

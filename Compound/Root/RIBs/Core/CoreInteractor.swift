@@ -219,14 +219,7 @@ struct CoreInteractor: GlobalInteractor {
         // A push tapped to launch the app waits for this point; see `PushManager.pendingDeepLink`.
         routePendingDeepLinkAfterLogIn()
 
-        try await purchaseManager.logIn(
-            userId: user.uid,
-            userAttributes: PurchaseProfileAttributes(
-                email: user.email,
-                mixpanelDistinctId: Constants.mixpanelDistinctId,
-                firebaseAppInstanceId: Constants.firebaseAnalyticsAppInstanceID
-            )
-        )
+        try await purchaseManager.logIn(userId: user.uid, userAttributes: .noneKept)
         // The one moment the store has definitively answered. Until this lands, `isPremium` cannot
         // tell "no subscription" from "no answer yet" and stays optimistic; if the store throws
         // (offline, most often) this line is skipped, `logIn` rethrows, and the caller retries — so

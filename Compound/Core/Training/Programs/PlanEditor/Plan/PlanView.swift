@@ -83,7 +83,7 @@ struct PlanView: View {
         }
         .toolbar { toolbar }
         .scrollDismissesKeyboard(.interactively)
-        .footCard(phase: footPhase) { foot }
+        .footCard(phase: footPhase, foldsBesideTab: true, staysWhole: presenter.isNaming || presenter.movingPlace != nil) { foot }
         .reducedMotionAnimation(.plate, value: editor.plan.workoutTemplates.map(\.id))
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
@@ -137,7 +137,8 @@ struct PlanView: View {
                     figure: day.exercises.isEmpty ? nil : editor.sets(in: day).formatted(),
                     unit: editor.minutes(day).map { String(localized: "sets, \($0)") },
                     detail: presenter.detail(day),
-                    imageName: day.artName,
+                    imageName: day.picture.imageName,
+                    focus: day.picture.focus,
                     surface: isMoving ? .picked : .surface,
                     place: presenter.movingId == nil ? nil : place
                 )

@@ -43,6 +43,7 @@ struct PlanFoot: View {
                     Text(verbatim: detail).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
                 }
             }
+            .leftOutWhenFolded()
             Button(title, systemImage: symbol, action: action)
                 .buttonStyle(.platePrimaryWide)
                 .disabled(!isEnabled)
@@ -151,12 +152,5 @@ extension View {
             onDrop(dragged)
             return true
         }
-    }
-}
-
-extension WorkoutTemplateModel {
-    /// The drawing that stands for it: its first exercise that has one.
-    var artName: String? {
-        exercises.lazy.compactMap { Constants.exerciseImageName(for: $0.exercise) }.first
     }
 }

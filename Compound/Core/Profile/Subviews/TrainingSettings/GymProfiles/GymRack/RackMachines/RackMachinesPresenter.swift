@@ -39,32 +39,27 @@ class RackMachinesPresenter {
     private var gym: GymProfileModel { delegate.host.gymProfile }
 
     /// Every machine the catalogue has. Those the gym lacks come first, then those with a picture.
+    /// A search puts the best match first, and also finds a machine by an exercise done on it or a muscle it trains.
     var choices: [MachineChoice] {
-        let all = choices(CableMachine.catalogue, in: gym.cableMachines)
+        let machines = choices(CableMachine.catalogue, in: gym.cableMachines)
             + choices(PinLoadedMachine.catalogue, in: gym.pinLoadedMachines)
             + choices(PlateLoadedMachine.catalogue, in: gym.plateLoadedMachines)
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        return all
-            .filter { query.isEmpty || $0.name.localizedCaseInsensitiveContains(query) || trains($0.ref, query) }
+        let listed = machines
             .sorted { first, second in
                 if first.isHere != second.isHere { return second.isHere }
                 if (first.imageName == nil) != (second.imageName == nil) { return first.imageName != nil }
                 return first.name.localizedCaseInsensitiveCompare(second.name) == .orderedAscending
             }
+        return FuzzySearch.narrow(listed, to: searchText) { machine in
+            let doneOnIt = exercises(on: machine.ref)
+            return [[machine.name], doneOnIt.map(\.name), doneOnIt.flatMap(\.mainMuscles).map(\.name)]
+        }
     }
 
     private func choices<Machine: CustomizableMachine>(_ catalogue: [Machine], in owned: [Machine]) -> [MachineChoice] {
         let here = Set(owned.filter(\.isActive).map(\.typeId))
         return catalogue.map {
             MachineChoice(ref: $0.equipmentRef, name: $0.name, imageName: $0.imageName ?? art.image(for: $0.equipmentRef), isHere: here.contains($0.id))
-        }
-    }
-
-    /// Found by a muscle it trains, or an exercise done on it.
-    private func trains(_ ref: EquipmentRef, _ query: String) -> Bool {
-        exercises(on: ref).contains { exercise in
-            exercise.name.localizedCaseInsensitiveContains(query)
-                || exercise.mainMuscles.contains { $0.name.localizedCaseInsensitiveContains(query) }
         }
     }
 

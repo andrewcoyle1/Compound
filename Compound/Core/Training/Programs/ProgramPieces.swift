@@ -145,6 +145,7 @@ struct ChangeFoot<Main: View>: View {
             Button(change.undoTitle, systemImage: Symbol.undo, action: onUndo)
                 .buttonStyle(.plateQuietWide)
                 .accessibilityIdentifier("ChangeFoot.undo")
+                .leftOutWhenFolded()
             main
         }
         .lineLimit(1)
@@ -300,7 +301,7 @@ extension Mesocycle {
     var roundsText: String { String(localized: "\(max(numMicrocycles, 1)) rounds") }
 
     /// One drawing from each workout, so that they say more than its first day.
-    var artNames: [String] { WorkoutTemplateModel.artNames(of: workoutTemplates.compactMap(\.exercises.first)) }
+    var pictures: [ExercisePicture] { ExercisePicture.few(of: workoutTemplates.compactMap(\.exercises.first).map(\.exercise)) }
 }
 
 extension GlobalRouter {

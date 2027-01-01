@@ -153,7 +153,7 @@ private struct FoodsFoot<Scanner: View>: ViewModifier {
             content
         } else {
             content
-                .footCard(phase: presenter.scan != nil) {
+                .footCard(phase: presenter.scan != nil, foldsBesideTab: true, staysWhole: presenter.scan != nil) {
                     if let scan = presenter.scan {
                         scanner(scan).transition(.opacity)
                     } else {
@@ -171,6 +171,7 @@ private struct FoodsFoot<Scanner: View>: ViewModifier {
 #if !targetEnvironment(macCatalyst)
             Button("Scan Barcode", systemImage: Symbol.barcode, action: presenter.onScanPressed)
                 .buttonStyle(.plateRound)
+                .insetWhenFolded()
 #endif
         }
     }

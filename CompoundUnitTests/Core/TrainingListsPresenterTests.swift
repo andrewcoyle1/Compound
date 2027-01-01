@@ -150,6 +150,18 @@ struct ExercisesListTests {
         #expect(shown.map(\.name) == ["Row", "Squat", "Bench", "Curl"])
     }
 
+    @Test("Test What A Search Found Keeps Its Order")
+    func testWhatASearchFoundKeepsItsOrder() {
+        let day = Lists.day("Push")
+        let presenter = makePresenter([
+            Lists.session(day, on: TrainingTabFixture.date(day: 2), exercises: [Lists.logged("Squat", load: 100, reps: 5)])
+        ])
+
+        let shown = presenter.shown(["Curl", "Squat"].map { Lists.exercise($0) }, isSearching: true)
+
+        #expect(shown.map(\.name) == ["Curl", "Squat"])
+    }
+
     /// The estimate is from the last time, not the best ever: it is what they can lift now.
     @Test("Test The Estimated Max Is From The Last Time")
     func testTheEstimatedMaxIsFromTheLastTime() {

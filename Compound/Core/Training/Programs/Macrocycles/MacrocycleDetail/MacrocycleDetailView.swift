@@ -35,7 +35,7 @@ struct MacrocycleDetailView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .toolbar { toolbar }
-        .footCard(phase: footPhase) { foot }
+        .footCard(phase: footPhase, foldsBesideTab: true, staysWhole: isNaming) { foot }
         .reducedMotionAnimation(.plate, value: presenter.program.macrocycle.mesocycleIds)
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
@@ -123,7 +123,7 @@ struct MacrocycleDetailView: View {
             ChangeFoot(change: change) { Task { await presenter.onUndoPressed() } } main: { main.buttonStyle(.platePrimaryWide) }
                 .disabled(presenter.isSaving)
         } else {
-            FootFigure(figure: presenter.footFigure.figure, detail: presenter.footFigure.detail) { main.buttonStyle(.platePrimary) }
+            FootFigure(figure: presenter.footFigure.figure, detail: presenter.footFigure.detail, foldsToButton: true) { main.buttonStyle(.platePrimary) }
         }
     }
 

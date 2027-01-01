@@ -143,8 +143,14 @@ struct NutritionView: View {
             presenter.onViewMealPressed(meal, namespace: namespace)
         }
         .contextMenu {
-            Button("View Meal", systemImage: Symbol.meal) {
-                presenter.onViewMealPressed(meal, namespace: namespace)
+            if meal.isHealthKitImport {
+                Button("View Meal", systemImage: Symbol.meal) {
+                    presenter.onViewMealPressed(meal, namespace: namespace)
+                }
+            } else {
+                Button("Edit Meal", systemImage: Symbol.edit) {
+                    presenter.onViewMealPressed(meal, namespace: namespace)
+                }
             }
             Button("Log Meal Again", systemImage: Symbol.logAgain) {
                 presenter.onLogAgainPressed(meal)

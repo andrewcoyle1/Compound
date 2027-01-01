@@ -216,14 +216,22 @@ class GymProfilePresenter {
         }
     }
 
+    /// The names the search finds among all the gym's equipment, so that a typo in one kind stays out when another
+    /// kind has a match as typed. Nil when nothing is typed.
+    private var searchedNames: Set<String>? {
+        guard !trimmedSearchQuery.isEmpty else { return nil }
+        let names = gymProfile.allEquipment.map(\.name)
+        return Set(FuzzySearch.narrow(names, to: trimmedSearchQuery, order: .asListed) { [[$0]] })
+    }
+
     private func filteredBindings<T: GymEquipmentItem>(
         for keyPath: WritableKeyPath<GymProfileModel, [T]>
     ) -> [Binding<T>] {
-        let query = trimmedSearchQuery
+        let searched = searchedNames
         let items = gymProfile[keyPath: keyPath]
         let indices = items.indices.filter {
             let item = items[$0]
-            let matchesQuery = query.isEmpty || item.name.localizedCaseInsensitiveContains(query)
+            let matchesQuery = searched?.contains(item.name) ?? true
             let matchesFilter = filter == .all || item.isActive
             let inScope = scope?.contains(item.equipmentRef) ?? true
             return matchesQuery && matchesFilter && inScope

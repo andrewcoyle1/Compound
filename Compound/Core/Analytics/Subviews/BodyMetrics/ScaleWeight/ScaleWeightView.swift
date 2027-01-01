@@ -43,7 +43,7 @@ struct ScaleWeightView: View {
         }
         .navigationTitle("Every Weigh-In")
         .navigationBarTitleDisplayMode(.inline)
-        .footCard(phase: phase) { foot(weighIns) }
+        .footCard(phase: phase, foldsBesideTab: true, staysWhole: presenter.pickedId != nil || presenter.deleted != nil) { foot(weighIns) }
         .task { await presenter.onAppear() }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }

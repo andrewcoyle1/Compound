@@ -47,7 +47,7 @@ struct EditPlateLoadedMachineView: View {
                 detail: String(localized: "Leave it at 0. Then we count only the plates.")
             )
         }
-        .footActions {
+        .footActions(foldsBesideTab: true, staysWhole: presenter.typing != nil) {
             if let typing = presenter.typing {
                 Keypad(entry: Binding(get: { presenter.typing ?? typing }, set: { presenter.onTyped($0) }))
             }

@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// A food's calories, protein, carbs and fat in 100 g or 100 ml, typed in or read from its label. It opens
+/// A food's calories, protein, carbs and fat in 100 g, 100 ml or a serving, typed in or read from its label. It opens
 /// from a meal the food is in and from Your Foods; `footer` is what only one of them has to say.
 struct FoodFiguresSheet<Footer: View>: View {
     let title: String
@@ -53,7 +53,10 @@ struct FoodFiguresSheet<Footer: View>: View {
     }
 
     private var subtitle: String {
-        figures.isLiquid
+        if let unit = figures.countedIn {
+            return String(localized: "\(figures.item.displayName), in 1 \(AmountFigure.unit(unit, count: 1))")
+        }
+        return figures.isLiquid
             ? String(localized: "\(figures.item.displayName), in 100 ml")
             : String(localized: "\(figures.item.displayName), in 100 g")
     }

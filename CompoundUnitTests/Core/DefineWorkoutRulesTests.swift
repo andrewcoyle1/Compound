@@ -162,6 +162,19 @@ struct DefineWorkoutRulesTests {
         #expect(Rules.planSummary(for: exercise) == "1 warm-up · 1 alternative · link")
     }
 
+    /// A plan saved before the import left them out can list an exercise as its own alternative.
+    @Test("Test An Exercise Is Never Counted As Its Own Alternative")
+    func testOwnAlternative() {
+        var exercise = WorkoutTemplateExercise(exercise: .mock, setRestTimers: false)
+        exercise.substituteExerciseIds = [exercise.exercise.id]
+        #expect(Rules.planSummary(for: exercise) == nil)
+
+        exercise.substituteExerciseIds = [exercise.exercise.id, "x", "x"]
+        #expect(Rules.planSummary(for: exercise) == "1 alternative")
+        // What is saved stays as it was.
+        #expect(exercise.substituteExerciseIds == [exercise.exercise.id, "x", "x"])
+    }
+
     @Test("Test No Warm-ups Is A Plan Too")
     func testZeroWarmups() {
         var exercise = WorkoutTemplateExercise(exercise: .mock, setRestTimers: false)

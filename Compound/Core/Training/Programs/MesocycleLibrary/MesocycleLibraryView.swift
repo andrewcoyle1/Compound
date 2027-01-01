@@ -44,7 +44,7 @@ struct MesocycleLibraryView: View {
             }
             blocks
         }
-        .footCard { foot }
+        .footCard(foldsBesideTab: true) { foot }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }
@@ -134,7 +134,7 @@ struct MesocycleLibraryView: View {
     @ViewBuilder
     private var foot: some View {
         if presenter.following != nil {
-            FootFigure(figure: presenter.workoutsToGo.formatted(), detail: Program.toGoUnit(presenter.workoutsToGo)) {
+            FootFigure(figure: presenter.workoutsToGo.formatted(), detail: Program.toGoUnit(presenter.workoutsToGo), foldsToButton: true) {
                 new.buttonStyle(.platePrimary)
             }
         } else {
@@ -182,7 +182,7 @@ private struct LibraryBlockPlate: View {
 
     var body: some View {
         let plate = LibraryPlate(
-            title: block.name, images: block.artNames, figure: block.workoutsText, detail: presenter.shelves.detail(of: block)
+            title: block.name, pictures: block.pictures, figure: block.workoutsText, detail: presenter.shelves.detail(of: block)
         ) { presenter.onBlockPressed(block, on: shelf) }
         if shelf == .yours {
             plate

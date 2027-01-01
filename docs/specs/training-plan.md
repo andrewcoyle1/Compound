@@ -1,6 +1,7 @@
 # The training plan
 
-**Status, 1 Jan 2027:** the generator is `maths/src/trainingPlan.ts`, asked for by the owner. No screen uses it yet. It is
+**Status, 1 Jan 2027:** the generator is `maths/src/trainingPlan.ts`, asked for by the owner. Its screens are built and
+switched off (`training-plan-saved.md`). It is
 stage 1 of six: the stages, and how it compares with other apps, are in the owner's roadmap of 1 Jan 2027.
 
 `trainingPlan(input, settings)` works out every week to one race from someone's answers. `trainingSeason(input, settings)`

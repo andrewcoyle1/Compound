@@ -5,7 +5,8 @@ The owner read this design on 1 Jan 2027 and said "This all looks good", which a
 
 **Built so far:** prompt 1 (`planCheck`, `PLAN_GENERATOR` and the fixture) and prompt 2 (the three collections, their rules and
 `TrainingPlanManager`, switched off), and prompt 3 (the Swift copy, held to the fixture by `PlanParityTests`) and prompt 4
-(swims in Past Workouts, and `PlanMatches`). Where the build had to settle something this
+(swims in Past Workouts, and `PlanMatches`) and prompt 5 (every screen, from the boards the owner approved on 1 Jan 2027,
+still switched off: see [What the screens settled](#what-the-screens-settled)). Where the build had to settle something this
 design left open, `training-plan.md`, "When the plan is written again", is the rule.
 
 ## Summary
@@ -257,6 +258,24 @@ Each prompt below is complete by itself. Every pull request’s description carr
 > **Tests.** On the Mac mini: the new suites, then the full unit suite once. Pictures of each screen in light, dark and the largest text size in the pull request. `swiftlint --strict`.
 >
 > **Branch.** From `development`. **Done** when each screen matches its board, works with no connection, and the switch is still off.
+
+## What the screens settled
+
+The boards are on the page "The training plan's screens". What they and this design left open, and what the build does:
+
+- **Today** opens on the planned swim, ride or run. On a day with no lift in the plan, the program's next workout stays on
+  the ribbon, last, and the day doesn't open on it. It can still be done. A session done counts toward no checklist and no
+  weekly goal yet. A race on the day itself has no stage of its own: the week shows it.
+- **"Not Today"** opens the days left in the week. Leaving a session out altogether is on the session's own page.
+- **Training** has one row above the library: to make a plan, or to see it. No board shows it.
+- **Changing the answers** starts "training now" from the last four weeks when at least four sessions were marked done in
+  them. Fewer is taken to mean that they weren't marked here, not that they weren't done.
+- **One thing at a time** in "How are you this week?": a sore spot, an illness or days off. `plan_weeks` can hold more.
+- **Weeks are numbered** by their place among all the weeks trained, those of the plans before this one included.
+- **A session from Apple Health** is counted with one tap. It does not ask how hard it felt, as this design first had it:
+  `effort` stays empty, and nothing reads it yet.
+- **Not on a board:** the sheet for one race, what was done and not planned, the offers from Apple Health, no plan yet, and
+  a plan that a newer Compound wrote.
 
 ## Decisions for the owner
 

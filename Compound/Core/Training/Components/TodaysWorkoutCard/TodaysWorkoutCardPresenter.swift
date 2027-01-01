@@ -351,7 +351,7 @@ class TodaysWorkoutCardPresenter {
 
     /// The session that completed today's workout, once it has synced.
     var completedSession: WorkoutSessionModel? {
-        guard !isTodayRestDay, let id = todaysScheduledItem?.completedSessionId else { return nil }
+        guard !planRests, let id = todaysScheduledItem?.completedSessionId else { return nil }
         return interactor.workoutSessions.first { $0.id == id }
     }
 

@@ -211,9 +211,13 @@ struct TodaysWorkoutCardPresenterTests {
         screen.interactor.activeMesocycleRun = MesocycleSchedule.Run(mesocycle: mesocycle, startedAt: Date(timeIntervalSince1970: 0))
         let now = Date()
         let yesterday = now.addingTimeInterval(-86_400)
+        let today = Calendar.current.startOfDay(for: now)
         screen.interactor.workoutSessions = [
             WorkoutSessionModel(authorId: "author-1", name: "Push", workoutTemplateId: "push", mesocycleId: "meso-1",
-                                dateCreated: yesterday, endedAt: yesterday, exercises: [])
+                                dateCreated: yesterday, endedAt: yesterday, exercises: []),
+            // The plan logs its rest day itself.
+            WorkoutSessionModel(authorId: "author-1", name: "Rest", workoutTemplateId: "rest", mesocycleId: "meso-1",
+                                dateCreated: today, endedAt: today, exercises: [], isRestDay: true)
         ]
         #expect(screen.presenter.isTodayRestDay)
 
@@ -223,6 +227,7 @@ struct TodaysWorkoutCardPresenterTests {
 
         #expect(!screen.presenter.isTodayRestDay)
         #expect(screen.presenter.todaysWorkoutTemplate?.name == "Pull")
+        #expect(screen.presenter.completedSession == nil)
         #expect(screen.presenter.stageLines.first == "After work")
         screen.presenter.onStartPressed()
         #expect(await TestManagers.eventually { screen.interactor.startedTemplateIds == ["pull"] })

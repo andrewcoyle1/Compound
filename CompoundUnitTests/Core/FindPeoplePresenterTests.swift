@@ -70,6 +70,17 @@ struct FindPeoplePresenterTests {
         #expect(presenter.suggestions.map(\.userId) == ["c"])
     }
 
+    @Test("Search finds a friend by a misspelt name, a full name or a handle", arguments: ["jonatan", "jonathan reed", "@jreed"])
+    func searchForgivesTypos(query: String) {
+        interactor.followingUsers = [
+            UserModel(userId: "jon", submittedFirstName: "Jonathan", submittedLastName: "Reed", username: "jreed"),
+            UserModel(userId: "amy", submittedFirstName: "Amy")
+        ]
+        let presenter = makePresenter()
+        presenter.search.query = query
+        #expect(presenter.search.results.map(\.userId) == ["jon"])
+    }
+
     @Test("Search leaves out blocked accounts")
     func searchLeavesOutBlocked() {
         interactor.currentUser = UserModel(userId: "me", blockedUserIds: ["blocked"])

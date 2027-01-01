@@ -112,12 +112,10 @@ class WorkoutHistoryPresenter {
 
     /// The month's workouts, or every one whose name or exercises match a search.
     var listed: [WorkoutSessionModel] {
-        let search = searchText.trimmingCharacters(in: .whitespaces)
-        return workoutSessions.filter { session in
-            guard !search.isEmpty else { return calendar.isDate(session.dateCreated, equalTo: month.start, toGranularity: .month) }
-            return session.name.localizedStandardContains(search)
-                || session.exercises.contains { $0.name.localizedStandardContains(search) }
+        guard !searchText.trimmingCharacters(in: .whitespaces).isEmpty else {
+            return workoutSessions.filter { calendar.isDate($0.dateCreated, equalTo: month.start, toGranularity: .month) }
         }
+        return FuzzySearch.narrow(workoutSessions, to: searchText, order: .asListed) { [[$0.name], $0.exercises.map(\.name)] }
     }
 
     /// "4,300 kg", or the sets when nothing was lifted.

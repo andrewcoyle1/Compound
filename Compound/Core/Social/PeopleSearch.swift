@@ -32,15 +32,17 @@ final class PeopleSearch {
     }
 
     var isSearching: Bool {
-        SearchMatch.isSearching(query)
+        !FuzzySearch.normalized(query).isEmpty
     }
 
-    /// Followed people first, then anyone the server found who is not already listed.
+    /// The best match first, and of two as good, the one followed.
     var results: [UserModel] {
         let followed = followingUsers()
         let followedIds = Set(followed.map(\.userId))
-        return (followed + remoteUsers.filter { !followedIds.contains($0.userId) })
-            .filter { SearchMatch.matches(query, [$0.firstNameCalculated, $0.username]) }
+        let everyone = followed + remoteUsers.filter { !followedIds.contains($0.userId) }
+        return FuzzySearch.search(everyone, for: query) {
+            [[$0.firstNameCalculated ?? "", $0.fullNameCalculated ?? "", $0.username ?? ""]]
+        }
     }
 
     /// Checks `results`, not `remoteUsers`: people the local filter rejects are not shown.

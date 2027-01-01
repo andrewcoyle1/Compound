@@ -15,7 +15,7 @@ import {
     offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
     stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
-    stravaTokenNeedsRefresh, planAiUsage, aiInput, actorCorrection, commentAuthorCorrection, shouldCheckStrava, userDisplayName,
+    stravaTokenNeedsRefresh, planAiUsage, aiInput, optionalAiInput, languageName, actorCorrection, commentAuthorCorrection, shouldCheckStrava, userDisplayName,
     keepsDeletedWords, commentNotificationPaths, isPlainId,
 } from "./lib.js";
 import { genkit } from "genkit";
@@ -123,8 +123,11 @@ async function findOrCreateIngredient(uid, item) {
     return ingredientId;
 }
 
-// A meal as the apps read it, each food pointing at one in the user's library.
-async function mealResult(uid, items) {
+// A meal as the apps read it. Older apps need each food to point at one in the user's library, made here if
+// there is none. The SwiftUI app sends `savesFoods: false`: it finds the user's own food itself, and saves a
+// new one only once its meal is logged.
+async function mealResult(uid, items, { savesFoods }) {
+    if (savesFoods === false) return { result: JSON.stringify({ items }) };
     const resolvedItems = await Promise.all(
         items.map(async (item) => ({ ...item, ingredientId: await findOrCreateIngredient(uid, item) }))
     );
@@ -138,15 +141,16 @@ async function mealResult(uid, items) {
 export const foodAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const imageBase64 = aiInput(request.data, "imageBase64");
+    const note = optionalAiInput(request.data, "note");
     await countAiCall(uid, "foodAnalyze");
-    return mealResult(uid, await analyzePhoto(ai, TEXT_MODEL, imageBase64));
+    return mealResult(uid, await analyzePhoto(ai, TEXT_MODEL, imageBase64, { note, language: languageName(request.data.language) }), request.data);
 });
 
 export const mealDescribe = onCall(CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const description = aiInput(request.data, "description");
     await countAiCall(uid, "mealDescribe");
-    return mealResult(uid, await describeMeal(ai, TEXT_MODEL, description));
+    return mealResult(uid, await describeMeal(ai, TEXT_MODEL, description, { language: languageName(request.data.language) }), request.data);
 });
 
 export const nutritionLabelAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {

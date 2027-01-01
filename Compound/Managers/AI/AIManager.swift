@@ -20,8 +20,8 @@ class AIManager {
         try await service.generateImage(input: input)
     }
     
-    func analyzeFood(imageData: Data) async throws -> String {
-        try await service.analyzeFood(imageData: imageData)
+    func analyzeFood(imageData: Data, note: String?) async throws -> String {
+        try await service.analyzeFood(imageData: imageData, note: note)
     }
 
     func analyzeNutritionLabel(text: String) async throws -> String {
@@ -40,8 +40,8 @@ extension CoreInteractor {
         try await aiManager.generateImage(input: input)
     }
 
-    func analyzeFood(imageData: Data) async throws -> String {
-        try await aiManager.analyzeFood(imageData: imageData)
+    func analyzeFood(imageData: Data, note: String?) async throws -> String {
+        try await aiManager.analyzeFood(imageData: imageData, note: note)
     }
 
     func analyzeNutritionLabel(text: String) async throws -> String {

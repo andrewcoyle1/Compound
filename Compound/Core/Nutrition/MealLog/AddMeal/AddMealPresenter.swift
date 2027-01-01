@@ -46,13 +46,17 @@ class AddMealPresenter {
     /// The amount being changed is of a food just scanned, so there may be another to scan.
     private(set) var isAmountOfScan = false
 
-    // MARK: Photo
+    // MARK: Estimate
 
     var isPhotoLibraryShown = false
-    /// The photo, and its foods as they are checked.
-    var photo: PhotoCheck?
+    /// The foods an AI made out, as they are checked. They are on the plate only once they are added.
+    var check: EstimateCheck?
     /// Whether they are what the screen shows.
-    var isCheckingPhoto = false
+    var isChecking = false
+    /// Its note has the keyboard.
+    var isWritingNote = false
+    /// The foods that were added from one, which show as added even where a usual tile could be theirs.
+    var estimated: Set<String> = []
     let keptPhotos: KeptMealPhotos
     /// It waits on this phone for a signal.
     var isPhotoKept = false
@@ -188,19 +192,24 @@ class AddMealPresenter {
     }
 
     /// Foods on the plate, or that were, with no tile among the usual or the late ones.
-    var broughtTiles: [MealItemModel] { brought.filter { !isOffered($0) } }
+    /// An estimate's are always here, so that what it added can be seen.
+    var broughtTiles: [MealItemModel] { brought.filter { !isOffered($0) || estimated.contains($0.foodKey) } }
 
     /// The usual foods, then those of the usual meals picked: below, so nothing moves under the finger that
     /// picked the meal.
     var usualTiles: [MealItemModel] {
-        offers.usual.map(\.item) + mealFoods.filter { !isOffered($0) && Tray.onPlate(brought, $0.foodKey) == nil }
+        offeredTiles(offers.usual) + mealFoods.filter { !isOffered($0) && Tray.onPlate(brought, $0.foodKey) == nil }
     }
 
-    var latelyTiles: [MealItemModel] { offers.lately.map(\.item) }
+    var latelyTiles: [MealItemModel] { offeredTiles(offers.lately) }
+
+    private func offeredTiles(_ offers: [Offer]) -> [MealItemModel] {
+        offers.map(\.item).filter { !estimated.contains($0.foodKey) }
+    }
 
     /// Nothing has been logged yet to offer again.
     var isNew: Bool {
-        offers.usualMeals.isEmpty && usualTiles.isEmpty && offers.lately.isEmpty && broughtTiles.isEmpty && photo == nil
+        offers.usualMeals.isEmpty && usualTiles.isEmpty && offers.lately.isEmpty && broughtTiles.isEmpty && check == nil
     }
 
     private func isOffered(_ item: MealItemModel) -> Bool {
@@ -344,13 +353,6 @@ class AddMealPresenter {
         Task { await interactor.saveExternalFood(food) }
     }
 
-    func onEstimateWordsPressed() async {
-        let found = await wordsEstimate.items(describedAs: search.text)
-        guard !found.isEmpty else { return }
-        bring(found)
-        search.text = ""
-    }
-
     // MARK: - The less usual ways
 
     func onPickerPressed(_ mode: NutritionPickerMode) {
@@ -370,7 +372,12 @@ class AddMealPresenter {
     }
 
     private func onPickerGone() {
-        if closeOnceThePickerHasGone { router.dismissScreen() }
+        if closeOnceThePickerHasGone {
+            router.dismissScreen()
+        } else if logsOnceThePickerHasGone {
+            logsOnceThePickerHasGone = false
+            onLogPressed()
+        }
     }
 
     // MARK: - The cameras
@@ -418,7 +425,7 @@ class AddMealPresenter {
     /// In words instead, in the search field.
     func onDescribePressed() {
         closeCamera()
-        isCheckingPhoto = false
+        isChecking = false
         searchRequests += 1
     }
 
@@ -460,7 +467,32 @@ class AddMealPresenter {
     /// once the picker has gone.
     private var closeOnceThePickerHasGone = false
 
+    /// Set when the picker's Log was pressed with an estimate not added yet, which has to be asked about here.
+    private var logsOnceThePickerHasGone = false
+
+    /// From the check it logs its foods too. From the plate, where they can't be seen, it asks.
     func onLogPressed() {
+        if isChecking, camera == nil {
+            addGuesses()
+        } else if let count = pendingCount {
+            router.showGuessesNotAdded(
+                count: count,
+                onAdd: { [weak self] in
+                    Task { @MainActor in
+                        self?.addGuesses()
+                        self?.logPlate()
+                    }
+                },
+                onWithout: { [weak self] in
+                    Task { @MainActor in self?.logPlate() }
+                }
+            )
+            return
+        }
+        logPlate()
+    }
+
+    private func logPlate() {
         saveMeal { [weak self] in self?.router.dismissScreen() }
     }
 
@@ -468,6 +500,11 @@ class AddMealPresenter {
     /// update as the sheet over it: dismissing both at once closed only the top screen and left a
     /// logged meal on screen. So the picker goes first and `onPickerGone` takes the logger after it.
     private func logFromPicker() {
+        guard pendingCount == nil else {
+            logsOnceThePickerHasGone = true
+            router.dismissLastEnvironment()
+            return
+        }
         saveMeal { [weak self] in
             self?.closeOnceThePickerHasGone = true
             self?.router.dismissLastEnvironment()
@@ -488,8 +525,13 @@ class AddMealPresenter {
             interactor.trackEvent(event: Event.saveMealStart)
             do {
                 let meal = mealLog
+                // Before it is saved: from then on its foods have been logged.
+                let newFoods = meal.items.newFoods(library: interactor.foods, loggedIn: interactor.userMeals)
                 try await interactor.saveMeal(meal)
                 isLogged = true
+                Task { [interactor] in
+                    for food in newFoods { await interactor.saveExternalFood(food) }
+                }
                 forgetKeptPhoto()
                 // The meal is saved at this point. A draft that will not delete must not report
                 // the save as failed: the screen stayed open and a second Log saved it twice.
@@ -534,7 +576,27 @@ class AddMealPresenter {
         }
     }
 
+    /// What is on the plate is kept for next time, but an estimate not added to it would be gone.
     func onClosePressed() {
+        guard !isPicking, let count = pendingCount else {
+            close()
+            return
+        }
+        router.showGuessesLeftBehind(
+            count: count,
+            onAdd: { [weak self] in
+                Task { @MainActor in
+                    self?.addGuesses()
+                    self?.close()
+                }
+            },
+            onWithout: { [weak self] in
+                Task { @MainActor in self?.close() }
+            }
+        )
+    }
+
+    private func close() {
         if mealLog.items.isEmpty, !isPicking { deleteDraft() }
         router.dismissScreen()
     }
@@ -557,6 +619,6 @@ class AddMealPresenter {
             notes: mealLog.notes
         )
         if !mealLog.items.isEmpty { saveDraft() }
-        if isPhotoKept { keepOrForgetPhoto() }
+        if isPhotoKept { keepPhoto() }
     }
 }

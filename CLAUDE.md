@@ -555,6 +555,13 @@ so a connection belongs to the Compound account, not the device: signing out kee
 **Food calls** (`functions/food-ai.js`). `foodAnalyze`, `mealDescribe` and `nutritionLabelAnalyze` each pass an output
 schema: without one Gemini answers JSON of any shape, and genkit 1.45 broke all meal estimates that way (1 Jan 2027).
 After changing a prompt or a schema, run `node scripts/food-ai-eval.js` as for the coach below.
+- **How accurate they are** is measured by `node scripts/food-ai-accuracy.js`, against meals that were weighed
+  (`meals`, from the gitignored `weighed-meals/`) or the public Nutrition5k dishes (`nutrition5k`). Run it before
+  and after changing the prompt or the model.
+- The SwiftUI app sends `savesFoods: false`, so the server makes no foods: the app gives a guess the figures of the user's own
+  food of that name, and saves a new food only once its meal is logged (`newFoods`). Older apps send nothing and still get
+  one made for every guess.
+- An AI's foods are checked in `EstimateCheck`, off the plate until they are added, and carry `isEstimate` on the logged item until the user puts them right.
 
 **Live check** (`functions/scripts/live-check.js`). Calls every function for real on `compound-development`, with its own
 temporary accounts and App Check debug token, and removes them. Run it on the owner's Mac mini, which has the credentials:

@@ -59,6 +59,7 @@ struct CoreInteractor: GlobalInteractor {
     let phoneCopyManager: PhoneCopyManager
     let openFoodFactsService: any OpenFoodFactsService
     let appState: AppState
+    let dataPermissionManager: DataPermissionManager
     let premiumEntitlementResolution: PremiumEntitlementResolution
     let hapticManager: HapticManager
     let soundEffectManager: SoundEffectManager
@@ -117,6 +118,7 @@ struct CoreInteractor: GlobalInteractor {
         self.phoneCopyManager = container.resolve(PhoneCopyManager.self)!
         self.openFoodFactsService = container.resolve(OpenFoodFactsServiceContainer.self)!.service
         self.appState = container.resolve(AppState.self)!
+        self.dataPermissionManager = container.resolve(DataPermissionManager.self)!
         self.premiumEntitlementResolution = container.resolve(PremiumEntitlementResolution.self)!
 
         self.hapticManager = container.resolve(HapticManager.self)!
@@ -202,6 +204,7 @@ struct CoreInteractor: GlobalInteractor {
         // After the sessions and exercises: the upload queue is sent from them. Not awaited, so a
         // backlog going to Strava never holds up sign-in.
         Task { await stravaManager.signIn(userId: user.uid) }
+        Task { await recordDataPermission() }
         Task { await coachManager.signIn() }
         // Once the sessions are in: the evening streak reminder reads this copy, and a new week may
         // have started since the last finish.
@@ -231,6 +234,8 @@ struct CoreInteractor: GlobalInteractor {
         // While the rules still let this account write.
         if let token = pushManager.savedToken { try? await userManager.removeUserFCMToken(token) }
         try authManager.signOut()
+        // Before anything is awaited, so that nobody is signed in again without being asked.
+        dataPermissionManager.forget()
         leaveAccountOnDevice()
         // The connection stays with the account, on the server; this only forgets it here.
         stravaManager.signOut()
@@ -255,14 +260,22 @@ struct CoreInteractor: GlobalInteractor {
             option = .google(GIDClientID: clientId)
         }
 
+        // First, because an app with nobody signed in makes a new account at once if it may.
+        dataPermissionManager.holdBack()
+
         // Delete auth
-        try await authManager.deleteAccountWithReauthentication(option: option, revokeToken: false) {
-            // Must run inside this closure, before Auth is revoked and the rules shut the user out.
-            // Only the user document is deleted here; the onUserDeleted Cloud Function deletes the
-            // rest, so every listener is stopped first rather than left watching it disappear.
-            leaveAccountOnDevice()
-            stopListeningBeforeAccountDeletion()
-            try await userManager.deleteCurrentUser(userId: auth.uid)
+        do {
+            try await authManager.deleteAccountWithReauthentication(option: option, revokeToken: false) {
+                // Must run inside this closure, before Auth is revoked and the rules shut the user out.
+                // Only the user document is deleted here; the onUserDeleted Cloud Function deletes the
+                // rest, so every listener is stopped first rather than left watching it disappear.
+                leaveAccountOnDevice()
+                stopListeningBeforeAccountDeletion()
+                try await userManager.deleteCurrentUser(userId: auth.uid)
+            }
+        } catch {
+            dataPermissionManager.stopHoldingBack()
+            throw error
         }
 
         workoutSessionManager.forgetDraft(userId: auth.uid)
@@ -277,11 +290,12 @@ struct CoreInteractor: GlobalInteractor {
         coachManager.signOut()
         WidgetSnapshotStore.clear()
 
-        // Delete Purchases (RevenueCat)
-        try await purchaseManager.logOut()
+        // Delete Purchases (RevenueCat). Not a failure to delete: the account is already gone.
+        try? await purchaseManager.logOut()
         
-        // Delete logs (Mixpanel)
+        // Delete logs (Mixpanel), then the permission, which stops them.
         logManager.deleteUserProfile()
+        dataPermissionManager.forget()
     }
     
     /// Ends what the account left running on this device: its reminders, its push address and the

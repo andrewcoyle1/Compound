@@ -80,8 +80,7 @@ enum TrainingTabFixture {
 @MainActor
 struct TrainingHomePresenterTests {
 
-    /// Internal rather than private so `TrainingSearchTests` can share the doubles.
-    final class Interactor: SpyGlobalInteractor, TrainingInteractor {
+    private final class Interactor: SpyGlobalInteractor, TrainingInteractor {
         var currentUser: UserModel?
         var userImageUrl: String?
         var activeMesocycle: Mesocycle?
@@ -92,7 +91,6 @@ struct TrainingHomePresenterTests {
         func carryOn(_ paused: PausedPlan) async throws { carriedOn += 1 }
         var activeSession: WorkoutSessionModel?
         var workoutSessions: [WorkoutSessionModel] = []
-        var allExercises: [ExerciseModel] = []
         var allWorkoutTemplates: [WorkoutTemplateModel] = []
         var startWorkoutError: Error?
         private(set) var startedTemplateNames: [String] = []
@@ -131,7 +129,7 @@ struct TrainingHomePresenterTests {
 
     /// `showDevSettingsView()` is declared unguarded: the protocol wraps it in `#if DEV || MOCK`
     /// but the test target builds without those flags.
-    final class Router: TrainingRouter {
+    private final class Router: TrainingRouter {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var shown: [String] = []
         private(set) var alertTitles: [String] = []
@@ -154,9 +152,6 @@ struct TrainingHomePresenterTests {
         func showWorkoutsView(delegate: WorkoutsDelegate) { shown.append("workouts") }
         func showWorkoutHistoryView() { shown.append("history") }
         func showExercisesView() { shown.append("exercises") }
-        func showExerciseDetailView(templateId: String, name: String, delegate: ExerciseDetailDelegate, themeColor: Color?) {
-            shown.append("exerciseDetail:\(templateId)")
-        }
         func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { shown.append("templateDetail") }
         func showWorkoutTrackerView() { shown.append("tracker") }
         func showCreateExerciseView() { shown.append("createExercise") }
@@ -191,6 +186,18 @@ struct TrainingHomePresenterTests {
             interactor: interactor,
             router: router
         )
+    }
+
+    // MARK: - Starting a workout
+
+    @Test("Test Start Starts The Workout And Opens The Tracker")
+    func testStartStartsTheWorkoutAndOpensTheTracker() async {
+        let screen = makeScreen()
+
+        screen.presenter.onStartWorkoutPressed(TrainingTabFixture.template("Push Day"))
+
+        #expect(await TestManagers.eventually { screen.router.shown == ["tracker"] })
+        #expect(screen.interactor.startedTemplateNames == ["Push Day"])
     }
 
     // MARK: - Tapping a day

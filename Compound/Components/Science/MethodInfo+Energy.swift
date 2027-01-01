@@ -41,15 +41,29 @@ extension MethodInfo {
     static let realChange = MethodInfo(
         id: "real-change",
         title: "Real Change",
-        summary: "Every estimate can be off by a little either way. Compound only says that your weight or your expenditure really moved when the change is bigger than that. It compares where the figure stood at the start and at the end of the time you picked, and how unsure it was at each end. Anything smaller is called level. Lifts, measurements and steps show their change with no such verdict.",
+        summary: "Every figure wobbles, even when nothing has changed. Compound says one really moved only when the change is bigger than that wobble, and calls anything smaller level. Your weight and expenditure are compared at the start and the end of the time you picked. A lift compares your last three workouts with your first three, and needs six. A measurement compares the same way from six readings, and its last with its first before that. Steps compare whole weeks with those of the time before. The wobble comes from published studies, and from your own log when yours is larger. Body fat, shoulders and bust have no published figure to go by, so their change is shown and not judged.",
         formula: """
         moved when |last − first| > 1.28·√(SD_first² + SD_last²)
         weight:       SD = max(0.005·weight, 0.3 kg), one weigh-in's noise
         expenditure:  SD = √P_TT, from Adaptive Expenditure
+
+        own = √(Σ(x_i+1 − x_i)² / (2·(n − 1)))
+        lifts, 6 workouts or more, x = ln(estimated one-rep max):
+          first, last = mean of 3 workouts;  SD = max(0.042, own)/√3
+        bodyweight lifts: x = reps;  SD = max(0.09·reps, 1 rep, own)/√3
+        tape, under 6 readings: SD = e;  6 or more: as lifts, SD = max(e, own)/√3
+          e in cm: waist 1.2, hips 1.1, neck 0.7, chest 1.5, biceps 0.6,
+          forearm 0.5, wrist 0.5, thigh 1.2, calf 0.85, ankle 0.55
+        steps: means of weeks with 4 days or more, 4 weeks or more a side
+          SD² = variance of the weeks / number of weeks
+          Student's t for 80% in place of 1.28
         """,
-        limitations: "One time in five, a figure that didn't change will still be called moved, and a real change can be too small to tell. The two ends are treated as independent, which they are not quite when they are close together.",
-        ownChoices: "Using the 80% range, and holding the weight trend to the noise of a single weigh-in, which is stricter than the trend itself needs, are Compound's own choices.",
-        citations: [.schneditz2023]
+        limitations: "About one unchanged figure in five will still be called moved, and more if your good and bad spells last for weeks. A real but small change will often be called level. Stopping further from failure than usual looks like a weaker lift. Measure at the same time of day, with the same tape. A new watch or a change of season can move your steps. The two ends are treated as independent, which they are not quite when they are close together.",
+        ownChoices: "The 80% range, and 95% for anything picked out under Worth a Look; holding the weight trend to the noise of a single weigh-in; 4.2% as the least for every lift, and 9% or one rep for bodyweight exercises; three workouts at each end; letting your own scatter raise the error and never lower it; adding half again to the lab's tape error for measuring yourself, except at the waist, hips and neck; and comparing steps by weeks of at least four days, four on each side, are Compound's own choices.",
+        citations: [
+            .schneditz2023, .hopkins2000, .grgic2020, .mitter2022,
+            .nacherFernandez2026, .barrios2016, .bradleyOConnor2026
+        ]
     )
 
     static let adaptiveExpenditure = MethodInfo(

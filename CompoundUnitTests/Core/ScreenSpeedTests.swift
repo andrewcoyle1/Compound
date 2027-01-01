@@ -145,11 +145,11 @@ struct ScreenSpeedTests {
 
         time("Everything You Track, nothing worked out yet") {
             let interactor = CoreInteractor(container: container)
-            _ = ProgressLibraryPresenter(interactor: interactor, router: AnalyticsRouterDouble(), defaults: defaults).contents
+            _ = ProgressLibraryPresenter(interactor: interactor, router: AnalyticsRouterDouble(), defaults: defaults).library
         }
         // The first is what opening the screen costs, and the rest what drawing it again does.
         let library = ProgressLibraryPresenter(interactor: interactor, router: AnalyticsRouterDouble(), defaults: defaults)
-        time("Everything You Track, contents") { _ = library.contents }
+        time("Everything You Track, library") { _ = library.library }
         let tab = AnalyticsPresenter(interactor: interactor, router: AnalyticsRouterDouble(), defaults: defaults)
         time("Progress, tab") { _ = tab.tab }
         let metric = ProgressMetricPresenter(interactor: interactor, router: AnalyticsRouterDouble(), delegate: ProgressMetricDelegate(metric: .weight), defaults: defaults)

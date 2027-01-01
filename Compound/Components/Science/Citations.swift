@@ -3,7 +3,7 @@
 //  Compound
 //
 //  Every published source the app's calculations rest on. Generated from the reference list of
-//  docs/research/algorithms-evidence.md (R1–R113); `reportNumber` is the R-number there, and
+//  docs/research/algorithms-evidence.md (R1–R121); `reportNumber` is the R-number there, and
 //  docs/research/citation-verification-checklist.md records how each DOI was checked. References are not
 //  localized: a paper keeps its own title. R56 onwards are in `Citations+R56.swift`.
 //

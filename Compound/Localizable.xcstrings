@@ -244,6 +244,16 @@
         }
       }
     },
+    "%@ days a week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ días a la semana"
+          }
+        }
+      }
+    },
     "%@ each side" : {
       "localizations" : {
         "es" : {
@@ -584,6 +594,16 @@
         }
       }
     },
+    "%@ is your target." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu objetivo es %@."
+          }
+        }
+      }
+    },
     "%@ isn't all there" : {
       "localizations" : {
         "es" : {
@@ -830,6 +850,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ de más"
+          }
+        }
+      }
+    },
+    "%@ reached its best: %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, tu mejor marca: %2$@"
           }
         }
       }
@@ -1494,6 +1524,16 @@
         }
       }
     },
+    "%@: %@ since %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ desde el %3$@"
+          }
+        }
+      }
+    },
     "%@: %@ to %@ sets a round" : {
       "localizations" : {
         "es" : {
@@ -1947,6 +1987,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld días no están completos, así que tampoco entran."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days aren't logged in full." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day isn't logged in full."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days aren't logged in full."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día no está registrado completo."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días no están registrados completos."
                 }
               }
             }
@@ -3034,6 +3114,46 @@
         }
       }
     },
+    "%lld More Lifts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld More Lift"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld More Lifts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld levantamiento más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld levantamientos más"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld more readings" : {
       "localizations" : {
         "en" : {
@@ -3067,6 +3187,86 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld mediciones más"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more weigh-ins" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more weigh-in"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more weigh-ins"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pesaje más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld pesajes más"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more workouts" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more workout"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more workouts"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entrenamiento más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entrenamientos más"
                 }
               }
             }
@@ -4594,6 +4794,46 @@
         }
       }
     },
+    "%lld more workouts in this time will show whether it moved." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more workout in this time will show whether it moved."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more workouts in this time will show whether it moved."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entrenamiento más en este periodo mostrará si se movió."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld entrenamientos más en este periodo mostrarán si se movió."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "1 week" : {
       "localizations" : {
         "es" : {
@@ -4950,6 +5190,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "al día"
+          }
+        }
+      }
+    },
+    "a day, %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "al día, %@"
+          }
+        }
+      }
+    },
+    "a day, level" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "al día, estable"
           }
         }
       }
@@ -5404,6 +5664,16 @@
         }
       }
     },
+    "A real change" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un cambio real"
+          }
+        }
+      }
+    },
     "a reminder" : {
       "localizations" : {
         "es" : {
@@ -5520,6 +5790,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "una hoja de cálculo o un plan compartido"
+          }
+        }
+      }
+    },
+    "A tape can be off by this much by itself. Measure the same way and at the same time of day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una cinta puede desviarse esto por sí sola. Mide de la misma forma y a la misma hora del día."
           }
         }
       }
@@ -5690,6 +5970,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "lo que suele durar"
+          }
+        }
+      }
+    },
+    "About one unchanged figure in five will still be called moved, and more if your good and bad spells last for weeks. A real but small change will often be called level. Stopping further from failure than usual looks like a weaker lift. Measure at the same time of day, with the same tape. A new watch or a change of season can move your steps. The two ends are treated as independent, which they are not quite when they are close together." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aproximadamente una de cada cinco cifras que no cambiaron se dará por movida, y más si tus buenas y malas rachas duran semanas. Un cambio real pero pequeño a menudo se llamará estable. Parar más lejos del fallo de lo habitual parece un levantamiento más débil. Mide a la misma hora del día y con la misma cinta. Un reloj nuevo o un cambio de estación puede mover tus pasos. Los dos extremos se tratan como independientes, y no lo son del todo cuando están cerca."
+          }
+        }
+      }
+    },
+    "About one unchanged figure in twenty still passes as clearly moved. Nothing published says how much your body fat, shoulders or bust vary by themselves, so their changes are shown and not judged. A big share isn't a better or a more important change." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aproximadamente una de cada veinte cifras que no cambiaron aún pasa por un cambio claro. No hay nada publicado que diga cuánto varían por sí solos tu grasa corporal, tus hombros o tu busto, así que sus cambios se muestran sin juzgarlos. Una proporción grande no es un cambio mejor ni más importante."
           }
         }
       }
@@ -7754,6 +8054,16 @@
         }
       }
     },
+    "bigger than its give or take" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mayor que su margen"
+          }
+        }
+      }
+    },
     "Black" : {
       "localizations" : {
         "es" : {
@@ -8680,6 +8990,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compound no es un producto sanitario y no da consejos médicos."
+          }
+        }
+      }
+    },
+    "Compound looked at %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compound ha mirado %@."
           }
         }
       }
@@ -10154,12 +10474,12 @@
         }
       }
     },
-    "Every estimate can be off by a little either way. Compound only says that your weight or your expenditure really moved when the change is bigger than that. It compares where the figure stood at the start and at the end of the time you picked, and how unsure it was at each end. Anything smaller is called level. Lifts, measurements and steps show their change with no such verdict." : {
+    "Every figure wobbles, even when nothing has changed. Compound says one really moved only when the change is bigger than that wobble, and calls anything smaller level. Your weight and expenditure are compared at the start and the end of the time you picked. A lift compares your last three workouts with your first three, and needs six. A measurement compares the same way from six readings, and its last with its first before that. Steps compare whole weeks with those of the time before. The wobble comes from published studies, and from your own log when yours is larger. Body fat, shoulders and bust have no published figure to go by, so their change is shown and not judged." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toda estimación puede desviarse un poco hacia un lado u otro. Compound solo dice que tu peso o tu gasto se ha movido de verdad cuando el cambio es mayor que eso. Compara dónde estaba la cifra al principio y al final del periodo que elegiste, y lo insegura que era en cada extremo. Todo lo que sea menor se llama estable. Los levantamientos, las medidas y los pasos muestran su cambio sin ese veredicto."
+            "value" : "Toda cifra oscila, aunque nada haya cambiado. Compound dice que una se ha movido de verdad solo cuando el cambio es mayor que esa oscilación, y llama estable a todo lo que sea menor. Tu peso y tu gasto se comparan al principio y al final del periodo que elegiste. Un levantamiento compara tus tres últimos entrenamientos con los tres primeros, y necesita seis. Una medida se compara igual a partir de seis mediciones, y antes de eso, la última con la primera. Los pasos comparan semanas enteras con las del periodo anterior. La oscilación viene de estudios publicados, y de tu propio registro cuando la tuya es mayor. La grasa corporal, los hombros y el busto no tienen una cifra publicada en la que basarse, así que su cambio se muestra sin juzgarlo."
           }
         }
       }
@@ -10970,6 +11290,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La comida está activada"
+          }
+        }
+      }
+    },
+    "Food Logged" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comida registrada"
           }
         }
       }
@@ -16284,6 +16614,36 @@
         }
       }
     },
+    "in the last 7 days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en los últimos 7 días"
+          }
+        }
+      }
+    },
+    "It changed by more than a tape is usually off by. Measure the same way and at the same time of day." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambió más de lo que suele desviarse una cinta. Mide de la misma forma y a la misma hora del día."
+          }
+        }
+      }
+    },
+    "It moved by more than your own weeks differ by. Weeks with under 4 days of steps are left out." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambió más de lo que varían tus propias semanas. No se cuentan las semanas con menos de 4 días de pasos."
+          }
+        }
+      }
+    },
     "its sets, day by day" : {
       "localizations" : {
         "es" : {
@@ -17970,6 +18330,16 @@
         }
       }
     },
+    "last on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "último: %@"
+          }
+        }
+      }
+    },
     "last time" : {
       "localizations" : {
         "es" : {
@@ -18950,6 +19320,102 @@
         }
       }
     },
+    "looked.expenditure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "what you burn"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lo que gastas"
+          }
+        }
+      }
+    },
+    "looked.lifts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your lifts"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tus levantamientos"
+          }
+        }
+      }
+    },
+    "looked.muscles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the sets each muscle got"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "las series de cada músculo"
+          }
+        }
+      }
+    },
+    "looked.protein" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your protein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tu proteína"
+          }
+        }
+      }
+    },
+    "looked.steps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tus pasos"
+          }
+        }
+      }
+    },
+    "looked.tape" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your measurements"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tus medidas"
+          }
+        }
+      }
+    },
     "Lose" : {
       "localizations" : {
         "es" : {
@@ -19466,6 +19932,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Más sobre el descanso"
+          }
+        }
+      }
+    },
+    "More than its give or take, so it's a real change." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más que su margen, así que es un cambio real."
           }
         }
       }
@@ -20166,6 +20642,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sin calorías, sin peso, sin recordatorios. Actívalo cuando quieras."
+          }
+        }
+      }
+    },
+    "No change" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin cambios"
           }
         }
       }
@@ -20980,6 +21466,16 @@
         }
       }
     },
+    "Not logged lately" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin registrar últimamente"
+          }
+        }
+      }
+    },
     "Not Logged Yet" : {
       "localizations" : {
         "es" : {
@@ -21416,6 +21912,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nadie ha dicho nada. Basta una palabra."
+          }
+        }
+      }
+    },
+    "Nothing stands out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada destaca"
           }
         }
       }
@@ -21930,6 +22436,26 @@
         }
       }
     },
+    "on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el %@"
+          }
+        }
+      }
+    },
+    "On %@. Your best before was %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El %1$@. Tu mejor marca era %2$@."
+          }
+        }
+      }
+    },
     "On a Break" : {
       "localizations" : {
         "es" : {
@@ -22160,12 +22686,22 @@
         }
       }
     },
-    "On Your Tab" : {
+    "on your Progress tab" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En tu pestaña"
+            "value" : "en tu pestaña Progreso"
+          }
+        }
+      }
+    },
+    "On your Progress tab" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En tu pestaña Progreso"
           }
         }
       }
@@ -22490,6 +23026,16 @@
         }
       }
     },
+    "One rep, estimated, on %@. Your best before was %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una repetición, estimada, el %1$@. Tu mejor marca era %2$@."
+          }
+        }
+      }
+    },
     "One round fewer" : {
       "localizations" : {
         "es" : {
@@ -22556,16 +23102,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El mismo salto en toda la pila"
-          }
-        }
-      }
-    },
-    "One time in five, a figure that didn't change will still be called moved, and a real change can be too small to tell. The two ends are treated as independent, which they are not quite when they are close together." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una de cada cinco veces, una cifra que no cambió se dará por movida, y un cambio real puede ser demasiado pequeño para distinguirlo. Los dos extremos se tratan como independientes, y no lo son del todo cuando están cerca."
           }
         }
       }
@@ -22906,6 +23442,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir la temporada"
+          }
+        }
+      }
+    },
+    "Opens %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre %@"
           }
         }
       }
@@ -23916,6 +24462,22 @@
         }
       }
     },
+    "progress.level" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estable"
+          }
+        }
+      }
+    },
     "protein" : {
       "localizations" : {
         "es" : {
@@ -23932,6 +24494,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Proteínas %1$@, carbohidratos %2$@, grasas %3$@"
+          }
+        }
+      }
+    },
+    "Protein reached on %lld of %lld days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proteína alcanzada %1$lld de %2$lld días"
           }
         }
       }
@@ -26208,16 +26780,6 @@
         }
       }
     },
-    "Several at Once" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Varios a la vez"
-          }
-        }
-      }
-    },
     "Sex, for the calorie formula" : {
       "localizations" : {
         "es" : {
@@ -26304,6 +26866,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mostrar todo"
+          }
+        }
+      }
+    },
+    "Show Fewer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar menos"
           }
         }
       }
@@ -28838,6 +29410,16 @@
         }
       }
     },
+    "The 80% range, and 95% for anything picked out under Worth a Look; holding the weight trend to the noise of a single weigh-in; 4.2% as the least for every lift, and 9% or one rep for bodyweight exercises; three workouts at each end; letting your own scatter raise the error and never lower it; adding half again to the lab's tape error for measuring yourself, except at the waist, hips and neck; and comparing steps by weeks of at least four days, four on each side, are Compound's own choices." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El intervalo del 80%, y el 95% para lo que se destaca en «Para tener en cuenta»; exigir a la tendencia del peso superar el ruido de un solo pesaje; un 4,2% como mínimo para todo levantamiento, y un 9% o una repetición para los ejercicios con el peso corporal; tres entrenamientos en cada extremo; dejar que tu propia dispersión aumente el error y nunca lo reduzca; añadir la mitad más al error de la cinta en el laboratorio por medirte tú, salvo en la cintura, las caderas y el cuello; y comparar los pasos por semanas de al menos cuatro días, cuatro a cada lado, son decisiones propias de Compound."
+          }
+        }
+      }
+    },
     "The app runs on the usual ones for now. Yours are safe." : {
       "localizations" : {
         "es" : {
@@ -28928,6 +29510,16 @@
         }
       }
     },
+    "The change is your last three workouts against your first three. It's bigger than a lift varies by itself." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El cambio compara tus tres últimos entrenamientos con los tres primeros. Es mayor de lo que un levantamiento varía por sí solo."
+          }
+        }
+      }
+    },
     "The clock and your rest have both stopped" : {
       "localizations" : {
         "es" : {
@@ -29014,6 +29606,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El valor inicial de 3 sesiones por semana y el rango de 1 a 7 son decisiones propias de Compound, igual que pasar por alto una semana sin entrenamientos. Solo el mínimo de 2 días por semana viene de las guías."
+          }
+        }
+      }
+    },
+    "The difference is no bigger than your own weeks differ by." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La diferencia no es mayor que la que hay entre tus propias semanas."
           }
         }
       }
@@ -29328,6 +29930,46 @@
         }
       }
     },
+    "The mean of %lld weeks" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The figure for %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The mean of %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La cifra de %lld semana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "La media de %lld semanas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "The middle of your last mornings." : {
       "localizations" : {
         "es" : {
@@ -29388,6 +30030,16 @@
         }
       }
     },
+    "The order, the three places, one place for lifts, measurements and steps together, the 28 days, the 3 earlier days, the 5 of 7 days, the nine tenths of your protein target and ranking by share are Compound's own choices. No study sets them. Only the give or take and the 10 to 20 sets rest on research." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El orden, los tres puestos, un solo puesto para levantamientos, medidas y pasos, los 28 días, los 3 días anteriores, los 5 de 7 días, las nueve décimas de tu objetivo de proteína y ordenar por proporción son decisiones propias de Compound. Ningún estudio las fija. Solo el margen y las 10 a 20 series se apoyan en la investigación."
+          }
+        }
+      }
+    },
     "The other days are at the lowest we go. Pick a smaller one." : {
       "localizations" : {
         "es" : {
@@ -29434,16 +30086,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "con los otros seis basta"
-          }
-        }
-      }
-    },
-    "The Rest" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El resto"
           }
         }
       }
@@ -31714,6 +32356,16 @@
         }
       }
     },
+    "Up to three things, in this order: what you burn, when it clearly moved over the time picked; a new best of the lift you train most, in the last 28 days; the lift, measurement or steps that moved most, when one clearly did; the muscles you trained in the last 7 days that got under 10 hard sets; and your protein, when you reached it on fewer than 5 of the last 7 days. Clearly is stricter here than beside a figure, because with many figures to look through, more of them pass by luck. Your weight is left out because the Progress tab starts with it. Under each group, the biggest change comes first, as a share of the figure it started from." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta tres cosas, en este orden: lo que gastas, cuando ha cambiado claramente en el tiempo elegido; una nueva mejor marca del levantamiento que más entrenas, en los últimos 28 días; el levantamiento, la medida o los pasos que más cambiaron, cuando alguno lo hizo claramente; los músculos que entrenaste en los últimos 7 días y se quedaron por debajo de 10 series duras; y tu proteína, cuando la alcanzaste menos de 5 de los últimos 7 días. «Claramente» es más estricto aquí que junto a una cifra, porque entre muchas cifras, más de ellas pasan por azar. Tu peso no aparece porque la pestaña Progreso ya empieza por él. En cada grupo, el mayor cambio va primero, como proporción del dato del que partió."
+          }
+        }
+      }
+    },
     "US Cup" : {
       "localizations" : {
         "es" : {
@@ -31850,16 +32502,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Usa esta cantidad"
-          }
-        }
-      }
-    },
-    "Using the 80% range, and holding the weight trend to the noise of a single weigh-in, which is stricter than the trend itself needs, are Compound's own choices." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar el intervalo del 80% y exigir a la tendencia del peso superar el ruido de un solo pesaje, más estricto de lo que la propia tendencia necesita, son decisiones propias de Compound."
           }
         }
       }
@@ -33984,6 +34626,16 @@
         }
       }
     },
+    "Worth a Look" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para tener en cuenta"
+          }
+        }
+      }
+    },
     "would fit in %@. Open your plan to add it." : {
       "localizations" : {
         "es" : {
@@ -34130,6 +34782,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gastas"
+          }
+        }
+      }
+    },
+    "You burn %@ a day less than on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas %1$@ menos al día que el %2$@"
+          }
+        }
+      }
+    },
+    "You burn %@ a day more than on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gastas %1$@ más al día que el %2$@"
           }
         }
       }
@@ -35626,6 +36298,16 @@
         }
       }
     },
+    "Your last three workouts are too close to your first three to tell them apart." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus tres últimos entrenamientos se parecen demasiado a los tres primeros para distinguirlos."
+          }
+        }
+      }
+    },
     "Your latest is your best here" : {
       "localizations" : {
         "es" : {
@@ -36332,6 +37014,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu peso y tus pasos"
+          }
+        }
+      }
+    },
+    "Your weight and the tape need two readings before they can show a change. A lift needs six workouts." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu peso y la cinta necesitan dos mediciones para mostrar un cambio. Un levantamiento necesita seis entrenamientos."
           }
         }
       }

@@ -168,8 +168,13 @@ gross figure.
 
 Progress says a figure moved only when `|last − first| > 1.28·√(SD_first² + SD_last²)`, the 80% range of the
 difference. Expenditure uses the filter's own SD at each end. The weight trend uses one weigh-in's noise (§3.1) at
-each end, which is stricter than the trend needs: Compound's own choice. Anything smaller is "level". Lifts, tape
-measurements and steps have no published noise in the app, so their change is shown with no verdict.
+each end, which is stricter than the trend needs: Compound's own choice. Anything smaller is "level".
+
+Lifts, tape measurements and steps are judged too (Andrew, 1 Jan 2027), by the rules in
+[`docs/research/real-change.md`](../research/real-change.md): a lift's last three workouts against its first three,
+the tape by an error for each place, and steps by whole weeks. The change shown is always the one that was judged. Body fat,
+shoulders and bust have no published noise, so their change is shown with no verdict. Anything picked out of many, as in
+Worth a Look, has to pass 1.96 in place of 1.28.
 
 ## 4. Proposal (`TargetProposal`)
 

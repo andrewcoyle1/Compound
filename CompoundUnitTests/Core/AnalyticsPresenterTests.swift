@@ -140,6 +140,17 @@ struct AnalyticsPresenterTests {
         #expect(makeMetric(.weight).page.note.title == "Level: no real change")
     }
 
+    @Test("Test A Lift And A Tape Say Whether They Moved", arguments: [(80.0, true), (100.0, false)])
+    func testJudgedNotes(_ first: Double, _ isMoved: Bool) {
+        interactor.workoutSessions = Logs.weekly("bench", [first, first, first, 100, 100, 100])
+        interactor.bodyMeasurements = [Logs.waist(isMoved ? 90 : 84.5, 30), Logs.waist(84, 2)]
+        for metric in [ProgressMetric.lift("bench"), .tape(.waist)] {
+            let note = makeMetric(metric).page.note
+            #expect((note.title == "Level: no real change") == !isMoved)
+            #expect(note.method?.id == MethodInfo.realChange.id)
+        }
+    }
+
     @Test("Test Expenditure Says How Far It Has Learned")
     func testLearning() throws {
         interactor.expenditureHistory = [Logs.estimate(2_600, 0, isLearning: true)]
@@ -209,47 +220,96 @@ struct AnalyticsPresenterTests {
 
     // MARK: - Everything You Track
 
-    @Test("Test Everything Is Listed Once, And Found By Name")
+    private func makeLibrary() -> ProgressLibraryPresenter {
+        ProgressLibraryPresenter(interactor: interactor, router: router, defaults: defaults)
+    }
+
+    private func subjects(_ presenter: ProgressLibraryPresenter, _ group: ProgressLibrary.Group) -> [ProgressRow.Subject] {
+        presenter.rows(presenter.library.section(group)).map(\.subject)
+    }
+
+    @Test("Test Everything Is Listed Once, In Its Group, And Pinned Where The Tab Has It")
     func testLibrary() {
         interactor.bodyMeasurements = Logs.weighIns(from: 85, to: 82) + [Logs.neck(39, 20), Logs.waist(84, 20)]
         interactor.workoutSessions = [Logs.session(9, [.init("bench", 80, 5), .init("row", 60, 5)])]
-        let presenter = ProgressLibraryPresenter(interactor: interactor, router: router, defaults: defaults)
-        #expect(presenter.contents.onTab.map(\.metric) == [.weight, .lift("bench"), .tape(.waist)])
-        #expect(presenter.contents.rest.map(\.metric) == [.tape(.neck), .lift("row")])
-        presenter.search = "row"
-        #expect(presenter.contents.onTab.isEmpty)
-        #expect(presenter.contents.rest.map(\.metric) == [.lift("row")])
+        let presenter = makeLibrary()
+        #expect(subjects(presenter, .body) == [.metric(.weight), .metric(.tape(.neck)), .metric(.tape(.waist))])
+        #expect(subjects(presenter, .training) == [.metric(.lift("bench")), .metric(.lift("row"))])
+        let pinned = presenter.library.sections.flatMap(\.rows).filter(\.isOnTab).map(\.subject)
+        #expect(Set(pinned) == [.metric(.weight), .metric(.tape(.waist)), .metric(.lift("bench"))])
+    }
+
+    @Test("Test The Search Finds Figures And The Screens That Show Several")
+    func testLibrarySearch() {
+        interactor.bodyMeasurements = Logs.weighIns(from: 85, to: 82)
+        interactor.workoutSessions = [Logs.session(9, [.init("row", 60, 5)]), Logs.session(300, [.init("bench", 60, 5)])]
+        let presenter = makeLibrary()
+        presenter.search = " "
+        #expect(!presenter.isSearching)
+        presenter.search = "bench"
+        // One from before the range is found too.
+        #expect(presenter.found.flatMap(\.rows).map(\.subject) == [.metric(.lift("bench"))])
+        presenter.search = "photo"
+        #expect(presenter.found.flatMap(\.overviews) == [.photos])
         presenter.search = "zzz"
-        #expect(presenter.contents.isEmpty)
+        #expect(presenter.found.isEmpty)
     }
 
     @Test("Test A New Log Shows In What Was Already Open")
     func testNewLogsShow() {
         interactor.bodyMeasurements = Logs.weighIns(from: 85, to: 82)
-        let library = ProgressLibraryPresenter(interactor: interactor, router: router, defaults: defaults)
+        let library = makeLibrary()
         let tab = AnalyticsPresenter(interactor: interactor, router: router, defaults: defaults)
-        #expect(library.contents.rest.isEmpty)
+        #expect(subjects(library, .training).isEmpty)
         #expect(tab.tab.big.isEmpty)
         interactor.workoutSessions = [Logs.session(9, [.init("bench", 80, 5)])]
-        #expect(library.contents.onTab.map(\.metric) == [.weight, .lift("bench")])
+        #expect(library.library.section(.training).rows.map(\.isOnTab) == [true])
         #expect(tab.tab.big.map(\.metric) == [.lift("bench")])
         interactor.analyticsSettings.setVisible(false, for: .exercises)
-        #expect(library.contents.rest.map(\.metric) == [.lift("bench")])
+        #expect(library.library.section(.training).rows.map(\.isOnTab) == [false])
         #expect(tab.tab.big.isEmpty)
     }
 
-    @Test("Test A Hidden Weight Has No Figure In The List")
-    func testLibraryHidesWeight() {
-        interactor.bodyMeasurements = Logs.weighIns(from: 85, to: 82)
-        interactor.analyticsSettings.isWeightHidden = true
-        let presenter = ProgressLibraryPresenter(interactor: interactor, router: router, defaults: defaults)
-        #expect(presenter.contents.onTab.map(presenter.value) == [""])
+    @Test("Test The Library Shares The Range")
+    func testLibraryRange() {
+        let presenter = makeLibrary()
+        presenter.range = .year
+        #expect(makeTab().range == .year)
+        #expect(interactor.trackedEventNames == ["ProgressLibraryView_Range_Picked"])
     }
 
-    @Test("Test Every Overview Opens A Screen Of Its Own")
+    @Test("Test Only A Hidden Weight Is Hidden")
+    func testLibraryHidesWeight() {
+        interactor.bodyMeasurements = Logs.weighIns(from: 85, to: 82) + [Logs.waist(84, 20)]
+        interactor.analyticsSettings.isWeightHidden = true
+        let presenter = makeLibrary()
+        #expect(presenter.library.section(.body).rows.map(presenter.isHidden) == [true, false])
+    }
+
+    @Test("Test Four Lifts Show Until The Rest Are Asked For")
+    func testMoreLifts() {
+        interactor.workoutSessions = [Logs.session(9, ["a", "b", "c", "d", "e", "f"].map { .init($0, 60, 5) })]
+        let presenter = makeLibrary()
+        #expect(subjects(presenter, .training).count == 4)
+        #expect(presenter.moreLifts(presenter.library.section(.training)) == 2)
+        presenter.onMoreLiftsPressed()
+        #expect(subjects(presenter, .training).count == 6)
+    }
+
+    @Test("Test Every Overview Is In One Group And Opens A Screen Of Its Own")
     func testOverviews() {
-        let presenter = ProgressLibraryPresenter(interactor: interactor, router: router, defaults: defaults)
-        ProgressLibraryPresenter.Overview.allCases.forEach(presenter.onOverviewPressed)
-        #expect(Set(router.shown).count == ProgressLibraryPresenter.Overview.allCases.count)
+        let presenter = makeLibrary()
+        let grouped = ProgressLibrary.Group.allCases.flatMap { [$0.main] + $0.others }
+        #expect(grouped.count == ProgressOverview.allCases.count)
+        #expect(Set(grouped) == Set(ProgressOverview.allCases))
+        grouped.forEach(presenter.onOverviewPressed)
+        #expect(Set(router.shown).count == ProgressOverview.allCases.count)
+    }
+
+    @Test("Test An Empty Group Starts Where It Begins")
+    func testLibraryStarters() {
+        let presenter = makeLibrary()
+        ProgressLibrary.Group.allCases.compactMap(\.starter).forEach(presenter.onStarterPressed)
+        #expect(router.shown == ["logWeight", "workouts", "addMeal"])
     }
 }

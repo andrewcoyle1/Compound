@@ -157,7 +157,15 @@ struct ProgressPlateText {
         if case .needs(let count) = series.verdict {
             figure = series.isEmpty ? nil : stands
             unit = series.isEmpty ? nil : figures.label(series.unit)
-            detail = String(localized: "\(count) more readings")
+            if case .lift = series.metric {
+                detail = String(localized: "\(count) more workouts")
+            } else {
+                detail = String(localized: "\(count) more readings")
+            }
+        } else if isBig, series.verdict == .level {
+            figure = stands
+            unit = figures.label(series.unit)
+            detail = String(localized: "progress.level", defaultValue: "Level")
         } else if isBig, let change = series.change {
             figure = figures.change(change, series.unit)
             unit = figures.label(series.unit)
@@ -174,7 +182,12 @@ struct ProgressPlateText {
         case .expenditure:
             guard let change = series.change, series.verdict == .moved else { return String(localized: "kcal a day, level") }
             return String(localized: "kcal a day, \(figures.change(change, .kcal))")
-        case .steps: return String(localized: "a day")
+        case .steps:
+            switch series.verdict {
+            case .moved: return String(localized: "a day, \(figures.change(series.change ?? 0, .steps))")
+            case .level: return String(localized: "a day, level")
+            default: return String(localized: "a day")
+            }
         case .eaten: return String(localized: "kcal a day")
         case .protein: return String(localized: "g a day")
         default:

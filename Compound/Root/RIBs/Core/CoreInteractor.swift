@@ -75,6 +75,8 @@ struct CoreInteractor: GlobalInteractor {
     /// Shared by every copy of this struct, as the managers are.
     let remembered = RememberedFigures()
 
+    // One line for each manager, as in `Dependencies.init`.
+    // swiftlint:disable:next function_body_length
     init(container: DependencyContainer) {
         // Safe: Dependencies registers every one of these for every BuildConfiguration.
         self.authManager = container.resolve(AuthManager.self)!

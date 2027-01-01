@@ -310,6 +310,48 @@ struct OwnArtTests {
         #expect(FoodPicture.shown(for: name) == nil)
     }
 
+    // MARK: - Finding a picture
+
+    @Test("Test Every Food Picture Is Found First By Its Name In Both Languages")
+    func testFoundByTitle() throws {
+        for language in ["en", "es"] {
+            let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try #require(Bundle(path: path))
+            for picture in FoodPicture.allCases {
+                let title = bundle.localizedString(forKey: "foodPicture.\(picture.rawValue)", value: nil, table: nil)
+                #expect(FoodPicture.matching(title).first == picture, "\(title)")
+            }
+        }
+    }
+
+    @Test("Test A Picture Is Found By Another Word For It", arguments: [
+        ("prawns", FoodPicture.shrimp), ("aubergine", .eggplant), ("crisps", .packet), ("porridge", .oats), ("choc", .chocolate),
+        ("mac & cheese", .macAndCheese), ("PIÑA", .pineapple), ("zumo", .juice), ("patatas fritas", .fries), ("brocolli", .broccoli),
+        ("grilled chicken with rice", .chicken)
+    ])
+    func testFoundByWord(search: String, picture: FoodPicture) {
+        #expect(FoodPicture.matching(search).first == picture)
+    }
+
+    @Test("Test A Kind Of Food Finds All Of It", arguments: [
+        ("fruit", FoodPictureGroup.fruit), ("verduras", .vegetables), ("bebidas", .drinks), ("dessert", .sweets)
+    ])
+    func testFoundByKind(search: String, group: FoodPictureGroup) {
+        #expect(Set(FoodPicture.matching(search)).isSuperset(of: group.pictures))
+    }
+
+    @Test("Test Part Of A Word Or A Typo Counts Only When Nothing Starts With It")
+    func testFoundOnlyBest() {
+        #expect(FoodPicture.matching("steak") == [.steak])
+        #expect(FoodPicture.matching("tea") == [.tea])
+        #expect(!FoodPicture.matching("egg").contains(.carrot))
+    }
+
+    @Test("Test Nothing Is Found For Nothing", arguments: ["", "  ", "&", "xyzzy"])
+    func testFoundNothing(search: String) {
+        #expect(FoodPicture.matching(search) == [])
+    }
+
     // MARK: - A recipe's plate
 
     private func ingredient(_ name: String, _ amount: Double, unit: IngredientAmountUnit = .grams, picked: FoodPicture? = nil) -> RecipeIngredientModel {

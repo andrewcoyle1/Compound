@@ -117,6 +117,13 @@ class EditProfilePresenter {
 
     func saveProfile() async {
         guard canSave else { return }
+        // Two fields, one name to everyone else.
+        guard !BlockedWords.contains(in: "\(firstName) \(lastName)") else {
+            interactor.trackEvent(eventName: "profile_edit_blocked_word", parameters: nil, type: .analytic)
+            interactor.playHaptic(option: .error)
+            router.showSimpleAlert(title: BlockedWords.title, subtitle: BlockedWords.detail)
+            return
+        }
         // A new photo is an upload, which needs the server; the rest of the profile does not.
         if selectedImageData != nil {
             guard interactor.ensureOnline(or: router) else { return }

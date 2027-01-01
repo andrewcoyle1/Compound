@@ -121,6 +121,17 @@ struct WorkoutSessionAuthorTests {
         #expect(screen.interactor.userLookups.isEmpty)
     }
 
+    /// "Left shoulder twinged" is a reminder, not a caption.
+    @Test("Test A Note Is Shown Only To Its Author")
+    func testANoteIsShownOnlyToItsAuthor() {
+        let author = makeScreen(user: UserModel(userId: "author-1")).presenter
+        #expect(author.shownNote("Felt heavy", sessionAuthorId: "author-1") == "Felt heavy")
+        #expect(author.shownNote("", sessionAuthorId: "author-1") == nil)
+        for reader in [UserModel(userId: "reader-1"), nil] {
+            #expect(makeScreen(user: reader).presenter.shownNote("Felt heavy", sessionAuthorId: "author-1") == nil)
+        }
+    }
+
     /// An author who cannot be read stays unknown, so no name is shown rather than the wrong one.
     @Test("Test An Unreadable Author Stays Unknown")
     func testAnUnreadableAuthorStaysUnknown() async {

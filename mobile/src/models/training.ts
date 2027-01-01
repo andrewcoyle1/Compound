@@ -145,6 +145,7 @@ export const workoutSession = model({
   stravaActivityId: optional(int),
   gymProfileId: optional(string),
   isDeload: optional(boolean),
+  isShort: optional(boolean),
   hidden: optional(boolean),
 });
 

@@ -599,6 +599,7 @@ enum Samples {
         session.stravaActivityId = 12_345_678_901
         session.gymProfileId = "gym_contract"
         session.isDeload = true
+        session.isShort = false
         session.hidden = false
         return session
     }()
@@ -633,7 +634,12 @@ enum Samples {
         pushMealReminders: true,
         coachConsent: true,
         coachConsentAt: date("2026-09-01T12:00:00.500Z"),
-        coachEnabled: false, mutedUserIds: ["user_followed_2"], barUserIds: ["user_followed_1"]
+        coachEnabled: false, mutedUserIds: ["user_followed_2"], barUserIds: ["user_followed_1"],
+        trainingDays: [1, 3, 5],
+        trainingCue: "After work",
+        trainingCueMinutes: 1050,
+        trainingIdentity: "who trains 3 times a week",
+        pushTrainingReminders: true
     )
 }
 

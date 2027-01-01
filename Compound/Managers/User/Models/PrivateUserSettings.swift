@@ -60,6 +60,18 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
     var mutedUserIds: [String]?
     /// Who the reader chose for the shared bar. None means whoever trained last.
     var barUserIds: [String]?
+    // MARK: - TrainingHabit
+    /// The weekdays picked to train on, Monday 1 to Sunday 7, and the rest of the plan `TrainingHabit`
+    /// reads. Saves merge, so stopping writes an empty list. Nothing on the server reads any of it.
+    var trainingDays: [Int]?
+    /// The moment to train at, in the person's words: "After work".
+    var trainingCue: String?
+    /// That moment, in minutes after midnight.
+    var trainingCueMinutes: Int?
+    /// Who they are becoming, in their words: "who trains 3 times a week".
+    var trainingIdentity: String?
+    /// The reminders on those days, scheduled on the device. Absent means off.
+    var pushTrainingReminders: Bool?
 
     enum CodingKeys: String, CodingKey {
         case fcmToken = "fcm_token"
@@ -92,6 +104,12 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
         // MARK: - Friends
         case mutedUserIds = "muted_user_ids"
         case barUserIds = "bar_user_ids"
+        // MARK: - TrainingHabit
+        case trainingDays = "training_days"
+        case trainingCue = "training_cue"
+        case trainingCueMinutes = "training_cue_minutes"
+        case trainingIdentity = "training_identity"
+        case pushTrainingReminders = "push_training_reminders"
     }
 
     var eventParameters: [String: Any] {

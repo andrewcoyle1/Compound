@@ -274,11 +274,11 @@ class TodaysWorkoutCardPresenter {
     /// Minutes per working set, rest included, for a workout never done before.
     static let minutesPerWorkingSet = 2.5
 
-    /// The median active time of the last five times this workout was done; with none, its
+    /// The median active time of the last five times the whole of this workout was done; with none, its
     /// working sets at `minutesPerWorkingSet` each.
     static func estimatedDuration(of template: WorkoutTemplateModel, history: [WorkoutSessionModel]) -> TimeInterval {
         let durations = history
-            .filter { $0.workoutTemplateId == template.id && $0.deletedAt == nil && !$0.isRestDay }
+            .filter { $0.workoutTemplateId == template.id && $0.deletedAt == nil && !$0.isRestDay && $0.isShort != true }
             .sorted { $0.dateCreated > $1.dateCreated }
             .prefix(5)
             .compactMap(\.activeDuration)

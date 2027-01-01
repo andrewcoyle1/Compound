@@ -77,6 +77,21 @@ abstract final class PrivateUserSettingsKeys {
   /// `bar_user_ids`.
   static const barUserIds = 'bar_user_ids';
 
+  /// `training_days`.
+  static const trainingDays = 'training_days';
+
+  /// `training_cue`.
+  static const trainingCue = 'training_cue';
+
+  /// `training_cue_minutes`.
+  static const trainingCueMinutes = 'training_cue_minutes';
+
+  /// `training_identity`.
+  static const trainingIdentity = 'training_identity';
+
+  /// `push_training_reminders`.
+  static const pushTrainingReminders = 'push_training_reminders';
+
   /// Every field, in declaration order.
   static const List<String> all = [
     fcmToken,
@@ -103,6 +118,11 @@ abstract final class PrivateUserSettingsKeys {
     coachEnabled,
     mutedUserIds,
     barUserIds,
+    trainingDays,
+    trainingCue,
+    trainingCueMinutes,
+    trainingIdentity,
+    pushTrainingReminders,
   ];
 }
 
@@ -185,6 +205,21 @@ class const PrivateUserSettings({
   /// Who the user chose for the shared bar; absent means whoever trained
   /// last.
   final List<String>? barUserIds,
+
+  /// The weekdays the user trains, Monday 1 to Sunday 7.
+  final List<int>? trainingDays,
+
+  /// The moment the user trains at, in their words.
+  final String? trainingCue,
+
+  /// That moment, in minutes after midnight.
+  final int? trainingCueMinutes,
+
+  /// Who the user is becoming, in their words.
+  final String? trainingIdentity,
+
+  /// Whether the training reminders are on; absent means off.
+  final bool? pushTrainingReminders,
 }) {
   /// Creates a [PrivateUserSettings].
   this;
@@ -229,6 +264,13 @@ class const PrivateUserSettings({
       null => null,
       final Object ids => readStringList(ids),
     },
+    trainingDays: (data[PrivateUserSettingsKeys.trainingDays] as List?)
+        ?.cast<int>()
+        .toList(),
+    trainingCue: data[PrivateUserSettingsKeys.trainingCue] as String?,
+    trainingCueMinutes: data[PrivateUserSettingsKeys.trainingCueMinutes] as int?,
+    trainingIdentity: data[PrivateUserSettingsKeys.trainingIdentity] as String?,
+    pushTrainingReminders: data[PrivateUserSettingsKeys.pushTrainingReminders] as bool?,
   );
 
   /// The Firestore-shaped map Swift writes: a null field is left out,
@@ -258,5 +300,10 @@ class const PrivateUserSettings({
     PrivateUserSettingsKeys.coachEnabled: ?coachEnabled,
     PrivateUserSettingsKeys.mutedUserIds: ?mutedUserIds,
     PrivateUserSettingsKeys.barUserIds: ?barUserIds,
+    PrivateUserSettingsKeys.trainingDays: ?trainingDays,
+    PrivateUserSettingsKeys.trainingCue: ?trainingCue,
+    PrivateUserSettingsKeys.trainingCueMinutes: ?trainingCueMinutes,
+    PrivateUserSettingsKeys.trainingIdentity: ?trainingIdentity,
+    PrivateUserSettingsKeys.pushTrainingReminders: ?pushTrainingReminders,
   };
 }

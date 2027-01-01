@@ -203,6 +203,8 @@ struct SegmentPills<Option: Hashable>: View {
 
 /// White on the canvas, over or beside the orange button.
 struct PlateCanvasStyle: ButtonStyle {
+    var height: CGFloat = PlateMetrics.actionStage
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.foldedFootHeight) private var foldedHeight
 
@@ -216,7 +218,7 @@ struct PlateCanvasStyle: ButtonStyle {
             .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
-            .frame(maxWidth: .infinity, minHeight: foldedHeight ?? PlateMetrics.actionStage)
+            .frame(maxWidth: .infinity, minHeight: foldedHeight ?? height)
             .background(Color.surface, in: dynamicTypeSize.plateButtonShape)
             .contentShape(dynamicTypeSize.plateButtonShape)
             .opacity(configuration.isPressed ? 0.6 : 1)

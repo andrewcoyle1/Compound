@@ -1364,6 +1364,16 @@
         }
       }
     },
+    "%@, in 1 %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, en 1 %2$@"
+          }
+        }
+      }
+    },
     "%@, in 100 g" : {
       "localizations" : {
         "es" : {
@@ -10371,6 +10381,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar alimento"
+          }
+        }
+      }
+    },
+    "Edit Meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar comida"
           }
         }
       }
@@ -23517,6 +23537,16 @@
         }
       }
     },
+    "Only this meal changes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cambia esta comida."
+          }
+        }
+      }
+    },
     "Only this workout" : {
       "localizations" : {
         "es" : {
@@ -29177,6 +29207,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca un alimento que terminaste."
+          }
+        }
+      }
+    },
+    "Tap a food to change it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un alimento para cambiarlo."
           }
         }
       }

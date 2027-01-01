@@ -97,6 +97,9 @@ enum WidgetSnapshotStore {
     /// tracker opens on it.
     static let startURL = URL(string: "compound://workout/start")!
 
+    /// `compound://workout/short`, a training reminder's "10 Minutes" button.
+    static let shortStartURL = URL(string: "compound://workout/short")!
+
     /// `compound://tab/training`, where the streak and the weekly goal are counted from.
     static let trainingURL = URL(string: "compound://tab/training")!
 

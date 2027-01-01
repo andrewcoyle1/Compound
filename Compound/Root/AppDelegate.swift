@@ -105,7 +105,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             userManager: container.resolve(UserManager.self)!,
             macrocycleManager: container.resolve(MacrocycleManager.self),
             stravaManager: container.resolve(StravaManager.self),
-            logManager: container.resolve(LogManager.self)!
+            logManager: container.resolve(LogManager.self)!,
+            willFinish: { [weak self] session in await self?.builder.interactor.refreshTrainingReminders(with: session) }
         )
         liveActivityIntentHandler = handler
         LiveActivityIntentHandler.current = handler
@@ -144,6 +145,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
     private func setNotificationDelegates() {
         UNUserNotificationCenter.current().delegate = self
+        UNUserNotificationCenter.current().setNotificationCategories(TrainingReminderAction.categories)
         #if !MOCK
         // Only need to set Firebase Messaging if Firebase is configured
         Messaging.messaging().delegate = self
@@ -192,11 +194,37 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
         // FCM puts the message's `data` keys at the top level of userInfo, beside `aps` — reading
         // only `aps` meant no tap ever carried a destination. Parsed here because userInfo is not
         // Sendable; `DeepLink` is.
-        let deepLink = DeepLink(pushUserInfo: response.notification.request.content.userInfo)
+        let action = TrainingReminderAction(rawValue: response.actionIdentifier)
+        if action == .notToday {
+            await putOffTraining(response.notification.request.content, center: center)
+            return
+        }
+        let deepLink = action?.deepLink ?? DeepLink(pushUserInfo: response.notification.request.content.userInfo)
         await storePendingDeepLink(deepLink)
         // Opening a notification is reading it: the icon's count clears now, not only once the
         // Notifications screen is opened.
         try? await center.setBadgeCount(0)
+    }
+
+    /// "Not Today" on a training reminder: the same words tomorrow, at the same time. It can arrive with the
+    /// app not running and nothing loaded yet, so it needs no more than the reminder itself.
+    private nonisolated func putOffTraining(_ content: UNNotificationContent, center: UNUserNotificationCenter) async {
+        center.removePendingNotificationRequests(withIdentifiers: LocalReminder.trainingIds)
+        let calendar = Calendar.current
+        let now = Date()
+        await rememberTrainingMoved(on: now)
+        guard let minutes = content.userInfo[LocalReminder.minutesKey] as? Int,
+              let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) else { return }
+        let time = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: TrainingHabit.date(minutes, on: tomorrow, calendar: calendar))
+        try? await center.add(UNNotificationRequest(
+            identifier: LocalReminder.trainingIds[0], content: content,
+            trigger: UNCalendarNotificationTrigger(dateMatching: time, repeats: false)
+        ))
+    }
+
+    private func rememberTrainingMoved(on date: Date) {
+        guard let userId = builder?.interactor.userId else { return }
+        ReminderStore(userId: userId).trainingMemory.movedOn = date
     }
 
     /// Parks the destination on `PushManager` and tells a tab bar already on screen to take it. On a

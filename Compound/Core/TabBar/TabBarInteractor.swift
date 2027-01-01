@@ -13,7 +13,7 @@ protocol TabBarInteractor: GlobalInteractor {
     var incomingFollowRequests: [FollowRequestModel] { get }
     func consumePendingDeepLink() -> DeepLink?
     /// Begins today's workout; false when there is none to begin.
-    func startTodaysWorkout() async throws -> Bool
+    func startTodaysWorkout(isShort: Bool) async throws -> Bool
 }
 
 extension CoreInteractor: TabBarInteractor { }

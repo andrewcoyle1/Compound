@@ -15,12 +15,17 @@ struct LocalReminder {
     let body: String
     let date: Date
     let tab: DeepLink.Tab
+    /// The buttons it has, where it has any (`TrainingReminderAction`).
+    var category: String?
 
+    /// The time of day it was asked for, in `userInfo`, for putting it off a day.
+    static let minutesKey = "minutes_after_midnight"
     static let planBreakId = "plan_break_reminder"
     static let habitDayId = "habit_day_reminder"
     /// A weigh-in reminder is asked for a day at a time, so that it can leave days out.
     static let weighInIds = (0..<WeighInReminder.daysAhead).map { "weigh_in_reminder_\($0)" }
-    static let allIds = [planBreakId, habitDayId] + weighInIds
+    static let trainingIds = (0..<TrainingHabitAgenda.mostUnanswered).map { "training_reminder_\($0)" }
+    static let allIds = [planBreakId, habitDayId] + weighInIds + trainingIds
 
     var request: UNNotificationRequest {
         let content = UNMutableNotificationContent()
@@ -28,6 +33,9 @@ struct LocalReminder {
         content.body = body
         content.sound = .default
         content.userInfo = ["tab": tab.rawValue]
+        let clock = Calendar.current.dateComponents([.hour, .minute], from: date)
+        content.userInfo[Self.minutesKey] = (clock.hour ?? 0) * 60 + (clock.minute ?? 0)
+        if let category { content.categoryIdentifier = category }
         let time = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         return UNNotificationRequest(identifier: id, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: time, repeats: false))
     }
@@ -93,6 +101,33 @@ struct ReminderStore {
         nonmutating set { defaults.set(newValue, forKey: key("food_day_off")) }
     }
 
+    /// What only this phone knows about the training days.
+    var trainingMemory: TrainingHabitAgenda.Memory {
+        get {
+            defaults.data(forKey: key("training_habit_memory"))
+                .flatMap { try? JSONDecoder().decode(TrainingHabitAgenda.Memory.self, from: $0) } ?? TrainingHabitAgenda.Memory()
+        }
+        nonmutating set { defaults.set(try? JSONEncoder().encode(newValue), forKey: key("training_habit_memory")) }
+    }
+
+    /// Picking days was offered once, and isn't again.
+    var hasOfferedTrainingDays: Bool {
+        get { defaults.bool(forKey: key("training_days_offered")) }
+        nonmutating set { defaults.set(newValue, forKey: key("training_days_offered")) }
+    }
+
+    /// The evening streak reminder was on before the training reminders took its place.
+    var streakReminderStoodDown: Bool {
+        get { defaults.bool(forKey: key("streak_reminder_stood_down")) }
+        nonmutating set { defaults.set(newValue, forKey: key("streak_reminder_stood_down")) }
+    }
+
+    /// The week that was told what became of the one before it.
+    var weekNoteTold: Date? {
+        get { defaults.object(forKey: key("week_note_told")) as? Date }
+        nonmutating set { defaults.set(newValue, forKey: key("week_note_told")) }
+    }
+
     /// Until when the next block waits.
     var planBreakUntil: Date? {
         get { defaults.object(forKey: key("plan_break_until")) as? Date }
@@ -118,7 +153,7 @@ extension PushManager {
 
 extension CoreInteractor {
 
-    private var reminderStore: ReminderStore? { userId.map { ReminderStore(userId: $0) } }
+    var reminderStore: ReminderStore? { userId.map { ReminderStore(userId: $0) } }
 
     /// Whether a reminder would be seen. Asks, the first time.
     func allowsReminders() async -> Bool {

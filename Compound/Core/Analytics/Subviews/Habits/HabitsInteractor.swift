@@ -7,6 +7,7 @@ protocol HabitsInteractor: GlobalInteractor {
     var bodyMeasurements: [BodyMeasurementEntry] { get }
     var foodDays: FoodDays { get }
     var weeklyStreak: WeeklyStreak { get }
+    var trainingHabit: TrainingHabit? { get }
     var currentExpenditure: ExpenditureEstimate { get }
     var weighInReminder: WeighInReminder { get }
     var foodDayOff: Int? { get }

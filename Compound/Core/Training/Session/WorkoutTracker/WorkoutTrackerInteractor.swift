@@ -142,6 +142,9 @@ protocol WorkoutTrackerInteractor: GlobalInteractor, PreviousWorkoutReferenceRes
     /// Today's bodyweight, which a movement's bodyweight contribution is a share of.
     var currentWeightKilograms: Double? { get }
     
+    /// What was left out of a ten-minute workout, planned afresh. Nil with no plan left to read it from.
+    func restOfWorkout(_ session: WorkoutSessionModel) async -> RestOfWorkout?
+
     // MARK: - Workout History
 
     /// What smart progression suggests for each exercise of a session already under way, keyed
@@ -169,6 +172,7 @@ protocol WorkoutTrackerInteractor: GlobalInteractor, PreviousWorkoutReferenceRes
 }
 
 extension WorkoutTrackerInteractor {
+    func restOfWorkout(_ session: WorkoutSessionModel) async -> RestOfWorkout? { nil }
 
     /// Whether the library exercise `templateId` is tracked as assistance, so its sets store a
     /// negative weight (`ExerciseModel.isAssisted`). Unknown exercises are not.
@@ -202,8 +206,10 @@ extension CoreInteractor: WorkoutTrackerInteractor {
     }
 
     func finishWorkout(_ session: WorkoutSessionModel) async -> WorkoutSaveOutcome {
+        // First, because finishing waits for Strava: today's reminder must not come after the workout.
+        await refreshTrainingReminders(with: session)
         #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-        await Compound.finishWorkout(session, using: WorkoutFinishManagers(
+        return await Compound.finishWorkout(session, using: WorkoutFinishManagers(
             sessions: workoutSessionManager,
             hkWorkout: hkWorkoutManager,
             liveActivity: liveActivityManager,

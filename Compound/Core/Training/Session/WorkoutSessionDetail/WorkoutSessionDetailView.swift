@@ -189,7 +189,7 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
             if friend == nil, presenter.fixing.done == nil || delegate.isWorkoutSummary {
                 HStack(spacing: Spacing.s) {
                     if delegate.isWorkoutSummary {
-                        Button("Done", systemImage: Symbol.selected) { presenter.onDonePressed() }.buttonStyle(.platePrimaryWide)
+                        Button("Done", systemImage: Symbol.selected) { presenter.onDonePressed(session: session) }.buttonStyle(.platePrimaryWide)
                     } else {
                         Button("Do It Again", systemImage: Symbol.logAgain) { presenter.onDoItAgainPressed(session: session) }
                             .buttonStyle(.platePrimaryWide)

@@ -38,6 +38,12 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
     /// A mesocycle's deload week (`MesocycleDeload`). Progression reads past it, so the week after
     /// a deload carries on from the week before it.
     var isDeload: Bool?
+    /// The ten-minute version (`keepShortSets`). It counts as one workout for the week and the plan, and
+    /// says nothing about how the whole workout goes: progression, last time and its usual length read past it.
+    var isShort: Bool?
+
+    /// Whether the whole workout's own history should read this one: not a deload, and not ten minutes of it.
+    var isWholeEffort: Bool { isDeload != true && isShort != true }
 
     init(
         id: String = UUID().uuidString,
@@ -96,6 +102,7 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
         case stravaActivityId = "strava_activity_id"
         case gymProfileId = "gym_profile_id"
         case isDeload = "is_deload"
+        case isShort = "is_short"
         case hidden
     }
 
@@ -358,6 +365,17 @@ struct WorkoutSessionModel: DataSyncModelProtocol, Equatable, ReplacesClearedFie
         for index in exercises.indices {
             exercises[index].sets = MesocycleDeload.keptSets(exercises[index].sets, count: { min($0, 1) })
         }
+    }
+
+    /// The most sets of a ten-minute workout.
+    static let mostShortSets = 4
+
+    /// Ten minutes of it: each exercise's warm-ups and first working set, `mostShortSets` of them at most,
+    /// at the planned weight. The exercises past those are left out, so they don't read as skipped.
+    mutating func keepShortSets() {
+        isShort = true
+        keepFirstSets()
+        exercises = exercises.enumerated().filter { $0.offset < Self.mostShortSets }.map(\.element)
     }
 
     /// A planned drop: `percent` off the piece before, on a weight `rounding` allows (the unit's

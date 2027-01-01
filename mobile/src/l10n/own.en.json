@@ -161,5 +161,8 @@
   "trayPhotoFound": "{count, plural, =1{1 food found and added. Its figures are an AI estimate, so check the amount.} other{{count} foods found and added. Their figures are AI estimates, so check the amounts.}}",
   "trayNutrients": "All Nutrients",
   "trayNewTitle": "What did you eat?",
-  "trayNewMessage": "Search, scan a barcode, photograph it or describe it. What you eat often shows up here to add with one tap."
+  "trayNewMessage": "Search, scan a barcode, photograph it or describe it. What you eat often shows up here to add with one tap.",
+  "weeklyGoalSparesMethodSummary": "Your streak is the number of weeks you met your weekly session goal since the last week that came up short with no spare to fill it. The week still under way never breaks it. A week with no workouts at all doesn't count, doesn't break it and uses no spare. Every fourth week you meet earns a spare week, and you can hold two. A spare fills a week you started and didn't finish. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months. In a trial of a daily step goal, people who had spare days to use kept going on more days than people who had none.",
+  "weeklyGoalSparesMethodLimitations": "Habit studies follow groups over weeks to months; how long a habit takes varies widely between people. The trial of spare days counted steps for four weeks, not workouts for months. A streak measures consistency, not progress.",
+  "weeklyGoalSparesMethodOwnChoices": "The default of 3 sessions a week and the 1–7 range are Compound's own choices, and so are passing over a week with no workouts, a spare for every 4 weeks and holding 2 at most. Only the floor of 2 days a week comes from the guidelines."
 }

@@ -137,9 +137,9 @@ struct ProgressionPlanner {
     /// `sessions` is expected most recent first. A session where the exercise was not reached is
     /// dropped rather than counted as a miss — it says nothing about how the exercise went. So is
     /// one without its `occurrence`th appearance: a back-off done once is no history for a second.
-    /// A deload week is passed over, so the week after it carries on from the week before, and so
-    /// is a session that lifted the exercise with a different kind of load (`LoadKind`) than
-    /// `loadedWith`: dumbbell sets say nothing about the barbell.
+    /// Ten minutes of a workout is passed over, and so is a deload week, so the week after it carries on
+    /// from the week before. So is a session that lifted the exercise with a different kind of load
+    /// (`LoadKind`) than `loadedWith`: dumbbell sets say nothing about the barbell.
     static func history(
         forTemplateId templateId: String,
         occurrence: Int = 0,
@@ -149,7 +149,7 @@ struct ProgressionPlanner {
     ) -> [ProgressionHistorySession] {
         var history: [ProgressionHistorySession] = []
 
-        for session in sessions where session.isDeload != true {
+        for session in sessions where session.isWholeEffort {
             guard let exercise = session.exercise(templateId: templateId, occurrence: occurrence),
                   WorkoutSessionModel.isSameLoad(exercise.activeVariation?.resistanceEquipment, refs) else { continue }
             let workingSets = completedWorkingSets(of: exercise)

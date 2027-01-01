@@ -54,11 +54,13 @@ class SocialPresenter {
             .map { user in
                 let trained = trainedIds.contains(user.userId)
                 let followsBack = user.userId != reader.userId && user.follows(reader.userId)
+                let away = user.userId == reader.userId ? interactor.breakUntil : interactor.friendAwayUntil(user.userId)
                 return CircleMember(
                     user: user,
                     trainedToday: trained,
-                    canNudge: !trained && followsBack && !nudgedUserIds.contains(user.userId),
-                    followsBack: followsBack
+                    canNudge: !trained && followsBack && away == nil && !nudgedUserIds.contains(user.userId),
+                    followsBack: followsBack,
+                    awayUntil: away
                 )
             }
             .map { withWeeklyProgress($0, readerId: reader.userId) }
@@ -143,6 +145,8 @@ class SocialPresenter {
         router.showNotificationsView()
     }
     
+    func loadStatuses() async { await interactor.refreshFriendStatuses() }
+
     func loadNotifications() async {
         // Silent: background refresh of the unread badge.
         do {

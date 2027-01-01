@@ -20,6 +20,7 @@ extension WidgetSnapshot {
         run: MesocycleSchedule.Run?,
         sessions: [WorkoutSessionModel],
         weeklyGoal: Int,
+        breaks: [TrainingBreak] = [],
         figure: BodyFigure = .man,
         now: Date = Date(),
         calendar: Calendar = .current
@@ -34,7 +35,7 @@ extension WidgetSnapshot {
             todaysWorkout: workout(on: now),
             upcomingWorkout: tomorrow.flatMap(workout(on:)),
             day: calendar.startOfDay(for: now),
-            currentStreak: WeeklyStreak.make(sessions: sessions, userId: userId, goal: weeklyGoal, now: now, calendar: calendar).weeks,
+            currentStreak: WeeklyStreak.make(sessions: sessions, userId: userId, goal: weeklyGoal, breaks: breaks, now: now, calendar: calendar).weeks,
             sessionsThisWeek: CircleWeek.sessionCount(of: userId, inWeekOf: now, sessions: sessions, calendar: calendar),
             weeklyGoal: weeklyGoal,
             updatedAt: now
@@ -92,6 +93,7 @@ func refreshWidgetSnapshot(
         run: run,
         sessions: sessions,
         weeklyGoal: weeklyGoal ?? CircleWeek.goal(for: user),
+        breaks: users.privateSettings.trainingBreaks ?? [],
         figure: BodyFigure(user.submittedGender)
     ))
 }

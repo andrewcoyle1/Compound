@@ -20,6 +20,25 @@ This file grows with each part as it is built.
 - **Older versions of the app** don't read the private place, so they don't show its author these workouts.
 - **Release order.** The rules and functions go live before any build with this reaches a phone.
 
+## Taking a break
+
+- **Where it is.** `training_breaks` in the private settings: every break, with its first day and the day back. Friends
+  are told only the day back, in `users/{uid}/shared/status` (`away_until`), which whoever may see the person's workouts
+  reads. Nothing holds a reason, and the app's statistics don't say that someone took one.
+- **It ends by itself** on the day back. "I'm Back" ends it today. One that began today is removed.
+- **The bar.** Someone away is off it with their goal. Their face stays, faded, with a moon, and opens "Tom is taking a
+  break" with the date. Nothing beside the total says who is away (owner, 1 Jan 2027).
+- **The streak.** A short week with a day of a break in it changes nothing and uses no spare. A week that meets the goal
+  counts. `maths/src/weeklyStreak.ts` is the reference.
+- **Quiet until then:** nudges (the server drops them), the training, come-back and streak reminders. Meals and weigh-ins
+  go on. The training days start again from the day back, with nothing missed.
+- **Training on a break** counts for its author. The page after the workout asks "Back already?".
+- **"Cheer Tom On"** cheers their last workout.
+
+## A friend's card
+
+It leads with their week, "3rd of 4", and never with the weight.
+
 ## The bar when a workout ends
 
 `FriendsBar` is on the page after the summary when at least one friend is on the bar: "Your plate is on: 9 of 16", and

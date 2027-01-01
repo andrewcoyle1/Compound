@@ -131,7 +131,7 @@ func finishWorkout(_ session: WorkoutSessionModel, using managers: WorkoutFinish
 @MainActor
 private func stampWeeklyStreak(on session: WorkoutSessionModel, using managers: WorkoutFinishManagers, sessions: [WorkoutSessionModel]) async {
     guard let user = managers.users.currentUser else { return }
-    let streak = WeeklyStreak.make(sessions: sessions, userId: user.userId, goal: CircleWeek.goal(for: user))
+    let streak = WeeklyStreak.make(sessions: sessions, userId: user.userId, goal: CircleWeek.goal(for: user), breaks: managers.users.privateSettings.trainingBreaks ?? [])
     do {
         try await managers.sessions.setWeekStreakCount(streak.weeks, sessionId: session.id)
         try await recordWeeklyStreak(streak, users: managers.users)

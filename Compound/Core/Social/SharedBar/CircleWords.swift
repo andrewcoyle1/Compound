@@ -29,7 +29,15 @@ enum CircleWords {
         return formatter.string(from: NSNumber(value: number)) ?? "\(number)"
     }
 
-    /// Under the bar's figure: who is on it.
+    /// "January 15"
+    static func date(_ date: Date) -> String { date.formatted(.dateTime.month(.wide).day()) }
+
+    /// Under the bar's figure: who is on it, without saying who isn't.
+    static func company(_ bar: SharedBar) -> String {
+        if bar.isReaderAway { return String(localized: "this week, without you") }
+        return bar.awayHues.isEmpty ? company(bar.people.count) : String(localized: "this week")
+    }
+
     static func company(_ people: Int) -> String {
         switch people {
         case ...1: String(localized: "this week, just you")
@@ -41,6 +49,7 @@ enum CircleWords {
     /// "Maya, 3 of 4 this week, trained today", so that the color is never the only sign.
     static func spoken(_ member: CircleMember) -> String {
         let name = member.isCurrentUser ? String(localized: "You") : member.name
+        if let back = member.awayUntil { return name + ", " + String(localized: "on a break until \(date(back))") }
         return [
             name,
             String(localized: "\(member.sessionsThisWeek) of \(member.weeklyGoal) this week"),
@@ -50,7 +59,7 @@ enum CircleWords {
 
     /// The whole bar in one sentence for VoiceOver.
     static func spoken(_ bar: SharedBar) -> String {
-        String(localized: "\(bar.plates.count) of \(bar.total) workouts") + ", " + company(bar.people.count)
+        String(localized: "\(bar.plates.count) of \(bar.total) workouts") + ", " + company(bar)
     }
 
     /// Who cheered: the people the reader knows by name, then how many more. The reader is "you", last.

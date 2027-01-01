@@ -694,6 +694,16 @@
         }
       }
     },
+    "%@ is taking a break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se está tomando un descanso"
+          }
+        }
+      }
+    },
     "%@ is the lowest we go" : {
       "localizations" : {
         "es" : {
@@ -1833,6 +1843,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El objetivo de %1$@ es de %2$lld a la semana."
+          }
+        }
+      }
+    },
+    "%@’s plates are off the bar, so nobody has to lift them. The streak waits." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los discos de %@ no están en la barra, así que nadie tiene que levantarlos. La racha espera."
           }
         }
       }
@@ -5463,6 +5483,16 @@
         }
       }
     },
+    "1 Week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 semana"
+          }
+        }
+      }
+    },
     "1 week" : {
       "localizations" : {
         "es" : {
@@ -5543,6 +5573,16 @@
         }
       }
     },
+    "2 Weeks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 semanas"
+          }
+        }
+      }
+    },
     "2 weeks" : {
       "localizations" : {
         "es" : {
@@ -5589,6 +5629,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3 meses"
+          }
+        }
+      }
+    },
+    "30 Days" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 días"
           }
         }
       }
@@ -6589,6 +6639,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una semana libre no necesita ninguna"
+          }
+        }
+      }
+    },
+    "A week with a break in it never ends it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una semana con un descanso nunca la termina."
           }
         }
       }
@@ -8703,6 +8763,26 @@
         }
       }
     },
+    "Back already?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ya has vuelto?"
+          }
+        }
+      }
+    },
+    "Back on" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelves el"
+          }
+        }
+      }
+    },
     "back on your bar" : {
       "localizations" : {
         "es" : {
@@ -9894,6 +9974,16 @@
       }
     },
     "Cheer %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animar a %@"
+          }
+        }
+      }
+    },
+    "Cheer %@ On" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -16508,6 +16598,16 @@
         }
       }
     },
+    "Friends see that you’re away, and until when." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus amigos ven que estás de descanso y hasta cuándo."
+          }
+        }
+      }
+    },
     "Friends see this one" : {
       "localizations" : {
         "es" : {
@@ -18164,6 +18264,16 @@
         }
       }
     },
+    "Ill, hurt, away or just tired. You don’t have to say why." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enfermedad, lesión, viaje o simple cansancio. No tienes que decir por qué."
+          }
+        }
+      }
+    },
     "In My Own Words" : {
       "localizations" : {
         "es" : {
@@ -18670,6 +18780,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuenta"
+          }
+        }
+      }
+    },
+    "It counts for you. Friends still see you as away." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta para ti. Tus amigos te siguen viendo de descanso."
           }
         }
       }
@@ -19320,6 +19440,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ya está en tu gimnasio, así que no hay nada que añadir."
+          }
+        }
+      }
+    },
+    "I’m Back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He vuelto"
           }
         }
       }
@@ -22756,6 +22886,16 @@
         }
       }
     },
+    "No nudges, and no training reminders" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin toques ni recordatorios de entrenamiento"
+          }
+        }
+      }
+    },
     "no number on it" : {
       "localizations" : {
         "es" : {
@@ -24392,6 +24532,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En pausa"
+          }
+        }
+      }
+    },
+    "on a break until %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de descanso hasta el %@"
           }
         }
       }
@@ -30017,6 +30167,16 @@
         }
       }
     },
+    "Start My Break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar mi descanso"
+          }
+        }
+      }
+    },
     "Start Program" : {
       "localizations" : {
         "es" : {
@@ -30233,6 +30393,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mantener"
+          }
+        }
+      }
+    },
+    "Stay Away" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir de descanso"
           }
         }
       }
@@ -30963,6 +31133,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quitar %@ del plato"
+          }
+        }
+      }
+    },
+    "Take a break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tómate un descanso"
           }
         }
       }
@@ -32317,12 +32497,12 @@
         }
       }
     },
-    "The default of 3 sessions a week and the 1–7 range are Compound's own choices, and so are passing over a week with no workouts, a spare for every 4 weeks and holding 2 at most. Only the floor of 2 days a week comes from the guidelines." : {
+    "The default of 3 sessions a week and the 1–7 range are Compound's own choices, and so are passing over a week with no workouts or a short week with a break in it, a spare for every 4 weeks and holding 2 at most. Only the floor of 2 days a week comes from the guidelines." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El valor predeterminado de 3 sesiones por semana y el rango de 1 a 7 son decisiones propias de Compound, y también lo son pasar por alto una semana sin entrenamientos, dar una reserva cada 4 semanas y guardar 2 como máximo. Solo el mínimo de 2 días por semana procede de las directrices."
+            "value" : "El valor predeterminado de 3 sesiones por semana y el rango de 1 a 7 son decisiones propias de Compound, y también lo son pasar por alto una semana sin entrenamientos o una semana corta con un descanso, dar una reserva cada 4 semanas y guardar 2 como máximo. Solo el mínimo de 2 días por semana procede de las directrices."
           }
         }
       }
@@ -33577,6 +33757,16 @@
         }
       }
     },
+    "They start again the day you’re back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelven el día que regresas."
+          }
+        }
+      }
+    },
     "They stay on this phone." : {
       "localizations" : {
         "es" : {
@@ -34003,6 +34193,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "esta semana, solo tú"
+          }
+        }
+      }
+    },
+    "this week, without you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "esta semana, sin ti"
           }
         }
       }
@@ -35133,6 +35333,16 @@
         }
       }
     },
+    "Unable to Start Your Break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo empezar el descanso"
+          }
+        }
+      }
+    },
     "Unable to Unblock" : {
       "localizations" : {
         "es" : {
@@ -35349,6 +35559,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sin leer"
+          }
+        }
+      }
+    },
+    "until %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hasta el %@"
           }
         }
       }
@@ -40245,12 +40465,12 @@
         }
       }
     },
-    "Your streak is the number of weeks you met your weekly session goal since the last week that came up short with no spare to fill it. The week still under way never breaks it. A week with no workouts at all, such as one spent away or ill, doesn't count, doesn't break it and uses no spare. Every fourth week you meet earns a spare week, and you can hold two. A spare fills a week you started and didn't finish. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months. In a trial of a daily step goal, people who had spare days to use kept going on more days than people who had none." : {
+    "Your streak is the number of weeks you met your weekly session goal since the last week that came up short with no spare to fill it. The week still under way never breaks it. A week with no workouts at all, such as one spent away or ill, doesn't count, doesn't break it and uses no spare. Nor does a week that came up short with a break you set in it. Every fourth week you meet earns a spare week, and you can hold two. A spare fills a week you started and didn't finish. The goal starts at 3 sessions a week and can be set from 1 to 7. The WHO and ACSM guidelines recommend muscle-strengthening work on at least 2 days a week. In habit research, missing a single opportunity did not materially set back forming the habit, and the habit kept strengthening for about two months. In a trial of a daily step goal, people who had spare days to use kept going on more days than people who had none." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu racha es el número de semanas en las que cumpliste tu meta semanal de sesiones desde la última semana que se quedó corta sin una de reserva que la cubriera. La semana en curso nunca la rompe. Una semana sin ningún entrenamiento, por ejemplo por un viaje o una enfermedad, no cuenta, no la rompe y no gasta ninguna reserva. Cada cuarta semana cumplida te da una semana de reserva, y puedes tener dos. Una reserva cubre una semana que empezaste y no terminaste. La meta empieza en 3 sesiones por semana y puede ajustarse de 1 a 7. Las directrices de la OMS y del ACSM recomiendan ejercicios de fortalecimiento muscular al menos 2 días por semana. En la investigación sobre hábitos, saltarse una sola ocasión no retrasó de forma apreciable la formación del hábito, y este siguió reforzándose durante unos dos meses. En un ensayo con una meta diaria de pasos, quienes tenían días de reserva siguieron cumpliendo más días que quienes no tenían ninguno."
+            "value" : "Tu racha es el número de semanas en las que cumpliste tu meta semanal de sesiones desde la última semana que se quedó corta sin una de reserva que la cubriera. La semana en curso nunca la rompe. Una semana sin ningún entrenamiento, por ejemplo por un viaje o una enfermedad, no cuenta, no la rompe y no gasta ninguna reserva. Tampoco la rompe una semana corta en la que pusiste un descanso. Cada cuarta semana cumplida te da una semana de reserva, y puedes tener dos. Una reserva cubre una semana que empezaste y no terminaste. La meta empieza en 3 sesiones por semana y puede ajustarse de 1 a 7. Las directrices de la OMS y del ACSM recomiendan ejercicios de fortalecimiento muscular al menos 2 días por semana. En la investigación sobre hábitos, saltarse una sola ocasión no retrasó de forma apreciable la formación del hábito, y este siguió reforzándose durante unos dos meses. En un ensayo con una meta diaria de pasos, quienes tenían días de reserva siguieron cumpliendo más días que quienes no tenían ninguno."
           }
         }
       }
@@ -68948,6 +69168,16 @@
         }
       }
     },
+    "You trained on your break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has entrenado en tu descanso"
+          }
+        }
+      }
+    },
     "You will create a new workout for your library." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -69117,6 +69347,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus bloques"
+          }
+        }
+      }
+    },
+    "Your break runs until %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu descanso dura hasta el %@."
           }
         }
       }
@@ -69302,6 +69542,26 @@
         }
       }
     },
+    "Your plates are off the bar, nobody can nudge you, and your streak waits. You can still cheer." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus discos no están en la barra, nadie puede darte un toque y tu racha te espera. Aún puedes animar."
+          }
+        }
+      }
+    },
+    "Your plates come off the bar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus discos salen de la barra"
+          }
+        }
+      }
+    },
     "Your profile, username and photos" : {
       "localizations" : {
         "es" : {
@@ -69370,6 +69630,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus calorías en reposo se multiplican por un nivel de actividad física (NAF) elegido a partir de tu respuesta sobre actividad. Es la estimación inicial: en cuanto registras comida y te pesas, Compound la sustituye por una calculada con tus propios datos. Los niveles de actividad están dentro de los rangos medidos en adultos en su vida cotidiana, y tus entrenamientos forman parte de la respuesta sobre actividad en lugar de sumarse aparte, porque el gasto total no sigue aumentando en línea recta con el ejercicio."
+          }
+        }
+      }
+    },
+    "Your streak waits" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu racha te espera"
           }
         }
       }
@@ -69500,6 +69770,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estás siguiendo «%@». Sale de todos los programas en los que está, y esto no se puede deshacer."
+          }
+        }
+      }
+    },
+    "You’re on a break" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás de descanso"
           }
         }
       }

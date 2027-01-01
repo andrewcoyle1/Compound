@@ -303,10 +303,11 @@ extension CoreInteractor {
     /// Called once signed in, when the settings document is cached, and on each return to the app.
     func applyLocalReminderSettings() async {
         let settings = privateUserSettings
-        await pushManager.scheduleComeBackReminders(isEnabled: settings.isComeBackRemindersEnabled && !hasTrainingReminders)
+        await pushManager.scheduleComeBackReminders(isEnabled: settings.isComeBackRemindersEnabled && !hasTrainingReminders && breakUntil == nil)
         try? await pushManager.setMealReminders(isEnabled: settings.isMealRemindersEnabled && !isTrainingOnly)
         await refreshWeighInReminder()
         await refreshTrainingReminders()
+        await refreshBreakReminder()
         await forgetVisitedGyms()
     }
 
@@ -318,7 +319,7 @@ extension CoreInteractor {
 
     func setComeBackReminders(isEnabled: Bool) async throws {
         try await updatePrivateUserSettings { $0.pushComeBackReminders = isEnabled }
-        await pushManager.scheduleComeBackReminders(isEnabled: isEnabled && !hasTrainingReminders)
+        await pushManager.scheduleComeBackReminders(isEnabled: isEnabled && !hasTrainingReminders && breakUntil == nil)
     }
 
     /// The switch is saved even when scheduling fails (no permission yet): it takes effect at the

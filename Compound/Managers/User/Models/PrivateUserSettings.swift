@@ -72,6 +72,9 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
     var trainingIdentity: String?
     /// The reminders on those days, scheduled on the device. Absent means off.
     var pushTrainingReminders: Bool?
+    /// Breaks from training, the one under way and those before it, oldest first. `streakReminder` and the
+    /// nudges in `functions/` read them. Saves merge, so taking the last one away writes an empty list.
+    var trainingBreaks: [TrainingBreak]?
 
     enum CodingKeys: String, CodingKey {
         case fcmToken = "fcm_token"
@@ -110,6 +113,7 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
         case trainingCueMinutes = "training_cue_minutes"
         case trainingIdentity = "training_identity"
         case pushTrainingReminders = "push_training_reminders"
+        case trainingBreaks = "training_breaks"
     }
 
     var eventParameters: [String: Any] {

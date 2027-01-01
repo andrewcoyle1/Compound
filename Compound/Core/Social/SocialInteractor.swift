@@ -1,7 +1,7 @@
 import SwiftUI
 
 @MainActor
-protocol SocialInteractor: FollowInteractor, InviteAcceptInteractor, WorkoutSessionRowInteractor {
+protocol SocialInteractor: FollowInteractor, InviteAcceptInteractor, WorkoutSessionRowInteractor, TrainingBreaking {
     var userImageUrl: String? { get }
     var currentUser: UserModel? { get }
     var privateUserSettings: PrivateUserSettings { get }

@@ -616,6 +616,8 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
 - The apps only set `deleted_at` on a deleted comment. `onCommentDeleted` then empties its `text` (never removes it: every
   app drops a comment without one) and deletes the notifications that quote it, and `clearDeletedComments` does the same
   daily for any it missed. No trigger here retries by itself, because the release can't deploy one without `--force`.
+- `users/{uid}/shared/status` holds the day someone on a break is back, for whoever may see their workouts. The breaks
+  themselves are `training_breaks` in the private settings, which `streakReminder` and the nudges read.
 - RevenueCat is told the user's id and nothing else (`PurchaseProfileAttributes.noneKept`).
 - `onUserDeleted` first writes `erasures/{uid}`, a server-only list that `eraseOutsideRecords`
   works through daily, asking RevenueCat, Mixpanel and Google Analytics to erase each account. Its keys, and the Mixpanel

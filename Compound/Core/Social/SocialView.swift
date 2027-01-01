@@ -61,6 +61,7 @@ struct SocialView: View {
         .onNotificationReceived(name: Constants.openNotifications) { _ in presenter.onPushNotificationsPressed() }
         .onNotificationReceived(name: Constants.acceptInvite) { presenter.onAcceptInviteNotificationReceived($0) }
         .task {
+            await presenter.loadStatuses()
             await presenter.loadNotifications()
             await presenter.loadChallenges()
         }
@@ -70,20 +71,22 @@ struct SocialView: View {
 
     private func top(_ page: SocialPage) -> some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            AdaptiveStack(spacing: Spacing.s) {
-                Figure(
-                    page.bar.plates.count.formatted(),
-                    unit: String(localized: "of \(page.bar.total) workouts"),
-                    font: .figureHuge,
-                    unitColor: .inkPrimary
-                )
-                .contentTransition(.numericText())
-                Spacer(minLength: 0)
-                Text(verbatim: company(page))
-                    .plateFont(.note)
-                    .foregroundStyle(.inkSecondary)
+            if !page.bar.people.isEmpty {
+                AdaptiveStack(spacing: Spacing.s) {
+                    Figure(
+                        page.bar.plates.count.formatted(),
+                        unit: String(localized: "of \(page.bar.total) workouts"),
+                        font: .figureHuge,
+                        unitColor: .inkPrimary
+                    )
+                    .contentTransition(.numericText())
+                    Spacer(minLength: 0)
+                    Text(verbatim: company(page))
+                        .plateFont(.note)
+                        .foregroundStyle(.inkSecondary)
+                }
+                SharedBarView(bar: page.bar, pickedId: page.pickedId)
             }
-            SharedBarView(bar: page.bar, pickedId: page.pickedId)
             if case .alone = page.stage {
                 // The reader's own face is drawn large under this instead.
             } else {
@@ -100,7 +103,7 @@ struct SocialView: View {
 
     private func company(_ page: SocialPage) -> String {
         if case .newWeek = page.stage { return String(localized: "a new week") }
-        return CircleWords.company(page.members.count)
+        return CircleWords.company(page.bar)
     }
 
     // MARK: - The card
@@ -132,6 +135,8 @@ struct SocialView: View {
                 action: { presenter.onPersonPressed(member) },
                 extra: { MissingPlates(count: member.weeklyGoal) }
             )
+        case .away(let member, let back):
+            awayCard(member, back: back)
         case .full:
             CircleNoteCard(
                 title: String(localized: "The Bar Is Full"),
@@ -155,6 +160,17 @@ struct SocialView: View {
         case .alone(let mine):
             aloneCard(mine)
         }
+    }
+
+    private func awayCard(_ member: CircleMember, back: Date) -> some View {
+        CircleNoteCard(
+            above: String(localized: "until \(CircleWords.date(back))"),
+            title: member.isCurrentUser ? String(localized: "You’re on a break") : String(localized: "\(member.firstName) is taking a break"),
+            detail: member.isCurrentUser
+                ? String(localized: "Your plates are off the bar, nobody can nudge you, and your streak waits. You can still cheer.")
+                : String(localized: "\(member.firstName)’s plates are off the bar, so nobody has to lift them. The streak waits."),
+            action: member.isCurrentUser ? nil : { presenter.onPersonPressed(member) }
+        )
     }
 
     @ViewBuilder
@@ -196,8 +212,13 @@ struct SocialView: View {
                 }
                 AddPlate(title: String(localized: "New Challenge"), symbol: Symbol.challenge) { presenter.onCreateChallengePressed() }
             }
+        }
+        PlateGrid {
             if !presenter.friends.isEmpty {
                 LinkPlate(title: String(localized: "Your People"), symbol: Symbol.friends) { presenter.onEveryonePressed() }
+            }
+            if presenter.offersBreak {
+                LinkPlate(title: String(localized: "Take a Break"), symbol: Symbol.away) { presenter.onTakeBreakPressed() }
             }
         }
     }
@@ -229,6 +250,8 @@ struct SocialView: View {
                 .disabled(!member.canNudge)
                 .accessibilityIdentifier("Social.nudge")
             }
+        case .away(let member, _):
+            awayFoot(member)
         case .full:
             let left = presenter.uncheered(on: page)
             if left.isEmpty {
@@ -250,6 +273,26 @@ struct SocialView: View {
                     .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide))
                     .leftOutWhenFolded()
             }
+        }
+    }
+
+    @ViewBuilder
+    private func awayFoot(_ member: CircleMember) -> some View {
+        if member.isCurrentUser {
+            Button("I’m Back", systemImage: Symbol.backFromBreak) { presenter.onBackPressed() }
+                .buttonStyle(.platePrimaryWide)
+                .accessibilityIdentifier("Social.back")
+        } else if let workout = presenter.lastCard(of: member) {
+            if workout.isLiked {
+                Button("Cheered", systemImage: Symbol.selected) { workout.onLikeButtonPressed() }
+                    .buttonStyle(.plateDoneWide)
+                    .accessibilityHint("Takes your cheer back")
+            } else {
+                Button("Cheer \(member.firstName) On", systemImage: Symbol.cheer) { workout.onLikeButtonPressed() }
+                    .buttonStyle(.plateQuietWide)
+            }
+        } else {
+            StartTodayButton(today: today)
         }
     }
 

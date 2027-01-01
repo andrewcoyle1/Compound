@@ -185,7 +185,8 @@ class WorkoutSessionDetailPresenter {
             session: session,
             sessions: interactor.workoutSessions,
             goal: interactor.currentUser.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
-            identity: interactor.trainingHabit?.identity
+            identity: interactor.trainingHabit?.identity,
+            breaks: interactor.trainingBreaks
         )
         if let after {
             router.showAfterWorkoutView(delegate: AfterWorkoutDelegate(after: after))

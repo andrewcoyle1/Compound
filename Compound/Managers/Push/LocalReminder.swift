@@ -21,11 +21,12 @@ struct LocalReminder {
     /// The time of day it was asked for, in `userInfo`, for putting it off a day.
     static let minutesKey = "minutes_after_midnight"
     static let planBreakId = "plan_break_reminder"
+    static let trainingBreakId = "training_break_reminder"
     static let habitDayId = "habit_day_reminder"
     /// A weigh-in reminder is asked for a day at a time, so that it can leave days out.
     static let weighInIds = (0..<WeighInReminder.daysAhead).map { "weigh_in_reminder_\($0)" }
     static let trainingIds = (0..<TrainingHabitAgenda.mostUnanswered).map { "training_reminder_\($0)" }
-    static let allIds = [planBreakId, habitDayId] + weighInIds + trainingIds
+    static let allIds = [planBreakId, trainingBreakId, habitDayId] + weighInIds + trainingIds
 
     var request: UNNotificationRequest {
         let content = UNMutableNotificationContent()

@@ -69,6 +69,7 @@ class DevPreview {
         container.register(PhoneCopyManager.self, service: PhoneCopyManager(service: MockPhoneCopyService()))
         container.register(ShareManager.self, service: ShareManager(service: MockShareService()))
         // MARK: - Challenges
+        container.register(FriendStatusManager.self, service: FriendStatusManager(service: MockFriendStatusService()))
         container.register(ChallengeManager.self, service: ChallengeManager(service: MockChallengeService()))
         // MARK: - Invites
         container.register(InviteManager.self, service: InviteManager(service: MockInviteService()))

@@ -6,7 +6,7 @@
 //
 
 @MainActor
-protocol WorkoutSessionDetailInteractor: GlobalInteractor {
+protocol WorkoutSessionDetailInteractor: GlobalInteractor, TrainingBreaking {
     var currentUser: UserModel? { get }
     var allExercises: [ExerciseModel] { get }
     /// With `showBodyweightContribution`, the volume counts the bodyweight a movement lifts.

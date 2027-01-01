@@ -1206,6 +1206,14 @@ struct Dependencies {
         }
         container.register(ChallengeManager.self, service: ChallengeManager(service: challengeService))
 
+        let friendStatusService: FriendStatusService
+        if case .mock = config {
+            friendStatusService = MockFriendStatusService()
+        } else {
+            friendStatusService = FirebaseFriendStatusService()
+        }
+        container.register(FriendStatusManager.self, service: FriendStatusManager(service: friendStatusService))
+
         // MARK: - Invites
         let inviteService: InviteService
         if case .mock = config {

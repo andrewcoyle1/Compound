@@ -54,6 +54,22 @@ struct SharedBarTests {
         #expect(over.title == "The bar is at 2 of 7")
     }
 
+    @Test("Someone on a break is off the bar with their goal, and keeps their color")
+    func awayIsOffTheBar() {
+        let people = [user("maya", goal: 2), user("tom", goal: 3), user("me", goal: 2)]
+        let all = sessions("maya", 1) + sessions("tom", 2) + sessions("me", 1)
+        let whole = bar(people, all)
+        let without = SharedBar.make(users: people, readerId: "me", sessions: all, away: ["tom"], inWeekOf: monday)
+        #expect(without.total == 4)
+        #expect(without.plates.count == 2)
+        #expect(without.hue(of: "tom") == whole.hue(of: "tom"))
+        #expect(without.hue(of: "maya") == whole.hue(of: "maya"))
+        // Nobody is singled out beside the total.
+        #expect(CircleWords.company(without) == "this week")
+        let mine = SharedBar.make(users: people, readerId: "me", sessions: all, away: ["me"], inWeekOf: monday)
+        #expect(CircleWords.company(mine) == "this week, without you")
+    }
+
     @Test("Going past your own goal doesn't fill the bar for someone else")
     func extraWorkoutsDoNotCount() {
         let bar = bar([user("me", goal: 2), user("tom", goal: 3)], sessions("me", 6))
@@ -112,6 +128,7 @@ struct SocialBarPresenterTests {
             switch presenter.page()?.stage {
             case .workout(let member, let card): "\(member.id):\(card.session.id)"
             case .quiet(let member, _): "quiet:\(member.id)"
+            case .away(let member, _): "away:\(member.id)"
             case .full: "full"
             case .newWeek: "newWeek"
             case .alone: "alone"
@@ -187,6 +204,40 @@ struct SocialBarPresenterTests {
 
         screen.presenter.pickedPersonId = "amy"
         #expect(screen.stage == "amy:a")
+    }
+
+    @Test("A friend on a break is off the bar, can't be nudged, and their face says until when")
+    func friendAway() throws {
+        let screen = makeScreen(following: ["amy", "bob"])
+        screen.interactor.friendsAway = ["bob": today.addingTimeInterval(864_000)]
+        screen.interactor.followingWorkoutSessions = [theirs("a"), theirs("b", by: "bob", after: 60)]
+        let page = try #require(screen.presenter.page())
+        #expect(page.bar.people.map(\.id) == ["amy", "me"])
+        #expect(page.members.map(\.id).contains("bob"))
+        // The friend who trained last, of those who aren't away.
+        #expect(screen.stage == "amy:a")
+
+        screen.presenter.pickedPersonId = "bob"
+        #expect(screen.stage == "away:bob")
+        let bob = try #require(screen.presenter.circleMembers.first { $0.id == "bob" })
+        #expect(!bob.canNudge)
+        #expect(screen.presenter.lastCard(of: bob)?.session.id == "b")
+    }
+
+    @Test("On a break yourself, that is the first thing shown, and it ends with one tap")
+    func readerAway() async throws {
+        let screen = makeScreen()
+        screen.interactor.breakUntil = today.addingTimeInterval(864_000)
+        screen.interactor.followingWorkoutSessions = [theirs("a")]
+        screen.interactor.workoutSessions = [DashboardFixture.session(id: "mine", on: today)]
+        #expect(screen.stage == "away:me")
+        #expect(screen.presenter.page()?.bar.people.map(\.id) == ["amy"])
+        #expect(!screen.presenter.offersBreak)
+
+        screen.presenter.onBackPressed()
+        #expect(await TestManagers.eventually { screen.interactor.breakUntil == nil })
+        #expect(screen.stage == "full")
+        #expect(screen.presenter.offersBreak)
     }
 
     /// A workout still being logged and a rest day a plan made ahead are nobody else's business.

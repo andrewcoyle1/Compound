@@ -69,18 +69,21 @@ extension CoreInteractor: TrainingHabitReading {
 
     /// Asked on one of these, a day off needs no reason.
     private func isOnBreak(now: Date) -> Bool {
-        openLoggingBreak != nil || planBreakUntil.map { $0 > now } == true
+        openLoggingBreak != nil || planBreakUntil.map { $0 > now } == true || privateUserSettings.breakUntil(now: now) != nil
     }
 
     func trainingAgenda(now: Date) -> TrainingHabitAgenda? { trainingAgenda(now: now, with: nil) }
 
     private func trainingAgenda(now: Date, with finished: WorkoutSessionModel?) -> TrainingHabitAgenda? {
         guard let trainingHabit, !isOnBreak(now: now) else { return nil }
+        var memory = reminderStore?.trainingMemory ?? TrainingHabitAgenda.Memory()
+        // Nothing from before the day back was missed.
+        if let back = privateUserSettings.lastBreakEnd(by: now), back > memory.changedOn ?? .distantPast { memory.changedOn = back }
         return TrainingHabitAgenda(
             habit: trainingHabit,
             goal: currentUser.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
             workouts: ownWorkouts(with: finished).map(\.dateCreated),
-            memory: reminderStore?.trainingMemory ?? TrainingHabitAgenda.Memory(),
+            memory: memory,
             now: now
         )
     }
@@ -157,7 +160,8 @@ extension CoreInteractor: TrainingHabitReading {
     func refreshTrainingReminders(with finished: WorkoutSessionModel? = nil) async {
         let now = Date()
         var reminders: [LocalReminder] = []
-        if let agenda = trainingAgenda(now: now, with: finished), !agenda.reminders.isEmpty {
+        // On a break, those from the day back on.
+        if let agenda = trainingAgenda(now: breakUntil ?? now, with: finished), !agenda.reminders.isEmpty {
             let next = nextPlannedWorkout(with: finished)
             let filled = finished == nil ? WeekNote(streak: weeklyStreak, now: now)?.filledRun : nil
             reminders = zip(LocalReminder.trainingIds, agenda.reminders).map { id, reminder in

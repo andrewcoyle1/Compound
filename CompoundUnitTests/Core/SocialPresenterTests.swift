@@ -66,6 +66,11 @@ struct SocialFeedPresenterTests {
     /// Internal rather than private so `SocialCirclePresenterTests` can share the doubles.
     final class Interactor: SpyGlobalInteractor, SocialInteractor {
         var userId: String? = "me"
+        // MARK: - Breaks
+        var breakUntil: Date?
+        var friendsAway: [String: Date] = [:]
+        func friendAwayUntil(_ userId: String) -> Date? { friendsAway[userId] }
+        func endBreak() async throws { breakUntil = nil }
         /// Nil makes every code unknown; set it to accept a code as coming from that person.
         var acceptedInviter: UserModel?
         private(set) var acceptedInviteCodes: [String] = []
@@ -191,6 +196,7 @@ struct SocialFeedPresenterTests {
         func showInviteFriendView() { shown.append("inviteFriend") }
         func showInviteCodeView() { shown.append("inviteCode") }
         func showBarPeopleView() { shown.append("bar") }
+        func showTakeBreakView() { shown.append("takeBreak") }
         func showCirclePeopleView() { shown.append("everyone") }
         func showCommentsView(delegate: CommentsDelegate) { shown.append("comments") }
         func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { shown.append("template") }

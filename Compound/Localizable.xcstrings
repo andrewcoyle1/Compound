@@ -19821,6 +19821,16 @@
         }
       }
     },
+    "Leg Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día de piernas"
+          }
+        }
+      }
+    },
     "Less" : {
       "localizations" : {
         "es" : {
@@ -25919,12 +25929,32 @@
         }
       }
     },
+    "Pull Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día de tirón"
+          }
+        }
+      }
+    },
     "Pull-Up Bar" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barra de dominadas"
+          }
+        }
+      }
+    },
+    "Push Day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día de empuje"
           }
         }
       }

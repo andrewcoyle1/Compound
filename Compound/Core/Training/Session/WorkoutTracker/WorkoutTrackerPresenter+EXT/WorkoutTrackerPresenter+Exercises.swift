@@ -152,7 +152,12 @@ extension WorkoutTrackerPresenter {
                 addedExercises: Binding(
                     get: { self.pendingSelectedTemplates },
                     set: {
-                        self.pendingSelectedTemplates = $0
+                        // The picker's own single set read as "all done" after one.
+                        self.pendingSelectedTemplates = $0.map { picked in
+                            var picked = picked
+                            picked.setTargets = SetTarget.forAddedExercise
+                            return picked
+                        }
                         self.addSelectedExercises()
                     }
                 )

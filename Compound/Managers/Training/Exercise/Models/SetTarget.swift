@@ -47,6 +47,9 @@ struct SetTarget: DataSyncModelProtocol, Equatable, Hashable {
         SetTarget(setNumber: setNumber, minReps: defaultRepRange.lowerBound, maxReps: defaultRepRange.upperBound)
     }
 
+    /// What an exercise added during a workout starts with: three sets (owner, 1 Jan 2027).
+    static var forAddedExercise: [SetTarget] { (1...3).map(standard(setNumber:)) }
+
     /// The reps in reserve the set aims at: its own target, else none for an AMRAP or failure
     /// set, which is meant to end there.
     var effectiveRIRTarget: Int? {

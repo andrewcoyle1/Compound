@@ -75,6 +75,10 @@ enum PlateMetrics {
     static let foldedInset: CGFloat = 2
     /// More than the tab bar's accessory lifts the foot card, and less than a keyboard does.
     static let accessoryReach: CGFloat = 100
+    /// About what the accessory lifts it. The card goes this far first, and the rest once it is there.
+    static let accessoryLift: CGFloat = 56
+    /// Farther than anything in the foot card reaches past its sides or its bottom.
+    static let footReach: CGFloat = 1000
     /// What a page should have to scroll while the foot card is folded, so that a scroll brings the tab
     /// bar back. One with less keeps some of the whole card's room, and at most all of it.
     static let unfoldingScroll: CGFloat = 120

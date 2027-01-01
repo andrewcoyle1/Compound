@@ -28,6 +28,9 @@ struct TabBarView<TrainingTabAccessory: View, MealTabAccessory: View>: View {
     /// through `Tab(name:)`, so a scene saved on a tab that has since been renamed still restores.
     @SceneStorage("selectedTab") private var storedTab: String = DeepLink.Tab.today.rawValue
 
+    /// Whether the accessory has been let in. The foot card moves clear of it first.
+    @State private var isAccessoryIn = false
+
     var tabs: [TabBarScreen]
     
     @ViewBuilder var trainingAccessoryView: (TrainingAccessoryDelegate) -> TrainingTabAccessory
@@ -75,10 +78,19 @@ struct TabBarView<TrainingTabAccessory: View, MealTabAccessory: View>: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         // The foot card folds beside the collapsed bar, unless the accessory has that room.
         .environment(\.hasTabAccessory, presenter.showTabAccessory)
+        .environment(\.isTabAccessoryDue, presenter.showTabAccessory && !isAccessoryIn)
+        .task(id: presenter.showTabAccessory) {
+            guard presenter.showTabAccessory else {
+                isAccessoryIn = false
+                return
+            }
+            try? await Task.sleep(for: PlateTiming.accessoryWait)
+            if !Task.isCancelled { isAccessoryIn = true }
+        }
         // A workout in progress and a draft meal can both exist; only the workout shows here —
         // the draft meal stays reachable from the Nutrition tab. No horizontal scroll: the
         // second item used to sit off-screen with no indicator that it was there.
-        .tabViewBottomAccessory(isEnabled: presenter.showTabAccessory) {
+        .tabViewBottomAccessory(isEnabled: presenter.showTabAccessory && isAccessoryIn) {
             if let active = presenter.activeSession {
                 trainingAccessoryView(TrainingAccessoryDelegate(active: active))
             } else if let draftMeal = presenter.draftMeal {

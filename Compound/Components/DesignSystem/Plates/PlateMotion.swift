@@ -42,6 +42,10 @@ enum PlateTiming {
     /// How long a screen waits before it shows that it is loading.
     static let waitBefore: Duration = .milliseconds(400)
     static let pressedScale: CGFloat = 0.95
+    /// The tab bar's accessory waits this long for the foot card to move clear of it.
+    static let accessoryWait: Duration = .milliseconds(300)
+    /// And the card waits this long for the accessory to move the safe area, once it has come.
+    static let waitForAccessory: Duration = .milliseconds(200)
 
     static func delay(_ index: Int) -> Double {
         Double(min(max(index, 0), staggered)) * stagger

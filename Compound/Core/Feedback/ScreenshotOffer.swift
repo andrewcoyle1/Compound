@@ -18,7 +18,6 @@ final class ScreenshotOffer {
         let screen: UIWindow
     }
 
-
     /// How long the offer stays once the app is in front again. Compound's own choice.
     static let duration: Duration = .seconds(12)
 

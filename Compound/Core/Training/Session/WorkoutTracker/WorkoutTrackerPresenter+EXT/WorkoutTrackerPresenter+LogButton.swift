@@ -48,7 +48,7 @@ extension WorkoutTrackerPresenter {
         case .resume?:
             return String(localized: "Resume")
         case .finish?:
-            return String(localized: "Finish Workout")
+            return isTenMinutesUp ? String(localized: "Finish Here") : String(localized: "Finish Workout")
         case .stopHold?:
             return String(localized: "Stop and Log")
         case .startHold?:

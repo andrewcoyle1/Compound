@@ -14,6 +14,8 @@ struct TodaysWorkoutCardDelegate {
     var isDayComplete = false
     /// What "Not Today" does after a long gap. Nil when there wasn't one, or it was already said.
     var onNotToday: (() -> Void)?
+    /// What comes after the workout was put off until tomorrow.
+    var onPutOff: () -> Void = { }
 }
 
 struct TodaysWorkoutStage: View {
@@ -30,7 +32,9 @@ struct TodaysWorkoutStage: View {
             } else if presenter.isTodayRestDay {
                 restStage
             } else if let onNotToday = delegate.onNotToday, presenter.canStart, !presenter.isUnderWay {
-                comebackStage(onNotToday)
+                lateStage(.comeback, onNotToday: onNotToday)
+            } else if presenter.agenda?.isLate == true, presenter.canStart, !presenter.isUnderWay {
+                lateStage(.missed) { presenter.onPutOffPressed(delegate.onPutOff) }
             } else {
                 startStage
             }
@@ -67,27 +71,29 @@ struct TodaysWorkoutStage: View {
             .buttonStyle(.platePrimaryStage)
             .disabled(!presenter.canStart)
             .accessibilityIdentifier("TodaysWorkoutCard.start")
-            if presenter.canSkip, !presenter.isUnderWay {
-                Button("Skip") {
-                    presenter.onSkipPressed()
-                }
-                .buttonStyle(.plateQuietStage)
-                .accessibilityLabel("Skip Workout")
-                .accessibilityHint("Counts this workout as done and moves the next one up")
+            if presenter.canStart, !presenter.isUnderWay {
+                Button("Shorter") { presenter.onShorterPressed(onPutOff: delegate.onPutOff) }
+                    .buttonStyle(.plateQuietStage)
+                    .accessibilityHint("Ten minutes, another day, or skip it")
+                    .accessibilityIdentifier("TodaysWorkoutCard.shorter")
             }
         }
     }
 
-    // MARK: - After a long gap
+    // MARK: - After a gap
 
-    private func comebackStage(_ onNotToday: @escaping () -> Void) -> some View {
-        Stage {
+    /// Ten days with nothing gets a hello. A picked day that got away gets only what is next.
+    private enum Gap { case comeback, missed }
+
+    private func lateStage(_ gap: Gap, onNotToday: @escaping () -> Void) -> some View {
+        let name = presenter.todaysWorkoutTemplate?.name ?? ""
+        return Stage {
             Button {
                 presenter.onTodaysWorkoutPressed()
             } label: {
                 StageTitle(
-                    title: String(localized: "Good to See You"),
-                    lines: [presenter.todaysWorkoutTemplate?.name ?? "", String(localized: "where you left it")],
+                    title: gap == .comeback ? String(localized: "Good to See You") : name,
+                    lines: [gap == .comeback ? name : String(localized: "still next"), String(localized: "where you left it")],
                     imageName: presenter.stagePicture.imageName,
                     focus: presenter.stagePicture.focus,
                     isShort: true
@@ -100,8 +106,8 @@ struct TodaysWorkoutStage: View {
                 if presenter.offersSmallStart {
                     HStack(spacing: Spacing.s) {
                         ChoicePlate(
-                            title: String(localized: "Just a Start"),
-                            detail: presenter.smallStartText,
+                            title: gap == .comeback ? String(localized: "Just a Start") : String(localized: "10 Minutes"),
+                            detail: gap == .comeback ? presenter.smallStartText : presenter.tenMinutesText,
                             isOnStage: true,
                             isPicked: presenter.startsSmall
                         ) { presenter.startsSmall = true }
@@ -115,11 +121,11 @@ struct TodaysWorkoutStage: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 PlateButtonPair {
-                    Button(comebackStartTitle, systemImage: Symbol.start) {
+                    Button(startTitle(gap), systemImage: Symbol.start) {
                         presenter.onComebackStartPressed()
                     }
                     .buttonStyle(.platePrimaryStage)
-                    .accessibilityHint(presenter.offersSmallStart && presenter.startsSmall ? Text("Does the first set of each exercise") : Text(verbatim: ""))
+                    .accessibilityHint(startsShort ? Text("Does the first set of up to four exercises") : Text(verbatim: ""))
                     Button("Not Today", action: onNotToday)
                         .buttonStyle(.plateQuietStage)
                 }
@@ -127,8 +133,11 @@ struct TodaysWorkoutStage: View {
         }
     }
 
-    private var comebackStartTitle: String {
-        presenter.offersSmallStart && presenter.startsSmall ? String(localized: "Start Small") : String(localized: "Start Workout")
+    private var startsShort: Bool { presenter.offersSmallStart && presenter.startsSmall }
+
+    private func startTitle(_ gap: Gap) -> String {
+        guard startsShort else { return String(localized: "Start Workout") }
+        return gap == .comeback ? String(localized: "Start Small") : String(localized: "Start 10 Minutes")
     }
 
     // MARK: - Done

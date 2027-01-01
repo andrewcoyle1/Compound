@@ -5,7 +5,7 @@ import {
   type LoggedExercise, type LoggedSession, type VolumeInputs, addDays, bodyRatio, bodyRatioBand, dailyMuscleSets, isConcern, recommendVolume, rpeDrift,
   trendPercentPerWeek, volumeInputs, volumeTier, waistToHipCutOff, weekStartOf, weeklyMuscleSets, weeklySessionGoal, weeklyStreak,
 } from '../src/index.ts';
-import { assertClose } from './fixture.ts';
+import { assertClose, fixture } from './fixture.ts';
 
 test('volume tiers', () => {
   assert.deepEqual([0, 3.5, 4, 9.5, 10, 20, 20.5].map(volumeTier), [
@@ -118,6 +118,18 @@ test('the weekly streak', () => {
   assert.equal(streak(week(14, 5)).sessionsRemaining, 0);
   const sundayFirst = weeklyStreak({ sessionDays: [8, 9, 13].map(march), today: '2026-03-14', goal: 3, firstWeekday: 7 });
   assert.deepEqual([sundayFirst.sessionsThisWeek, sundayFirst.daysRemaining, sundayFirst.weeks], [3, 1, 1]);
+});
+
+test('spare weeks match the fixture the Swift app reads too', () => {
+  // Each case's weeks are oldest first and end with this one; a week's sessions are on its first days.
+  for (const { name, goal, sessionsByWeek, expected } of fixture('weekly-streak').cases!) {
+    const weekAgo = (ago: number) => addDays(weekStartOf('2026-03-15', 1), -7 * ago);
+    const sessionDays = sessionsByWeek.flatMap((count: number, i: number) =>
+      Array.from({ length: count }, (_, day) => addDays(weekAgo(sessionsByWeek.length - 1 - i), day)));
+    const { weeks, best, spares, filledWeeks, earnedSpare, weeksToNextSpare, endedLastWeek } = weeklyStreak({ sessionDays, today: '2026-03-15', goal, firstWeekday: 1 });
+    const { filledWeeksAgo, ...rest } = expected;
+    assert.deepEqual({ weeks, best, spares, filledWeeks, earnedSpare, weeksToNextSpare, endedLastWeek }, { ...rest, filledWeeks: filledWeeksAgo.map(weekAgo) }, name);
+  }
 });
 
 test('weeks start on the first weekday, across New Year, and goals are held to 1–7', () => {

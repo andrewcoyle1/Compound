@@ -6,8 +6,8 @@ import SwiftUI
 @MainActor
 class HabitsPresenter {
 
-    private let interactor: HabitsInteractor
-    private let router: HabitsRouter
+    let interactor: HabitsInteractor
+    let router: HabitsRouter
     private let calendar: Calendar
     private let now: Date
 
@@ -49,6 +49,7 @@ class HabitsPresenter {
             measurements: interactor.bodyMeasurements,
             food: interactor.foodDays,
             workoutGoal: interactor.weeklyStreak.goal,
+            filledWeeks: interactor.weeklyStreak.filledWeeks,
             now: now,
             calendar: calendar
         )
@@ -111,6 +112,7 @@ class HabitsPresenter {
         }
         guard week.isNow else {
             if week.isAway { return String(localized: "You took a break") }
+            if week.isFilled { return String(localized: "A spare week filled the gap") }
             return week.isEmpty ? String(localized: "Nothing this week") : String(localized: "\(week.enough - week.count) short of the line")
         }
         if let first = log.first(habit), log.weekStart(first) == week.id {
@@ -153,7 +155,7 @@ class HabitsPresenter {
                 : Note(title: String(localized: "Your burn is still a guess"), detail: String(localized: "Three weeks of weigh-ins and full days turn it into a measurement."))
         case .trained:
             let weeks = interactor.weeklyStreak.weeks
-            let detail = String(localized: "A week with nothing in it doesn't end a run. A short one does.")
+            let detail = String(localized: "A week with nothing in it doesn't end a run. A short one does, once no spare is left.")
             return weeks > 0
                 ? Note(title: String(localized: "\(weeks) weeks to the line in a row"), detail: detail)
                 : Note(title: String(localized: "A run starts at the line"), detail: detail)
@@ -434,6 +436,7 @@ extension HabitsPresenter {
         case picked(Habit)
         case shown(Habit, isShown: Bool)
         case dayOpened
+        case trainingPlanPressed
         case dayAnswered(DayAnswer)
         case yearOpened(Habit)
         case saveFail(Error)
@@ -445,6 +448,7 @@ extension HabitsPresenter {
             case .picked:       return "HabitsView_Habit_Picked"
             case .shown:        return "HabitsView_Habit_Shown"
             case .dayOpened:    return "HabitsView_Day_Opened"
+            case .trainingPlanPressed: return "HabitsView_TrainingPlan_Press"
             case .dayAnswered:  return "HabitsView_Day_Answered"
             case .yearOpened:   return "HabitsView_Year_Opened"
             case .saveFail:     return "HabitsView_Save_Fail"
@@ -457,7 +461,7 @@ extension HabitsPresenter {
             case .shown(let habit, let isShown): return ["habit": habit.rawValue, "is_shown": isShown]
             case .dayAnswered(let answer): return ["answer": String(describing: answer)]
             case .saveFail(let error): return error.eventParameters
-            case .onAppear, .onDisappear, .dayOpened: return nil
+            case .onAppear, .onDisappear, .dayOpened, .trainingPlanPressed: return nil
             }
         }
 

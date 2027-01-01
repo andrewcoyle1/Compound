@@ -128,7 +128,7 @@ class WorkoutPresenter {
             id: session.id, name: session.name,
             day: session.dateCreated.formatted(.dateTime.weekday(.abbreviated).day()),
             amount: log.amount(of: session, measure), parts: log.parts(of: session, measure),
-            usual: isBack ? nil : log.usual(
+            usual: isBack || session.isShort == true ? nil : log.usual(
                 of: session.workoutTemplateId, isEasy: session.isDeload ?? false, before: session.dateCreated, measure
             ),
             sessionId: session.id, isBack: isBack

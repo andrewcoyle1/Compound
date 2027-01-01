@@ -71,13 +71,15 @@ private struct HabitOfferPage: View {
 
 private struct HabitWhenPage: View {
     @Bindable var presenter: HabitSetUpPresenter
+    /// Scales with the line between its two, which is otherwise the bigger one at large text.
+    @ScaledMetric(relativeTo: .title2) private var sentence: CGFloat = 34
 
     var body: some View {
         PlanPage(title: "", subtitle: "") {
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(presenter.cue),").posterFont(size: HabitMetrics.sentence)
+                Text("\(presenter.cue),").posterFont(size: sentence)
                 Text("\(presenter.daysText),").plateFont(.title).foregroundStyle(.inkSecondary)
-                Text("I train.").posterFont(size: HabitMetrics.sentence)
+                Text("I train.").posterFont(size: sentence)
             }
             .contentTransition(.opacity)
             .accessibilityElement(children: .combine)
@@ -132,10 +134,6 @@ private struct HabitWhenPage: View {
             }
         }
     }
-}
-
-enum HabitMetrics {
-    static let sentence: CGFloat = 34
 }
 
 /// Dashed, because there are no words of their own yet.

@@ -171,7 +171,7 @@ extension AfterWorkout {
             // Minutes apart, so that they all fit in a week that has only just begun.
             var session = WorkoutSessionModel(
                 id: "\(week.timeIntervalSince1970)-\(place)", authorId: "sample", name: "Push Day",
-                dateCreated: week.addingTimeInterval(Double(place) * 60), endedAt: week.addingTimeInterval(Double(place) * 60 + 2_500),
+                dateCreated: week.addingTimeInterval(Double(place) * 60), endedAt: week.addingTimeInterval(Double(place) * 60 + (isShort ? 600 : 2_500)),
                 exercises: WorkoutSessionModel.mock.exercises
             )
             session.isShort = isShort ? true : nil

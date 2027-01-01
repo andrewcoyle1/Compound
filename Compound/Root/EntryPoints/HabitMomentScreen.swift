@@ -73,7 +73,7 @@ struct HabitMomentScreen: View {
         case .wrongTime: setUp(.wrongTime)
         case .today, .late: builder.todayView(router: router, delegate: TodayDelegate(opensOn: { $0 == .workout }))
         case .shorter: HabitShorterMoment(builder: builder, router: router)
-        case .habits: builder.habitsView(router: router, delegate: HabitsDelegate())
+        case .habits: workouts
         case .tubes: tubes
         case .filled: note(.filled(run: 8, spares: 1, nextSpareAt: 12))
         case .ended: note(.ended(run: 11))
@@ -99,6 +99,11 @@ struct HabitMomentScreen: View {
             AfterWorkoutView(presenter: presenter)
                 .onAppear { for _ in 0..<steps { presenter.onNextPressed() } }
         }
+    }
+
+    private var workouts: some View {
+        let presenter = HabitsPresenter(interactor: builder.interactor, router: CoreRouter(router: router, builder: builder))
+        return HabitsView(presenter: presenter, delegate: HabitsDelegate()).onAppear { presenter.onHabitPicked(.trained) }
     }
 
     private var tubes: some View {

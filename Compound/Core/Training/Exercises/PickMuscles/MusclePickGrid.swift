@@ -20,14 +20,15 @@ struct MusclePickGrid: View {
         let target = muscles[muscle]
         return Button { onPick(muscle) } label: {
             VStack(spacing: 0) {
-                Text(verbatim: muscle.name).plateFont(.detailStrong).lineLimit(1).minimumScaleFactor(0.7)
+                Text(verbatim: muscle.name).plateFont(.detailStrong).lineLimit(2).minimumScaleFactor(0.7)
                 switch target {
                 case .primary: Text("trains").plateFont(.note)
                 case .secondary: Text("helps").plateFont(.note)
                 case nil: EmptyView()
                 }
             }
-            .padding(.horizontal, Spacing.xs)
+            .multilineTextAlignment(.center)
+            .padding(Spacing.xs)
             .frame(maxWidth: .infinity, minHeight: PlateMetrics.key, maxHeight: .infinity)
             .plateSurface(target == .primary ? .picked : .surface, isRinged: target == .secondary, radius: PlateMetrics.keyRadius)
         }

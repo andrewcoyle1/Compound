@@ -73,7 +73,7 @@ struct ChallengeDetailView: View {
         return VStack(alignment: .leading, spacing: Spacing.m) {
             HStack(spacing: Spacing.m) {
                 PersonFace(name: entry.name, imageUrl: entry.imageUrl, hue: hue, size: 32)
-                Text(verbatim: name).plateFont(.plateTitle).lineLimit(1)
+                Text(verbatim: name).plateFont(.plateTitle).plateLines(1)
                 if entry.isComplete {
                     Image(systemName: Symbol.success).foregroundStyle(.doneMark).accessibilityLabel("Finished")
                 }

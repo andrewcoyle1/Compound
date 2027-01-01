@@ -8,6 +8,21 @@
 
 import SwiftUI
 
+extension View {
+    /// A row's leading symbol, in a column as wide as every other row's. It grows with the words.
+    func symbolColumn() -> some View {
+        modifier(SymbolColumn())
+    }
+}
+
+private struct SymbolColumn: ViewModifier {
+    @ScaledMetric(relativeTo: .headline) private var width = ControlSize.icon
+
+    func body(content: Content) -> some View {
+        content.frame(width: width)
+    }
+}
+
 /// What the rows are of, over the plate they share.
 struct PlateRows<Content: View>: View {
     var title: String?
@@ -79,7 +94,7 @@ struct TapRow: View {
                 if let symbol {
                     Image(systemName: symbol)
                         .plateFont(.plateTitle)
-                        .frame(width: ControlSize.icon)
+                        .symbolColumn()
                         .accessibilityHidden(true)
                 }
                 AdaptiveStack(spacing: Spacing.s) {
@@ -128,6 +143,8 @@ struct NumberRow: View {
     var unit: String?
     var prompt = "0"
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         AdaptiveStack(spacing: Spacing.s) {
             Text(verbatim: name)
@@ -135,17 +152,47 @@ struct NumberRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityHidden(true)
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                AutoSelectNumberField(prompt: prompt, value: $value, alignment: .trailing)
+                AutoSelectNumberField(prompt: prompt, value: $value, alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
                     .textFieldStyle(.plain)
                     .plateFont(.figureSmall)
-                    .frame(minWidth: PlateMetrics.actionWide)
+                    // A field is as wide as its prompt, and shrinks a longer figure to fit: given the row, it has no need to.
+                    .frame(minWidth: PlateMetrics.actionWide, maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil)
                     .accessibilityLabel(Text(verbatim: name))
                 if let unit { Text(verbatim: unit).plateFont(.detailStrong).foregroundStyle(.inkSecondary) }
             }
-            .fixedSize()
+            .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
         }
         .padding(.vertical, Spacing.s)
         .frame(minHeight: PlateMetrics.action)
+    }
+}
+
+/// A day up to now, and a time if it asks for one, from the system's own pickers. Its name goes above
+/// them at the accessibility sizes, where beside them the words break.
+struct DateRow: View {
+    let title: LocalizedStringKey
+    @Binding var date: Date
+    var hasTime = false
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        AdaptiveStack(spacing: Spacing.m) {
+            Text(title).plateFont(.plateTitle).accessibilityHidden(true)
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            // One picker for both cuts the year off.
+            AdaptiveStack(spacing: Spacing.s) {
+                picker(.date)
+                if hasTime { picker(.hourAndMinute) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func picker(_ components: DatePickerComponents) -> some View {
+        DatePicker(title, selection: $date, in: ...Date(), displayedComponents: components)
+            .datePickerStyle(.compact)
+            .labelsHidden()
     }
 }
 

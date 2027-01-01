@@ -107,7 +107,7 @@ struct ExerciseDetailView: View {
     /// The day's best is in the done color. A warm-up is gray with its W, as in the workout.
     private func setFace(_ logged: LiftWorkout.LoggedSet, isBest: Bool) -> some View {
         HStack(spacing: Spacing.xs) {
-            if logged.set.isWarmup { Text(verbatim: "W").plateFont(.noteStrong) }
+            if logged.set.isWarmup { Text("W", comment: "A warm-up set, beside its figures").plateFont(.noteStrong) }
             Text(verbatim: presenter.setText(logged.set, of: logged.exercise)).plateFont(.figureMini)
         }
         .foregroundStyle(logged.set.isWarmup || logged.set.isSubSet ? Color.inkSecondary : .inkPrimary)

@@ -65,6 +65,24 @@ struct WorkoutTrackerAddExerciseTests {
         #expect(presenter.pendingSelectedTemplates.isEmpty)
     }
 
+    /// The picker hands over one set, and one set done read as the whole workout done.
+    @Test("Test An Exercise Picked Mid-Workout Starts With Three Sets")
+    func testPickedStartsWithThreeSets() throws {
+        let interactor = WorkoutTrackerInteractorDouble()
+        interactor.activeSession = WorkoutSessionModel(id: "session-1", authorId: "author-1", name: "Legs", dateCreated: start, exercises: [])
+        let router = WorkoutTrackerRouterDouble()
+        let presenter = try WorkoutTrackerPresenter(interactor: interactor, router: router)
+
+        presenter.onAddExercisePressed()
+        let picker = try #require(router.pickerDelegate)
+        picker.addedExercises.wrappedValue = [WorkoutTemplateExercise(exercise: .mock, setRestTimers: false)]
+
+        let added = try #require(presenter.workoutSession.exercises.first)
+        #expect(added.sets.count == 3)
+        #expect(added.setTargets.map(\.setNumber) == [1, 2, 3])
+        #expect(added.setTargets.allSatisfy { $0.minReps == 8 && $0.maxReps == 12 })
+    }
+
     @Test("Test An Added Exercise Loads Last Time And Its Suggestion, Keeping The Others'")
     func testLastAndSuggestionLoaded() async throws {
         let (presenter, interactor) = try makeScreen()

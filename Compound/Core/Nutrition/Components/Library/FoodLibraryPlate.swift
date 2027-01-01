@@ -16,6 +16,13 @@ struct FoodLibraryPlate: View {
         var picture = true
     }
 
+    /// What a long press on one offers. Each is `nil` where it can't be done.
+    struct Actions {
+        var onEdit: (() -> Void)?
+        var onFavourite: (() -> Void)?
+        var onDelete: (() -> Void)?
+    }
+
     let name: String
     var detail: String?
     var isFavourite = false
@@ -31,6 +38,7 @@ struct FoodLibraryPlate: View {
     /// The food's calories aren't known and can be filled in, which is then what opening it does. Logged
     /// without them it would count for nothing, so there is no +.
     var asksForCalories = false
+    var actions = Actions()
     let onOpen: () -> Void
     let onLog: () -> Void
 
@@ -48,6 +56,26 @@ struct FoodLibraryPlate: View {
             .buttonStyle(.platePress)
             .overlay(alignment: .bottomTrailing) { if !asksForCalories { add } }
             .accessibilityElement(children: .contain)
+            .contentShape(.contextMenuPreview, .rect(cornerRadius: Radius.xl, style: .continuous))
+            .contextMenu { menu }
+    }
+
+    /// With nothing in it, a long press does nothing.
+    @ViewBuilder
+    private var menu: some View {
+        if let onEdit = actions.onEdit {
+            Button("Edit", systemImage: Symbol.edit, action: onEdit)
+        }
+        if let onFavourite = actions.onFavourite {
+            Button(
+                isFavourite ? "Remove from favorites" : "Add to favorites",
+                systemImage: isFavourite ? Symbol.favoriteOn : Symbol.favorite,
+                action: onFavourite
+            )
+        }
+        if let onDelete = actions.onDelete {
+            Button("Delete", systemImage: Symbol.delete, role: .destructive, action: onDelete)
+        }
     }
 
     private var face: some View {
@@ -102,6 +130,7 @@ struct FoodLibraryPlate: View {
                 .plateFont(.detailStrong)
                 .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(isOnPlate == true ? Color.onAccent : .inkPrimary)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: PlateMetrics.stepCircle, height: PlateMetrics.stepCircle)
                 .background(isOnPlate == true ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.quietFill), in: .circle)
                 .reducedMotionAnimation(.plate, value: isOnPlate)
@@ -181,6 +210,7 @@ struct LibrarySearchField: View {
                     isFavourite: food.id == "ing-1",
                     nutrients: item.nutrients,
                     amount: AmountFigure.text(of: item),
+                    actions: FoodLibraryPlate.Actions(onEdit: { }, onFavourite: { }, onDelete: { }),
                     onOpen: { },
                     onLog: { }
                 )

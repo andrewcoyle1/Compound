@@ -479,34 +479,43 @@ struct StravaManagerTests {
     /// Compound only posts to Strava, so it never asks to read activities.
     @Test("Test Connecting Asks Only To Post")
     func testConnectingAsksOnlyToPost() throws {
-        let url = try #require(StravaManager.authorizationURL(clientId: "client-id"))
+        let url = try #require(StravaManager.authorizationURL(clientId: "client-id", state: "s1"))
         let items = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems)
         #expect(items.first { $0.name == "scope" }?.value == "activity:write")
         #expect(items.first { $0.name == "client_id" }?.value == "client-id")
+        #expect(items.first { $0.name == "state" }?.value == "s1")
+    }
+
+    @Test("Test A Redirect That Did Not Start Here Is Refused")
+    func testARedirectThatDidNotStartHereIsRefused() throws {
+        for query in ["state=other&code=abc&scope=activity:write", "code=abc&scope=activity:write"] {
+            let url = try #require(URL(string: "compoundstrava://localhost/exchange_token?\(query)"))
+            #expect(throws: StravaError.missingAuthCode) { try StravaManager.authorizationCode(from: url, state: "s1") }
+        }
     }
 
     @Test("Test The Redirect Yields The Code When Upload Permission Was Granted")
     func testTheRedirectYieldsTheCodeWhenUploadPermissionWasGranted() throws {
-        let url = try #require(URL(string: "compoundstrava://localhost/exchange_token?state=&code=abc&scope=read,activity:write"))
-        #expect(try StravaManager.authorizationCode(from: url) == "abc")
+        let url = try #require(URL(string: "compoundstrava://localhost/exchange_token?state=s1&code=abc&scope=read,activity:write"))
+        #expect(try StravaManager.authorizationCode(from: url, state: "s1") == "abc")
     }
 
     /// Strava documents the granted scopes as comma- or space-delimited. Split on commas alone, a
     /// space-delimited grant read as missing the upload permission and refused every connection.
     @Test("Test A Space Delimited Grant Is Read")
     func testASpaceDelimitedGrantIsRead() throws {
-        let url = try #require(URL(string: "compoundstrava://localhost/exchange_token?state=&code=abc&scope=read%20activity:write"))
-        #expect(try StravaManager.authorizationCode(from: url) == "abc")
+        let url = try #require(URL(string: "compoundstrava://localhost/exchange_token?state=s1&code=abc&scope=read%20activity:write"))
+        #expect(try StravaManager.authorizationCode(from: url, state: "s1") == "abc")
     }
 
     /// Strava's consent page lets the athlete untick the upload permission and still redirects with
     /// a code. Connecting on that would leave every upload refused.
     @Test("Test The Redirect Is Refused Without Upload Permission")
     func testTheRedirectIsRefusedWithoutUploadPermission() throws {
-        let url = try #require(URL(string: "compoundstrava://localhost/exchange_token?state=&code=abc&scope=read"))
-        #expect(throws: StravaError.missingUploadPermission) { try StravaManager.authorizationCode(from: url) }
+        let url = try #require(URL(string: "compoundstrava://localhost/exchange_token?state=s1&code=abc&scope=read"))
+        #expect(throws: StravaError.missingUploadPermission) { try StravaManager.authorizationCode(from: url, state: "s1") }
         let noCode = try #require(URL(string: "compoundstrava://localhost/exchange_token?error=access_denied"))
-        #expect(throws: StravaError.missingAuthCode) { try StravaManager.authorizationCode(from: noCode) }
+        #expect(throws: StravaError.missingAuthCode) { try StravaManager.authorizationCode(from: noCode, state: "s1") }
     }
 
     // MARK: - Errors

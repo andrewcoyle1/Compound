@@ -96,13 +96,15 @@ class StravaManager {
     // MARK: - Auth
 
     /// Strava's consent page. It asks to post activities and never to read them.
-    static func authorizationURL(clientId: String) -> URL? {
+    static func authorizationURL(clientId: String, state: String) -> URL? {
         let encodedClientId = clientId.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? clientId
-        return URL(string: "https://www.strava.com/oauth/mobile/authorize?client_id=\(encodedClientId)&redirect_uri=compoundstrava://localhost/exchange_token&response_type=code&approval_prompt=auto&scope=activity:write")
+        return URL(string: "https://www.strava.com/oauth/mobile/authorize?client_id=\(encodedClientId)&redirect_uri=compoundstrava://localhost/exchange_token&response_type=code&approval_prompt=auto&scope=activity:write&state=\(state)")
     }
 
     func authenticate() async throws {
-        guard let authURL = Self.authorizationURL(clientId: clientId) else {
+        // Strava sends this back, so a redirect that did not start here is turned away.
+        let state = UUID().uuidString
+        guard let authURL = Self.authorizationURL(clientId: clientId, state: state) else {
             throw StravaError.invalidURL
         }
 
@@ -126,7 +128,7 @@ class StravaManager {
             session.start()
         }
 
-        let code = try Self.authorizationCode(from: callbackURL)
+        let code = try Self.authorizationCode(from: callbackURL, state: state)
         let result = try await service.connect(code: code, refreshToken: nil, clientId: clientId)
         cachedToken = result.token
         setAthlete(result.athlete)
@@ -135,9 +137,10 @@ class StravaManager {
     /// The code from Strava's redirect. Strava lets the athlete untick the upload permission on its
     /// consent page and still redirects with a code; connecting then would leave every upload
     /// refused, so that is turned away here.
-    static func authorizationCode(from callbackURL: URL) throws -> String {
+    static func authorizationCode(from callbackURL: URL, state: String) throws -> String {
         let items = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false)?.queryItems ?? []
-        guard let code = items.first(where: { $0.name == "code" })?.value else {
+        guard items.first(where: { $0.name == "state" })?.value == state,
+              let code = items.first(where: { $0.name == "code" })?.value else {
             throw StravaError.missingAuthCode
         }
         // Comma- or space-delimited: Strava documents both.

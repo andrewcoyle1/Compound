@@ -38,7 +38,7 @@ struct FindPeopleView: View {
         } else if !search.failed {
             EmptyPlate(
                 title: String(localized: "No one by that name"),
-                detail: String(localized: "They may not be here yet. Send them your code, and you follow each other at once."),
+                detail: String(localized: "They may not be here yet. Send them your code, and you can follow each other."),
                 actionTitle: String(localized: "Invite a Friend"),
                 action: { presenter.onInvitePressed() }
             )

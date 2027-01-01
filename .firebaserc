@@ -1,0 +1,26 @@
+{
+  "projects": {},
+  "targets": {
+    "dialed-c3cb5": {
+      "storage": {
+        "photos": [
+          "dialed-c3cb5.firebasestorage.app"
+        ]
+      }
+    },
+    "compound-development": {
+      "storage": {
+        "photos": [
+          "compound-development.firebasestorage.app"
+        ]
+      }
+    },
+    "demo-dialedin": {
+      "storage": {
+        "photos": [
+          "demo-dialedin.firebasestorage.app"
+        ]
+      }
+    }
+  }
+}

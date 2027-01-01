@@ -191,6 +191,7 @@ struct RecipeDetailPresenterTests {
 
     private final class DetailInteractor: SpyGlobalInteractor, RecipeDetailInteractor {
         var currentUser: UserModel? = UserModel(userId: "user-1")
+        var userRecipeTemplates: [RecipeTemplateModel] = []
         var favouriteIds: Set<String> = []
         var setFavouriteError: Error?
         private(set) var setCalls: [(String, Bool)] = []
@@ -213,6 +214,7 @@ struct RecipeDetailPresenterTests {
 
     private final class DetailRouter: RecipeDetailRouter {
         let router: AnyRouter = TestRouting.anyRouter
+        func showCreateRecipeView(delegate: CreateRecipeDelegate) { }
     }
 
     private func recipe() -> RecipeTemplateModel {

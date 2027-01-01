@@ -105,7 +105,7 @@ struct MeasureView: View {
         let last = presenter.lastTime(presenter.current)
         return VStack(alignment: .leading, spacing: Spacing.m) {
             ProgressHeadline(
-                figure: presenter.figure(presenter.value),
+                figure: presenter.isSet ? presenter.figure(presenter.value) : "?",
                 unit: presenter.unit,
                 side: last.map(presenter.figure),
                 sideDetail: last == nil ? nil : String(localized: "last time")
@@ -123,6 +123,9 @@ struct MeasureView: View {
                 // Another place is another figure to start from.
                 .id(presenter.current)
                 step(Symbol.add, String(localized: "More"), 1)
+            }
+            if !presenter.isSet {
+                Text("Slide the ruler").plateFont(.detail).foregroundStyle(.inkSecondary)
             }
         }
     }
@@ -145,9 +148,11 @@ struct MeasureView: View {
                     .buttonStyle(PlateCanvasStyle())
                 Button("Save, Then \(next.localizedName)", systemImage: Symbol.selected) { Task { await presenter.onSavePressed() } }
                     .buttonStyle(.platePrimaryWide)
+                    .disabled(!presenter.isSet)
             } else {
                 Button("Save and Finish", systemImage: Symbol.selected) { Task { await presenter.onSavePressed() } }
                     .buttonStyle(.platePrimaryWide)
+                    .disabled(!presenter.isSet)
             }
         }
         .disabled(presenter.isSaving)

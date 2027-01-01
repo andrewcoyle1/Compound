@@ -156,6 +156,64 @@ struct SetUpPresenterTests {
         #expect(presenter.weight == 61.4)
     }
 
+    @Test("Test Where A Ruler Starts Is Nobody's Answer")
+    func testUntouchedRulers() async {
+        let presenter = aboutYou()
+        for question in [AboutYouPresenter.Question.born, .height, .weight] {
+            presenter.onQuestionPressed(question)
+            #expect(!presenter.canGoOn)
+            #expect(presenter.figure("172 cm") == "?")
+            await presenter.onNextPressed()
+            #expect(presenter.stage == .asking(question))
+        }
+        // The same height in feet is no more an answer than it was.
+        presenter.onQuestionPressed(.height)
+        presenter.onLengthUnitPicked(.inches)
+        #expect(!presenter.canGoOn)
+        presenter.height = 70
+        #expect(presenter.canGoOn)
+    }
+
+    @Test("Test A Number Can Be Typed, And Counts Once It Is A Possible One")
+    func testTyping() throws {
+        let presenter = aboutYou()
+        presenter.onQuestionPressed(.weight)
+        presenter.onTypePressed()
+        var entry = try #require(presenter.typing)
+        #expect(!presenter.canGoOn)
+
+        entry.press(.digit(8))
+        presenter.onTyped(entry)
+        #expect(presenter.figure("75.0") == "8")
+        #expect(!presenter.canGoOn)
+
+        entry.press(.digit(2))
+        entry.press(.point)
+        entry.press(.digit(4))
+        presenter.onTyped(entry)
+        #expect(presenter.canGoOn)
+        #expect(presenter.weight == 82.4)
+
+        // Put away half typed, the last possible number stays.
+        presenter.onTypePressed()
+        presenter.onTypePressed()
+        var second = try #require(presenter.typing)
+        second.press(.digit(9))
+        presenter.onTyped(second)
+        presenter.onTypePressed()
+        #expect(presenter.typing == nil)
+        #expect(presenter.weight == 82.4)
+    }
+
+    @Test("Test Feet And Inches Stay On The Ruler")
+    func testTypingHeight() {
+        let presenter = aboutYou(isImperial: true)
+        presenter.onQuestionPressed(.height)
+        #expect(!presenter.canType)
+        presenter.onLengthUnitPicked(.centimeters)
+        #expect(presenter.canType)
+    }
+
     @Test("Test Inches And Pounds Are Saved In Metric")
     func testUnits() {
         let presenter = aboutYou(isImperial: true)

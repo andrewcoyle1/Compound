@@ -173,10 +173,22 @@ struct MetricDetailView<Presenter: MetricDetailPresenter>: View {
 }
 
 /// The latest reading, and the highest and the lowest where the days differ. The chart says the average.
+/// They are of every day there is, not of the days the chart has scrolled to, so a note says since when.
 private struct MetricReadingPlates: View {
     let readings: MetricChartReadings
 
     var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            plates
+            if readings.hasSpread, let first = readings.days.first {
+                Text("Highest and lowest since \(first.date.formatted(.dateTime.day().month(.abbreviated).year())).")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+            }
+        }
+    }
+
+    private var plates: some View {
         PlateGrid(columns: 3) {
             if let latest = readings.latest { plate(String(localized: "Latest"), latest).settles(1) }
             if readings.hasSpread {
@@ -187,7 +199,7 @@ private struct MetricReadingPlates: View {
     }
 
     private func plate(_ title: String, _ day: MetricChartReadings.Day) -> some View {
-        PlateCard(title: title, figure: day.value.formatted(readings.valueFormat), unit: readings.unit, detail: day.dateText)
+        PlateCard(title: title, figure: day.value.formatted(readings.valueFormat), unit: readings.unit(for: day.value), detail: day.dateText)
     }
 }
 

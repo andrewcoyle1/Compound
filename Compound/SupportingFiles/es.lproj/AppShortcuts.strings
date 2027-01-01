@@ -1,0 +1,9 @@
+"Start ${workout} in ${applicationName}" = "Empieza ${workout} en ${applicationName}";
+"Start a workout in ${applicationName}" = "Empieza un entrenamiento en ${applicationName}";
+"Start my ${applicationName} workout" = "Empieza mi entrenamiento de ${applicationName}";
+"Log my weight in ${applicationName}" = "Registra mi peso en ${applicationName}";
+"Log weight in ${applicationName}" = "Registra el peso en ${applicationName}";
+"How many workouts this week in ${applicationName}" = "Cuántos entrenamientos esta semana en ${applicationName}";
+"How many times have I trained this week in ${applicationName}" = "Cuántas veces he entrenado esta semana en ${applicationName}";
+"What's my workout today in ${applicationName}" = "Cuál es mi entrenamiento de hoy en ${applicationName}";
+"What's my next ${applicationName} workout" = "Cuál es mi próximo entrenamiento de ${applicationName}";

@@ -58,7 +58,7 @@ class CommentsPresenter {
             // in document-id order — effectively at random. A reply read before the thing it
             // replies to is nonsense, and new comments are appended to the end, so the thread is
             // oldest first.
-            let fetched = try await interactor.fetchComments(sessionId: session.id)
+            let fetched = try await interactor.fetchComments(sessionId: session.id, sessionAuthorId: session.authorId)
             comments = Self.threaded(hidingBlocked(fetched))
         } catch {
             interactor.trackEvent(event: Event.loadCommentsFail(error: error))
@@ -125,6 +125,13 @@ class CommentsPresenter {
         // only spaces let it through as a blank row under someone's workout.
         let trimmed = commentDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, let user = interactor.currentUser else { return }
+        // The draft stays, to be changed.
+        guard !BlockedWords.contains(in: trimmed) else {
+            interactor.trackEvent(eventName: "CommentsView_BlockedWord", parameters: nil, type: .analytic)
+            interactor.playHaptic(option: .error)
+            router.showSimpleAlert(title: BlockedWords.title, subtitle: BlockedWords.detail)
+            return
+        }
         let comment = WorkoutSessionComment(
             id: UUID().uuidString,
             sessionId: session.id,

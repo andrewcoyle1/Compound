@@ -27,6 +27,9 @@ struct LegalView: View {
                     }
                 }
             }
+            if LegalDocument.allCases.contains(where: { $0.url == nil }) {
+                Text("The documents are not published yet.").plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
         }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }

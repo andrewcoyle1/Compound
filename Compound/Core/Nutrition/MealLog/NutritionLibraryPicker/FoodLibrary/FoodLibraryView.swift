@@ -54,6 +54,7 @@ struct FoodLibraryView: View {
                     shows: FoodLibraryPlate.Shows(presenter.settings),
                     picture: entry.pick.picture,
                     recipe: entry.pick.recipePicture,
+                    actions: presenter.actions(for: entry, delegate: delegate),
                     onOpen: { presenter.onEntryPressed(entry, delegate: delegate) },
                     onLog: { presenter.onTogglePressed(entry, delegate: delegate) }
                 )

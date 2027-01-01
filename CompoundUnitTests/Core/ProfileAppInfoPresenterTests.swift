@@ -181,14 +181,26 @@ struct ProfileLegalPresenterTests {
         #expect(interactor.trackedEventNames.allSatisfy { $0 == "LegalView_Document_Press" })
     }
 
-    /// Every document needs a link that resolves. A nil URL is a row that does nothing when tapped,
-    /// and the App Store requires the privacy policy in particular to open.
-    @Test("Test Every Legal Document Has A Usable Link")
-    func testEveryLegalDocumentHasAUsableLink() {
+    /// The App Store requires the privacy policy to open, so all four are on the release checklist. Until they are
+    /// published there is no link, rather than one to somebody else's homepage.
+    @Test("Test A Placeholder Address Is No Link")
+    func testAPlaceholderAddressIsNoLink() {
+        #expect(LegalDocument.published("https://www.apple.com") == nil)
+        #expect(LegalDocument.published("") == nil)
+        #expect(LegalDocument.published("https://example.com/terms")?.absoluteString == "https://example.com/terms")
         for document in LegalDocument.allCases {
-            #expect(document.url != nil, "\(document.title) has no URL")
+            #expect(document.url?.host() != "www.apple.com")
             #expect(!document.title.isEmpty)
         }
+    }
+
+    @Test("Test The Agreement Links Both Documents, Or Isn't There")
+    func testTheAgreement() throws {
+        let terms = try #require(URL(string: "https://example.com/terms")), privacy = try #require(URL(string: "https://example.com/privacy"))
+        let agreement = try #require(LegalDocument.agreement(terms: terms, privacy: privacy))
+        #expect(agreement.runs.compactMap(\.link) == [terms, privacy])
+        #expect(!String(agreement.characters).contains("]("))
+        #expect(LegalDocument.agreement(terms: terms, privacy: nil) == nil)
     }
 
     @Test("Test Appearing And Disappearing Are Tracked")

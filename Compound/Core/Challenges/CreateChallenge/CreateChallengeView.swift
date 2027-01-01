@@ -65,7 +65,7 @@ struct CreateChallengeView: View {
             Ruler(String(localized: "Workouts"), value: targetValue, scale: Self.scale, gap: 40) { value in
                 String(localized: "\(Int(value)) workouts")
             }
-            .padding(.horizontal, -Spacing.l)
+            .reachesEdges()
         }
     }
 

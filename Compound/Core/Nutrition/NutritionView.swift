@@ -24,15 +24,14 @@ struct NutritionView: View {
     private let calendarTransitionId = "calendar_button_transition"
 
     @Namespace private var namespace
-    @Environment(\.isOpeningDone) private var isOpeningDone
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         // Drawn again each minute: the meal on offer, and the day itself, depend on the time.
         TimelineView(.everyMinute) { _ in
             screen
         }
-        .onAppear { presenter.onViewAppear(delegate: delegate, isOpeningDone: isOpeningDone) }
-        .onChange(of: isOpeningDone) { presenter.onOpeningFinished() }
+        .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
     }
 
@@ -56,6 +55,15 @@ struct NutritionView: View {
                         presenter.onHadBothPressed(twin)
                     }
                 }
+                if presenter.offersMealReminders {
+                    MealRemindersCard { accepted in
+                        Task { await presenter.onMealRemindersAnswered(accepted: accepted) }
+                    }
+                }
+                // At the largest sizes the bars would give the card half the screen, so they are on the page.
+                if dynamicTypeSize.isAccessibilitySize, let target = presenter.dailyTarget, presenter.showsMacros {
+                    macros(target).padding(PlateMetrics.padding).plateSurface()
+                }
                 day
                     // Another day is another grid, so that its plates come in from their side.
                     .id(presenter.dayKey)
@@ -64,6 +72,7 @@ struct NutritionView: View {
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
             .reducedMotionAnimation(.plate, value: presenter.plates.map(\.id))
+            .reducedMotionAnimation(.plate, value: presenter.offersMealReminders)
         }
         .scrollIndicators(.hidden)
         .background(Color.canvas)
@@ -86,7 +95,8 @@ struct NutritionView: View {
             today: Calendar.current.startOfDay(for: Date()),
             markers: presenter.calorieMarkersByDay()
         )
-        .frame(maxWidth: ContentWidth.readable)
+        // As wide as the plates, and clear of the column's sides: touching them, it would run on past them.
+        .frame(maxWidth: ContentWidth.readable - 2 * Spacing.l)
     }
 
     // MARK: - The day
@@ -210,7 +220,7 @@ struct NutritionView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             if let target = presenter.dailyTarget {
-                macros(target).leftOutWhenFolded()
+                if !dynamicTypeSize.isAccessibilitySize { macros(target).leftOutWhenFolded() }
             } else {
                 setTargets.leftOutWhenFolded()
             }

@@ -35,6 +35,9 @@ struct MetricChart: View {
             SegmentPills(options: Self.scales, selection: $scale, title: Self.name(of:))
             if let width {
                 chart.id(Identity(scale: scale, firstDay: firstDay, width: width))
+                    // The package's header keeps its dates on one line, and would push the page wider than the screen.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .frame(width: width, alignment: .leading)
             } else {
                 Color.clear.frame(height: ChartHeight.regular)
             }
@@ -101,6 +104,7 @@ struct MetricChartReadings {
     let days: [Day]
     let isTotal: Bool
     let unit: String
+    let singularUnit: String?
     let valueFormat: FloatingPointFormatStyle<Double>
 
     var latest: Day? { days.last }
@@ -109,6 +113,7 @@ struct MetricChartReadings {
     var lowest: Day? { days.last { $0.value == days.map(\.value).min() } }
     /// Whether the days differ at all, so Highest and Lowest say something Latest doesn't.
     var hasSpread: Bool { Set(days.map(\.value)).count > 1 }
+    func unit(for value: Double) -> String { value == 1 ? singularUnit ?? unit : unit }
     var average: Double? {
         days.isEmpty ? nil : days.map(\.value).reduce(0, +) / Double(days.count)
     }
@@ -137,6 +142,7 @@ struct MetricChartReadings {
         .sorted { $0.date < $1.date }
         self.isTotal = isTotal
         self.unit = chartConfiguration.unit
+        self.singularUnit = configuration.singularUnit
         self.valueFormat = configuration.valueFormat
     }
 }
@@ -148,9 +154,11 @@ extension MetricConfiguration {
     /// put the two on different footings: both are averaged into a daily rate instead.
     fileprivate var isTotalChart: Bool { chartType == .bar || chartType == .stackedBar }
 
-    /// Totals are whole numbers, as are the combo chart's calories; readings keep the decimals they need.
+    /// Totals are whole numbers, save a muscle's half sets, as are the combo chart's calories; readings keep the
+    /// decimals they need.
     fileprivate var valueFormat: FloatingPointFormatStyle<Double> {
-        .number.precision(.fractionLength(isTotalChart || chartType == .combo ? 0 : decimals))
+        if keepsHalves { return .number.precision(.fractionLength(0...1)) }
+        return .number.precision(.fractionLength(isTotalChart || chartType == .combo ? 0 : decimals))
     }
 
     /// Bars are daily totals — steps, sets, calories — so a week or month bucket adds them up and the

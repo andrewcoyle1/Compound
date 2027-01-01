@@ -140,7 +140,15 @@ struct MomentStage<WorkoutStage: View>: View {
 
     @ViewBuilder
     private var program: some View {
-        if let ended = presenter.endedBlock {
+        if let workout = presenter.workoutUnderWay {
+            Stage {
+                StageTitle(title: workout)
+                StageMessage(String(localized: "Your workout is still going."))
+            } actions: {
+                Button("Resume Workout", systemImage: Symbol.start) { presenter.onResumeWorkoutPressed() }
+                    .buttonStyle(.platePrimaryStage)
+            }
+        } else if let ended = presenter.endedBlock {
             Stage {
                 StageTitle(title: String(localized: "\(ended.isPlanDone ? ended.macrocycle.name : ended.block.name) is done"))
                 LoadedBar(plates: LoadedBar.Plate.plates(of: ended.block))

@@ -12,6 +12,7 @@ protocol PrebuiltMesocycleDetailRouter: GlobalRouter {
     /// Restated so a test double's override is dispatched; `GlobalRouter` supplies the real one.
     func dismissScreen()
     func dismissEnvironment()
+    func dismissPushStack()
 }
 
 extension CoreRouter: PrebuiltMesocycleDetailRouter { }

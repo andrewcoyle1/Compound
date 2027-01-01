@@ -29,7 +29,7 @@ class MockCommentsService: CommentsManagerService {
         }
     }
 
-    func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] {
+    func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment] {
         try await simulateRequest()
         return comments.filter { $0.sessionId == sessionId && $0.deletedAt == nil }
     }

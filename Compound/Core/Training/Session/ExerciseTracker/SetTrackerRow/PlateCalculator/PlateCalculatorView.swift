@@ -76,6 +76,7 @@ struct PlateCalculatorView: View {
                     }
                     .pickerStyle(.menu)
                     .labelsHidden()
+                    .fixedSize()
                 } label: {
                     Text("Bar Weight").plateFont(.plateTitle)
                 }

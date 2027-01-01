@@ -14,7 +14,7 @@ struct RecipeDetailView: View {
 
     let delegate: RecipeDetailDelegate
 
-    private var recipe: RecipeTemplateModel { delegate.recipeTemplate }
+    private var recipe: RecipeTemplateModel { presenter.recipe(delegate) }
     private var servings: Double { presenter.servings(recipe: recipe) }
 
     var body: some View {
@@ -180,11 +180,12 @@ struct RecipeDetailView: View {
             .accessibilityLabel(presenter.isFavourited ? String(localized: "Remove from favorites") : String(localized: "Add to favorites"))
         }
 
-        if presenter.canDelete(recipe: delegate.recipeTemplate) {
+        if presenter.canChange(recipe: recipe) {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    Button("Edit Recipe", systemImage: Symbol.edit) { presenter.onEditPressed(recipe: recipe) }
                     Button(role: .destructive) {
-                        presenter.showDeleteConfirmation(recipe: delegate.recipeTemplate)
+                        presenter.showDeleteConfirmation(recipe: recipe)
                     } label: {
                         Label("Delete Recipe", systemImage: Symbol.delete)
                     }

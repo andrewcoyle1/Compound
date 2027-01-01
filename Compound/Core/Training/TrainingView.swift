@@ -23,16 +23,10 @@ struct TrainingView: View {
     private let profileTransitionId = "profile_button_transition"
 
     @Namespace private var namespace
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         content
             .navigationTitle("Training")
-            .searchable(
-                text: $presenter.searchString,
-                placement: .navigationBarDrawer(displayMode: .automatic),
-                prompt: Text("Exercises and workouts")
-            )
             .minimizingLargeTitleBar()
             .toolbar { toolbarContent }
             .onAppear { presenter.onViewAppear(delegate: delegate) }
@@ -41,15 +35,7 @@ struct TrainingView: View {
 
     @ViewBuilder
     private var content: some View {
-        if presenter.isSearching {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: PlateMetrics.gap) { searchResults }
-                    .padding(.horizontal, Spacing.l)
-                    .padding(.vertical, Spacing.s)
-            }
-            .scrollIndicators(.hidden)
-            .background(Color.canvas)
-        } else if let ended = presenter.endedBlock {
+        if let ended = presenter.endedBlock {
             page { waitingBlock(ended) }
         } else if let mesocycle = presenter.activeMesocycle {
             page {
@@ -142,7 +128,7 @@ struct TrainingView: View {
                     Button("Start Empty Workout", systemImage: Symbol.quickStart) { presenter.onStartEmptyWorkoutPressed() }
                         .buttonStyle(.plateRound)
                         .leftOutWhenFolded()
-                    Button("Start") { presenter.onStartWorkoutResultPressed(picked.template) }
+                    Button("Start") { presenter.onStartWorkoutPressed(picked.template) }
                         .buttonStyle(.platePrimary)
                 }
             }
@@ -171,7 +157,7 @@ struct TrainingView: View {
             imageName: picked.template.artName,
             isRinged: picked.id == recent.first?.id
         ) {
-            presenter.onWorkoutResultPressed(picked.template)
+            presenter.onWorkoutPressed(picked.template)
         } middle: {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 if picked.id == recent.first?.id { Text(verbatim: TrainingPresenter.ago(picked.daysAgo)) }
@@ -236,66 +222,6 @@ struct TrainingView: View {
             LinkPlate(title: String(localized: "Exercises"), symbol: Symbol.exercise) { presenter.onExerciseLibraryPressed() }
             LinkPlate(title: String(localized: "History"), symbol: Symbol.history) { presenter.onWorkoutHistoryPressed() }
         }
-    }
-
-    // MARK: - Search
-
-    /// Exercises as they look in their library, and workouts with their way to start.
-    @ViewBuilder
-    private var searchResults: some View {
-        let exercises = presenter.filteredExercises
-        let workouts = presenter.filteredWorkoutTemplates
-        if exercises.isEmpty, workouts.isEmpty {
-            EmptyPlate(
-                title: String(localized: "Nothing Found"),
-                detail: String(localized: "No exercise or workout has “\(presenter.searchString)” in it.")
-            )
-        }
-        if !workouts.isEmpty {
-            heading("Workouts")
-            ForEach(workouts) { workoutResult($0) }
-        }
-        if !exercises.isEmpty {
-            heading("Exercises")
-            LazyVGrid(columns: ExerciseTile.columns(dynamicTypeSize), spacing: PlateMetrics.gap) {
-                ForEach(exercises) { exercise in
-                    ExerciseTile(name: exercise.name, imageName: Constants.exerciseImageName(for: exercise), focus: MuscleFocus(exercise)) {
-                        presenter.onExerciseResultPressed(exercise)
-                    }
-                }
-            }
-        }
-    }
-
-    private func heading(_ title: LocalizedStringKey) -> some View {
-        Text(title).plateFont(.title).padding(.top, Spacing.s).accessibilityAddTraits(.isHeader)
-    }
-
-    private func workoutResult(_ workout: WorkoutTemplateModel) -> some View {
-        HStack(spacing: Spacing.m) {
-            Button { presenter.onWorkoutResultPressed(workout) } label: {
-                HStack(spacing: Spacing.m) {
-                    ExerciseArtSpace(imageName: workout.artName, focus: workout.exercises.first.flatMap { MuscleFocus($0.exercise) })
-                        .frame(width: PlateMetrics.actionWide, height: PlateMetrics.actionWide)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: workout.name).plateFont(.plateTitle)
-                        Text(verbatim: workout.exercises.map(\.exercise.name).formatted(.list(type: .and)))
-                            .plateFont(.note)
-                            .foregroundStyle(.inkSecondary)
-                            .lineLimit(2)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.platePress)
-            Button("Start") { presenter.onStartWorkoutResultPressed(workout) }
-                .buttonStyle(.plateQuiet)
-                .fixedSize()
-        }
-        .padding(PlateMetrics.padding)
-        .plateSurface()
     }
 
     @ToolbarContentBuilder

@@ -75,4 +75,56 @@ struct OpenFoodFactsDecodingTests {
         #expect(ProductionOpenFoodFactsService.countryTag(regionCode: "US") == "en:united-states")
         #expect(ProductionOpenFoodFactsService.countryTag(regionCode: "GB") == "en:united-kingdom")
     }
+
+    private let refused = NSError(domain: "com.firebase.functions", code: 14)
+
+    /// A country Open Food Facts won't filter by doesn't stop the search.
+    @Test("Test A Refused Country Searches The World")
+    func testARefusedCountrySearchesTheWorld() async throws {
+        var asked: [String?] = []
+        let found = try await ProductionOpenFoodFactsService.orTheWorld("en:ireland") { country in
+            asked.append(country)
+            if country != nil { throw refused }
+            return "Crisps"
+        }
+
+        #expect(found == "Crisps")
+        #expect(asked == ["en:ireland", nil])
+    }
+
+    @Test("Test A Search That Works Or Fails For Another Reason Is Asked Once")
+    func testASearchIsOtherwiseAskedOnce() async throws {
+        var asked: [String?] = []
+        _ = try await ProductionOpenFoodFactsService.orTheWorld("en:ireland") { asked.append($0) }
+        #expect(asked == ["en:ireland"])
+
+        // With no country there is nothing wider to ask for.
+        asked = []
+        await #expect(throws: NSError.self) {
+            try await ProductionOpenFoodFactsService.orTheWorld(nil) { country in
+                asked.append(country)
+                throw refused
+            }
+        }
+        #expect(asked == [nil])
+
+        // Signed out, the world would be refused too.
+        asked = []
+        await #expect(throws: NSError.self) {
+            try await ProductionOpenFoodFactsService.orTheWorld("en:ireland") { country in
+                asked.append(country)
+                throw NSError(domain: "com.firebase.functions", code: 16)
+            }
+        }
+        #expect(asked == ["en:ireland"])
+    }
+
+    @Test("Test A Brand Loses Its Language Tag")
+    func testABrandLosesItsLanguageTag() {
+        #expect(ProductionOpenFoodFactsService.brandName("xx:Tayto") == "Tayto")
+        #expect(ProductionOpenFoodFactsService.brandName("xx:heinz, en:Member's Mark") == "heinz, Member's Mark")
+        #expect(ProductionOpenFoodFactsService.brandName("Weetabix Limited") == "Weetabix Limited")
+        #expect(ProductionOpenFoodFactsService.brandName("") == nil)
+        #expect(ProductionOpenFoodFactsService.brandName(nil) == nil)
+    }
 }

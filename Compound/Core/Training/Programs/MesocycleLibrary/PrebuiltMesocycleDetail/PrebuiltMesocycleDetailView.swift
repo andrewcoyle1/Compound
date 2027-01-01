@@ -11,6 +11,8 @@ struct PrebuiltMesocycleDetailDelegate {
     let mesocycle: Mesocycle
     /// Reached while making a new plan, which ends once this one is started or changed.
     var isMakingAPlan = false
+    /// Once started, the library behind it has done its job too.
+    var leavesLibrary = false
     /// Set by onboarding, which resumes once the plan is the active one.
     var onStarted: (@Sendable () -> Void)?
 }
@@ -86,10 +88,6 @@ extension CoreBuilder {
 }
 
 extension CoreRouter {
-    func showPrebuiltMesocycleDetailView(mesocycle: Mesocycle) {
-        showPrebuiltMesocycleDetailView(delegate: PrebuiltMesocycleDetailDelegate(mesocycle: mesocycle))
-    }
-
     func showPrebuiltMesocycleDetailView(delegate: PrebuiltMesocycleDetailDelegate) {
         router.showScreen(.push) { router in
             builder.prebuiltMesocycleDetailView(router: router, delegate: delegate)

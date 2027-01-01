@@ -17,8 +17,8 @@ class CommentsManager {
         self.service = service
     }
 
-    func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] {
-        try await service.fetchComments(sessionId: sessionId)
+    func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment] {
+        try await service.fetchComments(sessionId: sessionId, sessionAuthorId: sessionAuthorId)
     }
 
     func addComment(_ comment: WorkoutSessionComment) async throws {

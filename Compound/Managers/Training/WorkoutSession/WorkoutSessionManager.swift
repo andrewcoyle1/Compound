@@ -449,8 +449,8 @@ extension CoreInteractor {
         try? await activityNotificationManager.deleteNotification(id: notifId, userId: authorId)
     }
 
-    func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] {
-        try await commentsManager.fetchComments(sessionId: sessionId)
+    func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment] {
+        try await commentsManager.fetchComments(sessionId: sessionId, sessionAuthorId: sessionAuthorId)
     }
 
     func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws {

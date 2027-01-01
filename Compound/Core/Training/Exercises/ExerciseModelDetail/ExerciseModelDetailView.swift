@@ -14,6 +14,8 @@ struct ExerciseModelDetailView: View {
 
     var delegate: ExerciseModelDetailDelegate
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private var exercise: ExerciseModel { delegate.exerciseModel }
 
     var body: some View {
@@ -184,9 +186,13 @@ struct ExerciseModelDetailView: View {
     }
 
     private func line(_ title: String, _ value: String) -> some View {
-        AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: Spacing.m) {
+        let isStacked = dynamicTypeSize.isAccessibilitySize
+        return AdaptiveStack(verticalAlignment: .firstTextBaseline, spacing: isStacked ? Spacing.xxs : Spacing.m) {
             Text(verbatim: title).plateFont(.detail).foregroundStyle(.inkSecondary)
-            Text(verbatim: value).plateFont(.detailStrong).frame(maxWidth: .infinity, alignment: .trailing).multilineTextAlignment(.trailing)
+            Text(verbatim: value)
+                .plateFont(.detailStrong)
+                .frame(maxWidth: .infinity, alignment: isStacked ? .leading : .trailing)
+                .multilineTextAlignment(isStacked ? .leading : .trailing)
         }
         .accessibilityElement(children: .combine)
     }

@@ -175,44 +175,26 @@ struct ExerciseNoteSheetTests {
 @MainActor
 struct WorkoutFinishNoteTests {
 
-    @Test("Test Finishing Saves The Session Note Then Ends The Workout")
-    func testFinishingSavesTheSessionNoteThenEndsTheWorkout() async throws {
-        // A logged set, because finishing a workout with none now asks first (see
-        // `WorkoutTrackerFinishTests`); this test is about the note.
+    @Test("Test Finishing Keeps The Note Written Before It")
+    func testFinishingKeepsTheNote() async throws {
+        // A logged set, because finishing a workout with none asks first (see `WorkoutTrackerFinishTests`).
         var exercise = NotesFixture.exercise()
         exercise.sets = [WorkoutSetModel(id: "s1", authorId: "author-1", index: 1, reps: 8, isWarmup: false, completedAt: NotesFixture.start, dateCreated: NotesFixture.start)]
         let screen = try NotesFixture.tracker(exercises: [exercise])
         let presenter = screen.presenter, interactor = screen.interactor, router = screen.router
 
-        presenter.onFinishPressed()
+        presenter.onWorkoutNotesPressed()
         let delegate = try #require(router.notesDelegates.first)
-        #expect(delegate.saveTitle == "Finish")
-
         delegate.notes.wrappedValue = " Good session "
         delegate.onSave()
-        // Nothing ends until the sheet is gone.
         #expect(!presenter.isDone)
-        delegate.onDidDismiss?()
+
+        presenter.onFinishPressed()
 
         #expect(presenter.isDone)
         let ended = await TestManagers.eventually { !interactor.endedSessions.isEmpty }
         #expect(ended)
         #expect(interactor.endedSessions.first?.notes == "Good session")
-    }
-
-    @Test("Test Cancelling The Finish Screen Keeps The Workout Going")
-    func testCancellingTheFinishScreenKeepsTheWorkoutGoing() throws {
-        let screen = try NotesFixture.tracker()
-        let presenter = screen.presenter, interactor = screen.interactor, router = screen.router
-
-        presenter.onFinishPressed()
-        let delegate = try #require(router.notesDelegates.first)
-        delegate.notes.wrappedValue = "Draft"
-        delegate.onDidDismiss?()
-
-        #expect(!presenter.isDone)
-        #expect(presenter.workoutSession.notes == nil)
-        #expect(interactor.endedSessions.isEmpty)
     }
 
     /// A resumed workout's note used to show as "None" and be wiped by the next save, because the

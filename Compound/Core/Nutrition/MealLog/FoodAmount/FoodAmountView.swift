@@ -174,8 +174,9 @@ struct FoodAmountView: View {
                 Text(verbatim: presenter.placeDetail).plateFont(.detail).foregroundStyle(.inkSecondary)
                 Image(systemName: Symbol.choose).plateFont(.note).foregroundStyle(.inkSecondary).accessibilityHidden(true)
             }
-            .lineLimit(1)
+            .plateLines(1)
             .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.leading)
             .padding(.horizontal, PlateMetrics.padding)
             .frame(minHeight: PlateMetrics.target)
             .plateSurface()
@@ -216,6 +217,9 @@ struct FoodAmountView: View {
         ToolbarItem(placement: .topBarTrailing) {
             Menu("More", systemImage: Symbol.more) {
                 Button("All Nutrients", systemImage: Symbol.nutrition) { presenter.sheet = .nutrients }
+                if presenter.canEdit {
+                    Button(presenter.recipe == nil ? "Edit Food" : "Edit Recipe", systemImage: Symbol.edit, action: presenter.onEditPressed)
+                }
                 if presenter.canDelete {
                     Button("Delete Food", systemImage: Symbol.delete, role: .destructive, action: presenter.onDeletePressed)
                         .disabled(presenter.isDeleting)

@@ -60,6 +60,14 @@ struct InviteCodeTests {
         #expect(first.link.absoluteString == "compound://join/\(first.code)")
     }
 
+    /// The link opens only where the app is, so the message carries the code too.
+    @Test("Test The Message Carries The Link And The Code")
+    func testTheMessageCarriesTheLinkAndTheCode() {
+        let message = InviteModel(code: "PUSH2345", inviterId: "me").shareMessage
+        #expect(message.contains("compound://join/PUSH2345"))
+        #expect(message.components(separatedBy: "PUSH2345").count == 3)
+    }
+
     @Test("Test Every Draw Colliding Gives Up")
     func testEveryDrawCollidingGivesUp() async {
         let manager = InviteManager(service: MockInviteService(invites: [InviteModel(code: "AAAAAAAA", inviterId: "someone")]))
@@ -232,16 +240,16 @@ struct InviteAcceptFlowTests {
         #expect(interactor.shownToasts.isEmpty)
     }
 
-    /// Social answers the tab bar's notification with the same flow.
-    @Test("Test Social Accepts A Relayed Invite")
-    func testSocialAcceptsARelayedInvite() async {
+    /// Any web page can open the link, so Social asks before anyone is followed.
+    @Test("Test Social Asks Before Accepting A Relayed Invite")
+    func testSocialAsksBeforeAcceptingARelayedInvite() {
         let interactor = SocialFeedPresenterTests.Interactor()
         let router = SocialFeedPresenterTests.Router()
         let presenter = SocialPresenter(interactor: interactor, router: router)
 
         presenter.onAcceptInviteNotificationReceived(Notification(name: Constants.acceptInvite, object: nil, userInfo: ["code": "PUSH2345"]))
 
-        // The double refuses every code, so Social shows why.
-        #expect(await TestManagers.eventually { interactor.trackedEventNames.contains("Invite_Accept_Fail") })
+        #expect(router.alertTitles == ["Accept This Invite?"])
+        #expect(!interactor.trackedEventNames.contains("Invite_Accept_Start"))
     }
 }

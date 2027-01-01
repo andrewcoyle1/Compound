@@ -86,6 +86,14 @@ enum ProgressLogs {
         )
     }
 
+    /// A lift done once a week in sets of five, the last of them on `day`. Three at each of two weights are
+    /// what a change is told from.
+    static func weekly(_ id: String, _ weights: [Double], lastOn day: Int = 2, reps: Int = 5) -> [WorkoutSessionModel] {
+        weights.reversed().enumerated().map { place, weight in
+            session(day + place * 7, [.init(id, weight, reps)])
+        }
+    }
+
     static func meal(_ calories: Double, _ daysAgo: Int, protein: Double = 0) -> MealLogModel {
         let item = MealItemModel(
             itemId: "item-\(daysAgo)",

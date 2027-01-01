@@ -19,12 +19,19 @@ struct WelcomeView: View {
     @State var presenter: WelcomePresenter
     let delegate: WelcomeDelegate
 
+    /// How far an iPad window's own controls reach into the page, which has no navigation bar to clear them.
+    @State private var windowControls: CGFloat = 0
+
     var body: some View {
         PlanPage(title: "", subtitle: "") {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("What first?").plateFont(.figureHuge).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
+                Text("What first?").plateFont(.figureHuge).minimumScaleFactor(0.5)
+                    // Already the largest words on the page. Any larger and one of them breaks in two.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                    .accessibilityAddTraits(.isHeader)
                 Text("No account, no questions. Pick one and go.").plateFont(.title).foregroundStyle(.inkSecondary)
             }
+            .padding(.top, windowControls)
             PlateGrid {
                 ForEach(FirstLog.allCases, id: \.self) { log in
                     FirstLogPlate(log: log, isPicked: presenter.picked == log) { presenter.onPicked(log) }
@@ -33,22 +40,28 @@ struct WelcomeView: View {
             LoadedBar(plates: SetUpProgress(done: []).plates, height: 72)
                 .padding(.horizontal, Spacing.xxl)
                 .accessibilityHidden(true)
-            if presenter.isOffline, presenter.userId == nil {
+            if presenter.needsSignal {
                 OfflineNote(text: String(localized: "The very first start needs a signal for a moment. After that, everything is kept on this phone."))
             }
             policyLinks
         }
+        .onGeometryChange(for: CGFloat.self) { $0.containerCornerInsets.topLeading.height } action: { windowControls = $0 }
         .footActions {
             Button { presenter.onStartPressed() } label: {
                 if presenter.isWaiting {
-                    ProgressView().tint(.black)
+                    HStack(spacing: Spacing.s) {
+                        ProgressView().tint(.black)
+                        if presenter.isOffline { Text("Waiting for a signal") }
+                    }
                 } else {
                     Label { Text(verbatim: presenter.picked.action) } icon: { Image(systemName: Symbol.nextField) }
                 }
             }
             .buttonStyle(.platePrimaryWide)
             .disabled(presenter.isWaiting)
-            .accessibilityLabel(Text(verbatim: presenter.picked.action))
+            .accessibilityLabel(
+                presenter.isWaiting && presenter.isOffline ? Text("Waiting for a signal") : Text(verbatim: presenter.picked.action)
+            )
             .accessibilityIdentifier("GetStartedButton")
             if presenter.canSignIn {
                 Button("I Already Have an Account") { presenter.onSignInPressed() }
@@ -67,19 +80,19 @@ struct WelcomeView: View {
         }
     }
 
+    /// Not there until both are published.
+    @ViewBuilder
     private var policyLinks: some View {
-        HStack(spacing: Spacing.s) {
-            if let url = LegalDocument.termsOfService.url {
-                Link(LegalDocument.termsOfService.title, destination: url)
+        if let terms = LegalDocument.termsOfService.url, let privacy = LegalDocument.privacyPolicy.url {
+            HStack(spacing: Spacing.s) {
+                Link(LegalDocument.termsOfService.title, destination: terms)
+                Text(verbatim: "·").accessibilityHidden(true)
+                Link(LegalDocument.privacyPolicy.title, destination: privacy)
             }
-            Text(verbatim: "·").accessibilityHidden(true)
-            if let url = LegalDocument.privacyPolicy.url {
-                Link(LegalDocument.privacyPolicy.title, destination: url)
-            }
+            .plateFont(.note)
+            .foregroundStyle(.inkSecondary)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
         }
-        .plateFont(.note)
-        .foregroundStyle(.inkSecondary)
-        .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
     }
 }
 

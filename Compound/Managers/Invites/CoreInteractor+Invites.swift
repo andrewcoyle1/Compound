@@ -3,7 +3,7 @@
 //  Compound
 //
 
-import Foundation
+import SwiftUI
 
 @MainActor
 protocol InviteLinkInteractor: GlobalInteractor {
@@ -57,6 +57,20 @@ protocol InviteAcceptRouter: GlobalRouter {
 struct InviteAcceptFlow {
     let interactor: InviteAcceptInteractor
     let router: InviteAcceptRouter
+
+    /// For a link, which any web page can open: nobody is followed until the person says so.
+    func ask(code: String) {
+        router.showAlert(
+            title: String(localized: "Accept This Invite?"),
+            subtitle: String(localized: "You each ask to follow the other. A private account has to accept first."),
+            buttons: {
+                AnyView(Group {
+                    Button("Cancel", role: .cancel) { }
+                    Button("Accept") { Task { await self.accept(code: code) } }
+                })
+            }
+        )
+    }
 
     func accept(code: String) async {
         guard interactor.ensureOnline(or: router) else { return }

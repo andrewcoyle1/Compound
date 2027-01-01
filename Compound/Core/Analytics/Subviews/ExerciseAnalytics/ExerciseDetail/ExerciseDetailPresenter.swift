@@ -63,7 +63,7 @@ class ExerciseDetailPresenter {
                 value: UnitConversion.convertWeight(oneRMByDay[day] ?? 0, to: unit)
             )
         }
-        cachedTimeSeries = [TimeSeries(name: "1-RM", data: seriesData)]
+        cachedTimeSeries = [TimeSeries(name: String(localized: "1-RM"), data: seriesData)]
     }
 
     private func computeOneRMByDay(from completed: [WorkoutSessionModel]) -> [Date: Double] {
@@ -168,13 +168,13 @@ extension ExerciseDetailPresenter: @MainActor MetricDetailPresenter {
             title: name,
             analyticsName: "ExerciseDetailView",
             yAxisSuffix: " \(weightUnit.abbreviation)",
-            seriesNames: ["1-RM"],
+            seriesNames: [String(localized: "1-RM")],
             showsAddButton: true,
             sectionHeader: "Daily 1-RM",
             emptyStateMessage: String(localized: "No 1-RM data for \(name)"),
             chartColor: Color.Metric.exercises,
             chartType: .line,
-            addActionTitle: "Start Workout",
+            addActionTitle: String(localized: "Start Workout"),
             addActionSystemImage: "figure.run"
         )
     }

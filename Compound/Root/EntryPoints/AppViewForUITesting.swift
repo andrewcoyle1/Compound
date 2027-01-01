@@ -76,9 +76,21 @@ struct AppViewForUITesting: View {
             startScreen { screen($0) }
         } else if let screen = screenDeckScreen {
             // MARK: - ScreenDeck
-            startScreen { screen($0) }
+            if ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("STARTSCREEN_TAB_") }) {
+                tabRoot { screen($0) }
+            } else {
+                startScreen { screen($0) }
+            }
         } else {
             builder.build()
+        }
+    }
+
+    /// The tab bar is the root in the app, with a stack in each tab and none round them. In a cover's stack the
+    /// tabs lose their titles and buttons.
+    private func tabRoot<Screen: View>(@ViewBuilder _ screen: @escaping (AnyRouter) -> Screen) -> some View {
+        RouterView(addNavigationStack: false) { router in
+            SignedInRoot(interactor: interactor) { screen(router) }
         }
     }
 
@@ -89,13 +101,37 @@ struct AppViewForUITesting: View {
         RouterView { router in
             Color.clear
                 .task {
-                    if let auth = interactor.auth {
-                        try? await interactor.logIn(user: auth, isNewUser: false)
-                    }
+                    await interactor.prepareForUITesting()
                     router.showScreen(.fullScreenCover) { router in
                         screen(router)
+                            .defaultScrollAnchor(processInfoContains("SCROLLED_TO_END") ? .bottomLeading : nil, for: .initialOffset)
                     }
                 }
+        }
+    }
+}
+
+private struct SignedInRoot<Content: View>: View {
+    let interactor: CoreInteractor
+    @ViewBuilder let content: Content
+    @State private var isReady = false
+
+    var body: some View {
+        if isReady {
+            content
+        } else {
+            Color.clear.task {
+                await interactor.prepareForUITesting()
+                isReady = true
+            }
+        }
+    }
+}
+
+private extension CoreInteractor {
+    func prepareForUITesting() async {
+        if let auth {
+            try? await logIn(user: auth, isNewUser: false)
         }
     }
 }
@@ -123,10 +159,11 @@ extension AppViewForUITesting {
 
     /// The whole tab bar, with a six-day plan and enough eaten today that Training and Nutrition scroll:
     /// the bar only collapses then.
-    private func tabBar(_ router: AnyRouter) -> some View {
+    private func tabBar(_ router: AnyRouter, opensOn tab: DeepLink.Tab = .today) -> some View {
         let interactor = interactor
         return builder.tabBarView(router: router)
             .task {
+                DeepLink.tab(tab).post()
                 if var plan = interactor.activeMesocycle {
                     plan.workoutTemplates = Array(WorkoutTemplateModel.mocks.prefix(6))
                     try? await interactor.saveMesocycle(mesocycle: plan)
@@ -275,6 +312,10 @@ extension AppViewForUITesting {
             ("STARTSCREEN_CREATE_FOOD_LABEL", {
                 builder.createFoodView(router: $0, delegate: CreateFoodDelegate(label: .mockGreekYogurt)).any()
             }),
+            ("STARTSCREEN_EDIT_FOOD", {
+                builder.createFoodView(router: $0, delegate: CreateFoodDelegate(editing: .mockGreekYogurt)).any()
+            }),
+            ("STARTSCREEN_EDIT_RECIPE", { builder.createRecipeView(router: $0, delegate: CreateRecipeDelegate(editing: .mock)).any() }),
             ("STARTSCREEN_CREATE_RECIPE", { builder.createRecipeView(router: $0, delegate: CreateRecipeDelegate(name: "Chicken Chili")).any() }),
             // One item already on the plate, so the "N on plate" toolbar text and a quick-add
             // checkmark have something to show.
@@ -335,6 +376,10 @@ extension AppViewForUITesting {
             // MARK: - Tab bar accessory
             // Without the draft meal an earlier run may have left on the device.
             ("STARTSCREEN_TAB_BAR", { tabBar($0).task { try? interactor.deleteDraftMeal() }.any() }),
+            ("STARTSCREEN_TAB_TRAINING", { tabBar($0, opensOn: .training).any() }),
+            ("STARTSCREEN_TAB_NUTRITION", { tabBar($0, opensOn: .nutrition).any() }),
+            ("STARTSCREEN_TAB_PROGRESS", { tabBar($0, opensOn: .progress).any() }),
+            ("STARTSCREEN_TAB_SOCIAL", { tabBar($0, opensOn: .social).any() }),
             // A draft meal that comes after five seconds and goes five seconds later, over and over, to
             // see the foot card make room for it.
             ("STARTSCREEN_TAB_ACCESSORY_COMES_AND_GOES", { router in

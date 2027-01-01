@@ -105,18 +105,33 @@ class AppPresenter {
         }
     }
 
-    /// A first launch with no connection used to leave Welcome's button greyed out with no reason
-    /// given. The first failure now says why, and stays up until the app gets through.
+    /// The first failure says why the app is waiting, and stays up until it gets through. Only over the
+    /// tabs: the first screen says so itself, and there the toast covered what it asks. A clean install has no
+    /// saved module yet, so its name isn't onboarding's.
     private func retryAfterFailure(attempt: Int) async {
-        if attempt == 0 {
+        if attempt == 0, activeModuleId == Constants.tabBarModuleId {
             interactor.showAppToast(AppToast(
                 id: Self.connectionToastId,
                 style: .failure,
                 message: String(localized: "Can't reach the server. Check your connection.")
             ))
         }
-        try? await Task.sleep(for: Self.retryDelay(attempt: attempt))
+        await waitToRetry(for: Self.retryDelay(attempt: attempt))
+        guard !Task.isCancelled else { return }
         await checkUserStatus(attempt: attempt + 1)
+    }
+
+    /// Waits that long, or only until the network is back: nobody should watch a spinner for a minute after that.
+    private func waitToRetry(for delay: Duration) async {
+        let clock = ContinuousClock()
+        let end = clock.now + delay
+        var wasOffline = interactor.isOffline
+        while clock.now < end, !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(1))
+            let isOffline = interactor.isOffline
+            if wasOffline, !isOffline { return }
+            wasOffline = isOffline
+        }
     }
 
     /// Signed in: the private settings are cached by now, so the device's local reminders are

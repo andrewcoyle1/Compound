@@ -431,6 +431,20 @@ struct AnalyticsLogWeightPresenterTests {
         #expect(screen.presenter.selectedKilogramsTenths == 4)
     }
 
+    /// With no weight to start from the ruler stands on a made-up one, which Save waits to have moved.
+    @Test("Test A Made-Up Weight Isn't Anybody's Until It Is Set")
+    func testAMadeUpWeightIsNotSet() async {
+        let new = makeScreen().presenter
+        await new.loadInitialData()
+        #expect(!new.isSet)
+        new.value = 70
+        #expect(new.isSet)
+
+        let known = makeScreen(user: UserModel(userId: "user-1", submittedWeightKilograms: 82)).presenter
+        await known.loadInitialData()
+        #expect(known.isSet)
+    }
+
     /// A kilogram entry is stored as typed.
     @Test("Test Kilograms Are Stored As Typed")
     func testKilogramsAreStoredAsTyped() async {

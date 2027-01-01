@@ -51,7 +51,7 @@ final class VisualBodyFatPresenter: @MainActor MetricDetailPresenter {
 
     var timeSeries: [TimeSeries] {
         let data = entries.map { TimeSeriesDatapoint(id: $0.id, date: $0.date, value: $0.bodyFatPercent) }
-        return [TimeSeries(name: "Body Fat", data: data)]
+        return [TimeSeries(name: String(localized: "Body Fat"), data: data)]
     }
 
     var configuration: MetricConfiguration {
@@ -59,12 +59,12 @@ final class VisualBodyFatPresenter: @MainActor MetricDetailPresenter {
             title: String(localized: "Visual Body Fat"),
             analyticsName: "VisualBodyFatView",
             yAxisSuffix: " %",
-            seriesNames: ["Body Fat"],
+            seriesNames: [String(localized: "Body Fat")],
             showsAddButton: true,
             sectionHeader: "Entries",
             emptyStateMessage: String(localized: "No body fat entries"),
             chartColor: Color.Metric.bodyFat,
-            addActionTitle: "Sync from Apple Health",
+            addActionTitle: String(localized: "Sync from Apple Health"),
             addActionSystemImage: "arrow.clockwise"
         )
     }

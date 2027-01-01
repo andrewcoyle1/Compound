@@ -33,7 +33,7 @@ hosting/                  # Firebase Hosting public folder
 scripts/                  # Swift: swift-example-config.sh, with-build-lock.sh, codebase-map.py,
                           #   screenshots.sh, clean-simulators.sh. The rest serve mobile/, app/ and the release
 docs/                     # specs (docs/specs/swiftui/ for the app), research, reviews, privacy
-firestore.rules, storage.rules, firestore.indexes.json, firebase.json
+firestore.rules, storage.rules, firestore.indexes.json, firebase.json, .firebaserc (the photo buckets)
 ```
 
 The exercise library's pictures and moving reps are Compound's own, drawn by `scripts/exercise-art/` (its README says how
@@ -422,7 +422,7 @@ The maths live in `maths/`, for the React Native app and the functions. The Swif
 | Formula expenditure | RMR × FAO/WHO/UNU 2004 PAL band (1.4 / 1.55 / 1.7 / 1.85 / 2.0), no exercise-frequency add-on, TEF shown as 10% | same |
 | kcal per kg | `energyDensityKcalPerKg`: Forbes/Hall partition when body fat is known, else 7,700. The only conversion | same |
 | Weight trend and expenditure | One Kalman filter (`ExpenditureFilter`, `weightTrend`): trend weight, intake, expenditure, with an SD and a calibrating state | same |
-| A real change | `isRealWeightChange`, `isRealChange`: the change against 1.28 × both ends' SD. Weight and expenditure only; nothing else gets a verdict | `docs/specs/adaptive-expenditure.md` |
+| A real change | `isRealWeightChange`, `isRealChange`: the change against 1.28 × both ends' SD, or 1.96 for one picked out of many. Weight and expenditure by their own SD; `liftChange`, `repsChange`, `tapeChange` and `stepsChange` by a published error or the log's own scatter. Body fat, shoulders and bust get no verdict. Show the change that was judged | `docs/specs/adaptive-expenditure.md`, `docs/research/real-change.md` |
 | Calorie target | Deadband controller (`evaluateTarget`, `proposeTarget`), at most weekly and ±150 kcal, adherence checked before lowering | same, and `docs/specs/weekly-check-in.md` |
 | Nutrition targets | `proteinGrams`, `dailyMacros`, `calorieFloor`: protein tiers on a reference weight at BMI ≥ 30, fat floor, keto 30 g, sex-specific floors, rates as % of body weight | `docs/specs/adaptive-expenditure.md` |
 | Strength | `estimatedOneRepMax` (Epley on reps + RIR, none past ten), `LoadIncrement`, `MesocycleDeload`, tapered warm-ups, rest by exercise type | `docs/specs/smart-progression.md` |
@@ -543,6 +543,17 @@ so a connection belongs to the Compound account, not the device: signing out kee
 - Strava's rate limits (200 requests per 15 minutes, 2,000 a day by default) are per **app**, not
   per athlete: every user's uploads and backfills share them.
 
+**Food calls** (`functions/food-ai.js`). `foodAnalyze`, `mealDescribe` and `nutritionLabelAnalyze` each pass an output
+schema: without one Gemini answers JSON of any shape, and genkit 1.45 broke all meal estimates that way (1 Jan 2027).
+After changing a prompt or a schema, run `node scripts/food-ai-eval.js` as for the coach below.
+
+**Live check** (`functions/scripts/live-check.js`). Calls every function for real on `compound-development`, with its own
+temporary accounts and App Check debug token, and removes them. Run it on the owner's Mac mini, which has the credentials:
+without `--local` it tests what is deployed there, and with `--local` this checkout's AI code against the real models.
+- **After updating genkit or changing a model, run it with `--local`** and commit the `live-check.json` it writes. Until then
+  `npm test` fails (`ai-wire.test.js`), which also checks what the library really sends to Gemini.
+- A new function needs a check there; `npm test` fails without one.
+
 **AI coach** (`docs/specs/ai-coach.md`). `coachChat` (options `COACH_CALLABLE_OPTIONS`) answers
 read-only questions about the caller's own data with Gemini 3.5 Flash (3.8 Flash as the last try)
 on Vertex's `eu` multi-region endpoint, beside Firestore's `eur3`. It streams `{ text }` chunks and
@@ -577,6 +588,10 @@ when every remaining day of the week is needed and none is logged today.
 - A private account's workouts are read by the followers it accepted, in `users/{uid}/followers`,
   which only the functions write. The rules can check that only by path, so a client reads each
   person's `workout_sessions` on their own (`SessionsByAuthorService`), never as a collection group.
+- A workout's comments are read by whoever may see the workout, so a query on `workout_session_comments` must name
+  `session_author_id` as well as `session_id`. `onCommentCreated` puts the writer's real name and picture on them.
+- A nudge needs its receiver to follow the sender, and `onChallengeMembersChanged` takes anyone who doesn't follow the
+  owner out of a challenge. `onUsernameReserved` lets go of handles a person holds and doesn't use.
 - `prepareAccountPrivacy` filled both in once for the accounts that were there already, and marks it
   in `server_state/account_privacy`.
 - The food and image functions count each user's calls in `ai_usage/{uid}` (`AI_DAILY_LIMITS`).
@@ -672,7 +687,7 @@ The export is not internal-only, so a release build can go to external testers a
 - `KEYS_SWIFT`, `GOOGLE_SERVICE_INFO_PROD` and `FLUTTER_FIREBASE_OPTIONS_PROD` are older copies of the same
   config; nothing reads them.
 
-**Cloud Functions job**: deploys the functions, `firestore.rules` and `firestore.indexes.json` (never `storage.rules`) to
+**Cloud Functions job**: deploys the functions, `firestore.rules` and `firestore.indexes.json`, then `storage.rules`, to
 `dialed-c3cb5` as the **`github-release`** service account
 through workload identity federation; no key is stored anywhere.
 
@@ -697,10 +712,12 @@ through workload identity federation; no key is stored anywhere.
     deploy, though nothing runs as it). Never project-wide: that would let it act as the Admin SDK
     account.
   - Project: `roles/datastore.indexAdmin`, for deploying the indexes (granted 31 Dec 2026). Without it the job stops and
-    names the refusal, and nothing is uploaded to TestFlight. No release has used it yet.
-  - `firebasestorage.defaultBucket.get`, in `releaseDeployReads`, for the Storage rules. The release doesn't deploy them:
-    on 31 Dec 2026 firebase-tools stopped before deploying anything, because this account got a 404 for the default
-    bucket. The bucket exists, and the owner's account can read it, so this account may need another permission.
+    names the refusal, and nothing is uploaded to TestFlight. The 1.3.0 release
+    used it on 31 Dec 2026.
+  - The Storage rules need only Firebase Rules Admin, because `firebase.json` gives them the deploy target `photos` and
+    `.firebaserc` names each project's bucket for it. Without a target, firebase-tools looks up the default bucket, and
+    this account got a 404 for it on 31 Dec 2026, though it exists and `releaseDeployReads` holds
+    `firebasestorage.defaultBucket.get`. No release has used this yet.
 - Not yet exercised: deploying a **new** callable, which sets its invoker policy and may need one
   more permission. If a deploy fails on a permission, add it to `releaseDeployReads` (reads) or the
   narrowest role that grants it, and record it here.

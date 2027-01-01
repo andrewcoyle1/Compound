@@ -7,18 +7,19 @@ import { randomUUID } from "node:crypto";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
 import {
-    requireAuth, cleanJson, foodItems, labelPer100, normaliseName, buildActivityPush, newlyBlockedIds, pushRecipientSettings,
+    requireAuth, normaliseName, buildActivityPush, newlyBlockedIds, pushRecipientSettings,
     planFollowAccepted, buildFollowAcceptedNotification,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
     buildStreakReminderPush, isWeeklyDigestDue, digestWindowStart, countTrainingSessions, buildWeeklyDigestPush,
     isNudgeOnCooldown, toDate, offProductToFood, OFF_SEARCH_URL, OFF_SEARCH_FIELDS,
-    offCountryTag, offSearchLangs, mergeSearchHits,
+    offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
     stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
-    stravaTokenNeedsRefresh, planAiUsage, aiInput, actorCorrection, userDisplayName,
+    stravaTokenNeedsRefresh, planAiUsage, aiInput, actorCorrection, commentAuthorCorrection, shouldCheckStrava, userDisplayName,
 } from "./lib.js";
 import { genkit } from "genkit";
 import { vertexAI } from "@genkit-ai/google-genai";
+import { analyzePhoto, describeMeal, readLabel } from "./food-ai.js";
 
 initializeApp();
 
@@ -65,8 +66,9 @@ const ai = genkit({
 
 // Retired models answer 404, which reaches the app as INTERNAL: gemini-2.0-flash went that way, and
 // gemini-2.5-flash retires on 20 Oct 2026. Check Vertex's model-versions page before a release.
-// Thinking is off: these callables want a fast JSON answer.
-const TEXT_MODEL = vertexAI.model(GEMINI_MODEL, { thinkingConfig: { thinkingBudget: 0 } });
+// These callables want a fast JSON answer, and LOW is the least thinking this model accepts: it refuses
+// MINIMAL, and genkit ignores a thinkingBudget for it.
+const TEXT_MODEL = vertexAI.model(GEMINI_MODEL, { thinkingConfig: { thinkingLevel: "LOW" } });
 
 
 // Counts one call against ai_usage/{uid} before anything is generated, so that no account can run up
@@ -117,160 +119,40 @@ async function findOrCreateIngredient(uid, item) {
         date_modified: now,
     });
 
-    console.log(`Created ingredient "${item.name}" (id=${ingredientId}) for user ${uid}`);
     return ingredientId;
 }
 
-// Prompts shared across food-analysis functions
-const FOOD_ITEMS_SCHEMA = `{
-  "items": [
-    {
-      "id": "1",
-      "name": "Food name",
-      "amountGrams": 150,
-      "calories": 248,
-      "proteinGrams": 46.5,
-      "carbGrams": 0,
-      "fatGrams": 5.4
-    }
-  ]
-}`;
-
-const FOOD_LABEL_SCHEMA = `{
-  "name": "Product Name",
-  "measurementMethod": "weight",
-  "figuresFor": "100",
-  "servingAmount": 30,
-  "calories": 380,
-  "protein": 30.0,
-  "carbs": 45.0,
-  "fatTotal": 5.0,
-  "fatSaturated": 1.5,
-  "fiber": 3.0,
-  "sugar": 8.0,
-  "sodiumMg": 250,
-  "potassiumMg": 420,
-  "calciumMg": 200,
-  "ironMg": 2.5
-}`;
+// A meal as the apps read it, each food pointing at one in the user's library.
+async function mealResult(uid, items) {
+    const resolvedItems = await Promise.all(
+        items.map(async (item) => ({ ...item, ingredientId: await findOrCreateIngredient(uid, item) }))
+    );
+    return { result: JSON.stringify({ items: resolvedItems }) };
+}
 
 // ---------------------------------------------------------------------------
-// AI: Analyse food from a photo
+// AI: Analyse food from a photo, a meal in words, and a nutrition label (food-ai.js)
 // ---------------------------------------------------------------------------
 
 export const foodAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const imageBase64 = aiInput(request.data, "imageBase64");
     await countAiCall(uid, "foodAnalyze");
-
-    const systemPrompt = `You are a nutrition expert. Analyse the food in the image.
-Return ONLY valid JSON matching this exact schema — no markdown fences, no extra text:
-${FOOD_ITEMS_SCHEMA}
-Include every distinct food item visible. Estimate realistic portion sizes in grams and
-calculate macronutrients per portion. All numeric fields must be numbers, not strings.`;
-
-    const { text } = await ai.generate({
-        model: TEXT_MODEL,
-        prompt: [
-            {
-                media: {
-                    url: `data:image/jpeg;base64,${imageBase64}`,
-                    contentType: "image/jpeg",
-                },
-            },
-            { text: systemPrompt },
-        ],
-        config: { responseMimeType: "application/json" },
-    });
-
-    const items = foodItems(JSON.parse(cleanJson(text)));
-
-    if (items) {
-        const resolvedItems = await Promise.all(
-            items.map(async (item) => ({
-                ...item,
-                ingredientId: await findOrCreateIngredient(uid, item),
-            }))
-        );
-        return { result: JSON.stringify({ items: resolvedItems }) };
-    }
-
-    return { result: cleanJson(text) };
+    return mealResult(uid, await analyzePhoto(ai, TEXT_MODEL, imageBase64));
 });
-
-// ---------------------------------------------------------------------------
-// AI: Describe a meal in plain text → structured food items
-// ---------------------------------------------------------------------------
 
 export const mealDescribe = onCall(CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const description = aiInput(request.data, "description");
     await countAiCall(uid, "mealDescribe");
-
-    const prompt = `You are a nutrition expert. The user described their meal as:
-"${description.trim()}"
-
-Break it down into individual food components and return ONLY valid JSON matching this exact
-schema — no markdown fences, no extra text:
-${FOOD_ITEMS_SCHEMA}
-Estimate realistic portion sizes in grams and calculate macronutrients per component.
-All numeric fields must be numbers, not strings.`;
-
-    const { text } = await ai.generate({
-        model: TEXT_MODEL,
-        prompt,
-        config: { responseMimeType: "application/json" },
-    });
-
-    const items = foodItems(JSON.parse(cleanJson(text)));
-
-    if (items) {
-        const resolvedItems = await Promise.all(
-            items.map(async (item) => ({
-                ...item,
-                ingredientId: await findOrCreateIngredient(uid, item),
-            }))
-        );
-        return { result: JSON.stringify({ items: resolvedItems }) };
-    }
-
-    return { result: cleanJson(text) };
+    return mealResult(uid, await describeMeal(ai, TEXT_MODEL, description));
 });
-
-// ---------------------------------------------------------------------------
-// AI: Extract structured data from a nutrition label
-// ---------------------------------------------------------------------------
 
 export const nutritionLabelAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const labelText = aiInput(request.data, "labelText");
     await countAiCall(uid, "nutritionLabelAnalyze");
-
-    const prompt = `You are a nutrition expert. Extract all nutrition information from the
-following label text and return ONLY valid JSON matching this exact schema — no markdown
-fences, no extra text:
-${FOOD_LABEL_SCHEMA}
-Use null for any field that is not present in the label.
-measurementMethod should be "weight" (per grams) or "volume" (per mL).
-Copy the figures as printed. Never scale them to another amount. Convert units only: calories are
-in kcal, not kJ, and a label that prints salt in grams has 400 mg of sodium for each gram of salt.
-Take every figure from one column. If there is a column per 100 g or per 100 ml, use only that
-one and set figuresFor to "100". Otherwise use the column for one serving or portion and set
-figuresFor to "serving".
-servingAmount is the size of one serving in grams, or in ml when measurementMethod is "volume",
-as printed on the label (for example 30 for "3 biscuits (30 g)"). Use null if it is not printed.
-All numeric values must be numbers, not strings.
-
-Label text:
-${labelText.trim()}`;
-
-    const { text } = await ai.generate({
-        model: TEXT_MODEL,
-        prompt,
-        config: { responseMimeType: "application/json" },
-    });
-
-    return { result: JSON.stringify(labelPer100(JSON.parse(cleanJson(text)))) };
+    return { result: JSON.stringify(await readLabel(ai, TEXT_MODEL, labelText)) };
 });
 
 // ---------------------------------------------------------------------------
@@ -311,12 +193,13 @@ export const foodSearch = onCall(CALLABLE_OPTIONS, async (request) => {
         throw new HttpsError("invalid-argument", "query is required");
     }
 
-    const trimmed = query.trim();
+    const trimmed = offSearchWords(query);
+    if (!trimmed) return { products: [] };
     const country = offCountryTag(request.data.country);
     const langs = offSearchLangs(request.data.lang);
     const db = getFirestore();
-    // "v3:" adds the country and language; rows cached before them answered for the world.
-    const cacheKey = `v3:${country ?? "world"}:${langs}:${trimmed.toLowerCase().replace(/\s+/g, "_")}`;
+    // "v4:" reads brands without their language tags; "v3:" added the country and language.
+    const cacheKey = `v4:${country ?? "world"}:${langs}:${trimmed.toLowerCase().replace(/\s+/g, "_")}`;
     const cacheRef = db.collection("food_search_cache").doc(cacheKey);
 
     // Check cache
@@ -326,13 +209,13 @@ export const foodSearch = onCall(CALLABLE_OPTIONS, async (request) => {
         const age = Date.now() - data.cachedAt.toMillis();
         if (age < CACHE_TTL_MS) {
             cacheRef.update({ hitCount: FieldValue.increment(1) });
-            console.log(`Cache HIT: "${trimmed}" (${data.products.length} results, age=${Math.round(age / 3600000)}h)`);
+            console.log(`Cache HIT: ${data.products.length} results, age=${Math.round(age / 3600000)}h`);
             return { products: data.products };
         }
     }
 
     // The user's country first; the world only tops it up when that is thin.
-    const local = country ? await searchOpenFoodFacts(`${trimmed} countries_tags:"${country}"`, langs) : [];
+    const local = country ? await searchOpenFoodFacts(`${trimmed} countries:"${country}"`, langs) : [];
     const global = mergeSearchHits(local, []).length < 20 ? await searchOpenFoodFacts(trimmed, langs) : [];
     const products = mergeSearchHits(local, global);
 
@@ -345,7 +228,7 @@ export const foodSearch = onCall(CALLABLE_OPTIONS, async (request) => {
         hitCount: 0,
     });
 
-    console.log(`Cache MISS: "${trimmed}" [${country ?? "world"}] — ${local.length} local, ${global.length} global, kept ${products.length}`);
+    console.log(`Cache MISS: [${country ?? "world"}] — ${local.length} local, ${global.length} global, kept ${products.length}`);
     return { products };
 });
 
@@ -419,6 +302,18 @@ export const onActivityNotificationUpdated = onDocumentUpdated(
         if (!before || !after) return;
         if (before.actor_name === after.actor_name && before.actor_image_url === after.actor_image_url) return;
         await withRealActor(event.data.after);
+    }
+);
+
+// A comment carries its author's name and picture for the thread to show, and the app writes both.
+export const onCommentCreated = onDocumentCreated(
+    { document: "workout_session_comments/{commentId}", region: REGION },
+    async (event) => {
+        const comment = event.data?.data();
+        if (!comment?.author_id) return;
+        const author = await getFirestore().collection("users").doc(comment.author_id).get();
+        const change = commentAuthorCorrection(comment, author.data());
+        if (change) await event.data.ref.update(change);
     }
 );
 
@@ -709,6 +604,26 @@ export const onUsernameChanged = onDocumentWritten(
     }
 );
 
+// A reservation is good for one username: claiming another lets go of any this person is not using,
+// so nobody can hold a stock of them. The one in use stays until the profile moves to the new one.
+export const onUsernameReserved = onDocumentCreated(
+    { document: "usernames/{handle}", region: REGION },
+    async (event) => {
+        const uid = event.data?.data()?.user_id;
+        if (!uid) return;
+        const db = getFirestore();
+        await db.runTransaction(async (tx) => {
+            const held = await tx.get(db.collection("usernames").where("user_id", "==", uid));
+            if (held.size < 2) return;
+            const inUse = (await tx.get(db.collection("users").doc(uid))).data()?.username;
+            const newest = held.docs.reduce((a, b) => (b.createTime.toMillis() > a.createTime.toMillis() ? b : a));
+            for (const reservation of held.docs) {
+                if (reservation.id !== inUse && reservation.id !== newest.id) tx.delete(reservation.ref);
+            }
+        });
+    }
+);
+
 // Scheduled pushes: nudge cooldown, streak reminder, Sunday digest
 // ---------------------------------------------------------------------------
 
@@ -921,7 +836,22 @@ export const onReportCreated = onDocumentCreated(
 // Challenges
 // ---------------------------------------------------------------------------
 
-import { sessionJustEnded, activeChallengesFor, planChallengeProgress } from "./lib.js";
+import { sessionJustEnded, activeChallengesFor, planChallengeProgress, uninvitedMembers } from "./lib.js";
+
+// The app offers only people who follow the owner back, but the rules cannot look up fifty members.
+// So anyone else the owner adds is taken out here, before they have any progress to show.
+export const onChallengeMembersChanged = onDocumentWritten(
+    { document: "challenges/{challengeId}", region: REGION },
+    async (event) => {
+        const before = event.data?.before?.data();
+        const after = event.data?.after?.data();
+        if (!after || uninvitedMembers(before, after, []).length === 0) return;
+        const followers = await getFirestore().collection("users")
+            .where("following_ids", "array-contains", after.owner_id).select().get();
+        const uninvited = uninvitedMembers(before, after, followers.docs.map((doc) => doc.id));
+        if (uninvited.length > 0) await event.data.after.ref.update({ member_ids: FieldValue.arrayRemove(...uninvited) });
+    }
+);
 
 // When a member finishes a session, each running challenge they are in gains one session in
 // challenges/{id}/progress/{uid}, which only this function writes. Reaching the target writes a
@@ -1025,7 +955,7 @@ export const acceptInvite = onCall(CALLABLE_OPTIONS, async (request) => {
 // MARK: - Web share page
 
 import { onRequest } from "firebase-functions/v2/https";
-import { buildSessionPageHtml, notFoundPageHtml, parseSessionPath } from "./lib.js";
+import { buildSessionPageHtml, notFoundPageHtml, parseSessionPath, personalRecordLines } from "./lib.js";
 
 // Hosting rewrites /s/** here (firebase.json). Public and unauthenticated by design, so it reads
 // with the Admin SDK and lets buildSessionPageHtml refuse private authors and hidden sessions,
@@ -1041,18 +971,30 @@ export const sessionPage = onRequest({ region: REGION }, async (req, res) => {
     const session = sessionDoc.exists ? { id: sessionDoc.id, ...sessionDoc.data() } : null;
     if (!buildSessionPageHtml({ session, author: authorDoc.data() })) return notFound();
 
-    // Records need the author's earlier sessions, read only once the page is known to render.
-    // ponytail: reads every earlier session per uncached view; stamp PR lines on the session if that bill shows up.
-    const prior = await author.collection("workout_sessions").where("date_created", "<", session.date_created).get();
     const html = buildSessionPageHtml({
         session,
         author: authorDoc.data(),
-        priorSessions: prior.docs.map((d) => ({ id: d.id, ...d.data() })),
+        recordLines: await sharedRecordLines(author, session),
         url: `https://${PROJECT_ID}.web.app/s/${ids.authorId}/${ids.sessionId}`,
     });
     // Short CDN cache: going private takes effect within ten minutes.
     res.set("Cache-Control", "public, max-age=300, s-maxage=600").send(html);
 });
+
+// The records a shared page shows. Working them out reads every earlier workout, and anyone may open
+// the page, so the answer is kept for a day, under the author so that it goes with the account.
+async function sharedRecordLines(author, session) {
+    const kept = author.collection("session_pages").doc(session.id);
+    const page = (await kept.get()).data();
+    const modified = toDate(session.date_modified)?.getTime() ?? 0;
+    if (page?.session_modified === modified && Date.now() - toDate(page.date_created).getTime() < 24 * 60 * 60 * 1000) {
+        return page.record_lines;
+    }
+    const prior = await author.collection("workout_sessions").where("date_created", "<", session.date_created).get();
+    const lines = personalRecordLines(session, prior.docs.map((d) => ({ id: d.id, ...d.data() })));
+    await kept.set({ record_lines: lines, session_modified: modified, date_created: new Date() });
+    return lines;
+}
 
 // Strava
 // ---------------------------------------------------------------------------
@@ -1187,19 +1129,22 @@ export const stravaWebhook = onRequest({ region: REGION, secrets: [STRAVA_WEBHOO
     if (req.method !== "POST") return res.status(405).send("");
     const event = parseStravaWebhook(req.body);
     if (!event) return res.status(400).send("");
-    if (isDeauthorization(event)) {
+    if (isDeauthorization(event) && shouldCheckStrava((await stravaOwner(event.owner_id))?.data(), Date.now())) {
         await getFirestore().collection("strava_events").add({ type: "webhook", event, created_at: FieldValue.serverTimestamp() });
     }
     return res.status(200).send("");
 });
 
+const stravaOwner = async (athleteId) => (await stravaConnections().where("athlete_id", "==", athleteId).limit(1).get()).docs[0];
+
 // Webhooks are unsigned, so the event alone is not believed: a forced refresh that Strava refuses
 // is what drops the connection (inside validStravaToken).
 async function handleStravaDeauthorization(event) {
-    const owners = await stravaConnections().where("athlete_id", "==", event.owner_id).limit(1).get();
-    if (owners.empty) return;
+    const owner = await stravaOwner(event.owner_id);
+    if (!shouldCheckStrava(owner?.data(), Date.now())) return;
+    await owner.ref.update({ revocation_checked_at: FieldValue.serverTimestamp() });
     try {
-        await validStravaToken(owners.docs[0].id, { force: true });
+        await validStravaToken(owner.id, { force: true });
     } catch (error) {
         if (error.code !== "permission-denied") throw error;
     }

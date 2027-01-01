@@ -21,6 +21,8 @@ struct AuthView: View {
         PlanPage(title: "", subtitle: "") {
             if presenter.isWelcome || presenter.workouts.isEmpty {
                 Text(presenter.isWelcome ? "Welcome back" : "Keep it safe").plateFont(.figureHuge).minimumScaleFactor(0.5)
+                    // Already the largest words on the page. Any larger and one of them breaks in two.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .accessibilityAddTraits(.isHeader)
                 Text("Sign in to back up your training and nutrition, and to sync them across your devices.")
                     .plateFont(.title)
@@ -34,7 +36,14 @@ struct AuthView: View {
                 SignInWithAppleButtonView { presenter.onSignInApplePressed() }
                     .accessibilityIdentifier("Auth.apple")
                 SignInWithGoogleButtonView { presenter.onSignInGooglePressed() }
-                Text("You can hide your email. We never post anything.").plateFont(.note).foregroundStyle(.inkSecondary)
+                Text("You can hide your email. We never post to your Apple or Google account.")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+                    .multilineTextAlignment(.center)
+                Text("New accounts are private: people see your workouts once you accept them. You can change this in Settings.")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+                    .multilineTextAlignment(.center)
                 tsAndCsSection
             }
             .frame(maxWidth: 408)
@@ -71,13 +80,15 @@ struct AuthView: View {
         }
     }
 
+    /// Nobody can agree to what isn't published.
+    @ViewBuilder
     private var tsAndCsSection: some View {
-        // The destinations were the literal strings "Constants.termsofServiceURL" and
-        // "Constants.privacyPolicyURL" — no interpolation, so neither link resolved.
-        Text("By continuing, you agree to our [Terms of Service](\(Constants.termsofServiceURL)) and [Privacy Policy](\(Constants.privacyPolicyURL))")
-            .plateFont(.note)
-            .foregroundStyle(.inkSecondary)
-            .multilineTextAlignment(.center)
+        if let agreement = LegalDocument.agreement() {
+            Text(agreement)
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
+                .multilineTextAlignment(.center)
+        }
     }
 }
 

@@ -128,7 +128,7 @@ extension StepsPresenter: @MainActor MetricDetailPresenter {
     }
 
     var timeSeries: [TimeSeries] {
-        [TimeSeries(name: "Steps", data: last90Days.map { TimeSeriesDatapoint(id: $0.id, date: $0.date, value: Double($0.number)) })]
+        [TimeSeries(name: String(localized: "Steps"), data: last90Days.map { TimeSeriesDatapoint(id: $0.id, date: $0.date, value: Double($0.number)) })]
     }
 
     var configuration: MetricConfiguration {
@@ -136,12 +136,12 @@ extension StepsPresenter: @MainActor MetricDetailPresenter {
             title: String(localized: "Steps"),
             analyticsName: "StepsView",
             yAxisSuffix: "",
-            seriesNames: ["Steps"],
+            seriesNames: [String(localized: "Steps")],
             showsAddButton: true,
             sectionHeader: "Daily Steps",
             emptyStateMessage: String(localized: "No step data"),
             chartType: .bar,
-            addActionTitle: "Sync from Apple Health",
+            addActionTitle: String(localized: "Sync from Apple Health"),
             addActionSystemImage: "arrow.clockwise"
         )
     }

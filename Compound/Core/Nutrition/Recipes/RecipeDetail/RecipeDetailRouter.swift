@@ -6,6 +6,8 @@
 //
 
 @MainActor
-protocol RecipeDetailRouter: GlobalRouter { }
+protocol RecipeDetailRouter: GlobalRouter {
+    func showCreateRecipeView(delegate: CreateRecipeDelegate)
+}
 
 extension CoreRouter: RecipeDetailRouter { }

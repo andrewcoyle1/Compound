@@ -118,6 +118,20 @@ struct OnboardingWelcomePresenterTests {
         #expect(screen.router.shown == ["coreModule"])
     }
 
+    @Test("Test A Start That Is Waited For Says What It Needs")
+    func testNeedsSignal() {
+        let screen = makeScreen()
+        #expect(!screen.presenter.needsSignal)
+        screen.presenter.onStartPressed()
+        #expect(screen.presenter.needsSignal)
+
+        let offline = makeScreen()
+        offline.interactor.isOffline = true
+        #expect(offline.presenter.needsSignal)
+        offline.interactor.currentUser = anonymous
+        #expect(!offline.presenter.needsSignal)
+    }
+
     @Test("Test A Profile That Lands Unasked Moves On Only Somebody With An Account")
     func testArriving() {
         let new = makeScreen(user: anonymous)

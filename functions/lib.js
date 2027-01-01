@@ -8,16 +8,12 @@ export function requireAuth(request) {
     return request.auth.uid;
 }
 
-// Strip markdown code fences Gemini sometimes wraps JSON in
-export function cleanJson(text) {
-    return text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-}
-
-// Gemini Flash returns a bare array of items as often as the {"items": [...]} it is asked
-// for (one item usually comes wrapped, several usually do not), so both are read the same.
-export function foodItems(parsed) {
-    if (Array.isArray(parsed)) return parsed;
-    return Array.isArray(parsed?.items) ? parsed.items : null;
+// The foods in a model's answer that can be logged, numbered for the apps. An item without a name or an
+// amount is left out: looking for its food in the library failed the whole meal.
+export function foodItems(answer) {
+    return (Array.isArray(answer?.items) ? answer.items : [])
+        .filter((item) => typeof item?.name === "string" && item.name.trim() && item.amountGrams > 0)
+        .map((item, index) => ({ ...item, id: String(index + 1) }));
 }
 
 // What a label's figures can be for, as `nutritionLabelAnalyze` asks the model to say.
@@ -605,6 +601,13 @@ export function normaliseInviteCode(raw) {
     return [...code].every((c) => INVITE_CODE_ALPHABET.includes(c)) ? code : null;
 }
 
+// The people a write to a challenge added who do not follow its owner, so never agreed to be in it.
+// Someone already in it stays, whoever they follow now.
+export function uninvitedMembers(before, after, followerIds) {
+    const known = new Set([...(before?.member_ids ?? []), ...followerIds, after?.owner_id]);
+    return (after?.member_ids ?? []).filter((id) => !known.has(id));
+}
+
 // Decides what accepting an invite does, from the docs acceptInvite read in its transaction.
 // Returns { error: [httpsErrorCode, message] } to refuse, else each direction of the follow as
 // "already" (nothing to write), "follow" (arrayUnion into following_ids) or "request" (a pending
@@ -745,7 +748,7 @@ export function personalRecordLines(session, priorSessions, limit = 3) {
 }
 
 // Everything the page prints, as plain strings, before escaping.
-export function sessionPageContent(session, author, priorSessions = []) {
+export function sessionPageContent(session, author, recordLines = []) {
     const start = toDate(session.date_created);
     const end = toDate(session.ended_at);
     // Paused time is left out, as it is in the app. Sessions saved before the field existed have none.
@@ -764,7 +767,7 @@ export function sessionPageContent(session, author, priorSessions = []) {
         dateText: start ? start.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }) : null,
         durationText: seconds === null ? null : hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`,
         volumeText: volume > 0 ? `${Math.round(volume).toLocaleString("en-US")} kg` : null,
-        personalRecordLines: personalRecordLines(session, priorSessions),
+        personalRecordLines: recordLines,
         // The weekly streak stamped at finish. Older sessions carry a day streak in streak_count,
         // which is not shown: its number meant something else.
         streakText: session.week_streak_count > 1 ? `${session.week_streak_count}-week streak` : null,
@@ -795,9 +798,9 @@ ${meta}
 
 // The page for a shareable session, or null when the author is private or the session hidden,
 // deleted or unfinished — the caller answers 404 with notFoundPageHtml().
-export function buildSessionPageHtml({ session, author, priorSessions = [], url = null }) {
+export function buildSessionPageHtml({ session, author, recordLines = [], url = null }) {
     if (!isSessionShareable(session, author)) return null;
-    const c = sessionPageContent(session, author, priorSessions);
+    const c = sessionPageContent(session, author, recordLines);
     const who = c.firstName ?? "Someone";
     const stats = [["Duration", c.durationText], ["Volume", c.volumeText]].filter(([, v]) => v);
     const description = [c.dateText, c.durationText, c.volumeText, c.personalRecordLines.length ? `${c.personalRecordLines.length} PR${c.personalRecordLines.length > 1 ? "s" : ""}` : null, c.streakText]
@@ -871,6 +874,13 @@ export const OFF_NUTRIENTS = [
     ["seleniumMcg", ["selenium"], MCG],
 ];
 
+// Brands as people read them. search-a-licious returns an array of tags, each with its language first
+// ("xx:Tayto"); the product API returns a comma-separated string.
+function offBrandName(brands) {
+    const names = Array.isArray(brands) ? brands : (brands ?? "").split(",");
+    return names.map((name) => name.trim().replace(/^[a-z]{2}:/, "")).filter(Boolean).join(", ") || null;
+}
+
 // One search hit as the app's `foodSearch` row, or null for a hit with no name. Energy falls back
 // to kilojoules when a product only lists those.
 export function offProductToFood(product) {
@@ -886,8 +896,7 @@ export function offProductToFood(product) {
         // The barcode, so the app can give a product the same id however it was found.
         code: product.code ?? null,
         name,
-        // search-a-licious returns brands as an array; the product API as a comma-separated string.
-        brandName: Array.isArray(product.brands) ? (product.brands.join(", ") || null) : (product.brands ?? null),
+        brandName: offBrandName(product.brands),
         imageURL: product.image_front_small_url ?? null,
         servingWeight: typeof product.serving_quantity === "number" ? product.serving_quantity : (Number(product.serving_quantity) || null),
         servingSize: product.serving_size ?? null,
@@ -904,6 +913,13 @@ export function offProductToFood(product) {
 // the search query, so only the tag's own shape gets through.
 export function offCountryTag(value) {
     return typeof value === "string" && /^en:[a-z]+(?:-[a-z]+)*$/.test(value) ? value : null;
+}
+
+// What was typed, as plain words. The search reads Lucene's query language, so "oats: honey" named a field
+// called oats and "crisps (salt" was no query at all: both were refused.
+export function offSearchWords(query) {
+    return query.replace(/[:()[\]{}"^~*?\\/+!<>=|]|&&/g, " ").replace(/(^|\s)-+/g, " ")
+        .replace(/\b(?:AND|OR|NOT|TO)\b/g, (word) => word.toLowerCase()).replace(/\s+/g, " ").trim();
 }
 
 // The `langs` the search matches names in: the app's language, then English, which most
@@ -978,6 +994,15 @@ export function parseStravaWebhook(body) {
     return { object_type: objectType, aspect_type: aspectType, object_id: objectId, owner_id: ownerId, updates };
 }
 
+// Webhooks are unsigned, so anyone can send a deauthorization. One that names a connected athlete
+// forces a token refresh; no athlete's connection is checked that way more than once an hour. A real
+// one that lands inside the hour is found at the next refresh of the token.
+export const STRAVA_RECHECK_MS = 60 * 60 * 1000;
+export function shouldCheckStrava(connection, nowMs) {
+    if (!connection) return false;
+    return nowMs - (toDate(connection.revocation_checked_at)?.getTime() ?? 0) >= STRAVA_RECHECK_MS;
+}
+
 // The athlete revoked Compound on strava.com. Strava sends "false" as a string.
 export function isDeauthorization(event) {
     return event.object_type === "athlete" && event.aspect_type === "update"
@@ -1046,6 +1071,15 @@ export function actorCorrection(notification, actor) {
     if (notification.actor_name !== name) change.actor_name = name;
     if (notification.actor_image_url && !pictures.includes(notification.actor_image_url)) change.actor_image_url = pictures[0] ?? null;
     return Object.keys(change).length > 0 ? change : null;
+}
+
+// The same for a comment, whose own fields hold its author's name and picture.
+export function commentAuthorCorrection(comment, author) {
+    const change = actorCorrection({ actor_name: comment.author_name, actor_image_url: comment.author_image_url }, author);
+    // No name is stored as none: each app has its own word for that.
+    if (change?.actor_name === "Someone") change.actor_name = null;
+    if (!change || (change.actor_name === null && comment.author_name == null && !("actor_image_url" in change))) return null;
+    return Object.fromEntries(Object.entries(change).map(([key, value]) => [key.replace("actor_", "author_"), value]));
 }
 
 // ---------------------------------------------------------------------------

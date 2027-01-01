@@ -2,7 +2,7 @@
 //  WorkoutTrackerPresenter+Finish.swift
 //  Compound
 //
-//  Finishing: the notes sheet that confirms it, the save and its retries, what the user is told
+//  Finishing: what it leaves out, the save and its retries, what the user is told
 //  about any of it, and discarding the workout instead.
 //
 
@@ -41,7 +41,7 @@ extension WorkoutTrackerPresenter {
 
     /// True once there is something to finish and all of it is logged: at least one set, and every
     /// set, warm-ups included, completed. The tracker then offers Finish Workout at the bottom of the
-    /// screen as well as in its menu; both open the same notes sheet. Un-completing a set, or adding
+    /// screen as well as in its menu; both finish at once. Un-completing a set, or adding
     /// a set or an exercise, turns it off again, because the new set is open.
     var canQuickFinish: Bool {
         let sets = workoutSession.exercises.flatMap(\.sets)
@@ -57,12 +57,8 @@ extension WorkoutTrackerPresenter {
 
     // MARK: - The finish sheet and discarding
 
-    /// The finish screen: the session note, then Finish. Cancelling leaves the workout running.
-    ///
-    /// The workout ends only once the sheet is fully dismissed, because finishing dismisses the
-    /// tracker itself and that must not race the sheet on top of it.
-    ///
-    /// With sets left, what finishing now leaves out is said first, once.
+    /// One tap with every set logged (owner, 28 Dec 2026): the note is a choice of its own, in the menu and over the
+    /// button. With sets left, what finishing now leaves out is said first, once.
     func onFinishPressed() {
         guard hasLoggedSet, !canQuickFinish else { return onFinishNowPressed() }
         stage.sheet = .finish
@@ -70,27 +66,7 @@ extension WorkoutTrackerPresenter {
 
     func onFinishNowPressed() {
         interactor.trackEvent(event: Event.finishPressed)
-        workoutNotes = workoutSession.notes ?? ""
-        var didConfirm = false
-        router.showWorkoutNotesView(
-            delegate: WorkoutNotesDelegate(
-                notes: Binding(
-                    get: { self.workoutNotes },
-                    set: { self.workoutNotes = $0 }
-                ),
-                onSave: {
-                    self.updateWorkoutNotes()
-                    didConfirm = true
-                },
-                title: String(localized: "Finish Workout"),
-                hint: nil,
-                saveTitle: String(localized: "Finish"),
-                onDidDismiss: {
-                    guard didConfirm, !self.isDone else { return }
-                    self.onFinishConfirmed()
-                }
-            )
-        )
+        onFinishConfirmed()
     }
 
     func discardWorkout() {
@@ -135,7 +111,7 @@ extension WorkoutTrackerPresenter {
 
     // MARK: - Finishing
 
-    /// The notes step was confirmed, from the menu's Finish or the bottom button's. A workout with
+    /// From the menu's Finish or the bottom button's. A workout with
     /// nothing logged would go into the history, the streak and Strava as an empty session, so the
     /// person is asked first.
     func onFinishConfirmed() {

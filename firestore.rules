@@ -35,6 +35,12 @@ service cloud.firestore {
       );
     }
 
+    // True when userId follows the caller, which is how someone agrees to be nudged by them.
+    function followsCaller(userId) {
+      let user = /databases/$(database)/documents/users/$(userId);
+      return exists(user) && request.auth.uid in get(user).data.get('following_ids', []);
+    }
+
     // An update may not hand the document to someone else.
     function authorUnchanged() {
       return request.resource.data.author_id == resource.data.author_id;
@@ -313,7 +319,8 @@ service cloud.firestore {
             && data.type in ['like', 'comment', 'mention', 'follow', 'nudge', 'share']
             && data.actor_name is string && data.actor_name.size() <= 200
             && (data.get('comment_text', null) == null
-                || (data.comment_text is string && data.comment_text.size() <= 5000));
+                || (data.comment_text is string && data.comment_text.size() <= 5000))
+            && (data.type != 'nudge' || followsCaller(user_id));
         }
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow delete: if isAuthed() && (
@@ -529,11 +536,19 @@ service cloud.firestore {
     // ---------------- WORKOUT SESSION COMMENTS ----------------
     // Top-level collection to allow cross-user writes (commenting on others' sessions).
     match /workout_session_comments/{comment_id} {
-      // Any authenticated user can read comments
-      allow read: if isAuthed();
+      // Read by whoever may see the workout. A query must name the workout's author as well as the
+      // workout (session_author_id == ...), or the rules cannot tell whose comments it asks for.
+      allow read: if isAuthed() && canSeeWorkoutsOf(resource.data.session_author_id);
       // Author can create their own comment on a workout they may see. The workout must be the named
       // author's, so a false session_author_id cannot get round a block or a private account.
+      // Its name and picture are put right by onCommentCreated. Likes and moderation are not the author's to set.
       allow create: if isAuthed() && request.auth.uid == request.resource.data.author_id
+                    && request.resource.data.keys().hasOnly([
+                        'id', 'session_id', 'session_author_id', 'author_id', 'author_name', 'author_image_url',
+                        'text', 'date_created', 'deleted_at', 'parent_id', 'mentioned_user_ids', 'liked_by_user_ids'
+                    ])
+                    && request.resource.data.text is string && request.resource.data.text.size() <= 5000
+                    && request.resource.data.get('liked_by_user_ids', []).size() == 0
                     && request.resource.data.session_author_id is string
                     && request.resource.data.session_id is string
                     && canSeeWorkoutsOf(request.resource.data.session_author_id)
@@ -546,11 +561,12 @@ service cloud.firestore {
       allow delete: if false;
 
       // MARK: - CommentLikes
-      // Any signed-in reader the comment's author has not blocked may add or remove their own id
-      // in liked_by_user_ids, one id per write, and change nothing else.
+      // Anyone who may see the workout, and whom the comment's author has not blocked, may add or
+      // remove their own id in liked_by_user_ids, one id per write, and change nothing else.
       allow update: if isAuthed()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['liked_by_user_ids'])
         && isOwnLikeToggle(resource.data.get('liked_by_user_ids', []), request.resource.data.liked_by_user_ids)
+        && canSeeWorkoutsOf(resource.data.session_author_id)
         && !isBlockedBy(resource.data.author_id);
     }
 

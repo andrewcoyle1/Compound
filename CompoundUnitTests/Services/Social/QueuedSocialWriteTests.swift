@@ -105,7 +105,7 @@ struct QueuedSocialWriteTests {
     }
 
     private struct UnreachableComments: CommentsManagerService {
-        func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] { throw URLError(.notConnectedToInternet) }
+        func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment] { throw URLError(.notConnectedToInternet) }
         func addComment(_ comment: WorkoutSessionComment) async throws { }
         func deleteComment(id: String) async throws { }
         func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws { }

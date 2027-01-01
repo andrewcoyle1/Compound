@@ -22,12 +22,12 @@ enum BodyMeasurementKind: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    /// "Left Bicep" — the noun the title, picker label and section header are all built from.
+    /// "Left Bicep", always in English: analytics names are built from it. `localizedName` is the one to show.
     var displayName: String { spec.displayName }
 
     var navigationTitle: String { "Log \(displayName) Measurement" }
 
-    var fieldLabel: String { "\(displayName) Circumference" }
+    var fieldLabel: String { String(localized: "\(localizedName) Circumference") }
 
     var centimetreRange: ClosedRange<Int> { spec.centimetres }
 
@@ -63,7 +63,7 @@ enum BodyMeasurementKind: String, CaseIterable, Identifiable, Sendable {
     var seriesName: String { fieldLabel }
 
     /// "No left bicep measurement entries"
-    var emptyStateMessage: String { "No \(displayName.lowercased()) measurement entries" }
+    var emptyStateMessage: String { String(localized: "No \(localizedName.lowercased()) measurement entries") }
 
     /// The analytics screen name the per-measurement detail screens used to declare individually.
     var detailAnalyticsName: String { "\(displayName.replacingOccurrences(of: " ", with: ""))MeasurementView" }

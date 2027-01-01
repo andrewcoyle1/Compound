@@ -66,6 +66,8 @@ class AddMealPresenter {
 
     /// Goes up each time the search field should take the keyboard.
     private(set) var searchRequests = 0
+    /// Goes up each time it should let go of it, so that the plate shows what was just put on it.
+    var searchEnds = 0
 
     /// How long the cover gets to finish arriving before anything opens over it. A sheet
     /// presented while the cover is still animating in is dropped by the system and reported as

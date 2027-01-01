@@ -150,6 +150,13 @@ struct UnitConversionTests {
         #expect(UnitConversion.formatWeight(0, unit: ExerciseWeightUnit.kilograms) == "0.0")
     }
 
+    @Test("Test Weight Takes The Decimal Mark Of Its Language")
+    func testWeightTakesTheDecimalMarkOfItsLanguage() {
+        let spanish = Locale(identifier: "es_ES")
+        #expect(UnitConversion.formatWeight(45.5, unit: ExerciseWeightUnit.kilograms, locale: spanish) == "45,5")
+        #expect(UnitConversion.formatWeight(60, unit: ExerciseWeightUnit.pounds, locale: spanish) == "132,3")
+    }
+
     /// Metres switch to kilometres past 1,000 so a 5 km run does not read as "5000 m", while miles
     /// always keep two decimals.
     @Test("Test Distance Formats By Size")
@@ -159,6 +166,14 @@ struct UnitConversionTests {
         #expect(UnitConversion.formatDistance(1000, unit: .meters) == "1.00 km")
         #expect(UnitConversion.formatDistance(5000, unit: .meters) == "5.00 km")
         #expect(UnitConversion.formatDistance(1609.344, unit: .miles) == "1.00")
+    }
+
+    @Test("Test Distance Takes The Decimal Mark Of Its Language")
+    func testDistanceTakesTheDecimalMarkOfItsLanguage() {
+        let spanish = Locale(identifier: "es_ES")
+        #expect(UnitConversion.formatDistance(5000, unit: .meters, locale: spanish) == "5,00 km")
+        #expect(UnitConversion.formatDistance(400, unit: .meters, locale: spanish) == "400 m")
+        #expect(UnitConversion.formatDistance(1609.344, unit: .miles, locale: spanish) == "1,00")
     }
 
     // MARK: - Abbreviations

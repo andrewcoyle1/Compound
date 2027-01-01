@@ -110,7 +110,7 @@ struct TodaysWorkoutStage: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
-                HStack(spacing: Spacing.s) {
+                PlateButtonPair {
                     Button(comebackStartTitle, systemImage: Symbol.start) {
                         presenter.onComebackStartPressed()
                     }

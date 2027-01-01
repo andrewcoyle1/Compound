@@ -7,7 +7,7 @@
 
 @MainActor
 protocol CommentsManagerService {
-    func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment]
+    func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment]
     func addComment(_ comment: WorkoutSessionComment) async throws
     func deleteComment(id: String) async throws
     /// Adds (`isLiked`) or removes the user's like. Idempotent: it sets the state rather than

@@ -87,7 +87,7 @@ struct ProgressReadout: View {
             if series.points.count > 1 {
                 ProgressChart(series: series, figures: figures, goal: goalKg, scrubbed: $scrubbed)
                     .frame(height: 1.3 * ChartHeight.regular)
-                    .padding(.horizontal, -Spacing.l)
+                    .reachesEdges()
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: series.name))
                     .accessibilityValue(Text(verbatim: spoken))

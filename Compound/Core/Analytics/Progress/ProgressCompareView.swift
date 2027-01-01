@@ -165,7 +165,7 @@ struct ProgressCompareView: View {
             if series.points.count > 1 {
                 ProgressChart(series: series, figures: figures, days: days, scrubbed: $scrubbed)
                     .frame(height: ChartHeight.regular)
-                    .padding(.horizontal, -Spacing.l)
+                    .reachesEdges()
                     .accessibilityHidden(true)
             }
         }

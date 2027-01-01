@@ -13,7 +13,7 @@ struct ProgressTab {
         case weight(ProgressSeries, WeightState)
         /// The goal's weight is the trend's, or past it.
         case reached(ProgressSeries, WeightGoal)
-        /// They train and don't weigh in: how many lifts went up.
+        /// They train and don't weigh in: how many lifts really went up.
         case lifts(risen: Int, compared: Int)
         /// There is nothing to compare yet.
         case nothing
@@ -46,6 +46,8 @@ struct ProgressTab {
     /// Everything it was picked from, so that a screen that shows the rest too doesn't read the logs again.
     let weight: ProgressSeries
     let lifts: [ProgressSeries]
+    /// Those from before the range too.
+    let everyLift: [ProgressSeries]
     let tapes: [ProgressSeries]
     /// Expenditure, steps, body fat, eaten and protein, with or without anything in them.
     let others: [ProgressSeries]
@@ -55,7 +57,8 @@ struct ProgressTab {
 
     init(reader: ProgressReader, goal: WeightGoal?, isGoalReached: Bool = false, isHidden: (ProgressMetric) -> Bool = { _ in false }) {
         let weight = reader.weight
-        let lifts = reader.lifts
+        let everyLift = reader.everyLift
+        let lifts = ProgressReader.trained(everyLift)
         lead = Self.lead(weight: weight, lifts: lifts, goal: goal, isGoalReached: isGoalReached)
         if let goal, goal.isMaintaining, let trendKg = weight.points.last?.value, abs(trendKg - goal.targetWeightKg) > goal.bandKg {
             driftKg = trendKg - goal.targetWeightKg
@@ -65,6 +68,7 @@ struct ProgressTab {
         let others = [ProgressMetric.expenditure, .steps, .bodyFat, .eaten, .protein].map { reader.series($0) }
         self.weight = weight
         self.lifts = lifts
+        self.everyLift = everyLift
         self.tapes = tapes
         self.others = others
         // The lift trained most and the waist first: the two that say what a change in weight was.
@@ -86,8 +90,10 @@ struct ProgressTab {
         isGoalReached: Bool
     ) -> Lead {
         guard let latest = weight.points.last else {
-            let changes = lifts.compactMap(\.change)
-            if !changes.isEmpty { return .lifts(risen: changes.count { $0 > 0 }, compared: changes.count) }
+            let compared = lifts.filter { $0.change != nil }
+            if !compared.isEmpty {
+                return .lifts(risen: compared.count { $0.verdict == .moved && ($0.change ?? 0) > 0 }, compared: compared.count)
+            }
             // Weigh-ins from before the range still say where they stand.
             return weight.isEmpty ? .nothing : .weight(weight, .first)
         }

@@ -131,31 +131,32 @@ extension AppIntentsInteractor {
 // MARK: - Phrasing
 
 enum AppIntentsPhrasing {
-    static let noMesocycle = "You don't have an active mesocycle. Pick one in the Training tab."
+    static var noMesocycle: String { String(localized: "You don't have an active mesocycle. Pick one in the Training tab.") }
 
-    static func started(name: String) -> String { "Starting \(name)." }
+    static func started(name: String) -> String { String(localized: "Starting \(name).") }
 
     static func alreadyInProgress(name: String) -> String {
-        "You already have \(name) in progress, so I've opened that instead."
+        String(localized: "You already have \(name) in progress, so I've opened that instead.")
     }
 
     static func loggedWeight(_ value: Double, unit: WeightUnitPreference) -> String {
-        "Logged \(String(format: "%.1f", value)) \(unit == .kilograms ? "kg" : "lb")."
+        let weight = "\(value.formatted(.number.precision(.fractionLength(1)))) \(unit == .kilograms ? "kg" : "lb")"
+        return String(localized: "Logged \(weight).")
     }
 
     static func workoutsThisWeek(count: Int, goal: Int) -> String {
-        let done = "\(count) \(count == 1 ? "workout" : "workouts")"
-        if count == 0 { return "You haven't trained yet this week. Your goal is \(goal)." }
+        if count == 0 { return String(localized: "You haven't trained yet this week. Your goal is \(goal).") }
+        let done = String(localized: "\(count) workouts")
         let remaining = CircleWeek.remaining(sessions: count, goal: goal)
-        if remaining == 0 { return "You've done \(done) this week, so you've hit your goal of \(goal)." }
-        return "You've done \(done) this week, \(remaining) to go to hit your goal of \(goal)."
+        if remaining == 0 { return String(localized: "You've done \(done) this week, so you've hit your goal of \(goal).") }
+        return String(localized: "You've done \(done) this week, \(remaining) to go to hit your goal of \(goal).")
     }
 
-    static func restDay(mesocycle: String) -> String { "Today is a rest day in \(mesocycle)." }
+    static func restDay(mesocycle: String) -> String { String(localized: "Today is a rest day in \(mesocycle).") }
 
-    static func alreadyDone(name: String) -> String { "You've already done today's workout, \(name)." }
+    static func alreadyDone(name: String) -> String { String(localized: "You've already done today's workout, \(name).") }
 
     static func today(name: String, exercises: Int) -> String {
-        "Today's workout is \(name), \(exercises) \(exercises == 1 ? "exercise" : "exercises")."
+        String(localized: "Today's workout is \(name), \(String(localized: "\(exercises) exercises")).")
     }
 }

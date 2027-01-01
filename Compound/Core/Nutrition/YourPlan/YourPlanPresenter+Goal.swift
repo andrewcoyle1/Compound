@@ -54,6 +54,8 @@ extension YourPlanPresenter {
                 draft.targetKg = isTheGoals ? start.targetKg : limits.defaultTargetKg(newValue)
                 draft.rateKg = isTheGoals ? start.rateKg : limits.defaultRateKg(newValue)
             }
+            // A pace nobody picked shouldn't open on a warning that it is too fast.
+            if start.objective != newValue { onMakePossiblePressed() }
         }
     }
 

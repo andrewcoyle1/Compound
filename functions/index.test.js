@@ -2,29 +2,25 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-    buildActivityPush, buildFollowAcceptedNotification, cleanJson, foodItems, labelPer100, newlyBlockedIds, normaliseName,
+    buildActivityPush, buildFollowAcceptedNotification, foodItems, labelPer100, newlyBlockedIds, normaliseName,
     planFollowAccepted, pushRecipientSettings, requireAuth, userDisplayName,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
     buildStreakReminderPush, buildWeeklyDigestPush, countTrainingSessions, digestWindowStart, isNudgeOnCooldown,
     isStreakReminderDue, isWeeklyDigestDue, localTime, INTERRUPTION_LEVELS, formatLocKey, streakWeek,
     SOCIAL_PUSH_PREFERENCE_KEYS as SOCIAL_PUSH_PREFERENCE_KEYS_FOR_LEVELS, sessionPageContent, offProductToFood,
-    offCountryTag, offSearchLangs, mergeSearchHits,
+    offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, grantsUpload, stravaAthlete,
     parseStravaWebhook, isDeauthorization, basicAuthHeader, stravaTokenNeedsRefresh,
 } from "./lib.js";
 
-test("cleanJson strips the code fences Gemini adds and leaves bare JSON alone", () => {
-    assert.equal(cleanJson('```json\n{"a":1}\n```'), '{"a":1}');
-    assert.equal(cleanJson('```\n{"a":1}```'), '{"a":1}');
-    assert.equal(cleanJson('  {"a":1}  '), '{"a":1}');
-});
-
-test("foodItems reads Gemini's items whether or not it wrapped them in an object", () => {
-    const item = { id: "1", name: "Thai Chilli Chips" };
-    assert.deepEqual(foodItems({ items: [item] }), [item]);
-    assert.deepEqual(foodItems([item, item]), [item, item]);
-    assert.equal(foodItems({ name: "x" }), null);
-    assert.equal(foodItems(null), null);
+test("foodItems keeps the foods that can be logged and numbers them", () => {
+    const crisps = { name: "Potato crisps", amountGrams: 60, calories: 321 };
+    const dip = { name: "Dip", amountGrams: 30, calories: 120 };
+    assert.deepEqual(foodItems({ items: [crisps, dip] }), [{ ...crisps, id: "1" }, { ...dip, id: "2" }]);
+    // What Gemini sent without a schema to hold it: loose words in place of foods.
+    assert.deepEqual(foodItems({ items: ["id", "potato crisps", 60, null, { name: " ", amountGrams: 60 }, { name: "Dip", amountGrams: 0 }, crisps] }),
+        [{ ...crisps, id: "1" }]);
+    for (const nothing of [{ items: [] }, { name: "x" }, null, undefined]) assert.deepEqual(foodItems(nothing), []);
 });
 
 test("labelPer100 answers per 100, whatever the label's figures were for", () => {
@@ -693,9 +689,9 @@ const sharePageFixture = () => {
 };
 
 test("sessionPage: the page shows first name, stats, PRs and streak, with Open Graph tags", async () => {
-    const { buildSessionPageHtml } = await import("./lib.js");
+    const { buildSessionPageHtml, personalRecordLines } = await import("./lib.js");
     const { author, session, prior } = sharePageFixture();
-    const html = buildSessionPageHtml({ session, author, priorSessions: prior, url: "https://p.web.app/s/a/s2" });
+    const html = buildSessionPageHtml({ session, author, recordLines: personalRecordLines(session, prior), url: "https://p.web.app/s/a/s2" });
     assert.match(html, /<title>Ann&#39;s Push Day on DialedIn<\/title>/);
     assert.match(html, /<strong>Ann<\/strong>/);
     assert.match(html, /Thursday, September 24/);
@@ -819,9 +815,22 @@ test("offProductToFood converts OFF's grams into the app's mg and mcg and joins 
     assert.equal(food.calciumMg, null);
 });
 
+test("offSearchWords leaves only words for Open Food Facts to look for", () => {
+    assert.equal(offSearchWords("  Bowl of  crisps "), "Bowl of crisps");
+    assert.equal(offSearchWords("oats: honey"), "oats honey");
+    assert.equal(offSearchWords("crisps (salt"), "crisps salt");
+    assert.equal(offSearchWords('crisps AND "salt" -vinegar'), "crisps and salt vinegar");
+    assert.equal(offSearchWords("M&M's semi-skimmed 7up!"), "M&M's semi-skimmed 7up");
+    assert.equal(offSearchWords("(:"), "");
+});
+
 test("offProductToFood falls back to kilojoules and drops nameless hits", () => {
     assert.ok(Math.abs(offProductToFood({ product_name: "Oats", brands: "Tesco", nutriments: { "energy-kj_100g": 1569 } }).calories - 375) < 0.1);
     assert.equal(offProductToFood({ product_name: "Oats", brands: "Tesco" }).brandName, "Tesco");
+    // The search index tags each brand with its language.
+    assert.equal(offProductToFood({ product_name: "Crisps", brands: ["xx:Tayto", "en:Largo Foods"] }).brandName, "Tayto, Largo Foods");
+    assert.equal(offProductToFood({ product_name: "Crisps", brands: [] }).brandName, null);
+    assert.equal(offProductToFood({ product_name: "Crisps" }).brandName, null);
     assert.equal(offProductToFood({ product_name: "  " }), null);
 });
 

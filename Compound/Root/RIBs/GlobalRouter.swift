@@ -37,6 +37,11 @@ extension GlobalRouter {
         router.dismissEnvironment()
     }
 
+    /// Back to where the pushes began, in this tab or sheet.
+    func dismissPushStack() {
+        router.dismissPushStack()
+    }
+
     /// Dismiss the topmost .sheet or .fullScreenCover, with whatever is pushed inside it.
     func dismissLastEnvironment() {
         router.dismissLastEnvironment()
@@ -123,8 +128,10 @@ extension GlobalRouter {
     }
 
     func showConfirmationDialog(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) {
+        // On an iPad a dialog is a popover that points at what was pressed. Nothing here says what that was, so
+        // it would float over the page pointing at nothing: there it is an alert, which has every button.
         router.showAlert(
-            .confirmationDialog,
+            UIDevice.current.userInterfaceIdiom == .pad ? .alert : .confirmationDialog,
             title: title,
             subtitle: subtitle,
             buttons: {

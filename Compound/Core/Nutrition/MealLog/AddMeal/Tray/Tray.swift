@@ -251,6 +251,14 @@ extension RecentPick {
         }
     }
 
+    /// As much of it as an item has, with the figures it has now.
+    func again(_ item: MealItemModel) -> MealItemModel {
+        switch self {
+        case .food(let food): return food.again(item)
+        case .recipe(let recipe): return recipe.mealItem(servings: item.amount)
+        }
+    }
+
     /// At the amount it was last logged at, or its portion.
     func item(lastLoggedIn meals: [MealLogModel]) -> MealItemModel {
         switch self {

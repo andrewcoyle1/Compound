@@ -46,7 +46,13 @@ struct NutritionPresenterTests {
         var weeklyStreak = WeeklyStreak.fixture(weeks: 0)
         func canRequestNotificationAuthorisation() async -> Bool { false }
         func requestPushAuthorisation() async throws -> Bool { true }
-        func setMealReminders(isEnabled: Bool) async throws { }
+        private(set) var mealReminderAnswers: [Bool] = []
+        var reminderError: Error?
+        func setMealReminders(isEnabled: Bool) async throws {
+            if let reminderError { throw reminderError }
+            mealReminderAnswers.append(isEnabled)
+            privateUserSettings.pushMealReminders = isEnabled
+        }
         func setStreakReminder(isEnabled: Bool) async throws { }
 
         func getMeals(for dayKey: String) throws -> [MealLogModel] {
@@ -201,6 +207,48 @@ struct NutritionPresenterTests {
         let presenter = NutritionPresenter(interactor: interactor, router: router, arrivalDelay: .milliseconds(20))
         presenter.selectedDate = day
         return Screen(presenter: presenter, interactor: interactor, router: router)
+    }
+
+    // MARK: - The meal reminders' card
+
+    /// Today, with nothing of the card's kept from another test.
+    private func makeReminderScreen() -> Screen {
+        let interactor = Interactor()
+        let router = Router()
+        let defaults = UserDefaults(suiteName: "NutritionReminders-\(UUID().uuidString)") ?? .standard
+        return Screen(
+            presenter: NutritionPresenter(interactor: interactor, router: router, defaults: defaults),
+            interactor: interactor,
+            router: router
+        )
+    }
+
+    @Test("Test The Reminders Card Goes Once Answered", arguments: [true, false])
+    func testRemindersCardGoesOnceAnswered(accepted: Bool) async {
+        let screen = makeReminderScreen()
+        #expect(screen.presenter.offersMealReminders)
+
+        await screen.presenter.onMealRemindersAnswered(accepted: accepted)
+
+        #expect(screen.interactor.mealReminderAnswers == [accepted])
+        #expect(!screen.presenter.offersMealReminders)
+    }
+
+    @Test("Test The Reminders Card Comes Back When Its Answer Is Not Saved")
+    func testRemindersCardComesBackAfterAFailure() async {
+        let screen = makeReminderScreen()
+        screen.interactor.reminderError = URLError(.unknown)
+
+        await screen.presenter.onMealRemindersAnswered(accepted: true)
+
+        #expect(screen.presenter.offersMealReminders)
+    }
+
+    @Test("Test The Reminders Card Is On Today Only")
+    func testRemindersCardIsOnTodayOnly() {
+        let screen = makeReminderScreen()
+        screen.presenter.selectedDate = monday
+        #expect(!screen.presenter.offersMealReminders)
     }
 
     // MARK: - The plan's weekday lookup

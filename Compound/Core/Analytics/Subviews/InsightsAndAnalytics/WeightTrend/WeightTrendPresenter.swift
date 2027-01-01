@@ -56,7 +56,7 @@ class WeightTrendPresenter {
         }
 
         var series: [TimeSeries] = [
-            TimeSeries(name: "Scale Weight", data: scaleData)
+            TimeSeries(name: String(localized: "Scale Weight"), data: scaleData)
         ]
 
         if trendPairs.count >= 2 {
@@ -67,7 +67,7 @@ class WeightTrendPresenter {
                     value: UnitConversion.convertWeight(pair.value, to: weightUnit)
                 )
             }
-            series.append(TimeSeries(name: "Trend Weight", data: trendData))
+            series.append(TimeSeries(name: String(localized: "Trend Weight"), data: trendData))
         }
 
         cachedTimeSeries = series
@@ -107,13 +107,13 @@ extension WeightTrendPresenter: @MainActor MetricDetailPresenter {
             title: String(localized: "Weight Trend"),
             analyticsName: "WeightTrendView",
             yAxisSuffix: " \(weightUnit.abbreviation)",
-            seriesNames: ["Scale Weight", "Trend Weight"],
+            seriesNames: [String(localized: "Scale Weight"), String(localized: "Trend Weight")],
             showsAddButton: true,
             sectionHeader: "Trend History",
             emptyStateMessage: String(localized: "No weight entries"),
             chartColor: Color.Metric.scaleWeight,
             chartType: .combo,
-            lineSeriesNames: ["Trend Weight"],
+            lineSeriesNames: [String(localized: "Trend Weight")],
             lineSeriesColor: Color.Metric.scaleWeight
         )
     }

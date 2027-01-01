@@ -22,7 +22,7 @@ extension CoreInteractor: MeasureInteractor { }
 @MainActor
 protocol MeasureRouter: GlobalRouter {
     /// One place on another day.
-    func showLogMeasurementView(kind: BodyMeasurementKind)
+    func showLogMeasurementView(kind: BodyMeasurementKind, onGone: @escaping () -> Void)
 }
 
 extension CoreRouter: MeasureRouter { }
@@ -42,7 +42,10 @@ final class MeasurePresenter {
     /// What was saved in this round, in centimeters.
     private(set) var done: [BodyMeasurementKind: Double] = [:]
     /// What the ruler says, in the person's unit.
-    var value: Double = 0
+    var value: Double = 0 { didSet { isSet = true } }
+    /// Whether that is somebody's figure: from before, or set here. With neither, the ruler starts on a made-up
+    /// one, and that must not be saved by a tap.
+    private(set) var isSet = false
     private(set) var isSaving = false
 
     /// Today's entry as this round has left it. One entry holds the whole day.
@@ -67,7 +70,8 @@ final class MeasurePresenter {
         if let kind = delegate.kind, !places.contains(kind) { places.insert(kind, at: 0) }
         self.places = places
         current = delegate.kind ?? places[0]
-        value = startingValue(for: current)
+        value = figureBefore(current) ?? Self.middle(current, in: lengthUnit)
+        isSet = figureBefore(current) != nil
     }
 
     /// The places measured on the latest day that has any, from the neck down.
@@ -121,16 +125,25 @@ final class MeasurePresenter {
         UnitConversion.convertLength(centimeters, to: lengthUnit)
     }
 
-    private func startingValue(for kind: BodyMeasurementKind) -> Double {
+    /// Today's figure for this place, else last time's.
+    private func figureBefore(_ kind: BodyMeasurementKind) -> Double? {
         if let saved = done[kind] ?? todays?[keyPath: kind.entryValue] { return rounded(inUnit(saved)) }
-        if let last = lastTime(kind) { return rounded(last) }
-        return Double(lengthUnit == .centimeters ? kind.defaultCentimetres : kind.defaultInches)
+        return lastTime(kind).map(rounded)
+    }
+
+    /// Where the ruler starts for a place never measured.
+    private static func middle(_ kind: BodyMeasurementKind, in unit: LengthUnitPreference) -> Double {
+        Double(unit == .centimeters ? kind.defaultCentimetres : kind.defaultInches)
     }
 
     private func rounded(_ value: Double) -> Double { (value * 10).rounded() / 10 }
 
     private var todays: BodyMeasurementEntry? {
-        entry ?? interactor.bodyMeasurements.first { $0.deletedAt == nil && calendar.isDate($0.date, inSameDayAs: now) }
+        entry ?? storedToday
+    }
+
+    private var storedToday: BodyMeasurementEntry? {
+        interactor.bodyMeasurements.first { $0.deletedAt == nil && calendar.isDate($0.date, inSameDayAs: now) }
     }
 
     // MARK: - Actions
@@ -145,7 +158,9 @@ final class MeasurePresenter {
 
     func onPlacePicked(_ kind: BodyMeasurementKind) {
         current = kind
-        value = startingValue(for: kind)
+        let before = figureBefore(kind)
+        value = before ?? Self.middle(kind, in: lengthUnit)
+        isSet = before != nil
     }
 
     func onPlaceAdded(_ kind: BodyMeasurementKind) {
@@ -155,7 +170,20 @@ final class MeasurePresenter {
     }
 
     func onAnotherDayPressed() {
-        router.showLogMeasurementView(kind: current)
+        let kind = current
+        let before = figureBefore(kind)
+        router.showLogMeasurementView(kind: kind, onGone: { [weak self] in self?.onAnotherDayGone(kind, before: before) })
+    }
+
+    /// "Another day" can be today. What was saved there is the newest, so it is read again: with the older
+    /// entry, the next save here put the old figure back.
+    private func onAnotherDayGone(_ kind: BodyMeasurementKind, before: Double?) {
+        if let stored = storedToday {
+            entry = stored
+            for place in done.keys { done[place] = stored[keyPath: place.entryValue] ?? done[place] }
+        }
+        // A figure being set when the sheet opened stays, unless the sheet changed what this place had.
+        if current == kind, figureBefore(kind) != before { onPlacePicked(kind) }
     }
 
     func onSkipPressed() {
@@ -164,7 +192,7 @@ final class MeasurePresenter {
 
     /// Saves this place and goes to the next, or closes after the last.
     func onSavePressed() async {
-        guard !isSaving, let userId = interactor.currentUser?.userId else { return }
+        guard isSet, !isSaving, let userId = interactor.currentUser?.userId else { return }
         isSaving = true
         defer { isSaving = false }
         let kind = current

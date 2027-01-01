@@ -2,10 +2,10 @@
 //  ReminderOfferFlow.swift
 //  Compound
 //
-//  Meal reminders and the streak reminder are off until chosen. Each is offered once, in the app,
-//  at the moment it becomes relevant: meal reminders on the first visit to Nutrition, the streak
-//  reminder once a two-week streak is reached. Either answer is final; the switches in Notification
-//  Settings change it afterwards.
+//  Meal reminders and the streak reminder are off until chosen. Each is offered in the app, at the
+//  moment it becomes relevant: meal reminders on a card in Nutrition (`MealRemindersCard`) that stays
+//  until it is answered, the streak reminder in a dialog, once a two-week streak is reached. Either
+//  answer is final; the switches in Notification Settings change it afterwards.
 //
 
 import SwiftUI
@@ -29,7 +29,7 @@ final class ReminderOfferFlow {
         case mealReminders = "meal_reminders"
         case streakReminder = "streak_reminder"
 
-        /// Set when the offer is shown, so it is shown once on this device whatever happens next.
+        /// Set when the dialog is shown, or the card's answer is saved, so it is not offered again on this device.
         var shownKey: String { "hasShownReminderOffer_\(rawValue)" }
     }
 
@@ -61,54 +61,30 @@ final class ReminderOfferFlow {
         }
     }
 
-    /// For Nutrition's appear.
-    func offerMealRemindersIfNeeded() {
-        present(.mealReminders)
+    /// For Nutrition's appear, with the card on the screen.
+    func trackMealRemindersShown() {
+        interactor.trackEvent(event: Event.shown(offer: .mealReminders))
     }
 
     /// For wherever the streak is seen to have grown.
     func offerStreakReminderIfNeeded() {
-        present(.streakReminder)
-    }
-
-    private func present(_ offer: Offer) {
+        let offer = Offer.streakReminder
         guard shouldOffer(offer) else { return }
         defaults.set(true, forKey: offer.shownKey)
         interactor.trackEvent(event: Event.shown(offer: offer))
-        let copy = copy(for: offer)
-        router.showConfirmationDialog(title: copy.title, subtitle: copy.message) {
+        let weeks = interactor.weeklyStreak.weeks
+        router.showConfirmationDialog(
+            title: String(localized: "Streak Reminder"),
+            subtitle: String(localized: "You're on a \(weeks)-week streak. Compound can remind you in the evening when this week's goal needs a session that day.")
+        ) {
             AnyView(VStack {
-                Button(copy.accept) {
+                Button("Turn On Streak Reminder") {
                     Task { await self.answer(offer, accepted: true) }
                 }
                 Button("Not Now", role: .cancel) {
                     Task { await self.answer(offer, accepted: false) }
                 }
             })
-        }
-    }
-
-    private struct Copy {
-        let title: String
-        let message: String
-        let accept: String
-    }
-
-    private func copy(for offer: Offer) -> Copy {
-        switch offer {
-        case .mealReminders:
-            return Copy(
-                title: String(localized: "Meal Reminders"),
-                message: String(localized: "Compound can remind you to log breakfast, lunch and dinner each day. You can change this in Notification Settings."),
-                accept: String(localized: "Turn On Meal Reminders")
-            )
-        case .streakReminder:
-            let weeks = interactor.weeklyStreak.weeks
-            return Copy(
-                title: String(localized: "Streak Reminder"),
-                message: String(localized: "You're on a \(weeks)-week streak. Compound can remind you in the evening when this week's goal needs a session that day."),
-                accept: String(localized: "Turn On Streak Reminder")
-            )
         }
     }
 
@@ -129,6 +105,7 @@ final class ReminderOfferFlow {
             case .mealReminders: try await interactor.setMealReminders(isEnabled: accepted)
             case .streakReminder: try await interactor.setStreakReminder(isEnabled: accepted)
             }
+            defaults.set(true, forKey: offer.shownKey)
             interactor.trackEvent(event: Event.saveSuccess(offer: offer, accepted: accepted))
         } catch {
             interactor.trackEvent(event: Event.saveFail(offer: offer, error: error))

@@ -132,7 +132,7 @@ struct AnalyticsView: View {
         if series.points.count > 1 {
             ProgressChart(series: series, figures: presenter.figures, goal: goal?.targetWeightKg)
                 .frame(height: ChartHeight.regular)
-                .padding(.horizontal, -Spacing.l)
+                .reachesEdges()
                 .accessibilityHidden(true)
         }
     }

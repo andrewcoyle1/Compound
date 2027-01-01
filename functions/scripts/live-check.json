@@ -1,0 +1,11 @@
+{
+  "passed": "2027-01-01",
+  "libraries": {
+    "genkit": "1.45.0",
+    "@genkit-ai/google-genai": "1.45.0"
+  },
+  "models": [
+    "gemini-3.5-flash",
+    "gemini-3.8-flash"
+  ]
+}

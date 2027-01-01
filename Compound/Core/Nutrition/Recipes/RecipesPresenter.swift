@@ -5,7 +5,7 @@
 //  Created by Andrew Coyle on 26/10/2025.
 //
 
-import Foundation
+import SwiftUI
 
 /// The user's own recipes.
 @Observable
@@ -33,6 +33,8 @@ class RecipesPresenter {
         let recipe: RecipeTemplateModel
         let item: MealItemModel
         let isFavourite: Bool
+        /// Only its author can change a recipe.
+        let isOwn: Bool
 
         var id: String { recipe.id }
     }
@@ -87,7 +89,15 @@ class RecipesPresenter {
                 return one == other ? Self.byName($0, $1) : one < other
             }
         }
-        return shown.map { Entry(recipe: $0, item: logged.item(of: .recipe($0)), isFavourite: favourites.contains($0.id)) }
+        let userId = interactor.currentUser?.userId
+        return shown.map { recipe in
+            Entry(
+                recipe: recipe,
+                item: logged.item(of: .recipe(recipe)),
+                isFavourite: favourites.contains(recipe.id),
+                isOwn: userId != nil && recipe.authorId == userId
+            )
+        }
     }
 
     private static func byName(_ one: RecipeTemplateModel, _ other: RecipeTemplateModel) -> Bool {
@@ -103,6 +113,62 @@ class RecipesPresenter {
     func onRecipePressed(recipe: RecipeTemplateModel) {
         router.showRecipeDetailView(delegate: RecipeDetailDelegate(recipeTemplate: recipe))
     }
+
+    // MARK: - What a long press offers
+
+    func actions(for entry: Entry) -> FoodLibraryPlate.Actions {
+        FoodLibraryPlate.Actions(
+            onEdit: entry.isOwn ? { self.onEditPressed(entry.recipe) } : nil,
+            onFavourite: { self.onFavouritePressed(entry) },
+            onDelete: entry.isOwn ? { self.onDeletePressed(entry.recipe) } : nil
+        )
+    }
+
+    func onEditPressed(_ recipe: RecipeTemplateModel) {
+        router.showCreateRecipeView(delegate: CreateRecipeDelegate(editing: recipe))
+    }
+
+    func onFavouritePressed(_ entry: Entry) {
+        interactor.playHaptic(option: .selection)
+        interactor.trackEvent(event: Event.favouriteStart)
+        Task {
+            do {
+                try await interactor.setFavouriteRecipe(id: entry.recipe.id, isFavourite: !entry.isFavourite)
+                interactor.trackEvent(event: Event.favouriteSuccess)
+            } catch {
+                interactor.trackEvent(event: Event.favouriteFail(error: error))
+                router.showFailure(String(localized: "Unable to Update Favorites"), error: error)
+            }
+        }
+    }
+
+    func onDeletePressed(_ recipe: RecipeTemplateModel) {
+        router.showAlert(
+            title: String(localized: "Delete Recipe"),
+            subtitle: String(localized: "Are you sure you want to delete '\(recipe.name)'? This action cannot be undone."),
+            buttons: {
+                AnyView(HStack {
+                    Button("Delete", role: .destructive) { Task { await self.delete(recipe) } }
+                    Button("Cancel", role: .cancel) { }
+                })
+            }
+        )
+    }
+
+    func delete(_ recipe: RecipeTemplateModel) async {
+        interactor.trackEvent(event: Event.deleteStart)
+        do {
+            try await interactor.deleteRecipeTemplate(id: recipe.id)
+            interactor.playHaptic(option: .success)
+            interactor.trackEvent(event: Event.deleteSuccess)
+        } catch {
+            interactor.playHaptic(option: .error)
+            interactor.trackEvent(event: Event.deleteFail(error: error))
+            router.showSimpleAlert(title: String(localized: "Failed to delete recipe"), subtitle: String(localized: "Please try again later"))
+        }
+    }
+
+    // MARK: - One it doesn't have
 
     /// What was searched for is most likely its name.
     func onCreatePressed() {
@@ -136,6 +202,12 @@ extension RecipesPresenter {
         case logStart
         case logSuccess
         case logFail(error: Error)
+        case favouriteStart
+        case favouriteSuccess
+        case favouriteFail(error: Error)
+        case deleteStart
+        case deleteSuccess
+        case deleteFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -145,20 +217,26 @@ extension RecipesPresenter {
             case .logStart:       "RecipesView_Log_Start"
             case .logSuccess:     "RecipesView_Log_Success"
             case .logFail:        "RecipesView_Log_Fail"
+            case .favouriteStart:   "RecipesView_Favourite_Start"
+            case .favouriteSuccess: "RecipesView_Favourite_Success"
+            case .favouriteFail:    "RecipesView_Favourite_Fail"
+            case .deleteStart:      "RecipesView_Delete_Start"
+            case .deleteSuccess:    "RecipesView_Delete_Success"
+            case .deleteFail:       "RecipesView_Delete_Fail"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
             case .filterChanged(let filter): ["filter": String(describing: filter)]
-            case .logFail(let error): error.eventParameters
+            case .logFail(let error), .favouriteFail(let error), .deleteFail(let error): error.eventParameters
             default: nil
             }
         }
 
         var type: LogType {
             switch self {
-            case .logFail: .severe
+            case .logFail, .favouriteFail, .deleteFail: .severe
             default: .analytic
             }
         }

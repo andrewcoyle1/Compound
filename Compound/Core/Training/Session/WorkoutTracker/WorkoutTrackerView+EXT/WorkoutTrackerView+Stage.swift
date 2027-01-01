@@ -16,8 +16,10 @@ extension WorkoutTrackerView {
         switch presenter.moment {
         case .list:
             bar(title: presenter.workoutSession.name, detail: String(localized: "tap one to do it now, hold to move it"))
+                .clearsWindowControls()
         case .empty, .allDone:
             bar(title: nil, detail: nil)
+                .clearsWindowControls()
         default:
             TimelineView(.periodic(from: presenter.workoutSession.dateCreated, by: 1)) { context in
                 TrackerHeader(
@@ -29,6 +31,7 @@ extension WorkoutTrackerView {
                     onMore: { presenter.stage.sheet = .more }
                 )
             }
+            .clearsWindowControls()
             // The largest text needs the room for the figures; the name says which set it is.
             if !dynamicTypeSize.isAccessibilitySize {
                 SetStrip(

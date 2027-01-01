@@ -23,13 +23,18 @@ struct UsualMealPlate: View {
     var showsMacros = true
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         let names = Tray.Names(meal.items)
         let total = meal.items.reduce(NutrientMap()) { $0 + $1.nutrients }
         Button(action: action) {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack(alignment: .top, spacing: Spacing.s) {
-                    Text(verbatim: names.title).plateFont(.plateTitle).plateLines(2)
+                    Text(verbatim: names.title)
+                        .plateFont(.plateTitle)
+                        .plateLines(2)
+                        .fixedSize(horizontal: false, vertical: dynamicTypeSize.isAccessibilitySize)
                     Spacer(minLength: 0)
                     mark
                 }

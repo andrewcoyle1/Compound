@@ -186,7 +186,6 @@ extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor
         return [BodyMeasurementEntry(authorId: author, weightKg: 82.6, date: Date().addingTimeInterval(-2 * 86_400))]
     }
     var checkInState: CheckInState { .notDue }
-    var nutritionStrategySettings: NutritionStrategySettings { NutritionStrategySettings(authorId: "me") }
     var openLoggingBreak: LoggingBreak? { nil }
     var userMeals: [MealLogModel] { isShortDay ? shortDayMeals : [] }
     var stepsHistory: [StepsModel] { [] }

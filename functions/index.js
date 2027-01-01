@@ -66,8 +66,9 @@ const ai = genkit({
 
 // Retired models answer 404, which reaches the app as INTERNAL: gemini-2.0-flash went that way, and
 // gemini-2.5-flash retires on 20 Oct 2026. Check Vertex's model-versions page before a release.
-// Thinking is off: these callables want a fast JSON answer.
-const TEXT_MODEL = vertexAI.model(GEMINI_MODEL, { thinkingConfig: { thinkingBudget: 0 } });
+// These callables want a fast JSON answer, and LOW is the least thinking this model accepts: it refuses
+// MINIMAL, and genkit ignores a thinkingBudget for it.
+const TEXT_MODEL = vertexAI.model(GEMINI_MODEL, { thinkingConfig: { thinkingLevel: "LOW" } });
 
 
 // Counts one call against ai_usage/{uid} before anything is generated, so that no account can run up

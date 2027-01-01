@@ -13,7 +13,7 @@ import { analyzePhoto, describeMeal, readLabel } from "../food-ai.js";
 const project = process.env.GCLOUD_PROJECT ?? "compound-development";
 const ai = genkit({ plugins: [vertexAI({ projectId: project, location: "us" })] });
 // index.js TEXT_MODEL; EVAL_MODEL tries another.
-const model = vertexAI.model(process.env.EVAL_MODEL ?? "gemini-3.8-flash", { thinkingConfig: { thinkingBudget: 0 } });
+const model = vertexAI.model(process.env.EVAL_MODEL ?? "gemini-3.8-flash", { thinkingConfig: { thinkingLevel: "LOW" } });
 const RUNS = 3;
 
 const between = (value, low, high) => value >= low && value <= high;

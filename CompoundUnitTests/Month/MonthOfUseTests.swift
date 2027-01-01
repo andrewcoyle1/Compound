@@ -158,7 +158,12 @@ struct MonthOfUseTests {
             preferredDiet: .balanced, calorieFloor: .standard, calorieDistribution: .even, proteinIntake: .moderate, isFromSettings: false
         ))
         try await phone.interactor.saveDietPlan(plan)
-        try await phone.interactor.setActiveMesocycle(mesocycleId: "program-531")
+        let program = try #require(phone.interactor.prebuiltMesocycles.first { $0.id == "program-531" })
+        try await phone.interactor.startPrebuiltMesocycle(program)
+        await phone.settle()
+        #expect(phone.interactor.activeMesocycleRun != nil, "No program to train")
+        // The app first shows Today once all of this is there.
+        phone.today.onViewAppear(delegate: TodayDelegate())
         await phone.settle()
         return phone
     }

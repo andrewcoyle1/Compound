@@ -36,7 +36,14 @@ struct FoodFigures {
     /// `nil` for a count of a food with no size known.
     init?(item: MealItemModel, foods: [FoodModel], userId: String?) {
         guard item.sourceType == .ingredient else {
-            self.init(counted: item)
+            // A quick add or a recipe, which has no food behind it to change: only the meal is put right.
+            guard item.amount > 0, item.unit != "g", item.unit != "ml" else { return nil }
+            self.item = item
+            base = item.amount
+            isLiquid = false
+            countedIn = item.unit
+            food = nil
+            original = item.nutrients.scaled(by: 1 / item.amount)
             return
         }
         let library = foods.first { $0.ingredientId == item.sourceId }
@@ -48,17 +55,6 @@ struct FoodFigures {
         countedIn = nil
         food = library.flatMap { userId != nil && $0.authorId == userId ? $0 : nil }
         original = food?.nutrients ?? item.nutrients.scaled(by: 100 / weight)
-    }
-
-    /// A quick add or a recipe, which has no food behind it to change: only the meal is put right.
-    private init?(counted item: MealItemModel) {
-        guard item.amount > 0, item.unit != "g", item.unit != "ml" else { return nil }
-        self.item = item
-        base = item.amount
-        isLiquid = false
-        countedIn = item.unit
-        food = nil
-        original = item.nutrients.scaled(by: 1 / item.amount)
     }
 
     /// One of the user's own foods with no meal about it: `nil` for anybody else's.

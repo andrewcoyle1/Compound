@@ -9,6 +9,8 @@ import SwiftUI
 
 struct CreateRecipeDelegate {
     var name = ""
+    /// A saved recipe of the user's own, to be changed instead of making a new one.
+    var editing: RecipeTemplateModel?
     /// Where the recipe goes once it is saved, on a plate. This screen has closed by then.
     var onSaved: ((RecipeTemplateModel) -> Void)?
 }
@@ -27,6 +29,9 @@ struct CreateRecipeView: View {
                 top.settles(0)
                 ingredients
                 more
+                if presenter.isEditing {
+                    Text("Older meals keep what they were logged with.").plateFont(.body).foregroundStyle(.inkSecondary)
+                }
             }
             .padding(.horizontal, Spacing.l)
             .padding(.vertical, Spacing.s)
@@ -37,7 +42,7 @@ struct CreateRecipeView: View {
         .scrollDismissesKeyboard(.interactively)
         .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
-        .navigationTitle("New Recipe")
+        .navigationTitle(presenter.isEditing ? "Edit Recipe" : "New Recipe")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -261,6 +266,13 @@ extension CoreRouter {
     let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
     RouterView { router in
         builder.createRecipeView(router: router, delegate: CreateRecipeDelegate())
+    }
+}
+
+#Preview("Editing") {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { router in
+        builder.createRecipeView(router: router, delegate: CreateRecipeDelegate(editing: .mock))
     }
 }
 

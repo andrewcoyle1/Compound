@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// A new food, on one screen.
+/// A new food, or a saved one being changed, on one screen.
 @Observable
 @MainActor
 class CreateFoodPresenter {
@@ -44,13 +44,17 @@ class CreateFoodPresenter {
     private(set) var isSaving = false
 
     private let onSaved: ((FoodModel) -> Void)?
+    /// A saved food as it was when this opened.
+    private let before: CreateFoodDraft?
 
     init(interactor: CreateFoodInteractor, router: CreateFoodRouter, delegate: CreateFoodDelegate) {
         self.interactor = interactor
         self.router = router
         isFromLabel = delegate.label != nil
         onSaved = delegate.onSaved
-        draft = delegate.label.map { CreateFoodDraft(label: $0) } ?? CreateFoodDraft(name: delegate.name, brandName: delegate.brandName)
+        let saved = delegate.editing.map { CreateFoodDraft(editing: $0) }
+        before = saved
+        draft = saved ?? delegate.label.map { CreateFoodDraft(label: $0) } ?? CreateFoodDraft(name: delegate.name, brandName: delegate.brandName)
         if let barcode = delegate.barcode { draft.barcode = barcode }
     }
 
@@ -63,14 +67,25 @@ class CreateFoodPresenter {
     }
 
     /// It goes on somewhere from here, once it is saved.
-    var isHandedOn: Bool { onSaved != nil }
+    var isHandedOn: Bool { onSaved != nil && !isEditing }
 
-    var canSave: Bool { draft.isComplete && !isSaving }
+    var isEditing: Bool { before != nil }
+
+    var canSave: Bool { draft.isComplete && !isSaving && (!isEditing || hasUnsavedChanges) }
+
+    /// The user's recipes that have the food being changed in them. Each keeps a copy of it, and is given the
+    /// changed one, or it would go on counting the old figures.
+    var recipesWithIt: [RecipeTemplateModel] {
+        guard let food = draft.original, let userId = interactor.currentUser?.userId else { return [] }
+        return interactor.userRecipeTemplates.filter { recipe in
+            recipe.authorId == userId && recipe.ingredients.contains { $0.id == food.id }
+        }
+    }
 
     /// What is still missing, in the order it is on the screen.
     var missing: String? {
         if draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return String(localized: "It needs a name.") }
-        if (draft.energy ?? 0) <= 0 { return String(localized: "It needs its calories.") }
+        if !draft.hasEnergy { return String(localized: "It needs its calories.") }
         if !draft.isComplete { return String(localized: "Say how much one portion is.") }
         return nil
     }
@@ -88,7 +103,7 @@ class CreateFoodPresenter {
     func unit(of field: Field) -> String {
         switch field {
         case .energy: draft.energyUnit.acronym
-        case .portion: draft.isPortionLiquid ? "ml" : "g"
+        case .portion: isPortionLiquid ? "ml" : "g"
         case .protein, .carbs, .fat: "g"
         }
     }
@@ -134,7 +149,10 @@ class CreateFoodPresenter {
     private func set(_ field: Field, to value: Double?) {
         switch field {
         case .energy: draft.energy = value
-        case .portion: draft.portionAmount = value
+        case .portion:
+            // A saved food's figures can't be for a portion that is gone, so they go back to 100 g first.
+            if isEditing, (value ?? 0) <= 0 { draft.show(for: draft.isLiquid ? .hundredMilliliters : .hundredGrams) }
+            draft.portionAmount = value.flatMap { isEditing && $0 <= 0 ? nil : $0 }
         case .protein, .carbs, .fat:
             if let key = field.key { draft.nutrients[key] = value }
         }
@@ -146,6 +164,18 @@ class CreateFoodPresenter {
         draft.read(in: draft.energyUnit == .kcal ? .kjoule : .kcal)
     }
 
+    /// What the figures can be for. A saved food's are worked out for a portion, so its size comes first.
+    var bases: [CreateFoodDraft.Basis] {
+        CreateFoodDraft.Basis.allCases.filter { $0 != .portion || !isEditing || (draft.portionAmount ?? 0) > 0 }
+    }
+
+    /// A new food's figures stay as typed, and are for something else. A saved food's are shown for another
+    /// amount.
+    func onBasisPicked(_ basis: CreateFoodDraft.Basis) {
+        onStopTypingPressed()
+        if isEditing { draft.show(for: basis) } else { draft.basis = basis }
+    }
+
     func onBasisChanged() {
         typing = nil
         if draft.basis == .portion, draft.portionAmount == nil { open(.portion) }
@@ -153,8 +183,15 @@ class CreateFoodPresenter {
 
     func onPortionUnitPressed(isLiquid: Bool) {
         interactor.playHaptic(option: .selection)
-        draft.isPortionLiquid = isLiquid
+        // In 100 g or 100 ml, a saved food and its portion are measured the same way.
+        if isEditing, draft.basis != .portion {
+            draft.show(for: isLiquid ? .hundredMilliliters : .hundredGrams)
+        } else {
+            draft.isPortionLiquid = isLiquid
+        }
     }
+
+    var isPortionLiquid: Bool { isEditing ? draft.isLiquid : draft.isPortionLiquid }
 
     func onMorePressed() {
         typing = nil
@@ -188,7 +225,7 @@ class CreateFoodPresenter {
     // MARK: - Closing it
 
     /// Anything entered that closing would throw away.
-    var hasUnsavedChanges: Bool { !draft.isEmpty }
+    var hasUnsavedChanges: Bool { before.map { !draft.isSame(as: $0) } ?? !draft.isEmpty }
 
     /// Closing asks first when there is something to lose.
     func onCancelPressed() {
@@ -197,12 +234,12 @@ class CreateFoodPresenter {
             return
         }
         router.showConfirmationDialog(
-            title: String(localized: "Discard this food?"),
+            title: isEditing ? String(localized: "Discard changes?") : String(localized: "Discard this food?"),
             subtitle: nil,
             buttons: {
                 AnyView(
                     Group {
-                        Button("Discard Food", role: .destructive) {
+                        Button(self.isEditing ? "Discard Changes" : "Discard Food", role: .destructive) {
                             self.router.dismissScreen()
                         }
                         Button("Keep Editing", role: .cancel) { }
@@ -216,24 +253,26 @@ class CreateFoodPresenter {
 
     func onSavePressed() {
         onStopTypingPressed()
-        guard !isSaving, let userId = interactor.currentUser?.userId, let food = draft.food(authorId: userId) else { return }
+        guard canSave, let userId = interactor.currentUser?.userId, let food = draft.food(authorId: userId) else { return }
         isSaving = true
-        interactor.trackEvent(event: Event.createFoodStart)
+        let recipes = recipesWithIt
+        interactor.trackEvent(event: isEditing ? Event.editFoodStart : Event.createFoodStart)
         Task {
             defer { isSaving = false }
             do {
                 try await interactor.saveFood(food)
-                interactor.trackEvent(event: Event.createFoodSuccess)
+                for recipe in recipes { try await interactor.saveRecipeTemplate(recipe.with(food)) }
+                interactor.trackEvent(event: isEditing ? Event.editFoodSuccess(recipes: recipes.count) : Event.createFoodSuccess)
                 interactor.playHaptic(option: .success)
                 router.dismissScreen()
                 onSaved?(food)
             } catch {
-                interactor.trackEvent(event: Event.createFoodFail(error: error))
+                interactor.trackEvent(event: isEditing ? Event.editFoodFail(error: error) : Event.createFoodFail(error: error))
                 interactor.playHaptic(option: .error)
                 // Saving is what closes this form. Silence leaves a filled-in form and a button
                 // that appears to do nothing.
                 router.showSimpleAlert(
-                    title: String(localized: "Unable to Create Food"),
+                    title: isEditing ? String(localized: "Unable to Save Food") : String(localized: "Unable to Create Food"),
                     subtitle: String(localized: "Please check your internet connection and try again.")
                 )
             }
@@ -262,6 +301,11 @@ class CreateFoodPresenter {
 #endif
 
     private func fillIn(from label: FoodModel) {
+        if isEditing {
+            draft.read(label)
+            isFromLabel = true
+            return
+        }
         var read = CreateFoodDraft(label: label)
         if !draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { read.name = draft.name }
         if !draft.brandName.isEmpty { read.brandName = draft.brandName }
@@ -281,6 +325,9 @@ extension CreateFoodPresenter {
         case createFoodStart
         case createFoodSuccess
         case createFoodFail(error: Error)
+        case editFoodStart
+        case editFoodSuccess(recipes: Int)
+        case editFoodFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -291,20 +338,24 @@ extension CreateFoodPresenter {
             case .createFoodStart:       "CreateFoodView_CreateFood_Start"
             case .createFoodSuccess:     "CreateFoodView_CreateFood_Success"
             case .createFoodFail:        "CreateFoodView_CreateFood_Fail"
+            case .editFoodStart:         "CreateFoodView_EditFood_Start"
+            case .editFoodSuccess:       "CreateFoodView_EditFood_Success"
+            case .editFoodFail:          "CreateFoodView_EditFood_Fail"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
             case .pictureChosen(let picture): ["picture": picture.rawValue]
-            case .createFoodFail(let error): error.eventParameters
+            case .editFoodSuccess(let recipes): ["recipes": recipes]
+            case .createFoodFail(let error), .editFoodFail(let error): error.eventParameters
             default: nil
             }
         }
 
         var type: LogType {
             switch self {
-            case .createFoodFail: .severe
+            case .createFoodFail, .editFoodFail: .severe
             default: .analytic
             }
         }

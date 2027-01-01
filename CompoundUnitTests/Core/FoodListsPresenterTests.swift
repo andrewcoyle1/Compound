@@ -60,6 +60,15 @@ struct FoodsPresenterTests {
             added.append(meal)
         }
 
+        private(set) var favourited: [String: Bool] = [:]
+        private(set) var deletedIds: [String] = []
+        var deleteError: Error?
+        func setFavouriteFood(id: String, isFavourite: Bool) async throws { favourited[id] = isFavourite }
+        func deleteFood(ingredientId: String) async throws {
+            if let deleteError { throw deleteError }
+            deletedIds.append(ingredientId)
+        }
+
         private(set) var saved: [FoodModel] = []
         var saveError: Error?
 
@@ -77,6 +86,7 @@ struct FoodsPresenterTests {
 
         func showFoodAmountView(delegate: FoodAmountDelegate) { amounts.append(delegate) }
         func showCreateFoodView(delegate: CreateFoodDelegate) { created.append(delegate) }
+        func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
     }
 
@@ -142,6 +152,42 @@ struct FoodsPresenterTests {
         await TestManagers.eventually { !screen.presenter.isLogging }
         #expect(screen.interactor.shownToasts.isEmpty)
         #expect(screen.interactor.trackedEventNames.contains("FoodsView_Log_Fail"))
+    }
+
+    // MARK: - A long press
+
+    @Test("Test A Long Press Edits, Stars Or Deletes A Food Of Theirs")
+    func testALongPressOnTheirs() async throws {
+        let screen = makeScreen { $0.foods = [self.garlic([.calories: 98])] }
+        let entry = try #require(screen.presenter.entries.first)
+        let actions = screen.presenter.actions(for: entry)
+
+        actions.onEdit?()
+        #expect(screen.router.created.first?.editing?.id == "garlic")
+        actions.onFavourite?()
+        await TestManagers.eventually { screen.interactor.favourited == ["garlic": true] }
+        actions.onDelete?()
+        #expect(screen.router.alertTitles == ["Delete Food"])
+        #expect(screen.interactor.deletedIds.isEmpty)
+        await screen.presenter.delete(entry.food)
+        #expect(screen.interactor.deletedIds == ["garlic"])
+    }
+
+    @Test("Test A Food Of Someone Else's Can Only Be Starred")
+    func testALongPressOnSomeoneElses() throws {
+        let screen = makeScreen { $0.foods = [self.garlic(by: "someone", [.calories: 98])] }
+        let actions = screen.presenter.actions(for: try #require(screen.presenter.entries.first))
+        #expect(actions.onEdit == nil)
+        #expect(actions.onDelete == nil)
+        #expect(actions.onFavourite != nil)
+    }
+
+    @Test("Test A Failed Delete Says So")
+    func testAFailedDeleteSaysSo() async {
+        let screen = makeScreen { $0.deleteError = URLError(.unknown) }
+        await screen.presenter.delete(garlic())
+        #expect(screen.router.alertTitles == ["Failed to delete food"])
+        #expect(screen.interactor.trackedEventNames.contains("FoodsView_Delete_Fail"))
     }
 
     // MARK: - Saved without figures
@@ -264,6 +310,10 @@ struct RecipesPresenterTests {
         var foodLogSettings = FoodLogSettings(authorId: "user-1")
         private(set) var added: [MealLogModel] = []
         func addMeal(_ meal: MealLogModel) async throws { added.append(meal) }
+        private(set) var favourited: [String: Bool] = [:]
+        private(set) var deletedIds: [String] = []
+        func setFavouriteRecipe(id: String, isFavourite: Bool) async throws { favourited[id] = isFavourite }
+        func deleteRecipeTemplate(id: String) async throws { deletedIds.append(id) }
     }
 
     private final class Router: RecipesRouter {
@@ -272,6 +322,8 @@ struct RecipesPresenterTests {
         private(set) var created: [CreateRecipeDelegate] = []
         func showRecipeDetailView(delegate: RecipeDetailDelegate) { details.append(delegate) }
         func showCreateRecipeView(delegate: CreateRecipeDelegate) { created.append(delegate) }
+        private(set) var alertTitles: [String] = []
+        func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { alertTitles.append(title) }
     }
 
     private func recipe(_ name: String, prep: Double? = nil, cook: Double? = nil, with food: FoodModel = .mockRolledOats) -> RecipeTemplateModel {
@@ -324,6 +376,23 @@ struct RecipesPresenterTests {
         #expect(item.amount == 1)
         // 200 g of oats between four.
         #expect(abs((item.calories ?? 0) - 194.5) < 0.001)
+    }
+
+    @Test("Test A Long Press Edits, Stars Or Deletes A Recipe")
+    func testALongPress() async throws {
+        let screen = makeScreen([recipe("Porridge")])
+        let entry = try #require(screen.presenter.entries.first)
+        let actions = screen.presenter.actions(for: entry)
+
+        actions.onEdit?()
+        #expect(screen.router.created.first?.editing?.id == entry.id)
+        actions.onFavourite?()
+        await TestManagers.eventually { screen.interactor.favourited == [entry.id: true] }
+        actions.onDelete?()
+        #expect(screen.router.alertTitles == ["Delete Recipe"])
+        #expect(screen.interactor.deletedIds.isEmpty)
+        await screen.presenter.delete(entry.recipe)
+        #expect(screen.interactor.deletedIds == [entry.id])
     }
 
     @Test("Test Opening And Creating")

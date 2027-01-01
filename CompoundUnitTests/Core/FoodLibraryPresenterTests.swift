@@ -15,6 +15,7 @@ import SwiftUI
 struct FoodLibraryPresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, FoodLibraryInteractor {
+        var currentUser: UserModel? = UserModel(userId: "user-1")
         var foods: [FoodModel] = []
         var userRecipeTemplates: [RecipeTemplateModel] = []
         var foodLogSettings: FoodLogSettings = FoodLogSettings(authorId: "user-1")
@@ -286,5 +287,23 @@ struct NutritionPickerPresenterTests {
             #expect(!mode.title.isEmpty)
             #expect(!mode.systemName.isEmpty)
         }
+    }
+
+    @Test("Test An Edited Food On The Plate Keeps Its Amount")
+    func testAnEditedFoodOnThePlate() throws {
+        let oats = FoodModel(ingredientId: "oats", authorId: "user-1", name: "Oats", nutrients: [.calories: 380])
+        let screen = makeScreen(foods: [oats, food("Milk")])
+        screen.plate.items = [oats.mealItem(amount: 50)]
+        let entries = screen.presenter.entries(on: screen.plate.items)
+        let milk = try #require(entries.first { $0.name == "Milk" })
+        let own = try #require(entries.first { $0.name == "Oats" })
+        #expect(screen.presenter.actions(for: milk, delegate: screen.plate.delegate).onEdit == nil)
+
+        screen.presenter.actions(for: own, delegate: screen.plate.delegate).onEdit?()
+        var draft = CreateFoodDraft(editing: oats)
+        draft.energy = 400
+        screen.router.createdFoods.first?.onSaved?(try #require(draft.food(authorId: "user-1")))
+        #expect(screen.plate.items.map(\.amount) == [50])
+        #expect(screen.plate.items.first?.calories == 200)
     }
 }

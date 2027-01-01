@@ -16,6 +16,7 @@ struct RecipeDetailServingsPresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, RecipeDetailInteractor {
         var currentUser: UserModel?
+        var userRecipeTemplates: [RecipeTemplateModel] = []
         func isFavouriteRecipe(id: String) -> Bool { false }
         func setFavouriteRecipe(id: String, isFavourite: Bool) async throws { }
         func deleteRecipeTemplate(id: String) async throws { }
@@ -27,6 +28,7 @@ struct RecipeDetailServingsPresenterTests {
     private final class Router: RecipeDetailRouter {
         let router: AnyRouter = TestRouting.anyRouter
         func showDevSettingsView() { }
+        func showCreateRecipeView(delegate: CreateRecipeDelegate) { }
     }
 
     private func presenter() -> RecipeDetailPresenter {

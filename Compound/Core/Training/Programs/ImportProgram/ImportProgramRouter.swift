@@ -4,7 +4,7 @@
 //
 
 @MainActor
-protocol ImportProgramRouter: GlobalRouter {
+protocol ImportProgramRouter: PickMusclesRouter {
     /// The exercise library as a picker, its search already holding `name`.
     func showImportExercisePickerView(name: String, onSelect: @escaping @MainActor (ExerciseModel) -> Void)
 }

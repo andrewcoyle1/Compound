@@ -8534,6 +8534,16 @@
         }
       }
     },
+    "Change Muscles" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar músculos"
+          }
+        }
+      }
+    },
     "Change Photos" : {
       "localizations" : {
         "es" : {
@@ -16881,6 +16891,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cambió más de lo que varían tus propias semanas. No se cuentan las semanas con menos de 4 días de pasos."
+          }
+        }
+      }
+    },
+    "Its muscles then show here, and its sets count for them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así sus músculos aparecen aquí y sus series cuentan para ellos."
           }
         }
       }
@@ -26271,6 +26291,16 @@
         }
       }
     },
+    "Say What It Trains" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di qué trabaja"
+          }
+        }
+      }
+    },
     "Say what you log" : {
       "localizations" : {
         "es" : {
@@ -29377,6 +29407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca la estrella de un alimento o una receta para guardarlo aquí."
+          }
+        }
+      }
+    },
+    "tap to say what it trains" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toca para decir qué trabaja"
           }
         }
       }

@@ -156,6 +156,9 @@ struct ImportProgramView: View {
             Spacer(minLength: Spacing.s)
             if isMapped {
                 Label(presenter.status(of: name), systemImage: Symbol.selected).plateFont(.plateTitle)
+                if let note = presenter.musclesNote(of: name) {
+                    Text(verbatim: note).plateFont(.note).foregroundStyle(surface.softInk).lineLimit(2)
+                }
             } else {
                 Text(verbatim: guess.map { "\($0.name)?" } ?? String(localized: "Not found")).plateFont(.plateTitle)
                 Text(guess == nil ? "find it, or make it" : "our best guess").plateFont(.note).foregroundStyle(surface.softInk)

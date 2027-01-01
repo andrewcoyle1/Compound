@@ -16,7 +16,7 @@ struct ExerciseModelDetailView: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private var exercise: ExerciseModel { delegate.exerciseModel }
+    private var exercise: ExerciseModel { presenter.current(delegate.exerciseModel) }
 
     var body: some View {
         PlanPage(title: "", subtitle: "") {
@@ -27,6 +27,16 @@ struct ExerciseModelDetailView: View {
                 focus: MuscleFocus(exercise),
                 isMoving: true
             )
+            if exercise.muscleGroups.isEmpty, presenter.canChangeMuscles(of: exercise) {
+                Button { presenter.onMusclesPressed(exercise: exercise) } label: {
+                    ProgressNote(
+                        symbol: Symbol.add,
+                        title: String(localized: "Say What It Trains"),
+                        detail: String(localized: "Its muscles then show here, and its sets count for them.")
+                    )
+                }
+                .buttonStyle(.platePress)
+            }
             if presenter.stats.isEmpty {
                 notDoneYet
             } else {
@@ -227,6 +237,9 @@ struct ExerciseModelDetailView: View {
         if presenter.canDelete(exercise: delegate.exerciseModel) {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    if presenter.canChangeMuscles(of: exercise) {
+                        Button("Change Muscles", systemImage: Symbol.edit) { presenter.onMusclesPressed(exercise: exercise) }
+                    }
                     Button(role: .destructive) {
                         presenter.showDeleteConfirmation(exercise: delegate.exerciseModel)
                     } label: {

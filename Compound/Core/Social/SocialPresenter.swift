@@ -230,8 +230,8 @@ extension SocialPresenter {
 
 extension SocialPresenter {
 
-    /// Every account starts public, so Social asks until either answer is given. Nothing stored means
-    /// nobody has answered; picking "Anyone" stores that.
+    /// A new account starts private. One from before that has nothing stored, which everyone reads as
+    /// public, so Social asks until either answer is given; picking "Anyone" stores that.
     var asksWhoSees: Bool {
         guard let user = interactor.currentUser else { return false }
         return user.isPrivate == nil && pickedPrivacy == nil

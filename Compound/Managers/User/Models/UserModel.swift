@@ -172,6 +172,8 @@ struct UserModel: DataSyncModelProtocol, Equatable {
         self.weeklySessionGoal = weeklySessionGoal
     }
     
+    /// The profile a new account starts with. It is private, so nobody sees the workouts until accepted.
+    /// An account from before this has nothing stored, which reads as public until its owner answers.
     init(auth: UserAuthInfo, creationVersion: String?) {
         self.init(
             userId: auth.uid,
@@ -185,7 +187,8 @@ struct UserModel: DataSyncModelProtocol, Equatable {
             photoUrl: auth.photoURL?.absoluteString,
             creationDate: auth.creationDate,
             creationVersion: creationVersion,
-            lastSignInDate: auth.lastSignInDate
+            lastSignInDate: auth.lastSignInDate,
+            isPrivate: true
         )
     }
 

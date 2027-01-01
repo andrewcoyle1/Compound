@@ -58,7 +58,7 @@ struct SettingsView: View {
                 side(String(localized: "Now"), change.key.text(change.now), String(localized: "from your other device"))
                 side(String(localized: "Before"), change.key.text(change.before), String(localized: "from this phone"))
             }
-            HStack(spacing: Spacing.s) {
+            PlateButtonPair {
                 Button("Keep It") { presenter.onKeepElsewherePressed(change) }
                 Button("Change It Back", systemImage: Symbol.undo) { presenter.onBackFromElsewherePressed(change) }
             }
@@ -88,12 +88,17 @@ struct SettingsView: View {
     }
 
     private var groups: some View {
-        PlateGrid(spacing: Spacing.xs, columns: dynamicTypeSize >= .xxLarge ? 3 : SettingGroup.allCases.count) {
+        // Three across from xxLarge: the grid itself halves the six at the accessibility sizes.
+        let isThree = dynamicTypeSize >= .xxLarge && !dynamicTypeSize.isAccessibilitySize
+        return PlateGrid(spacing: Spacing.xs, columns: isThree ? 3 : SettingGroup.allCases.count) {
             ForEach(SettingGroup.allCases) { group in
                 let isPicked = group == presenter.group
                 Button { presenter.group = group } label: {
                     VStack(spacing: Spacing.xs) {
-                        Image(systemName: group.symbol).plateFont(.plateTitle).frame(height: PlateMetrics.check)
+                        Image(systemName: group.symbol)
+                            .plateFont(.plateTitle)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                            .frame(height: PlateMetrics.check)
                         Text(verbatim: group.title).plateFont(.noteStrong).lineLimit(1).minimumScaleFactor(0.6)
                     }
                     .foregroundStyle(isPicked ? Color.onAccent : .inkPrimary)

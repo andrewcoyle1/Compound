@@ -117,6 +117,13 @@ struct SocialFeedPresenterTests {
 
         func unfollowUser(userId: String) async throws { unfollowedUserIds.append(userId) }
 
+        var privacyError: Error?
+        private(set) var privacyWrites: [Bool] = []
+        func updatePrivacy(isPrivate: Bool) async throws {
+            if let privacyError { throw privacyError }
+            privacyWrites.append(isPrivate)
+        }
+
         func nudgeUser(userId: String) async throws {
             if let nudgeError { throw nudgeError }
             nudgeWrites.append(userId)
@@ -194,6 +201,10 @@ struct SocialFeedPresenterTests {
         func showAddMealView(delegate: AddMealDelegate) {
             shown.append("addMeal")
             addMealDelegates.append(delegate)
+        }
+
+        func showAlert(title: String, error: Error) {
+            alertTitles.append(title)
         }
 
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) {

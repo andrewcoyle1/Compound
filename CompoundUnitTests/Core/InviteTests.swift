@@ -60,6 +60,14 @@ struct InviteCodeTests {
         #expect(first.link.absoluteString == "compound://join/\(first.code)")
     }
 
+    /// The link opens only where the app is, so the message carries the code too.
+    @Test("Test The Message Carries The Link And The Code")
+    func testTheMessageCarriesTheLinkAndTheCode() {
+        let message = InviteModel(code: "PUSH2345", inviterId: "me").shareMessage
+        #expect(message.contains("compound://join/PUSH2345"))
+        #expect(message.components(separatedBy: "PUSH2345").count == 3)
+    }
+
     @Test("Test Every Draw Colliding Gives Up")
     func testEveryDrawCollidingGivesUp() async {
         let manager = InviteManager(service: MockInviteService(invites: [InviteModel(code: "AAAAAAAA", inviterId: "someone")]))

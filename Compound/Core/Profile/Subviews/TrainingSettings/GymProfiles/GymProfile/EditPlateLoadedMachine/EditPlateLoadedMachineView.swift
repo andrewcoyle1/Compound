@@ -83,7 +83,7 @@ struct EditPlateLoadedMachineView: View {
                 spoken: { GymEquipmentFormat.weight($0, unit) }
             )
             .id(unit)
-            .padding(.horizontal, -Spacing.l)
+            .reachesEdges()
         }
     }
 }

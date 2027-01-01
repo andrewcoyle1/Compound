@@ -316,7 +316,10 @@ struct SettingsPresenterTests {
 
         await screen.presenter.onInviteFriendPressed()
 
-        #expect(screen.router.shown == ["share: Train with me on Compound: compound://join/PUSH2345"])
+        #expect(screen.router.shown == [
+            "share: Train with me on Compound. Install the app first, then open compound://join/PUSH2345 "
+                + "or enter the code PUSH2345 under Social."
+        ])
         #expect(screen.interactor.trackedEventNames == ["ProfileView_InviteFriend_Press"])
     }
 

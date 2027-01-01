@@ -116,7 +116,7 @@ struct LoggedFoodTile: View {
                 Text(verbatim: item.displayName)
                     .plateFont(isCompact ? .detailStrong : .plateTitle)
                     .strikethrough(food.isRemoved)
-                    .lineLimit(2)
+                    .plateLines(2)
                 Spacer(minLength: 0)
                 if food.isRemoved {
                     Text("Put Back").plateFont(.detailStrong)

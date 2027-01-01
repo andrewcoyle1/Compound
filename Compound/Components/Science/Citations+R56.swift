@@ -2,7 +2,7 @@
 //  Citations+R56.swift
 //  Compound
 //
-//  The second half of the catalogue in `Citations.swift` (R56–R113), split only to keep each
+//  The second half of the catalogue in `Citations.swift` (R56–R121), split only to keep each
 //  file under SwiftLint's length limit.
 //
 
@@ -434,5 +434,46 @@ extension Citation {
         isPeerReviewed: false
     )
 
+    /// R116
+    static let hopkins2000 = Citation(
+        reportNumber: 116,
+        reference: "Hopkins WG (2000). Measures of reliability in sports medicine and science. Sports Med 30(1):1–15.",
+        doi: "10.2165/00007256-200030010-00001"
+    )
+
+    /// R117
+    static let grgic2020 = Citation(
+        reportNumber: 117,
+        reference: "Grgic J, Lazinica B, Schoenfeld BJ, Pedisic Z (2020). Test–retest reliability of the one-repetition maximum (1RM) strength assessment: a systematic review. Sports Med Open 6:31.",
+        doi: "10.1186/s40798-020-00260-z"
+    )
+
+    /// R118
+    static let mitter2022 = Citation(
+        reportNumber: 118,
+        reference: "Mitter B, Csapo R, Bauer P, Tschan H (2022). Reproducibility of strength performance and strength-endurance profiles: a test-retest study. PLoS One 17(5):e0268074.",
+        doi: "10.1371/journal.pone.0268074"
+    )
+
+    /// R119
+    static let nacherFernandez2026 = Citation(
+        reportNumber: 119,
+        reference: "Nácher-Fernández B, Vaquero-Cristóbal R, Albaladejo-Saura M, et al. (2026). Agreement and repeatability between manual anthropometry and mobile 3D digital anthropometry in young adults. J Int Soc Sports Nutr 23(1):2724094.",
+        doi: "10.1080/15502783.2026.2724094"
+    )
+
+    /// R120
+    static let barrios2016 = Citation(
+        reportNumber: 120,
+        reference: "Barrios P, Martin-Biggers J, Quick V, Byrd-Bredbenner C (2016). Reliability and criterion validity of self-measured waist, hip, and neck circumferences. BMC Med Res Methodol 16:49.",
+        doi: "10.1186/s12874-016-0150-2"
+    )
+
+    /// R121
+    static let bradleyOConnor2026 = Citation(
+        reportNumber: 121,
+        reference: "Bradley O'Connor N, Cullen SJ, Fitzpatrick P (2026). Impact of standardised v. non-standardised pre-test guidelines on surface anthropometric assessment in trained females. Br J Nutr 135(8):844–851.",
+        doi: "10.1017/S0007114525106181"
+    )
 }
 // swiftlint:enable line_length

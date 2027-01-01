@@ -95,7 +95,7 @@ struct SocialProfileView: View {
     }
 
     private var counts: some View {
-        HStack(spacing: Spacing.s) {
+        PlateButtonPair {
             Button("\(presenter.followersCount) followers") { presenter.onFollowersPressed() }
             Button("\(presenter.followingCount) following") { presenter.onFollowingPressed() }
             if !presenter.isOwnProfile, !presenter.mutualFollowers.isEmpty {

@@ -174,8 +174,9 @@ struct FoodAmountView: View {
                 Text(verbatim: presenter.placeDetail).plateFont(.detail).foregroundStyle(.inkSecondary)
                 Image(systemName: Symbol.choose).plateFont(.note).foregroundStyle(.inkSecondary).accessibilityHidden(true)
             }
-            .lineLimit(1)
+            .plateLines(1)
             .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.leading)
             .padding(.horizontal, PlateMetrics.padding)
             .frame(minHeight: PlateMetrics.target)
             .plateSurface()

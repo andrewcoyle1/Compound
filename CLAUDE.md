@@ -422,7 +422,7 @@ The maths live in `maths/`, for the React Native app and the functions. The Swif
 | Formula expenditure | RMR × FAO/WHO/UNU 2004 PAL band (1.4 / 1.55 / 1.7 / 1.85 / 2.0), no exercise-frequency add-on, TEF shown as 10% | same |
 | kcal per kg | `energyDensityKcalPerKg`: Forbes/Hall partition when body fat is known, else 7,700. The only conversion | same |
 | Weight trend and expenditure | One Kalman filter (`ExpenditureFilter`, `weightTrend`): trend weight, intake, expenditure, with an SD and a calibrating state | same |
-| A real change | `isRealWeightChange`, `isRealChange`: the change against 1.28 × both ends' SD. Weight and expenditure only; nothing else gets a verdict | `docs/specs/adaptive-expenditure.md` |
+| A real change | `isRealWeightChange`, `isRealChange`: the change against 1.28 × both ends' SD, or 1.96 for one picked out of many. Weight and expenditure by their own SD; `liftChange`, `repsChange`, `tapeChange` and `stepsChange` by a published error or the log's own scatter. Body fat, shoulders and bust get no verdict. Show the change that was judged | `docs/specs/adaptive-expenditure.md`, `docs/research/real-change.md` |
 | Calorie target | Deadband controller (`evaluateTarget`, `proposeTarget`), at most weekly and ±150 kcal, adherence checked before lowering | same, and `docs/specs/weekly-check-in.md` |
 | Nutrition targets | `proteinGrams`, `dailyMacros`, `calorieFloor`: protein tiers on a reference weight at BMI ≥ 30, fat floor, keto 30 g, sex-specific floors, rates as % of body weight | `docs/specs/adaptive-expenditure.md` |
 | Strength | `estimatedOneRepMax` (Epley on reps + RIR, none past ten), `LoadIncrement`, `MesocycleDeload`, tapered warm-ups, rest by exercise type | `docs/specs/smart-progression.md` |
@@ -542,6 +542,17 @@ so a connection belongs to the Compound account, not the device: signing out kee
   allows one subscription per app, so dev and prod need separate Strava apps.
 - Strava's rate limits (200 requests per 15 minutes, 2,000 a day by default) are per **app**, not
   per athlete: every user's uploads and backfills share them.
+
+**Food calls** (`functions/food-ai.js`). `foodAnalyze`, `mealDescribe` and `nutritionLabelAnalyze` each pass an output
+schema: without one Gemini answers JSON of any shape, and genkit 1.45 broke all meal estimates that way (1 Jan 2027).
+After changing a prompt or a schema, run `node scripts/food-ai-eval.js` as for the coach below.
+
+**Live check** (`functions/scripts/live-check.js`). Calls every function for real on `compound-development`, with its own
+temporary accounts and App Check debug token, and removes them. Run it on the owner's Mac mini, which has the credentials:
+without `--local` it tests what is deployed there, and with `--local` this checkout's AI code against the real models.
+- **After updating genkit or changing a model, run it with `--local`** and commit the `live-check.json` it writes. Until then
+  `npm test` fails (`ai-wire.test.js`), which also checks what the library really sends to Gemini.
+- A new function needs a check there; `npm test` fails without one.
 
 **AI coach** (`docs/specs/ai-coach.md`). `coachChat` (options `COACH_CALLABLE_OPTIONS`) answers
 read-only questions about the caller's own data with Gemini 3.5 Flash (3.8 Flash as the last try)

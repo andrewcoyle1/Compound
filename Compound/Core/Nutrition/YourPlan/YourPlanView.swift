@@ -225,12 +225,14 @@ struct YourPlanView: View {
     @ViewBuilder
     private var savedNote: some View {
         if let saved = presenter.saved {
-            HStack(spacing: Spacing.m) {
-                Image(systemName: Symbol.selected).plateFont(.title).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(saved.startsToday ? "Saved, from today" : "Saved for tomorrow").plateFont(.plateTitle)
-                    if !saved.startsToday, let before = presenter.eatBeforeKcal {
-                        Text("Today stays at \(before.formatted()).").plateFont(.detail)
+            AdaptiveStack(spacing: Spacing.m) {
+                HStack(spacing: Spacing.m) {
+                    Image(systemName: Symbol.selected).plateFont(.title).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(saved.startsToday ? "Saved, from today" : "Saved for tomorrow").plateFont(.plateTitle)
+                        if !saved.startsToday, let before = presenter.eatBeforeKcal {
+                            Text("Today stays at \(before.formatted()).").plateFont(.detail)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

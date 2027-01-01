@@ -122,7 +122,7 @@ enum ProgressVerdict: Equatable {
     case moved
     /// Inside it.
     case level
-    /// Nothing published says how much this figure wobbles, so the change is shown and not judged.
+    /// Nothing says how much this figure wobbles by itself, so the change is shown and not judged.
     case unjudged
     /// This many more readings before there is a change to show.
     case needs(Int)

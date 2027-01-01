@@ -75,7 +75,7 @@ struct DeleteAccountView: View {
 
     private func lost(_ what: LocalizedStringKey, symbol: String) -> some View {
         HStack(spacing: Spacing.m) {
-            Image(systemName: symbol).plateFont(.plateTitle).frame(width: ControlSize.icon).accessibilityHidden(true)
+            Image(systemName: symbol).plateFont(.plateTitle).symbolColumn().accessibilityHidden(true)
             Text(what).plateFont(.detailStrong)
         }
     }

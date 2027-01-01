@@ -130,6 +130,7 @@ struct FoodLibraryPlate: View {
                 .plateFont(.detailStrong)
                 .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(isOnPlate == true ? Color.onAccent : .inkPrimary)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: PlateMetrics.stepCircle, height: PlateMetrics.stepCircle)
                 .background(isOnPlate == true ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.quietFill), in: .circle)
                 .reducedMotionAnimation(.plate, value: isOnPlate)

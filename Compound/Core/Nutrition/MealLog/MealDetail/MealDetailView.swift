@@ -126,7 +126,7 @@ struct MealDetailView<Scanner: View>: View {
             HStack(spacing: Spacing.s) {
                 Text(verbatim: open.item.displayName)
                     .plateFont(.title)
-                    .lineLimit(3)
+                    .plateLines(3)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Button("Swap Food", systemImage: Symbol.swap, action: presenter.onSwapPressed)
@@ -183,6 +183,8 @@ struct MealDetailView<Scanner: View>: View {
         .padding(.vertical, Spacing.s)
         .frame(maxWidth: ContentWidth.readable)
         .frame(maxWidth: .infinity)
+        // A button that grows to two lines makes the foot taller, rather than squeezing the card over it.
+        .fixedSize(horizontal: false, vertical: true)
         .background(Color.canvas)
     }
 

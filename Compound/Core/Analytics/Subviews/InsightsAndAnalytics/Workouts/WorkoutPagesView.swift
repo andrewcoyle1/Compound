@@ -36,7 +36,7 @@ struct WhatCountsView: View {
 
     private func row(_ symbol: String, _ title: String, _ detail: String, _ figure: String) -> some View {
         HStack(spacing: Spacing.l) {
-            Image(systemName: symbol).plateFont(.plateTitle).frame(width: ControlSize.icon).accessibilityHidden(true)
+            Image(systemName: symbol).plateFont(.plateTitle).symbolColumn().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: title).plateFont(.plateTitle)
                 Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary)

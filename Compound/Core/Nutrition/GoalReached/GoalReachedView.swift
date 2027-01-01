@@ -50,7 +50,7 @@ struct GoalReachedView: View {
             if presenter.points.count > 1, !presenter.isWeightHidden {
                 TrendLine(points: presenter.points, color: .Metric.scaleWeight)
                     .frame(height: ChartHeight.compact)
-                    .padding(.horizontal, -Spacing.l)
+                    .reachesEdges()
                     .accessibilityHidden(true)
             }
         }
@@ -113,7 +113,7 @@ struct GoalReachedView: View {
             .buttonStyle(.platePrimaryWide)
             .accessibilityIdentifier("GoalReached.set")
         } else {
-            HStack(spacing: Spacing.s) {
+            PlateButtonPair {
                 if presenter.canUndo {
                     Button("Undo", systemImage: Symbol.undo) { Task { await presenter.onUndoPressed() } }.buttonStyle(.plateQuietWide)
                 }

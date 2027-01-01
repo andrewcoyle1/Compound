@@ -20,8 +20,6 @@ struct DatedReading<Unit: Hashable>: View {
     let onClose: () -> Void
     let onSave: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
@@ -34,7 +32,7 @@ struct DatedReading<Unit: Hashable>: View {
                 Ruler(title, value: $value, scale: scale, lastTime: lastTime) { "\(figure($0)) \(unitName(unit))" }
                     // The other unit is another ruler to start on.
                     .id(unit)
-                    .padding(.horizontal, -Spacing.l)
+                    .reachesEdges()
                 SegmentPills(options: units, selection: $unit, title: unitName)
                 day
             }
@@ -56,17 +54,10 @@ struct DatedReading<Unit: Hashable>: View {
     }
 
     private var day: some View {
-        AdaptiveStack(spacing: Spacing.m) {
-            Text("Day").plateFont(.plateTitle).accessibilityHidden(true)
-            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-            DatePicker("Day", selection: $date, in: ...Date(), displayedComponents: [.date])
-                .datePickerStyle(.compact)
-                .labelsHidden()
-        }
-        .padding(.horizontal, PlateMetrics.padding)
-        .padding(.vertical, Spacing.s)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .plateSurface()
+        DateRow(title: "Day", date: $date)
+            .padding(.horizontal, PlateMetrics.padding)
+            .padding(.vertical, Spacing.s)
+            .plateSurface()
     }
 
     private func figure(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(1))) }

@@ -68,7 +68,7 @@ struct PlanRoundsView: View {
     }
 
     private var scope: some View {
-        HStack(spacing: Spacing.s) {
+        PlateButtonPair {
             ForEach([PlanScope.onlyThisRound, .fromNowOn], id: \.self) { scope in
                 Button(presenter.scopeTitle(scope)) { presenter.onScopePicked(scope) }
                     .buttonStyle(PickStyle(isPicked: presenter.scope == scope, isWide: true))

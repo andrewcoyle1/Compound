@@ -123,8 +123,10 @@ extension GlobalRouter {
     }
 
     func showConfirmationDialog(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) {
+        // On an iPad a dialog is a popover that points at what was pressed. Nothing here says what that was, so
+        // it would float over the page pointing at nothing: there it is an alert, which has every button.
         router.showAlert(
-            .confirmationDialog,
+            UIDevice.current.userInterfaceIdiom == .pad ? .alert : .confirmationDialog,
             title: title,
             subtitle: subtitle,
             buttons: {

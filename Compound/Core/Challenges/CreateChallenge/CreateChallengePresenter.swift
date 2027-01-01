@@ -51,6 +51,7 @@ class CreateChallengePresenter {
         if !trimmedTitleFits {
             return String(localized: "Keep the name under \(ChallengeModel.titleMaxLength) characters.")
         }
+        if BlockedWords.contains(in: trimmedTitle) { return BlockedWords.detail }
         if !ChallengeModel.targetRange.contains(targetSessions) {
             return String(localized: "Pick a target between \(String(describing: ChallengeModel.targetRange.lowerBound)) and \(String(describing: ChallengeModel.targetRange.upperBound)) sessions.")
         }

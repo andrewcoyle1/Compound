@@ -44,6 +44,10 @@ extension AddMealPresenter {
         MacroBars.Shown(protein: settings.showProteinRing, carbs: settings.showCarbsRing, fat: settings.showFatRing)
     }
 
+    var showsMacros: Bool {
+        dailyTarget != nil && (macrosShown.protein || macrosShown.carbs || macrosShown.fat)
+    }
+
     // MARK: - All nutrients
 
     func onNutritionScopeChanged() {

@@ -76,13 +76,11 @@ class MachineLevelsPresenter {
 struct MachineLevelsView: View {
     @State var presenter: MachineLevelsPresenter
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
         PlanPage(title: presenter.machineName, subtitle: String(localized: "only numbers on it")) {
             StageTitle(title: MachineLevels.text(presenter.count) ?? "")
             Text("No kilos on this one? Then we don’t make any up.").plateFont(.body).foregroundStyle(.inkSecondary)
-            PlateGrid(spacing: Spacing.s, columns: dynamicTypeSize.isAccessibilitySize ? 3 : 6) {
+            PlateGrid(spacing: Spacing.s, columns: 6) {
                 ForEach(1...presenter.count, id: \.self) { level in
                     Text(verbatim: level.formatted())
                         .plateFont(.figureMini)

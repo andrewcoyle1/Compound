@@ -56,6 +56,8 @@ export const mealItem = model(
     resolvedGrams: optional(double),
     resolvedMilliliters: optional(double),
     nutrients: nutrientMap,
+    /** An AI judged its figures or its amount. Only the SwiftUI app writes it. */
+    isEstimate: optional(boolean),
   },
   { naming: 'camel' },
 );

@@ -46,8 +46,11 @@ extension AddMealPresenterTests {
         screen.interactor.estimate = Self.estimate(of: "Toast")
         screen.interactor.isOffline = false
         await screen.presenter.readOnceOnline(every: .milliseconds(1))
-        #expect(await TestManagers.eventually { screen.presenter.photoItems.map(\.displayName) == ["Toast"] })
+        #expect(await TestManagers.eventually { screen.presenter.guesses.map(\.displayName) == ["Toast"] })
         #expect(!screen.presenter.isWaitingForSignal)
+        // Kept until its foods are on the plate, where the draft holds them.
+        #expect(store.all.count == 1)
+        screen.presenter.onAddGuessesPressed()
         #expect(store.all.isEmpty)
     }
 
@@ -59,8 +62,9 @@ extension AddMealPresenterTests {
         let kept = try #require(store.all.first)
         let screen = makeScreen(meal: logged, opensOn: .kept(kept), keptPhotos: store) { $0.estimate = Self.estimate(of: "Soup") }
         screen.presenter.onViewAppear()
-        #expect(await TestManagers.eventually { screen.presenter.photoItems.map(\.displayName) == ["Soup"] })
-        #expect(store.all.isEmpty)
+        #expect(await TestManagers.eventually { screen.presenter.guesses.map(\.displayName) == ["Soup"] })
+        screen.presenter.onLogPressed()
+        #expect(await TestManagers.eventually { screen.interactor.savedMeals.count == 1 && store.all.isEmpty })
     }
 
     @Test("Test A Meal Logged By Hand Doesn't Leave Its Photo Behind")
@@ -69,6 +73,7 @@ extension AddMealPresenterTests {
         let screen = makeScreen(keptPhotos: store) { $0.isOffline = true }
         await screen.presenter.onPhotoPicked(plateOfFood)
         #expect(store.all.count == 1)
+        screen.presenter.onCheckClosed()
         screen.presenter.bring([food("rye").mealItem(amount: 60)])
         screen.presenter.onLogPressed()
         #expect(await TestManagers.eventually { store.all.isEmpty })

@@ -101,6 +101,16 @@ struct StripAddButton: View {
     }
 }
 
+/// Says that an AI judged a food, and nobody has put it right since.
+struct EstimateMark: View {
+    var body: some View {
+        Label("Estimated by AI", systemImage: Symbol.coach)
+            .labelIconToTitleSpacing(Spacing.xs)
+            .plateFont(.note)
+            .foregroundStyle(.inkSecondary)
+    }
+}
+
 /// A food of a logged meal: its name, how much of it and what that came to.
 struct LoggedFoodTile: View {
     let food: MealChanges.Food
@@ -153,5 +163,6 @@ struct LoggedFoodTile: View {
         } else if food.isChanged, let logged = food.logged {
             Text("was \(AmountFigure.text(of: logged))").plateFont(.note).foregroundStyle(.inkSecondary)
         }
+        if item.isEstimate == true { EstimateMark() }
     }
 }

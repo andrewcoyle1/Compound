@@ -54,7 +54,7 @@ struct CommentsManagerTests {
             comment(id: "c3", sessionId: "session-a")
         ])
 
-        let comments = try await manager.fetchComments(sessionId: "session-a")
+        let comments = try await manager.fetchComments(sessionId: "session-a", sessionAuthorId: "author")
 
         #expect(comments.map(\.id) == ["c1", "c3"])
     }
@@ -63,7 +63,7 @@ struct CommentsManagerTests {
     func testFetchingASessionWithNoCommentsReturnsNothing() async throws {
         let manager = TestManagers.commentsManager(comments: [comment(id: "c1", sessionId: "session-a")])
 
-        let comments = try await manager.fetchComments(sessionId: "session-z")
+        let comments = try await manager.fetchComments(sessionId: "session-z", sessionAuthorId: "author")
 
         #expect(comments.isEmpty)
     }
@@ -77,7 +77,7 @@ struct CommentsManagerTests {
             comment(id: "c2", deletedAt: Date())
         ])
 
-        let comments = try await manager.fetchComments(sessionId: "session-a")
+        let comments = try await manager.fetchComments(sessionId: "session-a", sessionAuthorId: "author")
 
         #expect(comments.map(\.id) == ["c1"])
     }
@@ -92,7 +92,7 @@ struct CommentsManagerTests {
             comment(id: "middle", minutesAgo: 60)
         ])
 
-        let comments = try await manager.fetchComments(sessionId: "session-a")
+        let comments = try await manager.fetchComments(sessionId: "session-a", sessionAuthorId: "author")
 
         #expect(comments.map(\.id) == ["newest", "oldest", "middle"])
     }
@@ -104,7 +104,7 @@ struct CommentsManagerTests {
         let manager = TestManagers.commentsManager(comments: [])
 
         try await manager.addComment(comment(id: "c1", text: "First"))
-        let comments = try await manager.fetchComments(sessionId: "session-a")
+        let comments = try await manager.fetchComments(sessionId: "session-a", sessionAuthorId: "author")
 
         #expect(comments.count == 1)
         #expect(comments.first?.text == "First")
@@ -118,7 +118,7 @@ struct CommentsManagerTests {
         ])
 
         try await manager.deleteComment(id: "c1")
-        let comments = try await manager.fetchComments(sessionId: "session-a")
+        let comments = try await manager.fetchComments(sessionId: "session-a", sessionAuthorId: "author")
 
         #expect(comments.map(\.id) == ["c2"])
     }
@@ -131,7 +131,7 @@ struct CommentsManagerTests {
 
         try await manager.deleteComment(id: "missing")
 
-        let comments = try await manager.fetchComments(sessionId: "session-a")
+        let comments = try await manager.fetchComments(sessionId: "session-a", sessionAuthorId: "author")
         #expect(comments.map(\.id) == ["c1"])
     }
 
@@ -144,7 +144,7 @@ struct CommentsManagerTests {
         let manager = TestManagers.commentsManager(comments: [comment(id: "c1")], showError: true)
 
         await #expect(throws: (any Error).self) {
-            _ = try await manager.fetchComments(sessionId: "session-a")
+            _ = try await manager.fetchComments(sessionId: "session-a", sessionAuthorId: "author")
         }
     }
 

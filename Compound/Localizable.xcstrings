@@ -41059,6 +41059,26 @@
         }
       }
     },
+    "Accept This Invite?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Aceptar esta invitación?"
+          }
+        }
+      }
+    },
+    "You each ask to follow the other. A private account has to accept first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno pide seguir al otro. Una cuenta privada tiene que aceptar antes."
+          }
+        }
+      }
+    },
     "Accessories" : {
       "localizations" : {
         "es" : {

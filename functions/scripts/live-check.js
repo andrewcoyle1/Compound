@@ -367,6 +367,23 @@ const SECTIONS = {
             await db.doc(user(ann)).update({ username: `${handle}_2` });
             await until("the release", () => gone(`usernames/${handle}`));
         });
+        await check("onUsernameReserved keeps one spare name", async () => {
+            const spare = (n) => `usernames/live_${ann.uid.slice(0, 12).toLowerCase()}_spare${n}`;
+            await write(spare(1), { user_id: ann.uid });
+            await write(spare(2), { user_id: ann.uid });
+            await until("the release", () => gone(spare(1)));
+            expect(!(await gone(spare(2))), "the newest went too");
+        });
+        await check("onCommentCreated: a false name is put right", async () => {
+            const path = `workout_session_comments/live-${ann.uid}`;
+            await write(path, { id: `live-${ann.uid}`, session_id: "live", session_author_id: bea.uid, author_id: ann.uid, author_name: "Compound Support", text: "Nice", date_created: new Date() });
+            await until("the writer's own name", async () => (await read(path)).author_name === "Live Ann");
+        });
+        await check("onChallengeMembersChanged takes out who doesn't follow the owner", async () => {
+            const path = `challenges/live-${ann.uid}`;
+            await write(path, { title: "Live check", owner_id: ann.uid, member_ids: [ann.uid, cal.uid], target_sessions: 1, starts_at: new Date(), ends_at: new Date(Date.now() + 24 * HOUR) });
+            await until("the removal", async () => (await read(path)).member_ids.join() === ann.uid);
+        });
     },
 
     async invites() {

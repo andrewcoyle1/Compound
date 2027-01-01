@@ -28,6 +28,9 @@ class SocialPresenter {
     /// Whose last workout is on the card, once a face has been tapped.
     var pickedPersonId: String?
 
+    /// The answer just given to who sees the workouts, until the profile carries it.
+    private var pickedPrivacy: Bool?
+
     /// The workouts on the card, kept so that a cheer shows before it is stored.
     @ObservationIgnored var workoutCards: [String: WorkoutSessionRowPresenter] = [:]
 
@@ -50,10 +53,12 @@ class SocialPresenter {
         return ([reader] + followed)
             .map { user in
                 let trained = trainedIds.contains(user.userId)
+                let followsBack = user.userId != reader.userId && (user.followingIds ?? []).contains(reader.userId)
                 return CircleMember(
                     user: user,
                     trainedToday: trained,
-                    canNudge: !trained && user.userId != reader.userId && !nudgedUserIds.contains(user.userId)
+                    canNudge: !trained && followsBack && !nudgedUserIds.contains(user.userId),
+                    followsBack: followsBack
                 )
             }
             .map { withWeeklyProgress($0, readerId: reader.userId) }
@@ -218,6 +223,34 @@ extension SocialPresenter {
     func onPickUsernamePressed() {
         interactor.trackEvent(eventName: "SocialView_PickUsername_Press", parameters: [:], type: .analytic)
         router.showEditUsernameView()
+    }
+}
+
+// MARK: - Who sees the workouts
+
+extension SocialPresenter {
+
+    /// Every account starts public, so Social asks until either answer is given. Nothing stored means
+    /// nobody has answered; picking "Anyone" stores that.
+    var asksWhoSees: Bool {
+        guard let user = interactor.currentUser else { return false }
+        return user.isPrivate == nil && pickedPrivacy == nil
+    }
+
+    func onWhoSeesPicked(isPrivate: Bool) {
+        guard asksWhoSees else { return }
+        pickedPrivacy = isPrivate
+        interactor.playHaptic(option: .success)
+        interactor.trackEvent(eventName: "SocialView_WhoSees_Pick", parameters: ["is_private": isPrivate], type: .analytic)
+        Task {
+            do {
+                try await interactor.updatePrivacy(isPrivate: isPrivate)
+            } catch {
+                interactor.trackEvent(eventName: "SocialView_WhoSees_Fail", parameters: error.eventParameters, type: .severe)
+                pickedPrivacy = nil
+                router.showAlert(title: String(localized: "Unable to Change Privacy"), error: error)
+            }
+        }
     }
 }
 

@@ -100,7 +100,7 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                     BlockDoneCard(ended: ended, title: String(localized: "That was the last one")) { presenter.onEndedBlockPressed() }
                 }
                 if delegate.isWorkoutSummary, let milestone = presenter.milestone(of: session) { MilestoneEarned(milestone: milestone) }
-                if let notes = session.notes, !notes.isEmpty { noteCard(notes) }
+                if let notes = presenter.shownNote(session.notes, sessionAuthorId: session.authorId) { noteCard(notes) }
                 WorkedMuscles(shades: presenter.shades(of: session))
                 PlateGrid {
                     ForEach(session.exercises) { exercise in plate(exercise) }
@@ -139,21 +139,17 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         .buttonStyle(.platePress)
     }
 
-    @ViewBuilder
     private func noteCard(_ notes: String) -> some View {
-        let card = ProgressNote(symbol: Symbol.note, title: notes)
-        if isAuthor {
-            Button { presenter.onNotePressed() } label: { card }.buttonStyle(.platePress).accessibilityHint("Changes the note")
-        } else {
-            card
-        }
+        Button { presenter.onNotePressed() } label: { ProgressNote(symbol: Symbol.note, title: notes) }
+            .buttonStyle(.platePress)
+            .accessibilityHint("Changes the note")
     }
 
     private func plate(_ exercise: WorkoutExerciseModel) -> some View {
         FinishedExercisePlate(
             name: exercise.name,
             imageName: presenter.imageName(for: exercise),
-            note: exercise.notes,
+            note: presenter.shownNote(exercise.notes, sessionAuthorId: session.authorId),
             rows: presenter.loggedSets(of: exercise).map { set in
                 FinishedExercisePlate.Row(
                     id: set.id,

@@ -39,6 +39,12 @@ class WorkoutSessionDetailPresenter {
         return userId == sessionAuthorId
     }
 
+    /// A note is a reminder to the person who wrote it, so nobody else is shown one.
+    func shownNote(_ note: String?, sessionAuthorId: String?) -> String? {
+        guard let note, !note.isEmpty, isAuthor(sessionAuthorId: sessionAuthorId) else { return nil }
+        return note
+    }
+
     /// What was last written to the backend from this screen. A timing edit saves the whole
     /// session, so after one the screen has nothing unsaved even though it no longer matches what
     /// it opened with.

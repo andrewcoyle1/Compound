@@ -149,7 +149,7 @@ struct TodayShortDayTests {
             trainingType: "moderate", calorieDistribution: "even", proteinIntake: "moderate",
             days: Array(repeating: DailyMacroTarget(calories: 2_600, proteinGrams: 150, carbGrams: 250, fatGrams: 80), count: 7)
         )
-        screen.presenter.checkInState = .due(weekStart: date(28, 0))
+        screen.interactor.checkInState = .due(weekStart: date(28, 0))
         let weekday = calendar.component(.weekday, from: date(30, 8))
         screen.interactor.nutritionStrategySettings.checkInWeekday = weekday
         #expect(screen.presenter.shortDay == nil)

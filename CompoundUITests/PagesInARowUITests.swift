@@ -41,7 +41,9 @@ final class PagesInARowUITests: XCTestCase {
     }
 
     func testThePlanOpensOverTheBalancesPage() {
-        let app = UITestApp.launch(startScreen: "STARTSCREEN_BALANCE_UNDER")
+        // The one sample far enough from its plan to offer the page, once its half-logged day is let go.
+        let app = UITestApp.launch(startScreen: "STARTSCREEN_BALANCE_HALF_LOGGED")
+        tap(button("left out", in: app), in: app)
         let beside = button("see it beside what you did", in: app)
         bringUp(beside, in: app)
         tap(beside, in: app)

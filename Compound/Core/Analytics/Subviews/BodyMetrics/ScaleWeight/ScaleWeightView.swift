@@ -153,7 +153,7 @@ struct ScaleWeightView: View {
                 "\(value.formatted(.number.precision(.fractionLength(1)))) \(unit)"
             }
             .id(item.id)
-            .padding(.horizontal, -PlateMetrics.footPadding)
+            .reachesEdges(past: PlateMetrics.footPadding)
             PlateButtonPair {
                 Button("Cancel") { presenter.onCancelChangePressed() }
                     .buttonStyle(.plateQuietWide)

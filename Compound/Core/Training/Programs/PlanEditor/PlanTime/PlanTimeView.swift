@@ -133,14 +133,16 @@ struct PlanTimeView: View {
 
     var body: some View {
         PlanPage(title: presenter.day?.name ?? "", subtitle: String(localized: "longer than you usually train")) {
-            HStack(alignment: .bottom) {
+            AdaptiveStack(verticalAlignment: .bottom) {
                 Figure(presenter.minutes.formatted(), unit: String(localized: "min"), font: .hero)
                 Spacer(minLength: Spacing.s)
-                VStack(alignment: .trailing, spacing: 0) {
-                    Text("\(presenter.over) over").plateFont(.title)
-                    Text("your usual \(presenter.usual)").plateFont(.detail).foregroundStyle(.inkSecondary)
+                HStack(alignment: .bottom) {
+                    VStack(alignment: .trailing, spacing: 0) {
+                        Text("\(presenter.over) over").plateFont(.title)
+                        Text("your usual \(presenter.usual)").plateFont(.detail).foregroundStyle(.inkSecondary)
+                    }
+                    MethodInfoButton(.workoutLength, color: .inkSecondary)
                 }
-                MethodInfoButton(.workoutLength, color: .inkSecondary)
             }
             Text("Ways to Get It Back").plateFont(.plateTitle).accessibilityAddTraits(.isHeader)
             PlateGrid {

@@ -126,7 +126,7 @@ struct MealDetailView<Scanner: View>: View {
             HStack(spacing: Spacing.s) {
                 Text(verbatim: open.item.displayName)
                     .plateFont(.title)
-                    .lineLimit(3)
+                    .plateLines(3)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Button("Swap Food", systemImage: Symbol.swap, action: presenter.onSwapPressed)

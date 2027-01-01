@@ -20,8 +20,6 @@ struct DatedReading<Unit: Hashable>: View {
     let onClose: () -> Void
     let onSave: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.l) {
@@ -56,17 +54,10 @@ struct DatedReading<Unit: Hashable>: View {
     }
 
     private var day: some View {
-        AdaptiveStack(spacing: Spacing.m) {
-            Text("Day").plateFont(.plateTitle).accessibilityHidden(true)
-            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-            DatePicker("Day", selection: $date, in: ...Date(), displayedComponents: [.date])
-                .datePickerStyle(.compact)
-                .labelsHidden()
-        }
-        .padding(.horizontal, PlateMetrics.padding)
-        .padding(.vertical, Spacing.s)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .plateSurface()
+        DateRow(title: "Day", date: $date)
+            .padding(.horizontal, PlateMetrics.padding)
+            .padding(.vertical, Spacing.s)
+            .plateSurface()
     }
 
     private func figure(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(1))) }

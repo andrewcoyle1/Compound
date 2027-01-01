@@ -60,11 +60,13 @@ struct PlanSavedCard: View {
     let onUndo: () -> Void
 
     var body: some View {
-        HStack(spacing: Spacing.m) {
-            Image(systemName: Symbol.selected).plateFont(.title).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("\(changes) changes saved").plateFont(.plateTitle)
-                Text(verbatim: detail).plateFont(.detail)
+        AdaptiveStack(spacing: Spacing.m) {
+            HStack(spacing: Spacing.m) {
+                Image(systemName: Symbol.selected).plateFont(.title).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("\(changes) changes saved").plateFont(.plateTitle)
+                    Text(verbatim: detail).plateFont(.detail)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)

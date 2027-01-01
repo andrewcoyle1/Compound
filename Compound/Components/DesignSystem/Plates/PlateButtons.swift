@@ -240,16 +240,20 @@ struct PickStyle: ButtonStyle {
     var isWide = false
     var isOnCanvas = true
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .plateFont(.detailStrong)
-            .lineLimit(1)
+            .plateLines(1)
             .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.center)
             .foregroundStyle(isPicked ? Color.onAccent : .inkPrimary)
             .padding(.horizontal, Spacing.m)
+            .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.xs : 0)
             .frame(maxWidth: isWide ? .infinity : nil, minHeight: PlateMetrics.target)
-            .background(isPicked ? Color.accentColor : isOnCanvas ? .surface : .quietFill, in: .capsule)
-            .contentShape(.capsule)
+            .background(isPicked ? Color.accentColor : isOnCanvas ? .surface : .quietFill, in: dynamicTypeSize.plateButtonShape)
+            .contentShape(dynamicTypeSize.plateButtonShape)
             .opacity(configuration.isPressed ? 0.6 : 1)
             .accessibilityAddTraits(isPicked ? .isSelected : [])
     }

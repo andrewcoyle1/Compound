@@ -38,9 +38,7 @@ struct MissedWorkoutSheet: View {
                     ) { pickedId = workout.id }
                 }
             }
-            DatePicker(selection: $start, in: ...Date(), displayedComponents: [.date, .hourAndMinute]) {
-                Text("Started at").plateFont(.plateTitle)
-            }
+            DateRow(title: "Started at", date: $start, components: [.date, .hourAndMinute])
                 .padding(Spacing.l)
                 .plateSurface()
             PlateGrid {

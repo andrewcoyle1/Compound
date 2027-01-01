@@ -143,6 +143,8 @@ struct NumberRow: View {
     var unit: String?
     var prompt = "0"
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         AdaptiveStack(spacing: Spacing.s) {
             Text(verbatim: name)
@@ -150,7 +152,7 @@ struct NumberRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityHidden(true)
             HStack(alignment: .firstTextBaseline, spacing: Spacing.xs) {
-                AutoSelectNumberField(prompt: prompt, value: $value, alignment: .trailing)
+                AutoSelectNumberField(prompt: prompt, value: $value, alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing)
                     .textFieldStyle(.plain)
                     .plateFont(.figureSmall)
                     .frame(minWidth: PlateMetrics.actionWide)
@@ -161,6 +163,28 @@ struct NumberRow: View {
         }
         .padding(.vertical, Spacing.s)
         .frame(minHeight: PlateMetrics.action)
+    }
+}
+
+/// A day or a time up to now, from the system's own picker. Its name goes above it at the accessibility
+/// sizes, where beside it the words break.
+struct DateRow: View {
+    let title: LocalizedStringKey
+    @Binding var date: Date
+    var components: DatePickerComponents = [.date]
+    var font: PlateFont = .plateTitle
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        AdaptiveStack(spacing: Spacing.m) {
+            Text(title).plateFont(font).accessibilityHidden(true)
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            DatePicker(title, selection: $date, in: ...Date(), displayedComponents: components)
+                .datePickerStyle(.compact)
+                .labelsHidden()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

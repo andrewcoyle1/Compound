@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
@@ -999,4 +999,48 @@ test("isTrustedReporter wants a sign-in provider and three days", () => {
     assert.equal(isTrustedReporter(account(30, 0), now), false);
     assert.equal(isTrustedReporter(account(30, 1, { disabled: true }), now), false);
     assert.equal(isTrustedReporter(undefined, now), false);
+});
+
+// ---------------------------------------------------------------------------
+// Unused guests
+// ---------------------------------------------------------------------------
+
+import { GUEST_UNUSED_DAYS, isUnusedGuest } from "./lib.js";
+
+describe("isUnusedGuest", () => {
+    const now = Date.parse("2027-01-01T00:00:00Z");
+    const ago = (days) => new Date(now - days * 86_400_000).toUTCString();
+    const guest = (times = {}, more = {}) => ({
+        uid: "g", providerData: [],
+        metadata: { creationTime: ago(900), lastSignInTime: ago(900), lastRefreshTime: ago(400), ...times }, ...more,
+    });
+
+    test("is a guest nobody has used for a year, to the day", () => {
+        assert.equal(GUEST_UNUSED_DAYS, 365);
+        assert.equal(isUnusedGuest(guest(), now), true);
+        assert.equal(isUnusedGuest(guest({ lastRefreshTime: ago(365) }), now), true);
+        assert.equal(isUnusedGuest(guest({ lastRefreshTime: ago(364) }), now), false);
+    });
+
+    test("keeps an old guest who was online lately, by any of the three dates", () => {
+        for (const time of ["creationTime", "lastSignInTime", "lastRefreshTime"]) {
+            assert.equal(isUnusedGuest(guest({ [time]: ago(10) }), now), false, time);
+        }
+    });
+
+    test("covers a guest who never came back after the first hour", () => {
+        assert.equal(isUnusedGuest(guest({ lastRefreshTime: null }), now), true);
+        assert.equal(isUnusedGuest(guest({ creationTime: ago(10), lastSignInTime: ago(10), lastRefreshTime: null }), now), false);
+    });
+
+    test("never takes a real account, however old", () => {
+        assert.equal(isUnusedGuest(guest({}, { providerData: [{ providerId: "apple.com" }] }), now), false);
+        assert.equal(isUnusedGuest(guest({}, { email: "a@example.com" }), now), false);
+        assert.equal(isUnusedGuest(guest({}, { phoneNumber: "+15555550100" }), now), false);
+    });
+
+    test("keeps anything unclear", () => {
+        for (const account of [undefined, {}, { providerData: [] }, { metadata: { creationTime: ago(900) } },
+            guest({ creationTime: null }), guest({ lastRefreshTime: "soon" })]) assert.equal(isUnusedGuest(account, now), false);
+    });
 });

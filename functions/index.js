@@ -1237,3 +1237,40 @@ export const coachChat = onCall(COACH_CALLABLE_OPTIONS, async (request, response
     return { chatId: chatRef.id, messageId: reply.id, text, remainingToday, ...(reply.blocks ? { blocks: reply.blocks } : {}) };
 });
 
+
+// Guest accounts nobody has used for a year
+// ---------------------------------------------------------------------------
+
+import { isUnusedGuest } from "./lib.js";
+
+// Everyone who doesn't sign in gets an anonymous account, which only their own device can open. Once a day,
+// those unused for a year (isUnusedGuest in lib.js) are deleted for good. Deleting users/{uid} starts
+// onUserDeleted, which removes the rest; then the Auth account goes. The first failure ends the run, so a
+// missing permission can't leave many accounts half deleted, and the next day's run tries that one again.
+export const GUESTS_DELETED_PER_RUN = 200;
+export const deleteUnusedGuests = onSchedule(
+    { schedule: "every day 03:00", timeZone: "Etc/UTC", region: REGION, timeoutSeconds: 540 },
+    async () => {
+        const auth = getAuth();
+        const unused = [];
+        let pageToken;
+        do {
+            const page = await auth.listUsers(1000, pageToken);
+            unused.push(...page.users.filter((account) => isUnusedGuest(account, Date.now())).map((account) => account.uid));
+            pageToken = page.pageToken;
+        } while (pageToken && unused.length < GUESTS_DELETED_PER_RUN);
+
+        let deleted = 0;
+        for (const uid of unused.slice(0, GUESTS_DELETED_PER_RUN)) {
+            // Asked again just before: they may have come back, or made an account, since the list was read.
+            if (!isUnusedGuest(await auth.getUser(uid), Date.now())) continue;
+            const userRef = getFirestore().collection("users").doc(uid);
+            // onUserDeleted runs only when a document goes, and a profile that never saved can have logs under it.
+            if (!(await userRef.get()).exists) await userRef.set({});
+            await userRef.delete();
+            await auth.deleteUser(uid);
+            deleted += 1;
+        }
+        console.log(`Unused guests: deleted ${deleted}.`);
+    }
+);

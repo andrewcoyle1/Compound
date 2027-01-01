@@ -228,7 +228,7 @@ class SettingsPresenter {
 
     /// How this account signs in, so the person can confirm it.
     var signInMethod: String {
-        guard let auth = interactor.auth, !auth.isAnonymous else { return String(localized: "Not saved") }
+        guard let auth = interactor.auth, !auth.isAnonymous else { return String(localized: "No account") }
         if auth.authProviders.contains(.apple) { return String(localized: "Apple") }
         if auth.authProviders.contains(.google) { return String(localized: "Google") }
         return Format.placeholder

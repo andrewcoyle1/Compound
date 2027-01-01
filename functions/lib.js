@@ -1087,3 +1087,24 @@ export function aiInput(data, key) {
     if (value.length > AI_INPUT_LIMITS[key]) throw new HttpsError("invalid-argument", `${key} is too long`);
     return value;
 }
+
+// Guest accounts: who has not been back for a year
+// ---------------------------------------------------------------------------
+
+// The app tells guests this length of time (AuthView), and so must the Privacy Policy.
+export const GUEST_UNUSED_DAYS = 365;
+
+// Whether this is a guest account that nobody has used for a year, so that it can be deleted for good.
+// `account` is the Admin SDK's UserRecord. A guest has no way to sign in: linking Apple or Google adds a
+// provider. The app can't reach the server at all without refreshing its ID token each hour, so one moment
+// online moves lastRefreshTime, whatever was done offline before it. It is null for a guest who never came
+// back after the first hour, which the other two dates cover. Anything unclear is kept.
+export function isUnusedGuest(account, nowMs) {
+    if (!account?.metadata || !Array.isArray(account.providerData)) return false;
+    if (account.providerData.length > 0 || account.email || account.phoneNumber) return false;
+    const { creationTime, lastSignInTime, lastRefreshTime } = account.metadata;
+    if (!creationTime) return false;
+    const times = [creationTime, lastSignInTime, lastRefreshTime].filter(Boolean).map((time) => Date.parse(time));
+    // A date that can't be read makes this NaN, and the comparison false.
+    return nowMs - Math.max(...times) >= GUEST_UNUSED_DAYS * DAY_MS;
+}

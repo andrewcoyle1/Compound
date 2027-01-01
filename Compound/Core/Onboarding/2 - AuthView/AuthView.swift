@@ -61,11 +61,11 @@ struct AuthView: View {
         let workouts = presenter.workouts
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(verbatim: workouts.count.formatted()).plateFont(.hero)
-            Text(workouts.count == 1 ? "workout is only on this phone" : "workouts are only on this phone").plateFont(.title)
+            Text(workouts.count == 1 ? "workout only this device can open" : "workouts only this device can open").plateFont(.title)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
-        Text("Lose the phone and they go with it. An account keeps them, and nothing else changes.")
+        Text("Lose this device and you can't get them back. We also delete them if you don't open Compound for a year. An account keeps them, and nothing else changes.")
             .plateFont(.body)
             .foregroundStyle(.inkSecondary)
         ForEach(workouts.prefix(2), id: \.id) { workout in

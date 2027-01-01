@@ -357,7 +357,7 @@ struct SettingsPresenterTests {
         google.interactor.auth = UserAuthInfo(uid: "user-1", isAnonymous: false, authProviders: [.google])
         #expect(google.presenter.signInMethod == "Google")
 
-        #expect(makeScreen(isAnonymous: true).presenter.signInMethod == "Not saved")
+        #expect(makeScreen(isAnonymous: true).presenter.signInMethod == "No account")
     }
 
     // MARK: - Upgrading an anonymous account

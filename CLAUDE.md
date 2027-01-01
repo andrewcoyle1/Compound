@@ -581,6 +581,12 @@ prompt, the tools or the model.
 (`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`) and pushes only
 when every remaining day of the week is needed and none is logged today.
 
+**Unused guests.** Everyone who doesn't sign in has an anonymous account, which only their device can open.
+`deleteUnusedGuests` runs daily and deletes those unused for a year (`isUnusedGuest` in `functions/lib.js`: no sign-in
+provider, and no sign-in or token refresh in `GUEST_UNUSED_DAYS`), through `onUserDeleted`. The sign-in screen states the year,
+so change both together, and the Privacy Policy. Never turn on Identity Platform's own clean-up of anonymous
+accounts: it goes by age, 30 days, so it deletes guests who are still using the app.
+
 **What others may read.** The rules let only its owner read `users/{uid}`.
 - `onUserPublicProfileChanged` copies the fields in `PUBLIC_PROFILE_FIELDS` (`functions/lib.js`) to
   `public_profiles/{uid}`, which any signed-in user reads and no client writes. A new profile field

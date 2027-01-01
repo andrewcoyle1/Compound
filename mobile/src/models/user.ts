@@ -85,6 +85,8 @@ export const privateUserSettings = model({
   weekGoal: optional(int),
   weekEndsAt: optional(date),
   lastTrainedAt: optional(date),
+  weekSpares: optional(int),
+  workoutStartedAt: optional(date),
   socialPushChallenges: optional(boolean),
   pushComeBackReminders: optional(boolean),
   pushMealReminders: optional(boolean),

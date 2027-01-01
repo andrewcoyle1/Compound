@@ -16,6 +16,7 @@ class PushManager {
     /// Nil where there is no Firebase: mocks, previews and tests.
     private let tokens: (any PushTokenService)?
     private let withdraw: @MainActor ([String]) -> Void
+    private let clearDelivered: @MainActor () -> Void
     /// The token saved for the signed-in account.
     private(set) var savedToken: String?
     /// The last account's token going, which the next account's has to wait for.
@@ -55,11 +56,13 @@ class PushManager {
         tokens: (any PushTokenService)? = nil,
         withdraw: @escaping @MainActor ([String]) -> Void = {
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: $0)
-        }
+        },
+        clearDelivered: @escaping @MainActor () -> Void = PushManager.clearDeliveredAndBadge
     ) {
         self.logManager = logManager
         self.tokens = tokens
         self.withdraw = withdraw
+        self.clearDelivered = clearDelivered
     }
 
     /// This device's push address, or nil when there is none yet.
@@ -72,19 +75,19 @@ class PushManager {
         savedToken = token
     }
 
-    /// Leaves nothing of the account on the device: no reminder still to come, and no address its
-    /// pushes could reach.
+    /// Leaves nothing of the account on the device: no reminder still to come, none already on the Lock
+    /// Screen or counted on the icon, and no address its pushes could reach.
     func signOut() {
         setReadyForDeepLinks(false)
         withdraw(Self.accountReminderIDs)
+        clearDelivered()
         savedToken = nil
         guard let tokens else { return }
         tokenRemoval = Task { try? await tokens.deleteToken() }
     }
 
     /// Everything this app schedules, all of it about the signed-in account's training and food.
-    static let accountReminderIDs = comeBackReminderIDs + mealReminderIDs + [RestOverNotification.id, IdleWorkoutReminder.notificationId]
-        + LocalReminder.allIds
+    static let accountReminderIDs = [RestOverNotification.id, IdleWorkoutReminder.notificationId] + LocalReminder.allIds
     
     func checkPushNotificationAuthorisation() async throws -> UNAuthorizationStatus {
         self.isAuthorised = try await LocalNotifications.getNotificationStatus()
@@ -109,60 +112,24 @@ class PushManager {
         LocalNotifications.removeNotifications(ids: ids, pending: false, delivered: true)
     }
 
-    func clearAllDeliveredNotifications() {
+    func clearAllDeliveredNotifications() { clearDelivered() }
+
+    static func clearDeliveredAndBadge() {
         LocalNotifications.removeAllDeliveredNotifications()
         Task {
             try? await UNUserNotificationCenter.current().setBadgeCount(0)
         }
     }
     
-    // MARK: - Come-back reminders
-
-    /// A day, three days and five days out, rescheduled each time the app signs in or comes to the
-    /// front, so they arrive only after that long away.
-    static let comeBackReminderIDs = ["come_back_reminder_1", "come_back_reminder_3", "come_back_reminder_5"]
-
-    /// The three come-back reminders, counted from now. Statements, not instructions, and no emoji.
-    static func comeBackReminderRequests() -> [UNNotificationRequest] {
-        let reminders = [
-            (days: 1, title: String(localized: "Keep the Momentum"), body: String(localized: "Your training plan is ready for your next session.")),
-            (days: 3, title: String(localized: "Stay Consistent"), body: String(localized: "It's been a few days since you opened Compound. Your plan is ready when you are.")),
-            (days: 5, title: String(localized: "Your Progress Is Waiting"), body: String(localized: "Your workouts and history are right where you left them."))
-        ]
-        return zip(comeBackReminderIDs, reminders).map { id, reminder in
-            let content = UNMutableNotificationContent()
-            content.title = reminder.title
-            content.body = reminder.body
-            content.sound = .default
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(reminder.days) * 86_400, repeats: false)
-            return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
-        }
-    }
-
-    /// Every pending request this app still means to deliver. Anything else pending was left by an
-    /// older version (its come-back reminders had random ids) and is withdrawn.
+    /// Every pending request this app still means to deliver.
     /// ponytail: a new local notification must add its id here, or the next launch withdraws it.
-    static var knownPendingIDs: Set<String> {
-        Set(accountReminderIDs)
-    }
+    static var knownPendingIDs: Set<String> { Set(accountReminderIDs) }
 
-    /// Schedules the come-back reminders afresh when they are on, and only withdraws them when off.
-    func scheduleComeBackReminders(isEnabled: Bool) async {
-        let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests().map(\.identifier)
-        let stale = pending.filter { !Self.knownPendingIDs.contains($0) }
-        center.removePendingNotificationRequests(withIdentifiers: stale + Self.comeBackReminderIDs)
-        guard isEnabled else { return }
-        do {
-            // Scheduling without permission throws UNErrorDomain 2003 and logged a failure on every launch.
-            guard [.authorized, .provisional, .ephemeral].contains(try await checkPushNotificationAuthorisation()) else { return }
-            for request in Self.comeBackReminderRequests() {
-                try await center.add(request)
-            }
-            logManager?.trackEvent(event: Event.weekScheduledSuccess)
-        } catch {
-            logManager?.trackEvent(event: Event.weekScheduledFail(error: error))
-        }
+    /// Withdraws what an older version left behind: the come-back reminders, and the meal reminders that
+    /// repeated every day.
+    func withdrawUnknownReminders() async {
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+        withdraw(pending.filter { !Self.knownPendingIDs.contains($0) })
     }
 
     func schedulePushNotification(delegate: PushNotificationDelegate) async throws {
@@ -175,52 +142,12 @@ class PushManager {
         try await UNUserNotificationCenter.current().add(request)
     }
 
-    // MARK: - Meal reminders
-
-    static let mealReminderIDs = ["meal_reminder_breakfast", "meal_reminder_lunch", "meal_reminder_dinner"]
-
-    /// Breakfast, lunch and dinner, daily. Passive: they wait in Notification Center rather than
-    /// lighting the screen.
-    static func mealReminderRequests() -> [UNNotificationRequest] {
-        let reminders = [
-            (title: String(localized: "Breakfast"), body: String(localized: "A reminder to log your breakfast."), hour: 8, minute: 0),
-            (title: String(localized: "Lunch"), body: String(localized: "A reminder to log your lunch."), hour: 12, minute: 30),
-            (title: String(localized: "Dinner"), body: String(localized: "A reminder to log your dinner."), hour: 18, minute: 30)
-        ]
-        return zip(mealReminderIDs, reminders).map { id, reminder in
-            let content = UNMutableNotificationContent()
-            content.title = reminder.title
-            content.body = reminder.body
-            content.sound = .default
-            content.interruptionLevel = .passive
-            // Tapping one opens Nutrition, where the meal is logged, rather than whichever tab was
-            // last on screen. `DeepLink(pushUserInfo:)` reads this.
-            content.userInfo = ["tab": DeepLink.Tab.nutrition.rawValue]
-            let trigger = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: reminder.hour, minute: reminder.minute), repeats: true)
-            return UNNotificationRequest(identifier: id, content: content, trigger: trigger)
-        }
-    }
-
-    /// Schedules the meal reminders when on and withdraws them when off. Off is the default, so a
-    /// device that had them scheduled by an older version, unasked, loses them here.
-    func setMealReminders(isEnabled: Bool) async throws {
-        cancelMealReminderNotifications()
-        guard isEnabled else { return }
-        for request in Self.mealReminderRequests() {
-            try await UNUserNotificationCenter.current().add(request)
-        }
-        logManager?.trackEvent(event: Event.mealRemindersScheduled)
-    }
-
-    func cancelMealReminderNotifications() {
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: Self.mealReminderIDs)
-    }
-
     // MARK: - Foreground presentation
 
     /// Types the Cloud Functions send for social activity (`data.type` in `functions/lib.js`).
     nonisolated static let socialPushTypes: Set<String> = [
-        "like", "comment", "mention", "follow", "followAccepted", "follow_request", "nudge", "share", "challenge_complete"
+        "like", "comment", "mention", "follow", "followAccepted", "follow_request", "nudge", "share",
+        "challenge_complete", "challenge_added"
     ]
 
     /// How a notification shows while the app is in front. Social activity already appears in the
@@ -233,35 +160,22 @@ class PushManager {
     }
 
     enum Event: LoggableEvent {
-        case weekScheduledSuccess
-        case weekScheduledFail(error: Error)
-        case mealRemindersScheduled
+        case remindersFail(error: Error)
 
         var eventName: String {
             switch self {
-            case .weekScheduledSuccess:  return "PushMan_WeekScheduled_Success"
-            case .weekScheduledFail:     return "PushMan_WeekScheduled_Fail"
-            case .mealRemindersScheduled: return "PushMan_MealReminders_Scheduled"
+            case .remindersFail: return "PushMan_Reminders_Fail"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
-            case .weekScheduledFail(error: let error):
-                return error.eventParameters
-            default:
-                return nil
+            case .remindersFail(error: let error): return error.eventParameters
             }
         }
 
         var type: LogType {
-            switch self {
-            case .weekScheduledFail:
-                return .severe
-            default:
-                return .analytic
-
-            }
+            .severe
         }
     }
 }
@@ -298,36 +212,32 @@ extension CoreInteractor {
         pushManager.clearAllDeliveredNotifications()
     }
 
-    /// Brings this device's local reminders into line with the private settings: come-back
-    /// reminders rescheduled when on, meal reminders scheduled when on and withdrawn when off.
-    /// Called once signed in, when the settings document is cached, and on each return to the app.
+    /// Brings this device's local reminders into line with the private settings. Called once signed in, when
+    /// the settings document is cached, and on each return to the app.
     func applyLocalReminderSettings() async {
-        let settings = privateUserSettings
-        await pushManager.scheduleComeBackReminders(isEnabled: settings.isComeBackRemindersEnabled && !hasTrainingReminders && breakUntil == nil)
-        try? await pushManager.setMealReminders(isEnabled: settings.isMealRemindersEnabled && !isTrainingOnly)
+        await pushManager.withdrawUnknownReminders()
+        await refreshReminders()
+        await forgetVisitedGyms()
+    }
+
+    /// Every reminder that what was just logged, or a break, can make needless.
+    func refreshReminders() async {
+        await refreshMealReminders()
         await refreshWeighInReminder()
         await refreshTrainingReminders()
         await refreshBreakReminder()
-        await forgetVisitedGyms()
     }
 
     /// Nutrition calls this on its first visit. Meal reminders are off unless chosen, so it only
     /// keeps the device in step with the switch; the offer is `ReminderOfferFlow`'s.
-    func scheduleMealReminderNotifications() async throws {
-        try await pushManager.setMealReminders(isEnabled: privateUserSettings.isMealRemindersEnabled && !isTrainingOnly)
-    }
+    func scheduleMealReminderNotifications() async throws { await refreshMealReminders() }
 
-    func setComeBackReminders(isEnabled: Bool) async throws {
-        try await updatePrivateUserSettings { $0.pushComeBackReminders = isEnabled }
-        await pushManager.scheduleComeBackReminders(isEnabled: isEnabled && !hasTrainingReminders && breakUntil == nil)
-    }
-
-    /// The switch is saved even when scheduling fails (no permission yet): it takes effect at the
+    /// The switch is saved even when nothing can be scheduled (no permission yet): it takes effect at the
     /// next sign-in once notifications are allowed.
     func setMealReminders(isEnabled: Bool) async throws {
         try await updatePrivateUserSettings { $0.pushMealReminders = isEnabled }
         if isEnabled { endTrainingOnly() }
-        try? await pushManager.setMealReminders(isEnabled: isEnabled)
+        await refreshMealReminders(isEnabled: isEnabled)
     }
 
     /// Sent by the server (`streakReminder` in `functions/`), so only the setting changes here.
@@ -354,14 +264,42 @@ extension CoreInteractor {
 /// your workout") are not repeated. Arguments are strings, as loc-args are.
 enum RemotePushCopy {
     static func catalogEntries(_ first: String, _ second: String) -> [String] {
-        [
-            String(localized: "\(first) replied to your comment: \"\(second)\""),
-            String(localized: "\(first) wants to follow you"),
-            String(localized: "Streak at Risk"),
+        named(first, second) + nameless(first) + [
             String(localized: "One more session this week keeps your \(first)-week streak."),
             String(localized: "\(first) more sessions this week keep your \(second)-week streak."),
             String(localized: "Your Week"),
             String(localized: "Workouts this week: you \(first), your circle \(second).")
+        ]
+    }
+
+    private static func named(_ first: String, _ second: String) -> [String] {
+        [
+            String(localized: "\(first) replied to your comment: \"\(second)\""),
+            String(localized: "\(first) wants to follow you"),
+            String(localized: "\(first) shared \"\(second)\""),
+            String(localized: "\(first) added you to \"\(second)\""),
+            String(localized: "\(first) added you to a challenge")
+        ]
+    }
+
+    /// What somebody without a name did. They have a key each, because a name is an argument and never
+    /// translated.
+    private static func nameless(_ words: String) -> [String] {
+        [
+            String(localized: "Someone liked your workout"),
+            String(localized: "Someone replied to your comment: \"\(words)\""),
+            String(localized: "Someone commented: \"\(words)\""),
+            String(localized: "Someone commented"),
+            String(localized: "Someone mentioned you: \"\(words)\""),
+            String(localized: "Someone mentioned you"),
+            String(localized: "Someone started following you"),
+            String(localized: "Someone wants to follow you"),
+            String(localized: "Someone accepted your follow request"),
+            String(localized: "Someone nudged you to train"),
+            String(localized: "Someone shared \"\(words)\""),
+            String(localized: "Someone shared a workout"),
+            String(localized: "Someone added you to \"\(words)\""),
+            String(localized: "Someone added you to a challenge")
         ]
     }
 }

@@ -74,6 +74,8 @@ function titleOf({ type, actorName: name, commentText }: ReceivedNotification): 
       return commentText === undefined ? t('inboxSharedWorkout', { name }) : t('inboxShared', { name, item: commentText });
     case 'challenge_complete':
       return commentText === undefined ? t('inboxChallengeDone') : t('inboxChallengeDoneNamed', { name: commentText });
+    case 'challenge_added':
+      return commentText === undefined ? t('inboxChallengeAdded', { name }) : t('inboxChallengeAddedNamed', { name, challenge: commentText });
   }
 }
 

@@ -256,6 +256,7 @@ enum ForegroundPresentation {
     'nudge',
     'share',
     'challenge_complete',
+    'challenge_added',
   };
 
   /// The presentation for a local [kind] or a push of [type].

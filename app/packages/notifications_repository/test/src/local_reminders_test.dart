@@ -203,7 +203,7 @@ void main() {
           ForegroundPresentation.list,
         );
       }
-      expect(ForegroundPresentation.socialTypes, hasLength(9));
+      expect(ForegroundPresentation.socialTypes, hasLength(10));
       expect(
         ForegroundPresentation.of(kind: LocalReminderKind.restOver),
         ForegroundPresentation.none,

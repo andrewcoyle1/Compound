@@ -10,6 +10,7 @@ const PROJECT = "demo-dialedin";
 describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FIRESTORE_EMULATOR_HOST (npm run test:triggers)" }, () => {
     let fft, fns, db;
     const sent = [];
+    const dead = new Set(); // Tokens FCM answers are gone.
     const storage = { prefixes: [], files: [] };
 
     before(async () => {
@@ -20,7 +21,11 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         db = firestore.getFirestore();
 
         const { Messaging } = await import("firebase-admin/messaging");
-        Messaging.prototype.send = async (message) => { sent.push(message); return "stub-id"; };
+        Messaging.prototype.send = async (message) => {
+            if (dead.has(message.token)) throw Object.assign(new Error("gone"), { code: "messaging/registration-token-not-registered" });
+            sent.push(message);
+            return "stub-id";
+        };
         const { Storage } = await import("firebase-admin/storage");
         Storage.prototype.bucket = () => ({
             deleteFiles: async ({ prefix }) => { storage.prefixes.push(prefix); },
@@ -32,6 +37,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
 
     beforeEach(async () => {
         sent.length = 0;
+        dead.clear();
         storage.prefixes.length = 0;
         storage.files.length = 0;
         const res = await fetch(`http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: "DELETE" });
@@ -85,6 +91,24 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             await change(fns.onActivityNotificationUpdated, "users/r/notifications/n1", (ref) => ref.set(forged), { userId: "r", notificationId: "n1" });
             assert.equal((await read("users/r/notifications/n1")).actor_name, "Ann");
             assert.equal(sent.length, 1);
+        });
+
+        test("reaches every device, and forgets one that is gone", async () => {
+            await seed({ "users/a": { first_name: "Ann" }, "users/r/private/settings": { fcm_token: "gone", fcm_tokens: ["gone", "pad"] } });
+            dead.add("gone");
+            await created(fns.onActivityNotificationCreated, "users/r/notifications/n1",
+                { type: "like", actor_id: "a", date_created: new Date() }, { userId: "r", notificationId: "n1" });
+            assert.deepEqual(sent.map((m) => m.token), ["pad"]);
+            const settings = await read("users/r/private/settings");
+            assert.deepEqual([settings.fcm_token, settings.fcm_tokens], [null, ["pad"]]);
+        });
+
+        test("someone muted sends nothing, and isn't on the icon's number", async () => {
+            await seed({ "users/a": { first_name: "Ann" }, "users/r/private/settings": { fcm_token: "tok-r", muted_user_ids: ["a"] } });
+            await created(fns.onActivityNotificationCreated, "users/r/notifications/n1",
+                { type: "like", actor_id: "a", is_read: false, date_created: new Date() }, { userId: "r", notificationId: "n1" });
+            assert.equal(sent.length, 0);
+            assert.equal((await read("users/r/notifications/n1")).is_read, true);
         });
 
         test("sends nothing when the type is opted out, falling back to the user doc", async () => {
@@ -741,7 +765,9 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             const day = 24 * HOUR;
             await seed({
                 "users/u": { following_ids: ["f", "g"] },
-                "users/u/private/settings": { fcm_token: "tok-u", timezone: "Etc/UTC" },
+                "users/u/private/settings": { fcm_token: "tok-u", timezone: "Etc/UTC", social_push_weekly_digest: true },
+                "users/silent": { following_ids: ["f"] },
+                "users/silent/private/settings": { fcm_token: "tok-s", timezone: "Etc/UTC" },
                 "users/u/workout_sessions/s1": { date_created: new Date(sunday.getTime() - day) },
                 "users/u/workout_sessions/old": { date_created: new Date(sunday.getTime() - 8 * day) },
                 "users/u/private_workouts/p1": { date_created: new Date(sunday.getTime() - day) },
@@ -750,7 +776,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
                 "users/f/workout_sessions/rest": { date_created: new Date(sunday.getTime() - 2 * day), is_rest_day: true },
                 "users/g/workout_sessions/s1": { date_created: new Date(sunday.getTime() - 3 * day) },
                 "users/lonely": {},
-                "users/lonely/private/settings": { fcm_token: "tok-l", timezone: "Etc/UTC" },
+                "users/lonely/private/settings": { fcm_token: "tok-l", timezone: "Etc/UTC", social_push_weekly_digest: true },
             });
             await run(fns.weeklyDigest, {});
             mock.timers.reset();
@@ -810,6 +836,28 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             await seed({ "users/f": { following_ids: [] } });
             await write({ owner_id: "o", member_ids: ["o", "f", "stranger"], title: "New" });
             assert.deepEqual(await members(), ["o", "f"]);
+        });
+        test("tells the people who were added, once, and never the owner or a stranger", async () => {
+            await seed({ "users/o": { first_name: "Olu" }, "users/f": { following_ids: ["o"] }, "users/stranger": {} });
+            const challenge = { owner_id: "o", member_ids: ["o", "f", "stranger"], title: "12 in 30", ends_at: new Date(Date.now() + HOUR) };
+            await write(challenge);
+            const told = await read("users/f/notifications/challenge_added_c1");
+            assert.equal(told.type, "challenge_added");
+            assert.equal(told.actor_name, "Olu");
+            assert.equal(told.comment_text, "12 in 30");
+            assert.equal(told.challenge_id, "c1");
+            assert.equal(await exists("users/o/notifications/challenge_added_c1"), false);
+            assert.equal(await exists("users/stranger/notifications/challenge_added_c1"), false);
+            // Out and back in: read already, and left that way.
+            await seed({ "users/f/notifications/challenge_added_c1": { ...told, is_read: true } });
+            await write({ ...challenge, member_ids: ["o"] });
+            await write({ ...challenge, member_ids: ["o", "f"] });
+            assert.equal((await read("users/f/notifications/challenge_added_c1")).is_read, true);
+        });
+        test("says nothing about a challenge that is over", async () => {
+            await seed({ "users/o": {}, "users/f": { following_ids: ["o"] } });
+            await write({ owner_id: "o", member_ids: ["o", "f"], ends_at: new Date(Date.now() - HOUR) });
+            assert.equal(await exists("users/f/notifications/challenge_added_c1"), false);
         });
     });
 

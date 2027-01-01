@@ -4,7 +4,7 @@ import { mesocycle, workoutTemplate } from './training';
 /** Friends, circles and the coach's chats (`social.dart`, `circle.dart` and `coach_chat.dart` in `compound_models`). */
 
 export const followRequestStatus = oneOf(['pending', 'accepted', 'declined']);
-export const activityType = oneOf(['like', 'comment', 'follow', 'nudge', 'mention', 'followAccepted', 'share', 'challenge_complete']);
+export const activityType = oneOf(['like', 'comment', 'follow', 'nudge', 'mention', 'followAccepted', 'share', 'challenge_complete', 'challenge_added']);
 export const reportContentType = oneOf(['comment', 'session', 'user']);
 export const reportReason = oneOf(['spam', 'harassment', 'inappropriate', 'other']);
 export const shareStatus = oneOf(['pending', 'accepted', 'dismissed']);

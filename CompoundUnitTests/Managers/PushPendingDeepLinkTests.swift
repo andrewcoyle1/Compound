@@ -39,6 +39,22 @@ struct PushPendingDeepLinkTests {
         #expect(manager.consumePendingDeepLink() == .notifications)
     }
 
+    /// Each opens what it is about. One from a server that sent no ids opens the tab it names, and so does a
+    /// nudge, which asks for a workout.
+    @Test("Test A Push About A Person, A Share Or A Challenge Opens It", arguments: [
+        (["type": "follow", "actor_id": "u1", "tab": "social"], DeepLink.person(id: "u1")),
+        (["type": "followAccepted", "actor_id": "u1", "tab": "social"], .person(id: "u1")),
+        (["type": "share", "share_id": "h1", "actor_id": "u1", "tab": "social"], .share(id: "h1", senderId: "u1")),
+        (["type": "challenge_complete", "challenge_id": "c1", "tab": "social"], .challenge(id: "c1")),
+        (["type": "challenge_added", "challenge_id": "c1", "actor_id": "u1", "tab": "social"], .challenge(id: "c1")),
+        (["type": "follow", "tab": "social"], .tab(.social)),
+        (["type": "share", "share_id": "", "actor_id": "u1", "tab": "social"], .tab(.social)),
+        (["type": "nudge", "actor_id": "u1", "tab": "today"], .tab(.today))
+    ])
+    func testAPushOpensWhatItIsAbout(payload: [String: String], link: DeepLink) {
+        #expect(DeepLink(pushUserInfo: payload) == link)
+    }
+
     @Test("Test An Unknown Payload Is Ignored")
     func testAnUnknownPayloadIsIgnored() {
         let manager = PushManager()

@@ -293,6 +293,8 @@ export type FlutterArguments = {
   inboxSharedWorkout: { name: string };
   inboxShared: { name: string; item: string };
   inboxChallengeDoneNamed: { name: string };
+  inboxChallengeAdded: { name: string };
+  inboxChallengeAddedNamed: { name: string; challenge: string };
   inboxActorsTwo: { first: string; second: string };
   inboxActorsMany: { first: string; count: string };
   inboxGroupLiked: { actors: string };

@@ -58,10 +58,9 @@ extension CoreInteractor: TrainingBreaking {
         try friendStatusManager.share(awayUntil: breakUntil, userId: userId)
     }
 
-    /// For someone with no training days, whose own reminders come back only when the app is opened: one on the
-    /// morning they are back. Training days have theirs from that day on.
+    /// For someone with no training days, who would hear nothing: one on the morning of the day they picked. Training days have theirs from that day on.
     func refreshBreakReminder() async {
-        guard let breakUntil, privateUserSettings.isComeBackRemindersEnabled, !hasTrainingReminders,
+        guard let breakUntil, trainingHabit == nil,
               let morning = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: breakUntil) else {
             await pushManager.setReminders([], replacing: [LocalReminder.trainingBreakId])
             return

@@ -13,7 +13,7 @@ import Testing
 enum FakeClock {
     private typealias Setter = @convention(c) (Double) -> Void
 
-    private nonisolated(unsafe) static let setter: Setter? = {
+    private static let setter: Setter? = {
         // RTLD_DEFAULT: wherever it is loaded.
         guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "fake_clock_set") else { return nil }
         return unsafeBitCast(symbol, to: Setter.self)

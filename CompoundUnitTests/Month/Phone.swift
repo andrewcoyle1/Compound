@@ -168,7 +168,7 @@ extension Phone {
             }
             try interactor.updateActiveSession(session)
         }
-        session.endedAt = Date()
+        session.endSession(at: Date())
         #expect(await interactor.finishWorkout(session) == .saved)
         await settle()
         return session

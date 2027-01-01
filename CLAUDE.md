@@ -596,6 +596,11 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
   person's `workout_sessions` on their own (`SessionsByAuthorService`), never as a collection group.
 - A workout's comments are read by whoever may see the workout, so a query on `workout_session_comments` must name
   `session_author_id` as well as `session_id`. `onCommentCreated` puts the writer's real name and picture on them.
+- The apps only set `deleted_at` on a deleted comment. `onCommentDeleted` then empties its `text` (never removes it: every
+  app drops a comment without one) and deletes the notifications that quote it, and `clearDeletedComments` does the same
+  daily for any it missed. No trigger here retries by itself, because the release can't deploy one without `--force`.
+- RevenueCat is told the user's id and nothing else (`PurchaseProfileAttributes.noneKept`).
+- `onUserDeleted` first writes `erasures/{uid}`, a server-only list of accounts whose records outside Firestore must go.
 - A nudge needs its receiver to follow the sender, and `onChallengeMembersChanged` takes anyone who doesn't follow the
   owner out of a challenge. `onUsernameReserved` lets go of handles a person holds and doesn't use.
 - `prepareAccountPrivacy` filled both in once for the accounts that were there already, and marks it

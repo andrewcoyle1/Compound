@@ -317,6 +317,50 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         });
     });
 
+    describe("deleted comments", () => {
+        const COMMENT = "workout_session_comments/c1";
+        const comment = { id: "c1", session_id: "s1", session_author_id: "t", author_id: "u", text: "Nice, @Mo", date_created: new Date(),
+            parent_id: "c0", mentioned_user_ids: ["m"], liked_by_user_ids: ["t"] };
+        const quotes = ["users/t/notifications/comment_c1", "users/p/notifications/comment_c1", "users/m/notifications/mention_c1"];
+        const others = ["users/t/notifications/comment_c0", "users/t/notifications/like_s1_u"];
+        const seedThread = (over = {}) => seed({
+            [COMMENT]: { ...comment, ...over }, "workout_session_comments/c0": { ...comment, id: "c0", author_id: "p", parent_id: null, text: "Legs?" },
+            ...Object.fromEntries([...quotes, ...others].map((path) => [path, { actor_id: "u", comment_text: "Nice, @Mo" }])),
+        });
+        const cleared = async () => {
+            const after = await read(COMMENT);
+            assert.equal(after.text, "");
+            assert.deepEqual(after.mentioned_user_ids, []);
+            assert.ok(after.deleted_at);
+            assert.deepEqual([after.author_id, after.session_id, after.parent_id, after.liked_by_user_ids], ["u", "s1", "c0", ["t"]]);
+            for (const path of quotes) assert.equal(await exists(path), false, path);
+            for (const path of others) assert.equal(await exists(path), true, path);
+            assert.equal((await read("workout_session_comments/c0")).text, "Legs?");
+        };
+
+        test("onCommentDeleted takes out the words and the notifications that quote them", async () => {
+            await seedThread();
+            await change(fns.onCommentDeleted, COMMENT, (ref) => ref.update({ deleted_at: new Date() }), { commentId: "c1" });
+            await cleared();
+        });
+
+        test("a like or the account's own deletion changes nothing more", async () => {
+            await seedThread();
+            await change(fns.onCommentDeleted, COMMENT, (ref) => ref.update({ liked_by_user_ids: [] }), { commentId: "c1" });
+            assert.equal((await read(COMMENT)).text, "Nice, @Mo");
+            await change(fns.onCommentDeleted, COMMENT, (ref) => ref.delete(), { commentId: "c1" });
+            assert.equal(await exists(COMMENT), false);
+        });
+
+        test("clearDeletedComments clears those deleted earlier, and no others", async () => {
+            await seedThread({ deleted_at: new Date("2026-03-08") });
+            await seed({ "workout_session_comments/a": { text: "Kept", deleted_at: null }, "workout_session_comments/b": { text: "Kept" } });
+            await run(fns.clearDeletedComments, {});
+            await cleared();
+            for (const id of ["a", "b"]) assert.equal((await read(`workout_session_comments/${id}`)).text, "Kept");
+        });
+    });
+
     test("onUserDeleted removes the user from everyone else's data and their uploads", async () => {
         await seed({
             "users/u": { username: "uu", following_ids: ["t"] },
@@ -357,6 +401,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         assert.equal(await exists("users/u"), false);
         assert.equal(await exists("users/u/workout_sessions/own"), false);
         assert.equal(await exists("users/u/recipe_templates/rec1"), false);
+        assert.ok((await read("erasures/u")).requested_at);
         assert.deepEqual((await read("users/f")).following_ids, ["t"]);
         assert.deepEqual((await read("users/b")).blocked_user_ids, []);
         assert.equal(await exists("users/t/follow_requests/u"), false);

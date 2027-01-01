@@ -1082,6 +1082,20 @@ export function commentAuthorCorrection(comment, author) {
     return Object.fromEntries(Object.entries(change).map(([key, value]) => [key.replace("actor_", "author_"), value]));
 }
 
+// Whether a comment was deleted by its author and still holds what it said.
+export const keepsDeletedWords = (comment) => !!comment?.deleted_at && (!!comment.text || (comment.mentioned_user_ids ?? []).length > 0);
+
+// The notifications that quote a comment, which the apps name after it: to the workout's author, the author
+// of the comment it answers and everyone mentioned. A client writes these ids, so anything that could not
+// be one is left out.
+export function commentNotificationPaths(id, comment, parentAuthorId) {
+    const people = [comment.session_author_id, parentAuthorId, ...[comment.mentioned_user_ids ?? []].flat()];
+    return [...new Set(people)].filter(isPlainId)
+        .flatMap((uid) => ["comment", "mention"].map((type) => `users/${uid}/notifications/${type}_${id}`));
+}
+
+export const isPlainId = (id) => typeof id === "string" && /^(?!__)[\w-]{1,128}$/.test(id);
+
 // ---------------------------------------------------------------------------
 // AI limits: ai_usage/{uid} = { day, counts: { [function]: n }, recent: [epoch ms] }
 // ---------------------------------------------------------------------------

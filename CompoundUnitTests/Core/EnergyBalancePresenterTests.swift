@@ -49,6 +49,7 @@ struct EnergyBalancePresenterTests {
         func showFoodDayView(day: Date) { askedAbout.append(day) }
         func showBalancePlanView(presenter: EnergyBalancePresenter) { shown.append("besidePlan") }
         func showBalanceScaleView(presenter: EnergyBalancePresenter) { shown.append("scale") }
+        func dismissLastScreen() { shown.append("back") }
     }
 
     private static let calendar = Calendar.current
@@ -286,6 +287,16 @@ struct EnergyBalancePresenterTests {
         #expect(presenter.actionTitle == "Log Food")
         presenter.onActionPressed()
         #expect(router.meals.count == 1)
+    }
+
+    @Test("Test The Pages Behind It Close To The Balance, Not To Progress")
+    func testItsPagesCloseToTheBalance() {
+        let presenter = makePresenter([:])
+        presenter.onAgainstPlanPressed()
+        presenter.onDonePressed()
+        presenter.onDisagreementPressed()
+        presenter.onWeeksPressed()
+        #expect(router.shown == ["besidePlan", "back", "scale", "back"])
     }
 
     /// A meal already begun is opened, not thrown away.

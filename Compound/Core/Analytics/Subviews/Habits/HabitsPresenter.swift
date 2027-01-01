@@ -391,7 +391,7 @@ class HabitsPresenter {
         }
         interactor.playHaptic(option: .success)
         reload()
-        router.dismissScreen()
+        router.dismissLastScreen()
     }
 
     // MARK: - A year
@@ -421,11 +421,11 @@ class HabitsPresenter {
     /// Back to the tubes, at that week.
     func onYearWeekPressed(_ week: HabitWeek) {
         picked = week.id
-        router.dismissScreen()
+        router.dismissLastScreen()
     }
 
     func onDonePressed() {
-        router.dismissScreen()
+        router.dismissLastScreen()
     }
 }
 

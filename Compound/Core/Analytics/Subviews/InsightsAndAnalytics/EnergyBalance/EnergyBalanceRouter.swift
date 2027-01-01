@@ -15,6 +15,8 @@ protocol EnergyBalanceRouter: YourPlanEntryRouter, AskCoachRouter {
     func showFoodDayView(day: Date)
     func showBalancePlanView(presenter: EnergyBalancePresenter)
     func showBalanceScaleView(presenter: EnergyBalancePresenter)
+    /// Both are pages of this presenter, so its own screen stays.
+    func dismissLastScreen()
 }
 
 extension CoreRouter: EnergyBalanceRouter {

@@ -151,6 +151,9 @@ extension Phone {
         var session = try await interactor.plannedSession(
             for: item.dayPlan, in: interactor.activeMesocycle?.id, microcycleIndex: item.cycleIndex
         )
+        if let run = interactor.activeMesocycleRun, let cycle = item.cycleIndex, MesocycleSchedule.isDeload(cycleIndex: cycle, of: run.mesocycle) {
+            session.applyDeload { interactor.deloadRounding(for: $0) }
+        }
         try interactor.updateActiveSession(session)
         let began = Date()
         let sets = session.exercises.reduce(0) { $0 + $1.sets.count }

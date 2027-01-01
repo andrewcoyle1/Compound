@@ -60,7 +60,9 @@ struct MonthOfUseTests {
     private static let offline = 11...14
     private static let newPhoneOn = 26
     /// Trains past midnight.
-    private static let trainsLate = 21
+    private static let trainsLate = 22
+    /// Leaves Monday's check-in to Wednesday.
+    private static let putsOffCheckIn = 32...33
     /// Starts the plan again once it is done.
     private static let nextPlanOn = 34
 
@@ -113,7 +115,7 @@ struct MonthOfUseTests {
             #expect(!morning.lastWeek.hasPrefix("0 of") || morning.notes.contains("ate last week"), "Day \(day): \(morning.lastWeek)")
 
             if !Self.noWeighIn.contains(day) { try await phone.weighIn(((kilograms + wobble(day, 0.5)) * 10).rounded() / 10) }
-            if !morning.checkInWeek.isEmpty {
+            if !morning.checkInWeek.isEmpty, !Self.putsOffCheckIn.contains(day) {
                 #expect(!checkedIn.contains(morning.checkInWeek), "Day \(day): asked about \(morning.checkInWeek) twice")
                 checkedIn.append(morning.checkInWeek)
                 diary.append(stamp() + (try await checkIn(on: phone)))
@@ -258,7 +260,7 @@ struct MonthOfUseTests {
             text += "target \(Int(proposal.currentTargetKcal)) to \(Int(proposal.proposedTargetKcal)): \(WeekStoryTarget.reason(for: proposal))"
             story.onAcceptTargetPressed()
         } else {
-            text += "target \(story.target)"
+            text += "target \(story.target): \(story.sameText)"
             while !story.isOnLastChapter { story.onNextPressed() }
             story.onFinishPressed()
         }

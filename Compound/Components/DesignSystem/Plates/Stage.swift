@@ -273,7 +273,7 @@ struct StageRows: View {
                     Text(verbatim: row.name)
                         .plateFont(.body)
                         .foregroundStyle(.inkPrimary)
-                        .lineLimit(1)
+                        .plateLines(1)
                     Spacer(minLength: Spacing.s)
                     Text(verbatim: row.value)
                         .plateFont(.figureMini)

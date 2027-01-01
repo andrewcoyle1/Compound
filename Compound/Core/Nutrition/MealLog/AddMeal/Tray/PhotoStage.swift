@@ -98,7 +98,7 @@ struct PhotoStage: View {
             HStack(spacing: Spacing.s) {
                 Text(verbatim: item.displayName)
                     .plateFont(.title)
-                    .lineLimit(2)
+                    .plateLines(2)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 Button("Swap Food", systemImage: Symbol.swap, action: presenter.onGuessSwapPressed)

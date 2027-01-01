@@ -40,6 +40,8 @@ struct GymRackView: View {
     private func shelf(_ kind: RackKind) -> some View {
         let items = presenter.items(kind)
         let heaviest = items.map(\.kilograms).max() ?? 0
+        // All or none: the row takes its height from its first item.
+        let isCaptioned = kind != .plate || items.contains { $0.unit != presenter.unit }
         return RackShelf(title: kind.title, add: String(localized: "Add"), isEmpty: items.isEmpty) {
             presenter.onAddPressed(kind)
         } content: {
@@ -55,7 +57,7 @@ struct GymRackView: View {
                             height: Self.height
                         )
                         .frame(minWidth: PlateMetrics.target, minHeight: Self.height)
-                        if kind != .plate || item.unit != presenter.unit {
+                        if isCaptioned {
                             Text(verbatim: GymEquipmentFormat.weight(item.weight, item.unit)).plateFont(.note).foregroundStyle(.inkSecondary)
                         }
                     }

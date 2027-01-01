@@ -51,8 +51,27 @@ struct ProgressFigures {
     /// "+9", "-2.5", and "0" for a change too small to write.
     func change(_ value: Double, _ unit: ProgressUnit) -> String {
         // So that nothing is written as "-0.0".
-        guard abs(inUnit(value, unit)) >= smallest(unit) else { return 0.formatted() }
+        guard !isNothing(value, unit) else { return 0.formatted() }
         return inUnit(value, unit).formatted(style(unit).sign(strategy: .always(includingZero: false)))
+    }
+
+    /// A change too small to write.
+    func isNothing(_ value: Double, _ unit: ProgressUnit) -> Bool {
+        abs(inUnit(value, unit)) < smallest(unit)
+    }
+
+    /// "82.4 kg", "17.2%", "2,160 kcal".
+    func withUnit(_ value: Double, _ unit: ProgressUnit) -> String { withLabel(figure(value, unit), unit) }
+
+    /// "-2.5 kg"
+    func changeWithUnit(_ value: Double, _ unit: ProgressUnit) -> String { withLabel(change(value, unit), unit) }
+
+    private func withLabel(_ figure: String, _ unit: ProgressUnit) -> String {
+        switch unit {
+        case .percent: return figure + label(unit)
+        case .steps: return figure
+        default: return "\(figure) \(label(unit))"
+        }
     }
 
     private func smallest(_ unit: ProgressUnit) -> Double {

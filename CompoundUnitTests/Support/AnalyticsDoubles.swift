@@ -27,6 +27,8 @@ final class AnalyticsInteractorDouble: SpyGlobalInteractor, AnalyticsInteractor,
     var openLoggingBreak: LoggingBreak?
     var activeSession: WorkoutSessionModel?
     var draftMeal: MealLogModel?
+    var allExercises: [ExerciseModel] = []
+    var currentDietPlan: DietPlan?
     var preferences: [String: ExerciseUnitPreference] = [:]
     private(set) var savedSettings: [AnalyticsSettings] = []
     private(set) var blankWorkouts = 0
@@ -68,6 +70,7 @@ final class AnalyticsRouterDouble: AnalyticsRouter, ProgressMetricRouter, Progre
     func showYourPlanView(delegate: YourPlanDelegate) { shown.append(delegate.opensGoal ? "goal" : "yourPlan") }
     func showSettingPageView(delegate: SettingPageDelegate) { shown.append("settings \(delegate.page.rawValue)") }
     func showIntegrationsView(delegate: IntegrationsDelegate) { shown.append("integrations") }
+    func showWorkoutsView(delegate: WorkoutsDelegate) { shown.append("workouts") }
     func showWorkoutTrackerView() { shown.append("tracker") }
     func showAddMealView(delegate: AddMealDelegate) { shown.append("addMeal") }
     func showYourWeeksView() { shown.append("yourWeeks") }

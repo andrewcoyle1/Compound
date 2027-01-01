@@ -63,6 +63,7 @@ struct MealAccessoryView: View {
             Image(systemName: Symbol.meal)
                 .plateFont(.detailStrong)
                 .foregroundStyle(.inkPrimary)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: 32, height: 32)
                 .background(.quietFill, in: .circle)
                 .accessibilityHidden(true)

@@ -22,6 +22,8 @@ struct BlockDoneCard: View {
                     Text(verbatim: BlockWords.workouts(ended.block)).plateFont(.detail).foregroundStyle(PlateSurface.picked.softInk)
                 }
                 LoadedBar(plates: LoadedBar.Plate.plates(of: ended.block), height: 110)
+                    // In dark the picked card is white, and the dark colors' bar is lost on it.
+                    .environment(\.colorScheme, .light)
                 HStack(spacing: Spacing.s) {
                     Text(verbatim: next).plateFont(.detailStrong).frame(maxWidth: .infinity, alignment: .leading)
                     Image(systemName: Symbol.nextField).plateFont(.plateTitle)

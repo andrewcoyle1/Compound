@@ -12,10 +12,11 @@
 //
 //  On the tabs' own screens (`foldsBesideTab`), the card folds when the bar collapses: it becomes one
 //  row in the room beside the tab that is left, with the figure and the main button. With a workout or
-//  a draft meal under way that room is theirs, so the card stays whole and only settles lower. It is
-//  one card throughout, so every change of its size and place springs. `TabBarWatcher` says when the
-//  bar has collapsed, `FoldedFoot` decides, and what a folded card leaves out says so itself with
-//  `leftOutWhenFolded()`. To try another way, change it here.
+//  a draft meal under way that room is theirs, so the card stays whole and only settles lower. The card
+//  moves clear before either one's strip arrives (`isTabAccessoryDue`). It is one card throughout, so
+//  every change of its size and place springs, and what is in it moves with it. `TabBarWatcher` says
+//  when the bar has collapsed, `FoldedFoot` decides, and what a folded card leaves out says so itself
+//  with `leftOutWhenFolded()`. To try another way, change it here.
 //
 
 import SwiftUI
@@ -108,6 +109,8 @@ extension EnvironmentValues {
     @Entry var footButtonFills = true
     /// A workout or a draft meal is in the tab bar's accessory.
     @Entry var hasTabAccessory = false
+    /// It isn't on screen yet: the foot card is moving out of its way first.
+    @Entry var isTabAccessoryDue = false
 }
 
 private struct LeftOutWhenFolded: ViewModifier {
@@ -136,6 +139,7 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
     let card: Card
 
     @Environment(\.hasTabAccessory) private var hasAccessory
+    @Environment(\.isTabAccessoryDue) private var isAccessoryDue
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.layoutDirection) private var layoutDirection
@@ -148,6 +152,8 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
     @State private var wholeHeight: CGFloat = 0
     /// How far below its place the card is drawn, on its way there.
     @State private var lag: CGFloat = 0
+    /// How far above its place it is drawn, to leave room for an accessory that is due.
+    @State private var lead: CGFloat = 0
 
     func body(content: Content) -> some View {
         if folds {
@@ -168,8 +174,12 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
                     // it. So the card is put back where it was, and springs from there.
                     // The keyboard moves it further, and brings its own animation.
                     let step = old.bottom - new.bottom
-                    if old.bar > 0, new.width == old.width, abs(step) < PlateMetrics.accessoryReach { lag = step }
+                    if old.bar > 0, new.width == old.width, abs(step) < PlateMetrics.accessoryReach {
+                        lag = step - lead
+                        lead = 0
+                    }
                 }
+                .task(id: isAccessoryDue) { await makeRoom() }
                 .onChange(of: lag) {
                     if lag != 0 { withReducedMotionAnimation(.plate) { lag = 0 } }
                 }
@@ -180,6 +190,19 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
                     .background { FootSurface() }
                     .reducedMotionAnimation(.plate, value: phase)
             }
+        }
+    }
+
+    /// Lifts the card before the accessory comes. Beside a collapsed bar the accessory takes the room the
+    /// card folds into, and unfolding is enough.
+    private func makeRoom() async {
+        if isAccessoryDue {
+            guard collapsedTab == nil, horizontalSizeClass == .compact else { return }
+            withReducedMotionAnimation(.plate) { lead = PlateMetrics.accessoryLift }
+        } else if lead != 0 {
+            // The safe area should have moved by now. If it hasn't, nothing came.
+            try? await Task.sleep(for: PlateTiming.waitForAccessory)
+            if !Task.isCancelled, lead != 0 { withReducedMotionAnimation(.plate) { lead = 0 } }
         }
     }
 
@@ -210,7 +233,10 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
         return padded(row)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if row == nil { wholeHeight = $0 } }
             .environment(\.foldedFootHeight, row?.height)
-            .background { FoldingFootSurface(isFolded: row != nil, reach: screen.bar + max(0, -lag)) }
+            // What is in the card is placed in the card as it is now, not as it will be: without this the
+            // figure takes its full size and place at once, and stands out above a card still unfolding.
+            .geometryGroup()
+            .background { FoldingFootSurface(isFolded: row != nil, reach: screen.bar + max(0, lead - lag)) }
             .padding(.leading, row?.leading ?? 0)
             .padding(.trailing, row?.trailing ?? 0)
             // An inset can't be less than nothing, so a row all of the way down takes up its drop.
@@ -218,7 +244,7 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
             .padding(.bottom, -drop)
             .reducedMotionAnimation(.plate, value: phase)
             .reducedMotionAnimation(.plate, value: row)
-            .offset(y: lag)
+            .offset(y: lag - lead)
     }
 }
 

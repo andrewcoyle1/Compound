@@ -40,6 +40,8 @@ struct SheetFrame<Content: View>: View {
     var detents: Set<PresentationDetent> = [.medium, .large]
     @ViewBuilder let content: Content
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.m) { content }
@@ -51,7 +53,8 @@ struct SheetFrame<Content: View>: View {
         .scrollBounceBehavior(.basedOnSize)
         .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
-        .presentationDetents(detents)
+        // Half a screen of accessibility text is a title and its buttons, with no room for the choices.
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : detents)
         .presentationDragIndicator(.visible)
     }
 }

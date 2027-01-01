@@ -88,7 +88,7 @@ struct FoodItemQuickAddView: View {
                 spoken: { "\(NutrientLine.whole($0)) \(presenter.unitOfEnergy.acronym)" }
             )
             .id("\(presenter.unitOfEnergy.rawValue) \(presenter.scale.range.upperBound)")
-            .padding(.horizontal, -Spacing.l)
+            .reachesEdges()
         }
         if !presenter.sizes.isEmpty, presenter.typing == nil { sizes }
         if presenter.macrosDisagree { disagreement }

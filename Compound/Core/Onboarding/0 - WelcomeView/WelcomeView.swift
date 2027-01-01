@@ -22,7 +22,10 @@ struct WelcomeView: View {
     var body: some View {
         PlanPage(title: "", subtitle: "") {
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("What first?").plateFont(.figureHuge).minimumScaleFactor(0.5).accessibilityAddTraits(.isHeader)
+                Text("What first?").plateFont(.figureHuge).minimumScaleFactor(0.5)
+                    // Already the largest words on the page. Any larger and one of them breaks in two.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                    .accessibilityAddTraits(.isHeader)
                 Text("No account, no questions. Pick one and go.").plateFont(.title).foregroundStyle(.inkSecondary)
             }
             PlateGrid {

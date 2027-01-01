@@ -61,15 +61,30 @@ struct ProgressReaderTests {
 
     // MARK: - Tape
 
-    @Test("Test The Tape Shows Its Change And Judges Nothing")
+    @Test("Test The Tape Is Judged By How Far Off It Is In Each Place")
     func testTape() {
         var reader = Logs.reader()
         reader.measurements = [Logs.waist(86.5, 60), Logs.waist(84, 2), Logs.neck(39, 50), Logs.neck(39, 20), Logs.neck(39, 1)]
         let waist = reader.tape(.waist)
         #expect(waist.change == -2.5)
-        #expect(waist.verdict == .unjudged)
+        #expect(waist.start == 86.5)
+        #expect(waist.verdict == .moved)
+        #expect(!waist.isClear)
+        #expect(reader.tape(.neck).verdict == .level)
         // The waist goes first, though the neck was measured more.
         #expect(reader.tapes == [.waist, .neck])
+    }
+
+    @Test("Test The Bust And Body Fat Have Nothing To Be Judged By")
+    func testUnjudged() {
+        var reader = Logs.reader()
+        reader.measurements = [(40, 95.0), (2, 88.0)].map { daysAgo, value in
+            BodyMeasurementEntry(id: "\(daysAgo)", authorId: "author-1", bodyFatPercentage: value / 4, bustCircumference: value, date: Logs.date(daysAgo))
+        }
+        for series in [reader.tape(.bust), reader.bodyFat] {
+            #expect(series.verdict == .unjudged)
+            #expect(series.change != nil)
+        }
     }
 
     // MARK: - Lifts
@@ -89,24 +104,39 @@ struct ProgressReaderTests {
         #expect(reader.lift("bench").name == "Bench")
     }
 
-    @Test("Test A Lift Is Its Estimated One-Rep Max, Unjudged")
+    @Test("Test A Lift Is Its Last Three Workouts Against Its First Three")
     func testLiftChange() throws {
         var reader = Logs.reader()
-        reader.sessions = [Logs.session(30, [.init("bench", 80, 6)]), Logs.session(3, [.init("bench", 85, 6)])]
+        reader.sessions = Logs.weekly("bench", [80, 80, 80, 85, 85, 85], reps: 6)
         let series = reader.lift("bench")
         #expect(series.unit == .load(templateId: "bench"))
         #expect(abs(try #require(series.change) - 6) < 0.001)
-        #expect(series.verdict == .unjudged)
+        #expect(series.verdict == .moved)
+        #expect(!series.isClear)
+        // One bad day at the end isn't a change.
+        reader.sessions = Logs.weekly("bench", [80, 80, 80, 80, 80, 74], reps: 6)
+        #expect(reader.lift("bench").verdict == .level)
+    }
+
+    @Test("Test A Lift Waits For Six Workouts")
+    func testFewWorkouts() {
+        var reader = Logs.reader()
+        reader.sessions = Logs.weekly("bench", [80, 90])
+        let series = reader.lift("bench")
+        #expect(series.verdict == .needs(4))
+        #expect(series.change == nil)
+        #expect(series.figure != nil)
     }
 
     @Test("Test A Lift With No Weight Counts Its Reps")
     func testReps() {
         var reader = Logs.reader()
-        reader.sessions = [Logs.session(30, [.init("dip", nil, 8)]), Logs.session(3, [.init("dip", nil, 11)])]
+        reader.sessions = [8, 8, 8, 11, 11, 11].enumerated().map { place, reps in Logs.session(40 - 7 * place, [.init("dip", nil, reps)]) }
         let series = reader.lift("dip")
         #expect(series.unit == .reps)
         #expect(series.figure == 11)
         #expect(series.change == 3)
+        #expect(series.verdict == .moved)
     }
 
     // MARK: - Expenditure
@@ -146,13 +176,35 @@ struct ProgressReaderTests {
         #expect(reader.series(.eaten).figure == 2_000)
     }
 
-    @Test("Test A Mean Is Compared Only With Enough Days Before It")
+    @Test("Test Steps Are Compared By Four Whole Weeks On Each Side")
     func testMeanChange() {
         var reader = Logs.reader(.fourWeeks)
         reader.steps = (1...28).map { Logs.steps(8_000, $0) }
         #expect(reader.series(.steps).change == nil)
         reader.steps += (29...40).map { Logs.steps(7_000, $0) }
+        #expect(reader.series(.steps).change == nil)
+        #expect(reader.series(.steps).verdict == .unjudged)
+        reader.steps += (41...56).map { Logs.steps(7_000, $0) }
         #expect(reader.series(.steps).change == 1_000)
+        #expect(reader.series(.steps).verdict == .moved)
+        #expect(reader.series(.steps).weeks == 4)
+    }
+
+    @Test("Test Steps That Differ As Much Week By Week Are Level")
+    func testLevelSteps() {
+        var reader = Logs.reader(.fourWeeks)
+        // The same swing in every four weeks, and 300 more in the latest.
+        reader.steps = (1...56).map { day in Logs.steps([7_000, 9_000, 8_000, 6_000][(day - 1) / 7 % 4] + (day > 28 ? 0 : 300), day) }
+        #expect(reader.series(.steps).change == 300)
+        #expect(reader.series(.steps).verdict == .level)
+    }
+
+    @Test("Test Eaten Is Compared And Not Judged")
+    func testEatenChange() {
+        var reader = Logs.reader(.fourWeeks)
+        reader.meals = (1...28).map { Logs.meal(2_000, $0) } + (29...40).map { Logs.meal(1_800, $0) }
+        #expect(reader.series(.eaten).change == 200)
+        #expect(reader.series(.eaten).verdict == .unjudged)
     }
 
     @Test("Test Two Counts For One Day Keep The Higher")
@@ -202,19 +254,78 @@ private struct RealWeightInput: Decodable {
     let lastKg: Double
 }
 
+/// A rule's cases that end in a change with its verdict, or in none.
+private struct JudgedCase<Input: Decodable>: Decodable {
+    let input: Input
+    let expected: JudgedExpected?
+}
+
+private struct JudgedExpected: Decodable {
+    let start: Double
+    let change: Double
+    let moved: Bool
+    let isClear: Bool
+}
+
+private struct BestsInput: Decodable {
+    let bests: [Double]
+}
+
+private struct TapeInput: Decodable {
+    let site: TapeSite
+    let readings: [Double]
+}
+
+private struct StepsInput: Decodable {
+    let before: [[Double]]
+    let now: [[Double]]
+}
+
 private struct ProgressFixture: Decodable {
     let realChange: [RealChangeCase]
     let realWeightChange: [RealWeightCase]
+    let liftChange: [JudgedCase<BestsInput>]
+    let repsChange: [JudgedCase<BestsInput>]
+    let tapeChange: [JudgedCase<TapeInput>]
+    let stepsChange: [JudgedCase<StepsInput>]
 }
 
 /// `RealChange` against the same cases as `maths/`.
 struct ProgressParityTests {
-    @Test("Test A Real Change Matches The Parity Fixture")
-    func testFixture() throws {
+    private func fixture() throws -> ProgressFixture {
         let url = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("contracts/fixtures/progress-parity.json")
-        let fixture = try JSONDecoder().decode(ProgressFixture.self, from: Data(contentsOf: url))
+        return try JSONDecoder().decode(ProgressFixture.self, from: Data(contentsOf: url))
+    }
+
+    private func check<Input>(_ cases: [JudgedCase<Input>], _ judge: (Input) -> RealChange.Judged?) {
+        #expect(cases.count > 5)
+        for item in cases {
+            let actual = judge(item.input)
+            guard let actual, let expected = item.expected else {
+                #expect(actual == nil && item.expected == nil, "\(item.input)")
+                continue
+            }
+            #expect(abs(actual.start - expected.start) < 1e-6, "\(item.input)")
+            #expect(abs(actual.change - expected.change) < 1e-6, "\(item.input)")
+            #expect(actual.moved == expected.moved, "\(item.input)")
+            #expect(actual.isClear == expected.isClear, "\(item.input)")
+        }
+    }
+
+    @Test("Test Lifts, Tape And Steps Match The Parity Fixture")
+    func testJudged() throws {
+        let fixture = try fixture()
+        check(fixture.liftChange) { RealChange.lift($0.bests) }
+        check(fixture.repsChange) { RealChange.reps($0.bests) }
+        check(fixture.tapeChange) { RealChange.tape($0.readings, at: $0.site) }
+        check(fixture.stepsChange) { RealChange.steps(before: $0.before, now: $0.now) }
+    }
+
+    @Test("Test A Real Change Matches The Parity Fixture")
+    func testFixture() throws {
+        let fixture = try fixture()
         #expect(fixture.realChange.count > 4)
         for item in fixture.realChange {
             let actual = RealChange.isReal(change: item.input.change, firstSD: item.input.firstSD, lastSD: item.input.lastSD)

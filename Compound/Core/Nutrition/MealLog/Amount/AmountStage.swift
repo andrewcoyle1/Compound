@@ -138,7 +138,7 @@ struct AmountStage: View {
         )
         // Another unit, or a larger amount typed, is another ruler.
         .id("\(edit.choice) \(scale.range.upperBound) \(scale.step)")
-        .padding(.horizontal, -Spacing.l)
+        .reachesEdges()
     }
 
     private var units: some View {

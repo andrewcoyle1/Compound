@@ -95,6 +95,11 @@ enum Symbol {
     static let hold = "equal"
     static let goLower = "arrow.down.right"
     static let goHigher = "arrow.up.right"
+    /// A change bigger than its give or take.
+    static let rose = "arrow.up"
+    static let fell = "arrow.down"
+    /// A figure that is on the Progress tab.
+    static let onTab = "pin.fill"
     static let streak = "calendar.badge.checkmark"
     static let habits = "repeat"
     static let analytics = "chart.xyaxis.line"

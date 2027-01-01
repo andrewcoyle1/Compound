@@ -35,7 +35,7 @@ struct WorkedMuscles: View {
         let main = names(.full)
         let helped = names(.soft)
         if !shades.isEmpty {
-            HStack(spacing: Spacing.l) {
+            AdaptiveStack(spacing: Spacing.l) {
                 MuscleMap(shades: shades).frame(width: Self.width)
                 VStack(alignment: .leading, spacing: Spacing.m) {
                     if let main { line("Trained", names: main) }

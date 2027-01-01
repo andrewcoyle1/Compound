@@ -25,6 +25,7 @@ struct CreateRecipeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.xl) {
                 top.settles(0)
+                if dynamicTypeSize.isAccessibilitySize { servings }
                 ingredients
                 more
             }
@@ -75,12 +76,18 @@ struct CreateRecipeView: View {
         HStack(spacing: Spacing.m) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Name").plateFont(.detail).foregroundStyle(.inkSecondary)
-                TextField("What is it?", text: $presenter.draft.name)
+                TextField("What is it?", text: $presenter.draft.name, axis: .vertical)
                     .plateFont(.figure)
                     .focused($isWriting)
                     .textInputAutocapitalization(.words)
                     .submitLabel(.done)
                     .accessibilityLabel("Recipe name")
+                    // In a field that wraps, Return adds a line in place of finishing.
+                    .onChange(of: presenter.draft.name) { _, name in
+                        guard name.contains(where: \.isNewline) else { return }
+                        presenter.draft.name = name.split(whereSeparator: \.isNewline).joined(separator: " ")
+                        isWriting = false
+                    }
             }
             RecipeArt(picture: presenter.draft.shownPicture)
         }
@@ -89,13 +96,41 @@ struct CreateRecipeView: View {
         .plateSurface()
     }
 
+    // MARK: - How many it feeds
+
+    /// At the accessibility sizes only, where the foot has no room for it: there it would leave too little
+    /// of the page to read.
+    private var servings: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Stepper(value: $presenter.draft.servings, in: 1...CreateRecipeDraft.mostServings) { serves }
+            inAll
+        }
+        .padding(PlateMetrics.padding)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .plateSurface()
+    }
+
+    private var serves: some View {
+        Text("Serves \(presenter.draft.servings.formatted())").plateFont(.detailStrong).contentTransition(.numericText())
+    }
+
+    @ViewBuilder
+    private var inAll: some View {
+        if let calories = presenter.caloriesInAll {
+            Text("\(NutrientLine.whole(calories)) kcal in all").plateFont(.detail).foregroundStyle(.inkSecondary)
+        }
+    }
+
     // MARK: - What goes in it
 
     private var ingredients: some View {
         VStack(alignment: .leading, spacing: Spacing.s) {
-            HStack(alignment: .firstTextBaseline) {
+            let heading = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.s))
+            heading {
                 Text("Ingredients").plateFont(.title).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Spacing.s)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text("for the whole pot").plateFont(.detail).foregroundStyle(.inkSecondary)
             }
             PlateGrid {
@@ -203,16 +238,12 @@ struct CreateRecipeView: View {
                         .buttonStyle(.platePrimary)
                         .disabled(!presenter.canSave)
                 }
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Serves \(presenter.draft.servings.formatted())").plateFont(.detailStrong).contentTransition(.numericText())
-                    Spacer(minLength: Spacing.s)
-                    if let calories = presenter.caloriesInAll {
-                        Text("\(NutrientLine.whole(calories)) kcal in all").plateFont(.detail).foregroundStyle(.inkSecondary)
+                if !dynamicTypeSize.isAccessibilitySize {
+                    HStack(alignment: .firstTextBaseline) {
+                        serves
+                        Spacer(minLength: Spacing.s)
+                        inAll
                     }
-                }
-                if dynamicTypeSize.isAccessibilitySize {
-                    Stepper("Servings", value: $presenter.draft.servings, in: 1...CreateRecipeDraft.mostServings)
-                } else {
                     Ruler(
                         String(localized: "Servings"),
                         value: $presenter.draft.servings,
@@ -220,7 +251,7 @@ struct CreateRecipeView: View {
                         gap: 34,
                         spoken: { $0.formatted() }
                     )
-                    .padding(.horizontal, -PlateMetrics.footPadding)
+                    .reachesEdges(past: PlateMetrics.footPadding)
                 }
             }
         }

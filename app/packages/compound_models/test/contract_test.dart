@@ -263,7 +263,12 @@ final _models =
     };
 
 /// Only the SwiftUI app reads and writes these; this app is deprecated.
-const _swiftOnly = {'workout_notes'};
+const _swiftOnly = {
+  'cardio_session',
+  'plan_week',
+  'training_plan',
+  'workout_notes',
+};
 
 final _root = Directory('../../../contracts/firestore');
 

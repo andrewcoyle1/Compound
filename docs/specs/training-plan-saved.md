@@ -3,7 +3,8 @@
 The owner read this design on 1 Jan 2027 and said "This all looks good", which accepts the six recommendations in
 [Decisions for the owner](#decisions-for-the-owner). The generator it builds on is in `training-plan.md`.
 
-**Built so far:** prompt 1 (`planCheck`, `PLAN_GENERATOR` and the fixture). Where the build had to settle something this
+**Built so far:** prompt 1 (`planCheck`, `PLAN_GENERATOR` and the fixture) and prompt 2 (the three collections, their rules and
+`TrainingPlanManager`, switched off). Where the build had to settle something this
 design left open, `training-plan.md`, "When the plan is written again", is the rule.
 
 ## Summary
@@ -22,13 +23,15 @@ Three collections under `users/{uid}`. Every field name is snake\_case, every fi
 
 | Collection | One document is | Written when |
 | --- | --- | --- |
-| `training_plans/{plan_id}` | One plan from one day onward: the answers, the profile, the thresholds | A plan is made, its thresholds change, or it ends |
+| `race_plans/{plan_id}` | One plan from one day onward: the answers, the profile, the thresholds | A plan is made, its thresholds change, or it ends |
 | `cardio_sessions/{session_id}` | One swim, ride or run that was done | A session is marked done by hand or matched from Apple Health |
 | `plan_weeks/{plan_id}_{monday}` | How one week went: sore spots, illness, days off, sessions moved or skipped | The person answers “How are you this week?” or moves a session |
 
+Plans are in `race_plans` because `users/{uid}/training_plans` is taken: it holds copies of macrocycles from before they were renamed, which `functions/scripts/migrateMesocycleNames.js --delete-old` deletes.
+
 **A plan is never edited into a different plan.** Changing the answers, or accepting a proposed new plan, makes a new document whose `replaces_plan_id` names the old one, and the old one gets `status: replaced` and `ended_on`. Weeks before a plan’s `from` are read from the plan it replaced. This is how weight goals already work (`GoalManager`), and it keeps the past from being rewritten when the answers change.
 
-### `training_plans/{plan_id}`
+### `race_plans/{plan_id}`
 
 | Field | Type | Notes |
 | --- | --- | --- |
@@ -58,7 +61,7 @@ Three collections under `users/{uid}`. Every field name is snake\_case, every fi
 | `effort` | int, 1 to 10 | How hard it felt. Asked once, after the session. |
 | `source` | `health`, `manual` | Required. |
 | `health_id` | string | The Apple Health workout’s UUID, so the same workout is never saved twice. |
-| `plan_id`, `planned_index` | string, int | The planned session it stands for, if any: its place in that day’s sessions. |
+| `plan_id`, `planned_index` | string, int | The planned session it stands for, if any: its place among its week’s sessions, as `moved` and `skipped` count. |
 | `test_result` | number | A threshold test’s result: the 20 minutes’ average watts for a ride, or the threshold pace in seconds that \`thresholdPace\` gives for a run or swim. |
 
 It holds no route, no lap data and no heart-rate trace. The document is what the plan needs to adapt and nothing more.
@@ -73,6 +76,7 @@ It holds no route, no lap data and no heart-rate trace. The document is what the
 | `days_off` | int |  |
 | `moved` | array of `{index, to_day}` | A planned session done on another day of the same week. |
 | `skipped` | array of int | Planned sessions the person said they will not do. |
+| `declined_on` | day | The last day a new plan was proposed and turned down, so it isn’t proposed again at once. |
 
 This model must adopt `ReplacesClearedFields`: getting better clears `sore` and `illness`, and a merged save would never send that.
 
@@ -144,7 +148,7 @@ Rules that hold throughout:
 
 | Screen | What it does | Reads and writes |
 | --- | --- | --- |
-| Make a plan | The 14 answers, then the plan in summary with its warnings, then Save. | Writes `training_plans`. |
+| Make a plan | The 14 answers, then the plan in summary with its warnings, then Save. | Writes `race_plans`. |
 | The plan | Every week as a bar, the phases, the races, this week marked. | Reads the active plan and the ones it replaced. |
 | A week | Each day’s sessions, done or not, with “How are you this week?”. | Reads all three collections. Writes `plan_weeks`. |
 | A session | The workout’s steps with a pace, power or heart rate each, and Mark as Done. | Writes `cardio_sessions`. |

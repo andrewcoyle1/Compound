@@ -155,14 +155,19 @@ struct SocialView: View {
                 extra: { SharedBarView(bar: last, height: 72) }
             )
         case .alone(let mine):
-            LoadItWithSomeone(name: mine.firstName, imageUrl: mine.user.profileImageNameCalculated, fraction: mine.weeklyProgress)
-            if presenter.waitsForFollowBack {
-                ProgressNote(
-                    symbol: Symbol.friends,
-                    title: String(localized: "No one follows you back yet"),
-                    detail: String(localized: "A friend joins your bar once you follow each other.")
-                )
-            }
+            aloneCard(mine)
+        }
+    }
+
+    @ViewBuilder
+    private func aloneCard(_ mine: CircleMember) -> some View {
+        LoadItWithSomeone(name: mine.firstName, imageUrl: mine.user.profileImageNameCalculated, fraction: mine.weeklyProgress)
+        if presenter.waitsForFollowBack {
+            ProgressNote(
+                symbol: Symbol.friends,
+                title: String(localized: "No one follows you back yet"),
+                detail: String(localized: "A friend joins your bar once you follow each other.")
+            )
         }
     }
 

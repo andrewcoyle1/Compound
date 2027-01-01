@@ -5,7 +5,7 @@
 //  Created by Andrew Coyle on 26/10/2025.
 //
 
-import Foundation
+import SwiftUI
 
 /// The foods in the user's own library.
 @Observable
@@ -35,6 +35,8 @@ class FoodsPresenter {
         let isFavourite: Bool
         /// It was saved without its calories, and is the user's to fill in.
         var asksForCalories = false
+        /// Only its author can change a food.
+        var isOwn = false
 
         var id: String { food.id }
     }
@@ -110,7 +112,8 @@ class FoodsPresenter {
                 food: food,
                 item: logged.item(of: .food(food)),
                 isFavourite: favourites.contains(food.id),
-                asksForCalories: food.calories == nil && FoodFigures(food: food, userId: userId) != nil
+                asksForCalories: food.calories == nil && FoodFigures(food: food, userId: userId) != nil,
+                isOwn: userId != nil && food.authorId == userId
             )
         }
     }
@@ -157,6 +160,61 @@ class FoodsPresenter {
                 interactor.playHaptic(option: .error)
                 router.showFailure(String(localized: "Unable to Log Food"), error: error)
             }
+        }
+    }
+
+    // MARK: - What a long press offers
+
+    func actions(for entry: Entry) -> FoodLibraryPlate.Actions {
+        FoodLibraryPlate.Actions(
+            onEdit: entry.isOwn ? { self.onEditPressed(entry.food) } : nil,
+            onFavourite: { self.onFavouritePressed(entry) },
+            onDelete: entry.isOwn ? { self.onDeletePressed(entry.food) } : nil
+        )
+    }
+
+    func onEditPressed(_ food: FoodModel) {
+        scan = nil
+        router.showCreateFoodView(delegate: CreateFoodDelegate(editing: food))
+    }
+
+    func onFavouritePressed(_ entry: Entry) {
+        interactor.playHaptic(option: .selection)
+        interactor.trackEvent(event: Event.favouriteStart)
+        Task {
+            do {
+                try await interactor.setFavouriteFood(id: entry.food.id, isFavourite: !entry.isFavourite)
+                interactor.trackEvent(event: Event.favouriteSuccess)
+            } catch {
+                interactor.trackEvent(event: Event.favouriteFail(error: error))
+                router.showFailure(String(localized: "Unable to Update Favorites"), error: error)
+            }
+        }
+    }
+
+    func onDeletePressed(_ food: FoodModel) {
+        router.showAlert(
+            title: String(localized: "Delete Food"),
+            subtitle: String(localized: "Are you sure you want to delete '\(food.name)'? This action cannot be undone."),
+            buttons: {
+                AnyView(HStack {
+                    Button("Delete", role: .destructive) { Task { await self.delete(food) } }
+                    Button("Cancel", role: .cancel) { }
+                })
+            }
+        )
+    }
+
+    func delete(_ food: FoodModel) async {
+        interactor.trackEvent(event: Event.deleteStart)
+        do {
+            try await interactor.deleteFood(ingredientId: food.id)
+            interactor.playHaptic(option: .success)
+            interactor.trackEvent(event: Event.deleteSuccess)
+        } catch {
+            interactor.playHaptic(option: .error)
+            interactor.trackEvent(event: Event.deleteFail(error: error))
+            router.showSimpleAlert(title: String(localized: "Failed to delete food"), subtitle: String(localized: "Please try again later"))
         }
     }
 
@@ -261,6 +319,12 @@ extension FoodsPresenter {
         case figuresStart
         case figuresSuccess
         case figuresFail(error: Error)
+        case favouriteStart
+        case favouriteSuccess
+        case favouriteFail(error: Error)
+        case deleteStart
+        case deleteSuccess
+        case deleteFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -274,20 +338,26 @@ extension FoodsPresenter {
             case .figuresStart:   "FoodsView_AddFigures_Start"
             case .figuresSuccess: "FoodsView_AddFigures_Success"
             case .figuresFail:    "FoodsView_AddFigures_Fail"
+            case .favouriteStart:   "FoodsView_Favourite_Start"
+            case .favouriteSuccess: "FoodsView_Favourite_Success"
+            case .favouriteFail:    "FoodsView_Favourite_Fail"
+            case .deleteStart:      "FoodsView_Delete_Start"
+            case .deleteSuccess:    "FoodsView_Delete_Success"
+            case .deleteFail:       "FoodsView_Delete_Fail"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
             case .filterChanged(let filter): ["filter": String(describing: filter)]
-            case .logFail(error: let error), .figuresFail(error: let error): error.eventParameters
+            case .logFail(let error), .figuresFail(let error), .favouriteFail(let error), .deleteFail(let error): error.eventParameters
             default: nil
             }
         }
 
         var type: LogType {
             switch self {
-            case .logFail, .figuresFail: .severe
+            case .logFail, .figuresFail, .favouriteFail, .deleteFail: .severe
             default: .analytic
             }
         }

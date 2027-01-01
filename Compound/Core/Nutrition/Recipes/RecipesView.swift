@@ -56,6 +56,7 @@ struct RecipesView: View {
                     nutrients: entry.item.nutrients,
                     amount: AmountFigure.text(of: entry.item),
                     recipe: entry.recipe.shownPicture,
+                    actions: presenter.actions(for: entry),
                     onOpen: { presenter.onRecipePressed(recipe: entry.recipe) },
                     onLog: { presenter.onLogPressed(entry) }
                 )

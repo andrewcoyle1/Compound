@@ -312,6 +312,10 @@ extension AppViewForUITesting {
             ("STARTSCREEN_CREATE_FOOD_LABEL", {
                 builder.createFoodView(router: $0, delegate: CreateFoodDelegate(label: .mockGreekYogurt)).any()
             }),
+            ("STARTSCREEN_EDIT_FOOD", {
+                builder.createFoodView(router: $0, delegate: CreateFoodDelegate(editing: .mockGreekYogurt)).any()
+            }),
+            ("STARTSCREEN_EDIT_RECIPE", { builder.createRecipeView(router: $0, delegate: CreateRecipeDelegate(editing: .mock)).any() }),
             ("STARTSCREEN_CREATE_RECIPE", { builder.createRecipeView(router: $0, delegate: CreateRecipeDelegate(name: "Chicken Chili")).any() }),
             // One item already on the plate, so the "N on plate" toolbar text and a quick-add
             // checkmark have something to show.

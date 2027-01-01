@@ -143,6 +143,7 @@ struct RecipeDetailDeletionTests {
 
     private final class Interactor: SpyGlobalInteractor, RecipeDetailInteractor {
         var currentUser: UserModel? = UserModel(userId: "user-1")
+        var userRecipeTemplates: [RecipeTemplateModel] = []
         var deleteError: Error?
         private(set) var deletedIds: [String] = []
 
@@ -157,19 +158,40 @@ struct RecipeDetailDeletionTests {
         }
     }
 
-    private final class Router: AlertRecordingRouter, RecipeDetailRouter { }
+    private final class Router: AlertRecordingRouter, RecipeDetailRouter {
+        private(set) var forms: [CreateRecipeDelegate] = []
+        func showCreateRecipeView(delegate: CreateRecipeDelegate) { forms.append(delegate) }
+    }
 
     private func recipe(authorId: String = "user-1") -> RecipeTemplateModel {
         let date = Date(timeIntervalSince1970: 1_000_000)
         return RecipeTemplateModel(id: "chilli", authorId: authorId, name: "Chilli", dateCreated: date, dateModified: date)
     }
 
-    @Test("Test Only The Authors Recipe Can Be Deleted")
-    func testOnlyTheAuthorsRecipeCanBeDeleted() {
+    /// Two recipes with one id are equal, so a page that kept the one it was opened with would not show a change.
+    @Test("Test The Page Shows The Recipe As It Is Saved Now")
+    func testThePageShowsTheSavedRecipe() throws {
+        let interactor = Interactor()
+        let router = Router()
+        let presenter = RecipeDetailPresenter(interactor: interactor, router: router)
+        let delegate = RecipeDetailDelegate(recipeTemplate: recipe())
+        #expect(presenter.recipe(delegate).name == "Chilli")
+
+        presenter.onEditPressed(recipe: presenter.recipe(delegate))
+        #expect(router.forms.first?.editing?.id == "chilli")
+        let date = Date(timeIntervalSince1970: 1_000_000)
+        interactor.userRecipeTemplates = [
+            RecipeTemplateModel(id: "chilli", authorId: "user-1", name: "Hot Chilli", dateCreated: date, dateModified: date)
+        ]
+        #expect(presenter.recipe(delegate).name == "Hot Chilli")
+    }
+
+    @Test("Test Only The Authors Recipe Can Be Changed")
+    func testOnlyTheAuthorsRecipeCanBeChanged() {
         let presenter = RecipeDetailPresenter(interactor: Interactor(), router: Router())
 
-        #expect(presenter.canDelete(recipe: recipe()))
-        #expect(!presenter.canDelete(recipe: recipe(authorId: "someone-else")))
+        #expect(presenter.canChange(recipe: recipe()))
+        #expect(!presenter.canChange(recipe: recipe(authorId: "someone-else")))
     }
 
     @Test("Test Delete Asks First")

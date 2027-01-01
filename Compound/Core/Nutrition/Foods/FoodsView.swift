@@ -61,6 +61,7 @@ struct FoodsView<Scanner: View>: View {
                     amount: AmountFigure.text(of: entry.item),
                     picture: entry.food.chosenPicture,
                     asksForCalories: entry.asksForCalories,
+                    actions: presenter.actions(for: entry),
                     onOpen: { presenter.onEntryPressed(entry) },
                     onLog: { presenter.onLogPressed(entry) }
                 )

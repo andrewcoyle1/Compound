@@ -36,6 +36,15 @@ class RecipeDetailPresenter {
         interactor.trackEvent(event: Event.onDisappear)
     }
 
+    /// The recipe as it is saved now, or as it was opened when it isn't in the library.
+    func recipe(_ delegate: RecipeDetailDelegate) -> RecipeTemplateModel {
+        interactor.userRecipeTemplates.first { $0.id == delegate.recipeTemplate.id } ?? delegate.recipeTemplate
+    }
+
+    func onEditPressed(recipe: RecipeTemplateModel) {
+        router.showCreateRecipeView(delegate: CreateRecipeDelegate(editing: recipe))
+    }
+
     /// Favourites live on the food log settings, which is what the library's Favourites tab reads.
     func onFavouritePressed(delegate: RecipeDetailDelegate) {
         let newValue = !isFavourited
@@ -114,7 +123,8 @@ class RecipeDetailPresenter {
 
     private(set) var isDeleting: Bool = false
 
-    func canDelete(recipe: RecipeTemplateModel) -> Bool {
+    /// Its author can change it and delete it, and nobody else.
+    func canChange(recipe: RecipeTemplateModel) -> Bool {
         recipe.authorId != nil && recipe.authorId == currentUser?.userId
     }
 

@@ -47,8 +47,12 @@ extension CoreBuilder {
 
 extension CoreRouter {
     func showLogMeasurementView(kind: BodyMeasurementKind) {
+        showLogMeasurementView(kind: kind, onGone: { })
+    }
+
+    func showLogMeasurementView(kind: BodyMeasurementKind, onGone: @escaping () -> Void) {
         // Half a screen hid the keypad's last row behind Save.
-        router.showScreen(.sheetConfig(config: .full)) { router in
+        router.showScreen(.sheetConfig(config: .full), onDidDismiss: onGone) { router in
             builder.logMeasurementView(router: router, kind: kind)
         }
     }

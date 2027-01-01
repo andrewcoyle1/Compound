@@ -17,19 +17,19 @@ enum RealChange {
     static let clearZ = 1.96
 
     /// Whether two estimates of one figure differ by more than their own uncertainty: the 80% interval
-    /// of their difference leaves out zero, or that of another `z`. The two are taken as independent.
-    static func isReal(change: Double, firstSD: Double, lastSD: Double, z: Double = usualZ) -> Bool {
-        abs(change) > z * (firstSD * firstSD + lastSD * lastSD).squareRoot()
+    /// of their difference leaves out zero, or that of another `limit`. The two are taken as independent.
+    static func isReal(change: Double, firstSD: Double, lastSD: Double, limit: Double = usualZ) -> Bool {
+        abs(change) > limit * (firstSD * firstSD + lastSD * lastSD).squareRoot()
     }
 
     /// The same for the weight trend. Each end is taken to be as unsure as one weigh-in there, which is
     /// the careful side: the trend is surer than any one of its weigh-ins.
-    static func isRealWeight(firstKg: Double, lastKg: Double, z: Double = usualZ) -> Bool {
+    static func isRealWeight(firstKg: Double, lastKg: Double, limit: Double = usualZ) -> Bool {
         isReal(
             change: lastKg - firstKg,
             firstSD: WeighInNoise.variance(levelKg: firstKg).squareRoot(),
             lastSD: WeighInNoise.variance(levelKg: lastKg).squareRoot(),
-            z: z
+            limit: limit
         )
     }
 
@@ -70,7 +70,7 @@ enum RealChange {
             start: exp(first),
             change: exp(last) - exp(first),
             moved: isReal(change: last - first, firstSD: error, lastSD: error),
-            isClear: isReal(change: last - first, firstSD: error, lastSD: error, z: clearZ)
+            isClear: isReal(change: last - first, firstSD: error, lastSD: error, limit: clearZ)
         )
     }
 
@@ -107,13 +107,13 @@ enum RealChange {
         )
     }
 
-    /// Student's t for the same share as `z`, by its expansion in 1/df (Abramowitz and Stegun 26.7.5).
-    static func studentT(_ z: Double, degrees: Double) -> Double {
-        let (z3, z5, z7) = (pow(z, 3), pow(z, 5), pow(z, 7))
-        let first = (z3 + z) / (4 * degrees)
-        let second = (5 * z5 + 16 * z3 + 3 * z) / (96 * pow(degrees, 2))
-        let third = (3 * z7 + 19 * z5 + 17 * z3 - 15 * z) / (384 * pow(degrees, 3))
-        return z + first + second + third
+    /// Student's t for the same share as `limit`, by its expansion in 1/df (Abramowitz and Stegun 26.7.5).
+    static func studentT(_ limit: Double, degrees: Double) -> Double {
+        let (cubed, fifth, seventh) = (pow(limit, 3), pow(limit, 5), pow(limit, 7))
+        let first = (cubed + limit) / (4 * degrees)
+        let second = (5 * fifth + 16 * cubed + 3 * limit) / (96 * pow(degrees, 2))
+        let third = (3 * seventh + 19 * fifth + 17 * cubed - 15 * limit) / (384 * pow(degrees, 3))
+        return limit + first + second + third
     }
 
     // MARK: - Shared
@@ -129,8 +129,8 @@ enum RealChange {
         Judged(
             start: first,
             change: last - first,
-            moved: isReal(change: last - first, firstSD: firstSD, lastSD: lastSD, z: usual),
-            isClear: isReal(change: last - first, firstSD: firstSD, lastSD: lastSD, z: clear)
+            moved: isReal(change: last - first, firstSD: firstSD, lastSD: lastSD, limit: usual),
+            isClear: isReal(change: last - first, firstSD: firstSD, lastSD: lastSD, limit: clear)
         )
     }
 

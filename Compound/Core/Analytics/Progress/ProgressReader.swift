@@ -112,7 +112,7 @@ struct ProgressReader {
         series.settle(gapDays: Self.gapDays)
         if let first = series.points.first, let last = series.points.last, first != last {
             series.verdict = RealChange.isRealWeight(firstKg: first.value, lastKg: last.value) ? .moved : .level
-            series.isClear = RealChange.isRealWeight(firstKg: first.value, lastKg: last.value, z: RealChange.clearZ)
+            series.isClear = RealChange.isRealWeight(firstKg: first.value, lastKg: last.value, limit: RealChange.clearZ)
         }
         series.figure = series.figure ?? trend.last?.trendKg
         series.latest = trend.last?.entry.date
@@ -268,7 +268,7 @@ struct ProgressReader {
         if let first = within.first, let last = within.last, let firstSD = first.sdKcal, let lastSD = last.sdKcal, within.count > 1 {
             let change = last.kcal - first.kcal
             series.verdict = RealChange.isReal(change: change, firstSD: firstSD, lastSD: lastSD) ? .moved : .level
-            series.isClear = RealChange.isReal(change: change, firstSD: firstSD, lastSD: lastSD, z: RealChange.clearZ)
+            series.isClear = RealChange.isReal(change: change, firstSD: firstSD, lastSD: lastSD, limit: RealChange.clearZ)
         }
         return series
     }

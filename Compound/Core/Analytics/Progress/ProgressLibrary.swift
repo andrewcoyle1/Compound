@@ -133,21 +133,6 @@ enum ProgressFinding: Identifiable, Equatable {
     case protein(ProteinWeek)
 
     struct ProteinWeek: Equatable {
-        struct Day: Identifiable, Equatable {
-            let day: Date
-            /// Nil for a day not logged in full.
-            let grams: Double?
-            /// Nil for a day without a target.
-            let target: Double?
-            var id: Date { day }
-
-            /// By the weekly review's rule.
-            var isReached: Bool {
-                guard let grams, let target else { return false }
-                return grams >= target * WeekStory.Day.proteinShare
-            }
-        }
-
         let days: [Day]
         var logged: Int { days.count { $0.grams != nil && $0.target != nil } }
         var reached: Int { days.count(where: \.isReached) }
@@ -169,6 +154,23 @@ enum ProgressFinding: Identifiable, Equatable {
         case .best(let series, _): return "best-\(series.id)"
         case .shortMuscles: return "muscles"
         case .protein: return "protein"
+        }
+    }
+}
+
+extension ProgressFinding.ProteinWeek {
+    struct Day: Identifiable, Equatable {
+        let day: Date
+        /// Nil for a day not logged in full.
+        let grams: Double?
+        /// Nil for a day without a target.
+        let target: Double?
+        var id: Date { day }
+
+        /// By the weekly review's rule.
+        var isReached: Bool {
+            guard let grams, let target else { return false }
+            return grams >= target * WeekStory.Day.proteinShare
         }
     }
 }
@@ -258,6 +260,13 @@ struct ProgressLibrary {
     // MARK: - Worth a look
 
     private static func look(reader: ProgressReader, tab: ProgressTab, inputs: Inputs) -> ([ProgressFinding], [Looked]) {
+        let (changes, changesLooked) = changes(reader: reader, tab: tab, inputs: inputs)
+        let (week, weekLooked) = lastWeek(reader: reader, inputs: inputs)
+        return (Array((changes + week).prefix(ProgressFinding.most)), changesLooked + weekLooked)
+    }
+
+    /// What moved over the range, and a new best.
+    private static func changes(reader: ProgressReader, tab: ProgressTab, inputs: Inputs) -> ([ProgressFinding], [Looked]) {
         var findings: [ProgressFinding] = []
         var looked: [Looked] = []
 
@@ -279,6 +288,13 @@ struct ProgressLibrary {
         if tab.tapes.contains(where: \.isJudged) { looked.append(.tape) }
         if steps.contains(where: \.isJudged) { looked.append(.steps) }
         if let moved = moved(among: (tab.lifts + tab.tapes + steps).filter { $0.metric != news }) { findings.append(.moved(moved)) }
+        return (findings, looked)
+    }
+
+    /// What the last seven days were short of.
+    private static func lastWeek(reader: ProgressReader, inputs: Inputs) -> ([ProgressFinding], [Looked]) {
+        var findings: [ProgressFinding] = []
+        var looked: [Looked] = []
 
         // The same muscles as the Muscles screen counts, once there was a whole week to train them in.
         let trained = inputs.muscles.filter { $0.sets > 0 }
@@ -295,7 +311,7 @@ struct ProgressLibrary {
             looked.append(.protein)
             if Double(protein.reached) < ProgressFinding.enoughProteinShare * Double(protein.logged) { findings.append(.protein(protein)) }
         }
-        return (Array(findings.prefix(ProgressFinding.most)), looked)
+        return (findings, looked)
     }
 
     /// The one that moved most, as a share, of those that clearly did: one place for all of them, so that what

@@ -34,7 +34,7 @@ struct FeedbackView: View {
                 card(picture).transition(.opacity)
             } else {
                 photoPicker("Add a Picture").buttonStyle(.plateQuietWide)
-                if Utilities.isTestFlight {
+                if Utilities.isTestBuild {
                     Text("Or take a screenshot on any screen, and send it from there.")
                         .plateFont(.note)
                         .foregroundStyle(.inkSecondary)

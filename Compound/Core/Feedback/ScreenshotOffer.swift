@@ -194,10 +194,21 @@ private struct OffersScreenshots: ViewModifier {
     }
 }
 
+extension Utilities {
+    /// From TestFlight or Xcode. `isTestFlight` alone is false in the simulator, whose receipt has another name.
+    static var isTestBuild: Bool {
+        #if DEV || MOCK
+        true
+        #else
+        isTestFlight
+        #endif
+    }
+}
+
 extension View {
     /// Only where the app came from TestFlight or Xcode: in the store, a screenshot is mostly for a friend.
     @ViewBuilder
-    func offersScreenshotsAsFeedback(builder: CoreBuilder, isTestBuild: Bool = Utilities.isTestFlight) -> some View {
+    func offersScreenshotsAsFeedback(builder: CoreBuilder, isTestBuild: Bool = Utilities.isTestBuild) -> some View {
         if isTestBuild {
             modifier(OffersScreenshots(offer: ScreenshotOffer(builder: builder)))
         } else {

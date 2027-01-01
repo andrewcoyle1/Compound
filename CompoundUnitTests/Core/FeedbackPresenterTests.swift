@@ -132,6 +132,11 @@ struct FeedbackPresenterTests {
         #expect(written.presenter.hasUnsavedWords)
     }
 
+    @Test("Test A Build From Xcode Offers Screenshots")
+    func testABuildFromXcodeOffersScreenshots() {
+        #expect(Utilities.isTestBuild)
+    }
+
     @Test("Test Statistics Never Hold The Words")
     func testStatisticsNeverHoldTheWords() {
         let screen = Screen()

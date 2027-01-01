@@ -67,10 +67,4 @@ struct FirebaseCommentsService: CommentsManagerService {
             "deleted_at": Timestamp(date: Date())
         ])
     }
-
-    func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws {
-        collection.document(id).queueUpdate([
-            "liked_by_user_ids": isLiked ? FieldValue.arrayUnion([userId]) : FieldValue.arrayRemove([userId])
-        ])
-    }
 }

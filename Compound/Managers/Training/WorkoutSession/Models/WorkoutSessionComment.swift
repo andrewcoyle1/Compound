@@ -23,7 +23,7 @@ struct WorkoutSessionComment: Identifiable, Codable, Equatable {
     /// Everyone tagged with an `@FirstName` in the text. Identity lives here rather than in the
     /// text, so two people with the same first name stay distinct.
     var mentionedUserIds: [String] = []
-    /// Everyone who has liked the comment. Each reader may add or remove only their own id.
+    /// Everyone who liked the comment in an app that offered it. This one no longer shows or changes it.
     var likedByUserIds: [String] = []
     /// Set by the `onReportCreated` function once three people have reported this comment.
     var hidden: Bool?

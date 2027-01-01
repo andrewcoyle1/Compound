@@ -21,6 +21,7 @@ export * from './sessionPrefill.ts';
 export * from './setKinds.ts';
 export * from './targetProposal.ts';
 export * from './training.ts';
+export * from './shortFoodDay.ts';
 export * from './usualLoad.ts';
 export * from './volumeRecommendation.ts';
 export * from './warmUps.ts';

@@ -6,7 +6,7 @@
 import Foundation
 
 @MainActor
-protocol TodayInteractor: ReminderOfferInteractor {
+protocol TodayInteractor: ReminderOfferInteractor, TrainingHabitReading {
     var userId: String? { get }
     var userImageUrl: String? { get }
     var currentUser: UserModel? { get }
@@ -23,11 +23,23 @@ protocol TodayInteractor: ReminderOfferInteractor {
     func deleteActiveSession() throws
     func deleteDraftMeal() throws
     func getDailyTotals(dayKey: String) throws -> DailyMacroTarget
-    func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget?
     func markCheckInSkipped(weekStart: Date) async throws
     var currentDietPlan: DietPlan? { get }
     var openLoggingBreak: LoggingBreak? { get }
     func endLoggingBreak() async throws
+
+    // MARK: - A day of food that looks short
+    var nutritionStrategySettings: NutritionStrategySettings { get }
+    var foodDays: FoodDays { get }
+    func saveNutritionDayAnnotations(_ annotations: [NutritionDayAnnotation]) async throws
+    func saveMeal(_ meal: MealLogModel) async throws
+    func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws
+
+    // MARK: - The training days
+    func moveTrainingToTomorrow() async
+    /// What became of last week, until it is told.
+    func weekNote(now: Date) -> WeekNote?
+    func markWeekNoteTold(_ note: WeekNote)
 
     // MARK: - Setting up
     /// What was picked on the first screen, once.

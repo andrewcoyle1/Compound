@@ -48,7 +48,7 @@ enum SocialStage {
     case full
     /// Nothing on the bar yet: how last week went.
     case newWeek(last: SharedBar)
-    /// Nobody followed yet.
+    /// Nobody on the bar but the reader.
     case alone(CircleMember)
 }
 
@@ -66,19 +66,26 @@ extension SocialPresenter {
         return SocialPage(bar: bar, members: members, stage: stage(bar: bar, members: members, mine: mine, now: now))
     }
 
+    /// Only people who follow the reader back: nobody is on a bar without having agreed to it.
     private func friendsOnBar(_ strip: [CircleMember]) -> [UserModel] {
         SharedBar.friends(
-            from: strip.filter { !$0.isCurrentUser }.map(\.user), settings: interactor.privateUserSettings, sessions: circleSessions
+            from: strip.filter(\.followsBack).map(\.user), settings: interactor.privateUserSettings, sessions: circleSessions
         )
     }
 
     /// The friends beside the reader.
     var peopleOnBar: Int { friendsOnBar(circleMembers).count }
 
+    /// How many could be: everyone who follows the reader back.
+    var peopleWhoFollowBack: Int { friends.filter(\.followsBack).count }
+
+    /// People are followed, and none of them follows back yet.
+    var waitsForFollowBack: Bool { !friends.isEmpty && peopleWhoFollowBack == 0 }
+
     /// The reader chose them, so it doesn't change with who trained last.
     var hasChosenBar: Bool {
         let picked = Set(interactor.privateUserSettings.barUserIds ?? [])
-        return friends.contains { picked.contains($0.id) && !isMuted($0) }
+        return friends.contains { $0.followsBack && picked.contains($0.id) && !isMuted($0) }
     }
 
     func isMuted(_ member: CircleMember) -> Bool { interactor.privateUserSettings.hasMuted(member.id) }

@@ -12,19 +12,12 @@ class SocialProfilePresenter {
     private let followFlow: FollowFlow
 
     private var profileUser: UserModel?
-    var followers: [UserModel] = []
     private var fetchedSessions: [WorkoutSessionModel] = []
 
     /// The profile as shown. The reader's own reads live off `currentUser`, so the header changes
     /// when Edit Profile saves rather than showing the copy the screen opened with.
     var user: UserModel? {
         isOwnProfile ? interactor.currentUser ?? profileUser : profileUser
-    }
-
-    var followersCount: Int { followers.count }
-
-    var followingCount: Int {
-        profileUser?.followingIds?.count ?? 0
     }
 
     /// Follow, Following or Requested, read live off the reader's own document and sent requests so
@@ -57,7 +50,7 @@ class SocialProfilePresenter {
 
     /// A private profile shows its lists, consistency and sessions only to its owner and its
     /// followers — and following a private profile needs its owner to accept a request first.
-    /// Everyone else gets the header, the counts and a lock message.
+    /// Everyone else gets the name, the picture and a lock message.
     var isLocked: Bool {
         guard let profileUser, profileUser.isPrivate == true, !isOwnProfile else { return false }
         return !isFollowing
@@ -76,13 +69,6 @@ class SocialProfilePresenter {
 
     private var displayName: String {
         profileUser?.fullNameCalculated ?? "User"
-    }
-
-    /// The handle, as Instagram heads a profile with it; "Profile" until one is chosen.
-    /// On the reader's own profile this would be everyone they follow, so it is left out there.
-    var mutualFollowers: [UserModel] {
-        guard !isOwnProfile, let profileFollowingIds = profileUser?.followingIds else { return [] }
-        return interactor.followingUsers.filter { profileFollowingIds.contains($0.userId) }
     }
 
     /// Finished, non-rest sessions, newest first. The reader's own come from the local collection
@@ -133,7 +119,6 @@ class SocialProfilePresenter {
         profileUser = delegate.user
         isAsFriend = delegate.isAsFriend
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
-        loadFollowers(userId: delegate.user.userId)
         if !isLocked, !isOwnProfile {
             loadSessions(userId: delegate.user.userId)
         }
@@ -157,38 +142,29 @@ class SocialProfilePresenter {
         loadSessions(userId: delegate.user.userId)
     }
 
-    private func loadFollowers(userId: String) {
+    /// Who follows the reader, fetched when asked for. Each can be removed there.
+    func onFollowersPressed() {
+        guard showsOwnThings, let user else { return }
         Task {
             do {
-                followers = try await interactor.fetchFollowers(userId: userId)
+                let people = try await interactor.fetchFollowers(userId: user.userId)
+                router.showFollowersList(delegate: FollowersListDelegate(
+                    followers: people, title: String(localized: "Followers"), canRemoveFollowers: true
+                ))
             } catch {
-                // Silent — followers stay empty in mock mode
                 interactor.trackEvent(event: Event.loadFollowersFail(error: error))
+                router.showSimpleAlert(title: String(localized: "Unable to Load Followers"), subtitle: String(localized: "Please try again."))
             }
         }
     }
 
-    func onFollowersPressed() {
-        guard !isLocked else { return }
-        let delegate = FollowersListDelegate(followers: followers, canRemoveFollowers: showsOwnThings)
-        router.showFollowersList(delegate: delegate)
-    }
-
-    func onMutualFollowersPressed() {
-        let delegate = FollowersListDelegate(
-            followers: mutualFollowers,
-            title: String(localized: "People You Both Follow")
-        )
-        router.showFollowersList(delegate: delegate)
-    }
-
-    /// The profile's following list, fetched by id when asked for. Locked like the followers list.
+    /// Who the reader follows, fetched when asked for.
     func onFollowingPressed() {
-        guard let profileUser, !isLocked else { return }
+        guard showsOwnThings, let user else { return }
         Task {
             do {
-                let users = try await interactor.fetchUsers(userIds: profileUser.followingIds ?? [])
-                router.showFollowersList(delegate: FollowersListDelegate(followers: users, title: String(localized: "Following")))
+                let people = try await interactor.fetchUsers(userIds: user.followingIds ?? [])
+                router.showFollowersList(delegate: FollowersListDelegate(followers: people, title: String(localized: "Following")))
             } catch {
                 interactor.trackEvent(event: Event.loadFollowingFail(error: error))
                 router.showSimpleAlert(title: String(localized: "Unable to Load Following"), subtitle: String(localized: "Please try again."))
@@ -363,10 +339,8 @@ extension SocialProfilePresenter {
         
         var type: LogType {
             switch self {
-            case .blockFail, .unblockFail, .loadSessionsFail, .loadFollowingFail:
+            case .blockFail, .unblockFail, .loadSessionsFail, .loadFollowersFail, .loadFollowingFail:
                 return .severe
-            case .loadFollowersFail:
-                return .warning
             default:
                 return .analytic
             }

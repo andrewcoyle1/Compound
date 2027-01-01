@@ -2,7 +2,8 @@
 //  BarPeopleView.swift
 //  Compound
 //
-//  Who is on the shared bar: the friends picked here, or with none picked whoever trained last.
+//  Who is on the shared bar: the friends picked here, or with none picked whoever trained last. Only people who
+//  follow the reader back can be.
 //
 
 import SwiftUI
@@ -46,11 +47,13 @@ class BarPeoplePresenter {
     }
 
     private static func friends(of interactor: BarPeopleInteractor) -> [UserModel] {
+        guard let reader = interactor.currentUser else { return [] }
         let settings = interactor.privateUserSettings
         return interactor.followingUsers
             .filter { user in
-                user.userId != interactor.currentUser?.userId
-                    && interactor.currentUser?.hasBlocked(user.userId) != true
+                user.userId != reader.userId
+                    && user.follows(reader.userId)
+                    && !reader.hasBlocked(user.userId)
                     && !settings.hasMuted(user.userId)
             }
             .sorted { ($0.commonNameCalculated ?? "").localizedCaseInsensitiveCompare($1.commonNameCalculated ?? "") == .orderedAscending }

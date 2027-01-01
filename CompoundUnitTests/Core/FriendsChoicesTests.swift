@@ -45,9 +45,11 @@ struct FriendsChoicesTests {
     @Test("The page keeps who was picked, and going back to who trained last writes an empty list")
     func picking() async {
         let interactor = BarInteractor()
-        interactor.followingUsers = friends(["amy", "bob"])
+        interactor.followingUsers = friends(["amy", "bob"]) + [UserModel(userId: "cal")]
         let presenter = BarPeoplePresenter(interactor: interactor, router: BarRouter())
         #expect(presenter.picked == ["amy", "bob"])
+        // Cal doesn't follow back.
+        #expect(presenter.friends.map(\.userId) == ["amy", "bob"])
 
         presenter.onPicked(interactor.followingUsers[0])
         await presenter.onSavePressed()

@@ -93,6 +93,9 @@ class WorkoutTrackerPresenter {
     /// in the exercise header. See `WorkoutTrackerPresenter+Progression`.
     var progressionSuggestions: [String: ProgressionSuggestion] = [:]
 
+    /// What a ten-minute workout left out, read once its sets are done.
+    var restOfWorkout: RestOfWorkout?
+
     /// The values the screen filled in for the user, per set id. A set that still holds these
     /// may be re-suggested live; one the user has edited may not.
     var progressionBaseline: [String: SuggestedSet] = [:] {

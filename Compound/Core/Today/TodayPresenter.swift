@@ -22,15 +22,17 @@ class TodayPresenter {
     var nutritionTotals: DailyMacroTarget? {
         try? interactor.getDailyTotals(dayKey: Date().dayKey)
     }
-    private(set) var nutritionTarget: DailyMacroTarget?
+    /// Worked out for the day it is, so that a screen left open overnight, or under the check-in, shows the new one.
+    var nutritionTarget: DailyMacroTarget? {
+        interactor.currentDietPlan?.day(on: now())
+    }
 
     /// Bumped after a write to `defaults`, which Observation cannot see, so the cards it decides
     /// (getting started, the weekly review) redraw.
     var defaultsRevision = 0
 
-    /// Held rather than read through, so starting or skipping takes the card away in the same
-    /// frame instead of waiting for Firestore.
-    var checkInState: CheckInState = .notDue
+    /// The week being skipped, so that its card goes in the same frame instead of waiting for Firestore.
+    private var skippedWeek: Date?
 
     /// What was tapped on the ribbon; nil while the screen shows what is next.
     var picked: PickedMoment?
@@ -38,6 +40,12 @@ class TodayPresenter {
     var pickedPlate: SetUpPlate?
     /// Food and weight are off. Held, because Observation can't see where it is kept.
     var isTrainingOnly: Bool
+
+    /// What was just said about a short day, shown with its Undo until the screen goes.
+    var shortDayDone: ShortDayDone?
+    var isAnsweringShortDay = false
+    /// The logger comes up once the sheet over Today has gone.
+    @ObservationIgnored var shortDayOpensLog = false
 
     init(
         interactor: TodayInteractor,
@@ -64,9 +72,7 @@ class TodayPresenter {
 
     func onViewAppear(delegate: TodayDelegate, isOpeningDone: Bool = true) {
         interactor.trackScreenEvent(event: Event.onAppear(delegate: delegate))
-        checkInState = interactor.checkInState
         isTrainingOnly = interactor.isTrainingOnly
-        loadNutritionTarget()
         // Health only hands over new steps when asked; a connected account is asked on each visit.
         if !interactor.stepsHistory.isEmpty {
             Task { await interactor.syncStepsFromHealthKit(fromScratch: false) }
@@ -77,10 +83,16 @@ class TodayPresenter {
     /// The question would otherwise come up over the opening.
     func onOpeningFinished() {
         if openFirstLog() { return }
+        if let note = interactor.weekNote(now: now()) {
+            interactor.markWeekNoteTold(note)
+            router.showWeekNoteView(delegate: WeekNoteDelegate(note: note))
+            return
+        }
         reminderOfferFlow.offerStreakReminderIfNeeded()
     }
 
     func onViewDisappear(delegate: TodayDelegate) {
+        shortDayDone = nil
         interactor.trackEvent(event: Event.onDisappear(delegate: delegate))
     }
 
@@ -159,9 +171,13 @@ class TodayPresenter {
     func onLogMealPressed() {
         guard let userId = interactor.currentUser?.userId else { return }
         interactor.trackEvent(event: Event.logMealPressed)
-        let newMeal = MealLogModel(authorId: userId, dayKey: Date().dayKey, date: Date(), items: [])
+        logMeal(MealLogModel(authorId: userId, dayKey: Date().dayKey, date: Date(), items: []))
+    }
+
+    /// A meal already begun is offered first, and `onLogged` is only for the new one.
+    func logMeal(_ newMeal: MealLogModel, onLogged: (@MainActor @Sendable (String) -> Void)? = nil) {
         guard let draft = interactor.draftMeal else {
-            router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal))
+            router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal, onLogged: { onLogged?($0) }))
             return
         }
         router.showDraftMealDialog(
@@ -177,23 +193,10 @@ class TodayPresenter {
                     } catch {
                         self?.interactor.trackEvent(event: Event.deleteDraftMealFail(error: error))
                     }
-                    self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal))
+                    self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal, onLogged: { onLogged?($0) }))
                 }
             }
         )
-    }
-
-    private func loadNutritionTarget() {
-        guard let userId = interactor.userId else { return }
-        Task {
-            // Silent to the user: background read; the checklist shows no target until one loads.
-            do {
-                nutritionTarget = try await interactor.getDailyTarget(for: Date(), userId: userId)
-            } catch {
-                nutritionTarget = nil
-                interactor.trackEvent(event: Event.loadNutritionTargetFail(error: error))
-            }
-        }
     }
 
     // MARK: - Weigh-in
@@ -236,8 +239,8 @@ class TodayPresenter {
     /// The week the check-in is for, or nil when none is waiting. There is nothing to review before a
     /// diet plan has run for part of an earlier week.
     var dueCheckInWeekStart: Date? {
-        guard !isTrainingOnly, case .due(let weekStart) = checkInState,
-              let plan = interactor.currentDietPlan, plan.createdAt < weekStart else { return nil }
+        guard !isTrainingOnly, case .due(let weekStart) = interactor.checkInState, weekStart != skippedWeek,
+              let plan = interactor.currentDietPlan, plan.hasRun(before: weekStart) else { return nil }
         return weekStart
     }
 
@@ -253,14 +256,14 @@ class TodayPresenter {
     func onSkipCheckInPressed() {
         guard let weekStart = dueCheckInWeekStart else { return }
         interactor.trackEvent(event: Event.checkInSkipped)
-        checkInState = .notDue
+        skippedWeek = weekStart
         Task {
             do {
                 try await interactor.markCheckInSkipped(weekStart: weekStart)
                 interactor.trackEvent(event: Event.skipCheckInSuccess)
             } catch {
                 interactor.trackEvent(event: Event.skipCheckInFail(error: error))
-                checkInState = .due(weekStart: weekStart)
+                skippedWeek = nil
                 router.showFailure(String(localized: "Unable to Skip Check-In"), error: error)
             }
         }
@@ -286,7 +289,6 @@ extension TodayPresenter {
         case startBlankWorkoutFail(error: Error)
         case deleteActiveSessionFail(error: Error)
         case deleteDraftMealFail(error: Error)
-        case loadNutritionTargetFail(error: Error)
         case skipCheckInSuccess
         case skipCheckInFail(error: Error)
         case checklistItemPressed(kind: TodayChecklist.Kind)
@@ -300,9 +302,17 @@ extension TodayPresenter {
         case socialPulsePressed
         case momentPicked(name: String)
         case notTodayPressed
+        case wrongTimePressed
         case endBreakPressed
         case endBreakSuccess
         case endBreakFail(error: Error)
+        case shortDayEverythingPressed
+        case shortDayMissedPressed
+        case shortDayUsualAdded
+        case shortDayLogPressed
+        case shortDayLeftOut
+        case shortDayUndone
+        case shortDayFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -322,7 +332,6 @@ extension TodayPresenter {
             case .startBlankWorkoutFail:    return "TodayView_StartBlankWorkout_Fail"
             case .deleteActiveSessionFail:  return "TodayView_DeleteActiveSession_Fail"
             case .deleteDraftMealFail:      return "TodayView_DeleteDraftMeal_Fail"
-            case .loadNutritionTargetFail:  return "TodayView_LoadNutritionTarget_Fail"
             case .skipCheckInSuccess:       return "TodayView_CheckIn_Skip_Success"
             case .skipCheckInFail:          return "TodayView_CheckIn_Skip_Fail"
             case .checklistItemPressed:     return "TodayView_ChecklistItem_Press"
@@ -336,9 +345,17 @@ extension TodayPresenter {
             case .socialPulsePressed:       return "TodayView_SocialPulse_Press"
             case .momentPicked:             return "TodayView_Moment_Press"
             case .notTodayPressed:          return "TodayView_NotToday_Press"
+            case .wrongTimePressed:         return "TodayView_WrongTime_Press"
             case .endBreakPressed:          return "TodayView_EndBreak_Start"
             case .endBreakSuccess:          return "TodayView_EndBreak_Success"
             case .endBreakFail:             return "TodayView_EndBreak_Fail"
+            case .shortDayEverythingPressed: return "TodayView_ShortDay_Everything_Press"
+            case .shortDayMissedPressed:    return "TodayView_ShortDay_Missed_Press"
+            case .shortDayUsualAdded:       return "TodayView_ShortDay_AddUsual_Press"
+            case .shortDayLogPressed:       return "TodayView_ShortDay_Log_Press"
+            case .shortDayLeftOut:          return "TodayView_ShortDay_LeaveOut_Press"
+            case .shortDayUndone:           return "TodayView_ShortDay_Undo_Press"
+            case .shortDayFail:             return "TodayView_ShortDay_Fail"
             }
         }
 
@@ -347,9 +364,9 @@ extension TodayPresenter {
             case .onAppear(delegate: let delegate), .onDisappear(delegate: let delegate):
                 return delegate.eventParameters
             case .startBlankWorkoutFail(let error), .deleteActiveSessionFail(let error),
-                 .deleteDraftMealFail(let error), .loadNutritionTargetFail(let error),
+                 .deleteDraftMealFail(let error),
                  .skipCheckInFail(let error), .stepGoalSaveFail(let error), .connectHealthFail(let error),
-                 .endBreakFail(let error):
+                 .endBreakFail(let error), .shortDayFail(let error):
                 return error.eventParameters
             case .checklistItemPressed(let kind):
                 return ["item": kind.rawValue]
@@ -370,9 +387,9 @@ extension TodayPresenter {
 
         var type: LogType {
             switch self {
-            case .startBlankWorkoutFail, .skipCheckInFail, .stepGoalSaveFail, .endBreakFail:
+            case .startBlankWorkoutFail, .skipCheckInFail, .stepGoalSaveFail, .endBreakFail, .shortDayFail:
                 return .severe
-            case .deleteActiveSessionFail, .deleteDraftMealFail, .loadNutritionTargetFail, .connectHealthFail:
+            case .deleteActiveSessionFail, .deleteDraftMealFail, .connectHealthFail:
                 return .warning
             default:
                 return .analytic

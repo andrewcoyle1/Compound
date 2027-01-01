@@ -7,6 +7,7 @@
 
 import Testing
 import Foundation
+import FirebaseFunctions
 import SwiftUI
 @testable import Compound
 
@@ -23,7 +24,7 @@ private actor AIRecordingService: AIService {
         return UIImage(systemName: "bolt.fill")!
     }
 
-    func analyzeFood(imageData: Data) async throws -> String {
+    func analyzeFood(imageData: Data, note: String?) async throws -> String {
         foodImageData.append(imageData)
         return "food"
     }
@@ -69,7 +70,7 @@ struct AIManagerTests {
         let imageData = Data([0x01, 0x02, 0x03])
 
         _ = try await manager.generateImage(input: "a plate of oats")
-        _ = try await manager.analyzeFood(imageData: imageData)
+        _ = try await manager.analyzeFood(imageData: imageData, note: nil)
         _ = try await manager.analyzeNutritionLabel(text: "Calories 380")
         _ = try await manager.describeMeal(text: "two eggs and toast")
 
@@ -88,7 +89,7 @@ struct AIManagerTests {
     func testTheServicesAnswerIsReturnedVerbatim() async throws {
         let manager = AIManager(service: AIRecordingService())
 
-        let food = try await manager.analyzeFood(imageData: Data())
+        let food = try await manager.analyzeFood(imageData: Data(), note: nil)
         let label = try await manager.analyzeNutritionLabel(text: "")
         let meal = try await manager.describeMeal(text: "")
 
@@ -116,7 +117,7 @@ struct AIManagerTests {
     func testMockedFoodAnalysisParsesIntoItems() async throws {
         let manager = AIManager(service: MockAIService())
 
-        let json = try jsonObject(try await manager.analyzeFood(imageData: Data()))
+        let json = try jsonObject(try await manager.analyzeFood(imageData: Data(), note: nil))
         let items = try #require(json["items"] as? [[String: Any]])
 
         #expect(items.count == 3)
@@ -157,7 +158,7 @@ struct AIManagerTests {
         let manager = AIManager(service: MockAIService(showError: true))
 
         await #expect(throws: (any Error).self) { _ = try await manager.generateImage(input: "x") }
-        await #expect(throws: (any Error).self) { _ = try await manager.analyzeFood(imageData: Data()) }
+        await #expect(throws: (any Error).self) { _ = try await manager.analyzeFood(imageData: Data(), note: nil) }
         await #expect(throws: (any Error).self) { _ = try await manager.analyzeNutritionLabel(text: "x") }
         await #expect(throws: (any Error).self) { _ = try await manager.describeMeal(text: "x") }
     }
@@ -168,6 +169,19 @@ struct AIManagerTests {
     func testTheThrownErrorIsTheServicesOwn() async {
         let manager = AIManager(service: MockAIService(showError: true))
 
-        await #expect(throws: URLError.self) { _ = try await manager.analyzeFood(imageData: Data()) }
+        await #expect(throws: URLError.self) { _ = try await manager.analyzeFood(imageData: Data(), note: nil) }
+    }
+
+    /// The reasons are the function's own (`countAiCall` in `functions/index.js`).
+    @Test("Test The Functions Refusals Are Read From Its Error")
+    func testRefusalsAreRead() {
+        func error(_ code: FunctionsErrorCode, reason: String? = nil) -> NSError {
+            NSError(domain: FunctionsErrorDomain, code: code.rawValue, userInfo: reason.map { [FunctionsErrorDetailsKey: ["reason": $0]] } ?? [:])
+        }
+        #expect(GoogleAIService.requestError(error(.resourceExhausted, reason: "quota")) == .dailyLimit)
+        #expect(GoogleAIService.requestError(error(.resourceExhausted, reason: "burst")) == .tooManyAtOnce)
+        #expect(GoogleAIService.requestError(error(.deadlineExceeded)) == .tookTooLong)
+        #expect(GoogleAIService.requestError(error(.internal)) == nil)
+        #expect(GoogleAIService.requestError(URLError(.timedOut)) == nil)
     }
 }

@@ -46,15 +46,25 @@ struct AddMealView<Scanner: View>: View {
     private var isSearching: Bool { isTyping || !presenter.search.text.isEmpty }
 
     /// What the foot holds, so that the card springs to each one's height.
-    private enum Phase: Equatable { case tray, search, amount, photo, camera(readsLabel: Bool) }
+    private enum Phase: Equatable { case tray, search, amount, check, camera(readsLabel: Bool) }
 
-    /// The photo's foods stay in view while another is taken.
-    private var isOnPhoto: Bool { presenter.isCheckingPhoto && presenter.photo != nil && presenter.editing == nil }
+    /// The foods being checked stay in view while another photo is taken.
+    private var isOnCheck: Bool { presenter.isChecking && presenter.check != nil && presenter.editing == nil }
+
+    private var title: Text {
+        guard isOnCheck else { return Text(verbatim: presenter.mealName.title) }
+        return presenter.check?.photo == nil ? Text("Your Words") : Text("Your Photo")
+    }
+
+    private var subtitle: Text {
+        let count = presenter.check?.guessCount ?? 0
+        return isOnCheck && count > 0 ? Text("\(count) to check") : Text(verbatim: "")
+    }
 
     private var phase: Phase {
         if presenter.editing != nil { return .amount }
         if presenter.camera != nil { return .camera(readsLabel: presenter.isReadingLabel) }
-        if isOnPhoto { return .photo }
+        if isOnCheck { return .check }
         return isSearching ? .search : .tray
     }
 
@@ -63,8 +73,8 @@ struct AddMealView<Scanner: View>: View {
             VStack(alignment: .leading, spacing: Spacing.xl) {
                 if phase == .search {
                     TraySearch(presenter: presenter)
-                } else if isOnPhoto, let photo = presenter.photo {
-                    PhotoStage(presenter: presenter, photo: photo)
+                } else if isOnCheck, let check = presenter.check {
+                    EstimateStage(presenter: presenter, check: check)
                 } else {
                     offered
                 }
@@ -77,8 +87,8 @@ struct AddMealView<Scanner: View>: View {
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(Color.canvas)
-        .navigationTitle(isOnPhoto ? Text("From Your Photo") : Text(verbatim: presenter.mealName.title))
-        .navigationSubtitle(isOnPhoto && presenter.guessCount > 0 ? Text("\(presenter.guessCount) guesses to check") : Text(verbatim: ""))
+        .navigationTitle(title)
+        .navigationSubtitle(subtitle)
         .toolbarTitleDisplayMode(.inlineLarge)
         .toolbar { toolbarContent }
         .footCard(phase: phase) { foot }
@@ -105,8 +115,8 @@ struct AddMealView<Scanner: View>: View {
         } else if let camera = presenter.camera {
             CameraFoot(presenter: presenter, camera: camera, scanner: scanner)
                 .transition(.opacity)
-        } else if phase == .photo {
-            PhotoFoot(presenter: presenter)
+        } else if phase == .check {
+            EstimateFoot(presenter: presenter)
                 .transition(.opacity)
         } else {
             TrayFoot(presenter: presenter, isTyping: $isTyping, isSearching: isSearching)
@@ -121,8 +131,8 @@ struct AddMealView<Scanner: View>: View {
         if dynamicTypeSize.isAccessibilitySize, presenter.showsMacros {
             TrayMeters(presenter: presenter).padding(PlateMetrics.padding).plateSurface()
         }
-        if let photo = presenter.photo {
-            TrayPhoto(photo: photo.image, onOpen: presenter.onPhotoPressed)
+        if let check = presenter.check {
+            EstimateCard(check: check, onOpen: presenter.onCheckPressed)
         }
         let brought = presenter.broughtTiles
         if !brought.isEmpty {
@@ -209,9 +219,9 @@ struct AddMealView<Scanner: View>: View {
 
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        if isOnPhoto {
+        if isOnCheck {
             ToolbarItem(placement: .topBarLeading) {
-                Button("The Whole Plate", systemImage: Symbol.back, action: presenter.onPhotoDone)
+                Button("The Whole Plate", systemImage: Symbol.back, action: presenter.onCheckClosed)
             }
         }
         // Foods for a logged meal are eaten when it was.

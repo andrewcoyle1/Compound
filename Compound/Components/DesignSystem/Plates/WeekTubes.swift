@@ -17,6 +17,10 @@ struct WeekTubes: View {
         let isEnough: Bool
         let isAway: Bool
         let isPicked: Bool
+        /// The topmost of its beads that were ten minutes: narrow.
+        var shorts = 0
+        /// Beads over those, striped: a spare week's.
+        var filled = 0
         let spoken: String
     }
 
@@ -29,7 +33,6 @@ struct WeekTubes: View {
         static let beads = 7
         static let height: CGFloat = 24
         static let gap: CGFloat = 4
-        static let radius: CGFloat = 9
         /// A week that didn't get to the line.
         static let short: Double = 0.45
         static let overhang: CGFloat = 6
@@ -66,18 +69,22 @@ struct WeekTubes: View {
     private func beads(_ tube: Tube) -> some View {
         VStack(spacing: Metrics.gap) {
             ForEach((0..<Metrics.beads).reversed(), id: \.self) { place in
-                RoundedRectangle(cornerRadius: Metrics.radius, style: .continuous)
-                    .fill(place < tube.count ? filled(tube) : tube.isAway ? AnyShapeStyle(Color.quietFill) : AnyShapeStyle(Color.surface))
-                    .frame(height: Metrics.height)
+                TubeBead(kind: kind(place, in: tube), color: color(place, in: tube)).frame(height: Metrics.height)
             }
         }
         .frame(maxWidth: .infinity)
         .contentShape(.rect)
     }
 
-    private func filled(_ tube: Tube) -> AnyShapeStyle {
+    private func kind(_ place: Int, in tube: Tube) -> TubeBead.Kind {
+        if place >= tube.count, place < tube.count + tube.filled { return .spare }
+        return place < tube.count && place >= tube.count - tube.shorts ? .short : .whole
+    }
+
+    private func color(_ place: Int, in tube: Tube) -> AnyShapeStyle {
+        guard place < tube.count else { return tube.isAway ? AnyShapeStyle(Color.quietFill) : AnyShapeStyle(Color.surface) }
         if tube.isPicked { return AnyShapeStyle(.tint) }
-        return AnyShapeStyle(Color.doneArea.opacity(tube.isEnough ? 1 : Metrics.short))
+        return AnyShapeStyle(Color.doneArea.opacity(tube.isEnough || tube.filled > 0 ? 1 : Metrics.short))
     }
 
     private var line: some View {
@@ -95,6 +102,38 @@ struct WeekTubes: View {
             Path { path in
                 path.move(to: CGPoint(x: rect.minX, y: rect.midY))
                 path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+            }
+        }
+    }
+}
+
+/// One bead of a tube: wide for a whole workout, narrow for ten minutes, striped where a spare week stands in.
+struct TubeBead: View {
+    enum Kind { case whole, short, spare }
+
+    let kind: Kind
+    var color = AnyShapeStyle(Color.doneArea)
+
+    private static let radius: CGFloat = 9
+    private static let narrow: CGFloat = 0.6
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Self.radius, style: .continuous)
+        if kind == .spare {
+            shape.fill(Color.surface)
+                .overlay { Stripes().stroke(Color.doneMark, lineWidth: 3).clipShape(shape) }
+        } else {
+            shape.fill(color).scaleEffect(x: kind == .short ? Self.narrow : 1)
+        }
+    }
+
+    private struct Stripes: Shape {
+        func path(in rect: CGRect) -> Path {
+            Path { path in
+                for start in stride(from: rect.minX - rect.height, to: rect.maxX, by: 8) {
+                    path.move(to: CGPoint(x: start, y: rect.maxY))
+                    path.addLine(to: CGPoint(x: start + rect.height, y: rect.minY))
+                }
             }
         }
     }

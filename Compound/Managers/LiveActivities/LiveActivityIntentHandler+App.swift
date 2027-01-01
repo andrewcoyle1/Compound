@@ -39,6 +39,8 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
     private let logManager: LogManager
     /// Where the tracker keeps the exercise the user is on and the rests set by hand on a row.
     private let screenStateStore: UserDefaults
+    /// A workout finished from the Lock Screen takes today's training reminder back, as one finished in the app does.
+    private let willFinish: (WorkoutSessionModel) async -> Void
 
     init(
         workoutSessionManager: WorkoutSessionManager,
@@ -53,8 +55,10 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
         macrocycleManager: MacrocycleManager? = nil,
         stravaManager: StravaManager? = nil,
         logManager: LogManager = LogManager(services: []),
-        screenStateStore: UserDefaults = ActiveWorkoutScreenState.appGroupStore
+        screenStateStore: UserDefaults = ActiveWorkoutScreenState.appGroupStore,
+        willFinish: @escaping (WorkoutSessionModel) async -> Void = { _ in }
     ) {
+        self.willFinish = willFinish
         self.workoutSessionManager = workoutSessionManager
         self.hkWorkoutManager = hkWorkoutManager
         self.liveActivityUpdater = liveActivityUpdater
@@ -169,6 +173,7 @@ final class AppLiveActivityIntentHandler: LiveActivityIntentHandling {
         session.endSession(at: now, pausedSeconds: hkWorkoutManager.totalPausedDuration(at: now))
         session.dropUnloggedSets()
 
+        await willFinish(session)
         _ = await finishWorkout(session, using: WorkoutFinishManagers(
             sessions: workoutSessionManager,
             hkWorkout: hkWorkoutManager,

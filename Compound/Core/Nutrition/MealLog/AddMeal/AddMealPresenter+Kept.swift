@@ -12,25 +12,23 @@ extension AddMealPresenter {
     static let signalCheck: Duration = .seconds(2)
 
     /// "Photo Kept" is what the photo's screen says.
-    var isWaitingForSignal: Bool { isPhotoKept && photoItems.isEmpty && photoEstimate.state == .offline }
+    var isWaitingForSignal: Bool {
+        isPhotoKept && check?.photo != nil && guesses.isEmpty && photoEstimate.state == .offline
+    }
 
-    /// After each try: kept if there was no signal, and let go once its foods are on the plate.
-    func keepOrForgetPhoto() {
+    /// When there was no signal to read it. It is let go once its foods are on the plate.
+    func keepPhoto() {
         // Foods for another meal aren't a meal of their own to come back to.
-        guard !isPicking, let image = photo?.image else { return }
-        if !photoItems.isEmpty {
-            forgetKeptPhoto()
-        } else if photoEstimate.state == .offline {
-            do {
-                try keptPhotos.keep(image, mealId: mealLog.mealId, date: mealLog.date)
-                isPhotoKept = true
-            } catch {
-                interactor.trackEvent(eventName: "AddMealView_KeepPhoto_Fail", parameters: error.eventParameters, type: .severe)
-            }
+        guard !isPicking, let image = check?.photo else { return }
+        do {
+            try keptPhotos.keep(image, mealId: mealLog.mealId, date: mealLog.date)
+            isPhotoKept = true
+        } catch {
+            interactor.trackEvent(eventName: "AddMealView_KeepPhoto_Fail", parameters: error.eventParameters, type: .severe)
         }
     }
 
-    /// Read, or its meal was logged without it.
+    /// Its foods were added, or its meal was logged without it.
     func forgetKeptPhoto() {
         guard isPhotoKept else { return }
         keptPhotos.remove(mealId: mealLog.mealId)
@@ -52,7 +50,7 @@ extension AddMealPresenter {
         while isWaitingForSignal, !Task.isCancelled {
             guard interactor.isOffline else {
                 // Of its own: the screen stops waiting, and with it this task, as soon as it is asked.
-                Task { await onTryPhotoAgainPressed() }
+                Task { await onEstimateAgainPressed() }
                 return
             }
             try? await Task.sleep(for: pause)

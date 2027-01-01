@@ -51,7 +51,7 @@ struct UserModel: DataSyncModelProtocol, Equatable {
     let blockedUserIds: [String]?
     let followingIds: [String]?
     /// A private profile must accept a follow request before anyone follows it, is left out of
-    /// suggestions, and shows non-followers only its header and counts.
+    /// suggestions, and shows non-followers only its name and picture.
     let isPrivate: Bool?
     /// Legacy per-type opt-outs for social pushes. They now live in `PrivateUserSettings`, and the
     /// app no longer writes them here; kept decodable so old documents parse, and the Cloud Function
@@ -192,6 +192,8 @@ struct UserModel: DataSyncModelProtocol, Equatable {
             isPrivate: true
         )
     }
+
+    func follows(_ userId: String) -> Bool { followingIds?.contains(userId) == true }
 
     enum CodingKeys: String, CodingKey {
         case userId = "user_id"

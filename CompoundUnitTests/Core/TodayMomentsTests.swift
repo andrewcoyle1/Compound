@@ -98,16 +98,12 @@ struct TodayMomentsTests {
         #expect(workout < (kinds.firstIndex(of: .nextMeal(.lunch, isLast: true)) ?? -1))
     }
 
-    @Test("Test The First Meals Share A Circle When There Are Too Many")
-    func testTooManyMeals() {
+    @Test("Test Each Meal Is A Moment Of Its Own")
+    func testManyMeals() {
         let many = [8, 9, 10, 11, 12, 13].map { meal("\($0)", at(26, $0)) }
-        let day = TodayMoments.build(input { $0.meals = [meal("d", at(19, 20))] + many }, now: now)
-        #expect(day.all.count == TodayMoments.most)
-        let counts = day.all.compactMap { moment -> Int? in
-            guard case .meals(let meals) = moment.kind else { return nil }
-            return meals.count
-        }
-        #expect(counts == [4, 1, 1])
+        let day = TodayMoments.build(input { $0.meals = many.reversed() }, now: now)
+        #expect(day.all.filter { $0.eventName == "meals" }.map(\.id) == many.map(\.mealId))
+        #expect(day.behind == 7)
     }
 
     @Test("Test A Break Asks For No Food")
@@ -188,8 +184,17 @@ struct TodayMomentsTests {
         #expect(workout.caption(locale: american) == "~5:30")
         #expect(TodayMoment(id: "workout", kind: .workout, isDone: true, time: at(26, 17, 30)).caption(locale: american) == "5:30")
         #expect(TodayMoment(id: "workout", kind: .workout).caption(locale: american) == "Workout")
-        let two = [meal("1", at(26, 8)), meal("2", at(26, 9))]
-        #expect(TodayMoment(id: "1", kind: .meals(two), isDone: true, time: at(26, 8)).caption(locale: american) == "2 meals")
+    }
+
+    @Test("Test Only The Night Keeps Its AM", arguments: [("en_US", "1:37 AM", "4:05"), ("en_GB", "01:37", "04:05"), ("es_ES", "1:37", "4:05")])
+    func testNightCaptions(locale: String, night: String, morning: String) {
+        func caption(_ time: Date) -> String {
+            TodayMoment(id: "meal", kind: .meal(meal("meal", time)), isDone: true, time: time)
+                .caption(locale: Locale(identifier: locale))
+                .replacingOccurrences(of: "\u{202F}", with: " ")
+        }
+        #expect(caption(at(26, 1, 37)) == night)
+        #expect(caption(at(26, 4, 5)) == morning)
     }
 
     @Test("Test A Caption's Time Is Written As The Locale Writes It", arguments: [
@@ -206,7 +211,7 @@ struct TodayMomentsTests {
     @Test("Test A Guess Is Spoken As One")
     func testSpoken() {
         #expect(TodayMoment(id: "workout", kind: .workout, time: at(26, 17, 30)).spoken.hasSuffix("as last week"))
-        #expect(TodayMoment(id: "1", kind: .meals([meal("1", at(26, 7, 15))]), isDone: true, time: at(26, 7, 15)).spoken.hasPrefix("Breakfast, "))
+        #expect(TodayMoment(id: "1", kind: .meal(meal("1", at(26, 7, 15))), isDone: true, time: at(26, 7, 15)).spoken.hasPrefix("Breakfast, "))
     }
 
     @Test("Test A Title Is Sized By Its Longest Word")
@@ -270,7 +275,7 @@ struct TodayStageTests {
     }
 
     @Test("Test What Is Left Is Counted, And Going Over Says So")
-    func testFood() async {
+    func testFood() {
         let screen = makeScreen()
         screen.interactor.totals = macros(1_500, protein: 100)
         #expect(screen.presenter.foodStage(next: nil, isLast: true).label == "kcal logged today")
@@ -278,7 +283,6 @@ struct TodayStageTests {
 
         screen.interactor.target = macros(2_000, protein: 100)
         screen.presenter.onViewAppear(delegate: TodayDelegate())
-        #expect(await TestManagers.eventually { screen.presenter.nutritionTarget != nil })
 
         let dinner = screen.presenter.foodStage(next: .dinner, isLast: true)
         #expect(dinner.figure == "500")
@@ -289,23 +293,6 @@ struct TodayStageTests {
         let over = screen.presenter.foodStage(next: nil, isLast: true)
         #expect(over.figure == "100")
         #expect(over.label == "kcal over today's target")
-    }
-
-    @Test("Test A Meal Lists Its Foods, And A Long One Counts The Rest")
-    func testMeals() {
-        let screen = makeScreen()
-        let item = MealItemModel.mock
-        let short = MealLogModel(authorId: "me", dayKey: now.dayKey, date: now, items: [item, item])
-        #expect(screen.presenter.mealsStage([short]).rows.map(\.name) == [item.displayName, item.displayName])
-        #expect(screen.presenter.mealsStage([short]).meal == short)
-
-        let long = MealLogModel(authorId: "me", dayKey: now.dayKey, date: now, items: Array(repeating: item, count: 6))
-        let rows = screen.presenter.mealsStage([long]).rows
-        #expect(rows.count == TodayPresenter.mealRowsShown)
-        #expect(rows.last?.name == "+3")
-
-        #expect(screen.presenter.mealsStage([short, long]).meal == nil)
-        #expect(screen.presenter.mealsStage([short, long]).label == "kcal in 2 meals")
     }
 
     @Test("Test The Weigh-In Shows Thirty Days, And An Old One Says So")

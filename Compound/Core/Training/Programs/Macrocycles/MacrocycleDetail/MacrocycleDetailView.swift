@@ -35,7 +35,7 @@ struct MacrocycleDetailView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .toolbar { toolbar }
-        .footCard(phase: footPhase, foldsBesideTab: true, staysWhole: isNaming) { foot }
+        .footCard(phase: footPhase, foldsBesideTab: true, staysWhole: isNaming || presenter.change != nil) { foot }
         .reducedMotionAnimation(.plate, value: presenter.program.macrocycle.mesocycleIds)
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }

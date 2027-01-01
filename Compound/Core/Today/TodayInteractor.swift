@@ -19,7 +19,6 @@ protocol TodayInteractor: ReminderOfferInteractor, TrainingHabitReading {
     var draftMeal: MealLogModel? { get }
     var bodyMeasurements: [BodyMeasurementEntry] { get }
     var checkInState: CheckInState { get }
-    var nutritionStrategySettings: NutritionStrategySettings { get }
     func startBlankWorkout() async throws
     func deleteActiveSession() throws
     func deleteDraftMeal() throws

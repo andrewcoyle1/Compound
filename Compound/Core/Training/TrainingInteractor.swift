@@ -18,7 +18,6 @@ protocol TrainingInteractor: GlobalInteractor {
     func carryOn(_ paused: PausedPlan) async throws
     var activeSession: WorkoutSessionModel? { get }
     var workoutSessions: [WorkoutSessionModel] { get }
-    var allExercises: [ExerciseModel] { get }
     var allWorkoutTemplates: [WorkoutTemplateModel] { get }
 
     func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?) async throws

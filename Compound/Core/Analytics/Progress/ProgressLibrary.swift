@@ -64,6 +64,9 @@ struct ProgressRow: Identifiable, Equatable {
         }
     }
 
+    /// Whether it has a change to show.
+    var hasMoved: Bool { place == 0 }
+
     static func isBefore(_ first: ProgressRow, _ second: ProgressRow) -> Bool {
         if first.place != second.place { return first.place < second.place }
         if first.size != second.size { return first.size > second.size }

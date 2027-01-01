@@ -435,7 +435,7 @@ The maths live in `maths/`, for the React Native app and the functions. The Swif
 | A real change | `isRealWeightChange`, `isRealChange`: the change against 1.28 × both ends' SD, or 1.96 for one picked out of many. Weight and expenditure by their own SD; `liftChange`, `repsChange`, `tapeChange` and `stepsChange` by a published error or the log's own scatter. Body fat, shoulders and bust get no verdict. Show the change that was judged | `docs/specs/adaptive-expenditure.md`, `docs/research/real-change.md` |
 | Calorie target | Deadband controller (`evaluateTarget`, `proposeTarget`), at most weekly and ±150 kcal, adherence checked before lowering | same, and `docs/specs/weekly-check-in.md` |
 | Nutrition targets | `proteinGrams`, `dailyMacros`, `calorieFloor`: protein tiers on a reference weight at BMI ≥ 30, fat floor, keto 30 g, sex-specific floors, rates as % of body weight | `docs/specs/adaptive-expenditure.md` |
-| 70.3 plan | `trainingPlan`: every week to the race from the person's answers, by fixed rules. No screen uses it yet | `docs/specs/training-plan.md` |
+| Training plan | `trainingPlan`, `trainingSeason`: every week to a race, or to each race of a season, from the person's answers, by fixed rules. Seven distances, and settings held to `PLAN_LIMITS`. No screen uses it yet | `docs/specs/training-plan.md` |
 | Strength | `estimatedOneRepMax` (Epley on reps + RIR, none past ten), `LoadIncrement`, `MesocycleDeload`, tapered warm-ups, rest by exercise type | `docs/specs/smart-progression.md` |
 | Volume | `hardSets` (RPE ≥ 6, drops 0.5, secondaries 0.5), one 10–20 band with four tiers | `docs/specs/training-volume.md` |
 

@@ -74,7 +74,7 @@ final class PlanAddDayPresenter {
     var setsARound: Int { editor.setsARound + (made?.plannedSets ?? 0) }
 
     var placeTitle: String {
-        guard let last = editor.plan.workoutTemplates.last else { return String(localized: "It is the plan’s first day.") }
+        guard let last = editor.plan.workoutTemplates.last else { return String(localized: "It is the block’s first day.") }
         return String(localized: "It comes after \(last.name).")
     }
 

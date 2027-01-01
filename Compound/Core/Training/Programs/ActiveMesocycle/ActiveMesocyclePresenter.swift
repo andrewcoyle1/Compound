@@ -110,12 +110,7 @@ class ActiveMesocyclePresenter {
 
     /// `cycleIndex` is 1-based, as the header shows it.
     func currentPeriodisationPhase(cycleIndex: Int, mesocycle: Mesocycle) -> PeriodisationPhase? {
-        guard mesocycle.periodisation else { return nil }
-        let number = max(mesocycle.numMicrocycles, 1)
-        let third = max(number / 3, 1)
-        if cycleIndex <= third { return .hypertrophy }
-        if cycleIndex <= third * 2 { return .strength }
-        return .power
+        PeriodisationPhase(round: cycleIndex, of: mesocycle)
     }
 
     /// The days of the microcycle being looked at, from `MesocycleSchedule` — the same answer the

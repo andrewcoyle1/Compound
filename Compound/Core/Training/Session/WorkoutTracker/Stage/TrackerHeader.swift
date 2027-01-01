@@ -11,6 +11,7 @@ import SwiftUI
 struct TrackerHeader: View {
     let name: String
     let imageName: String?
+    var exerciseId: String?
     /// "1 of 5 · 6:12".
     let detail: String
     let onMinimize: () -> Void
@@ -53,7 +54,7 @@ struct TrackerHeader: View {
         Button(action: onName) {
             HStack(spacing: Spacing.s) {
                 if !dynamicTypeSize.isAccessibilitySize {
-                    ExerciseArt(imageName: imageName)
+                    LoggedExerciseArt(imageName: imageName, exerciseId: exerciseId)
                         .frame(width: PlateMetrics.target, height: PlateMetrics.target)
                 }
                 VStack(alignment: .leading, spacing: 0) {

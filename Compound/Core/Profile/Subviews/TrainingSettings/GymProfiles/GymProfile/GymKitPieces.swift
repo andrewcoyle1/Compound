@@ -117,7 +117,7 @@ struct KitWeightsPage<Before: View, Tile: View, After: View>: View {
             }
             after
         }
-        .footActions {
+        .footActions(foldsBesideTab: true) {
             Button(addTitle, systemImage: Symbol.add, action: onAdd).buttonStyle(.platePrimaryWide)
         }
     }

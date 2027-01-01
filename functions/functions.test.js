@@ -317,6 +317,50 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         });
     });
 
+    describe("deleted comments", () => {
+        const COMMENT = "workout_session_comments/c1";
+        const comment = { id: "c1", session_id: "s1", session_author_id: "t", author_id: "u", text: "Nice, @Mo", date_created: new Date(),
+            parent_id: "c0", mentioned_user_ids: ["m"], liked_by_user_ids: ["t"] };
+        const quotes = ["users/t/notifications/comment_c1", "users/p/notifications/comment_c1", "users/m/notifications/mention_c1"];
+        const others = ["users/t/notifications/comment_c0", "users/t/notifications/like_s1_u"];
+        const seedThread = (over = {}) => seed({
+            [COMMENT]: { ...comment, ...over }, "workout_session_comments/c0": { ...comment, id: "c0", author_id: "p", parent_id: null, text: "Legs?" },
+            ...Object.fromEntries([...quotes, ...others].map((path) => [path, { actor_id: "u", comment_text: "Nice, @Mo" }])),
+        });
+        const cleared = async () => {
+            const after = await read(COMMENT);
+            assert.equal(after.text, "");
+            assert.deepEqual(after.mentioned_user_ids, []);
+            assert.ok(after.deleted_at);
+            assert.deepEqual([after.author_id, after.session_id, after.parent_id, after.liked_by_user_ids], ["u", "s1", "c0", ["t"]]);
+            for (const path of quotes) assert.equal(await exists(path), false, path);
+            for (const path of others) assert.equal(await exists(path), true, path);
+            assert.equal((await read("workout_session_comments/c0")).text, "Legs?");
+        };
+
+        test("onCommentDeleted takes out the words and the notifications that quote them", async () => {
+            await seedThread();
+            await change(fns.onCommentDeleted, COMMENT, (ref) => ref.update({ deleted_at: new Date() }), { commentId: "c1" });
+            await cleared();
+        });
+
+        test("a like or the account's own deletion changes nothing more", async () => {
+            await seedThread();
+            await change(fns.onCommentDeleted, COMMENT, (ref) => ref.update({ liked_by_user_ids: [] }), { commentId: "c1" });
+            assert.equal((await read(COMMENT)).text, "Nice, @Mo");
+            await change(fns.onCommentDeleted, COMMENT, (ref) => ref.delete(), { commentId: "c1" });
+            assert.equal(await exists(COMMENT), false);
+        });
+
+        test("clearDeletedComments clears those deleted earlier, and no others", async () => {
+            await seedThread({ deleted_at: new Date("2026-03-08") });
+            await seed({ "workout_session_comments/a": { text: "Kept", deleted_at: null }, "workout_session_comments/b": { text: "Kept" } });
+            await run(fns.clearDeletedComments, {});
+            await cleared();
+            for (const id of ["a", "b"]) assert.equal((await read(`workout_session_comments/${id}`)).text, "Kept");
+        });
+    });
+
     test("onUserDeleted removes the user from everyone else's data and their uploads", async () => {
         await seed({
             "users/u": { username: "uu", following_ids: ["t"] },
@@ -357,6 +401,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         assert.equal(await exists("users/u"), false);
         assert.equal(await exists("users/u/workout_sessions/own"), false);
         assert.equal(await exists("users/u/recipe_templates/rec1"), false);
+        assert.ok((await read("erasures/u")).requested_at);
         assert.deepEqual((await read("users/f")).following_ids, ["t"]);
         assert.deepEqual((await read("users/b")).blocked_user_ids, []);
         assert.equal(await exists("users/t/follow_requests/u"), false);
@@ -382,6 +427,53 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         assert.deepEqual((await read("challenges/theirs")).member_ids, ["t"]);
         assert.deepEqual(storage.prefixes, ["users/u/"]);
         assert.deepEqual(storage.files.sort(), ["exercises/e1", "ingredient_templates/food1", "recipe_templates/rec1"]);
+    });
+
+    describe("deleteUnusedGuests", () => {
+        const old = new Date(Date.now() - 400 * 86_400_000).toUTCString();
+        const recent = new Date().toUTCString();
+        const account = (uid, { used = old, providers = [] } = {}) => ({
+            uid, providerData: providers.map((providerId) => ({ providerId })),
+            metadata: { creationTime: old, lastSignInTime: old, lastRefreshTime: used },
+        });
+        // `listed` is what the list says, a page each, and `current` what each account is by the time it is asked again.
+        async function runWith(listed, current = {}, deleteUser = () => {}) {
+            const { getAuth } = await import("firebase-admin/auth");
+            const auth = Object.getPrototypeOf(Object.getPrototypeOf(getAuth()));
+            const gone = [];
+            const mocks = [
+                mock.method(auth, "listUsers", async (_, token) => {
+                    const page = Number(token ?? 0);
+                    return { users: [listed[page]], pageToken: page + 1 < listed.length ? String(page + 1) : undefined };
+                }),
+                mock.method(auth, "getUser", async (uid) => current[uid] ?? listed.find((each) => each.uid === uid)),
+                mock.method(auth, "deleteUser", async (uid) => { deleteUser(uid); gone.push(uid); }),
+            ];
+            try {
+                await run(fns.deleteUnusedGuests, {});
+            } finally {
+                for (const each of mocks) each.mock.restore();
+            }
+            return gone;
+        }
+
+        test("deletes only guests unused for a year, and asks again first", async () => {
+            const uids = ["unused", "active", "real", "returned", "linked", "noProfile"];
+            await seed(Object.fromEntries(uids.filter((uid) => uid !== "noProfile").map((uid) => [`users/${uid}`, { user_id: uid }])));
+            const gone = await runWith(
+                [account("unused"), account("active", { used: recent }), account("real", { providers: ["apple.com"] }),
+                    account("returned"), account("linked"), account("noProfile")],
+                { returned: account("returned", { used: recent }), linked: account("linked", { providers: ["google.com"] }) },
+            );
+            assert.deepEqual(gone, ["unused", "noProfile"]);
+            for (const uid of uids) assert.equal(await exists(`users/${uid}`), !["unused", "noProfile"].includes(uid), uid);
+        });
+
+        test("stops at the first failure", async () => {
+            await seed({ "users/a": { user_id: "a" }, "users/b": { user_id: "b" } });
+            await assert.rejects(runWith([account("a"), account("b")], {}, () => { throw new Error("denied"); }), /denied/);
+            assert.equal(await exists("users/b"), true);
+        });
     });
 
     describe("onReportCreated", () => {

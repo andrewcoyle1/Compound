@@ -13,24 +13,9 @@ class MesocycleLibraryPresenter {
     private let interactor: MesocycleLibraryInteractor
     private let router: MesocycleLibraryRouter
     private let delegate: MesocycleLibraryDelegate
-    
-    var activeMesocycle: Mesocycle? {
-        interactor.activeMesocycle
-    }
-    
-    var nonActiveMesocycles: [Mesocycle] {
-        savedMesocycles.filter { $0.id != activeMesocycle?.id }
-    }
-    
-    /// An easy round belongs to the block it came after, so it is not a plan to pick.
-    var savedMesocycles: [Mesocycle] {
-        interactor.mesocycles.filter { !Mesocycle.isEasyRound($0.id) }
-    }
 
-    var prebuiltMesocycles: [Mesocycle] {
-        interactor.prebuiltMesocycles
-    }
-    
+    let shelves: BlockShelves
+
     init(
         interactor: MesocycleLibraryInteractor,
         router: MesocycleLibraryRouter,
@@ -39,24 +24,120 @@ class MesocycleLibraryPresenter {
         self.interactor = interactor
         self.router = router
         self.delegate = delegate
-    }
-    
-    /// The `onAppear`/`onDisappear` cases were declared here from the start but the screen had no
-    /// hooks to send them, so the mesocycle library was the one screen missing from screen views.
-    func onViewAppear() {
-        interactor.trackScreenEvent(event: Event.onAppear)
+        shelves = BlockShelves(interactor: interactor)
     }
 
-    func onViewDisappear() {
-        interactor.trackEvent(event: Event.onDisappear)
+    func onViewAppear() { interactor.trackScreenEvent(event: Event.onAppear) }
+    func onViewDisappear() { interactor.trackEvent(event: Event.onDisappear) }
+
+    // MARK: - The program being followed
+
+    /// An account from before programs follows a block with none around it yet, which shows as one.
+    var following: Program? {
+        let macrocycle = interactor.currentMacrocycle ?? interactor.activeMesocycleRun.map { run in
+            Macrocycle(
+                id: run.mesocycle.id, authorId: run.mesocycle.authorId, name: run.mesocycle.name, mesocycleIds: [run.mesocycle.id],
+                mesocycleStartedAt: run.startedAt, startMicrocycleIndex: run.firstMicrocycleIndex, skips: run.skips
+            )
+        }
+        let program = macrocycle.map { Program($0, mesocycles: interactor.mesocycles) }
+        return program?.blocks.isEmpty == false ? program : nil
+    }
+
+    private var progress: MesocycleSchedule.Progress? { following.flatMap { interactor.progress(of: $0) } }
+
+    /// "Strength, round 3 of 4", or "Round 3 of 8" for a program of one block.
+    var followingDetail: String {
+        guard let program = following, let block = program.blocks.first(where: { program.state(of: $0) == .now }) else { return "" }
+        let name = block.mesocycle.name
+        guard let progress, !progress.isMesocycleComplete else { return String(localized: "\(name), done") }
+        let round = progress.currentCycleIndex + 1
+        return program.isSingle ? String(localized: "Round \(round) of \(block.rounds)") : String(localized: "\(name), round \(round) of \(block.rounds)")
+    }
+
+    var workoutsToGo: Int { following?.workoutsToGo(progress: progress) ?? 0 }
+
+    func strip(of program: Program) -> [BlockStrip.Item] {
+        let progress = interactor.progress(of: program)
+        return program.blocks.map { block in
+            BlockStrip.Item(
+                id: block.place, name: block.mesocycle.name, rounds: block.rounds,
+                fraction: program.fraction(of: block, progress: progress), isCurrent: program.state(of: block) == .now
+            )
+        }
+    }
+
+    // MARK: - The others
+
+    var programs: [Program] {
+        Program.list(interactor.macrocycles, mesocycles: interactor.mesocycles).filter { $0.id != following?.id }
+    }
+
+    /// The first two of a shelf, or up to four ready-made ones while nothing is followed.
+    func few(of shelf: BlockShelf) -> [Mesocycle] {
+        Array(shelves.blocks(on: shelf).prefix(shelf == .readyMade && following == nil ? 4 : 2))
+    }
+
+    func showsAll(of shelf: BlockShelf) -> Bool { shelves.blocks(on: shelf).count > few(of: shelf).count }
+
+    var hasFinishedBlocks: Bool { !interactor.finishedBlocks.isEmpty }
+
+    // MARK: - Opening one
+
+    func onProgramPressed(_ program: Program) {
+        router.showMacrocycleDetailView(delegate: MacrocycleDetailDelegate(macrocycle: program.macrocycle))
+    }
+
+    func onBlockPressed(_ mesocycle: Mesocycle, on shelf: BlockShelf) {
+        switch shelf {
+        case .readyMade:
+            router.showPrebuiltMesocycleDetailView(
+                delegate: PrebuiltMesocycleDetailDelegate(mesocycle: mesocycle, leavesLibrary: delegate.isPicking)
+            )
+        case .yours: router.showEditMesocycleView(delegate: EditMesocycleDelegate(mesocycle: mesocycle))
+        }
+    }
+
+    func onAllPressed(_ shelf: BlockShelf) { router.showLibraryBlocksView(delegate: delegate, shelf: shelf) }
+    func onFinishedPressed() { router.showFinishedBlocksView() }
+    func onImportProgramPressed() { router.showImportProgramView() }
+
+    func onNewProgramPressed() {
+        router.showNewProgramView(delegate: NewProgramDelegate(purpose: .program(onMade: { [weak self] macrocycle in
+            self?.router.showMacrocycleDetailView(delegate: MacrocycleDetailDelegate(macrocycle: macrocycle))
+        })))
+    }
+
+    func onSharePressed(_ mesocycle: Mesocycle) {
+        router.showShareToFollowerView(delegate: ShareToFollowerDelegate(payload: .mesocycle(mesocycle)))
+    }
+
+    // MARK: - Deleting
+
+    func onDeletePressed(_ program: Program) {
+        router.showDeleteProgramAlert(program) { [weak self] in await self?.delete(program) }
+    }
+
+    func delete(_ program: Program) async {
+        interactor.trackEvent(event: Event.deleteProgramStart)
+        do {
+            try await interactor.deleteProgram(program.macrocycle)
+            interactor.trackEvent(event: Event.deleteProgramSuccess)
+            interactor.playHaptic(option: .success)
+        } catch {
+            interactor.trackEvent(event: Event.deleteProgramFail(error: error))
+            interactor.playHaptic(option: .error)
+            router.showAlert(title: String(localized: "Unable to Delete Program"), error: error)
+        }
     }
 
     func showDeleteAlert(mesocycle: Mesocycle) {
+        let isFollowed = mesocycle.id == interactor.activeMesocycleRun?.mesocycle.id
         router.showAlert(
-            title: String(localized: "Delete Mesocycle"),
-            subtitle: mesocycle.id == activeMesocycle?.id
-                ? String(localized: "Are you sure you want to delete your active mesocycle '\(mesocycle.name)'? This will remove all scheduled workouts and you'll need to create or select a new mesocycle.")
-                : String(localized: "Delete '\(mesocycle.name)'? This can't be undone."),
+            title: String(localized: "Delete Block?"),
+            subtitle: isFollowed
+                ? String(localized: "You’re following “\(mesocycle.name)”. It leaves every program it is in, and this can't be undone.")
+                : String(localized: "“\(mesocycle.name)” leaves every program it is in, and this can't be undone."),
             buttons: {
                 AnyView(
                     Group {
@@ -72,10 +153,6 @@ class MesocycleLibraryPresenter {
         )
     }
 
-    func onSavedMesocyclePressed(_ mesocycle: Mesocycle) {
-        router.showEditMesocycleView(delegate: EditMesocycleDelegate(mesocycle: mesocycle))
-    }
-    
     func deleteMesocycle(_ mesocycle: Mesocycle) async {
         interactor.trackEvent(event: Event.deleteMesocycleStart)
         do {
@@ -83,112 +160,10 @@ class MesocycleLibraryPresenter {
             interactor.trackEvent(event: Event.deleteMesocycleSuccess)
         } catch {
             interactor.trackEvent(event: Event.deleteMesocycleFail(error: error))
-            // The mesocycle is still listed after a failed delete, so say so rather than leave the
+            // The block is still listed after a failed delete, so say so rather than leave the
             // confirmation looking like it did nothing.
-            router.showSimpleAlert(title: String(localized: "Unable to Delete Mesocycle"), subtitle: String(localized: "Please try again."))
+            router.showSimpleAlert(title: String(localized: "Unable to Delete Block"), subtitle: String(localized: "Please try again."))
         }
-    }
-        
-    func onPrebuiltMesocyclePressed(_ mesocycle: Mesocycle) {
-        router.showPrebuiltMesocycleDetailView(
-            delegate: PrebuiltMesocycleDetailDelegate(mesocycle: mesocycle, leavesLibrary: delegate.isPicking)
-        )
-    }
-
-    func onImportProgramPressed() {
-        router.showImportProgramView()
-    }
-
-    func onCreateMesocyclePressed() {
-        router.showCreateMesocycleView(delegate: CreateMesocycleDelegate())
-    }
-
-    func onSharePressed(_ mesocycle: Mesocycle) {
-        router.showShareToFollowerView(delegate: ShareToFollowerDelegate(payload: .mesocycle(mesocycle)))
-    }
-
-    func onSeasonPressed(_ macrocycle: Macrocycle) {
-        router.showMacrocycleDetailView(delegate: MacrocycleDetailDelegate(macrocycle: macrocycle))
-    }
-
-    func onAllSeasonsPressed() {
-        router.showMacrocyclesView()
-    }
-
-    func onFinishedPressed() {
-        router.showFinishedBlocksView()
-    }
-}
-
-// MARK: - The plan being followed
-
-extension MesocycleLibraryPresenter {
-    /// The workouts done of all the block has, rest days aside. A skipped one is neither done nor left.
-    struct Following: Equatable {
-        let name: String
-        let done: Int
-        let total: Int
-        let left: Int
-
-        var fraction: Double { total == 0 ? 0 : Double(done) / Double(total) }
-    }
-
-    /// A block of the season, as wide as its rounds.
-    struct SeasonBlock: Identifiable, Equatable {
-        /// Its place in the season: the same block can come twice.
-        let id: Int
-        let name: String
-        let rounds: Int
-        let fraction: Double
-        let isCurrent: Bool
-    }
-
-    var following: Following? {
-        guard let run = interactor.activeMesocycleRun else { return nil }
-        let slots = MesocycleSchedule.progress(of: run, sessions: interactor.workoutSessions).cycles.joined().filter { !$0.isRest }
-        return Following(
-            name: run.mesocycle.name,
-            done: slots.count { $0.completedSessionId != nil },
-            total: slots.count,
-            left: slots.count { $0.isOpenWorkout }
-        )
-    }
-
-    /// The season the plan is part of.
-    var season: Macrocycle? { interactor.currentMacrocycle }
-
-    func blocks(of macrocycle: Macrocycle) -> [SeasonBlock] {
-        let library = Dictionary(interactor.mesocycles.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return macrocycle.mesocycleIds.enumerated().compactMap { index, id in
-            guard let mesocycle = library[id] else { return nil }
-            let isCurrent = index == macrocycle.mesocycleIndex
-            return SeasonBlock(
-                id: index,
-                name: mesocycle.name,
-                rounds: max(mesocycle.numMicrocycles, 1),
-                fraction: isCurrent ? following?.fraction ?? 0 : index < macrocycle.mesocycleIndex ? 1 : 0,
-                isCurrent: isCurrent
-            )
-        }
-    }
-
-    var hasFinishedBlocks: Bool { !interactor.finishedBlocks.isEmpty }
-
-    /// "3 workouts"
-    func workouts(of mesocycle: Mesocycle) -> String {
-        String(localized: "\(mesocycle.workoutTemplates.count { !$0.exercises.isEmpty }) workouts")
-    }
-
-    /// "4 rounds, done in Nov"
-    func rounds(of mesocycle: Mesocycle) -> String {
-        let rounds = String(localized: "\(mesocycle.numMicrocycles) rounds")
-        guard let ended = interactor.finishedBlocks.filter({ $0.mesocycleId == mesocycle.id }).map(\.endedAt).max() else { return rounds }
-        return String(localized: "\(rounds), done in \(ended.formatted(.dateTime.month(.abbreviated)))")
-    }
-
-    func artNames(of mesocycle: Mesocycle) -> [String] {
-        // One from each workout, so that a plan's drawings say more than its first day.
-        WorkoutTemplateModel.artNames(of: mesocycle.workoutTemplates.compactMap(\.exercises.first))
     }
 }
 
@@ -196,35 +171,38 @@ extension MesocycleLibraryPresenter {
     enum Event: LoggableEvent {
         case onAppear
         case onDisappear
+        case deleteProgramStart
+        case deleteProgramSuccess
+        case deleteProgramFail(error: Error)
         case deleteMesocycleStart
         case deleteMesocycleSuccess
         case deleteMesocycleFail(error: Error)
 
+        /// "DeleteProgram" is a block here: it was called that before programs held blocks, and its figures carry on.
         var eventName: String {
             switch self {
             case .onAppear:             return "TrainingProgramLibraryView_Appear"
             case .onDisappear:          return "TrainingProgramLibraryView_Disappear"
+            case .deleteProgramStart:   return "MacrocycleDetailView_Delete_Start"
+            case .deleteProgramSuccess: return "MacrocycleDetailView_Delete_Success"
+            case .deleteProgramFail:    return "MacrocycleDetailView_Delete_Fail"
             case .deleteMesocycleStart:   return "TrainingProgramLibraryView_DeleteProgram_Start"
             case .deleteMesocycleSuccess: return "TrainingProgramLibraryView_DeleteProgram_Success"
             case .deleteMesocycleFail:    return "TrainingProgramLibraryView_DeleteProgram_Fail"
             }
         }
-        
+
         var parameters: [String: Any]? {
             switch self {
-            case .deleteMesocycleFail(error: let error):
-                return error.eventParameters
-            default:
-                return nil
+            case .deleteMesocycleFail(let error), .deleteProgramFail(let error): return error.eventParameters
+            default: return nil
             }
         }
-        
+
         var type: LogType {
             switch self {
-            case .deleteMesocycleFail:
-                return .severe
-            default:
-                return .analytic
+            case .deleteMesocycleFail, .deleteProgramFail: return .severe
+            default: return .analytic
             }
         }
     }

@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
@@ -11,6 +11,7 @@ import {
     offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, grantsUpload, stravaAthlete,
     parseStravaWebhook, isDeauthorization, basicAuthHeader, stravaTokenNeedsRefresh,
+    keepsDeletedWords, commentNotificationPaths,
 } from "./lib.js";
 
 test("foodItems keeps the foods that can be logged and numbers them", () => {
@@ -33,6 +34,23 @@ test("labelPer100 answers per 100, whatever the label's figures were for", () =>
     }
     // An answer that doesn't say is passed on as it always was.
     assert.deepEqual(labelPer100(label), label);
+});
+
+test("keepsDeletedWords finds only deleted comments that still say something", () => {
+    const deleted_at = new Date();
+    assert.equal(keepsDeletedWords({ text: "Hi", deleted_at }), true);
+    assert.equal(keepsDeletedWords({ text: "", mentioned_user_ids: ["a"], deleted_at }), true);
+    for (const comment of [undefined, { text: "Hi" }, { text: "Hi", deleted_at: null }, { text: "", mentioned_user_ids: [], deleted_at }]) {
+        assert.equal(keepsDeletedWords(comment), false);
+    }
+});
+
+test("commentNotificationPaths names each person's once, and no path a client made up", () => {
+    const comment = { session_author_id: "s", mentioned_user_ids: ["m", "s", "a/b", "", 4, null, "..", "__x__"] };
+    assert.deepEqual(commentNotificationPaths("c1", comment, "p"), ["s", "p", "m"]
+        .flatMap((uid) => [`users/${uid}/notifications/comment_c1`, `users/${uid}/notifications/mention_c1`]));
+    assert.deepEqual(commentNotificationPaths("c1", { session_author_id: "s", mentioned_user_ids: "m" }).length, 4);
+    assert.deepEqual(commentNotificationPaths("c1", {}), []);
 });
 
 test("normaliseName folds case and whitespace so the same ingredient is found again", () => {
@@ -999,4 +1017,48 @@ test("isTrustedReporter wants a sign-in provider and three days", () => {
     assert.equal(isTrustedReporter(account(30, 0), now), false);
     assert.equal(isTrustedReporter(account(30, 1, { disabled: true }), now), false);
     assert.equal(isTrustedReporter(undefined, now), false);
+});
+
+// ---------------------------------------------------------------------------
+// Unused guests
+// ---------------------------------------------------------------------------
+
+import { GUEST_UNUSED_DAYS, isUnusedGuest } from "./lib.js";
+
+describe("isUnusedGuest", () => {
+    const now = Date.parse("2027-01-01T00:00:00Z");
+    const ago = (days) => new Date(now - days * 86_400_000).toUTCString();
+    const guest = (times = {}, more = {}) => ({
+        uid: "g", providerData: [],
+        metadata: { creationTime: ago(900), lastSignInTime: ago(900), lastRefreshTime: ago(400), ...times }, ...more,
+    });
+
+    test("is a guest nobody has used for a year, to the day", () => {
+        assert.equal(GUEST_UNUSED_DAYS, 365);
+        assert.equal(isUnusedGuest(guest(), now), true);
+        assert.equal(isUnusedGuest(guest({ lastRefreshTime: ago(365) }), now), true);
+        assert.equal(isUnusedGuest(guest({ lastRefreshTime: ago(364) }), now), false);
+    });
+
+    test("keeps an old guest who was online lately, by any of the three dates", () => {
+        for (const time of ["creationTime", "lastSignInTime", "lastRefreshTime"]) {
+            assert.equal(isUnusedGuest(guest({ [time]: ago(10) }), now), false, time);
+        }
+    });
+
+    test("covers a guest who never came back after the first hour", () => {
+        assert.equal(isUnusedGuest(guest({ lastRefreshTime: null }), now), true);
+        assert.equal(isUnusedGuest(guest({ creationTime: ago(10), lastSignInTime: ago(10), lastRefreshTime: null }), now), false);
+    });
+
+    test("never takes a real account, however old", () => {
+        assert.equal(isUnusedGuest(guest({}, { providerData: [{ providerId: "apple.com" }] }), now), false);
+        assert.equal(isUnusedGuest(guest({}, { email: "a@example.com" }), now), false);
+        assert.equal(isUnusedGuest(guest({}, { phoneNumber: "+15555550100" }), now), false);
+    });
+
+    test("keeps anything unclear", () => {
+        for (const account of [undefined, {}, { providerData: [] }, { metadata: { creationTime: ago(900) } },
+            guest({ creationTime: null }), guest({ lastRefreshTime: "soon" })]) assert.equal(isUnusedGuest(account, now), false);
+    });
 });

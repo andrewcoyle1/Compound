@@ -17,12 +17,16 @@ struct FoldedFootTests {
     private func fold(
         tab: CGRect?,
         windowWidth: CGFloat = 402,
+        screenBottom: CGFloat = 791,
         hasAccessory: Bool = false,
         isCompact: Bool = true,
         typeSize: DynamicTypeSize = .large,
         isMirrored: Bool = false
     ) -> FoldedFoot? {
-        FoldedFoot(tab: tab, windowWidth: windowWidth, hasAccessory: hasAccessory, isCompact: isCompact, typeSize: typeSize, isMirrored: isMirrored)
+        FoldedFoot(
+            tab: tab, windowWidth: windowWidth, screenBottom: screenBottom,
+            hasAccessory: hasAccessory, isCompact: isCompact, typeSize: typeSize, isMirrored: isMirrored
+        )
     }
 
     @Test func fillsTheRowBesideTheTab() throws {
@@ -44,6 +48,11 @@ struct FoldedFootTests {
 
     @Test func leavesTheRoomToAWorkoutOrADraftMeal() {
         #expect(fold(tab: tab, hasAccessory: true) == nil)
+    }
+
+    /// A search field in the row would be typed in unseen.
+    @Test func staysWholeAboveAKeyboard() {
+        #expect(fold(tab: tab, screenBottom: 538) == nil)
     }
 
     @Test func staysWholeAtRegularWidth() {

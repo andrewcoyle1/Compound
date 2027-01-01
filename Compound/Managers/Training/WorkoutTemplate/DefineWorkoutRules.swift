@@ -138,8 +138,8 @@ enum DefineWorkoutRules {
         if let rest = exercise.restSeconds, rest > 0 {
             parts.append(String(localized: "\(Format.duration(TimeInterval(rest))) rest"))
         }
-        if !exercise.substituteExerciseIds.isEmpty {
-            parts.append(String(localized: "\(exercise.substituteExerciseIds.count) alternatives"))
+        if !exercise.alternativeIds.isEmpty {
+            parts.append(String(localized: "\(exercise.alternativeIds.count) alternatives"))
         }
         if let notes = exercise.notes, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             parts.append(String(localized: "notes"))

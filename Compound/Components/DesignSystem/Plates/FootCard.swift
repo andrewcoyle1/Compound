@@ -10,7 +10,7 @@
 //  `tabViewBottomAccessory`, is one low capsule that can't hold a 42 point figure, and the workout or
 //  draft meal under way already uses it.
 //
-//  On the tabs' own screens (`foldsBesideTab`), the card folds when the bar collapses: it becomes one
+//  On every screen with the tab bar under it (`foldsBesideTab`), the card folds when the bar collapses: it becomes one
 //  row in the room beside the tab that is left, with the figure and the main button. With a workout or
 //  a draft meal under way that room is theirs, so the card stays whole and only settles lower. The card
 //  moves clear before either one's strip arrives (`isTabAccessoryDue`). It is one card throughout, so
@@ -23,18 +23,23 @@ import SwiftUI
 
 extension View {
     /// Puts `content` on the card at the screen's foot. When a task takes over, change what is in it and
-    /// the card springs to its new height; `phase` says when that is. `foldsBesideTab` is for the screens
-    /// the tab bar opens.
+    /// the card springs to its new height; `phase` says when that is. `foldsBesideTab` is for every screen
+    /// the tab bar is under; `staysWhole` is for while the card holds something that needs its room.
     func footCard<Phase: Equatable, Content: View>(
         phase: Phase,
         foldsBesideTab: Bool = false,
+        staysWhole: Bool = false,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        modifier(FootCardModifier(phase: phase, folds: foldsBesideTab, card: content()))
+        modifier(FootCardModifier(phase: phase, folds: foldsBesideTab, staysWhole: staysWhole, look: .card, card: content()))
     }
 
-    func footCard<Content: View>(foldsBesideTab: Bool = false, @ViewBuilder content: () -> Content) -> some View {
-        footCard(phase: 0, foldsBesideTab: foldsBesideTab, content: content)
+    func footCard<Content: View>(
+        foldsBesideTab: Bool = false,
+        staysWhole: Bool = false,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        footCard(phase: 0, foldsBesideTab: foldsBesideTab, staysWhole: staysWhole, content: content)
     }
 
     /// Something on the foot card that there is no room for beside the collapsed tab.
@@ -42,9 +47,14 @@ extension View {
         modifier(LeftOutWhenFolded())
     }
 
+    /// A round button at the end of the row the foot card folds into, set in from its edge.
+    func insetWhenFolded() -> some View {
+        modifier(InsetWhenFolded())
+    }
+
     /// One thing to finish, across the foot of a form or a sheet.
     func footAction(_ title: String, symbol: String? = nil, isEnabled: Bool = true, action: @escaping () -> Void) -> some View {
-        footActions {
+        footActions(foldsBesideTab: true) {
             Button(action: action) {
                 HStack(spacing: Spacing.s) {
                     if let symbol { Image(systemName: symbol) }
@@ -57,24 +67,46 @@ extension View {
     }
 
     /// Buttons held at the foot of a form or a sheet, on the canvas's own color, so that what scrolls
-    /// under them fades out instead of showing through.
-    func footActions<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: Spacing.m, content: content)
-                .padding(.horizontal, Spacing.l)
-                .padding(.top, Spacing.l)
-                .padding(.bottom, Spacing.s)
-                .frame(maxWidth: .infinity)
-                .background {
-                    VStack(spacing: 0) {
-                        LinearGradient(colors: [Color.canvas.opacity(0), .canvas], startPoint: .top, endPoint: .bottom)
-                            .frame(height: Spacing.l)
-                        Color.canvas
-                    }
-                    .ignoresSafeArea(edges: .bottom)
-                    .allowsHitTesting(false)
-                }
+    /// under them fades out instead of showing through. They fold beside the collapsed tab as the card does.
+    func footActions<Content: View>(
+        foldsBesideTab: Bool = false,
+        staysWhole: Bool = false,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        modifier(FootCardModifier(
+            phase: 0,
+            folds: foldsBesideTab,
+            staysWhole: staysWhole,
+            look: .canvas,
+            card: VStack(spacing: Spacing.m, content: content)
+        ))
+    }
+}
+
+/// What a foot is drawn on.
+private enum FootLook {
+    /// The white card.
+    case card
+    /// The page's own color, for a button or two with nothing to say beside them.
+    case canvas
+
+    var insets: EdgeInsets {
+        switch self {
+        case .card: EdgeInsets(top: Spacing.l, leading: PlateMetrics.footPadding, bottom: Spacing.m, trailing: PlateMetrics.footPadding)
+        case .canvas: EdgeInsets(top: Spacing.l, leading: Spacing.l, bottom: Spacing.s, trailing: Spacing.l)
         }
+    }
+}
+
+/// The page's color, fading in over what scrolls under it.
+private struct CanvasFade: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [Color.canvas.opacity(0), .canvas], startPoint: .top, endPoint: .bottom)
+                .frame(height: Spacing.l)
+            Color.canvas
+        }
+        .allowsHitTesting(false)
     }
 }
 
@@ -90,9 +122,12 @@ struct FoldedFoot: Equatable {
     let bottom: CGFloat
 
     /// Nil keeps the card whole. `tab` is the collapsed tab in its window, or nil while the bar is whole.
-    init?(tab: CGRect?, windowWidth: CGFloat, hasAccessory: Bool, isCompact: Bool, typeSize: DynamicTypeSize, isMirrored: Bool = false) {
+    /// `screenBottom` is where the screen above the bar ends.
+    init?(tab: CGRect?, windowWidth: CGFloat, screenBottom: CGFloat, hasAccessory: Bool, isCompact: Bool, typeSize: DynamicTypeSize, isMirrored: Bool = false) {
         // The largest words need more than a row, and an accessory already has the room.
         guard let tab, !hasAccessory, isCompact, !typeSize.isAccessibilitySize else { return nil }
+        // A keyboard covers the row, and what is typed has to show above it.
+        guard tab.maxY - screenBottom < PlateMetrics.accessoryReach else { return nil }
         let margin = isMirrored ? windowWidth - tab.maxX : tab.minX
         leading = margin + tab.width + Spacing.s
         trailing = margin
@@ -114,13 +149,25 @@ extension EnvironmentValues {
 }
 
 private struct LeftOutWhenFolded: ViewModifier {
+    var isOn = true
+
     @Environment(\.foldedFootHeight) private var foldedHeight
 
     func body(content: Content) -> some View {
-        if foldedHeight == nil {
+        if foldedHeight == nil || !isOn {
             // Only over the card: gone before it has moved off, and back once it is there.
             content.transition(.asymmetric(insertion: .opacity.animation(.press.delay(0.15)), removal: .opacity.animation(.press)))
         }
+    }
+}
+
+private struct InsetWhenFolded: ViewModifier {
+    @Environment(\.foldedFootHeight) private var foldedHeight
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.foldedFootHeight, foldedHeight.map { $0 - 2 * PlateMetrics.foldedInset })
+            .padding(.trailing, foldedHeight == nil ? 0 : PlateMetrics.foldedInset)
     }
 }
 
@@ -136,6 +183,8 @@ private struct FootScreen: Equatable {
 private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
     let phase: Phase
     let folds: Bool
+    let staysWhole: Bool
+    let look: FootLook
     let card: Card
 
     @Environment(\.hasTabAccessory) private var hasAccessory
@@ -146,8 +195,8 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
     @State private var collapsedTab: CGRect?
     @State private var isScrolling = false
     @State private var screen = FootScreen()
-    /// How much of the screen the content leaves empty, less than nothing when it is longer.
-    @State private var spareHeight: CGFloat = 0
+    /// How far down the screen the content reaches, scrolled to the top.
+    @State private var contentBottom: CGFloat = 0
     /// The whole card's height, above the tab bar.
     @State private var wholeHeight: CGFloat = 0
     /// How far below its place the card is drawn, on its way there.
@@ -159,10 +208,13 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
         if folds {
             content
                 .onScrollPhaseChange { _, phase in isScrolling = phase != .idle }
+                // Only what the card has no part in. The container takes the card's new height one layout
+                // before the bottom inset does, so a height worked out from those two never settles, and
+                // the app hangs.
                 .onScrollGeometryChange(for: CGFloat.self) { scroll in
-                    scroll.containerSize.height + scroll.contentInsets.bottom - scroll.contentSize.height
-                } action: { _, spare in
-                    spareHeight = spare
+                    scroll.contentInsets.top + scroll.contentSize.height
+                } action: { _, bottom in
+                    contentBottom = bottom
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { foldingCard }
                 .onGeometryChange(for: FootScreen.self) { geometry in
@@ -172,9 +224,10 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
                     screen = new
                     // An accessory that comes or goes moves the safe area in one step, and the card with
                     // it. So the card is put back where it was, and springs from there.
-                    // The keyboard moves it further, and brings its own animation.
+                    // A keyboard moves it further, or with the finger that pulls it down, and brings its
+                    // own animation.
                     let step = old.bottom - new.bottom
-                    if old.bar > 0, new.width == old.width, abs(step) < PlateMetrics.accessoryReach {
+                    if old.bar > 0, max(old.bar, new.bar) < PlateMetrics.leastKeyboard, new.width == old.width, abs(step) < PlateMetrics.accessoryReach {
                         lag = step - lead
                         lead = 0
                     }
@@ -187,7 +240,12 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
         } else {
             content.safeAreaInset(edge: .bottom, spacing: 0) {
                 padded(nil)
-                    .background { FootSurface() }
+                    .background {
+                        switch look {
+                        case .card: FootSurface()
+                        case .canvas: CanvasFade().ignoresSafeArea(edges: .bottom)
+                        }
+                    }
                     .reducedMotionAnimation(.plate, value: phase)
             }
         }
@@ -208,18 +266,30 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
 
     private func padded(_ row: FoldedFoot?) -> some View {
         card
-            .padding(.horizontal, row == nil ? PlateMetrics.footPadding : 0)
-            .padding(.top, row == nil ? Spacing.l : 0)
-            .padding(.bottom, row == nil ? Spacing.m : 0)
+            .padding(row == nil ? look.insets : EdgeInsets())
             .frame(height: row?.height)
-            .frame(maxWidth: ContentWidth.readable)
+            .frame(maxWidth: look == .card ? ContentWidth.readable : .infinity)
             .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder
+    private func surface(isFolded: Bool, reach: CGFloat) -> some View {
+        switch look {
+        case .card:
+            FoldingFootSurface(isFolded: isFolded, reach: reach)
+        case .canvas:
+            ZStack {
+                CanvasFade().padding(.bottom, -reach).opacity(isFolded ? 0 : 1)
+                FoldingFootSurface(isFolded: true, reach: 0).opacity(isFolded ? 1 : 0)
+            }
+        }
     }
 
     private var foldingCard: some View {
         let row = FoldedFoot(
-            tab: collapsedTab,
+            tab: staysWhole ? nil : collapsedTab,
             windowWidth: screen.width,
+            screenBottom: screen.bottom,
             hasAccessory: hasAccessory,
             isCompact: horizontalSizeClass == .compact,
             typeSize: dynamicTypeSize,
@@ -229,14 +299,14 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
         let drop = row.map { $0.bottom - screen.bottom } ?? 0
         // Apple's bar only comes back on a scroll, and a page that would now fit has none. So a short
         // page keeps the room it had under the whole card, and the bar comes back as it always did.
-        let slack = min(wholeHeight, max(0, spareHeight + PlateMetrics.unfoldingScroll - screen.bar))
+        let slack = min(wholeHeight, max(0, screen.bottom + PlateMetrics.unfoldingScroll - contentBottom))
         return padded(row)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if row == nil { wholeHeight = $0 } }
             .environment(\.foldedFootHeight, row?.height)
             // What is in the card is placed in the card as it is now, not as it will be: without this the
             // figure takes its full size and place at once, and stands out above a card still unfolding.
             .geometryGroup()
-            .background { FoldingFootSurface(isFolded: row != nil, reach: screen.bar + max(0, lead - lag)) }
+            .background { surface(isFolded: row != nil, reach: screen.bar + max(0, lead - lag)) }
             .padding(.leading, row?.leading ?? 0)
             .padding(.trailing, row?.trailing ?? 0)
             // An inset can't be less than nothing, so a row all of the way down takes up its drop.
@@ -257,6 +327,8 @@ struct FootFigure<Actions: View>: View {
     let detail: String
     /// The figure says enough without `detail`, which is too long for the row beside the tab.
     var standsAlone = false
+    /// The figure says nothing without `detail`, which is too long for the row, so only the button folds.
+    var foldsToButton = false
     var method: MethodInfo?
     @ViewBuilder var actions: Actions
 
@@ -264,10 +336,10 @@ struct FootFigure<Actions: View>: View {
     @Environment(\.foldedFootHeight) private var foldedHeight
 
     var body: some View {
+        let isFolded = foldedHeight != nil
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.m))
-            : AnyLayout(HStackLayout(spacing: Spacing.m))
-        let isFolded = foldedHeight != nil
+            : AnyLayout(HStackLayout(spacing: isFolded ? Spacing.s : Spacing.m))
         let lines = isFolded
             ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
@@ -284,14 +356,15 @@ struct FootFigure<Actions: View>: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(LeftOutWhenFolded(isOn: foldsToButton))
             HStack(spacing: Spacing.s) { actions }
                 // The buttons take their width first: the figure can shrink, and "Log" can't.
                 .layoutPriority(1)
                 // Set in from the row's edge, and beside the figure rather than across the row.
                 .environment(\.foldedFootHeight, foldedHeight.map { $0 - 2 * PlateMetrics.foldedInset })
-                .environment(\.footButtonFills, false)
+                .environment(\.footButtonFills, foldsToButton)
         }
-        .padding(.leading, isFolded ? PlateMetrics.footPadding : 0)
+        .padding(.leading, isFolded ? foldsToButton ? PlateMetrics.foldedInset : PlateMetrics.footPadding : 0)
         .padding(.trailing, isFolded ? PlateMetrics.foldedInset : 0)
         // The row is as high as the tab beside it whatever the text size, so its words don't grow either.
         .dynamicTypeSize(...(isFolded ? DynamicTypeSize.large : .accessibility5))

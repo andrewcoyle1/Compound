@@ -129,6 +129,16 @@ struct FoodLibraryPresenterTests {
         #expect(!screen.presenter.isEmpty)
     }
 
+    @Test("Test A Typo Finds The Food, And The Closest Match Comes First")
+    func testATypoFindsTheFood() {
+        let screen = makeScreen(foods: [food("Chicken Soup"), food("Roast Chicken"), food("Chicken"), food("Apples")])
+
+        screen.presenter.searchText = "chikcen"
+        #expect(screen.names == ["Chicken", "Chicken Soup", "Roast Chicken"])
+        screen.presenter.searchText = "chicken"
+        #expect(screen.names == ["Chicken", "Chicken Soup", "Roast Chicken"])
+    }
+
     @Test("Test Changing Heading Clears The Search And Plays A Selection Haptic")
     func testChangingHeadingClearsTheSearchAndPlaysASelectionHaptic() {
         let screen = makeScreen()

@@ -93,8 +93,8 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
         }
         if presenter.offersAccount {
             TodayLinkPlate(
-                title: String(localized: "Only on this phone"),
-                detail: String(localized: "An account keeps what you logged if you lose it")
+                title: String(localized: "No account yet"),
+                detail: String(localized: "Without one, you can't get this back on another device")
             ) {
                 presenter.onAccountOfferPressed()
             } leading: {

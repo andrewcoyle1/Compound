@@ -36,6 +36,7 @@ struct SearchFoot: View {
     @Binding var text: String
 
     @FocusState private var isTyping: Bool
+    @Environment(\.foldedFootHeight) private var foldedHeight
 
     var body: some View {
         HStack(spacing: Spacing.s) {
@@ -51,8 +52,9 @@ struct SearchFoot: View {
                     .submitLabel(.search)
             }
             .padding(.horizontal, Spacing.l)
-            .frame(maxWidth: .infinity, minHeight: PlateMetrics.action)
-            .background(.quietFill, in: .capsule)
+            .frame(maxWidth: .infinity, minHeight: foldedHeight ?? PlateMetrics.action)
+            // Folded, the row beside the tab is the field.
+            .background(foldedHeight == nil ? Color.quietFill : .clear, in: .capsule)
             .contentShape(.capsule)
             .onTapGesture { isTyping = true }
             if isTyping || !text.isEmpty {
@@ -61,6 +63,7 @@ struct SearchFoot: View {
                     isTyping = false
                 }
                 .buttonStyle(.plateRound)
+                .insetWhenFolded()
             }
         }
     }
@@ -69,7 +72,7 @@ struct SearchFoot: View {
 /// A workout or a plan in a library: its name, up to three of its drawings, one figure and a line.
 struct LibraryPlate: View {
     let title: String
-    let images: [String]
+    let pictures: [ExercisePicture]
     let figure: String
     let detail: String
     let action: () -> Void
@@ -81,7 +84,7 @@ struct LibraryPlate: View {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text(verbatim: title).plateFont(.plateTitle).lineLimit(2).multilineTextAlignment(.leading)
                 HStack(spacing: Spacing.xxs) {
-                    ForEach(images, id: \.self) { ExerciseArt(imageName: $0).frame(maxWidth: .infinity) }
+                    ForEach(pictures, id: \.self) { ExerciseArt(imageName: $0.imageName, focus: $0.focus).frame(maxWidth: .infinity) }
                 }
                 .frame(height: Self.art)
                 Spacer(minLength: 0)
@@ -131,20 +134,5 @@ struct LibraryHeading: View {
             if let count { Text(count, format: .number).plateFont(.detail).foregroundStyle(.inkSecondary) }
         }
         .padding(.top, Spacing.s)
-    }
-}
-
-extension WorkoutTemplateModel {
-    /// The drawings of its first three exercises that have one.
-    var artNames: [String] { Self.artNames(of: exercises) }
-
-    static func artNames(of exercises: [WorkoutTemplateExercise]) -> [String] {
-        var names: [String] = []
-        for exercise in exercises {
-            guard let name = Constants.exerciseImageName(for: exercise.exercise), !names.contains(name) else { continue }
-            names.append(name)
-            if names.count == 3 { break }
-        }
-        return names
     }
 }

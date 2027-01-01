@@ -11,7 +11,7 @@ import SwiftUI
 @MainActor
 protocol HealthNoticeInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
-    func updateHealthConsents(disclaimerVersion: String, privacyVersion: String, acceptedAt: Date) async throws
+    func updateHealthConsents(disclaimerVersion: String, acceptedAt: Date) async throws
 }
 
 extension CoreInteractor: HealthNoticeInteractor { }
@@ -28,7 +28,6 @@ final class HealthNoticePresenter {
     private let router: HealthNoticeRouter
 
     var acceptsHealth = false
-    var acceptsPrivacy = false
     private(set) var isSaving = false
     /// Held here too: the profile can be a moment behind.
     private var wasAccepted = false
@@ -41,7 +40,7 @@ final class HealthNoticePresenter {
     /// Nobody signed in has nothing to show a number for.
     var isAccepted: Bool { wasAccepted || interactor.currentUser?.hasAcceptedHealthNotice ?? true }
 
-    var canAccept: Bool { acceptsHealth && acceptsPrivacy && !isSaving }
+    var canAccept: Bool { acceptsHealth && !isSaving }
 
     func onViewAppear() {
         interactor.trackScreenEvent(event: AnyLoggableEvent(eventName: "HealthNotice_Appear"))
@@ -58,7 +57,6 @@ final class HealthNoticePresenter {
         do {
             try await interactor.updateHealthConsents(
                 disclaimerVersion: UserModel.currentHealthDisclaimerVersion,
-                privacyVersion: UserModel.currentHealthPrivacyPolicyVersion,
                 acceptedAt: now
             )
         } catch {
@@ -101,10 +99,15 @@ struct HealthNoticeView: View {
             .padding(Spacing.l)
             .frame(maxWidth: .infinity, alignment: .leading)
             .plateSurface()
-            accept("I accept the health notice", .healthDisclaimer, isOn: $presenter.acceptsHealth)
+            TickPlate(title: String(localized: "I accept the health notice"), isOn: $presenter.acceptsHealth)
                 .accessibilityIdentifier("HealthNotice.health")
-            accept("I accept the health privacy notice", .consumerHealthPrivacy, isOn: $presenter.acceptsPrivacy)
-                .accessibilityIdentifier("HealthNotice.privacy")
+            if let url = LegalDocument.healthDisclaimer.url {
+                Link("Read all of it", destination: url)
+                    .plateFont(.noteStrong)
+                    .underline()
+                    .frame(minHeight: PlateMetrics.target)
+                    .accessibilityLabel(Text(verbatim: LegalDocument.healthDisclaimer.title))
+            }
         }
         .footActions {
             Button("Accept and Go On", systemImage: Symbol.selected) { Task { await presenter.onAcceptPressed() } }
@@ -115,32 +118,6 @@ struct HealthNoticeView: View {
                 .buttonStyle(PlateCanvasStyle())
         }
         .onAppear { presenter.onViewAppear() }
-    }
-
-    private func accept(_ title: LocalizedStringKey, _ document: LegalDocument, isOn: Binding<Bool>) -> some View {
-        HStack(spacing: Spacing.m) {
-            Button { isOn.wrappedValue.toggle() } label: {
-                HStack(spacing: Spacing.m) {
-                    Image(systemName: isOn.wrappedValue ? Symbol.success : Symbol.notDone).plateFont(.title)
-                    Text(title).plateFont(.detailStrong).multilineTextAlignment(.leading)
-                }
-                .frame(maxWidth: .infinity, minHeight: PlateMetrics.target, alignment: .leading)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
-            .sensoryFeedback(.selection, trigger: isOn.wrappedValue)
-            if let url = document.url {
-                Link("Read all of it", destination: url)
-                    .plateFont(.noteStrong)
-                    .underline()
-                    .frame(minHeight: PlateMetrics.target)
-                    .accessibilityLabel(Text(verbatim: document.title))
-            }
-        }
-        .padding(.horizontal, Spacing.l)
-        .padding(.vertical, Spacing.s)
-        .plateSurface()
     }
 }
 

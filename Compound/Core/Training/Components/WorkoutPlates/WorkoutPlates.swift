@@ -135,7 +135,7 @@ struct BigWorkoutPlate<Middle: View>: View {
     /// "Next up"
     let label: String
     let name: String
-    let imageName: String?
+    let picture: ExercisePicture
     var isRinged = false
     /// Done or skipped, so its picture steps back.
     var isPast = false
@@ -169,8 +169,8 @@ struct BigWorkoutPlate<Middle: View>: View {
                     }
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    if let imageName, !imageName.isEmpty {
-                        ExerciseArt(imageName: imageName)
+                    if !picture.isEmpty {
+                        ExerciseArt(imageName: picture.imageName, focus: picture.focus)
                             .frame(width: Metrics.art.width, height: Metrics.art.height)
                             .opacity(isPast ? PlateMetrics.leftOut : 1)
                     }
@@ -304,7 +304,7 @@ struct SmallWorkoutPlate<Foot: View>: View {
     /// Its place in the round.
     var number: Int?
     let name: String
-    let imageName: String?
+    let picture: ExercisePicture
     var badge: Badge?
     /// A rest day comes after it.
     var hasRestAfter = false
@@ -333,7 +333,7 @@ struct SmallWorkoutPlate<Foot: View>: View {
                 .plateFont(.note)
                 .frame(minHeight: Metrics.badge)
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                ExerciseArt(imageName: imageName)
+                ExerciseArt(imageName: picture.imageName, focus: picture.focus)
                     .frame(maxWidth: .infinity)
                     .frame(height: Metrics.art)
                     .opacity(badge == nil ? 1 : PlateMetrics.leftOut)

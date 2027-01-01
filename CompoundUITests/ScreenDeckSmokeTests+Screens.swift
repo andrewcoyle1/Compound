@@ -42,6 +42,9 @@ extension ScreenDeckSmokeTests {
     func testTemplateDetail() { smoke("STARTSCREEN_TEMPLATE_DETAIL") }
 
     func testMesocycleLibrary() { smoke("STARTSCREEN_PROGRAM_LIBRARY") }
+    func testPrograms() { smoke("STARTSCREEN_PROGRAMS") }
+    func testProgram() { smoke("STARTSCREEN_PROGRAM_FOLLOWED") }
+    func testNewProgram() { smoke("STARTSCREEN_PROGRAM_NEW") }
     func testChooseProgram() { smoke("STARTSCREEN_CHOOSE_PROGRAM") }
 
     func testWorkouts() { smoke("STARTSCREEN_WORKOUTS") }

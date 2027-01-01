@@ -43,7 +43,7 @@ const { getFirestore } = await import("firebase-admin/firestore");
 const { getAuth } = await import("firebase-admin/auth");
 const { COACH_TOOLS, coachEnvironment, firestoreSource } = await import("../coach.js");
 const { FIXTURE_ACCOUNTS, FIXTURE_NOW } = await import("../coach-fixtures.js");
-const { localTime } = await import("../lib.js");
+const { GUEST_UNUSED_DAYS, isUnusedGuest, localTime } = await import("../lib.js");
 const { aiVersions } = await import("./ai-versions.js");
 
 const db = getFirestore();
@@ -379,6 +379,15 @@ const SECTIONS = {
             await write(path, { id: `live-${ann.uid}`, session_id: "live", session_author_id: bea.uid, author_id: ann.uid, author_name: "Compound Support", text: "Nice", date_created: new Date() });
             await until("the writer's own name", async () => (await read(path)).author_name === "Live Ann");
         });
+        await check("onCommentDeleted takes out the words, and the notification that quotes them", async () => {
+            const path = `workout_session_comments/live-${ann.uid}`;
+            const quote = `users/${bea.uid}/notifications/comment_live-${ann.uid}`;
+            await write(quote, { type: "comment", actor_id: ann.uid, comment_text: "Nice", is_read: true, date_created: new Date() });
+            await db.doc(path).update({ deleted_at: new Date() });
+            await until("no words", async () => (await read(path)).text === "" && await gone(quote));
+        });
+        // clearDeletedComments does the same once a day to those deleted earlier. It isn't started from here:
+        // it would go through other people's comments.
         await check("onChallengeMembersChanged takes out who doesn't follow the owner", async () => {
             const path = `challenges/live-${ann.uid}`;
             await write(path, { title: "Live check", owner_id: ann.uid, member_ids: [ann.uid, cal.uid], target_sessions: 1, starts_at: new Date(), ends_at: new Date(Date.now() + 24 * HOUR) });
@@ -474,6 +483,20 @@ const SECTIONS = {
             await db.doc(`users/${leaver.uid}`).delete();
             await until("the clean-up", async () => (await Promise.all([...paths, `users/${leaver.uid}/meal_logs/m`, `public_profiles/${leaver.uid}`].map(gone))).every(Boolean)
                 && (await read(`users/${friend.uid}`)).following_ids.length === 0, 120);
+            expect(!(await gone(`erasures/${leaver.uid}`)), "nobody would ask the outside services");
+        });
+    },
+
+    // deleteUnusedGuests is never started from here: it would delete other people's old guests. This checks what it
+    // decides by, on a guest as Firebase really stores one.
+    async guests() {
+        await check("deleteUnusedGuests would keep a new guest, and delete it a year from now", async () => {
+            const { uid } = await signUp();
+            const account = await getAuth().getUser(uid);
+            const seen = JSON.stringify(account.metadata);
+            expect(!isUnusedGuest(account, Date.now()), `it would go now: ${seen}`);
+            expect(isUnusedGuest(account, Date.now() + (GUEST_UNUSED_DAYS + 1) * 24 * HOUR), `it would never go: ${seen}`);
+            return seen;
         });
     },
 
@@ -522,7 +545,7 @@ async function cleanUp() {
     const uids = [...made.uids];
     for (const uid of uids) await db.recursiveDelete(db.doc(`users/${uid}`)).catch((error) => console.error(`Left users/${uid}: ${error.message}`));
     await sleep(args.local ? 2000 : 15_000); // onUserDeleted, which also runs for these, and what it leaves.
-    const left = [...made.paths, ...uids.flatMap((uid) => ["public_profiles", "ai_usage", "coach_usage"].map((name) => `${name}/${uid}`))];
+    const left = [...made.paths, ...uids.flatMap((uid) => ["public_profiles", "ai_usage", "coach_usage", "erasures"].map((name) => `${name}/${uid}`))];
     await Promise.all(left.map((path) => db.doc(path).delete()));
     if (uids.length) await getAuth().deleteUsers(uids);
     if (debugToken) {

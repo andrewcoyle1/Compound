@@ -113,10 +113,12 @@ struct MachineLevelsView: View {
                 detail: String(localized: "Your sets still count for the muscles they train.")
             )
         }
-        .footActions {
+        .footActions(foldsBesideTab: true) {
             Button("Log by Level", systemImage: Symbol.selected, action: presenter.onSavePressed).buttonStyle(.platePrimaryWide)
             if presenter.isOn {
-                Button("It Has Weights", action: presenter.onHasWeightsPressed).buttonStyle(.plateQuietWide)
+                Button("It Has Weights", action: presenter.onHasWeightsPressed)
+                    .buttonStyle(.plateQuietWide)
+                    .leftOutWhenFolded()
             }
         }
         .onAppear { presenter.onViewAppear() }

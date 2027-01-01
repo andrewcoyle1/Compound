@@ -9,15 +9,12 @@ import SwiftUI
 
 @MainActor
 protocol MesocycleLibraryRouter: GlobalRouter {
-#if DEV || MOCK
-func showDevSettingsView()
-#endif
-    func showCreateMesocycleView(delegate: CreateMesocycleDelegate)
+    func showNewProgramView(delegate: NewProgramDelegate)
     func showEditMesocycleView(delegate: EditMesocycleDelegate)
     func showPrebuiltMesocycleDetailView(delegate: PrebuiltMesocycleDetailDelegate)
     func showImportProgramView()
-    func showMacrocyclesView()
     func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate)
+    func showLibraryBlocksView(delegate: MesocycleLibraryDelegate, shelf: BlockShelf)
     func showFinishedBlocksView()
     func showShareToFollowerView(delegate: ShareToFollowerDelegate)
 }

@@ -69,7 +69,7 @@ struct GymProfileView: View {
             guard let newItem = presenter.selectedPhotoItem else { return }
             Task { await presenter.onImageSelectorChanged(newItem) }
         }
-        .footCard {
+        .footCard(foldsBesideTab: true, staysWhole: delegate.onCompleted != nil) {
             VStack(spacing: Spacing.m) {
                 SearchFoot(prompt: String(localized: "Filter equipment by name"), text: $presenter.searchQuery)
                 if delegate.onCompleted != nil {

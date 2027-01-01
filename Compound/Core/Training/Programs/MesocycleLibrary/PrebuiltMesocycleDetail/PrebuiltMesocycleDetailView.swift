@@ -15,9 +15,11 @@ struct PrebuiltMesocycleDetailDelegate {
     var leavesLibrary = false
     /// Set by onboarding, which resumes once the plan is the active one.
     var onStarted: (@Sendable () -> Void)?
+    /// Set when it is picked for a program, which takes the copy.
+    var onAdded: (@MainActor (Mesocycle) -> Void)?
 }
 
-/// A ready-made plan: its workouts, to start as they are. Changing one makes a copy.
+/// A ready-made block: its workouts, to start as they are. Changing one makes a copy.
 struct PrebuiltMesocycleDetailView: View {
 
     @State var presenter: PrebuiltMesocycleDetailPresenter
@@ -40,11 +42,17 @@ struct PrebuiltMesocycleDetailView: View {
                 ProgressNote(symbol: Symbol.history, title: course, method: .mesocycleDeload)
             }
         }
-        .footCard {
-            FootFigure(figure: presenter.setsARound.formatted(), detail: presenter.unitText) {
-                Button("Start It As It Is", systemImage: Symbol.start) { Task { await presenter.onStartPressed() } }
-                    .buttonStyle(.platePrimary)
-                    .disabled(presenter.isStarting)
+        .footCard(foldsBesideTab: true) {
+            FootFigure(figure: presenter.setsARound.formatted(), detail: presenter.unitText, foldsToButton: true) {
+                Group {
+                    if presenter.isAdding {
+                        Button("Add This Block", systemImage: Symbol.add) { Task { await presenter.onAddPressed() } }
+                    } else {
+                        Button("Start It As It Is", systemImage: Symbol.start) { Task { await presenter.onStartPressed() } }
+                    }
+                }
+                .buttonStyle(.platePrimary)
+                .disabled(presenter.isStarting)
             }
         }
         .onAppear { presenter.onViewAppear() }
@@ -67,7 +75,8 @@ struct PrebuiltMesocycleDetailView: View {
                     figure: presenter.sets(day),
                     unit: presenter.unit(day),
                     detail: day.exercises.map(\.exercise.name).formatted(.list(type: .and, width: .narrow)),
-                    imageName: day.artName
+                    imageName: day.picture.imageName,
+                    focus: day.picture.focus
                 )
             }
         }

@@ -19,15 +19,12 @@ final class PlanNamePresenter {
     private let router: PlanEditorRouter
     private let delegate: PlanNameDelegate
     let editor: PlanEditor
-    /// What it was called when the page opened, to put back.
-    let openedName: String
 
     init(interactor: PlanEditorInteractor, router: PlanEditorRouter, delegate: PlanNameDelegate) {
         self.interactor = interactor
         self.router = router
         self.delegate = delegate
         self.editor = delegate.editor
-        self.openedName = delegate.editor.displayName
     }
 
     func onViewAppear() { interactor.trackScreenEvent(event: Event.onAppear) }
@@ -52,22 +49,14 @@ final class PlanNamePresenter {
         interactor.playHaptic(option: .selection)
     }
 
-    var canPutBack: Bool { !editor.isNew && editor.displayName != openedName }
-
-    func onPutBackPressed() { name = openedName }
+    /// A saved block's name is changed where it stands, so this page is then for its color alone.
+    var isNamed: Bool { !editor.isNew }
 
     /// "6 rounds, 5 workouts each"
     var detail: String {
         let workouts = editor.plan.workoutTemplates.count { !$0.exercises.isEmpty }
         let rounds = String(localized: "\(editor.rounds) rounds"), each = String(localized: "\(workouts) workouts")
         return String(localized: "\(rounds), \(each) each")
-    }
-
-    /// Finished workouts go by the plan's id, so a new name reaches them too.
-    var finishedText: String? {
-        let count = interactor.workoutSessions.count { $0.mesocycleId == editor.plan.id && $0.isFinishedWorkout }
-        guard !editor.isNew, count > 0 else { return nil }
-        return String(localized: "Your \(count) finished workouts stay in it.")
     }
 
     // MARK: - Its color
@@ -98,7 +87,7 @@ final class PlanNamePresenter {
         do {
             try await onStart()
         } catch {
-            router.showAlert(title: String(localized: "Unable to Activate Mesocycle"), error: error)
+            router.showAlert(title: String(localized: "Unable to Start Program"), error: error)
         }
     }
 }

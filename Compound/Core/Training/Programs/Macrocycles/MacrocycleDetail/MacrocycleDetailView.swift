@@ -5,161 +5,198 @@
 
 import SwiftUI
 
-/// A season: its blocks in order, the one to start from black, and the round of it to start at.
+/// A program: its blocks in order, what is done in soft orange and the one under way in black.
 struct MacrocycleDetailView: View {
 
     @State var presenter: MacrocycleDetailPresenter
 
+    private var isNaming: Bool { presenter.isNaming || presenter.namingPlace != nil }
+
     var body: some View {
-        PlanPage(title: presenter.title, subtitle: presenter.summary) {
-            TextField("Name this season", text: $presenter.name)
-                .plateFont(.title)
-                .submitLabel(.done)
-                .padding(PlateMetrics.padding)
-                .plateSurface()
-            blocks
-            if !presenter.mesocycleIds.isEmpty { start }
-            library
-        }
-        .toolbar { toolbarContent }
-        .footCard {
-            AdaptiveStack(spacing: Spacing.s) {
-                Button("Save") { presenter.onSavePressed() }
-                    .buttonStyle(.plateQuietWide)
-                Button(presenter.startButtonTitle, systemImage: Symbol.start) { presenter.onStartPressed() }
-                    .buttonStyle(.platePrimaryWide)
+        PlanPage(title: "", subtitle: "") {
+            NameTitle(
+                name: presenter.program.name,
+                subtitle: presenter.program.summary,
+                isEditing: $presenter.isNaming,
+                onInfo: { presenter.onInfoPressed() },
+                onRename: { name in Task { await presenter.onRenamed(name) } }
+            )
+            VStack(spacing: Spacing.s) {
+                ForEach(presenter.program.blocks) { block in
+                    row(block)
+                        .movesByDragging(String(block.place)) { dragged in Task { await presenter.onDropped(dragged, on: block) } }
+                }
+                AddRow(title: String(localized: "Add a Block")) { presenter.onAddPressed() }
+                    .accessibilityIdentifier("Program.addBlock")
             }
-            .disabled(!presenter.canSave)
+            if presenter.canMoveAny {
+                Text("Hold a block to move it.").plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
         }
+        .scrollDismissesKeyboard(.interactively)
+        .toolbar { toolbar }
+        .footCard(phase: footPhase, foldsBesideTab: true, staysWhole: isNaming) { foot }
+        .reducedMotionAnimation(.plate, value: presenter.program.macrocycle.mesocycleIds)
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }
 
     // MARK: - Its blocks
 
-    @ViewBuilder
-    private var blocks: some View {
-        LibraryHeading(title: String(localized: "Its Blocks"))
-        if presenter.entries.isEmpty {
-            Text("Add blocks below. They run in this order.").plateFont(.detail).foregroundStyle(.inkSecondary)
-        }
-        ForEach(presenter.entries, id: \.index) { entry in
-            block(entry.mesocycle, at: entry.index)
-                .movesByDragging(String(entry.index)) { dragged in
-                    guard let from = Int(dragged) else { return }
-                    presenter.onBlockMoved(from: from, to: entry.index)
-                }
-        }
-    }
-
-    private func block(_ mesocycle: Mesocycle, at index: Int) -> some View {
-        let isPicked = index == presenter.startMesocycleIndex
-        let surface: PlateSurface = isPicked ? .picked : .surface
-        return Button { presenter.startMesocycleIndex = index } label: {
-            HStack(spacing: Spacing.l) {
-                Text(index + 1, format: .number).plateFont(.figure)
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: mesocycle.name).plateFont(.plateTitle)
-                    Text(verbatim: presenter.detail(of: mesocycle)).plateFont(.detail).foregroundStyle(surface.softInk)
-                }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
+    private func row(_ block: Program.Block) -> some View {
+        let isEditing = presenter.namingPlace == block.place
+        let state = presenter.program.state(of: block)
+        let surface: PlateSurface = isEditing ? .surface : state == .done ? .done : state == .now ? .picked : .surface
+        return HStack(spacing: Spacing.l) {
+            Group {
+                if state == .done { Image(systemName: Symbol.selected) } else { Text(block.place + 1, format: .number) }
             }
-            .padding(Spacing.l)
-            // The menu is laid over this end.
-            .padding(.trailing, PlateMetrics.target - Spacing.l)
-            .plateSurface(surface)
+            .plateFont(.figure)
+            .frame(minWidth: PlateMetrics.stepCircle)
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Spacing.xxs) {
+                if isEditing {
+                    NameField(name: block.mesocycle.name, font: .plateTitle, isEditing: editing(block)) { name in
+                        Task { await presenter.onRenamed(block, to: name) }
+                    }
+                } else {
+                    Text(verbatim: block.mesocycle.name).plateFont(.plateTitle)
+                }
+                Text(verbatim: presenter.detail(of: block)).plateFont(.detail).foregroundStyle(surface.softInk)
+            }
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(.platePress)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(isPicked ? .isSelected : [])
-        .accessibilityHint("Starts the season here")
+        .padding(Spacing.l)
+        // The menu is laid over this end.
+        .padding(.trailing, PlateMetrics.target - Spacing.l)
+        .plateSurface(surface, isRinged: isEditing)
+        .contentShape(.rect)
+        .onTapGesture { presenter.onBlockPressed(block) }
+        .accessibilityElement(children: isEditing ? .contain : .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("Program.block.\(block.place + 1)")
         .overlay(alignment: .trailing) {
-            Menu { actions(at: index) } label: {
+            Menu { actions(block) } label: {
                 Image(systemName: Symbol.more)
                     .plateFont(.plateTitle)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(surface.ink)
                     .frame(width: PlateMetrics.target, height: PlateMetrics.target)
                     .contentShape(.rect)
             }
-            .accessibilityLabel(Text("More for \(mesocycle.name)"))
+            .accessibilityLabel(Text("More for \(block.mesocycle.name)"))
+            .accessibilityIdentifier("Program.more.\(block.place + 1)")
+        }
+    }
+
+    private func editing(_ block: Program.Block) -> Binding<Bool> {
+        Binding {
+            presenter.namingPlace == block.place
+        } set: { isEditing in
+            if isEditing { presenter.namingPlace = block.place } else if presenter.namingPlace == block.place { presenter.namingPlace = nil }
         }
     }
 
     @ViewBuilder
-    private func actions(at index: Int) -> some View {
-        Button("Earlier", systemImage: Symbol.moveEarlier) { presenter.onBlockMoved(from: index, to: index - 1) }
-            .disabled(index == 0)
-        Button("Later", systemImage: Symbol.moveLater) { presenter.onBlockMoved(from: index, to: index + 1) }
-            .disabled(index >= presenter.mesocycleIds.count - 1)
-        Button("Take Out", systemImage: Symbol.delete, role: .destructive) { presenter.onDeleteMesocycles(at: [index]) }
+    private func actions(_ block: Program.Block) -> some View {
+        Button("Rename", systemImage: Symbol.edit) { presenter.onRenamePressed(block) }
+        Button("Earlier", systemImage: Symbol.rose) { Task { await presenter.onMovePressed(block, by: -1) } }
+            .disabled(!presenter.canMove(block, by: -1))
+        Button("Later", systemImage: Symbol.fell) { Task { await presenter.onMovePressed(block, by: 1) } }
+            .disabled(!presenter.canMove(block, by: 1))
+        Button("Start from Here", systemImage: Symbol.start) { presenter.onStartPressed(at: block) }
+        Divider()
+        Button("Take Out", systemImage: Symbol.delete, role: .destructive) { Task { await presenter.onTakeOutPressed(block) } }
+            .disabled(!presenter.canTakeOut(block))
     }
 
-    // MARK: - Where to start
+    // MARK: - The foot
 
-    private var start: some View {
-        VStack(alignment: .leading, spacing: Spacing.s) {
-            Text("Starts at block \(presenter.startMesocycleIndex + 1), round \(presenter.startMicrocycleIndex + 1)")
-                .plateFont(.plateTitle)
-            Text("Joining part-way through? Pick your block and your round. What comes before counts as done.")
-                .plateFont(.detail)
-                .foregroundStyle(.inkSecondary)
-            if presenter.startMicrocycleCount > 1 {
-                FlowLayout(spacing: Spacing.s) {
-                    ForEach(0..<presenter.startMicrocycleCount, id: \.self) { round in
-                        Button((round + 1).formatted()) { presenter.startMicrocycleIndex = round }
-                            .buttonStyle(PickStyle(isPicked: round == presenter.startMicrocycleIndex, isOnCanvas: false))
-                            .accessibilityLabel(Text("Round \(round + 1)"))
-                    }
-                }
-                .padding(.top, Spacing.xs)
-            }
-        }
-        .padding(Spacing.l)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .plateSurface()
-    }
-
-    // MARK: - Blocks to add
+    private var footPhase: Int { isNaming ? 1 : presenter.change == nil ? 0 : 2 }
 
     @ViewBuilder
-    private var library: some View {
-        LibraryHeading(title: String(localized: "Add a Block"))
-        if presenter.library.isEmpty {
-            Text("Make or start a block first, then build a season from it.").plateFont(.detail).foregroundStyle(.inkSecondary)
+    private var foot: some View {
+        if isNaming {
+            NamingFoot(others: presenter.othersWithName) { presenter.endNaming() }
+        } else if let change = presenter.change {
+            ChangeFoot(change: change) { Task { await presenter.onUndoPressed() } } main: { main.buttonStyle(.platePrimaryWide) }
+                .disabled(presenter.isSaving)
+        } else {
+            FootFigure(figure: presenter.footFigure.figure, detail: presenter.footFigure.detail, foldsToButton: true) { main.buttonStyle(.platePrimary) }
         }
-        PlateGrid {
-            ForEach(presenter.library) { mesocycle in
-                AddPlate(title: mesocycle.name, detail: presenter.detail(of: mesocycle)) { presenter.onAddMesocyclePressed(mesocycle) }
-                    .accessibilityHint("Adds this block next")
-            }
+    }
+
+    private var main: some View {
+        Button(mainTitle, systemImage: Symbol.start) { presenter.onMainPressed() }.accessibilityIdentifier("Program.main")
+    }
+
+    private var mainTitle: String {
+        switch presenter.main {
+        case .start: return String(localized: "Start Program")
+        case .whatNext: return String(localized: "What's Next")
+        case .nextWorkout: return String(localized: "Next Workout")
         }
     }
 
     @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent {
-        if !presenter.isNew {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Delete Season", systemImage: Symbol.delete, role: .destructive) { presenter.onDeletePressed() }
-                } label: {
-                    Image(systemName: Symbol.more)
+    private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Button("Rename", systemImage: Symbol.edit) { presenter.onRenamePressed() }
+                if presenter.isFollowed {
+                    Button("Start Again", systemImage: Symbol.undo) { presenter.onStartAgainPressed() }
                 }
-                .accessibilityLabel("More")
+                Divider()
+                Button("Delete Program", systemImage: Symbol.delete, role: .destructive) { presenter.onDeletePressed() }
+            } label: {
+                Label("More", systemImage: Symbol.more)
             }
+            .accessibilityIdentifier("Program.more")
+        }
+    }
+}
+
+/// A program's page. One block opens straight on its workouts, and once it has another it is the list of them.
+private struct ProgramScreen: View {
+    let builder: CoreBuilder
+    let router: AnyRouter
+    @State var delegate: MacrocycleDetailDelegate
+    /// Settled as it opens: taking blocks out must not change the page under the finger.
+    @State private var block: Mesocycle?
+
+    init(builder: CoreBuilder, router: AnyRouter, delegate: MacrocycleDetailDelegate) {
+        self.builder = builder
+        self.router = router
+        _delegate = State(initialValue: delegate)
+        let blocks = Program(delegate.macrocycle, mesocycles: builder.interactor.mesocycles).blocks
+        _block = State(initialValue: delegate.macrocycle.isSingle && blocks.count == 1 ? blocks[0].mesocycle : nil)
+    }
+
+    var body: some View {
+        if let block {
+            builder.editMesocycleView(router: router, delegate: EditMesocycleDelegate(
+                mesocycle: block, macrocycle: delegate.macrocycle, place: 0,
+                onBlockAdded: { change in
+                    delegate.change = change
+                    self.block = nil
+                }
+            ))
+        } else {
+            builder.programBlocksView(router: router, delegate: delegate)
         }
     }
 }
 
 extension CoreBuilder {
     func macrocycleDetailView(router: AnyRouter, delegate: MacrocycleDetailDelegate) -> some View {
-        MacrocycleDetailView(
-            presenter: MacrocycleDetailPresenter(
-                interactor: interactor,
-                router: CoreRouter(router: router, builder: self),
-                delegate: delegate
-            )
-        )
+        ProgramScreen(builder: self, router: router, delegate: delegate)
+    }
+
+    fileprivate func programBlocksView(router: AnyRouter, delegate: MacrocycleDetailDelegate) -> some View {
+        MacrocycleDetailView(presenter: MacrocycleDetailPresenter(
+            interactor: interactor, router: CoreRouter(router: router, builder: self), delegate: delegate
+        ))
     }
 }
 
@@ -171,11 +208,7 @@ extension CoreRouter {
     }
 }
 
-#Preview("New") {
-    let container = DevPreview.shared.container()
-    let interactor = CoreInteractor(container: container)
-    let builder = CoreBuilder(interactor: interactor)
-    RouterView { router in
-        builder.macrocycleDetailView(router: router, delegate: MacrocycleDetailDelegate())
-    }
+#Preview {
+    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
+    RouterView { builder.macrocycleDetailView(router: $0, delegate: MacrocycleDetailDelegate(macrocycle: .mock)) }
 }

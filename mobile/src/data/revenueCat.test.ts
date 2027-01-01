@@ -26,9 +26,9 @@ it('knows nothing of the user while the store account is anonymous', async () =>
   listener(customer(false));
   expect(purchases.subscription()).toEqual({ isActive: false, isKnown: false });
   store.logIn.mockResolvedValue({ customerInfo: customer(true), created: false });
-  await purchases.logIn('me', 'me@example.com');
+  await purchases.logIn('me');
   expect(purchases.subscription()).toEqual({ isActive: true, isKnown: true });
-  expect(store.setEmail).toHaveBeenCalledWith('me@example.com');
+  expect(store.setEmail).toHaveBeenCalledWith(null);
 });
 
 it('forgets the user before asking to sign out, and lets an anonymous account be', async () => {

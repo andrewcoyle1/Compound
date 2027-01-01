@@ -52,7 +52,7 @@ struct ImportProgramView: View {
         .onDisappear { presenter.onViewDisappear() }
     }
 
-    private var title: String { presenter.isPhoto ? String(localized: "A Photo of a Plan") : String(localized: "Import Program") }
+    private var title: String { presenter.isPhoto ? String(localized: "A Photo of a Program") : String(localized: "Import Program") }
 
     /// "3 days, 8 weeks"
     private func subtitle(_ summary: ImportProgramPresenter.Summary) -> String {
@@ -106,7 +106,7 @@ struct ImportProgramView: View {
                 Button("Choose a Photo", systemImage: Symbol.photo) { isPickingPhoto = true }.buttonStyle(PlateCanvasStyle())
             }
         } else {
-            Text("Bring your plan").plateFont(.figureLarge)
+            Text("Bring your program").plateFont(.figureLarge)
             ProgressNote(
                 symbol: Symbol.importFile,
                 title: String(localized: "Spreadsheet, CSV or JSON"),
@@ -156,6 +156,9 @@ struct ImportProgramView: View {
             Spacer(minLength: Spacing.s)
             if isMapped {
                 Label(presenter.status(of: name), systemImage: Symbol.selected).plateFont(.plateTitle)
+                if let note = presenter.musclesNote(of: name) {
+                    Text(verbatim: note).plateFont(.note).foregroundStyle(surface.softInk).lineLimit(2)
+                }
             } else {
                 Text(verbatim: guess.map { "\($0.name)?" } ?? String(localized: "Not found")).plateFont(.plateTitle)
                 Text(guess == nil ? "find it, or make it" : "our best guess").plateFont(.note).foregroundStyle(surface.softInk)

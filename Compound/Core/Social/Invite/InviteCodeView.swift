@@ -93,7 +93,7 @@ struct InviteCodeView: View {
             }
         }
         .reducedMotionAnimation(.plate, value: presenter.problem)
-        .footActions {
+        .footActions(foldsBesideTab: true) {
             Button(
                 presenter.problem == nil ? String(localized: "Join") : String(localized: "Try Again"),
                 systemImage: presenter.problem == nil ? Symbol.addFriend : Symbol.logAgain

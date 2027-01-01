@@ -104,6 +104,7 @@ screen, manager, component, model and test, and for renaming a screen. In short:
 - **Concurrency:** Swift 6 patterns with async/await. No `Task.detached`, `DispatchQueue` or
   `@unchecked Sendable` as a shortcut. Log through `LogManager`, never `print()`.
 - **Controls** are native SwiftUI ones. Show alerts through the router.
+- **Search** over a list on the phone goes through `FuzzySearch.narrow` or `.search`, never `contains`.
 - **Tests** are new in Swift Testing. Every screen and component has previews on mock data.
 - **Don't restructure** old code while catching up on features. A small new screen can skip a layer that adds
   nothing.
@@ -234,7 +235,7 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `ExerciseModelManager` | Exercise library (local SwiftData + Firestore) + prebuilt seeding |
 | `ExerciseUnitPreferenceManager` | Per-exercise weight/distance unit preferences |
 | `MesocycleManager` | Mesocycles (a program of day plans run for N microcycles) with local/remote sync |
-| `MacrocycleManager` | Macrocycles: ordered mesocycles, the current mesocycle's start and skips. `MesocycleSchedule` derives today's workout and microcycle progress from it (a queue, not a calendar) |
+| `MacrocycleManager` | Macrocycles: ordered mesocycles, the current mesocycle's start and skips. On screen a macrocycle is a **program** and a mesocycle a **block**: `Program` is what the screens read, and `CoreInteractor+Programs` saves a change with its Undo. `MesocycleSchedule` derives today's workout and microcycle progress from it (a queue, not a calendar) |
 | `GymProfileManager` | Available equipment per gym |
 | `NutritionManager` / `MealLogManager` | Food logging and nutrition targets |
 | `FoodManager` / `RecipeTemplateManager` | Food and recipe library |
@@ -246,6 +247,7 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `HealthKitManager` / `HKWorkoutManager` | HealthKit read/write |
 | `LiveActivityManager` | Dynamic Island / Lock Screen workout tracking |
 | `StravaManager` | Strava, with the tokens on the server (see Backend). Each finished workout is queued and uploaded with its sets (JSON strength format, so Strava draws its muscle map) and a set summary in its description; the queue is kept per account and sent at sign-in and after each finish, like a sync engine's pending writes, and past workouts can be queued from Integrations. The activity id is stamped on the session as `strava_activity_id`. It only posts: connecting asks for `activity:write` alone and nothing is read from Strava. Built-in exercises map to Strava types in `StravaExerciseType`; add a line there for each new one |
+| `DataPermissionManager` | The yes to keeping health data, and the statistics switch (see Onboarding Flow) |
 | `PurchaseManager` *(package)* | RevenueCat in dev and prod, each with its own SDK key; StoreKit config files for local testing |
 | `LogManager` *(package)* | Multi-service analytics (Console, Firebase, Mixpanel, Crashlytics) |
 | `ABTestManager` | A/B tests via Firebase Remote Config (prod) or local (dev) |
@@ -286,9 +288,16 @@ document and cannot show the bug.
 
 ### Onboarding Flow
 
-Nothing has to be answered before logging. The first screen
-(`Core/Onboarding/0 - WelcomeView`) asks what to log first and goes straight in on an anonymous account:
-`AppState.firstLog` carries the pick, and Today opens it once.
+One screen comes before everything else (owner, 1 Jan 2027): `Core/Onboarding/DataPermission` asks for 18 or over and
+for a yes to keeping health data, with an optional statistics switch. `AppView` shows nothing else until the yes, and
+**until then the app makes no account, saves nothing, asks for no push token and sends no statistics**. Nothing else has
+to be answered before logging. The first screen (`Core/Onboarding/0 - WelcomeView`) asks what to log first and goes
+straight in on an anonymous account: `AppState.firstLog` carries the pick, and Today opens it once.
+
+- **The permission** is `DataPermissionManager`, kept on the phone and copied to the profile's
+  `accepted_health_privacy_policy_*` fields after sign-in. Raising `UserModel.currentHealthPrivacyPolicyVersion` asks
+  everyone again. Signing out or deleting the account forgets it. Anything new that saves, signs in or sends without a
+  screen (an App Intent, a widget, a launch task) must check `mayKeepData` first.
 
 - **Setting up** is five plates on Today (`Core/Onboarding/SetUp/`): `SetUpProgress` reads which are on from
   what is saved, `TodayPresenter+SetUp` opens their screens, and `didCompleteOnboarding` is written once all
@@ -581,6 +590,12 @@ prompt, the tools or the model.
 (`week_streak`, `week_sessions`, `week_goal`, `week_ends_at`, `last_trained_at`) and pushes only
 when every remaining day of the week is needed and none is logged today.
 
+**Unused guests.** Everyone who doesn't sign in has an anonymous account, which only their device can open.
+`deleteUnusedGuests` runs daily and deletes those unused for a year (`isUnusedGuest` in `functions/lib.js`: no sign-in
+provider, and no sign-in or token refresh in `GUEST_UNUSED_DAYS`), through `onUserDeleted`. The sign-in screen states the year,
+so change both together, and the Privacy Policy. Never turn on Identity Platform's own clean-up of anonymous
+accounts: it goes by age, 30 days, so it deletes guests who are still using the app.
+
 **What others may read.** The rules let only its owner read `users/{uid}`.
 - `onUserPublicProfileChanged` copies the fields in `PUBLIC_PROFILE_FIELDS` (`functions/lib.js`) to
   `public_profiles/{uid}`, which any signed-in user reads and no client writes. A new profile field
@@ -590,13 +605,23 @@ when every remaining day of the week is needed and none is logged today.
   person's `workout_sessions` on their own (`SessionsByAuthorService`), never as a collection group.
 - A workout's comments are read by whoever may see the workout, so a query on `workout_session_comments` must name
   `session_author_id` as well as `session_id`. `onCommentCreated` puts the writer's real name and picture on them.
+- The apps only set `deleted_at` on a deleted comment. `onCommentDeleted` then empties its `text` (never removes it: every
+  app drops a comment without one) and deletes the notifications that quote it, and `clearDeletedComments` does the same
+  daily for any it missed. No trigger here retries by itself, because the release can't deploy one without `--force`.
+- RevenueCat is told the user's id and nothing else (`PurchaseProfileAttributes.noneKept`).
+- `onUserDeleted` first writes `erasures/{uid}`, a server-only list of accounts whose records outside Firestore must go.
+- A workout's notes are in `users/{uid}/workout_notes/{session_id}`, which only its author reads: whoever may see a workout
+  downloads all of it. `PrivateNotesSessionService` parts them on a save and joins them on a read, so the rest of the
+  app sees whole workouts, and `withNotes` in `functions/coach.js` does the same for the coach.
 - A nudge needs its receiver to follow the sender, and `onChallengeMembersChanged` takes anyone who doesn't follow the
   owner out of a challenge. `onUsernameReserved` lets go of handles a person holds and doesn't use.
 - `prepareAccountPrivacy` filled both in once for the accounts that were there already, and marks it
   in `server_state/account_privacy`.
 - The food and image functions count each user's calls in `ai_usage/{uid}` (`AI_DAILY_LIMITS`).
 - Reports hide a workout only when three accounts that `isTrustedReporter` accepts agree.
-- Analytics go through `PrivateLogService`, which leaves out names, addresses and measurements.
+- Analytics go through `PrivateLogService`, which sends only the parameters on its list: a new one stays on the phone
+  until it is added there, and nothing about the person or what they log may be. `StatisticsLogService` starts
+  Mixpanel and Google Analytics only for someone who switched statistics on.
 
 **App Check.** Every callable shares `CALLABLE_OPTIONS = { region: REGION, enforceAppCheck: true }`
 (the Strava ones extend it as `STRAVA_CALLABLE_OPTIONS` with the secret) and calls
@@ -717,7 +742,7 @@ through workload identity federation; no key is stored anywhere.
   - The Storage rules need only Firebase Rules Admin, because `firebase.json` gives them the deploy target `photos` and
     `.firebaserc` names each project's bucket for it. Without a target, firebase-tools looks up the default bucket, and
     this account got a 404 for it on 31 Dec 2026, though it exists and `releaseDeployReads` holds
-    `firebasestorage.defaultBucket.get`. No release has used this yet.
+    `firebasestorage.defaultBucket.get`. The release of 1 Jan 2027 deployed them this way.
 - Not yet exercised: deploying a **new** callable, which sets its invoker policy and may need one
   more permission. If a deploy fails on a permission, add it to `releaseDeployReads` (reads) or the
   narrowest role that grants it, and record it here.

@@ -44,6 +44,33 @@ final class SpyPlanInteractor: SpyGlobalInteractor, PlanEditorInteractor {
     func setActiveMesocycle(mesocycleId: String) async throws { started.append(mesocycleId) }
     func deleteMesocycle(mesocycleId: String) async throws { deleted.append(mesocycleId) }
 
+    // The programs it is in.
+    var macrocycles: [Macrocycle] = []
+    var endedBlock: EndedBlock?
+    private(set) var renamed: [String] = []
+    private(set) var deletedPrograms: [String] = []
+    private(set) var putBack = 0
+    var currentMacrocycle: Macrocycle? { macrocycles.first(where: \.isFollowed) }
+    var programSnapshot: ProgramSnapshot { ProgramSnapshot(macrocycles: macrocycles, activeMesocycleId: activeMesocycle?.id) }
+    func putBackPrograms(_ before: ProgramSnapshot) async throws {
+        putBack += 1
+        macrocycles = before.macrocycles
+    }
+    func saveMacrocycle(_ macrocycle: Macrocycle) async throws {
+        if saveFails { throw Failure() }
+        macrocycles = macrocycles.filter { $0.id != macrocycle.id } + [macrocycle]
+    }
+    func renameBlock(_ mesocycleId: String, to name: String) async throws {
+        if saveFails { throw Failure() }
+        renamed.append(name)
+    }
+    func programOfBlock(_ mesocycle: Mesocycle) async throws -> Macrocycle {
+        let program = Macrocycle(id: "program", authorId: "me", name: mesocycle.name, mesocycleIds: [mesocycle.id], status: .notStarted)
+        macrocycles.append(program)
+        return program
+    }
+    func deleteProgram(_ macrocycle: Macrocycle) async throws { deletedPrograms.append(macrocycle.id) }
+
     func saveMesocycle(mesocycle: Mesocycle) async throws {
         if saveFails { throw Failure() }
         saved.append(mesocycle)
@@ -78,6 +105,16 @@ final class SpyPlanRouter: SpyScreenRouter, PlanEditorRouter {
     func showPlanTimeView(delegate: PlanWorkoutDelegate) { record("time") }
     func showPlanGapsView(delegate: PlanEditorDelegate) { record("gaps") }
     func showShareToFollowerView(delegate: ShareToFollowerDelegate) { record("share") }
+
+    private(set) var starts: [ProgramStartDelegate] = []
+    private(set) var newPrograms: [NewProgramDelegate] = []
+    private(set) var workoutDetails: [WorkoutTemplateDetailDelegate] = []
+    func showProgramStartView(delegate: ProgramStartDelegate) { starts.append(delegate) }
+    func showNewProgramView(delegate: NewProgramDelegate) { newPrograms.append(delegate) }
+    func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { workoutDetails.append(delegate) }
+    func showWorkoutTrackerView() { record("tracker") }
+    func showBlockEndView() { record("blockEnd") }
+    func dismissScreen() { record("back") }
 }
 
 /// Plans to edit: three workouts, "push", "pull" and "legs", of two exercises at 3 × 8–12 each.

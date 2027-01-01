@@ -28,7 +28,7 @@ struct RackMachinesView: View {
                 }
             }
         }
-        .footCard(phase: presenter.pickedId) { foot }
+        .footCard(phase: presenter.pickedId, foldsBesideTab: true, staysWhole: presenter.picked != nil) { foot }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }

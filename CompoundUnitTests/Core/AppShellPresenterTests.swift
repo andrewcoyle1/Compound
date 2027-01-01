@@ -35,6 +35,9 @@ struct AppShellAppPresenterTests {
         var startingModuleId: String = Constants.onboardingModuleId
         var coachIsOffered = true
         var currentUser: UserModel?
+        var userExercises: [ExerciseModel] = []
+        var mayKeepData = true
+        var isAskingToKeepData: Bool { !mayKeepData }
 
         /// Errors are consumed one per call, so a test can say "fails once, then works" — which is
         /// what the retry loop is for.
@@ -143,6 +146,27 @@ struct AppShellAppPresenterTests {
     }
 
     // MARK: - Getting a user
+
+    /// No account is made, and nobody is signed back in, until they allow what they log to be kept.
+    @Test("Test Nobody Is Signed In Before Their Yes", arguments: [nil, UserAuthInfo(uid: "existing-1")])
+    func testNobodyIsSignedInBeforeTheirYes(auth: UserAuthInfo?) async {
+        let interactor = Interactor()
+        interactor.auth = auth
+        interactor.mayKeepData = false
+        let presenter = AppPresenter(interactor: interactor)
+
+        await presenter.onMayKeepDataChanged()
+        await presenter.checkUserStatus()
+        #expect(!presenter.hasShownApp)
+        #expect(interactor.signInAttempts == 0)
+        #expect(interactor.loggedInUids.isEmpty)
+
+        interactor.auth = UserAuthInfo(uid: "existing-1")
+        interactor.mayKeepData = true
+        await presenter.onMayKeepDataChanged()
+        #expect(presenter.hasShownApp)
+        #expect(interactor.loggedInUids == ["existing-1"])
+    }
 
     /// An already-authenticated user is logged straight back in rather than replaced by a fresh
     /// anonymous account — that would lose everything they had.

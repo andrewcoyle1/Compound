@@ -118,6 +118,8 @@ class ExerciseModelDetailPresenter {
         case onDisappear(delegate: ExerciseModelDetailDelegate)
         case nextWorkoutPressed
         case loadNextFail(error: Error)
+        case setMusclesSuccess
+        case setMusclesFail(error: Error)
         case deleteExerciseStart
         case deleteExerciseSuccess
         case deleteExerciseFail(error: Error)
@@ -128,6 +130,8 @@ class ExerciseModelDetailPresenter {
             case .onDisappear:           return "ExerciseModelDetailView_Disappear"
             case .nextWorkoutPressed:    return "ExerciseModelDetailView_NextWorkout_Pressed"
             case .loadNextFail:          return "ExerciseModelDetailView_LoadNext_Fail"
+            case .setMusclesSuccess:     return "ExerciseModelDetailView_SetMuscles_Success"
+            case .setMusclesFail:        return "ExerciseModelDetailView_SetMuscles_Fail"
             case .deleteExerciseStart:   return "ExerciseModelDetailView_DeleteExercise_Start"
             case .deleteExerciseSuccess: return "ExerciseModelDetailView_DeleteExercise_Success"
             case .deleteExerciseFail:    return "ExerciseModelDetailView_DeleteExercise_Fail"
@@ -138,7 +142,7 @@ class ExerciseModelDetailPresenter {
             switch self {
             case .onAppear(let delegate), .onDisappear(let delegate):
                 return ["exercise_id": delegate.exerciseModel.id]
-            case .deleteExerciseFail(let error), .loadNextFail(let error):
+            case .deleteExerciseFail(let error), .loadNextFail(let error), .setMusclesFail(let error):
                 return error.eventParameters
             default:
                 return nil
@@ -147,13 +151,44 @@ class ExerciseModelDetailPresenter {
 
         var type: LogType {
             switch self {
-            case .deleteExerciseFail: return .severe
+            case .deleteExerciseFail, .setMusclesFail: return .severe
             case .loadNextFail:       return .warning
             default:                  return .analytic
             }
         }
     }
     
+}
+
+// MARK: - What it trains
+
+extension ExerciseModelDetailPresenter {
+    /// The library's own copy of it, where it is one of theirs: it may have been changed since the page opened.
+    func current(_ exercise: ExerciseModel) -> ExerciseModel {
+        interactor.userExercises.first { $0.id == exercise.id } ?? exercise
+    }
+
+    func canChangeMuscles(of exercise: ExerciseModel) -> Bool {
+        interactor.userExercises.contains { $0.id == exercise.id }
+    }
+
+    func onMusclesPressed(exercise: ExerciseModel) {
+        router.showPickMusclesView(delegate: PickMusclesDelegate(name: exercise.name, muscles: exercise.muscleGroups) { [weak self] muscles in
+            Task { await self?.setMuscles(muscles, of: exercise) }
+        })
+    }
+
+    func setMuscles(_ muscles: [Muscles: MuscleTargetType], of exercise: ExerciseModel) async {
+        do {
+            try await interactor.setMuscles(muscles, ofOwnExercise: exercise.id)
+            interactor.trackEvent(event: Event.setMusclesSuccess)
+            interactor.playHaptic(option: .success)
+        } catch {
+            interactor.trackEvent(event: Event.setMusclesFail(error: error))
+            interactor.playHaptic(option: .error)
+            router.showSimpleAlert(title: String(localized: "Unable to Save"), subtitle: String(localized: "Please try again."))
+        }
+    }
 }
 
 // MARK: - Coach
@@ -281,12 +316,7 @@ extension ExerciseModelDetailPresenter {
     }
 
     /// "Upper back, lats and biceps", the ones it is for first.
-    func muscles(of exercise: ExerciseModel) -> String {
-        exercise.muscleGroups
-            .sorted { ($0.value == .primary ? 0 : 1, $0.key.name) < ($1.value == .primary ? 0 : 1, $1.key.name) }
-            .map(\.key.name)
-            .formatted(.list(type: .and))
-    }
+    func muscles(of exercise: ExerciseModel) -> String { exercise.muscleNames }
 
     /// "Barbell and bench", every way it can be set up.
     func equipment(of exercise: ExerciseModel) -> String? {

@@ -6,7 +6,7 @@
 //
 
 @MainActor
-protocol ExerciseModelDetailRouter: GlobalRouter, AskCoachRouter {
+protocol ExerciseModelDetailRouter: GlobalRouter, AskCoachRouter, PickMusclesRouter {
     func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate)
 #if DEV || MOCK
 func showDevSettingsView()

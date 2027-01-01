@@ -169,7 +169,7 @@ final class PlanWorkoutPresenter {
         } catch {
             interactor.trackEvent(event: Event.saveFail(error: error))
             interactor.playHaptic(option: .error)
-            router.showAlert(title: String(localized: "Unable to Save Mesocycle"), error: error)
+            router.showAlert(title: String(localized: "Unable to Save Block"), error: error)
         }
     }
 

@@ -85,8 +85,8 @@ t("users: only the owner deletes their profile, whatever its username (account d
     await assertSucceeds(deleteDoc(doc(db(BOB), `users/${BOB}`)));
 });
 
-t("ai_usage and server_state: closed to every client", async () => {
-    for (const path of [`ai_usage/${ALICE}`, "server_state/account_privacy"]) {
+t("ai_usage, server_state and erasures: closed to every client", async () => {
+    for (const path of [`ai_usage/${ALICE}`, "server_state/account_privacy", `erasures/${ALICE}`]) {
         await seed(path, { n: 1 });
         await assertFails(getDoc(doc(db(ALICE), path)));
         await assertFails(setDoc(doc(db(ALICE), path), { n: 0 }));
@@ -1075,6 +1075,22 @@ t("users/workout_sessions: anyone unblocked toggles their own like; nothing else
     await assertFails(updateDoc(doc(db(BOB), SESSION), { title: "mine now" }));
     // Someone else's like is theirs to take back, not bob's.
     await assertFails(updateDoc(doc(db(BOB), SESSION), { liked_by_user_ids: [] }));
+});
+
+t("users/workout_notes: only their author reads or writes them, whoever may see the workout", async () => {
+    await seed(`users/${ALICE}`, { user_id: ALICE, is_private: false });
+    await seedSession();
+    const path = `users/${ALICE}/workout_notes/s1`;
+    const note = { session_id: "s1", author_id: ALICE, notes: "Knee again" };
+    await assertSucceeds(setDoc(doc(db(ALICE), path), note));
+    await assertSucceeds(getDocs(collection(db(ALICE), `users/${ALICE}/workout_notes`)));
+    await assertSucceeds(getDoc(doc(db(BOB), SESSION)));
+    await assertFails(getDoc(doc(db(BOB), path)));
+    await assertFails(getDocs(collection(db(BOB), `users/${ALICE}/workout_notes`)));
+    await assertFails(setDoc(doc(db(BOB), path), note));
+    await assertFails(setDoc(doc(db(ALICE), path), { ...note, author_id: BOB }));
+    await assertFails(setDoc(doc(db(ALICE), path), { ...note, session_id: "s2" }));
+    await assertSucceeds(deleteDoc(doc(db(ALICE), path)));
 });
 
 t("users/workout_sessions: a blocked user cannot like", async () => {

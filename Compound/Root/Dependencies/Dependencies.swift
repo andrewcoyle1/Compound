@@ -27,6 +27,7 @@ struct Dependencies {
         let logManager: LogManager
         let purchaseManager: PurchaseManager
         let appState: AppState
+        let dataPermissionManager: DataPermissionManager
         let hapticManager: HapticManager
         let soundEffectManager: SoundEffectManager
 
@@ -129,6 +130,11 @@ struct Dependencies {
                 )
                 userManager = UserManager(queryService: MockUserQueryService(), userSyncEngine: userSyncEngine, followingUsersSyncEngine: followingUsersSyncEngine, privateSettingsSyncEngine: privateSettingsSyncEngine)
                 appState = AppState(startingModuleId: Constants.tabBarModuleId)
+            }
+            if case .newAnonymous = scenario {
+                dataPermissionManager = .mock(isGiven: false)
+            } else {
+                dataPermissionManager = .mock()
             }
             purchaseManager = PurchaseManager(service: MockPurchaseService(availableProducts: AnyProduct.mocks))
             abTestManager = ABTestManager(service: MockABTestService(), logger: logManager)
@@ -355,8 +361,8 @@ struct Dependencies {
         case .dev:
             logManager = LogManager(services: [
                 ConsoleService(printParameters: true),
-                PrivateLogService(service: FirebaseAnalyticsService()),
-                PrivateLogService(service: MixpanelService(euToken: Keys.mixpanelToken, buildConfiguration: "dev", loggingEnabled: false)),
+                StatisticsLogService { PrivateLogService(service: FirebaseAnalyticsService()) },
+                StatisticsLogService { PrivateLogService(service: MixpanelService(euToken: Keys.mixpanelToken, buildConfiguration: "dev")) },
                 PrivateLogService(service: FirebaseCrashlyticsService())
             ] + DataAccessLogging.devServices)
             
@@ -531,11 +537,20 @@ struct Dependencies {
             workoutTemplateManager = WorkoutTemplateManager(userWorkoutTemplateSyncEngine: userWorkoutTemplateSyncEngine, systemWorkoutTemplatePersistence: systemWorkoutTemplatePersistence)
             let activeWorkoutSessionPersistence = FileManagerDocumentPersistence<WorkoutSessionModel>()
             let userWorkoutSessionSyncEngine = CollectionSyncEngine<WorkoutSessionModel>(
-                remote: FirebaseRemoteCollectionService(
-                    collectionPath: { [weak authManager] in
-                        guard let uid = authManager?.auth?.uid else { return nil }
-                        return "users/\(uid)/workout_sessions"
-                    }
+                remote: PrivateNotesSessionService(
+                    sessions: FirebaseRemoteCollectionService(
+                        collectionPath: { [weak authManager] in
+                            guard let uid = authManager?.auth?.uid else { return nil }
+                            return "users/\(uid)/workout_sessions"
+                        }
+                    ),
+                    notes: FirebaseRemoteCollectionService(
+                        collectionPath: { [weak authManager] in
+                            guard let uid = authManager?.auth?.uid else { return nil }
+                            return "users/\(uid)/workout_notes"
+                        }
+                    ),
+                    mover: FirebaseWorkoutNotesMover()
                 ),
                 managerKey: Keys.userWorkoutSessionManagerKey,
                 enableLocalPersistence: true,
@@ -692,6 +707,7 @@ struct Dependencies {
             hkWorkoutManager = HKWorkoutManager(logger: logManager, liveActivityUpdater: liveActivityManager)
             #endif
             appState = AppState()
+            dataPermissionManager = DataPermissionManager(defaults: .standard, onStatisticsChanged: StatisticsCollection.set)
             imageUploadManager = ImageUploadManager(service: FirebaseImageUploadService())
             pushManager = PushManager(logManager: logManager, tokens: FirebasePushTokenService())
             healthKitManager = HealthKitManager(service: HealthKitService())
@@ -725,8 +741,8 @@ struct Dependencies {
         case .prod:
             logManager = LogManager(services: [
 //                ConsoleService(),
-                PrivateLogService(service: FirebaseAnalyticsService()),
-                PrivateLogService(service: MixpanelService(euToken: Keys.mixpanelToken, buildConfiguration: "prod")),
+                StatisticsLogService { PrivateLogService(service: FirebaseAnalyticsService()) },
+                StatisticsLogService { PrivateLogService(service: MixpanelService(euToken: Keys.mixpanelToken, buildConfiguration: "prod")) },
                 PrivateLogService(service: FirebaseCrashlyticsService())
             ])
             authManager = AuthManager(service: FirebaseAuthService(), logger: logManager)
@@ -895,11 +911,20 @@ struct Dependencies {
             workoutTemplateManager = WorkoutTemplateManager(userWorkoutTemplateSyncEngine: userWorkoutTemplateSyncEngine, systemWorkoutTemplatePersistence: systemWorkoutTemplatePersistence)
             let activeWorkoutSessionPersistence = FileManagerDocumentPersistence<WorkoutSessionModel>()
             let userWorkoutSessionSyncEngine = CollectionSyncEngine<WorkoutSessionModel>(
-                remote: FirebaseRemoteCollectionService(
-                    collectionPath: { [weak authManager] in
-                        guard let uid = authManager?.auth?.uid else { return nil }
-                        return "users/\(uid)/workout_sessions"
-                    }
+                remote: PrivateNotesSessionService(
+                    sessions: FirebaseRemoteCollectionService(
+                        collectionPath: { [weak authManager] in
+                            guard let uid = authManager?.auth?.uid else { return nil }
+                            return "users/\(uid)/workout_sessions"
+                        }
+                    ),
+                    notes: FirebaseRemoteCollectionService(
+                        collectionPath: { [weak authManager] in
+                            guard let uid = authManager?.auth?.uid else { return nil }
+                            return "users/\(uid)/workout_notes"
+                        }
+                    ),
+                    mover: FirebaseWorkoutNotesMover()
                 ),
                 managerKey: Keys.userWorkoutSessionManagerKey,
                 enableLocalPersistence: true,
@@ -1056,6 +1081,7 @@ struct Dependencies {
             hkWorkoutManager = HKWorkoutManager(logger: logManager, liveActivityUpdater: liveActivityManager)
             #endif
             appState = AppState()
+            dataPermissionManager = DataPermissionManager(defaults: .standard, onStatisticsChanged: StatisticsCollection.set)
             imageUploadManager = ImageUploadManager(service: FirebaseImageUploadService())
             pushManager = PushManager(logManager: logManager, tokens: FirebasePushTokenService())
             healthKitManager = HealthKitManager(service: HealthKitService())
@@ -1132,6 +1158,7 @@ struct Dependencies {
         container.register(LiveActivityManager.self, service: liveActivityManager)
         #endif
         container.register(AppState.self, service: appState)
+        container.register(DataPermissionManager.self, service: dataPermissionManager)
         container.register(PremiumEntitlementResolution.self, service: premiumEntitlementResolution)
         container.register(ImageUploadManager.self, service: imageUploadManager)
         container.register(HapticManager.self, service: hapticManager)

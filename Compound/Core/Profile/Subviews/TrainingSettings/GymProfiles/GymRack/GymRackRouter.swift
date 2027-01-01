@@ -15,6 +15,8 @@ protocol GymRackRouter: GlobalRouter {
     func showAddGymMachineView(delegate: AddGymMachineDelegate)
     /// A requirement, so that a test sees the page close.
     func dismissScreen()
+    /// Back from weighing a bar to adding it.
+    func dismissLastScreen()
 }
 
 extension CoreRouter: GymRackRouter { }

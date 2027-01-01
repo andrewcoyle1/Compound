@@ -195,14 +195,14 @@ class RackAddPresenter {
         guard let weighed else { return }
         onWeightChanged(weighed)
         interactor.playHaptic(option: .success)
-        router.dismissScreen()
+        router.dismissLastScreen()
     }
 
     func onCantWeighPressed() {
         weight = 0
         isUnweighed = true
         interactor.playHaptic(option: .selection)
-        router.dismissScreen()
+        router.dismissLastScreen()
     }
 
     // MARK: - Where it is

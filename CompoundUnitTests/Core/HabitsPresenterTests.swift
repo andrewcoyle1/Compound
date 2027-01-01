@@ -66,7 +66,7 @@ struct HabitsPresenterTests {
         func showHabitYearView(presenter: HabitsPresenter) { shown.append("year") }
         func showHabitLineView(presenter: HabitsPresenter) { shown.append("line") }
         func showAlert(error: Error) { alerts += 1 }
-        func dismissScreen() { shown.append("dismiss") }
+        func dismissLastScreen() { shown.append("dismiss") }
     }
 
     /// Weeks from Monday, in the zone the dates below are made in.

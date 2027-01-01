@@ -231,8 +231,9 @@ extension CoreRouter {
         showMesocycleLibraryView(delegate: MesocycleLibraryDelegate())
     }
 
+    /// On top, for a second page that asks with the first one's router, as "what's next" does.
     func showMesocycleLibraryView(delegate: MesocycleLibraryDelegate) {
-        router.showScreen(.push) { router in
+        router.showScreen(.push, location: .append) { router in
             builder.mesocycleLibraryView(router: router, delegate: delegate)
         }
     }

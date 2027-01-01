@@ -185,7 +185,7 @@ class WorkoutPresenter {
     func onWhatCountsPressed() { router.showWhatCountsView(presenter: self) }
     func onYearPressed() { router.showWorkoutYearView(presenter: self) }
     func onMusclesPressed() { router.showMuscleGroupsView(delegate: MuscleGroupsDelegate()) }
-    func onDonePressed() { router.dismissScreen() }
+    func onDonePressed() { router.dismissLastScreen() }
 
     func onAskCoachPressed() {
         router.showCoach(context: CoachContext(kind: .weeklyReview, title: String(localized: "Workouts")))

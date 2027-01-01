@@ -370,16 +370,18 @@ service cloud.firestore {
                 || (data.comment_text is string && data.comment_text.size() <= 5000))
             && (data.type != 'nudge' || followsCaller(user_id));
         }
+        // Whoever asked can't take one back or write over it, or they could ask again and again.
+        function isInvitation() { return resource.data.get('type', '') in ['challenge_invited', 'group_invited']; }
+
         allow read: if isAuthed() && request.auth.uid == user_id;
         allow delete: if isAuthed() && (
           request.auth.uid == user_id ||
-          // Not an invitation: whoever asks could otherwise ask again and again.
-          (resource.data.actor_id == request.auth.uid && !(resource.data.get('type', '') in ['challenge_invited', 'group_invited']))
+          (resource.data.actor_id == request.auth.uid && !isInvitation())
         );
         allow create: if isAuthed() && isValidActivity(request.resource.data) && !isBlockedBy(user_id);
         allow update: if isAuthed() && (
           request.auth.uid == user_id ||
-          (resource.data.actor_id == request.auth.uid && isValidActivity(request.resource.data) && !isBlockedBy(user_id))
+          (resource.data.actor_id == request.auth.uid && !isInvitation() && isValidActivity(request.resource.data) && !isBlockedBy(user_id))
         );
       }
 

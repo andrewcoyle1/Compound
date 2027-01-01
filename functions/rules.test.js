@@ -303,8 +303,11 @@ t("notifications: whoever asked someone in can't take the question back to ask a
     for (const type of ["challenge_invited", "group_invited", "follow"]) {
         const path = `users/${FRIEND}/notifications/${type}`;
         await seed(path, { ...contractFixture("activity_notification"), type, actor_id: ACTOR });
-        if (type === "follow") await assertSucceeds(deleteDoc(doc(db(ACTOR), path)));
-        else await assertFails(deleteDoc(doc(db(ACTOR), path)));
+        const allowed = type === "follow" ? assertSucceeds : assertFails;
+        const { group_id, ...like } = { ...contractFixture("activity_notification"), type: "like", actor_id: ACTOR };
+        await assertSucceeds(updateDoc(doc(db(FRIEND), path), { is_read: true }));
+        await allowed(setDoc(doc(db(ACTOR), path), like));
+        await allowed(deleteDoc(doc(db(ACTOR), path)));
         await assertSucceeds(deleteDoc(doc(db(FRIEND), path)));
     }
 });

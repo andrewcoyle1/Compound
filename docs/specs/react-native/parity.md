@@ -25,6 +25,7 @@ Flutter app keeps its behavior.
 | Logging break | Once started, nothing could end it: the check-in is the only place to, and a break stops the check-ins | A circle on Today and a card on the Nutrition Overview end it (`LoggingBreakCard`) |
 | Weekly check-in | The weight trend was in kilograms whatever the user's unit | It is in theirs (`trendText`) |
 | Weekly check-in | Continue wrote every day of the week again, changed or not | Only the days whose answer changed (`markChanges`) |
+| Weekly check-in | Put off to Wednesday, it went over the last seven days, which were not the week Last Week names | It goes over the seven days before it was due (`checkInFlow`), as in the SwiftUI app |
 | Weekly check-in | A failed load said "Unable to Save Your Answer" | It says the check-in couldn't be loaded, with Try Again |
 | Target suggestions | Accepting one worked protein out as if there were no goal, which moves it at a BMI of 30 or more | The goal's weight still counts, as when the plan was made (`acceptedPlan`) |
 | Weight goal | Editing a goal past the weight it began at, such as from losing to gaining, turned the calorie target the wrong way: the direction is read from the goal's two weights | A new goal begins at today's weight instead (`goalSet`) |

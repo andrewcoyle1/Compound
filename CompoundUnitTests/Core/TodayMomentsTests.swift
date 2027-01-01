@@ -381,6 +381,15 @@ struct TodayStageTests {
         #expect(screen.presenter.weekFan.weight == nil)
         #expect(screen.presenter.weekFan.workouts.hasPrefix("0 of "))
     }
+
+    /// Today is Saturday the 26th, and the check-in has waited since Monday the 21st.
+    @Test("The fan shows the week a put-off check-in goes over")
+    func putOffWeekFan() {
+        let screen = makeScreen()
+        screen.interactor.checkInState = .due(weekStart: Calendar.current.startOfDay(for: now.addingDays(-5)))
+        screen.interactor.workoutSessions = [-12, -6, -5, -2].map { DashboardFixture.session(id: "\($0)", on: now.addingDays($0)) }
+        #expect(screen.presenter.weekFan.workouts.hasPrefix("2 of "))
+    }
 }
 
 /// How long a gap has to be, and the squares that show it.

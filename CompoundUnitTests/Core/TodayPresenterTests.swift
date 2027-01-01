@@ -36,6 +36,7 @@ struct TodayPresenterTests {
         var draftMeal: MealLogModel?
         var bodyMeasurements: [BodyMeasurementEntry] = []
         var checkInState: CheckInState = .notDue
+        var nutritionStrategySettings = NutritionStrategySettings(authorId: "me")
         /// Older than any week a test checks in for.
         var currentDietPlan: DietPlan? = DietPlan.fixture(createdAt: .distantPast, days: [])
         var openLoggingBreak: LoggingBreak?

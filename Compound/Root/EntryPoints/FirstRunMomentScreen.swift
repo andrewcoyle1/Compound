@@ -159,6 +159,7 @@ extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor
     var draftMeal: MealLogModel? { nil }
     var bodyMeasurements: [BodyMeasurementEntry] { [] }
     var checkInState: CheckInState { .notDue }
+    var nutritionStrategySettings: NutritionStrategySettings { NutritionStrategySettings(authorId: "me") }
     var openLoggingBreak: LoggingBreak? { nil }
     var userMeals: [MealLogModel] { [] }
     var stepsHistory: [StepsModel] { [] }

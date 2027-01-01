@@ -23,7 +23,12 @@ struct WeekStoryTests {
         var allExercises: [ExerciseModel] = []
         var currentDietPlan: DietPlan?
         var currentGoal: WeightGoal?
-        var nutritionStrategySettings = NutritionStrategySettings(authorId: "me")
+        /// The check-in is due on Tuesday, which is the day the tests open it.
+        var nutritionStrategySettings: NutritionStrategySettings = {
+            var settings = NutritionStrategySettings(authorId: "me")
+            settings.checkInWeekday = 3
+            return settings
+        }()
         var currentExpenditure: ExpenditureEstimate = .stub
         var targetProposal: TargetProposal?
         var proposedDietPlan: DietPlan?
@@ -152,6 +157,17 @@ struct WeekStoryTests {
         #expect(days.count == 7)
         #expect(days.first?.dayKey == day(22).dayKey)
         #expect(days.last?.dayKey == day(28).dayKey)
+    }
+
+    @Test("A late check-in goes over the seven days before it was due, and an early one those before today", arguments: [
+        // Due on Monday the 28th, yesterday; on Tuesday, today; and on Friday, still to come.
+        (weekday: 2, first: 21), (weekday: 3, first: 22), (weekday: 6, first: 22)
+    ])
+    func checkInDays(weekday: Int, first: Int) {
+        let interactor = makeInteractor()
+        interactor.nutritionStrategySettings.checkInWeekday = weekday
+        let days = start(interactor).story?.days ?? []
+        #expect(days.map(\.dayKey) == (first...first + 6).map { day($0).dayKey })
     }
 
     @Test("Test Nine Tenths Of The Protein Target Counts As Reaching It")

@@ -72,6 +72,7 @@ extension SettingsPresenter {
         case .invite: Task { await onInviteFriendPressed() }
         case .subscription: onSubscriptionPressed()
         case .keepAccount: onSaveAccountPressed()
+        case .permission: router.showYourPermissionView()
         case .takeOut: router.showTakeDataOutView()
         case .signOut: askToSignOut()
         case .delete: onDeleteAccountPressed()

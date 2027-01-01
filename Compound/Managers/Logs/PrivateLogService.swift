@@ -3,8 +3,8 @@
 //  Compound
 //
 //  Everything sent to Mixpanel, Firebase Analytics and Crashlytics passes through here, which leaves
-//  out who the user is and what their body measures. The sync engines and the sign-in package log
-//  whole profiles, so leaving these out where an event is written would miss some.
+//  out who the user is, what their body measures and what they log. The sync engines and the sign-in
+//  package log whole documents, so leaving these out where an event is written would miss some.
 //
 
 import Foundation
@@ -12,25 +12,25 @@ import Foundation
 struct PrivateLogService: LogService {
     let service: any LogService
 
-    /// Parts of the names of parameters that say who someone is, or describe their body.
-    private static let privateParts = [
-        "email", "phone", "display_name", "first_name", "last_name", "full_name", "common_name", "username",
-        "uauth_name",
-        "photo_url", "profile_image", "date_of_birth", "gender", "height_cent", "weight_kilo",
-        "blocked_user_ids", "following_ids", "fcm_token"
+    /// The names of the parameters that are sent. Anything else stays on the phone, so that a new event can't
+    /// send a food, a figure or a name by mistake: add one here only when it says nothing about the person
+    /// or what they log.
+    private static let sentNames: Set<String> = [
+        "user_user_id", "user_is_anonymous", "user_auth_providers", "user_creation_date", "user_creation_version",
+        "user_last_sign_in_date", "user_did_complete_onboarding", "user_has_fcm_token",
+        "count", "item_count", "reason", "tab", "page", "section", "setting", "source", "stage", "step", "document", "document_id",
+        "is_new", "is_enabled", "is_visible", "is_transient", "push_is_authorised", "granted", "code",
+        "paywallVariant", "productCount", "hasActiveEntitlement", "userCancelledPurchase", "failedToPurchase"
     ]
 
-    /// The app's own name and the kind of device, which only look private.
-    private static let aboutTheApp: Set<String> = ["utility_app_display_name", "utility_is_iphone"]
+    private static let sentPrefixes = ["error", "utility_"]
 
-    static func isPrivate(_ name: String) -> Bool {
-        let name = name.lowercased()
-        // "Has a push token" says neither.
-        return !name.contains("_has_") && !aboutTheApp.contains(name) && privateParts.contains { name.contains($0) }
+    static func isSent(_ name: String) -> Bool {
+        sentNames.contains(name) || sentPrefixes.contains { name.hasPrefix($0) }
     }
 
     static func withoutPrivate(_ parameters: [String: Any]) -> [String: Any] {
-        parameters.filter { !isPrivate($0.key) }
+        parameters.filter { isSent($0.key) }
     }
 
     private struct Event: LoggableEvent {

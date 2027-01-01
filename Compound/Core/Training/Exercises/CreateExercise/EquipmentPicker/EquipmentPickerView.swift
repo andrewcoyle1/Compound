@@ -73,11 +73,7 @@ private extension EquipmentPickerView {
     }
 
     var filteredItems: [AnyEquipment] {
-        let trimmedQuery = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedQuery.isEmpty else { return delegate.items }
-        return delegate.items.filter {
-            $0.name.localizedCaseInsensitiveContains(trimmedQuery)
-        }
+        FuzzySearch.narrow(delegate.items, to: searchQuery, order: .asListed) { [[$0.name]] }
     }
 
     var sectionedEquipment: [EquipmentSection] {

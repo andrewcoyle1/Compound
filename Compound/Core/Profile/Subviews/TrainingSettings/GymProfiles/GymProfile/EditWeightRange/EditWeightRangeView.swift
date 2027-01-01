@@ -45,7 +45,7 @@ struct EditWeightRangeView: View {
         .navigationTitle(Text(verbatim: presenter.equipmentName))
         .navigationSubtitle("read it off the stack")
         .navigationBarTitleDisplayMode(.inline)
-        .footActions {
+        .footActions(foldsBesideTab: true, staysWhole: presenter.typing != nil) {
             if let typing = presenter.typing {
                 Keypad(entry: Binding(get: { presenter.typing?.entry ?? typing.entry }, set: { presenter.onTyped($0) }))
             }

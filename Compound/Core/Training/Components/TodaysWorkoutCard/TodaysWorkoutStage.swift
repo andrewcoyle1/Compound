@@ -21,6 +21,8 @@ struct TodaysWorkoutStage: View {
     @State var presenter: TodaysWorkoutCardPresenter
     let delegate: TodaysWorkoutCardDelegate
 
+    @Environment(\.ownExerciseMuscles) private var ownExerciseMuscles
+
     var body: some View {
         Group {
             if let session = delegate.session {
@@ -49,7 +51,8 @@ struct TodaysWorkoutStage: View {
                 StageTitle(
                     title: presenter.todaysWorkoutTemplate?.name ?? "",
                     lines: presenter.stageLines,
-                    imageName: presenter.stageImageName
+                    imageName: presenter.stagePicture.imageName,
+                    focus: presenter.stagePicture.focus
                 )
             }
             .buttonStyle(.platePress)
@@ -85,7 +88,8 @@ struct TodaysWorkoutStage: View {
                 StageTitle(
                     title: String(localized: "Good to See You"),
                     lines: [presenter.todaysWorkoutTemplate?.name ?? "", String(localized: "where you left it")],
-                    imageName: presenter.stageImageName,
+                    imageName: presenter.stagePicture.imageName,
+                    focus: presenter.stagePicture.focus,
                     isShort: true
                 )
             }
@@ -139,6 +143,7 @@ struct TodaysWorkoutStage: View {
                     title: delegate.isDayComplete ? String(localized: "Day Complete") : session.name,
                     lines: [delegate.isDayComplete ? session.name : String(localized: "Completed today")],
                     imageName: result.imageName,
+                    focus: ownExerciseMuscles.first(in: session),
                     isShort: true
                 )
             }

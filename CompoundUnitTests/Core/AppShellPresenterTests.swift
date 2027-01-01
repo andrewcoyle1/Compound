@@ -35,6 +35,7 @@ struct AppShellAppPresenterTests {
         var startingModuleId: String = Constants.onboardingModuleId
         var coachIsOffered = true
         var currentUser: UserModel?
+        var userExercises: [ExerciseModel] = []
         var mayKeepData = true
         var isAskingToKeepData: Bool { !mayKeepData }
 

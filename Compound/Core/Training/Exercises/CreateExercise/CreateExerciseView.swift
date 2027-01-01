@@ -132,33 +132,9 @@ struct CreateExerciseView: View {
                     .foregroundStyle(.inkSecondary)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            PlateGrid(columns: Self.across) {
-                ForEach(CreateExercisePresenter.muscles, id: \.self) { muscle($0) }
-            }
+            MusclePickGrid(muscles: presenter.draft.muscles) { presenter.onMusclePressed($0) }
         }
         .padding(.top, Spacing.s)
-    }
-
-    /// Black trains it, a ring only helps, and each says so.
-    private func muscle(_ muscle: Muscles) -> some View {
-        let target = presenter.draft.muscles[muscle]
-        return Button { presenter.onMusclePressed(muscle) } label: {
-            VStack(spacing: 0) {
-                Text(verbatim: muscle.name).plateFont(.detailStrong).lineLimit(1).minimumScaleFactor(0.7)
-                switch target {
-                case .primary: Text("trains").plateFont(.note)
-                case .secondary: Text("helps").plateFont(.note)
-                case nil: EmptyView()
-                }
-            }
-            .padding(.horizontal, Spacing.xs)
-            .frame(maxWidth: .infinity, minHeight: PlateMetrics.key, maxHeight: .infinity)
-            .plateSurface(target == .primary ? .picked : .surface, isRinged: target == .secondary, radius: PlateMetrics.keyRadius)
-        }
-        .buttonStyle(.platePress)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(target == nil ? .isButton : [.isButton, .isSelected])
-        .accessibilityIdentifier("CreateExercise.muscle.\(muscle.name)")
     }
 
     // MARK: - More about it

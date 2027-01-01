@@ -33,6 +33,7 @@ struct FinishedExercisePlate: View {
 
     let name: String
     let imageName: String?
+    var exerciseId: String?
     let note: String?
     let rows: [Row]
     /// Someone else's workout is read, not fixed.
@@ -85,7 +86,7 @@ struct FinishedExercisePlate: View {
                 .multilineTextAlignment(.leading)
                 .foregroundStyle(.inkPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            ExerciseArt(imageName: imageName).frame(width: Self.art, height: Self.art)
+            LoggedExerciseArt(imageName: imageName, exerciseId: exerciseId).frame(width: Self.art, height: Self.art)
         }
         .frame(minHeight: Self.art)
         .contentShape(.rect)

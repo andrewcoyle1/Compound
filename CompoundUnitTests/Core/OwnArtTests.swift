@@ -51,6 +51,46 @@ struct OwnArtTests {
         #expect(press.square.minY >= 4 && press.square.maxY <= BodySide.size.height)
         #expect(MuscleFocus([:]).frame() == nil)
         #expect(MuscleFocus([.serratus: .primary]).frame() == nil)
+        // The drawing has no serratus, so what helps it is shown.
+        #expect(MuscleFocus([.serratus: .primary, .chest: .secondary]).frame()?.side == .front)
+    }
+
+    private func exercise(_ id: String, name: String = "My Own", muscles: [Muscles: MuscleTargetType]) -> ExerciseModel {
+        ExerciseModel(
+            id: id, authorId: "me", name: name, trackableMetrics: [.weight, .reps], type: nil, laterality: nil,
+            muscleGroups: muscles, isBodyweight: false, rangeOfMotion: 0, stability: 0, bodyWeightContribution: 0, alternateNames: []
+        )
+    }
+
+    @Test("Test An Exercise With No Picture Is Drawn By Its Muscles")
+    func testPicture() {
+        let row = exercise("row", muscles: [.lats: .primary])
+        let curl = exercise("curl", muscles: [.biceps: .primary])
+        let blank = exercise("blank", muscles: [:])
+        let squat = exercise("squat", name: "Barbell Squat", muscles: [.quads: .primary])
+
+        #expect(ExercisePicture(row).focus == MuscleFocus(row))
+        #expect(ExercisePicture(squat).imageName == "BarbellSquat")
+        #expect(ExercisePicture(squat).focus == nil)
+        #expect(ExercisePicture(blank).isEmpty)
+
+        // A picture stands for a workout before muscles do.
+        #expect(ExercisePicture.first(of: [blank, row, squat]).imageName == "BarbellSquat")
+        #expect(ExercisePicture.first(of: [blank, row]).focus == MuscleFocus(row))
+        #expect(ExercisePicture.first(of: [blank]).isEmpty)
+
+        #expect(ExercisePicture.few(of: [blank, row, row, squat, curl, exercise("press", muscles: [.chest: .primary])])
+            == [row, squat, curl].map { ExercisePicture($0) })
+    }
+
+    @Test("Test A Logged Exercise Finds Its Muscles By Id")
+    func testOwnMuscles() {
+        let row = exercise("row", muscles: [.lats: .primary])
+        let own = OwnExerciseMuscles([row, exercise("blank", muscles: [:])])
+        #expect(own["row"] == MuscleFocus(row))
+        #expect(own["blank"] == nil)
+        #expect(own["other"] == nil)
+        #expect(own[nil] == nil)
     }
 
     @Test("Test The Figure Is The Man Unless They Said Female")
@@ -308,6 +348,55 @@ struct OwnArtTests {
     @Test("Test A Food With No Name Gets None", arguments: ["", "  ", "100 %"])
     func testNoName(name: String) {
         #expect(FoodPicture.shown(for: name) == nil)
+    }
+
+    // MARK: - Finding a picture
+
+    @Test("Test Every Food Picture Is Found First By Its Name In Both Languages")
+    func testFoundByTitle() throws {
+        for language in ["en", "es"] {
+            let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try #require(Bundle(path: path))
+            for picture in FoodPicture.allCases {
+                let title = bundle.localizedString(forKey: "foodPicture.\(picture.rawValue)", value: nil, table: nil)
+                #expect(FoodPicture.matching(title).first == picture, "\(title)")
+            }
+        }
+    }
+
+    @Test("Test A Picture Is Found By Another Word For It", arguments: [
+        ("prawns", FoodPicture.shrimp), ("aubergine", .eggplant), ("crisps", .packet), ("porridge", .oats), ("choc", .chocolate),
+        ("mac & cheese", .macAndCheese), ("PIÑA", .pineapple), ("zumo", .juice), ("patatas fritas", .fries), ("brocolli", .broccoli),
+        ("grilled chicken with rice", .chicken)
+    ])
+    func testFoundByWord(search: String, picture: FoodPicture) {
+        #expect(FoodPicture.matching(search).first == picture)
+    }
+
+    @Test("Test A Kind Of Food Finds All Of It", arguments: [
+        ("fruit", FoodPictureGroup.fruit), ("verduras", .vegetables), ("bebidas", .drinks), ("dessert", .sweets)
+    ])
+    func testFoundByKind(search: String, group: FoodPictureGroup) {
+        #expect(Set(FoodPicture.matching(search)).isSuperset(of: group.pictures))
+    }
+
+    @Test("Test Part Of A Word Or A Typo Counts Only When Nothing Starts With It")
+    func testFoundOnlyBest() {
+        #expect(FoodPicture.matching("steak") == [.steak])
+        #expect(FoodPicture.matching("tea") == [.tea])
+        #expect(!FoodPicture.matching("egg").contains(.carrot))
+    }
+
+    @Test("Test A Typo In The Fourth Letter Doesn't Empty The List")
+    func testFoundOnTheWay() {
+        #expect(FoodPicture.matching("chik") == FoodPicture.matching("chi"))
+        #expect(FoodPicture.matching("chik").contains(.chicken))
+        #expect(FoodPicture.matching("zzzz") == [])
+    }
+
+    @Test("Test Nothing Is Found For Nothing", arguments: ["", "  ", "&", "xyzzy"])
+    func testFoundNothing(search: String) {
+        #expect(FoodPicture.matching(search) == [])
     }
 
     // MARK: - A recipe's plate

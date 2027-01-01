@@ -24,6 +24,10 @@ class AppPresenter {
         BodyFigure(interactor.currentUser?.submittedGender)
     }
 
+    var ownExerciseMuscles: OwnExerciseMuscles {
+        OwnExerciseMuscles(interactor.userExercises)
+    }
+
     /// Nobody is signed in, and nothing of theirs is saved, before they allow it.
     var mayKeepData: Bool {
         interactor.mayKeepData

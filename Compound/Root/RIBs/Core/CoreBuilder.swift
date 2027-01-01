@@ -13,6 +13,6 @@ struct CoreBuilder: Builder {
     let interactor: CoreInteractor
     
     func build() -> AnyView {
-        appView().any()
+        appView().offersScreenshotsAsFeedback(builder: self).any()
     }
 }

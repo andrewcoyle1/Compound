@@ -36,9 +36,11 @@ class ExercisesPresenter {
         router.showCreateExerciseView()
     }
 
-    /// The ones of an area, those done lately first.
-    func shown(_ exercises: [ExerciseModel]) -> [ExerciseModel] {
-        exercises.filter { area.trains($0) }.sorted { first, second in
+    /// The ones of an area, those done lately first. What a search found keeps its order, the best match first.
+    func shown(_ exercises: [ExerciseModel], isSearching: Bool = false) -> [ExerciseModel] {
+        let inArea = exercises.filter { area.trains($0) }
+        guard !isSearching else { return inArea }
+        return inArea.sorted { first, second in
             switch (lastDone[first.id], lastDone[second.id]) {
             case let (one?, two?): return one > two
             case (_?, nil): return true

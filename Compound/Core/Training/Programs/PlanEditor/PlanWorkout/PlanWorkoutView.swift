@@ -23,7 +23,7 @@ struct PlanWorkoutView: View {
             if presenter.mode == .opening { sometimes }
         }
         .toolbar { toolbar }
-        .footCard(phase: presenter.mode) { foot }
+        .footCard(phase: presenter.mode, foldsBesideTab: true, staysWhole: presenter.mode != .opening) { foot }
         .reducedMotionAnimation(.plate, value: presenter.exercises.map(\.id))
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }

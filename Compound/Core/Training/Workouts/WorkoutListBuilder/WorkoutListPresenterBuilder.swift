@@ -32,7 +32,7 @@ class WorkoutListPresenterBuilder {
     }
     
     var filteredWorkoutTemplates: [WorkoutTemplateModel] {
-        allWorkoutTemplates.filter(matchesSearch)
+        shown(allWorkoutTemplates)
     }
 
     /// The user's mesocycles that have a workout day, so each day can be started on its own
@@ -46,19 +46,14 @@ class WorkoutListPresenterBuilder {
 
     /// A mesocycle's workout days in its own order, rest days left out and the search applied.
     func days(of mesocycle: Mesocycle) -> [WorkoutTemplateModel] {
-        mesocycle.workoutTemplates.filter { !$0.exercises.isEmpty && isShown($0) }
+        shown(mesocycle.workoutTemplates.filter { !$0.exercises.isEmpty }, order: .asListed)
     }
 
-    /// Everything until something is typed.
-    func isShown(_ workout: WorkoutTemplateModel) -> Bool {
-        searchText.isEmpty || matchesSearch(workout)
-    }
-
-    private func matchesSearch(_ workout: WorkoutTemplateModel) -> Bool {
-        let text = searchText.lowercased()
-        return workout.name.lowercased().contains(text)
-            || workout.description?.lowercased().contains(text) == true
-            || workout.exercises.contains { $0.exercise.name.lowercased().contains(text) }
+    /// Everything until something is typed, then those found by name, exercise or description.
+    func shown(_ workouts: [WorkoutTemplateModel], order: FuzzySearch.Order = .bestFirst) -> [WorkoutTemplateModel] {
+        FuzzySearch.narrow(workouts, to: searchText, order: order) { workout in
+            [[workout.name], workout.exercises.map(\.exercise.name), [workout.description ?? ""]]
+        }
     }
     
     var searchText: String = ""

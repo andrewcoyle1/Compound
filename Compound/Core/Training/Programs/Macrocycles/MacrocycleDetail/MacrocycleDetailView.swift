@@ -22,10 +22,11 @@ struct MacrocycleDetailView: View {
             library
         }
         .toolbar { toolbarContent }
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             AdaptiveStack(spacing: Spacing.s) {
                 Button("Save") { presenter.onSavePressed() }
                     .buttonStyle(.plateQuietWide)
+                    .leftOutWhenFolded()
                 Button(presenter.startButtonTitle, systemImage: Symbol.start) { presenter.onStartPressed() }
                     .buttonStyle(.platePrimaryWide)
             }

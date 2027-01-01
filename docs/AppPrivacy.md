@@ -60,7 +60,7 @@ body measurements out of what Mixpanel, Firebase Analytics and Crashlytics are s
 | Financial Info, Payment Info, Credit Info | Apple / RevenueCat handle payment. The app sees entitlements only |
 | Sensitive Info | Not collected |
 | Browsing History, Search History | Food search queries go to `foodSearch` and are answered in real time, not stored |
-| Emails or Text Messages, Audio Data, Gameplay Content, Customer Support | None. Reports are covered by Other User Content |
+| Emails or Text Messages, Audio Data, Gameplay Content, Customer Support | None that the app sends. Reports are covered by Other User Content. Send Feedback (`Core/Feedback`) fills in an email or a share sheet with the person's words, a picture they can take out, the version, device model, iOS version, language and time; they send it from their own account, and nothing goes through Compound's servers |
 | Advertising Data | No ads |
 
 ## Required-reason APIs (privacy manifest)

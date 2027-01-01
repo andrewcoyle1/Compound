@@ -58,6 +58,9 @@ struct ExerciseModelDetailDeletionTests {
             ExerciseUnitPreference(exerciseModelId: templateId)
         }
 
+        var userExercises: [ExerciseModel] = []
+        func setMuscles(_ muscles: [Muscles: MuscleTargetType], ofOwnExercise id: String) async throws { }
+
         func deleteExerciseModel(exerciseId: String) async throws {
             if let deleteError { throw deleteError }
             deletedIds.append(exerciseId)
@@ -65,6 +68,7 @@ struct ExerciseModelDetailDeletionTests {
     }
 
     private final class Router: AlertRecordingRouter, ExerciseModelDetailRouter {
+        func showPickMusclesView(delegate: PickMusclesDelegate) { }
         func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { }
         func showCoach(context: CoachContext) { }
     }

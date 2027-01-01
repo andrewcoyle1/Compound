@@ -74,7 +74,7 @@ struct YourPlanGoalView: View {
             .padding(.vertical, Spacing.s)
         }
         .planPart("Your Goal", subtitle)
-        .footCard(phase: presenter.possibleRateKg == nil) { foot }
+        .footCard(phase: presenter.possibleRateKg == nil, foldsBesideTab: true) { foot }
     }
 
     private var subtitle: String {
@@ -225,7 +225,9 @@ struct YourPlanGoalView: View {
     private var foot: some View {
         VStack(spacing: Spacing.m) {
             if let possible = presenter.possibleRateKg {
-                Button("Done", systemImage: Symbol.selected) { dismiss() }.buttonStyle(.plateQuietWide)
+                Button("Done", systemImage: Symbol.selected) { dismiss() }
+                    .buttonStyle(.plateQuietWide)
+                    .leftOutWhenFolded()
                 Button(makeIt(possible), systemImage: Symbol.selected) { presenter.onMakePossiblePressed() }.buttonStyle(.platePrimaryWide)
             } else {
                 Button("Done", systemImage: Symbol.selected) { dismiss() }.buttonStyle(.platePrimaryWide)
@@ -269,7 +271,7 @@ struct YourPlanSplitView: View {
             .padding(.vertical, Spacing.s)
         }
         .planPart("How It's Split", presenter.draftSum.map { String(localized: "\($0.eatKcal.formatted()) kcal a day") } ?? "")
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             Button("Done", systemImage: Symbol.selected) { dismiss() }.buttonStyle(.platePrimaryWide)
         }
         .sheet(isPresented: $presenter.isWhyProteinShown) { WhyProteinSheet(presenter: presenter) }
@@ -391,7 +393,7 @@ struct YourPlanDaysView: View {
             .padding(.vertical, Spacing.s)
         }
         .planPart("Your Week", String(localized: "the week adds up the same"))
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             Button("Done", systemImage: Symbol.selected) { dismiss() }.buttonStyle(.platePrimaryWide)
         }
     }

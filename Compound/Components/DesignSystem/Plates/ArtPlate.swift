@@ -55,14 +55,14 @@ struct ArtPlate: View {
 
     @ViewBuilder
     private var art: some View {
-        if surface == .picked, imageName != nil {
+        if surface == .picked, imageName?.isEmpty == false || focus?.isDrawn == true {
             // The drawing is black and gray, so it keeps a light plate on black.
-            ExerciseArt(imageName: imageName)
+            ExerciseArt(imageName: imageName, focus: focus)
                 .padding(Spacing.xs)
                 .frame(width: Self.art, height: Self.art)
                 .background(Color.surface, in: .rect(cornerRadius: PlateMetrics.keyRadius, style: .continuous))
         } else {
-            ExerciseArtSpace(imageName: imageName, focus: surface == .picked ? nil : focus, ink: surface.softInk).frame(width: Self.art, height: Self.art)
+            ExerciseArtSpace(imageName: imageName, focus: focus, ink: surface.softInk).frame(width: Self.art, height: Self.art)
         }
     }
 }
@@ -71,6 +71,8 @@ struct ArtPlate: View {
     PlateGrid {
         ArtPlate(title: "Pull Day A", figure: "15", unit: "sets, ~40 min", imageName: ExerciseModel.mock.imageURL)
         ArtPlate(title: "T-Bar Row", figure: "4 × 8–12", detail: "was 3 × 8–12", imageName: ExerciseModel.mock.imageURL, surface: .picked, place: 2)
+        ArtPlate(title: "My Row", imageName: nil, focus: MuscleFocus([.lats: .primary, .biceps: .secondary]))
+        ArtPlate(title: "My Row", imageName: nil, focus: MuscleFocus([.lats: .primary, .biceps: .secondary]), surface: .picked)
     }
     .padding()
     .background(Color.canvas)

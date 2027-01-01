@@ -41,7 +41,7 @@ struct RecipeDetailView: View {
         .toolbar {
             toolbarContent
         }
-        .footCard { foot }
+        .footCard(foldsBesideTab: true) { foot }
         .onAppear {
             presenter.onViewAppear(delegate: delegate)
         }
@@ -158,6 +158,7 @@ struct RecipeDetailView: View {
                 @unknown default: break
                 }
             }
+            .leftOutWhenFolded()
             Button {
                 presenter.onLogPressed(recipe: recipe)
             } label: {

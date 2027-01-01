@@ -118,12 +118,14 @@ struct BarPeopleView: View {
                 )
             }
         }
-        .footActions {
+        .footActions(foldsBesideTab: true) {
             Button("Put Them on the Bar", systemImage: Symbol.selected) { Task { await presenter.onSavePressed() } }
                 .buttonStyle(.platePrimaryWide)
                 .disabled(presenter.picked.isEmpty)
             if presenter.hasChosen {
-                Button("Whoever Trained Last") { Task { await presenter.onWhoeverTrainedPressed() } }.buttonStyle(.plateQuietWide)
+                Button("Whoever Trained Last") { Task { await presenter.onWhoeverTrainedPressed() } }
+                    .buttonStyle(.plateQuietWide)
+                    .leftOutWhenFolded()
             }
         }
         .onAppear { presenter.onViewAppear() }

@@ -39,6 +39,18 @@ struct ProgressSeries: Identifiable, Equatable {
     var pointDays = 1
     /// The longest time with nothing logged, when it is long enough to say so.
     var gap: ClosedRange<Date>?
+    /// When it was last logged, in the range or before it. Nil for a mean over days.
+    var latest: Date?
+    /// A lift's best of all time, once it has beaten an earlier one.
+    var record: Record?
+
+    struct Record: Equatable {
+        let best: TrendPoint
+        /// The best until then.
+        let before: TrendPoint
+        /// How many days it had been trained on until then.
+        let earlierDays: Int
+    }
 
     var id: String { metric.id }
     var isEmpty: Bool { figure == nil }
@@ -95,6 +107,7 @@ struct ProgressReader {
             series.verdict = RealChange.isRealWeight(firstKg: first.value, lastKg: last.value) ? .moved : .level
         }
         series.figure = series.figure ?? trend.last?.trendKg
+        series.latest = trend.last?.entry.date
         return series
     }
 
@@ -132,6 +145,7 @@ struct ProgressReader {
         series.points = onePerDay(all.filter { $0.date >= start })
         series.settle(gapDays: Self.gapDays)
         series.figure = series.figure ?? all.last?.value
+        series.latest = all.last?.date
         return series
     }
 
@@ -188,7 +202,16 @@ struct ProgressReader {
         series.points = onePerDay(all.filter { $0.date >= start }, highest: true)
         series.settle(gapDays: Self.gapDays)
         series.figure = series.figure ?? all.last?.value
+        series.latest = all.last?.date
+        series.record = record(in: onePerDay(all, highest: true))
         return series
+    }
+
+    private func record(in days: [TrendPoint]) -> ProgressSeries.Record? {
+        // The first of two the same: equalling a best doesn't beat it.
+        guard let best = days.max(by: { $0.value < $1.value }), let place = days.firstIndex(where: { $0.value == best.value }),
+              let before = days[..<place].max(by: { $0.value < $1.value }) else { return nil }
+        return .init(best: days[place], before: before, earlierDays: place)
     }
 
     func lift(_ templateId: String) -> ProgressSeries {
@@ -196,9 +219,15 @@ struct ProgressReader {
     }
 
     /// The exercises trained in the range, those trained on most days first, then the latest.
-    var lifts: [ProgressSeries] {
-        liftHistories()
-            .map { series($0.key, $0.value) }
+    var lifts: [ProgressSeries] { Self.trained(everyLift) }
+
+    /// Every exercise ever trained, in no order.
+    var everyLift: [ProgressSeries] {
+        liftHistories().map { series($0.key, $0.value) }
+    }
+
+    static func trained(_ lifts: [ProgressSeries]) -> [ProgressSeries] {
+        lifts
             .filter { !$0.points.isEmpty }
             .sorted { first, second in
                 if first.points.count != second.points.count { return first.points.count > second.points.count }
@@ -241,6 +270,17 @@ struct ProgressReader {
             amounts[day] = max(amounts[day] ?? 0, Double(entry.number))
         }
         return daily(.steps, name: String(localized: "Steps"), unit: .steps, amounts: amounts)
+    }
+
+    /// What was eaten of protein on each of the last seven days that are over, oldest first. Nil for a day
+    /// not logged in full.
+    var proteinWeek: [(day: Date, grams: Double?)] {
+        let days = mealDays
+        return (1...7).reversed().map { back in
+            let date = day(-back)
+            // Calories and no protein at all: its protein isn't known.
+            return (date, days[date].flatMap { $0.protein > 0 ? $0.protein : nil })
+        }
     }
 
     private struct MealTotals {

@@ -7,7 +7,7 @@
 //  their logs, has one.
 //
 //  The values live in one file per area (`MethodInfo+Energy.swift`, `+Nutrition`, `+Training`,
-//  `+Volume`, `+Habits`), each listing its own in `all…` so `MethodInfo.all` covers the app.
+//  `+Volume`, `+Habits`, `+Progress`), each listing its own in `all…` so `MethodInfo.all` covers the app.
 //
 //  Keep each `summary` in plain words, put the equation in `formula` exactly as the code computes
 //  it, and say in `ownChoices` which constants are Compound's own rather than a paper's, so the
@@ -51,6 +51,6 @@ struct MethodInfo: Identifiable, Sendable {
 extension MethodInfo {
     /// Every method, for the sources list in Settings.
     static var all: [MethodInfo] {
-        allEnergy + allNutrition + allTraining + allVolume + allHabits
+        allEnergy + allNutrition + allTraining + allVolume + allHabits + allProgress
     }
 }

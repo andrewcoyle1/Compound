@@ -233,13 +233,14 @@ class CreateFoodPresenter {
             router.dismissScreen()
             return
         }
+        let isEditing = isEditing
         router.showConfirmationDialog(
             title: isEditing ? String(localized: "Discard changes?") : String(localized: "Discard this food?"),
             subtitle: nil,
             buttons: {
                 AnyView(
                     Group {
-                        Button(self.isEditing ? "Discard Changes" : "Discard Food", role: .destructive) {
+                        Button(isEditing ? "Discard Changes" : "Discard Food", role: .destructive) {
                             self.router.dismissScreen()
                         }
                         Button("Keep Editing", role: .cancel) { }

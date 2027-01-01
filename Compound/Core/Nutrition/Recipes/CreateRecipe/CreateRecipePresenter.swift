@@ -156,13 +156,14 @@ class CreateRecipePresenter {
             router.dismissScreen()
             return
         }
+        let isEditing = isEditing
         router.showConfirmationDialog(
             title: isEditing ? String(localized: "Discard changes?") : String(localized: "Discard this recipe?"),
             subtitle: nil,
             buttons: {
                 AnyView(
                     Group {
-                        Button(self.isEditing ? "Discard Changes" : "Discard Recipe", role: .destructive) {
+                        Button(isEditing ? "Discard Changes" : "Discard Recipe", role: .destructive) {
                             self.router.dismissScreen()
                         }
                         Button("Keep Editing", role: .cancel) { }

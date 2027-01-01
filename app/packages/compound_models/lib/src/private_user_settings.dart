@@ -268,9 +268,11 @@ class const PrivateUserSettings({
         ?.cast<int>()
         .toList(),
     trainingCue: data[PrivateUserSettingsKeys.trainingCue] as String?,
-    trainingCueMinutes: data[PrivateUserSettingsKeys.trainingCueMinutes] as int?,
+    trainingCueMinutes:
+        data[PrivateUserSettingsKeys.trainingCueMinutes] as int?,
     trainingIdentity: data[PrivateUserSettingsKeys.trainingIdentity] as String?,
-    pushTrainingReminders: data[PrivateUserSettingsKeys.pushTrainingReminders] as bool?,
+    pushTrainingReminders:
+        data[PrivateUserSettingsKeys.pushTrainingReminders] as bool?,
   );
 
   /// The Firestore-shaped map Swift writes: a null field is left out,

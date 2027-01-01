@@ -831,6 +831,60 @@ export const onUserDeleted = onDocumentDeleted(
     }
 );
 
+// Deleted accounts: the services outside Firestore
+// ---------------------------------------------------------------------------
+
+import { eraseFromGoogleAnalytics, eraseFromMixpanel, eraseFromRevenueCat } from "./erasures.js";
+
+// REVENUECAT_SECRET_KEY only reads, for the coach, so deleting has a key of its own.
+const REVENUECAT_ERASE_KEY = defineSecret("REVENUECAT_ERASE_KEY");
+const MIXPANEL_PROJECT_TOKEN = defineSecret("MIXPANEL_PROJECT_TOKEN");
+const MIXPANEL_ERASE_TOKEN = defineSecret("MIXPANEL_ERASE_TOKEN");
+const ANALYTICS_PROPERTY_ID = defineString("ANALYTICS_PROPERTY_ID");
+
+// Google Analytics takes 500 requests a day.
+export const ERASURES_PER_RUN = 200;
+// Statistics still waiting on the phone when the account went have arrived by then.
+const ERASURE_DELAY_MS = 24 * 60 * 60 * 1000;
+
+// Works through what onUserDeleted left in erasures/{uid}. A service that accepts is marked there, one that
+// doesn't is asked again the next day, and the entry goes once all three have accepted. It ends in an error
+// while any is refusing, so that an expired token shows in the function's own error rate.
+export const eraseOutsideRecords = onSchedule(
+    { schedule: "every day 04:00", timeZone: "Etc/UTC", region: REGION, timeoutSeconds: 540, secrets: [REVENUECAT_ERASE_KEY, MIXPANEL_PROJECT_TOKEN, MIXPANEL_ERASE_TOKEN] },
+    async () => {
+        const db = getFirestore();
+        const due = await db.collection("erasures").where("requested_at", "<=", new Date(Date.now() - ERASURE_DELAY_MS))
+            .orderBy("requested_at").limit(ERASURES_PER_RUN).get();
+        const entries = new Map();
+        for (const entry of due.docs) {
+            // The profile went and the sign-in didn't, and they carried on: nothing of theirs may be erased.
+            if ((await db.collection("users").doc(entry.id).get()).exists) await entry.ref.delete();
+            else entries.set(entry.id, { ref: entry.ref, accepted: new Set(entry.data().accepted ?? []) });
+        }
+
+        const services = {
+            revenuecat: (uids) => eraseFromRevenueCat(uids, { projectId: REVENUECAT_PROJECT_ID.value(), apiKey: REVENUECAT_ERASE_KEY.value() }),
+            mixpanel: (uids) => eraseFromMixpanel(uids, { projectToken: MIXPANEL_PROJECT_TOKEN.value(), oauthToken: MIXPANEL_ERASE_TOKEN.value() }),
+            analytics: (uids) => eraseFromGoogleAnalytics(uids, { propertyId: ANALYTICS_PROPERTY_ID.value() }),
+        };
+        const errors = [];
+        await Promise.all(Object.entries(services).map(async ([name, erase]) => {
+            const uids = [...entries].filter(([, { accepted }]) => !accepted.has(name)).map(([uid]) => uid);
+            if (uids.length === 0) return;
+            const result = await erase(uids);
+            errors.push(...result.errors);
+            for (const uid of result.done) entries.get(uid).accepted.add(name);
+        }));
+
+        const isDone = ({ accepted }) => Object.keys(services).every((name) => accepted.has(name));
+        await writeAll([...entries.values()].map((entry) => (batch) => (isDone(entry)
+            ? batch.delete(entry.ref) : batch.update(entry.ref, { accepted: [...entry.accepted] }))));
+        console.log(`Erasures: ${[...entries.values()].filter(isDone).length} of ${entries.size} accounts finished.`);
+        if (errors.length > 0) throw new Error(`${errors.length} refused. ${[...new Set(errors)].slice(0, 5).join(" | ")}`);
+    }
+);
+
 // Report moderation
 // ---------------------------------------------------------------------------
 

@@ -350,7 +350,7 @@ struct WidgetSnapshotTests {
         func consumePendingDeepLink() -> DeepLink? { nil }
         var hasWorkoutToStart = false
         private(set) var startCount = 0
-        func startTodaysWorkout() async throws -> Bool {
+        func startTodaysWorkout(isShort: Bool) async throws -> Bool {
             startCount += 1
             return hasWorkoutToStart
         }

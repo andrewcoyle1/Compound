@@ -47,6 +47,10 @@ struct HabitWeek: Identifiable, Equatable {
     var isNow = false
     /// A break from logging runs through it.
     var isAway = false
+    /// How many of its workouts were ten-minute ones.
+    var shorts = 0
+    /// It came up short, and a spare week filled the gap.
+    var isFilled = false
 
     static let beads = 7
 
@@ -62,6 +66,8 @@ struct HabitWeek: Identifiable, Equatable {
 /// Every day each habit was kept.
 struct HabitLog {
     private let counts: [Habit: [Date: Int]]
+    private let shorts: [Date: Int]
+    private let filledWeeks: Set<Date>
     private let food: FoodDays
     private let calendar: Calendar
     private let now: Date
@@ -72,12 +78,18 @@ struct HabitLog {
         measurements: [BodyMeasurementEntry],
         food: FoodDays,
         workoutGoal: Int,
+        filledWeeks: [Date] = [],
         now: Date,
         calendar: Calendar
     ) {
         let today = calendar.startOfDay(for: now)
         // The day a workout started is the day it belongs to, as the weekly goal has it.
-        let workouts = sessions.filter { $0.isFinishedWorkout && $0.dateCreated <= now }.map { calendar.startOfDay(for: $0.dateCreated) }
+        let finished = sessions.filter { $0.isFinishedWorkout && $0.dateCreated <= now }
+        let workouts = finished.map { calendar.startOfDay(for: $0.dateCreated) }
+        shorts = Dictionary(
+            finished.filter { $0.isShort == true }.map { (calendar.startOfDay(for: $0.dateCreated), 1) }, uniquingKeysWith: +
+        )
+        self.filledWeeks = Set(filledWeeks)
         let weighIns = Set(measurements.filter { $0.deletedAt == nil && $0.weightKg != nil }.map { calendar.startOfDay(for: $0.date) })
         var meals: [Date: Int] = [:]
         var day = food.first ?? today.addingTimeInterval(1)
@@ -120,7 +132,9 @@ struct HabitLog {
             counts: days.map { counts[habit]?[$0] ?? 0 },
             enough: enough(habit),
             isNow: start == weekStart(now),
-            isAway: habit == .loggedFood && days.contains(where: food.isInBreak)
+            isAway: habit == .loggedFood && days.contains(where: food.isInBreak),
+            shorts: habit == .trained ? days.reduce(0) { $0 + (shorts[$1] ?? 0) } : 0,
+            isFilled: habit == .trained && filledWeeks.contains(start)
         )
     }
 

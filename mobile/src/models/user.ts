@@ -90,6 +90,11 @@ export const privateUserSettings = model({
   coachEnabled: optional(boolean),
   mutedUserIds: optional(list(string)),
   barUserIds: optional(list(string)),
+  trainingDays: optional(list(int)),
+  trainingCue: optional(string),
+  trainingCueMinutes: optional(int),
+  trainingIdentity: optional(string),
+  pushTrainingReminders: optional(boolean),
 });
 
 /** `usernames/{username}` */

@@ -142,6 +142,7 @@ extension WorkoutSessionModelCopy on WorkoutSessionModel {
     stravaActivityId: stravaActivityId,
     gymProfileId: gymProfileId,
     isDeload: _or(isDeload, this.isDeload),
+    isShort: isShort,
     hidden: hidden,
   );
 

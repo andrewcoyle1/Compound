@@ -22,7 +22,8 @@ struct MomentStage<WorkoutStage: View>: View {
             workoutStage(TodaysWorkoutCardDelegate(
                 session: moment.kind == .workout && moment.isDone ? presenter.sessionFinishedToday : nil,
                 isDayComplete: presenter.checklist.isComplete,
-                onNotToday: presenter.greetsBack ? { presenter.onNotTodayPressed() } : nil
+                onNotToday: presenter.greetsBack ? { presenter.onNotTodayPressed() } : nil,
+                onPutOff: { presenter.goOnFromWorkout() }
             ))
         case .meal(let meal): MealStage(content: presenter.mealStage(meal)) { presenter.onSeeMealPressed(meal) }
         case .nextMeal(let meal, let isLast): food(next: meal, isLast: isLast)

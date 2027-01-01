@@ -100,6 +100,14 @@ extension TodayPresenter {
         interactor.trackEvent(event: Event.notTodayPressed)
         defaults.set(now().dayKey, forKey: Self.notTodayKey(userId))
         defaultsRevision += 1
+        // The days they picked would ask again in the hello's place.
+        Task { await interactor.moveTrainingToTomorrow() }
+        goOnFromWorkout()
+    }
+
+    /// The workout waits for another day, so what else is there?
+    func goOnFromWorkout() {
+        defaultsRevision += 1
         let next = moments.all.first { moment in
             guard !moment.isDone else { return false }
             switch moment.kind {

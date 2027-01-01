@@ -75,9 +75,7 @@ class FoodLibraryPresenter {
 
     func entries(on plate: [MealItemModel]) -> [Entry] {
         let settings = settings
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        return picks
-            .filter { query.isEmpty || Self.words(of: $0).contains { $0.localizedStandardContains(query) } }
+        let entries = picks
             .map { pick in
                 let onPlate = Tray.onPlate(plate, pick.foodKey)
                 let isFavourite = switch pick {
@@ -87,13 +85,11 @@ class FoodLibraryPresenter {
                 return Entry(pick: pick, item: onPlate ?? logged.item(of: pick), isFavourite: isFavourite, isOnPlate: onPlate != nil)
             }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-    }
-
-    /// What a search looks through: a recipe is also found by what is in it.
-    private static func words(of pick: RecentPick) -> [String] {
-        switch pick {
-        case .food(let food): [food.name, food.brandName, food.description].compactMap { $0 }
-        case .recipe(let recipe): [recipe.name, recipe.description].compactMap { $0 } + recipe.ingredients.map(\.name)
+        return FuzzySearch.narrow(entries, to: searchText) { entry in
+            switch entry.pick {
+            case .food(let food): food.searchFields
+            case .recipe(let recipe): recipe.searchFields
+            }
         }
     }
 

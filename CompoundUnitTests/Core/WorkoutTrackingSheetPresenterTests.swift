@@ -339,6 +339,20 @@ struct SwapExercisePickerPresenterTests {
         #expect(presenter.filteredExercises.map(\.id) == ["1", "2"])
     }
 
+    @Test("Test A Typo Finds The Exercise, The Closest First")
+    func testATypoFindsTheExercise() {
+        let presenter = makePresenter(exercises: [
+            exerciseModel(id: "1", name: "Romanian Deadlift"),
+            exerciseModel(id: "2", name: "Deadlift"),
+            exerciseModel(id: "3", name: "Bench Press")
+        ])
+
+        presenter.searchText = "deadlfit"
+        #expect(Set(presenter.filteredExercises.map(\.id)) == ["1", "2"])
+        presenter.searchText = "deadlift"
+        #expect(presenter.filteredExercises.map(\.id) == ["2", "1"])
+    }
+
     @Test("Test A Search That Matches Nothing Shows Nothing")
     func testASearchThatMatchesNothingShowsNothing() {
         let presenter = makePresenter(exercises: [exerciseModel(id: "1", name: "Bench Press")])

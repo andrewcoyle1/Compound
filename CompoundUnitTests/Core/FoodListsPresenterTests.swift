@@ -367,6 +367,20 @@ struct RecipesPresenterTests {
         #expect(presenter.entries.map(\.recipe.name) == ["Smoothie"])
     }
 
+    @Test("Test A Typo Finds A Recipe, And Quickest Keeps Its Order")
+    func testATypoFindsARecipe() {
+        let presenter = makeScreen([
+            recipe("Porridge", prep: 20), recipe("Berry Porridge", prep: 5), recipe("Partridge", prep: 1)
+        ]).presenter
+        presenter.searchText = "porrigde"
+        #expect(presenter.entries.map(\.recipe.name) == ["Berry Porridge", "Porridge"])
+        presenter.searchText = "porridge"
+        // Two letters away, so it comes last. In a list with an order of its own it would mix in, so there it stays out.
+        #expect(presenter.entries.map(\.recipe.name) == ["Porridge", "Berry Porridge", "Partridge"])
+        presenter.filter = .quickest
+        #expect(presenter.entries.map(\.recipe.name) == ["Berry Porridge", "Porridge"])
+    }
+
     @Test("Test The Plus Logs One Serving")
     func testThePlusLogsOneServing() async throws {
         let screen = makeScreen([recipe("Porridge")])

@@ -82,10 +82,10 @@ struct EstimateStage: View {
         .onChange(of: presenter.isWritingNote) { _, isOn in isWriting = isOn }
     }
 
-    /// Shrunk in from the camera's.
+    /// Shrunk in from the camera's. Small while a food is open or a note is written, to leave them the room.
     private func picture(_ photo: UIImage) -> some View {
         Color.clear
-            .frame(height: check.typing == nil && !isWriting ? TrayMetrics.photo : StripTile.height)
+            .frame(height: check.open == nil && !isWriting ? TrayMetrics.photo : StripTile.height)
             .overlay {
                 Image(uiImage: photo).resizable().scaledToFill()
             }
@@ -244,7 +244,7 @@ struct EstimateStage: View {
     private var retake: some View {
         PlateGrid(columns: 2) {
             Button("Retake", systemImage: Symbol.camera, action: presenter.onPhotographPressed)
-            Button("Choose from Library", systemImage: Symbol.photo, action: presenter.onChoosePhotoPressed)
+            Button("Choose a Photo", systemImage: Symbol.photo, action: presenter.onChoosePhotoPressed)
         }
         .buttonStyle(PlateCanvasStyle())
     }

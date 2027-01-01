@@ -2644,46 +2644,6 @@
         }
       }
     },
-    "%lld guesses to check" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld guess to check"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld guesses to check"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld estimación por revisar"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld estimaciones por revisar"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld hours" : {
       "localizations" : {
         "en" : {
@@ -4300,6 +4260,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "de %1$lld a %2$lld"
+          }
+        }
+      }
+    },
+    "%lld to check" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld to check"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld por revisar"
           }
         }
       }
@@ -6229,7 +6205,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade una nota: con mantequilla, 200 g de arroz"
+            "value" : "Nota: con mantequilla, 200 g de arroz"
           }
         }
       }
@@ -37509,6 +37485,16 @@
         }
       }
     },
+    "Your Photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu foto"
+          }
+        }
+      }
+    },
     "Your Plan" : {
       "localizations" : {
         "es" : {
@@ -38115,6 +38101,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu peso, comida, fotos y medidas nunca aparecen aquí."
+          }
+        }
+      }
+    },
+    "Your Words" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus palabras"
           }
         }
       }

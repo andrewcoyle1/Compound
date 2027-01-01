@@ -53,12 +53,12 @@ struct AddMealView<Scanner: View>: View {
 
     private var title: Text {
         guard isOnCheck else { return Text(verbatim: presenter.mealName.title) }
-        return presenter.check?.photo == nil ? Text("From Your Words") : Text("From Your Photo")
+        return presenter.check?.photo == nil ? Text("Your Words") : Text("Your Photo")
     }
 
     private var subtitle: Text {
         let count = presenter.check?.guessCount ?? 0
-        return isOnCheck && count > 0 ? Text("\(count) guesses to check") : Text(verbatim: "")
+        return isOnCheck && count > 0 ? Text("\(count) to check") : Text(verbatim: "")
     }
 
     private var phase: Phase {

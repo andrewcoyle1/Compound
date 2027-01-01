@@ -347,6 +347,13 @@ struct OwnArtTests {
         #expect(!FoodPicture.matching("egg").contains(.carrot))
     }
 
+    @Test("Test A Typo In The Fourth Letter Doesn't Empty The List")
+    func testFoundOnTheWay() {
+        #expect(FoodPicture.matching("chik") == FoodPicture.matching("chi"))
+        #expect(FoodPicture.matching("chik").contains(.chicken))
+        #expect(FoodPicture.matching("zzzz") == [])
+    }
+
     @Test("Test Nothing Is Found For Nothing", arguments: ["", "  ", "&", "xyzzy"])
     func testFoundNothing(search: String) {
         #expect(FoodPicture.matching(search) == [])

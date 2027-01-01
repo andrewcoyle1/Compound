@@ -16,8 +16,11 @@ extension FoodPicture {
             texts(of: picture).joined().contains { $0.hasPrefix(said) || $0.contains(" " + said) }
         }
         let found = FuzzySearch.search(starting.isEmpty ? inPickerOrder : starting, for: said) { texts(of: $0) }
+        if !found.isEmpty { return found }
         // "Chicken with rice" is no drawing's name, but a food called that is shown with the chicken.
-        return found.isEmpty ? [FoodPicture(named: text)].compactMap { $0 } : found
+        if let picture = FoodPicture(named: text) { return [picture] }
+        // Typos count from the fifth letter, so "chik", on its way to "chiken", keeps what "chi" found.
+        return said.count == 4 ? matching(String(said.dropLast())) : []
     }
 
     private static func texts(of picture: FoodPicture) -> [[String]] { searchTexts[picture] ?? [] }

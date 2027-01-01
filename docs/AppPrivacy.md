@@ -28,15 +28,15 @@ Siri intent handled in-process, a share card saved to Photos) is not collection.
 ## Data types
 
 Every type below is **linked to the user**. The Firebase `uid` is on every Firestore document,
-analytics events carry `user_id` (for example `TrainingProgramManager`), and in the dev
-configuration RevenueCat receives the email together with the Mixpanel and Firebase analytics IDs.
+analytics events carry `user_id` (for example `TrainingProgramManager`), and
+RevenueCat receives the `uid` and nothing else about the person.
 None of them is used for tracking. `PrivateLogService` keeps names, email addresses, dates of birth and
 body measurements out of what Mixpanel, Firebase Analytics and Crashlytics are sent.
 
 | Data type (App Store Connect) | Collected | Linked | Tracking | Purposes | Where it comes from |
 |---|---|---|---|---|---|
 | Contact Info → Name | Yes | Yes | No | App Functionality | First/last name on the profile (`UserModel`), shown to circle members |
-| Contact Info → Email Address | Yes | Yes | No | App Functionality | Sign in with Apple / Google via Firebase Auth. Also sent to RevenueCat as a subscriber attribute (dev) |
+| Contact Info → Email Address | Yes | Yes | No | App Functionality | Sign in with Apple / Google via Firebase Auth. |
 | Health & Fitness → Health | Yes | Yes | No | App Functionality | Body weight, circumference measurements, body fat and HealthKit reads (weight, steps, daily calorie and macro totals), synced to Firestore |
 | Health & Fitness → Fitness | Yes | Yes | No | App Functionality | Workout sessions, sets, PRs, programs, streaks, steps. Shared with the user's accountability circle |
 | User Content → Photos or Videos | Yes | Yes | No | App Functionality | Profile photo, progress photos, and food / recipe / gym / workout images, uploaded to Firebase Storage |

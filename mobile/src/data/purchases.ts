@@ -36,7 +36,7 @@ export interface Purchases {
   subscription(): Subscription;
   /** Tells of every change, until stopped. */
   watch(onChange: (subscription: Subscription) => void): Stop;
-  logIn(uid: string, email?: string): Promise<void>;
+  logIn(uid: string): Promise<void>;
   /** What was known of this user is forgotten at once, so the next never inherits it. */
   logOut(): Promise<void>;
   /** The plans on sale, in the order given. */

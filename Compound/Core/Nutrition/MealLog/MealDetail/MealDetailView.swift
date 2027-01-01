@@ -187,9 +187,16 @@ struct MealDetailView<Scanner: View>: View {
                 DayLeftCard(day: presenter.dayLeft)
             }
             // Side by side: there can be more to add before Save, and the foot is no taller for it.
-            HStack(spacing: PlateMetrics.gap) {
-                if presenter.offersAddFoodBesideMain { addFoodBesideMain }
+            if !presenter.offersAddFoodBesideMain {
                 mainButton
+            } else if dynamicTypeSize.isAccessibilitySize {
+                footButtons(with: addFoodSymbol)
+            } else {
+                // Only its symbol where the words would cut Save short.
+                ViewThatFits(in: .horizontal) {
+                    footButtons(with: addFood.buttonStyle(PlateCanvasStyle(height: PlateMetrics.actionWide)).fixedSize())
+                    footButtons(with: addFoodSymbol)
+                }
             }
         }
         .padding(.horizontal, Spacing.l)
@@ -201,16 +208,20 @@ struct MealDetailView<Scanner: View>: View {
         .background(Color.canvas)
     }
 
-    /// Only its symbol at the largest sizes, where Save needs the width.
-    @ViewBuilder
-    private var addFoodBesideMain: some View {
-        let button = Button("Add Food", systemImage: Symbol.add, action: presenter.onAddFoodPressed)
-            .disabled(presenter.isSaving)
-        if dynamicTypeSize.isAccessibilitySize {
-            button.buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide, isOnCanvas: true))
-        } else {
-            button.buttonStyle(PlateCanvasStyle(height: PlateMetrics.actionWide))
+    private func footButtons(with addFood: some View) -> some View {
+        HStack(spacing: PlateMetrics.gap) {
+            addFood
+            mainButton
         }
+    }
+
+    private var addFood: some View {
+        Button("Add Food", systemImage: Symbol.add, action: presenter.onAddFoodPressed)
+            .disabled(presenter.isSaving)
+    }
+
+    private var addFoodSymbol: some View {
+        addFood.buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide, isOnCanvas: true))
     }
 
     /// The one thing to do next. Save, as soon as there is something to save.
@@ -240,7 +251,7 @@ struct MealDetailView<Scanner: View>: View {
     }
 
     private var saveTitle: LocalizedStringKey {
-        presenter.changeCount == 1 ? "Save the Change" : "Save \(presenter.changeCount) Changes"
+        presenter.changeCount == 1 ? "Save" : "Save \(presenter.changeCount) Changes"
     }
 
     // MARK: - Toolbar

@@ -110,7 +110,7 @@ struct FoodMomentScreen: View {
         case .mealPart: presenter.onPartPressed()
         case .mealAgain: presenter.onLogAgainPressed()
         case .mealRecipe: presenter.onMakeRecipePressed()
-        case .mealAdded: presenter.changes.add([MealItemModel.mocks[3]])
+        case .mealAdded: presenter.changes.add([MealItemModel.mocks[3], MealItemModel.mocks[0]])
         default:
             guard let food = presenter.foods.first else { return }
             presenter.onFoodPressed(food)

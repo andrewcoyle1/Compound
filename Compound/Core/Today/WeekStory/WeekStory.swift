@@ -128,9 +128,10 @@ struct WeekStory: Equatable {
             calendar: calendar
         )
         let sessions = WorkoutSessionHighlights.sessions(of: logs.userId, inWeekOf: date, history: logs.sessions, calendar: calendar)
-        let meals = Dictionary(grouping: logs.meals, by: \.dayKey)
-        let days = (0..<7).compactMap { offset -> Day? in
-            guard let day = calendar.date(byAdding: .day, value: offset, to: review.week.start) else { return nil }
+        let dates = (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: review.week.start) }
+        let keys = Set(dates.map(\.dayKey))
+        let meals = Dictionary(grouping: logs.meals.filter { keys.contains($0.dayKey) }, by: \.dayKey)
+        let days = dates.map { day -> Day in
             let trained = sessions.filter { calendar.isDate($0.dateCreated, inSameDayAs: day) }
             let eaten = meals[day.dayKey]
             // The plan is Monday first, as `NutritionPresenter` reads it.

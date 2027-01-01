@@ -192,6 +192,10 @@ struct ScreenSpeedTests {
         Self.time("TODAY last week") { _ = (today.showsWeeklyReviewCard, today.lastWeekText) }
         Self.time("TODAY week ready") { _ = today.weekFan }
         Self.time("TODAY training days") { _ = today.trainingAgenda }
+        Self.time("TODAY opening moment") { _ = today.shownMoment(of: today.moments, delegate: TodayDelegate()) }
+        Self.time("TODAY weigh-in") { _ = today.weighInStage }
+        let workout = TodaysWorkoutCardPresenter(interactor: interactor, router: CoreRouter(router: TestRouting.anyRouter, builder: CoreBuilder(interactor: interactor)))
+        Self.time("TODAY workout") { _ = (workout.stageLines, workout.canStart, workout.isUnderWay, workout.isTodayRestDay, workout.agenda?.isLate) }
         let card = WorkoutStreakPresenter(interactor: interactor, router: CardRouter())
         Self.time("TODAY week card") { _ = (card.streak, card.plates, card.recordText, card.workoutDaysThisWeek) }
     }

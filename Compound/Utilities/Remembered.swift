@@ -52,4 +52,5 @@ final class RememberedFigures {
     let expenditure = Remembered<[ExpenditureEstimate]>()
     let foodDays = Remembered<FoodDays>()
     let streak = Remembered<WeeklyStreak>()
+    let isGoalReached = Remembered<Bool>()
 }

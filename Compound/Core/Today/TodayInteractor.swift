@@ -51,6 +51,7 @@ protocol TodayInteractor: ReminderOfferInteractor, TrainingHabitReading {
     // MARK: - Checklist
     var userMeals: [MealLogModel] { get }
     var currentGoal: WeightGoal? { get }
+    var isCurrentGoalReached: Bool { get }
     var stepsHistory: [StepsModel] { get }
     func syncStepsFromHealthKit(fromScratch: Bool) async
     func canRequestHealthDataAuthorisation() -> Bool
@@ -62,6 +63,12 @@ protocol TodayInteractor: ReminderOfferInteractor, TrainingHabitReading {
     var stravaIsConnected: Bool { get }
     var followingWorkoutSessions: [WorkoutSessionModel] { get }
     var followingUsers: [UserModel] { get }
+}
+
+extension TodayInteractor {
+    var isCurrentGoalReached: Bool {
+        currentGoal.map { $0.status == .active && $0.isReached(weighIns: bodyMeasurements) } ?? false
+    }
 }
 
 extension CoreInteractor: TodayInteractor { }

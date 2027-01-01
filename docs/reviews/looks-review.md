@@ -13,8 +13,9 @@ Pictures come from `scripts/screenshots.sh`, which can now take one list of scre
 appearance (`APPEARANCES`), a text size (`TEXT_SIZE`) and the end of each scroll view (`SCROLLED`).
 
 Not checked: an iPad on its side, and a narrow iPad window. iPadOS ignores an app that asks to be
-turned, and a UI test that turned the simulator took blank pictures. Nearly every picture shows the
-top of its screen, not what is below the fold, and the simulators were not worked by hand.
+turned, and a UI test that turned the simulator took blank pictures. The
+pictures show the top of each screen; the ends of 45 long ones were looked at too, on an iPhone at
+large text only. The simulators were not worked by hand.
 
 ## The faults that were shared, and their fixes
 
@@ -95,7 +96,7 @@ top of its screen, not what is below the fold, and the simulators were not worke
 | `ENTER_CODE` | yes | yes | yes | – | – |  |
 | `EVERYTHING_YOU_TRACK` | yes | yes | yes | – | – |  |
 | `EXERCISES` | yes | yes | yes | – | – |  |
-| `EXERCISE_DETAIL` | yes | yes | yes | – | – | iPad: two plates left the third place empty. Fixed. |
+| `EXERCISE_DETAIL` | yes | yes | yes | – | – | iPad: two plates left the third place empty. Fixed. Large text: each fact's answer sat on the far side, under its question. Fixed: both start on the left. |
 | `EXERCISE_NOTES` | yes | yes | yes | – | – |  |
 | `FIND_PEOPLE` | yes | yes | yes | – | – | iPad: as FOOD_UNITS. Fixed. |
 | `FINISHED` | yes | yes | yes | yes | yes | iPad: "Barbell Romanian Dea…". Fixed: three lines there. An iPhone at the default size still cuts a long name at two, as designed. |
@@ -385,7 +386,7 @@ top of its screen, not what is below the fold, and the simulators were not worke
 | `TRACKER_NEXT_EXERCISE` | yes | yes | yes | – | – |  |
 | `TRACKER_PAUSED` | yes | yes | yes | – | – |  |
 | `TRACKER_READY` | yes | largest | yes | yes | yes |  |
-| `TRACKER_RESTING` | yes | largest | yes | yes | yes |  |
+| `TRACKER_RESTING` | yes | largest | yes | yes | yes | Large text: the next set's figure broke over three lines beside the bar. Fixed: the bar goes under it. |
 | `TRACKER_SET` | yes | largest | yes | – | – |  |
 | `TRACKER_STILL_TRAINING` | yes | yes | yes | – | – |  |
 | `TRACKER_SUPERSET` | yes | yes | yes | – | – |  |

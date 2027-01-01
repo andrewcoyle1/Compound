@@ -77,7 +77,7 @@ struct LaunchSpeedTests {
         Logs.time("MANAGER one day's totals") { _ = try? interactor.getDailyTotals(dayKey: today) }
         Logs.time("MANAGER workoutSessions") { _ = interactor.workoutSessions.count }
         Logs.time("MANAGER plan progress") { _ = interactor.activeMesocycleRun.map { MesocycleSchedule.progress(of: $0, sessions: interactor.workoutSessions) } }
-        Logs.time("MANAGER measurementHistory") { _ = interactor.measurementHistory.count }
+        Logs.time("MANAGER bodyMeasurements") { _ = interactor.bodyMeasurements.count }
 
         let clock = ContinuousClock()
         let last = try await clock.measure {

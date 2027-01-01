@@ -12,7 +12,7 @@ struct CircleMember: Identifiable {
     let trainedToday: Bool
     /// Not trained, follows the user back, and not already nudged today.
     let canNudge: Bool
-    /// Only someone who follows the user back can be nudged at all.
+    /// Only someone who follows the user back is on the bar, or can be nudged.
     var followsBack = false
     /// Finished sessions this week and the person's goal, for the ring round the face.
     var sessionsThisWeek = 0

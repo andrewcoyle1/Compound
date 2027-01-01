@@ -69,6 +69,8 @@ The owner chose on 30 Dec 2026 to build only the ones without a server change.
 
 - [x] Social: mute someone, and choose who is on the bar. Muting hides them inside the app; their notifications still
   arrive on the iPhone, because the server sends those
+- [x] 1 Jan 2027 (owner): only people who follow each other are on the bar. Likes on comments, suggested strangers and
+  follower counts are gone from the SwiftUI app; the stored fields and the older apps keep them. Mentions stay
 - [x] Take your data out as files, and see your profile as a friend does
 - [ ] Social: keep one workout to yourself, take a break, what is shared before you share, send your weights with a plan
 - [ ] A coach answer that failed not using up a message

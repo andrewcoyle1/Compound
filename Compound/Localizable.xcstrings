@@ -2704,56 +2704,6 @@
         }
       }
     },
-    "%lld followers" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld follower"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld followers"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld seguidor"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld seguidores"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld following" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld seguidos"
-          }
-        }
-      }
-    },
     "%lld foods found and added. Their figures are AI estimates, so check the amounts." : {
       "localizations" : {
         "en" : {
@@ -2950,16 +2900,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld en total"
-          }
-        }
-      }
-    },
-    "%lld in common" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld en común"
           }
         }
       }
@@ -5866,6 +5806,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Una fórmula puede desviarse unos cientos de calorías en una persona. Tus propios registros la corrigen."
+          }
+        }
+      }
+    },
+    "A friend joins your bar once you follow each other." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un amigo se suma a tu barra cuando os seguís mutuamente."
           }
         }
       }
@@ -11761,12 +11711,12 @@
         }
       }
     },
-    "Everyone. Choose who." : {
+    "Everyone who follows you back. Choose who." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos. Elige quién."
+            "value" : "Todos los que también te siguen. Elige quién."
           }
         }
       }
@@ -22543,6 +22493,16 @@
         }
       }
     },
+    "No one follows you back yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie te sigue todavía"
+          }
+        }
+      }
+    },
     "No one has this code" : {
       "localizations" : {
         "es" : {
@@ -25593,12 +25553,12 @@
         }
       }
     },
-    "People ask to follow you. Until you accept, they see only your name and counts." : {
+    "People ask to follow you. Until you accept, they see only your name and picture." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La gente pide seguirte. Hasta que aceptes, solo ven tu nombre y tus totales."
+            "value" : "La gente pide seguirte. Hasta que aceptes, solo ven tu nombre y tu foto."
           }
         }
       }
@@ -25613,22 +25573,12 @@
         }
       }
     },
-    "People to follow" : {
+    "People must ask to follow a private profile. Until you accept, they see only your name and picture. Private profiles are left out of suggestions." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personas a las que seguir"
-          }
-        }
-      }
-    },
-    "People You Both Follow" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personas a las que ambos seguís"
+            "value" : "Para seguir un perfil privado hay que enviar una solicitud. Hasta que la aceptes, solo verán tu nombre y tu foto. Los perfiles privados no aparecen en las sugerencias."
           }
         }
       }
@@ -34570,6 +34520,16 @@
         }
       }
     },
+    "Unable to Load Followers" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar quién te sigue"
+          }
+        }
+      }
+    },
     "Unable to Log Food" : {
       "localizations" : {
         "es" : {
@@ -42160,28 +42120,6 @@
         }
       }
     },
-    "%lld likes" : {
-      "localizations" : {
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld me gusta"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld me gusta"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld logged" : {
       "localizations" : {
         "es" : {
@@ -43243,16 +43181,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Queda 1 día"
-          }
-        }
-      }
-    },
-    "1 like" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 me gusta"
           }
         }
       }
@@ -53861,16 +53789,6 @@
         }
       }
     },
-    "Like comment" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Me gusta el comentario"
-          }
-        }
-      }
-    },
     "Likely %@ to %@, based on what you logged." : {
       "localizations" : {
         "es" : {
@@ -57559,16 +57477,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prueba del muro de pago"
-          }
-        }
-      }
-    },
-    "People must ask to follow a private profile. Until you accept, they see only your name and counts. Private profiles are left out of suggestions." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para seguir un perfil privado hay que enviar una solicitud. Hasta que la aceptes, solo verán tu nombre y tus contadores. Los perfiles privados no aparecen en las sugerencias."
           }
         }
       }
@@ -66047,16 +65955,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvo que elijas tu propio objetivo, es de 8000 pasos al día, o 7000 a partir de los 60 años. En estudios de cohortes agrupados, el riesgo de muerte prematura dejó de bajar en torno a 8000–10 000 pasos al día por debajo de los 60 años, y en torno a 6000–8000 a partir de los 60. Un metaanálisis posterior encontró la mayor parte del beneficio hacia los 7000 pasos en comparación con 2000."
-          }
-        }
-      }
-    },
-    "Unlike comment" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya no me gusta el comentario"
           }
         }
       }

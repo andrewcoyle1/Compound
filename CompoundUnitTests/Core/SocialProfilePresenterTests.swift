@@ -14,8 +14,7 @@ import SwiftUI
 
 /// Someone else's profile, reached from a feed row.
 ///
-/// The counts here describe that person, not the reader, and "people you both follow" is an
-/// intersection — getting it wrong tells the reader they follow someone they do not.
+/// Nobody is counted here, and only the reader's own page opens lists of people.
 @MainActor
 struct SocialProfilePresenterTests {
 
@@ -173,103 +172,52 @@ struct SocialProfilePresenterTests {
         #expect(screen.interactor.fetchedSessionAuthorIds == ["friend"])
     }
 
-    /// The followers shown are the profile's own, fetched for that user id — never the reader's.
-    @Test("Test Appearing Loads The Profiles Followers")
-    func testAppearingLoadsTheProfilesFollowers() async {
+    /// Each list is fetched for the reader when asked for, and only followers can be removed.
+    @Test("Test The Readers Own Two Lists Open With Their People")
+    func testTheReadersOwnTwoListsOpenWithTheirPeople() async {
         let screen = makeScreen()
-        screen.interactor.followers = [DashboardFixture.user("a"), DashboardFixture.user("b")]
+        screen.interactor.currentUser = UserModel(userId: "me", followingIds: ["b"])
+        screen.interactor.followers = [DashboardFixture.user("a")]
+        screen.interactor.usersById = ["b": DashboardFixture.user("b")]
+        screen.presenter.onViewAppear(delegate: profile("me", following: []))
+        #expect(screen.interactor.fetchedFollowerIds.isEmpty)
 
-        screen.presenter.onViewAppear(delegate: profile("friend", following: []))
-        await TestManagers.eventually { !screen.presenter.followers.isEmpty }
+        screen.presenter.onFollowersPressed()
+        #expect(await TestManagers.eventually { screen.router.followersDelegates.count == 1 })
+        screen.presenter.onFollowingPressed()
+        #expect(await TestManagers.eventually { screen.router.followersDelegates.count == 2 })
 
-        #expect(screen.interactor.fetchedFollowerIds == ["friend"])
-        #expect(screen.presenter.followersCount == 2)
-        #expect(screen.interactor.trackedScreenEventNames == ["SocialProfileView_Appear"])
+        #expect(screen.interactor.fetchedFollowerIds == ["me"])
+        #expect(screen.router.followersDelegates.map(\.title) == ["Followers", "Following"])
+        #expect(screen.router.followersDelegates.map { $0.followers.map(\.userId) } == [["a"], ["b"]])
+        #expect(screen.router.followersDelegates.map(\.canRemoveFollowers) == [true, false])
     }
 
-    /// A profile nobody follows, or one whose followers cannot be fetched, reads as zero rather than
-    /// carrying over whatever was on screen before.
-    @Test("Test A Failed Follower Fetch Leaves The Count At Zero")
-    func testAFailedFollowerFetchLeavesTheCountAtZero() async {
+    @Test("Test Nobody Elses Lists Open")
+    func testNobodyElsesListsOpen() async {
+        let screen = makeScreen()
+        screen.presenter.onViewAppear(delegate: profile("friend", following: ["a"]))
+        #expect(await TestManagers.eventually { !screen.presenter.isLoadingSessions })
+
+        screen.presenter.onFollowersPressed()
+        screen.presenter.onFollowingPressed()
+
+        #expect(screen.interactor.fetchedFollowerIds.isEmpty)
+        #expect(screen.interactor.fetchedUserIds.isEmpty)
+        #expect(screen.router.followersDelegates.isEmpty)
+    }
+
+    /// An empty list would say nobody follows them.
+    @Test("Test A Failed Follower Fetch Says So")
+    func testAFailedFollowerFetchSaysSo() async {
         let screen = makeScreen()
         screen.interactor.fetchError = DashboardTestError.failed
-
-        screen.presenter.onViewAppear(delegate: profile("friend", following: ["a"]))
-        await TestManagers.eventually { !screen.interactor.fetchedFollowerIds.isEmpty }
-
-        #expect(screen.presenter.followersCount == 0)
-    }
-
-    /// Following count is the profile's own list, and a profile that follows nobody has none rather
-    /// than an unknown.
-    @Test("Test The Following Count Is The Profiles Own")
-    func testTheFollowingCountIsTheProfilesOwn() {
-        let screen = makeScreen()
-
-        screen.presenter.onViewAppear(delegate: profile("friend", following: ["a", "b", "c"]))
-        #expect(screen.presenter.followingCount == 3)
-
-        screen.presenter.onViewAppear(delegate: profile("friend", following: nil))
-        #expect(screen.presenter.followingCount == 0)
-    }
-
-    /// "People you both follow" is the overlap of the reader's following list and the profile's, so
-    /// someone only one of them follows must not appear.
-    @Test("Test Mutual Followers Are The Overlap Of Both Lists")
-    func testMutualFollowersAreTheOverlapOfBothLists() {
-        let screen = makeScreen()
-        screen.interactor.followingUsers = [
-            DashboardFixture.user("shared"),
-            DashboardFixture.user("mine-only")
-        ]
-
-        screen.presenter.onViewAppear(delegate: profile("friend", following: ["shared", "theirs-only"]))
-
-        #expect(screen.presenter.mutualFollowers.map(\.userId) == ["shared"])
-    }
-
-    /// Before the profile is known there is nothing to intersect with, so the strip of shared faces
-    /// stays empty rather than showing the reader their own following list.
-    @Test("Test There Are No Mutual Followers Before The Profile Loads")
-    func testThereAreNoMutualFollowersBeforeTheProfileLoads() {
-        let screen = makeScreen()
-        screen.interactor.followingUsers = [DashboardFixture.user("shared")]
-
-        #expect(screen.presenter.mutualFollowers.isEmpty)
-    }
-
-    /// Two doors into the same list screen, each carrying its own people and its own title — the
-    /// mutual list is not the followers list.
-    @Test("Test The Two Follower Lists Open With Their Own People And Titles")
-    func testTheTwoFollowerListsOpenWithTheirOwnPeopleAndTitles() async {
-        let screen = makeScreen()
-        screen.interactor.followers = [DashboardFixture.user("a")]
-        screen.interactor.followingUsers = [DashboardFixture.user("shared")]
-        screen.presenter.onViewAppear(delegate: profile("friend", following: ["shared"]))
-        await TestManagers.eventually { !screen.presenter.followers.isEmpty }
-
-        screen.presenter.onFollowersPressed()
-        screen.presenter.onMutualFollowersPressed()
-
-        #expect(screen.router.followersDelegates.map(\.title) == ["Followers", "People You Both Follow"])
-        #expect(screen.router.followersDelegates.first?.followers.map(\.userId) == ["a"])
-        #expect(screen.router.followersDelegates.last?.followers.map(\.userId) == ["shared"])
-    }
-
-    /// Only the reader's own followers list offers Remove.
-    @Test("Test Only The Readers Own Followers Can Be Removed")
-    func testOnlyTheReadersOwnFollowersCanBeRemoved() async {
-        let screen = makeScreen()
-        screen.interactor.followers = [DashboardFixture.user("a")]
-
-        screen.presenter.onViewAppear(delegate: profile("friend", following: []))
-        await TestManagers.eventually { !screen.presenter.followers.isEmpty }
-        screen.presenter.onFollowersPressed()
-
         screen.presenter.onViewAppear(delegate: profile("me", following: []))
+
         screen.presenter.onFollowersPressed()
 
-        #expect(screen.router.followersDelegates.map(\.canRemoveFollowers) == [false, true])
+        #expect(await TestManagers.eventually { screen.router.alertTitles == ["Unable to Load Followers"] })
+        #expect(screen.router.followersDelegates.isEmpty)
     }
 
     /// The button reads the reader's own following list, so following flips it and unfollowing
@@ -416,21 +364,6 @@ struct SocialProfilePresenterTests {
         #expect(!screen.presenter.followsYou)
     }
 
-    /// The Following stat opens the same list screen, filled with the profile's own following.
-    @Test("Test The Following Stat Opens The Profiles Following List")
-    func testTheFollowingStatOpensTheProfilesFollowingList() async {
-        let screen = makeScreen()
-        screen.interactor.usersById = ["a": DashboardFixture.user("a"), "b": DashboardFixture.user("b")]
-        screen.presenter.onViewAppear(delegate: profile("friend", following: ["a", "b"]))
-
-        screen.presenter.onFollowingPressed()
-        await TestManagers.eventually { !screen.router.followersDelegates.isEmpty }
-
-        #expect(screen.interactor.fetchedUserIds == [["a", "b"]])
-        #expect(screen.router.followersDelegates.first?.title == "Following")
-        #expect(screen.router.followersDelegates.first?.followers.map(\.userId) == ["a", "b"])
-    }
-
     // MARK: Sessions
 
     /// Someone else's sessions are fetched for their user id; a locked profile fetches nothing and
@@ -448,19 +381,21 @@ struct SocialProfilePresenterTests {
         let locked = makeScreen()
         locked.interactor.remoteSessions = screen.interactor.remoteSessions
         locked.presenter.onViewAppear(delegate: privateProfile("stranger", following: ["me"]))
-        await TestManagers.eventually { !locked.interactor.fetchedFollowerIds.isEmpty }
+        // True from the moment a fetch is asked for, so none was.
+        #expect(!locked.presenter.isLoadingSessions)
         #expect(locked.interactor.fetchedSessionAuthorIds.isEmpty)
         #expect(locked.presenter.sessions.isEmpty)
     }
 
     /// The reader's own profile reads the local history instead of going to the network.
     @Test("Test The Readers Own Profile Reads Local Sessions")
-    func testTheReadersOwnProfileReadsLocalSessions() async {
+    func testTheReadersOwnProfileReadsLocalSessions() {
         let screen = makeScreen()
         screen.interactor.workoutSessions = [DashboardFixture.session(id: "mine", on: DashboardFixture.date(day: 3))]
 
         screen.presenter.onViewAppear(delegate: profile("me", following: []))
-        await TestManagers.eventually { !screen.interactor.fetchedFollowerIds.isEmpty }
+        // True from the moment a fetch is asked for, so none was.
+        #expect(!screen.presenter.isLoadingSessions)
 
         #expect(screen.interactor.fetchedSessionAuthorIds.isEmpty)
         #expect(screen.presenter.sessions.map(\.id) == ["mine"])
@@ -617,16 +552,6 @@ extension SocialProfilePresenterTests {
         await screen.presenter.onShareProfilePressed()
 
         #expect(screen.router.shown == ["settings", "editProfile", "share"])
-    }
-
-    /// Everyone the reader follows would count as "people you both follow" on their own profile.
-    @Test("Test The Readers Own Profile Has No People You Both Follow")
-    func testTheReadersOwnProfileHasNoPeopleYouBothFollow() {
-        let screen = makeScreen()
-        screen.interactor.followingUsers = [DashboardFixture.user("friend")]
-        screen.presenter.onViewAppear(delegate: profile("me", following: ["friend"]))
-
-        #expect(screen.presenter.mutualFollowers.isEmpty)
     }
 
     @Test("Test This Week Counts Only The Current Weeks Sessions")

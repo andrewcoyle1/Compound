@@ -59,6 +59,14 @@ struct LiveFirestoreTests {
         #expect(try await live.mineOnServer("body_measurements/\(saved.weighInId)") != nil)
     }
 
+    /// Asked as a query naming the workout's author: the rules refuse a comment that isn't there, read by its id.
+    private func commentsOnServer(about session: WorkoutSessionModel, _ live: LiveFirebase) async throws -> [String] {
+        try await live.friendsFirestore.collection("workout_session_comments")
+            .whereField("session_author_id", isEqualTo: session.authorId)
+            .whereField("session_id", isEqualTo: session.id)
+            .getDocuments(source: .server).documents.map(\.documentID)
+    }
+
     // MARK: - One launch
 
     @Test("Everything saved offline is kept, and reaches the server on reconnecting", .enabled(if: LiveFirebase.mode == "1"))
@@ -87,7 +95,7 @@ struct LiveFirestoreTests {
         #expect(await TestManagers.eventually { app.users.currentUser?.followingIds == [live.friend] })
         #expect(await TestManagers.eventually { app.meals.userMeals.count == 1 && app.measurements.bodyMeasurements.count == 1 })
         #expect(try await app.interactor.fetchComments(sessionId: session.id, sessionAuthorId: session.authorId).map(\.id) == [saved.comment.id])
-        #expect(try await live.onServer("workout_session_comments/\(saved.comment.id)") == nil)
+        #expect(try await commentsOnServer(about: session, live).isEmpty)
 
         try await live.goOnline()
 
@@ -117,8 +125,12 @@ struct LiveFirestoreTests {
         // The like, the comment, and the three notifications.
         #expect(await TestManagers.eventually(timeout: .seconds(10)) { refusals.errors.count == 5 })
         #expect(refusals.errors.allSatisfy { ($0 as NSError).code == FirestoreErrorCode.permissionDenied.rawValue })
-        #expect(try await live.onServer("workout_session_comments/\(saved.comment.id)") == nil)
-        #expect(try await app.interactor.fetchComments(sessionId: session.id, sessionAuthorId: session.authorId).isEmpty)
+        #expect(try await commentsOnServer(about: session, live).isEmpty)
+        // Blocked, so the workout's comments are no longer theirs to read.
+        let hidden = await #expect(throws: (any Error).self) {
+            _ = try await app.interactor.fetchComments(sessionId: session.id, sessionAuthorId: session.authorId)
+        }
+        #expect((hidden as? NSError)?.code == FirestoreErrorCode.permissionDenied.rawValue)
         let theirs = try await live.onServer("users/\(live.friend)/workout_sessions/\(session.id)")
         #expect(theirs?["liked_by_user_ids"] as? [String] == [])
         // Queued after the refused ones, and none the worse for it.
@@ -143,7 +155,7 @@ struct LiveFirestoreTests {
         try await live.goOffline()
         let saved = try await saveEverything(on: app, as: live, about: session)
 
-        #expect(try await live.onServer("workout_session_comments/\(saved.comment.id)") == nil)
+        #expect(try await commentsOnServer(about: session, live).isEmpty)
         UserDefaults.standard.set(try JSONEncoder().encode(saved), forKey: Self.savedKey)
     }
 

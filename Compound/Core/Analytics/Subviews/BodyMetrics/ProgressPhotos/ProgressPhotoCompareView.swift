@@ -80,13 +80,14 @@ struct ProgressPhotoCompareView: View {
                 .disabled(isSharing)
             }
         }
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             FootFigure(
                 figure: pair.weightChange ?? pair.span,
                 unit: pair.weightChange == nil ? nil : pair.weightUnit,
                 detail: pair.weightChange == nil
                     ? String(localized: "between these two photos")
-                    : String(localized: "between \(PhotoPair.day(of: pair.before)) and \(PhotoPair.day(of: pair.after))")
+                    : String(localized: "between \(PhotoPair.day(of: pair.before)) and \(PhotoPair.day(of: pair.after))"),
+                standsAlone: true
             ) {
                 Button("Change Photos") { dismiss() }
                     .buttonStyle(.plateQuiet)

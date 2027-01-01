@@ -216,12 +216,15 @@ extension CoreInteractor {
         MesocycleSchedule.todayItem(run: activeMesocycleRun, sessions: workoutSessions)
     }
 
-    /// Follows one mesocycle as a macrocycle of one. Re-activating the mesocycle already under way
-    /// keeps its progress rather than starting it over.
+    /// Follows one mesocycle as a macrocycle of one, the one it has if it was started alone before.
+    /// Re-activating the mesocycle already under way keeps its progress rather than starting it over.
     func setActiveMesocycle(mesocycleId: String) async throws {
         if let macrocycle = currentMacrocycle, macrocycle.status == .active, macrocycle.currentMesocycleId == mesocycleId {
             try await userManager.updateActiveMesocycleId(mesocycleId: mesocycleId)
             return
+        }
+        if let program = Program.single(of: mesocycleId, in: macrocycles) {
+            return try await startMacrocycle(program, atMesocycle: 0, microcycle: 0)
         }
         guard let userId else { throw CoreError.noCurrentUser }
         let name = mesocycles.first { $0.id == mesocycleId }?.name ?? ""
@@ -235,37 +238,12 @@ extension CoreInteractor {
         var macrocycle = macrocycle
         // Started over while its block still waited: the block stays with it.
         if let kept = try await keepWaitingBlock(), kept.id == macrocycle.id { macrocycle.finishedBlocks = kept.finishedBlocks }
-        let started = try await macrocycleManager.start(macrocycle, atMesocycle: mesocycleIndex, microcycle: microcycleIndex)
+        let ready = macrocycle.readyToStart(at: mesocycleIndex)
+        let started = try await macrocycleManager.start(ready.program, atMesocycle: ready.place, microcycle: microcycleIndex)
         if let mesocycleId = started.currentMesocycleId {
             try await userManager.updateActiveMesocycleId(mesocycleId: mesocycleId)
         }
         refreshWidgetSnapshot()
-    }
-
-    /// Saves edits. When the macrocycle being followed has its mesocycles reordered, it stays on
-    /// the mesocycle the user is doing; when that one is removed, it stays at the same position.
-    func saveMacrocycle(_ macrocycle: Macrocycle) async throws {
-        var updated = macrocycle
-        updated.dateModified = Date()
-        let previous = macrocycles.first { $0.id == macrocycle.id }
-        if updated.status == .active, let followedId = previous?.currentMesocycleId {
-            if let index = updated.mesocycleIds.firstIndex(of: followedId) {
-                updated.mesocycleIndex = index
-            } else {
-                updated.mesocycleIndex = min(updated.mesocycleIndex, max(updated.mesocycleIds.count - 1, 0))
-                updated.mesocycleStartedAt = updated.dateModified
-                updated.startMicrocycleIndex = nil
-            }
-        }
-        try await macrocycleManager.save(updated)
-        if updated.status == .active, let mesocycleId = updated.currentMesocycleId,
-           mesocycleId != currentUser?.submittedActiveMesocycleId {
-            try await userManager.updateActiveMesocycleId(mesocycleId: mesocycleId)
-        }
-    }
-
-    func deleteMacrocycle(_ macrocycle: Macrocycle) async throws {
-        try await macrocycleManager.delete(macrocycle)
     }
 
     func skipScheduledWorkout(_ slot: MesocycleSchedule.Slot) async throws {

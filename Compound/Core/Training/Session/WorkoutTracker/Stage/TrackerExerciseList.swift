@@ -24,6 +24,8 @@ struct TrackerExerciseList: View {
         let id: String
         let name: String
         let imageName: String?
+        /// The library exercise it was made from.
+        var exerciseId: String?
         let figure: String
         let sets: Int
         let logged: Int
@@ -103,7 +105,7 @@ struct TrackerExerciseList: View {
                     progress(item, track: Color.onAccent.opacity(0.3))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                ExerciseArt(imageName: item.imageName)
+                LoggedExerciseArt(imageName: item.imageName, exerciseId: item.exerciseId)
                     .padding(Spacing.xs)
                     .frame(width: 100, height: 100)
                     // The drawing is black and gray, so it keeps a light plate on black.
@@ -124,7 +126,7 @@ struct TrackerExerciseList: View {
         Button { onOpen(item.id) } label: {
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 HStack(alignment: .top) {
-                    ExerciseArt(imageName: item.imageName).frame(width: 60, height: 60)
+                    LoggedExerciseArt(imageName: item.imageName, exerciseId: item.exerciseId).frame(width: 60, height: 60)
                     Spacer(minLength: 0)
                     if item.isDone {
                         Image(systemName: Symbol.selected).plateFont(.action)

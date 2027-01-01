@@ -262,6 +262,9 @@ final _models =
       ),
     };
 
+/// Only the SwiftUI app reads and writes these; this app is deprecated.
+const _swiftOnly = {'workout_notes'};
+
 final _root = Directory('../../../contracts/firestore');
 
 Map<String, Object?> _read(File file) =>
@@ -309,7 +312,7 @@ void main() {
         .whereType<Directory>()
         .map((d) => d.uri.pathSegments.where((s) => s.isNotEmpty).last)
         .toSet();
-    expect(folders, equals(_models.keys.toSet()));
+    expect(folders, equals({..._models.keys, ..._swiftOnly}));
   });
 
   for (final model in _models.keys) {

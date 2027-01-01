@@ -103,7 +103,7 @@ struct AllDoneStage: View {
                 ForEach(exercises) { exercise in
                     Button { onExercise(exercise.id) } label: {
                         HStack(spacing: Spacing.s) {
-                            ExerciseArt(imageName: exercise.imageName).frame(width: 52, height: 52)
+                            LoggedExerciseArt(imageName: exercise.imageName, exerciseId: exercise.exerciseId).frame(width: 52, height: 52)
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(verbatim: exercise.name).plateFont(.noteStrong).plateLines(4).minimumScaleFactor(0.8)
                                 HStack(spacing: Spacing.xs) {
@@ -133,6 +133,8 @@ struct DoneExercise: Identifiable, Equatable {
     let id: String
     let name: String
     let imageName: String?
+    /// The library exercise it was made from.
+    var exerciseId: String?
     let figure: String
 }
 
@@ -153,7 +155,8 @@ struct EmptyStage: View {
                 ForEach(usual) { exercise in
                     Button { onPick(exercise) } label: {
                         VStack(alignment: .leading, spacing: Spacing.xs) {
-                            ExerciseArt(imageName: Constants.exerciseImageName(for: exercise.model)).frame(width: 72, height: 72)
+                            ExerciseArt(imageName: Constants.exerciseImageName(for: exercise.model), focus: MuscleFocus(exercise.model))
+                                .frame(width: 72, height: 72)
                             Spacer(minLength: 0)
                             Text(verbatim: exercise.model.name).plateFont(.plateTitle).plateLines(2)
                             if let last = exercise.last {

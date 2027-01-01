@@ -33,7 +33,7 @@ struct FindSettingView: View {
                 withReducedMotionAnimation(.plate) { reader.scrollTo(Self.pickedID, anchor: .bottom) }
             }
         }
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             SearchFoot(prompt: String(localized: "Say it in your own words"), text: $presenter.text)
         }
         .onAppear { presenter.onViewAppear(delegate: delegate) }

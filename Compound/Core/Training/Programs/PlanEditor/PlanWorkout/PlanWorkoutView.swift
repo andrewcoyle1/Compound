@@ -23,7 +23,7 @@ struct PlanWorkoutView: View {
             if presenter.mode == .opening { sometimes }
         }
         .toolbar { toolbar }
-        .footCard(phase: presenter.mode) { foot }
+        .footCard(phase: presenter.mode, foldsBesideTab: true, staysWhole: presenter.mode != .opening) { foot }
         .reducedMotionAnimation(.plate, value: presenter.exercises.map(\.id))
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
@@ -148,7 +148,7 @@ struct PlanWorkoutView: View {
                 if presenter.canPair {
                     Button("Make a Superset", systemImage: Symbol.superset) { presenter.onPairPressed() }
                 }
-                Button("Take Out of the Plan", systemImage: Symbol.delete, role: .destructive) { presenter.onTakeOutDayPressed() }
+                Button("Take Out of the Block", systemImage: Symbol.delete, role: .destructive) { presenter.onTakeOutDayPressed() }
                     .disabled(!presenter.canTakeOutDay)
             } label: {
                 Label("More", systemImage: Symbol.more)

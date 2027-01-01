@@ -188,7 +188,7 @@ private struct PartFoot<Foot: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .footCard { foot().disabled(presenter.isSaving) }
+            .footCard(foldsBesideTab: true) { foot().disabled(presenter.isSaving) }
             .onChange(of: presenter.partDone) { dismiss() }
     }
 }

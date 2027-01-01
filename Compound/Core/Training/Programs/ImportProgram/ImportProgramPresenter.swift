@@ -192,7 +192,9 @@ class ImportProgramPresenter {
         return unmappedNames.first
     }
 
+    /// A new exercise has nothing left to ask but its muscles, which can be left out.
     func onNamePressed(_ name: String) {
+        if case .create(let exercise) = mappings[name] { return pickMuscles(of: exercise, named: name) }
         askedName = name
         interactor.playHaptic(option: .selection)
     }
@@ -291,7 +293,23 @@ class ImportProgramPresenter {
         interactor.playHaptic(option: .selection)
     }
 
-    /// Weight and reps, no muscle groups yet; one-sided when the sheet counts its reps per side.
+    private func pickMuscles(of exercise: ExerciseModel, named name: String) {
+        interactor.trackEvent(event: Event.pickMuscles)
+        router.showPickMusclesView(delegate: PickMusclesDelegate(name: exercise.name, muscles: exercise.muscleGroups) { [weak self] muscles in
+            // It may have been matched to another meanwhile.
+            guard let self, case .create(var exercise) = mappings[name] else { return }
+            exercise.muscleGroups = muscles
+            mappings[name] = .create(exercise)
+        })
+    }
+
+    /// Under a new exercise: what it trains, or that it can be said. Nil for any other.
+    func musclesNote(of name: String) -> String? {
+        guard case .create(let exercise) = mappings[name] else { return nil }
+        return exercise.muscleGroups.isEmpty ? String(localized: "tap to say what it trains") : exercise.muscleNames
+    }
+
+    /// Weight and reps, no muscle groups until they are picked; one-sided when the sheet counts its reps per side.
     private func newExercise(named name: String) -> ExerciseModel {
         ExerciseModel(
             authorId: interactor.userId ?? "",
@@ -410,6 +428,7 @@ extension ImportProgramPresenter {
         case fileFailed(error: Error)
         case chooseFromLibrary
         case createExercise
+        case pickMuscles
         case useSuggestion
         case saveStart
         case saveSuccess(mesocycles: Int)
@@ -423,6 +442,7 @@ extension ImportProgramPresenter {
             case .fileFailed:           return "ImportProgramView_File_Fail"
             case .chooseFromLibrary:    return "ImportProgramView_ChooseFromLibrary"
             case .createExercise:       return "ImportProgramView_CreateExercise"
+            case .pickMuscles:          return "ImportProgramView_PickMuscles"
             case .useSuggestion:        return "ImportProgramView_UseSuggestion"
             case .saveStart:            return "ImportProgramView_Save_Start"
             case .saveSuccess:          return "ImportProgramView_Save_Success"

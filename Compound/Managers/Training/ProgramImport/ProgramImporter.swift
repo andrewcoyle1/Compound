@@ -13,6 +13,8 @@
 //    names the week and day.
 //  - Rows sharing a superset tag on a day share a `supersetGroupId`.
 //  - Every name (exercises and substitutions) must resolve before anything is built.
+//  - A substitution that resolves to the row's own exercise is left out: the library holds one
+//    exercise for both names ("Snatch-Grip RDL" is its Romanian deadlift).
 //
 //  The app's own JSON — a `[Mesocycle]` or a single `Mesocycle` — is copied under the user, the
 //  way a shared mesocycle is accepted, and wrapped in a macrocycle the same way.
@@ -149,7 +151,7 @@ enum ProgramImporter {
                 notes: row.notes,
                 warmupSetCount: warmupSetCount(for: row),
                 restSeconds: restSeconds(for: row),
-                substituteExerciseIds: row.substitutions.compactMap { resolve($0)?.id },
+                substituteExerciseIds: PlannedAlternatives.ids(row.substitutions.compactMap { resolve($0)?.id }, for: exercise.id),
                 supersetGroupId: row.supersetTag.flatMap { groupIds[$0] },
                 linkURL: row.linkURL,
                 setTargetsByMicrocycle: overrides

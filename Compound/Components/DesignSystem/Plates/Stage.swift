@@ -18,6 +18,8 @@ enum StageMetrics {
     static let art = CGSize(width: 262, height: 300)
     static let shortArt = CGSize(width: 220, height: 186)
     static let bleed: CGFloat = 40
+    /// An exercise's muscles, where it has no picture. They don't run off the edge.
+    static let closeUp = CGSize(width: 160, height: 160)
     /// The room for words beside a picture, and with none.
     static let beside: CGFloat = 188
     static let across: CGFloat = 350
@@ -138,6 +140,8 @@ struct StageTitle: View {
     let title: String
     var lines: [String] = []
     var imageName: String?
+    /// What an exercise works, drawn when there is no picture of it.
+    var focus: MuscleFocus?
     /// With more under it than a line.
     var isShort = false
     /// The picture does a few reps, and does them again when tapped.
@@ -149,9 +153,9 @@ struct StageTitle: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: Spacing.l) {
             // The largest words need the whole width, so the picture goes under them.
-            words(hasArt: imageName?.isEmpty == false && !isLarge)
-            if isLarge, let imageName, !imageName.isEmpty {
-                picture(imageName)
+            words(hasArt: hasPicture && !isLarge)
+            if isLarge, hasPicture {
+                picture
                     .frame(maxWidth: .infinity)
                     .frame(height: StageMetrics.shortArt.height)
             }
@@ -160,8 +164,11 @@ struct StageTitle: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var hasImage: Bool { imageName?.isEmpty == false }
+    private var hasPicture: Bool { hasImage || focus?.isDrawn == true }
+
     private func words(hasArt: Bool) -> some View {
-        let art = isShort ? StageMetrics.shortArt : StageMetrics.art
+        let art = !hasImage ? StageMetrics.closeUp : isShort ? StageMetrics.shortArt : StageMetrics.art
         return VStack(alignment: .leading, spacing: PlateMetrics.padding) {
             Text(verbatim: title)
                 .posterFont(size: StageMetrics.posterSize(title, width: hasArt ? StageMetrics.beside : StageMetrics.across))
@@ -185,21 +192,21 @@ struct StageTitle: View {
         .frame(maxWidth: hasArt ? StageMetrics.beside : .infinity, alignment: .leading)
         .frame(maxWidth: .infinity, minHeight: hasArt ? art.height : nil, alignment: .topLeading)
         .background(alignment: .topTrailing) {
-            if let imageName, hasArt {
-                picture(imageName)
+            if hasArt {
+                picture
                     .frame(width: art.width, height: art.height)
-                    .offset(x: StageMetrics.bleed)
+                    .offset(x: hasImage ? StageMetrics.bleed : 0)
                     .entersStage(from: StageMetrics.artTravel)
             }
         }
     }
 
     @ViewBuilder
-    private func picture(_ imageName: String) -> some View {
-        if isMoving {
+    private var picture: some View {
+        if isMoving, let imageName, hasImage {
             ExerciseMove(imageName: imageName)
         } else {
-            ExerciseArt(imageName: imageName)
+            ExerciseArt(imageName: imageName, focus: focus)
         }
     }
 }

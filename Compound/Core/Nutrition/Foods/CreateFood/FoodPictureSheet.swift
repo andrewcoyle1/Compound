@@ -15,15 +15,40 @@ struct FoodPictureSheet: View {
     let onChoose: (FoodPicture) -> Void
     let onClear: () -> Void
 
+    @State private var search = ""
+
     var body: some View {
+        let found = isSearching ? FoodPicture.matching(search) : nil
         SheetFrame(detents: [.large]) {
             SheetTitle(title: String(localized: "Picture"), detail: detail)
-            if canClear, let chosen { picked(chosen) }
-            ForEach(FoodPictureGroup.allCases, id: \.self) { group in
-                Text(verbatim: group.title).plateFont(.plateTitle).padding(.top, Spacing.s).accessibilityAddTraits(.isHeader)
-                PlateGrid(columns: 4) {
-                    ForEach(group.pictures, id: \.self) { drawing($0) }
-                }
+            if let found { results(found) } else { everything }
+        }
+        // Each new list starts at its top.
+        .id(found)
+        .scrollDismissesKeyboard(.interactively)
+        .footCard { LibrarySearchField(prompt: "Search pictures", text: $search) }
+    }
+
+    private var isSearching: Bool { search.contains { !$0.isWhitespace } }
+
+    @ViewBuilder
+    private var everything: some View {
+        if canClear, let chosen { picked(chosen) }
+        ForEach(FoodPictureGroup.allCases, id: \.self) { group in
+            Text(verbatim: group.title).plateFont(.plateTitle).padding(.top, Spacing.s).accessibilityAddTraits(.isHeader)
+            PlateGrid(columns: 4) {
+                ForEach(group.pictures, id: \.self) { drawing($0) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func results(_ found: [FoodPicture]) -> some View {
+        if found.isEmpty {
+            Text("Nothing called “\(search)”").plateFont(.body).foregroundStyle(.inkSecondary)
+        } else {
+            PlateGrid(columns: 4) {
+                ForEach(found, id: \.self) { drawing($0) }
             }
         }
     }

@@ -211,7 +211,7 @@ struct FixFiguresSheet: View {
                 canSave: figures.hasChanges && !presenter.isSaving,
                 onPress: presenter.onFigureTilePressed,
                 onType: { presenter.figures?.type($0) },
-                onReadLabel: readLabel,
+                onReadLabel: figures.hasLabel ? readLabel : nil,
                 onSave: presenter.onSaveFiguresPressed,
                 footer: { changes(figures) }
             )
@@ -228,7 +228,9 @@ struct FixFiguresSheet: View {
 
     @ViewBuilder
     private func changes(_ figures: FoodFigures) -> some View {
-        if figures.food == nil {
+        if figures.countedIn != nil {
+            Text("Only this meal changes.").plateFont(.body).foregroundStyle(.inkSecondary)
+        } else if figures.food == nil {
             Text("This food isn’t yours to change, so only this meal is put right.")
                 .plateFont(.body)
                 .foregroundStyle(.inkSecondary)

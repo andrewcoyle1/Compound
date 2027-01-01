@@ -160,6 +160,13 @@ struct PrebuiltMesocycleDetailPresenterTests {
         var userId: String? = "me"
         var error: Error?
         private(set) var started: [String] = []
+        private(set) var kept: [String] = []
+
+        func keepCopy(of prebuilt: Mesocycle) async throws -> Mesocycle {
+            if let error { throw error }
+            kept.append(prebuilt.id)
+            return prebuilt
+        }
 
         func startPrebuiltMesocycle(_ mesocycle: Mesocycle) async throws -> Mesocycle {
             if let error { throw error }
@@ -215,6 +222,23 @@ struct PrebuiltMesocycleDetailPresenterTests {
         #expect(router.dismissed == 1)
         #expect(!presenter.isStarting)
         #expect(interactor.playedHaptics.map { "\($0)" } == ["success"])
+    }
+
+    /// Picked for a program: a copy is kept and handed over, and nothing starts.
+    @Test("Test Picked For A Program It Is Copied And Not Started")
+    func testPickedForAProgramItIsCopiedAndNotStarted() async {
+        let interactor = Interactor()
+        var added: [String] = []
+        let presenter = PrebuiltMesocycleDetailPresenter(
+            interactor: interactor, router: Router(), delegate: PrebuiltMesocycleDetailDelegate(mesocycle: .mock, onAdded: { added.append($0.id) })
+        )
+
+        await presenter.onAddPressed()
+
+        #expect(presenter.isAdding)
+        #expect(added == [Mesocycle.mock.id])
+        #expect(interactor.kept == added)
+        #expect(interactor.started.isEmpty)
     }
 
     /// From onboarding, starting hands back to onboarding instead of leaving the screen.

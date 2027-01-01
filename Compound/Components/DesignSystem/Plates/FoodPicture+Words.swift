@@ -117,7 +117,7 @@ extension FoodPicture {
     }
 
     /// Lowercase, with no accents, and no plurals that only add s or es.
-    private static let words: [FoodPicture: String] = [
+    static let words: [FoodPicture: String] = [
         .garlic: "garlic, ajo",
         .onion: "onion, shallot, spring onion, scallion, cebolla, chalota, cebolleta",
         .tomato: "tomato, tomate, jitomate",

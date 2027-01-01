@@ -18,6 +18,7 @@ struct CircleWorkoutCard: View {
     /// "Barbell Squat, 100 kg × 6", for a best.
     let record: String?
     let imageName: String?
+    var focus: MuscleFocus?
     let cheerFaces: [FaceStack.Face]
     let cheers: String
     let action: () -> Void
@@ -37,8 +38,8 @@ struct CircleWorkoutCard: View {
                         Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    if !dynamicTypeSize.isAccessibilitySize, let imageName, !imageName.isEmpty {
-                        ExerciseArt(imageName: imageName).frame(width: Self.art, height: Self.art)
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        ExerciseArt(imageName: imageName, focus: focus).frame(width: Self.art, height: Self.art)
                     }
                 }
                 if let record {

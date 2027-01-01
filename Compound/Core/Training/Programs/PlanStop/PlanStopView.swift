@@ -37,7 +37,7 @@ struct PlanStopView: View {
                 )
             }
         }
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             VStack(spacing: Spacing.s) {
                 Button { Task { await presenter.onActionPressed() } } label: {
                     Label { Text(verbatim: presenter.actionTitle) } icon: { Image(systemName: presenter.symbol(of: presenter.choice)) }
@@ -47,6 +47,7 @@ struct PlanStopView: View {
                 if presenter.reason == .enough {
                     Button("Keep Going with \(presenter.mesocycle?.name ?? "")") { presenter.onKeepGoingPressed() }
                         .buttonStyle(.plateQuietWide)
+                        .leftOutWhenFolded()
                 }
             }
         }

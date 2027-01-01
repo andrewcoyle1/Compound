@@ -114,12 +114,8 @@ struct WorkoutHistoryView: View {
         .scrollIndicators(.hidden)
         .foregroundStyle(.inkPrimary)
         .scrollDismissesKeyboard(.interactively)
-        .footCard {
-            VStack(spacing: Spacing.m) {
-                SearchFoot(prompt: String(localized: "Workout or exercise"), text: $presenter.searchText)
-                Button("Add One You Missed", systemImage: Symbol.add) { presenter.onAddMissedPressed() }
-                    .buttonStyle(.platePrimaryWide)
-            }
+        .footCard(foldsBesideTab: true) {
+            HistoryFoot(searchText: $presenter.searchText) { presenter.onAddMissedPressed() }
         }
     }
 
@@ -239,6 +235,31 @@ struct WorkoutHistoryView: View {
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(.platePress)
+    }
+}
+
+/// Finding one and adding one. Folded, adding is the round button beside the search.
+private struct HistoryFoot: View {
+    @Binding var searchText: String
+    let onAdd: () -> Void
+
+    @Environment(\.foldedFootHeight) private var foldedHeight
+
+    var body: some View {
+        VStack(spacing: Spacing.m) {
+            HStack(spacing: Spacing.s) {
+                SearchFoot(prompt: String(localized: "Workout or exercise"), text: $searchText)
+                if foldedHeight != nil {
+                    Button("Add One You Missed", systemImage: Symbol.add, action: onAdd)
+                        .buttonStyle(PlateRoundStyle(isMain: true))
+                        .insetWhenFolded()
+                        .transition(.opacity)
+                }
+            }
+            Button("Add One You Missed", systemImage: Symbol.add, action: onAdd)
+                .buttonStyle(.platePrimaryWide)
+                .leftOutWhenFolded()
+        }
     }
 }
 

@@ -49,7 +49,7 @@ struct ExerciseListBuilderView: View {
                 Button("New Exercise", systemImage: Symbol.add) { presenter.onAddExercisePressed() }
             }
         }
-        .footCard {
+        .footCard(foldsBesideTab: true) {
             SearchFoot(prompt: String(localized: "Search \(presenter.exerciseCount) exercises"), text: $presenter.searchText)
         }
     }

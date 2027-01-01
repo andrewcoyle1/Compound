@@ -100,7 +100,7 @@ final class PlanGymPresenter {
     }
 
     func onAnotherPressed(for slot: WorkoutTemplateExercise) {
-        router.showSwapExercisePickerView(delegate: SwapExerciseDelegate(alternativeIds: slot.substituteExerciseIds)) { [weak self] in
+        router.showSwapExercisePickerView(delegate: SwapExerciseDelegate(alternativeIds: slot.alternativeIds)) { [weak self] in
             self?.onPicked($0, for: slot)
         }
     }

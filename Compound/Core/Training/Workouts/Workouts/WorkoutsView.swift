@@ -31,7 +31,7 @@ struct WorkoutsView: View {
                     ForEach(group.workouts) { workout in
                         LibraryPlate(
                             title: workout.name,
-                            images: workout.artNames,
+                            pictures: ExercisePicture.few(of: workout.exercises.map(\.exercise)),
                             figure: Format.sets(Double(workout.plannedSets)),
                             detail: presenter.detail(of: workout, in: group)
                         ) {
@@ -49,7 +49,7 @@ struct WorkoutsView: View {
                 Button("New Workout", systemImage: Symbol.add) { list.onAddWorkoutPressed() }
             }
         }
-        .footCard { SearchFoot(prompt: String(localized: "Search your workouts"), text: $list.searchText) }
+        .footCard(foldsBesideTab: true) { SearchFoot(prompt: String(localized: "Search your workouts"), text: $list.searchText) }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }

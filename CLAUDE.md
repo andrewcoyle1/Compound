@@ -104,6 +104,7 @@ screen, manager, component, model and test, and for renaming a screen. In short:
 - **Concurrency:** Swift 6 patterns with async/await. No `Task.detached`, `DispatchQueue` or
   `@unchecked Sendable` as a shortcut. Log through `LogManager`, never `print()`.
 - **Controls** are native SwiftUI ones. Show alerts through the router.
+- **Search** over a list on the phone goes through `FuzzySearch.narrow` or `.search`, never `contains`.
 - **Tests** are new in Swift Testing. Every screen and component has previews on mock data.
 - **Don't restructure** old code while catching up on features. A small new screen can skip a layer that adds
   nothing.
@@ -234,7 +235,7 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `ExerciseModelManager` | Exercise library (local SwiftData + Firestore) + prebuilt seeding |
 | `ExerciseUnitPreferenceManager` | Per-exercise weight/distance unit preferences |
 | `MesocycleManager` | Mesocycles (a program of day plans run for N microcycles) with local/remote sync |
-| `MacrocycleManager` | Macrocycles: ordered mesocycles, the current mesocycle's start and skips. `MesocycleSchedule` derives today's workout and microcycle progress from it (a queue, not a calendar) |
+| `MacrocycleManager` | Macrocycles: ordered mesocycles, the current mesocycle's start and skips. On screen a macrocycle is a **program** and a mesocycle a **block**: `Program` is what the screens read, and `CoreInteractor+Programs` saves a change with its Undo. `MesocycleSchedule` derives today's workout and microcycle progress from it (a queue, not a calendar) |
 | `GymProfileManager` | Available equipment per gym |
 | `NutritionManager` / `MealLogManager` | Food logging and nutrition targets |
 | `FoodManager` / `RecipeTemplateManager` | Food and recipe library |
@@ -611,6 +612,9 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
 - `onUserDeleted` first writes `erasures/{uid}`, a server-only list that `eraseOutsideRecords`
   works through daily, asking RevenueCat, Mixpanel and Google Analytics to erase each account. Its keys, and the Mixpanel
   token that expires every year, are in `docs/erasing-deleted-accounts.md`.
+- A workout's notes are in `users/{uid}/workout_notes/{session_id}`, which only its author reads: whoever may see a workout
+  downloads all of it. `PrivateNotesSessionService` parts them on a save and joins them on a read, so the rest of the
+  app sees whole workouts, and `withNotes` in `functions/coach.js` does the same for the coach.
 - A nudge needs its receiver to follow the sender, and `onChallengeMembersChanged` takes anyone who doesn't follow the
   owner out of a challenge. `onUsernameReserved` lets go of handles a person holds and doesn't use.
 - `prepareAccountPrivacy` filled both in once for the accounts that were there already, and marks it

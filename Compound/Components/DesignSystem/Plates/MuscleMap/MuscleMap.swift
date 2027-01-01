@@ -79,7 +79,7 @@ private enum BodyDrawing {
 }
 
 /// What an exercise works, to draw in place of a picture it doesn't have.
-struct MuscleFocus: Equatable {
+struct MuscleFocus: Hashable {
     let shades: [Muscles: MuscleShade]
 
     init(_ muscles: [Muscles: MuscleTargetType]) {
@@ -88,10 +88,15 @@ struct MuscleFocus: Equatable {
 
     init(_ exercise: ExerciseModel) { self.init(exercise.muscleGroups) }
 
-    /// The side that shows more of its main muscles, and the square round them. Nil when the drawing has none.
+    /// Whether the drawing has any of its muscles. Both figures have the same ones.
+    var isDrawn: Bool { frame() != nil }
+
+    /// The side that shows more of its main muscles, and the square round them. One whose main muscles the
+    /// drawing lacks is shown by those that help. Nil when the drawing has none.
     func frame(_ figure: BodyFigure = .man) -> (side: BodySide, square: CGRect)? {
-        let main = shades.filter { $0.value == .full }.keys
-        let shown = main.isEmpty ? Array(shades.keys) : Array(main)
+        let drawnShades = shades.filter { shade in BodySide.allCases.contains { $0.muscles(of: figure)[shade.key] != nil } }
+        let main = drawnShades.filter { $0.value == .full }.keys
+        let shown = main.isEmpty ? Array(drawnShades.keys) : Array(main)
         func drawn(_ side: BodySide) -> [Path] { shown.compactMap { side.muscles(of: figure)[$0] } }
         let side: BodySide = drawn(.back).count > drawn(.front).count ? .back : .front
         let paths = drawn(side)

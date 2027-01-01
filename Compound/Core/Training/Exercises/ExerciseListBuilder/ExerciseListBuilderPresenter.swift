@@ -23,7 +23,7 @@ class ExerciseListBuilderPresenter {
     }
 
     var filteredExercises: [ExerciseModel] {
-        matching(filterBySearchText(interactor.allExercises))
+        FuzzySearch.narrow(matching(interactor.allExercises), to: searchText, fields: \.searchFields)
     }
 
     var exerciseCount: Int { interactor.allExercises.count }
@@ -32,12 +32,9 @@ class ExerciseListBuilderPresenter {
     var selectedWorkoutTemplate: WorkoutTemplateModel?
     var selectedExerciseModel: ExerciseModel?
 
-    private var trimmedSearchText: String {
-        searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private var normalizedSearchText: String {
-        trimmedSearchText.lowercased()
+    /// While searching, `filteredExercises` has the best match first.
+    var isSearching: Bool {
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     var currentUser: UserModel? {
@@ -72,21 +69,6 @@ class ExerciseListBuilderPresenter {
         return exercises
             .filter { filters.matches($0, availableEquipment: equipment) }
             .sortedByKeyPath(keyPath: \.name, ascending: true)
-    }
-
-    private func filterBySearchText(_ exercises: [ExerciseModel]) -> [ExerciseModel] {
-        guard !normalizedSearchText.isEmpty else { return exercises }
-        return exercises.filter { matchesSearchText($0, normalizedQuery: normalizedSearchText) }
-    }
-
-    /// Muscle group names are searchable too: "quads" should find a squat even though the word is
-    /// in neither the name nor the description.
-    private func matchesSearchText(_ exercise: ExerciseModel, normalizedQuery: String) -> Bool {
-        if exercise.name.lowercased().contains(normalizedQuery) { return true }
-        if let description = exercise.description?.lowercased(), description.contains(normalizedQuery) { return true }
-        if exercise.alternateNames.contains(where: { $0.lowercased().contains(normalizedQuery) }) { return true }
-        if exercise.muscleGroups.keys.contains(where: { $0.rawValue.lowercased().contains(normalizedQuery) }) { return true }
-        return false
     }
 
     /// The name shown on the "Gym" chip.

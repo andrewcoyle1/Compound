@@ -102,7 +102,7 @@ private struct TimerExercisePicker: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let found = exercises.filter { searchText.isEmpty || $0.name.localizedCaseInsensitiveContains(searchText) }
+        let found = FuzzySearch.narrow(exercises, to: searchText, fields: \.searchFields)
         NavigationStack {
             PlanPage(title: String(localized: "Choose Exercise"), subtitle: "") {
                 if found.isEmpty {

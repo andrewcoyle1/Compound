@@ -21,7 +21,7 @@ struct GymProfilesView: View {
                 ForEach(presenter.nonFavouriteGymProfiles) { plate($0, isUsual: false) }
             }
         }
-        .footCard(phase: presenter.gymProfiles.isEmpty) {
+        .footCard(phase: presenter.gymProfiles.isEmpty, foldsBesideTab: true, staysWhole: presenter.gymProfiles.isEmpty) {
             if !presenter.gymProfiles.isEmpty {
                 Button("Add a Gym", systemImage: Symbol.add) { presenter.onAddGymProfilePressed() }
                     .buttonStyle(.platePrimaryWide)

@@ -72,23 +72,22 @@ class RecipesPresenter {
     /// Found by name, or by what is in it. One without times can't be called quick.
     var entries: [Entry] {
         let favourites = Set(interactor.foodLogSettings.favouriteRecipeIds)
-        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        let found = interactor.userRecipeTemplates.filter { recipe in
-            query.isEmpty || ([recipe.name, recipe.description ?? ""] + recipe.ingredients.map(\.name))
-                .contains { $0.localizedStandardContains(query) }
-        }
-        let shown: [RecipeTemplateModel]
+        let recipes = interactor.userRecipeTemplates
+        let listed: [RecipeTemplateModel]
         switch filter {
         case .all:
-            shown = found.sorted(by: Self.byName)
+            listed = recipes.sorted(by: Self.byName)
         case .favourites:
-            shown = found.filter { favourites.contains($0.id) }.sorted(by: Self.byName)
+            listed = recipes.filter { favourites.contains($0.id) }.sorted(by: Self.byName)
         case .quickest:
-            shown = found.filter { $0.totalMinutes != nil }.sorted {
+            listed = recipes.filter { $0.totalMinutes != nil }.sorted {
                 let (one, other) = ($0.totalMinutes ?? 0, $1.totalMinutes ?? 0)
                 return one == other ? Self.byName($0, $1) : one < other
             }
         }
+        let shown = FuzzySearch.narrow(
+            listed, to: searchText, order: filter == .quickest ? .asListed : .bestFirst, fields: \.searchFields
+        )
         let userId = interactor.currentUser?.userId
         return shown.map { recipe in
             Entry(

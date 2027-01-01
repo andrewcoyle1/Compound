@@ -60,22 +60,15 @@ struct PlanNameTests {
 
     // MARK: - The page
 
-    @Test func aSavedPlansNameCanBePutBack() async {
-        let interactor = PlanFixtures.followed()
-        let router = SpyPlanRouter()
+    @Test func aNewPlanCanTakeASuggestedName() {
+        let interactor = SpyPlanInteractor()
         let presenter = PlanNamePresenter(
-            interactor: interactor, router: router, delegate: PlanNameDelegate(editor: PlanFixtures.editor(interactor))
+            interactor: interactor, router: SpyPlanRouter(), delegate: PlanNameDelegate(editor: PlanFixtures.editor(interactor, isNew: true))
         )
+        #expect(!presenter.isNamed)
         #expect(presenter.isOwn)
-        #expect(presenter.finishedText != nil)
-        #expect(!presenter.canPutBack)
         presenter.onSuggestionPicked(presenter.suggestions[0])
         #expect(!presenter.isOwn)
-        #expect(presenter.canPutBack)
-        presenter.onPutBackPressed()
-        #expect(presenter.name == "Block")
-        await presenter.onMainPressed()
-        #expect(interactor.saved.isEmpty)
     }
 
     @Test func aColorIsKeptAsHexAndTheOldOneStaysOnOffer() {

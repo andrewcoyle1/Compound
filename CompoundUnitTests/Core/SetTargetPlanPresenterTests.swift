@@ -382,6 +382,11 @@ extension SetTargetPlanPresenterTests {
         again.addedExercises.wrappedValue += [WorkoutTemplateExercise(exercise: others[0], setRestTimers: false)]
         #expect(screen.editor.workingExercise.substituteExerciseIds == [others[0].id, others[1].id])
 
+        // A saved plan that lists the exercise itself doesn't show it.
+        screen.editor.workingExercise.substituteExerciseIds.insert(own.id, at: 0)
+        #expect(screen.editor.substitutes.map(\.id) == [others[0].id, others[1].id])
+        screen.editor.workingExercise.substituteExerciseIds.removeFirst()
+
         screen.editor.onRemoveSubstitutionPressed(others[0])
         screen.editor.onSavePressed()
         #expect(screen.box.value.substituteExerciseIds == [others[1].id])

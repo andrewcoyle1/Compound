@@ -151,7 +151,7 @@ private extension LiveFirebase {
     }
 }
 
-private extension LiveFirebase.App {
+extension LiveFirebase.App {
     @MainActor
     func signOut() {
         users.signOut()

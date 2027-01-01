@@ -34,13 +34,12 @@ class SwapExercisePickerPresenter {
     /// longer holds is skipped.
     var plannedAlternatives: [ExerciseModel] {
         let library = interactor.allExercises
-        return delegate.alternativeIds
-            .compactMap { id in library.first { $0.id == id } }
-            .filter(matchesSearch)
+        let planned = delegate.alternativeIds.compactMap { id in library.first { $0.id == id } }
+        return FuzzySearch.narrow(planned, to: searchText, fields: \.searchFields)
     }
 
     var filteredExercises: [ExerciseModel] {
-        interactor.allExercises.filter(matchesSearch)
+        FuzzySearch.narrow(interactor.allExercises, to: searchText, fields: \.searchFields)
     }
 
     var exerciseCount: Int { interactor.allExercises.count }
@@ -99,10 +98,6 @@ class SwapExercisePickerPresenter {
 
     func onDismissPressed() {
         router.dismissScreen()
-    }
-
-    private func matchesSearch(_ exercise: ExerciseModel) -> Bool {
-        searchText.isEmpty || exercise.name.localizedCaseInsensitiveContains(searchText)
     }
 
     enum Event: LoggableEvent {

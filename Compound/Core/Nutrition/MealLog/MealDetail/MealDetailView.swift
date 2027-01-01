@@ -71,6 +71,9 @@ struct MealDetailView<Scanner: View>: View {
         if let note = presenter.meal.notes, !note.isEmpty {
             Text(verbatim: note).plateFont(.body).foregroundStyle(.inkSecondary)
         }
+        if presenter.canEdit {
+            Text("Tap a food to change it.").plateFont(.body).foregroundStyle(.inkSecondary)
+        }
         tiles { food in
             LoggedFoodTile(food: food, isCompact: isCompact) { presenter.onFoodPressed(food) }
                 .disabled(!presenter.isEditable)
@@ -142,7 +145,13 @@ struct MealDetailView<Scanner: View>: View {
                 onUndo: presenter.canUndoAmount ? { presenter.onUndoAmountPressed() } : nil
             )
             .id(open.id)
-            if presenter.typing == nil { NutrientLine(nutrients: edit.item.nutrients) }
+            if presenter.typing == nil {
+                NutrientLine(nutrients: edit.item.nutrients)
+                if presenter.canFixFigures {
+                    Button("Fix Its Figures", systemImage: Symbol.edit, action: presenter.onFixFiguresPressed)
+                        .buttonStyle(PlateCanvasStyle())
+                }
+            }
         }
     }
 
@@ -177,7 +186,18 @@ struct MealDetailView<Scanner: View>: View {
             } else {
                 DayLeftCard(day: presenter.dayLeft)
             }
-            mainButton
+            // Side by side: there can be more to add before Save, and the foot is no taller for it.
+            if !presenter.offersAddFoodBesideMain {
+                mainButton
+            } else if dynamicTypeSize.isAccessibilitySize {
+                footButtons(with: addFoodSymbol)
+            } else {
+                // Only its symbol where the words would cut Save short.
+                ViewThatFits(in: .horizontal) {
+                    footButtons(with: addFood.buttonStyle(PlateCanvasStyle(height: PlateMetrics.actionWide)).fixedSize())
+                    footButtons(with: addFoodSymbol)
+                }
+            }
         }
         .padding(.horizontal, Spacing.l)
         .padding(.vertical, Spacing.s)
@@ -186,6 +206,22 @@ struct MealDetailView<Scanner: View>: View {
         // A button that grows to two lines makes the foot taller, rather than squeezing the card over it.
         .fixedSize(horizontal: false, vertical: true)
         .background(Color.canvas)
+    }
+
+    private func footButtons(with addFood: some View) -> some View {
+        HStack(spacing: PlateMetrics.gap) {
+            addFood
+            mainButton
+        }
+    }
+
+    private var addFood: some View {
+        Button("Add Food", systemImage: Symbol.add, action: presenter.onAddFoodPressed)
+            .disabled(presenter.isSaving)
+    }
+
+    private var addFoodSymbol: some View {
+        addFood.buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide, isOnCanvas: true))
     }
 
     /// The one thing to do next. Save, as soon as there is something to save.
@@ -215,7 +251,7 @@ struct MealDetailView<Scanner: View>: View {
     }
 
     private var saveTitle: LocalizedStringKey {
-        presenter.changeCount == 1 ? "Save the Change" : "Save \(presenter.changeCount) Changes"
+        presenter.changeCount == 1 ? "Save" : "Save \(presenter.changeCount) Changes"
     }
 
     // MARK: - Toolbar
@@ -249,6 +285,12 @@ struct MealDetailView<Scanner: View>: View {
                 Button("Cancel", role: .cancel, action: presenter.onMealPressed)
             }
         } else if presenter.isEditable {
+            if presenter.moment == .meal {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Edit", action: presenter.onEditPressed)
+                        .disabled(!presenter.canEdit)
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("More", systemImage: Symbol.more) { presenter.sheet = .more }
             }

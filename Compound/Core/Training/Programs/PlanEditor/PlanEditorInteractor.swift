@@ -2,13 +2,9 @@ import SwiftUI
 
 /// What the plan editor's screens need. They all work on one `PlanEditor`, so they share it.
 @MainActor
-protocol PlanEditorInteractor: GlobalInteractor {
-    var userId: String? { get }
+protocol PlanEditorInteractor: ProgramInteractor {
     var activeMesocycle: Mesocycle? { get }
-    var mesocycles: [Mesocycle] { get }
     var currentGoal: WeightGoal? { get }
-    var activeMesocycleRun: MesocycleSchedule.Run? { get }
-    var workoutSessions: [WorkoutSessionModel] { get }
     var allExercises: [ExerciseModel] { get }
     var userWorkoutTemplates: [WorkoutTemplateModel] { get }
     func planDraft(planId: String) -> PlanDraft?

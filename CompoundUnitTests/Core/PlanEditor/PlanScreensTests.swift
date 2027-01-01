@@ -30,14 +30,14 @@ struct PlanScreensTests {
         let presenter = planScreen(interactor)
         presenter.onViewAppear()
         #expect(interactor.trackedScreenEventNames == ["ProgramDesignView_Appear"])
-        #expect(presenter.main == .add)
+        #expect(presenter.main == .done)
         presenter.onRoundsPressed(1)
         #expect(presenter.main == .save)
         await presenter.onMainPressed()
         #expect(interactor.saved.map(\.numMicrocycles) == [7])
         #expect(presenter.main == .done)
         await presenter.onUndoSavePressed()
-        #expect(presenter.main == .add)
+        #expect(presenter.main == .done)
     }
 
     @Test func aFailedSaveSaysSo() async {
@@ -83,6 +83,9 @@ struct PlanScreensTests {
         await presenter.onSaveWithoutStartingPressed()
         #expect(interactor.saved.count == 1)
         #expect(interactor.started.isEmpty)
+        // It shows as a program of its own, not followed.
+        #expect(interactor.macrocycles.map(\.mesocycleIds) == [["plan"]])
+        #expect(interactor.currentMacrocycle == nil)
     }
 
     @Test func aWorkoutTakenOutCanBePutBackAndTheLastOneStays() {
@@ -112,6 +115,125 @@ struct PlanScreensTests {
         let interactor = SpyPlanInteractor()
         await planScreen(interactor).deletePlan()
         #expect(interactor.deleted == ["plan"])
+    }
+
+    // MARK: - Its name
+
+    /// Only the name is saved. What else was changed still waits, and no way back brings the old name.
+    @Test func aRenameSavesTheNameAloneAndCanBeUndone() async {
+        let interactor = PlanFixtures.followed()
+        let presenter = planScreen(interactor)
+        presenter.onRoundsPressed(1)
+        presenter.onRenamePressed()
+        #expect(presenter.isNaming)
+        await presenter.onRenamed("Heavy")
+        #expect(interactor.renamed == ["Heavy"])
+        #expect(interactor.saved.isEmpty)
+        #expect(presenter.editor.displayName == "Heavy")
+        #expect(presenter.editor.changes.count == 1)
+        #expect(interactor.drafts["plan"]?.edited.name == "Heavy")
+        #expect(presenter.change?.kind == .renamed)
+
+        await presenter.onUndoChangePressed()
+        #expect(interactor.renamed == ["Heavy", "Block"])
+        #expect(presenter.editor.displayName == "Block")
+        #expect(presenter.change == nil)
+        #expect(presenter.main == .save)
+    }
+
+    @Test func aRenameAfterASaveOutlivesItsUndo() async {
+        let interactor = PlanFixtures.followed()
+        let presenter = planScreen(interactor)
+        presenter.onRoundsPressed(1)
+        await presenter.onMainPressed()
+        await presenter.onRenamed("Heavy")
+        #expect(interactor.versions["plan"]?.plan.name == "Heavy")
+        await presenter.onUndoSavePressed()
+        #expect(interactor.saved.last?.name == "Heavy")
+        #expect(interactor.saved.last?.numMicrocycles == 6)
+    }
+
+    @Test func aFailedRenameKeepsTheOldName() async {
+        let interactor = PlanFixtures.followed()
+        interactor.saveFails = true
+        let presenter = planScreen(interactor)
+        await presenter.onRenamed("Heavy")
+        #expect(presenter.editor.displayName == "Block")
+        #expect(presenter.change == nil)
+    }
+
+    // MARK: - Its program
+
+    private func inProgram(_ ids: [String], status: Macrocycle.Status, _ interactor: SpyPlanInteractor, asPage: Bool = false) -> PlanPresenter {
+        let plan = PlanFixtures.plan()
+        interactor.mesocycles = ids.map { id in
+            var block = plan
+            block.id = id
+            return block
+        }
+        let program = Macrocycle(id: "winter", authorId: "me", name: "Winter", mesocycleIds: ids, status: status, mesocycleStartedAt: interactor.startedAt)
+        interactor.macrocycles = [program]
+        return PlanPresenter(
+            interactor: interactor, router: router, plan: plan, isNew: false,
+            program: EditMesocycleDelegate(
+                mesocycle: plan, macrocycle: program, place: ids.firstIndex(of: "plan"), onBlockAdded: asPage ? { _ in } : nil
+            )
+        )
+    }
+
+    @Test func itSaysWhereItIsInItsProgram() async {
+        let presenter = inProgram(["build", "plan", "peak"], status: .notStarted, SpyPlanInteractor())
+        #expect(presenter.subtitle == "Block 2 of 3 in Winter")
+        #expect(presenter.main == .done)
+        await presenter.onMainPressed()
+        #expect(router.environmentDismissals == 1)
+    }
+
+    @Test func aProgramOfOneBlockStartsFromItsPage() async {
+        let presenter = inProgram(["plan"], status: .notStarted, SpyPlanInteractor(), asPage: true)
+        #expect(presenter.subtitle == "1 block, 6 rounds")
+        #expect(presenter.main == .start)
+        #expect(!presenter.canStartAgain)
+        await presenter.onMainPressed()
+        #expect(router.starts.map(\.macrocycle.id) == ["winter"])
+    }
+
+    @Test func aFollowedProgramOfOneBlockGoesToItsNextWorkout() async {
+        let interactor = PlanFixtures.followed()
+        let presenter = inProgram(["plan"], status: .active, interactor, asPage: true)
+        #expect(presenter.main == .nextWorkout)
+        #expect(presenter.canStartAgain)
+        await presenter.onMainPressed()
+        #expect(router.workoutDetails.first?.workoutTemplate.id == "push")
+        #expect(router.workoutDetails.first?.microcycleIndex == 3)
+    }
+
+    @Test func aBlockInNoProgramStartsAsOneOfItsOwn() async {
+        let interactor = SpyPlanInteractor()
+        await planScreen(interactor).onMainPressed()
+        #expect(router.starts.map(\.macrocycle.mesocycleIds) == [["plan"]])
+        #expect(interactor.macrocycles.isEmpty)
+    }
+
+    @Test func aBlockAddedAfterItIsSavedAtOnce() async {
+        let interactor = SpyPlanInteractor()
+        let presenter = inProgram(["plan"], status: .notStarted, interactor, asPage: true)
+        var next = PlanFixtures.plan()
+        next.id = "next"
+        await presenter.addBlock(next)
+        #expect(interactor.macrocycles.first?.mesocycleIds == ["plan", "next"])
+    }
+
+    @Test func aBlockMadeForAProgramIsSavedAndHandedOver() async {
+        let interactor = SpyPlanInteractor()
+        var made: [String] = []
+        let presenter = PlanPresenter(interactor: interactor, router: router, plan: PlanFixtures.plan(), isNew: true, onMade: { made.append($0.id) })
+        #expect(presenter.main == .addToProgram)
+        #expect(!presenter.canSaveWithoutStarting)
+        await presenter.onMainPressed()
+        #expect(made == ["plan"])
+        #expect(interactor.saved.count == 1)
+        #expect(interactor.macrocycles.isEmpty)
     }
 
     // MARK: - A workout

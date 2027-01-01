@@ -234,7 +234,7 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `ExerciseModelManager` | Exercise library (local SwiftData + Firestore) + prebuilt seeding |
 | `ExerciseUnitPreferenceManager` | Per-exercise weight/distance unit preferences |
 | `MesocycleManager` | Mesocycles (a program of day plans run for N microcycles) with local/remote sync |
-| `MacrocycleManager` | Macrocycles: ordered mesocycles, the current mesocycle's start and skips. `MesocycleSchedule` derives today's workout and microcycle progress from it (a queue, not a calendar) |
+| `MacrocycleManager` | Macrocycles: ordered mesocycles, the current mesocycle's start and skips. On screen a macrocycle is a **program** and a mesocycle a **block**: `Program` is what the screens read, and `CoreInteractor+Programs` saves a change with its Undo. `MesocycleSchedule` derives today's workout and microcycle progress from it (a queue, not a calendar) |
 | `GymProfileManager` | Available equipment per gym |
 | `NutritionManager` / `MealLogManager` | Food logging and nutrition targets |
 | `FoodManager` / `RecipeTemplateManager` | Food and recipe library |

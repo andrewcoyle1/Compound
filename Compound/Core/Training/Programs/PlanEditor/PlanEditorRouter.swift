@@ -18,6 +18,13 @@ protocol PlanEditorRouter: GlobalRouter {
     func showPlanTimeView(delegate: PlanWorkoutDelegate)
     func showPlanGapsView(delegate: PlanEditorDelegate)
     func showShareToFollowerView(delegate: ShareToFollowerDelegate)
+    func showProgramStartView(delegate: ProgramStartDelegate)
+    func showNewProgramView(delegate: NewProgramDelegate)
+    func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate)
+    func showWorkoutTrackerView()
+    func showBlockEndView()
+    /// Restated so a test double's override is dispatched.
+    func dismissScreen()
 }
 
 extension CoreRouter: PlanEditorRouter { }

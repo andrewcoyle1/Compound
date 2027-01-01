@@ -5,8 +5,12 @@ struct CreateMesocycleDelegate {
     /// is a cover, with a close button of its own.
     let onComplete: (@Sendable () -> Void)?
 
-    init(onComplete: (@Sendable () -> Void)? = nil) {
+    /// Opened from New Program, which has the cover's close button.
+    let isPushed: Bool
+
+    init(onComplete: (@Sendable () -> Void)? = nil, isPushed: Bool = false) {
         self.onComplete = onComplete
+        self.isPushed = isPushed
     }
 }
 
@@ -16,7 +20,7 @@ struct CreateMesocycleView: View {
     @State var presenter: CreateMesocyclePresenter
 
     var body: some View {
-        PlanPage(title: String(localized: "A New Plan"), subtitle: "") {
+        PlanPage(title: String(localized: "A New Block"), subtitle: "") {
             Text("Start from…").plateFont(.figureLarge).accessibilityAddTraits(.isHeader)
             if !presenter.recent.isEmpty { recent.settles(0) }
             if presenter.firstDay != nil {
@@ -29,13 +33,13 @@ struct CreateMesocycleView: View {
                 .settles(0)
             }
             PlateGrid {
-                start("A Ready-Made Plan", "by days, for your gym", Symbol.library, id: "readyMade") { presenter.onReadyMadePressed() }
+                start("A Ready-Made Block", "by days, for your gym", Symbol.library, id: "readyMade") { presenter.onReadyMadePressed() }
                 if !presenter.yours.isEmpty {
                     start("One of Yours", "copy, then change", Symbol.duplicate, id: "yours") { presenter.onYoursPressed() }
                 }
                 if presenter.canImport {
                     start("A Photo of It", "a notebook, or a screenshot", Symbol.camera, id: "photo") { presenter.onPhotoPressed() }
-                    start("A File", "a spreadsheet, or a shared plan", Symbol.importFile, id: "file") { presenter.onImportPressed() }
+                    start("A File", "a spreadsheet, or a shared program", Symbol.importFile, id: "file") { presenter.onImportPressed() }
                 }
                 start("Nothing", "one day at a time", Symbol.add, id: "nothing") { presenter.onNothingPressed() }
             }
@@ -57,7 +61,7 @@ struct CreateMesocycleView: View {
 
     private var mainTitle: String {
         presenter.recent.isEmpty
-            ? String(localized: "See the Ready-Made Plans")
+            ? String(localized: "See the Ready-Made Blocks")
             : String(localized: "Use My Last \(presenter.recent.count) Workouts")
     }
 
@@ -118,7 +122,7 @@ extension CoreBuilder {
 extension CoreRouter {
 
     func showCreateMesocycleView(delegate: CreateMesocycleDelegate) {
-        router.showScreen(.fullScreenCover) { router in
+        router.showScreen(delegate.isPushed ? .push : .fullScreenCover) { router in
             builder.createMesocycleView(router: router, delegate: delegate)
         }
     }

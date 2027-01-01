@@ -8,6 +8,7 @@ class CreateMesocyclePresenter {
     private let router: CreateMesocycleRouter
     /// Resumes onboarding, when the plan is made there.
     private let onComplete: (@Sendable () -> Void)?
+    private let isPushed: Bool
 
     /// The workouts done lately, as a round. Read once, so that their new ids hold still.
     let recent: [WorkoutTemplateModel]
@@ -16,6 +17,7 @@ class CreateMesocyclePresenter {
         self.interactor = interactor
         self.router = router
         self.onComplete = delegate.onComplete
+        isPushed = delegate.isPushed
         let workouts = interactor.userId.map { userId in
             PlanFromWorkouts.workouts(
                 sessions: interactor.workoutSessions,
@@ -32,8 +34,8 @@ class CreateMesocyclePresenter {
     func onViewAppear() { interactor.trackScreenEvent(event: Event.onAppear) }
     func onViewDisappear() { interactor.trackEvent(event: Event.onDisappear) }
 
-    /// Onboarding has the system's back button.
-    var canClose: Bool { onComplete == nil }
+    /// Pushed, it has the system's back button, as in onboarding.
+    var canClose: Bool { onComplete == nil && !isPushed }
 
     func onClosePressed() { router.dismissEnvironment() }
 
@@ -119,7 +121,7 @@ class CreateMesocyclePresenter {
 
     /// Reachable: the account arrives on the sync engine's own task, and a button that does nothing looks broken.
     private func showSignedOut() {
-        router.showSimpleAlert(title: String(localized: "Unable to Create Mesocycle"), subtitle: String(localized: "Please try again."))
+        router.showSimpleAlert(title: String(localized: "Unable to Create Block"), subtitle: String(localized: "Please try again."))
     }
 
     // MARK: - The ready-made ones

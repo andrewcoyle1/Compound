@@ -148,7 +148,7 @@ struct PlanWorkoutView: View {
                 if presenter.canPair {
                     Button("Make a Superset", systemImage: Symbol.superset) { presenter.onPairPressed() }
                 }
-                Button("Take Out of the Plan", systemImage: Symbol.delete, role: .destructive) { presenter.onTakeOutDayPressed() }
+                Button("Take Out of the Block", systemImage: Symbol.delete, role: .destructive) { presenter.onTakeOutDayPressed() }
                     .disabled(!presenter.canTakeOutDay)
             } label: {
                 Label("More", systemImage: Symbol.more)

@@ -134,6 +134,13 @@ struct ScreenSpeedTests {
 
     // MARK: - Timing
 
+    /// What the app holds on the heap, in megabytes.
+    static func memory() -> Double {
+        var statistics = malloc_statistics_t()
+        malloc_zone_statistics(nil, &statistics)
+        return Double(statistics.size_in_use) / 1_048_576
+    }
+
     /// The first run and the middle one of the rest, in milliseconds.
     static func time(_ name: String, runs: Int = 5, _ work: () -> Void) {
         let clock = ContinuousClock()

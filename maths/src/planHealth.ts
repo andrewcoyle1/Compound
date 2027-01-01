@@ -92,6 +92,27 @@ export const PLAN_HEALTH = {
 type Level = 'asPlanned' | 'eased' | 'stopped';
 
 const five = (minutes: number) => Math.round(minutes / 5) * 5;
+const stops = (spot: SoreSpot) => spot.pain > PLAN_HEALTH.pain.most || spot.isWorse;
+
+/** What the sore spots do to each sport. One that only eases never undoes another that stops. */
+function soreLevels(sore: readonly SoreSpot[]): Record<PlanSport, Level> {
+  const H = PLAN_HEALTH;
+  const level: Record<PlanSport, Level> = { swim: 'asPlanned', ride: 'asPlanned', run: 'asPlanned' };
+  for (const spot of sore) {
+    if (spot.pain <= H.pain.fine) continue;
+    for (const sport of H.loads[spot.area]) {
+      const to: Level = stops(spot) || (sport === 'run' && H.bone.includes(spot.area)) ? 'stopped' : 'eased';
+      if (to === 'stopped' || level[sport] === 'asPlanned') level[sport] = to;
+    }
+  }
+  return level;
+}
+
+/** The sports that sore spots stop for the week. */
+export function stoppedSports(sore: readonly SoreSpot[]): PlanSport[] {
+  const level = soreLevels(sore);
+  return (['swim', 'ride', 'run'] as const).filter((sport) => level[sport] === 'stopped');
+}
 
 /** One week of a plan, changed for how someone is. Pass the changed week on to `weekWorkouts` in place of the planned one. */
 export function adjustWeek(week: PlanWeek, health: PlanHealth): AdjustedWeek {
@@ -111,18 +132,12 @@ export function adjustWeek(week: PlanWeek, health: PlanHealth): AdjustedWeek {
     return done([]);
   }
 
-  const level: Record<PlanSport, Level> = { swim: 'asPlanned', ride: 'asPlanned', run: 'asPlanned' };
   const sore = (health.sore ?? []).filter((spot) => spot.pain > H.pain.fine);
   for (const spot of sore) {
-    const isBone = H.bone.includes(spot.area);
-    const stops = spot.pain > H.pain.most || spot.isWorse;
-    if (stops) notes.add('getItChecked');
-    if (isBone) notes.add('boneCheck');
-    for (const sport of H.loads[spot.area]) {
-      const to: Level = stops || (isBone && sport === 'run') ? 'stopped' : 'eased';
-      if (to === 'stopped' || level[sport] === 'asPlanned') level[sport] = to;
-    }
+    if (stops(spot)) notes.add('getItChecked');
+    if (H.bone.includes(spot.area)) notes.add('boneCheck');
   }
+  const level = soreLevels(sore);
 
   const off = health.daysOff ?? 0;
   const back = H.daysOff.find((row) => off <= row.upTo);

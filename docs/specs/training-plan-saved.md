@@ -1,8 +1,10 @@
 # A saved training plan that adapts (stage 4 design)
 
 The owner read this design on 1 Jan 2027 and said "This all looks good", which accepts the six recommendations in
-[Decisions for the owner](#decisions-for-the-owner). Nothing here is built. The generator it builds on is in
-`training-plan.md`.
+[Decisions for the owner](#decisions-for-the-owner). The generator it builds on is in `training-plan.md`.
+
+**Built so far:** prompt 1 (`planCheck`, `PLAN_GENERATOR` and the fixture). Where the build had to settle something this
+design left open, `training-plan.md`, "When the plan is written again", is the rule.
 
 ## Summary
 
@@ -10,7 +12,7 @@ Stage 4 saves the answers behind a plan and what was actually done, never the pl
 
 It is the first stage that changes stored data and the server’s rules. It adds three collections that only their owner can read, three rules blocks, no Cloud Function and no index. Nothing existing is renamed, retyped or removed.
 
-This document is a design only. No code for it exists. It is written so that another session can build it from the last section without this conversation.
+It is written so that another session can build it from the last section without this conversation.
 
 **Six decisions are the owner’s before the build starts.** The main ones are saving swims, rides and runs to the server, whether they count toward the weekly goal, that a new plan is always proposed and never silent, and that the screens wait for approved artboards. All six are listed at the end with a recommendation each.
 

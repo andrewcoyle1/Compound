@@ -21,6 +21,15 @@ final class Cloud {
     func seed<T: DataSyncModelProtocol>(_ model: T, in collection: String) throws {
         put(try JSONEncoder().encode(model), at: model.id, in: collection)
     }
+
+    /// Changes one field of every document there.
+    func set(_ field: String, to value: Any, in collection: String) throws {
+        for (id, data) in documents[collection] ?? [:] {
+            var fields = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+            fields[field] = value
+            put(try JSONSerialization.data(withJSONObject: fields), at: id, in: collection)
+        }
+    }
 }
 
 /// One phone's view of the cloud: what it last read, and what it has yet to send.

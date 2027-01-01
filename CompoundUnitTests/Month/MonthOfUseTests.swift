@@ -2,7 +2,7 @@
 //  MonthOfUseTests.swift
 //  CompoundUnitTests
 //
-//  Five weeks of one made-up person, day by day, through the app's own managers and screens, on a clock
+//  Seven weeks of one made-up person, day by day, through the app's own managers and screens, on a clock
 //  the test moves. How to run it is in docs/specs/swiftui/building.md, "A month of use". It writes a diary
 //  of what each day showed to MONTH_DIARY.
 //
@@ -37,17 +37,32 @@ struct MonthOfUseTests {
         }
     }
 
+    private struct Meal {
+        let name: String
+        let hour: Int
+        let share: Double
+
+        static let all = [
+            Meal(name: "Porridge", hour: 8, share: 0.25), Meal(name: "Chicken and rice", hour: 13, share: 0.35),
+            Meal(name: "Salmon and potatoes", hour: 20, share: 0.4)
+        ]
+    }
+
     private static let dublin = TimeZone(identifier: "Europe/Dublin") ?? .gmt
     private static let newYork = TimeZone(identifier: "America/New_York") ?? .gmt
 
     // Thursday, March 4, 2027. The clocks go forward in Dublin on Sunday the 28th, day 24.
-    private static let days = 0..<37
+    private static let days = 0..<47
     private static let noFood: Set<Int> = [5, 9, 10, 20]
     private static let noWeighIn: Set<Int> = [3, 6, 9, 10, 13, 18, 19, 23, 27, 31]
     private static let noTraining: Set<Int> = [2, 6, 9, 10, 17, 24]
     private static let inNewYork = 16...22
     private static let offline = 11...14
     private static let newPhoneOn = 26
+    /// Trains past midnight.
+    private static let trainsLate = 21
+    /// Starts the plan again once it is done.
+    private static let nextPlanOn = 34
 
     private func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
         var calendar = Calendar(identifier: .gregorian)
@@ -62,7 +77,7 @@ struct MonthOfUseTests {
         (sin(Double(seed) * 12.9898) * 43_758.5453).truncatingRemainder(dividingBy: 1) * size
     }
 
-    @Test("Five weeks with missed days, a clock change, a trip, days offline and a new phone", .timeLimit(.minutes(10)))
+    @Test("Seven weeks with missed days, a clock change, a trip, days offline and a new phone", .timeLimit(.minutes(10)))
     func aMonth() async throws {
         let before = NSTimeZone.default
         defer {
@@ -76,6 +91,7 @@ struct MonthOfUseTests {
         var diary: [String] = []
         var kilograms = 84.0
         var checkedIn: [String] = []
+        var offers = 0
 
         for day in Self.days {
             NSTimeZone.default = Self.inNewYork.contains(day) ? Self.newYork : Self.dublin
@@ -83,6 +99,8 @@ struct MonthOfUseTests {
             phone.cloud.isOnline = !Self.offline.contains(day)
             if day == Self.newPhoneOn {
                 let old = look(at: await phone.openedAfresh(), of: phone)
+                // Only a signed-in person can move to another phone.
+                try cloud.set(UserModel.CodingKeys.isAnonymous.rawValue, to: false, in: "users")
                 phone = try await Phone(cloud)
                 let new = look(at: phone.today, of: phone)
                 #expect(new == old, "A new phone shows another day")
@@ -101,6 +119,12 @@ struct MonthOfUseTests {
                 checkedIn.append(morning.checkInWeek)
                 diary.append(stamp() + (try await checkIn(on: phone)))
             }
+            if phone.today.offersAccount {
+                diary.append(stamp() + "hides the account offer")
+                phone.today.onAccountOfferDismissed()
+                offers += 1
+            }
+            if day == Self.nextPlanOn { try await startPlan(on: phone) }
             phone.today.onViewAppear(delegate: TodayDelegate())
             await phone.settle()
 
@@ -110,6 +134,7 @@ struct MonthOfUseTests {
         }
         diary += progress(on: phone)
         diary.append("weighs \(kilograms)")
+        #expect(offers == 2, "Offered an account \(offers) times")
         #expect(phone.cloud.unreadable.isEmpty, "\(phone.cloud.unreadable)")
         write(diary)
     }
@@ -119,22 +144,33 @@ struct MonthOfUseTests {
         let target = phone.interactor.currentDietPlan?.day(on: Date())?.calories ?? 2_500
         let total = target + wobble(day + 100, 220)
         let ate = !Self.noFood.contains(day)
-        let meals: [(name: String, hour: Int, share: Double)] = [("Porridge", 8, 0.25), ("Chicken and rice", 13, 0.35), ("Salmon and potatoes", 20, 0.4)]
-        for meal in meals {
-            if meal.hour == 20, !Self.noTraining.contains(day) {
-                move(to: at(day, 18))
-                if let done = try await phone.train(setClock: move) {
-                    let first = done.exercises.first
-                    diary.append(stamp() + "trained \(done.name), \(done.loggedSetCount) sets, \(first?.name ?? "") \(first?.sets.last?.weightKg ?? 0) kg")
-                }
-            }
+        for meal in Meal.all {
+            if meal.hour == 20, day != Self.trainsLate { try await train(day, at: at(day, 18), on: phone, diary: &diary) }
             move(to: at(day, meal.hour))
             if ate { try await phone.eat(meal.name, kcal: total * meal.share, protein: 160 * meal.share) }
         }
         move(to: at(day, 21, 30))
         await phone.settle()
         diary.append(stamp() + look(at: await phone.openedAfresh(), of: phone).text)
+        if day == Self.trainsLate { try await train(day, at: at(day, 23, 30), on: phone, diary: &diary) }
         return ate ? total : 2_500
+    }
+
+    private func train(_ day: Int, at start: Date, on phone: Phone, diary: inout [String]) async throws {
+        guard !Self.noTraining.contains(day) else { return }
+        move(to: start)
+        guard let done = try await phone.train(setClock: move) else { return }
+        let lifts = done.exercises.map { exercise in
+            "\(exercise.name) " + exercise.sets.map { "\($0.weightKg ?? 0)x\($0.reps ?? 0)" }.joined(separator: ",")
+        }
+        diary.append(stamp() + "trained \(done.name): \(lifts.joined(separator: "; "))")
+    }
+
+    private func startPlan(on phone: Phone) async throws {
+        let program = try #require(phone.interactor.prebuiltMesocycles.first { $0.id == "program-531" })
+        try await phone.interactor.startPrebuiltMesocycle(program)
+        await phone.settle()
+        #expect(phone.interactor.activeMesocycleRun != nil, "No program to train")
     }
 
     private func signedUp(on cloud: Cloud) async throws -> Phone {
@@ -149,7 +185,7 @@ struct MonthOfUseTests {
         let phone = try await Phone(cloud)
         #expect(phone.interactor.userId == userId)
         let goal = WeightGoal(
-            userId: userId, objective: .loseWeight, startingWeightKg: 84, targetWeightKg: 82.2, weeklyChangeKg: 0.5, id: UUID().uuidString
+            userId: userId, objective: .loseWeight, startingWeightKg: 84, targetWeightKg: 83, weeklyChangeKg: 0.5, id: UUID().uuidString
         )
         try await phone.interactor.saveGoal(goal)
         try await phone.interactor.updateCurrentGoalId(goalId: goal.id)
@@ -158,10 +194,7 @@ struct MonthOfUseTests {
             preferredDiet: .balanced, calorieFloor: .standard, calorieDistribution: .even, proteinIntake: .moderate, isFromSettings: false
         ))
         try await phone.interactor.saveDietPlan(plan)
-        let program = try #require(phone.interactor.prebuiltMesocycles.first { $0.id == "program-531" })
-        try await phone.interactor.startPrebuiltMesocycle(program)
-        await phone.settle()
-        #expect(phone.interactor.activeMesocycleRun != nil, "No program to train")
+        try await startPlan(on: phone)
         // The app first shows Today once all of this is there.
         phone.today.onViewAppear(delegate: TodayDelegate())
         await phone.settle()

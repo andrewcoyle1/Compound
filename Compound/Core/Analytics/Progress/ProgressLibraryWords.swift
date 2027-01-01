@@ -100,7 +100,8 @@ extension ProgressLibrary.Looked {
         case .muscles: return String(localized: "looked.muscles", defaultValue: "the sets each muscle got")
         case .protein: return String(localized: "looked.protein", defaultValue: "your protein")
         case .expenditure: return String(localized: "looked.expenditure", defaultValue: "what you burn")
-        case .weight: return String(localized: "looked.weight", defaultValue: "your weight")
+        case .tape: return String(localized: "looked.tape", defaultValue: "your measurements")
+        case .steps: return String(localized: "looked.steps", defaultValue: "your steps")
         }
     }
 }

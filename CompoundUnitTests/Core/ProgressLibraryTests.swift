@@ -19,11 +19,13 @@ struct ProgressLibraryTests {
 
     private func names(_ rows: [ProgressRow]) -> [String] { rows.map(\.name) }
 
-    /// A lift trained once a week at each weight, the last of them on `day`.
     private func lift(_ id: String, _ weights: [Double], lastOn day: Int = 2) -> [WorkoutSessionModel] {
-        weights.reversed().enumerated().map { place, weight in
-            Logs.session(day + place * 7, [.init(id, weight, 5)])
-        }
+        Logs.weekly(id, weights, lastOn: day)
+    }
+
+    /// Three workouts at one weight, and three at another.
+    private func lift(_ id: String, from first: Double, to last: Double) -> [WorkoutSessionModel] {
+        lift(id, [first, first, first, last, last, last])
     }
 
     // MARK: - The order
@@ -31,20 +33,23 @@ struct ProgressLibraryTests {
     @Test("Test The Biggest Change Is First As A Share Of Where It Began")
     func testOrder() {
         var reader = Logs.reader()
-        // 5 on 50 is more than 8 on 200, and a fall counts as much as a rise.
-        reader.sessions = lift("squat", [200, 208]) + lift("curl", [50, 55]) + lift("press", [60, 50]) + lift("row", [70, 70])
-            + lift("dip", [40])
+        // 5 on 50 is more than 12 on 200, and a fall counts as much as a rise.
+        reader.sessions = lift("squat", from: 200, to: 212) + lift("curl", from: 50, to: 55) + lift("press", from: 60, to: 50)
+            + lift("row", from: 70, to: 71) + lift("dip", [40])
         let rows = library(reader).section(.training).rows
         #expect(names(rows) == ["Press", "Curl", "Squat", "Row", "Dip"])
-        #expect(rows[3].change == .same)
-        #expect(rows[4].change == .none(more: 1))
+        #expect(rows[3].change == .level)
+        #expect(rows[4].change == .none(more: 5))
     }
 
-    @Test("Test Only Weight And Expenditure Are Judged")
+    @Test("Test Everything With A Give Or Take Is Judged")
     func testVerdicts() {
         var reader = Logs.reader()
         reader.measurements = Logs.weighIns(from: 85.5, to: 82.4) + [Logs.waist(88, 30), Logs.waist(84, 2)]
-        reader.sessions = lift("bench", [80, 100])
+        reader.measurements += [(40, 95.0), (2, 88.0)].map { daysAgo, bust in
+            BodyMeasurementEntry(id: "bust-\(daysAgo)", authorId: "author-1", bustCircumference: bust, date: Logs.date(daysAgo))
+        }
+        reader.sessions = lift("bench", from: 80, to: 100)
         reader.expenditure = [Logs.estimate(2_500, 30), Logs.estimate(2_510, 1)]
         let library = library(reader)
         func change(_ group: ProgressLibrary.Group, _ metric: ProgressMetric) -> ProgressRow.Change? {
@@ -52,8 +57,9 @@ struct ProgressLibraryTests {
         }
         if case .real = change(.body, .weight) { } else { Issue.record("A weight that moved is a real change") }
         #expect(change(.food, .expenditure) == .level)
-        #expect(change(.body, .tape(.waist)) == .plain(-4))
-        if case .plain = change(.training, .lift("bench")) { } else { Issue.record("A lift is shown and not judged") }
+        #expect(change(.body, .tape(.waist)) == .real(-4))
+        #expect(change(.body, .tape(.bust)) == .plain(-7))
+        if case .real = change(.training, .lift("bench")) { } else { Issue.record("A lift that moved is a real change") }
     }
 
     @Test("Test What Has Nothing In The Range Sinks, The Latest First")
@@ -176,8 +182,29 @@ struct ProgressLibraryTests {
         reader.expenditure = [Logs.estimate(2_500, 30), Logs.estimate(2_510, 1)]
         #expect(library(reader).findings.isEmpty)
         #expect(library(reader).looked == [.expenditure])
+        // Enough to say so beside the figure, and too little to pick it out.
+        reader.expenditure = [Logs.estimate(2_740, 30), Logs.estimate(2_500, 1)]
+        #expect(reader.series(.expenditure).verdict == .moved)
+        #expect(library(reader).findings.isEmpty)
         reader.expenditure = [Logs.estimate(2_900, 30), Logs.estimate(2_500, 1)]
         #expect(library(reader).findings.map(\.id) == ["moved-expenditure"])
+    }
+
+    @Test("Test One Place Goes To What Clearly Moved Most")
+    func testMovedMost() {
+        var reader = Logs.reader()
+        reader.measurements = [Logs.waist(88, 30), Logs.waist(84, 2)]
+        reader.sessions = lift("press", from: 60, to: 50) + lift("row", from: 70, to: 62)
+        #expect(library(reader).findings.map(\.id) == ["moved-lift-press"])
+        #expect(library(reader).looked == [.lifts, .tape])
+        // A lift with a new best isn't said twice.
+        reader.measurements = []
+        reader.sessions = lift("bench", from: 80, to: 100)
+        #expect(library(reader).findings.map(\.id) == ["best-lift-bench"])
+        // 5% on a lift is a change, and not a clear one.
+        reader.sessions = lift("press", from: 60, to: 57)
+        #expect(reader.lift("press").verdict == .moved)
+        #expect(library(reader).findings.isEmpty)
     }
 
     @Test("Test The First Days Have Nothing To Compare")

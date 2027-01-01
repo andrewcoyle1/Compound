@@ -34,7 +34,8 @@ struct PlatePrimaryStyle: ButtonStyle {
                 .minimumScaleFactor(0.7)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(isEnabled ? Color.onAction : .inkSecondary)
-                .padding(.horizontal, Spacing.xl)
+                // Beside a folded figure, which needs the room more.
+                .padding(.horizontal, foldedHeight != nil && !fillsFoot ? Spacing.m : Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                 .frame(maxWidth: isWide || foldedHeight != nil && fillsFoot ? .infinity : nil, minHeight: foldedHeight ?? height)
                 // Gray while it can't be pressed: faded orange loses its black words in the dark.
@@ -61,7 +62,8 @@ struct PlateQuietStyle: ButtonStyle {
                 .minimumScaleFactor(0.7)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
-                .padding(.horizontal, Spacing.xl)
+                // Beside a folded figure, which needs the room more.
+                .padding(.horizontal, foldedHeight != nil && !fillsFoot ? Spacing.m : Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                 .frame(maxWidth: isWide || foldedHeight != nil && fillsFoot ? .infinity : nil, minHeight: foldedHeight ?? height)
                 .background(.quietFill, in: dynamicTypeSize.plateButtonShape)

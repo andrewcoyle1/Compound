@@ -10,7 +10,7 @@
 //  `tabViewBottomAccessory`, is one low capsule that can't hold a 42 point figure, and the workout or
 //  draft meal under way already uses it.
 //
-//  On the tabs' own screens (`foldsBesideTab`), the card folds when the bar collapses: it becomes one
+//  On every screen with the tab bar under it (`foldsBesideTab`), the card folds when the bar collapses: it becomes one
 //  row in the room beside the tab that is left, with the figure and the main button. With a workout or
 //  a draft meal under way that room is theirs, so the card stays whole and only settles lower. The card
 //  moves clear before either one's strip arrives (`isTabAccessoryDue`). It is one card throughout, so
@@ -193,8 +193,8 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
     @State private var collapsedTab: CGRect?
     @State private var isScrolling = false
     @State private var screen = FootScreen()
-    /// How much of the screen the content leaves empty, less than nothing when it is longer.
-    @State private var spareHeight: CGFloat = 0
+    /// How far down the screen the content reaches, scrolled to the top.
+    @State private var contentBottom: CGFloat = 0
     /// The whole card's height, above the tab bar.
     @State private var wholeHeight: CGFloat = 0
     /// How far below its place the card is drawn, on its way there.
@@ -206,10 +206,13 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
         if folds {
             content
                 .onScrollPhaseChange { _, phase in isScrolling = phase != .idle }
+                // Only what the card has no part in. The container takes the card's new height one layout
+                // before the bottom inset does, so a height worked out from those two never settles, and
+                // the app hangs.
                 .onScrollGeometryChange(for: CGFloat.self) { scroll in
-                    scroll.containerSize.height + scroll.contentInsets.bottom - scroll.contentSize.height
-                } action: { _, spare in
-                    spareHeight = spare
+                    scroll.contentInsets.top + scroll.contentSize.height
+                } action: { _, bottom in
+                    contentBottom = bottom
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { foldingCard }
                 .onGeometryChange(for: FootScreen.self) { geometry in
@@ -294,7 +297,7 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
         let drop = row.map { $0.bottom - screen.bottom } ?? 0
         // Apple's bar only comes back on a scroll, and a page that would now fit has none. So a short
         // page keeps the room it had under the whole card, and the bar comes back as it always did.
-        let slack = min(wholeHeight, max(0, spareHeight + PlateMetrics.unfoldingScroll - screen.bar))
+        let slack = min(wholeHeight, max(0, screen.bottom + PlateMetrics.unfoldingScroll - contentBottom))
         return padded(row)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if row == nil { wholeHeight = $0 } }
             .environment(\.foldedFootHeight, row?.height)
@@ -329,10 +332,10 @@ struct FootFigure<Actions: View>: View {
     @Environment(\.foldedFootHeight) private var foldedHeight
 
     var body: some View {
+        let isFolded = foldedHeight != nil
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Spacing.m))
-            : AnyLayout(HStackLayout(spacing: Spacing.m))
-        let isFolded = foldedHeight != nil
+            : AnyLayout(HStackLayout(spacing: isFolded ? Spacing.s : Spacing.m))
         let lines = isFolded
             ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Spacing.xs))
             : AnyLayout(VStackLayout(alignment: .leading, spacing: 0))

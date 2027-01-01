@@ -132,7 +132,7 @@ private struct NotificationSettingsFoot: ViewModifier {
         case nil:
             if presenter.isStreakReminderEnabled {
                 content.footCard(foldsBesideTab: true) {
-                    FootFigure(figure: ReminderHour.text(presenter.streakReminderHour), detail: String(localized: "streak reminder")) {
+                    FootFigure(figure: ReminderHour.text(presenter.streakReminderHour), detail: String(localized: "streak reminder"), standsAlone: true) {
                         Button("Change Time", systemImage: Symbol.duration, action: onChangeTime)
                             .buttonStyle(.platePrimary)
                     }

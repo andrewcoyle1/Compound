@@ -41,7 +41,7 @@ struct PrebuiltMesocycleDetailView: View {
             }
         }
         .footCard(foldsBesideTab: true) {
-            FootFigure(figure: presenter.setsARound.formatted(), detail: presenter.unitText) {
+            FootFigure(figure: presenter.setsARound.formatted(), detail: presenter.unitText, standsAlone: true) {
                 Button("Start It As It Is", systemImage: Symbol.start) { Task { await presenter.onStartPressed() } }
                     .buttonStyle(.platePrimary)
                     .disabled(presenter.isStarting)

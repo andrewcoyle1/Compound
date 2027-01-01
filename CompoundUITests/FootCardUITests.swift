@@ -26,6 +26,8 @@ final class FootCardUITests: XCTestCase {
             waitUntil("\(tab): the card never folded") { self.isBesideTheTab(action, in: app) }
             capture(app, "\(tab) folded")
 
+            // Apple's bar comes back at the top, and one swipe can stop just short of it.
+            app.swipeDown()
             app.swipeDown()
             waitUntil("\(tab): the card never came back") { !self.isBesideTheTab(action, in: app) }
         }
@@ -66,9 +68,13 @@ final class FootCardUITests: XCTestCase {
             open("Training", in: app)
             let link = app.buttons[library].firstMatch
             app.waitFor(link)
-            if !link.isHittable { app.swipeUp() }
+            // It starts out under the card, where it still counts as hittable.
+            app.swipeUp()
+            waitUntil("\(library): its link stayed under the card") { link.frame.maxY < app.buttons["Start"].firstMatch.frame.minY }
             link.tap()
             let field = app.waitFor(app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH %@", prompt)).firstMatch)
+            // Early in a month there is too little in it to scroll.
+            if library == "History" { app.buttons["Month Before"].firstMatch.tap() }
             capture(app, "\(library) whole")
             app.swipeUp()
             waitUntil("\(library): the search never folded") { self.isBesideTheTab(field, in: app) }
@@ -78,9 +84,14 @@ final class FootCardUITests: XCTestCase {
             app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: field.frame.midX, dy: field.frame.midY)).tap()
             let keyboard = app.waitFor(app.keyboards.firstMatch)
             waitUntil("\(library): the search stayed under the keyboard") { field.frame.maxY <= keyboard.frame.minY }
+            capture(app, "\(library) above the keyboard")
+            // This can put the keyboard away, as a hardware one does, and then the search folds again.
             field.typeText("pu")
             XCTAssertEqual(field.value as? String, "pu")
-            capture(app, "\(library) typing")
+            capture(app, "\(library) typed in")
+
+            app.buttons["Stop Searching"].firstMatch.tap()
+            waitUntil("\(library): the search never folded again") { self.isBesideTheTab(field, in: app) }
         }
     }
 

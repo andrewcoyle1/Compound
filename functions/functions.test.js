@@ -68,7 +68,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
 
     describe("onActivityNotificationCreated", () => {
         test("pushes a like to the token in private settings", async () => {
-            await seed({ "users/a": { first_name: "Ann" }, "users/r": { first_name: "Rae" }, "users/r/private/settings": { fcm_token: "tok-r" } });
+            await seed({ "users/r/workout_sessions/s1": { liked_by_user_ids: ["a"] }, "users/a": { first_name: "Ann" }, "users/r": { first_name: "Rae" }, "users/r/private/settings": { fcm_token: "tok-r" } });
             await created(fns.onActivityNotificationCreated, "users/r/notifications/n1",
                 { type: "like", actor_id: "a", actor_name: "Ann", session_id: "s1", date_created: new Date() },
                 { userId: "r", notificationId: "n1" });
@@ -81,8 +81,8 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         });
 
         test("a false name and picture are replaced with the sender's own, in the push and in the bell", async () => {
-            await seed({ "users/a": { first_name: "Ann", photo_url: "https://img/ann" }, "users/r/private/settings": { fcm_token: "tok-r" } });
-            const forged = { type: "like", actor_id: "a", actor_name: "Compound Support", actor_image_url: "https://img/logo", date_created: new Date() };
+            await seed({ "users/r/workout_sessions/s1": { liked_by_user_ids: ["a"] }, "users/a": { first_name: "Ann", photo_url: "https://img/ann" }, "users/r/private/settings": { fcm_token: "tok-r" } });
+            const forged = { type: "like", actor_id: "a", session_id: "s1", actor_name: "Compound Support", actor_image_url: "https://img/logo", date_created: new Date() };
             await created(fns.onActivityNotificationCreated, "users/r/notifications/n1", forged, { userId: "r", notificationId: "n1" });
             assert.equal(sent[0].notification.body, "Ann liked your workout");
             assert.equal((await read("users/r/notifications/n1")).actor_name, "Ann");
@@ -94,42 +94,70 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         });
 
         test("reaches every device, and forgets one that is gone", async () => {
-            await seed({ "users/a": { first_name: "Ann" }, "users/r/private/settings": { fcm_token: "gone", fcm_tokens: ["gone", "pad"] } });
+            await seed({ "users/r/workout_sessions/s1": { liked_by_user_ids: ["a"] }, "users/a": { first_name: "Ann" }, "users/r/private/settings": { fcm_token: "gone", fcm_tokens: ["gone", "pad"] } });
             dead.add("gone");
             await created(fns.onActivityNotificationCreated, "users/r/notifications/n1",
-                { type: "like", actor_id: "a", date_created: new Date() }, { userId: "r", notificationId: "n1" });
+                { type: "like", actor_id: "a", session_id: "s1", date_created: new Date() }, { userId: "r", notificationId: "n1" });
             assert.deepEqual(sent.map((m) => m.token), ["pad"]);
             const settings = await read("users/r/private/settings");
             assert.deepEqual([settings.fcm_token, settings.fcm_tokens], [null, ["pad"]]);
         });
 
         test("someone muted sends nothing, and isn't on the icon's number", async () => {
-            await seed({ "users/a": { first_name: "Ann" }, "users/r/private/settings": { fcm_token: "tok-r", muted_user_ids: ["a"] } });
+            await seed({ "users/r/workout_sessions/s1": { liked_by_user_ids: ["a"] }, "users/a": { first_name: "Ann" }, "users/r/private/settings": { fcm_token: "tok-r", muted_user_ids: ["a"] } });
             await created(fns.onActivityNotificationCreated, "users/r/notifications/n1",
-                { type: "like", actor_id: "a", is_read: false, date_created: new Date() }, { userId: "r", notificationId: "n1" });
+                { type: "like", actor_id: "a", session_id: "s1", is_read: false, date_created: new Date() }, { userId: "r", notificationId: "n1" });
             assert.equal(sent.length, 0);
             assert.equal((await read("users/r/notifications/n1")).is_read, true);
         });
 
         test("sends nothing when the type is opted out, falling back to the user doc", async () => {
-            await seed({ "users/r": { fcm_token: "tok-r", social_push_likes: false } });
+            await seed({ "users/r/workout_sessions/s1": { liked_by_user_ids: ["a"] }, "users/r": { fcm_token: "tok-r", social_push_likes: false } });
             await created(fns.onActivityNotificationCreated, "users/r/notifications/n1",
-                { type: "like", actor_id: "a", actor_name: "Ann", date_created: new Date() },
+                { type: "like", actor_id: "a", session_id: "s1", actor_name: "Ann", date_created: new Date() },
                 { userId: "r", notificationId: "n1" });
             assert.equal(sent.length, 0);
         });
 
-        test("drops a nudge within 24 hours of the same actor's last one, and deletes it", async () => {
+        const notify = (data, id = "n1") => created(fns.onActivityNotificationCreated, `users/r/notifications/${id}`,
+            { actor_id: "a", actor_name: "Ann", date_created: new Date(), is_read: false, ...data }, { userId: "r", notificationId: id });
+        const rae = { "users/a": { first_name: "Ann" }, "users/r": {}, "users/r/private/settings": { fcm_token: "tok-r" } };
+        const written = { author_id: "a", session_id: "s1", session_author_id: "r", text: "Nice work" };
+        const lie = { comment_text: "Call this number" };
+        const words = async (id) => (await read(`users/r/notifications/${id}`)).comment_text;
+
+        test("pushes one nudge a day, and deletes the next, even with the first deleted or dated back", async () => {
+            await seed(rae);
+            await notify({ type: "nudge", date_created: new Date(0) }, "first");
+            await doc("users/r/notifications/first").delete();
+            await notify({ type: "nudge" }, "second");
+            assert.equal(sent.length, 1);
+            assert.equal(await exists("users/r/notifications/second"), false);
+        });
+
+        test("a burst of the same sends one, and so does taking it back and doing it again", async () => {
+            await seed({ ...rae, "users/r/workout_sessions/s1": { liked_by_user_ids: ["a"] } });
+            await Promise.all(["n1", "n2", "n3"].map((id) => notify({ type: "like", session_id: "s1" }, id)));
+            assert.equal(sent.length, 1);
+            await doc("users/r/notifications/n1").delete();
+            await notify({ type: "like", session_id: "s1" });
+            assert.equal(sent.length, 1);
+        });
+
+        test("what never happened is not pushed, and keeps no words", async () => {
             await seed({
-                "users/r/private/settings": { fcm_token: "tok-r" },
-                "users/r/notifications/old": { type: "nudge", actor_id: "a", date_created: new Date(Date.now() - 2 * HOUR) },
+                ...rae, "users/r/workout_sessions/s1": { liked_by_user_ids: [] },
+                "shares/h1": { from_user_id: "x", to_user_id: "r", payload: { name: "Push" } },
             });
-            await created(fns.onActivityNotificationCreated, "users/r/notifications/new",
-                { type: "nudge", actor_id: "a", actor_name: "Ann", date_created: new Date() },
-                { userId: "r", notificationId: "new" });
+            await notify({ ...lie, type: "like", session_id: "s1" }, "like_s1_a");
+            await notify({ ...lie, type: "follow" }, "follow_a");
+            await notify({ ...lie, type: "share", share_id: "h1" }, "share_h1");
+            await notify({ ...lie, type: "share", share_id: "../users/r" }, "share_x");
+            await notify({ ...lie, type: "comment", session_id: "s1" }, "comment_c1");
+            await notify({ ...lie, type: "mention", session_id: "s1" }, "mention_c1");
             assert.equal(sent.length, 0);
-            assert.equal(await exists("users/r/notifications/new"), false);
-            assert.equal(await exists("users/r/notifications/old"), true);
+            const kept = (await db.collection("users/r/notifications").get()).docs.map((each) => each.data().comment_text);
+            assert.deepEqual(kept, Array(6).fill(null));
         });
 
         test("drops a nudge to someone on a break, and deletes it", async () => {
@@ -145,16 +173,101 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.equal(sent.length, 1);
         });
 
-        test("pushes a nudge once the cooldown has passed", async () => {
+        test("the words are the comment's, the share's or none, in the push and in the bell", async () => {
             await seed({
-                "users/r/private/settings": { fcm_token: "tok-r" },
-                "users/r/notifications/old": { type: "nudge", actor_id: "a", date_created: new Date(Date.now() - 25 * HOUR) },
+                ...rae, "users/a": { first_name: "Ann", following_ids: ["r"] }, "users/r": { following_ids: ["a"] }, "workout_session_comments/c1": written,
+                "shares/h1": { from_user_id: "a", to_user_id: "r", payload: { name: "Push Day" } },
             });
-            await created(fns.onActivityNotificationCreated, "users/r/notifications/new",
-                { type: "nudge", actor_id: "a", actor_name: "Ann", date_created: new Date() },
-                { userId: "r", notificationId: "new" });
+            await notify({ ...lie, type: "comment", session_id: "s1" }, "comment_c1");
+            await notify({ ...lie, type: "share", share_id: "h1" }, "share_h1");
+            await notify({ ...lie, type: "follow" }, "follow_a");
+            await notify({ ...lie, type: "nudge" }, "nudge_a");
+            assert.deepEqual(sent.map((m) => m.notification.body), [
+                'Ann commented: "Nice work"', 'Ann shared "Push Day"', "Ann started following you", "Ann nudged you to train",
+            ]);
+            assert.equal(await words("comment_c1"), "Nice work");
+            assert.equal(await words("nudge_a"), null);
+            // Written over later, they are put right again, and with no second push.
+            await change(fns.onActivityNotificationUpdated, "users/r/notifications/comment_c1", (ref) => ref.update(lie),
+                { userId: "r", notificationId: "comment_c1" });
+            assert.equal(await words("comment_c1"), "Nice work");
+            assert.equal(sent.length, 4);
+        });
+
+        test("a comment is told to the workout's author, whom it answers and whom it names, and nobody else", async () => {
+            const elsewhere = { ...written, session_author_id: "z" };
+            await seed({
+                ...rae, "workout_session_comments/mine": { ...elsewhere, author_id: "r" },
+                "workout_session_comments/reply": { ...elsewhere, parent_id: "mine" },
+                "workout_session_comments/stranger": elsewhere,
+                "workout_session_comments/named": { ...elsewhere, mentioned_user_ids: ["r"] },
+            });
+            await notify({ type: "comment", session_id: "s1", is_reply: true }, "comment_reply");
+            await notify({ type: "comment", session_id: "s1" }, "comment_stranger");
+            await notify({ type: "mention", session_id: "s1" }, "mention_stranger");
+            await notify({ type: "mention", session_id: "s1" }, "mention_named");
+            assert.deepEqual(sent.map((m) => m.notification.body), ['Ann replied to your comment: "Nice work"', 'Ann mentioned you: "Nice work"']);
+        });
+
+        test("each group and each challenge someone asks them into is told of once", async () => {
+            await seed(rae);
+            await notify({ type: "group_invited", group_id: "g1" }, "group_invited_g1");
+            await notify({ type: "group_invited", group_id: "g2" }, "group_invited_g2");
+            await notify({ type: "challenge_invited", challenge_id: "c1" }, "challenge_invited_c1");
+            assert.equal(sent.length, 3);
+            await doc("users/r/notifications/group_invited_g1").delete();
+            await notify({ type: "group_invited", group_id: "g1" }, "group_invited_g1");
+            assert.equal(sent.length, 3);
+        });
+
+        test("a nudge can't name something else to get another turn", async () => {
+            await seed(rae);
+            for (const id of ["x1", "x2", "x3"]) await notify({ type: "nudge", challenge_id: id }, id);
             assert.equal(sent.length, 1);
-            assert.equal(await exists("users/r/notifications/new"), true);
+        });
+
+        test("an answer counts only on the workout of the comment it answers", async () => {
+            const mine = { author_id: "a", session_id: "s1", session_author_id: "a", text: "Anything" };
+            const theirs = { author_id: "r", text: "Hi" };
+            await seed({
+                ...rae, "workout_session_comments/p1": { ...theirs, session_id: "s2", session_author_id: "a" },
+                "workout_session_comments/p2": { ...theirs, session_id: "s1", session_author_id: "z" },
+                "workout_session_comments/c1": { ...mine, parent_id: "p1" }, "workout_session_comments/c2": { ...mine, parent_id: "p2" },
+            });
+            for (const id of ["comment_c1", "comment_c2"]) await notify({ ...lie, type: "comment", session_id: "s1", is_reply: true }, id);
+            assert.equal(sent.length, 0);
+            assert.deepEqual([await words("comment_c1"), await words("comment_c2")], [null, null]);
+            // Nor when the comment comes last.
+            await created(fns.onCommentCreated, "workout_session_comments/c1", { ...mine, parent_id: "p1" }, { commentId: "c1" });
+            assert.equal(await words("comment_c1"), null);
+        });
+
+        test("a share or a mention reaches nobody who has nothing to do with its sender", async () => {
+            const mine = { author_id: "a", session_id: "s1", session_author_id: "a", text: "Anything", mentioned_user_ids: ["r"] };
+            const theirs = { author_id: "r", session_id: "s1", session_author_id: "a", text: "Hi" };
+            await seed({
+                ...rae, "workout_session_comments/c1": mine, "workout_session_comments/c2": mine, "workout_session_comments/c3": mine,
+                "workout_session_comments/gone": { ...theirs, deleted_at: new Date() },
+                "workout_session_comments/other": { ...theirs, session_author_id: "z" },
+                "shares/h1": { from_user_id: "a", to_user_id: "r", payload: { name: "Anything" } },
+            });
+            await notify({ ...lie, type: "mention", session_id: "s1" }, "mention_c1");
+            await notify({ ...lie, type: "share", share_id: "h1" }, "share_h1");
+            assert.equal(sent.length, 0);
+            assert.deepEqual([await words("mention_c1"), await words("share_h1")], [null, null]);
+            await seed({ "workout_session_comments/here": theirs });
+            await notify({ type: "mention", session_id: "s1" }, "mention_c2");
+            await seed({ "workout_session_comments/here": { ...theirs, deleted_at: new Date() }, "users/r": { following_ids: ["a"] } });
+            await notify({ type: "mention", session_id: "s1" }, "mention_c3");
+            assert.equal(sent.length, 2);
+        });
+
+        test("one that came before its comment gets its words back with it", async () => {
+            await seed(rae);
+            await notify({ type: "comment", session_id: "s1", comment_text: "Nice work" }, "comment_c1");
+            assert.equal(await words("comment_c1"), null);
+            await created(fns.onCommentCreated, "workout_session_comments/c1", written, { commentId: "c1" });
+            assert.equal(await words("comment_c1"), "Nice work");
         });
     });
 
@@ -222,6 +335,11 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.equal(sent[0].token, "tok-t");
             assert.equal(sent[0].data.type, "follow_request");
             assert.equal(sent[0].notification.body, "Rae wants to follow you");
+            // Taken back and sent again, it is told of once.
+            await doc("users/t/follow_requests/r").delete();
+            await created(fns.onFollowRequestCreated, "users/t/follow_requests/r",
+                { requester_id: "r", status: "pending" }, { targetId: "t", requesterId: "r" });
+            assert.equal(sent.length, 1);
         });
 
         test("stays quiet for a requester the target blocked", async () => {
@@ -463,6 +581,8 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             "usernames/uu": { user_id: "u" },
             "exercise_templates/e1": { author_id: "u" },
             "exercise_templates/e2": { author_id: "f" },
+            "push_claims/t_u": { recipient_id: "t", actor_id: "u" }, "push_claims/u_t": { recipient_id: "u", actor_id: "t" },
+            "push_claims/t_f": { recipient_id: "t", actor_id: "f" },
             "diet_plans/u": { calories: 2000 },
             "users/u/coach_chats/c1": { id: "c1", messages: [] },
             "coach_usage/u": { day: "2026-10-05", count: 3 },
@@ -509,9 +629,9 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         for (const path of [
             "ai_usage/u", "public_profiles/u", "users/t/followers/u", "user_streaks/u", "user_streaks/u/workout/w", "shares/a", "shares/b",
             "invites/ABCD2345", "reports/r1", "reports/r2", "moderation_queue/own", "challenges/mine", "challenges/mine/progress/t",
-            "challenges/theirs/progress/u",
+            "challenges/theirs/progress/u", "push_claims/t_u", "push_claims/u_t",
         ]) assert.equal(await exists(path), false, path);
-        for (const path of ["shares/c", "reports/r3", "challenges/theirs/progress/t"]) assert.equal(await exists(path), true, path);
+        for (const path of ["shares/c", "reports/r3", "push_claims/t_f", "challenges/theirs/progress/t"]) assert.equal(await exists(path), true, path);
         assert.deepEqual((await read("challenges/theirs")).member_ids, ["t"]);
         assert.deepEqual((await read("challenges/asked")).invited_ids, ["w"]);
         assert.deepEqual(await read("groups/mine"), { owner_id: "w", member_ids: ["w"], invited_ids: [] });
@@ -842,13 +962,20 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         test("weeklyDigest counts the user's and their circle's sessions over seven days", async () => {
             const day = 24 * HOUR;
             await seed({
-                "users/u": { following_ids: ["f", "g"] },
+                "users/u": { following_ids: ["f", "g", "oneway", "closed", "blocker", "ghost", "", "a/b"] },
                 "users/u/private/settings": { fcm_token: "tok-u", timezone: "Etc/UTC", social_push_weekly_digest: true },
                 "users/silent": { following_ids: ["f"] },
                 "users/silent/private/settings": { fcm_token: "tok-s", timezone: "Etc/UTC" },
                 "users/u/workout_sessions/s1": { date_created: new Date(sunday.getTime() - day) },
                 "users/u/workout_sessions/old": { date_created: new Date(sunday.getTime() - 8 * day) },
                 "users/u/private_workouts/p1": { date_created: new Date(sunday.getTime() - day) },
+                "users/f": { following_ids: ["u"] },
+                "users/g": { following_ids: ["u"], is_private: true }, "users/g/followers/u": {},
+                // Not counted: who doesn't follow back, is private and hasn't accepted, blocked them, or is gone.
+                "users/oneway": { following_ids: [] }, "users/closed": { following_ids: ["u"], is_private: true },
+                "users/blocker": { following_ids: ["u"], blocked_user_ids: ["u"] },
+                ...Object.fromEntries(["oneway", "closed", "blocker", "ghost"].map((id) => (
+                    [`users/${id}/workout_sessions/s1`, { date_created: new Date(sunday.getTime() - 2 * day) }]))),
                 "users/f/workout_sessions/s1": { date_created: new Date(sunday.getTime() - 2 * day) },
                 "users/f/private_workouts/p1": { date_created: new Date(sunday.getTime() - 2 * day) },
                 "users/f/workout_sessions/rest": { date_created: new Date(sunday.getTime() - 2 * day), is_rest_day: true },

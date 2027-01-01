@@ -472,6 +472,11 @@ service cloud.firestore {
     }
 
     // ---------------- AI ----------------
+    // What of each person's doings was pushed to another's phone. Only the functions touch it.
+    match /push_claims/{claim_id} {
+      allow read, write: if false;
+    }
+
     // How often each person has used the food and image functions. Only those functions touch it.
     match /ai_usage/{user_id} {
       allow read, write: if false;

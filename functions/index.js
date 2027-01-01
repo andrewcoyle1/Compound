@@ -11,7 +11,7 @@ import {
     planFollowAccepted, buildFollowAcceptedNotification,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
     buildStreakReminderPush, isWeeklyDigestDue, digestWindowStart, countTrainingSessions, buildWeeklyDigestPush,
-    isNudgeOnCooldown, isOnTrainingBreak, toDate, offProductToFood, OFF_SEARCH_URL, OFF_SEARCH_FIELDS,
+    planPushClaim, isOnTrainingBreak, countsInDigest, DIGEST_MOST_FOLLOWED, notificationSource, notificationFacts, isSameWorkout, toDate, offProductToFood, OFF_SEARCH_URL, OFF_SEARCH_FIELDS,
     offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
     stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
@@ -322,32 +322,79 @@ async function forgetTokens(uid, dead) {
     }
 }
 
-// The notification with its actor's own name and picture, corrected where it is stored too: a client
-// writes both, so neither can be believed.
-async function withRealActor(snapshot) {
+// The notification with its actor's own name and picture and the words of what it is about, corrected where
+// it is stored too: a client writes all of them, so none can be believed. `isReal` is whether what it tells
+// of happened, and `subject` names that for claimPush.
+async function withTrueContents(snapshot, recipientId) {
     const notification = snapshot.data();
-    if (!notification.actor_id) return notification;
-    const actor = await getFirestore().collection("users").doc(notification.actor_id).get();
-    const change = actorCorrection(notification, actor.data());
-    if (!change) return notification;
-    try {
-        await snapshot.ref.update(change);
-    } catch (error) {
-        if (error.code !== 5) throw error; // 5 = NOT_FOUND: taken back already, as an unlike does.
+    if (!isPlainId(notification.actor_id)) return { notification, isReal: false };
+    const db = getFirestore();
+    const source = notificationSource(notification, snapshot.id, recipientId);
+    const [actor, about] = await Promise.all([
+        db.collection("users").doc(notification.actor_id).get(),
+        source?.path ? db.doc(source.path).get() : null,
+    ]);
+    const change = actorCorrection(notification, actor.data()) ?? {};
+    const facts = source
+        ? notificationFacts(notification, about?.data(), recipientId, await tiesToRecipient(notification.type, about, recipientId))
+        : { isReal: true };
+    const isWorded = source || notification.type === "nudge";
+    if (isWorded && (notification.comment_text ?? null) !== (facts.text ?? null)) change.comment_text = facts.text ?? null;
+    if (Object.keys(change).length > 0) {
+        try {
+            await snapshot.ref.update(change);
+        } catch (error) {
+            if (error.code !== 5) throw error; // 5 = NOT_FOUND: taken back already, as an unlike does.
+        }
     }
-    return { ...notification, ...change };
+    return {
+        notification: { ...notification, ...change },
+        isReal: facts.isReal,
+        // A nudge is about nothing: whatever else it says is its sender's.
+        subject: source?.subject ?? (notification.type === "nudge" ? "" : notification.challenge_id ?? notification.group_id ?? ""),
+    };
+}
+
+// What notificationFacts needs to know of the one it is for, read only for the kinds that ask.
+async function tiesToRecipient(type, about, recipientId) {
+    const source = about?.data();
+    if (!source) return {};
+    const readRecipient = async () => (await getFirestore().collection("users").doc(recipientId).get()).data();
+    if (type === "share") return { recipient: await readRecipient() };
+    if (type === "comment" && isPlainId(source.parent_id)) {
+        return { parent: (await about.ref.parent.doc(source.parent_id).get()).data() };
+    }
+    if (type !== "mention") return {};
+    const [recipient, comments] = await Promise.all([
+        readRecipient(),
+        about.ref.parent.where("author_id", "==", recipientId).where("session_id", "==", source.session_id ?? "").get(),
+    ]);
+    return { recipient, hasCommented: comments.docs.some((doc) => !doc.data().deleted_at && isSameWorkout(doc.data(), source)) };
+}
+
+// Takes the one turn this has to reach their phone, or returns false. In a transaction, so that a burst of
+// the same gets one between them; and kept apart from the notification, which its sender can delete.
+async function claimPush(recipientId, actorId, type, subject) {
+    const db = getFirestore();
+    const ref = db.collection("push_claims").doc(`${recipientId}_${actorId}`);
+    return db.runTransaction(async (tx) => {
+        const sent = planPushClaim((await tx.get(ref)).data(), { type, subject }, Date.now());
+        if (sent) tx.set(ref, { recipient_id: recipientId, actor_id: actorId, sent });
+        return sent !== null;
+    });
 }
 
 // The actor may write their own notification again (a second like, say), so an overwrite is held to
-// the same names. Marking one read changes neither, and costs nothing here.
+// the same names and words. Marking one read changes none of them, and costs nothing here.
 export const onActivityNotificationUpdated = onDocumentUpdated(
     { document: "users/{userId}/notifications/{notificationId}", region: REGION },
     async (event) => {
         const before = event.data?.before?.data();
         const after = event.data?.after?.data();
         if (!before || !after) return;
-        if (before.actor_name === after.actor_name && before.actor_image_url === after.actor_image_url) return;
-        await withRealActor(event.data.after);
+        const isSame = ["type", "actor_id", "actor_name", "actor_image_url", "comment_text", "session_id", "share_id"]
+            .every((field) => (before[field] ?? null) === (after[field] ?? null));
+        if (!isSame) await withTrueContents(event.data.after, event.params.userId);
     }
 );
 
@@ -360,8 +407,20 @@ export const onCommentCreated = onDocumentCreated(
         const author = await getFirestore().collection("users").doc(comment.author_id).get();
         const change = commentAuthorCorrection(comment, author.data());
         if (change) await event.data.ref.update(change);
+        await quoteComment(event.data.ref, comment);
     }
 );
+
+// A notification that came before its comment lost its words (withTrueContents). It gets them back here.
+async function quoteComment(ref, comment) {
+    if (!comment.text || comment.deleted_at) return;
+    const parent = isPlainId(comment.parent_id) ? await ref.parent.doc(comment.parent_id).get() : null;
+    const paths = commentNotificationPaths(ref.id, comment, parent?.data()?.author_id);
+    if (paths.length === 0) return;
+    const waiting = (await getFirestore().getAll(...paths.map((path) => getFirestore().doc(path))))
+        .filter((doc) => doc.exists && doc.data().actor_id === comment.author_id && doc.data().comment_text == null);
+    await Promise.allSettled(waiting.map((doc) => withTrueContents(doc, doc.ref.parent.parent.id)));
+}
 
 // Takes the words out of a comment its author deleted, and deletes the notifications that quote it. The
 // comment itself stays, because replies and reports point at it, and `text` stays a string, because every
@@ -415,15 +474,14 @@ export const onActivityNotificationCreated = onDocumentCreated(
     { document: "users/{userId}/notifications/{notificationId}", region: REGION },
     async (event) => {
         if (!event.data?.data()) return;
-        const notification = await withRealActor(event.data);
-
         const userId = event.params.userId;
-        const userRef = getFirestore().collection("users").doc(userId);
-        if (notification.type === "nudge" && await nudgeOnCooldown(userRef, event.data, notification)) {
-            await event.data.ref.delete();
-            console.log(`Nudge from ${notification.actor_id} to ${userId} dropped: cooldown.`);
+        const { notification, isReal, subject } = await withTrueContents(event.data, userId);
+        if (!isReal) {
+            console.log(`No push for user ${userId} (${notification.type}): nothing it tells of was found.`);
             return;
         }
+
+        const userRef = getFirestore().collection("users").doc(userId);
         const [userDoc, privateDoc] = await Promise.all([
             userRef.get(),
             userRef.collection("private").doc("settings").get(),
@@ -431,6 +489,12 @@ export const onActivityNotificationCreated = onDocumentCreated(
         if (notification.type === "nudge" && isOnTrainingBreak(privateDoc.data(), new Date())) {
             await event.data.ref.delete();
             console.log(`Nudge from ${notification.actor_id} to ${userId} dropped: on a break.`);
+            return;
+        }
+        // After the break, so that a nudge nobody was told of leaves the day's turn unused.
+        if (!await claimPush(userId, notification.actor_id, notification.type, subject)) {
+            if (notification.type === "nudge") await event.data.ref.delete();
+            console.log(`No push for user ${userId} (${notification.type}): told already, or too many.`);
             return;
         }
         const recipient = pushRecipientSettings(privateDoc.data(), userDoc.data());
@@ -541,7 +605,10 @@ export const onFollowRequestCreated = onDocumentCreated(
         // The requester's own name, whatever the request says.
         const named = { ...request, requester_name: userDisplayName(requesterDoc.data()) };
         const recipient = pushRecipientSettings(privateDoc.data(), userDoc.data());
-        await sendToDevices(targetId, buildFollowRequestPush(named, recipient, userDoc.data(), await unreadBadgeCount(userRef)), recipient);
+        const message = buildFollowRequestPush(named, recipient, userDoc.data(), await unreadBadgeCount(userRef));
+        // Taken back and sent again, it is told of once.
+        if (!message || !await claimPush(targetId, event.params.requesterId, "follow_request")) return;
+        await sendToDevices(targetId, message, recipient);
     }
 );
 
@@ -718,20 +785,8 @@ export const onUsernameReserved = onDocumentCreated(
     }
 );
 
-// Scheduled pushes: nudge cooldown, streak reminder, Sunday digest
+// Scheduled pushes: streak reminder, Sunday digest
 // ---------------------------------------------------------------------------
-
-// Whether the same actor nudged this recipient within 24 hours before this nudge. Queries on
-// actor_id alone (a single-field index) and filters the type here.
-async function nudgeOnCooldown(userRef, snapshot, notification) {
-    const earlier = await userRef.collection("notifications").where("actor_id", "==", notification.actor_id).get();
-    const latest = earlier.docs
-        .filter((doc) => doc.id !== snapshot.id && doc.data().type === "nudge")
-        .map((doc) => toDate(doc.data().date_created))
-        .filter(Boolean)
-        .sort((a, b) => b - a)[0];
-    return isNudgeOnCooldown(latest, toDate(notification.date_created) ?? new Date());
-}
 
 // Every users/{uid}/private/settings doc, with its uid. Both scheduled pushes run hourly and pick
 // the users whose local hour matches, so each walks all of them.
@@ -764,8 +819,21 @@ export const streakReminder = onSchedule(
     }
 );
 
+// Of the people `uid` follows, those whose workouts go into their digest.
+async function digestFriends(uid, followingIds) {
+    const ids = [...new Set(followingIds ?? [])].filter((id) => id !== uid && isPlainId(id)).slice(0, DIGEST_MOST_FOLLOWED);
+    if (ids.length === 0) return [];
+    const db = getFirestore();
+    const [people, accepted] = await Promise.all([
+        db.getAll(...ids.map((id) => db.collection("users").doc(id))),
+        db.getAll(...ids.map((id) => followerRef(id, uid))),
+    ]);
+    return ids.filter((_, index) => countsInDigest(uid, people[index].data(), accepted[index].exists));
+}
+
 // Hourly, on the hour, sending to the users for whom it is Sunday 18:00: how many sessions they
-// and the people they follow logged in the last seven days. Nobody followed, or nobody trained: no digest.
+// and their friends logged in the last seven days: those who follow them back and whose workouts they may
+// see. No friends, or nobody trained: no digest.
 export const weeklyDigest = onSchedule(
     { schedule: "0 * * * *", timeZone: "Etc/UTC", region: REGION },
     async () => {
@@ -777,7 +845,7 @@ export const weeklyDigest = onSchedule(
         );
         const due = (await allPrivateSettings()).filter(({ settings }) => isWeeklyDigestDue(settings, now));
         const pushes = await Promise.all(due.map(async ({ uid, settings }) => {
-            const following = ((await users.doc(uid).get()).data()?.following_ids ?? []).filter((id) => id !== uid);
+            const following = await digestFriends(uid, (await users.doc(uid).get()).data()?.following_ids);
             if (following.length === 0) return { uid, settings, message: null };
             // A workout kept private counts for its author and is never in anyone's circle.
             const [kept, mine, ...circle] = await Promise.all([
@@ -837,6 +905,7 @@ export const onUserDeleted = onDocumentDeleted(
             Promise.all([
                 ["shares", "from_user_id"], ["shares", "to_user_id"], ["invites", "inviter_id"],
                 ["reports", "reporter_id"], ["reports", "target_author_id"], ["moderation_queue", "target_author_id"],
+                ["push_claims", "recipient_id"], ["push_claims", "actor_id"],
             ].map(([collection, field]) => paths(db.collection(collection).where(field, "==", uid)))).then((lists) => lists.flat()),
             db.collection("challenges").where("member_ids", "array-contains", uid).select("owner_id").get().then((snap) => snap.docs),
             paths(db.collection("challenges").where("invited_ids", "array-contains", uid)),

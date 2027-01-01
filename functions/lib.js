@@ -325,7 +325,7 @@ export function shouldReleaseReservation(reservation, uid) {
     return Boolean(uid) && reservation?.user_id === uid;
 }
 
-// Scheduled pushes: streak reminder, Sunday digest, and the nudge cooldown
+// Scheduled pushes: streak reminder and Sunday digest
 // ---------------------------------------------------------------------------
 
 // The scheduled pushes' switches, in users/{uid}/private/settings. Both are off until the person says yes
@@ -489,14 +489,36 @@ export function buildWeeklyDigestPush(settings, { mine, circle, followingCount }
     };
 }
 
-// True when `previous` (the last nudge from the same actor to the same recipient) was under 24
-// hours before `now`. The app writes one nudge doc per actor per day, so this is what stops a
-// nudge at 23:59 and another at 00:01 both pushing.
-export function isNudgeOnCooldown(previous, now) {
-    const last = toDate(previous);
-    if (!last) return false;
-    const elapsed = toDate(now).getTime() - last.getTime();
-    return elapsed < DAY_MS;
+// How many people's weeks one digest reads. A client writes the list it follows.
+export const DIGEST_MOST_FOLLOWED = 300;
+
+// Whether the digest may count this person's workouts for `uid`: each follows the other, and `uid` may see
+// them, as canSeeWorkoutsOf in firestore.rules has it. `isAccepted` is whether they have `uid` as a follower.
+export function countsInDigest(uid, person, isAccepted) {
+    return !!person
+        && (person.following_ids ?? []).includes(uid)
+        && !(person.blocked_user_ids ?? []).includes(uid)
+        && (person.is_private !== true || isAccepted);
+}
+
+// ---------------------------------------------------------------------------
+// How often one person's doings reach another's phone
+// ---------------------------------------------------------------------------
+
+// The same thing isn't pushed twice within this: a like taken back and given again, say. A nudge is asked
+// for anew each day.
+const REPEAT_MS = 7 * DAY_MS;
+// What one person can push to another in an hour, whatever it is. Compound's own choice.
+export const PUSHES_PER_HOUR = 10;
+
+// push_claims/{recipientId}_{actorId}: when each thing was last pushed, which only the functions read or
+// write. Returns what to store, or null when this one may not be pushed. The time is the server's own.
+export function planPushClaim(claim, { type, subject = "" }, nowMs) {
+    const sent = Object.fromEntries(Object.entries(claim?.sent ?? {}).filter(([, ms]) => nowMs - ms < REPEAT_MS));
+    const key = `${type}_${subject}`;
+    if (nowMs - (sent[key] ?? -Infinity) < (type === "nudge" ? DAY_MS : REPEAT_MS)) return null;
+    if (Object.values(sent).filter((ms) => nowMs - ms < HOUR_MS).length >= PUSHES_PER_HOUR) return null;
+    return { ...sent, [key]: nowMs };
 }
 
 // Account deletion: everything a deleted users/{uid} leaves behind
@@ -1253,6 +1275,50 @@ export function commentAuthorCorrection(comment, author) {
     if (!change || (change.actor_name === null && comment.author_name == null && !("actor_image_url" in change))) return null;
     return Object.fromEntries(Object.entries(change).map(([key, value]) => [key.replace("actor_", "author_"), value]));
 }
+
+// What a notification sent by a client is about: where to read it, and what it is called in push_claims.
+// Null for the kinds the functions write, whose words are theirs. A `path` of null is one that can't be
+// real. The apps name a comment's notification after the comment (commentNotificationPaths).
+export function notificationSource(notification, notificationId, recipientId) {
+    const { type, actor_id: actorId } = notification;
+    const at = (subject, path) => ({ subject, path: [actorId, recipientId, subject].every(isPlainId) ? path : null });
+    switch (type) {
+    case "like": return at(notification.session_id, `users/${recipientId}/workout_sessions/${notification.session_id}`);
+    case "follow": return at(recipientId, `users/${actorId}`);
+    case "share": return at(notification.share_id, `shares/${notification.share_id}`);
+    case "comment":
+    case "mention": {
+        const commentId = notificationId.startsWith(`${type}_`) ? notificationId.slice(type.length + 1) : "";
+        return at(commentId, `workout_session_comments/${commentId}`);
+    }
+    default: return null;
+    }
+}
+
+// Whether it happened and may be told to them, going by the document it is about, and the words that document
+// gives it. A share is for somebody who follows the sender. A comment is told to the workout's author and to
+// whoever wrote `parent`, the comment on the same workout that it answers. A mention is told to them, to a
+// follower, and to somebody who `hasCommented` on that workout.
+export function notificationFacts(notification, source, recipientId, { recipient, parent, hasCommented } = {}) {
+    const actorId = notification.actor_id;
+    const isFollower = (recipient?.following_ids ?? []).includes(actorId);
+    const isComment = () => source.author_id === actorId && source.session_id === notification.session_id && !source.deleted_at;
+    const isReal = {
+        like: () => (source.liked_by_user_ids ?? []).includes(actorId),
+        follow: () => (source.following_ids ?? []).includes(recipientId),
+        share: () => source.from_user_id === actorId && source.to_user_id === recipientId && isFollower,
+        comment: () => isComment() && (source.session_author_id === recipientId
+            || (parent?.author_id === recipientId && isSameWorkout(parent, source))),
+        mention: () => isComment() && (source.mentioned_user_ids ?? []).includes(recipientId)
+            && (isFollower || source.session_author_id === recipientId || !!hasCommented),
+    }[notification.type];
+    if (!source || !isReal()) return { isReal: false, text: null };
+    const text = notification.type === "share" ? source.payload?.name : source.text;
+    return { isReal: true, text: typeof text === "string" && text ? text : null };
+}
+
+// Whether two comments are on the same workout. Both names count: a workout's id is only its author's.
+export const isSameWorkout = (one, other) => one.session_id === other.session_id && one.session_author_id === other.session_author_id;
 
 // Whether a comment was deleted by its author and still holds what it said.
 export const keepsDeletedWords = (comment) => !!comment?.deleted_at && (!!comment.text || (comment.mentioned_user_ids ?? []).length > 0);

@@ -471,7 +471,9 @@ const SECTIONS = {
         });
         console.log(`Waiting for ${next.toISOString()}`);
         await sleep(next - Date.now() + 90_000);
-        const lines = await logs(next, "INFO");
+        // What console.log writes has no severity. prepareAccountPrivacy keeps its own minute, not the full hour.
+        const lines = [...await logs(next, "DEFAULT"),
+            ...(await logs(new Date(next - HOUR), "DEFAULT")).filter((line) => line.service === "prepareaccountprivacy")];
         for (const name of ["streakReminder", "weeklyDigest", "prepareAccountPrivacy"]) {
             const own = lines.filter((line) => line.service === name.toLowerCase());
             await check(name, async () => {

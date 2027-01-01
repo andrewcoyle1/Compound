@@ -120,7 +120,8 @@ struct RacePlanPresenterTests {
         await presenter.onSavePressed()
         let content = try #require(interactor.week)
         #expect(content.record?.sore == [PlanSoreSpot(area: .known(.knee), pain: 4, isWorse: false)])
-        #expect(content.matches.planned.allSatisfy { $0.session.effort != .hard })
+        // Only what loads a knee: the hard swim stays.
+        #expect(content.matches.planned.filter { $0.session.effort == .hard }.map(\.session.kind) == [.swim])
         #expect(PlanHealthWords.all(for: content).map(\.isWarning) == [false])
         #expect(week().state(content) == "Knee, 4 of 10")
     }
@@ -163,6 +164,7 @@ struct RacePlanPresenterTests {
         #expect(presenter.sport == .swim)
         // At the old pace both efforts point back to it.
         #expect(presenter.result == 115)
+        #expect(presenter.isSame)
         presenter.longer = 440
         presenter.shorter = 240
         #expect(presenter.result == 120)
@@ -265,5 +267,7 @@ struct RacePlanPresenterTests {
         presenter.onDayPressed(7, .longRide)
         #expect(presenter.input.longRideDay == 7)
         #expect(presenter.input.longRunDay == 6)
+        presenter.onDayPressed(5, .pool)
+        #expect(presenter.input.restDays == [1])
     }
 }

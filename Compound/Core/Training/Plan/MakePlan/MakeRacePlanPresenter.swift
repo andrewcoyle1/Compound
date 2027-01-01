@@ -271,7 +271,8 @@ final class MakeRacePlanPresenter {
             }
             return
         }
-        input.restDays.removeAll { days(use).contains($0) }
+        let taken = days(use)
+        input.restDays.removeAll { taken.contains($0) }
     }
 
     private func toggled(_ day: Int, in days: [Int]) -> [Int] {

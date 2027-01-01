@@ -67,6 +67,7 @@ struct TodayRacePlanTests {
         let day = moments(try today()) { $0.isTrainingOnly = true }
         #expect(opening(day)?.isCardio == true)
         #expect(opening(day)?.isDone == true)
+        #expect(try today().cardio.first?.title == "You rode for 50 minutes")
     }
 
     @Test("On a lifting day both are there, and the lift keeps its place")

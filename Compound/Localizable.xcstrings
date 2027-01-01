@@ -8453,16 +8453,6 @@
         }
       }
     },
-    "An easier week for that" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una semana más suave por eso"
-          }
-        }
-      }
-    },
     "An easy round first" : {
       "localizations" : {
         "es" : {
@@ -12040,6 +12030,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conseguido"
+          }
+        }
+      }
+    },
+    "Easier where it hurts" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más suave donde te duele"
           }
         }
       }
@@ -34789,16 +34789,6 @@
         }
       }
     },
-    "The hard sessions are easy, and the long one is shorter." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las sesiones duras son suaves, y la larga es más corta."
-          }
-        }
-      }
-    },
     "The harder side counts." : {
       "localizations" : {
         "es" : {
@@ -39495,6 +39485,16 @@
         }
       }
     },
+    "What loads it is easier or shorter. The rest stays." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que carga esa zona es más suave o más corto. Lo demás sigue igual."
+          }
+        }
+      }
+    },
     "What Moved" : {
       "localizations" : {
         "es" : {
@@ -41705,6 +41705,16 @@
         }
       }
     },
+    "You ran for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has corrido %@"
+          }
+        }
+      }
+    },
     "You reached your goal." : {
       "localizations" : {
         "es" : {
@@ -41741,6 +41751,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alcanzaste tu proteína los días que entrenaste."
+          }
+        }
+      }
+    },
+    "You rode for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has pedaleado %@"
           }
         }
       }
@@ -41801,6 +41821,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "dejas de verle"
+          }
+        }
+      }
+    },
+    "You swam for %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has nadado %@"
           }
         }
       }

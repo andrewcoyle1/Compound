@@ -89,8 +89,9 @@ final class RacePlanMovePresenter {
         if let race = content.week.week.races.first(where: { $0.day == day }) { return race.distance.title }
         let names = content.matches.planned
             .filter { $0.session.day == day && $0.index != delegate.index && !$0.isSkipped }
+            // One to a line: a name can have a comma of its own.
             .map { wording.name($0.session, content.workouts[$0.index]) }
-        guard names.isEmpty else { return names.formatted(.list(type: .and, width: .narrow).locale(wording.locale)) }
+        guard names.isEmpty else { return names.joined(separator: "\n") }
         let isRest = plan.record.answers.restDays.contains(PlanDay.weekday(day))
         return isRest ? String(localized: "Your rest day") : String(localized: "Nothing planned")
     }

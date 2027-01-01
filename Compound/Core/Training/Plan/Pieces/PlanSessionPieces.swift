@@ -180,7 +180,9 @@ struct PlanStepper: View {
     }
 
     private func change(_ amount: Int) {
-        value = min(max(value + amount, range.lowerBound), range.upperBound)
+        // To the next whole step, where the figure started or was typed between two.
+        let next = amount > 0 ? (value / step + 1) * step : (value - 1) / step * step
+        value = min(max(next, range.lowerBound), range.upperBound)
     }
 }
 

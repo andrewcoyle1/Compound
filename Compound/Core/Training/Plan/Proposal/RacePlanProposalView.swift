@@ -8,6 +8,7 @@ import SwiftUI
 struct RacePlanProposalView: View {
     @State var presenter: RacePlanProposalPresenter
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         PlanPage(title: "", subtitle: "") {
@@ -39,7 +40,9 @@ struct RacePlanProposalView: View {
                 PlateButtonPair {
                     Button("Use the New Plan", systemImage: Symbol.selected) { Task { await presenter.onUsePressed() } }
                         .buttonStyle(.platePrimaryWide)
-                    Button("Keep Mine") { Task { await presenter.onKeepPressed() } }.buttonStyle(.plateQuietWide)
+                    // As wide as its own words, so that the longer ones beside it aren't shrunk.
+                    Button("Keep Mine") { Task { await presenter.onKeepPressed() } }
+                        .buttonStyle(PlateQuietStyle(height: PlateMetrics.actionWide, isWide: dynamicTypeSize.isAccessibilitySize))
                 }
                 .disabled(presenter.isSaving)
             }

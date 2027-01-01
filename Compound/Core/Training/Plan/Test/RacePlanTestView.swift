@@ -27,9 +27,11 @@ struct RacePlanTestView: View {
                 Button(presenter.useTitle, systemImage: Symbol.selected) { Task { await presenter.onUsePressed() } }
                     .buttonStyle(.platePrimaryWide)
                     .disabled(presenter.result == nil || presenter.isSaving)
-                Button(presenter.keepTitle) { Task { await presenter.onKeepPressed() } }
-                    .buttonStyle(.plateQuietWide)
-                    .disabled(presenter.isSaving)
+                if !presenter.isSame {
+                    Button(presenter.keepTitle) { Task { await presenter.onKeepPressed() } }
+                        .buttonStyle(.plateQuietWide)
+                        .disabled(presenter.isSaving)
+                }
             }
         }
         .onAppear { presenter.onViewAppear() }

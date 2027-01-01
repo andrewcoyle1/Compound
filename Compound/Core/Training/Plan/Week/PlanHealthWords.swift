@@ -77,8 +77,8 @@ struct PlanHealthWords: Equatable, Identifiable {
         case .getItChecked, .boneCheck, .stopped, .swapped: nil
         case .eased:
             PlanHealthWords(
-                id: note.rawValue, symbol: Symbol.goLower, title: String(localized: "An easier week for that"),
-                detail: String(localized: "The hard sessions are easy, and the long one is shorter.")
+                id: note.rawValue, symbol: Symbol.goLower, title: String(localized: "Easier where it hurts"),
+                detail: String(localized: "What loads it is easier or shorter. The rest stays.")
             )
         case .headCold:
             PlanHealthWords(

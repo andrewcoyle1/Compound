@@ -12,8 +12,8 @@ import Foundation
 final class RacePlanSpyInteractor: SpyGlobalInteractor, RacePlanWeekInteractor {
     enum Failure: Error { case refused }
 
-    static let today = "2027-03-10"
-    static let monday = "2027-03-08"
+    nonisolated static let today = "2027-03-10"
+    nonisolated static let monday = "2027-03-08"
 
     var userId: String? = "me"
     var currentUser: UserModel?

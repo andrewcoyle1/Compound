@@ -11,7 +11,7 @@ import Foundation
 struct TodayCardio: Equatable, Identifiable {
     let delegate: RacePlanSessionDelegate
     let sport: PlanSport
-    /// "Ride for an hour"
+    /// "Ride for an hour", then "You rode for an hour".
     let title: String
     /// "Threshold repeats", then "3 × 8 min at 182 to 210 W".
     let lines: [String]
@@ -65,7 +65,7 @@ struct TodayRacePlan: Equatable {
                 let workout = week.workouts[planned.index]
                 return TodayCardio(
                     delegate: RacePlanSessionDelegate(weekId: week.week.id, index: planned.index), sport: sport,
-                    title: wording.invitation(sport, planned.session.minutes),
+                    title: planned.done.map { wording.done(sport, $0.minutes) } ?? wording.invitation(sport, planned.session.minutes),
                     lines: [workout?.name.title, wording.line(planned.session, workout, thresholds)].compactMap { $0 },
                     isDone: planned.done != nil
                 )
@@ -88,15 +88,29 @@ struct TodayRacePlan: Equatable {
 extension PlanWording {
     /// "Ride for an hour", "Run for 45 minutes", "Ride for 2:15 hours".
     func invitation(_ sport: PlanSport, _ minutes: Int) -> String {
-        let length = switch minutes {
-        case 60: String(localized: "an hour")
-        case ..<60: spoken(minutes)
-        default: String(localized: "\(hours(minutes)) hours")
-        }
+        let length = stretch(minutes)
         return switch sport {
         case .swim: String(localized: "Swim for \(length)")
         case .ride: String(localized: "Ride for \(length)")
         case .run: String(localized: "Run for \(length)")
+        }
+    }
+
+    /// "You rode for an hour", once it is done.
+    func done(_ sport: PlanSport, _ minutes: Int) -> String {
+        let length = stretch(minutes)
+        return switch sport {
+        case .swim: String(localized: "You swam for \(length)")
+        case .ride: String(localized: "You rode for \(length)")
+        case .run: String(localized: "You ran for \(length)")
+        }
+    }
+
+    private func stretch(_ minutes: Int) -> String {
+        switch minutes {
+        case 60: String(localized: "an hour")
+        case ..<60: spoken(minutes)
+        default: String(localized: "\(hours(minutes)) hours")
         }
     }
 }

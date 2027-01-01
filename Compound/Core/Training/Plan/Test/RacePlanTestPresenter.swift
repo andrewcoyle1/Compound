@@ -52,20 +52,20 @@ final class RacePlanTestPresenter {
         let shorter: Int
     }
 
-    /// What the two efforts would be at the threshold held now, so that little has to be changed. The metres kept in hand for
-    /// the last of an effort, and where someone without a threshold starts, are Compound's own choices.
+    /// What the two efforts would be at the threshold held now, so that little has to be changed and nothing changed gives the
+    /// same threshold back. The metres kept in hand for the last of an effort, and where someone without a threshold starts,
+    /// are Compound's own choices.
     private static func start(_ sport: PlanSport, _ was: Double?) -> Efforts {
-        let efforts = PlanWorkoutRules.test[sport].efforts
-        func meters(_ minutes: Int, per length: Double, inHand: Double, step: Double) -> Int {
-            let pace = was ?? (sport == .swim ? 130 : 360)
-            return Int(((Double(minutes * 60) / pace * length + inHand) / step).rounded() * step)
+        let minutes = PlanWorkoutRules.test[sport].efforts
+        func efforts(per length: Double, pace: Double, inHand: Double) -> Efforts {
+            func meters(_ effort: Int) -> Double { Double(effort * 60) / pace * length }
+            let shorter = Int((meters(minutes[1]) + inHand).rounded())
+            return Efforts(longer: shorter + Int((meters(minutes[0]) - meters(minutes[1])).rounded()), shorter: shorter)
         }
         switch sport {
         case .ride: return Efforts(longer: was.map { Int(($0 / 0.95).rounded()) } ?? 150, shorter: 0)
-        case .swim:
-            return Efforts(longer: meters(efforts[0], per: 100, inHand: 20, step: 5), shorter: meters(efforts[1], per: 100, inHand: 20, step: 5))
-        case .run:
-            return Efforts(longer: meters(efforts[0], per: 1000, inHand: 150, step: 10), shorter: meters(efforts[1], per: 1000, inHand: 150, step: 10))
+        case .swim: return efforts(per: 100, pace: was ?? 130, inHand: 20)
+        case .run: return efforts(per: 1_000, pace: was ?? 360, inHand: 150)
         }
     }
 
@@ -133,6 +133,9 @@ final class RacePlanTestPresenter {
     var useTitle: String {
         result == nil ? String(localized: "Use It") : String(localized: "Use \(sport == .ride ? "\(resultFigure) W" : resultFigure)")
     }
+
+    /// Nothing to choose between when the test gives the threshold there is.
+    var isSame: Bool { result != nil && result == was.map { Int($0.rounded()) } }
 
     var keepTitle: String {
         was.map { String(localized: "Keep \(figure($0))") } ?? String(localized: "Don’t Use It")

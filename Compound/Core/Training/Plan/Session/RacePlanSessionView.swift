@@ -49,7 +49,7 @@ struct RacePlanSessionView: View {
             .plateSurface()
         }
         if let zones = presenter.zones(of: session) {
-            ProgressNote(symbol: Symbol.info, title: zones.title, detail: zones.detail, method: .planZones)
+            ProgressNote(title: zones.title, detail: zones.detail, method: .planZones)
         }
     }
 

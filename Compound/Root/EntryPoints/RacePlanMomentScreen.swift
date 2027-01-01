@@ -139,17 +139,26 @@ private enum RacePlanSample {
         }
     }
 
+    /// All at once: the mock server takes half a second over each.
+    private static func together(_ sessions: [CardioSession], _ act: @escaping @MainActor @Sendable (CardioSession) async -> Void) async {
+        let tasks = sessions.map { session in Task { await act(session) } }
+        for task in tasks { await task.value }
+    }
+
     static func make(for moment: RacePlanMoment) async -> CoreInteractor {
         let interactor = CoreInteractor(container: DevPreview.shared.container())
         // Signing the sample in takes a moment.
         for _ in 0..<50 where interactor.racePlan == nil { try? await Task.sleep(for: .milliseconds(100)) }
-        for session in interactor.cardioSessions { try? await interactor.deleteCardioSession(id: session.id) }
+        await together(interactor.cardioSessions) { try? await interactor.deleteCardioSession(id: $0.id) }
+        // Answered, so that Today doesn't ask over the picture.
+        try? await interactor.setStreakReminder(isEnabled: false)
         if moment == .empty {
             try? await interactor.endRacePlan(as: .abandoned, on: today)
             return interactor
         }
         guard let plan = interactor.racePlan else { return interactor }
         let isBehind = moment == .proposal
+        var done: [CardioSession] = []
         for week in plan.weeks where week.week.monday <= today {
             let content = interactor.shownWeek(week, of: plan)
             let isLow = isBehind && week.week.sunday < today && week.week.monday >= PlanDay.adding(-28, to: today)
@@ -157,11 +166,10 @@ private enum RacePlanSample {
                 guard let sport = planned.session.kind.sport else { continue }
                 // Half of each of the last weeks, for a plan that no longer fits.
                 if isLow, planned.index.isMultiple(of: 2) { continue }
-                try? await interactor.saveCardioSession(
-                    CardioSession(doing: planned, sport, in: week, userId: plan.record.userId, now: now)
-                )
+                done.append(CardioSession(doing: planned, sport, in: week, userId: plan.record.userId, now: now))
             }
         }
+        await together(done) { try? await interactor.saveCardioSession($0) }
         if moment == .eased, let week = week(in: interactor) {
             try? await interactor.changePlanWeek(week) { $0.sore = [PlanSoreSpot(area: .known(.calf), pain: 4, isWorse: false)] }
         }

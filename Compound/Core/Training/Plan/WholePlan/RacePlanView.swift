@@ -49,7 +49,7 @@ struct RacePlanView: View {
         }
         week(at: place, in: plan)
         ProgressNote(
-            symbol: Symbol.info, title: String(localized: "Written by fixed rules"),
+            title: String(localized: "Written by fixed rules"),
             detail: String(localized: "The same answers always give the same plan."), method: .racePlan
         )
     }

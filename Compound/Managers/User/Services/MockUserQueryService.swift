@@ -20,7 +20,6 @@ class MockUserQueryService: UserQueryService {
 
     func fetchFollowers(userId: String) async throws -> [UserModel] { [] }
     func searchUsers(query: String) async throws -> [UserModel] { [] }
-    func fetchSuggestedUsers(limit: Int) async throws -> [UserModel] { Array(UserModel.mocks.prefix(limit)) }
     func fetchUsers(userIds: [String]) async throws -> [UserModel] {
         UserModel.mocks.filter { userIds.contains($0.userId) }
     }

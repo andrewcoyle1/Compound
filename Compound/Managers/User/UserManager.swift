@@ -300,21 +300,6 @@ class UserManager {
         try await queryService.searchUsers(query: query).filter { !isBlocked($0) }
     }
 
-    /// People worth following when the reader follows nobody: the newest accounts, minus the
-    /// reader, anyone they already follow, and anyone they have blocked.
-    func fetchSuggestedUsers(limit: Int = 10) async throws -> [UserModel] {
-        let excluded = Set(
-            [currentUser?.userId].compactMap { $0 }
-            + (currentUser?.followingIds ?? [])
-            + (currentUser?.blockedUserIds ?? [])
-        )
-        // Over-fetch so the exclusions do not leave the list short.
-        return try await queryService.fetchSuggestedUsers(limit: limit + excluded.count)
-            .filter { !excluded.contains($0.userId) && $0.isPrivate != true }
-            .prefix(limit)
-            .map { $0 }
-    }
-
     func updatePrivacy(isPrivate: Bool) async throws {
         try await userSyncEngine.updateDocument(data: [
             UserModel.CodingKeys.isPrivate.rawValue: isPrivate
@@ -651,10 +636,6 @@ extension CoreInteractor {
 
     func fetchFollowers(userId: String) async throws -> [UserModel] {
         try await userManager.fetchFollowers(userId: userId)
-    }
-
-    func fetchSuggestedUsers() async throws -> [UserModel] {
-        try await userManager.fetchSuggestedUsers()
     }
 
     func fetchUsers(userIds: [String]) async throws -> [UserModel] {

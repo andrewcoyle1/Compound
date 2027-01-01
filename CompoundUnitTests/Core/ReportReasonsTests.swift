@@ -141,7 +141,7 @@ struct ReportHiddenFeedTests {
         let interactor = SocialFeedPresenterTests.Interactor()
         let presenter = SocialPresenter(interactor: interactor, router: SocialFeedPresenterTests.Router())
         let start = Calendar.current.startOfDay(for: .now)
-        interactor.followingUsers = [DashboardFixture.user("friend")]
+        interactor.followingUsers = [UserModel(userId: "friend", followingIds: ["me"])]
         interactor.workoutSessions = [
             hidden(DashboardFixture.session(id: "mine-hidden", on: start))
         ]
@@ -185,7 +185,6 @@ struct ReportHiddenCommentsTests {
         func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment] { fetched }
         func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws { }
         func deleteComment(id: String) async throws { }
-        func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws { }
         func report(contentType: ReportContentType, contentId: String, authorUserId: String?, reason: ReportReason, notes: String?) async throws { }
     }
 

@@ -23,7 +23,6 @@ protocol TodayInteractor: ReminderOfferInteractor, TrainingHabitReading {
     func deleteActiveSession() throws
     func deleteDraftMeal() throws
     func getDailyTotals(dayKey: String) throws -> DailyMacroTarget
-    func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget?
     func markCheckInSkipped(weekStart: Date) async throws
     var currentDietPlan: DietPlan? { get }
     var openLoggingBreak: LoggingBreak? { get }

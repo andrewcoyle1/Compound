@@ -140,7 +140,15 @@ struct FirstRunSample {
 
     var activeMesocycle: Mesocycle? { moment == .loaded ? base.activeMesocycle : nil }
     var activeMesocycleRun: MesocycleSchedule.Run? { moment == .loaded ? base.activeMesocycleRun : nil }
-    var currentDietPlan: DietPlan? { moment == .loaded ? base.currentDietPlan : nil }
+    var currentDietPlan: DietPlan? {
+        guard moment == .loaded else { return nil }
+        let target = DailyMacroTarget(calories: 2_350, proteinGrams: 160, carbGrams: 250, fatGrams: 78)
+        return DietPlan(
+            planId: author, userId: author, createdAt: Date(), tdeeEstimate: 2_750, preferredDiet: PreferredDiet.balanced.rawValue,
+            calorieFloor: CalorieFloor.standard.rawValue, trainingType: "", calorieDistribution: CalorieDistribution.even.rawValue,
+            proteinIntake: ProteinIntake.moderate.rawValue, days: Array(repeating: target, count: 7)
+        )
+    }
 }
 
 extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor, HealthNoticeInteractor, GymPickInteractor, DataPermissionInteractor {
@@ -225,9 +233,6 @@ extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor
     func deleteDraftMeal() throws { }
     func getDailyTotals(dayKey: String) throws -> DailyMacroTarget {
         DailyMacroTarget(calories: 0, proteinGrams: 0, carbGrams: 0, fatGrams: 0)
-    }
-    func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget? {
-        moment == .loaded ? DailyMacroTarget(calories: 2_350, proteinGrams: 160, carbGrams: 250, fatGrams: 78) : nil
     }
     func markCheckInSkipped(weekStart: Date) async throws { }
     func endLoggingBreak() async throws { }

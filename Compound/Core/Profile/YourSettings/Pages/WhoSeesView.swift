@@ -117,7 +117,7 @@ struct WhoSeesView: View {
                 Self.title(isPrivate: isPrivate)
             }
             Text(presenter.isPrivate
-                 ? "People ask to follow you. Until you accept, they see only your name and counts."
+                 ? "People ask to follow you. Until you accept, they see only your name and picture."
                  : "Anyone can follow you and see your workouts.")
                 .plateFont(.detail)
                 .foregroundStyle(.inkSecondary)

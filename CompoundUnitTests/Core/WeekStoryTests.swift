@@ -385,6 +385,22 @@ struct WeekStoryTests {
         #expect(presenter.target == .change(proposal))
     }
 
+    /// The check-in was put off to Wednesday and took a new target, and the next one is on time.
+    @Test("A target under a week old isn't said to fit", arguments: [(daysAgo: 5, isNew: true), (daysAgo: 7, isNew: false)])
+    func testNewTarget(daysAgo: Int, isNew: Bool) {
+        let interactor = makeInteractor()
+        interactor.currentDietPlan = DietPlan(
+            planId: "me", userId: "me", createdAt: now.addingTimeInterval(Double(-daysAgo) * 86_400), tdeeEstimate: 2_700,
+            preferredDiet: "balanced", calorieFloor: "standard", trainingType: "moderate", calorieDistribution: "even",
+            proteinIntake: "moderate", days: targets
+        )
+        let presenter = start(interactor)
+        #expect(presenter.target == .same)
+        #expect(presenter.sameText == (isNew
+            ? "Your target is less than a week old, so it stays for now."
+            : "Your target still fits what you burn. Nothing needs to change."))
+    }
+
     @Test("Test Why The Target Moves")
     func testReason() {
         let burned = WeekStoryTarget.whole(2_640)

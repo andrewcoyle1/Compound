@@ -37,7 +37,7 @@ struct TodayPresenterTests {
         var bodyMeasurements: [BodyMeasurementEntry] = []
         var checkInState: CheckInState = .notDue
         /// Older than any week a test checks in for.
-        var currentDietPlan: DietPlan? = DietPlan.fixture(createdAt: .distantPast)
+        var currentDietPlan: DietPlan? = DietPlan.fixture(createdAt: .distantPast, days: [])
         var openLoggingBreak: LoggingBreak?
         var endBreakError: Error?
         private(set) var endedBreakCount = 0
@@ -47,7 +47,10 @@ struct TodayPresenterTests {
             openLoggingBreak = nil
         }
         var totals: DailyMacroTarget?
-        var target: DailyMacroTarget?
+        /// Every day's, in the diet plan.
+        var target: DailyMacroTarget? {
+            didSet { currentDietPlan = target.map { .fixture(createdAt: .distantPast, days: Array(repeating: $0, count: 7)) } }
+        }
         var skipError: Error?
         private(set) var totalsDayKeys: [String] = []
         private(set) var deletedDraftCount = 0
@@ -73,7 +76,6 @@ struct TodayPresenterTests {
             guard let totals else { throw DashboardTestError.failed }
             return totals
         }
-        func getDailyTarget(for date: Date, userId: String) async throws -> DailyMacroTarget? { target }
         func markCheckInSkipped(weekStart: Date) async throws {
             if let skipError { throw skipError }
             skippedWeeks.append(weekStart)
@@ -244,16 +246,14 @@ struct TodayPresenterTests {
 
     // MARK: Nutrition
 
-    /// Totals are read live from the meal log, so a meal logged anywhere shows at once; the
-    /// target loads on appear.
+    /// Read live from the meal log and the diet plan, so what changes anywhere shows at once.
     @Test("Test Appearing Loads Todays Nutrition Totals And Target")
-    func testAppearingLoadsTodaysNutritionTotalsAndTarget() async {
+    func testAppearingLoadsTodaysNutritionTotalsAndTarget() {
         let screen = makeScreen()
         screen.interactor.totals = DailyMacroTarget(calories: 900, proteinGrams: 50, carbGrams: 80, fatGrams: 30)
         screen.interactor.target = DailyMacroTarget.mock
 
         screen.presenter.onViewAppear(delegate: screen.delegate)
-        await TestManagers.eventually { screen.presenter.nutritionTarget != nil }
 
         #expect(screen.presenter.nutritionTotals?.calories == 900)
         #expect(screen.presenter.nutritionTarget?.calories == DailyMacroTarget.mock.calories)
@@ -370,6 +370,42 @@ struct TodayPresenterTests {
         #expect(screen.presenter.dueCheckInWeekStart == nil)
     }
 
+    /// Changing the plan on the day the check-in is due makes a new plan, and the week is still there to go over.
+    @Test("A plan changed this week doesn't take the check-in away")
+    func aChangedPlanKeepsTheCheckIn() {
+        let screen = makeScreen()
+        let monday = DashboardFixture.date(day: 2)
+        screen.interactor.checkInState = .due(weekStart: monday)
+        let old = DietPlan.fixture(createdAt: monday.addingDays(-20))
+        let changed = Array(repeating: DailyMacroTarget(calories: 1_900, proteinGrams: 150, carbGrams: 180, fatGrams: 60), count: 7)
+        let today = monday.addingTimeInterval(36_000)
+        screen.interactor.currentDietPlan = DietPlan.fixture(createdAt: today, days: changed).replacing(old, from: today.dayKey)
+
+        #expect(screen.presenter.dueCheckInWeekStart == monday)
+    }
+
+    /// Nothing tells the screen that midnight has passed, so it must not hold on to what yesterday was.
+    @Test("Left open overnight, Today shows the new day's target and the check-in that has come due")
+    func leftOpenOvernight() {
+        let interactor = Interactor()
+        let sunday = Calendar.current.date(from: DateComponents(year: 2027, month: 3, day: 7, hour: 22)) ?? .distantPast
+        interactor.currentDietPlan = .fixture(createdAt: .distantPast, days: (1...7).map {
+            DailyMacroTarget(calories: Double($0) * 100, proteinGrams: 0, carbGrams: 0, fatGrams: 0)
+        })
+        var now = sunday
+        let presenter = TodayPresenter(interactor: interactor, router: Router(), defaults: TestManagers.scratchDefaults(), now: { now })
+        presenter.onViewAppear(delegate: TodayDelegate())
+        #expect(presenter.nutritionTarget?.calories == 700)
+        #expect(presenter.dueCheckInWeekStart == nil)
+
+        now = sunday.addingTimeInterval(9 * 3_600)
+        let monday = Calendar.current.startOfDay(for: now)
+        interactor.checkInState = .due(weekStart: monday)
+
+        #expect(presenter.nutritionTarget?.calories == 100)
+        #expect(presenter.dueCheckInWeekStart == monday)
+    }
+
     /// Skipping hides the card at once and puts it back if the write fails.
     @Test("Test A Failed Skip Puts The Check In Back")
     func testAFailedSkipPutsTheCheckInBack() async {
@@ -453,7 +489,7 @@ struct TodayPresenterTests {
 
 extension DietPlan {
     /// A plan made on `createdAt`, everything else as in the mock.
-    static func fixture(createdAt: Date) -> DietPlan {
+    static func fixture(createdAt: Date, days: [DailyMacroTarget] = mock.days) -> DietPlan {
         DietPlan(
             planId: mock.planId,
             userId: "me",
@@ -464,7 +500,7 @@ extension DietPlan {
             trainingType: mock.trainingType,
             calorieDistribution: mock.calorieDistribution,
             proteinIntake: mock.proteinIntake,
-            days: mock.days
+            days: days
         )
     }
 }

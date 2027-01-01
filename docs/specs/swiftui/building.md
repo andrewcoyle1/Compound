@@ -129,6 +129,21 @@ names are not unique either â€” there are two "iPhone 17" and two "iPhone 17e" â
 The **contract and parity suites** (`FirestoreContractTests` and the five `*ParityTests`) are long computations. On a
 slow machine they starve the tests that wait on a clock, so GitHub's job runs them on their own afterwards.
 
+## A month of use
+
+`MonthOfUseTests` (`CompoundUnitTests/Month/`) lives seven weeks as one made-up person in a few seconds: meals, weigh-ins and
+workouts through the app's own managers, with missed days, a clock change, a trip, days offline, a new phone, and a plan and a
+goal that end. Each morning it compares Today left open overnight with Today opened afresh. It needs a clock it can move, so
+the ordinary test run skips it. Run it after changing what depends on the day: Today, the check-in, streaks or programs.
+
+```bash
+scripts/month-of-use.sh <simulator udid>
+```
+
+- It prints a diary of what each morning and evening showed. Read it: the checks catch only what they were told to look for.
+- `scripts/fake-clock/` is the clock. It moves what the time is, not how long a sleep or a timer takes.
+- The cloud is a store in memory (`Cloud`), not Firestore. It says nothing about the security rules or Firestore's own cache.
+
 ## Code health
 
 The Development and Mock schemes and the `WorkoutSessionActivityExtension` scheme built with **zero warnings**

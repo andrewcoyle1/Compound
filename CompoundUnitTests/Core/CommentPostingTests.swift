@@ -1,5 +1,5 @@
 //
-//  CommentLikesTests.swift
+//  CommentPostingTests.swift
 //  CompoundUnitTests
 //
 
@@ -7,27 +7,20 @@ import Testing
 import SwiftUI
 @testable import Compound
 
-/// Hearts on comments, and who hears about a reply.
+/// Words that can't be sent, and who hears about a reply.
 @MainActor
-struct CommentLikesTests {
+struct CommentPostingTests {
 
     private final class Interactor: SpyGlobalInteractor, CommentsInteractor {
         var currentUser: UserModel? = UserModel(userId: "me")
         var followingUsers: [UserModel] = []
         var fetched: [WorkoutSessionComment] = []
-        var likeError: Error?
-        private(set) var likeCalls: [String] = []
 
         func getUser(userId: String) async throws -> UserModel { throw URLError(.fileDoesNotExist) }
         func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment] { fetched }
         private(set) var added: [String] = []
         func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws { added.append(comment.text) }
         func deleteComment(id: String) async throws { }
-
-        func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws {
-            likeCalls.append("\(id)|\(userId)|\(isLiked)")
-            if let likeError { throw likeError }
-        }
 
         func report(
             contentType: ReportContentType,
@@ -48,10 +41,9 @@ struct CommentLikesTests {
         _ id: String,
         author: String = "friend",
         sessionAuthor: String = "owner",
-        parentId: String? = nil,
-        likedBy: [String] = []
+        parentId: String? = nil
     ) -> WorkoutSessionComment {
-        var comment = WorkoutSessionComment(
+        WorkoutSessionComment(
             id: id,
             sessionId: "session-1",
             sessionAuthorId: sessionAuthor,
@@ -62,8 +54,6 @@ struct CommentLikesTests {
             dateCreated: Date(timeIntervalSince1970: 0),
             parentId: parentId
         )
-        comment.likedByUserIds = likedBy
-        return comment
     }
 
     private func makeScreen(fetched: [WorkoutSessionComment]) -> (CommentsPresenter, Interactor) {
@@ -94,64 +84,6 @@ struct CommentLikesTests {
         presenter.commentDraft = "Strong!"
         presenter.onSendPressed()
         #expect(await TestManagers.eventually { interactor.added == ["Strong!"] })
-    }
-
-    // MARK: - Likes
-
-    @Test("Test Liking Fills The Heart At Once And Writes The New State")
-    func testLikingFillsTheHeartAtOnceAndWritesTheNewState() async {
-        let (presenter, interactor) = makeScreen(fetched: [comment("c1", likedBy: ["other"])])
-
-        presenter.onLikePressed(presenter.comments[0])
-
-        #expect(presenter.isLikedByReader(presenter.comments[0]))
-        #expect(presenter.comments[0].likedByUserIds.count == 2)
-        #expect(await TestManagers.eventually { interactor.likeCalls == ["c1|me|true"] })
-        #expect(presenter.isLikedByReader(presenter.comments[0]))
-    }
-
-    @Test("Test Unliking Removes Only The Readers Like")
-    func testUnlikingRemovesOnlyTheReadersLike() async {
-        let (presenter, interactor) = makeScreen(fetched: [comment("c1", likedBy: ["other", "me"])])
-
-        presenter.onLikePressed(presenter.comments[0])
-
-        #expect(presenter.comments[0].likedByUserIds == ["other"])
-        #expect(await TestManagers.eventually { interactor.likeCalls == ["c1|me|false"] })
-    }
-
-    @Test("Test A Failed Like Puts The Heart Back")
-    func testAFailedLikePutsTheHeartBack() async {
-        let (presenter, interactor) = makeScreen(fetched: [comment("c1")])
-        interactor.likeError = URLError(.notConnectedToInternet)
-
-        presenter.onLikePressed(presenter.comments[0])
-        #expect(presenter.isLikedByReader(presenter.comments[0]))
-
-        #expect(await TestManagers.eventually { !presenter.isLikedByReader(presenter.comments[0]) })
-        #expect(presenter.comments[0].likedByUserIds.isEmpty)
-    }
-
-    @Test("Test A Failed Unlike Puts The Like Back")
-    func testAFailedUnlikePutsTheLikeBack() async {
-        let (presenter, interactor) = makeScreen(fetched: [comment("c1", likedBy: ["me"])])
-        interactor.likeError = URLError(.notConnectedToInternet)
-
-        presenter.onLikePressed(presenter.comments[0])
-        #expect(!presenter.isLikedByReader(presenter.comments[0]))
-
-        #expect(await TestManagers.eventually { presenter.isLikedByReader(presenter.comments[0]) })
-    }
-
-    @Test("Test Signed Out Readers Cannot Like")
-    func testSignedOutReadersCannotLike() async {
-        let (presenter, interactor) = makeScreen(fetched: [comment("c1")])
-        interactor.currentUser = nil
-
-        presenter.onLikePressed(presenter.comments[0])
-
-        #expect(presenter.comments[0].likedByUserIds.isEmpty)
-        #expect(interactor.likeCalls.isEmpty)
     }
 
     // MARK: - Reply notifications

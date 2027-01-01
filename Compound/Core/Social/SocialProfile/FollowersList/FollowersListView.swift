@@ -2,9 +2,8 @@ import SwiftUI
 
 struct FollowersListDelegate {
     let followers: [UserModel]
-    /// The screen is reached as "Followers", "Following" and "People you both follow", so the title
-    /// travels with the list rather than being hardcoded to one of them.
-    var title: String = "Followers"
+    /// The screen is reached as "Followers" and "Following", so the title travels with the list.
+    var title = String(localized: "Followers")
     /// Set only for the reader's own followers, whose rows can then be removed.
     var canRemoveFollowers: Bool = false
 }

@@ -15,10 +15,15 @@ struct FindPeoplePresenterTests {
     private final class Interactor: SpyGlobalInteractor, FindPeopleInteractor {
         var currentUser: UserModel? = UserModel(userId: "me")
         var followingUsers: [UserModel] = []
-        var suggested: [UserModel] = []
+        /// Ids with a private profile.
+        var privateIds: Set<String> = []
+        private(set) var fetchedIds: [[String]] = []
         var sentFollowRequestIds: Set<String> = []
         private(set) var followed: [String] = []
-        func fetchSuggestedUsers() async throws -> [UserModel] { suggested }
+        func fetchUsers(userIds: [String]) async throws -> [UserModel] {
+            fetchedIds.append(userIds)
+            return userIds.reversed().map { UserModel(userId: $0, isPrivate: privateIds.contains($0)) }
+        }
         func searchUsers(query: String) async throws -> [UserModel] { [] }
         func followUser(userId: String) async throws { followed.append(userId) }
         func unfollowUser(userId: String) async throws { }
@@ -42,26 +47,40 @@ struct FindPeoplePresenterTests {
 
     private func makePresenter() -> FindPeoplePresenter { FindPeoplePresenter(interactor: interactor, router: router) }
 
-    @Test("Those with the most friends in common come first, and say so")
+    @Test("Only people your friends follow are suggested, the most followed first")
     func mostInCommonFirst() async {
+        interactor.currentUser = UserModel(userId: "me", followingIds: ["amy", "bob"])
         interactor.followingUsers = [
-            UserModel(userId: "amy", submittedFirstName: "Amy", followingIds: ["both", "one"]),
-            UserModel(userId: "bob", submittedFirstName: "Bob", followingIds: ["both"])
+            UserModel(userId: "amy", submittedFirstName: "Amy", followingIds: ["me", "both", "one", "bob"]),
+            UserModel(userId: "bob", submittedFirstName: "Bob", followingIds: ["both", "hidden"])
         ]
-        interactor.suggested = ["none", "one", "both"].map { UserModel(userId: $0) }
+        interactor.privateIds = ["hidden"]
         let presenter = makePresenter()
         await presenter.loadSuggestions()
 
-        #expect(presenter.suggestions.map(\.userId) == ["both", "one", "none"])
-        #expect(presenter.suggestions.map { presenter.detail(for: $0) } == ["2 friends in common", "Amy follows them", "New here"])
-        #expect(presenter.hasCommonFriends)
+        #expect(interactor.fetchedIds == [["both", "hidden", "one"]])
+        #expect(presenter.suggestions.map(\.userId) == ["both", "one"])
+        #expect(presenter.suggestions.map { presenter.detail(for: $0) } == ["2 friends in common", "Amy follows them"])
+    }
+
+    @Test("With no friends, or none who follow anyone else, nobody is suggested")
+    func noStrangers() async {
+        await makePresenter().loadSuggestions()
+        interactor.currentUser = UserModel(userId: "me", followingIds: ["amy"])
+        interactor.followingUsers = [UserModel(userId: "amy", followingIds: ["me"])]
+        let presenter = makePresenter()
+        await presenter.loadSuggestions()
+
+        #expect(presenter.suggestions.isEmpty)
+        #expect(interactor.fetchedIds.isEmpty)
     }
 
     @Test("Someone followed or blocked is no longer suggested")
     func followedAndBlockedDropOut() async {
-        interactor.suggested = ["a", "b", "c"].map { UserModel(userId: $0) }
+        interactor.followingUsers = [UserModel(userId: "amy", followingIds: ["a", "b", "c"])]
         let presenter = makePresenter()
         await presenter.loadSuggestions()
+        #expect(presenter.suggestions.map(\.userId) == ["a", "b", "c"])
 
         presenter.onFollowPressed(UserModel(userId: "a"))
         #expect(await TestManagers.eventually { interactor.followed == ["a"] })

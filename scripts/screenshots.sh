@@ -13,7 +13,6 @@
 #   APPEARANCES=light takes one appearance (default "light dark").
 #   TEXT_SIZE=accessibility-extra-large sets the text size (see `xcrun simctl ui`); it is put back to large after.
 #   SCROLLED=1 opens each screen at the end of its scroll view, to see what is below the fold.
-# For an iPad on its side, run ScreenDeckSmokeTests with TEST_RUNNER_LANDSCAPE=1.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

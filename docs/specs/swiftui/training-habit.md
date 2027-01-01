@@ -17,7 +17,8 @@ Approved by the owner as drawn, 1 Jan 2027. Training only: calories and weight a
 - **Reminders** are local, one a day at most, and stop after three with no workout. After two missed days Today asks
   whether the moment still fits. While they are on, the come-back and evening streak reminders stand down.
 - **On a break** nothing asks.
-- No words anywhere say that something was missed, or that a streak is in danger.
+- No words tell someone that they missed a day, or that a streak is in danger. The pages that explain how the days and
+  the plan fit together may say what happens when a day is missed.
 
 ## Where things are
 

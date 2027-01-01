@@ -123,6 +123,8 @@ struct CreateFoodDraftTests {
 struct CreateFoodPresenterTests {
 
     private final class Interactor: SpyGlobalInteractor, CreateFoodInteractor {
+        var userRecipeTemplates: [RecipeTemplateModel] = []
+        func saveRecipeTemplate(_ recipe: RecipeTemplateModel) async throws { }
         var currentUser: UserModel? = UserModel(userId: "user-1")
         private(set) var savedFoods: [FoodModel] = []
         var saveError: Error?

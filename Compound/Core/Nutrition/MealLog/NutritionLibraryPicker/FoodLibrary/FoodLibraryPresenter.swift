@@ -130,6 +130,28 @@ class FoodLibraryPresenter {
         ))
     }
 
+    // MARK: - What a long press offers
+
+    /// Only its author can change one. On the plate, it stays at its amount with its new figures.
+    func actions(for entry: Entry, delegate: FoodLibraryDelegate) -> FoodLibraryPlate.Actions {
+        guard let userId = interactor.currentUser?.userId else { return FoodLibraryPlate.Actions() }
+        let onSaved: (RecentPick) -> Void = { changed in
+            if entry.isOnPlate { delegate.onPick(changed.again(entry.item)) }
+        }
+        switch entry.pick {
+        case .food(let food) where food.authorId == userId:
+            return FoodLibraryPlate.Actions(onEdit: {
+                self.router.showCreateFoodView(delegate: CreateFoodDelegate(editing: food, onSaved: { onSaved(.food($0)) }))
+            })
+        case .recipe(let recipe) where recipe.authorId == userId:
+            return FoodLibraryPlate.Actions(onEdit: {
+                self.router.showCreateRecipeView(delegate: CreateRecipeDelegate(editing: recipe, onSaved: { onSaved(.recipe($0)) }))
+            })
+        default:
+            return FoodLibraryPlate.Actions()
+        }
+    }
+
     // MARK: - One it doesn't have
 
     /// What was searched for is most likely its name. Once made, it goes on the plate.

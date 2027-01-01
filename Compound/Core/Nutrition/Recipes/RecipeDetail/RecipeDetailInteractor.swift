@@ -7,6 +7,7 @@
 
 @MainActor
 protocol RecipeDetailInteractor: LogsFoodInteractor {
+    var userRecipeTemplates: [RecipeTemplateModel] { get }
     func isFavouriteRecipe(id: String) -> Bool
     func setFavouriteRecipe(id: String, isFavourite: Bool) async throws
     func deleteRecipeTemplate(id: String) async throws

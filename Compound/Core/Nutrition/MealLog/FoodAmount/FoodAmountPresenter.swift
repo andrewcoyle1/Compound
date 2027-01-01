@@ -316,6 +316,38 @@ class FoodAmountPresenter {
         }
     }
 
+    // MARK: - Changing one of one's own
+
+    var canEdit: Bool {
+        guard let userId = interactor.currentUser?.userId else { return false }
+        return (food?.authorId ?? recipe?.authorId) == userId
+    }
+
+    func onEditPressed() {
+        typing = nil
+        switch pick {
+        case .food(let food):
+            router.showCreateFoodView(delegate: CreateFoodDelegate(editing: food, onSaved: { [weak self] in self?.onEdited(.food($0)) }))
+        case .recipe(let recipe):
+            router.showCreateRecipeView(delegate: CreateRecipeDelegate(editing: recipe, onSaved: { [weak self] in self?.onEdited(.recipe($0)) }))
+        }
+    }
+
+    /// The same amount of it as it is now, here and on the plate being filled.
+    private func onEdited(_ changed: RecentPick) {
+        let item = item
+        pick = changed
+        switch changed {
+        case .food(let food):
+            edit = AmountEdit(item: food.again(item), food: food, usual: nil)
+        case .recipe(let recipe):
+            counting = .servings
+            edit = Self.edit(of: recipe, servings: item.amount)
+            pot = recipe.totalWeight.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+        }
+        if let onPlate = delegate.plate.first(where: { $0.foodKey == changed.foodKey }) { delegate.onPick?(changed.again(onPlate)) }
+    }
+
     // MARK: - Deleting a food of one's own
 
     var canDelete: Bool {

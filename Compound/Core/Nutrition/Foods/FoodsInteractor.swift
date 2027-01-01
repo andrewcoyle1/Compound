@@ -9,6 +9,8 @@
 protocol FoodsInteractor: LogsFoodInteractor {
     var foods: [FoodModel] { get }
     var foodLogSettings: FoodLogSettings { get }
+    func setFavouriteFood(id: String, isFavourite: Bool) async throws
+    func deleteFood(ingredientId: String) async throws
     func saveFood(_ ingredient: FoodModel) async throws
 }
 

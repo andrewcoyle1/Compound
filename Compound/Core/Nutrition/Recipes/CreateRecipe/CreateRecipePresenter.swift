@@ -7,13 +7,16 @@
 
 import SwiftUI
 
-/// A new recipe, on one screen.
+/// A new recipe, or a saved one being changed, on one screen.
 @Observable
 @MainActor
 class CreateRecipePresenter {
     private let interactor: CreateRecipeInteractor
     private let router: CreateRecipeRouter
     private let onSaved: ((RecipeTemplateModel) -> Void)?
+
+    /// A saved recipe as it was when this opened.
+    private let before: CreateRecipeDraft?
 
     var draft: CreateRecipeDraft
     /// Which ingredient's amount the keypad is setting.
@@ -30,7 +33,9 @@ class CreateRecipePresenter {
         self.interactor = interactor
         self.router = router
         onSaved = delegate.onSaved
-        draft = CreateRecipeDraft(name: delegate.name)
+        let saved = delegate.editing.map { CreateRecipeDraft(editing: $0) }
+        before = saved
+        draft = saved ?? CreateRecipeDraft(name: delegate.name)
     }
 
     func onViewAppear() {
@@ -42,9 +47,11 @@ class CreateRecipePresenter {
     }
 
     /// It goes on somewhere from here, once it is saved.
-    var isHandedOn: Bool { onSaved != nil }
+    var isHandedOn: Bool { onSaved != nil && !isEditing }
 
-    var canSave: Bool { draft.canSave && !isSaving }
+    var isEditing: Bool { before != nil }
+
+    var canSave: Bool { draft.canSave && !isSaving && (!isEditing || hasUnsavedChanges) }
 
     // MARK: - Its figures
 
@@ -141,7 +148,7 @@ class CreateRecipePresenter {
     // MARK: - Closing it
 
     /// Anything entered that closing would throw away.
-    var hasUnsavedChanges: Bool { !draft.isEmpty }
+    var hasUnsavedChanges: Bool { before.map { !draft.isSame(as: $0) } ?? !draft.isEmpty }
 
     /// Closing asks first when there is something to lose.
     func onDismissPressed() {
@@ -149,13 +156,14 @@ class CreateRecipePresenter {
             router.dismissScreen()
             return
         }
+        let isEditing = isEditing
         router.showConfirmationDialog(
-            title: String(localized: "Discard this recipe?"),
+            title: isEditing ? String(localized: "Discard changes?") : String(localized: "Discard this recipe?"),
             subtitle: nil,
             buttons: {
                 AnyView(
                     Group {
-                        Button("Discard Recipe", role: .destructive) {
+                        Button(isEditing ? "Discard Changes" : "Discard Recipe", role: .destructive) {
                             self.router.dismissScreen()
                         }
                         Button("Keep Editing", role: .cancel) { }
@@ -169,19 +177,19 @@ class CreateRecipePresenter {
 
     func onSavePressed() {
         stopTyping()
-        guard !isSaving, let userId = interactor.currentUser?.userId, let recipe = draft.recipe(authorId: userId) else { return }
+        guard canSave, let userId = interactor.currentUser?.userId, let recipe = draft.recipe(authorId: userId) else { return }
         isSaving = true
-        interactor.trackEvent(event: Event.createRecipeStart)
+        interactor.trackEvent(event: isEditing ? Event.editRecipeStart : Event.createRecipeStart)
         Task {
             defer { isSaving = false }
             do {
                 try await interactor.saveRecipeTemplate(recipe)
-                interactor.trackEvent(event: Event.createRecipeSuccess)
+                interactor.trackEvent(event: isEditing ? Event.editRecipeSuccess : Event.createRecipeSuccess)
                 interactor.playHaptic(option: .success)
                 router.dismissScreen()
                 onSaved?(recipe)
             } catch {
-                interactor.trackEvent(event: Event.createRecipeFail(error: error))
+                interactor.trackEvent(event: isEditing ? Event.editRecipeFail(error: error) : Event.createRecipeFail(error: error))
                 interactor.playHaptic(option: .error)
                 router.showSimpleAlert(
                     title: String(localized: "Unable to Save Recipe"),
@@ -201,6 +209,9 @@ extension CreateRecipePresenter {
         case createRecipeStart
         case createRecipeSuccess
         case createRecipeFail(error: Error)
+        case editRecipeStart
+        case editRecipeSuccess
+        case editRecipeFail(error: Error)
 
         var eventName: String {
             switch self {
@@ -211,20 +222,23 @@ extension CreateRecipePresenter {
             case .createRecipeStart:    "CreateRecipeView_CreateRecipe_Start"
             case .createRecipeSuccess:  "CreateRecipeView_CreateRecipe_Success"
             case .createRecipeFail:     "CreateRecipeView_CreateRecipe_Fail"
+            case .editRecipeStart:      "CreateRecipeView_EditRecipe_Start"
+            case .editRecipeSuccess:    "CreateRecipeView_EditRecipe_Success"
+            case .editRecipeFail:       "CreateRecipeView_EditRecipe_Fail"
             }
         }
 
         var parameters: [String: Any]? {
             switch self {
             case .pictureChosen(let picture): ["picture": picture.rawValue]
-            case .createRecipeFail(let error): error.eventParameters
+            case .createRecipeFail(let error), .editRecipeFail(let error): error.eventParameters
             default: nil
             }
         }
 
         var type: LogType {
             switch self {
-            case .createRecipeFail: .severe
+            case .createRecipeFail, .editRecipeFail: .severe
             default: .analytic
             }
         }

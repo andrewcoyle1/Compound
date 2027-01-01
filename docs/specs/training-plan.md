@@ -204,6 +204,8 @@ its weeks (`training-plan-saved.md`), so a change here that alters an existing p
 No source settles these. Each must be listed under `ownChoices` in the method note.
 
 - Weekly hours rise evenly from the person's usual week to their biggest week. Weeks 1 and 2 are the same.
+- No week is over what the person said they have, or over what they do already where that is more. Each session is rounded
+  to five minutes, and what that adds comes off the longest sessions that are neither the long ones nor fixed.
 - Every fourth week is easier, at 65% of the hours. I found no trial that tests this pattern by itself.
 - A triathlon's split heads for 25% swimming, 30% running and the rest riding (20, 30 and 50% for the full distance).
 - At the start, the long ride is at most 40% of the week and the long run 30%. At the peak they are 35% and 25%. In a

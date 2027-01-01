@@ -2222,7 +2222,7 @@
       "phase":"specific",
       "toward":"sprint",
       "isEasier":false,
-      "minutes":390,
+      "minutes":385,
       "sessions":[
        {"day":"2027-02-08","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-02-08","kind":"ride","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
@@ -2230,7 +2230,7 @@
        {"day":"2027-02-09","kind":"swim","effort":"hard","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-02-10","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-02-11","kind":"ride","effort":"hard","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-02-12","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-02-12","kind":"swim","effort":"easy","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-02-12","kind":"run","effort":"hard","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-02-13","kind":"run","effort":"easy","minutes":75,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-02-14","kind":"ride","effort":"easy","minutes":90,"isLong":true,"isBrick":false,"isFixed":false}
@@ -2664,7 +2664,7 @@
       "phase":"specific",
       "toward":"olympic",
       "isEasier":false,
-      "minutes":505,
+      "minutes":500,
       "sessions":[
        {"day":"2027-03-08","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-08","kind":"run","effort":"easy","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
@@ -2672,7 +2672,7 @@
        {"day":"2027-03-09","kind":"run","effort":"easy","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-11","kind":"ride","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-12","kind":"run","effort":"easy","minutes":90,"isLong":true,"isBrick":false,"isFixed":false},
-       {"day":"2027-03-13","kind":"swim","effort":"hard","minutes":75,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-03-13","kind":"swim","effort":"hard","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-14","kind":"ride","effort":"easy","minutes":150,"isLong":true,"isBrick":false,"isFixed":false}
       ],
       "races":[]
@@ -3183,7 +3183,7 @@
       "phase":"specific",
       "toward":"olympic",
       "isEasier":false,
-      "minutes":624,
+      "minutes":619,
       "sessions":[
        {"day":"2027-03-15","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-15","kind":"ride","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
@@ -3195,7 +3195,7 @@
        {"day":"2027-03-18","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-19","kind":"run","effort":"easy","minutes":59,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-03-19","kind":"run","effort":"easy","minutes":20,"isLong":false,"isBrick":false,"isFixed":true},
-       {"day":"2027-03-19","kind":"swim","effort":"easy","minutes":75,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-03-19","kind":"swim","effort":"easy","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-20","kind":"run","effort":"hard","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-21","kind":"ride","effort":"easy","minutes":150,"isLong":true,"isBrick":false,"isFixed":false}
       ],
@@ -3207,7 +3207,7 @@
       "phase":"taper",
       "toward":"olympic",
       "isEasier":false,
-      "minutes":375,
+      "minutes":370,
       "sessions":[
        {"day":"2027-03-22","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-23","kind":"ride","effort":"hard","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
@@ -3217,7 +3217,7 @@
        {"day":"2027-03-25","kind":"run","effort":"hard","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-26","kind":"run","effort":"easy","minutes":35,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-03-26","kind":"run","effort":"easy","minutes":20,"isLong":false,"isBrick":false,"isFixed":true},
-       {"day":"2027-03-26","kind":"swim","effort":"easy","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-03-26","kind":"swim","effort":"easy","minutes":40,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-28","kind":"ride","effort":"easy","minutes":90,"isLong":true,"isBrick":false,"isFixed":false}
       ],
       "races":[]
@@ -3365,7 +3365,7 @@
       },
       {"name":"long","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":8,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":27,"zone":2}]}],"hardMinutes":0},
       {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":5,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":15,"zone":2}]}],"hardMinutes":0},
-      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":35,"zone":2}]}],"hardMinutes":0},
+      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":30,"zone":2}]}],"hardMinutes":0},
       {"name":"long","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":80,"zone":2}]}],"hardMinutes":0}
      ]
     }
@@ -3417,7 +3417,7 @@
        "phase":"specific",
        "toward":"olympic",
        "isEasier":false,
-       "minutes":300,
+       "minutes":295,
        "sessions":[
         {"day":"2027-03-15","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
         {"day":"2027-03-15","kind":"ride","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
@@ -3429,7 +3429,7 @@
         {"day":"2027-03-18","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
         {"day":"2027-03-19","kind":"ride","effort":"easy","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
         {"day":"2027-03-19","kind":"ride","effort":"easy","minutes":20,"isLong":false,"isBrick":false,"isFixed":true},
-        {"day":"2027-03-19","kind":"swim","effort":"easy","minutes":40,"isLong":false,"isBrick":false,"isFixed":false},
+        {"day":"2027-03-19","kind":"swim","effort":"easy","minutes":35,"isLong":false,"isBrick":false,"isFixed":false},
         {"day":"2027-03-20","kind":"ride","effort":"easy","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
         {"day":"2027-03-21","kind":"ride","effort":"easy","minutes":40,"isLong":true,"isBrick":false,"isFixed":false}
        ],
@@ -4524,13 +4524,13 @@
       "phase":"taper",
       "toward":"half",
       "isEasier":false,
-      "minutes":410,
+      "minutes":400,
       "sessions":[
        {"day":"2027-04-20","kind":"swim","effort":"hard","minutes":35,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-20","kind":"swim","effort":"easy","minutes":35,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-21","kind":"run","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-22","kind":"swim","effort":"easy","minutes":35,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-23","kind":"ride","effort":"hard","minutes":85,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-23","kind":"ride","effort":"hard","minutes":75,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-24","kind":"run","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-25","kind":"ride","effort":"easy","minutes":130,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-04-25","kind":"run","effort":"easy","minutes":40,"isLong":true,"isBrick":false,"isFixed":false}
@@ -4543,13 +4543,14 @@
       "phase":"taper",
       "toward":"half",
       "isEasier":false,
-      "minutes":250,
+      "minutes":260,
       "sessions":[
        {"day":"2027-04-27","kind":"swim","effort":"hard","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-27","kind":"swim","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-28","kind":"run","effort":"easy","minutes":20,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-29","kind":"swim","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-30","kind":"ride","effort":"hard","minutes":65,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-30","kind":"ride","effort":"hard","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-30","kind":"run","effort":"easy","minutes":20,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-01","kind":"ride","effort":"easy","minutes":40,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-02","kind":"swim","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-02","kind":"run","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":false}
@@ -4674,12 +4675,12 @@
       {
        "name":"racePace",
        "parts":[
-        {"repeat":1,"steps":[{"kind":"warmUp","minutes":30,"zone":2}]},
-        {"repeat":1,"steps":[{"kind":"work","minutes":17,"zone":3},{"kind":"recover","minutes":2,"zone":1}]},
-        {"repeat":1,"steps":[{"kind":"work","minutes":17,"zone":3}]},
-        {"repeat":1,"steps":[{"kind":"coolDown","minutes":19,"zone":1}]}
+        {"repeat":1,"steps":[{"kind":"warmUp","minutes":26,"zone":2}]},
+        {"repeat":1,"steps":[{"kind":"work","minutes":15,"zone":3},{"kind":"recover","minutes":2,"zone":1}]},
+        {"repeat":1,"steps":[{"kind":"work","minutes":15,"zone":3}]},
+        {"repeat":1,"steps":[{"kind":"coolDown","minutes":17,"zone":1}]}
        ],
-       "hardMinutes":34
+       "hardMinutes":30
       },
       {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":6,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":19,"zone":2}]}],"hardMinutes":0},
       {"name":"long","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":120,"zone":2}]}],"hardMinutes":0},
@@ -5223,18 +5224,18 @@
       "phase":"specific",
       "toward":"full",
       "isEasier":false,
-      "minutes":410,
+      "minutes":400,
       "sessions":[
        {"day":"2027-03-23","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-24","kind":"run","effort":"hard","minutes":45,"isLong":false,"isBrick":false,"isFixed":true},
        {"day":"2027-03-24","kind":"run","effort":"easy","minutes":20,"isLong":false,"isBrick":false,"isFixed":true},
        {"day":"2027-03-25","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-03-25","kind":"swim","effort":"easy","minutes":40,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-03-25","kind":"swim","effort":"easy","minutes":35,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-26","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-27","kind":"ride","effort":"easy","minutes":140,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-03-27","kind":"run","effort":"easy","minutes":100,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-03-27","kind":"run","effort":"easy","minutes":25,"isLong":false,"isBrick":true,"isFixed":false},
-       {"day":"2027-03-28","kind":"swim","effort":"hard","minutes":40,"isLong":false,"isBrick":false,"isFixed":false}
+       {"day":"2027-03-28","kind":"swim","effort":"hard","minutes":35,"isLong":false,"isBrick":false,"isFixed":false}
       ],
       "races":[]
      },
@@ -5244,7 +5245,7 @@
       "phase":"taper",
       "toward":"full",
       "isEasier":false,
-      "minutes":305,
+      "minutes":300,
       "sessions":[
        {"day":"2027-03-30","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-31","kind":"run","effort":"hard","minutes":45,"isLong":false,"isBrick":false,"isFixed":true},
@@ -5252,7 +5253,7 @@
        {"day":"2027-04-01","kind":"swim","effort":"hard","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-03","kind":"ride","effort":"easy","minutes":105,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-04-03","kind":"run","effort":"easy","minutes":75,"isLong":true,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-04","kind":"swim","effort":"easy","minutes":30,"isLong":false,"isBrick":false,"isFixed":false}
+       {"day":"2027-04-04","kind":"swim","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":false}
       ],
       "races":[]
      },
@@ -5385,7 +5386,7 @@
       },
       {"name":"long","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":95,"zone":2}]}],"hardMinutes":0},
       {"name":"long","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":65,"zone":2}]}],"hardMinutes":0},
-      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":7,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":23,"zone":2}]}],"hardMinutes":0}
+      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":6,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":19,"zone":2}]}],"hardMinutes":0}
      ]
     }
    ],
@@ -9524,7 +9525,7 @@
       "phase":"specific",
       "toward":"olympic",
       "isEasier":false,
-      "minutes":465,
+      "minutes":460,
       "sessions":[
        {"day":"2027-04-12","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-12","kind":"run","effort":"easy","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
@@ -9538,7 +9539,7 @@
        {"day":"2027-04-16","kind":"ride","effort":"easy","minutes":150,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-04-16","kind":"swim","effort":"easy","minutes":40,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-17","kind":"run","effort":"easy","minutes":50,"isLong":true,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-18","kind":"ride","effort":"hard","minutes":55,"isLong":false,"isBrick":false,"isFixed":false}
+       {"day":"2027-04-18","kind":"ride","effort":"hard","minutes":50,"isLong":false,"isBrick":false,"isFixed":false}
       ],
       "races":[]
      },
@@ -9695,8 +9696,8 @@
       {"name":"long","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":40,"zone":2}]}],"hardMinutes":0},
       {
        "name":"racePace",
-       "parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":20,"zone":2}]},{"repeat":1,"steps":[{"kind":"work","minutes":22,"zone":4}]},{"repeat":1,"steps":[{"kind":"coolDown","minutes":13,"zone":1}]}],
-       "hardMinutes":22
+       "parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":18,"zone":2}]},{"repeat":1,"steps":[{"kind":"work","minutes":20,"zone":4}]},{"repeat":1,"steps":[{"kind":"coolDown","minutes":12,"zone":1}]}],
+       "hardMinutes":20
       }
      ]
     }
@@ -10544,7 +10545,7 @@
       "phase":"specific",
       "toward":"half",
       "isEasier":false,
-      "minutes":522,
+      "minutes":492,
       "sessions":[
        {"day":"2027-03-02","kind":"ride","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":true},
        {"day":"2027-03-02","kind":"swim","effort":"easy","minutes":60,"isLong":false,"isBrick":false,"isFixed":false},
@@ -10553,7 +10554,7 @@
        {"day":"2027-03-05","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-05","kind":"ride","effort":"easy","minutes":175,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-03-05","kind":"run","effort":"easy","minutes":87,"isLong":true,"isBrick":false,"isFixed":false},
-       {"day":"2027-03-07","kind":"ride","effort":"hard","minutes":115,"isLong":false,"isBrick":false,"isFixed":false}
+       {"day":"2027-03-07","kind":"ride","effort":"hard","minutes":85,"isLong":false,"isBrick":false,"isFixed":false}
       ],
       "races":[]
      },
@@ -10563,7 +10564,7 @@
       "phase":"taper",
       "toward":"half",
       "isEasier":false,
-      "minutes":390,
+      "minutes":370,
       "sessions":[
        {"day":"2027-03-09","kind":"ride","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":true},
        {"day":"2027-03-09","kind":"swim","effort":"easy","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
@@ -10571,7 +10572,7 @@
        {"day":"2027-03-11","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-12","kind":"ride","effort":"easy","minutes":130,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-03-12","kind":"run","effort":"easy","minutes":65,"isLong":true,"isBrick":false,"isFixed":false},
-       {"day":"2027-03-14","kind":"ride","effort":"hard","minutes":80,"isLong":false,"isBrick":false,"isFixed":false}
+       {"day":"2027-03-14","kind":"ride","effort":"hard","minutes":60,"isLong":false,"isBrick":false,"isFixed":false}
       ],
       "races":[]
      },
@@ -10581,10 +10582,10 @@
       "phase":"taper",
       "toward":"half",
       "isEasier":false,
-      "minutes":275,
+      "minutes":270,
       "sessions":[
        {"day":"2027-03-16","kind":"ride","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":true},
-       {"day":"2027-03-16","kind":"swim","effort":"easy","minutes":35,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-03-16","kind":"swim","effort":"easy","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-17","kind":"swim","effort":"hard","minutes":35,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-18","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-19","kind":"ride","effort":"easy","minutes":95,"isLong":true,"isBrick":false,"isFixed":false},
@@ -10684,12 +10685,12 @@
       {
        "name":"racePace",
        "parts":[
-        {"repeat":1,"steps":[{"kind":"warmUp","minutes":40,"zone":2}]},
-        {"repeat":2,"steps":[{"kind":"work","minutes":15,"zone":3},{"kind":"recover","minutes":2,"zone":1}]},
-        {"repeat":1,"steps":[{"kind":"work","minutes":15,"zone":3}]},
-        {"repeat":1,"steps":[{"kind":"coolDown","minutes":26,"zone":1}]}
+        {"repeat":1,"steps":[{"kind":"warmUp","minutes":30,"zone":2}]},
+        {"repeat":1,"steps":[{"kind":"work","minutes":17,"zone":3},{"kind":"recover","minutes":2,"zone":1}]},
+        {"repeat":1,"steps":[{"kind":"work","minutes":17,"zone":3}]},
+        {"repeat":1,"steps":[{"kind":"coolDown","minutes":19,"zone":1}]}
        ],
-       "hardMinutes":45
+       "hardMinutes":34
       }
      ]
     },
@@ -10697,7 +10698,7 @@
      "index":10,
      "expected":[
       {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":6,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":19,"zone":2}]}],"hardMinutes":0},
-      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":8,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":27,"zone":2}]}],"hardMinutes":0},
+      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":7,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":23,"zone":2}]}],"hardMinutes":0},
       {
        "name":"racePace",
        "parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":13,"zone":2}]},{"repeat":1,"steps":[{"kind":"work","minutes":14,"zone":3}]},{"repeat":1,"steps":[{"kind":"coolDown","minutes":8,"zone":1}]}],
@@ -10772,7 +10773,7 @@
        "phase":"taper",
        "toward":"half",
        "isEasier":false,
-       "minutes":390,
+       "minutes":370,
        "sessions":[
         {"day":"2027-03-09","kind":"ride","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":true},
         {"day":"2027-03-09","kind":"swim","effort":"easy","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
@@ -10780,7 +10781,7 @@
         {"day":"2027-03-11","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
         {"day":"2027-03-12","kind":"ride","effort":"easy","minutes":130,"isLong":true,"isBrick":false,"isFixed":false},
         {"day":"2027-03-12","kind":"run","effort":"easy","minutes":65,"isLong":true,"isBrick":false,"isFixed":false},
-        {"day":"2027-03-14","kind":"ride","effort":"hard","minutes":80,"isLong":false,"isBrick":false,"isFixed":false}
+        {"day":"2027-03-14","kind":"ride","effort":"hard","minutes":60,"isLong":false,"isBrick":false,"isFixed":false}
        ],
        "races":[]
       },
@@ -11126,10 +11127,10 @@
       "phase":"specific",
       "toward":"full",
       "isEasier":false,
-      "minutes":230,
+      "minutes":225,
       "sessions":[
        {"day":"2027-04-15","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-15","kind":"ride","effort":"easy","minutes":75,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-15","kind":"ride","effort":"easy","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-16","kind":"run","effort":"easy","minutes":50,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-04-18","kind":"ride","effort":"easy","minutes":105,"isLong":true,"isBrick":false,"isFixed":false}
       ],
@@ -11141,11 +11142,11 @@
       "phase":"taper",
       "toward":"full",
       "isEasier":false,
-      "minutes":230,
+      "minutes":225,
       "sessions":[
        {"day":"2027-04-20","kind":"ride","effort":"hard","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-22","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-22","kind":"ride","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-22","kind":"ride","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-23","kind":"run","effort":"easy","minutes":40,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-04-25","kind":"ride","effort":"easy","minutes":80,"isLong":true,"isBrick":false,"isFixed":false}
       ],
@@ -11227,7 +11228,7 @@
        "hardMinutes":22
       },
       null,
-      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":45,"zone":2}]}],"hardMinutes":0},
+      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":40,"zone":2}]}],"hardMinutes":0},
       {"name":"long","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":30,"zone":2}]}],"hardMinutes":0},
       {"name":"long","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":70,"zone":2}]}],"hardMinutes":0}
      ]
@@ -11537,12 +11538,12 @@
       "phase":"specific",
       "toward":"full",
       "isEasier":false,
-      "minutes":416,
+      "minutes":411,
       "sessions":[
        {"day":"2027-03-08","kind":"swim","effort":"hard","minutes":60,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-09","kind":"run","effort":"hard","minutes":35,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-10","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-03-11","kind":"ride","effort":"hard","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-03-11","kind":"ride","effort":"hard","minutes":65,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-12","kind":"run","effort":"easy","minutes":35,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-14","kind":"ride","effort":"easy","minutes":160,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-03-14","kind":"run","effort":"easy","minutes":56,"isLong":true,"isBrick":false,"isFixed":false}
@@ -11589,10 +11590,10 @@
       "phase":"specific",
       "toward":"full",
       "isEasier":false,
-      "minutes":414,
+      "minutes":409,
       "sessions":[
        {"day":"2027-03-29","kind":"swim","effort":"easy","minutes":60,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-03-30","kind":"ride","effort":"hard","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-03-30","kind":"ride","effort":"hard","minutes":65,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-31","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-02","kind":"run","effort":"hard","minutes":60,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-04","kind":"ride","effort":"easy","minutes":160,"isLong":true,"isBrick":false,"isFixed":false},
@@ -11606,10 +11607,10 @@
       "phase":"specific",
       "toward":"full",
       "isEasier":false,
-      "minutes":414,
+      "minutes":409,
       "sessions":[
        {"day":"2027-04-05","kind":"swim","effort":"easy","minutes":60,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-06","kind":"ride","effort":"hard","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-06","kind":"ride","effort":"hard","minutes":65,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-07","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-09","kind":"run","effort":"hard","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-11","kind":"ride","effort":"easy","minutes":160,"isLong":true,"isBrick":false,"isFixed":false},
@@ -11639,10 +11640,10 @@
       "phase":"specific",
       "toward":"full",
       "isEasier":false,
-      "minutes":414,
+      "minutes":409,
       "sessions":[
        {"day":"2027-04-19","kind":"swim","effort":"easy","minutes":60,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-20","kind":"ride","effort":"hard","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-20","kind":"ride","effort":"hard","minutes":65,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-21","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-23","kind":"run","effort":"hard","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-25","kind":"ride","effort":"easy","minutes":160,"isLong":true,"isBrick":false,"isFixed":false},
@@ -11656,12 +11657,12 @@
       "phase":"specific",
       "toward":"full",
       "isEasier":false,
-      "minutes":414,
+      "minutes":409,
       "sessions":[
        {"day":"2027-04-26","kind":"swim","effort":"hard","minutes":60,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-27","kind":"run","effort":"hard","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-28","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-29","kind":"ride","effort":"hard","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-29","kind":"ride","effort":"hard","minutes":65,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-02","kind":"ride","effort":"easy","minutes":160,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-05-02","kind":"run","effort":"easy","minutes":79,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-05-02","kind":"run","effort":"easy","minutes":20,"isLong":false,"isBrick":true,"isFixed":false}
@@ -11991,7 +11992,7 @@
       {"day":"2027-03-07","kind":"run","minutes":48},
       {"day":"2027-03-08","kind":"swim","minutes":56},
       {"day":"2027-03-09","kind":"run","minutes":32},
-      {"day":"2027-03-11","kind":"ride","minutes":66},
+      {"day":"2027-03-11","kind":"ride","minutes":61},
       {"day":"2027-03-12","kind":"run","minutes":35},
       {"day":"2027-03-14","kind":"ride","minutes":151},
       {"day":"2027-03-14","kind":"run","minutes":51},
@@ -12006,12 +12007,12 @@
       {"day":"2027-03-28","kind":"ride","minutes":103},
       {"day":"2027-03-28","kind":"run","minutes":55},
       {"day":"2027-03-29","kind":"swim","minutes":25},
-      {"day":"2027-03-30","kind":"ride","minutes":27},
+      {"day":"2027-03-30","kind":"ride","minutes":25},
       {"day":"2027-04-02","kind":"run","minutes":25},
       {"day":"2027-04-04","kind":"ride","minutes":63},
       {"day":"2027-04-04","kind":"run","minutes":25},
       {"day":"2027-04-05","kind":"swim","minutes":25},
-      {"day":"2027-04-06","kind":"ride","minutes":29},
+      {"day":"2027-04-06","kind":"ride","minutes":27},
       {"day":"2027-04-09","kind":"run","minutes":22},
       {"day":"2027-04-11","kind":"ride","minutes":66},
       {"day":"2027-04-11","kind":"run","minutes":28},
@@ -13920,10 +13921,10 @@
       "phase":"taper",
       "toward":"marathon",
       "isEasier":false,
-      "minutes":235,
+      "minutes":230,
       "sessions":[
        {"day":"2027-04-12","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-13","kind":"run","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-13","kind":"run","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-14","kind":"run","effort":"hard","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-16","kind":"run","effort":"easy","minutes":70,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-04-18","kind":"run","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false}
@@ -14028,7 +14029,7 @@
      "index":14,
      "expected":[
       null,
-      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":45,"zone":2}]}],"hardMinutes":0},
+      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":40,"zone":2}]}],"hardMinutes":0},
       {
        "name":"racePace",
        "parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":20,"zone":2}]},{"repeat":1,"steps":[{"kind":"work","minutes":22,"zone":3}]},{"repeat":1,"steps":[{"kind":"coolDown","minutes":13,"zone":1}]}],
@@ -15648,11 +15649,11 @@
       "phase":"taper",
       "toward":"olympic",
       "isEasier":false,
-      "minutes":285,
+      "minutes":280,
       "sessions":[
        {"day":"2027-03-08","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-09","kind":"swim","effort":"easy","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-03-10","kind":"ride","effort":"hard","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-03-10","kind":"ride","effort":"hard","minutes":65,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-11","kind":"run","effort":"hard","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-13","kind":"ride","effort":"easy","minutes":90,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-03-14","kind":"run","effort":"easy","minutes":55,"isLong":true,"isBrick":false,"isFixed":false}
@@ -15752,8 +15753,8 @@
       {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":6,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":19,"zone":2}]}],"hardMinutes":0},
       {
        "name":"racePace",
-       "parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":26,"zone":2}]},{"repeat":1,"steps":[{"kind":"work","minutes":28,"zone":4}]},{"repeat":1,"steps":[{"kind":"coolDown","minutes":16,"zone":1}]}],
-       "hardMinutes":28
+       "parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":24,"zone":2}]},{"repeat":1,"steps":[{"kind":"work","minutes":26,"zone":4}]},{"repeat":1,"steps":[{"kind":"coolDown","minutes":15,"zone":1}]}],
+       "hardMinutes":26
       },
       {
        "name":"racePace",
@@ -21567,13 +21568,13 @@
       "phase":"specific",
       "toward":"half",
       "isEasier":false,
-      "minutes":545,
+      "minutes":540,
       "sessions":[
        {"day":"2027-03-15","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-16","kind":"swim","effort":"hard","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-17","kind":"ride","effort":"hard","minutes":60,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-18","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-03-18","kind":"swim","effort":"easy","minutes":70,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-03-18","kind":"swim","effort":"easy","minutes":65,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-19","kind":"ride","effort":"easy","minutes":190,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-03-20","kind":"run","effort":"hard","minutes":35,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-03-21","kind":"run","effort":"easy","minutes":120,"isLong":true,"isBrick":false,"isFixed":false}
@@ -21673,14 +21674,14 @@
       "phase":"base",
       "toward":"marathon",
       "isEasier":false,
-      "minutes":415,
+      "minutes":405,
       "sessions":[
        {"day":"2027-04-26","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-27","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-27","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-28","kind":"run","effort":"hard","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-28","kind":"ride","effort":"easy","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-29","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-04-29","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-04-29","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-04-30","kind":"ride","effort":"easy","minutes":145,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-05-02","kind":"run","effort":"easy","minutes":90,"isLong":true,"isBrick":false,"isFixed":false}
       ],
@@ -21692,14 +21693,14 @@
       "phase":"base",
       "toward":"marathon",
       "isEasier":false,
-      "minutes":415,
+      "minutes":405,
       "sessions":[
        {"day":"2027-05-03","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-05-04","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-05-04","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-05","kind":"run","effort":"hard","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-05","kind":"ride","effort":"easy","minutes":45,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-06","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-05-06","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-05-06","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-07","kind":"ride","effort":"easy","minutes":145,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-05-09","kind":"run","effort":"easy","minutes":90,"isLong":true,"isBrick":false,"isFixed":false}
       ],
@@ -21711,13 +21712,13 @@
       "phase":"build",
       "toward":"marathon",
       "isEasier":false,
-      "minutes":439,
+      "minutes":429,
       "sessions":[
        {"day":"2027-05-10","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-05-11","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-05-11","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-12","kind":"ride","effort":"hard","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-13","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-05-13","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-05-13","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-14","kind":"ride","effort":"easy","minutes":145,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-05-15","kind":"run","effort":"hard","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-16","kind":"run","effort":"easy","minutes":99,"isLong":true,"isBrick":false,"isFixed":false}
@@ -21748,13 +21749,13 @@
       "phase":"specific",
       "toward":"marathon",
       "isEasier":false,
-      "minutes":458,
+      "minutes":448,
       "sessions":[
        {"day":"2027-05-24","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-05-25","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-05-25","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-26","kind":"ride","effort":"hard","minutes":65,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-27","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-05-27","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-05-27","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-28","kind":"ride","effort":"easy","minutes":145,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-05-29","kind":"run","effort":"hard","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-05-30","kind":"run","effort":"easy","minutes":108,"isLong":true,"isBrick":false,"isFixed":false}
@@ -21767,13 +21768,13 @@
       "phase":"specific",
       "toward":"marathon",
       "isEasier":false,
-      "minutes":478,
+      "minutes":473,
       "sessions":[
        {"day":"2027-05-31","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-06-01","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-06-02","kind":"ride","effort":"hard","minutes":75,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-06-01","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-06-02","kind":"ride","effort":"hard","minutes":80,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-03","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-06-03","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-06-03","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-04","kind":"ride","effort":"easy","minutes":145,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-06-05","kind":"run","effort":"hard","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-06","kind":"run","effort":"easy","minutes":118,"isLong":true,"isBrick":false,"isFixed":false}
@@ -21786,13 +21787,13 @@
       "phase":"specific",
       "toward":"marathon",
       "isEasier":false,
-      "minutes":499,
+      "minutes":494,
       "sessions":[
        {"day":"2027-06-07","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-06-08","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-06-09","kind":"ride","effort":"hard","minutes":85,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-06-08","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-06-09","kind":"ride","effort":"hard","minutes":90,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-10","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-06-10","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-06-10","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-11","kind":"ride","effort":"easy","minutes":145,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-06-12","kind":"run","effort":"hard","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-13","kind":"run","effort":"easy","minutes":129,"isLong":true,"isBrick":false,"isFixed":false}
@@ -21823,14 +21824,14 @@
       "phase":"specific",
       "toward":"marathon",
       "isEasier":false,
-      "minutes":526,
+      "minutes":516,
       "sessions":[
        {"day":"2027-06-21","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-21","kind":"ride","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-06-22","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-06-22","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-23","kind":"ride","effort":"hard","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-24","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-06-24","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-06-24","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-25","kind":"ride","effort":"easy","minutes":145,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-06-26","kind":"run","effort":"hard","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-27","kind":"run","effort":"easy","minutes":141,"isLong":true,"isBrick":false,"isFixed":false}
@@ -21843,14 +21844,14 @@
       "phase":"specific",
       "toward":"marathon",
       "isEasier":false,
-      "minutes":550,
+      "minutes":540,
       "sessions":[
        {"day":"2027-06-28","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-28","kind":"ride","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-06-29","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-06-29","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-06-30","kind":"ride","effort":"hard","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-07-01","kind":"lift","effort":"full","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-07-01","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-07-01","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-07-02","kind":"ride","effort":"easy","minutes":145,"isLong":true,"isBrick":false,"isFixed":false},
        {"day":"2027-07-03","kind":"run","effort":"hard","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-07-04","kind":"run","effort":"easy","minutes":155,"isLong":true,"isBrick":false,"isFixed":false}
@@ -21863,11 +21864,11 @@
       "phase":"taper",
       "toward":"marathon",
       "isEasier":false,
-      "minutes":410,
+      "minutes":405,
       "sessions":[
        {"day":"2027-07-05","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-07-06","kind":"swim","effort":"easy","minutes":40,"isLong":false,"isBrick":false,"isFixed":false},
-       {"day":"2027-07-07","kind":"ride","effort":"hard","minutes":80,"isLong":false,"isBrick":false,"isFixed":false},
+       {"day":"2027-07-07","kind":"ride","effort":"hard","minutes":75,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-07-08","kind":"swim","effort":"easy","minutes":40,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-07-08","kind":"run","effort":"hard","minutes":25,"isLong":false,"isBrick":false,"isFixed":false},
        {"day":"2027-07-09","kind":"ride","effort":"easy","minutes":110,"isLong":true,"isBrick":false,"isFixed":false},
@@ -21969,14 +21970,14 @@
      "expected":[
       null,
       {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":40,"zone":2}]}],"hardMinutes":0},
-      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":45,"zone":2}]}],"hardMinutes":0},
+      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":40,"zone":2}]}],"hardMinutes":0},
       {
        "name":"test",
        "parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":15,"zone":2}]},{"repeat":1,"steps":[{"kind":"allOut","minutes":20,"zone":5}]},{"repeat":1,"steps":[{"kind":"coolDown","minutes":15,"zone":1}]}],
        "hardMinutes":20
       },
       null,
-      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":45,"zone":2}]}],"hardMinutes":0},
+      {"name":"easy","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":40,"zone":2}]}],"hardMinutes":0},
       {"name":"long","parts":[{"repeat":1,"steps":[{"kind":"warmUp","minutes":10,"zone":1}]},{"repeat":1,"steps":[{"kind":"steady","minutes":135,"zone":2}]}],"hardMinutes":0},
       {
        "name":"racePace",
@@ -22047,13 +22048,13 @@
        "phase":"specific",
        "toward":"marathon",
        "isEasier":false,
-       "minutes":450,
+       "minutes":445,
        "sessions":[
         {"day":"2027-05-31","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-        {"day":"2027-06-01","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
-        {"day":"2027-06-02","kind":"ride","effort":"hard","minutes":75,"isLong":false,"isBrick":false,"isFixed":false},
+        {"day":"2027-06-01","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
+        {"day":"2027-06-02","kind":"ride","effort":"hard","minutes":80,"isLong":false,"isBrick":false,"isFixed":false},
         {"day":"2027-06-03","kind":"lift","effort":"light","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
-        {"day":"2027-06-03","kind":"swim","effort":"easy","minutes":55,"isLong":false,"isBrick":false,"isFixed":false},
+        {"day":"2027-06-03","kind":"swim","effort":"easy","minutes":50,"isLong":false,"isBrick":false,"isFixed":false},
         {"day":"2027-06-04","kind":"ride","effort":"easy","minutes":145,"isLong":true,"isBrick":false,"isFixed":false},
         {"day":"2027-06-05","kind":"ride","effort":"easy","minutes":30,"isLong":false,"isBrick":false,"isFixed":false},
         {"day":"2027-06-06","kind":"ride","effort":"easy","minutes":90,"isLong":false,"isBrick":false,"isFixed":false}
@@ -22213,7 +22214,7 @@
       {"day":"2027-03-14","kind":"run","minutes":116},
       {"day":"2027-03-16","kind":"swim","minutes":70},
       {"day":"2027-03-17","kind":"ride","minutes":62},
-      {"day":"2027-03-18","kind":"swim","minutes":67},
+      {"day":"2027-03-18","kind":"swim","minutes":62},
       {"day":"2027-03-19","kind":"ride","minutes":193},
       {"day":"2027-03-20","kind":"run","minutes":36},
       {"day":"2027-03-21","kind":"run","minutes":123},
@@ -22243,16 +22244,16 @@
       {"day":"2027-04-22","kind":"swim","minutes":29},
       {"day":"2027-04-23","kind":"ride","minutes":86},
       {"day":"2027-04-25","kind":"run","minutes":55},
-      {"day":"2027-04-27","kind":"swim","minutes":56},
+      {"day":"2027-04-27","kind":"swim","minutes":51},
       {"day":"2027-04-28","kind":"run","minutes":26},
       {"day":"2027-04-28","kind":"ride","minutes":45},
-      {"day":"2027-04-29","kind":"swim","minutes":57},
+      {"day":"2027-04-29","kind":"swim","minutes":52},
       {"day":"2027-04-30","kind":"ride","minutes":150},
       {"day":"2027-05-02","kind":"run","minutes":91},
-      {"day":"2027-05-04","kind":"swim","minutes":54},
+      {"day":"2027-05-04","kind":"swim","minutes":49},
       {"day":"2027-05-05","kind":"run","minutes":26},
       {"day":"2027-05-05","kind":"ride","minutes":44},
-      {"day":"2027-05-06","kind":"swim","minutes":54},
+      {"day":"2027-05-06","kind":"swim","minutes":49},
       {"day":"2027-05-07","kind":"ride","minutes":151},
       {"day":"2027-05-09","kind":"run","minutes":94}
      ],
@@ -22260,7 +22261,7 @@
      "today":"2027-05-26",
      "expected":{
       "reason":"break",
-      "changes":{"from":"2027-05-31","races":[{"day":"2027-07-25","distance":"marathon","priority":"A"}],"crossTrain":true,"racedBefore":true,"usualMinutes":210,"longest":{"swim":57,"ride":151,"run":94},"afterBreak":true}
+      "changes":{"from":"2027-05-31","races":[{"day":"2027-07-25","distance":"marathon","priority":"A"}],"crossTrain":true,"racedBefore":true,"usualMinutes":205,"longest":{"swim":52,"ride":151,"run":94},"afterBreak":true}
      }
     }
    ]

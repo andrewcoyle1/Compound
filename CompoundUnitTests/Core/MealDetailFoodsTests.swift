@@ -245,6 +245,22 @@ extension MealDetailPresenterTests {
         #expect(!screen.presenter.canEdit)
     }
 
+    @Test("Test Add Food Stays Once Something Has Changed")
+    func testAddFoodStays() throws {
+        let screen = makeScreen()
+        // It is the main button itself.
+        #expect(!screen.presenter.offersAddFoodBesideMain)
+        try open("Rice", on: screen.presenter)
+        #expect(screen.presenter.offersAddFoodBesideMain)
+        screen.presenter.onAmountChanged { $0.show(150) }
+        screen.presenter.onMealPressed()
+        #expect(screen.presenter.hasChanges)
+        #expect(screen.presenter.offersAddFoodBesideMain)
+
+        screen.presenter.onPartPressed()
+        #expect(!screen.presenter.offersAddFoodBesideMain)
+    }
+
     @Test("Test Typing The Same Figure Is No Change")
     func testTheSameFigureIsNoChange() throws {
         var figures = try #require(FoodFigures(item: item("Rice", calories: 200), foods: [], userId: nil))

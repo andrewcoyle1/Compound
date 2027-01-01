@@ -109,10 +109,6 @@ struct MealDetailView<Scanner: View>: View {
     private func tiles<Tile: View>(@ViewBuilder tile: @escaping (MealChanges.Food) -> Tile) -> some View {
         PlateGrid(columns: isCompact ? 3 : 2) {
             ForEach(presenter.foods) { tile($0) }
-            // Save has taken the foot, and there can be more to add before it.
-            if presenter.hasChanges {
-                AddFoodTile(isCompact: isCompact, action: presenter.onAddFoodPressed)
-            }
         }
     }
 
@@ -190,7 +186,11 @@ struct MealDetailView<Scanner: View>: View {
             } else {
                 DayLeftCard(day: presenter.dayLeft)
             }
-            mainButton
+            // Side by side: there can be more to add before Save, and the foot is no taller for it.
+            HStack(spacing: PlateMetrics.gap) {
+                if presenter.offersAddFoodBesideMain { addFoodBesideMain }
+                mainButton
+            }
         }
         .padding(.horizontal, Spacing.l)
         .padding(.vertical, Spacing.s)
@@ -199,6 +199,18 @@ struct MealDetailView<Scanner: View>: View {
         // A button that grows to two lines makes the foot taller, rather than squeezing the card over it.
         .fixedSize(horizontal: false, vertical: true)
         .background(Color.canvas)
+    }
+
+    /// Only its symbol at the largest sizes, where Save needs the width.
+    @ViewBuilder
+    private var addFoodBesideMain: some View {
+        let button = Button("Add Food", systemImage: Symbol.add, action: presenter.onAddFoodPressed)
+            .disabled(presenter.isSaving)
+        if dynamicTypeSize.isAccessibilitySize {
+            button.buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide, isOnCanvas: true))
+        } else {
+            button.buttonStyle(PlateCanvasStyle())
+        }
     }
 
     /// The one thing to do next. Save, as soon as there is something to save.

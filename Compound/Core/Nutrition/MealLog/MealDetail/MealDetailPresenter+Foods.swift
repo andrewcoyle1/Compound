@@ -21,6 +21,11 @@ extension MealDetailPresenter {
         onFoodPressed(first)
     }
 
+    /// Once Save or Done is the main button, adding stays beside it.
+    var offersAddFoodBesideMain: Bool {
+        isEditable && moment != .part && typing == nil && !isAtZero && (hasChanges || moment != .meal)
+    }
+
     // MARK: - Another meal
 
     /// The day's other meals, to move a food to.

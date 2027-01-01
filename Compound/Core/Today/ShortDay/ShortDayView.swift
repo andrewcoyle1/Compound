@@ -81,7 +81,7 @@ struct ShortDayView: View {
 
 extension CoreRouter {
     func showShortDayView(presenter: TodayPresenter, reading: ShortDayReading, onGone: @escaping () -> Void) {
-        router.showScreen(.sheet, onDidDismiss: onGone) { router in
+        router.showScreen(.sheetConfig(config: .half), onDidDismiss: onGone) { router in
             ShortDayView(presenter: presenter, reading: reading, onDone: { router.dismissScreen() })
         }
     }

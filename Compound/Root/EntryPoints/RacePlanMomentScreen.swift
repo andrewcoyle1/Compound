@@ -150,6 +150,7 @@ private enum RacePlanSample {
         // Signing the sample in takes a moment.
         for _ in 0..<50 where interactor.racePlan == nil { try? await Task.sleep(for: .milliseconds(100)) }
         await together(interactor.cardioSessions) { try? await interactor.deleteCardioSession(id: $0.id) }
+        for _ in 0..<50 where !interactor.cardioSessions.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
         // Answered, so that Today doesn't ask over the picture.
         try? await interactor.setStreakReminder(isEnabled: false)
         if moment == .empty {
@@ -170,6 +171,8 @@ private enum RacePlanSample {
             }
         }
         await together(done) { try? await interactor.saveCardioSession($0) }
+        // The screens read them once, as they open, and they come back a moment after they are saved.
+        for _ in 0..<50 where interactor.cardioSessions.count < done.count { try? await Task.sleep(for: .milliseconds(100)) }
         if moment == .eased, let week = week(in: interactor) {
             try? await interactor.changePlanWeek(week) { $0.sore = [PlanSoreSpot(area: .known(.calf), pain: 4, isWorse: false)] }
         }

@@ -23,7 +23,7 @@ final class PlanChangesPresenter {
 
     /// When they start: with the next workout, whichever round that is in.
     var startText: String {
-        guard editor.isActive, let next = editor.progress.next else { return String(localized: "From the plan’s first round.") }
+        guard editor.isActive, let next = editor.progress.next else { return String(localized: "From the block’s first round.") }
         return String(localized: "From \(next.dayPlan.name), in round \(editor.round(of: next.dayPlan.id)).")
     }
 
@@ -44,7 +44,7 @@ final class PlanChangesPresenter {
         } catch {
             interactor.trackEvent(event: Event.saveFail(error: error))
             interactor.playHaptic(option: .error)
-            router.showAlert(title: String(localized: "Unable to Save Mesocycle"), error: error)
+            router.showAlert(title: String(localized: "Unable to Save Block"), error: error)
         }
     }
 }

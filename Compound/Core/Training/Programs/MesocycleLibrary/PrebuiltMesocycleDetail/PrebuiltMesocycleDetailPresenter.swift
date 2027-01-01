@@ -62,7 +62,7 @@ class PrebuiltMesocycleDetailPresenter {
         guard !isStarting, let userId = interactor.userId else { return }
         interactor.trackEvent(event: Event.change(mesocycleId: mesocycle.id))
         let copy = MesocycleManager.copy(of: mesocycle, authorId: userId)
-        let design = MesocycleDesignDelegate(plan: copy, onComplete: delegate.onStarted)
+        let design = MesocycleDesignDelegate(plan: copy, onComplete: delegate.onStarted, onMade: delegate.onAdded)
         if delegate.isMakingAPlan { router.showMesocycleDesignView(delegate: design) } else { router.showNewMesocycleView(delegate: design) }
     }
 
@@ -74,6 +74,24 @@ class PrebuiltMesocycleDetailPresenter {
 
     func onViewDisappear() {
         interactor.trackEvent(event: Event.onDisappear(mesocycleId: mesocycle.id))
+    }
+
+    var isAdding: Bool { delegate.onAdded != nil }
+
+    /// Keeps a copy for the program it is picked for. Nothing starts.
+    func onAddPressed() async {
+        guard !isStarting, let onAdded = delegate.onAdded else { return }
+        isStarting = true
+        defer { isStarting = false }
+        do {
+            let copy = try await interactor.keepCopy(of: mesocycle)
+            interactor.playHaptic(option: .success)
+            onAdded(copy)
+        } catch {
+            interactor.trackEvent(event: Event.startFail(mesocycleId: mesocycle.id, error: error))
+            interactor.playHaptic(option: .error)
+            router.showAlert(title: String(localized: "Unable to Save Block"), error: error)
+        }
     }
 
     /// Copies the template under the user and makes the copy active, then returns to the library,
@@ -99,7 +117,7 @@ class PrebuiltMesocycleDetailPresenter {
         } catch {
             interactor.trackEvent(event: Event.startFail(mesocycleId: mesocycle.id, error: error))
             interactor.playHaptic(option: .error)
-            router.showAlert(title: String(localized: "Unable to Start Mesocycle"), error: error)
+            router.showAlert(title: String(localized: "Unable to Start Program"), error: error)
         }
     }
 }

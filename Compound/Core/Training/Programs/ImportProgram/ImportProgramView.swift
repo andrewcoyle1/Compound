@@ -52,7 +52,7 @@ struct ImportProgramView: View {
         .onDisappear { presenter.onViewDisappear() }
     }
 
-    private var title: String { presenter.isPhoto ? String(localized: "A Photo of a Plan") : String(localized: "Import Program") }
+    private var title: String { presenter.isPhoto ? String(localized: "A Photo of a Program") : String(localized: "Import Program") }
 
     /// "3 days, 8 weeks"
     private func subtitle(_ summary: ImportProgramPresenter.Summary) -> String {
@@ -106,7 +106,7 @@ struct ImportProgramView: View {
                 Button("Choose a Photo", systemImage: Symbol.photo) { isPickingPhoto = true }.buttonStyle(PlateCanvasStyle())
             }
         } else {
-            Text("Bring your plan").plateFont(.figureLarge)
+            Text("Bring your program").plateFont(.figureLarge)
             ProgressNote(
                 symbol: Symbol.importFile,
                 title: String(localized: "Spreadsheet, CSV or JSON"),

@@ -235,7 +235,7 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `ExerciseModelManager` | Exercise library (local SwiftData + Firestore) + prebuilt seeding |
 | `ExerciseUnitPreferenceManager` | Per-exercise weight/distance unit preferences |
 | `MesocycleManager` | Mesocycles (a program of day plans run for N microcycles) with local/remote sync |
-| `MacrocycleManager` | Macrocycles: ordered mesocycles, the current mesocycle's start and skips. `MesocycleSchedule` derives today's workout and microcycle progress from it (a queue, not a calendar) |
+| `MacrocycleManager` | Macrocycles: ordered mesocycles, the current mesocycle's start and skips. On screen a macrocycle is a **program** and a mesocycle a **block**: `Program` is what the screens read, and `CoreInteractor+Programs` saves a change with its Undo. `MesocycleSchedule` derives today's workout and microcycle progress from it (a queue, not a calendar) |
 | `GymProfileManager` | Available equipment per gym |
 | `NutritionManager` / `MealLogManager` | Food logging and nutrition targets |
 | `FoodManager` / `RecipeTemplateManager` | Food and recipe library |
@@ -610,6 +610,9 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
   daily for any it missed. No trigger here retries by itself, because the release can't deploy one without `--force`.
 - RevenueCat is told the user's id and nothing else (`PurchaseProfileAttributes.noneKept`).
 - `onUserDeleted` first writes `erasures/{uid}`, a server-only list of accounts whose records outside Firestore must go.
+- A workout's notes are in `users/{uid}/workout_notes/{session_id}`, which only its author reads: whoever may see a workout
+  downloads all of it. `PrivateNotesSessionService` parts them on a save and joins them on a read, so the rest of the
+  app sees whole workouts, and `withNotes` in `functions/coach.js` does the same for the coach.
 - A nudge needs its receiver to follow the sender, and `onChallengeMembersChanged` takes anyone who doesn't follow the
   owner out of a challenge. `onUsernameReserved` lets go of handles a person holds and doesn't use.
 - `prepareAccountPrivacy` filled both in once for the accounts that were there already, and marks it

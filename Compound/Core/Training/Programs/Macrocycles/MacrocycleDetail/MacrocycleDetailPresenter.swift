@@ -2,16 +2,16 @@
 //  MacrocycleDetailPresenter.swift
 //  Compound
 //
-//  One macrocycle, new or saved: its name, its mesocycles in order, and where to start it. Starting
-//  defaults to the first microcycle of the first mesocycle; someone joining part-way picks where
-//  they are, and the microcycles before it count as done.
+//  One program: its name and its blocks in order. Everything done here is saved at once and can be undone.
+//  What is done and the block under way stay where they are; `Macrocycle+Blocks` has the rules.
 //
 
 import SwiftUI
 
 struct MacrocycleDetailDelegate {
-    /// Nil for a new macrocycle.
-    var macrocycle: Macrocycle?
+    let macrocycle: Macrocycle
+    /// What was done to it on the page before, to undo here.
+    var change: ProgramChange?
 }
 
 @Observable
@@ -19,217 +19,255 @@ struct MacrocycleDetailDelegate {
 class MacrocycleDetailPresenter {
     private let interactor: MacrocycleDetailInteractor
     private let router: MacrocycleDetailRouter
-    private let existing: Macrocycle?
+    private let opened: Macrocycle
 
-    var name: String
-    /// Mesocycle ids in order. A mesocycle may appear more than once.
-    var mesocycleIds: [String]
-    var startMesocycleIndex = 0 {
-        didSet { startMicrocycleIndex = min(startMicrocycleIndex, max(startMicrocycleCount - 1, 0)) }
-    }
-    var startMicrocycleIndex = 0
+    /// The last thing saved, until the next one or until this page is left.
+    private(set) var change: ProgramChange?
     private(set) var isSaving = false
+    var isNaming = false
+    /// The block whose name is being typed, by its place.
+    var namingPlace: Int?
 
     init(interactor: MacrocycleDetailInteractor, router: MacrocycleDetailRouter, delegate: MacrocycleDetailDelegate) {
         self.interactor = interactor
         self.router = router
-        self.existing = delegate.macrocycle
-        self.name = delegate.macrocycle?.name ?? ""
-        self.mesocycleIds = delegate.macrocycle?.mesocycleIds ?? []
+        opened = delegate.macrocycle
+        change = delegate.change
     }
 
-    var isNew: Bool { existing == nil }
+    func onViewAppear() { interactor.trackScreenEvent(event: Event.onAppear) }
+    func onViewDisappear() { interactor.trackEvent(event: Event.onDisappear) }
 
-    var title: String {
-        isNew ? String(localized: "New Season") : name
-    }
+    // MARK: - What it says
 
-    /// The macrocycle being followed right now, so starting it again means starting over.
-    var isFollowing: Bool {
-        guard let existing else { return false }
-        return interactor.currentMacrocycle?.id == existing.id && interactor.currentMacrocycle?.status == .active
-    }
+    var program: Program { interactor.program(opened) }
+    private var macrocycle: Macrocycle { program.macrocycle }
+    private var progress: MesocycleSchedule.Progress? { interactor.progress(of: program) }
 
-    var startButtonTitle: String {
-        isFollowing ? String(localized: "Start Over") : String(localized: "Start Season")
-    }
+    var isFollowed: Bool { macrocycle.isFollowed }
 
-    var entries: [(index: Int, mesocycle: Mesocycle)] {
-        mesocycleIds.enumerated().compactMap { index, id in
-            interactor.mesocycles.first { $0.id == id }.map { (index, $0) }
+    /// "6 rounds, done", "Now, round 3 of 4", "3 rounds, 3 workouts each"
+    func detail(of block: Program.Block) -> String {
+        let rounds = block.mesocycle.roundsText
+        switch program.state(of: block) {
+        case .done: return String(localized: "\(rounds), done")
+        case .now:
+            guard let progress, !progress.isMesocycleComplete else { return String(localized: "\(rounds), done") }
+            return String(localized: "Now, round \(progress.currentCycleIndex + 1) of \(block.rounds)")
+        case .later: return String(localized: "\(rounds), \(block.mesocycle.workoutsText) each")
         }
     }
 
-    var library: [Mesocycle] {
-        interactor.mesocycles.filter { !Mesocycle.isEasyRound($0.id) }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    var footFigure: (figure: String, detail: String) {
+        guard isFollowed else {
+            return (program.rounds.formatted(), program.rounds == 1 ? String(localized: "round") : String(localized: "rounds"))
+        }
+        let toGo = program.workoutsToGo(progress: progress)
+        return (toGo.formatted(), Program.toGoUnit(toGo))
     }
 
-    var startMicrocycleCount: Int {
-        let id = mesocycleIds.indices.contains(startMesocycleIndex) ? mesocycleIds[startMesocycleIndex] : nil
-        return max(interactor.mesocycles.first { $0.id == id }?.numMicrocycles ?? 1, 1)
+    var canMoveAny: Bool { program.blocks.contains { canMove($0, by: 1) } }
+
+    // MARK: - The one thing to do
+
+    enum Main { case nextWorkout, whatNext, start }
+
+    var main: Main {
+        guard isFollowed else { return .start }
+        return interactor.endedBlock == nil ? .nextWorkout : .whatNext
     }
 
-    /// "3 blocks, 14 rounds"
-    var summary: String {
-        guard !entries.isEmpty else { return String(localized: "blocks, one after another") }
-        let blocks = String(localized: "\(entries.count) blocks")
-        let rounds = String(localized: "\(entries.map { max($0.mesocycle.numMicrocycles, 1) }.reduce(0, +)) rounds")
-        return "\(blocks), \(rounds)"
-    }
-
-    /// "4 rounds, 3 workouts each"
-    func detail(of mesocycle: Mesocycle) -> String {
-        let rounds = String(localized: "\(mesocycle.numMicrocycles) rounds")
-        let workouts = String(localized: "\(mesocycle.workoutTemplates.count { !$0.exercises.isEmpty }) workouts")
-        return String(localized: "\(rounds), \(workouts) each")
-    }
-
-    var canSave: Bool {
-        !trimmedName.isEmpty && !mesocycleIds.isEmpty && !isSaving
-    }
-
-    private var trimmedName: String {
-        name.trimmingCharacters(in: .whitespaces)
-    }
-
-    func onViewAppear() {
-        interactor.trackScreenEvent(event: Event.onAppear(isNew: isNew))
-    }
-
-    func onViewDisappear() {
-        interactor.trackEvent(event: Event.onDisappear(isNew: isNew))
-    }
-
-    func onAddMesocyclePressed(_ mesocycle: Mesocycle) {
-        mesocycleIds.append(mesocycle.id)
-        if name.isEmpty { name = mesocycle.name }
-        interactor.playHaptic(option: .selection)
-    }
-
-    /// One block to another place. The start stays on the block it was on.
-    func onBlockMoved(from source: Int, to destination: Int) {
-        guard source != destination, mesocycleIds.indices.contains(source), mesocycleIds.indices.contains(destination) else { return }
-        var places = Array(mesocycleIds.indices)
-        places.insert(places.remove(at: source), at: destination)
-        let ids = mesocycleIds
-        mesocycleIds = places.map { ids[$0] }
-        let round = startMicrocycleIndex
-        startMesocycleIndex = places.firstIndex(of: startMesocycleIndex) ?? 0
-        startMicrocycleIndex = round
-        interactor.playHaptic(option: .selection)
-    }
-
-    /// The start stays on its block, or goes to the one that takes its place.
-    func onDeleteMesocycles(at offsets: IndexSet) {
-        let before = offsets.count { $0 < startMesocycleIndex }
-        if offsets.contains(startMesocycleIndex) { startMicrocycleIndex = 0 }
-        let round = startMicrocycleIndex
-        mesocycleIds.remove(atOffsets: offsets)
-        startMesocycleIndex = min(startMesocycleIndex - before, max(mesocycleIds.count - 1, 0))
-        startMicrocycleIndex = min(round, startMicrocycleCount - 1)
-    }
-
-    func onSavePressed() {
-        guard canSave else { return }
-        run(start: Event.saveStart, success: Event.saveSuccess, failure: Event.saveFail) { [self] in
-            try await interactor.saveMacrocycle(edited())
+    func onMainPressed() {
+        switch main {
+        case .start: start(at: 0)
+        case .whatNext:
+            change = nil
+            router.showBlockEndView()
+        case .nextWorkout:
+            let delegate = WorkoutTemplateDetailDelegate(nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions) { [weak self] in
+                Task { @MainActor in self?.router.showWorkoutTrackerView() }
+            }
+            guard let delegate else { return }
+            change = nil
+            router.showWorkoutTemplateDetailView(delegate: delegate)
         }
     }
 
-    /// Asks first when it would replace the macrocycle being followed, or restart this one.
-    func onStartPressed() {
-        guard canSave else { return }
-        guard let current = interactor.currentMacrocycle, current.status == .active else {
-            start()
+    // MARK: - Its name
+
+    func onInfoPressed() { router.showProgramWords() }
+
+    func onRenamePressed() {
+        change = nil
+        isNaming = true
+    }
+
+    func onRenamed(_ name: String) async {
+        // A program of one block goes by the block's name.
+        if program.isSingle, let block = program.blocks.first(where: { !Mesocycle.isEasyRound($0.mesocycle.id) }) {
+            return await onRenamed(block, to: name)
+        }
+        var renamed = macrocycle
+        renamed.name = name
+        await save(renamed, as: .renamed)
+    }
+
+    // MARK: - A block
+
+    func onBlockPressed(_ block: Program.Block) {
+        guard namingPlace == nil, !isNaming else {
+            endNaming()
             return
         }
-        let confirmTitle = startButtonTitle
-        router.showAlert(
-            title: isFollowing ? String(localized: "Restart \(current.name)?") : String(localized: "Replace \(current.name)?"),
-            subtitle: String(localized: "Progress in the season you're following stops counting. Your workout history is kept."),
-            buttons: {
-                AnyView(
-                    Group {
-                        Button(confirmTitle, role: .destructive) { self.start() }
-                        Button("Cancel", role: .cancel) { }
-                    }
-                )
-            }
-        )
+        change = nil
+        router.showEditMesocycleView(delegate: EditMesocycleDelegate(mesocycle: block.mesocycle, macrocycle: macrocycle, place: block.place))
+    }
+
+    func onRenamePressed(_ block: Program.Block) {
+        change = nil
+        namingPlace = block.place
+    }
+
+    func endNaming() {
+        isNaming = false
+        namingPlace = nil
+    }
+
+    /// The other programs the name being typed shows in too.
+    var othersWithName: [String] {
+        guard let block = program.blocks.first(where: { $0.place == namingPlace }) else { return [] }
+        return interactor.otherPrograms(with: block.mesocycle.id, than: macrocycle.id)
+    }
+
+    func onRenamed(_ block: Program.Block, to name: String) async {
+        let id = block.mesocycle.id, before = block.mesocycle.name
+        await perform(ProgramChange(kind: .renamed) { [interactor] in try await interactor.renameBlock(id, to: before) }) { [interactor] in
+            try await interactor.renameBlock(id, to: name)
+        }
+    }
+
+    /// The place a block would take. An easy round or a block that is gone may lie between.
+    private func target(of block: Program.Block, by step: Int) -> Int? {
+        let blocks = program.blocks
+        guard let row = blocks.firstIndex(where: { $0.place == block.place }), blocks.indices.contains(row + step) else { return nil }
+        return blocks[row + step].place
+    }
+
+    func canMove(_ block: Program.Block, by step: Int) -> Bool {
+        target(of: block, by: step).map { macrocycle.canMoveBlock(from: block.place, to: $0) } ?? false
+    }
+
+    func onMovePressed(_ block: Program.Block, by step: Int) async {
+        guard let target = target(of: block, by: step) else { return }
+        await move(from: block.place, to: target)
+    }
+
+    func onDropped(_ dragged: String, on block: Program.Block) async {
+        guard let place = Int(dragged) else { return }
+        await move(from: place, to: block.place)
+    }
+
+    private func move(from place: Int, to target: Int) async {
+        guard macrocycle.canMoveBlock(from: place, to: target) else { return }
+        await save(macrocycle.movingBlock(from: place, to: target), as: .moved)
+    }
+
+    func canTakeOut(_ block: Program.Block) -> Bool { macrocycle.canTakeOutBlock(at: block.place) }
+
+    func onTakeOutPressed(_ block: Program.Block) async {
+        guard canTakeOut(block) else { return }
+        await save(macrocycle.takingOutBlock(at: block.place), as: .takenOut)
+    }
+
+    func onAddPressed() {
+        change = nil
+        router.showNewProgramView(delegate: NewProgramDelegate(purpose: .block(onPicked: { [weak self] mesocycle in
+            Task { await self?.add(mesocycle) }
+        })))
+    }
+
+    func add(_ mesocycle: Mesocycle) async {
+        await save(macrocycle.addingBlock(mesocycle.id), as: .added)
+    }
+
+    // MARK: - Starting it
+
+    func onStartPressed(at block: Program.Block) { start(at: block.place) }
+    func onStartAgainPressed() { start(at: 0) }
+
+    private func start(at place: Int) {
+        change = nil
+        router.showProgramStartView(delegate: ProgramStartDelegate(macrocycle: macrocycle, place: place) { [weak self] change in
+            self?.change = change
+        })
+    }
+
+    // MARK: - Saving
+
+    private func save(_ macrocycle: Macrocycle, as kind: ProgramChange.Kind) async {
+        let before = interactor.programSnapshot
+        await perform(ProgramChange(kind: kind) { [interactor] in try await interactor.putBackPrograms(before) }) { [interactor] in
+            try await interactor.saveMacrocycle(macrocycle)
+        }
+    }
+
+    private func perform(_ change: ProgramChange, _ write: () async throws -> Void) async {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+        interactor.trackEvent(event: Event.saveStart(change.kind))
+        do {
+            try await write()
+            interactor.trackEvent(event: Event.saveSuccess(change.kind))
+            interactor.playHaptic(option: .success)
+            self.change = change
+        } catch {
+            interactor.trackEvent(event: Event.saveFail(error: error))
+            interactor.playHaptic(option: .error)
+            router.showAlert(title: String(localized: "Unable to Save Program"), error: error)
+        }
+    }
+
+    func onUndoPressed() async {
+        guard let change, !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            try await change.undo()
+            self.change = nil
+            interactor.playHaptic(option: .success)
+        } catch {
+            interactor.trackEvent(event: Event.saveFail(error: error))
+            interactor.playHaptic(option: .error)
+            router.showAlert(title: String(localized: "Unable to Save Program"), error: error)
+        }
     }
 
     func onDeletePressed() {
-        guard let existing else { return }
-        router.showAlert(
-            title: String(localized: "Delete \(existing.name)?"),
-            subtitle: String(localized: "The blocks in it are kept. This can't be undone."),
-            buttons: {
-                AnyView(
-                    Group {
-                        Button("Delete", role: .destructive) {
-                            self.run(start: Event.deleteStart, success: Event.deleteSuccess, failure: Event.deleteFail) { [self] in
-                                try await interactor.deleteMacrocycle(existing)
-                            }
-                        }
-                        Button("Cancel", role: .cancel) { }
-                    }
-                )
-            }
-        )
+        router.showDeleteProgramAlert(program) { [weak self] in await self?.delete() }
     }
 
-    private func start() {
-        let macrocycle = edited()
-        let mesocycleIndex = startMesocycleIndex
-        let microcycleIndex = startMicrocycleIndex
-        interactor.trackEvent(event: Event.start(mesocycleIndex: mesocycleIndex, microcycleIndex: microcycleIndex))
-        run(start: nil, success: Event.startSuccess, failure: Event.startFail) { [self] in
-            try await interactor.startMacrocycle(macrocycle, atMesocycle: mesocycleIndex, microcycle: microcycleIndex)
+    func delete() async {
+        interactor.trackEvent(event: Event.deleteStart)
+        do {
+            try await interactor.deleteProgram(macrocycle)
+            interactor.trackEvent(event: Event.deleteSuccess)
+            interactor.playHaptic(option: .success)
+            router.dismissScreen()
+        } catch {
+            interactor.trackEvent(event: Event.deleteFail(error: error))
+            interactor.playHaptic(option: .error)
+            router.showAlert(title: String(localized: "Unable to Delete Program"), error: error)
         }
-    }
-
-    /// Runs a write, then leaves; on failure stays, with an alert. `start` is nil for starting the
-    /// macrocycle, whose `MacrocycleDetailView_Start` (with the start point) is logged by `start()`.
-    private func run(start: Event?, success: Event, failure: @escaping (Error) -> Event, _ write: @escaping () async throws -> Void) {
-        if let start { interactor.trackEvent(event: start) }
-        isSaving = true
-        Task {
-            defer { isSaving = false }
-            do {
-                try await write()
-                interactor.trackEvent(event: success)
-                interactor.playHaptic(option: .success)
-                router.dismissScreen()
-            } catch {
-                interactor.trackEvent(event: failure(error))
-                interactor.playHaptic(option: .error)
-                router.showAlert(error: error)
-            }
-        }
-    }
-
-    private func edited() -> Macrocycle {
-        var macrocycle = existing ?? Macrocycle(
-            authorId: interactor.userId ?? "",
-            name: trimmedName,
-            mesocycleIds: mesocycleIds,
-            status: .notStarted
-        )
-        macrocycle.name = trimmedName
-        macrocycle.mesocycleIds = mesocycleIds
-        return macrocycle
     }
 }
 
 extension MacrocycleDetailPresenter {
     enum Event: LoggableEvent {
-        case onAppear(isNew: Bool)
-        case onDisappear(isNew: Bool)
-        case start(mesocycleIndex: Int, microcycleIndex: Int)
-        case startSuccess
-        case startFail(error: Error)
-        case saveStart
-        case saveSuccess
+        case onAppear
+        case onDisappear
+        case saveStart(ProgramChange.Kind)
+        case saveSuccess(ProgramChange.Kind)
         case saveFail(error: Error)
         case deleteStart
         case deleteSuccess
@@ -239,9 +277,6 @@ extension MacrocycleDetailPresenter {
             switch self {
             case .onAppear:      return "MacrocycleDetailView_Appear"
             case .onDisappear:   return "MacrocycleDetailView_Disappear"
-            case .start:         return "MacrocycleDetailView_Start"
-            case .startSuccess:  return "MacrocycleDetailView_Start_Success"
-            case .startFail:     return "MacrocycleDetailView_Start_Fail"
             case .saveStart:     return "MacrocycleDetailView_Save_Start"
             case .saveSuccess:   return "MacrocycleDetailView_Save_Success"
             case .saveFail:      return "MacrocycleDetailView_Save_Fail"
@@ -253,21 +288,16 @@ extension MacrocycleDetailPresenter {
 
         var parameters: [String: Any]? {
             switch self {
-            case .onAppear(let isNew), .onDisappear(let isNew):
-                return ["is_new": isNew]
-            case .start(let mesocycleIndex, let microcycleIndex):
-                return ["start_mesocycle_index": mesocycleIndex, "start_microcycle_index": microcycleIndex]
-            case .startFail(let error), .saveFail(let error), .deleteFail(let error):
-                return error.eventParameters
-            default:
-                return nil
+            case .saveStart(let kind), .saveSuccess(let kind): return ["change": String(describing: kind)]
+            case .saveFail(let error), .deleteFail(let error): return error.eventParameters
+            default: return nil
             }
         }
 
         var type: LogType {
             switch self {
-            case .startFail, .saveFail, .deleteFail: return .severe
-            default:                                 return .analytic
+            case .saveFail, .deleteFail: return .severe
+            default:                     return .analytic
             }
         }
     }

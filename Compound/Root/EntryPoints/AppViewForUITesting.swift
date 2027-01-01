@@ -229,7 +229,6 @@ extension AppViewForUITesting {
                 return builder.prebuiltMesocycleDetailView(router: $0, delegate: delegate).any()
             }),
             ("STARTSCREEN_READY_MADE_PLANS", { builder.planPickView(router: $0, delegate: PlanPickDelegate(kind: .readyMade)).any() }),
-            ("STARTSCREEN_MACROCYCLES", { builder.macrocyclesView(router: $0).any() }),
             ("STARTSCREEN_MACROCYCLE_DETAIL", {
                 builder.macrocycleDetailView(router: $0, delegate: MacrocycleDetailDelegate(macrocycle: .mock)).any()
             }),
@@ -552,6 +551,14 @@ extension AppViewForUITesting {
         return { YourPlanMomentScreen(builder: builder, router: $0, moment: moment).any() }
     }
 
+    /// Programs and their blocks.
+    private var programMomentScreen: ((AnyRouter) -> AnyView)? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let moment = ProgramMoment.allCases.first(where: { arguments.contains($0.rawValue) }) else { return nil }
+        let builder = builder
+        return { ProgramMomentScreen(builder: builder, router: $0, moment: moment).any() }
+    }
+
     /// A block or a plan that is done.
     private var blockMomentScreen: ((AnyRouter) -> AnyView)? {
         let arguments = ProcessInfo.processInfo.arguments
@@ -638,6 +645,7 @@ extension AppViewForUITesting {
         if let screen = planMomentScreen ?? finishedMomentScreen ?? yourPlanMomentScreen { return screen }
         if let screen = firstRunMomentScreen ?? sheetMomentScreen { return screen }
         if let screen = settingsMomentScreen ?? runsMomentScreen ?? movedMomentScreen { return screen }
-        return blockMomentScreen ?? trainingMomentScreen ?? balanceMomentScreen ?? loadMomentScreen ?? socialMomentScreen
+        if let screen = programMomentScreen ?? blockMomentScreen { return screen }
+        return trainingMomentScreen ?? balanceMomentScreen ?? loadMomentScreen ?? socialMomentScreen
     }
 }

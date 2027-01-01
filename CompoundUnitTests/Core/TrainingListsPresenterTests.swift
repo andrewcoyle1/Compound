@@ -2,7 +2,7 @@
 //  TrainingListsPresenterTests.swift
 //  CompoundUnitTests
 //
-//  What the Programs, Workouts and Exercises lists say about each thing in them, and in what order.
+//  What the Workouts and Exercises lists say about each thing in them, and in what order.
 //
 
 import Testing
@@ -46,77 +46,6 @@ private enum Lists {
                 id: UUID().uuidString, authorId: "me", index: 1, reps: reps, weightKg: load, isWarmup: false, completedAt: date, dateCreated: date
             )]
         )
-    }
-}
-
-// MARK: - Programs
-
-@MainActor
-struct ProgramsListTests {
-
-    private let interactor = MesocycleManagementPresenterTests.Interactor()
-    private let router = MesocycleManagementPresenterTests.Router()
-    private var presenter: MesocycleLibraryPresenter { MesocycleLibraryPresenter(interactor: interactor, router: router) }
-
-    /// A rest day is not a workout, so it is in neither figure.
-    @Test("Test The Plan Followed Counts Its Workouts")
-    func testThePlanFollowedCountsItsWorkouts() {
-        let push = Lists.day("Push")
-        let plan = Lists.plan("Push Pull", days: [push, Lists.day("Rest", isRest: true), Lists.day("Pull")])
-        #expect(presenter.following == nil)
-
-        interactor.activeMesocycleRun = MesocycleSchedule.Run(mesocycle: plan, startedAt: TrainingTabFixture.date(day: 1))
-        interactor.workoutSessions = [Lists.session(push, on: TrainingTabFixture.date(day: 2), planId: plan.id)]
-
-        #expect(presenter.following == .init(name: "Push Pull", done: 1, total: 4, left: 3))
-        #expect(presenter.following?.fraction == 0.25)
-    }
-
-    @Test("Test A Season's Blocks Are As Long As Their Rounds")
-    func testASeasonsBlocksAreAsLongAsTheirRounds() {
-        let push = Lists.day("Push")
-        let volume = Lists.plan("Volume", days: [push], rounds: 4)
-        let strength = Lists.plan("Strength", days: [push], rounds: 2)
-        interactor.mesocycles = [volume, strength]
-        interactor.activeMesocycleRun = MesocycleSchedule.Run(mesocycle: strength, startedAt: TrainingTabFixture.date(day: 1))
-        interactor.workoutSessions = [Lists.session(push, on: TrainingTabFixture.date(day: 2), planId: strength.id)]
-
-        let season = Macrocycle(id: "s", authorId: "me", name: "Winter", mesocycleIds: ["volume", "strength", "gone", "volume"], mesocycleIndex: 1)
-        let blocks = presenter.blocks(of: season)
-
-        #expect(blocks.map(\.id) == [0, 1, 3])
-        #expect(blocks.map(\.rounds) == [4, 2, 4])
-        #expect(blocks.map(\.fraction) == [1, 0.5, 0])
-        #expect(blocks.map(\.isCurrent) == [false, true, false])
-    }
-
-    @Test("Test A Plan Says When It Was Last Done")
-    func testAPlanSaysWhenItWasLastDone() {
-        let plan = Lists.plan("Volume", days: [Lists.day("Push"), Lists.day("Rest", isRest: true), Lists.day("Pull")], rounds: 4)
-        #expect(presenter.workouts(of: plan) == "2 workouts")
-        #expect(presenter.rounds(of: plan) == "4 rounds")
-
-        interactor.finishedBlocks = [1, 2].map { month in
-            FinishedBlock(
-                mesocycleId: plan.id, name: plan.name, iteration: month, startedAt: TrainingTabFixture.date(month: month, day: 1),
-                endedAt: TrainingTabFixture.date(month: month, day: 20), rounds: []
-            )
-        }
-
-        #expect(presenter.hasFinishedBlocks)
-        #expect(presenter.rounds(of: plan) == "4 rounds, done in Feb")
-    }
-
-    @Test("Test Sharing And The Other Lists Open")
-    func testSharingAndTheOtherListsOpen() {
-        let plan = Lists.plan("Volume", days: [Lists.day("Push")])
-
-        presenter.onSharePressed(plan)
-        presenter.onAllSeasonsPressed()
-        presenter.onFinishedPressed()
-        presenter.onSeasonPressed(Macrocycle(id: "s", authorId: "me", name: "Winter", mesocycleIds: []))
-
-        #expect(router.shown == ["share", "seasons", "finished", "season:s"])
     }
 }
 

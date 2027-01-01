@@ -21,18 +21,41 @@ final class PlanPresenter {
 
     private let meantGaps: MeantGaps
 
+    /// Where the block is, when it was opened from a program, or is the one under way.
+    private let opened: (macrocycle: Macrocycle, place: Int)?
+    /// A program of one block, which this is the page of.
+    let isPage: Bool
+    private let onBlockAdded: (@MainActor (ProgramChange) -> Void)?
+    /// Set when the block is being made for a program, which takes it from here.
+    private let onMade: (@MainActor (Mesocycle) -> Void)?
+    /// A name just saved, a start or a block added, until the next one.
+    private(set) var change: ProgramChange?
+    var isNaming = false
+
     init(
         interactor: PlanEditorInteractor,
         router: PlanEditorRouter,
         plan: Mesocycle,
         isNew: Bool,
         onComplete: (@Sendable () -> Void)? = nil,
+        program: EditMesocycleDelegate? = nil,
+        onMade: (@MainActor (Mesocycle) -> Void)? = nil,
         defaults: UserDefaults = .standard
     ) {
         self.meantGaps = MeantGaps(defaults: defaults)
         self.interactor = interactor
         self.router = router
         self.onComplete = onComplete
+        self.onMade = onMade
+        isPage = program?.onBlockAdded != nil
+        onBlockAdded = program?.onBlockAdded
+        if let macrocycle = program?.macrocycle, let place = program?.place {
+            opened = (macrocycle, place)
+        } else if !isNew, let current = interactor.currentMacrocycle, current.currentMesocycleId == plan.id {
+            opened = (current, current.mesocycleIndex)
+        } else {
+            opened = nil
+        }
         self.editor = PlanEditor(interactor: interactor, plan: plan, isNew: isNew)
     }
 
@@ -46,8 +69,22 @@ final class PlanPresenter {
         if movingId != nil { return String(localized: "tap one to pick it, then move it") }
         if editor.isNew { return String(localized: "tap a day to fill it") }
         if editor.isActive, editor.waitingSince != nil { return String(localized: "round \(editor.currentRound) of \(editor.rounds)") }
+        if editor.changes.isEmpty { return placeText }
         return editor.isActive ? String(localized: "changes start next workout") : String(localized: "nothing is saved until you save")
     }
+
+    /// "Block 2 of 3 in Winter Strength", or "1 block, 6 rounds" for a program of its own.
+    private var placeText: String {
+        guard let program, !program.isSingle, let row = program.blocks.firstIndex(where: { $0.place == opened?.place }) else {
+            return isPage ? program?.summary ?? "" : editor.saved.roundsText
+        }
+        return String(localized: "Block \(row + 1) of \(program.blocks.count) in \(program.name)")
+    }
+
+    /// The program this was opened in, as it is now.
+    private var program: Program? { opened.map { interactor.program($0.macrocycle) } }
+
+    private var isFollowed: Bool { program?.macrocycle.isFollowed ?? false }
 
     /// Changes left here before, not picked up again yet.
     var waitingText: String? {
@@ -55,8 +92,8 @@ final class PlanPresenter {
         let isToday = Calendar.current.isDateInToday(since)
         let when = isToday ? since.formatted(date: .omitted, time: .shortened) : since.formatted(.dateTime.day().month(.wide))
         return isToday
-            ? String(localized: "You left them at \(when). Your plan hasn’t changed.")
-            : String(localized: "You left them on \(when). Your plan hasn’t changed.")
+            ? String(localized: "You left them at \(when). Your block hasn’t changed.")
+            : String(localized: "You left them on \(when). Your block hasn’t changed.")
     }
 
     func detail(_ day: WorkoutTemplateModel) -> String? {
@@ -81,19 +118,21 @@ final class PlanPresenter {
 
     // MARK: - The one thing to do
 
-    enum Main { case keepEditing, save, start, add, done, doneMoving }
+    enum Main { case keepEditing, save, start, addToProgram, nextWorkout, whatNext, done, doneMoving }
 
     var main: Main {
         if movingId != nil { return .doneMoving }
         if editor.waitingSince != nil { return .keepEditing }
         if !editor.isNew, !editor.changes.isEmpty { return .save }
-        if !editor.isActive { return .start }
-        return editor.lastSave == nil ? .add : .done
+        if editor.isNew { return onMade == nil ? .start : .addToProgram }
+        if isPage, isFollowed { return interactor.endedBlock == nil ? .nextWorkout : .whatNext }
+        if let program, !program.isSingle { return .done }
+        return editor.isActive && !isPage ? .done : .start
     }
 
     var isMainEnabled: Bool {
         switch main {
-        case .save, .start: return editor.canSave
+        case .save, .start, .addToProgram: return editor.canSave
         default: return !editor.isSaving
         }
     }
@@ -105,8 +144,12 @@ final class PlanPresenter {
         // A new plan has a name by now, to keep or change on the way out.
         case .start where editor.isNew:
             router.showPlanNameView(delegate: PlanNameDelegate(editor: editor) { [weak self] in try await self?.startAndGoOn() })
-        case .start: await start()
-        case .add: onAddPressed()
+        case .start: start()
+        case .addToProgram: await addToProgram()
+        case .nextWorkout: showNextWorkout()
+        case .whatNext:
+            change = nil
+            router.showBlockEndView()
         case .done: router.dismissEnvironment()
         case .doneMoving: movingId = nil
         }
@@ -117,20 +160,40 @@ final class PlanPresenter {
         do {
             try await editor.save()
             interactor.trackEvent(event: Event.saveSuccess)
+            change = nil
             interactor.playHaptic(option: .success)
         } catch {
             interactor.trackEvent(event: Event.saveFail(error: error))
             interactor.playHaptic(option: .error)
-            router.showAlert(title: String(localized: "Unable to Save Mesocycle"), error: error)
+            router.showAlert(title: String(localized: "Unable to Save Block"), error: error)
         }
     }
 
-    private func start() async {
-        do {
-            try await startAndGoOn()
-        } catch {
-            router.showAlert(title: String(localized: "Unable to Activate Mesocycle"), error: error)
+    /// Asks where. A block that is no program of its own yet becomes one as it starts.
+    private func start() {
+        guard let userId = interactor.userId else { return }
+        change = nil
+        let block = editor.saved
+        let program = opened?.macrocycle ?? Program.single(of: block.id, in: interactor.macrocycles)
+            ?? Macrocycle(authorId: userId, name: block.name, mesocycleIds: [block.id], status: .notStarted)
+        router.showProgramStartView(delegate: ProgramStartDelegate(macrocycle: interactor.program(program).macrocycle) { [weak self] change in
+            guard let self else { return }
+            if isPage { self.change = change } else { router.dismissEnvironment() }
+        })
+    }
+
+    private func addToProgram() async {
+        await save()
+        if !editor.isNew { onMade?(editor.saved) }
+    }
+
+    private func showNextWorkout() {
+        let delegate = WorkoutTemplateDetailDelegate(nextIn: interactor.activeMesocycleRun, sessions: interactor.workoutSessions) { [weak self] in
+            Task { @MainActor in self?.router.showWorkoutTrackerView() }
         }
+        guard let delegate else { return }
+        change = nil
+        router.showWorkoutTemplateDetailView(delegate: delegate)
     }
 
     /// Throws to the page that asked, which is the one that can say so.
@@ -149,11 +212,18 @@ final class PlanPresenter {
     }
 
     /// Onboarding goes on only from a plan that is started.
-    var canSaveWithoutStarting: Bool { editor.isNew && onComplete == nil && editor.canSave }
+    var canSaveWithoutStarting: Bool { editor.isNew && onComplete == nil && onMade == nil && editor.canSave }
 
     func onSaveWithoutStartingPressed() async {
         await save()
-        if !editor.isNew { router.dismissEnvironment() }
+        guard !editor.isNew else { return }
+        // The block is saved by now, so a program that fails to save loses nothing: the block is in Your Blocks.
+        do {
+            _ = try await interactor.programOfBlock(editor.saved)
+        } catch {
+            interactor.trackEvent(event: Event.saveFail(error: error))
+        }
+        router.dismissEnvironment()
     }
 
     func onUndoSavePressed() async {
@@ -163,7 +233,7 @@ final class PlanPresenter {
             interactor.playHaptic(option: .success)
         } catch {
             interactor.playHaptic(option: .error)
-            router.showAlert(title: String(localized: "Unable to Save Mesocycle"), error: error)
+            router.showAlert(title: String(localized: "Unable to Save Block"), error: error)
         }
     }
 
@@ -248,7 +318,78 @@ final class PlanPresenter {
 
     func onRoundsPressed(_ step: Int) { editor.stepRounds(step) }
 
+    /// A new plan's name, or a saved one's color: that one's name is changed where it stands.
     func onNamePressed() { router.showPlanNameView(delegate: PlanNameDelegate(editor: editor)) }
+
+    func onRenamePressed() {
+        change = nil
+        isNaming = true
+    }
+
+    /// The other programs the name shows in too.
+    var othersWithName: [String] {
+        editor.isNew ? [] : interactor.otherPrograms(with: editor.plan.id, than: opened?.macrocycle.id)
+    }
+
+    func onRenamed(_ name: String) async {
+        guard !editor.isNew else {
+            editor.edit { $0.name = name }
+            return
+        }
+        let before = editor.saved.name
+        do {
+            try await editor.rename(to: name)
+            interactor.trackEvent(event: Event.renamed)
+            interactor.playHaptic(option: .success)
+            change = ProgramChange(kind: .renamed) { [editor] in try await editor.rename(to: before) }
+        } catch {
+            fail(error)
+        }
+    }
+
+    func onUndoChangePressed() async {
+        guard let change else { return }
+        do {
+            try await change.undo()
+            self.change = nil
+            interactor.playHaptic(option: .success)
+        } catch {
+            fail(error)
+        }
+    }
+
+    private func fail(_ error: Error) {
+        interactor.trackEvent(event: Event.saveFail(error: error))
+        interactor.playHaptic(option: .error)
+        router.showAlert(title: String(localized: "Unable to Save Block"), error: error)
+    }
+
+    // MARK: - The program it is
+
+    func onAddBlockPressed() {
+        change = nil
+        router.showNewProgramView(delegate: NewProgramDelegate(purpose: .block(onPicked: { [weak self] mesocycle in
+            Task { await self?.addBlock(mesocycle) }
+        })))
+    }
+
+    func addBlock(_ mesocycle: Mesocycle) async {
+        guard let program else { return }
+        let before = interactor.programSnapshot
+        do {
+            try await interactor.saveMacrocycle(program.macrocycle.addingBlock(mesocycle.id))
+            interactor.playHaptic(option: .success)
+            onBlockAdded?(ProgramChange(kind: .added) { [interactor] in try await interactor.putBackPrograms(before) })
+        } catch {
+            fail(error)
+        }
+    }
+
+    func onStartAgainPressed() { start() }
+
+    var canStartAgain: Bool { isPage && isFollowed }
+
+    func onInfoPressed() { router.showProgramWords() }
 
     /// The saved plan, not the changes still waiting.
     func onSharePressed() {
@@ -258,16 +399,34 @@ final class PlanPresenter {
     func onClosePressed() { router.dismissEnvironment() }
 
     func onDeletePressed() {
+        if isPage, let program {
+            router.showDeleteProgramAlert(program) { [weak self] in await self?.deleteProgram(program) }
+            return
+        }
         router.showConfirmationDialog(
-            title: String(localized: "Delete Mesocycle?"),
+            title: String(localized: "Delete Block?"),
             subtitle: String(localized: "“\(editor.saved.name)” will be deleted. This can't be undone.")
         ) {
             AnyView(
                 VStack {
-                    Button("Delete Mesocycle", role: .destructive) { Task { await self.deletePlan() } }
+                    Button("Delete Block", role: .destructive) { Task { await self.deletePlan() } }
                     Button("Cancel", role: .cancel) { }
                 }
             )
+        }
+    }
+
+    private func deleteProgram(_ program: Program) async {
+        interactor.trackEvent(event: Event.deleteStart)
+        do {
+            try await interactor.deleteProgram(program.macrocycle)
+            interactor.trackEvent(event: Event.deleteSuccess)
+            interactor.playHaptic(option: .success)
+            router.dismissScreen()
+        } catch {
+            interactor.trackEvent(event: Event.deleteFail(error: error))
+            interactor.playHaptic(option: .error)
+            router.showAlert(title: String(localized: "Unable to Delete Program"), error: error)
         }
     }
 
@@ -281,7 +440,7 @@ final class PlanPresenter {
         } catch {
             interactor.trackEvent(event: Event.deleteFail(error: error))
             interactor.playHaptic(option: .error)
-            router.showAlert(title: String(localized: "Unable to Delete Mesocycle"), error: error)
+            router.showAlert(title: String(localized: "Unable to Delete Block"), error: error)
         }
     }
 }
@@ -300,6 +459,7 @@ extension PlanPresenter {
         case saveSuccess
         case saveFail(error: Error)
         case undoSave
+        case renamed
         case broughtBack
 
         /// The names the screen before this one had, so that its figures carry on.
@@ -323,6 +483,7 @@ extension PlanPresenter {
             case .saveSuccess: return "ProgramDesignView_Save_Success"
             case .saveFail: return "ProgramDesignView_Save_Fail"
             case .undoSave: return "ProgramDesignView_Save_Undo"
+            case .renamed: return "ProgramDesignView_Renamed"
             default: return "ProgramDesignView_BroughtBack"
             }
         }

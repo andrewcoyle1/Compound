@@ -132,6 +132,13 @@ enum PeriodisationPhase {
     case strength
     case power
 
+    /// The phase of a 1-based round, a third of the block each. Nil for a block without phases.
+    init?(round: Int, of mesocycle: Mesocycle) {
+        guard mesocycle.periodisation else { return nil }
+        let third = max(max(mesocycle.numMicrocycles, 1) / 3, 1)
+        self = round <= third ? .hypertrophy : round <= third * 2 ? .strength : .power
+    }
+
     var repRange: ClosedRange<Int> {
         switch self {
         case .hypertrophy: return 8...15

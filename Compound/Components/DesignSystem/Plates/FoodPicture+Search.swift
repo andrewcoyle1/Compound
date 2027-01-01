@@ -15,7 +15,7 @@ extension FoodPicture {
         let starting = inPickerOrder.filter { picture in
             texts(of: picture).joined().contains { $0.hasPrefix(said) || $0.contains(" " + said) }
         }
-        let found = FuzzySearch.search(starting.isEmpty ? inPickerOrder : starting, for: said, fields: texts)
+        let found = FuzzySearch.search(starting.isEmpty ? inPickerOrder : starting, for: said) { texts(of: $0) }
         // "Chicken with rice" is no drawing's name, but a food called that is shown with the chicken.
         return found.isEmpty ? [FoodPicture(named: text)].compactMap { $0 } : found
     }

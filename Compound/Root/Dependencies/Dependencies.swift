@@ -1248,21 +1248,16 @@ struct Dependencies {
         logger: LogManager
     ) -> TrainingPlanManager {
         func engine<T: DataSyncModelProtocol>(_ name: String) -> CollectionSyncEngine<T> {
-            let remote: any RemoteCollectionService<T>
+            let isCached = TrainingPlanAccess.isReleased
             if case .mock = config {
-                remote = MockRemoteCollectionService<T>(collection: [])
-            } else {
-                remote = FirebaseRemoteCollectionService<T>(collectionPath: { [weak auth] in
-                    guard let uid = auth?.auth?.uid else { return nil }
-                    return "users/\(uid)/\(name)"
-                })
+                let remote = MockRemoteCollectionService<T>(collection: [])
+                return CollectionSyncEngine<T>(remote: remote, managerKey: name, enableLocalPersistence: isCached, logger: logger)
             }
-            return CollectionSyncEngine<T>(
-                remote: remote,
-                managerKey: name,
-                enableLocalPersistence: TrainingPlanAccess.isReleased,
-                logger: logger
-            )
+            let remote = FirebaseRemoteCollectionService<T>(collectionPath: { [weak auth] in
+                guard let uid = auth?.auth?.uid else { return nil }
+                return "users/\(uid)/\(name)"
+            })
+            return CollectionSyncEngine<T>(remote: remote, managerKey: name, enableLocalPersistence: isCached, logger: logger)
         }
         return TrainingPlanManager(
             planSyncEngine: engine(TrainingPlanManager.ManagerKey.plans),

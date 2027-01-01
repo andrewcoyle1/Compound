@@ -109,13 +109,11 @@ struct SocialView: View {
     private func card(_ page: SocialPage) -> some View {
         switch page.stage {
         case .workout(let member, let workout):
-            let figure = presenter.figure(of: workout)
             let cheers = presenter.cheers(for: workout, on: page.bar)
             CircleWorkoutCard(
-                when: presenter.when(workout, by: member),
+                when: CircleWords.ago(workout.session.endedAt ?? workout.session.dateCreated),
+                place: presenter.place(of: workout, by: member),
                 name: workout.session.name,
-                figure: figure.value,
-                unit: figure.unit,
                 detail: presenter.detail(of: workout),
                 record: workout.personalRecords.first.map { "\($0.exerciseName), \($0.detail)" },
                 imageName: presenter.imageName(of: workout),

@@ -8,11 +8,6 @@ import Foundation
 /// How the circle is put into words, on the bar, on a face and under a workout.
 enum CircleWords {
 
-    /// "40 min ago, 3rd of 4 this week". Past the goal there is no "of".
-    static func when(_ date: Date, number: Int, goal: Int, now: Date = .now) -> String {
-        [ago(date, now: now), place(number, of: goal)].joined(separator: ", ")
-    }
-
     static func ago(_ date: Date, now: Date = .now) -> String {
         guard now.timeIntervalSince(date) >= 60 else { return String(localized: "just now") }
         let formatter = RelativeDateTimeFormatter()
@@ -27,13 +22,11 @@ enum CircleWords {
         return days < 7 ? date.formatted(.dateTime.weekday(.wide)) : date.formatted(.dateTime.month(.wide).day())
     }
 
-    static func place(_ number: Int, of goal: Int) -> String {
+    /// "3rd"
+    static func ordinal(_ number: Int) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .ordinal
-        let ordinal = formatter.string(from: NSNumber(value: number)) ?? "\(number)"
-        return number > goal
-            ? String(localized: "\(ordinal) this week")
-            : String(localized: "\(ordinal) of \(goal) this week")
+        return formatter.string(from: NSNumber(value: number)) ?? "\(number)"
     }
 
     /// Under the bar's figure: who is on it.

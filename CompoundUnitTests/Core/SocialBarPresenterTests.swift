@@ -255,10 +255,10 @@ struct SocialBarPresenterTests {
 
 struct CircleWordsTests {
 
-    @Test("Past the goal there is no 'of'")
-    func place() {
-        #expect(CircleWords.place(3, of: 4) == "3rd of 4 this week")
-        #expect(CircleWords.place(5, of: 4) == "5th this week")
+    @Test("A workout's place in the week")
+    func ordinals() {
+        #expect(CircleWords.ordinal(3) == "3rd")
+        #expect(CircleWords.ordinal(5) == "5th")
     }
 
     @Test("Who cheered: names first, then you, then how many more")

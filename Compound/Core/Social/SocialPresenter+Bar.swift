@@ -153,35 +153,21 @@ extension SocialPresenter {
 
     // MARK: - On the card
 
-    /// "40 min ago, 3rd of 4 this week"
-    func when(_ card: WorkoutSessionRowPresenter, by member: CircleMember) -> String {
-        CircleWords.when(
-            card.session.endedAt ?? card.session.dateCreated,
-            number: max(card.weeklyWorkoutNumber, 1),
-            goal: member.weeklyGoal
-        )
-    }
-
-    /// The weight lifted, in the reader's own unit; the sets of a workout without weights.
-    func figure(of card: WorkoutSessionRowPresenter) -> (value: String, unit: String) {
-        let kilograms = card.session.loggedVolumeKg
-        guard kilograms > 0 else {
-            let sets = card.workingSetCount
-            return (sets.formatted(), sets == 1 ? String(localized: "set") : String(localized: "sets"))
-        }
-        let isPounds = interactor.currentUser?.submittedWeightUnitPreference == .pounds
-        let value = UnitConversion.convertWeight(kilograms, to: isPounds ? ExerciseWeightUnit.pounds : .kilograms)
-        return (
-            value.formatted(.number.precision(.fractionLength(0))),
-            (isPounds ? ExerciseWeightUnit.pounds : .kilograms).abbreviation
+    /// Their week, and never the weight: "3rd", "of 4", "this week".
+    func place(of card: WorkoutSessionRowPresenter, by member: CircleMember) -> CircleWorkoutCard.Place {
+        let number = max(card.weeklyWorkoutNumber, 1)
+        let isFull = number >= member.weeklyGoal
+        return CircleWorkoutCard.Place(
+            number: CircleWords.ordinal(number),
+            goal: number > member.weeklyGoal ? nil : String(localized: "of \(member.weeklyGoal)"),
+            week: !isFull ? String(localized: "this week")
+                : member.isCurrentUser ? String(localized: "Your week is full") : String(localized: "\(member.firstName)’s week is full")
         )
     }
 
     /// "48 min, 16 sets"
     func detail(of card: WorkoutSessionRowPresenter) -> String {
-        [card.durationText, card.session.loggedVolumeKg > 0 ? Format.sets(Double(card.workingSetCount)) : nil]
-            .compactMap { $0 }
-            .joined(separator: ", ")
+        [card.durationText, Format.sets(Double(card.workingSetCount))].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// The drawing of the first exercise that has one.

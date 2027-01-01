@@ -924,16 +924,6 @@
         }
       }
     },
-    "%@ of %lld this week" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ de %lld esta semana"
-          }
-        }
-      }
-    },
     "%@ of plates" : {
       "localizations" : {
         "es" : {
@@ -1843,6 +1833,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El objetivo de %1$@ es de %2$lld a la semana."
+          }
+        }
+      }
+    },
+    "%@’s week is full" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La semana de %@ está completa"
           }
         }
       }
@@ -69450,6 +69450,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cuenta en tu semana. La barra de tus amigos sigue en %1$lld de %2$lld."
+          }
+        }
+      }
+    },
+    "Your week is full" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana está completa"
           }
         }
       }

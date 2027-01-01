@@ -108,9 +108,9 @@ The simulators were not driven by hand, and no narrow iPad window was tried.
 | `FINISHED_LEFT_RUNNING` | yes | – | yes | yes | – | – |  |
 | `FINISHED_MISSED` | yes | – | yes | yes | – | – | iPad: the date was cut, "31/12/20…". Fixed: only the label takes the plate's font. Large text: "Starte/d at". Fixed: `DateRow`. iPad: the year of its date was cut. Fixed: the day and the time have a picker each. |
 | `FINISHED_NOTE` | yes | – | yes | yes | – | – |  |
-| `FINISHED_SET` | yes | – | yes | – | – | – |  |
-| `FINISHED_SLIP` | yes | – | yes | – | – | – |  |
-| `FINISHED_TIME` | yes | – | yes | – | – | – | Large text: "Star/ted". Fixed: `DateRow`. |
+| `FINISHED_SET` | yes | – | yes | yes | – | – |  |
+| `FINISHED_SLIP` | yes | – | yes | yes | – | – |  |
+| `FINISHED_TIME` | yes | – | yes | yes | – | – | Large text: "Star/ted". Fixed: `DateRow`. |
 | `FIRST_ABOUT` | yes | – | yes | yes | yes | yes |  |
 | `FIRST_ABOUT_HEIGHT` | yes | – | yes | yes | – | – |  |
 | `FIRST_GYM` | yes | – | largest | yes | – | – | Large text: row icons touched their words. Fixed: `symbolColumn()`. |
@@ -123,125 +123,125 @@ The simulators were not driven by hand, and no narrow iPad window was tried.
 | `FIRST_TODAY` | yes | – | yes | yes | yes | yes |  |
 | `FIRST_TRAINING_ONLY` | yes | – | yes | yes | – | – |  |
 | `FIRST_WELCOME` | yes | – | largest | yes | yes | yes | iPad: four plates sat three and one. Fixed. Large text: the title broke inside a word in Spanish. Fixed. |
-| `FOLLOWERS` | yes | – | yes | – | – | – |  |
-| `FOODS` | yes | – | yes | – | – | – |  |
-| `FOODS_ADD_FIGURES` | yes | – | yes | – | – | – |  |
-| `FOODS_NO_FIGURES` | yes | – | yes | – | – | – |  |
+| `FOLLOWERS` | yes | – | yes | yes | – | – |  |
+| `FOODS` | yes | – | yes | yes | – | – |  |
+| `FOODS_ADD_FIGURES` | yes | – | yes | yes | – | – |  |
+| `FOODS_NO_FIGURES` | yes | – | yes | yes | – | – |  |
 | `FOOD_AMOUNT` | yes | – | largest | yes | yes | yes | iPad: the same ruler fault. Fixed. Large text: "Goes in S…" cut. Fixed: it wraps. The foot takes about half the screen: left, the page scrolls behind it. Largest text: the foot takes most of the screen and the amount shows by scrolling. Left: Log It is in reach. |
-| `FOOD_UNITS` | yes | – | yes | – | – | – | iPad: two plates left the third place empty. Fixed. |
-| `GOAL_REACHED` | yes | – | yes | – | – | – | iPad: the chart hung outside the column. Fixed. |
-| `GOAL_REACHED_HIDDEN` | yes | – | yes | – | – | – |  |
-| `GOAL_REACHED_LOWER` | yes | – | yes | – | – | – | As GOAL_REACHED. |
-| `GOAL_REACHED_SET` | yes | – | yes | – | – | – | As GOAL_REACHED. |
-| `GYM_PROFILES` | yes | – | yes | – | – | – |  |
-| `GYM_RACK` | yes | – | yes | – | – | – | iPad, and an iPhone once scrolled: plates in the gym's other unit were cut off at the top. Fixed: every plate has its caption, or none. Machine names are cut to two lines: left, the whole name is one tap away. |
-| `HABITS` | yes | – | yes | – | – | – |  |
-| `INVITE` | yes | – | yes | – | – | – | Large text: "0 follo…". Fixed: the counts stack. |
-| `LOAD_COUNTS` | yes | – | yes | – | – | – |  |
-| `LOAD_EASY` | yes | – | yes | – | – | – |  |
-| `LOAD_FIRST` | yes | – | yes | – | – | – |  |
-| `LOAD_KILOS` | yes | – | yes | – | – | – |  |
-| `LOAD_MINUTES` | yes | – | yes | – | – | – |  |
-| `LOAD_NO_PLAN` | yes | – | yes | – | – | – |  |
-| `LOAD_PICKED` | yes | – | yes | – | – | – |  |
-| `LOAD_ROUND` | yes | – | yes | – | – | – |  |
-| `LOAD_YEAR` | yes | – | yes | – | – | – |  |
-| `LOCKED_PROFILE` | yes | – | yes | – | – | – |  |
-| `LOG_MEASUREMENT` | yes | – | yes | – | – | – | iPad: the ruler opened at 78.5 while the figure said 80. Fixed: `reachesEdges()`. |
+| `FOOD_UNITS` | yes | – | yes | yes | – | – | iPad: two plates left the third place empty. Fixed. |
+| `GOAL_REACHED` | yes | – | yes | yes | – | – | iPad: the chart hung outside the column. Fixed. |
+| `GOAL_REACHED_HIDDEN` | yes | – | yes | yes | – | – |  |
+| `GOAL_REACHED_LOWER` | yes | – | yes | yes | – | – | As GOAL_REACHED. |
+| `GOAL_REACHED_SET` | yes | – | yes | yes | – | – | As GOAL_REACHED. |
+| `GYM_PROFILES` | yes | – | yes | yes | – | – |  |
+| `GYM_RACK` | yes | – | yes | yes | – | – | iPad, and an iPhone once scrolled: plates in the gym's other unit were cut off at the top. Fixed: every plate has its caption, or none. Machine names are cut to two lines: left, the whole name is one tap away. |
+| `HABITS` | yes | – | yes | yes | – | – |  |
+| `INVITE` | yes | – | yes | yes | – | – | Large text: "0 follo…". Fixed: the counts stack. |
+| `LOAD_COUNTS` | yes | – | yes | yes | – | – |  |
+| `LOAD_EASY` | yes | – | yes | yes | – | – |  |
+| `LOAD_FIRST` | yes | – | yes | yes | – | – |  |
+| `LOAD_KILOS` | yes | – | yes | yes | – | – |  |
+| `LOAD_MINUTES` | yes | – | yes | yes | – | – |  |
+| `LOAD_NO_PLAN` | yes | – | yes | yes | – | – |  |
+| `LOAD_PICKED` | yes | – | yes | yes | – | – |  |
+| `LOAD_ROUND` | yes | – | yes | yes | – | – |  |
+| `LOAD_YEAR` | yes | – | yes | yes | – | – |  |
+| `LOCKED_PROFILE` | yes | – | yes | yes | – | – |  |
+| `LOG_MEASUREMENT` | yes | – | yes | yes | – | – | iPad: the ruler opened at 78.5 while the figure said 80. Fixed: `reachesEdges()`. |
 | `LOG_WEIGHT` | yes | – | yes | yes | yes | yes | iPad: the ruler opened at 69 while the figure said 72. Fixed: a ruler stays inside the column (`reachesEdges()`). |
-| `MACROCYCLES` | yes | – | yes | – | – | – |  |
-| `MACROCYCLE_DETAIL` | yes | – | yes | – | – | – |  |
-| `MEAL_AGAIN` | yes | – | yes | – | – | – |  |
-| `MEAL_CHANGED` | yes | – | yes | – | – | – | Large text: a button that grew to two lines pushed the foot up and the food showed under it. Fixed: the foot takes the height it needs. |
-| `MEAL_DELETED` | yes | – | yes | – | – | – | iPad: the day strip opened between two weeks. Fixed. |
-| `MEAL_DETAIL` | yes | – | yes | – | yes | yes |  |
-| `MEAL_FIGURES` | yes | – | yes | – | – | – |  |
-| `MEAL_FOOD` | yes | – | yes | – | – | – | iPad: the ruler opened off its value. Fixed: `reachesEdges()`. |
-| `MEAL_KEYPAD` | yes | – | yes | – | – | – |  |
-| `MEAL_MORE` | yes | – | yes | – | – | – |  |
-| `MEAL_MOVE` | yes | – | yes | – | – | – |  |
-| `MEAL_PART` | yes | – | yes | – | – | – |  |
-| `MEAL_PHOTO` | yes | – | yes | – | – | – |  |
-| `MEAL_PHOTO_FOOD` | yes | – | yes | – | – | – | iPad: the ruler opened off its value. Fixed: `reachesEdges()`. Large text: "Grilled Chicken Bre…". Fixed. |
-| `MEAL_RECIPE` | yes | – | yes | – | – | – | Large text: a long name runs past its field. Left: a text field scrolls. |
-| `MEASURE` | yes | – | yes | – | – | – |  |
-| `MEASUREMENT_DETAIL` | yes | – | yes | – | – | – | Large text: the page ran off both sides, because the chart package keeps its dates on one line. Fixed: the chart's own words stop growing at xxxLarge. |
-| `MOVED_ABOUT` | yes | – | yes | – | – | – |  |
-| `MOVED_ACCESSORY` | yes | – | yes | – | – | – | As MOVED_ADD_STACK. |
-| `MOVED_ADD_BAND` | yes | – | yes | – | – | – |  |
-| `MOVED_ADD_MACHINE` | yes | – | yes | – | – | – |  |
-| `MOVED_ADD_STACK` | yes | – | yes | – | – | – | Large text: figures set in from their names. Fixed: `NumberRow`. |
-| `MOVED_BAND` | yes | – | yes | – | – | – |  |
-| `MOVED_BANNER` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `MOVED_BODY_WEIGHT` | yes | – | yes | – | – | – |  |
-| `MOVED_CALENDAR` | yes | – | yes | – | – | – |  |
-| `MOVED_DAY_ACTIONS` | yes | – | yes | – | – | – |  |
-| `MOVED_EDIT_FINISHED` | yes | – | yes | – | – | – |  |
-| `MOVED_EQUIPMENT` | yes | – | yes | – | – | – |  |
-| `MOVED_EVERY_ENTRY` | yes | – | yes | – | – | – |  |
-| `MOVED_EXERCISE_ANALYTICS` | yes | – | yes | – | – | – |  |
-| `MOVED_EXERCISE_SETTINGS` | yes | – | yes | – | – | – |  |
-| `MOVED_FIXED_BAR` | yes | – | yes | – | – | – |  |
-| `MOVED_FOLLOWERS` | yes | – | yes | – | – | – |  |
-| `MOVED_FOOD_TILES` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `MOVED_FREE_WEIGHT` | yes | – | yes | – | – | – |  |
-| `MOVED_GYM` | yes | – | yes | – | – | – | Large text: the list of weights under each plate is cut. Left: Weights opens the whole list. |
-| `MOVED_IMPORT_PICKER` | yes | – | yes | – | – | – |  |
-| `MOVED_LEGAL` | yes | – | yes | – | – | – |  |
-| `MOVED_LIBRARY` | yes | – | yes | – | – | – |  |
-| `MOVED_LICENCES` | yes | – | yes | – | – | – |  |
-| `MOVED_LOADABLE_BAR` | yes | – | yes | – | – | – | As MOVED_ADD_STACK. |
-| `MOVED_MACHINE` | yes | – | yes | – | – | – |  |
-| `MOVED_MEAL_TIME` | yes | – | yes | – | – | – |  |
-| `MOVED_MESSAGES` | yes | – | yes | – | – | – |  |
-| `MOVED_METHOD` | yes | – | yes | – | – | – |  |
-| `MOVED_MORE_NUTRIENTS` | yes | – | yes | – | – | – | As MOVED_ADD_STACK. |
-| `MOVED_NEW_GYM` | yes | – | yes | – | – | – |  |
-| `MOVED_NUTRIENTS` | yes | – | yes | – | – | – |  |
-| `MOVED_NUTRITION_OVERVIEW` | yes | – | yes | – | – | – |  |
-| `MOVED_RATIO` | yes | – | yes | – | – | – | As MEASUREMENT_DETAIL. |
-| `MOVED_RENAME` | yes | – | yes | – | – | – |  |
-| `MOVED_SET_PLAN` | yes | – | yes | – | – | – |  |
-| `MOVED_SET_REST` | yes | – | yes | – | – | – |  |
-| `MOVED_SET_TARGET` | yes | – | yes | – | – | – |  |
-| `MOVED_START_TIME` | yes | – | yes | – | – | – |  |
-| `MOVED_TIMELINE_TILES` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `MOVED_VARIATION` | yes | – | yes | – | – | – |  |
-| `MOVED_WEEKLY_GOAL` | yes | – | yes | – | – | – |  |
-| `MOVED_WEEKLY_TARGETS` | yes | – | yes | – | – | – |  |
-| `MUSCLE_BALANCE` | yes | – | yes | – | – | – |  |
-| `MUSCLE_GROUPS` | yes | – | yes | – | – | – |  |
-| `MUSCLE_PICKER` | yes | – | yes | – | – | – |  |
-| `MY_CODE` | yes | – | yes | – | – | – |  |
-| `NOTIFICATIONS` | yes | – | yes | – | – | – |  |
-| `NOTIFICATION_SETTINGS` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `MACROCYCLES` | yes | – | yes | yes | – | – |  |
+| `MACROCYCLE_DETAIL` | yes | – | yes | yes | – | – |  |
+| `MEAL_AGAIN` | yes | – | yes | yes | – | – |  |
+| `MEAL_CHANGED` | yes | – | yes | yes | – | – | Large text: a button that grew to two lines pushed the foot up and the food showed under it. Fixed: the foot takes the height it needs. |
+| `MEAL_DELETED` | yes | – | yes | yes | – | – | iPad: the day strip opened between two weeks. Fixed. |
+| `MEAL_DETAIL` | yes | – | yes | yes | yes | yes |  |
+| `MEAL_FIGURES` | yes | – | yes | yes | – | – |  |
+| `MEAL_FOOD` | yes | – | yes | yes | – | – | iPad: the ruler opened off its value. Fixed: `reachesEdges()`. |
+| `MEAL_KEYPAD` | yes | – | yes | yes | – | – |  |
+| `MEAL_MORE` | yes | – | yes | yes | – | – |  |
+| `MEAL_MOVE` | yes | – | yes | yes | – | – |  |
+| `MEAL_PART` | yes | – | yes | yes | – | – |  |
+| `MEAL_PHOTO` | yes | – | yes | yes | – | – |  |
+| `MEAL_PHOTO_FOOD` | yes | – | yes | yes | – | – | iPad: the ruler opened off its value. Fixed: `reachesEdges()`. Large text: "Grilled Chicken Bre…". Fixed. |
+| `MEAL_RECIPE` | yes | – | yes | yes | – | – | Large text: a long name runs past its field. Left: a text field scrolls. |
+| `MEASURE` | yes | – | yes | yes | – | – |  |
+| `MEASUREMENT_DETAIL` | yes | – | yes | yes | – | – | Large text: the page ran off both sides, because the chart package keeps its dates on one line. Fixed: the chart's own words stop growing at xxxLarge. |
+| `MOVED_ABOUT` | yes | – | yes | yes | – | – |  |
+| `MOVED_ACCESSORY` | yes | – | yes | yes | – | – | As MOVED_ADD_STACK. |
+| `MOVED_ADD_BAND` | yes | – | yes | yes | – | – |  |
+| `MOVED_ADD_MACHINE` | yes | – | yes | yes | – | – |  |
+| `MOVED_ADD_STACK` | yes | – | yes | yes | – | – | Large text: figures set in from their names. Fixed: `NumberRow`. |
+| `MOVED_BAND` | yes | – | yes | yes | – | – |  |
+| `MOVED_BANNER` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `MOVED_BODY_WEIGHT` | yes | – | yes | yes | – | – |  |
+| `MOVED_CALENDAR` | yes | – | yes | yes | – | – |  |
+| `MOVED_DAY_ACTIONS` | yes | – | yes | yes | – | – |  |
+| `MOVED_EDIT_FINISHED` | yes | – | yes | yes | – | – |  |
+| `MOVED_EQUIPMENT` | yes | – | yes | yes | – | – |  |
+| `MOVED_EVERY_ENTRY` | yes | – | yes | yes | – | – |  |
+| `MOVED_EXERCISE_ANALYTICS` | yes | – | yes | yes | – | – |  |
+| `MOVED_EXERCISE_SETTINGS` | yes | – | yes | yes | – | – |  |
+| `MOVED_FIXED_BAR` | yes | – | yes | yes | – | – |  |
+| `MOVED_FOLLOWERS` | yes | – | yes | yes | – | – |  |
+| `MOVED_FOOD_TILES` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `MOVED_FREE_WEIGHT` | yes | – | yes | yes | – | – |  |
+| `MOVED_GYM` | yes | – | yes | yes | – | – | Large text: the list of weights under each plate is cut. Left: Weights opens the whole list. |
+| `MOVED_IMPORT_PICKER` | yes | – | yes | yes | – | – |  |
+| `MOVED_LEGAL` | yes | – | yes | yes | – | – |  |
+| `MOVED_LIBRARY` | yes | – | yes | yes | – | – |  |
+| `MOVED_LICENCES` | yes | – | yes | yes | – | – |  |
+| `MOVED_LOADABLE_BAR` | yes | – | yes | yes | – | – | As MOVED_ADD_STACK. |
+| `MOVED_MACHINE` | yes | – | yes | yes | – | – |  |
+| `MOVED_MEAL_TIME` | yes | – | yes | yes | – | – |  |
+| `MOVED_MESSAGES` | yes | – | yes | yes | – | – |  |
+| `MOVED_METHOD` | yes | – | yes | yes | – | – |  |
+| `MOVED_MORE_NUTRIENTS` | yes | – | yes | yes | – | – | As MOVED_ADD_STACK. |
+| `MOVED_NEW_GYM` | yes | – | yes | yes | – | – |  |
+| `MOVED_NUTRIENTS` | yes | – | yes | yes | – | – |  |
+| `MOVED_NUTRITION_OVERVIEW` | yes | – | yes | yes | – | – |  |
+| `MOVED_RATIO` | yes | – | yes | yes | – | – | As MEASUREMENT_DETAIL. |
+| `MOVED_RENAME` | yes | – | yes | yes | – | – |  |
+| `MOVED_SET_PLAN` | yes | – | yes | yes | – | – |  |
+| `MOVED_SET_REST` | yes | – | yes | yes | – | – |  |
+| `MOVED_SET_TARGET` | yes | – | yes | yes | – | – |  |
+| `MOVED_START_TIME` | yes | – | yes | yes | – | – |  |
+| `MOVED_TIMELINE_TILES` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `MOVED_VARIATION` | yes | – | yes | yes | – | – |  |
+| `MOVED_WEEKLY_GOAL` | yes | – | yes | yes | – | – |  |
+| `MOVED_WEEKLY_TARGETS` | yes | – | yes | yes | – | – |  |
+| `MUSCLE_BALANCE` | yes | – | yes | yes | – | – |  |
+| `MUSCLE_GROUPS` | yes | – | yes | yes | – | – |  |
+| `MUSCLE_PICKER` | yes | – | yes | yes | – | – |  |
+| `MY_CODE` | yes | – | yes | yes | – | – |  |
+| `NOTIFICATIONS` | yes | – | yes | yes | – | – |  |
+| `NOTIFICATION_SETTINGS` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
 | `NUTRITION` | yes | – | yes | yes | yes | yes | iPad: the day strip opened between two weeks, and four meals sat three and one. Fixed. Large text: the foot takes about half the screen: left, `FootCard.swift` belonged to another thread. |
 | `NUTRITION_ANALYTICS` | yes | – | yes | yes | – | – | iPad: four plates sat three and one. Fixed in `PlateLayout.evened`. |
 | `NUTRITION_LIBRARY_PICKER` | yes | – | yes | yes | – | – |  |
-| `ON_YOUR_BAR` | yes | – | yes | – | – | – |  |
-| `OWN_PROFILE` | yes | – | yes | – | – | – |  |
-| `PAYWALL` | yes | – | yes | – | – | – |  |
-| `PERSON_MORE` | yes | – | yes | – | – | – |  |
-| `PHOTOS_COMPARED` | yes | – | yes | – | – | – |  |
-| `PLAN` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `PLAN_ADD_DAY` | yes | – | yes | – | – | – |  |
-| `PLAN_CHANGED` | yes | – | yes | – | – | – |  |
-| `PLAN_CHANGES` | yes | – | yes | – | – | – |  |
-| `PLAN_EXERCISE` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `PLAN_GAPS` | yes | – | yes | – | – | – |  |
-| `PLAN_GYM` | yes | – | yes | – | – | – |  |
-| `PLAN_LENGTH` | yes | – | yes | – | – | – |  |
-| `PLAN_MOVING` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `PLAN_NAME` | yes | – | yes | – | – | – |  |
-| `PLAN_NEW` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `PLAN_ROUNDS` | yes | – | yes | – | – | – | Large text: "Just This Ro…". Fixed: the choices stack. |
-| `PLAN_SAVED` | yes | – | yes | – | – | – | Large text: a column of single words. Fixed: Undo goes under the words. |
-| `PLAN_SWAP` | yes | – | yes | – | – | – |  |
-| `PLAN_TIME` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. Large text: "10 over" sat beside "min". Fixed: it goes under. |
-| `PLAN_WAITING` | yes | – | yes | – | – | – |  |
-| `PLAN_WORKOUT` | yes | – | yes | – | – | – |  |
-| `PLATE_CALCULATOR` | yes | – | yes | – | – | – | Large text: the bar's weight broke over its caption. Fixed. |
-| `PROGRAM_LIBRARY` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `ON_YOUR_BAR` | yes | – | yes | yes | – | – |  |
+| `OWN_PROFILE` | yes | – | yes | yes | – | – |  |
+| `PAYWALL` | yes | – | yes | yes | – | – |  |
+| `PERSON_MORE` | yes | – | yes | yes | – | – |  |
+| `PHOTOS_COMPARED` | yes | – | yes | yes | – | – |  |
+| `PLAN` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `PLAN_ADD_DAY` | yes | – | yes | yes | – | – |  |
+| `PLAN_CHANGED` | yes | – | yes | yes | – | – |  |
+| `PLAN_CHANGES` | yes | – | yes | yes | – | – |  |
+| `PLAN_EXERCISE` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `PLAN_GAPS` | yes | – | yes | yes | – | – |  |
+| `PLAN_GYM` | yes | – | yes | yes | – | – |  |
+| `PLAN_LENGTH` | yes | – | yes | yes | – | – |  |
+| `PLAN_MOVING` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `PLAN_NAME` | yes | – | yes | yes | – | – |  |
+| `PLAN_NEW` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `PLAN_ROUNDS` | yes | – | yes | yes | – | – | Large text: "Just This Ro…". Fixed: the choices stack. |
+| `PLAN_SAVED` | yes | – | yes | yes | – | – | Large text: a column of single words. Fixed: Undo goes under the words. |
+| `PLAN_SWAP` | yes | – | yes | yes | – | – |  |
+| `PLAN_TIME` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. Large text: "10 over" sat beside "min". Fixed: it goes under. |
+| `PLAN_WAITING` | yes | – | yes | yes | – | – |  |
+| `PLAN_WORKOUT` | yes | – | yes | yes | – | – |  |
+| `PLATE_CALCULATOR` | yes | – | yes | yes | – | – | Large text: the bar's weight broke over its caption. Fixed. |
+| `PROGRAM_LIBRARY` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
 | `PROGRESS_BACK` | yes | – | yes | yes | – | – |  |
 | `PROGRESS_BENCH` | yes | – | yes | yes | – | – | Large text: "Bench…", "Expend…" in the strip. Fixed: whole names. iPad: the chart hung outside the column. Fixed. |
 | `PROGRESS_BESIDE` | yes | – | yes | yes | – | – |  |
@@ -261,27 +261,27 @@ The simulators were not driven by hand, and no narrow iPad window was tried.
 | `PROGRESS_WEIGHT` | yes | – | yes | yes | yes | yes |  |
 | `PROGRESS_WEIGH_INS` | yes | – | yes | yes | – | – |  |
 | `PROGRESS_WRONG_WAY` | yes | – | yes | yes | – | – |  |
-| `QUICK_ADD` | yes | – | yes | – | yes | yes | iPad: the ruler opened off its value. Fixed: `reachesEdges()`. |
-| `RACK_ADD` | yes | – | yes | – | – | – | iPad: the ruler opened off its value. Fixed: `reachesEdges()`. |
-| `RACK_ADD_DUMBBELLS` | yes | – | yes | – | – | – |  |
-| `RACK_ITEM` | yes | – | yes | – | – | – |  |
-| `RACK_MACHINES` | yes | – | yes | – | – | – |  |
-| `READY_MADE_PLAN` | yes | – | yes | – | – | – |  |
-| `READY_MADE_PLANS` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `RECIPES` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `RECIPE_AMOUNT` | yes | – | yes | – | – | – | iPad: the ruler opened off its value. Fixed: `reachesEdges()`. |
-| `RECIPE_DETAIL` | yes | – | yes | – | – | – | Large text: a three-figure macro puts its "g" under it. Left: all of it reads. |
-| `RECIPE_PLATES` | yes | – | – | – | – | – | Its start screen saves six recipes first, so the picture was taken too soon; taken again after a longer wait. |
-| `RECIPE_PLATE_PAGE` | yes | – | yes | – | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `RUNS_CONNECT` | yes | – | yes | – | – | – |  |
-| `RUNS_LIFT` | yes | – | yes | – | – | – |  |
-| `RUNS_LIST` | yes | – | yes | – | – | – |  |
-| `RUNS_NONE` | yes | – | yes | – | – | – |  |
-| `RUNS_STOPPED` | yes | – | yes | – | – | – |  |
-| `RUNS_TWICE` | yes | – | yes | – | – | – |  |
-| `RUNS_WHO_SEES` | yes | – | yes | – | – | – |  |
-| `SCALE_WEIGHT` | yes | – | yes | – | – | – |  |
-| `SESSION_DETAIL` | yes | – | yes | – | – | – | Large text: the muscles were squeezed beside the body. Fixed: one under the other. |
+| `QUICK_ADD` | yes | – | yes | yes | yes | yes | iPad: the ruler opened off its value. Fixed: `reachesEdges()`. |
+| `RACK_ADD` | yes | – | yes | yes | – | – | iPad: the ruler opened off its value. Fixed: `reachesEdges()`. |
+| `RACK_ADD_DUMBBELLS` | yes | – | yes | yes | – | – |  |
+| `RACK_ITEM` | yes | – | yes | yes | – | – |  |
+| `RACK_MACHINES` | yes | – | yes | yes | – | – |  |
+| `READY_MADE_PLAN` | yes | – | yes | yes | – | – |  |
+| `READY_MADE_PLANS` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `RECIPES` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `RECIPE_AMOUNT` | yes | – | yes | yes | – | – | iPad: the ruler opened off its value. Fixed: `reachesEdges()`. |
+| `RECIPE_DETAIL` | yes | – | yes | yes | – | – | Large text: a three-figure macro puts its "g" under it. Left: all of it reads. |
+| `RECIPE_PLATES` | yes | – | yes | yes | – | – | Its start screen saves six recipes first, so the picture was taken too soon; taken again after a longer wait. |
+| `RECIPE_PLATE_PAGE` | yes | – | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
+| `RUNS_CONNECT` | yes | – | yes | yes | – | – |  |
+| `RUNS_LIFT` | yes | – | yes | yes | – | – |  |
+| `RUNS_LIST` | yes | – | yes | yes | – | – |  |
+| `RUNS_NONE` | yes | – | yes | yes | – | – |  |
+| `RUNS_STOPPED` | yes | – | yes | yes | – | – |  |
+| `RUNS_TWICE` | yes | – | yes | yes | – | – |  |
+| `RUNS_WHO_SEES` | yes | – | yes | yes | – | – |  |
+| `SCALE_WEIGHT` | yes | – | yes | yes | – | – |  |
+| `SESSION_DETAIL` | yes | – | yes | yes | – | – | Large text: the muscles were squeezed beside the body. Fixed: one under the other. |
 | `SETTINGS` | yes | – | yes | yes | yes | yes | Large text: the six groups filled the screen one under another. Fixed: three across. |
 | `SET_ALERTS` | yes | – | yes | yes | – | – |  |
 | `SET_ALL` | yes | – | yes | yes | – | – | Large text: a setting's icon ran out of its tile. Fixed. |
@@ -316,52 +316,52 @@ The simulators were not driven by hand, and no narrow iPad window was tried.
 | `SET_WORKOUT` | yes | – | yes | yes | – | – |  |
 | `SET_YOU` | yes | – | yes | yes | – | – |  |
 | `SET_YOURS` | yes | – | yes | yes | – | – |  |
-| `SHARED_ITEM` | yes | – | yes | – | – | – |  |
-| `SHARE_CARD` | yes | – | yes | – | – | – | Large text: "DURA-TION", "VOL-UME" on a card of a fixed size. Fixed: the card keeps the size it is shared at. |
-| `SHEET_ADD_BODY_WEIGHT` | yes | – | yes | – | – | – |  |
-| `SHEET_ADD_FIXED_BAR` | yes | – | yes | – | – | – |  |
-| `SHEET_ADD_FREE_WEIGHT` | yes | – | yes | – | – | – |  |
-| `SHEET_ADD_LOADABLE_BAR` | yes | – | yes | – | – | – |  |
-| `SHEET_ASSESSMENT` | yes | – | yes | – | – | – |  |
-| `SHEET_COPY_DAY` | yes | – | yes | – | – | – |  |
-| `SHEET_DELETED` | yes | – | yes | – | – | – |  |
-| `SHEET_DURATION` | yes | – | yes | – | – | – |  |
-| `SHEET_EXPENDITURE_START` | yes | – | yes | – | – | – |  |
-| `SHEET_IMPORT` | yes | – | yes | – | – | – |  |
-| `SHEET_IMPORT_CHECK` | yes | – | yes | – | – | – |  |
-| `SHEET_MEAL_NOTE` | yes | – | yes | – | – | – |  |
-| `SHEET_MEAL_SEARCH` | yes | – | yes | – | – | – |  |
-| `SHEET_PAIR` | yes | – | yes | – | – | – |  |
-| `SHEET_PARTS` | yes | – | yes | – | – | – |  |
-| `SHEET_RECIPE_METHOD` | yes | – | yes | – | – | – |  |
-| `SHEET_REMINDER_HOUR` | yes | – | yes | – | – | – |  |
-| `SHEET_REPORT` | yes | – | yes | – | – | – |  |
-| `SHEET_SETTING` | yes | – | yes | – | – | – |  |
-| `SHEET_SHARE_TO` | yes | – | yes | – | – | – |  |
-| `SHEET_STEP_GOAL` | yes | – | yes | – | – | – |  |
-| `SHEET_SWAP_ANY` | yes | – | yes | – | – | – |  |
-| `SHEET_TIMER_EXERCISE` | yes | – | yes | – | – | – |  |
-| `SHEET_TIMER_LENGTH` | yes | – | yes | – | – | – |  |
-| `SHEET_WHY_PROTEIN` | yes | – | yes | – | – | – |  |
-| `SOCIAL` | yes | – | yes | – | yes | yes | Large text: the system's badge covers the bell. Left: it is the system's own. |
-| `SOCIAL_ALONE` | yes | – | yes | – | – | – |  |
-| `SOCIAL_FULL` | yes | – | yes | – | – | – |  |
-| `SOCIAL_NEW_WEEK` | yes | – | yes | – | – | – |  |
-| `SOCIAL_PROFILE` | yes | – | yes | – | – | – |  |
-| `SOCIAL_QUIET` | yes | – | yes | – | – | – |  |
-| `SOCIAL_WORKOUT` | yes | – | yes | – | – | – |  |
-| `STEPS` | yes | – | yes | – | – | – |  |
-| `SWAP_EXERCISE` | yes | – | yes | – | – | – |  |
+| `SHARED_ITEM` | yes | – | yes | yes | – | – |  |
+| `SHARE_CARD` | yes | – | yes | yes | – | – | Large text: "DURA-TION", "VOL-UME" on a card of a fixed size. Fixed: the card keeps the size it is shared at. |
+| `SHEET_ADD_BODY_WEIGHT` | yes | – | yes | yes | – | – |  |
+| `SHEET_ADD_FIXED_BAR` | yes | – | yes | yes | – | – |  |
+| `SHEET_ADD_FREE_WEIGHT` | yes | – | yes | yes | – | – |  |
+| `SHEET_ADD_LOADABLE_BAR` | yes | – | yes | yes | – | – |  |
+| `SHEET_ASSESSMENT` | yes | – | yes | yes | – | – |  |
+| `SHEET_COPY_DAY` | yes | – | yes | yes | – | – |  |
+| `SHEET_DELETED` | yes | – | yes | yes | – | – |  |
+| `SHEET_DURATION` | yes | – | yes | yes | – | – |  |
+| `SHEET_EXPENDITURE_START` | yes | – | yes | yes | – | – |  |
+| `SHEET_IMPORT` | yes | – | yes | yes | – | – |  |
+| `SHEET_IMPORT_CHECK` | yes | – | yes | yes | – | – |  |
+| `SHEET_MEAL_NOTE` | yes | – | yes | yes | – | – |  |
+| `SHEET_MEAL_SEARCH` | yes | – | yes | yes | – | – |  |
+| `SHEET_PAIR` | yes | – | yes | yes | – | – |  |
+| `SHEET_PARTS` | yes | – | yes | yes | – | – |  |
+| `SHEET_RECIPE_METHOD` | yes | – | yes | yes | – | – |  |
+| `SHEET_REMINDER_HOUR` | yes | – | yes | yes | – | – |  |
+| `SHEET_REPORT` | yes | – | yes | yes | – | – |  |
+| `SHEET_SETTING` | yes | – | yes | yes | – | – |  |
+| `SHEET_SHARE_TO` | yes | – | yes | yes | – | – |  |
+| `SHEET_STEP_GOAL` | yes | – | yes | yes | – | – |  |
+| `SHEET_SWAP_ANY` | yes | – | yes | yes | – | – |  |
+| `SHEET_TIMER_EXERCISE` | yes | – | yes | yes | – | – |  |
+| `SHEET_TIMER_LENGTH` | yes | – | yes | yes | – | – |  |
+| `SHEET_WHY_PROTEIN` | yes | – | yes | yes | – | – |  |
+| `SOCIAL` | yes | – | yes | yes | yes | yes | Large text: the system's badge covers the bell. Left: it is the system's own. |
+| `SOCIAL_ALONE` | yes | – | yes | yes | – | – |  |
+| `SOCIAL_FULL` | yes | – | yes | yes | – | – |  |
+| `SOCIAL_NEW_WEEK` | yes | – | yes | yes | – | – |  |
+| `SOCIAL_PROFILE` | yes | – | yes | yes | – | – |  |
+| `SOCIAL_QUIET` | yes | – | yes | yes | – | – |  |
+| `SOCIAL_WORKOUT` | yes | – | yes | yes | – | – |  |
+| `STEPS` | yes | – | yes | yes | – | – |  |
+| `SWAP_EXERCISE` | yes | – | yes | yes | – | – |  |
 | `TAB_ACCESSORY_COMES_AND_GOES` | – | – | yes | yes | – | – |  |
 | `TAB_ACCESSORY_MEAL` | yes | – | yes | yes | yes | yes |  |
 | `TAB_ACCESSORY_REST` | yes | – | yes | yes | – | – |  |
 | `TAB_ACCESSORY_WORKOUT` | yes | – | yes | yes | – | – |  |
 | `TAB_BAR` | yes | – | largest | yes | yes | yes | Large text: Start Workout opens behind the tab bar and scrolls clear of it. Left. |
 | `TAB_NUTRITION` | yes | – | largest | yes | – | – |  |
-| `TAB_PROGRESS` | yes | – | – | yes | – | – |  |
+| `TAB_PROGRESS` | yes | – | largest | yes | – | – |  |
 | `TAB_SOCIAL` | yes | – | largest | yes | – | – |  |
 | `TAB_TRAINING` | yes | – | largest | yes | – | – |  |
-| `TEMPLATE_DETAIL` | yes | – | yes | – | – | – |  |
+| `TEMPLATE_DETAIL` | yes | – | yes | yes | – | – |  |
 | `TODAY` | yes | – | yes | yes | yes | yes |  |
 | `TODAY_BACK` | yes | – | yes | yes | – | – |  |
 | `TODAY_FOOD` | yes | – | yes | yes | – | – |  |
@@ -400,14 +400,14 @@ The simulators were not driven by hand, and no narrow iPad window was tried.
 | `TRAINING_NO_PLAN` | yes | – | yes | yes | – | – |  |
 | `TRAINING_SHORT_ROUND` | yes | – | yes | yes | – | – |  |
 | `TRAINING_UNDER_WAY` | yes | – | yes | yes | – | – |  |
-| `USERNAME` | yes | – | yes | – | – | – |  |
-| `WEEK_STORY` | yes | – | yes | – | – | – |  |
-| `WEIGHT_STACK` | yes | – | yes | – | – | – |  |
-| `WHY_SUBSCRIBE` | yes | – | yes | – | – | – | Large text: the title is cut and Sign Out lies over the list. Left: the paywall has its own thread. |
-| `WORKOUTS` | yes | – | yes | – | – | – |  |
-| `WORKOUT_HISTORY` | yes | – | yes | – | – | – |  |
+| `USERNAME` | yes | – | yes | yes | – | – |  |
+| `WEEK_STORY` | yes | – | yes | yes | – | – |  |
+| `WEIGHT_STACK` | yes | – | yes | yes | – | – |  |
+| `WHY_SUBSCRIBE` | yes | – | yes | yes | – | – | Large text: the title is cut and Sign Out lies over the list. Left: the paywall has its own thread. |
+| `WORKOUTS` | yes | – | yes | yes | – | – |  |
+| `WORKOUT_HISTORY` | yes | – | yes | yes | – | – |  |
 | `WORKOUT_TRACKER` | yes | – | largest | yes | yes | yes |  |
-| `YOUR_PEOPLE` | yes | – | yes | – | – | – | Large text: the icon ran out of its plate and the range pills out of their capsule. Fixed. |
+| `YOUR_PEOPLE` | yes | – | yes | yes | – | – | Large text: the icon ran out of its plate and the range pills out of their capsule. Fixed. |
 | `YOUR_PLAN` | yes | – | largest | yes | yes | yes |  |
 | `YOUR_PLAN_BIGGER_DAY` | yes | – | yes | yes | – | – |  |
 | `YOUR_PLAN_BREAK` | yes | – | yes | yes | – | – |  |
@@ -430,4 +430,4 @@ The simulators were not driven by hand, and no narrow iPad window was tried.
 | `YOUR_PLAN_SAVED` | yes | – | yes | yes | – | – | Large text: "tomorro/w". Fixed: Undo goes under the words. |
 | `YOUR_PLAN_SPLIT` | yes | – | yes | yes | – | – |  |
 | `YOUR_PLAN_STAY` | yes | – | yes | yes | – | – |  |
-| `YOUR_WEEKS` | yes | – | yes | – | – | – |  |
+| `YOUR_WEEKS` | yes | – | yes | yes | – | – |  |

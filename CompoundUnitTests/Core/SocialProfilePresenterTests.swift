@@ -381,19 +381,21 @@ struct SocialProfilePresenterTests {
         let locked = makeScreen()
         locked.interactor.remoteSessions = screen.interactor.remoteSessions
         locked.presenter.onViewAppear(delegate: privateProfile("stranger", following: ["me"]))
-        await TestManagers.eventually { !locked.interactor.fetchedFollowerIds.isEmpty }
+        // True from the moment a fetch is asked for, so none was.
+        #expect(!locked.presenter.isLoadingSessions)
         #expect(locked.interactor.fetchedSessionAuthorIds.isEmpty)
         #expect(locked.presenter.sessions.isEmpty)
     }
 
     /// The reader's own profile reads the local history instead of going to the network.
     @Test("Test The Readers Own Profile Reads Local Sessions")
-    func testTheReadersOwnProfileReadsLocalSessions() async {
+    func testTheReadersOwnProfileReadsLocalSessions() {
         let screen = makeScreen()
         screen.interactor.workoutSessions = [DashboardFixture.session(id: "mine", on: DashboardFixture.date(day: 3))]
 
         screen.presenter.onViewAppear(delegate: profile("me", following: []))
-        await TestManagers.eventually { !screen.interactor.fetchedFollowerIds.isEmpty }
+        // True from the moment a fetch is asked for, so none was.
+        #expect(!screen.presenter.isLoadingSessions)
 
         #expect(screen.interactor.fetchedSessionAuthorIds.isEmpty)
         #expect(screen.presenter.sessions.map(\.id) == ["mine"])

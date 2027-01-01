@@ -71,7 +71,6 @@ class SocialProfilePresenter {
         profileUser?.fullNameCalculated ?? "User"
     }
 
-    /// The handle, as Instagram heads a profile with it; "Profile" until one is chosen.
     /// Finished, non-rest sessions, newest first. The reader's own come from the local collection
     /// rather than a fetch; a locked profile shows none.
     var sessions: [WorkoutSessionModel] {

@@ -7,50 +7,50 @@ import Testing
 import Foundation
 @testable import Compound
 
+private struct Fixture: Decodable {
+    struct Case<Input: Decodable, Expected: Decodable>: Decodable {
+        let name: String
+        let input: Input
+        let expected: Expected
+    }
+    struct Past: Decodable {
+        let daysBefore: Int
+        let kcal: Double
+        let meals: [String]?
+    }
+    struct Day: Decodable {
+        let kcal: Double
+        let target: Double?
+        let meals: [String]?
+        let past: [Past]
+    }
+    struct Finding: Decodable {
+        let asks: Bool
+        let usual: Double?
+        let missing: [String]
+    }
+    struct Answer: Decodable {
+        let daysAgo: Int
+        let answer: String
+    }
+    struct Figures: Decodable {
+        let kcal: Double
+        let protein: Double
+        let carbs: Double
+        let fat: Double
+
+        var target: DailyMacroTarget {
+            DailyMacroTarget(calories: kcal, proteinGrams: protein, carbGrams: carbs, fatGrams: fat)
+        }
+    }
+
+    let shortDay: [Case<Day, Finding>]
+    let rests: [Case<[Answer], Bool>]
+    let usualMeal: [Case<[Figures], Figures?>]
+}
+
 /// The Swift copy of `maths/src/shortFoodDay.ts` against the cases both read.
 struct ShortFoodDayParityTests {
-
-    private struct Fixture: Decodable {
-        struct Case<Input: Decodable, Expected: Decodable>: Decodable {
-            let name: String
-            let input: Input
-            let expected: Expected
-        }
-        struct Past: Decodable {
-            let daysBefore: Int
-            let kcal: Double
-            let meals: [String]?
-        }
-        struct Day: Decodable {
-            let kcal: Double
-            let target: Double?
-            let meals: [String]?
-            let past: [Past]
-        }
-        struct Finding: Decodable {
-            let asks: Bool
-            let usual: Double?
-            let missing: [String]
-        }
-        struct Answer: Decodable {
-            let daysAgo: Int
-            let answer: String
-        }
-        struct Figures: Decodable {
-            let kcal: Double
-            let protein: Double
-            let carbs: Double
-            let fat: Double
-
-            var target: DailyMacroTarget {
-                DailyMacroTarget(calories: kcal, proteinGrams: protein, carbGrams: carbs, fatGrams: fat)
-            }
-        }
-
-        let shortDay: [Case<Day, Finding>]
-        let rests: [Case<[Answer], Bool>]
-        let usualMeal: [Case<[Figures], Figures?>]
-    }
 
     private func fixture() throws -> Fixture {
         let url = URL(fileURLWithPath: #filePath)

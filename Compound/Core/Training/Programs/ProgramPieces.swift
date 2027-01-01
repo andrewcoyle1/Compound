@@ -34,6 +34,7 @@ struct NameTitle: View {
                             .multilineTextAlignment(.leading)
                         Image(systemName: Symbol.edit)
                             .plateFont(.detailStrong)
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             .frame(width: PlateMetrics.stepCircle, height: PlateMetrics.stepCircle)
                             .background(.quietFill, in: .circle)
                     }
@@ -121,6 +122,8 @@ struct NamingFoot: View {
                         Text("Also in \(others.formatted(.list(type: .and)))").plateFont(.plateTitle)
                         Text("The new name shows there too.").plateFont(.detail).foregroundStyle(.inkSecondary)
                     }
+                    // The keyboard leaves little height at the largest text sizes.
+                    .minimumScaleFactor(0.6)
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -194,6 +197,7 @@ struct BlockStrip: View {
                     .plateFont(.note)
                     .foregroundStyle(item.isCurrent ? .inkPrimary : .inkSecondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.5)
             }
         }
     }

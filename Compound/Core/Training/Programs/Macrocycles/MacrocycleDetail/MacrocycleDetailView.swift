@@ -80,6 +80,7 @@ struct MacrocycleDetailView: View {
             Menu { actions(block) } label: {
                 Image(systemName: Symbol.more)
                     .plateFont(.plateTitle)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .foregroundStyle(surface.ink)
                     .frame(width: PlateMetrics.target, height: PlateMetrics.target)
                     .contentShape(.rect)

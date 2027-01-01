@@ -166,7 +166,7 @@ struct ProgramStartPresenterTests {
 
     private let router = SpyProgramRouter()
 
-    private func screen(_ interactor: SpyProgramInteractor, _ index: Int, at place: Int = 0, onStarted: @escaping @MainActor (ProgramChange) -> Void = { _ in }) -> ProgramStartPresenter {
+    private func screen(_ interactor: SpyProgramInteractor, _ index: Int, at place: Int = 0, onStarted: @escaping @MainActor @Sendable (ProgramChange) -> Void = { _ in }) -> ProgramStartPresenter {
         ProgramStartPresenter(
             interactor: interactor, router: router,
             delegate: ProgramStartDelegate(macrocycle: interactor.macrocycles[index], place: place, onStarted: onStarted)

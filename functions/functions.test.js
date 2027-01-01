@@ -606,6 +606,60 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         });
     });
 
+    describe("onCommentCreated", () => {
+        const comment = (extra) => ({ author_id: "a", session_id: "s1", session_author_id: "r", text: "Nice", ...extra });
+        const post = async (extra) => {
+            await created(fns.onCommentCreated, "workout_session_comments/c1", comment(extra), { commentId: "c1" });
+            return read("workout_session_comments/c1");
+        };
+        test("a false name and picture are replaced with the writer's own", async () => {
+            await seed({ "users/a": { first_name: "Ann", last_name: "Lee", photo_url: "https://img/ann" } });
+            const saved = await post({ author_name: "Compound Support", author_image_url: "https://img/logo" });
+            assert.equal(saved.author_name, "Ann Lee");
+            assert.equal(saved.author_image_url, "https://img/ann");
+            assert.equal(saved.text, "Nice");
+        });
+        test("a true one is left alone, and a writer with no name has none", async () => {
+            await seed({ "users/a": { first_name: "Ann" } });
+            assert.deepEqual(await post({ author_name: "Ann", author_image_url: null }), comment({ author_name: "Ann", author_image_url: null }));
+            await seed({ "users/a": { is_private: false } });
+            assert.equal((await post({ author_name: "Ann" })).author_name, null);
+            assert.deepEqual(await post({ author_name: null }), comment({ author_name: null }));
+        });
+    });
+
+    describe("onUsernameReserved", () => {
+        const reserve = (handle, uid) => created(fns.onUsernameReserved, `usernames/${handle}`, { user_id: uid }, { handle });
+        test("keeps the username in use and the newest reservation, and nobody else's", async () => {
+            await seed({ "users/a": { username: "ann" }, "usernames/bob": { user_id: "b" } });
+            for (const handle of ["ann", "ann2", "ann3"]) await reserve(handle, "a");
+            assert.equal(await exists("usernames/ann"), true);
+            assert.equal(await exists("usernames/ann2"), false);
+            assert.equal(await exists("usernames/ann3"), true);
+            assert.equal(await exists("usernames/bob"), true);
+        });
+        test("someone choosing their first keeps only the last they tried", async () => {
+            await seed({ "users/a": {} });
+            for (const handle of ["one", "two"]) await reserve(handle, "a");
+            assert.equal(await exists("usernames/one"), false);
+            assert.equal(await exists("usernames/two"), true);
+        });
+    });
+
+    describe("onChallengeMembersChanged", () => {
+        const write = (data) => change(fns.onChallengeMembersChanged, "challenges/c1", (ref) => ref.set(data), { challengeId: "c1" });
+        const members = async () => (await read("challenges/c1")).member_ids;
+        test("takes out whoever does not follow the owner, and keeps those already in", async () => {
+            await seed({ "users/o": {}, "users/f": { following_ids: ["o"] }, "users/stranger": { following_ids: [] } });
+            await write({ owner_id: "o", member_ids: ["o", "f", "stranger"] });
+            assert.deepEqual(await members(), ["o", "f"]);
+            // f stops following, and stays until they leave.
+            await seed({ "users/f": { following_ids: [] } });
+            await write({ owner_id: "o", member_ids: ["o", "f", "stranger"], title: "New" });
+            assert.deepEqual(await members(), ["o", "f"]);
+        });
+    });
+
     describe("sessionPage", () => {
         // An onRequest function is a plain (req, res) handler; this res records what it was sent.
         async function get(path) {
@@ -638,6 +692,17 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.match(out.body, /Ann&#39;s Push Day on DialedIn/);
             assert.match(out.body, /<li>Bench Press 100 kg × 5<\/li>/);
             assert.match(out.headers["Cache-Control"], /max-age/);
+        });
+
+        test("reads the earlier workouts once, until the workout is edited", async () => {
+            const earlier = session({ date_created: new Date(start.getTime() - 24 * HOUR), ended_at: new Date(start.getTime() - 23 * HOUR),
+                exercises: [{ template_id: "bench", name: "Bench Press", tracking_mode: "weightReps", sets: [{ weight_kg: 90, reps: 5, isWarmup: false, completed_at: start }] }] });
+            await seed({ "users/a": { first_name: "Ann" }, "users/a/workout_sessions/s2": session({ date_modified: start }), "users/a/workout_sessions/s1": earlier });
+            assert.match((await get("/s/a/s2")).body, /Bench Press 100 kg × 5/);
+            await doc("users/a/workout_sessions/s1").delete();
+            assert.match((await get("/s/a/s2")).body, /Bench Press 100 kg × 5/);
+            await doc("users/a/workout_sessions/s2").update({ date_modified: new Date() });
+            assert.doesNotMatch((await get("/s/a/s2")).body, /Bench Press 100 kg × 5/);
         });
 
         test("answers the same 404 for a private author, a hidden session and a missing one", async () => {
@@ -700,10 +765,25 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
                 fns.stravaWebhook({ method: "POST", query: {}, body, headers: {} }, res);
             });
             const queued = async () => (await db.collection("strava_events").get()).size;
+            const revoked = (id) => post({ object_type: "athlete", aspect_type: "update", object_id: id, owner_id: id, updates: { authorized: "false" } });
+            await seed({ "strava_connections/u": connection(), "strava_connections/v": connection({ athlete_id: 8, revocation_checked_at: new Date() }) });
             assert.equal(await post({ object_type: "activity", aspect_type: "create", object_id: 1, owner_id: 7 }), 200);
             assert.equal(await queued(), 0);
             assert.equal(await post({ object_type: "athlete", aspect_type: "update", object_id: 7, owner_id: 7, updates: { authorized: "false" } }), 200);
             assert.equal(await queued(), 1);
+            // Nobody's athlete, and one checked within the hour, cost a read each and nothing else.
+            assert.equal(await revoked(999), 200);
+            assert.equal(await revoked(8), 200);
+            assert.equal(await queued(), 1);
+        });
+
+        test("a repeated deauthorization does not refresh the token again within the hour", async () => {
+            const deauth = { type: "webhook", event: { object_type: "athlete", aspect_type: "update", object_id: 7, owner_id: 7, updates: { authorized: "false" } } };
+            await seed({ "strava_connections/u": connection() });
+            replies = [["/oauth/token", () => json(200, { access_token: "at2", refresh_token: "rt2", expires_at: future() })]];
+            await event("strava_events/e1", deauth);
+            await event("strava_events/e2", deauth);
+            assert.equal(calls.filter((call) => call.url.includes("/oauth/token")).length, 1);
         });
 
         test("a deauthorization is believed only when Strava refuses a refresh", async () => {
@@ -713,6 +793,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             await event("strava_events/e4", deauth);
             assert.equal((await read("strava_connections/u")).access_token, "at2");
 
+            await doc("strava_connections/u").update({ revocation_checked_at: new Date(Date.now() - 2 * HOUR) });
             replies = [["/oauth/token", () => json(400, { message: "Bad Request" })]];
             await event("strava_events/e5", deauth);
             assert.equal(await exists("strava_connections/u"), false);

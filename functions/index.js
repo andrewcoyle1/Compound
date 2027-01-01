@@ -15,7 +15,7 @@ import {
     offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
     stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
-    stravaTokenNeedsRefresh, planAiUsage, aiInput, actorCorrection, userDisplayName,
+    stravaTokenNeedsRefresh, planAiUsage, aiInput, actorCorrection, commentAuthorCorrection, shouldCheckStrava, userDisplayName,
 } from "./lib.js";
 import { genkit } from "genkit";
 import { vertexAI } from "@genkit-ai/google-genai";
@@ -119,7 +119,6 @@ async function findOrCreateIngredient(uid, item) {
         date_modified: now,
     });
 
-    console.log(`Created ingredient "${item.name}" (id=${ingredientId}) for user ${uid}`);
     return ingredientId;
 }
 
@@ -210,7 +209,7 @@ export const foodSearch = onCall(CALLABLE_OPTIONS, async (request) => {
         const age = Date.now() - data.cachedAt.toMillis();
         if (age < CACHE_TTL_MS) {
             cacheRef.update({ hitCount: FieldValue.increment(1) });
-            console.log(`Cache HIT: "${trimmed}" (${data.products.length} results, age=${Math.round(age / 3600000)}h)`);
+            console.log(`Cache HIT: ${data.products.length} results, age=${Math.round(age / 3600000)}h`);
             return { products: data.products };
         }
     }
@@ -229,7 +228,7 @@ export const foodSearch = onCall(CALLABLE_OPTIONS, async (request) => {
         hitCount: 0,
     });
 
-    console.log(`Cache MISS: "${trimmed}" [${country ?? "world"}] — ${local.length} local, ${global.length} global, kept ${products.length}`);
+    console.log(`Cache MISS: [${country ?? "world"}] — ${local.length} local, ${global.length} global, kept ${products.length}`);
     return { products };
 });
 
@@ -303,6 +302,18 @@ export const onActivityNotificationUpdated = onDocumentUpdated(
         if (!before || !after) return;
         if (before.actor_name === after.actor_name && before.actor_image_url === after.actor_image_url) return;
         await withRealActor(event.data.after);
+    }
+);
+
+// A comment carries its author's name and picture for the thread to show, and the app writes both.
+export const onCommentCreated = onDocumentCreated(
+    { document: "workout_session_comments/{commentId}", region: REGION },
+    async (event) => {
+        const comment = event.data?.data();
+        if (!comment?.author_id) return;
+        const author = await getFirestore().collection("users").doc(comment.author_id).get();
+        const change = commentAuthorCorrection(comment, author.data());
+        if (change) await event.data.ref.update(change);
     }
 );
 
@@ -593,6 +604,26 @@ export const onUsernameChanged = onDocumentWritten(
     }
 );
 
+// A reservation is good for one username: claiming another lets go of any this person is not using,
+// so nobody can hold a stock of them. The one in use stays until the profile moves to the new one.
+export const onUsernameReserved = onDocumentCreated(
+    { document: "usernames/{handle}", region: REGION },
+    async (event) => {
+        const uid = event.data?.data()?.user_id;
+        if (!uid) return;
+        const db = getFirestore();
+        await db.runTransaction(async (tx) => {
+            const held = await tx.get(db.collection("usernames").where("user_id", "==", uid));
+            if (held.size < 2) return;
+            const inUse = (await tx.get(db.collection("users").doc(uid))).data()?.username;
+            const newest = held.docs.reduce((a, b) => (b.createTime.toMillis() > a.createTime.toMillis() ? b : a));
+            for (const reservation of held.docs) {
+                if (reservation.id !== inUse && reservation.id !== newest.id) tx.delete(reservation.ref);
+            }
+        });
+    }
+);
+
 // Scheduled pushes: nudge cooldown, streak reminder, Sunday digest
 // ---------------------------------------------------------------------------
 
@@ -805,7 +836,22 @@ export const onReportCreated = onDocumentCreated(
 // Challenges
 // ---------------------------------------------------------------------------
 
-import { sessionJustEnded, activeChallengesFor, planChallengeProgress } from "./lib.js";
+import { sessionJustEnded, activeChallengesFor, planChallengeProgress, uninvitedMembers } from "./lib.js";
+
+// The app offers only people who follow the owner back, but the rules cannot look up fifty members.
+// So anyone else the owner adds is taken out here, before they have any progress to show.
+export const onChallengeMembersChanged = onDocumentWritten(
+    { document: "challenges/{challengeId}", region: REGION },
+    async (event) => {
+        const before = event.data?.before?.data();
+        const after = event.data?.after?.data();
+        if (!after || uninvitedMembers(before, after, []).length === 0) return;
+        const followers = await getFirestore().collection("users")
+            .where("following_ids", "array-contains", after.owner_id).select().get();
+        const uninvited = uninvitedMembers(before, after, followers.docs.map((doc) => doc.id));
+        if (uninvited.length > 0) await event.data.after.ref.update({ member_ids: FieldValue.arrayRemove(...uninvited) });
+    }
+);
 
 // When a member finishes a session, each running challenge they are in gains one session in
 // challenges/{id}/progress/{uid}, which only this function writes. Reaching the target writes a
@@ -909,7 +955,7 @@ export const acceptInvite = onCall(CALLABLE_OPTIONS, async (request) => {
 // MARK: - Web share page
 
 import { onRequest } from "firebase-functions/v2/https";
-import { buildSessionPageHtml, notFoundPageHtml, parseSessionPath } from "./lib.js";
+import { buildSessionPageHtml, notFoundPageHtml, parseSessionPath, personalRecordLines } from "./lib.js";
 
 // Hosting rewrites /s/** here (firebase.json). Public and unauthenticated by design, so it reads
 // with the Admin SDK and lets buildSessionPageHtml refuse private authors and hidden sessions,
@@ -925,18 +971,30 @@ export const sessionPage = onRequest({ region: REGION }, async (req, res) => {
     const session = sessionDoc.exists ? { id: sessionDoc.id, ...sessionDoc.data() } : null;
     if (!buildSessionPageHtml({ session, author: authorDoc.data() })) return notFound();
 
-    // Records need the author's earlier sessions, read only once the page is known to render.
-    // ponytail: reads every earlier session per uncached view; stamp PR lines on the session if that bill shows up.
-    const prior = await author.collection("workout_sessions").where("date_created", "<", session.date_created).get();
     const html = buildSessionPageHtml({
         session,
         author: authorDoc.data(),
-        priorSessions: prior.docs.map((d) => ({ id: d.id, ...d.data() })),
+        recordLines: await sharedRecordLines(author, session),
         url: `https://${PROJECT_ID}.web.app/s/${ids.authorId}/${ids.sessionId}`,
     });
     // Short CDN cache: going private takes effect within ten minutes.
     res.set("Cache-Control", "public, max-age=300, s-maxage=600").send(html);
 });
+
+// The records a shared page shows. Working them out reads every earlier workout, and anyone may open
+// the page, so the answer is kept for a day, under the author so that it goes with the account.
+async function sharedRecordLines(author, session) {
+    const kept = author.collection("session_pages").doc(session.id);
+    const page = (await kept.get()).data();
+    const modified = toDate(session.date_modified)?.getTime() ?? 0;
+    if (page?.session_modified === modified && Date.now() - toDate(page.date_created).getTime() < 24 * 60 * 60 * 1000) {
+        return page.record_lines;
+    }
+    const prior = await author.collection("workout_sessions").where("date_created", "<", session.date_created).get();
+    const lines = personalRecordLines(session, prior.docs.map((d) => ({ id: d.id, ...d.data() })));
+    await kept.set({ record_lines: lines, session_modified: modified, date_created: new Date() });
+    return lines;
+}
 
 // Strava
 // ---------------------------------------------------------------------------
@@ -1071,19 +1129,22 @@ export const stravaWebhook = onRequest({ region: REGION, secrets: [STRAVA_WEBHOO
     if (req.method !== "POST") return res.status(405).send("");
     const event = parseStravaWebhook(req.body);
     if (!event) return res.status(400).send("");
-    if (isDeauthorization(event)) {
+    if (isDeauthorization(event) && shouldCheckStrava((await stravaOwner(event.owner_id))?.data(), Date.now())) {
         await getFirestore().collection("strava_events").add({ type: "webhook", event, created_at: FieldValue.serverTimestamp() });
     }
     return res.status(200).send("");
 });
 
+const stravaOwner = async (athleteId) => (await stravaConnections().where("athlete_id", "==", athleteId).limit(1).get()).docs[0];
+
 // Webhooks are unsigned, so the event alone is not believed: a forced refresh that Strava refuses
 // is what drops the connection (inside validStravaToken).
 async function handleStravaDeauthorization(event) {
-    const owners = await stravaConnections().where("athlete_id", "==", event.owner_id).limit(1).get();
-    if (owners.empty) return;
+    const owner = await stravaOwner(event.owner_id);
+    if (!shouldCheckStrava(owner?.data(), Date.now())) return;
+    await owner.ref.update({ revocation_checked_at: FieldValue.serverTimestamp() });
     try {
-        await validStravaToken(owners.docs[0].id, { force: true });
+        await validStravaToken(owner.id, { force: true });
     } catch (error) {
         if (error.code !== "permission-denied") throw error;
     }

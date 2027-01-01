@@ -182,7 +182,7 @@ struct ReportHiddenCommentsTests {
         var fetched: [WorkoutSessionComment] = []
         var followingUsers: [UserModel] = []
         func getUser(userId: String) async throws -> UserModel { throw URLError(.fileDoesNotExist) }
-        func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] { fetched }
+        func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment] { fetched }
         func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws { }
         func deleteComment(id: String) async throws { }
         func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws { }

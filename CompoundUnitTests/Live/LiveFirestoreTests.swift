@@ -86,7 +86,7 @@ struct LiveFirestoreTests {
         #expect(await TestManagers.eventually { Set(app.sessions.workoutSessions.map(\.id)) == [edited.id, saved.workoutId] })
         #expect(await TestManagers.eventually { app.users.currentUser?.followingIds == [live.friend] })
         #expect(await TestManagers.eventually { app.meals.userMeals.count == 1 && app.measurements.bodyMeasurements.count == 1 })
-        #expect(try await app.interactor.fetchComments(sessionId: session.id).map(\.id) == [saved.comment.id])
+        #expect(try await app.interactor.fetchComments(sessionId: session.id, sessionAuthorId: session.authorId).map(\.id) == [saved.comment.id])
         #expect(try await live.onServer("workout_session_comments/\(saved.comment.id)") == nil)
 
         try await live.goOnline()
@@ -118,7 +118,7 @@ struct LiveFirestoreTests {
         #expect(await TestManagers.eventually(timeout: .seconds(10)) { refusals.errors.count == 5 })
         #expect(refusals.errors.allSatisfy { ($0 as NSError).code == FirestoreErrorCode.permissionDenied.rawValue })
         #expect(try await live.onServer("workout_session_comments/\(saved.comment.id)") == nil)
-        #expect(try await app.interactor.fetchComments(sessionId: session.id).isEmpty)
+        #expect(try await app.interactor.fetchComments(sessionId: session.id, sessionAuthorId: session.authorId).isEmpty)
         let theirs = try await live.onServer("users/\(live.friend)/workout_sessions/\(session.id)")
         #expect(theirs?["liked_by_user_ids"] as? [String] == [])
         // Queued after the refused ones, and none the worse for it.

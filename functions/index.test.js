@@ -689,9 +689,9 @@ const sharePageFixture = () => {
 };
 
 test("sessionPage: the page shows first name, stats, PRs and streak, with Open Graph tags", async () => {
-    const { buildSessionPageHtml } = await import("./lib.js");
+    const { buildSessionPageHtml, personalRecordLines } = await import("./lib.js");
     const { author, session, prior } = sharePageFixture();
-    const html = buildSessionPageHtml({ session, author, priorSessions: prior, url: "https://p.web.app/s/a/s2" });
+    const html = buildSessionPageHtml({ session, author, recordLines: personalRecordLines(session, prior), url: "https://p.web.app/s/a/s2" });
     assert.match(html, /<title>Ann&#39;s Push Day on DialedIn<\/title>/);
     assert.match(html, /<strong>Ann<\/strong>/);
     assert.match(html, /Thursday, September 24/);

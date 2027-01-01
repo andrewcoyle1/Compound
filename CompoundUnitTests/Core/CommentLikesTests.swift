@@ -19,7 +19,7 @@ struct CommentLikesTests {
         private(set) var likeCalls: [String] = []
 
         func getUser(userId: String) async throws -> UserModel { throw URLError(.fileDoesNotExist) }
-        func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] { fetched }
+        func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment] { fetched }
         private(set) var added: [String] = []
         func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws { added.append(comment.text) }
         func deleteComment(id: String) async throws { }

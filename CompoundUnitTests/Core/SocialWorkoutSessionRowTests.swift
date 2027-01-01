@@ -382,7 +382,7 @@ struct SocialCommentsPresenterTests {
         private(set) var deletedIds: [String] = []
         private(set) var reports: [String] = []
 
-        func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] {
+        func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment] {
             if let fetchError { throw fetchError }
             return fetched.filter { $0.sessionId == sessionId }
         }

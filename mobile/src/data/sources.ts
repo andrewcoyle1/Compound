@@ -127,8 +127,8 @@ export const sources = {
     newestSessions(authorId, 30),
   session: (authorId: string, sessionId: string) => documentSource(`${paths.sessions(authorId)}/${sessionId}`, workoutSession),
   /** A workout's comments, without deleted ones. */
-  comments: (sessionId: string) =>
-    querySource({ collection: paths.comments, where: [['session_id', '==', sessionId]] }, sessionComment, (comments) => comments.filter(({ deletedAt }) => !deletedAt)),
+  comments: (sessionId: string, authorId: string) =>
+    querySource({ collection: paths.comments, where: [['session_id', '==', sessionId], ['session_author_id', '==', authorId]] }, sessionComment, (comments) => comments.filter(({ deletedAt }) => !deletedAt)),
   /** The newest `limit` notifications. */
   notifications: (uid: string, limit = notificationPage): Source<ReceivedNotification[]> => ({
     key: `${paths.notifications(uid)}:${limit}`,

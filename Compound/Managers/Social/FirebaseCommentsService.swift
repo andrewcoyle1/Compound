@@ -14,9 +14,11 @@ struct FirebaseCommentsService: CommentsManagerService {
         Firestore.firestore().collection("workout_session_comments")
     }
 
-    func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] {
+    func fetchComments(sessionId: String, sessionAuthorId: String) async throws -> [WorkoutSessionComment] {
+        // The rules answer only a query that names the workout's author: they decide who may see it.
         let snapshot = try await collection
             .whereField("session_id", isEqualTo: sessionId)
+            .whereField("session_author_id", isEqualTo: sessionAuthorId)
             .getDocuments()
         return snapshot.documents.compactMap { doc in
             let data = doc.data()

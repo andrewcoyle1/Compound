@@ -594,6 +594,10 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
 - A private account's workouts are read by the followers it accepted, in `users/{uid}/followers`,
   which only the functions write. The rules can check that only by path, so a client reads each
   person's `workout_sessions` on their own (`SessionsByAuthorService`), never as a collection group.
+- A workout's comments are read by whoever may see the workout, so a query on `workout_session_comments` must name
+  `session_author_id` as well as `session_id`. `onCommentCreated` puts the writer's real name and picture on them.
+- A nudge needs its receiver to follow the sender, and `onChallengeMembersChanged` takes anyone who doesn't follow the
+  owner out of a challenge. `onUsernameReserved` lets go of handles a person holds and doesn't use.
 - `prepareAccountPrivacy` filled both in once for the accounts that were there already, and marks it
   in `server_state/account_privacy`.
 - The food and image functions count each user's calls in `ai_usage/{uid}` (`AI_DAILY_LIMITS`).

@@ -58,7 +58,7 @@ class CommentsPresenter {
             // in document-id order — effectively at random. A reply read before the thing it
             // replies to is nonsense, and new comments are appended to the end, so the thread is
             // oldest first.
-            let fetched = try await interactor.fetchComments(sessionId: session.id)
+            let fetched = try await interactor.fetchComments(sessionId: session.id, sessionAuthorId: session.authorId)
             comments = Self.threaded(hidingBlocked(fetched))
         } catch {
             interactor.trackEvent(event: Event.loadCommentsFail(error: error))

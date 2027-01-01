@@ -128,18 +128,18 @@ struct TrainingHabitAgenda {
 
     // MARK: - Reminders
 
-    struct Reminder: Equatable {
-        enum Reason: Equatable {
-            /// A day that was picked.
-            case picked
-            /// Something was missed since the last workout.
-            case stillNext
-            /// The same, and one more makes the week.
-            case lastOfWeek
-        }
+    enum ReminderReason: Equatable {
+        /// A day that was picked.
+        case picked
+        /// Something was missed since the last workout.
+        case stillNext
+        /// The same, and one more makes the week.
+        case lastOfWeek
+    }
 
+    struct Reminder: Equatable {
         let date: Date
-        let reason: Reason
+        let reason: ReminderReason
     }
 
     /// After this many with no workout, it says nothing more. Compound's own choice.

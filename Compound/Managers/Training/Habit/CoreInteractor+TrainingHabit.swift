@@ -178,7 +178,7 @@ struct TrainingReminderWords: Equatable {
     let title: String
     let body: String
 
-    init(_ reason: TrainingHabitAgenda.Reminder.Reason, habit: TrainingHabit, next: (name: String, minutes: Int)?, filledRun: Int? = nil) {
+    init(_ reason: TrainingHabitAgenda.ReminderReason, habit: TrainingHabit, next: (name: String, minutes: Int)?, filledRun: Int? = nil) {
         let counts = String(localized: "Ten minutes counts too.")
         switch reason {
         case .picked:

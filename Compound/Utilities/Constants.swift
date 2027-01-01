@@ -37,7 +37,7 @@ struct Constants {
         #if MOCK
         return nil
         #else
-        return MixpanelService.distinctId
+        return DataPermissionManager.storedSharesStatistics ? MixpanelService.distinctId : nil
         #endif
     }
     
@@ -45,7 +45,7 @@ struct Constants {
         #if MOCK
         return nil
         #else
-        return FirebaseAnalyticsService.appInstanceID
+        return DataPermissionManager.storedSharesStatistics ? FirebaseAnalyticsService.appInstanceID : nil
         #endif
     }
     

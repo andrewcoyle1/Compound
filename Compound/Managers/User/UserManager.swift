@@ -266,12 +266,17 @@ class UserManager {
     }
     
     // MARK: - Consents
-    func updateHealthConsents(disclaimerVersion: String, privacyVersion: String, acceptedAt: Date = Date()) async throws {
+    func updateHealthConsents(disclaimerVersion: String, acceptedAt: Date = Date()) async throws {
         try await userSyncEngine.updateDocument(data: [
             UserModel.CodingKeys.acceptedHealthDisclaimerVersion.rawValue: disclaimerVersion,
-            UserModel.CodingKeys.acceptedHealthDisclaimerDate.rawValue: acceptedAt,
-            UserModel.CodingKeys.acceptedHealthPrivacyPolicyVersion.rawValue: privacyVersion,
-            UserModel.CodingKeys.acceptedHealthPrivacyPolicyDate.rawValue: acceptedAt
+            UserModel.CodingKeys.acceptedHealthDisclaimerDate.rawValue: acceptedAt
+        ])
+    }
+
+    func updateDataPermission(_ permission: DataPermission) async throws {
+        try await userSyncEngine.updateDocument(data: [
+            UserModel.CodingKeys.acceptedHealthPrivacyPolicyVersion.rawValue: permission.version,
+            UserModel.CodingKeys.acceptedHealthPrivacyPolicyDate.rawValue: permission.date
         ])
     }
     
@@ -541,8 +546,8 @@ extension CoreInteractor {
     }
     
     // Consents
-    func updateHealthConsents(disclaimerVersion: String, privacyVersion: String, acceptedAt: Date = Date()) async throws {
-        try await userManager.updateHealthConsents(disclaimerVersion: disclaimerVersion, privacyVersion: privacyVersion, acceptedAt: acceptedAt)
+    func updateHealthConsents(disclaimerVersion: String, acceptedAt: Date = Date()) async throws {
+        try await userManager.updateHealthConsents(disclaimerVersion: disclaimerVersion, acceptedAt: acceptedAt)
     }
     
     // User Blocking

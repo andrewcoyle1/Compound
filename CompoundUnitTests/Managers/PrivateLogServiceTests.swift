@@ -33,12 +33,13 @@ struct PrivateLogServiceTests {
         let parameters: [String: Any]? = [
             "user_user_id": "u", "user_email": "a@example.com", "uauth_name": "Ann", "uid_display_name": "Ann",
             "submitted_weight_kilograms": 60,
+        "food_name": "Oats", "kcal": 380, "session_name": "Push", "query": "oats",
             "user_has_fcm_token": true, "count": 2
         ]
         let type = LogType.info
     }
 
-    @Test("Names, addresses and measurements are left out, however they are sent")
+    @Test("Names, addresses, measurements and logs are left out, however they are sent")
     func leavesOutWhoTheUserIs() {
         let recorder = Recorder()
         let service = PrivateLogService(service: recorder)
@@ -54,10 +55,10 @@ struct PrivateLogServiceTests {
         ])
     }
 
-    @Test("A profile's own parameters hold nothing that has to be left out")
-    func profileParametersAreSafe() throws {
+    @Test("A profile's own parameters are sent without what they answered")
+    func profileParametersAreSafe() {
         for user in UserModel.mocks + [UserModel.mockExisting] {
-            #expect(user.eventParameters.keys.filter(PrivateLogService.isPrivate).isEmpty)
+            #expect(!PrivateLogService.withoutPrivate(user.eventParameters).keys.contains { $0.contains("submitted") })
         }
     }
 

@@ -12,6 +12,7 @@ protocol SettingsRouter: SettingChangerRouter, ShareSheetRouter, YourPlanEntryRo
     func showAuthView()
     func showDeleteAccountView()
     func showTakeDataOutView()
+    func showYourPermissionView()
     func showSettingPageView(delegate: SettingPageDelegate)
     func showFindSettingView(delegate: FindSettingDelegate)
     func showWhoSeesView()

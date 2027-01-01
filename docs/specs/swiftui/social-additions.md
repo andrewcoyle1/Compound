@@ -17,6 +17,8 @@ This file grows with each part as it is built.
 - **What it counts for.** Its author's week, streak and records. Not the friends' bar, a challenge or the weekly digest's
   figures for friends. It isn't sent to Strava, and has no web link.
 - **Changing it later** can't take back what friends already saw. Its cheers go.
+- **A limit.** Deleting a private workout leaves no mark, so a save from when it was public, still waiting on another
+  phone, can bring it back as public.
 - **Older versions of the app** don't read the private place, so they don't show its author these workouts.
 - **Release order.** The rules and functions go live before any build with this reaches a phone.
 
@@ -67,5 +69,5 @@ who still has some to go. A workout kept private says only that the bar hasn't c
 - **On Social** the name of what is on screen opens the others, once there is a group. The one on screen isn't kept
   between launches.
 - **Leaving** tells nobody. A group passes to whoever has been in it longest when its owner leaves, and goes with its last
-  member. A block between two people in one takes out the one blocked where the blocker owns it, else the
-  blocker.
+  member. A block between two people in one takes out the one blocked where the blocker owns it or they
+  are only asked, else the blocker.

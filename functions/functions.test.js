@@ -915,6 +915,25 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.deepEqual([asked.type, asked.actor_name, asked.group_id], ["group_invited", "Olu", "g1"]);
             assert.equal(await exists("users/hated/notifications/group_invited_g1"), false);
         });
+        test("a yes said before this ran doesn't get past a block, and an id that is none stops nothing", async () => {
+            await seed({
+                "users/o": {}, "users/m": { blocked_user_ids: ["hated"] }, "users/hated": { following_ids: ["o"] }, "users/f": { following_ids: ["o"] },
+                "groups/g1": { ...group, member_ids: ["o", "m"] },
+            });
+            const before = await doc("groups/g1").get();
+            await doc("groups/g1").set({ ...group, member_ids: ["o", "m"], invited_ids: ["hated", "f", "", "a/b", 7] });
+            const after = await doc("groups/g1").get();
+            await doc("groups/g1").update({ member_ids: ["o", "m", "hated", "f"], invited_ids: ["", "a/b", 7] });
+            await run(fns.onGroupChanged, { data: fft.makeChange(before, after), params: { groupId: "g1" } });
+            const { member_ids, invited_ids } = await read("groups/g1");
+            assert.deepEqual([member_ids, invited_ids], [["o", "m", "f"], []]);
+        });
+        test("someone put straight in with an id that is none is asked all the same", async () => {
+            await seed({ "users/o": {}, "users/f": { following_ids: ["o"] } });
+            await write({ ...group, member_ids: ["o", "f", ""] });
+            const { member_ids, invited_ids } = await read("groups/g1");
+            assert.deepEqual([member_ids, invited_ids], [["o"], ["f"]]);
+        });
         test("whoever leaves takes their week with them, and a deleted group leaves none", async () => {
             const weeks = { "groups/g1/weeks/o": { goal: 3 }, "groups/g1/weeks/m": { goal: 4 } };
             await seed({ "groups/g1": { ...group, member_ids: ["o", "m"] }, ...weeks });
@@ -930,6 +949,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
                 "groups/theirs": { ...group, owner_id: "b", member_ids: ["b", "a"], invited_ids: ["c"] },
                 "groups/asked": { ...group, owner_id: "b", member_ids: ["b"], invited_ids: ["a"] },
                 "groups/other": { ...group, owner_id: "c", member_ids: ["c", "a"] },
+                "groups/joining": { ...group, owner_id: "c", member_ids: ["c", "a"], invited_ids: ["b"] },
             });
             await change(fns.onUserBlockListChanged, "users/a", (ref) => ref.update({ blocked_user_ids: ["b"] }), { uid: "a" });
             const people = async (id) => { const doc = await read(`groups/${id}`); return [doc.member_ids, doc.invited_ids]; };
@@ -937,6 +957,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.deepEqual(await people("theirs"), [["b"], ["c"]]);
             assert.deepEqual(await people("asked"), [["b"], []]);
             assert.deepEqual(await people("other"), [["c", "a"], []]);
+            assert.deepEqual(await people("joining"), [["c", "a"], []]);
         });
     });
 

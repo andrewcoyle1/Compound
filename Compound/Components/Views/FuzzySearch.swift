@@ -112,19 +112,28 @@ enum FuzzySearch {
     }
 
     private static func letters(_ text: String) -> [Unicode.Scalar] {
+        // Most text is plain, and looking up what a letter is takes most of the time.
+        var result = text.utf8.allSatisfy { $0 < 128 } ? plainLetters(text) : anyLetters(text)
+        if result.last == " " { result.removeLast() }
+        return result
+    }
+
+    private static func plainLetters(_ text: String) -> [Unicode.Scalar] {
         var result: [Unicode.Scalar] = []
         result.reserveCapacity(text.utf8.count)
-        let isPlain = text.utf8.allSatisfy { $0 < 128 }
-        for scalar in isPlain ? text.unicodeScalars : text.decomposedStringWithCanonicalMapping.unicodeScalars {
-            // Most text is plain, and looking up what a letter is takes most of the time.
-            if scalar.isASCII {
-                switch scalar {
-                case "a"..."z", "0"..."9": result.append(scalar)
-                case "A"..."Z": result.append(Unicode.Scalar(UInt8(scalar.value) | 0x20))
-                default: if let last = result.last, last != " " { result.append(" ") }
-                }
-                continue
+        for scalar in text.unicodeScalars {
+            switch scalar {
+            case "a"..."z", "0"..."9": result.append(scalar)
+            case "A"..."Z": result.append(Unicode.Scalar(UInt8(scalar.value) | 0x20))
+            default: appendSpace(to: &result)
             }
+        }
+        return result
+    }
+
+    private static func anyLetters(_ text: String) -> [Unicode.Scalar] {
+        var result: [Unicode.Scalar] = []
+        for scalar in text.decomposedStringWithCanonicalMapping.unicodeScalars {
             switch scalar.properties.generalCategory {
             case .nonspacingMark, .spacingMark, .enclosingMark:
                 continue
@@ -132,11 +141,14 @@ enum FuzzySearch {
                  .decimalNumber, .letterNumber, .otherNumber:
                 result.append(contentsOf: scalar.properties.lowercaseMapping.unicodeScalars)
             default:
-                if let last = result.last, last != " " { result.append(" ") }
+                appendSpace(to: &result)
             }
         }
-        if result.last == " " { result.removeLast() }
         return result
+    }
+
+    private static func appendSpace(to result: inout [Unicode.Scalar]) {
+        if let last = result.last, last != " " { result.append(" ") }
     }
 }
 

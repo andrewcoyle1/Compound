@@ -72,12 +72,8 @@ class EditUsernamePresenter {
             status = .current
             return
         }
-        if let message = Username.validate(handle).message {
+        if let message = Self.problem(with: handle) {
             status = .invalid(message)
-            return
-        }
-        if BlockedWords.contains(in: handle) {
-            status = .invalid(BlockedWords.detail)
             return
         }
 
@@ -101,6 +97,10 @@ class EditUsernamePresenter {
             case nil: status = .failed
             }
         }
+    }
+
+    private static func problem(with handle: String) -> String? {
+        Username.validate(handle).message ?? (BlockedWords.contains(in: handle) ? BlockedWords.detail : nil)
     }
 
     /// Nil when the read failed. A check cancelled by further typing is not logged as a failure.

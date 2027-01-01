@@ -159,37 +159,43 @@ struct SocialCirclePresenterTests {
 @MainActor
 struct SocialWhoSeesTests {
 
-    private func makeScreen(isPrivate: Bool?) -> (SocialPresenter, SocialFeedPresenterTests.Interactor, SocialFeedPresenterTests.Router) {
+    private struct Screen {
+        let presenter: SocialPresenter
+        let interactor: SocialFeedPresenterTests.Interactor
+        let router: SocialFeedPresenterTests.Router
+    }
+
+    private func makeScreen(isPrivate: Bool?) -> Screen {
         let interactor = SocialFeedPresenterTests.Interactor()
         // Before an account or a name, as most people start.
         interactor.currentUser = UserModel(userId: "me", isAnonymous: true, isPrivate: isPrivate)
         let router = SocialFeedPresenterTests.Router()
-        return (SocialPresenter(interactor: interactor, router: router), interactor, router)
+        return Screen(presenter: SocialPresenter(interactor: interactor, router: router), interactor: interactor, router: router)
     }
 
     @Test("Asked until there is an answer, whichever it is")
     func asked() {
-        #expect(makeScreen(isPrivate: nil).0.asksWhoSees)
-        #expect(!makeScreen(isPrivate: false).0.asksWhoSees)
-        #expect(!makeScreen(isPrivate: true).0.asksWhoSees)
+        #expect(makeScreen(isPrivate: nil).presenter.asksWhoSees)
+        #expect(!makeScreen(isPrivate: false).presenter.asksWhoSees)
+        #expect(!makeScreen(isPrivate: true).presenter.asksWhoSees)
     }
 
     @Test("Either answer is stored once, and the card goes at once", arguments: [true, false])
     func answered(isPrivate: Bool) async {
-        let (presenter, interactor, _) = makeScreen(isPrivate: nil)
-        presenter.onWhoSeesPicked(isPrivate: isPrivate)
-        presenter.onWhoSeesPicked(isPrivate: !isPrivate)
-        #expect(!presenter.asksWhoSees)
-        #expect(await TestManagers.eventually { interactor.privacyWrites == [isPrivate] })
+        let screen = makeScreen(isPrivate: nil)
+        screen.presenter.onWhoSeesPicked(isPrivate: isPrivate)
+        screen.presenter.onWhoSeesPicked(isPrivate: !isPrivate)
+        #expect(!screen.presenter.asksWhoSees)
+        #expect(await TestManagers.eventually { screen.interactor.privacyWrites == [isPrivate] })
     }
 
     @Test("A failed answer says so and asks again")
     func failed() async {
-        let (presenter, interactor, router) = makeScreen(isPrivate: nil)
-        interactor.privacyError = DashboardTestError.failed
-        presenter.onWhoSeesPicked(isPrivate: true)
-        #expect(await TestManagers.eventually { router.alertTitles == ["Unable to Change Privacy"] })
-        #expect(presenter.asksWhoSees)
+        let screen = makeScreen(isPrivate: nil)
+        screen.interactor.privacyError = DashboardTestError.failed
+        screen.presenter.onWhoSeesPicked(isPrivate: true)
+        #expect(await TestManagers.eventually { screen.router.alertTitles == ["Unable to Change Privacy"] })
+        #expect(screen.presenter.asksWhoSees)
     }
 }
 

@@ -6,7 +6,7 @@
 import Foundation
 
 @MainActor
-protocol TodayInteractor: ReminderOfferInteractor {
+protocol TodayInteractor: ReminderOfferInteractor, TrainingHabitReading {
     var userId: String? { get }
     var userImageUrl: String? { get }
     var currentUser: UserModel? { get }
@@ -27,6 +27,12 @@ protocol TodayInteractor: ReminderOfferInteractor {
     var currentDietPlan: DietPlan? { get }
     var openLoggingBreak: LoggingBreak? { get }
     func endLoggingBreak() async throws
+
+    // MARK: - The training days
+    func moveTrainingToTomorrow() async
+    /// What became of last week, until it is told.
+    func weekNote(now: Date) -> WeekNote?
+    func markWeekNoteTold(_ note: WeekNote)
 
     // MARK: - Setting up
     /// What was picked on the first screen, once.

@@ -50,7 +50,10 @@ extension TodayPresenter {
     var trainingStatus: TodayChecklist.Training {
         if let session = sessionFinishedToday { return .done(name: session.name) }
         guard let template = todaysWorkoutTemplate else { return .nothingPlanned }
-        return template.exercises.isEmpty ? .restDay : .planned(name: template.name)
+        guard template.exercises.isEmpty else { return .planned(name: template.name) }
+        // A day picked to train on outranks the plan's rest.
+        if trainingAgenda?.waitsToday == true, let next = nextInPlan { return .planned(name: next) }
+        return .restDay
     }
 
     var weighInStatus: TodayChecklist.WeighIn {

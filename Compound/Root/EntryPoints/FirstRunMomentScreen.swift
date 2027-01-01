@@ -177,6 +177,9 @@ extension FirstRunSample: TodayInteractor, WelcomeInteractor, AboutYouInteractor
     }
     func markCheckInSkipped(weekStart: Date) async throws { }
     func endLoggingBreak() async throws { }
+    func moveTrainingToTomorrow() async { }
+    func weekNote(now: Date) -> WeekNote? { nil }
+    func markWeekNoteTold(_ note: WeekNote) { }
     func syncStepsFromHealthKit(fromScratch: Bool) async { }
     func canRequestHealthDataAuthorisation() -> Bool { false }
     func requestHealthKitAuthorisation(for scope: HealthDataScope) async throws { }

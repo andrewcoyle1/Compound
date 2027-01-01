@@ -475,5 +475,40 @@ extension Citation {
         reference: "Bradley O'Connor N, Cullen SJ, Fitzpatrick P (2026). Impact of standardised v. non-standardised pre-test guidelines on surface anthropometric assessment in trained females. Br J Nutr 135(8):844–851.",
         doi: "10.1017/S0007114525106181"
     )
+
+    /// R122
+    static let singh2024 = Citation(
+        reportNumber: 122,
+        reference: "Singh B, Murphy A, Maher C, Smith AE (2024). Time to form a habit: a systematic review and meta-analysis of health behaviour habit formation and its determinants. Healthcare (Basel) 12(23):2488.",
+        doi: "10.3390/healthcare12232488"
+    )
+
+    /// R123
+    static let silva2018 = Citation(
+        reportNumber: 123,
+        reference: "Silva MAV da, São-João TM, Brizon VC, Franco DH, Mialhe FL (2018). Impact of implementation intentions on physical activity practice in adults: a systematic review and meta-analysis of randomized clinical trials. PLoS One 13(11):e0206294.",
+        doi: "10.1371/journal.pone.0206294"
+    )
+
+    /// R124
+    static let sharif2021 = Citation(
+        reportNumber: 124,
+        reference: "Sharif MA, Shu SB (2021). Nudging persistence after failure through emergency reserves. Organ Behav Hum Decis Process 163:17–29.",
+        doi: "10.1016/j.obhdp.2019.01.004"
+    )
+
+    /// R125
+    static let nuzzo2024 = Citation(
+        reportNumber: 125,
+        reference: "Nuzzo JL, Pinto MD, Kirk BJC, Nosaka K (2024). Resistance exercise minimal dose strategies for increasing muscle strength in the general population: an overview. Sports Med 54(5):1139–1162.",
+        doi: "10.1007/s40279-024-02009-0"
+    )
+
+    /// R126
+    static let rhodes2024 = Citation(
+        reportNumber: 126,
+        reference: "Rhodes RE, Wierts CM, Kullman S, Magel E, Strachan S (2024). Intervention effects on physical activity identity: a systematic review and meta-analysis. Health Psychol Rev.",
+        doi: "10.1080/17437199.2024.2412996"
+    )
 }
 // swiftlint:enable line_length

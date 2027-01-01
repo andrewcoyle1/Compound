@@ -102,6 +102,12 @@ enum Symbol {
     static let onTab = "pin.fill"
     static let streak = "calendar.badge.checkmark"
     static let habits = "repeat"
+    /// A spare week, held or used.
+    static let spareWeek = "shield"
+    /// The moments a workout can follow.
+    static let morning = "sunrise"
+    static let work = "briefcase"
+    static let school = "backpack"
     static let analytics = "chart.xyaxis.line"
     static let calendar = "calendar"
     /// The week's story, on Today.

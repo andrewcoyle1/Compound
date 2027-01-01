@@ -16,6 +16,7 @@
   ],
   "push_come_back_reminders": false,
   "push_meal_reminders": true,
+  "push_training_reminders": true,
   "reminder_hour": 7,
   "social_push_challenges": true,
   "social_push_comments": true,
@@ -27,6 +28,14 @@
   "social_push_streak_reminder": true,
   "social_push_weekly_digest": false,
   "timezone": "Europe/London",
+  "training_cue": "After work",
+  "training_cue_minutes": 1050,
+  "training_days": [
+    1,
+    3,
+    5
+  ],
+  "training_identity": "who trains 3 times a week",
   "week_ends_at": {
     "$timestamp": "2026-10-18T23:00:00.000Z"
   },

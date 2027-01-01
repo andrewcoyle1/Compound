@@ -14,6 +14,13 @@ struct TodayPresenterTests {
 
     /// Internal rather than private so `WeeklyReviewTests` can share the doubles.
     final class Interactor: SpyGlobalInteractor, TodayInteractor {
+        var agenda: TrainingHabitAgenda?
+        func trainingAgenda(now: Date) -> TrainingHabitAgenda? { agenda }
+        private(set) var movedToTomorrow = 0
+        func moveTrainingToTomorrow() async { movedToTomorrow += 1 }
+        var weekNote: WeekNote?
+        func weekNote(now: Date) -> WeekNote? { weekNote }
+        func markWeekNoteTold(_ note: WeekNote) { weekNote = nil }
         var userId: String? = "me"
         var userImageUrl: String?
         var currentUser: UserModel? = DashboardFixture.user("me")
@@ -111,6 +118,9 @@ struct TodayPresenterTests {
 
     /// `showDevSettingsView()` is declared unguarded: the test target builds without `-DDEV`.
     final class Router: TodayRouter {
+        func showWeekNoteView(delegate: WeekNoteDelegate) { shown.append("weekNote") }
+        private(set) var habitPages: [HabitSetUpPage] = []
+        func showHabitSetUpView(delegate: HabitSetUpDelegate) { habitPages.append(delegate.page) }
         private(set) var coachContexts: [CoachContext] = []
         func showCoach(context: CoachContext) { coachContexts.append(context) }
         let router: AnyRouter = TestRouting.anyRouter

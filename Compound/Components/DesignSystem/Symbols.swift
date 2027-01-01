@@ -161,6 +161,7 @@ enum Symbol {
     /// Starting an empty workout, with nothing planned.
     static let quickStart = "bolt.fill"
     static let edit = "pencil"
+    static let color = "paintpalette"
     static let delete = "trash"
     static let duplicate = "plus.square.on.square"
     static let close = "xmark"

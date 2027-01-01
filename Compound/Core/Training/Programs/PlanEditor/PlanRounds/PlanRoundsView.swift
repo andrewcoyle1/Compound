@@ -85,7 +85,7 @@ struct PlanRoundsView: View {
                 detail: String(localized: "About half the sets, at a lighter weight."),
                 method: .mesocycleDeload
             )
-            Button("No Easy Round in This Plan") { presenter.onNoEasyRoundPressed() }.buttonStyle(PlateCanvasStyle())
+            Button("No Easy Round in This Block") { presenter.onNoEasyRoundPressed() }.buttonStyle(PlateCanvasStyle())
         }
     }
 

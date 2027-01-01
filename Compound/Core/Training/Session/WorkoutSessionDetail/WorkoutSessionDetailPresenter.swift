@@ -178,9 +178,20 @@ class WorkoutSessionDetailPresenter {
         isEditMode = true
     }
 
-    /// Done on the workout summary: the workout is over, so the tracker goes with it.
-    func onDonePressed() {
-        router.dismissEnvironment()
+    /// Done on the workout summary: its plate goes on the week's bar, and the tracker goes with that page. A
+    /// workout that isn't this week's has no bar, so the tracker goes now.
+    func onDonePressed(session: WorkoutSessionModel) {
+        let after = AfterWorkout(
+            session: session,
+            sessions: interactor.workoutSessions,
+            goal: interactor.currentUser.map(CircleWeek.goal(for:)) ?? CircleWeek.defaultGoal,
+            identity: interactor.trainingHabit?.identity
+        )
+        if let after {
+            router.showAfterWorkoutView(delegate: AfterWorkoutDelegate(after: after))
+        } else {
+            router.dismissEnvironment()
+        }
     }
 
     /// Leaves editing without saving. A pushed screen hides Back while editing, so this is the way

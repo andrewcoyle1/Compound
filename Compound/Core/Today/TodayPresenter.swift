@@ -77,6 +77,11 @@ class TodayPresenter {
     /// The question would otherwise come up over the opening.
     func onOpeningFinished() {
         if openFirstLog() { return }
+        if let note = interactor.weekNote(now: now()) {
+            interactor.markWeekNoteTold(note)
+            router.showWeekNoteView(delegate: WeekNoteDelegate(note: note))
+            return
+        }
         reminderOfferFlow.offerStreakReminderIfNeeded()
     }
 
@@ -300,6 +305,7 @@ extension TodayPresenter {
         case socialPulsePressed
         case momentPicked(name: String)
         case notTodayPressed
+        case wrongTimePressed
         case endBreakPressed
         case endBreakSuccess
         case endBreakFail(error: Error)
@@ -336,6 +342,7 @@ extension TodayPresenter {
             case .socialPulsePressed:       return "TodayView_SocialPulse_Press"
             case .momentPicked:             return "TodayView_Moment_Press"
             case .notTodayPressed:          return "TodayView_NotToday_Press"
+            case .wrongTimePressed:         return "TodayView_WrongTime_Press"
             case .endBreakPressed:          return "TodayView_EndBreak_Start"
             case .endBreakSuccess:          return "TodayView_EndBreak_Success"
             case .endBreakFail:             return "TodayView_EndBreak_Fail"

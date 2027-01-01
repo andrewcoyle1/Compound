@@ -145,7 +145,6 @@ struct ChangeFoot<Main: View>: View {
             Button(change.undoTitle, systemImage: Symbol.undo, action: onUndo)
                 .buttonStyle(.plateQuietWide)
                 .accessibilityIdentifier("ChangeFoot.undo")
-                .leftOutWhenFolded()
             main
         }
         .lineLimit(1)

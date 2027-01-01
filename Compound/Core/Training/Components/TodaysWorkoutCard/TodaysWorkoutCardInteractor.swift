@@ -6,7 +6,8 @@
 //
 
 @MainActor
-protocol TodaysWorkoutCardInteractor: GlobalInteractor, WorkoutStartInteractor {
+protocol TodaysWorkoutCardInteractor: GlobalInteractor, WorkoutStartInteractor, TrainingHabitReading {
+    func moveTrainingToTomorrow() async
     var activeMesocycle: Mesocycle? { get }
     var activeMesocycleRun: MesocycleSchedule.Run? { get }
     var workoutSessions: [WorkoutSessionModel] { get }

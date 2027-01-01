@@ -111,12 +111,13 @@ struct WeeklyStreakTests {
 
     @Test("Test The Best Streak Is The Longest Run")
     func testTheBestStreakIsTheLongestRun() {
-        // Four met weeks in February, a short one, then last week met again.
-        let february = [-20, -13, -6].flatMap { week(of: $0, count: 3) } + week(of: -27, count: 3)
+        // Three met weeks in February, a short one, then last week met again. A fourth would earn a spare to
+        // fill the short one, which `WeeklyStreakParityTests` covers.
+        let february = [-20, -13, -6].flatMap { week(of: $0, count: 3) }
         let result = streak(week(of: 7, count: 3) + week(of: 0, count: 1) + february)
 
         #expect(result.weeks == 1)
-        #expect(result.best == 4)
+        #expect(result.best == 3)
     }
 
     @Test("Test A Week With Nothing In It Neither Counts Nor Ends The Streak")

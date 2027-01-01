@@ -122,6 +122,9 @@ extension WorkoutPresenter {
     func notes(of row: Row, log: WorkoutLog) -> [Note] {
         guard let session = log.sessions.first(where: { $0.id == row.sessionId }) else { return [] }
         if let doubt = doubt(about: session, log: log) { return [doubt] }
+        if session.isShort == true {
+            return [Note(title: String(localized: "A ten-minute one"), detail: String(localized: "It counts toward your week, and not against your usual."))]
+        }
         var notes: [Note] = []
         if let amount = row.amount, let usual = row.usual {
             notes.append(Note(title: beside(amount, usual: usual), detail: String(localized: "Usually \(text(usual))")))

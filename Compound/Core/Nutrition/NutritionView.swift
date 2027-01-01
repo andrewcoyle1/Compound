@@ -24,6 +24,7 @@ struct NutritionView: View {
     private let calendarTransitionId = "calendar_button_transition"
 
     @Namespace private var namespace
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         // Drawn again each minute: the meal on offer, and the day itself, depend on the time.
@@ -58,6 +59,10 @@ struct NutritionView: View {
                     MealRemindersCard { accepted in
                         Task { await presenter.onMealRemindersAnswered(accepted: accepted) }
                     }
+                }
+                // At the largest sizes the bars would give the card half the screen, so they are on the page.
+                if dynamicTypeSize.isAccessibilitySize, let target = presenter.dailyTarget, presenter.showsMacros {
+                    macros(target).padding(PlateMetrics.padding).plateSurface()
                 }
                 day
                     // Another day is another grid, so that its plates come in from their side.
@@ -215,7 +220,7 @@ struct NutritionView: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             if let target = presenter.dailyTarget {
-                macros(target).leftOutWhenFolded()
+                if !dynamicTypeSize.isAccessibilitySize { macros(target).leftOutWhenFolded() }
             } else {
                 setTargets.leftOutWhenFolded()
             }

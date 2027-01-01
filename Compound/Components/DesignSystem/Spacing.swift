@@ -75,14 +75,15 @@ extension View {
     /// Out to the screen's edges, past the page's side padding, for a ruler or a chart on a phone. In a
     /// wide window the page is a column with no edges to run to, and a ruler that touches the column's
     /// side takes the room beside it for its own and opens on the wrong value.
-    func reachesEdges() -> some View { modifier(ReachesEdges()) }
+    func reachesEdges(past padding: CGFloat = Spacing.l) -> some View { modifier(ReachesEdges(padding: padding)) }
 }
 
 private struct ReachesEdges: ViewModifier {
+    let padding: CGFloat
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     func body(content: Content) -> some View {
-        content.padding(.horizontal, sizeClass == .regular ? 0 : -Spacing.l)
+        content.padding(.horizontal, sizeClass == .regular ? 0 : -padding)
     }
 }
 

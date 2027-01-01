@@ -76,12 +76,18 @@ struct CreateRecipeView: View {
         HStack(spacing: Spacing.m) {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text("Name").plateFont(.detail).foregroundStyle(.inkSecondary)
-                TextField("What is it?", text: $presenter.draft.name)
+                TextField("What is it?", text: $presenter.draft.name, axis: .vertical)
                     .plateFont(.figure)
                     .focused($isWriting)
                     .textInputAutocapitalization(.words)
                     .submitLabel(.done)
                     .accessibilityLabel("Recipe name")
+                    // In a field that wraps, Return adds a line in place of finishing.
+                    .onChange(of: presenter.draft.name) { _, name in
+                        guard name.contains(where: \.isNewline) else { return }
+                        presenter.draft.name = name.split(whereSeparator: \.isNewline).joined(separator: " ")
+                        isWriting = false
+                    }
             }
             RecipeArt(picture: presenter.draft.shownPicture)
         }
@@ -245,7 +251,7 @@ struct CreateRecipeView: View {
                         gap: 34,
                         spoken: { $0.formatted() }
                     )
-                    .padding(.horizontal, -PlateMetrics.footPadding)
+                    .reachesEdges(past: PlateMetrics.footPadding)
                 }
             }
         }

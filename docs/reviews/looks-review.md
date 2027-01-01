@@ -41,7 +41,7 @@ large text only. The simulators were not worked by hand.
 |---|---|---|---|---|---|---|
 | `ACTIVE_PROGRAM` | yes | yes | yes | – | – |  |
 | `ADD_EXERCISES` | yes | yes | yes | – | – |  |
-| `ADD_MEAL` | yes | yes | yes | yes | yes | Large text: usual meal names cut, and plus signs larger than their circles. Fixed. |
+| `ADD_MEAL` | yes | yes | yes | yes | yes | Large text: usual meal names cut, and plus signs larger than their circles. The foot took about half the screen, as on NUTRITION. Fixed. |
 | `ADD_MEAL_SEARCH` | yes | yes | yes | yes | yes |  |
 | `ANALYTICS` | yes | yes | yes | – | – |  |
 | `BALANCE_BESIDE_PLAN` | yes | yes | yes | – | – |  |
@@ -88,7 +88,7 @@ large text only. The simulators were not worked by hand.
 | `CREATE_FOOD` | yes | yes | yes | – | – | iPad: four plates sat three and one. Fixed. |
 | `CREATE_FOOD_LABEL` | yes | yes | yes | – | – | As CREATE_FOOD. |
 | `CREATE_PROGRAM` | yes | yes | yes | – | – |  |
-| `CREATE_RECIPE` | yes | yes | yes | – | – | iPad: the servings ruler opens off its value. Left: another thread is in this file. |
+| `CREATE_RECIPE` | yes | yes | yes | – | – | iPad: the servings ruler opened off its value. Large text: a long name was cut. Fixed: the name wraps. |
 | `CREATE_WORKOUT` | yes | yes | yes | – | – |  |
 | `DELETE_ACCOUNT` | yes | yes | yes | – | – |  |
 | `EDIT_PROFILE` | yes | yes | yes | – | – | Large text: "Date/of/birth" beside its picker. Fixed: `DateRow`. |
@@ -215,7 +215,7 @@ large text only. The simulators were not worked by hand.
 | `MY_CODE` | yes | yes | yes | – | – |  |
 | `NOTIFICATIONS` | yes | yes | yes | – | – |  |
 | `NOTIFICATION_SETTINGS` | yes | yes | yes | – | – | iPad: a plate alone on the last line, or an empty third place. Fixed in `PlateLayout.evened` where the plates are a `PlateGrid`. |
-| `NUTRITION` | yes | yes | yes | yes | yes | iPad: the day strip opened between two weeks, and four meals sat three and one. Fixed. Large text: the foot takes about half the screen: left, `FootCard.swift` belonged to another thread. |
+| `NUTRITION` | yes | yes | yes | yes | yes | iPad: the day strip opened between two weeks, and four meals sat three and one. Fixed. Large text: the foot took about half the screen. Fixed: the three macro bars move onto the page. |
 | `NUTRITION_ANALYTICS` | yes | yes | yes | – | – | iPad: four plates sat three and one. Fixed in `PlateLayout.evened`. |
 | `NUTRITION_LIBRARY_PICKER` | yes | yes | yes | – | – |  |
 | `ON_YOUR_BAR` | yes | yes | yes | – | – |  |

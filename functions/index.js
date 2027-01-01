@@ -16,7 +16,7 @@ import {
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
     stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
     stravaTokenNeedsRefresh, planAiUsage, aiInput, optionalAiInput, languageName, actorCorrection, commentAuthorCorrection, shouldCheckStrava, userDisplayName,
-    keepsDeletedWords, commentNotificationPaths, isPlainId,
+    keepsDeletedWords, commentNotificationPaths, isPlainId, messagesForDevices, isDeadToken, planDeadTokens, isMuted,
 } from "./lib.js";
 import { genkit } from "genkit";
 import { vertexAI } from "@genkit-ai/google-genai";
@@ -281,6 +281,37 @@ async function unreadBadgeCount(userRef) {
     }
 }
 
+// Sends one person's message to each of their devices, and forgets the devices that are gone. Returns how many
+// it reached. Never throws: a push that fails leaves the notification in the app.
+async function sendToDevices(uid, message, settings) {
+    const messages = messagesForDevices(message, settings);
+    const results = await Promise.allSettled(messages.map((each) => getMessaging().send(each)));
+    const dead = [];
+    results.forEach((result, index) => {
+        if (result.status === "fulfilled") return;
+        if (isDeadToken(result.reason)) dead.push(messages[index].token);
+        else console.error(`Error sending push to user ${uid}: ${result.reason?.message}`);
+    });
+    if (dead.length > 0) await forgetTokens(uid, dead);
+    return results.filter((result) => result.status === "fulfilled").length;
+}
+
+// In a transaction, because the app may be saving a new token at the same moment.
+async function forgetTokens(uid, dead) {
+    const db = getFirestore();
+    const userRef = db.collection("users").doc(uid);
+    try {
+        await db.runTransaction(async (tx) => {
+            for (const doc of await tx.getAll(userRef, userRef.collection("private").doc("settings"))) {
+                const change = planDeadTokens(doc.data(), dead);
+                if (change) tx.update(doc.ref, change);
+            }
+        });
+    } catch (error) {
+        console.error(`Could not forget ${dead.length} dead tokens of user ${uid}: ${error.message}`);
+    }
+}
+
 // The notification with its actor's own name and picture, corrected where it is stored too: a client
 // writes both, so neither can be believed.
 async function withRealActor(snapshot) {
@@ -388,17 +419,18 @@ export const onActivityNotificationCreated = onDocumentCreated(
             userRef.collection("private").doc("settings").get(),
         ]);
         const recipient = pushRecipientSettings(privateDoc.data(), userDoc.data());
+        if (isMuted(notification, recipient)) {
+            // Read already, so that it isn't on the icon's number: the app leaves it out of the list.
+            await event.data.ref.update({ is_read: true });
+            return;
+        }
         const message = buildActivityPush(notification, recipient, await unreadBadgeCount(userRef));
         if (!message) {
             console.log(`No push for user ${userId} (${notification.type}): no token or opted out.`);
             return;
         }
 
-        try {
-            await getMessaging().send(message);
-        } catch (error) {
-            console.error(`Error sending push to user ${userId}: ${error.message}`);
-        }
+        await sendToDevices(userId, message, recipient);
     }
 );
 
@@ -488,14 +520,8 @@ export const onFollowRequestCreated = onDocumentCreated(
         ]);
         // The requester's own name, whatever the request says.
         const named = { ...request, requester_name: userDisplayName(requesterDoc.data()) };
-        const message = buildFollowRequestPush(named, pushRecipientSettings(privateDoc.data(), userDoc.data()), userDoc.data(), await unreadBadgeCount(userRef));
-        if (!message) return;
-
-        try {
-            await getMessaging().send(message);
-        } catch (error) {
-            console.error(`Error sending follow request push to user ${targetId}: ${error.message}`);
-        }
+        const recipient = pushRecipientSettings(privateDoc.data(), userDoc.data());
+        await sendToDevices(targetId, buildFollowRequestPush(named, recipient, userDoc.data(), await unreadBadgeCount(userRef)), recipient);
     }
 );
 
@@ -698,11 +724,11 @@ async function allPrivateSettings() {
         .map((doc) => ({ uid: doc.ref.parent.parent.id, settings: doc.data() }));
 }
 
-async function sendAll(label, messages) {
-    const results = await Promise.allSettled(messages.map((message) => getMessaging().send(message)));
-    const failed = results.filter((result) => result.status === "rejected");
-    for (const result of failed) console.error(`${label} push failed: ${result.reason?.message}`);
-    console.log(`${label}: sent ${messages.length - failed.length} of ${messages.length}.`);
+// `pushes` are { uid, settings, message }, with no message where there is nothing to say.
+async function sendAll(label, pushes) {
+    const due = pushes.filter(({ message }) => message);
+    const reached = await Promise.all(due.map(({ uid, message, settings }) => sendToDevices(uid, message, settings)));
+    console.log(`${label}: reached ${reached.filter((devices) => devices > 0).length} of ${due.length}.`);
 }
 
 // Hourly, on the hour. In each user's reminder hour (local), a user whose weekly streak needs a
@@ -712,13 +738,14 @@ export const streakReminder = onSchedule(
     { schedule: "0 * * * *", timeZone: "Etc/UTC", region: REGION },
     async () => {
         const now = new Date();
-        const messages = (await allPrivateSettings()).map(({ settings }) => buildStreakReminderPush(settings, now));
-        await sendAll("Streak reminder", messages.filter(Boolean));
+        await sendAll("Streak reminder", (await allPrivateSettings()).map(({ uid, settings }) => (
+            { uid, settings, message: buildStreakReminderPush(settings, now) }
+        )));
     }
 );
 
 // Hourly, on the hour, sending to the users for whom it is Sunday 18:00: how many sessions they
-// and the people they follow logged in the last seven days. Nobody followed, no digest.
+// and the people they follow logged in the last seven days. Nobody followed, or nobody trained: no digest.
 export const weeklyDigest = onSchedule(
     { schedule: "0 * * * *", timeZone: "Etc/UTC", region: REGION },
     async () => {
@@ -729,15 +756,15 @@ export const weeklyDigest = onSchedule(
             (await users.doc(uid).collection("workout_sessions").where("date_created", ">=", since).get()).docs.map((d) => d.data())
         );
         const due = (await allPrivateSettings()).filter(({ settings }) => isWeeklyDigestDue(settings, now));
-        const messages = await Promise.all(due.map(async ({ uid, settings }) => {
+        const pushes = await Promise.all(due.map(async ({ uid, settings }) => {
             const following = ((await users.doc(uid).get()).data()?.following_ids ?? []).filter((id) => id !== uid);
-            if (following.length === 0) return null;
+            if (following.length === 0) return { uid, settings, message: null };
             const [mine, ...circle] = await Promise.all([uid, ...following].map(sessionsSince));
-            return buildWeeklyDigestPush(settings, {
+            return { uid, settings, message: buildWeeklyDigestPush(settings, {
                 mine, circle: circle.reduce((a, b) => a + b, 0), followingCount: following.length,
-            });
+            }, now) };
         }));
-        await sendAll("Weekly digest", messages.filter(Boolean));
+        await sendAll("Weekly digest", pushes);
     }
 );
 
@@ -941,10 +968,13 @@ export const onReportCreated = onDocumentCreated(
 // Challenges
 // ---------------------------------------------------------------------------
 
-import { sessionJustEnded, activeChallengesFor, planChallengeProgress, uninvitedMembers } from "./lib.js";
+import {
+    sessionJustEnded, activeChallengesFor, planChallengeProgress, uninvitedMembers, newChallengeMembers, buildChallengeAddedNotification,
+} from "./lib.js";
 
 // The app offers only people who follow the owner back, but the rules cannot look up fifty members.
-// So anyone else the owner adds is taken out here, before they have any progress to show.
+// So anyone else the owner adds is taken out here, before they have any progress to show. The others are told,
+// which onActivityNotificationCreated turns into the push.
 export const onChallengeMembersChanged = onDocumentWritten(
     { document: "challenges/{challengeId}", region: REGION },
     async (event) => {
@@ -955,6 +985,22 @@ export const onChallengeMembersChanged = onDocumentWritten(
             .where("following_ids", "array-contains", after.owner_id).select().get();
         const uninvited = uninvitedMembers(before, after, followers.docs.map((doc) => doc.id));
         if (uninvited.length > 0) await event.data.after.ref.update({ member_ids: FieldValue.arrayRemove(...uninvited) });
+
+        const added = newChallengeMembers(before, after, uninvited);
+        const endsAt = toDate(after.ends_at);
+        if (added.length === 0 || (endsAt && endsAt <= new Date())) return;
+        const { challengeId } = event.params;
+        const users = getFirestore().collection("users");
+        const owner = (await users.doc(after.owner_id).get()).data();
+        for (const memberId of added) {
+            try {
+                // create, not set: put back in after leaving, or by a retry, they aren't told twice.
+                await users.doc(memberId).collection("notifications").doc(`challenge_added_${challengeId}`)
+                    .create(buildChallengeAddedNotification(after, challengeId, owner, memberId));
+            } catch (error) {
+                if (error.code !== 6) console.error(`Challenge ${challengeId}: could not tell ${memberId}: ${error.message}`); // 6 = ALREADY_EXISTS
+            }
+        }
     }
 );
 

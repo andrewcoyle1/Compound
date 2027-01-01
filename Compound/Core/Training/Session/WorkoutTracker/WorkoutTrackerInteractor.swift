@@ -20,6 +20,8 @@ protocol WorkoutTrackerInteractor: GlobalInteractor, PreviousWorkoutReferenceRes
     var currentUser: UserModel? { get }
     /// The user's past workouts, for the exercises they do most.
     var workoutSessions: [WorkoutSessionModel] { get }
+    /// Whether a workout can be kept from friends yet.
+    var canKeepWorkoutsPrivate: Bool { get }
     /// The gym this workout is at: the one set with `setActiveWorkoutGymProfile`, else the
     /// favourite.
     var workoutGymProfile: GymProfileModel? { get }

@@ -601,6 +601,7 @@ enum Samples {
         session.gymProfileId = "gym_contract"
         session.isDeload = true
         session.isShort = false
+        session.isKeptPrivate = false
         session.hidden = false
         return session
     }()

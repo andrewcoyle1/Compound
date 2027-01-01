@@ -57,7 +57,9 @@ struct SharedBar: Equatable {
         let people = users.map { user in
             let hue = user.userId == readerId ? nil : hues[user.userId]
             let goal = CircleWeek.goal(for: user)
+            // One kept private is on its author's own week, and not on the bar friends share.
             let done = WorkoutSessionHighlights.sessions(of: user.userId, inWeekOf: date, history: sessions, calendar: calendar)
+                .filter { $0.isKeptPrivate != true }
                 .sorted { $0.dateCreated < $1.dateCreated }
             earned += done.prefix(goal).map { session in
                 (plate: Plate(id: session.id, personId: user.userId, hue: hue), date: session.dateCreated)
@@ -71,6 +73,11 @@ struct SharedBar: Equatable {
             )
         }
         return SharedBar(people: people, plates: earned.sorted { $0.date < $1.date }.map(\.plate))
+    }
+
+    /// The people `reader` follows who follow back: nobody is on a bar without having agreed to it.
+    static func whoFollowBack(_ reader: UserModel, among following: [UserModel]) -> [UserModel] {
+        following.filter { $0.userId != reader.userId && !reader.hasBlocked($0.userId) && $0.follows(reader.userId) }
     }
 
     /// The friends on the bar: the ones the reader chose, else the ones who trained last. Never someone muted.

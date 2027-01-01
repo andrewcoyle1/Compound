@@ -27,6 +27,9 @@ protocol WorkoutSessionDetailInteractor: GlobalInteractor {
     func getPreference(templateId: String) -> ExerciseUnitPreference
     func setPreference(weightUnit: ExerciseWeightUnit?, distanceUnit: ExerciseDistanceUnit?, for templateId: String)
     func deleteWorkoutSession(id: String) async throws
+    /// Whether a workout can be kept from friends yet.
+    var canKeepWorkoutsPrivate: Bool { get }
+    func setKeptPrivate(_ isKept: Bool, _ session: WorkoutSessionModel) async throws
     func workoutSessions(authoredBy authorId: String) -> [WorkoutSessionModel]
     var stravaIsConnected: Bool { get }
     /// The summary's Strava offer: whether the finished workout has saved, and the sign-in it runs.

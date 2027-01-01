@@ -44,6 +44,7 @@ struct AfterWorkoutView: View {
             symbol: presenter.after.isShort ? Symbol.rest : Symbol.equipment, title: note.title, detail: note.detail,
             method: presenter.after.isShort ? .shortWorkout : nil
         )
+        if let friends = presenter.friendsBar { FriendsBarCard(friends: friends) }
     }
 
     @ViewBuilder

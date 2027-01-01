@@ -8,6 +8,12 @@ import SwiftUI
 @MainActor
 protocol AfterWorkoutInteractor: GlobalInteractor {
     var offersTrainingDays: Bool { get }
+    /// The bar shared with friends.
+    var currentUser: UserModel? { get }
+    var followingUsers: [UserModel] { get }
+    var privateUserSettings: PrivateUserSettings { get }
+    var workoutSessions: [WorkoutSessionModel] { get }
+    var followingWorkoutSessions: [WorkoutSessionModel] { get }
 }
 
 extension CoreInteractor: AfterWorkoutInteractor { }
@@ -131,6 +137,21 @@ final class AfterWorkoutPresenter {
         case (.milestone, _): String(localized: "Rack It")
         default: String(localized: "Done")
         }
+    }
+
+    // MARK: - The friends' bar
+
+    /// Nil with no friend on it.
+    var friendsBar: FriendsBar? {
+        guard let reader = interactor.currentUser else { return nil }
+        // The workout may still be on its way into the saved ones.
+        let sessions = interactor.workoutSessions.filter { $0.id != after.session.id } + [after.session] + interactor.followingWorkoutSessions
+        let friends = SharedBar.friends(
+            from: SharedBar.whoFollowBack(reader, among: interactor.followingUsers), settings: interactor.privateUserSettings, sessions: sessions
+        )
+        guard !friends.isEmpty else { return nil }
+        let bar = SharedBar.make(users: friends + [reader], readerId: reader.userId, sessions: sessions, inWeekOf: after.session.dateCreated)
+        return FriendsBar(bar: bar, session: after.session, friends: friends)
     }
 
     enum Event: LoggableEvent {

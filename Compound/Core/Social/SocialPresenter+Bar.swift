@@ -192,6 +192,7 @@ extension SocialPresenter {
     // MARK: - Who cheered
 
     func cheers(for card: WorkoutSessionRowPresenter, on bar: SharedBar) -> (faces: [FaceStack.Face], text: String) {
+        guard card.session.isKeptPrivate != true else { return ([], String(localized: "Only you see this one")) }
         let readerId = interactor.currentUser?.userId
         let known = card.session.likedByUserIds.filter { $0 != readerId }.compactMap { id in
             interactor.followingUsers.first { $0.userId == id }

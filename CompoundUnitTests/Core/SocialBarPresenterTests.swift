@@ -28,6 +28,32 @@ struct SharedBarTests {
         SharedBar.make(users: users, readerId: "me", sessions: sessions, inWeekOf: monday)
     }
 
+    @Test("A workout kept private is on nobody's bar, and the card says what the bar holds without it")
+    func keptPrivateIsOffTheBar() {
+        var mine = sessions("me", 2)
+        mine[1].isKeptPrivate = true
+        let bar = bar([user("tom", goal: 3), user("me", goal: 2)], mine + sessions("tom", 1))
+        #expect(bar.plates.map(\.id) == ["me0", "tom0"] || bar.plates.map(\.id) == ["tom0", "me0"])
+        let card = FriendsBar(bar: bar, session: mine[1], friends: [user("tom", goal: 3)])
+        #expect(card.isKeptPrivate)
+        #expect(card.detail.contains("2 of 5"))
+    }
+
+    @Test("As a workout ends, the card names who still has some to go, and says when the plate filled it")
+    func finishedWorkoutOnTheBar() {
+        let people = [user("maya", goal: 2), user("tom", goal: 3), user("me", goal: 2)]
+        let mine = sessions("me", 2)
+        let open = FriendsBar(bar: bar(people, mine + sessions("maya", 1)), session: mine[1], friends: Array(people.prefix(2)))
+        #expect(open.title == "Your plate is on: 3 of 7")
+        #expect(open.detail == "Maya needs 1 more, Tom 3")
+        let full = FriendsBar(bar: bar(people, mine + sessions("maya", 2) + sessions("tom", 3)), session: mine[1], friends: Array(people.prefix(2)))
+        #expect(full.title == "Your plate filled it: 7 of 7")
+        // A third of two puts nothing on.
+        let extra = sessions("me", 3)
+        let over = FriendsBar(bar: bar(people, extra), session: extra[2], friends: Array(people.prefix(2)))
+        #expect(over.title == "The bar is at 2 of 7")
+    }
+
     @Test("Going past your own goal doesn't fill the bar for someone else")
     func extraWorkoutsDoNotCount() {
         let bar = bar([user("me", goal: 2), user("tom", goal: 3)], sessions("me", 6))

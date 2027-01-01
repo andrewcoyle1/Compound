@@ -894,6 +894,16 @@
         }
       }
     },
+    "%@ needs %lld more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A %1$@ le faltan %2$lld"
+          }
+        }
+      }
+    },
     "%@ now." : {
       "localizations" : {
         "es" : {
@@ -3340,6 +3350,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Faltan %1$lld hasta el %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld more fill it" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more fills it"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld more fill it"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Falta %lld para llenarla"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Faltan %lld para llenarla"
                 }
               }
             }
@@ -9713,6 +9763,16 @@
         }
       }
     },
+    "Changes who sees this workout" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambia quién ve este entrenamiento"
+          }
+        }
+      }
+    },
     "changing a later set" : {
       "localizations" : {
         "es" : {
@@ -9889,6 +9949,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los ánimos no vuelven"
+          }
+        }
+      }
+    },
+    "Cheers on it go, and a friend who already saw it has seen it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se pierden sus ánimos, y quien ya la vio, la vio."
           }
         }
       }
@@ -11830,6 +11900,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Todos han cumplido su propio objetivo."
+          }
+        }
+      }
+    },
+    "Everyone reached their own goal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno llegó a su meta"
           }
         }
       }
@@ -16398,12 +16478,42 @@
         }
       }
     },
+    "Friends" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amigos"
+          }
+        }
+      }
+    },
     "Friends keep following you" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus amigos te siguen siguiendo"
+          }
+        }
+      }
+    },
+    "Friends See It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ven tus amigos"
+          }
+        }
+      }
+    },
+    "Friends see this one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta la ven tus amigos"
           }
         }
       }
@@ -18900,6 +19010,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Se queda en %@"
+          }
+        }
+      }
+    },
+    "it still counts for your week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuenta igual para tu semana"
+          }
+        }
+      }
+    },
+    "it still counts for your week and streak" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cuenta igual para tu semana y tu racha"
           }
         }
       }
@@ -24996,6 +25126,16 @@
         }
       }
     },
+    "Only Me" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo yo"
+          }
+        }
+      }
+    },
     "Only Numbers on It" : {
       "localizations" : {
         "es" : {
@@ -25182,6 +25322,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solo tú las ves."
+          }
+        }
+      }
+    },
+    "Only you see this one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta solo la ves tú"
           }
         }
       }
@@ -25742,6 +25892,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Para seguir un perfil privado hay que enviar una solicitud. Hasta que la aceptes, solo verán tu nombre y tu foto. Los perfiles privados no aparecen en las sugerencias."
+          }
+        }
+      }
+    },
+    "people who follow you" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quienes te siguen"
+          }
+        }
+      }
+    },
+    "people who follow you, and your bar" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "quienes te siguen, y tu barra"
           }
         }
       }
@@ -31997,6 +32167,16 @@
         }
       }
     },
+    "The bar is at %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La barra va por %1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "The Bar Is Full" : {
       "localizations" : {
         "es" : {
@@ -33767,6 +33947,16 @@
         }
       }
     },
+    "This one is only yours" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta es solo tuya"
+          }
+        }
+      }
+    },
     "This picture is sent too. Take it out if it shows something you'd rather keep to yourself." : {
       "localizations" : {
         "es" : {
@@ -33813,6 +34003,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "esta semana, solo tú"
+          }
+        }
+      }
+    },
+    "This workout can't be kept to yourself yet. Try again in a moment." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todavía no puedes guardar este entrenamiento solo para ti. Inténtalo en un momento."
           }
         }
       }
@@ -34679,6 +34879,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Escribe el tuyo"
+          }
+        }
+      }
+    },
+    "Unable to Change Who Sees It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cambiar quién la ve"
           }
         }
       }
@@ -68085,6 +68295,26 @@
         }
       }
     },
+    "Who Sees It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quién la ve"
+          }
+        }
+      }
+    },
+    "Who sees this one?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quién ve esta?"
+          }
+        }
+      }
+    },
     "Why are you reporting this %@?" : {
       "localizations" : {
         "es" : {
@@ -69012,6 +69242,16 @@
         }
       }
     },
+    "Your part of it was already on." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu parte ya estaba puesta."
+          }
+        }
+      }
+    },
     "Your place in it moves. Your workouts stay." : {
       "localizations" : {
         "es" : {
@@ -69032,12 +69272,32 @@
         }
       }
     },
+    "Your plate filled it: %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu disco la llenó: %1$lld de %2$lld"
+          }
+        }
+      }
+    },
     "Your Plate Is Empty" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu plato está vacío"
+          }
+        }
+      }
+    },
+    "Your plate is on: %lld of %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu disco está en la barra: %1$lld de %2$lld"
           }
         }
       }
@@ -69180,6 +69440,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu semana"
+          }
+        }
+      }
+    },
+    "Your week has it. Your friends’ bar stays at %lld of %lld." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuenta en tu semana. La barra de tus amigos sigue en %1$lld de %2$lld."
           }
         }
       }

@@ -79,20 +79,23 @@ enum FuzzySearch {
             var best: Match?
             for (field, texts) in fields(item).enumerated() {
                 for text in texts where !text.isEmpty {
-                    let value = letters(text)
-                    let match: Match
-                    if let place = place(of: needle, in: value) {
-                        match = Match(index: index, isFuzzy: false, field: field, how: place)
-                    } else if allowed > 0, best?.isFuzzy != false, let typos = pattern?.fewestTypos(in: value), typos <= allowed {
-                        match = Match(index: index, isFuzzy: true, field: field, how: typos)
-                    } else {
-                        continue
-                    }
+                    // Once one matches as typed, no typo can beat it.
+                    let mayHaveTypos = allowed > 0 && best?.isFuzzy != false
+                    guard let found = find(needle, in: letters(text), typos: mayHaveTypos ? pattern : nil, allowed: allowed) else { continue }
+                    let match = Match(index: index, isFuzzy: found.isFuzzy, field: field, how: found.how)
                     if best.map({ Match.isBetter(match, $0) }) ?? true { best = match }
                 }
             }
             return best
         }
+    }
+
+    private static func find(
+        _ needle: [Unicode.Scalar], in text: [Unicode.Scalar], typos pattern: TypoPattern?, allowed: Int
+    ) -> (isFuzzy: Bool, how: Int)? {
+        if let place = place(of: needle, in: text) { return (false, place) }
+        guard let typos = pattern?.fewestTypos(in: text), typos <= allowed else { return nil }
+        return (true, typos)
     }
 
     /// 0 the whole text, 1 its start, 2 a word's start, 3 anywhere.
@@ -109,19 +112,28 @@ enum FuzzySearch {
     }
 
     private static func letters(_ text: String) -> [Unicode.Scalar] {
+        // Most text is plain, and looking up what a letter is takes most of the time.
+        var result = text.utf8.allSatisfy { $0 < 128 } ? plainLetters(text) : anyLetters(text)
+        if result.last == " " { result.removeLast() }
+        return result
+    }
+
+    private static func plainLetters(_ text: String) -> [Unicode.Scalar] {
         var result: [Unicode.Scalar] = []
         result.reserveCapacity(text.utf8.count)
-        let isPlain = text.utf8.allSatisfy { $0 < 128 }
-        for scalar in isPlain ? text.unicodeScalars : text.decomposedStringWithCanonicalMapping.unicodeScalars {
-            // Most text is plain, and looking up what a letter is takes most of the time.
-            if scalar.isASCII {
-                switch scalar {
-                case "a"..."z", "0"..."9": result.append(scalar)
-                case "A"..."Z": result.append(Unicode.Scalar(UInt8(scalar.value) | 0x20))
-                default: if let last = result.last, last != " " { result.append(" ") }
-                }
-                continue
+        for scalar in text.unicodeScalars {
+            switch scalar {
+            case "a"..."z", "0"..."9": result.append(scalar)
+            case "A"..."Z": result.append(Unicode.Scalar(UInt8(scalar.value) | 0x20))
+            default: appendSpace(to: &result)
             }
+        }
+        return result
+    }
+
+    private static func anyLetters(_ text: String) -> [Unicode.Scalar] {
+        var result: [Unicode.Scalar] = []
+        for scalar in text.decomposedStringWithCanonicalMapping.unicodeScalars {
             switch scalar.properties.generalCategory {
             case .nonspacingMark, .spacingMark, .enclosingMark:
                 continue
@@ -129,11 +141,14 @@ enum FuzzySearch {
                  .decimalNumber, .letterNumber, .otherNumber:
                 result.append(contentsOf: scalar.properties.lowercaseMapping.unicodeScalars)
             default:
-                if let last = result.last, last != " " { result.append(" ") }
+                appendSpace(to: &result)
             }
         }
-        if result.last == " " { result.removeLast() }
         return result
+    }
+
+    private static func appendSpace(to result: inout [Unicode.Scalar]) {
+        if let last = result.last, last != " " { result.append(" ") }
     }
 }
 
@@ -169,14 +184,14 @@ private struct TypoPattern {
             let here = letter.isASCII ? plain[Int(letter.value)] : others[letter] ?? 0
             let swapped = ((~diagonal & here) << 1) & before
             diagonal = (((here & rises) &+ rises) ^ rises) | here | falls | swapped
-            var up = falls | ~(diagonal | rises)
-            var down = diagonal & rises
-            if up & last != 0 { typos += 1 }
-            if down & last != 0 { typos -= 1 }
-            up <<= 1
-            down <<= 1
-            rises = down | ~(diagonal | up)
-            falls = diagonal & up
+            var higher = falls | ~(diagonal | rises)
+            var lower = diagonal & rises
+            if higher & last != 0 { typos += 1 }
+            if lower & last != 0 { typos -= 1 }
+            higher <<= 1
+            lower <<= 1
+            rises = lower | ~(diagonal | higher)
+            falls = diagonal & higher
             before = here
             fewest = min(fewest, typos)
         }

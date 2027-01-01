@@ -17,6 +17,8 @@ class TrainingPlanManager {
     private let weekSyncEngine: CollectionSyncEngine<PlanWeekRecord>
     private let mayKeepData: @MainActor () -> Bool
     private let isReleased: Bool
+    /// What `racePlan` was last worked out from, because a season is too much to write on every redraw.
+    @ObservationIgnored private var lastRead: (records: [TrainingPlanRecord], plan: RacePlan?)?
 
     /// The collections' names under `users/{uid}`, and the names of their caches on this device. `training_plans` is taken:
     /// it holds the copies of macrocycles from before they were renamed, which a script may delete.
@@ -48,6 +50,9 @@ class TrainingPlanManager {
         self.isReleased = isReleased
     }
 
+    /// Whether anything of the plan may be shown.
+    var isOffered: Bool { isReleased }
+
     // MARK: - What is saved
 
     var plans: [TrainingPlanRecord] { planSyncEngine.currentCollection }
@@ -57,6 +62,28 @@ class TrainingPlanManager {
     /// The plan being followed. The newest, should two devices both have started one.
     var activePlan: TrainingPlanRecord? {
         plans.filter { $0.status == .known(.active) }.max { $0.createdAt < $1.createdAt }
+    }
+
+    /// The plan being followed with its weeks, and the weeks trained under the plans it replaced. Nil when there is none, or a
+    /// newer version of Compound wrote it.
+    var racePlan: RacePlan? {
+        guard let activePlan else { return nil }
+        let records = [activePlan] + replaced(by: activePlan)
+        if let lastRead, lastRead.records == records { return lastRead.plan }
+        let plan = RacePlan(activePlan, earlier: Array(records.dropFirst()))
+        lastRead = (records, plan)
+        return plan
+    }
+
+    /// The plans before this one, newest first.
+    private func replaced(by plan: TrainingPlanRecord) -> [TrainingPlanRecord] {
+        var found: [TrainingPlanRecord] = []
+        var next = plan.replacesPlanId
+        while let id = next, id != plan.id, !found.contains(where: { $0.id == id }), let older = plans.first(where: { $0.id == id }) {
+            found.append(older)
+            next = older.replacesPlanId
+        }
+        return found
     }
 
     func week(of planId: String, monday: String) -> PlanWeekRecord? {

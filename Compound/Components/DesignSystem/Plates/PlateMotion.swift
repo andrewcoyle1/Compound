@@ -9,6 +9,7 @@
 //  | Motion | What moves | With Reduce Motion |
 //  |---|---|---|
 //  | Settle | Plates rise into place, one after another | They fade in together |
+//  | Drop | Foods land on their plate, one after another | They fade in |
 //  | Roll | A figure's digits turn over | They change |
 //  | Grow | A bar fills from its end | It is full |
 //  | Sweep | A ring turns to its share | It is there |
@@ -85,6 +86,37 @@ private struct SettleModifier: ViewModifier {
         case .trailing: return CGSize(width: PlateTiming.sideTravel, height: 0)
         case nil: return CGSize(width: 0, height: PlateTiming.travel)
         }
+    }
+}
+
+// MARK: - Drop
+
+extension View {
+    /// Lands from just above when it is first put up, `index` places after the first.
+    func drops(_ index: Int, when isOn: Bool = true) -> some View {
+        modifier(DropModifier(index: index, isOn: isOn))
+    }
+}
+
+private struct DropModifier: ViewModifier {
+    /// Further apart than plates settle: each food is seen to land.
+    private static let stagger = 0.09
+    private static let scale: CGFloat = 1.3
+
+    let index: Int
+    let isOn: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isDown = false
+
+    func body(content: Content) -> some View {
+        let isLanded = isDown || !isOn
+        content
+            .opacity(isLanded ? 1 : 0.01)
+            .scaleEffect(isLanded || reduceMotion ? 1 : Self.scale)
+            .offset(y: isLanded || reduceMotion ? 0 : -PlateTiming.travel)
+            .reducedMotionAnimation(.plate.delay(Double(index) * Self.stagger), value: isDown)
+            .onAppear { isDown = true }
     }
 }
 

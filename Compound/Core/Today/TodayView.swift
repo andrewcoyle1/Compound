@@ -52,10 +52,12 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
     private var day: some View {
         let moments = presenter.moments
         if let shown = presenter.shownMoment(of: moments, delegate: delegate) {
+            let strip = TodayStrip(moments.all, shownId: shown.id)
             VStack(spacing: 0) {
                 Ribbon(
-                    stops: moments.all.map(\.stop),
+                    stops: strip.moments.map(\.stop),
                     behind: moments.behind,
+                    stacks: strip.stacks.map(\.ribbonStack),
                     selection: Binding(
                         get: { shown.id },
                         set: { presenter.onMomentPicked($0, from: shown, in: moments) }

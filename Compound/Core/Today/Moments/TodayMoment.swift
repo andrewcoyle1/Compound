@@ -42,8 +42,8 @@ struct TodayMoment: Identifiable, Equatable {
         case weighIn
         case workout
         case rest
-        /// Meals already logged: one, or the day's first few when there are too many to show each.
-        case meals([MealLogModel])
+        /// One already logged.
+        case meal(MealLogModel)
         /// Food still to log. Without a name it is any meal; `isLast` when no other is expected after it.
         case nextMeal(MealName?, isLast: Bool)
         /// No workout to do: nothing is followed, or the program has run out.
@@ -97,9 +97,8 @@ struct TodayMoments: Equatable {
     static let lateMinutes = 120
     /// From noon a missed weigh-in is no longer what the day opens on.
     static let weighInUntilHour = 12
-    /// As many circles as fit an iPhone.
-    static let most = 7
 
+    /// `TodayStrip` says how they fit along the top of the screen.
     let all: [TodayMoment]
 
     /// Where now falls: after this many.
@@ -169,8 +168,8 @@ struct TodayMoments: Equatable {
         }
 
         let eaten = input.meals.filter { $0.dayKey == now.dayKey }.sorted { $0.date < $1.date }
-        let everything = others + mealMoments(eaten, room: max(1, most - others.count))
-        return TodayMoments(all: ordered(everything, planned: planned, now: now, calendar: calendar))
+        let meals = eaten.map { TodayMoment(id: $0.mealId, kind: .meal($0), isDone: true, time: $0.date) }
+        return TodayMoments(all: ordered(others + meals, planned: planned, now: now, calendar: calendar))
     }
 
     /// Food still to log, each at its planned time.
@@ -193,14 +192,6 @@ struct TodayMoments: Equatable {
         case .planned: return TodayMoment(id: "workout", kind: .workout, time: time)
         case .nothingPlanned: return TodayMoment(id: "program", kind: .program)
         }
-    }
-
-    /// Each meal by itself, or the first ones together when there isn't room for that.
-    private static func mealMoments(_ meals: [MealLogModel], room: Int) -> [TodayMoment] {
-        guard !meals.isEmpty else { return [] }
-        let together = meals.count > room ? meals.count - room + 1 : 1
-        let groups = [Array(meals.prefix(together))] + meals.dropFirst(together).map { [$0] }
-        return groups.map { TodayMoment(id: $0[0].mealId, kind: .meals($0), isDone: true, time: $0[0].date) }
     }
 
     private static func ordered(_ moments: [TodayMoment], planned: [String: Date], now: Date, calendar: Calendar) -> [TodayMoment] {

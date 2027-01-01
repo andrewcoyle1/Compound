@@ -105,10 +105,11 @@ class AppPresenter {
         }
     }
 
-    /// The first failure says why the app is waiting, and stays up until it gets through. Not over the first
-    /// screen, which says so itself: there the toast only covered what it asks.
+    /// The first failure says why the app is waiting, and stays up until it gets through. Only over the
+    /// tabs: the first screen says so itself, and there the toast covered what it asks. A clean install has no
+    /// saved module yet, so its name isn't onboarding's.
     private func retryAfterFailure(attempt: Int) async {
-        if attempt == 0, activeModuleId != Constants.onboardingModuleId {
+        if attempt == 0, activeModuleId == Constants.tabBarModuleId {
             interactor.showAppToast(AppToast(
                 id: Self.connectionToastId,
                 style: .failure,

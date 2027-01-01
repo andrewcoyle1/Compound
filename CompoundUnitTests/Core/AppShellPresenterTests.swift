@@ -226,6 +226,18 @@ struct AppShellAppPresenterTests {
         #expect(ContinuousClock.now - started < .seconds(20))
     }
 
+    /// A clean install has saved no module, so the one it reads is the routing package's own "root".
+    @Test("Test The First Failure Says Nothing Over The First Screen", arguments: [Constants.onboardingModuleId, "root"])
+    func testTheFirstFailureSaysNothingOverTheFirstScreen(moduleId: String) async {
+        let screen = makeScreen(auth: UserAuthInfo(uid: "existing-1"), startingModuleId: moduleId)
+        screen.interactor.logInErrors = [AppShellTestError.failed]
+
+        await screen.presenter.checkUserStatus()
+
+        #expect(screen.interactor.loggedInUids == ["existing-1"])
+        #expect(screen.interactor.shownToasts.isEmpty)
+    }
+
     /// Retries back off from five seconds to a minute rather than hammering every five seconds.
     @Test("Test Retries Back Off To A Minute")
     func testRetriesBackOffToAMinute() {

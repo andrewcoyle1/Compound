@@ -56,6 +56,8 @@ struct SetFigures: View {
                 lastTime(ruler)
             }
             .layoutPriority(1)
+            // Clear of the ring around the figure being typed.
+            .padding(.trailing, typing == ruler.metric ? Spacing.m : 0)
         }
         if typing == nil {
             Ruler(

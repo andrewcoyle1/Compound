@@ -7834,6 +7834,16 @@
         }
       }
     },
+    "Born" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nacimiento"
+          }
+        }
+      }
+    },
     "Both" : {
       "localizations" : {
         "es" : {

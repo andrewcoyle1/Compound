@@ -43,7 +43,8 @@ extension CoreBuilder {
 
 extension CoreRouter {
     func showLogWeightView() {
-        router.showScreen(.sheetConfig(config: .half)) { router in
+        // Half a screen hid the keypad's last row behind Save.
+        router.showScreen(.sheetConfig(config: .full)) { router in
             builder.logWeightView(router: router)
         }
     }

@@ -101,10 +101,17 @@ extension AddMealPresenterTests {
 
         screen.presenter.onCreateFoodPressed()
         #expect(screen.router.created.first?.name == "nan's soda bread")
+        // Closed without saving, the search goes on.
+        screen.router.created.first?.onDidDismiss?()
+        #expect(screen.presenter.searchEnds == 0)
         screen.router.created.first?.onSaved?(.mockBanana)
 
         #expect(screen.presenter.mealLog.items.map(\.sourceId) == ["ing-6"])
         #expect(screen.presenter.search.text.isEmpty)
+        // The keyboard goes only after the sheet has: the field takes it back as the sheet closes.
+        #expect(screen.presenter.searchEnds == 0)
+        screen.router.created.first?.onDidDismiss?()
+        #expect(screen.presenter.searchEnds == 1)
 
         screen.presenter.onJustCaloriesPressed()
         #expect(screen.router.pickerDelegate?.opensOn == .quickAdd)

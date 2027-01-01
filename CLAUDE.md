@@ -608,7 +608,9 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
   app drops a comment without one) and deletes the notifications that quote it, and `clearDeletedComments` does the same
   daily for any it missed. No trigger here retries by itself, because the release can't deploy one without `--force`.
 - RevenueCat is told the user's id and nothing else (`PurchaseProfileAttributes.noneKept`).
-- `onUserDeleted` first writes `erasures/{uid}`, a server-only list of accounts whose records outside Firestore must go.
+- `onUserDeleted` first writes `erasures/{uid}`, a server-only list that `eraseOutsideRecords`
+  works through daily, asking RevenueCat, Mixpanel and Google Analytics to erase each account. Its keys, and the Mixpanel
+  token that expires every year, are in `docs/erasing-deleted-accounts.md`.
 - A nudge needs its receiver to follow the sender, and `onChallengeMembersChanged` takes anyone who doesn't follow the
   owner out of a challenge. `onUsernameReserved` lets go of handles a person holds and doesn't use.
 - `prepareAccountPrivacy` filled both in once for the accounts that were there already, and marks it

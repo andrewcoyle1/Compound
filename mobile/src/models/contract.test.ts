@@ -68,6 +68,7 @@ const models: Record<string, ContractModel> = {
   username_reservation: user.usernameReservation,
   weight_goal: user.weightGoal,
   workout_exercise: training.workoutExercise,
+  workout_notes: training.workoutNotes,
   workout_session: training.workoutSession,
   workout_set: training.workoutSet,
   workout_settings: training.workoutSettings,

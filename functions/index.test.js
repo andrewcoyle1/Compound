@@ -97,7 +97,7 @@ test("buildActivityPush sends each social type as a catalog key and routes the t
     assert.equal(like.token, "tok");
     assert.deepEqual(like.notification, { body: "Jane liked your workout" });
     assert.deepEqual(like.apns.payload.aps.alert, { body: "Jane liked your workout", locKey: "%@ liked your workout", locArgs: ["Jane"] });
-    assert.deepEqual(like.data, { tab: "dashboard", type: "like", session_id: "s1", session_author_id: "u1", actor_id: "a1", share_id: "", challenge_id: "" });
+    assert.deepEqual(like.data, { tab: "dashboard", type: "like", session_id: "s1", session_author_id: "u1", actor_id: "a1", share_id: "", challenge_id: "", group_id: "" });
 
     const comment = buildActivityPush({ type: "comment", actor_name: "Jane", comment_text: "Nice!" }, recipient);
     assert.deepEqual(comment.notification, { body: 'Jane commented: "Nice!"' });
@@ -186,7 +186,7 @@ test("pushRecipientSettings reads the private doc first and falls back to the us
 test("buildActivityPush turns a nudge into a push with no session behind it", () => {
     const nudge = buildActivityPush({ type: "nudge", actor_name: "Jane", actor_id: "a1" }, { fcm_token: "tok" });
     assert.deepEqual(nudge.notification, { body: "Jane nudged you to train" });
-    assert.deepEqual(nudge.data, { tab: "dashboard", type: "nudge", session_id: "", session_author_id: "", actor_id: "a1", share_id: "", challenge_id: "" });
+    assert.deepEqual(nudge.data, { tab: "dashboard", type: "nudge", session_id: "", session_author_id: "", actor_id: "a1", share_id: "", challenge_id: "", group_id: "" });
 });
 
 test("planFollowAccepted acts only when a request has just become accepted", () => {
@@ -247,7 +247,7 @@ test("buildFollowRequestPush asks the target, routes to notifications and respec
     assert.deepEqual(push.notification, { body: "Jane wants to follow you" });
     assert.equal(push.apns.payload.aps.badge, 1);
     assert.equal(buildFollowRequestPush(request, { fcm_token: "tok" }, {}, 4).apns.payload.aps.badge, 4);
-    assert.deepEqual(push.data, { tab: "dashboard", type: "follow_request", session_id: "", session_author_id: "", actor_id: "r1", share_id: "", challenge_id: "" });
+    assert.deepEqual(push.data, { tab: "dashboard", type: "follow_request", session_id: "", session_author_id: "", actor_id: "r1", share_id: "", challenge_id: "", group_id: "" });
     assert.equal(buildFollowRequestPush({ ...request, requester_name: undefined }, { fcm_token: "tok" }).notification.body, "Someone wants to follow you");
 
     assert.equal(buildFollowRequestPush(request, { fcm_token: "tok", social_push_follows: false }, {}), null);
@@ -1138,6 +1138,7 @@ test("a share says what was shared, and being asked into a challenge says by who
     assert.equal(body({ type: "share", comment_text: "Push Day" }), 'Jane shared "Push Day"');
     assert.equal(body({ type: "share" }), "Jane shared a workout");
     assert.equal(body({ type: "challenge_invited" }), "Jane asks you to join a challenge");
+    assert.equal(body({ type: "group_invited" }), "Jane asks you to join a group");
     const push = buildActivityPush({ type: "share", share_id: "sh" }, { fcm_token: "tok" });
     assert.equal(push.data.share_id, "sh");
     assert.equal(buildActivityPush({ type: "challenge_invited", challenge_id: "c" }, { fcm_token: "tok", social_push_challenges: false }), null);

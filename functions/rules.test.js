@@ -385,6 +385,67 @@ t("contract: challenge progress is read by members and written by no client", as
     await assertFails(setDoc(doc(db(FRIEND), path), contractFixture("challenge_progress")));
 });
 
+t("groups: asked, joined, left and handed on, each by the person it is about", async () => {
+    for (const name of ["full", "minimal"]) {
+        const fixture = contractFixture("group", name);
+        await assertFails(setDoc(doc(db(BOB), `groups/${fixture.id}`), fixture));
+        await assertSucceeds(setDoc(doc(db(fixture.owner_id), `groups/${fixture.id}`), fixture));
+    }
+    const group = { ...contractFixture("group"), owner_id: ACTOR, member_ids: [ACTOR, ALICE], invited_ids: [FRIEND, BOB] };
+    const path = `groups/${group.id}`;
+    const ref = (as) => doc(db(as), path);
+    await seed(path, group);
+    for (const person of [ACTOR, ALICE, FRIEND]) await assertSucceeds(getDoc(ref(person)));
+    await assertFails(getDoc(ref(MALLORY)));
+    for (const field of ["member_ids", "invited_ids"]) {
+        await assertSucceeds(getDocs(query(collection(db(FRIEND), "groups"), where(field, "array-contains", FRIEND))));
+    }
+    await assertFails(getDocs(query(collection(db(FRIEND), "groups"), where("member_ids", "array-contains", ACTOR))));
+    await assertFails(updateDoc(ref(ACTOR), { member_ids: [ACTOR, ALICE, FRIEND], invited_ids: [BOB] }));
+    await assertFails(updateDoc(ref(ALICE), { name: "Mine" }));
+    await assertFails(updateDoc(ref(ALICE), { invited_ids: [] }));
+    await assertFails(updateDoc(ref(MALLORY), { member_ids: [ACTOR, ALICE, MALLORY] }));
+    await assertFails(updateDoc(ref(FRIEND), { member_ids: arrayUnion(FRIEND, BOB), invited_ids: [] }));
+    await assertSucceeds(updateDoc(ref(FRIEND), { member_ids: arrayUnion(FRIEND), invited_ids: arrayRemove(FRIEND) }));
+    await assertFails(updateDoc(ref(ALICE), { member_ids: arrayRemove(FRIEND) }));
+    await assertSucceeds(updateDoc(ref(FRIEND), { member_ids: arrayRemove(FRIEND) }));
+    await assertSucceeds(updateDoc(ref(ACTOR), { name: "Garage" }));
+    // Handed to someone in it, by someone on their way out.
+    await assertFails(updateDoc(ref(ALICE), { owner_id: ALICE }));
+    await assertFails(updateDoc(ref(ACTOR), { owner_id: BOB, member_ids: [ALICE] }));
+    await assertFails(updateDoc(ref(ACTOR), { owner_id: ALICE }));
+    await assertSucceeds(updateDoc(ref(ACTOR), { owner_id: ALICE, member_ids: arrayRemove(ACTOR) }));
+    await assertFails(deleteDoc(ref(ACTOR)));
+    await assertSucceeds(deleteDoc(ref(ALICE)));
+});
+
+t("groups: eight people at most, a short name, and nothing else in it", async () => {
+    const group = contractFixture("group");
+    const create = (change) => setDoc(doc(db(group.owner_id), `groups/${group.id}`), { ...group, ...change });
+    await assertFails(create({ name: "" }));
+    await assertFails(create({ name: "x".repeat(31) }));
+    await assertFails(create({ invited_ids: Array.from({ length: 7 }, (_, index) => `u${index}`) }));
+    await assertFails(create({ note: "hi" }));
+    await assertSucceeds(create({ member_ids: [group.owner_id], invited_ids: Array.from({ length: 7 }, (_, index) => `u${index}`) }));
+});
+
+t("groups: a week is written by the one it is of, and read by the members only", async () => {
+    const group = contractFixture("group");
+    await seed(`groups/${group.id}`, { ...group, owner_id: ACTOR, member_ids: [ACTOR, FRIEND], invited_ids: [BOB] });
+    const week = (as, of = as) => doc(db(as), `groups/${group.id}/weeks/${of}`);
+    for (const name of ["minimal", "full"]) await assertSucceeds(setDoc(week(ACTOR), contractFixture("group_week", name)));
+    const full = contractFixture("group_week");
+    await assertSucceeds(getDoc(week(FRIEND, ACTOR)));
+    await assertSucceeds(getDocs(collection(db(FRIEND), `groups/${group.id}/weeks`)));
+    await assertFails(getDoc(week(BOB, ACTOR)));
+    await assertFails(setDoc(week(BOB), full));
+    await assertFails(setDoc(week(FRIEND, ACTOR), full));
+    await assertFails(setDoc(week(ACTOR), { ...full, name: "Leg Day" }));
+    await assertFails(setDoc(week(ACTOR), { ...full, goal: 0 }));
+    await assertFails(deleteDoc(week(FRIEND, ACTOR)));
+    await assertSucceeds(deleteDoc(week(ACTOR)));
+});
+
 t("contract: an invite is created by its inviter under its code, read by anyone, edited by nobody", async () => {
     for (const name of ["full", "minimal"]) {
         const invite = contractFixture("invite", name);

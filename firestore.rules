@@ -723,6 +723,64 @@ service cloud.firestore {
       }
     }
 
+    // MARK: - Groups
+    // groups/{id} = { id, owner_id, name, member_ids, invited_ids, date_created }: up to eight people on one shared
+    // bar. Asked, joined and left as a challenge is: nobody is in one without their own yes, and onGroupChanged
+    // moves anyone the owner put straight in back to invited_ids. The owner may leave it to another member.
+    // weeks/{uid} = { trained_at, goal } is all a group shows of somebody: when they trained this week, out of how
+    // many. Each member writes their own, every member reads it, and it opens nobody's workouts.
+    match /groups/{group_id} {
+      function isValidGroup(data) {
+        return data.keys().hasOnly(['id', 'owner_id', 'name', 'member_ids', 'invited_ids', 'date_created'])
+            && data.name is string && data.name.size() > 0 && data.name.size() <= 30
+            && data.member_ids is list && data.invited_ids is list
+            && data.member_ids.size() + data.invited_ids.size() <= 8
+            && data.owner_id in data.member_ids && !(data.owner_id in data.invited_ids);
+      }
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function onlyMe() { return [request.auth.uid].toSet(); }
+      function membersBecome(members) { return request.resource.data.member_ids.toSet() == members; }
+
+      allow read: if isAuthed() && (request.auth.uid in resource.data.member_ids || request.auth.uid in resource.data.invited_ids);
+      allow create: if isAuthed()
+                    && request.resource.data.id == group_id
+                    && request.resource.data.owner_id == request.auth.uid
+                    && request.resource.data.date_created is timestamp
+                    && isValidGroup(request.resource.data);
+      allow update: if isAuthed() && isValidGroup(request.resource.data) && (
+        (resource.data.owner_id == request.auth.uid
+          && changed().hasOnly(['name', 'member_ids', 'invited_ids'])
+          && !request.resource.data.member_ids.toSet().hasAny(resource.data.invited_ids.toSet().difference(resource.data.member_ids.toSet())))
+        ||
+        (resource.data.owner_id == request.auth.uid
+          && changed().hasOnly(['owner_id', 'member_ids'])
+          && membersBecome(resource.data.member_ids.toSet().difference(onlyMe())))
+        ||
+        (request.auth.uid in resource.data.invited_ids
+          && changed().hasOnly(['member_ids', 'invited_ids'])
+          && membersBecome(resource.data.member_ids.toSet().union(onlyMe()))
+          && request.resource.data.invited_ids.toSet() == resource.data.invited_ids.toSet().difference(onlyMe()))
+        ||
+        (request.auth.uid in resource.data.member_ids
+          && changed().hasOnly(['member_ids'])
+          && membersBecome(resource.data.member_ids.toSet().difference(onlyMe())))
+      );
+      allow delete: if isAuthed() && resource.data.owner_id == request.auth.uid;
+
+      match /weeks/{member_id} {
+        function isMember() {
+          return request.auth.uid in get(/databases/$(database)/documents/groups/$(group_id)).data.member_ids;
+        }
+        allow read: if isAuthed() && isMember();
+        allow create, update: if isAuthed() && request.auth.uid == member_id && isMember()
+                              && request.resource.data.keys().hasOnly(['trained_at', 'goal'])
+                              && request.resource.data.trained_at is list && request.resource.data.trained_at.size() <= 50
+                              && request.resource.data.goal is int
+                              && request.resource.data.goal >= 1 && request.resource.data.goal <= 50;
+        allow delete: if isAuthed() && request.auth.uid == member_id;
+      }
+    }
+
     // ---------------- INVITES ----------------
     // invites/{code} = { code, inviter_id, date_created, uses, max_uses }: one per inviter, keyed by
     // an 8-character code (no 0/O, 1/I/L). Created by the inviter with no uses; never updated or

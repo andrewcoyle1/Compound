@@ -430,6 +430,8 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             "reports/r3": { reporter_id: "t", target_author_id: "f" }, "moderation_queue/own": { target_author_id: "u" },
             "challenges/mine": { owner_id: "u", member_ids: ["u", "t"] }, "challenges/mine/progress/t": { sessions: 1 },
             "challenges/theirs": { owner_id: "t", member_ids: ["t", "u"] },
+            "groups/mine": { owner_id: "u", member_ids: ["u", "w"], invited_ids: [] }, "groups/alone": { owner_id: "u", member_ids: ["u"], invited_ids: ["w"] },
+            "groups/asked": { owner_id: "t", member_ids: ["t"], invited_ids: ["u"] },
             "challenges/asked": { owner_id: "t", member_ids: ["t"], invited_ids: ["u", "w"] },
             "challenges/theirs/progress/u": { sessions: 2 }, "challenges/theirs/progress/t": { sessions: 1 },
         });
@@ -464,6 +466,9 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
         for (const path of ["shares/c", "reports/r3", "challenges/theirs/progress/t"]) assert.equal(await exists(path), true, path);
         assert.deepEqual((await read("challenges/theirs")).member_ids, ["t"]);
         assert.deepEqual((await read("challenges/asked")).invited_ids, ["w"]);
+        assert.deepEqual(await read("groups/mine"), { owner_id: "w", member_ids: ["w"], invited_ids: [] });
+        assert.equal(await exists("groups/alone"), false);
+        assert.deepEqual((await read("groups/asked")).invited_ids, []);
         assert.deepEqual(storage.prefixes, ["users/u/"]);
         assert.deepEqual(storage.files.sort(), ["exercises/e1", "ingredient_templates/food1", "recipe_templates/rec1"]);
     });
@@ -892,6 +897,46 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             await seed(people);
             await write({ ...challenge, invited_ids: ["f"], ends_at: new Date(Date.now() - HOUR) });
             assert.equal(await exists("users/f/notifications/challenge_invited_c1"), false);
+        });
+    });
+
+    describe("groups", () => {
+        const write = (data) => change(fns.onGroupChanged, "groups/g1", (ref) => ref.set(data), { groupId: "g1" });
+        const group = { id: "g1", owner_id: "o", name: "Garage Crew", member_ids: ["o"], invited_ids: [] };
+        test("asks the owner's followers, but nobody with a block between them and someone in it", async () => {
+            await seed({
+                "users/o": { first_name: "Olu" }, "users/m": { blocked_user_ids: ["hated"] }, "users/f": { following_ids: ["o"] },
+                "users/hated": { following_ids: ["o"] }, "users/hater": { following_ids: ["o"], blocked_user_ids: ["m"] }, "users/stranger": {},
+                "groups/g1": { ...group, member_ids: ["o", "m"] },
+            });
+            await write({ ...group, member_ids: ["o", "m"], invited_ids: ["f", "hated", "hater", "stranger"] });
+            assert.deepEqual((await read("groups/g1")).invited_ids, ["f"]);
+            const asked = await read("users/f/notifications/group_invited_g1");
+            assert.deepEqual([asked.type, asked.actor_name, asked.group_id], ["group_invited", "Olu", "g1"]);
+            assert.equal(await exists("users/hated/notifications/group_invited_g1"), false);
+        });
+        test("whoever leaves takes their week with them, and a deleted group leaves none", async () => {
+            const weeks = { "groups/g1/weeks/o": { goal: 3 }, "groups/g1/weeks/m": { goal: 4 } };
+            await seed({ "groups/g1": { ...group, member_ids: ["o", "m"] }, ...weeks });
+            await write(group);
+            assert.deepEqual([await exists("groups/g1/weeks/o"), await exists("groups/g1/weeks/m")], [true, false]);
+            await change(fns.onGroupChanged, "groups/g1", (ref) => ref.delete(), { groupId: "g1" });
+            assert.equal(await exists("groups/g1/weeks/o"), false);
+        });
+        test("a block ends every group the two share", async () => {
+            await seed({
+                "users/a": {}, "users/b": {},
+                "groups/mine": { ...group, owner_id: "a", member_ids: ["a", "b", "c"] },
+                "groups/theirs": { ...group, owner_id: "b", member_ids: ["b", "a"], invited_ids: ["c"] },
+                "groups/asked": { ...group, owner_id: "b", member_ids: ["b"], invited_ids: ["a"] },
+                "groups/other": { ...group, owner_id: "c", member_ids: ["c", "a"] },
+            });
+            await change(fns.onUserBlockListChanged, "users/a", (ref) => ref.update({ blocked_user_ids: ["b"] }), { uid: "a" });
+            const people = async (id) => { const doc = await read(`groups/${id}`); return [doc.member_ids, doc.invited_ids]; };
+            assert.deepEqual(await people("mine"), [["a", "c"], []]);
+            assert.deepEqual(await people("theirs"), [["b"], ["c"]]);
+            assert.deepEqual(await people("asked"), [["b"], []]);
+            assert.deepEqual(await people("other"), [["c", "a"], []]);
         });
     });
 

@@ -16,7 +16,8 @@
     "share",
     "challenge_complete",
     "challenge_added",
-    "challenge_invited"
+    "challenge_invited",
+    "group_invited"
   ],
   "BMREquation": [
     "mifflinStJeor",

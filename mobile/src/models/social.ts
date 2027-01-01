@@ -78,9 +78,17 @@ export const challenge = model({
   endsAt: date,
   memberIds: list(string),
   dateCreated: date,
+  /** `together` is one target for everyone. Only the SwiftUI app shows it; here it reads as a race. */
+  kind: optional(string),
+  /** Who was asked and isn't in it. */
+  invitedIds: optional(list(string)),
 });
 
 export const challengeProgress = model({ sessions: int, updatedAt: optional(date) });
+
+/** Groups are only in the SwiftUI app: `groups/{id}` and `groups/{id}/weeks/{uid}`. */
+export const group = model({ id: string, ownerId: string, name: string, memberIds: list(string), invitedIds: list(string), dateCreated: date });
+export const groupWeek = model({ trainedAt: list(date), goal: int });
 
 export const invite = model({ code: string, inviterId: string, dateCreated: date, uses: int, maxUses: int });
 

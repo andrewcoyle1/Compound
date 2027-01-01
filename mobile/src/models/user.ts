@@ -101,6 +101,7 @@ export const privateUserSettings = model({
   trainingIdentity: optional(string),
   pushTrainingReminders: optional(boolean),
   trainingBreaks: optional(list(trainingBreak)),
+  declinedInvitations: optional(list(string)),
 });
 
 /** `usernames/{username}` */

@@ -54,6 +54,7 @@ export const SOCIAL_PUSH_PREFERENCE_KEYS = {
     share: "social_push_shares",
     challenge_complete: "social_push_challenges",
     challenge_invited: "social_push_challenges",
+    group_invited: "social_push_challenges",
 };
 
 // The token and preferences moved from the public user doc to users/{uid}/private/settings. Each
@@ -120,6 +121,7 @@ export const INTERRUPTION_LEVELS = {
     share: "active",
     challenge_complete: "active",
     challenge_invited: "active",
+    group_invited: "active",
 };
 
 // How long APNs keeps trying a phone that is off. Without it, that is up to a month.
@@ -159,6 +161,7 @@ export function activityAlert(notification) {
     // comment_text: the name of the workout or plan.
     case "share": return preview ? by("%@ shared \"%@\"", preview) : by("%@ shared a workout");
     case "challenge_invited": return by("%@ asks you to join a challenge");
+    case "group_invited": return by("%@ asks you to join a group");
     // comment_text: the challenge's title.
     case "challenge_complete":
         return notification.comment_text
@@ -211,6 +214,7 @@ export function buildActivityPush(notification, recipient, badge = 1, now = new 
             actor_id: notification.actor_id || "",
             share_id: notification.share_id || "",
             challenge_id: notification.challenge_id || "",
+            group_id: notification.group_id || "",
         },
     };
 }
@@ -722,22 +726,49 @@ export function planAsking({ put, people }, current, followerIds) {
     return { member_ids: members, invited_ids: [...waiting, ...invited], invited };
 }
 
-// users/{memberId}/notifications/challenge_invited_{id}: the owner asks them to join. Without the title, which
-// is the owner's words.
-export function buildChallengeInvitedNotification(challenge, challengeId, owner, memberId, now = new Date()) {
+// users/{memberId}/notifications/challenge_invited_{id} or group_invited_{id}: the owner asks them to join.
+// Without the title or the name, which are the owner's words. `kind` is "challenge" or "group".
+export function buildInvitedNotification(kind, id, ownerId, owner, memberId, now = new Date()) {
     const notification = {
-        type: "challenge_invited",
-        actor_id: challenge.owner_id,
+        type: `${kind}_invited`,
+        actor_id: ownerId,
         actor_name: userDisplayName(owner),
         session_id: "",
         session_author_id: memberId,
-        challenge_id: challengeId,
+        [`${kind}_id`]: id,
         date_created: now,
         is_read: false,
     };
     const image = owner?.submitted_profile_image ?? owner?.photo_url;
     if (image) notification.actor_image_url = image;
     return notification;
+}
+
+// What a group becomes when `uid` is no longer in it, or null when nobody is left. One who owned it leaves it to
+// whoever has been in it longest.
+export function groupWithout(group, uid) {
+    const members = (group?.member_ids ?? []).filter((id) => id !== uid);
+    if (members.length === 0) return null;
+    return {
+        member_ids: members,
+        invited_ids: (group.invited_ids ?? []).filter((id) => id !== uid),
+        owner_id: group.owner_id === uid ? members[0] : group.owner_id,
+    };
+}
+
+// Who has to go from a group two people share, or are asked into, when one blocks the other: the one blocked
+// where the blocker owns it, else the blocker, who can't put out anyone else. Null when they don't share it.
+export function whoLeavesAfterBlock(group, blockerId, blockedId) {
+    const people = [...(group?.member_ids ?? []), ...(group?.invited_ids ?? [])];
+    if (!people.includes(blockerId) || !people.includes(blockedId)) return null;
+    return group.owner_id === blockerId ? blockedId : blockerId;
+}
+
+// Of `ids`, those who neither blocked anyone in `others` nor were blocked by them. `blocks` maps each person to
+// whom they block.
+export function withoutBlocks(ids, others, blocks) {
+    const clash = (a, b) => (blocks[a] ?? []).includes(b) || (blocks[b] ?? []).includes(a);
+    return ids.filter((id) => !others.some((other) => other !== id && clash(id, other)));
 }
 
 // Decides what accepting an invite does, from the docs acceptInvite read in its transaction.

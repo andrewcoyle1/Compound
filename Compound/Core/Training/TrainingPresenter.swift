@@ -214,36 +214,9 @@ class TrainingPresenter {
         router.showExercisesView()
     }
 
-    // MARK: - Search
+    // MARK: - A workout
 
-    /// Training's search field: exercises and workouts. Mesocycles are few enough to browse.
-    var searchString: String = ""
-
-    var isSearching: Bool {
-        SearchMatch.isSearching(searchString)
-    }
-
-    var filteredExercises: [ExerciseModel] {
-        interactor.allExercises
-            .filter { SearchMatch.matches(searchString, [$0.name, $0.description] + $0.muscleGroups.keys.map(\.rawValue) + $0.alternateNames) }
-            .sortedByKeyPath(keyPath: \.name, ascending: true)
-    }
-
-    var filteredWorkoutTemplates: [WorkoutTemplateModel] {
-        interactor.allWorkoutTemplates
-            .filter { SearchMatch.matches(searchString, [$0.name, $0.description] + $0.exercises.map(\.exercise.name)) }
-            .sortedByKeyPath(keyPath: \.name, ascending: true)
-    }
-
-    var hasSearchResults: Bool {
-        !filteredExercises.isEmpty || !filteredWorkoutTemplates.isEmpty
-    }
-
-    func onExerciseResultPressed(_ exercise: ExerciseModel) {
-        router.showExerciseDetailView(templateId: exercise.id, name: exercise.name, delegate: ExerciseDetailDelegate(), themeColor: nil)
-    }
-
-    func onWorkoutResultPressed(_ workout: WorkoutTemplateModel) {
+    func onWorkoutPressed(_ workout: WorkoutTemplateModel) {
         router.showWorkoutTemplateDetailView(
             delegate: WorkoutTemplateDetailDelegate(
                 workoutTemplate: workout,
@@ -255,8 +228,8 @@ class TrainingPresenter {
         )
     }
 
-    /// The row's Start button: the workout starts here rather than after its detail screen.
-    func onStartWorkoutResultPressed(_ workout: WorkoutTemplateModel) {
+    /// The foot's Start button: the workout starts here rather than after its detail screen.
+    func onStartWorkoutPressed(_ workout: WorkoutTemplateModel) {
         startAfterActiveSessionCheck { [weak self] in
             try await self?.interactor.startWorkout(for: workout, in: nil)
         }

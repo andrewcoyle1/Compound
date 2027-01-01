@@ -20580,16 +20580,6 @@
         }
       }
     },
-    "No exercise or workout has “%@” in it." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ningún ejercicio ni entrenamiento tiene «%@»."
-          }
-        }
-      }
-    },
     "No exercises with sets and reps could be read in that photo. Try again closer, in good light." : {
       "localizations" : {
         "es" : {
@@ -47575,16 +47565,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ejercicios"
-          }
-        }
-      }
-    },
-    "Exercises and workouts" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ejercicios y entrenamientos"
           }
         }
       }

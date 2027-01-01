@@ -26341,6 +26341,16 @@
         }
       }
     },
+    "Search pictures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca imágenes"
+          }
+        }
+      }
+    },
     "Search Shows" : {
       "localizations" : {
         "es" : {

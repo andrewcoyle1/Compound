@@ -87,6 +87,12 @@ struct PlanMatches: Equatable {
         let minutes: Int
     }
 
+    private struct Pair {
+        let item: Int
+        let slot: Int
+        let apart: Int
+    }
+
     /// The planned sessions nothing was done for, by their place in `planned`.
     private var openPlanned: [Int: Candidate] {
         Dictionary(uniqueKeysWithValues: planned.enumerated().compactMap { place, planned in
@@ -98,10 +104,10 @@ struct PlanMatches: Equatable {
     /// Which of `slots` each of `items` stands for: the same sport on the same day, and where there are several, the nearest
     /// in length first.
     private static func pairs(of items: [Candidate], with slots: [Int: Candidate]) -> [Int: Int] {
-        var all: [(item: Int, slot: Int, apart: Int)] = []
+        var all: [Pair] = []
         for (item, done) in items.enumerated() {
             for (slot, planned) in slots where planned.day == done.day && planned.sport == done.sport {
-                all.append((item, slot, abs(planned.minutes - done.minutes)))
+                all.append(Pair(item: item, slot: slot, apart: abs(planned.minutes - done.minutes)))
             }
         }
         var pairs: [Int: Int] = [:]

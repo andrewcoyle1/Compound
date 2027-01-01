@@ -203,6 +203,10 @@ struct SocialFeedPresenterTests {
             addMealDelegates.append(delegate)
         }
 
+        func showAlert(title: String, error: Error) {
+            alertTitles.append(title)
+        }
+
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) {
             alertTitles.append(title)
         }

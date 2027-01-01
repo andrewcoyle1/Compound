@@ -110,7 +110,7 @@ struct MesocycleLibraryView: View {
     @ViewBuilder
     private var foot: some View {
         if let following = presenter.following {
-            FootFigure(figure: following.left.formatted(), detail: String(localized: "workouts to the end"), standsAlone: true) {
+            FootFigure(figure: following.left.formatted(), detail: String(localized: "workouts to the end"), foldsToButton: true) {
                 if let mesocycle = presenter.activeMesocycle {
                     Button("Edit Plan", systemImage: Symbol.edit) { presenter.onSavedMesocyclePressed(mesocycle) }
                         .buttonStyle(.plateRound)
@@ -119,7 +119,7 @@ struct MesocycleLibraryView: View {
                 newBlock
             }
         } else {
-            FootFigure(figure: presenter.savedMesocycles.count.formatted(), detail: String(localized: "programs of your own"), standsAlone: true) { newBlock }
+            FootFigure(figure: presenter.savedMesocycles.count.formatted(), detail: String(localized: "programs of your own"), foldsToButton: true) { newBlock }
         }
     }
 

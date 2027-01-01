@@ -149,10 +149,12 @@ extension EnvironmentValues {
 }
 
 private struct LeftOutWhenFolded: ViewModifier {
+    var isOn = true
+
     @Environment(\.foldedFootHeight) private var foldedHeight
 
     func body(content: Content) -> some View {
-        if foldedHeight == nil {
+        if foldedHeight == nil || !isOn {
             // Only over the card: gone before it has moved off, and back once it is there.
             content.transition(.asymmetric(insertion: .opacity.animation(.press.delay(0.15)), removal: .opacity.animation(.press)))
         }
@@ -325,6 +327,8 @@ struct FootFigure<Actions: View>: View {
     let detail: String
     /// The figure says enough without `detail`, which is too long for the row beside the tab.
     var standsAlone = false
+    /// The figure says nothing without `detail`, which is too long for the row, so only the button folds.
+    var foldsToButton = false
     var method: MethodInfo?
     @ViewBuilder var actions: Actions
 
@@ -352,14 +356,15 @@ struct FootFigure<Actions: View>: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .modifier(LeftOutWhenFolded(isOn: foldsToButton))
             HStack(spacing: Spacing.s) { actions }
                 // The buttons take their width first: the figure can shrink, and "Log" can't.
                 .layoutPriority(1)
                 // Set in from the row's edge, and beside the figure rather than across the row.
                 .environment(\.foldedFootHeight, foldedHeight.map { $0 - 2 * PlateMetrics.foldedInset })
-                .environment(\.footButtonFills, false)
+                .environment(\.footButtonFills, foldsToButton)
         }
-        .padding(.leading, isFolded ? PlateMetrics.footPadding : 0)
+        .padding(.leading, isFolded ? foldsToButton ? PlateMetrics.foldedInset : PlateMetrics.footPadding : 0)
         .padding(.trailing, isFolded ? PlateMetrics.foldedInset : 0)
         // The row is as high as the tab beside it whatever the text size, so its words don't grow either.
         .dynamicTypeSize(...(isFolded ? DynamicTypeSize.large : .accessibility5))

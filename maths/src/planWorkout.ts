@@ -61,7 +61,7 @@ export function zoneTarget(kind: PlanSport, zone: Zone, thresholds: PlanThreshol
   return target;
 }
 
-export type WorkoutName = 'easy' | 'long' | 'offTheBike' | 'steady' | 'threshold' | 'short' | 'racePace' | 'test';
+export type WorkoutName = 'easy' | 'long' | 'offTheBike' | 'steady' | 'threshold' | 'short' | 'racePace' | 'longRacePace' | 'test';
 export type WorkoutStepKind = 'warmUp' | 'steady' | 'work' | 'recover' | 'allOut' | 'coolDown';
 
 export interface WorkoutStep {
@@ -98,6 +98,10 @@ export const PLAN_WORKOUTS = {
   raceZone: { sprint: 4, olympic: 4, tenK: 4, half: 3, halfMarathon: 3, full: 3, marathon: 3 } as Record<RaceDistance, Zone>,
   /** Easy minutes between repeats. After a short repeat, as long as the repeat. */
   recover: { swim: 1, ride: 2, run: 2 },
+  /** Before a 70.3, a full distance, a half marathon or a marathon: how often the long session carries the race effort, and the room it needs. */
+  longRaceEvery: 2,
+  longRaceRoom: 3,
+  longRaceCoolDown: 5,
   /** Weeks between tests of the thresholds. */
   testEvery: 6,
   /**
@@ -174,7 +178,7 @@ const HARD_BY_PHASE: Record<PlanPhase, readonly ('steady' | 'threshold' | 'short
 
 /**
  * What each session of a week is made of, in the order of the week's sessions. A lift has none. In a test week the
- * hard ride and the hard run become tests, and so does a swim if the week's hard share has room for it.
+ * hard sessions become tests.
  */
 export function weekWorkouts(weeks: readonly PlanWeek[], index: number, settings: PlanSettings = TRAINING_PLAN): (Workout | null)[] {
   const week = weeks[index]!;
@@ -189,18 +193,33 @@ export function weekWorkouts(weeks: readonly PlanWeek[], index: number, settings
   const workouts = week.sessions.map((s): Workout | null => {
     if (s.kind === 'lift') return null;
     if (s.effort !== 'hard') return s.isBrick ? easy('offTheBike', s.minutes) : easy(s.isLong ? 'long' : 'easy', s.minutes);
-    if (isTest(s, s.kind) && s.kind !== 'swim') {
+    if (isTest(s, s.kind)) {
       tested.add(s.kind);
       return test(s.kind, s.minutes);
     }
     return repeats(s.kind, s.minutes, name, zone, settings.hardPart);
   });
 
-  // A swim is never one of the plan's hard sessions, so its test has to fit in what the week's hard share has left.
-  const swim = week.sessions.findIndex((s) => s.kind === 'swim' && s.effort === 'easy' && isTest(s, 'swim'));
-  const hard = workouts.reduce((sum, w) => sum + (w?.hardMinutes ?? 0), 0);
-  const swimTest = swim < 0 ? null : test('swim', week.sessions[swim]!.minutes);
-  if (swimTest && hard + swimTest.hardMinutes <= settings.hardShare[week.phase] * week.minutes) workouts[swim] = swimTest;
+  // Every other week of the last phase before a long race, the race effort moves from the midweek session into the
+  // long one, which is where the race is. The week's hard minutes stay the same.
+  if (week.phase === 'specific' && zone === 3 && week.number % PLAN_WORKOUTS.longRaceEvery === 0) {
+    for (const kind of ['ride', 'run'] as const) {
+      const hard = week.sessions.findIndex((s, i) => s.kind === kind && workouts[i]?.name === 'racePace');
+      const long = week.sessions.findIndex((s) => s.kind === kind && s.isLong && s.effort === 'easy' && !s.isFixed);
+      if (hard < 0 || long < 0) continue;
+      const block = workouts[hard]!.hardMinutes;
+      const minutes = week.sessions[long]!.minutes;
+      if (minutes < block * PLAN_WORKOUTS.longRaceRoom) continue;
+      const end = PLAN_WORKOUTS.longRaceCoolDown;
+      workouts[hard] = easy('easy', week.sessions[hard]!.minutes);
+      workouts[long] = finished('longRacePace', [
+        step('warmUp', PLAN_WORKOUTS.warmUp, 1),
+        step('steady', minutes - PLAN_WORKOUTS.warmUp - block - end, 2),
+        step('work', block, zone),
+        step('coolDown', end, 1),
+      ]);
+    }
+  }
   return workouts;
 }
 

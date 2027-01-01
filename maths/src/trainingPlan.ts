@@ -613,6 +613,8 @@ class Planner {
     const second = D.hardFirst === 'ride' || !this.has('ride') ? 'run' : 'ride';
     harden(lists[D.hardFirst][0], D.hardFirst);
     if (input.goal === 'time' && week.phase !== 'base') harden(lists[second].find((s) => s.effort === 'easy'), second);
+    // The pool comes last: a hard swim is the least risky, and takes only what the ride and the run have left.
+    if (this.D.share.swim > 0) harden(swims[0], 'swim');
 
     const days = new Days(input, week.monday, this.legDay);
     for (const day of unique(input.liftDays).slice(0, week.phase === 'taper' ? 1 : 7)) {

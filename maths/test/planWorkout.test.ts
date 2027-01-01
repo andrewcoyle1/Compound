@@ -53,7 +53,8 @@ test('an easy session warms up and stays in zone 2, and a hard one has repeats t
   const weeks = season();
   const of = (week: number) => weekWorkouts(weeks, week - 1).flatMap((w, i) => (w ? [`${weeks[week - 1]!.sessions[i]!.kind} ${w.name}: ${shape(w)}`] : []));
   assert.deepEqual(of(1), [
-    'swim easy: warmUp 10 z1, steady 35 z2',
+    // The pool takes what the ride left of the week's hard share.
+    'swim steady: warmUp 15 z2, 2x(work 6 z3 + recover 1 z1), work 6 z3, coolDown 10 z1',
     'run easy: warmUp 10 z1, steady 30 z2',
     'ride steady: warmUp 21 z2, work 12 z3 + recover 2 z1, work 12 z3, coolDown 13 z1',
     'swim easy: warmUp 10 z1, steady 35 z2',
@@ -62,20 +63,34 @@ test('an easy session warms up and stays in zone 2, and a hard one has repeats t
   ]);
   // The second part takes turns: eight minutes at the threshold one week, three minutes above it the next.
   assert.deepEqual(of(12).filter((w) => /threshold|offTheBike/.test(w)), [
+    'swim threshold: warmUp 19 z2, 5x(work 4 z4 + recover 1 z1), work 4 z4, coolDown 12 z1',
     'ride threshold: warmUp 20 z2, 2x(work 8 z4 + recover 2 z1), work 8 z4, coolDown 12 z1',
     'run threshold: warmUp 11 z2, work 12 z4, coolDown 7 z1',
     'run offTheBike: warmUp 5 z1, steady 15 z2',
   ]);
-  assert.equal(of(13)[2], 'run short: warmUp 11 z2, 5x(work 3 z5 + recover 3 z1), work 3 z5, coolDown 6 z1');
+  assert.ok(of(13).includes('run short: warmUp 11 z2, 5x(work 3 z5 + recover 3 z1), work 3 z5, coolDown 6 z1'), of(13).join('\n'));
   // The last weeks and the taper are at the effort of the race: steady for a 70.3, at the threshold for a sprint.
-  assert.deepEqual(of(20).filter((w) => /racePace/.test(w)), [
+  assert.deepEqual(of(21).filter((w) => /racePace/.test(w)), [
+    'swim racePace: warmUp 25 z2, 2x(work 9 z3 + recover 1 z1), work 9 z3, coolDown 16 z1',
     'ride racePace: warmUp 22 z2, work 24 z3, coolDown 14 z1',
-    'run racePace: warmUp 15 z2, work 16 z3, coolDown 9 z1',
+    'run racePace: warmUp 20 z2, work 22 z3, coolDown 13 z1',
   ]);
+  // Every other week before a long race the long ride and the long run carry it, and the midweek ones are easy.
+  assert.deepEqual(of(20).filter((w) => /^(ride|run) /.test(w)), [
+    'ride easy: warmUp 10 z1, steady 50 z2',
+    'run easy: warmUp 10 z1, steady 30 z2',
+    'ride longRacePace: warmUp 10 z1, steady 156 z2, work 24 z3, coolDown 5 z1',
+    'run offTheBike: warmUp 5 z1, steady 15 z2',
+    'run longRacePace: warmUp 10 z1, steady 79 z2, work 16 z3, coolDown 5 z1',
+  ]);
+  // A long session too short to hold the block keeps the week as it was, and so does a race at the threshold.
+  const short = season([half], { longest: { swim: 45, ride: 120, run: 20 }, careful: ['run'], usualMinutes: 200, mostMinutes: 240 });
+  assert.ok(short.some((w, i) => w.phase === 'specific' && w.number % 2 === 0 && weekWorkouts(short, i).some((k) => k?.name === 'racePace')));
   assert.ok(of(26).some((w) => w === 'ride racePace: warmUp 13 z2, work 14 z3, coolDown 8 z1'));
   const sprint = season([{ ...half, distance: 'sprint' }]);
   const racePace = sprint.flatMap((_, i) => weekWorkouts(sprint, i)).filter((w) => w?.name === 'racePace');
   assert.ok(racePace.length > 0 && racePace.every((w) => w!.parts.some((p) => p.steps[0]!.zone === 4)));
+  assert.ok(sprint.every((_, i) => weekWorkouts(sprint, i).every((w) => w?.name !== 'longRacePace')));
   // A week after a race is all easy, and a lift has no workout.
   assert.ok(weekWorkouts(weeks, 27).every((w) => w === null || w.name === 'easy' || w.name === 'long'));
   assert.equal(weekWorkouts(weeks, 0)[0], null);
@@ -89,12 +104,11 @@ test('the thresholds are tested in the second week of a plan, then after an easi
   assert.deepEqual(names(2), ['swim: warmUp 8 z2, allOut 8 z5, recover 5 z1, allOut 4 z5, coolDown 20 z1', 'ride: warmUp 15 z2, allOut 20 z5, coolDown 25 z1']);
   // A run long enough for two efforts half an hour apart is tested too.
   assert.deepEqual(names(38), [
-    'swim: warmUp 8 z2, allOut 8 z5, recover 5 z1, allOut 4 z5, coolDown 35 z1',
     'ride: warmUp 15 z2, allOut 20 z5, coolDown 15 z1',
     'run: warmUp 10 z2, allOut 12 z5, recover 30 z1, allOut 3 z5, coolDown 5 z1',
   ]);
   assert.deepEqual(names(3), []);
-  // With nothing hard allowed, no week has room for the swim test.
+  // With nothing hard allowed there is no session to test in.
   const nothingHard = { ...P, hardShare: { ...P.hardShare, base: 0, build: 0, specific: 0 } };
   const soft = season([half], {}, nothingHard);
   assert.ok(testWeeks(soft).some(Boolean));
@@ -112,16 +126,21 @@ test('every workout is as long as its session, and no harder than the plan count
           const workouts = weekWorkouts(weeks, i, S);
           assert.equal(workouts.length, week.sessions.length);
           let hard = 0;
+          let planned = 0;
           workouts.forEach((w, j) => {
             const s = week.sessions[j]!;
             if (s.kind === 'lift') return assert.equal(w, null);
             seen += 1;
             assert.equal(minutes(w!), s.minutes, `${distance} week ${week.number} ${shape(w!)}`);
             assert.ok(w!.parts.every((p) => p.repeat >= 1 && p.steps.every((t) => Number.isInteger(t.minutes) && t.minutes > 0)), shape(w!));
-            if (s.effort === 'hard') assert.ok(w!.hardMinutes <= s.minutes * S.hardPart, shape(w!));
-            else assert.ok(w!.hardMinutes === 0 || (w!.name === 'test' && s.kind === 'swim'), shape(w!));
+            if (w!.name === 'longRacePace') assert.ok(s.isLong && w!.hardMinutes * 3 <= s.minutes, shape(w!));
+            else if (s.effort === 'hard') assert.ok(w!.hardMinutes <= s.minutes * S.hardPart, shape(w!));
+            else assert.equal(w!.hardMinutes, 0, shape(w!));
             hard += w!.hardMinutes;
+            planned += s.effort === 'hard' ? s.minutes * S.hardPart : 0;
           });
+          // Moving the race effort into the long session never adds to what the plan counted as hard.
+          assert.ok(hard <= planned + 1e-9);
           assert.ok(hard <= S.hardShare[week.phase] * week.minutes + 1e-9, `${distance} week ${week.number} hard ${hard}`);
         });
       }

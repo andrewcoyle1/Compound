@@ -77,6 +77,14 @@ Coggan's well-known one), and no trial sets them. The heart-rate method is Karvo
 - The kind of repeat follows the phase: steady (zone 3) in the first part; at the threshold (zone 4, 8 minutes) and
   short (zone 5, 3 minutes with 3 easy) in turn in the second; at the race's own effort in the last weeks and the taper
   (zone 4 for a sprint, an Olympic race and a 10K, zone 3 for the longer ones).
+- **Every sport gets hard work.** The ride or the run goes first and the other second, as before. A triathlon's first
+  swim of the week then takes a hard set if the week's hard share has room left. It comes last because it is the least
+  likely to injure, which is Compound's own reasoning, not a finding.
+- **The long sessions carry the race.** In every other week of the last phase before a 70.3, a full distance, a half
+  marathon or a marathon, the race-effort block moves out of the midweek ride and run and into the end of the long ride
+  and the long run, and the midweek ones are easy. The week's hard minutes stay the same. The block is only as long as
+  the midweek one was (about 15 to 25 minutes), which is short beside what many coaches set. Every other week, and the
+  long session being at least three times the block, are Compound's own choices.
 - The work grows because the sessions grow. Nothing else progresses yet.
 
 | Rule | What it rests on | Limits |
@@ -88,9 +96,45 @@ Coggan's well-known one), and no trial sets them. The heart-rate method is Karvo
 
 **Tests in the plan** (`testWeeks`): the second week of each plan, then the week after an easier week once six weeks
 have passed, and never in a taper or a race week. The hard ride becomes the ride test if it is 50 minutes or longer, and
-a hard run the run test if it is an hour or longer. A swim is tested only when the week's hard share has room for its
-12 hard minutes. `ftpFromTwentyMinutes` and `thresholdPace` turn a test's result into a threshold. The spacing is
+a hard run the run test if it is an hour or longer, and a hard swim the swim test if it is half an hour or longer.
+`ftpFromTwentyMinutes` and `thresholdPace` turn a test's result into a threshold. The spacing is
 Compound's own choice.
+
+## When something is wrong
+
+`adjustWeek` in `maths/src/planHealth.ts` changes one week for a sore spot, an illness or days off. **It only takes
+training away:** a changed week never has more minutes or more hard work than the planned one, and the tests check that
+for every week of every plan under random answers. It is not a diagnosis, and it says when to have something looked at.
+
+**A sore spot** has a place, a pain from 0 to 10 at its worst in or after training, and whether it is worse the next
+morning or than a week ago.
+
+| Pain | What happens to the sports that load that place |
+|---|---|
+| 0 to 2 | Nothing. |
+| 3 to 5, and not getting worse | Hard sessions become easy, the long session loses a quarter, the run off the bike goes, and lifts are light. |
+| 6 or more, or getting worse | They stop for the week. A run becomes an easy ride, or a swim if riding is stopped too, of 90 and 60 minutes at most. Nothing replaces a swim. The week says to have it looked at. |
+| 3 or more in the shin or foot | Running stops at once, and the week says to have it looked at before running again. |
+
+Foot, ankle, shin and calf load running. Knee, thigh, hip and back load running and riding. A shoulder loads swimming.
+
+**An illness.** A head cold (nose and throat only): everything easy, nothing longer than 40 minutes. A fever, a chest or
+stomach illness, or aches: no training. **Days off** before the week: up to 2 change nothing, and missed sessions are
+never made up. 3 to 6 keep 85% of each session, 7 to 13 keep 70% and 14 to 27 keep 50%, all easy. After 28 the plan is
+written again from today.
+
+| Rule | What it rests on | Limits |
+|---|---|---|
+| Training goes on with pain up to 5 of 10 that is no worse the next morning or week to week. | [Silbernagel 2007](https://doi.org/10.1177/0363546506298279) (not read in full; from a database summary of its abstract): 38 people with Achilles tendinopathy, randomized. Those who kept running and jumping under a pain-monitoring model improved as much over 12 months as those who rested from them for 6 weeks. | One small trial, one tendon, and everyone was in supervised rehabilitation. The limit of 5 is how the model is usually described: I could not confirm it in the paper's own text. Using it for a knee, a hip or a back is Compound's own choice. |
+| Shin and foot pain stops running. | [Warden 2014](https://doi.org/10.2519/jospt.2014.5334) (not read): a clinical commentary on bone stress injuries in distance runners. A review I could open, [Kahanov 2015](https://doi.org/10.2147/OAJSM.S39512), says running is avoided, cycling, swimming and pool running keep fitness, and running returns once weight-bearing is pain-free. | Most sore shins are not a bone injury. The app cannot tell, so it stops the running and says to have it checked. Stopping at 3 is Compound's own choice. |
+| A head cold allows easy training. | [Weidner 1998](https://doi.org/10.1097/00005768-199811000-00004) (abstract only, not read in full): 50 young adults given a cold virus. 40 minutes at 70% of heart rate reserve every other day made the cold no worse and no longer than resting. | One virus, moderately fit people, nothing about hard or long training. The above-or-below-the-neck rule itself is a long-standing clinical rule of thumb and no trial tests it. |
+| A fever means no training. | [Schwellnus 2016](https://doi.org/10.1136/bjsports-2016-096572), the Olympic committee's consensus on load and illness (read through an automatic summary of most of its text): fever lowers the body's control of its temperature, and performance can stay down for 2 to 4 days after a cold has cleared. | A consensus statement. The summary I read gave no return-to-training schedule. |
+| Fitness falls slowly at first. | [Coyle 1984](https://doi.org/10.1152/jappl.1984.57.6.1857) (abstract only, not read in full): in 7 trained people the highest oxygen uptake fell 7% in the first 21 days without training and 16% by 56 days. [Mujika 2000](https://doi.org/10.2165/00007256-200030020-00002) (not read) reviews the same. | Seven people. It says how much is lost, not how fast to come back. |
+
+**Compound's own choices here:** the three pain bands, which sports load which place, the quarter off a long session,
+what stands in for what and its 90 and 60 minutes, light lifts with any sore spot, the 40-minute limit (taken from the
+one trial's session), every days-off band and share, and the 28 days. None of them is a finding. **A physiotherapist or
+a sports doctor should read this table before a screen uses it.**
 
 ## What it asks, and what each answer does
 
@@ -152,13 +196,16 @@ No source settles these. Each must be listed under `ownChoices` in the method no
 
 - It gives no injury score, and doesn't promise to prevent injury.
 - It does not read what was done: it is written once. Stage 4 changes that.
-- It has no rule for an injury beyond the long run, the weekly running and "this sport hurts". Stage 3 adds them.
-- Long sessions are all easy. There is no race-pace work inside a long ride or run yet, which a coach would likely add.
+- It diagnoses nothing. `adjustWeek` changes one week at a time and does not yet move the weeks after it.
 - A swim workout is in minutes, not lengths of the pool.
 - It does not yet take a threshold from logged sessions, or change one without a test. "Easy", "steady" and "hard" are by feel.
 - It can't tell if someone is fit to start. It asks about chest pain, fainting and heart conditions, and sends them to a doctor.
 
 ## How it is checked
+
+`maths/test/planHealth.test.ts` changes every week of every plan 12 times, with random sore spots, illnesses and days off,
+and checks that it is never bigger or harder than planned, that a stopped sport has no session left, and that its
+workouts can still be written.
 
 `maths/test/planWorkout.test.ts` checks more than 10,000 workouts across every distance and profile: each is as long as its
 session, each hard one stays within what the plan counted as hard, and each week stays within its hard share, tests

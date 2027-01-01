@@ -141,6 +141,7 @@ struct ProgressLibraryView: View {
                     .rotationEffect(.degrees(presenter.opened.contains(section.group) ? 180 : 0))
                     .accessibilityHidden(true)
             }
+            .padding(.vertical, Spacing.s)
             .frame(minHeight: PlateMetrics.action)
             .contentShape(.rect)
         }

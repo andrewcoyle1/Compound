@@ -127,6 +127,8 @@ struct ProgressLibraryRow: View {
         .foregroundStyle(.inkSecondary)
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
         .minimumScaleFactor(0.7)
+        // Only width may shrink it: offered too little height, a figure beside its mark is drawn smaller than the rest.
+        .fixedSize(horizontal: false, vertical: true)
         // The same on every row, so that the lines stand under each other.
         .frame(width: dynamicTypeSize.isAccessibilitySize ? nil : figureWidth, alignment: .trailing)
     }
@@ -210,6 +212,8 @@ struct SmallFinding: View {
     var isAlone = false
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private static let pictureHeight: CGFloat = 92
     private static let pictureWidth: CGFloat = 130
 
@@ -227,7 +231,12 @@ struct SmallFinding: View {
                 if isBeside {
                     AdaptiveStack(spacing: Spacing.m) {
                         words.frame(maxWidth: .infinity, alignment: .leading)
-                        picture.frame(width: Self.pictureWidth, height: Self.pictureHeight)
+                        picture.frame(
+                            width: Self.pictureWidth,
+                            height: Self.pictureHeight,
+                            // Under its words in large text, and so in line with them.
+                            alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing
+                        )
                     }
                 } else {
                     VStack(alignment: .leading, spacing: Spacing.s) {
@@ -322,12 +331,13 @@ private struct ProteinDays: View {
                     RoundedRectangle(cornerRadius: Radius.s, style: .continuous)
                         .fill(day.isReached ? Color.doneMark : .quietFill)
                         .frame(height: proxy.size.height * share(day))
-                        .overlay(alignment: .top) {
+                        // At the foot, clear of the target's line.
+                        .overlay(alignment: .bottom) {
                             if day.isReached {
                                 Image(systemName: Symbol.selected)
                                     .font(.caption2.weight(.heavy))
                                     .foregroundStyle(.onMetric)
-                                    .padding(.top, Spacing.xs)
+                                    .padding(.bottom, Spacing.s)
                             }
                         }
                 }

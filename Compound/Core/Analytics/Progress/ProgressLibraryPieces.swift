@@ -276,7 +276,7 @@ private struct ProteinDays: View {
     /// The most of a bar there is over the target.
     private static let most = 1.15
 
-    private func share(_ day: ProgressFinding.ProteinWeek.Day) -> Double {
+    private func share(_ day: ProteinDay) -> Double {
         guard let grams = day.grams, let target = day.target else { return 0 }
         return min(Self.most, grams / target) / Self.most
     }

@@ -8,16 +8,12 @@ export function requireAuth(request) {
     return request.auth.uid;
 }
 
-// Strip markdown code fences Gemini sometimes wraps JSON in
-export function cleanJson(text) {
-    return text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
-}
-
-// Gemini Flash returns a bare array of items as often as the {"items": [...]} it is asked
-// for (one item usually comes wrapped, several usually do not), so both are read the same.
-export function foodItems(parsed) {
-    if (Array.isArray(parsed)) return parsed;
-    return Array.isArray(parsed?.items) ? parsed.items : null;
+// The foods in a model's answer that can be logged, numbered for the apps. An item without a name or an
+// amount is left out: looking for its food in the library failed the whole meal.
+export function foodItems(answer) {
+    return (Array.isArray(answer?.items) ? answer.items : [])
+        .filter((item) => typeof item?.name === "string" && item.name.trim() && item.amountGrams > 0)
+        .map((item, index) => ({ ...item, id: String(index + 1) }));
 }
 
 // What a label's figures can be for, as `nutritionLabelAnalyze` asks the model to say.
@@ -871,6 +867,13 @@ export const OFF_NUTRIENTS = [
     ["seleniumMcg", ["selenium"], MCG],
 ];
 
+// Brands as people read them. search-a-licious returns an array of tags, each with its language first
+// ("xx:Tayto"); the product API returns a comma-separated string.
+function offBrandName(brands) {
+    const names = Array.isArray(brands) ? brands : (brands ?? "").split(",");
+    return names.map((name) => name.trim().replace(/^[a-z]{2}:/, "")).filter(Boolean).join(", ") || null;
+}
+
 // One search hit as the app's `foodSearch` row, or null for a hit with no name. Energy falls back
 // to kilojoules when a product only lists those.
 export function offProductToFood(product) {
@@ -886,8 +889,7 @@ export function offProductToFood(product) {
         // The barcode, so the app can give a product the same id however it was found.
         code: product.code ?? null,
         name,
-        // search-a-licious returns brands as an array; the product API as a comma-separated string.
-        brandName: Array.isArray(product.brands) ? (product.brands.join(", ") || null) : (product.brands ?? null),
+        brandName: offBrandName(product.brands),
         imageURL: product.image_front_small_url ?? null,
         servingWeight: typeof product.serving_quantity === "number" ? product.serving_quantity : (Number(product.serving_quantity) || null),
         servingSize: product.serving_size ?? null,
@@ -904,6 +906,13 @@ export function offProductToFood(product) {
 // the search query, so only the tag's own shape gets through.
 export function offCountryTag(value) {
     return typeof value === "string" && /^en:[a-z]+(?:-[a-z]+)*$/.test(value) ? value : null;
+}
+
+// What was typed, as plain words. The search reads Lucene's query language, so "oats: honey" named a field
+// called oats and "crisps (salt" was no query at all: both were refused.
+export function offSearchWords(query) {
+    return query.replace(/[:()[\]{}"^~*?\\/+!<>=|]|&&/g, " ").replace(/(^|\s)-+/g, " ")
+        .replace(/\b(?:AND|OR|NOT|TO)\b/g, (word) => word.toLowerCase()).replace(/\s+/g, " ").trim();
 }
 
 // The `langs` the search matches names in: the app's language, then English, which most

@@ -275,7 +275,7 @@ struct TodayStageTests {
     }
 
     @Test("Test What Is Left Is Counted, And Going Over Says So")
-    func testFood() async {
+    func testFood() {
         let screen = makeScreen()
         screen.interactor.totals = macros(1_500, protein: 100)
         #expect(screen.presenter.foodStage(next: nil, isLast: true).label == "kcal logged today")
@@ -283,7 +283,6 @@ struct TodayStageTests {
 
         screen.interactor.target = macros(2_000, protein: 100)
         screen.presenter.onViewAppear(delegate: TodayDelegate())
-        #expect(await TestManagers.eventually { screen.presenter.nutritionTarget != nil })
 
         let dinner = screen.presenter.foodStage(next: .dinner, isLast: true)
         #expect(dinner.figure == "500")

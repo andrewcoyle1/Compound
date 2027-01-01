@@ -32,13 +32,6 @@ struct FirebaseUserQueryService: UserQueryService {
     }
 
     // ponytail: newest accounts, not the most active — swap for a follower-count order once one is stored
-    func fetchSuggestedUsers(limit: Int) async throws -> [UserModel] {
-        try await Firestore.firestore()
-            .collection(Self.publicProfiles)
-            .order(by: UserModel.CodingKeys.creationDate.rawValue, descending: true)
-            .limit(to: limit)
-            .getAllDocuments()
-    }
 
     /// `in` takes at most 30 values, so larger lists go in chunks.
     func fetchUsers(userIds: [String]) async throws -> [UserModel] {

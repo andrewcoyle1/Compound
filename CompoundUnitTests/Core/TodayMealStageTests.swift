@@ -28,20 +28,15 @@ struct TodayMealStageTests {
         return MealLogModel(mealId: "\(hour)", authorId: "me", dayKey: now.dayKey, date: date, items: items)
     }
 
-    private func screen(eaten: DailyMacroTarget? = nil, target: DailyMacroTarget? = nil, meals: [MealLogModel] = []) async -> TodayPresenter {
+    private func screen(eaten: DailyMacroTarget? = nil, target: DailyMacroTarget? = nil, meals: [MealLogModel] = []) -> TodayPresenter {
         let interactor = TodayPresenterTests.Interactor()
         interactor.totals = eaten
         interactor.target = target
         interactor.userMeals = meals
         let now = now
-        let presenter = TodayPresenter(
+        return TodayPresenter(
             interactor: interactor, router: TodayPresenterTests.Router(), defaults: TestManagers.scratchDefaults("meal-stage"), now: { now }
         )
-        if target != nil {
-            presenter.onViewAppear(delegate: TodayDelegate())
-            #expect(await TestManagers.eventually { presenter.nutritionTarget != nil })
-        }
-        return presenter
     }
 
     private func macros(_ calories: Double, protein: Double) -> DailyMacroTarget {
@@ -87,8 +82,8 @@ struct TodayMealStageTests {
     // MARK: - Figures and what is left
 
     @Test("Test A Meal's Figures, With A Dash For What None Of Its Foods Say")
-    func testFigures() async {
-        let stage = await screen().mealStage(meal([food("Chicken", kcal: 330, protein: 62), food("Rice", kcal: 1_200)]))
+    func testFigures() {
+        let stage = screen().mealStage(meal([food("Chicken", kcal: 330, protein: 62), food("Rice", kcal: 1_200)]))
         #expect(stage.title == "Lunch")
         #expect(stage.calories == "1,530")
         #expect(stage.protein == "62 g")
@@ -97,10 +92,10 @@ struct TodayMealStageTests {
     }
 
     @Test("Test The Latest Meal Says What It Leaves, And An Earlier One What It Left")
-    func testRemark() async {
+    func testRemark() {
         let breakfast = meal([food("Egg", kcal: 400, protein: 30)], hour: 8)
         let lunch = meal([food("Beef", kcal: 600, protein: 60)])
-        let presenter = await screen(eaten: macros(1_000, protein: 90), target: macros(2_000, protein: 120), meals: [breakfast, lunch])
+        let presenter = screen(eaten: macros(1_000, protein: 90), target: macros(2_000, protein: 120), meals: [breakfast, lunch])
         #expect(presenter.mealStage(lunch).remark == "Leaves 1,000 kcal and 30 g of protein.")
         #expect(presenter.mealStage(breakfast).remark == "That left 1,600 kcal and 90 g of protein.")
     }
@@ -108,15 +103,15 @@ struct TodayMealStageTests {
     @Test("Test Enough Protein, And Going Over, Say So", arguments: [
         (1_500.0, "Leaves 500 kcal. Protein is done."), (2_150.0, "150 kcal over today's target.")
     ])
-    func testDone(eaten: Double, remark: String) async {
+    func testDone(eaten: Double, remark: String) {
         let lunch = meal([food("Beef", kcal: eaten, protein: 130)])
-        let presenter = await screen(eaten: macros(eaten, protein: 130), target: macros(2_000, protein: 120), meals: [lunch])
+        let presenter = screen(eaten: macros(eaten, protein: 130), target: macros(2_000, protein: 120), meals: [lunch])
         #expect(presenter.mealStage(lunch).remark == remark)
     }
 
     @Test("Test A Meal After Midnight Says Which Day It Is In")
-    func testNight() async throws {
-        let remark = try #require(await screen().mealStage(meal([food("Cereal", kcal: 320)], hour: 1)).remark)
+    func testNight() throws {
+        let remark = try #require(screen().mealStage(meal([food("Cereal", kcal: 320)], hour: 1)).remark)
         #expect(remark.hasPrefix("At 1:37"))
         #expect(remark.hasSuffix("so it counts toward Saturday."))
     }

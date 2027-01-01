@@ -2724,56 +2724,6 @@
         }
       }
     },
-    "%lld followers" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld follower"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld followers"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld seguidor"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld seguidores"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld following" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld seguidos"
-          }
-        }
-      }
-    },
     "%lld foods found and added. Their figures are AI estimates, so check the amounts." : {
       "localizations" : {
         "en" : {
@@ -2807,6 +2757,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld alimentos encontrados y añadidos. Sus cifras son estimaciones de la IA: revisa las cantidades."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld foods not added yet" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld food not added yet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foods not added yet"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alimento sin añadir"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alimentos sin añadir"
                 }
               }
             }
@@ -2860,46 +2850,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld ft de subida"
-          }
-        }
-      }
-    },
-    "%lld guesses to check" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld guess to check"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld guesses to check"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld estimación por revisar"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld estimaciones por revisar"
-                }
-              }
-            }
           }
         }
       }
@@ -2970,16 +2920,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld en total"
-          }
-        }
-      }
-    },
-    "%lld in common" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld en común"
           }
         }
       }
@@ -4724,6 +4664,22 @@
         }
       }
     },
+    "%lld to check" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld to check"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld por revisar"
+          }
+        }
+      }
+    },
     "%lld weeks in a row" : {
       "localizations" : {
         "es" : {
@@ -5874,6 +5830,16 @@
         }
       }
     },
+    "A friend joins your bar once you follow each other." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un amigo se suma a tu barra cuando os seguís mutuamente."
+          }
+        }
+      }
+    },
     "a friend saying: time to train" : {
       "localizations" : {
         "es" : {
@@ -6874,6 +6840,16 @@
         }
       }
     },
+    "Add a note: cooked in butter, 200 g of rice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota: con mantequilla, 200 g de arroz"
+          }
+        }
+      }
+    },
     "Add a Picture" : {
       "localizations" : {
         "es" : {
@@ -7010,6 +6986,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir un ejercicio"
+          }
+        }
+      }
+    },
+    "Add and Close" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir y cerrar"
+          }
+        }
+      }
+    },
+    "Add and Log" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir y registrar"
           }
         }
       }
@@ -7300,6 +7296,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "añadido a %@"
+          }
+        }
+      }
+    },
+    "Added, they’re kept with this meal until you log it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si los añades, se guardan con esta comida hasta que la registres."
           }
         }
       }
@@ -7830,6 +7836,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "siempre en este iPhone"
+          }
+        }
+      }
+    },
+    "An AI estimated them, and they aren’t in this meal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los estimó una IA y no están en esta comida."
           }
         }
       }
@@ -10625,6 +10641,16 @@
         }
       }
     },
+    "Describe the meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe la comida"
+          }
+        }
+      }
+    },
     "Describe this step" : {
       "localizations" : {
         "es" : {
@@ -11405,6 +11431,16 @@
         }
       }
     },
+    "Estimate Again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimar de nuevo"
+          }
+        }
+      }
+    },
     "Estimate “%@”" : {
       "localizations" : {
         "es" : {
@@ -11421,6 +11457,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1RM estimado"
+          }
+        }
+      }
+    },
+    "Estimated by AI" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado por IA"
           }
         }
       }
@@ -11695,12 +11741,12 @@
         }
       }
     },
-    "Everyone. Choose who." : {
+    "Everyone who follows you back. Choose who." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Todos. Elige quién."
+            "value" : "Todos los que también te siguen. Elige quién."
           }
         }
       }
@@ -16539,6 +16585,16 @@
         }
       }
     },
+    "From Your Words" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tus palabras"
+          }
+        }
+      }
+    },
     "From Your Workouts" : {
       "localizations" : {
         "es" : {
@@ -19941,6 +19997,16 @@
         }
       }
     },
+    "Leave Without Them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir sin ellos"
+          }
+        }
+      }
+    },
     "Left after this" : {
       "localizations" : {
         "es" : {
@@ -20537,6 +20603,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar calentamiento de %@"
+          }
+        }
+      }
+    },
+    "Log Without Them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar sin ellos"
           }
         }
       }
@@ -22403,6 +22479,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nadie con ese nombre"
+          }
+        }
+      }
+    },
+    "No one follows you back yet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadie te sigue todavía"
           }
         }
       }
@@ -25117,16 +25203,6 @@
         }
       }
     },
-    "Opens the foods seen in it" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre los alimentos vistos en ella"
-          }
-        }
-      }
-    },
     "Opens the keypad" : {
       "localizations" : {
         "es" : {
@@ -25143,6 +25219,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre el programa"
+          }
+        }
+      }
+    },
+    "Opens them to check and add" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los abre para revisarlos y añadirlos"
           }
         }
       }
@@ -25457,12 +25543,12 @@
         }
       }
     },
-    "People ask to follow you. Until you accept, they see only your name and counts." : {
+    "People ask to follow you. Until you accept, they see only your name and picture." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La gente pide seguirte. Hasta que aceptes, solo ven tu nombre y tus totales."
+            "value" : "La gente pide seguirte. Hasta que aceptes, solo ven tu nombre y tu foto."
           }
         }
       }
@@ -25477,22 +25563,12 @@
         }
       }
     },
-    "People to follow" : {
+    "People must ask to follow a private profile. Until you accept, they see only your name and picture. Private profiles are left out of suggestions." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Personas a las que seguir"
-          }
-        }
-      }
-    },
-    "People You Both Follow" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Personas a las que ambos seguís"
+            "value" : "Para seguir un perfil privado hay que enviar una solicitud. Hasta que la aceptes, solo verán tu nombre y tu foto. Los perfiles privados no aparecen en las sugerencias."
           }
         }
       }
@@ -31388,6 +31464,16 @@
         }
       }
     },
+    "That was a lot of estimates at once. Wait a minute and try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Han sido muchas estimaciones seguidas. Espera un minuto y vuelve a intentarlo."
+          }
+        }
+      }
+    },
     "That was everything" : {
       "localizations" : {
         "es" : {
@@ -31918,6 +32004,16 @@
         }
       }
     },
+    "The estimate took too long. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La estimación tardó demasiado. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "the figure, here and in your plan" : {
       "localizations" : {
         "es" : {
@@ -31934,6 +32030,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "las cifras que ya aparecen puestas"
+          }
+        }
+      }
+    },
+    "The figures are your own food’s. The AI judged only how much." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las cifras son las de tu propio alimento. La IA solo estimó la cantidad."
           }
         }
       }
@@ -32968,12 +33074,12 @@
         }
       }
     },
-    "These are an AI’s guesses. Tap one to put it right, or log them as they are." : {
+    "These are an AI’s guesses, and none is in your meal yet. Tap one to put it right." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son estimaciones de una IA. Toca una para corregirla o regístralas tal cual."
+            "value" : "Son estimaciones de una IA y ninguna está aún en tu comida. Toca una para corregirla."
           }
         }
       }
@@ -34430,6 +34536,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se ha podido terminar tu descanso"
+          }
+        }
+      }
+    },
+    "Unable to Load Followers" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cargar quién te sigue"
           }
         }
       }
@@ -39306,6 +39422,16 @@
         }
       }
     },
+    "Your Photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu foto"
+          }
+        }
+      }
+    },
     "Your Plan" : {
       "localizations" : {
         "es" : {
@@ -39582,6 +39708,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu racha es el número de semanas en las que cumpliste tu meta semanal de sesiones desde la última semana que se quedó corta sin una de reserva que la cubriera. La semana en curso nunca la rompe. Una semana sin ningún entrenamiento, por ejemplo por un viaje o una enfermedad, no cuenta, no la rompe y no gasta ninguna reserva. Cada cuarta semana cumplida te da una semana de reserva, y puedes tener dos. Una reserva cubre una semana que empezaste y no terminaste. La meta empieza en 3 sesiones por semana y puede ajustarse de 1 a 7. Las directrices de la OMS y del ACSM recomiendan ejercicios de fortalecimiento muscular al menos 2 días por semana. En la investigación sobre hábitos, saltarse una sola ocasión no retrasó de forma apreciable la formación del hábito, y este siguió reforzándose durante unos dos meses. En un ensayo con una meta diaria de pasos, quienes tenían días de reserva siguieron cumpliendo más días que quienes no tenían ninguno."
+          }
+        }
+      }
+    },
+    "Your target is less than a week old, so it stays for now." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu objetivo tiene menos de una semana, así que por ahora se mantiene."
           }
         }
       }
@@ -39926,6 +40062,16 @@
         }
       }
     },
+    "Your Words" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus palabras"
+          }
+        }
+      }
+    },
     "Your weights stay where they were" : {
       "localizations" : {
         "es" : {
@@ -40072,6 +40218,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te lo ofreceremos en los ejercicios que registres en %@."
+          }
+        }
+      }
+    },
+    "You’ve used today’s AI estimates. Search for the foods, or try again tomorrow." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has usado las estimaciones de IA de hoy. Busca los alimentos o inténtalo de nuevo mañana."
           }
         }
       }
@@ -41994,28 +42150,6 @@
         }
       }
     },
-    "%lld likes" : {
-      "localizations" : {
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld me gusta"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld me gusta"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld logged" : {
       "localizations" : {
         "es" : {
@@ -43077,16 +43211,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Queda 1 día"
-          }
-        }
-      }
-    },
-    "1 like" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 me gusta"
           }
         }
       }
@@ -47837,16 +47961,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo leer esta foto. Vuelve a hacerla."
-          }
-        }
-      }
-    },
-    "Couldn't recognize the food in this photo. Retake it in good light, or use Search or Describe." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo reconocer la comida de esta foto. Vuelve a hacerla con buena luz o usa Buscar o Describir."
           }
         }
       }
@@ -53705,16 +53819,6 @@
         }
       }
     },
-    "Like comment" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Me gusta el comentario"
-          }
-        }
-      }
-    },
     "Likely %@ to %@, based on what you logged." : {
       "localizations" : {
         "es" : {
@@ -57403,16 +57507,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prueba del muro de pago"
-          }
-        }
-      }
-    },
-    "People must ask to follow a private profile. Until you accept, they see only your name and counts. Private profiles are left out of suggestions." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Para seguir un perfil privado hay que enviar una solicitud. Hasta que la aceptes, solo verán tu nombre y tus contadores. Los perfiles privados no aparecen en las sugerencias."
           }
         }
       }
@@ -65891,16 +65985,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salvo que elijas tu propio objetivo, es de 8000 pasos al día, o 7000 a partir de los 60 años. En estudios de cohortes agrupados, el riesgo de muerte prematura dejó de bajar en torno a 8000–10 000 pasos al día por debajo de los 60 años, y en torno a 6000–8000 a partir de los 60. Un metaanálisis posterior encontró la mayor parte del beneficio hacia los 7000 pasos en comparación con 2000."
-          }
-        }
-      }
-    },
-    "Unlike comment" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ya no me gusta el comentario"
           }
         }
       }

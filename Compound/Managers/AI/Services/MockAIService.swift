@@ -28,7 +28,7 @@ struct MockAIService: AIService {
         return UIImage(systemName: "star.fill")!
     }
     
-    func analyzeFood(imageData: Data) async throws -> String {
+    func analyzeFood(imageData: Data, note: String?) async throws -> String {
         try await Task.sleep(for: .seconds(delay))
         try tryShowError()
         return """

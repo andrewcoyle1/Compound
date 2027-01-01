@@ -248,8 +248,9 @@ extension TodayPresenter {
               let lastWeekStart = Calendar.current.date(byAdding: .weekOfYear, value: -1, to: thisWeek.start) else { return false }
         _ = defaultsRevision
         guard defaults.string(forKey: Self.weeklyReviewOpenedKey(userId)) != thisWeek.start.dayKey else { return false }
-        let lastWeek = DateInterval(start: lastWeekStart, end: thisWeek.start)
-        let trained = interactor.workoutSessions.contains { $0.authorId == userId && $0.endedAt != nil && lastWeek.contains($0.dateCreated) }
+        // Not a `DateInterval`, which holds its end too: a rest day is logged ahead, at midnight.
+        let lastWeek = lastWeekStart..<thisWeek.start
+        let trained = interactor.workoutSessions.contains { $0.authorId == userId && $0.isFinishedWorkout && lastWeek.contains($0.dateCreated) }
         let ate = interactor.userMeals.contains { lastWeek.contains($0.date) }
         return trained || ate
     }

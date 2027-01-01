@@ -34,8 +34,10 @@ struct SocialProfileView: View {
                         )
                     }
                     header
-                    counts
-                    if presenter.showsOwnThings { ownActions }
+                    if presenter.showsOwnThings {
+                        people
+                        ownActions
+                    }
                     steady
                     if presenter.showsOwnThings, presenter.rackedWorkouts > 0 {
                         YourRack(workouts: presenter.rackedWorkouts, weeks: presenter.bestStreak)
@@ -96,13 +98,11 @@ struct SocialProfileView: View {
         }
     }
 
-    private var counts: some View {
+    /// The reader's own two lists. Nobody's are counted, and nobody else's are shown.
+    private var people: some View {
         PlateButtonPair {
-            Button("\(presenter.followersCount) followers") { presenter.onFollowersPressed() }
-            Button("\(presenter.followingCount) following") { presenter.onFollowingPressed() }
-            if !presenter.isOwnProfile, !presenter.mutualFollowers.isEmpty {
-                Button("\(presenter.mutualFollowers.count) in common") { presenter.onMutualFollowersPressed() }
-            }
+            Button("Followers") { presenter.onFollowersPressed() }
+            Button("Following") { presenter.onFollowingPressed() }
         }
         .buttonStyle(PickStyle(isPicked: false, isWide: true))
     }

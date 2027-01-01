@@ -371,13 +371,23 @@ class WeekStoryPresenter {
         }
     }
 
+    /// A new target isn't judged until it is a week old (`TargetProposal`), so nothing can be said of how it fits.
+    /// A check-in put off to Wednesday leaves it five days old at the next one.
+    private var isTargetNew: Bool {
+        guard let set = interactor.currentDietPlan?.createdAt else { return false }
+        let age = calendar.dateComponents([.day], from: calendar.startOfDay(for: set), to: calendar.startOfDay(for: now())).day ?? 0
+        return age < TargetProposal.minimumDaysBetweenChanges
+    }
+
     /// Why nothing changes.
     var sameText: String {
         if isGoalReached { return String(localized: "You reached your goal. Your target stays as it is until you pick what's next in Progress.") }
         guard let change = story?.review.weightChangeKg, let goal = interactor.currentGoal, goal.status == .active,
               // Within a tenth of a kilogram, which is as finely as either is shown.
               goal.signedWeeklyChangeKg != 0, abs(change - goal.signedWeeklyChangeKg) <= 0.1 else {
-            return String(localized: "Your target still fits what you burn. Nothing needs to change.")
+            return isTargetNew
+                ? String(localized: "Your target is less than a week old, so it stays for now.")
+                : String(localized: "Your target still fits what you burn. Nothing needs to change.")
         }
         let amount = Format.weight(kg: abs(change), unit: weightUnit)
         return change < 0

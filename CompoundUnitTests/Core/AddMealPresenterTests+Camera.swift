@@ -106,7 +106,7 @@ extension AddMealPresenterTests {
         await screen.presenter.onPhotoPicked(UIImage())
 
         #expect(screen.presenter.camera == nil)
-        #expect(screen.presenter.photo != nil)
+        #expect(screen.presenter.check?.photo != nil)
     }
 
     /// The panel says so in the camera's place, and describing the meal is one way on.

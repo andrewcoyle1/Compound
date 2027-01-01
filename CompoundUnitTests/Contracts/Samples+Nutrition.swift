@@ -24,7 +24,8 @@ extension Samples {
         unit: "serving",
         resolvedGrams: 337.5,
         resolvedMilliliters: 120.25,
-        nutrients: fullNutrients
+        nutrients: fullNutrients,
+        isEstimate: true
     )
 
     static let minimalMealItem = MealItemModel(

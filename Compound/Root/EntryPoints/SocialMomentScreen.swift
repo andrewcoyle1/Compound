@@ -15,6 +15,8 @@ enum SocialMoment: String, CaseIterable {
     case full = "STARTSCREEN_SOCIAL_FULL"
     case newWeek = "STARTSCREEN_SOCIAL_NEW_WEEK"
     case alone = "STARTSCREEN_SOCIAL_ALONE"
+    /// Friends followed, and none of them follows back yet.
+    case waiting = "STARTSCREEN_SOCIAL_WAITING"
     case whoSees = "STARTSCREEN_SOCIAL_WHO_SEES"
     case findPeople = "STARTSCREEN_FIND_PEOPLE"
     case inviteFriend = "STARTSCREEN_MY_CODE"
@@ -47,7 +49,7 @@ struct SocialMomentScreen: View {
     private func screen(_ sample: SocialSample) -> some View {
         let coreRouter = CoreRouter(router: router, builder: builder)
         switch moment {
-        case .workout, .quiet, .full, .newWeek, .alone, .whoSees: social(sample, router: coreRouter)
+        case .workout, .quiet, .full, .newWeek, .alone, .waiting, .whoSees: social(sample, router: coreRouter)
         case .findPeople: FindPeopleView(presenter: FindPeoplePresenter(interactor: sample, router: coreRouter))
         case .inviteFriend: InviteFriendView(presenter: InviteFriendPresenter(interactor: sample, router: coreRouter))
         case .inviteCode: InviteCodeView(presenter: InviteCodePresenter(interactor: sample, router: coreRouter))
@@ -111,7 +113,8 @@ final class SocialSample {
         let friends = moment == .alone ? [] : ["maya", "tom", "priya"]
         currentUser = Self.reader(following: friends, isPrivate: moment == .whoSees ? nil : false)
         followingUsers = friends.map { id in
-            UserModel(userId: id, submittedFirstName: names[id], followingIds: ["sample", "sofia"], weeklySessionGoal: id == "maya" ? 4 : 3)
+            let following = (moment == .waiting ? [] : ["sample"]) + (id == "tom" ? ["sofia", "ben"] : ["sofia"])
+            return UserModel(userId: id, submittedFirstName: names[id], followingIds: following, weeklySessionGoal: id == "maya" ? 4 : 3)
         }
         let isWon = moment == .challengeWon
         if isWon { progress = ["maya": 9, "sample": 8, "priya": 8] }
@@ -192,11 +195,11 @@ extension SocialSample: SocialInteractor, FindPeopleInteractor, InviteLinkIntera
     func unfollowUser(userId: String) async throws { }
     func sendFollowRequest(to user: UserModel) async throws { }
     func cancelFollowRequest(userId: String) async throws { }
-    func fetchSuggestedUsers() async throws -> [UserModel] {
+    func fetchUsers(userIds: [String]) async throws -> [UserModel] {
         [
             UserModel(userId: "sofia", submittedFirstName: "Sofia"),
-            UserModel(userId: "ben", submittedFirstName: "Ben", isPrivate: true)
-        ]
+            UserModel(userId: "ben", submittedFirstName: "Ben")
+        ].filter { userIds.contains($0.userId) }
     }
     func searchUsers(query: String) async throws -> [UserModel] { [] }
 

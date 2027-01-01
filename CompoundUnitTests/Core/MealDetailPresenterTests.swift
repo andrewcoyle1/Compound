@@ -25,6 +25,7 @@ struct MealDetailPresenterTests {
         private(set) var favourites: Set<String> = []
 
         func saveFood(_ ingredient: FoodModel) async throws { savedFoods.append(ingredient) }
+        func saveExternalFood(_ food: FoodModel) async { savedFoods.append(food) }
         func saveRecipeTemplate(_ recipe: RecipeTemplateModel) async throws { savedRecipes.append(recipe) }
         func isFavouriteFood(id: String) -> Bool { favourites.contains(id) }
         func isFavouriteRecipe(id: String) -> Bool { favourites.contains(id) }
@@ -240,6 +241,31 @@ struct MealDetailPresenterTests {
         #expect(screen.presenter.meal.totalCalories == 590)
         #expect(screen.presenter.changeCount == 1)
         #expect(screen.interactor.saved.isEmpty)
+    }
+
+    @Test("Test An AI's New Food Joins The Library With The Meal, And Not Before")
+    func testAnEstimatedFoodIsSaved() async throws {
+        let screen = makeScreen()
+        screen.presenter.onAddFoodPressed()
+        screen.router.loggers.first?.onPicked?([item("Oil", calories: 90, amount: 10).marked(asEstimate: true)])
+        #expect(screen.interactor.savedFoods.isEmpty)
+
+        screen.presenter.onSavePressed()
+        #expect(await TestManagers.eventually { screen.interactor.savedFoods.map(\.name) == ["Oil"] })
+        #expect(screen.interactor.savedFoods.first?.nutrients[.calories] == 900)
+    }
+
+    @Test("Test Putting An Estimate's Figures Right Takes Its Mark Off")
+    func testFiguresPutRight() throws {
+        let guess = item("Oil", calories: 90, amount: 10).marked(asEstimate: true)
+        var figures = try #require(FoodFigures(item: guess, foods: [], userId: "user-1"))
+        figures.open(.calories)
+        figures.type(KeypadEntry(880, fractionDigits: 0))
+        #expect(figures.fixed(guess).isEstimate == nil)
+        // Another amount of a food that isn't in the library still has the AI's figures.
+        var edit = AmountEdit(item: guess, food: nil, usual: nil)
+        edit.show(20)
+        #expect(edit.item.isEstimate == true)
     }
 
     @Test("Test Part Of It Is Saved, But For What Was Finished")

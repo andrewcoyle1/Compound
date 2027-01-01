@@ -53,7 +53,7 @@ class SocialPresenter {
         return ([reader] + followed)
             .map { user in
                 let trained = trainedIds.contains(user.userId)
-                let followsBack = user.userId != reader.userId && (user.followingIds ?? []).contains(reader.userId)
+                let followsBack = user.userId != reader.userId && user.follows(reader.userId)
                 return CircleMember(
                     user: user,
                     trainedToday: trained,

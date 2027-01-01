@@ -32,7 +32,11 @@ struct AddMealPresenterTests {
 
         func searchOpenFoodFacts(query: String) async throws -> [FoodModel] { online }
         func saveExternalFood(_ food: FoodModel) async { savedExternalFoods.append(food) }
-        func analyzeFood(imageData: Data) async throws -> String { estimate }
+        private(set) var notes: [String?] = []
+        func analyzeFood(imageData: Data, note: String?) async throws -> String {
+            notes.append(note)
+            return estimate
+        }
         func describeMeal(text: String) async throws -> String { estimate }
         func requestCameraPermission() async -> Bool { cameraPermission == .authorized }
         func openAppSettings() { }
@@ -93,6 +97,16 @@ struct AddMealPresenterTests {
         func showPhotoDisclosure(onTake: @escaping @Sendable () -> Void, onChoose: @escaping @Sendable () -> Void) {
             shown.append("photoDisclosure")
             onChoosePhoto = onChoose
+        }
+        private(set) var onAddGuesses: (@Sendable () -> Void)?
+        private(set) var onWithoutGuesses: (@Sendable () -> Void)?
+        func showGuessesNotAdded(count: Int, onAdd: @escaping @Sendable () -> Void, onWithout: @escaping @Sendable () -> Void) {
+            shown.append("notAdded \(count)")
+            (onAddGuesses, onWithoutGuesses) = (onAdd, onWithout)
+        }
+        func showGuessesLeftBehind(count: Int, onAdd: @escaping @Sendable () -> Void, onWithout: @escaping @Sendable () -> Void) {
+            shown.append("leftBehind \(count)")
+            (onAddGuesses, onWithoutGuesses) = (onAdd, onWithout)
         }
     }
 
@@ -365,16 +379,24 @@ struct AddMealPresenterTests {
         #expect(screen.presenter.broughtTiles.map(\.displayName) == ["Food oats"])
     }
 
-    @Test("Test Words Are Estimated Onto The Plate")
-    func testWordsAreEstimatedOntoThePlate() async {
+    /// They are checked first, as a photo's are: nothing is on the plate until it is added.
+    @Test("Test Words Are Estimated To Be Checked")
+    func testWordsAreEstimatedToBeChecked() async {
         let screen = makeScreen { $0.estimate = Self.estimate(of: "Toast") }
         screen.presenter.search.text = "toast"
 
         await screen.presenter.onEstimateWordsPressed()
 
-        #expect(names(screen) == ["Toast"])
-        #expect(screen.presenter.wordsEstimate.state == .found(1))
+        #expect(names(screen).isEmpty)
+        #expect(screen.presenter.isChecking)
+        #expect(screen.presenter.check?.note == "toast")
         #expect(screen.presenter.search.text.isEmpty)
+        #expect(screen.presenter.searchEnds == 1)
+
+        screen.presenter.onAddGuessesPressed()
+        #expect(names(screen) == ["Toast"])
+        #expect(!screen.presenter.isChecking)
+        #expect(screen.presenter.check == nil)
     }
 
     /// Nothing found keeps the words, to be put another way.
@@ -387,6 +409,15 @@ struct AddMealPresenterTests {
 
         #expect(screen.presenter.search.text == "???")
         #expect(screen.presenter.wordsEstimate.state == .found(0))
+    }
+
+    /// 60 g and 150 kcal of each.
+    static func estimate(of names: [String], withIds: Bool = true) -> String {
+        let items = names.map { name in
+            let id = withIds ? #", "ingredientId": "\#(name)""# : ""
+            return #"{"id": "1", "name": "\#(name)", "amountGrams": 60, "calories": 150\#(id)}"#
+        }
+        return #"{"items": [\#(items.joined(separator: ", "))]}"#
     }
 
     static func estimate(of name: String) -> String {
@@ -423,12 +454,14 @@ struct AddMealPresenterTests {
         let screen = makeScreen(meal: meal(items: [item(id: "a", calories: 100)]))
         screen.interactor.estimate = Self.estimate(of: "Toast")
         await screen.presenter.onPhotoPicked(photo)
-        #expect(names(screen) == ["Food a", "Toast"])
+        #expect(screen.presenter.guesses.map(\.displayName) == ["Toast"])
 
         screen.interactor.estimate = Self.estimate(of: "Eggs")
         await screen.presenter.onPhotoPicked(photo)
 
-        #expect(names(screen) == ["Food a", "Eggs"])
+        #expect(screen.presenter.guesses.map(\.displayName) == ["Eggs"])
+        #expect(names(screen) == ["Food a"])
+        screen.presenter.onAddGuessesPressed()
         #expect(screen.presenter.broughtTiles.map(\.displayName) == ["Food a", "Eggs"])
     }
 

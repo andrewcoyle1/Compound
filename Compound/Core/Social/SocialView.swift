@@ -155,8 +155,20 @@ struct SocialView: View {
                 extra: { SharedBarView(bar: last, height: 72) }
             )
         case .alone(let mine):
-            LoadItWithSomeone(name: mine.firstName, imageUrl: mine.user.profileImageNameCalculated, fraction: mine.weeklyProgress)
+            aloneCard(mine)
         }
+    }
+
+    @ViewBuilder
+    private func aloneCard(_ mine: CircleMember) -> some View {
+        if presenter.waitsForFollowBack {
+            ProgressNote(
+                symbol: Symbol.friends,
+                title: String(localized: "No one follows you back yet"),
+                detail: String(localized: "A friend joins your bar once you follow each other.")
+            )
+        }
+        LoadItWithSomeone(name: mine.firstName, imageUrl: mine.user.profileImageNameCalculated, fraction: mine.weeklyProgress)
     }
 
     // MARK: - Under it
@@ -186,7 +198,7 @@ struct SocialView: View {
                 }
                 AddPlate(title: String(localized: "New Challenge"), symbol: Symbol.challenge) { presenter.onCreateChallengePressed() }
             }
-            if page.members.count > 1 {
+            if !presenter.friends.isEmpty {
                 LinkPlate(title: String(localized: "Your People"), symbol: Symbol.friends) { presenter.onEveryonePressed() }
             }
         }
@@ -256,7 +268,7 @@ struct SocialView: View {
 
     @ToolbarContentBuilder
     private func toolbarContent(_ page: SocialPage?) -> some ToolbarContent {
-        // With nobody followed, the foot has it.
+        // With nobody else on the bar, the foot has it.
         if page?.isAlone != true || presenter.isFeedLoading {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Find Someone", systemImage: Symbol.search) { presenter.onFindPeoplePressed() }

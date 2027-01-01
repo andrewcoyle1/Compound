@@ -58,7 +58,9 @@ struct AmountEdit {
     /// The food at the amount as it stands, scaled from the one there. So a meal keeps the figures it was
     /// logged with, in whatever unit it is counted, even once the food's own have been changed.
     var item: MealItemModel {
-        guard unitName != original.unit, let food else { return original.with(amount: value) }
+        guard unitName != original.unit, let food else {
+            return original.with(amount: value).marked(asEstimate: isStillEstimate)
+        }
         let quantity = NutritionScaling.baseAmount(value, in: unit)
         let item = food.mealItem(amount: value, unit: unit)
         let logged = original.resolvedGrams ?? original.resolvedMilliliters ?? 0
@@ -71,8 +73,16 @@ struct AmountEdit {
             unit: item.unit,
             resolvedGrams: item.resolvedGrams,
             resolvedMilliliters: item.resolvedMilliliters,
-            nutrients: logged > 0 ? original.nutrients.scaled(by: quantity / logged) : item.nutrients
+            nutrients: logged > 0 ? original.nutrients.scaled(by: quantity / logged) : item.nutrients,
+            isEstimate: isStillEstimate ? true : nil
         )
+    }
+
+    /// An AI's amount of a food of the user's own is no longer a guess once they have set it. One of a food
+    /// that isn't in their library still has the AI's figures.
+    private var isStillEstimate: Bool {
+        guard original.isEstimate == true else { return false }
+        return food == nil || (unitName == original.unit && value == original.amount)
     }
 
     var isUsual: Bool {

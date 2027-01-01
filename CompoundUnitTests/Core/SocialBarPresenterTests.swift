@@ -97,7 +97,9 @@ struct SocialBarPresenterTests {
     private func makeScreen(following: [String] = ["amy"]) -> Screen {
         let interactor = Interactor()
         interactor.currentUser = UserModel(userId: "me", submittedFirstName: "Me", weeklySessionGoal: 1)
-        interactor.followingUsers = following.map { UserModel(userId: $0, submittedFirstName: $0.capitalized, weeklySessionGoal: 1) }
+        interactor.followingUsers = following.map {
+            UserModel(userId: $0, submittedFirstName: $0.capitalized, followingIds: ["me"], weeklySessionGoal: 1)
+        }
         let router = Router()
         return Screen(presenter: SocialPresenter(interactor: interactor, router: router), interactor: interactor, router: router)
     }
@@ -113,6 +115,29 @@ struct SocialBarPresenterTests {
         #expect(makeScreen(following: []).stage == "alone")
         #expect(makeScreen(following: []).presenter.page()?.isAlone == true)
         #expect(makeScreen().presenter.page()?.isAlone == false)
+    }
+
+    /// Someone followed who doesn't follow back hasn't agreed to be on a bar.
+    @Test("Only people who follow back are on the bar, and everyone followed stays in Your People")
+    func onlyMutuals() {
+        let screen = makeScreen(following: ["amy"])
+        screen.interactor.followingUsers.append(UserModel(userId: "bob", submittedFirstName: "Bob", weeklySessionGoal: 1))
+        screen.interactor.followingWorkoutSessions = [theirs("b", by: "bob")]
+
+        #expect(screen.presenter.page()?.members.map(\.id) == ["amy", "me"])
+        #expect(screen.stage == "newWeek")
+        #expect(screen.presenter.peopleWhoFollowBack == 1)
+        #expect(Set(screen.presenter.friends.map(\.id)) == ["amy", "bob"])
+        #expect(!screen.presenter.waitsForFollowBack)
+    }
+
+    @Test("With nobody following back yet, it says so and asks for someone to load it with")
+    func nobodyFollowsBack() {
+        let screen = makeScreen(following: [])
+        #expect(!screen.presenter.waitsForFollowBack)
+        screen.interactor.followingUsers = [UserModel(userId: "bob", submittedFirstName: "Bob")]
+        #expect(screen.stage == "alone")
+        #expect(screen.presenter.waitsForFollowBack)
     }
 
     @Test("With nothing on the bar it is a new week")

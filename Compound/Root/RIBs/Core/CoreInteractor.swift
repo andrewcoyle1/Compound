@@ -17,6 +17,7 @@ enum CoreInteractorError: Error {
 
 @MainActor
 struct CoreInteractor: GlobalInteractor {
+    let keptLogs: KeptLogs
     let authManager: AuthManager
     let userManager: UserManager
     let abTestManager: ABTestManager
@@ -76,6 +77,7 @@ struct CoreInteractor: GlobalInteractor {
 
     init(container: DependencyContainer) {
         // Safe: Dependencies registers every one of these for every BuildConfiguration.
+        self.keptLogs = container.resolve(KeptLogs.self)!
         self.authManager = container.resolve(AuthManager.self)!
         self.userManager = container.resolve(UserManager.self)!
         self.abTestManager = container.resolve(ABTestManager.self)!
@@ -134,6 +136,11 @@ struct CoreInteractor: GlobalInteractor {
     }
 
     // MARK: Shared
+
+    func openKeptLogs() async {
+        await keptLogs.open()
+        LaunchClock.mark(.opened)
+    }
     
     // One concurrent fan-out over every manager's sign-in. `async let` bindings have to be awaited
     // in the scope that declares them, so splitting this in two would mean either serialising the

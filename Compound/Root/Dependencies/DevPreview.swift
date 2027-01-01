@@ -11,6 +11,7 @@ class DevPreview {
     
     func container() -> DependencyContainer {
         let container = DependencyContainer()
+        container.register(KeptLogs.self, service: KeptLogs())
         container.register(AuthManager.self, service: authManager)
         container.register(UserManager.self, service: userManager)
         container.register(ABTestManager.self, service: abTestManager)

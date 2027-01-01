@@ -110,6 +110,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
             macrocycleManager: container.resolve(MacrocycleManager.self),
             stravaManager: container.resolve(StravaManager.self),
             logManager: container.resolve(LogManager.self)!,
+            openLogs: { [weak self] in await self?.builder.interactor.openKeptLogs() },
             willFinish: { [weak self] session in await self?.builder.interactor.refreshTrainingReminders(with: session) }
         )
         liveActivityIntentHandler = handler

@@ -49,6 +49,26 @@ struct LaunchSpeedTests {
         Logs.time("LAUNCH \(Logs.days) days of steps") { _ = engine("speed_steps") as CollectionSyncEngine<StepsModel> }
     }
 
+    /// The same four as the app opens them: together, off the main thread.
+    @Test("Time Opening Them Together")
+    func testOpeningTogether() async throws {
+        try await store("speed_meals", Logs.meals())
+        try await store("speed_sessions", Logs.sessions())
+        try await store("speed_body", Logs.measurements())
+        try await store("speed_steps", Logs.steps())
+        let logs = KeptLogs()
+        let logger = LogManager(services: [])
+        let made = ContinuousClock().measure {
+            _ = logs.collection(of: MealLogModel.self, remote: MockRemoteCollectionService(), managerKey: "speed_meals", logger: logger)
+            _ = logs.collection(of: WorkoutSessionModel.self, remote: MockRemoteCollectionService(), managerKey: "speed_sessions", logger: logger)
+            _ = logs.collection(of: BodyMeasurementEntry.self, remote: MockRemoteCollectionService(), managerKey: "speed_body", logger: logger)
+            _ = logs.collection(of: StepsModel.self, remote: MockRemoteCollectionService(), managerKey: "speed_steps", logger: logger)
+        }
+        let (taken, worst) = try await longestHold { await logs.open() }
+        print("SPEED | LAUNCH four stores made | \(made / .milliseconds(1)) ms")
+        print("SPEED | LAUNCH four stores opened together | \(taken / .milliseconds(1)) ms | longest hold \(worst / .milliseconds(1)) ms")
+    }
+
     @Test("Time The Built-In Exercises")
     func testLibrary() async throws {
         let library = try await Logs.exerciseLibrary()
@@ -103,6 +123,12 @@ struct LaunchSpeedTests {
         let meals = Logs.meals()
         try await store("speed_meals", meals)
         let meal = engine("speed_meals", cloud: meals)
+        let (taken, worst) = try await longestHold(settling: .seconds(3)) { await meal.startListening() }
+        print("SPEED | LAUNCH first answer, \(meals.count) meals | \(taken / .milliseconds(1)) ms | longest hold \(worst / .milliseconds(1)) ms")
+    }
+
+    /// How long `work` takes, and the longest the main thread is held while it runs.
+    private func longestHold(settling: Duration = .zero, _ work: () async -> Void) async throws -> (taken: Duration, worst: Duration) {
         let clock = ContinuousClock()
         let beat = Task { @MainActor in
             var (worst, last) = (Duration.zero, clock.now)
@@ -113,10 +139,9 @@ struct LaunchSpeedTests {
             }
             return worst
         }
-        let taken = await clock.measure { await meal.startListening() }
-        try await Task.sleep(for: .seconds(3))
+        let taken = await clock.measure { await work() }
+        try await Task.sleep(for: settling)
         beat.cancel()
-        let worst = await beat.value
-        print("SPEED | LAUNCH first answer, \(meals.count) meals | \(taken / .milliseconds(1)) ms | longest hold \(worst / .milliseconds(1)) ms")
+        return (taken, await beat.value)
     }
 }

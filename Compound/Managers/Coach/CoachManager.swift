@@ -33,7 +33,17 @@ class CoachManager {
     private(set) var keptQuestions: [KeptQuestion] = []
     private let keptStore: KeptQuestionStore
 
-    init(service: CoachService, chatSyncEngine: CollectionSyncEngine<CoachChat>, users: UserManager, defaults: UserDefaults = .standard) {
+    /// While the coach is offered to nobody, its chats are neither opened nor listened to.
+    private let isReleased: Bool
+
+    init(
+        service: CoachService,
+        chatSyncEngine: CollectionSyncEngine<CoachChat>,
+        users: UserManager,
+        defaults: UserDefaults = .standard,
+        isReleased: Bool = CoachAccess.isReleased
+    ) {
+        self.isReleased = isReleased
         self.keptStore = KeptQuestionStore(defaults: defaults)
         self.service = service
         self.chatSyncEngine = chatSyncEngine
@@ -44,6 +54,7 @@ class CoachManager {
 
     func signIn() async {
         if let userId { keptQuestions = keptStore.questions(userId: userId) }
+        guard isReleased else { return }
         await chatSyncEngine.startListening()
     }
 

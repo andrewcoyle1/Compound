@@ -50,6 +50,9 @@ struct AppShellAppPresenterTests {
         var onSignInFailure: (() -> Void)?
 
         private(set) var loggedInUids: [String] = []
+        private(set) var logInsBeforeOpening: Int?
+
+        func openKeptLogs() async { logInsBeforeOpening = loggedInUids.count }
         private(set) var signInAttempts = 0
         private(set) var savedTokens: [String] = []
         private(set) var didApplyLocalReminderSettings = false
@@ -166,6 +169,29 @@ struct AppShellAppPresenterTests {
         await presenter.onMayKeepDataChanged()
         #expect(presenter.hasShownApp)
         #expect(interactor.loggedInUids == ["existing-1"])
+    }
+
+    /// Somebody signed in sees no screen until what their phone keeps is read, and doesn't wait for sign-in after that.
+    @Test("Test The App Waits For The Logs Of Somebody Signed In")
+    func testTheAppWaitsForTheLogsOfSomebodySignedIn() async {
+        let screen = makeScreen(auth: UserAuthInfo(uid: "existing-1"))
+        #expect(!screen.presenter.showsApp)
+        screen.presenter.onAppDidEnterBackground()
+        #expect(screen.interactor.widgetRefreshes == 0)
+
+        await screen.presenter.checkUserStatus()
+        #expect(screen.presenter.showsApp)
+        #expect(screen.interactor.logInsBeforeOpening == 0)
+    }
+
+    /// The first screen has nothing to read, so nothing is opened for it.
+    @Test("Test The First Screen Opens No Logs")
+    func testTheFirstScreenOpensNoLogs() async {
+        let screen = makeScreen(auth: nil)
+        #expect(screen.presenter.showsApp)
+
+        await screen.presenter.checkUserStatus()
+        #expect(screen.interactor.logInsBeforeOpening == nil)
     }
 
     /// An already-authenticated user is logged straight back in rather than replaced by a fresh

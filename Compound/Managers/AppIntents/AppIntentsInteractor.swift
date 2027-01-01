@@ -18,6 +18,8 @@ protocol AppIntentsInteractor {
     var activeMesocycle: Mesocycle? { get }
     var activeMesocycleRun: MesocycleSchedule.Run? { get }
     var allWorkoutTemplates: [WorkoutTemplateModel] { get }
+    /// A launch made for an intent shows no screen, so nothing else has read them yet.
+    func openKeptLogs() async
     /// `microcycleIndex` is 1-based; nil for a template started on its own.
     func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws
     func saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry) async throws

@@ -15,6 +15,7 @@ protocol AppInteractor: GlobalInteractor {
     var currentUser: UserModel? { get }
     var userExercises: [ExerciseModel] { get }
     
+    func openKeptLogs() async
     func logIn(user: UserAuthInfo, isNewUser: Bool) async throws
     func signInAnonymously() async throws -> (user: UserAuthInfo, isNewUser: Bool)
     func saveUserFCMToken(token: String) async throws

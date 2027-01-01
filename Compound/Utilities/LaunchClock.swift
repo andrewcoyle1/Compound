@@ -19,6 +19,8 @@ enum LaunchClock {
         case managers = "managers made"
         case ready = "ready to draw"
         case shown = "first screen"
+        /// What the phone keeps has been read, for somebody signed in.
+        case opened = "logs opened"
         /// Every listener has given its first answer.
         case listening = "data listening"
         case signedIn = "signed in"

@@ -178,4 +178,44 @@ struct PrivateNotesSessionServiceTests {
         app.notes.send(CollectionChanges(upserted: [kept("From the iPad")]))
         #expect(await TestManagers.eventually { app.shown()?.notes == "From the iPad" })
     }
+
+    // MARK: Moving old notes
+
+    private final class Mover: WorkoutNotesMoving {
+        private(set) var moved: [String] = []
+        func moveNotes(ofSession id: String, userId: String) async throws { moved.append("\(userId)/\(id)") }
+    }
+
+    @Test("Only a workout with its notes inside is moved, and only where the server keeps notes", arguments: [true, false])
+    func movesOldNotes(keepsNotes: Bool) async {
+        let mover = Mover()
+        let noteRemote = Remote<WorkoutNotes>()
+        if !keepsNotes { noteRemote.error = URLError(.noPermissionsToReadFile) }
+        let plain = WorkoutSessionModel(id: "s2", authorId: "u1", name: "Pull", dateCreated: .now, exercises: [])
+        let service = PrivateNotesSessionService(
+            sessions: Remote([session(bench: "Slow"), plain]), notes: noteRemote, mover: mover, retryDelays: []
+        )
+        let engine = CollectionSyncEngine<WorkoutSessionModel>(
+            remote: service, managerKey: TestManagers.key("private-notes"), enableLocalPersistence: false
+        )
+        await engine.startListening()
+        if keepsNotes { await TestManagers.eventually { !mover.moved.isEmpty } }
+        #expect(mover.moved == (keepsNotes ? ["u1/s1"] : []))
+    }
+
+    @Test("A move takes out the notes and leaves every other field as stored")
+    func moveWrites() throws {
+        let stored: [String: Any] = [
+            "id": "s1", "notes": "Felt strong", "field_of_a_newer_version": 7,
+            "exercises": [["id": "bench", "notes": "Slow", "another": true], ["id": "row"]]
+        ]
+        let move = try #require(WorkoutNotesMove(session: stored, id: "s1", userId: "u1"))
+        #expect(move.notes["notes"] as? String == "Felt strong")
+        #expect(move.notes["exercise_notes"] as? [String: String] == ["bench": "Slow"])
+        #expect(move.notes["session_id"] as? String == "s1" && move.notes["author_id"] as? String == "u1")
+        #expect(Set(move.session.keys) == ["notes", "exercises"])
+        let exercises = try #require(move.session["exercises"] as? [[String: Any]])
+        #expect(exercises.map { Set($0.keys) } == [["id", "another"], ["id"]])
+        #expect(WorkoutNotesMove(session: ["id": "s1", "exercises": [["id": "row"]]], id: "s1", userId: "u1") == nil)
+    }
 }

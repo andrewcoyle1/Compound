@@ -16,6 +16,7 @@ final class PrivateNotesSessionService: RemoteCollectionService {
     private let notes: any RemoteCollectionService<WorkoutNotes>
     /// When to ask for the notes again after their listener fails.
     private let retryDelays: [Duration]
+    private let mover: (any WorkoutNotesMoving)?
 
     private var stored: [String: WorkoutNotes] = [:]
     /// The notes have answered, so the server lets this account keep them. Until then a workout is saved with its notes
@@ -26,11 +27,13 @@ final class PrivateNotesSessionService: RemoteCollectionService {
     init(
         sessions: any RemoteCollectionService<WorkoutSessionModel>,
         notes: any RemoteCollectionService<WorkoutNotes>,
+        mover: (any WorkoutNotesMoving)? = nil,
         retryDelays: [Duration] = [.seconds(2), .seconds(10), .seconds(60)]
     ) {
         self.sessions = sessions
         self.notes = notes
         self.retryDelays = retryDelays
+        self.mover = mover
     }
 
     // MARK: - Write
@@ -156,6 +159,7 @@ final class PrivateNotesSessionService: RemoteCollectionService {
             return
         }
         feed.send(CollectionChanges(upserted: changes.upserted.map { whole($0) }, deletedIds: changes.deletedIds, isComplete: changes.isComplete))
+        if changes.isComplete, canKeepNotes { moveOldNotes(of: feed) }
     }
 
     private func followNotes(for feed: Feed) async {
@@ -196,7 +200,19 @@ final class PrivateNotesSessionService: RemoteCollectionService {
         feed.notesAnswered = true
         guard let waiting = feed.waiting else { return }
         feed.waiting = nil
+        if canKeepNotes { moveOldNotes(of: feed) }
         feed.send(CollectionChanges(upserted: waiting.upserted.map { whole($0) }, isComplete: true))
+    }
+
+    /// Once a launch, for the workouts an older version saved with their notes inside.
+    private func moveOldNotes(of feed: Feed) {
+        let old = feed.sessions.values.filter(\.hasNotes)
+        guard let mover, !old.isEmpty else { return }
+        Task { @MainActor in
+            for session in old {
+                guard self.feed === feed, (try? await mover.moveNotes(ofSession: session.id, userId: session.authorId)) != nil else { return }
+            }
+        }
     }
 
     /// One listener's state.

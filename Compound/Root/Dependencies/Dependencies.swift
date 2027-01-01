@@ -549,7 +549,8 @@ struct Dependencies {
                             guard let uid = authManager?.auth?.uid else { return nil }
                             return "users/\(uid)/workout_notes"
                         }
-                    )
+                    ),
+                    mover: FirebaseWorkoutNotesMover()
                 ),
                 managerKey: Keys.userWorkoutSessionManagerKey,
                 enableLocalPersistence: true,
@@ -922,7 +923,8 @@ struct Dependencies {
                             guard let uid = authManager?.auth?.uid else { return nil }
                             return "users/\(uid)/workout_notes"
                         }
-                    )
+                    ),
+                    mover: FirebaseWorkoutNotesMover()
                 ),
                 managerKey: Keys.userWorkoutSessionManagerKey,
                 enableLocalPersistence: true,

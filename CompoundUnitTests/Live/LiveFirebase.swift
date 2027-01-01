@@ -89,7 +89,15 @@ struct LiveFirebase {
         let sessions = WorkoutSessionManager(
             likeService: FirebaseWorkoutSessionLikeService(),
             activeWorkoutSessionPersistence: MockLocalDocumentPersistence<WorkoutSessionModel>(),
-            userWorkoutSessionSyncEngine: engine(FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/workout_sessions" })),
+            userWorkoutSessionSyncEngine: CollectionSyncEngine(
+                remote: PrivateNotesSessionService(
+                    sessions: FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/workout_sessions" }),
+                    notes: FirebaseRemoteCollectionService(collectionPath: { "users/\(reader)/workout_notes" }),
+                    mover: FirebaseWorkoutNotesMover()
+                ),
+                managerKey: TestManagers.key("live"),
+                enableLocalPersistence: false
+            ),
             followingWorkoutSessionSyncEngine: CollectionGroupSyncEngine<WorkoutSessionModel>(
                 remote: SessionsByAuthorService(),
                 managerKey: TestManagers.key("live"),
@@ -194,7 +202,7 @@ struct LiveFirebase {
             try? await firestore.document("workout_session_comments/\(id)").updateData(["deleted_at": Timestamp(date: Date())])
         }
         for (uid, database) in [(reader, firestore), (friend, friendsFirestore)] {
-            for name in ["workout_sessions", "meal_logs", "body_measurements", "notifications", "private"] {
+            for name in ["workout_sessions", "workout_notes", "meal_logs", "body_measurements", "notifications", "private"] {
                 let documents = try await database.collection("users/\(uid)/\(name)").getDocuments().documents
                 for document in documents { try await document.reference.delete() }
             }

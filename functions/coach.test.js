@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
     validateCoachRequest, hasCoachConsent, planCoachQuota, isCoachPremium, chatTitle, appendChatMessages, historyForModel,
-    fixtureSource, firestoreSource, coachEnvironment, COACH_TOOLS, coachSystemPrompt, mesocycleProgress, shapeSession,
+    fixtureSource, firestoreSource, coachEnvironment, COACH_TOOLS, coachSystemPrompt, mesocycleProgress, shapeSession, withNotes,
     COACH_DAILY_LIMIT, COACH_BURST_LIMIT, COACH_MAX_STORED_MESSAGES, MUSCLES, isModelBusy, replyWithRetry, withTimeout,
     chatDay, withoutLastExchange,
 } from "./coach.js";
@@ -299,6 +299,21 @@ test("the data source has no way to reach Strava, photos or other people", () =>
             assert.doesNotMatch(path, /strava|progress_photos|followers|following|notifications|comments|challenges/);
         }
     });
+});
+
+test("a workout gets the notes kept apart from it, and one still in it wins", () => {
+    const sessions = [
+        { id: "a", exercises: [{ id: "e1" }, { id: "e2", notes: "older app" }] },
+        { id: "b", notes: "own", exercises: [] },
+    ];
+    const [a, b] = withNotes(sessions, [
+        { session_id: "a", notes: "Felt strong", exercise_notes: { e1: "Grip slipped", e2: "kept" } },
+        { session_id: "b", notes: "kept" },
+    ]);
+    assert.equal(a.notes, "Felt strong");
+    assert.deepEqual(a.exercises.map((e) => e.notes), ["Grip slipped", "older app"]);
+    assert.equal(b.notes, "own");
+    assert.equal(withNotes([{ id: "c" }], [{ session_id: "c", notes: "" }])[0].notes, null);
 });
 
 test("every tool reads only through the allowed methods", async () => {

@@ -116,6 +116,34 @@ class SocialPresenter {
         }
     }
 
+    /// A push tap about a person, something shared or a challenge. Best effort, as above.
+    func onOpenFriendsItemReceived(_ notification: Notification) {
+        guard let userInfo = notification.userInfo, let link = DeepLink(pushUserInfo: userInfo) else { return }
+        Task {
+            do {
+                try await open(link)
+            } catch {
+                interactor.trackEvent(event: Event.openSessionNotificationFail(error: error))
+            }
+        }
+    }
+
+    private func open(_ link: DeepLink) async throws {
+        switch link {
+        case .person(let id):
+            router.showSocialProfileView(delegate: SocialProfileDelegate(user: try await interactor.getUser(userId: id)))
+        case .share(let id, let senderId):
+            let share = try await interactor.fetchShare(id: id)
+            let sender = try? await interactor.getUser(userId: senderId)
+            router.showSharedItemView(delegate: SharedItemDelegate(
+                share: share, senderName: sender?.fullNameCalculated ?? String(localized: "Someone")
+            ))
+        case .challenge(let id):
+            router.showChallengeDetailView(delegate: ChallengeDetailDelegate(challenge: try await interactor.fetchChallenge(id: id)))
+        default: break
+        }
+    }
+
     func author(for session: WorkoutSessionModel) -> UserModel? {
         if let user = interactor.currentUser, session.authorId == user.userId {
             return user

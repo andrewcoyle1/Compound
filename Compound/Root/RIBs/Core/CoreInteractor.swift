@@ -324,6 +324,7 @@ struct CoreInteractor: GlobalInteractor {
     func startWorkout(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws {
         let session = try await plannedSession(for: template, in: mesocycleId, microcycleIndex: microcycleIndex)
         try self.updateActiveSession(session)
+        noteWorkoutStarted()
         #if !targetEnvironment(macCatalyst)
         hkWorkoutManager.startWorkout(workout: session)
         ensureLiveActivity(session: session)
@@ -412,6 +413,7 @@ struct CoreInteractor: GlobalInteractor {
         guard let userId = self.userId else { throw CoreError.noCurrentUser }
         let session = WorkoutSessionModel(authorId: userId, name: "Workout", dateCreated: .now, exercises: [])
         try self.updateActiveSession(session)
+        noteWorkoutStarted()
         #if !targetEnvironment(macCatalyst)
         hkWorkoutManager.startWorkout(workout: session)
         ensureLiveActivity(session: session)
@@ -420,6 +422,7 @@ struct CoreInteractor: GlobalInteractor {
 
     func deleteActiveSession() throws {
         try workoutSessionManager.deleteActiveSession()
+        noteWorkoutDiscarded()
 #if !targetEnvironment(macCatalyst)
         hkWorkoutManager.discardWorkout()
         #endif

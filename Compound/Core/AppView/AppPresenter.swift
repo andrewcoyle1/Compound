@@ -159,15 +159,14 @@ class AppPresenter {
     }
 
     /// Signed in: the private settings are cached by now, so the device's local reminders are
-    /// brought into line with them. Also runs on each return to the app, which moves the come-back
-    /// reminders out to a day, three and five days from now.
+    /// brought into line with them. Also runs on each return to the app.
     private func onConnected() {
         if toast?.id == Self.connectionToastId { toast = nil }
         Task { await interactor.applyLocalReminderSettings() }
     }
 
     func onNewActivityNotification(notification: Notification) {
-        guard let notif = notification.object as? ActivityNotificationModel else { return }
+        guard let notif = notification.object as? ActivityNotificationModel, interactor.hears(notif.actorId) else { return }
         activityBanner = notif
         let id = notif.id
         Task {

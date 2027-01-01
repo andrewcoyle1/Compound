@@ -17,6 +17,8 @@ struct PushNotificationDelegate {
     let badge: Int?
     let repeats: Bool
     let interruptionLevel: UNNotificationInterruptionLevel
+    /// Where a tap goes. `DeepLink(pushUserInfo:)` reads it.
+    let deepLink: URL?
 
     init(
         identifier: String,
@@ -26,7 +28,8 @@ struct PushNotificationDelegate {
         sound: Bool = true,
         badge: Int? = nil,
         repeats: Bool = false,
-        interruptionLevel: UNNotificationInterruptionLevel = .active
+        interruptionLevel: UNNotificationInterruptionLevel = .active,
+        deepLink: URL? = nil
     ) {
         self.identifier = identifier
         self.title = title
@@ -36,6 +39,7 @@ struct PushNotificationDelegate {
         self.badge = badge
         self.repeats = repeats
         self.interruptionLevel = interruptionLevel
+        self.deepLink = deepLink
     }
 
     /// With `sound` off it is still delivered, as a silent banner.
@@ -46,6 +50,7 @@ struct PushNotificationDelegate {
         content.sound = sound ? .default : nil
         content.badge = badge.map { NSNumber(value: $0) }
         content.interruptionLevel = interruptionLevel
+        if let deepLink { content.userInfo = ["deep_link": deepLink.absoluteString] }
         return content
     }
 

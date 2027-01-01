@@ -4,7 +4,7 @@
 //
 //  "Still training?": a workout left running long after its last set pollutes its duration, the
 //  calories sent to Apple Health and the battery (edges.md §4, "4-hour workout"). A local
-//  notification an hour after the last logged set, moved by every log and withdrawn on finish or
+//  notification an hour after the last logged set, or the start while there is none, moved by every log and withdrawn on finish or
 //  discard; the tracker asks again when it next comes to the front.
 //
 
@@ -32,6 +32,7 @@ enum IdleWorkoutReminder {
         content.title = String(localized: "Still training?")
         content.body = String(localized: "No set logged in the last hour.")
         content.sound = .default
+        content.userInfo = ["deep_link": WidgetSnapshotStore.workoutURL.absoluteString]
         let request = UNNotificationRequest(
             identifier: notificationId,
             content: content,

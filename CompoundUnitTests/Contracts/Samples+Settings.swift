@@ -26,6 +26,8 @@ extension Samples {
         weekGoal: 4,
         weekEndsAt: date("2026-10-18T23:00:00.000Z"),
         lastTrainedAt: date("2026-10-13T17:45:30.250Z"),
+        weekSpares: 1,
+        workoutStartedAt: date("2026-10-13T17:02:10.500Z"),
         socialPushChallenges: true,
         pushComeBackReminders: false,
         pushMealReminders: true,

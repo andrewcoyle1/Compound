@@ -393,6 +393,11 @@ const SECTIONS = {
             await write(path, { title: "Live check", owner_id: ann.uid, member_ids: [ann.uid, cal.uid], target_sessions: 1, starts_at: new Date(), ends_at: new Date(Date.now() + 24 * HOUR) });
             await until("the removal", async () => (await read(path)).member_ids.join() === ann.uid);
         });
+        await check("onGroupChanged asks nobody who doesn't follow the owner", async () => {
+            const path = `groups/live-${ann.uid}`;
+            await write(path, { id: `live-${ann.uid}`, name: "Live check", owner_id: ann.uid, member_ids: [ann.uid], invited_ids: [cal.uid], date_created: new Date() });
+            await until("the removal", async () => (await read(path)).invited_ids.length === 0);
+        });
     },
 
     async invites() {

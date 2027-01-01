@@ -30,7 +30,7 @@ This file grows with each part as it is built.
   break" with the date. Nothing beside the total says who is away (owner, 1 Jan 2027).
 - **The streak.** A short week with a day of a break in it changes nothing and uses no spare. A week that meets the goal
   counts. `maths/src/weeklyStreak.ts` is the reference.
-- **Quiet until then:** nudges (the server drops them), the training, come-back and streak reminders. Meals and weigh-ins
+- **Quiet until then:** nudges (the server drops them), the training and streak reminders. Meals and weigh-ins
   go on. The training days start again from the day back, with nothing missed.
 - **Training on a break** counts for its author. The page after the workout asks "Back already?".
 - **"Cheer Tom On"** cheers their last workout.

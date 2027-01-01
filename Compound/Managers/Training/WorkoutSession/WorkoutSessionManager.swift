@@ -118,10 +118,10 @@ class WorkoutSessionManager {
     }
 
     /// Every save of the active session comes through here, the phone's and the Live Activity's,
-    /// so this is where "Still training?" follows the last logged set.
+    /// so this is where "Still training?" follows the last logged set, or the start while there is none.
     private func rescheduleIdleReminder(for session: WorkoutSessionModel) {
-        let lastLog = ActiveWorkout.latestCompletedSet(in: session.exercises)?.completedAt
-        guard let lastLog, lastLog != idleReminderAnchor else { return }
+        let lastLog = ActiveWorkout.latestCompletedSet(in: session.exercises)?.completedAt ?? session.dateCreated
+        guard lastLog != idleReminderAnchor else { return }
         idleReminderAnchor = lastLog
         IdleWorkoutReminder.schedule(after: lastLog)
     }

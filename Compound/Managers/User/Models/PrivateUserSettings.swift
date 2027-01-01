@@ -14,6 +14,8 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
 
     /// Not stored: the document id is fixed, so the document holds only the fields below.
     var id: String = PrivateUserSettings.documentId
+    /// The last device to sign in, for the apps and functions that know of one. Every device's own is in
+    /// `fcm_tokens`, which no model holds: each device adds and removes itself there (`UserManager`).
     var fcmToken: String?
     var socialPushLikes: Bool?
     var socialPushComments: Bool?
@@ -37,10 +39,14 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
     /// The instant this week ends on the user's calendar.
     var weekEndsAt: Date?
     var lastTrainedAt: Date?
+    /// Spare weeks held: while there is one, a short week ends nothing, and the reminder stays quiet.
+    var weekSpares: Int?
+    /// When the workout under way began, so that no reminder to train comes during it.
+    var workoutStartedAt: Date?
     // MARK: - Challenges
     var socialPushChallenges: Bool?
     // MARK: - LocalReminders
-    /// Come-back reminders, scheduled on the device a day, three and five days out. Absent means on.
+    /// The come-back reminders, which this app no longer sends. Kept because the older apps still read it.
     var pushComeBackReminders: Bool?
     /// Breakfast, lunch and dinner reminders. Absent means never answered: off, and offered once.
     var pushMealReminders: Bool?
@@ -56,7 +62,7 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
     var coachEnabled: Bool?
     // MARK: - Friends
     /// People the reader stays friends with and hears less from. Saves merge, so clearing it writes an
-    /// empty list rather than nil. Nothing on the server reads it, so a push still comes.
+    /// empty list rather than nil. The server reads it too, and sends no push for them.
     var mutedUserIds: [String]?
     /// Who the reader chose for the shared bar. None means whoever trained last.
     var barUserIds: [String]?
@@ -95,6 +101,8 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
         case weekGoal = "week_goal"
         case weekEndsAt = "week_ends_at"
         case lastTrainedAt = "last_trained_at"
+        case weekSpares = "week_spares"
+        case workoutStartedAt = "workout_started_at"
         // MARK: - Challenges
         case socialPushChallenges = "social_push_challenges"
         // MARK: - LocalReminders
@@ -130,7 +138,7 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
         case .nudge: return .socialPushNudges
         case .mention: return .socialPushMentions
         case .share: return .socialPushShares
-        case .challengeComplete: return .socialPushChallenges
+        case .challengeComplete, .challengeAdded: return .socialPushChallenges
         }
     }
 
@@ -142,7 +150,7 @@ struct PrivateUserSettings: DataSyncModelProtocol, Equatable {
         case .nudge: \.socialPushNudges
         case .mention: \.socialPushMentions
         case .share: \.socialPushShares
-        case .challengeComplete: \.socialPushChallenges
+        case .challengeComplete, .challengeAdded: \.socialPushChallenges
         }
     }
 
@@ -167,6 +175,9 @@ extension PrivateUserSettings {
     /// Off until chosen: offered once, at a two-week streak. Absent means never answered. The server
     /// reads it the same way (`isStreakReminderDue` in `functions/lib.js`).
     var isStreakReminderEnabled: Bool { socialPushStreakReminder ?? false }
+
+    /// Off until chosen, as the server reads it.
+    var isWeeklyDigestEnabled: Bool { socialPushWeeklyDigest ?? false }
 }
 
 // MARK: - Friends
@@ -183,6 +194,5 @@ extension PrivateUserSettings {
 // MARK: - LocalReminders
 
 extension PrivateUserSettings {
-    var isComeBackRemindersEnabled: Bool { pushComeBackReminders ?? true }
     var isMealRemindersEnabled: Bool { pushMealReminders ?? false }
 }

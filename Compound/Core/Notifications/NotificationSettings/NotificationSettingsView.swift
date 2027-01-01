@@ -65,20 +65,27 @@ struct NotificationSettingsView: View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             title("Reminders")
             PlateGrid {
+                SwitchPlate(title: String(localized: "Workouts"), detail: presenter.trainingRemindersDetail, isOn: $presenter.isTrainingRemindersEnabled)
+                    .settles(0)
                 SwitchPlate(
                     title: String(localized: "Streak"), detail: String(localized: "only on a day this week's goal needs"),
                     isOn: $presenter.isStreakReminderEnabled
                 )
-                .settles(0)
+                .settles(1)
                 SwitchPlate(title: String(localized: "Meals"), detail: String(localized: "at breakfast, lunch and dinner"), isOn: $presenter.isMealRemindersEnabled)
-                    .settles(1)
-                SwitchPlate(
-                    title: String(localized: "Workouts"), detail: String(localized: "when you've been away 1, 3 and 5 days"),
-                    isOn: $presenter.isComeBackRemindersEnabled
-                )
-                .settles(2)
-                SwitchPlate(title: String(localized: "Weekly digest"), detail: String(localized: "Sunday evening"), isOn: $presenter.isWeeklyDigestEnabled)
+                    .settles(2)
+                SwitchPlate(title: String(localized: "Weigh In"), detail: presenter.weighInReminderDetail, isOn: $presenter.isWeighInReminderEnabled)
                     .settles(3)
+                if let date = presenter.foodReminderAt {
+                    SwitchPlate(
+                        title: String(localized: "What you ate"),
+                        detail: date.formatted(.dateTime.weekday(.wide).hour().minute()),
+                        isOn: Binding(get: { true }, set: { if !$0 { presenter.onFoodReminderTurnedOff() } })
+                    )
+                    .settles(4)
+                }
+                SwitchPlate(title: String(localized: "Weekly digest"), detail: String(localized: "Sunday evening"), isOn: $presenter.isWeeklyDigestEnabled)
+                    .settles(5)
             }
         }
     }

@@ -180,6 +180,7 @@ struct WeeklyStreakTests {
         #expect(recorded.weekGoal == 3)
         #expect(recorded.weekEndsAt == result.weekEndsAt)
         #expect(recorded.lastTrainedAt == Self.date(10, hour: 9))
+        #expect(recorded.weekSpares == result.spares)
         #expect(recorded.recording(result) == recorded)
     }
 }

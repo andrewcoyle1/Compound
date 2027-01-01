@@ -34294,12 +34294,12 @@
         }
       }
     },
-    "You can hide your email. We never post anything." : {
+    "You can hide your email. We never post to your Apple or Google account." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Puedes ocultar tu correo. Nunca publicamos nada."
+            "value" : "Puedes ocultar tu correo. Nunca publicamos en tu cuenta de Apple ni de Google."
           }
         }
       }

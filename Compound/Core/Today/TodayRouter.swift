@@ -16,6 +16,7 @@ protocol TodayRouter: AskCoachRouter, BlockEndEntryRouter, YourPlanEntryRouter {
     func showMesocycleLibraryView(delegate: MesocycleLibraryDelegate)
     func showAddMealView(delegate: AddMealDelegate)
     func showMealDetailView(delegate: MealDetailDelegate)
+    func showShortDayView(presenter: TodayPresenter, reading: ShortDayReading, onGone: @escaping () -> Void)
     func showLogWeightView()
     func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?)
     func showWeekStoryView(delegate: WeekStoryDelegate)

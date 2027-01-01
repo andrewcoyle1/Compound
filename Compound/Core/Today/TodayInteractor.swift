@@ -29,6 +29,13 @@ protocol TodayInteractor: ReminderOfferInteractor {
     var openLoggingBreak: LoggingBreak? { get }
     func endLoggingBreak() async throws
 
+    // MARK: - A day of food that looks short
+    var nutritionStrategySettings: NutritionStrategySettings { get }
+    var foodDays: FoodDays { get }
+    func saveNutritionDayAnnotations(_ annotations: [NutritionDayAnnotation]) async throws
+    func saveMeal(_ meal: MealLogModel) async throws
+    func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws
+
     // MARK: - Setting up
     /// What was picked on the first screen, once.
     func takeFirstLog() -> FirstLog?

@@ -26,6 +26,7 @@ protocol WeekStoryInteractor: GlobalInteractor {
     func acceptTargetProposal() async throws
 
     // MARK: - The answers
+    var foodDays: FoodDays { get }
     func nutritionDayAnnotation(dayKey: String) -> NutritionDayAnnotation?
     func saveNutritionDayAnnotations(_ annotations: [NutritionDayAnnotation]) async throws
     func saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry) async throws

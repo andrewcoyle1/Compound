@@ -30,6 +30,7 @@ struct SettingPicture: View {
         } else {
             Image(systemName: key.symbol)
                 .plateFont(isSmall ? .plateTitle : .title)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: Metrics.box, height: Metrics.box)
                 .background(.quietFill, in: .rect(cornerRadius: Radius.m, style: .continuous))
                 .accessibilityHidden(true)

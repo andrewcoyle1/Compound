@@ -71,7 +71,7 @@ struct SetFigures: View {
                 label: label(for: ruler),
                 spoken: { spoken($0, ruler) }
             )
-            .padding(.horizontal, -Spacing.l)
+            .reachesEdges()
         }
     }
 

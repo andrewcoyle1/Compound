@@ -107,7 +107,7 @@ struct FixTimeSheet: View {
                     scale: RulerScale(range: 1...720, step: 1, marksPerNumber: 10),
                     spoken: { WorkoutSessionDetailPresenter.lengthText($0 * 60) }
                 )
-                .padding(.horizontal, -Spacing.l)
+                .reachesEdges()
             }
             .padding(Spacing.l)
             .plateSurface()

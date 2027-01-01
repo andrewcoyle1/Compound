@@ -21,6 +21,8 @@ struct AuthView: View {
         PlanPage(title: "", subtitle: "") {
             if presenter.isWelcome || presenter.workouts.isEmpty {
                 Text(presenter.isWelcome ? "Welcome back" : "Keep it safe").plateFont(.figureHuge).minimumScaleFactor(0.5)
+                    // Already the largest words on the page. Any larger and one of them breaks in two.
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                     .accessibilityAddTraits(.isHeader)
                 Text("Sign in to back up your training and nutrition, and to sync them across your devices.")
                     .plateFont(.title)

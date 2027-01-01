@@ -137,7 +137,7 @@ struct WeekStoryView: View {
     @ViewBuilder
     private var actions: some View {
         if presenter.chapter == .weight, presenter.asksForWeighIn {
-            HStack(spacing: Spacing.s) {
+            PlateButtonPair {
                 Button("Log Weight", systemImage: Symbol.selected) { presenter.onLogWeightPressed() }
                     .buttonStyle(.platePrimaryStage)
                 Button("Not Now") { presenter.onSkipWeighInPressed() }
@@ -161,14 +161,14 @@ struct WeekStoryView: View {
     private var targetActions: some View {
         switch presenter.breakStage {
         case .asking:
-            HStack(spacing: Spacing.s) {
+            PlateButtonPair {
                 Button("Start a Break") { presenter.onStartBreakPressed() }
                     .buttonStyle(.platePrimaryStage)
                 Button("Not Now") { presenter.onNotNowPressed() }
                     .buttonStyle(.plateQuietStage)
             }
         case .started:
-            HStack(spacing: Spacing.s) {
+            PlateButtonPair {
                 Button("Done", systemImage: Symbol.selected) { presenter.onFinishPressed() }
                     .buttonStyle(.platePrimaryStage)
                 Button("End My Break") { presenter.onEndBreakPressed() }
@@ -192,7 +192,7 @@ struct WeekStoryView: View {
         let current = WeekStoryTarget.whole(presenter.currentTarget?.calories ?? 0)
         switch presenter.target {
         case .change(let proposal):
-            HStack(spacing: Spacing.s) {
+            PlateButtonPair {
                 Button("Use \(WeekStoryTarget.whole(proposal.proposedTargetKcal))", systemImage: Symbol.selected) {
                     presenter.onAcceptTargetPressed()
                 }

@@ -90,7 +90,8 @@ struct NutritionView: View {
             today: Calendar.current.startOfDay(for: Date()),
             markers: presenter.calorieMarkersByDay()
         )
-        .frame(maxWidth: ContentWidth.readable)
+        // As wide as the plates, and clear of the column's sides: touching them, it would run on past them.
+        .frame(maxWidth: ContentWidth.readable - 2 * Spacing.l)
     }
 
     // MARK: - The day

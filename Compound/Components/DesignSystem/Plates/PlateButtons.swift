@@ -32,6 +32,7 @@ struct PlatePrimaryStyle: ButtonStyle {
                 .plateFont(.action)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
                 .minimumScaleFactor(0.7)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(isEnabled ? Color.onAction : .inkSecondary)
                 .padding(.horizontal, Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
@@ -58,6 +59,7 @@ struct PlateQuietStyle: ButtonStyle {
                 .plateFont(.action)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .minimumScaleFactor(0.7)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
                 .padding(.horizontal, Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
@@ -79,6 +81,7 @@ struct PlateDoneStyle: ButtonStyle {
                 .plateFont(.action)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .minimumScaleFactor(0.7)
+                .multilineTextAlignment(.center)
                 .foregroundStyle(.inkPrimary)
                 .padding(.horizontal, Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
@@ -172,21 +175,23 @@ struct SegmentPills<Option: Hashable>: View {
                         .plateFont(.detailStrong)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                         .minimumScaleFactor(dynamicTypeSize.isAccessibilitySize ? 0.5 : 0.7)
+                        .multilineTextAlignment(.center)
                         .foregroundStyle(isPicked ? Color.onAccent : .inkPrimary)
+                        .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                         .padding(.horizontal, dynamicTypeSize.isAccessibilitySize ? Spacing.xs : Spacing.s)
                         .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
                         .background {
                             if isPicked {
-                                Capsule().fill(.tint).matchedGeometryEffect(id: "picked", in: pills)
+                                dynamicTypeSize.plateButtonShape.fill(.tint).matchedGeometryEffect(id: "picked", in: pills)
                             }
                         }
-                        .contentShape(.capsule)
+                        .contentShape(dynamicTypeSize.plateButtonShape)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(isPicked ? .isSelected : [])
             }
         }
-        .background(Color.surface, in: .capsule)
+        .background(Color.surface, in: dynamicTypeSize.plateButtonShape)
         .reducedMotionAnimation(.plate, value: selection)
         .sensoryFeedback(.selection, trigger: selection)
     }
@@ -202,6 +207,7 @@ struct PlateCanvasStyle: ButtonStyle {
             // An exercise's name can be in it, so at the accessibility sizes it takes the lines it needs.
             .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
             .minimumScaleFactor(0.7)
+            .multilineTextAlignment(.center)
             .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)

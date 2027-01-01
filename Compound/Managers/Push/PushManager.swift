@@ -92,6 +92,10 @@ class PushManager {
     }
 
     func requestAuthorisation() async throws -> Bool {
+        #if MOCK
+        // The system's question stays up after the app closes, so one screen's would cover every later picture.
+        if ProcessInfo.processInfo.arguments.contains("UI_TESTING") { return false }
+        #endif
         let isAuthorised = try await LocalNotifications.requestAuthorization()
         logManager?.addUserProperties(dict: ["push_is_authorised": isAuthorised], isHighPriority: true)
         return isAuthorised

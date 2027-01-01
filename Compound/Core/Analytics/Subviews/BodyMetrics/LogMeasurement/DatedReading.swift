@@ -34,7 +34,7 @@ struct DatedReading<Unit: Hashable>: View {
                 Ruler(title, value: $value, scale: scale, lastTime: lastTime) { "\(figure($0)) \(unitName(unit))" }
                     // The other unit is another ruler to start on.
                     .id(unit)
-                    .padding(.horizontal, -Spacing.l)
+                    .reachesEdges()
                 SegmentPills(options: units, selection: $unit, title: unitName)
                 day
             }

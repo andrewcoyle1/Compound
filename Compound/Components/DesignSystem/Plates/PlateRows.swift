@@ -8,6 +8,21 @@
 
 import SwiftUI
 
+extension View {
+    /// A row's leading symbol, in a column as wide as every other row's. It grows with the words.
+    func symbolColumn() -> some View {
+        modifier(SymbolColumn())
+    }
+}
+
+private struct SymbolColumn: ViewModifier {
+    @ScaledMetric(relativeTo: .headline) private var width = ControlSize.icon
+
+    func body(content: Content) -> some View {
+        content.frame(width: width)
+    }
+}
+
 /// What the rows are of, over the plate they share.
 struct PlateRows<Content: View>: View {
     var title: String?
@@ -79,7 +94,7 @@ struct TapRow: View {
                 if let symbol {
                     Image(systemName: symbol)
                         .plateFont(.plateTitle)
-                        .frame(width: ControlSize.icon)
+                        .symbolColumn()
                         .accessibilityHidden(true)
                 }
                 AdaptiveStack(spacing: Spacing.s) {

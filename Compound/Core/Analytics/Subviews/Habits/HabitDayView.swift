@@ -147,7 +147,7 @@ struct HabitLineView: View {
 
     private func line(_ habit: Habit, _ detail: String) -> some View {
         HStack(spacing: Spacing.l) {
-            Image(systemName: habit.symbol).plateFont(.plateTitle).frame(width: ControlSize.icon).accessibilityHidden(true)
+            Image(systemName: habit.symbol).plateFont(.plateTitle).symbolColumn().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: habit.name).plateFont(.plateTitle)
                 Text(verbatim: detail).plateFont(.detail).foregroundStyle(.inkSecondary)

@@ -96,7 +96,7 @@ struct ScannedAmountFoot: View {
                     .buttonStyle(.plateRound)
             }
             Keypad(entry: $entry)
-            HStack(spacing: PlateMetrics.gap) {
+            PlateButtonPair(spacing: PlateMetrics.gap) {
                 Button("Scan Another", systemImage: Symbol.barcode, action: presenter.onScanAnotherPressed)
                     .buttonStyle(.plateQuietWide)
                 Button("Done", action: presenter.onAmountDone)

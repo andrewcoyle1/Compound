@@ -48,8 +48,19 @@ struct PlateLayout: Layout {
         }
     }
 
+    /// One fewer across when a wide row would leave a single plate on the last one: four are two and two.
+    /// Those that fill a phone's one row fill a wide one too.
+    static func evened(_ across: Int, columns: Int, count: Int) -> Int {
+        guard across > columns else { return across }
+        if count == columns { return columns }
+        guard count > across, count % across == 1, count % (across - 1) != 1 else { return across }
+        return across - 1
+    }
+
     private func frames(in width: CGFloat, _ subviews: Subviews) -> [CGRect] {
-        let across = Self.across(width, columns: columns, isLargeText: isLargeText)
+        let across = Self.evened(
+            Self.across(width, columns: columns, isLargeText: isLargeText), columns: columns, count: subviews.count
+        )
         let cell = max(0, (width - spacing * CGFloat(across - 1)) / CGFloat(across))
         let heights = subviews.map { $0.sizeThatFits(ProposedViewSize(width: cell, height: nil)).height }
         var top: CGFloat = 0

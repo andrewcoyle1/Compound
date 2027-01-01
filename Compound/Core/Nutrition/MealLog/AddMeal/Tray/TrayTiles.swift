@@ -29,7 +29,7 @@ struct UsualMealPlate: View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: Spacing.s) {
                 HStack(alignment: .top, spacing: Spacing.s) {
-                    Text(verbatim: names.title).plateFont(.plateTitle).lineLimit(2)
+                    Text(verbatim: names.title).plateFont(.plateTitle).plateLines(2)
                     Spacer(minLength: 0)
                     mark
                 }
@@ -48,7 +48,7 @@ struct UsualMealPlate: View {
                 Text(verbatim: (names.rest + [String(localized: "\(meal.times) times")]).joined(separator: " · "))
                     .plateFont(.note)
                     .foregroundStyle(.inkSecondary)
-                    .lineLimit(1)
+                    .plateLines(1)
             }
             .multilineTextAlignment(.leading)
             .padding(PlateMetrics.padding)
@@ -67,6 +67,8 @@ struct UsualMealPlate: View {
             .plateFont(.detailStrong)
             .contentTransition(.symbolEffect(.replace))
             .foregroundStyle(isOn ? Color.onAccent : .inkPrimary)
+            // Its circle keeps its size, so it does too.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .frame(width: TrayMetrics.mark, height: TrayMetrics.mark)
             .background(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.quietFill), in: .circle)
             .reducedMotionAnimation(.plate, value: isOn)
@@ -121,7 +123,7 @@ struct FoodTile: View {
     private var label: some View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             HStack(alignment: .top, spacing: Spacing.xs) {
-                Text(verbatim: item.displayName).plateFont(.detailStrong).lineLimit(isOn ? 1 : 2)
+                Text(verbatim: item.displayName).plateFont(.detailStrong).plateLines(isOn ? 1 : 2)
                 Spacer(minLength: 0)
                 if !isOn {
                     Image(systemName: Symbol.add).plateFont(.detailStrong).foregroundStyle(.inkSecondary)
@@ -145,7 +147,7 @@ struct FoodTile: View {
             }
         }
         .multilineTextAlignment(.leading)
-        .lineLimit(1)
+        .plateLines(1)
         .padding([.horizontal, .top], PlateMetrics.padding)
         .padding(.bottom, isOn ? 0 : PlateMetrics.padding)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -181,6 +183,7 @@ struct FoodTile: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .plateFont(.detailStrong)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: PlateMetrics.stepCircle, height: PlateMetrics.stepCircle)
                 .background(.quietFill, in: .circle)
                 .frame(width: PlateMetrics.target, height: PlateMetrics.target)

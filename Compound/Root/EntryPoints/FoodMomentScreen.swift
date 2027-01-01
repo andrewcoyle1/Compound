@@ -12,6 +12,9 @@ import SwiftUI
 enum FoodMoment: String, CaseIterable {
     case mealFood = "STARTSCREEN_MEAL_FOOD"
     case mealChanged = "STARTSCREEN_MEAL_CHANGED"
+    case mealAdded = "STARTSCREEN_MEAL_ADDED"
+    case mealQuickAdd = "STARTSCREEN_MEAL_QUICK_ADD"
+    case mealQuickAddFigures = "STARTSCREEN_MEAL_QUICK_ADD_FIGURES"
     case mealKeypad = "STARTSCREEN_MEAL_KEYPAD"
     case mealPart = "STARTSCREEN_MEAL_PART"
     case mealMore = "STARTSCREEN_MEAL_MORE"
@@ -85,11 +88,21 @@ struct FoodMomentScreen: View {
     }
 
     private func meal() async -> AnyView {
-        guard let lunch = await todaysMeals().first else { return EmptyView().any() }
+        guard var lunch = await todaysMeals().first else { return EmptyView().any() }
+        if moment == .mealQuickAdd || moment == .mealQuickAddFigures {
+            lunch = MealLogModel(mealId: "quick", authorId: lunch.authorId, dayKey: lunch.dayKey, date: lunch.date, items: [quickAdd])
+        }
         let delegate = MealDetailDelegate(meal: lunch)
         let presenter = MealDetailPresenter(interactor: builder.interactor, router: coreRouter, delegate: delegate)
         reach(moment, in: presenter)
         return MealDetailView(presenter: presenter, delegate: delegate, scanner: scanner).any()
+    }
+
+    private var quickAdd: MealItemModel {
+        MealItemModel(
+            itemId: "quick", sourceType: .quickAdd, sourceId: "quick", displayName: "Lunch Out",
+            amount: 1, unit: "serving", nutrients: [.calories: 850, .protein: 40]
+        )
     }
 
     private func reach(_ moment: FoodMoment, in presenter: MealDetailPresenter) {
@@ -97,6 +110,7 @@ struct FoodMomentScreen: View {
         case .mealPart: presenter.onPartPressed()
         case .mealAgain: presenter.onLogAgainPressed()
         case .mealRecipe: presenter.onMakeRecipePressed()
+        case .mealAdded: presenter.changes.add([MealItemModel.mocks[3]])
         default:
             guard let food = presenter.foods.first else { return }
             presenter.onFoodPressed(food)
@@ -108,6 +122,7 @@ struct FoodMomentScreen: View {
         switch moment {
         case .mealChanged: presenter.onAmountChanged { $0.show(80) }
         case .mealKeypad: presenter.onFigurePressed()
+        case .mealQuickAddFigures: presenter.onFixFiguresPressed()
         case .mealMore: presenter.sheet = .more
         case .mealMove: presenter.onMovePressed()
         case .mealFigures:

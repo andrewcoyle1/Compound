@@ -101,6 +101,27 @@ struct StripAddButton: View {
     }
 }
 
+/// The dashed space after a meal's foods, for one more.
+struct AddFoodTile: View {
+    let isCompact: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                Text("Add Food").plateFont(isCompact ? .detailStrong : .plateTitle)
+                Spacer(minLength: 0)
+                Image(systemName: Symbol.add).plateFont(.title).accessibilityHidden(true)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(PlateMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: isCompact ? 84 : 100, maxHeight: .infinity, alignment: .topLeading)
+            .plateSurface(.missing)
+        }
+        .buttonStyle(.platePress)
+    }
+}
+
 /// A food of a logged meal: its name, how much of it and what that came to.
 struct LoggedFoodTile: View {
     let food: MealChanges.Food

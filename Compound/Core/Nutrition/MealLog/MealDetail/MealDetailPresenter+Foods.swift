@@ -10,6 +10,17 @@ import SwiftUI
 
 extension MealDetailPresenter {
 
+    // MARK: - Editing
+
+    /// Nothing is left to open once every food has been taken off.
+    var canEdit: Bool { isEditable && foods.contains { !$0.isRemoved } }
+
+    /// The first food opens, with the others, and a way to add one, across the top.
+    func onEditPressed() {
+        guard let first = foods.first(where: { !$0.isRemoved }) else { return }
+        onFoodPressed(first)
+    }
+
     // MARK: - Another meal
 
     /// The day's other meals, to move a food to.

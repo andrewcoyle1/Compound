@@ -71,6 +71,9 @@ struct MealDetailView<Scanner: View>: View {
         if let note = presenter.meal.notes, !note.isEmpty {
             Text(verbatim: note).plateFont(.body).foregroundStyle(.inkSecondary)
         }
+        if presenter.canEdit {
+            Text("Tap a food to change it.").plateFont(.body).foregroundStyle(.inkSecondary)
+        }
         tiles { food in
             LoggedFoodTile(food: food, isCompact: isCompact) { presenter.onFoodPressed(food) }
                 .disabled(!presenter.isEditable)
@@ -106,6 +109,10 @@ struct MealDetailView<Scanner: View>: View {
     private func tiles<Tile: View>(@ViewBuilder tile: @escaping (MealChanges.Food) -> Tile) -> some View {
         PlateGrid(columns: isCompact ? 3 : 2) {
             ForEach(presenter.foods) { tile($0) }
+            // Save has taken the foot, and there can be more to add before it.
+            if presenter.hasChanges {
+                AddFoodTile(isCompact: isCompact, action: presenter.onAddFoodPressed)
+            }
         }
     }
 
@@ -142,7 +149,13 @@ struct MealDetailView<Scanner: View>: View {
                 onUndo: presenter.canUndoAmount ? { presenter.onUndoAmountPressed() } : nil
             )
             .id(open.id)
-            if presenter.typing == nil { NutrientLine(nutrients: edit.item.nutrients) }
+            if presenter.typing == nil {
+                NutrientLine(nutrients: edit.item.nutrients)
+                if presenter.canFixFigures {
+                    Button("Fix Its Figures", systemImage: Symbol.edit, action: presenter.onFixFiguresPressed)
+                        .buttonStyle(PlateCanvasStyle())
+                }
+            }
         }
     }
 
@@ -249,6 +262,12 @@ struct MealDetailView<Scanner: View>: View {
                 Button("Cancel", role: .cancel, action: presenter.onMealPressed)
             }
         } else if presenter.isEditable {
+            if presenter.moment == .meal {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Edit", action: presenter.onEditPressed)
+                        .disabled(!presenter.canEdit)
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("More", systemImage: Symbol.more) { presenter.sheet = .more }
             }

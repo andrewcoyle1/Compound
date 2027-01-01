@@ -111,8 +111,9 @@ struct FixTimeSheet: View {
             }
             .padding(Spacing.l)
             .plateSurface()
-            DatePicker("Started at", selection: startBinding, in: ...Date(), displayedComponents: [.date, .hourAndMinute])
-                .plateFont(.plateTitle)
+            DatePicker(selection: startBinding, in: ...Date(), displayedComponents: [.date, .hourAndMinute]) {
+                Text("Started at").plateFont(.plateTitle)
+            }
                 .padding(Spacing.l)
                 .plateSurface()
             if let move = weekMove(newStart) {

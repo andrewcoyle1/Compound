@@ -55,7 +55,7 @@ extension TodayPresenter {
         case .you: router.showAboutYouView()
         case .goal: router.showYourPlanView(delegate: YourPlanDelegate(opensGoal: true, needsGoal: true))
         case .gym: router.showGymPickView()
-        case .plan: router.showMesocycleLibraryView()
+        case .plan: router.showMesocycleLibraryView(delegate: MesocycleLibraryDelegate(isPicking: true))
         case .food:
             defaults.set(true, forKey: SetUpProgress.foodKey(userId))
             defaultsRevision += 1

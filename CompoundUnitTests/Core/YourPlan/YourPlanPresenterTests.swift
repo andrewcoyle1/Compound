@@ -359,6 +359,16 @@ struct YourPlanPresenterTests {
         #expect(abs(screen.presenter.rate - 0.55) < 0.001)
     }
 
+    @Test("Test Losing Opens On A Pace The Calories Can Keep")
+    func testLosingOpensWithoutAWarning() {
+        // The usual pace at 80 kg is 0.6 kg a week, 660 kcal a day, which is past a quarter of 2,200.
+        let screen = makeScreen(goal: nil, plan: nil) { $0.planningExpenditureKcal = 2_200 }
+        screen.presenter.objective = .gainWeight
+        screen.presenter.objective = .loseWeight
+        #expect(screen.presenter.limit == nil)
+        #expect(screen.presenter.rate > 0)
+    }
+
     @Test("Test The Floor Holds Before The Quarter Does")
     func testTheFloor() {
         let screen = makeScreen(goal: goal(), plan: plan()) { $0.planningExpenditureKcal = 1_800 }

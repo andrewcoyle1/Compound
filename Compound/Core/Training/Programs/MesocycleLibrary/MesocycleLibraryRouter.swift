@@ -14,7 +14,7 @@ func showDevSettingsView()
 #endif
     func showCreateMesocycleView(delegate: CreateMesocycleDelegate)
     func showEditMesocycleView(delegate: EditMesocycleDelegate)
-    func showPrebuiltMesocycleDetailView(mesocycle: Mesocycle)
+    func showPrebuiltMesocycleDetailView(delegate: PrebuiltMesocycleDetailDelegate)
     func showImportProgramView()
     func showMacrocyclesView()
     func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate)

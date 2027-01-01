@@ -130,7 +130,8 @@ struct SetFigures: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint("Uses last time’s figure")
         } else if let aim = ruler.aim {
-            Text("your plan, \(Int(aim.lowerBound)) to \(Int(aim.upperBound))")
+            // Not "your plan": an exercise added on the day has a range to aim for and no plan behind it.
+            Text("aim for \(Int(aim.lowerBound)) to \(Int(aim.upperBound))")
                 .plateFont(.detail)
                 .foregroundStyle(.inkSecondary)
         }

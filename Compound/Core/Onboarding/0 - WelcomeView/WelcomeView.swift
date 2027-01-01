@@ -33,7 +33,7 @@ struct WelcomeView: View {
             LoadedBar(plates: SetUpProgress(done: []).plates, height: 72)
                 .padding(.horizontal, Spacing.xxl)
                 .accessibilityHidden(true)
-            if presenter.isOffline, presenter.userId == nil {
+            if presenter.needsSignal {
                 OfflineNote(text: String(localized: "The very first start needs a signal for a moment. After that, everything is kept on this phone."))
             }
             policyLinks
@@ -41,14 +41,19 @@ struct WelcomeView: View {
         .footActions {
             Button { presenter.onStartPressed() } label: {
                 if presenter.isWaiting {
-                    ProgressView().tint(.black)
+                    HStack(spacing: Spacing.s) {
+                        ProgressView().tint(.black)
+                        if presenter.isOffline { Text("Waiting for a signal") }
+                    }
                 } else {
                     Label { Text(verbatim: presenter.picked.action) } icon: { Image(systemName: Symbol.nextField) }
                 }
             }
             .buttonStyle(.platePrimaryWide)
             .disabled(presenter.isWaiting)
-            .accessibilityLabel(Text(verbatim: presenter.picked.action))
+            .accessibilityLabel(
+                presenter.isWaiting && presenter.isOffline ? Text("Waiting for a signal") : Text(verbatim: presenter.picked.action)
+            )
             .accessibilityIdentifier("GetStartedButton")
             if presenter.canSignIn {
                 Button("I Already Have an Account") { presenter.onSignInPressed() }
@@ -67,19 +72,19 @@ struct WelcomeView: View {
         }
     }
 
+    /// Not there until both are published.
+    @ViewBuilder
     private var policyLinks: some View {
-        HStack(spacing: Spacing.s) {
-            if let url = LegalDocument.termsOfService.url {
-                Link(LegalDocument.termsOfService.title, destination: url)
+        if let terms = LegalDocument.termsOfService.url, let privacy = LegalDocument.privacyPolicy.url {
+            HStack(spacing: Spacing.s) {
+                Link(LegalDocument.termsOfService.title, destination: terms)
+                Text(verbatim: "·").accessibilityHidden(true)
+                Link(LegalDocument.privacyPolicy.title, destination: privacy)
             }
-            Text(verbatim: "·").accessibilityHidden(true)
-            if let url = LegalDocument.privacyPolicy.url {
-                Link(LegalDocument.privacyPolicy.title, destination: url)
-            }
+            .plateFont(.note)
+            .foregroundStyle(.inkSecondary)
+            .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
         }
-        .plateFont(.note)
-        .foregroundStyle(.inkSecondary)
-        .frame(maxWidth: .infinity, minHeight: PlateMetrics.target)
     }
 }
 

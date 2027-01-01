@@ -78,7 +78,7 @@ struct TodaySetUpTests {
         screen.presenter.onSetUpPressed(.you)
         screen.presenter.onSetUpPressed(.gym)
         screen.presenter.onSetUpPressed(.plan)
-        #expect(screen.router.shown == ["aboutYou", "gymPick", "programs"])
+        #expect(screen.router.shown == ["aboutYou", "gymPick", "pickProgram"])
 
         screen.presenter.onSetUpPressed(.goal)
         screen.presenter.onSetUpPressed(.food)

@@ -99,7 +99,9 @@ extension WorkoutTrackerPresenter {
         if item.exercise.levels == nil, isAssisted(item.exercise), (item.set.weightKg ?? 0) <= 0 { return String(localized: "Past “body”, it adds weight instead") }
         if item.set.kind == .amrap, !item.set.isSubSet { return String(localized: "As many as you can on this one") }
         if lastTime(for: item) == nil, previousExercise(for: item.exercise) == nil {
-            return String(localized: "First time, so there’s nothing to copy")
+            return needsWeight
+                ? String(localized: "First time. Slide the ruler, or tap the ? to type it.")
+                : String(localized: "First time, so there’s nothing to copy")
         }
         return [item.exercise.planNotes, item.exercise.notes]
             .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }

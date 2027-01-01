@@ -120,6 +120,7 @@ struct TodayPresenterTests {
         func showProfileViewZoom(transitionId: String?, namespace: Namespace.ID) { shown.append("profile") }
         func showWorkoutTrackerView() { shown.append("workoutTracker") }
         func showMesocycleLibraryView() { shown.append("programs") }
+        func showMesocycleLibraryView(delegate: MesocycleLibraryDelegate) { shown.append(delegate.isPicking ? "pickProgram" : "programs") }
         func showBlockEndView() { shown.append("blockEnd") }
         func showLogWeightView() { shown.append("logWeight") }
         func showScaleWeightView(delegate: ScaleWeightDelegate, themeColor: Color?) { shown.append("scaleWeight") }

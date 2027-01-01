@@ -39,9 +39,13 @@ final class AboutYouPresenter {
     private(set) var sex: Gender?
     private(set) var day: ActivityLevel?
     /// The rulers' values, in the person's own units.
-    var year: Double { didSet { if year != oldValue { bornOn = nil } } }
-    var height: Double
-    var weight: Double
+    var year: Double { didSet { if year != oldValue { bornOn = nil }; given.insert(.born) } }
+    var height: Double { didSet { given.insert(.height) } }
+    var weight: Double { didSet { given.insert(.weight) } }
+    /// The rulers moved, typed or filled in here. Where one starts is nobody's answer.
+    private var given: Set<Question> = []
+    /// The number on the keypad, while it has the ruler's place.
+    private(set) var typing: KeypadEntry?
     private(set) var lengthUnit: LengthUnitPreference
     private(set) var weightUnit: WeightUnitPreference
     /// The whole date, where it is known: from Apple Health, or saved before.
@@ -106,15 +110,22 @@ final class AboutYouPresenter {
     func onLengthUnitPicked(_ unit: LengthUnitPreference) {
         guard unit != lengthUnit else { return }
         let centimeters = heightCentimeters
+        let before = given
+        typing = nil
         lengthUnit = unit
         height = Self.length(centimeters, in: unit)
+        // The same height in other words.
+        given = before
     }
 
     func onWeightUnitPicked(_ unit: WeightUnitPreference) {
         guard unit != weightUnit else { return }
         let kilograms = weightKilograms
+        let before = given
+        typing = nil
         weightUnit = unit
         weight = Self.mass(kilograms, in: unit)
+        given = before
     }
 
     var heightScale: RulerScale {
@@ -122,6 +133,8 @@ final class AboutYouPresenter {
             ? RulerScale(range: 40...96, step: 1, marksPerNumber: 6)
             : RulerScale(range: 100...245, step: 1, marksPerNumber: 5)
     }
+
+    var weightScale: RulerScale { weightUnit == .pounds ? .bodyWeightPounds : .bodyWeight }
 
     /// Nobody was born tomorrow, and nobody reading this is over 120.
     var yearScale: RulerScale {
@@ -165,17 +178,70 @@ final class AboutYouPresenter {
 
     var isLast: Bool { question.map { answered.union([$0]).count == Question.allCases.count } ?? false }
 
-    /// A choice of a few is answered by the tap; a ruler by the button.
-    var canGoOn: Bool {
+    /// Whether the question on the screen has an answer that somebody gave.
+    var isGiven: Bool {
         switch question {
         case .sex: return sex != nil
         case .day: return day != nil
-        default: return true
+        case .born, .height, .weight: return question.map { given.contains($0) || answered.contains($0) } ?? false
+        case nil: return false
         }
+    }
+
+    /// A choice of a few is answered by the tap; a ruler by the button. A number half typed isn't an answer yet.
+    var canGoOn: Bool {
+        guard let typing, !typing.isFresh else { return isGiven }
+        return typedScale?.range.contains(typing.value) ?? false
+    }
+
+    // MARK: - Typing
+
+    /// The ruler that can be typed instead. Feet and inches are two numbers, so those stay on theirs.
+    private var typedScale: RulerScale? {
+        switch question {
+        case .born: return yearScale
+        case .height: return lengthUnit == .inches ? nil : heightScale
+        case .weight: return weightScale
+        case .sex, .day, nil: return nil
+        }
+    }
+
+    var canType: Bool { typedScale != nil }
+
+    func onTypePressed() {
+        guard typing == nil else {
+            typing = nil
+            return
+        }
+        switch question {
+        case .born: typing = KeypadEntry(year, fractionDigits: 0)
+        case .height: typing = KeypadEntry(height, fractionDigits: 0, wholeDigits: 3)
+        case .weight: typing = KeypadEntry(weight, fractionDigits: 1, wholeDigits: 3)
+        case .sex, .day, nil: break
+        }
+    }
+
+    func onTyped(_ entry: KeypadEntry) {
+        guard typing != nil else { return }
+        typing = entry
+        guard let typedScale, typedScale.range.contains(entry.value) else { return }
+        switch question {
+        case .born: year = entry.value
+        case .height: height = entry.value
+        case .weight: weight = entry.value
+        case .sex, .day, nil: break
+        }
+    }
+
+    /// The figure over the ruler: what is typed so far, else the value once it is somebody's.
+    func figure(_ value: String) -> String {
+        if let typing, !typing.isFresh { return typing.display() }
+        return isGiven ? value : "?"
     }
 
     func onQuestionPressed(_ question: Question) {
         fill = .idle
+        typing = nil
         stage = .asking(question)
     }
 
@@ -186,6 +252,7 @@ final class AboutYouPresenter {
         guard let question, canGoOn else { return }
         answered.insert(question)
         fill = .idle
+        typing = nil
         if let next = Question.allCases.first(where: { !answered.contains($0) }) {
             interactor.playHaptic(option: .selection)
             stage = .asking(next)
@@ -200,7 +267,10 @@ final class AboutYouPresenter {
         let isFound = await readFromHealth(question)
         interactor.trackEvent(eventName: "AboutYou_FillFromHealth", parameters: ["found": isFound], type: .analytic)
         // Another question may have been opened meanwhile.
-        if self.question == question { fill = isFound ? .idle : .notFound }
+        if self.question == question {
+            fill = isFound ? .idle : .notFound
+            if isFound { typing = nil }
+        }
     }
 
     /// Whether there was a value the ruler can show.

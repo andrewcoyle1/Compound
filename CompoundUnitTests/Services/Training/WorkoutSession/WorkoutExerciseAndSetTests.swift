@@ -46,6 +46,25 @@ struct WorkoutExerciseModelTests {
         )
     }
 
+    // MARK: - One more set
+
+    /// How hard the last set was is an answer about that set. Carried over, it was logged for the next one too,
+    /// and raised its estimated one-rep max.
+    @Test("Test One More Set Copies The Load But Not How Hard The Last One Was")
+    func testAddingASetLeavesEffortBehind() {
+        var done = set(index: 1, completed: true)
+        done.rpe = 8
+        let afterDone = exercise(sets: [done]).addingSet(authorId: "author-1", now: date).sets.last
+        #expect(afterDone?.weightKg == 60)
+        #expect(afterDone?.reps == 8)
+        #expect(afterDone?.rpe == nil)
+
+        // On a set still to do it is a target, which the next one shares.
+        var planned = set(index: 1)
+        planned.rpe = 8
+        #expect(exercise(sets: [planned]).addingSet(authorId: "author-1", now: date).sets.last?.rpe == 8)
+    }
+
     // MARK: - Counting completed sets
 
     /// The progress a user sees mid-workout. Warm-ups are deliberately not counted: finishing three

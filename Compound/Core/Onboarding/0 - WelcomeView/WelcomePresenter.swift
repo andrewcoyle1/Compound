@@ -32,6 +32,9 @@ class WelcomePresenter {
 
     var isOffline: Bool { interactor.isOffline }
 
+    /// Nobody is signed in yet, and there is a reason to say so: no network, or a start that is being waited for.
+    var needsSignal: Bool { userId == nil && (isOffline || isWaiting) }
+
     /// Somebody already signed in isn't asked whether they have an account.
     var canSignIn: Bool { interactor.currentUser?.isAnonymous != false }
 

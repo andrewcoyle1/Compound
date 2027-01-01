@@ -7,6 +7,11 @@
 
 import SwiftUI
 
+struct MesocycleLibraryDelegate {
+    /// Opened to pick a plan for somewhere else, which starting one goes back to.
+    var isPicking = false
+}
+
 /// The plan being followed, the season it is part of, and every other plan to pick from.
 struct MesocycleLibraryView: View {
 
@@ -202,9 +207,13 @@ private struct SeasonStrip: View {
 }
 
 extension CoreBuilder {
-    func mesocycleLibraryView(router: AnyRouter) -> some View {
+    func mesocycleLibraryView(router: AnyRouter, delegate: MesocycleLibraryDelegate = MesocycleLibraryDelegate()) -> some View {
         MesocycleLibraryView(
-            presenter: MesocycleLibraryPresenter(interactor: interactor, router: CoreRouter(router: router, builder: self))
+            presenter: MesocycleLibraryPresenter(
+                interactor: interactor,
+                router: CoreRouter(router: router, builder: self),
+                delegate: delegate
+            )
         )
     }
 }
@@ -212,8 +221,12 @@ extension CoreBuilder {
 extension CoreRouter {
     /// Browsing, so a push on the Training tab's stack; the system Back button closes it.
     func showMesocycleLibraryView() {
+        showMesocycleLibraryView(delegate: MesocycleLibraryDelegate())
+    }
+
+    func showMesocycleLibraryView(delegate: MesocycleLibraryDelegate) {
         router.showScreen(.push) { router in
-            builder.mesocycleLibraryView(router: router)
+            builder.mesocycleLibraryView(router: router, delegate: delegate)
         }
     }
 }

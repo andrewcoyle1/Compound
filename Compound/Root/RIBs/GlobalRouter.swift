@@ -37,6 +37,11 @@ extension GlobalRouter {
         router.dismissEnvironment()
     }
 
+    /// Back to where the pushes began, in this tab or sheet.
+    func dismissPushStack() {
+        router.dismissPushStack()
+    }
+
     /// Dismiss the topmost .sheet or .fullScreenCover, with whatever is pushed inside it.
     func dismissLastEnvironment() {
         router.dismissLastEnvironment()

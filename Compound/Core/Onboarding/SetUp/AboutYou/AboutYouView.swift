@@ -131,7 +131,8 @@ struct AboutYouView: View {
             }
             .accessibilityElement(children: .combine)
             control(question)
-            if question != .day { fill }
+            if presenter.canType { RulerKeypadButton(isTyping: presenter.typing != nil, onPress: presenter.onTypePressed) }
+            if question != .day, presenter.typing == nil { fill }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -146,34 +147,43 @@ struct AboutYouView: View {
                 pick(String(localized: "Rather not"), presenter.sex == .preferNotToSay) { presenter.onSexPicked(.preferNotToSay) }
             }
         case .born:
-            Figure(Int(presenter.year).formatted(.number.grouping(.never)), font: .footFigure)
-            Ruler(
-                String(localized: "Year of birth"), value: $presenter.year, scale: presenter.yearScale,
-                label: { Int($0).formatted(.number.grouping(.never)) },
-                spoken: { Int($0).formatted(.number.grouping(.never)) }
-            )
+            Figure(presenter.figure(Int(presenter.year).formatted(.number.grouping(.never))), font: .footFigure)
+            rulerOrKeypad {
+                Ruler(
+                    String(localized: "Year of birth"), value: $presenter.year, scale: presenter.yearScale,
+                    label: { Int($0).formatted(.number.grouping(.never)) },
+                    spoken: { Int($0).formatted(.number.grouping(.never)) }
+                )
+            }
         case .height:
             HStack {
-                Figure(presenter.words(height: presenter.height), font: .footFigure)
+                Figure(presenter.figure(presenter.words(height: presenter.height)), font: .footFigure)
                 Spacer(minLength: Spacing.s)
                 units([LengthUnitPreference.centimeters, .inches], presenter.lengthUnit, presenter.onLengthUnitPicked) {
                     $0 == .inches ? "ft" : "cm"
                 }
             }
-            Ruler(
-                String(localized: "Height"), value: $presenter.height, scale: presenter.heightScale,
-                label: presenter.lengthUnit == .inches ? { presenter.words(height: $0) } : nil,
-                spoken: presenter.words(height:)
-            )
-            .id(presenter.lengthUnit)
+            rulerOrKeypad {
+                Ruler(
+                    String(localized: "Height"), value: $presenter.height, scale: presenter.heightScale,
+                    label: presenter.lengthUnit == .inches ? { presenter.words(height: $0) } : nil,
+                    spoken: presenter.words(height:)
+                )
+                .id(presenter.lengthUnit)
+            }
         case .weight:
             HStack {
-                Figure(presenter.weight.formatted(.number.precision(.fractionLength(1))), font: .footFigure)
+                Figure(presenter.figure(presenter.weight.formatted(.number.precision(.fractionLength(1)))), font: .footFigure)
                 Spacer(minLength: Spacing.s)
                 units([WeightUnitPreference.kilograms, .pounds], presenter.weightUnit, presenter.onWeightUnitPicked, title: \.abbreviation)
             }
-            Ruler(String(localized: "Weight"), value: $presenter.weight, scale: .bodyWeight, spoken: presenter.words(weight:))
+            rulerOrKeypad {
+                Ruler(
+                    String(localized: "Weight"), value: $presenter.weight, scale: presenter.weightScale,
+                    spoken: presenter.words(weight:)
+                )
                 .id(presenter.weightUnit)
+            }
         case .day:
             FlowLayout(spacing: Spacing.s) {
                 ForEach(ActivityLevel.allCases, id: \.self) { level in
@@ -183,6 +193,20 @@ struct AboutYouView: View {
             }
             if let day = presenter.day {
                 Text(verbatim: day.detailDescription).plateFont(.detail).foregroundStyle(.inkSecondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func rulerOrKeypad<Content: View>(@ViewBuilder ruler: () -> Content) -> some View {
+        if let typing = presenter.typing {
+            Keypad(entry: Binding(get: { presenter.typing ?? typing }, set: { presenter.onTyped($0) }))
+        } else {
+            ruler()
+            if !presenter.isGiven {
+                Text(presenter.canType ? "Slide the ruler or type it" : "Slide the ruler")
+                    .plateFont(.detail)
+                    .foregroundStyle(.inkSecondary)
             }
         }
     }

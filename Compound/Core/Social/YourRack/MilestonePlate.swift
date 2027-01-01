@@ -90,7 +90,7 @@ struct MilestoneEarned: View {
             MilestonePlate(milestone: milestone).settles(2)
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 Text(verbatim: milestone.title).plateFont(.title)
-                Text("It's on your rack, on your profile.").plateFont(.detail).foregroundStyle(.inkSecondary)
+                Text("Find it under Your Rack, on your profile.").plateFont(.detail).foregroundStyle(.inkSecondary)
             }
         }
         .padding(Spacing.l)

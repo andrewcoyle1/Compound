@@ -6564,6 +6564,16 @@
         }
       }
     },
+    "aim for %lld to %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objetivo: de %1$lld a %2$lld"
+          }
+        }
+      }
+    },
     "Alerts" : {
       "localizations" : {
         "es" : {
@@ -8884,6 +8894,16 @@
         }
       }
     },
+    "Couldn't get an estimate right now. Try again, or add it another way below." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede obtener una estimación ahora mismo. Inténtalo de nuevo o añádelo de otra forma abajo."
+          }
+        }
+      }
+    },
     "Couldn’t look any further" : {
       "localizations" : {
         "es" : {
@@ -10634,6 +10654,16 @@
         }
       }
     },
+    "Find it under Your Rack, on your profile." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está en «Tu soporte», en tu perfil."
+          }
+        }
+      }
+    },
     "find it, or make it" : {
       "localizations" : {
         "es" : {
@@ -10790,6 +10820,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Primera vez: no hay nada que copiar"
+          }
+        }
+      }
+    },
+    "First time. Slide the ruler, or tap the ? to type it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primera vez. Desliza la regla o toca el ? para escribirlo."
           }
         }
       }
@@ -17130,16 +17170,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No entra en la media y nunca se cuenta como cero."
-          }
-        }
-      }
-    },
-    "It's on your rack, on your profile." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Está en tu soporte, en tu perfil."
           }
         }
       }
@@ -26648,6 +26678,26 @@
         }
       }
     },
+    "Slide the ruler" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza la regla"
+          }
+        }
+      }
+    },
+    "Slide the ruler or type it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desliza la regla o escríbelo"
+          }
+        }
+      }
+    },
     "Small lifts" : {
       "localizations" : {
         "es" : {
@@ -29014,6 +29064,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El valor inicial de 3 sesiones por semana y el rango de 1 a 7 son decisiones propias de Compound, igual que pasar por alto una semana sin entrenamientos. Solo el mínimo de 2 días por semana viene de las guías."
+          }
+        }
+      }
+    },
+    "The documents are not published yet." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los documentos aún no están publicados."
           }
         }
       }
@@ -35836,16 +35896,6 @@
         }
       }
     },
-    "your plan, %lld to %lld" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tu plan, de %1$lld a %2$lld"
-          }
-        }
-      }
-    },
     "Your plate" : {
       "localizations" : {
         "es" : {
@@ -36402,6 +36452,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tus palabras se envían al servicio de IA de Google y Compound no las almacena."
+          }
+        }
+      }
+    },
+    "Your workout is still going." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento sigue en marcha."
           }
         }
       }
@@ -44297,16 +44357,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se puede buscar ahora mismo"
-          }
-        }
-      }
-    },
-    "Couldn't work out the foods in that description. Try naming each food and its amount, then try again." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudieron identificar los alimentos de esa descripción. Indica cada alimento y su cantidad e inténtalo de nuevo."
           }
         }
       }

@@ -172,6 +172,7 @@ struct PrebuiltMesocycleDetailPresenterTests {
         let router: AnyRouter = TestRouting.anyRouter
         private(set) var dismissed = 0
         private(set) var closed = 0
+        private(set) var wentBack = 0
         private(set) var errors = 0
         private(set) var pushed: [MesocycleDesignDelegate] = []
         private(set) var covers: [MesocycleDesignDelegate] = []
@@ -180,6 +181,7 @@ struct PrebuiltMesocycleDetailPresenterTests {
         func showNewMesocycleView(delegate: MesocycleDesignDelegate) { covers.append(delegate) }
         func dismissScreen() { dismissed += 1 }
         func dismissEnvironment() { closed += 1 }
+        func dismissPushStack() { wentBack += 1 }
         func showAlert(error: Error) { errors += 1 }
         func showAlert(title: String, error: Error) { errors += 1 }
         func showAlert(title: String, subtitle: String?, buttons: (@Sendable () -> AnyView)?) { }
@@ -188,6 +190,17 @@ struct PrebuiltMesocycleDetailPresenterTests {
     }
 
     private struct Failure: Error { }
+
+    @Test("Test Picked While Setting Up, Starting It Leaves The Library Too")
+    func testStartLeavesTheLibrary() async {
+        let router = Router()
+        let delegate = PrebuiltMesocycleDetailDelegate(mesocycle: PrebuiltSeedData.mesocycles.first ?? .mock, leavesLibrary: true)
+
+        await PrebuiltMesocycleDetailPresenter(interactor: Interactor(), router: router, delegate: delegate).onStartPressed()
+
+        #expect(router.wentBack == 1)
+        #expect(router.dismissed == 0)
+    }
 
     @Test("Test Start Copies The Program And Returns To The Library")
     func testStartCopiesAndDismisses() async {

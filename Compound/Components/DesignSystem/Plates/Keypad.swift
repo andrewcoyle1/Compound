@@ -159,6 +159,21 @@ struct KeypadField: View {
     }
 }
 
+/// Changes a ruler for the keypad, and back.
+struct RulerKeypadButton: View {
+    let isTyping: Bool
+    let onPress: () -> Void
+
+    var body: some View {
+        Button(
+            isTyping ? String(localized: "Back to the Ruler") : String(localized: "Type It Instead"),
+            systemImage: isTyping ? Symbol.ruler : Symbol.keypad,
+            action: onPress
+        )
+        .buttonStyle(.plateQuietWide)
+    }
+}
+
 private extension View {
     func plateSurfaceRing(_ isOn: Bool) -> some View {
         clipShape(.rect(cornerRadius: PlateMetrics.footPadding, style: .continuous))

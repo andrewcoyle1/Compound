@@ -12,6 +12,7 @@ extension AddMealPresenter {
         router.showCreateFoodView(delegate: CreateFoodDelegate(name: search.query, onSaved: { [weak self] food in
             self?.bring([food.quickAddItem(lastLoggedIn: [])])
             self?.search.text = ""
+            self?.searchEnds += 1
         }))
     }
 

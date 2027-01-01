@@ -149,6 +149,13 @@ extension TodayPresenter {
         return content
     }
 
+    /// The workout being done now, by name.
+    var workoutUnderWay: String? { interactor.activeSession?.name }
+
+    func onResumeWorkoutPressed() {
+        router.showWorkoutTrackerView()
+    }
+
     private var isTodaysWorkoutUnderWay: Bool {
         guard let template = todaysWorkoutTemplate, let active = interactor.activeSession else { return false }
         return active.workoutTemplateId == template.id

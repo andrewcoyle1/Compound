@@ -75,13 +75,15 @@ struct AuthView: View {
         }
     }
 
+    /// Nobody can agree to what isn't published.
+    @ViewBuilder
     private var tsAndCsSection: some View {
-        // The destinations were the literal strings "Constants.termsofServiceURL" and
-        // "Constants.privacyPolicyURL" — no interpolation, so neither link resolved.
-        Text("By continuing, you agree to our [Terms of Service](\(Constants.termsofServiceURL)) and [Privacy Policy](\(Constants.privacyPolicyURL))")
-            .plateFont(.note)
-            .foregroundStyle(.inkSecondary)
-            .multilineTextAlignment(.center)
+        if let agreement = LegalDocument.agreement() {
+            Text(agreement)
+                .plateFont(.note)
+                .foregroundStyle(.inkSecondary)
+                .multilineTextAlignment(.center)
+        }
     }
 }
 

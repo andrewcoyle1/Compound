@@ -19,6 +19,7 @@ struct LogMeasurementView: View {
             unitName: presenter.name(of:),
             scale: presenter.scale,
             lastTime: presenter.lastTime,
+            isSet: presenter.isSet,
             isSaving: presenter.isLoading,
             value: $presenter.value,
             unit: $presenter.unit,

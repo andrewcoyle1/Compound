@@ -507,7 +507,11 @@ struct MesocycleManagementPresenterTests {
 
         func showDevSettingsView() { shown.append("devSettings") }
         func showCreateMesocycleView(delegate: CreateMesocycleDelegate) { shown.append("createProgram") }
-        func showPrebuiltMesocycleDetailView(mesocycle: Mesocycle) { shown.append("prebuilt:\(mesocycle.id)") }
+        private(set) var prebuiltDelegates: [PrebuiltMesocycleDetailDelegate] = []
+        func showPrebuiltMesocycleDetailView(delegate: PrebuiltMesocycleDetailDelegate) {
+            shown.append("prebuilt:\(delegate.mesocycle.id)")
+            prebuiltDelegates.append(delegate)
+        }
         func showImportProgramView() { shown.append("importProgram") }
         func showMacrocyclesView() { shown.append("seasons") }
         func showMacrocycleDetailView(delegate: MacrocycleDetailDelegate) { shown.append("season:\(delegate.macrocycle?.id ?? "new")") }

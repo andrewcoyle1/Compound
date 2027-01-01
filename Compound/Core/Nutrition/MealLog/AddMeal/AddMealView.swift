@@ -87,6 +87,7 @@ struct AddMealView<Scanner: View>: View {
         .onChange(of: presenter.offersKey) { presenter.refreshOffers() }
         .onChange(of: presenter.search.text) { presenter.onSearchTextChanged() }
         .onChange(of: presenter.searchRequests) { isTyping = true }
+        .onChange(of: presenter.searchEnds) { isTyping = false }
         .onChange(of: presenter.camera) { _, camera in if camera != nil { isTyping = false } }
     }
 

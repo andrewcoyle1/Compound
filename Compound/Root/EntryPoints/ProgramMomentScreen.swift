@@ -86,16 +86,24 @@ enum ProgramSample {
 
     /// The first of them is on the third round of its second block.
     static func fill(_ interactor: CoreInteractor, isFollowing: Bool) async throws {
-        for old in interactor.macrocycles { try await interactor.deleteProgram(old) }
-        for old in interactor.mesocycles { try await interactor.deleteMesocycle(mesocycleId: old.id) }
-        for block in blocks { try await interactor.saveMesocycle(mesocycle: block) }
-        for program in [summer, upper, winter] { try await interactor.saveMacrocycle(program) }
+        try await together(interactor.macrocycles) { try await interactor.deleteProgram($0) }
+        try await together(interactor.mesocycles) { try await interactor.deleteMesocycle(mesocycleId: $0.id) }
+        try await together(blocks) { try await interactor.saveMesocycle(mesocycle: $0) }
+        try await together([summer, upper, winter]) { try await interactor.saveMacrocycle($0) }
         // What is saved comes back to the lists a moment later.
         for _ in 0..<40 where interactor.macrocycles.count != 3 || interactor.mesocycles.count != blocks.count {
             try await Task.sleep(for: .milliseconds(50))
         }
         if isFollowing { try await interactor.startMacrocycle(winter, atMesocycle: 1, microcycle: 2) }
         for _ in 0..<40 where isFollowing && interactor.currentMacrocycle?.status != .active { try await Task.sleep(for: .milliseconds(50)) }
+    }
+
+    /// The mock server takes half a second over each, and `scripts/screenshots.sh` waits only six seconds.
+    private static func together<Item: Sendable>(_ items: [Item], _ work: @escaping @MainActor @Sendable (Item) async throws -> Void) async throws {
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for item in items { group.addTask { try await work(item) } }
+            try await group.waitForAll()
+        }
     }
 
     private static func program(_ id: String, _ name: String, _ blocks: [Mesocycle]) -> Macrocycle {

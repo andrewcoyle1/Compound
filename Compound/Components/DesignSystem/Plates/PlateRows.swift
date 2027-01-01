@@ -181,7 +181,7 @@ struct DateRow: View {
             Text(title).plateFont(.plateTitle).accessibilityHidden(true)
             if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
             // One picker for both cuts the year off.
-            HStack(spacing: Spacing.s) {
+            AdaptiveStack(spacing: Spacing.s) {
                 picker(.date)
                 if hasTime { picker(.hourAndMinute) }
             }

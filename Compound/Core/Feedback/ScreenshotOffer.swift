@@ -86,9 +86,9 @@ final class ScreenshotOffer {
         guard let offered else { return }
         close()
         let builder = builder
-        let host = UIHostingController(rootView: RouterView(addNavigationStack: false) { router in
+        let host = UIHostingController(rootView: RouterView(addNavigationStack: false) { [weak self] router in
             Color.clear.task {
-                router.showScreen(.sheet, onDidDismiss: { [weak self] in
+                router.showScreen(.sheet, onDidDismiss: {
                     self?.close()
                     offered.screen.makeKey()
                 }, destination: { router in

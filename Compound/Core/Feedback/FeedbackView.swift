@@ -67,7 +67,7 @@ struct FeedbackView: View {
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
     }
 
-    private func photoPicker(_ title: LocalizedStringKey) -> some View {
+    private func photoPicker(_ title: LocalizedStringResource) -> some View {
         PhotosPicker(selection: $pickedPhoto, matching: .images) { Label(title, systemImage: Symbol.photo) }
     }
 

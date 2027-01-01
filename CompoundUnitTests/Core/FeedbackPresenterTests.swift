@@ -20,6 +20,7 @@ struct FeedbackPresenterTests {
         func showShareSheet(items: [Any]) { shared = items }
     }
 
+    @MainActor
     private struct Screen {
         let presenter: FeedbackPresenter
         let interactor = Interactor()

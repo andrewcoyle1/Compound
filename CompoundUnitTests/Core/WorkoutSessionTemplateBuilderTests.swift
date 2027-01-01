@@ -177,11 +177,21 @@ struct WorkoutSessionTemplateBuilderTests {
         let template = try #require(build(Fixture.session(exercises: [first, second]), library: [bench, fly]))
         let exercise = template.exercises[0]
 
-        #expect(exercise.notes == "Pause on the chest")
+        // A friend's workout: their note stays theirs.
+        #expect(exercise.notes == nil)
         #expect(exercise.restSeconds == 150)
         #expect(exercise.linkURL == "https://example.com/bench")
         #expect(exercise.substituteExerciseIds == ["dumbbell-press"])
         #expect(template.exercises.map(\.supersetGroupId) == ["s1", "s1"])
+    }
+
+    @Test("Your own plan's notes come back with your own workout")
+    func ownNotesAreKept() throws {
+        var bench = Fixture.logged("Bench Press", templateId: "bench", index: 1)
+        bench.planNotes = "Pause on the chest"
+        let session = DashboardFixture.session(id: "mine", author: "me", name: "Push Day", on: DashboardFixture.date(day: 2), exercises: [bench])
+        let template = try #require(build(session, library: [Fixture.libraryExercise(id: "bench", name: "Bench Press")]))
+        #expect(template.exercises[0].notes == "Pause on the chest")
     }
 
     /// A superset whose partner is not in the reader's library is no longer one.

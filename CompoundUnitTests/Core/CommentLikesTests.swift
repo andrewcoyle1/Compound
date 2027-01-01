@@ -20,7 +20,8 @@ struct CommentLikesTests {
 
         func getUser(userId: String) async throws -> UserModel { throw URLError(.fileDoesNotExist) }
         func fetchComments(sessionId: String) async throws -> [WorkoutSessionComment] { fetched }
-        func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws { }
+        private(set) var added: [String] = []
+        func addComment(_ comment: WorkoutSessionComment, replyingTo parent: WorkoutSessionComment?) async throws { added.append(comment.text) }
         func deleteComment(id: String) async throws { }
 
         func toggleCommentLike(id: String, userId: String, isLiked: Bool) async throws {
@@ -75,6 +76,24 @@ struct CommentLikesTests {
         )
         presenter.withPreviewState(comments: fetched)
         return (presenter, interactor)
+    }
+
+    // MARK: - Words that can't be sent
+
+    @Test("A comment with a blocked word is kept as a draft and never sent")
+    func blockedWord() async {
+        let (presenter, interactor) = makeScreen(fetched: [])
+        // In ROT13, as the list is.
+        let word = String("encvfg".map { Character(UnicodeScalar(97 + (($0.asciiValue ?? 97) - 97 + 13) % 26)) })
+        presenter.commentDraft = word
+        presenter.onSendPressed()
+        #expect(presenter.commentDraft == word)
+        #expect(presenter.comments.isEmpty)
+        #expect(interactor.trackedEventNames.contains("CommentsView_BlockedWord"))
+
+        presenter.commentDraft = "Strong!"
+        presenter.onSendPressed()
+        #expect(await TestManagers.eventually { interactor.added == ["Strong!"] })
     }
 
     // MARK: - Likes

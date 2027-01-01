@@ -78,6 +78,12 @@ extension View {
     func reachesEdges(past padding: CGFloat = Spacing.l) -> some View { modifier(ReachesEdges(padding: padding)) }
 }
 
+extension View {
+    /// Starts after an iPad window's own controls, for a header on a page with no navigation bar, which
+    /// would do it itself. Nothing moves where the window has none.
+    func clearsWindowControls() -> some View { containerCornerOffset(.leading, sizeToFit: true) }
+}
+
 private struct ReachesEdges: ViewModifier {
     let padding: CGFloat
     @Environment(\.horizontalSizeClass) private var sizeClass

@@ -74,12 +74,31 @@ struct TodayView<WorkoutStage: View, WeekCard: View>: View {
     // MARK: - Under the stage
 
     @ViewBuilder
+    private var shortDay: some View {
+        if let done = presenter.shortDayDone {
+            ShortDayDonePlate(
+                title: done.title, detail: done.detail, isBusy: presenter.isAnsweringShortDay,
+                onUndo: done.canUndo ? { Task { await presenter.onShortDayUndoPressed(done) } } : nil
+            )
+        } else if let reading = presenter.shortDay {
+            ShortDayPlate(
+                reading: reading, isBusy: presenter.isAnsweringShortDay,
+                onEverything: { Task { await presenter.onShortDayEverythingPressed(reading) } },
+                onMissed: { presenter.onShortDayMissedPressed(reading) }
+            )
+            .onAppear { presenter.onShortDayShown(reading) }
+            .settles(0)
+        }
+    }
+
+    @ViewBuilder
     private var underneath: some View {
         if presenter.isOffline {
             OfflineNote(text: String(localized: "Offline, and everything still works. What you log is saved on this iPhone and sent when you're back."))
                 .padding(.horizontal, PlateMetrics.padding)
                 .settles(0)
         }
+        shortDay
         if presenter.showsFoodOff {
             TodayLinkPlate(title: String(localized: "Food is off"), detail: String(localized: "Turn it on in Settings any day")) {
                 presenter.onFoodOffPressed()

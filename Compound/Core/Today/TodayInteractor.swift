@@ -28,6 +28,13 @@ protocol TodayInteractor: ReminderOfferInteractor, TrainingHabitReading {
     var openLoggingBreak: LoggingBreak? { get }
     func endLoggingBreak() async throws
 
+    // MARK: - A day of food that looks short
+    var nutritionStrategySettings: NutritionStrategySettings { get }
+    var foodDays: FoodDays { get }
+    func saveNutritionDayAnnotations(_ annotations: [NutritionDayAnnotation]) async throws
+    func saveMeal(_ meal: MealLogModel) async throws
+    func deleteMealAndSync(id: String, dayKey: String, authorId: String) async throws
+
     // MARK: - The training days
     func moveTrainingToTomorrow() async
     /// What became of last week, until it is told.

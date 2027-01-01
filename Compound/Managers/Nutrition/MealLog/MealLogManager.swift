@@ -118,7 +118,7 @@ class MealLogManager {
     }
 
     /// What some meals come to together.
-    static func totals(of meals: [MealLogModel]) -> DailyMacroTarget {
+    nonisolated static func totals(of meals: [MealLogModel]) -> DailyMacroTarget {
         let totals = meals.reduce((cal: 0.0, protein: 0.0, carbs: 0.0, fats: 0.0)) { acc, meal in
             (acc.cal + meal.totalCalories,
              acc.protein + meal.totalProteinGrams,

@@ -254,7 +254,9 @@ struct MonthOfUseTests {
         let story = WeekStoryPresenter(interactor: phone.interactor, router: router)
         story.onViewAppear(delegate: WeekStoryDelegate(week: .checkIn(weekStart: week)))
         let estimate = phone.interactor.currentExpenditure
-        var text = "story \(story.chapters.map(\.rawValue)), \(story.story?.review.sessionCount ?? 0) workouts, "
+        let fan = today.weekFan
+        let days = story.story?.days.map(\.dayKey) ?? []
+        var text = "fan \(fan.workouts) workouts, \(fan.protein?.days ?? 0) days of protein, \(days.first ?? "-") to \(days.last ?? "-"), story \(story.chapters.map(\.rawValue)), \(story.story?.review.sessionCount ?? 0) workouts, "
             + "\(story.story?.loggedDays.count ?? 0) days eaten, \(story.weightText ?? "no weight"), "
             + "burns \(Int(estimate.kcal)) ±\(Int(estimate.sdKcal ?? 0)) \(estimate.source), "
         if case .change(let proposal) = story.target {

@@ -56,7 +56,9 @@ extension CoreInteractor {
             .filter { $0.mesocycle.id == session.mesocycleId }
             .flatMap { MesocycleSchedule.progress(of: $0, sessions: workoutSessions).next }
             .filter { $0.dayPlan.id == id }
-        guard let template = slot?.dayPlan ?? getWorkoutTemplate(id: id),
+        // By type, because async code otherwise picks the one that can wait for the server.
+        let saved: (String) -> WorkoutTemplateModel? = getWorkoutTemplate(id:)
+        guard let template = slot?.dayPlan ?? saved(id),
               var planned = try? await plannedSession(
                 for: template, in: session.mesocycleId, microcycleIndex: slot.map { $0.cycleIndex + 1 }
               ) else { return nil }

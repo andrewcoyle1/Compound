@@ -209,7 +209,7 @@ extension CoreInteractor: WorkoutTrackerInteractor {
         // First, because finishing waits for Strava: today's reminder must not come after the workout.
         await refreshTrainingReminders(with: session)
         #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
-        await Compound.finishWorkout(session, using: WorkoutFinishManagers(
+        return await Compound.finishWorkout(session, using: WorkoutFinishManagers(
             sessions: workoutSessionManager,
             hkWorkout: hkWorkoutManager,
             liveActivity: liveActivityManager,

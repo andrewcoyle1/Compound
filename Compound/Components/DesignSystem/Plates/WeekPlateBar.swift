@@ -1,5 +1,5 @@
 //
-//  WeekBar.swift
+//  WeekPlateBar.swift
 //  Compound
 //
 
@@ -7,7 +7,7 @@ import SwiftUI
 
 /// The week as plates on one bar: one for each workout, smaller for a ten-minute one, hollow for one still to
 /// do. At the goal a collar holds them on. `isNew` is the plate that was just earned: black, and it slides on.
-struct WeekBar: View {
+struct WeekPlateBar: View {
 
     struct Plate: Equatable {
         var isShort = false
@@ -95,23 +95,23 @@ struct WeekBar: View {
     }
 }
 
-extension WeekBar.Plate {
+extension WeekPlateBar.Plate {
     /// The week's workouts in the order they were done. `new` is the one just finished.
     static func plates(
         of sessions: [WorkoutSessionModel], inWeekOf date: Date, new: String? = nil, calendar: Calendar = .current
-    ) -> [WeekBar.Plate] {
+    ) -> [WeekPlateBar.Plate] {
         sessions
             .filter { $0.isFinishedWorkout && calendar.isDate($0.dateCreated, equalTo: date, toGranularity: .weekOfYear) }
             .sorted { $0.dateCreated < $1.dateCreated }
-            .map { WeekBar.Plate(isShort: $0.isShort == true, isNew: $0.id == new) }
+            .map { WeekPlateBar.Plate(isShort: $0.isShort == true, isNew: $0.id == new) }
     }
 }
 
 #Preview {
     VStack(spacing: Spacing.xl) {
-        WeekBar(plates: [.init(), .init(isShort: true)], goal: 3, spoken: "2 of 3 workouts")
-        WeekBar(plates: [.init(), .init(isShort: true), .init(isNew: true)], goal: 3, isLarge: true, spoken: "3 of 3 workouts")
-        WeekBar(plates: Array(repeating: .init(), count: 7), goal: 4, spoken: "7 of 4 workouts")
+        WeekPlateBar(plates: [.init(), .init(isShort: true)], goal: 3, spoken: "2 of 3 workouts")
+        WeekPlateBar(plates: [.init(), .init(isShort: true), .init(isNew: true)], goal: 3, isLarge: true, spoken: "3 of 3 workouts")
+        WeekPlateBar(plates: Array(repeating: .init(), count: 7), goal: 4, spoken: "7 of 4 workouts")
     }
     .padding()
     .background(Color.canvas)

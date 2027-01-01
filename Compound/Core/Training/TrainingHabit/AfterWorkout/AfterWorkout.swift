@@ -16,7 +16,7 @@ struct AfterWorkout: Equatable {
 
     let session: WorkoutSessionModel
     let streak: WeeklyStreak
-    let plates: [WeekBar.Plate]
+    let plates: [WeekPlateBar.Plate]
     /// "who trains 3 times a week", where they said so.
     let identity: String?
     let steps: [Step]
@@ -29,8 +29,9 @@ struct AfterWorkout: Equatable {
         session: WorkoutSessionModel, sessions: [WorkoutSessionModel], goal: Int, identity: String?,
         now: Date = Date(), calendar: Calendar = .current
     ) {
-        guard session.isFinishedWorkout, let userId = session.authorId,
+        guard session.isFinishedWorkout,
               calendar.isDate(session.dateCreated, equalTo: now, toGranularity: .weekOfYear) else { return nil }
+        let userId = session.authorId
         // It may still be on its way into the saved ones.
         let others = sessions.filter { $0.id != session.id && $0.authorId == userId }
         let streak = WeeklyStreak.make(sessions: others + [session], userId: userId, goal: goal, now: now, calendar: calendar)
@@ -38,7 +39,7 @@ struct AfterWorkout: Equatable {
         self.session = session
         self.streak = streak
         self.identity = identity
-        plates = WeekBar.Plate.plates(of: others + [session], inWeekOf: now, new: session.id, calendar: calendar)
+        plates = WeekPlateBar.Plate.plates(of: others + [session], inWeekOf: now, new: session.id, calendar: calendar)
         var steps = [Step.bar]
         // Only the workout that gets to the goal: a fourth of three is one more plate.
         if streak.sessionsThisWeek >= goal, before.sessionsThisWeek < goal {

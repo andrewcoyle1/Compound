@@ -30,7 +30,7 @@ struct WorkoutStreakCard: View {
                     .foregroundStyle(.inkSecondary)
             }
             .accessibilityElement(children: .combine)
-            WeekBar(plates: presenter.plates, goal: streak.goal, spoken: presenter.thisWeekText)
+            WeekPlateBar(plates: presenter.plates, goal: streak.goal, spoken: presenter.thisWeekText)
             Text(verbatim: presenter.recordText)
                 .plateFont(.note)
                 .foregroundStyle(.inkSecondary)

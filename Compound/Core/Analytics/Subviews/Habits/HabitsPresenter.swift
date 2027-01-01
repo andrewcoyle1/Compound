@@ -461,7 +461,7 @@ extension HabitsPresenter {
             case .shown(let habit, let isShown): return ["habit": habit.rawValue, "is_shown": isShown]
             case .dayAnswered(let answer): return ["answer": String(describing: answer)]
             case .saveFail(let error): return error.eventParameters
-            case .onAppear, .onDisappear, .dayOpened: return nil
+            case .onAppear, .onDisappear, .dayOpened, .trainingPlanPressed: return nil
             }
         }
 

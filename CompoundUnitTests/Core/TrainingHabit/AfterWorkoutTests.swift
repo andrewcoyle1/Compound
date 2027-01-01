@@ -42,7 +42,7 @@ struct AfterWorkoutTests {
     func bar() throws {
         let after = try #require(after(workout(daysAgo: 0, isShort: true), []))
         #expect(after.steps == [.bar])
-        #expect(after.plates == [WeekBar.Plate(isShort: true, isNew: true)])
+        #expect(after.plates == [WeekPlateBar.Plate(isShort: true, isNew: true)])
     }
 
     @Test("The one that gets to the goal finishes the week, whether or not it is saved yet")

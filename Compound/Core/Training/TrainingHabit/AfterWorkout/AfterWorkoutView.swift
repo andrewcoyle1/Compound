@@ -30,7 +30,7 @@ struct AfterWorkoutView: View {
     }
 
     private func weekBar(isLarge: Bool) -> some View {
-        WeekBar(plates: presenter.after.plates, goal: presenter.after.streak.goal, isLarge: isLarge, spoken: presenter.barSpoken)
+        WeekPlateBar(plates: presenter.after.plates, goal: presenter.after.streak.goal, isLarge: isLarge, spoken: presenter.barSpoken)
     }
 
     @ViewBuilder
@@ -151,8 +151,10 @@ private struct AfterWorkoutPreview: View {
     var body: some View {
         let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
         RouterView { router in
-            if let after = AfterWorkout.sample(weeksBefore: weeks, workouts: workouts, isShort: isShort) {
-                builder.afterWorkoutView(router: router, delegate: AfterWorkoutDelegate(after: after))
+            Group {
+                if let after = AfterWorkout.sample(weeksBefore: weeks, workouts: workouts, isShort: isShort) {
+                    builder.afterWorkoutView(router: router, delegate: AfterWorkoutDelegate(after: after))
+                }
             }
         }
     }
@@ -161,6 +163,7 @@ private struct AfterWorkoutPreview: View {
 extension AfterWorkout {
     /// `weeksBefore` weeks of three, and `workouts` this week, the last of them just finished. For previews and
     /// screenshots.
+    @MainActor
     static func sample(weeksBefore: Int, workouts: Int, isShort: Bool, now: Date = Date()) -> AfterWorkout? {
         let calendar = Calendar.current
         guard let week = calendar.dateInterval(of: .weekOfYear, for: now)?.start else { return nil }

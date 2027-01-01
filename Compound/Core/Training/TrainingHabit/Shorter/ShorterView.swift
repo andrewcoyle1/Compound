@@ -77,6 +77,6 @@ extension CoreRouter {
     let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
     RouterView { router in
         let presenter = TodaysWorkoutCardPresenter(interactor: builder.interactor, router: CoreRouter(router: router, builder: builder))
-        ShorterView(presenter: presenter) { }.task { await presenter.loadTargets() }
+        return ShorterView(presenter: presenter) { }.task { await presenter.loadTargets() }
     }
 }

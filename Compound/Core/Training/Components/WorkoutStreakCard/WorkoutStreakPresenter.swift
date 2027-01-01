@@ -43,7 +43,7 @@ class WorkoutStreakPresenter {
         String(localized: "of \(streak.goal) workouts")
     }
 
-    var plates: [WeekBar.Plate] { WeekBar.Plate.plates(of: interactor.workoutSessions, inWeekOf: Date()) }
+    var plates: [WeekPlateBar.Plate] { WeekPlateBar.Plate.plates(of: interactor.workoutSessions, inWeekOf: Date()) }
 
     /// What is left of the week, and never that it is late.
     var leftText: String {

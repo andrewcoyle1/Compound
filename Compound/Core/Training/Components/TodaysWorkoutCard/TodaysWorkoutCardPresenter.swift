@@ -337,7 +337,7 @@ class TodaysWorkoutCardPresenter {
         String(localized: "~\(aboutMinutes(seconds)) min")
     }
 
-    static func aboutMinutes(_ seconds: TimeInterval) -> Int {
+    nonisolated static func aboutMinutes(_ seconds: TimeInterval) -> Int {
         max(5, Int((seconds / 300).rounded()) * 5)
     }
 

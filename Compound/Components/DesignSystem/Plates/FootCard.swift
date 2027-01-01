@@ -14,9 +14,9 @@
 //  row in the room beside the tab that is left, with the figure and the main button. With a workout or
 //  a draft meal under way that room is theirs, so the card stays whole and only settles lower. The card
 //  moves clear before either one's strip arrives (`isTabAccessoryDue`). It is one card throughout, so
-//  every change of its size and place springs, and nothing in it is drawn above its top edge. `TabBarWatcher` says when the
-//  bar has collapsed, `FoldedFoot` decides, and what a folded card leaves out says so itself with
-//  `leftOutWhenFolded()`. To try another way, change it here.
+//  every change of its size and place springs, and what is in it moves with it. `TabBarWatcher` says
+//  when the bar has collapsed, `FoldedFoot` decides, and what a folded card leaves out says so itself
+//  with `leftOutWhenFolded()`. To try another way, change it here.
 //
 
 import SwiftUI
@@ -111,16 +111,6 @@ extension EnvironmentValues {
     @Entry var hasTabAccessory = false
     /// It isn't on screen yet: the foot card is moving out of its way first.
     @Entry var isTabAccessoryDue = false
-}
-
-/// Everything below the card's top edge. While the card unfolds, its figure is at its full size before
-/// the card is at its full height, and would stand out above it. The other sides stay open, for what
-/// reaches past them.
-private struct BelowTopEdge: Shape {
-    func path(in rect: CGRect) -> Path {
-        let reach = PlateMetrics.footReach
-        return Path(CGRect(x: rect.minX - reach, y: rect.minY, width: rect.width + 2 * reach, height: rect.height + reach))
-    }
 }
 
 private struct LeftOutWhenFolded: ViewModifier {
@@ -243,7 +233,9 @@ private struct FootCardModifier<Phase: Equatable, Card: View>: ViewModifier {
         return padded(row)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { if row == nil { wholeHeight = $0 } }
             .environment(\.foldedFootHeight, row?.height)
-            .clipShape(BelowTopEdge())
+            // What is in the card is placed in the card as it is now, not as it will be: without this the
+            // figure takes its full size and place at once, and stands out above a card still unfolding.
+            .geometryGroup()
             .background { FoldingFootSurface(isFolded: row != nil, reach: screen.bar + max(0, lead - lag)) }
             .padding(.leading, row?.leading ?? 0)
             .padding(.trailing, row?.trailing ?? 0)

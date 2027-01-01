@@ -120,6 +120,22 @@ struct ProgressRow: Identifiable, Equatable {
     }
 }
 
+/// One day's protein against its target.
+struct ProteinDay: Identifiable, Equatable {
+    let day: Date
+    /// Nil for a day not logged in full.
+    let grams: Double?
+    /// Nil for a day without a target.
+    let target: Double?
+    var id: Date { day }
+
+    /// By the weekly review's rule.
+    var isReached: Bool {
+        guard let grams, let target else { return false }
+        return grams >= target * WeekStory.Day.proteinShare
+    }
+}
+
 /// Something that happened, and is worth opening.
 enum ProgressFinding: Identifiable, Equatable {
     /// A figure that moved by more than its own give or take.
@@ -130,22 +146,7 @@ enum ProgressFinding: Identifiable, Equatable {
     case protein(ProteinWeek)
 
     struct ProteinWeek: Equatable {
-        struct Day: Identifiable, Equatable {
-            let day: Date
-            /// Nil for a day not logged in full.
-            let grams: Double?
-            /// Nil for a day without a target.
-            let target: Double?
-            var id: Date { day }
-
-            /// By the weekly review's rule.
-            var isReached: Bool {
-                guard let grams, let target else { return false }
-                return grams >= target * WeekStory.Day.proteinShare
-            }
-        }
-
-        let days: [Day]
+        let days: [ProteinDay]
         var logged: Int { days.count { $0.grams != nil && $0.target != nil } }
         var reached: Int { days.count(where: \.isReached) }
         var target: Double { days.last { $0.target != nil }?.target ?? 0 }

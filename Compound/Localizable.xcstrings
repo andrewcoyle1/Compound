@@ -18946,16 +18946,6 @@
         }
       }
     },
-    "It starts when you join, and ends %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Empieza cuando te unes y termina el %@"
-          }
-        }
-      }
-    },
     "it won't count in your averages" : {
       "localizations" : {
         "es" : {
@@ -40091,6 +40081,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te saltaste %lld. No pasa nada, el bloque sigue contando."
+          }
+        }
+      }
+    },
+    "You start when you join, and it ends %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empiezas cuando te unes, y termina el %@"
           }
         }
       }

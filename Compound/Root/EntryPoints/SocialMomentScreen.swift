@@ -154,7 +154,8 @@ final class SocialSample {
         )]
         if [.challengeAsked, .together, .togetherFilled].contains(moment) {
             challenges = [Self.together(isAsked: moment == .challengeAsked)]
-            progress = moment == .togetherFilled ? ["maya": 9, "sample": 8, "priya": 7] : ["maya": 6, "sample": 5, "priya": 3]
+            // How it goes is for the people in it, so someone asked sees an empty bar.
+            progress = moment == .challengeAsked ? [:] : moment == .togetherFilled ? ["maya": 9, "sample": 8, "priya": 7] : ["maya": 6, "sample": 5, "priya": 3]
         }
         if moment == .group { groups = [Self.group] }
         lay(moment, friends: friends)
@@ -163,7 +164,7 @@ final class SocialSample {
     private static func together(isAsked: Bool) -> ChallengeModel {
         ChallengeModel(
             id: "sample-together", ownerId: "maya", title: "24 Together", targetSessions: 24,
-            startsAt: .now.addingTimeInterval(-9 * 86_400), endsAt: .now.addingTimeInterval(4.5 * 86_400),
+            startsAt: .now.addingTimeInterval((isAsked ? 0 : -9.5) * 86_400), endsAt: .now.addingTimeInterval((isAsked ? 14 : 4.5) * 86_400),
             memberIds: ["maya", "priya"] + (isAsked ? [] : ["sample"]), kind: ChallengeModel.together,
             invitedIds: ["tom"] + (isAsked ? ["sample"] : [])
         )

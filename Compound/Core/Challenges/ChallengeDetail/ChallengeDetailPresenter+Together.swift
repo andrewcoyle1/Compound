@@ -68,7 +68,7 @@ extension ChallengeDetailPresenter {
         return (title, waitingText)
     }
 
-    var startsAndEnds: String { String(localized: "It starts when you join, and ends \(CircleWords.date(challenge.endsAt))") }
+    var startsAndEnds: String { String(localized: "You start when you join, and it ends \(CircleWords.date(challenge.endsAt))") }
 
     private var waitingText: String? {
         switch waitingIds.count {

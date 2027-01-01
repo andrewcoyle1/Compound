@@ -236,7 +236,13 @@ extension CoreRouter {
         namespace: Namespace.ID
     ) {
         router.showScreenWithZoomTransition(
-            .sheetConfig(config: ResizableSheetConfig(detents: [.height(Self.calendarSheetHeight), .large], dragIndicator: .visible)),
+            // A solid background, because iOS zooms a glass button into a glass sheet by melting one
+            // into the other, and leaves a drop of glass above the sheet's top edge for a moment.
+            .sheetConfig(config: ResizableSheetConfig(
+                detents: [.height(Self.calendarSheetHeight), .large],
+                dragIndicator: .visible,
+                background: .custom(Color.canvas)
+            )),
             onDismiss: onDismiss,
             onDidDismiss: onDidDismiss,
             transitionID: transitionId,

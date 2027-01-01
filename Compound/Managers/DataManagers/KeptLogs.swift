@@ -8,7 +8,7 @@ import SwiftfulDataManagers
 
 /// A collection this phone keeps a copy of.
 @MainActor
-protocol KeptLog: AnyObject {
+protocol KeptLog: AnyObject, Sendable {
     var isLoaded: Bool { get }
     func load() async
 }

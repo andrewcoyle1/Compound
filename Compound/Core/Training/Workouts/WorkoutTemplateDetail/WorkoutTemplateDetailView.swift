@@ -201,7 +201,7 @@ struct WorkoutTemplateDetailView: View {
                     Button {
                         presenter.onEditMesocyclePressed(mesocycle)
                     } label: {
-                        Label("Edit Mesocycle", systemImage: Symbol.edit)
+                        Label("Edit Block", systemImage: Symbol.edit)
                     }
                     Button {
                         presenter.onSaveCopyPressed(template: delegate.workoutTemplate)

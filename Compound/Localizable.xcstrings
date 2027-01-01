@@ -47472,12 +47472,12 @@
         }
       }
     },
-    "Edit Mesocycle" : {
+    "Edit Block" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Editar mesociclo"
+            "value" : "Editar bloque"
           }
         }
       }

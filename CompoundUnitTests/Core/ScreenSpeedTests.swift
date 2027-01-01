@@ -18,7 +18,9 @@ struct ScreenSpeedTests {
     private typealias Logs = ProgressLogs
 
     static let author = "mock_user_123"
-    static let days = 730
+    /// Two years unless `COMPOUND_SPEED_YEARS` says otherwise, to see what grows with the log.
+    static let years = ProcessInfo.processInfo.environment["COMPOUND_SPEED_YEARS"].flatMap(Int.init) ?? 2
+    static let days = 365 * years
 
     // MARK: - Two years of logs
 
@@ -96,7 +98,7 @@ struct ScreenSpeedTests {
         (0..<days).map { StepsModel(id: "steps-\($0)", authorId: author, number: 7_000 + $0 % 900, date: Logs.date($0)) }
     }
 
-    private static func container() async throws -> DependencyContainer {
+    static func container() async throws -> DependencyContainer {
         let container = DevPreview().container()
         let mealLog = TestManagers.mealLogManager(meals: meals())
         await mealLog.signIn(userId: author)

@@ -2,7 +2,7 @@
 //  LaunchSpeedTests.swift
 //  CompoundUnitTests
 //
-//  What a launch costs before the first screen, with two years of logs on the phone: opening each store, reading it,
+//  What a launch costs before the first screen, with years of logs on the phone: opening each store, reading it,
 //  and taking in the cloud's first answer. Off unless asked for, like ScreenSpeedTests:
 //  docs/specs/swiftui/performance.md has the command.
 //
@@ -34,11 +34,19 @@ struct LaunchSpeedTests {
         try await store("speed_steps", Logs.steps())
         try await store("speed_empty", [StepsModel]())
 
+        let before = Logs.memory()
+        let held = (
+            engine("speed_meals") as CollectionSyncEngine<MealLogModel>, engine("speed_sessions") as CollectionSyncEngine<WorkoutSessionModel>,
+            engine("speed_body") as CollectionSyncEngine<BodyMeasurementEntry>, engine("speed_steps") as CollectionSyncEngine<StepsModel>
+        )
+        print("SPEED | LAUNCH memory the logs take, \(Logs.years) years | \(Int(Logs.memory() - before)) MB of \(Int(Logs.memory())) MB")
+        #expect(held.0.currentCollection.count == meals.count)
+
         Logs.time("LAUNCH an empty store") { _ = engine("speed_empty") as CollectionSyncEngine<StepsModel> }
-        Logs.time("LAUNCH 2,920 meals") { _ = engine("speed_meals") as CollectionSyncEngine<MealLogModel> }
-        Logs.time("LAUNCH 365 workouts") { _ = engine("speed_sessions") as CollectionSyncEngine<WorkoutSessionModel> }
-        Logs.time("LAUNCH 730 weigh-ins") { _ = engine("speed_body") as CollectionSyncEngine<BodyMeasurementEntry> }
-        Logs.time("LAUNCH 730 days of steps") { _ = engine("speed_steps") as CollectionSyncEngine<StepsModel> }
+        Logs.time("LAUNCH \(meals.count) meals") { _ = engine("speed_meals") as CollectionSyncEngine<MealLogModel> }
+        Logs.time("LAUNCH \(sessions.count) workouts") { _ = engine("speed_sessions") as CollectionSyncEngine<WorkoutSessionModel> }
+        Logs.time("LAUNCH \(Logs.days) weigh-ins") { _ = engine("speed_body") as CollectionSyncEngine<BodyMeasurementEntry> }
+        Logs.time("LAUNCH \(Logs.days) days of steps") { _ = engine("speed_steps") as CollectionSyncEngine<StepsModel> }
     }
 
     @Test("Time The Built-In Exercises")
@@ -57,6 +65,35 @@ struct LaunchSpeedTests {
         Logs.time("LAUNCH every manager, Mock samples", runs: 3) {
             _ = CoreInteractor(container: Dependencies(config: .mock(scenario: .existingSignedIn)).container)
         }
+    }
+
+    /// What the managers are asked while the app is in use, rather than once as it opens.
+    @Test("Time What The Managers Are Asked")
+    func testManagers() async throws {
+        let interactor = CoreInteractor(container: try await Logs.container())
+        let today = Date().dayKey
+        Logs.time("MANAGER userMeals") { _ = interactor.userMeals.count }
+        Logs.time("MANAGER one day's meals") { _ = try? interactor.getMeals(for: today) }
+        Logs.time("MANAGER one day's totals") { _ = try? interactor.getDailyTotals(dayKey: today) }
+        Logs.time("MANAGER workoutSessions") { _ = interactor.workoutSessions.count }
+        Logs.time("MANAGER plan progress") { _ = interactor.activeMesocycleRun.map { MesocycleSchedule.progress(of: $0, sessions: interactor.workoutSessions) } }
+        Logs.time("MANAGER measurementHistory") { _ = interactor.measurementHistory.count }
+
+        let clock = ContinuousClock()
+        let last = try await clock.measure {
+            for index in 0..<6 {
+                _ = try await interactor.getLastCompletedSessionsContainingExercise(exerciseTemplateId: "lift-\(index)", authorId: Logs.author)
+            }
+        }
+        print("SPEED | MANAGER six exercises' last times | \(last / .milliseconds(1)) ms")
+        let meal = try #require(interactor.userMeals.first)
+        // Saving one meal: everything that follows the log is told, and the figures are worked out again.
+        let saved = try await clock.measure {
+            try await interactor.saveMeal(MealLogModel(mealId: "new", authorId: Logs.author, dayKey: today, date: .now, items: meal.items))
+            _ = await TestManagers.eventually { interactor.userMeals.contains { $0.mealId == "new" } }
+        }
+        print("SPEED | MANAGER one meal saved | \(saved / .milliseconds(1)) ms")
+        Logs.time("MANAGER expenditure after a save", runs: 1) { _ = interactor.expenditureHistory }
     }
 
     /// How long the main thread is held while the cloud's first answer is taken in and saved.
@@ -79,6 +116,6 @@ struct LaunchSpeedTests {
         try await Task.sleep(for: .seconds(3))
         beat.cancel()
         let worst = await beat.value
-        print("SPEED | LAUNCH first answer, 2,920 meals | \(taken / .milliseconds(1)) ms | longest hold \(worst / .milliseconds(1)) ms")
+        print("SPEED | LAUNCH first answer, \(meals.count) meals | \(taken / .milliseconds(1)) ms | longest hold \(worst / .milliseconds(1)) ms")
     }
 }

@@ -240,16 +240,16 @@ struct InviteAcceptFlowTests {
         #expect(interactor.shownToasts.isEmpty)
     }
 
-    /// Social answers the tab bar's notification with the same flow.
-    @Test("Test Social Accepts A Relayed Invite")
-    func testSocialAcceptsARelayedInvite() async {
+    /// Any web page can open the link, so Social asks before anyone is followed.
+    @Test("Test Social Asks Before Accepting A Relayed Invite")
+    func testSocialAsksBeforeAcceptingARelayedInvite() {
         let interactor = SocialFeedPresenterTests.Interactor()
         let router = SocialFeedPresenterTests.Router()
         let presenter = SocialPresenter(interactor: interactor, router: router)
 
         presenter.onAcceptInviteNotificationReceived(Notification(name: Constants.acceptInvite, object: nil, userInfo: ["code": "PUSH2345"]))
 
-        // The double refuses every code, so Social shows why.
-        #expect(await TestManagers.eventually { interactor.trackedEventNames.contains("Invite_Accept_Fail") })
+        #expect(router.alertTitles == ["Accept This Invite?"])
+        #expect(!interactor.trackedEventNames.contains("Invite_Accept_Start"))
     }
 }

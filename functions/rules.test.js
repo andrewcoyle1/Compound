@@ -268,6 +268,7 @@ t("contract: the owner creates the full check-in documents and shortcut settings
 // FRIEND is on the other end. Each document is created by its real writer, and the cross-user
 // rules hold for the fixture itself.
 const ACTOR = "user_contract_full", FRIEND = "user_contract_friend";
+const without = (data, key) => Object.fromEntries(Object.entries(data).filter(([name]) => name !== key));
 const friendBlocksActor = () => seed(`users/${FRIEND}`, { id: FRIEND, blocked_user_ids: [ACTOR] });
 
 t("contract: a follow request is created by its requester and answered by its target with status alone", async () => {
@@ -309,7 +310,8 @@ t("contract: a comment is created by its author, soft-deleted by them and liked 
     await assertFails(setDoc(ref(BOB), created));
     await assertSucceeds(setDoc(ref(ACTOR), created));
     const full = contractFixture("session_comment");
-    await assertSucceeds(setDoc(doc(db(ACTOR), `workout_session_comments/${full.id}`), full));
+    await assertSucceeds(setDoc(doc(db(ACTOR), `workout_session_comments/${full.id}`),
+        { ...without(full, "hidden"), liked_by_user_ids: [] }));
     await assertSucceeds(updateDoc(ref(FRIEND), { liked_by_user_ids: arrayUnion(FRIEND) }));
     await assertFails(updateDoc(ref(FRIEND), { deleted_at: now() }));
     await assertSucceeds(updateDoc(ref(ACTOR), { deleted_at: now() }));
@@ -808,9 +810,11 @@ t("flutter social: follow, unfollow and block edit the viewer's own lists; the f
 
 t("flutter social: a nudge, once a day per id, and never to someone who blocked the actor", async () => {
     const ref = doc(db(ACTOR), `users/${FRIEND}/notifications/nudge_${ACTOR}_2026-10-14`);
+    await assertFails(setDoc(ref, flutterNotification("nudge"))); // They do not follow the actor.
+    await seed(`users/${FRIEND}`, { id: FRIEND, following_ids: [ACTOR] });
     await assertSucceeds(setDoc(ref, flutterNotification("nudge")));
     await assertSucceeds(setDoc(ref, flutterNotification("nudge")));
-    await friendBlocksActor();
+    await seed(`users/${FRIEND}`, { id: FRIEND, following_ids: [ACTOR], blocked_user_ids: [ACTOR] });
     await assertFails(setDoc(ref, flutterNotification("nudge")));
 });
 
@@ -865,7 +869,7 @@ t("flutter social: a comment is set whole by its author, soft-deleted by them, l
     await assertFails(setDoc(ref(BOB), comment));
     await assertSucceeds(setDoc(ref(ACTOR), comment));
     await assertSucceeds(getDocs(query(collection(db(BOB), "workout_session_comments"),
-        where("session_id", "==", comment.session_id))));
+        where("session_id", "==", comment.session_id), where("session_author_id", "==", comment.session_author_id))));
     await assertSucceeds(updateDoc(ref(FRIEND), { liked_by_user_ids: arrayUnion(FRIEND) }));
     await assertFails(updateDoc(ref(FRIEND), { liked_by_user_ids: arrayUnion(BOB) }));
     await assertSucceeds(updateDoc(ref(FRIEND), { liked_by_user_ids: arrayRemove(FRIEND) }));
@@ -1311,6 +1315,38 @@ t("workout_session_comments: author comments; a blocked user and a missing sessi
     await assertFails(setDoc(doc(db(MALLORY), "workout_session_comments/c2"), comment(MALLORY, { session_author_id: MALLORY })));
     const { session_author_id: _, ...bare } = comment(BOB);
     await assertFails(setDoc(doc(db(BOB), "workout_session_comments/c3"), bare));
+});
+
+t("workout_session_comments: read and liked only by people who may see the workout", async () => {
+    const liked = (as) => updateDoc(doc(db(as), COMMENT), { liked_by_user_ids: arrayUnion(as) });
+    const thread = (as) => getDocs(query(collection(db(as), "workout_session_comments"),
+        where("session_id", "==", "s1"), where("session_author_id", "==", ALICE)));
+    await seed(`users/${ALICE}`, { user_id: ALICE, is_private: true });
+    await seed(`users/${ALICE}/followers/${BOB}`, {});
+    await seed(COMMENT, comment(BOB));
+    for (const may of [ALICE, BOB]) {
+        await assertSucceeds(getDoc(doc(db(may), COMMENT)));
+        await assertSucceeds(thread(may));
+        await assertSucceeds(liked(may));
+    }
+    await assertFails(getDoc(doc(db(MALLORY), COMMENT)));
+    await assertFails(thread(MALLORY));
+    await assertFails(liked(MALLORY));
+    // Without the author's name in the query, nobody gets an answer.
+    await assertFails(getDocs(query(collection(db(ALICE), "workout_session_comments"), where("session_id", "==", "s1"))));
+    await seed(`users/${ALICE}`, { user_id: ALICE, blocked_user_ids: [BOB] });
+    await assertSucceeds(thread(MALLORY));
+    await assertFails(thread(BOB));
+});
+
+t("workout_session_comments: a new one carries no likes, no moderation mark and no essay", async () => {
+    await seedSession();
+    await seed(`users/${ALICE}`, { user_id: ALICE });
+    const ref = doc(db(BOB), "workout_session_comments/c5");
+    await assertFails(setDoc(ref, comment(BOB, { liked_by_user_ids: [ALICE] })));
+    await assertFails(setDoc(ref, comment(BOB, { hidden: false })));
+    await assertFails(setDoc(ref, comment(BOB, { text: "x".repeat(5001) })));
+    await assertSucceeds(setDoc(ref, comment(BOB, { liked_by_user_ids: [], deleted_at: null })));
 });
 
 t("workout_session_comments: author soft-deletes only; no edits, no hard delete", async () => {

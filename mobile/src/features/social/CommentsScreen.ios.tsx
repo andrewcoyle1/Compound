@@ -33,7 +33,7 @@ export function CommentsScreen({ sessionId, authorId }: { sessionId: string; aut
   const { profile } = useUserData();
   const save = useSocialSave();
   const { following } = useFollowing();
-  const live = useWhileShown(sources.comments(sessionId));
+  const live = useWhileShown(sources.comments(sessionId, authorId));
   // Known by name before they have commented.
   const author = valueOf(useWhileShown(sources.publicProfile(authorId)));
   const all = valueOf(live);

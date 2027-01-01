@@ -38,8 +38,10 @@ struct KeptLogsTests {
         let logs = KeptLogs()
         let engine = steps(logs, key: "kept_\(UUID().uuidString)")
         await logs.open()
+        await engine.startListening()
         let logged = try #require(StepsModel.mocks.first)
         try await engine.saveDocument(logged)
+        #expect(await TestManagers.eventually { engine.currentCollection.map(\.id) == [logged.id] })
 
         await logs.open()
         #expect(engine.currentCollection.map(\.id) == [logged.id])

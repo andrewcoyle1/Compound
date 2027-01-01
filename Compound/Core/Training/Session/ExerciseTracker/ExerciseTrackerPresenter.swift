@@ -88,7 +88,7 @@ class ExerciseTrackerPresenter {
         interactor.trackEvent(event: Event.swapOpened)
         let replacing = exercise.wrappedValue
         router.showSwapExercisePickerView(
-            delegate: SwapExerciseDelegate(alternativeIds: replacing.substituteExerciseIds, replacingId: replacing.templateId)
+            delegate: SwapExerciseDelegate(alternativeIds: replacing.alternativeIds, replacingId: replacing.templateId)
         ) { [weak self] newExercise in
             guard let self else { return }
             if let onSwap { return onSwap(newExercise) }

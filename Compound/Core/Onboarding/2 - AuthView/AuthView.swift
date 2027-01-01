@@ -36,8 +36,11 @@ struct AuthView: View {
                 SignInWithAppleButtonView { presenter.onSignInApplePressed() }
                     .accessibilityIdentifier("Auth.apple")
                 SignInWithGoogleButtonView { presenter.onSignInGooglePressed() }
-                Text("You can hide your email. We never post to your Apple or Google account.").plateFont(.note).foregroundStyle(.inkSecondary)
-                Text("Your profile and workouts are public until you make them private in Settings.")
+                Text("You can hide your email. We never post to your Apple or Google account.")
+                    .plateFont(.note)
+                    .foregroundStyle(.inkSecondary)
+                    .multilineTextAlignment(.center)
+                Text("New accounts are private: people see your workouts once you accept them. You can change this in Settings.")
                     .plateFont(.note)
                     .foregroundStyle(.inkSecondary)
                     .multilineTextAlignment(.center)

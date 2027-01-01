@@ -95,8 +95,8 @@ struct InviteFriendView: View {
                 .padding(.vertical, Spacing.l)
                 ProgressNote(
                     symbol: Symbol.friends,
-                    title: String(localized: "You follow each other at once"),
-                    detail: String(localized: "Works for \(invite.maxUses) people. A private profile is asked first.")
+                    title: String(localized: "You ask to follow each other"),
+                    detail: String(localized: "Works for \(invite.maxUses) people. A private profile has to accept first.")
                 )
                 ProgressNote(
                     symbol: Symbol.inviteCode,

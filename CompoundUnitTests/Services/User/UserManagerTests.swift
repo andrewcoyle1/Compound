@@ -61,6 +61,28 @@ struct UserManagerTests {
         #expect(user.didCompleteOnboarding == false)
     }
 
+    @Test("Test A New Account Starts Private", arguments: [true, false])
+    func testANewAccountStartsPrivate(isAnonymous: Bool) async throws {
+        let manager = TestManagers.userManager(user: nil)
+
+        try await manager.signIn(auth: auth(isAnonymous: isAnonymous), isNewUser: true)
+
+        await TestManagers.eventually { manager.currentUser != nil }
+        #expect(try #require(manager.currentUser).isPrivate == true)
+    }
+
+    /// Nothing stored is an account from before new ones were private: Social still asks its owner.
+    @Test("Test Signing In Again Leaves Who Sees The Workouts Alone", arguments: [nil, false, true])
+    func testSigningInAgainLeavesPrivacyAlone(isPrivate: Bool?) async throws {
+        let existingUser = UserModel(userId: String.random, isPrivate: isPrivate)
+        let manager = TestManagers.userManager(user: existingUser)
+
+        try await manager.signIn(auth: auth(uid: existingUser.userId), isNewUser: false)
+
+        await TestManagers.eventually { manager.currentUser != nil }
+        #expect(try #require(manager.currentUser).isPrivate == isPrivate)
+    }
+
     /// A returning user's stored profile is what counts: signing in must not write a fresh document
     /// over it and send them back through onboarding.
     @Test("Test Signing In As An Existing User Keeps Their Profile")

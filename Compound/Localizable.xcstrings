@@ -20506,6 +20506,16 @@
         }
       }
     },
+    "New accounts are private: people see your workouts once you accept them. You can change this in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las cuentas nuevas son privadas: la gente ve tus entrenamientos cuando la aceptas. Puedes cambiarlo en Ajustes."
+          }
+        }
+      }
+    },
     "New best: %@" : {
       "localizations" : {
         "es" : {
@@ -30800,12 +30810,12 @@
         }
       }
     },
-    "They may not be here yet. Send them your code, and you follow each other at once." : {
+    "They may not be here yet. Send them your code, and you can follow each other." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quizá aún no esté aquí. Envíale tu código y os seguiréis al momento."
+            "value" : "Quizá aún no esté aquí. Envíale tu código y podréis seguiros."
           }
         }
       }
@@ -34716,7 +34726,7 @@
         }
       }
     },
-    "Works for %lld people. A private profile is asked first." : {
+    "Works for %lld people. A private profile has to accept first." : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -34724,13 +34734,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Works for %lld person. A private profile is asked first."
+                  "value" : "Works for %lld person. A private profile has to accept first."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Works for %lld people. A private profile is asked first."
+                  "value" : "Works for %lld people. A private profile has to accept first."
                 }
               }
             }
@@ -34742,13 +34752,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Sirve para %lld persona. A un perfil privado se le pregunta antes."
+                  "value" : "Sirve para %lld persona. Un perfil privado tiene que aceptar antes."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Sirve para %lld personas. A un perfil privado se le pregunta antes."
+                  "value" : "Sirve para %lld personas. Un perfil privado tiene que aceptar antes."
                 }
               }
             }
@@ -34892,6 +34902,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No sigues ningún plan."
+          }
+        }
+      }
+    },
+    "You ask to follow each other" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada uno pide seguir al otro"
           }
         }
       }
@@ -35212,16 +35232,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Terminaste %1$@ y volviste a empezar %2$@ después."
-          }
-        }
-      }
-    },
-    "You follow each other at once" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os seguís al momento"
           }
         }
       }
@@ -36654,16 +36664,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu plato"
-          }
-        }
-      }
-    },
-    "Your profile and workouts are public until you make them private in Settings." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu perfil y tus entrenamientos son públicos hasta que los hagas privados en Ajustes."
           }
         }
       }

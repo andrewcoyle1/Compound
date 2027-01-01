@@ -66,11 +66,12 @@ struct ProgressFigures {
     /// "-2.5 kg"
     func changeWithUnit(_ value: Double, _ unit: ProgressUnit) -> String { withLabel(change(value, unit), unit) }
 
+    /// The space holds the two together where a line breaks.
     private func withLabel(_ figure: String, _ unit: ProgressUnit) -> String {
         switch unit {
         case .percent: return figure + label(unit)
         case .steps: return figure
-        default: return "\(figure) \(label(unit))"
+        default: return "\(figure)\u{00A0}\(label(unit))"
         }
     }
 

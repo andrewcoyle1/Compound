@@ -1174,6 +1174,9 @@
         }
       }
     },
+    "%@%@" : {
+      "shouldTranslate" : false
+    },
     "%@," : {
       "localizations" : {
         "es" : {
@@ -3467,6 +3470,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld más completan tu semana."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld More Measurements" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld More Measurement"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld More Measurements"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld medida más"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld medidas más"
                 }
               }
             }
@@ -5950,16 +5993,6 @@
         }
       }
     },
-    "A lift, a measurement, a food figure" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un levantamiento, una medida, un dato de comida"
-          }
-        }
-      }
-    },
     "A long way? %@ first" : {
       "localizations" : {
         "es" : {
@@ -6486,6 +6519,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "un calentamiento"
+          }
+        }
+      }
+    },
+    "a week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a la semana"
           }
         }
       }
@@ -10467,6 +10510,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "día registrado hasta ahora"
+          }
+        }
+      }
+    },
+    "days a week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "días a la semana"
           }
         }
       }
@@ -20283,6 +20336,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "levantados"
+          }
+        }
+      }
+    },
+    "Lifts, measurements, food" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejercicios, medidas, comida"
           }
         }
       }

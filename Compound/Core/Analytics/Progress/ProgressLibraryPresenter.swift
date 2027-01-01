@@ -45,7 +45,8 @@ final class ProgressLibraryPresenter {
     private let defaults: UserDefaults
 
     var search = ""
-    private(set) var showsEveryLift = false
+    /// The groups whose every row was asked for.
+    private(set) var opened: Set<ProgressLibrary.Group> = []
 
     var range: ProgressRange {
         didSet {
@@ -56,8 +57,8 @@ final class ProgressLibraryPresenter {
         }
     }
 
-    /// How many lifts show before the rest are asked for.
-    static let liftsShown = 4
+    /// How many lifts, and how many measurements, show before the rest are asked for.
+    static let rowsShown = 4
 
     init(interactor: ProgressLibraryInteractor, router: ProgressLibraryRouter, defaults: UserDefaults = .standard) {
         self.interactor = interactor
@@ -109,13 +110,20 @@ final class ProgressLibraryPresenter {
     }
 
     func rows(_ section: ProgressLibrary.Section) -> [ProgressRow] {
-        guard section.group == .training, !showsEveryLift else { return section.rows }
-        return Array(section.rows.prefix(Self.liftsShown))
+        opened.contains(section.group) ? section.rows : first(section)
     }
 
-    /// How many lifts the button under them opens or puts away.
-    func moreLifts(_ section: ProgressLibrary.Section) -> Int {
-        section.group == .training ? max(0, section.rows.count - Self.liftsShown) : 0
+    /// How many rows the button under them opens or puts away.
+    func more(_ section: ProgressLibrary.Section) -> Int { section.rows.count - first(section).count }
+
+    /// The first few lifts. Of the body, those on the tab and all that changed too, so that only measurements that
+    /// held are put away.
+    private func first(_ section: ProgressLibrary.Section) -> [ProgressRow] {
+        switch section.group {
+        case .training: return Array(section.rows.prefix(Self.rowsShown))
+        case .body: return section.rows.enumerated().filter { $0.offset < Self.rowsShown || $0.element.isOnTab || $0.element.hasMoved }.map(\.element)
+        case .food, .habits: return section.rows
+        }
     }
 
     // MARK: - Search
@@ -173,8 +181,8 @@ final class ProgressLibraryPresenter {
         router.showProgressMetricView(delegate: ProgressMetricDelegate(metric: metric))
     }
 
-    func onMoreLiftsPressed() {
-        showsEveryLift.toggle()
+    func onMorePressed(_ group: ProgressLibrary.Group) {
+        opened.formSymmetricDifference([group])
     }
 
     func onOverviewPressed(_ overview: ProgressOverview) {

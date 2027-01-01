@@ -15,7 +15,7 @@ struct RowSpark: View {
     /// The least of its own value that its height covers, so that a small change isn't drawn as a cliff.
     var leastShare = 0.015
 
-    static let size = CGSize(width: 62, height: 38)
+    static let size = CGSize(width: 58, height: 38)
     private static let line: CGFloat = 2.5
     private static let dot: CGFloat = 8
 
@@ -37,6 +37,10 @@ struct RowSpark: View {
             context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: Self.line, lineCap: .round, lineJoin: .round))
             if let end = places.last {
                 let circle = CGRect(x: end.x - Self.dot / 2, y: end.y - Self.dot / 2, width: Self.dot, height: Self.dot)
+                // A gray that lets the page through would show the line inside its own dot.
+                var eraser = context
+                eraser.blendMode = .clear
+                eraser.fill(Path(ellipseIn: circle), with: .color(.black))
                 context.fill(Path(ellipseIn: circle), with: .color(color))
             }
         }
@@ -54,7 +58,7 @@ struct ProgressLibraryRow: View {
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .subheadline) private var figureWidth: CGFloat = 118
+    @ScaledMetric(relativeTo: .subheadline) private var figureWidth: CGFloat = 120
 
     /// Flat, and so drawn gray.
     private var isStill: Bool { row.change == .level || row.change == .same }
@@ -82,18 +86,21 @@ struct ProgressLibraryRow: View {
     }
 
     private var name: some View {
-        HStack(spacing: Spacing.xs) {
-            Text(verbatim: row.name)
-                .plateFont(.plateTitle)
-                .foregroundStyle(row.lastLogged == nil ? .inkPrimary : .inkSecondary)
-                .multilineTextAlignment(.leading)
-            if row.isOnTab {
-                Image(systemName: Symbol.onTab)
-                    .plateFont(.note)
-                    .foregroundStyle(.inkSecondary)
-                    .accessibilityLabel("On your Progress tab")
-            }
-        }
+        nameText
+            .plateFont(.plateTitle)
+            .foregroundStyle(row.lastLogged == nil ? .inkPrimary : .inkSecondary)
+            .multilineTextAlignment(.leading)
+            // A single word gets smaller rather than break in two.
+            .lineLimit(row.name.contains(" ") || dynamicTypeSize.isAccessibilitySize ? nil : 1)
+            .minimumScaleFactor(0.7)
+            .accessibilityLabel(row.isOnTab ? "\(row.name), \(String(localized: "On your Progress tab"))" : row.name)
+    }
+
+    /// The pin is part of the words, so that it follows the last of them.
+    private var nameText: Text {
+        guard row.isOnTab else { return Text(verbatim: row.name) }
+        let pin = Text(Image(systemName: Symbol.onTab)).font(.footnote).foregroundStyle(.inkSecondary)
+        return Text("\(Text(verbatim: row.name + "\u{00A0}"))\(pin)")
     }
 
     private var words: some View {
@@ -112,15 +119,18 @@ struct ProgressLibraryRow: View {
                     .plateFont(.note)
                     .accessibilityLabel("now \(row.standingText(figures))")
             } else {
-                Text(verbatim: row.standingText(figures)).plateFont(.figureSmall).foregroundStyle(.inkPrimary)
+                Text(verbatim: row.figureText(figures)).plateFont(.figureSmall).foregroundStyle(.inkPrimary)
+                if let rate = row.rateText { Text(verbatim: rate).plateFont(.note) }
                 if let waiting = row.waitingText { Text(verbatim: waiting).plateFont(.note) }
             }
         }
         .foregroundStyle(.inkSecondary)
         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
         .minimumScaleFactor(0.7)
-        .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? nil : figureWidth, alignment: .trailing)
-        .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: false)
+        // Only width may shrink it: offered too little height, a figure beside its mark is drawn smaller than the rest.
+        .fixedSize(horizontal: false, vertical: true)
+        // The same on every row, so that the lines stand under each other.
+        .frame(width: dynamicTypeSize.isAccessibilitySize ? nil : figureWidth, alignment: .trailing)
     }
 }
 
@@ -198,22 +208,44 @@ struct BigFinding: View {
 struct SmallFinding: View {
     let finding: ProgressFinding
     let figures: ProgressFigures
+    /// The only one, and so as wide as the page.
+    var isAlone = false
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     private static let pictureHeight: CGFloat = 92
+    private static let pictureWidth: CGFloat = 130
+
+    /// A picture as wide as the page would leave half of it empty.
+    private var isBeside: Bool {
+        switch finding {
+        case .shortMuscles, .best: return isAlone
+        case .moved, .protein: return false
+        }
+    }
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: Spacing.s) {
-                FindingPicture(finding: finding, figures: figures, isBig: false)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(height: Self.pictureHeight)
-                VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: finding.title(figures)).plateFont(.plateTitle)
-                    Text(verbatim: finding.detail(figures, isBig: false)).plateFont(.note).foregroundStyle(.inkSecondary)
+            Group {
+                if isBeside {
+                    AdaptiveStack(spacing: Spacing.m) {
+                        words.frame(maxWidth: .infinity, alignment: .leading)
+                        picture.frame(
+                            width: Self.pictureWidth,
+                            height: Self.pictureHeight,
+                            // Under its words in large text, and so in line with them.
+                            alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing
+                        )
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: Spacing.s) {
+                        picture
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(height: Self.pictureHeight)
+                        words
+                    }
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
             }
             .padding(PlateMetrics.padding)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -222,6 +254,17 @@ struct SmallFinding: View {
         .buttonStyle(.platePress)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var picture: some View { FindingPicture(finding: finding, figures: figures, isBig: false) }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: Spacing.xxs) {
+            Text(verbatim: finding.title(figures)).plateFont(.plateTitle)
+            Text(verbatim: finding.detail(figures, isBig: false)).plateFont(.note).foregroundStyle(.inkSecondary)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -288,12 +331,13 @@ private struct ProteinDays: View {
                     RoundedRectangle(cornerRadius: Radius.s, style: .continuous)
                         .fill(day.isReached ? Color.doneMark : .quietFill)
                         .frame(height: proxy.size.height * share(day))
-                        .overlay(alignment: .top) {
+                        // At the foot, clear of the target's line.
+                        .overlay(alignment: .bottom) {
                             if day.isReached {
                                 Image(systemName: Symbol.selected)
                                     .font(.caption2.weight(.heavy))
                                     .foregroundStyle(.onMetric)
-                                    .padding(.top, Spacing.xs)
+                                    .padding(.bottom, Spacing.s)
                             }
                         }
                 }

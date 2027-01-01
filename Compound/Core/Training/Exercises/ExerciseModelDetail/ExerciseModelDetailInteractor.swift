@@ -15,6 +15,8 @@ protocol ExerciseModelDetailInteractor: GlobalInteractor {
     func plannedSession(for template: WorkoutTemplateModel, in mesocycleId: String?, microcycleIndex: Int?) async throws -> WorkoutSessionModel
     func deloadRounding(for exercise: WorkoutExerciseModel) -> (Double) -> Double
     func getPreference(templateId: String) -> ExerciseUnitPreference
+    var userExercises: [ExerciseModel] { get }
+    func setMuscles(_ muscles: [Muscles: MuscleTargetType], ofOwnExercise id: String) async throws
     func deleteExerciseModel(exerciseId: String) async throws
 }
 

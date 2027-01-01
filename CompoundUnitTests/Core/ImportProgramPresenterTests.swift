@@ -55,6 +55,9 @@ struct ImportProgramPresenterTests {
             pickerCallbacks.append(onSelect)
         }
 
+        private(set) var musclePicks: [PickMusclesDelegate] = []
+        func showPickMusclesView(delegate: PickMusclesDelegate) { musclePicks.append(delegate) }
+
         func dismissEnvironment() { dismissals += 1 }
         func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
     }
@@ -196,6 +199,27 @@ struct ImportProgramPresenterTests {
             #expect(screen.presenter.status(of: name) == first.name)
             #expect(screen.interactor.trackedEventNames.contains { $0.contains("UseSuggestion") })
         }
+    }
+
+    @Test("Test A New Exercise Can Be Given Its Muscles, And Saves Without Them Too")
+    func testPickMuscles() async throws {
+        let screen = makeScreen()
+        await screen.presenter.importFile(at: ProgramFixtures.url("sample-program.csv"))
+        screen.presenter.onCreatePressed(name: "Row")
+        screen.presenter.onCreatePressed(name: "Leg Press")
+        #expect(screen.router.musclePicks.isEmpty)
+        #expect(screen.presenter.canSave)
+
+        screen.presenter.onNamePressed("Row")
+        try #require(screen.router.musclePicks.first).onSave([.lats: .primary])
+        #expect(screen.presenter.musclesNote(of: "Row") == Muscles.lats.name)
+        #expect(screen.presenter.musclesNote(of: "Leg Press") == String(localized: "tap to say what it trains"))
+
+        await screen.presenter.save()
+        #expect(screen.interactor.savedExercises.map(\.muscleGroups) == [[.lats: .primary], [:]])
+        let planned = screen.interactor.savedMesocycles.flatMap(\.workoutTemplates).flatMap(\.exercises).map(\.exercise)
+        #expect(planned.contains { $0.name == "Row" })
+        #expect(planned.filter { $0.name == "Row" }.allSatisfy { $0.muscleGroups == [.lats: .primary] })
     }
 
     @Test("Test A Failed Save Shows The Error And Keeps The Screen")

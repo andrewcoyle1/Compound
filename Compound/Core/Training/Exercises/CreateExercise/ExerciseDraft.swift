@@ -117,14 +117,7 @@ struct ExerciseDraft: Equatable {
 
     // MARK: - What it trains
 
-    /// One tap: it trains it. Two: it only helps. Three: neither.
-    mutating func tap(_ muscle: Muscles) {
-        switch muscles[muscle] {
-        case nil: muscles[muscle] = .primary
-        case .primary: muscles[muscle] = .secondary
-        case .secondary: muscles[muscle] = nil
-        }
-    }
+    mutating func tap(_ muscle: Muscles) { muscles.tap(muscle) }
 
     func count(_ target: MuscleTargetType) -> Int { muscles.values.count { $0 == target } }
 

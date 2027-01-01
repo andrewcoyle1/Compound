@@ -46,6 +46,15 @@ struct ExerciseModelDetailPresenterTests {
         }
 
         func deleteExerciseModel(exerciseId: String) async throws { }
+
+        var userExercises: [ExerciseModel] = []
+        var setMusclesError: Error?
+
+        func setMuscles(_ muscles: [Muscles: MuscleTargetType], ofOwnExercise id: String) async throws {
+            if let setMusclesError { throw setMusclesError }
+            guard let index = userExercises.firstIndex(where: { $0.id == id }) else { return }
+            userExercises[index].muscleGroups = muscles
+        }
     }
 
     /// Declared unguarded: the test target builds without `-DDEV`, so guarding it the way the
@@ -60,6 +69,33 @@ struct ExerciseModelDetailPresenterTests {
 
         func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { workouts.append(delegate) }
         func showDevSettingsView() { }
+
+        private(set) var musclePicks: [PickMusclesDelegate] = []
+        private(set) var alertTitles: [String] = []
+        func showPickMusclesView(delegate: PickMusclesDelegate) { musclePicks.append(delegate) }
+        func showSimpleAlert(title: String, subtitle: String?) { alertTitles.append(title) }
+    }
+
+    @Test("Test Only Their Own Exercise Can Change What It Trains, And The Page Follows")
+    func testSetMuscles() async {
+        let interactor = Interactor()
+        let router = Router()
+        let presenter = ExerciseModelDetailPresenter(interactor: interactor, router: router)
+        let exercise = exerciseModel()
+        #expect(!presenter.canChangeMuscles(of: exercise))
+
+        interactor.userExercises = [exercise]
+        #expect(presenter.canChangeMuscles(of: exercise))
+        presenter.onMusclesPressed(exercise: exercise)
+        #expect(router.musclePicks.map(\.name) == ["Bench Press"])
+
+        await presenter.setMuscles([.chest: .primary], of: exercise)
+        #expect(presenter.current(exercise).muscleGroups == [.chest: .primary])
+
+        interactor.setMusclesError = TrainingTabTestError.failed
+        await presenter.setMuscles([:], of: exercise)
+        #expect(presenter.current(exercise).muscleGroups == [.chest: .primary])
+        #expect(router.alertTitles == [String(localized: "Unable to Save")])
     }
 
     private struct Screen {

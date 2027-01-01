@@ -33,22 +33,6 @@ struct Constants {
     static let onboardingModuleId = "onboarding"
     static let tabBarModuleId = "tabbar"
 
-    static var mixpanelDistinctId: String? {
-        #if MOCK
-        return nil
-        #else
-        return DataPermissionManager.storedSharesStatistics ? MixpanelService.distinctId : nil
-        #endif
-    }
-    
-    static var firebaseAnalyticsAppInstanceID: String? {
-        #if MOCK
-        return nil
-        #else
-        return DataPermissionManager.storedSharesStatistics ? FirebaseAnalyticsService.appInstanceID : nil
-        #endif
-    }
-    
     @MainActor
     static var firebaseAppClientId: String? {
         #if MOCK

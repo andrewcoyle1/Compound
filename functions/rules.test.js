@@ -85,8 +85,8 @@ t("users: only the owner deletes their profile, whatever its username (account d
     await assertSucceeds(deleteDoc(doc(db(BOB), `users/${BOB}`)));
 });
 
-t("ai_usage and server_state: closed to every client", async () => {
-    for (const path of [`ai_usage/${ALICE}`, "server_state/account_privacy"]) {
+t("ai_usage, server_state and erasures: closed to every client", async () => {
+    for (const path of [`ai_usage/${ALICE}`, "server_state/account_privacy", `erasures/${ALICE}`]) {
         await seed(path, { n: 1 });
         await assertFails(getDoc(doc(db(ALICE), path)));
         await assertFails(setDoc(doc(db(ALICE), path), { n: 0 }));

@@ -76,6 +76,9 @@ struct WorkoutTemplateDetailPresenterTests {
         exercise.substituteExerciseIds = [library[2].id, "gone", library[1].id]
 
         #expect(exercise.alternativeNames(in: library) == [library[2].name, library[1].name])
+
+        exercise.exercise = library[2]
+        #expect(exercise.alternativeNames(in: library) == [library[1].name])
     }
 
     @Test("Test Only A Web Link Opens")

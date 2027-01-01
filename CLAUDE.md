@@ -723,7 +723,7 @@ through workload identity federation; no key is stored anywhere.
   - The Storage rules need only Firebase Rules Admin, because `firebase.json` gives them the deploy target `photos` and
     `.firebaserc` names each project's bucket for it. Without a target, firebase-tools looks up the default bucket, and
     this account got a 404 for it on 31 Dec 2026, though it exists and `releaseDeployReads` holds
-    `firebasestorage.defaultBucket.get`. No release has used this yet.
+    `firebasestorage.defaultBucket.get`. The release of 1 Jan 2027 deployed them this way.
 - Not yet exercised: deploying a **new** callable, which sets its invoker policy and may need one
   more permission. If a deploy fails on a permission, add it to `releaseDeployReads` (reads) or the
   narrowest role that grants it, and record it here.

@@ -102,8 +102,7 @@ struct MonthOfUseTests {
                 // Only a signed-in person can move to another phone.
                 try cloud.set(UserModel.CodingKeys.isAnonymous.rawValue, to: false, in: "users")
                 phone = try await Phone(cloud)
-                let new = look(at: phone.today, of: phone)
-                #expect(new == old, "A new phone shows another day")
+                #expect(look(at: phone.today, of: phone) == old, "A new phone shows another day")
             }
 
             // Left open since last night, and opened afresh, show the same day.
@@ -120,8 +119,7 @@ struct MonthOfUseTests {
                 diary.append(stamp() + (try await checkIn(on: phone)))
             }
             if phone.today.offersAccount {
-                diary.append(stamp() + "hides the account offer")
-                phone.today.onAccountOfferDismissed()
+                diary.append(hideAccountOffer(on: phone, day))
                 offers += 1
             }
             if day == Self.nextPlanOn { try await startPlan(on: phone) }
@@ -202,6 +200,13 @@ struct MonthOfUseTests {
     }
 
     // MARK: - Reading the screens
+
+    /// A few minutes after the day's two looks: hidden between them, the offer's seven days would end between them too.
+    private func hideAccountOffer(on phone: Phone, _ day: Int) -> String {
+        move(to: at(day, 7, 20))
+        phone.today.onAccountOfferDismissed()
+        return stamp() + "hides the account offer"
+    }
 
     private func look(at today: TodayPresenter, of phone: Phone) -> Look {
         let moments = today.moments

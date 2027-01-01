@@ -145,9 +145,11 @@ struct ProgramsListTests {
         #expect(presenter.isAdding)
         await presenter.onBlockPressed(interactor.mesocycles[0], on: .yours)
         await presenter.onBlockPressed(interactor.mesocycles[1], on: .readyMade)
-        try #require(router.readyMade.first?.onAdded)(interactor.mesocycles[1])
+        let onAdded = try #require(router.readyMade.first?.onAdded)
+        onAdded(interactor.mesocycles[1])
         presenter.onNewBlockPressed()
-        try #require(router.designs.first?.onMade)(interactor.mesocycles[2])
+        let onMade = try #require(router.designs.first?.onMade)
+        onMade(interactor.mesocycles[2])
         #expect(picked == ["build", "strength", "peak"])
         #expect(router.environmentDismissals == 3)
     }

@@ -57,7 +57,8 @@ struct LaunchSpeedTests {
             for index in 0..<6 { _ = library.allExercises.first { $0.id == "none-\(index)" } }
         }
         // The first launch ever, and the first after an update that changes the library.
-        Logs.time("LAUNCH the library written", runs: 2) { try? library.resetAndReseed() }
+        let written = try await ContinuousClock().measure { try await library.resetAndReseed() }
+        print("SPEED | LAUNCH the library written | \(written / .milliseconds(1)) ms")
     }
 
     @Test("Time Making Every Manager")

@@ -197,9 +197,9 @@ struct CoreInteractor: GlobalInteractor {
         // Seed system content after all sync engines have started listening,
         // so local persistence is loaded and allExercises is populated before
         // workout templates try to resolve exercises by ID.
-        try? exerciseModelManager.seedExercisesIfNeeded()
-        try? workoutTemplateManager.seedWorkoutTemplatesIfNeeded(exercises: exerciseModelManager.allExercises)
-        try? mesocycleManager.seedMesocyclesIfNeeded(workouts: workoutTemplateManager.systemWorkoutTemplates)
+        try? await exerciseModelManager.seedExercisesIfNeeded()
+        try? await workoutTemplateManager.seedWorkoutTemplatesIfNeeded(exercises: exerciseModelManager.allExercises)
+        try? await mesocycleManager.seedMesocyclesIfNeeded(workouts: workoutTemplateManager.systemWorkoutTemplates)
         await migrateActiveMesocycleToMacrocycleIfNeeded()
         Task { await stampMachineBaseOnPastSessions() }
         // After the sessions and exercises: the upload queue is sent from them. Not awaited, so a

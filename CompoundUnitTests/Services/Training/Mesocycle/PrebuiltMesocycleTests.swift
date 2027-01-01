@@ -80,40 +80,40 @@ struct PrebuiltMesocycleTests {
     // MARK: - Seeding
 
     @Test("Test Seeding Twice Leaves One Copy Of Each Program")
-    func testSeedingIsIdempotent() throws {
+    func testSeedingIsIdempotent() async throws {
         let (manager, _) = makeManager()
         #expect(manager.prebuiltMesocycles.isEmpty)
 
-        try manager.seedMesocyclesIfNeeded(workouts: PrebuiltSeedData.workoutTemplates)
+        try await manager.seedMesocyclesIfNeeded(workouts: PrebuiltSeedData.workoutTemplates)
         let first = manager.prebuiltMesocycles.map(\.id).sorted()
         #expect(first.count == 4)
         #expect(manager.hasSeeded)
 
-        try manager.seedMesocyclesIfNeeded(workouts: PrebuiltSeedData.workoutTemplates)
+        try await manager.seedMesocyclesIfNeeded(workouts: PrebuiltSeedData.workoutTemplates)
         #expect(manager.prebuiltMesocycles.map(\.id).sorted() == first)
     }
 
     @Test("Test An Older Version Is Reseeded Without Duplicating")
-    func testAnOlderVersionIsReseeded() throws {
+    func testAnOlderVersionIsReseeded() async throws {
         let (manager, defaults) = makeManager()
-        try manager.seedMesocyclesIfNeeded(workouts: PrebuiltSeedData.workoutTemplates)
+        try await manager.seedMesocyclesIfNeeded(workouts: PrebuiltSeedData.workoutTemplates)
         defaults.set(0, forKey: MesocycleManager.seedingVersionKey)
 
-        try manager.seedMesocyclesIfNeeded(workouts: PrebuiltSeedData.workoutTemplates)
+        try await manager.seedMesocyclesIfNeeded(workouts: PrebuiltSeedData.workoutTemplates)
 
         #expect(manager.prebuiltMesocycles.count == 4)
         #expect(manager.seedingVersion > 0)
     }
 
     @Test("Test Seeding Before Workouts Exist Does Nothing And Can Retry")
-    func testSeedingWithoutWorkoutsIsANoOp() throws {
+    func testSeedingWithoutWorkoutsIsANoOp() async throws {
         let (manager, _) = makeManager()
 
-        try manager.seedMesocyclesIfNeeded(workouts: [])
+        try await manager.seedMesocyclesIfNeeded(workouts: [])
         #expect(manager.prebuiltMesocycles.isEmpty)
         #expect(!manager.hasSeeded)
 
-        try manager.seedMesocyclesIfNeeded(workouts: PrebuiltSeedData.workoutTemplates)
+        try await manager.seedMesocyclesIfNeeded(workouts: PrebuiltSeedData.workoutTemplates)
         #expect(manager.prebuiltMesocycles.count == 4)
     }
 

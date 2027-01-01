@@ -270,6 +270,8 @@ export interface PlanWeek {
   number: number;
   monday: string;
   phase: PlanPhase;
+  /** The distance of the race the week builds to. After a race, the next one's. */
+  toward: RaceDistance;
   isEasier: boolean;
   /** Swimming, riding and running. Lifting and races are left out. */
   minutes: number;
@@ -626,7 +628,7 @@ class Planner {
     for (const session of [...rides, ...runs].sort((x, y) => Number(y.effort === 'hard') - Number(x.effort === 'hard'))) {
       days.place(session);
     }
-    return { number: week.n, monday: week.monday, phase: week.phase, isEasier: week.isEasier, minutes: all, sessions: days.sorted(), races: [] };
+    return { number: week.n, monday: week.monday, phase: week.phase, toward: input.distance, isEasier: week.isEasier, minutes: all, sessions: days.sorted(), races: [] };
   }
 
   /** Adds race week. Before a midweek race its first days fall in the week before, and take their place there. */
@@ -649,7 +651,7 @@ class Planner {
     const firstDay = addDays(input.raceDay, -RACE_WEEK[0]!.before);
     const kept = before.sessions.filter((s) => s.day < firstDay);
     weeks.push(withSessions(before, [...kept, ...last.filter((s) => s.day < monday)]));
-    const race: PlanWeek = { number: before.number + 1, monday, phase: 'taper', isEasier: false, minutes: 0, sessions: [], races: [] };
+    const race: PlanWeek = { number: before.number + 1, monday, phase: 'taper', toward: input.distance, isEasier: false, minutes: 0, sessions: [], races: [] };
     weeks.push({ ...withSessions(race, last.filter((s) => s.day >= monday)), races: [{ day: input.raceDay, distance: input.distance, priority: 'A' }] });
   }
 

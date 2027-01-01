@@ -51,6 +51,47 @@ lower than 22% but never higher.
 All of this is Compound's own choice. I found no trial of how to join two builds, so the 75% is a cautious guess, and the
 race itself is counted as the long run that the 4-week rule looks back to.
 
+## Workouts and zones
+
+`maths/src/planWorkout.ts` turns each planned session into a workout, and a zone into a target for one person.
+
+**Five zones.** 1 and 2 are easy, 3 is steady, 4 is at the threshold and 5 is above it. `zoneTarget` gives an effort
+from 1 to 10 always, and a pace, a power or a heart rate where the person's threshold is known:
+
+| Zone | Effort | Ride, share of threshold power | Run, share of threshold speed | Swim, share of threshold speed | Heart rate, share of the way from resting to highest |
+|---|---|---|---|---|---|
+| 1 | 2 to 3 | 45 to 55% | 65 to 78% | 80 to 88% | 50 to 60% |
+| 2 | 3 to 4 | 56 to 75% | 78 to 88% | 88 to 94% | 60 to 70% |
+| 3 | 5 to 6 | 76 to 90% | 88 to 95% | 94 to 98% | 70 to 80% |
+| 4 | 7 to 8 | 91 to 105% | 95 to 102% | 98 to 102% | 80 to 90% |
+| 5 | 9 | 106 to 120% | 102 to 112% | 102 to 108% | 90 to 100% |
+
+**Every share in this table is Compound's own choice.** They are close to the tables coaches use (the riding column is
+Coggan's well-known one), and no trial sets them. The heart-rate method is Karvonen's of 1957, for which I found no DOI.
+
+**Workouts** (`weekWorkouts`). Every workout is exactly as long as its session.
+
+- An easy or long session: up to 10 minutes in zone 1, then zone 2.
+- A hard session: a warm-up, repeats, a cool-down. The repeats add up to at most 40% of the session, which is what the
+  plan already counts as hard, so a workout is never harder than the week's hard share allows.
+- The kind of repeat follows the phase: steady (zone 3) in the first part; at the threshold (zone 4, 8 minutes) and
+  short (zone 5, 3 minutes with 3 easy) in turn in the second; at the race's own effort in the last weeks and the taper
+  (zone 4 for a sprint, an Olympic race and a 10K, zone 3 for the longer ones).
+- The work grows because the sessions grow. Nothing else progresses yet.
+
+| Rule | What it rests on | Limits |
+|---|---|---|
+| Threshold repeats are 8 minutes. | [Seiler 2013](https://doi.org/10.1111/j.1600-0838.2011.01351.x) (abstract only, not read in full): 35 recreational cyclists, 7 weeks, two interval sessions a week. 4 x 8 minutes at about 90% of peak heart rate improved more than 4 x 4, 4 x 16 or easy riding alone. | One study, cyclists, each repeat as hard as could be held for all four. The abstract doesn't give the recovery. |
+| A ride test is 20 minutes all out, and 95% of its power is the threshold. | [Karsten 2021](https://doi.org/10.3389/fphys.2020.613151): in 17 trained riders it was 7 W under critical power on average, with limits of agreement from 19 W under to 33 W over. | The authors say the two should not be swapped for each other. It is an estimate. It needs a power meter. |
+| A run test is 12 minutes and 3 minutes all out, half an hour apart. The critical speed is the extra distance over the extra time. | [Lipková 2025](https://doi.org/10.3389/fspor.2025.1520914): a review of 19 studies recommends time trials of about 3 to 12 minutes, at least two, 30 to 60 minutes apart. | Mostly experienced male runners. Two trials are the least, and three are more exact. |
+| A swim test is a long and a short effort, used the same way. | [Wakayoshi 1992](https://doi.org/10.1007/bf00717953) (not read in full). | [Dekerle 2005](https://doi.org/10.1055/s-2004-821227) (title only, not read) reports that critical swimming speed is not the speed at the maximal lactate steady state, so it may sit a little above what can be held. The plan's efforts are 8 and 4 minutes, which is Compound's own choice: the studies used set distances. |
+
+**Tests in the plan** (`testWeeks`): the second week of each plan, then the week after an easier week once six weeks
+have passed, and never in a taper or a race week. The hard ride becomes the ride test if it is 50 minutes or longer, and
+a hard run the run test if it is an hour or longer. A swim is tested only when the week's hard share has room for its
+12 hard minutes. `ftpFromTwentyMinutes` and `thresholdPace` turn a test's result into a threshold. The spacing is
+Compound's own choice.
+
 ## What it asks, and what each answer does
 
 | Answer | What it changes |
@@ -112,10 +153,16 @@ No source settles these. Each must be listed under `ownChoices` in the method no
 - It gives no injury score, and doesn't promise to prevent injury.
 - It does not read what was done: it is written once. Stage 4 changes that.
 - It has no rule for an injury beyond the long run, the weekly running and "this sport hurts". Stage 3 adds them.
-- It sets no pace, heart-rate zone or power yet, and a session has no sets. Stage 2 adds them. "Easy", "steady" and "hard" are by feel.
+- Long sessions are all easy. There is no race-pace work inside a long ride or run yet, which a coach would likely add.
+- A swim workout is in minutes, not lengths of the pool.
+- It does not yet take a threshold from logged sessions, or change one without a test. "Easy", "steady" and "hard" are by feel.
 - It can't tell if someone is fit to start. It asks about chest pain, fainting and heart conditions, and sends them to a doctor.
 
 ## How it is checked
+
+`maths/test/planWorkout.test.ts` checks more than 10,000 workouts across every distance and profile: each is as long as its
+session, each hard one stays within what the plan counted as hard, and each week stays within its hard share, tests
+included.
 
 `maths/test/trainingPlan.test.ts` writes plans for 4,000 made-up people at every distance, 2,000 more under settings changed
 at random (many to values far outside their ranges), and 1,000 seasons. It holds each to the rules: the long-run limit, the

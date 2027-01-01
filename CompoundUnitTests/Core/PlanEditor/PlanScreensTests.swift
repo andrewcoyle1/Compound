@@ -173,10 +173,11 @@ struct PlanScreensTests {
         }
         let program = Macrocycle(id: "winter", authorId: "me", name: "Winter", mesocycleIds: ids, status: status, mesocycleStartedAt: interactor.startedAt)
         interactor.macrocycles = [program]
+        let onBlockAdded: (@MainActor (ProgramChange) -> Void)? = asPage ? { _ in } : nil
         return PlanPresenter(
             interactor: interactor, router: router, plan: plan, isNew: false,
             program: EditMesocycleDelegate(
-                mesocycle: plan, macrocycle: program, place: ids.firstIndex(of: "plan"), onBlockAdded: asPage ? { _ in } : nil
+                mesocycle: plan, macrocycle: program, place: ids.firstIndex(of: "plan"), onBlockAdded: onBlockAdded
             )
         )
     }

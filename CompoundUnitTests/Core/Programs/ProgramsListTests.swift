@@ -18,7 +18,7 @@ struct ProgramsListTests {
     }
 
     @Test func theProgramFollowedIsAboveTheOthers() {
-        let presenter = list(ProgramFixtures.followed())
+        let presenter = list(ProgramSamples.followed())
         #expect(presenter.following?.id == "winter")
         #expect(presenter.followingDetail == "Strength, round 3 of 4")
         #expect(presenter.workoutsToGo == 10)
@@ -29,8 +29,8 @@ struct ProgramsListTests {
     /// An account from before programs.
     @Test func aBlockWithNoProgramAroundItShowsAsOne() {
         let interactor = SpyProgramInteractor()
-        interactor.mesocycles = ProgramFixtures.blocks
-        interactor.loneRun = MesocycleSchedule.Run(mesocycle: interactor.mesocycles[0], startedAt: ProgramFixtures.date)
+        interactor.mesocycles = ProgramSamples.blocks
+        interactor.loneRun = MesocycleSchedule.Run(mesocycle: interactor.mesocycles[0], startedAt: ProgramSamples.date)
         let presenter = list(interactor)
         #expect(presenter.following?.name == "Build")
         #expect(presenter.followingDetail == "Round 1 of 6")
@@ -38,18 +38,18 @@ struct ProgramsListTests {
 
     @Test func withNothingFollowedMoreReadyMadeOnesShow() {
         let interactor = SpyProgramInteractor()
-        interactor.prebuiltMesocycles = (1...5).map { ProgramFixtures.block("ready-\($0)") }
+        interactor.prebuiltMesocycles = (1...5).map { ProgramSamples.block("ready-\($0)") }
         #expect(list(interactor).following == nil)
         #expect(list(interactor).few(of: .readyMade).count == 4)
         #expect(list(interactor).showsAll(of: .readyMade))
 
-        interactor.mesocycles = ProgramFixtures.blocks
-        interactor.macrocycles = [ProgramFixtures.program("p", ["build"], .active)]
+        interactor.mesocycles = ProgramSamples.blocks
+        interactor.macrocycles = [ProgramSamples.program("p", ["build"], .active)]
         #expect(list(interactor).few(of: .readyMade).count == 2)
     }
 
     @Test func aBlockSaysWhereElseItIsAndWhenItWasDone() {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         let shelves = list(interactor).shelves
         interactor.finishedBlocks = ["peak", "strength"].map { id in
             FinishedBlock(
@@ -59,19 +59,19 @@ struct ProgramsListTests {
         }
         #expect(shelves.detail(of: interactor.mesocycles[1]) == "4 rounds, in 2 programs")
         #expect(shelves.detail(of: interactor.mesocycles[2]) == "3 rounds, done in Feb")
-        #expect(shelves.detail(of: ProgramFixtures.block("other")) == "4 rounds")
+        #expect(shelves.detail(of: ProgramSamples.block("other")) == "4 rounds")
     }
 
     /// The latest changed first, and an easy round is not a block to pick.
     @Test func yourBlocksAreTheLatestFirst() {
         let interactor = SpyProgramInteractor()
-        let old = ProgramFixtures.block("old")
-        interactor.mesocycles = [old, old.easyRound(now: ProgramFixtures.date), ProgramFixtures.block("new", modified: 9)]
+        let old = ProgramSamples.block("old")
+        interactor.mesocycles = [old, old.easyRound(now: ProgramSamples.date), ProgramSamples.block("new", modified: 9)]
         #expect(list(interactor).shelves.yours.map(\.id) == ["new", "old"])
     }
 
     @Test func everythingOpens() {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         let presenter = list(interactor, isPicking: true)
         presenter.onProgramPressed(presenter.programs[0])
         #expect(router.programs.map(\.macrocycle.id) == ["summer"])
@@ -97,7 +97,7 @@ struct ProgramsListTests {
     }
 
     @Test func deletingAsksFirstAndAFailureSaysSo() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         let presenter = list(interactor)
         presenter.onDeletePressed(presenter.programs[0])
         presenter.showDeleteAlert(mesocycle: interactor.mesocycles[0])
@@ -122,7 +122,7 @@ struct ProgramsListTests {
     }
 
     @Test func oneOfYourBlocksBecomesAProgram() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         var made: [String] = []
         let presenter = new(interactor, .program { made.append($0.id) })
         await presenter.onBlockPressed(interactor.mesocycles[2], on: .yours)
@@ -139,7 +139,7 @@ struct ProgramsListTests {
 
     /// Whichever way a block is come by, the page closes and the program takes it. Nothing starts.
     @Test func aBlockForAProgramIsHandedOver() async throws {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         var picked: [String] = []
         let presenter = new(interactor, .block { picked.append($0.id) })
         #expect(presenter.isAdding)

@@ -20,7 +20,7 @@ struct MacrocycleDetailPresenterTests {
     }
 
     @Test func eachBlockSaysWhereItIs() {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         let presenter = screen(interactor)
         #expect(presenter.program.blocks.map(presenter.detail) == ["6 rounds, done", "Now, round 3 of 4", "3 rounds, 2 workouts each"])
         #expect(presenter.footFigure.0 == "10")
@@ -35,7 +35,7 @@ struct MacrocycleDetailPresenterTests {
     }
 
     @Test func theMainButtonOpensTheNextWorkout() {
-        screen(ProgramFixtures.followed()).onMainPressed()
+        screen(ProgramSamples.followed()).onMainPressed()
         #expect(router.workouts.first?.workoutTemplate.id == "strength-push")
         #expect(router.workouts.first?.mesocycleId == "strength")
         #expect(router.workouts.first?.microcycleIndex == 3)
@@ -44,7 +44,7 @@ struct MacrocycleDetailPresenterTests {
     // MARK: - Names
 
     @Test func aBlockIsRenamedEverywhereAndBack() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         let presenter = screen(interactor)
         presenter.onRenamePressed(presenter.program.blocks[1])
         #expect(presenter.othersWithName == ["Summer"])
@@ -58,7 +58,7 @@ struct MacrocycleDetailPresenterTests {
     }
 
     @Test func aProgramIsRenamedAndBack() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         let presenter = screen(interactor)
         await presenter.onRenamed("Dark Months")
         #expect(presenter.program.name == "Dark Months")
@@ -69,8 +69,8 @@ struct MacrocycleDetailPresenterTests {
 
     /// One block and its program share a name, so changing it changes the block's.
     @Test func aProgramOfOneBlockRenamesTheBlock() async {
-        let interactor = ProgramFixtures.followed()
-        interactor.macrocycles.append(ProgramFixtures.program("alone", ["peak"]))
+        let interactor = ProgramSamples.followed()
+        interactor.macrocycles.append(ProgramSamples.program("alone", ["peak"]))
         let presenter = screen(interactor, 2)
         await presenter.onRenamed("Top")
         #expect(interactor.mesocycles[2].name == "Top")
@@ -78,7 +78,7 @@ struct MacrocycleDetailPresenterTests {
     }
 
     @Test func aTapElsewhereEndsNamingInsteadOfOpening() {
-        let presenter = screen(ProgramFixtures.followed())
+        let presenter = screen(ProgramSamples.followed())
         presenter.onRenamePressed(presenter.program.blocks[1])
         presenter.onBlockPressed(presenter.program.blocks[0])
         #expect(presenter.namingPlace == nil)
@@ -91,7 +91,7 @@ struct MacrocycleDetailPresenterTests {
     // MARK: - Its blocks
 
     @Test func blocksMoveAndComeOutWithAWayBack() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         let presenter = screen(interactor, 1)
         let first = presenter.program.blocks[0]
         #expect(!presenter.canMove(first, by: -1))
@@ -111,15 +111,15 @@ struct MacrocycleDetailPresenterTests {
 
     /// A block that was deleted leaves a gap in the places, which a move steps over.
     @Test func aMoveStepsOverABlockThatIsGone() async {
-        let interactor = ProgramFixtures.followed()
-        interactor.macrocycles.append(ProgramFixtures.program("gap", ["build", "gone", "peak"]))
+        let interactor = ProgramSamples.followed()
+        interactor.macrocycles.append(ProgramSamples.program("gap", ["build", "gone", "peak"]))
         let presenter = screen(interactor, 2)
         await presenter.onMovePressed(presenter.program.blocks[1], by: -1)
         #expect(presenter.program.blocks.map(\.mesocycle.id) == ["peak", "build"])
     }
 
     @Test func aBlockPickedGoesLast() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         let presenter = screen(interactor)
         presenter.onAddPressed()
         #expect(router.newPrograms.count == 1)
@@ -129,7 +129,7 @@ struct MacrocycleDetailPresenterTests {
     }
 
     @Test func aFailedSaveSaysSoAndOffersNoUndo() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         interactor.fails = true
         let presenter = screen(interactor)
         await presenter.onRenamed("Dark Months")
@@ -141,7 +141,7 @@ struct MacrocycleDetailPresenterTests {
     // MARK: - Starting and deleting
 
     @Test func aStartComesBackWithItsUndo() {
-        let presenter = screen(ProgramFixtures.followed(), 1)
+        let presenter = screen(ProgramSamples.followed(), 1)
         presenter.onStartPressed(at: presenter.program.blocks[1])
         #expect(router.starts.first?.place == 1)
         router.starts.first?.onStarted(ProgramChange(kind: .started) { })
@@ -149,7 +149,7 @@ struct MacrocycleDetailPresenterTests {
     }
 
     @Test func deletingAsksAndThenLeaves() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         let presenter = screen(interactor)
         presenter.onDeletePressed()
         #expect(router.alertTitles == ["Delete Winter?"])
@@ -174,7 +174,7 @@ struct ProgramStartPresenterTests {
     }
 
     @Test func itStartsAtTheBeginningAndSaysWhatStops() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         let presenter = screen(interactor, 1)
         #expect(presenter.mainTitle == "Start from the Beginning")
         #expect(presenter.note?.title == "Winter stops here")
@@ -184,7 +184,7 @@ struct ProgramStartPresenterTests {
     }
 
     @Test func whatComesBeforeTheStartCountsAsDone() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         var changes: [ProgramChange.Kind] = []
         let presenter = screen(interactor, 1, at: 1) { changes.append($0.kind) }
         #expect(presenter.blocks.map(presenter.detail) == ["counts as done", "6 rounds"])
@@ -196,21 +196,21 @@ struct ProgramStartPresenterTests {
     }
 
     @Test func anotherBlockBeginsAtItsFirstRound() {
-        let presenter = screen(ProgramFixtures.followed(), 1, at: 1)
+        let presenter = screen(ProgramSamples.followed(), 1, at: 1)
         presenter.onRoundPressed(5)
         presenter.onBlockPressed(presenter.blocks[0])
         #expect(presenter.round == 0)
     }
 
     @Test func startingTheOneBeingFollowedMovesThePlace() {
-        #expect(screen(ProgramFixtures.followed(), 0).note?.title == "You’re following this one")
-        let interactor = ProgramFixtures.followed()
+        #expect(screen(ProgramSamples.followed(), 0).note?.title == "You’re following this one")
+        let interactor = ProgramSamples.followed()
         interactor.macrocycles.removeFirst()
         #expect(screen(interactor, 0).note == nil)
     }
 
     @Test func aFailedStartStays() async {
-        let interactor = ProgramFixtures.followed()
+        let interactor = ProgramSamples.followed()
         interactor.fails = true
         let presenter = screen(interactor, 1)
         await presenter.onStartPressed()

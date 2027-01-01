@@ -107,7 +107,7 @@ final class SpyProgramRouter: SpyScreenRouter, MesocycleLibraryRouter, Macrocycl
 
 /// Build (6 rounds), Strength (4) and Peak (3), of two workouts and a rest day.
 @MainActor
-enum ProgramFixtures {
+enum ProgramSamples {
     static let date = Date(timeIntervalSince1970: 1_790_000_000)
 
     static func block(_ id: String, rounds: Int = 4, modified: TimeInterval = 0) -> Mesocycle {

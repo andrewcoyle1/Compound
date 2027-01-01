@@ -80,6 +80,13 @@ extension DietPlan {
         return (earlier.last { $0.startsOn.map { $0 <= dayKey } ?? true } ?? earlier[0]).days
     }
 
+    /// Whether there were targets before a day. Changing them makes a new plan, which remembers the ones it replaced.
+    func hasRun(before day: Date) -> Bool {
+        if createdAt < day { return true }
+        let key = day.dayKey
+        return startsOn.map { $0 < key } ?? false || (earlier ?? []).contains { $0.startsOn.map { $0 < key } ?? true }
+    }
+
     /// The day's target, or nil when the plan has none for its weekday.
     func day(on date: Date, calendar: Calendar = .current) -> DailyMacroTarget? {
         let week = days(on: date.dayKey)

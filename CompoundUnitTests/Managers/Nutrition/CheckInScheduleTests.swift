@@ -89,6 +89,23 @@ struct CheckInScheduleTests {
         #expect(state(today: day(2), record: record) == .notDue)
     }
 
+    /// The week is kept as its Monday's midnight where the person was. West of there that is still Sunday,
+    /// and the check-in used to come back after the flight.
+    @Test("A week done before a flight isn't due again after it", arguments: ["America/New_York", "Pacific/Honolulu", "Asia/Tokyo", "Pacific/Auckland"])
+    func doneBeforeAFlight(zone: String) {
+        var there = Self.calendar
+        there.timeZone = TimeZone(identifier: zone) ?? .gmt
+        func stateThere(_ record: CheckInRecord, on offset: Int) -> CheckInState {
+            CheckInSchedule.state(today: day(offset).addingTimeInterval(43_200), settings: settings(weekday: 2), record: record, break: nil, calendar: there)
+        }
+        let completed = CheckInRecord(authorId: "user-1", lastCompletedWeekStart: monday)
+        let skipped = CheckInRecord(authorId: "user-1", lastSkippedWeekStart: monday)
+        #expect(stateThere(completed, on: 2) == .notDue)
+        #expect(stateThere(skipped, on: 2) == .notDue)
+        // The week after is its own.
+        #expect(stateThere(completed, on: 9) != .notDue)
+    }
+
     @Test("Test Not Due After Skipping This Week")
     func testNotDueAfterSkippingThisWeek() {
         let record = CheckInRecord(authorId: "user-1", lastSkippedWeekStart: monday)

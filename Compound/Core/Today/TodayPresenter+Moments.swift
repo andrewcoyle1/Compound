@@ -327,7 +327,6 @@ extension TodayPresenter {
                 try await interactor.endLoggingBreak()
                 interactor.trackEvent(event: Event.endBreakSuccess)
                 interactor.playHaptic(option: .success)
-                checkInState = interactor.checkInState
             } catch {
                 interactor.trackEvent(event: Event.endBreakFail(error: error))
                 router.showFailure(String(localized: "Unable to End Your Break"), error: error)

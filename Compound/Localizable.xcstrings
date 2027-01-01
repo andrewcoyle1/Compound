@@ -7964,6 +7964,16 @@
         }
       }
     },
+    "Before you start" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antes de empezar"
+          }
+        }
+      }
+    },
     "behind every figure" : {
       "localizations" : {
         "es" : {
@@ -8644,6 +8654,16 @@
         }
       }
     },
+    "Changed Your Mind?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cambiaste de opinión?"
+          }
+        }
+      }
+    },
     "Changes how it is split" : {
       "localizations" : {
         "es" : {
@@ -9014,12 +9034,32 @@
         }
       }
     },
+    "Compound keeps what you log, such as your weight, food and workouts, on our servers so that it's there when you need it. That is health data, so we need your permission." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compound guarda lo que registras, como tu peso, tus comidas y tus entrenamientos, en nuestros servidores para que esté ahí cuando lo necesites. Son datos de salud, así que necesitamos tu permiso."
+          }
+        }
+      }
+    },
     "Compound looked at %@." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compound ha mirado %@."
+          }
+        }
+      }
+    },
+    "Compound needs your permission to keep what you log, so it can't work without it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compound necesita tu permiso para guardar lo que registras, así que no puede funcionar sin él."
           }
         }
       }
@@ -9060,6 +9100,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conexiones"
+          }
+        }
+      }
+    },
+    "consent, agree, privacy, analytics, statistics, tracking, gdpr, withdraw, health data" : {
+      "comment" : "Search words for Your permission, separated by commas.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "consentimiento, aceptar, privacidad, analíticas, estadísticas, rastreo, rgpd, retirar, datos de salud"
           }
         }
       }
@@ -16484,12 +16535,12 @@
         }
       }
     },
-    "I accept the health privacy notice" : {
+    "I agree that Compound keeps and uses my health data to run the app" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acepto el aviso de privacidad de salud"
+            "value" : "Acepto que Compound guarde y use mis datos de salud para que la app funcione"
           }
         }
       }
@@ -16550,6 +16601,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No me pesé"
+          }
+        }
+      }
+    },
+    "I Don't Agree" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No acepto"
           }
         }
       }
@@ -16634,6 +16695,16 @@
         }
       }
     },
+    "I'm 18 or over" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tengo 18 años o más"
+          }
+        }
+      }
+    },
     "If eating or your weight worries you, a doctor can help." : {
       "localizations" : {
         "es" : {
@@ -16670,6 +16741,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Si sigue así, la estimación se mueve sola."
+          }
+        }
+      }
+    },
+    "If you ask the app to read a meal, the photo or your words go to Google's AI. You can delete your account, and what you logged in it, in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si pides a la app que analice una comida, la foto o tus palabras se envían a la IA de Google. Puedes eliminar tu cuenta, y lo que registraste en ella, en Ajustes."
           }
         }
       }
@@ -20786,12 +20867,12 @@
         }
       }
     },
-    "No account, no questions. Pick one and go." : {
+    "No account needed. Pick one and go." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sin cuenta y sin preguntas. Elige y empieza."
+            "value" : "No necesitas una cuenta. Elige y empieza."
           }
         }
       }
@@ -21902,6 +21983,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se cambia nada."
+          }
+        }
+      }
+    },
+    "Nothing has been saved." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha guardado nada."
           }
         }
       }
@@ -23572,6 +23663,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abrir revisión semanal"
+          }
+        }
+      }
+    },
+    "Open Compound and give your permission first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Compound y da tu permiso primero."
           }
         }
       }
@@ -27030,6 +27131,16 @@
         }
       }
     },
+    "Share usage statistics" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir estadísticas de uso"
+          }
+        }
+      }
+    },
     "share, link, add, buddy, partner, code" : {
       "localizations" : {
         "es" : {
@@ -28106,6 +28217,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Empieza el entrenamiento con él"
+          }
+        }
+      }
+    },
+    "Statistics" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estadísticas"
           }
         }
       }
@@ -29706,6 +29827,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El intervalo del 80%, y el 95% para lo que se destaca en «Para tener en cuenta»; exigir a la tendencia del peso superar el ruido de un solo pesaje; un 4,2% como mínimo para todo levantamiento, y un 9% o una repetición para los ejercicios con el peso corporal; tres entrenamientos en cada extremo; dejar que tu propia dispersión aumente el error y nunca lo reduzca; añadir la mitad más al error de la cinta en el laboratorio por medirte tú, salvo en la cintura, las caderas y el cuello; y comparar los pasos por semanas de al menos cuatro días, cuatro a cada lado, son decisiones propias de Compound."
+          }
+        }
+      }
+    },
+    "The app can't work without keeping what you log, so taking your permission back means deleting your account and everything in it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La app no puede funcionar sin guardar lo que registras, así que retirar tu permiso significa eliminar tu cuenta y todo lo que contiene."
           }
         }
       }
@@ -34176,6 +34307,16 @@
         }
       }
     },
+    "What you logged before is untouched. You can come back to this screen, or delete your account and everything in it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que registraste antes sigue intacto. Puedes volver a esta pantalla o eliminar tu cuenta y todo lo que contiene."
+          }
+        }
+      }
+    },
     "What you logged stays" : {
       "localizations" : {
         "es" : {
@@ -34562,6 +34703,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Cuál?"
+          }
+        }
+      }
+    },
+    "Which screens you open and which buttons you press, never what you log. It helps improve the app. You can change this in Settings." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué pantallas abres y qué botones pulsas, nunca lo que registras. Ayuda a mejorar la app. Puedes cambiarlo en Ajustes."
           }
         }
       }
@@ -35102,6 +35253,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "tú"
+          }
+        }
+      }
+    },
+    "You agreed that Compound keeps and uses your health data to run the app." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aceptaste que Compound guarde y use tus datos de salud para que la app funcione."
           }
         }
       }
@@ -36578,6 +36739,26 @@
         }
       }
     },
+    "Your Health Data" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos de salud"
+          }
+        }
+      }
+    },
+    "your health data, and statistics" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tus datos de salud y las estadísticas"
+          }
+        }
+      }
+    },
     "Your heaviest set, the first time and the last" : {
       "localizations" : {
         "es" : {
@@ -36824,6 +37005,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tu gente"
+          }
+        }
+      }
+    },
+    "Your Permission" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu permiso"
+          }
+        }
+      }
+    },
+    "Your permission" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu permiso"
           }
         }
       }

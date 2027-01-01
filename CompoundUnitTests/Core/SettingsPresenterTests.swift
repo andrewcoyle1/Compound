@@ -55,6 +55,7 @@ struct SettingsPresenterTests {
         func switchToOnboardingModule() { shown.append("onboarding") }
         func showAuthView() { shown.append("auth") }
         func showTakeDataOutView() { shown.append("takeOut") }
+        func showYourPermissionView() { shown.append("permission") }
         func showDeleteAccountView() { shown.append("deleteAccount") }
         func showSettingPageView(delegate: SettingPageDelegate) { shown.append("page \(delegate.page.rawValue)") }
         func showFindSettingView(delegate: FindSettingDelegate) { shown.append("find \(delegate.words ?? "")") }

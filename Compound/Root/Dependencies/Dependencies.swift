@@ -537,11 +537,19 @@ struct Dependencies {
             workoutTemplateManager = WorkoutTemplateManager(userWorkoutTemplateSyncEngine: userWorkoutTemplateSyncEngine, systemWorkoutTemplatePersistence: systemWorkoutTemplatePersistence)
             let activeWorkoutSessionPersistence = FileManagerDocumentPersistence<WorkoutSessionModel>()
             let userWorkoutSessionSyncEngine = CollectionSyncEngine<WorkoutSessionModel>(
-                remote: FirebaseRemoteCollectionService(
-                    collectionPath: { [weak authManager] in
-                        guard let uid = authManager?.auth?.uid else { return nil }
-                        return "users/\(uid)/workout_sessions"
-                    }
+                remote: PrivateNotesSessionService(
+                    sessions: FirebaseRemoteCollectionService(
+                        collectionPath: { [weak authManager] in
+                            guard let uid = authManager?.auth?.uid else { return nil }
+                            return "users/\(uid)/workout_sessions"
+                        }
+                    ),
+                    notes: FirebaseRemoteCollectionService(
+                        collectionPath: { [weak authManager] in
+                            guard let uid = authManager?.auth?.uid else { return nil }
+                            return "users/\(uid)/workout_notes"
+                        }
+                    )
                 ),
                 managerKey: Keys.userWorkoutSessionManagerKey,
                 enableLocalPersistence: true,
@@ -902,11 +910,19 @@ struct Dependencies {
             workoutTemplateManager = WorkoutTemplateManager(userWorkoutTemplateSyncEngine: userWorkoutTemplateSyncEngine, systemWorkoutTemplatePersistence: systemWorkoutTemplatePersistence)
             let activeWorkoutSessionPersistence = FileManagerDocumentPersistence<WorkoutSessionModel>()
             let userWorkoutSessionSyncEngine = CollectionSyncEngine<WorkoutSessionModel>(
-                remote: FirebaseRemoteCollectionService(
-                    collectionPath: { [weak authManager] in
-                        guard let uid = authManager?.auth?.uid else { return nil }
-                        return "users/\(uid)/workout_sessions"
-                    }
+                remote: PrivateNotesSessionService(
+                    sessions: FirebaseRemoteCollectionService(
+                        collectionPath: { [weak authManager] in
+                            guard let uid = authManager?.auth?.uid else { return nil }
+                            return "users/\(uid)/workout_sessions"
+                        }
+                    ),
+                    notes: FirebaseRemoteCollectionService(
+                        collectionPath: { [weak authManager] in
+                            guard let uid = authManager?.auth?.uid else { return nil }
+                            return "users/\(uid)/workout_notes"
+                        }
+                    )
                 ),
                 managerKey: Keys.userWorkoutSessionManagerKey,
                 enableLocalPersistence: true,

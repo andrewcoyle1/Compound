@@ -123,7 +123,7 @@ struct BlockNextView: View {
                 }
             }
         } else {
-            HStack(spacing: Spacing.s) {
+            PlateButtonPair {
                 if presenter.canUndo {
                     Button("Undo", systemImage: Symbol.undo) { Task { await presenter.onUndoPressed() } }
                         .buttonStyle(.plateQuietWide)

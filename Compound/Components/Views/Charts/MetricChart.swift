@@ -35,6 +35,9 @@ struct MetricChart: View {
             SegmentPills(options: Self.scales, selection: $scale, title: Self.name(of:))
             if let width {
                 chart.id(Identity(scale: scale, firstDay: firstDay, width: width))
+                    // The package's header keeps its dates on one line, and would push the page wider than the screen.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .frame(width: width, alignment: .leading)
             } else {
                 Color.clear.frame(height: ChartHeight.regular)
             }

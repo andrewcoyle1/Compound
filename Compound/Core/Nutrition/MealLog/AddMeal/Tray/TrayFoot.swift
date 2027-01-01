@@ -13,6 +13,8 @@ struct TrayFoot: View {
     @FocusState.Binding var isTyping: Bool
     let isSearching: Bool
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         VStack(spacing: Spacing.m) {
             // Only the field stays while it is typed in.
@@ -30,7 +32,8 @@ struct TrayFoot: View {
                     } else {
                         LogButton(presenter: presenter).frame(maxWidth: .infinity, alignment: .trailing)
                     }
-                    TrayMeters(presenter: presenter)
+                    // At the largest sizes they are on the page, which scrolls.
+                    if !dynamicTypeSize.isAccessibilitySize { TrayMeters(presenter: presenter) }
                 }
                 .transition(.opacity)
             }
@@ -111,13 +114,12 @@ struct TrayMeters: View {
     let presenter: AddMealPresenter
 
     var body: some View {
-        let shown = presenter.macrosShown
-        if let target = presenter.dailyTarget, shown.protein || shown.carbs || shown.fat {
+        if presenter.showsMacros, let target = presenter.dailyTarget {
             MacroBars(
                 eaten: presenter.eaten,
                 targets: MacroBars.Amounts(target),
                 adding: presenter.adding,
-                shown: shown
+                shown: presenter.macrosShown
             )
         }
     }

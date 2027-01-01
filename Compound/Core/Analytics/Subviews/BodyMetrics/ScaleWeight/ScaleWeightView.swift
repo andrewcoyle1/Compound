@@ -124,7 +124,7 @@ struct ScaleWeightView: View {
                         .foregroundStyle(.inkSecondary)
                 }
             }
-            HStack(spacing: Spacing.s) {
+            PlateButtonPair {
                 Button("Delete", systemImage: Symbol.delete, role: .destructive) { Task { await presenter.onDeletePressed(item) } }
                     .buttonStyle(.plateQuietWide)
                 if likely != nil {
@@ -153,8 +153,8 @@ struct ScaleWeightView: View {
                 "\(value.formatted(.number.precision(.fractionLength(1)))) \(unit)"
             }
             .id(item.id)
-            .padding(.horizontal, -PlateMetrics.footPadding)
-            HStack(spacing: Spacing.s) {
+            .reachesEdges(past: PlateMetrics.footPadding)
+            PlateButtonPair {
                 Button("Cancel") { presenter.onCancelChangePressed() }
                     .buttonStyle(.plateQuietWide)
                 Button("Save", systemImage: Symbol.selected) { Task { await presenter.onSavePressed(weight.wrappedValue, for: item) } }

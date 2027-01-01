@@ -30,6 +30,8 @@ struct ProgressStrip: View {
     var maxChipWidth: CGFloat? = 148
     let action: (String) -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal) {
@@ -62,7 +64,7 @@ struct ProgressStrip: View {
         }
         .lineLimit(1)
         .padding(.horizontal, Spacing.m)
-        .frame(minWidth: 74, maxWidth: maxChipWidth, minHeight: 66)
+        .frame(minWidth: 74, maxWidth: dynamicTypeSize.isAccessibilitySize ? nil : maxChipWidth, minHeight: 66)
         .plateSurface(item.isPicked ? .picked : .surface, radius: PlateMetrics.keyRadius)
     }
 }

@@ -97,7 +97,7 @@ struct RackAddView: View {
             )
             // Another thing or unit is another ruler.
             .id("\(presenter.kind)-\(presenter.unit)")
-            .padding(.horizontal, -Spacing.l)
+            .reachesEdges()
         }
     }
 

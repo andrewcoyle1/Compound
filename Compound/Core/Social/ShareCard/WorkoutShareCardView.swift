@@ -54,6 +54,8 @@ struct WorkoutShareCardView: View {
         .background(background)
         .foregroundStyle(.white)
         .environment(\.colorScheme, .dark)
+        // A picture of a fixed size: on screen it reads as the one that is shared.
+        .dynamicTypeSize(.large)
     }
 
     // MARK: - Pieces

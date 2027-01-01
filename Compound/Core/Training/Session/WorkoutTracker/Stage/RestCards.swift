@@ -176,7 +176,7 @@ struct NextSetCard: View {
                     Text("change").plateFont(.detail).foregroundStyle(.inkSecondary)
                     Image(systemName: "chevron.right").plateFont(.note).foregroundStyle(.inkSecondary)
                 }
-                HStack(spacing: Spacing.m) {
+                AdaptiveStack(spacing: Spacing.m) {
                     Text(verbatim: figure)
                         .plateFont(.footFigure)
                         .plateLines(1)

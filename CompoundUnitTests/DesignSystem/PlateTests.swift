@@ -118,6 +118,18 @@ struct PlateLayoutTests {
         #expect(PlateLayout.across(.infinity, columns: 2, isLargeText: false) == 2)
     }
 
+    @Test func noPlateIsLeftAloneOnAWideScreensLastRow() {
+        #expect(PlateLayout.evened(3, columns: 2, count: 4) == 2)
+        #expect(PlateLayout.evened(4, columns: 2, count: 5) == 3)
+        #expect(PlateLayout.evened(3, columns: 2, count: 6) == 3)
+        // Seven leave one alone either way, and an iPhone's two across stay as they are.
+        #expect(PlateLayout.evened(3, columns: 2, count: 7) == 3)
+        #expect(PlateLayout.evened(2, columns: 2, count: 3) == 2)
+        // Two fill the row, except one over the other at the large text sizes.
+        #expect(PlateLayout.evened(3, columns: 2, count: 2) == 2)
+        #expect(PlateLayout.evened(1, columns: 2, count: 2) == 1)
+    }
+
     @Test func fewerAcrossWhenTheTextIsLarge() {
         #expect(PlateLayout.across(361, columns: 2, isLargeText: true) == 1)
         #expect(PlateLayout.across(361, columns: 4, isLargeText: true) == 2)

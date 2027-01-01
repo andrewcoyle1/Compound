@@ -198,7 +198,7 @@ struct FindSceneView: View {
     private func alert(_ key: SettingKey, _ title: String) -> some View {
         Spot(find: .setting(key), picked: $picked) {
             HStack(spacing: Spacing.m) {
-                Image(systemName: key.symbol).plateFont(.plateTitle).frame(width: ControlSize.icon)
+                Image(systemName: key.symbol).plateFont(.plateTitle).symbolColumn()
                 Text(verbatim: title).plateFont(.detailStrong)
                 Spacer(minLength: 0)
             }

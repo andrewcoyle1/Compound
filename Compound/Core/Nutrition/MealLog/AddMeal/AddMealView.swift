@@ -37,6 +37,7 @@ struct AddMealView<Scanner: View>: View {
     let delegate: AddMealDelegate
     @ViewBuilder let scanner: (BarcodeScannerDelegate) -> Scanner
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @FocusState private var isTyping: Bool
     @State private var pickedPhoto: PhotosPickerItem?
     /// Where the amount being changed was tapped.
@@ -116,6 +117,9 @@ struct AddMealView<Scanner: View>: View {
 
     @ViewBuilder
     private var offered: some View {
+        if dynamicTypeSize.isAccessibilitySize, presenter.showsMacros {
+            TrayMeters(presenter: presenter).padding(PlateMetrics.padding).plateSurface()
+        }
         if let photo = presenter.photo {
             TrayPhoto(photo: photo.image, onOpen: presenter.onPhotoPressed)
         }

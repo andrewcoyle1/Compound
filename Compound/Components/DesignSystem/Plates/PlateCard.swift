@@ -208,7 +208,7 @@ struct AddPlate: View {
                     Text(verbatim: detail)
                         .plateFont(.note)
                         .foregroundStyle(.inkSecondary)
-                        .lineLimit(3)
+                        .plateLines(3)
                 }
                 Spacer(minLength: Spacing.s)
                 Image(systemName: symbol)
@@ -374,7 +374,7 @@ struct FoodPlate: View {
         Button { isIncluded.toggle() } label: {
             VStack(alignment: .leading, spacing: Spacing.xxs) {
                 HStack(alignment: .top, spacing: Spacing.s) {
-                    Text(verbatim: name).plateFont(.plateTitle).lineLimit(2)
+                    Text(verbatim: name).plateFont(.plateTitle).plateLines(2)
                     Spacer(minLength: 0)
                     Image(systemName: isIncluded ? Symbol.success : Symbol.notDone)
                         .plateFont(.title)
@@ -419,7 +419,7 @@ struct StepperPlate: View {
         VStack(alignment: .leading, spacing: Spacing.xxs) {
             Button(action: onAmountPressed) {
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
-                    Text(verbatim: name).plateFont(.plateTitle).lineLimit(2)
+                    Text(verbatim: name).plateFont(.plateTitle).plateLines(2)
                     Figure(figure, unit: unit, font: .figure)
                 }
                 .multilineTextAlignment(.leading)
@@ -468,6 +468,7 @@ struct StepperPlate: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .plateFont(.detailStrong)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .frame(width: PlateMetrics.stepCircle, height: PlateMetrics.stepCircle)
                 .background(.quietFill, in: .circle)
                 .frame(width: PlateMetrics.target, height: PlateMetrics.target)
@@ -490,7 +491,10 @@ struct LinkPlate: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: Spacing.s) {
-                Image(systemName: symbol).plateFont(.title).frame(height: PlateMetrics.check)
+                Image(systemName: symbol)
+                    .plateFont(.title)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .frame(height: PlateMetrics.check)
                 Text(verbatim: title)
                     .plateFont(.noteStrong)
                     .lineLimit(1)

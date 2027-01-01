@@ -42,6 +42,8 @@ struct FinishedExercisePlate: View {
 
     private static let art: CGFloat = 48
 
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             header
@@ -79,7 +81,7 @@ struct FinishedExercisePlate: View {
         HStack(alignment: .center, spacing: Spacing.xs) {
             Text(verbatim: name)
                 .plateFont(.plateTitle)
-                .lineLimit(2)
+                .plateLines(horizontalSizeClass == .regular ? 3 : 2)
                 .multilineTextAlignment(.leading)
                 .foregroundStyle(.inkPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)

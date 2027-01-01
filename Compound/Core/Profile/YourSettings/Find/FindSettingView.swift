@@ -86,7 +86,7 @@ struct FindSettingView: View {
         ForEach(happened) { event in
             let isOff = presenter.changer.value(event.key) == .flag(false)
             HStack(spacing: Spacing.m) {
-                Image(systemName: event.key.symbol).plateFont(.plateTitle).frame(width: ControlSize.icon).accessibilityHidden(true)
+                Image(systemName: event.key.symbol).plateFont(.plateTitle).symbolColumn().accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Spacing.xxs) {
                     Text(verbatim: event.title).plateFont(.plateTitle)
                     Text(event.date, format: .relative(presentation: .named)).plateFont(.note).foregroundStyle(.inkSecondary)

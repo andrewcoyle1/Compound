@@ -170,9 +170,9 @@ class TodayPresenter {
     }
 
     /// A meal already begun is offered first, and `onLogged` is only for the new one.
-    func logMeal(_ newMeal: MealLogModel, onLogged: ((String) -> Void)? = nil) {
+    func logMeal(_ newMeal: MealLogModel, onLogged: (@MainActor @Sendable (String) -> Void)? = nil) {
         guard let draft = interactor.draftMeal else {
-            router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal, onLogged: onLogged))
+            router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal, onLogged: { onLogged?($0) }))
             return
         }
         router.showDraftMealDialog(
@@ -188,7 +188,7 @@ class TodayPresenter {
                     } catch {
                         self?.interactor.trackEvent(event: Event.deleteDraftMealFail(error: error))
                     }
-                    self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal, onLogged: onLogged))
+                    self?.router.showAddMealView(delegate: AddMealDelegate(mealLog: newMeal, onLogged: { onLogged?($0) }))
                 }
             }
         )

@@ -20,7 +20,7 @@ struct PlanAddDayView: View {
                         title: String(localized: "Copy of \(day.name)"),
                         figure: editor.sets(in: day),
                         detail: String(localized: "then change it"),
-                        imageName: day.artName
+                        picture: day.picture
                     )
                 }
                 if !presenter.templates.isEmpty { templates }
@@ -29,7 +29,7 @@ struct PlanAddDayView: View {
                     title: String(localized: "An Empty Day"),
                     figure: nil,
                     detail: String(localized: "a rest day until you add an exercise"),
-                    imageName: nil
+                    picture: ExercisePicture()
                 )
             }
             ProgressNote(symbol: Symbol.calendar, title: presenter.placeTitle, detail: presenter.placeDetail)
@@ -51,7 +51,7 @@ struct PlanAddDayView: View {
         .onAppear { presenter.onViewAppear() }
     }
 
-    private func choice(_ start: PlanAddDayPresenter.Start, title: String, figure: Int?, detail: String, imageName: String?) -> some View {
+    private func choice(_ start: PlanAddDayPresenter.Start, title: String, figure: Int?, detail: String, picture: ExercisePicture) -> some View {
         let isPicked = presenter.picked == start
         return Button { presenter.onPicked(start) } label: {
             ArtPlate(
@@ -59,7 +59,8 @@ struct PlanAddDayView: View {
                 figure: figure?.formatted(),
                 unit: figure == nil ? nil : String(localized: "sets"),
                 detail: detail,
-                imageName: imageName,
+                imageName: picture.imageName,
+                focus: picture.focus,
                 surface: isPicked ? .picked : .surface
             )
         }
@@ -79,7 +80,8 @@ struct PlanAddDayView: View {
                 figure: (picked?.plannedSets ?? presenter.templates.count).formatted(),
                 unit: picked == nil ? String(localized: "saved") : String(localized: "sets"),
                 detail: picked == nil ? nil : String(localized: "from your workouts"),
-                imageName: picked?.artName,
+                imageName: picked?.picture.imageName,
+                focus: picked?.picture.focus,
                 surface: picked == nil ? .surface : .picked
             )
         }

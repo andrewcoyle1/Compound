@@ -31,7 +31,7 @@ struct WorkoutsView: View {
                     ForEach(group.workouts) { workout in
                         LibraryPlate(
                             title: workout.name,
-                            images: workout.artNames,
+                            pictures: ExercisePicture.few(of: workout.exercises.map(\.exercise)),
                             figure: Format.sets(Double(workout.plannedSets)),
                             detail: presenter.detail(of: workout, in: group)
                         ) {

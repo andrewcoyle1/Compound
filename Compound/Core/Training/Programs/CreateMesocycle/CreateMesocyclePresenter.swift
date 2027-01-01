@@ -39,7 +39,7 @@ class CreateMesocyclePresenter {
 
     // MARK: - What you've been doing
 
-    var recentArt: [String] { WorkoutTemplateModel.artNames(of: recent.compactMap(\.exercises.first)) }
+    var recentArt: [ExercisePicture] { ExercisePicture.few(of: recent.compactMap(\.exercises.first).map(\.exercise)) }
 
     func onRecentPressed() {
         guard !recent.isEmpty, let userId = interactor.userId else { return }

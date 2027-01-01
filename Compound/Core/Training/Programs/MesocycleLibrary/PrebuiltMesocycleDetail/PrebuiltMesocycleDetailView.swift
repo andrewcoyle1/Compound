@@ -67,7 +67,8 @@ struct PrebuiltMesocycleDetailView: View {
                     figure: presenter.sets(day),
                     unit: presenter.unit(day),
                     detail: day.exercises.map(\.exercise.name).formatted(.list(type: .and, width: .narrow)),
-                    imageName: day.artName
+                    imageName: day.picture.imageName,
+                    focus: day.picture.focus
                 )
             }
         }

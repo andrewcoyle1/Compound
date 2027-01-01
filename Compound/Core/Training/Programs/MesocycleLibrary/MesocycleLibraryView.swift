@@ -98,7 +98,7 @@ struct MesocycleLibraryView: View {
     private func plate(_ mesocycle: Mesocycle, action: @escaping () -> Void) -> some View {
         LibraryPlate(
             title: mesocycle.name,
-            images: presenter.artNames(of: mesocycle),
+            pictures: presenter.pictures(of: mesocycle),
             figure: presenter.workouts(of: mesocycle),
             detail: presenter.rounds(of: mesocycle),
             action: action

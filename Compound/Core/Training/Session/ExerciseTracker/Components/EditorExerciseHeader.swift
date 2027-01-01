@@ -18,9 +18,11 @@ struct EditorExerciseHeader: View {
 
     @ScaledMetric(relativeTo: .body) private var thumbnailSide = ControlSize.thumbnail
 
+    @Environment(\.ownExerciseMuscles) private var ownExerciseMuscles
+
     var body: some View {
         HStack(alignment: .center) {
-            ExerciseImageView(name: exercise.name, imageName: imageName)
+            ExerciseImageView(name: exercise.name, imageName: imageName, focus: ownExerciseMuscles[exercise.templateId])
                 .frame(width: thumbnailSide, height: thumbnailSide)
                 .clipShape(.rect(cornerRadius: Radius.s, style: .continuous))
                 .accessibilityHidden(true)

@@ -149,6 +149,7 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         FinishedExercisePlate(
             name: exercise.name,
             imageName: presenter.imageName(for: exercise),
+            exerciseId: exercise.templateId,
             note: presenter.shownNote(exercise.notes, sessionAuthorId: session.authorId),
             rows: presenter.loggedSets(of: exercise).map { set in
                 FinishedExercisePlate.Row(

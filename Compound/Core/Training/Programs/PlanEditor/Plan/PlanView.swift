@@ -120,7 +120,8 @@ struct PlanView: View {
                     figure: day.exercises.isEmpty ? nil : editor.sets(in: day).formatted(),
                     unit: editor.minutes(day).map { String(localized: "sets, \($0)") },
                     detail: presenter.detail(day),
-                    imageName: day.artName,
+                    imageName: day.picture.imageName,
+                    focus: day.picture.focus,
                     surface: isMoving ? .picked : .surface,
                     place: presenter.movingId == nil ? nil : place
                 )

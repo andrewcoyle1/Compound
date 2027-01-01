@@ -182,6 +182,7 @@ struct WorkoutPresenterTests {
         func showMuscleGroupsView(delegate: MuscleGroupsDelegate) { shown.append("muscles") }
         func showWhatCountsView(presenter: WorkoutPresenter) { shown.append("counts") }
         func showWorkoutYearView(presenter: WorkoutPresenter) { shown.append("year") }
+        func dismissLastScreen() { shown.append("back") }
         func showEditMesocycleView(delegate: EditMesocycleDelegate) { shown.append("editPlan") }
         func showWorkoutTemplateDetailView(delegate: WorkoutTemplateDetailDelegate) { shown.append("template") }
         func showWorkoutTrackerView() { shown.append("tracker") }
@@ -315,6 +316,16 @@ struct WorkoutPresenterTests {
         presenter.onFootPressed(presenter.page(presenter.log))
         #expect(await TestManagers.eventually { self.interactor.started == ["pull"] })
         #expect(await TestManagers.eventually { self.router.shown == ["tracker"] })
+    }
+
+    @Test("Test The Pages Behind It Close To The Workouts, Not To Progress")
+    func testItsPagesCloseToTheWorkouts() {
+        let presenter = makePresenter([], now: 0)
+        presenter.onWhatCountsPressed()
+        presenter.onDonePressed()
+        presenter.onYearPressed()
+        presenter.onDonePressed()
+        #expect(router.shown == ["counts", "back", "year", "back"])
     }
 
     @Test("Test Appearing Is Tracked Once")

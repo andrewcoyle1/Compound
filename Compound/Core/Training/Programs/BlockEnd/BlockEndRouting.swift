@@ -67,8 +67,9 @@ extension CoreRouter {
         }
     }
 
+    /// On top of "what's next", which asks with the first page's router.
     func showPlanBreakView(presenter: BlockEndPresenter) {
-        router.showScreen(.push) { _ in
+        router.showScreen(.push, location: .append) { _ in
             PlanBreakView(presenter: presenter)
         }
     }

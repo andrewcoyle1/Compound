@@ -15,6 +15,8 @@ protocol WorkoutRouter: GlobalRouter, AskCoachRouter {
     func showMuscleGroupsView(delegate: MuscleGroupsDelegate)
     func showWhatCountsView(presenter: WorkoutPresenter)
     func showWorkoutYearView(presenter: WorkoutPresenter)
+    /// Both are pages of this presenter, so its own screen stays.
+    func dismissLastScreen()
 }
 
 extension CoreRouter: WorkoutRouter {

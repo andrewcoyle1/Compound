@@ -185,15 +185,20 @@ struct AboutYouView: View {
                 .id(presenter.weightUnit)
             }
         case .day:
-            FlowLayout(spacing: Spacing.s) {
-                ForEach(ActivityLevel.allCases, id: \.self) { level in
-                    pick(level.shortName, presenter.day == level) { presenter.onDayPicked(level) }
-                        .accessibilityHint(Text(verbatim: level.detailDescription))
-                }
+            dayPicks
+        }
+    }
+
+    @ViewBuilder
+    private var dayPicks: some View {
+        FlowLayout(spacing: Spacing.s) {
+            ForEach(ActivityLevel.allCases, id: \.self) { level in
+                pick(level.shortName, presenter.day == level) { presenter.onDayPicked(level) }
+                    .accessibilityHint(Text(verbatim: level.detailDescription))
             }
-            if let day = presenter.day {
-                Text(verbatim: day.detailDescription).plateFont(.detail).foregroundStyle(.inkSecondary)
-            }
+        }
+        if let day = presenter.day {
+            Text(verbatim: day.detailDescription).plateFont(.detail).foregroundStyle(.inkSecondary)
         }
     }
 

@@ -246,6 +246,7 @@ Those marked *(package)* are aliases from the section above, not code in this re
 | `HealthKitManager` / `HKWorkoutManager` | HealthKit read/write |
 | `LiveActivityManager` | Dynamic Island / Lock Screen workout tracking |
 | `StravaManager` | Strava, with the tokens on the server (see Backend). Each finished workout is queued and uploaded with its sets (JSON strength format, so Strava draws its muscle map) and a set summary in its description; the queue is kept per account and sent at sign-in and after each finish, like a sync engine's pending writes, and past workouts can be queued from Integrations. The activity id is stamped on the session as `strava_activity_id`. It only posts: connecting asks for `activity:write` alone and nothing is read from Strava. Built-in exercises map to Strava types in `StravaExerciseType`; add a line there for each new one |
+| `DataPermissionManager` | The yes to keeping health data, and the statistics switch (see Onboarding Flow) |
 | `PurchaseManager` *(package)* | RevenueCat in dev and prod, each with its own SDK key; StoreKit config files for local testing |
 | `LogManager` *(package)* | Multi-service analytics (Console, Firebase, Mixpanel, Crashlytics) |
 | `ABTestManager` | A/B tests via Firebase Remote Config (prod) or local (dev) |
@@ -286,9 +287,16 @@ document and cannot show the bug.
 
 ### Onboarding Flow
 
-Nothing has to be answered before logging. The first screen
-(`Core/Onboarding/0 - WelcomeView`) asks what to log first and goes straight in on an anonymous account:
-`AppState.firstLog` carries the pick, and Today opens it once.
+One screen comes before everything else (owner, 1 Jan 2027): `Core/Onboarding/DataPermission` asks for 18 or over and
+for a yes to keeping health data, with an optional statistics switch. `AppView` shows nothing else until the yes, and
+**until then the app makes no account, saves nothing, asks for no push token and sends no statistics**. Nothing else has
+to be answered before logging. The first screen (`Core/Onboarding/0 - WelcomeView`) asks what to log first and goes
+straight in on an anonymous account: `AppState.firstLog` carries the pick, and Today opens it once.
+
+- **The permission** is `DataPermissionManager`, kept on the phone and copied to the profile's
+  `accepted_health_privacy_policy_*` fields after sign-in. Raising `UserModel.currentHealthPrivacyPolicyVersion` asks
+  everyone again. Signing out or deleting the account forgets it. Anything new that saves, signs in or sends without a
+  screen (an App Intent, a widget, a launch task) must check `mayKeepData` first.
 
 - **Setting up** is five plates on Today (`Core/Onboarding/SetUp/`): `SetUpProgress` reads which are on from
   what is saved, `TodayPresenter+SetUp` opens their screens, and `didCompleteOnboarding` is written once all
@@ -602,7 +610,9 @@ accounts: it goes by age, 30 days, so it deletes guests who are still using the 
   in `server_state/account_privacy`.
 - The food and image functions count each user's calls in `ai_usage/{uid}` (`AI_DAILY_LIMITS`).
 - Reports hide a workout only when three accounts that `isTrustedReporter` accepts agree.
-- Analytics go through `PrivateLogService`, which leaves out names, addresses and measurements.
+- Analytics go through `PrivateLogService`, which sends only the parameters on its list: a new one stays on the phone
+  until it is added there, and nothing about the person or what they log may be. `StatisticsLogService` starts
+  Mixpanel and Google Analytics only for someone who switched statistics on.
 
 **App Check.** Every callable shares `CALLABLE_OPTIONS = { region: REGION, enforceAppCheck: true }`
 (the Strava ones extend it as `STRAVA_CALLABLE_OPTIONS` with the secret) and calls

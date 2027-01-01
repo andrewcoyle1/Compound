@@ -142,8 +142,8 @@ final class AboutYouPresenter {
         return RulerScale(range: (year - 120)...(year - Self.youngest), step: 1, marksPerNumber: 5)
     }
 
-    /// The youngest the formula is read for (`MethodInfo.restingMetabolicRate`).
-    static let youngest: Double = 14
+    /// Nobody younger may use the app (`DataPermissionView`).
+    static let youngest: Double = 18
 
     // MARK: - Words
 

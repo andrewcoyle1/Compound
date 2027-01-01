@@ -24,6 +24,24 @@ class AppPresenter {
         BodyFigure(interactor.currentUser?.submittedGender)
     }
 
+    /// Nobody is signed in, and nothing of theirs is saved, before they allow it.
+    var mayKeepData: Bool {
+        interactor.mayKeepData
+    }
+
+    var isAskingToKeepData: Bool {
+        interactor.isAskingToKeepData
+    }
+
+    /// The app stays behind the question once it has been shown, so that signing out finds its way back.
+    private(set) var hasShownApp: Bool
+
+    func onMayKeepDataChanged() async {
+        guard mayKeepData else { return }
+        hasShownApp = true
+        await checkUserStatus()
+    }
+
     var auth: UserAuthInfo? {
         interactor.auth
     }
@@ -44,6 +62,7 @@ class AppPresenter {
     
     init(interactor: AppInteractor) {
         self.interactor = interactor
+        hasShownApp = interactor.mayKeepData
     }
     
     func onViewAppear() {
@@ -72,6 +91,7 @@ class AppPresenter {
     }
 
     func checkUserStatus(attempt: Int = 0) async {
+        guard interactor.mayKeepData else { return }
         if let user = interactor.auth {
             // User is authenticated
             interactor.trackEvent(event: Event.existingAuthStart)

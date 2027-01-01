@@ -29,7 +29,7 @@ struct SetUpPresenterTests {
         func readDateOfBirthFromAppleHealth() async -> Date? { nil }
         func readHeightCentimetersFromAppleHealth() async -> Double? { healthHeight }
         func readWeightKilogramsFromAppleHealth() async -> Double? { nil }
-        func updateHealthConsents(disclaimerVersion: String, privacyVersion: String, acceptedAt: Date) async throws {
+        func updateHealthConsents(disclaimerVersion: String, acceptedAt: Date) async throws {
             if let saveError { throw saveError }
             consents.append(disclaimerVersion)
         }
@@ -65,15 +65,14 @@ struct SetUpPresenterTests {
 
     // MARK: - The health notice
 
-    @Test("Test Both Notices Are Needed Before The First Number")
+    @Test("Test The Notice Has To Be Ticked Before The First Number")
     func testNotice() async {
         let notice = HealthNoticePresenter(interactor: interactor, router: router)
         #expect(!notice.isAccepted)
-        notice.acceptsHealth = true
         await notice.onAcceptPressed()
         #expect(interactor.consents.isEmpty)
 
-        notice.acceptsPrivacy = true
+        notice.acceptsHealth = true
         await notice.onAcceptPressed()
         #expect(interactor.consents == [UserModel.currentHealthDisclaimerVersion])
         #expect(notice.isAccepted)
@@ -84,7 +83,6 @@ struct SetUpPresenterTests {
         interactor.saveError = URLError(.cannotWriteToFile)
         let notice = HealthNoticePresenter(interactor: interactor, router: router)
         notice.acceptsHealth = true
-        notice.acceptsPrivacy = true
         await notice.onAcceptPressed()
         #expect(!notice.isAccepted)
         #expect(router.alerts == ["Unable to Save Consent"])

@@ -543,6 +543,10 @@ so a connection belongs to the Compound account, not the device: signing out kee
 - Strava's rate limits (200 requests per 15 minutes, 2,000 a day by default) are per **app**, not
   per athlete: every user's uploads and backfills share them.
 
+**Food calls** (`functions/food-ai.js`). `foodAnalyze`, `mealDescribe` and `nutritionLabelAnalyze` each pass an output
+schema: without one Gemini answers JSON of any shape, and genkit 1.45 broke all meal estimates that way (1 Jan 2027).
+After changing a prompt, a schema, the model or genkit's version, run `node scripts/food-ai-eval.js` as for the coach below.
+
 **AI coach** (`docs/specs/ai-coach.md`). `coachChat` (options `COACH_CALLABLE_OPTIONS`) answers
 read-only questions about the caller's own data with Gemini 3.5 Flash (3.8 Flash as the last try)
 on Vertex's `eu` multi-region endpoint, beside Firestore's `eur3`. It streams `{ text }` chunks and

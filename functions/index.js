@@ -7,18 +7,19 @@ import { randomUUID } from "node:crypto";
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { getMessaging } from "firebase-admin/messaging";
 import {
-    requireAuth, cleanJson, foodItems, labelPer100, normaliseName, buildActivityPush, newlyBlockedIds, pushRecipientSettings,
+    requireAuth, normaliseName, buildActivityPush, newlyBlockedIds, pushRecipientSettings,
     planFollowAccepted, buildFollowAcceptedNotification,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
     buildStreakReminderPush, isWeeklyDigestDue, digestWindowStart, countTrainingSessions, buildWeeklyDigestPush,
     isNudgeOnCooldown, toDate, offProductToFood, OFF_SEARCH_URL, OFF_SEARCH_FIELDS,
-    offCountryTag, offSearchLangs, mergeSearchHits,
+    offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
     stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
     stravaTokenNeedsRefresh, planAiUsage, aiInput, actorCorrection, userDisplayName,
 } from "./lib.js";
 import { genkit } from "genkit";
 import { vertexAI } from "@genkit-ai/google-genai";
+import { analyzePhoto, describeMeal, readLabel } from "./food-ai.js";
 
 initializeApp();
 
@@ -121,156 +122,37 @@ async function findOrCreateIngredient(uid, item) {
     return ingredientId;
 }
 
-// Prompts shared across food-analysis functions
-const FOOD_ITEMS_SCHEMA = `{
-  "items": [
-    {
-      "id": "1",
-      "name": "Food name",
-      "amountGrams": 150,
-      "calories": 248,
-      "proteinGrams": 46.5,
-      "carbGrams": 0,
-      "fatGrams": 5.4
-    }
-  ]
-}`;
-
-const FOOD_LABEL_SCHEMA = `{
-  "name": "Product Name",
-  "measurementMethod": "weight",
-  "figuresFor": "100",
-  "servingAmount": 30,
-  "calories": 380,
-  "protein": 30.0,
-  "carbs": 45.0,
-  "fatTotal": 5.0,
-  "fatSaturated": 1.5,
-  "fiber": 3.0,
-  "sugar": 8.0,
-  "sodiumMg": 250,
-  "potassiumMg": 420,
-  "calciumMg": 200,
-  "ironMg": 2.5
-}`;
+// A meal as the apps read it, each food pointing at one in the user's library.
+async function mealResult(uid, items) {
+    const resolvedItems = await Promise.all(
+        items.map(async (item) => ({ ...item, ingredientId: await findOrCreateIngredient(uid, item) }))
+    );
+    return { result: JSON.stringify({ items: resolvedItems }) };
+}
 
 // ---------------------------------------------------------------------------
-// AI: Analyse food from a photo
+// AI: Analyse food from a photo, a meal in words, and a nutrition label (food-ai.js)
 // ---------------------------------------------------------------------------
 
 export const foodAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const imageBase64 = aiInput(request.data, "imageBase64");
     await countAiCall(uid, "foodAnalyze");
-
-    const systemPrompt = `You are a nutrition expert. Analyse the food in the image.
-Return ONLY valid JSON matching this exact schema — no markdown fences, no extra text:
-${FOOD_ITEMS_SCHEMA}
-Include every distinct food item visible. Estimate realistic portion sizes in grams and
-calculate macronutrients per portion. All numeric fields must be numbers, not strings.`;
-
-    const { text } = await ai.generate({
-        model: TEXT_MODEL,
-        prompt: [
-            {
-                media: {
-                    url: `data:image/jpeg;base64,${imageBase64}`,
-                    contentType: "image/jpeg",
-                },
-            },
-            { text: systemPrompt },
-        ],
-        config: { responseMimeType: "application/json" },
-    });
-
-    const items = foodItems(JSON.parse(cleanJson(text)));
-
-    if (items) {
-        const resolvedItems = await Promise.all(
-            items.map(async (item) => ({
-                ...item,
-                ingredientId: await findOrCreateIngredient(uid, item),
-            }))
-        );
-        return { result: JSON.stringify({ items: resolvedItems }) };
-    }
-
-    return { result: cleanJson(text) };
+    return mealResult(uid, await analyzePhoto(ai, TEXT_MODEL, imageBase64));
 });
-
-// ---------------------------------------------------------------------------
-// AI: Describe a meal in plain text → structured food items
-// ---------------------------------------------------------------------------
 
 export const mealDescribe = onCall(CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const description = aiInput(request.data, "description");
     await countAiCall(uid, "mealDescribe");
-
-    const prompt = `You are a nutrition expert. The user described their meal as:
-"${description.trim()}"
-
-Break it down into individual food components and return ONLY valid JSON matching this exact
-schema — no markdown fences, no extra text:
-${FOOD_ITEMS_SCHEMA}
-Estimate realistic portion sizes in grams and calculate macronutrients per component.
-All numeric fields must be numbers, not strings.`;
-
-    const { text } = await ai.generate({
-        model: TEXT_MODEL,
-        prompt,
-        config: { responseMimeType: "application/json" },
-    });
-
-    const items = foodItems(JSON.parse(cleanJson(text)));
-
-    if (items) {
-        const resolvedItems = await Promise.all(
-            items.map(async (item) => ({
-                ...item,
-                ingredientId: await findOrCreateIngredient(uid, item),
-            }))
-        );
-        return { result: JSON.stringify({ items: resolvedItems }) };
-    }
-
-    return { result: cleanJson(text) };
+    return mealResult(uid, await describeMeal(ai, TEXT_MODEL, description));
 });
-
-// ---------------------------------------------------------------------------
-// AI: Extract structured data from a nutrition label
-// ---------------------------------------------------------------------------
 
 export const nutritionLabelAnalyze = onCall(CALLABLE_OPTIONS, async (request) => {
     const uid = requireAuth(request);
     const labelText = aiInput(request.data, "labelText");
     await countAiCall(uid, "nutritionLabelAnalyze");
-
-    const prompt = `You are a nutrition expert. Extract all nutrition information from the
-following label text and return ONLY valid JSON matching this exact schema — no markdown
-fences, no extra text:
-${FOOD_LABEL_SCHEMA}
-Use null for any field that is not present in the label.
-measurementMethod should be "weight" (per grams) or "volume" (per mL).
-Copy the figures as printed. Never scale them to another amount. Convert units only: calories are
-in kcal, not kJ, and a label that prints salt in grams has 400 mg of sodium for each gram of salt.
-Take every figure from one column. If there is a column per 100 g or per 100 ml, use only that
-one and set figuresFor to "100". Otherwise use the column for one serving or portion and set
-figuresFor to "serving".
-servingAmount is the size of one serving in grams, or in ml when measurementMethod is "volume",
-as printed on the label (for example 30 for "3 biscuits (30 g)"). Use null if it is not printed.
-All numeric values must be numbers, not strings.
-
-Label text:
-${labelText.trim()}`;
-
-    const { text } = await ai.generate({
-        model: TEXT_MODEL,
-        prompt,
-        config: { responseMimeType: "application/json" },
-    });
-
-    return { result: JSON.stringify(labelPer100(JSON.parse(cleanJson(text)))) };
+    return { result: JSON.stringify(await readLabel(ai, TEXT_MODEL, labelText)) };
 });
 
 // ---------------------------------------------------------------------------
@@ -311,12 +193,13 @@ export const foodSearch = onCall(CALLABLE_OPTIONS, async (request) => {
         throw new HttpsError("invalid-argument", "query is required");
     }
 
-    const trimmed = query.trim();
+    const trimmed = offSearchWords(query);
+    if (!trimmed) return { products: [] };
     const country = offCountryTag(request.data.country);
     const langs = offSearchLangs(request.data.lang);
     const db = getFirestore();
-    // "v3:" adds the country and language; rows cached before them answered for the world.
-    const cacheKey = `v3:${country ?? "world"}:${langs}:${trimmed.toLowerCase().replace(/\s+/g, "_")}`;
+    // "v4:" reads brands without their language tags; "v3:" added the country and language.
+    const cacheKey = `v4:${country ?? "world"}:${langs}:${trimmed.toLowerCase().replace(/\s+/g, "_")}`;
     const cacheRef = db.collection("food_search_cache").doc(cacheKey);
 
     // Check cache
@@ -332,7 +215,7 @@ export const foodSearch = onCall(CALLABLE_OPTIONS, async (request) => {
     }
 
     // The user's country first; the world only tops it up when that is thin.
-    const local = country ? await searchOpenFoodFacts(`${trimmed} countries_tags:"${country}"`, langs) : [];
+    const local = country ? await searchOpenFoodFacts(`${trimmed} countries:"${country}"`, langs) : [];
     const global = mergeSearchHits(local, []).length < 20 ? await searchOpenFoodFacts(trimmed, langs) : [];
     const products = mergeSearchHits(local, global);
 

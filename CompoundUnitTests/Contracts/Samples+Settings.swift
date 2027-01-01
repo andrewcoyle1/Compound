@@ -33,6 +33,7 @@ extension Samples {
         coachConsentAt: date("2026-09-01T12:00:00.500Z"),
         coachEnabled: false, mutedUserIds: ["user_followed_2"], barUserIds: ["user_followed_1"],
         trainingDays: [1, 3, 5], trainingCue: "After work", trainingCueMinutes: 1050,
-        trainingIdentity: "who trains 3 times a week", pushTrainingReminders: true
+        trainingIdentity: "who trains 3 times a week", pushTrainingReminders: true,
+        trainingBreaks: [TrainingBreak(from: date("2026-08-03T23:00:00.000Z"), until: date("2026-08-17T23:00:00.000Z"))]
     )
 }

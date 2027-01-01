@@ -206,6 +206,17 @@ service cloud.firestore {
         allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
       
+      // What someone tells the people who may see their workouts: that they are on a break, and the day they
+      // are back. Nothing says why.
+      match /shared/status {
+        allow read: if isAuthed() && canSeeWorkoutsOf(user_id);
+        allow create, update: if isAuthed() && request.auth.uid == user_id
+                              && request.resource.data.keys().hasOnly(['away_until'])
+                              && request.resource.data.away_until is timestamp
+                              && request.resource.data.away_until < request.time + duration.value(367, 'd');
+        allow delete: if isAuthed() && request.auth.uid == user_id;
+      }
+
       // Workouts their author keeps to themselves, in the shape of workout_sessions. A workout is in one
       // collection or the other, never both, so moving one is a single batch.
       match /private_workouts/{workout_session_id} {

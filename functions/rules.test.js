@@ -1096,6 +1096,26 @@ t("users/workout_notes: only their author reads or writes them, whoever may see 
 const KEPT = `users/${ALICE}/private_workouts/s1`;
 const kept = { author_id: ALICE, is_kept_private: true, date_created: now() };
 
+t("users/shared/status: a break is read by who may see the workouts, and written by its owner alone", async () => {
+    const status = `users/${ALICE}/shared/status`;
+    await assertSucceeds(setDoc(doc(db(ALICE), status), { away_until: later(14) }));
+    await assertSucceeds(getDoc(doc(db(BOB), status)));
+    await assertFails(getDoc(doc(db(MALLORY), status)));
+    await assertFails(getDoc(doc(db(), status)));
+    await assertFails(setDoc(doc(db(BOB), status), { away_until: later(14) }));
+    await assertFails(deleteDoc(doc(db(BOB), status)));
+    // Only the date, and not for years.
+    await assertFails(setDoc(doc(db(ALICE), status), { away_until: later(14), reason: "ill" }));
+    await assertFails(setDoc(doc(db(ALICE), status), { away_until: later(800) }));
+    await assertFails(setDoc(doc(db(ALICE), `users/${ALICE}/shared/other`), { away_until: later(14) }));
+    // A private account's is for the followers it accepted.
+    await seed(`users/${ALICE}`, { id: ALICE, is_private: true });
+    await assertFails(getDoc(doc(db(BOB), status)));
+    await seed(`users/${ALICE}/followers/${BOB}`, { user_id: BOB });
+    await assertSucceeds(getDoc(doc(db(BOB), status)));
+    await assertSucceeds(deleteDoc(doc(db(ALICE), status)));
+});
+
 t("users/private_workouts: only their author reads or writes them, whoever may see the others", async () => {
     await assertSucceeds(setDoc(doc(db(ALICE), KEPT), kept));
     await assertSucceeds(updateDoc(doc(db(ALICE), KEPT), { strava_activity_id: 1 }));

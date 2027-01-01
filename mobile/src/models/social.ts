@@ -10,6 +10,9 @@ export const reportReason = oneOf(['spam', 'harassment', 'inappropriate', 'other
 export const shareStatus = oneOf(['pending', 'accepted', 'dismissed']);
 export const coachMessageRole = oneOf(['user', 'assistant']);
 
+/** What someone tells the people who may see their workouts: `users/{uid}/shared/status`. */
+export const friendStatus = model({ awayUntil: optional(date) });
+
 export const followRequest = model({
   requesterId: string,
   requesterName: string,

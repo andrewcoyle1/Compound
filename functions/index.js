@@ -11,7 +11,7 @@ import {
     planFollowAccepted, buildFollowAcceptedNotification,
     buildFollowRequestPush, removedFollowingIds, planAutoAccept, removeFollowerTarget,
     buildStreakReminderPush, isWeeklyDigestDue, digestWindowStart, countTrainingSessions, buildWeeklyDigestPush,
-    isNudgeOnCooldown, toDate, offProductToFood, OFF_SEARCH_URL, OFF_SEARCH_FIELDS,
+    isNudgeOnCooldown, isOnTrainingBreak, toDate, offProductToFood, OFF_SEARCH_URL, OFF_SEARCH_FIELDS,
     offCountryTag, offSearchLangs, offSearchWords, mergeSearchHits,
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
     stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
@@ -387,6 +387,11 @@ export const onActivityNotificationCreated = onDocumentCreated(
             userRef.get(),
             userRef.collection("private").doc("settings").get(),
         ]);
+        if (notification.type === "nudge" && isOnTrainingBreak(privateDoc.data(), new Date())) {
+            await event.data.ref.delete();
+            console.log(`Nudge from ${notification.actor_id} to ${userId} dropped: on a break.`);
+            return;
+        }
         const recipient = pushRecipientSettings(privateDoc.data(), userDoc.data());
         const message = buildActivityPush(notification, recipient, await unreadBadgeCount(userRef));
         if (!message) {

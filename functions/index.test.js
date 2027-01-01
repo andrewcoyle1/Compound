@@ -378,6 +378,11 @@ test("buildStreakReminderPush fires when the weekly streak needs a session today
     assert.equal(buildStreakReminderPush(settings({ week_sessions: 2 }), now), null);
     // More owed than days left: already gone, so nothing to promise.
     assert.equal(buildStreakReminderPush(settings({ week_sessions: 0 }), now), null);
+    // A week with a break in it can't end the streak, even once the break is over.
+    const away = (from, until) => settings({ training_breaks: [{ from: new Date(from), until: new Date(until) }] });
+    assert.equal(buildStreakReminderPush(away("2026-01-11T13:00:00Z", "2026-01-13T13:00:00Z"), now), null);
+    assert.equal(buildStreakReminderPush(away("2026-01-14T13:00:00Z", "2026-01-30T13:00:00Z"), now), null);
+    assert.ok(buildStreakReminderPush(away("2026-01-01T13:00:00Z", "2026-01-11T13:00:00Z"), now), "back before the week began");
     // Goal met, no streak, nothing stored, or not the reminder hour.
     assert.equal(buildStreakReminderPush(settings({ week_sessions: 5 }), now), null);
     assert.equal(buildStreakReminderPush(settings({ week_streak: 0 }), now), null);

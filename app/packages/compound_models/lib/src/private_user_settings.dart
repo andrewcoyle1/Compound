@@ -92,6 +92,9 @@ abstract final class PrivateUserSettingsKeys {
   /// `push_training_reminders`.
   static const pushTrainingReminders = 'push_training_reminders';
 
+  /// `training_breaks`.
+  static const trainingBreaks = 'training_breaks';
+
   /// Every field, in declaration order.
   static const List<String> all = [
     fcmToken,
@@ -123,6 +126,7 @@ abstract final class PrivateUserSettingsKeys {
     trainingCueMinutes,
     trainingIdentity,
     pushTrainingReminders,
+    trainingBreaks,
   ];
 }
 
@@ -220,6 +224,9 @@ class const PrivateUserSettings({
 
   /// Whether the training reminders are on; absent means off.
   final bool? pushTrainingReminders,
+
+  /// The user's breaks from training, each with its `from` and `until`.
+  final List<Object?>? trainingBreaks,
 }) {
   /// Creates a [PrivateUserSettings].
   this;
@@ -273,6 +280,8 @@ class const PrivateUserSettings({
     trainingIdentity: data[PrivateUserSettingsKeys.trainingIdentity] as String?,
     pushTrainingReminders:
         data[PrivateUserSettingsKeys.pushTrainingReminders] as bool?,
+    trainingBreaks:
+        data[PrivateUserSettingsKeys.trainingBreaks] as List<Object?>?,
   );
 
   /// The Firestore-shaped map Swift writes: a null field is left out,
@@ -307,5 +316,6 @@ class const PrivateUserSettings({
     PrivateUserSettingsKeys.trainingCueMinutes: ?trainingCueMinutes,
     PrivateUserSettingsKeys.trainingIdentity: ?trainingIdentity,
     PrivateUserSettingsKeys.pushTrainingReminders: ?pushTrainingReminders,
+    PrivateUserSettingsKeys.trainingBreaks: ?trainingBreaks,
   };
 }

@@ -108,6 +108,19 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             assert.equal(await exists("users/r/notifications/old"), true);
         });
 
+        test("drops a nudge to someone on a break, and deletes it", async () => {
+            const ago = (hours) => new Date(Date.now() - hours * HOUR);
+            await seed({ "users/r/private/settings": { fcm_token: "tok-r", training_breaks: [{ from: ago(30), until: ago(-30) }] } });
+            const nudge = { type: "nudge", actor_id: "a", actor_name: "Ann", date_created: new Date() };
+            await created(fns.onActivityNotificationCreated, "users/r/notifications/new", nudge, { userId: "r", notificationId: "new" });
+            assert.equal(sent.length, 0);
+            assert.equal(await exists("users/r/notifications/new"), false);
+
+            await seed({ "users/r/private/settings": { fcm_token: "tok-r", training_breaks: [{ from: ago(30), until: ago(1) }] } });
+            await created(fns.onActivityNotificationCreated, "users/r/notifications/new", nudge, { userId: "r", notificationId: "new" });
+            assert.equal(sent.length, 1);
+        });
+
         test("pushes a nudge once the cooldown has passed", async () => {
             await seed({
                 "users/r/private/settings": { fcm_token: "tok-r" },

@@ -332,11 +332,25 @@ export function isStreakReminderDue(settings, now) {
     return !!local && local.hour === (settings.reminder_hour ?? DEFAULT_REMINDER_HOUR);
 }
 
+// Whether any of the person's breaks from training (training_breaks in the private settings, each up to the
+// day they are back) has time in common with [start, end).
+function touchesBreak(settings, start, end) {
+    return (settings?.training_breaks ?? []).some(({ from, until } = {}) => {
+        const [first, back] = [toDate(from), toDate(until)];
+        return !!first && !!back && first < back && first < end && back > start;
+    });
+}
+
+// Whether someone is away from training now. Nobody may nudge them then.
+export function isOnTrainingBreak(settings, now) {
+    return touchesBreak(settings, now, new Date(now.getTime() + 1));
+}
+
 // This week as the server can know it, from the app's WeeklyStreak copy in the private settings
 // (week_streak, week_sessions, week_goal, week_ends_at), or null when there is nothing to keep.
 // The server cannot work out the user's weeks (it does not know their first weekday), so it
 // trusts week_ends_at and, when the app has not been opened since, rolls one week on: the streak
-// survives into it only if the stored week met its goal.
+// survives into it only if the stored week met its goal or had a break in it.
 export function streakWeek(settings, now) {
     let endsAt = toDate(settings?.week_ends_at);
     let sessions = settings?.week_sessions ?? 0;
@@ -344,10 +358,13 @@ export function streakWeek(settings, now) {
     const weeks = settings?.week_streak ?? 0;
     if (!endsAt || goal <= 0 || weeks <= 0) return null;
     if (now >= endsAt) {
-        if (sessions < goal || now.getTime() >= endsAt.getTime() + 7 * DAY_MS) return null;
+        const survived = sessions >= goal || touchesBreak(settings, new Date(endsAt.getTime() - 7 * DAY_MS), endsAt);
+        if (!survived || now.getTime() >= endsAt.getTime() + 7 * DAY_MS) return null;
         endsAt = new Date(endsAt.getTime() + 7 * DAY_MS);
         sessions = 0;
     }
+    // A week with a day of a break in it can't end the streak, so there is nothing to warn about.
+    if (touchesBreak(settings, new Date(endsAt.getTime() - 7 * DAY_MS), endsAt)) return null;
     return { weeks, remaining: Math.max(goal - sessions, 0), daysLeft: Math.ceil((endsAt - now) / DAY_MS) };
 }
 

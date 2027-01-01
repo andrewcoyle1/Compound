@@ -27,8 +27,10 @@ struct MealStage: View {
         static let dish: CGFloat = 200
         static let shortPlate: CGFloat = 186
         /// How far the plate runs off the edge. A dish by itself doesn't.
-        static let bleed: CGFloat = 44
+        static let bleed: CGFloat = 32
         static let height: CGFloat = 256
+        /// The largest title that stays clear of the plate.
+        static let title: CGFloat = 50
         static let dot: CGFloat = 10
     }
 
@@ -80,7 +82,7 @@ struct MealStage: View {
     private var words: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             Text(verbatim: content.title)
-                .posterFont(size: StageMetrics.posterSize(content.title, width: StageMetrics.beside))
+                .posterFont(size: StageMetrics.posterSize(content.title, width: StageMetrics.beside, largest: Metrics.title))
                 .foregroundStyle(.inkPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)

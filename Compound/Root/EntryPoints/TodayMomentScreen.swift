@@ -13,9 +13,11 @@ enum TodayScreenMoment: String, CaseIterable {
     case stacked = "STARTSCREEN_TODAY_STACKED"
     /// The same day with that stack open, on the lunch.
     case lunch = "STARTSCREEN_TODAY_LUNCH"
-    /// Ten things, so the earliest are stacked too.
+    /// Nine things, so the earliest are stacked too.
     case busy = "STARTSCREEN_TODAY_BUSY"
     case busyOpen = "STARTSCREEN_TODAY_BUSY_OPEN"
+    /// The most that is likely to fan out at once.
+    case fiveOpen = "STARTSCREEN_TODAY_FIVE_OPEN"
     case dish = "STARTSCREEN_TODAY_DISH"
     case night = "STARTSCREEN_TODAY_NIGHT"
     case onlyCalories = "STARTSCREEN_TODAY_ONLY_CALORIES"
@@ -53,7 +55,8 @@ struct TodayMomentScreen: View {
         switch moment {
         case .stacked, .busy: return nil
         case .lunch, .onlyCalories: id = "lunch"
-        case .busyOpen, .dish: id = "breakfast"
+        case .dish: id = "breakfast"
+        case .busyOpen, .fiveOpen: id = "apple"
         case .night: id = "night"
         }
         return { kind in
@@ -75,7 +78,14 @@ struct TodayMomentScreen: View {
             try? await interactor.deleteMealAndSync(id: meal.mealId, dayKey: meal.dayKey, authorId: meal.authorId)
         }
         for meal in meals { try? await interactor.saveMeal(meal) }
+        // The sample data has a weigh-in at the time it is now, and the strip shows the day's latest.
+        for entry in interactor.bodyMeasurements where Calendar.current.isDateInToday(entry.date) {
+            try? await interactor.deleteWeightEntry(entryId: entry.id)
+        }
         try? await interactor.saveBodyMeasurement(bodyMeasurement: BodyMeasurementEntry(authorId: authorId, weightKg: 80.4, date: at(moment.isBusy ? 6 : 9, 30)))
+        if moment.isBusy, moment != .fiveOpen {
+            try? await interactor.saveWorkoutSession(WorkoutSessionModel(authorId: authorId, name: "Pull Day A", dateCreated: at(11, 45), endedAt: at(12, 30), exercises: []))
+        }
     }
 
     private var meals: [MealLogModel] {
@@ -85,9 +95,10 @@ struct TodayMomentScreen: View {
         guard moment.isBusy else {
             return [night, meal("breakfast", at(9, 36), [pancakes]), meal("lunch", at(13, 52), lunch)]
         }
-        return [
+        let shake = moment == .fiveOpen ? [meal("shake", at(9, 50), [food("Protein Shake", 330, [160, 30, 6, 2])])] : []
+        return shake + [
+            meal("early", at(6, 5), [food("Banana", 120, [105, 1, 27, 0])]),
             meal("breakfast", at(7, 5), [food("Oatmeal", 80, [300, 10, 50, 6]), food("Blueberries", 100, [57, 1, 14, 0])]),
-            meal("shake", at(9, 50), [food("Protein Shake", 330, [160, 30, 6, 2])]),
             meal("lunch", at(12, 55), [food("Chicken Breast", 200, [330, 62, 0, 7]), food("White Rice", 250, [325, 7, 70, 1]), food("Broccoli", 120, [41, 3, 8, 0])]),
             meal("yogurt", at(13, 20), [food("Greek Yogurt", 150, [146, 15, 6, 7])]),
             meal("apple", at(13, 50), [food("Apple", 150, [78, 0, 21, 0])])
@@ -120,7 +131,7 @@ struct TodayMomentScreen: View {
 }
 
 private extension TodayScreenMoment {
-    var isBusy: Bool { self == .busy || self == .busyOpen }
+    var isBusy: Bool { [.busy, .busyOpen, .fiveOpen].contains(self) }
 }
 
 #Preview("Stacked") {

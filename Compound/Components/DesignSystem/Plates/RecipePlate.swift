@@ -178,11 +178,11 @@ private struct RecipePlate: View {
             ]
         default:
             [
-                Place(center: UnitPoint(x: 0.36, y: 0.29), size: 0.38),
-                Place(center: UnitPoint(x: 0.67, y: 0.31), size: 0.36),
-                Place(center: UnitPoint(x: 0.24, y: 0.58), size: 0.33),
-                Place(center: UnitPoint(x: 0.52, y: 0.66), size: 0.4),
-                Place(center: UnitPoint(x: 0.77, y: 0.6), size: 0.31)
+                Place(center: UnitPoint(x: 0.35, y: 0.28), size: 0.36),
+                Place(center: UnitPoint(x: 0.66, y: 0.3), size: 0.33),
+                Place(center: UnitPoint(x: 0.22, y: 0.56), size: 0.31),
+                Place(center: UnitPoint(x: 0.47, y: 0.7), size: 0.35),
+                Place(center: UnitPoint(x: 0.72, y: 0.59), size: 0.29)
             ]
         }
     }

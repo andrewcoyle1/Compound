@@ -52,6 +52,8 @@ struct Ribbon: View {
         static let aside: CGFloat = 0.74
         /// A stack shows the edges of this many circles behind its first, each so far to the side and so much smaller.
         static let edges = 2
+        /// The line that stays in sight between the circles of an open stack, and the room for the ring.
+        static let apart: CGFloat = 16
         static let edge: CGFloat = 7
         static let edgeShrink: CGFloat = 0.08
         static let edgeGap: CGFloat = 2
@@ -65,7 +67,7 @@ struct Ribbon: View {
                     .frame(maxWidth: .infinity)
                     .background(alignment: .top) { line(cell) }
                     .overlay(alignment: .topLeading) {
-                        if showsNow, cell.index == behind, cell.index > 0 { nowDot }
+                        if showsNow, cell.index == behind, cell.index > 0 { nowDot(size: Metrics.now * cell.crowding) }
                     }
                     .layoutValue(key: RibbonSpan.self, value: cell.span)
             }
@@ -128,7 +130,8 @@ struct Ribbon: View {
             return group == open ? CGFloat(groups[group].count) : Metrics.aside
         }
         let total = groups.indices.reduce(0) { $0 + share($1) }
-        let crowding = width > 0 && total > 0 ? min(1, width / total / (Metrics.circle + Spacing.xs)) : 1
+        let isMeasured = open != nil && width > 0
+        let crowding = isMeasured ? min(1, width / total / (Metrics.circle + Metrics.apart)) : 1
 
         var cells: [Cell] = []
         var start: CGFloat = 0
@@ -249,11 +252,11 @@ struct Ribbon: View {
         .accessibilityHidden(true)
     }
 
-    private var nowDot: some View {
+    private func nowDot(size: CGFloat) -> some View {
         Circle()
             .fill(.tint)
-            .frame(width: Metrics.now, height: Metrics.now)
-            .offset(x: -Metrics.now / 2, y: (Metrics.circle - Metrics.now) / 2)
+            .frame(width: size, height: size)
+            .offset(x: -size / 2, y: (Metrics.circle - size) / 2)
             .accessibilityHidden(true)
     }
 }

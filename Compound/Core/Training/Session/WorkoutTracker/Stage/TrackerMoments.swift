@@ -84,15 +84,23 @@ struct AllDoneStage: View {
     let sets: Int
     let minutes: Int
     let exercises: [DoneExercise]
+    /// A ten-minute workout: the minutes are the figure.
+    var isShort = false
     let onExercise: (String) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(sets, format: .number).plateFont(.hero)
-                Text(sets == 1 ? "set, all done" : "sets, all done", comment: "Under the number of sets, drawn large")
-                    .plateFont(.title)
-                Text("\(minutes) minutes").plateFont(.body).foregroundStyle(.inkSecondary)
+                if isShort {
+                    Text(max(minutes, 1), format: .number).plateFont(.hero)
+                    Text(minutes <= 1 ? "minute, and that's a workout" : "minutes, and that's a workout", comment: "Under the number of minutes, drawn large")
+                        .plateFont(.title)
+                } else {
+                    Text(sets, format: .number).plateFont(.hero)
+                    Text(sets == 1 ? "set, all done" : "sets, all done", comment: "Under the number of sets, drawn large")
+                        .plateFont(.title)
+                    Text("\(minutes) minutes").plateFont(.body).foregroundStyle(.inkSecondary)
+                }
             }
             .accessibilityElement(children: .combine)
             HStack(spacing: Spacing.xs) {

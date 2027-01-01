@@ -111,9 +111,11 @@ extension WorkoutTrackerView {
                     sets: presenter.loggedSets,
                     minutes: Int(presenter.elapsedSeconds(at: .now) / 60),
                     exercises: presenter.doneExercises,
+                    isShort: presenter.isTenMinutesUp,
                     onExercise: { presenter.onExerciseSelected($0) }
                 )
-                if dynamicTypeSize.isAccessibilitySize { allDoneButtons.padding(.top, Spacing.s) }
+                if presenter.isTenMinutesUp { tenMinutesUp }
+                if dynamicTypeSize.isAccessibilitySize, !presenter.isTenMinutesUp { allDoneButtons.padding(.top, Spacing.s) }
             }
         case .set, .fixing:
             // The way out of a weight that can't be loaded is under both rulers, so it's brought into sight.

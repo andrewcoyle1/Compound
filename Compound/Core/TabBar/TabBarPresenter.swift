@@ -85,13 +85,13 @@ class TabBarPresenter {
                 type: .analytic
             )
             openWorkout()
-        case .startWorkout:
+        case .startWorkout, .startShortWorkout:
             interactor.trackEvent(
                 eventName: "TabBarView_DeepLink_StartWorkout",
                 parameters: ["has_active_session": activeSession != nil],
                 type: .analytic
             )
-            startTodaysWorkout()
+            startTodaysWorkout(isShort: deepLink == .startShortWorkout)
         }
     }
 
@@ -105,7 +105,7 @@ class TabBarPresenter {
 
     /// A workout under way is opened, never replaced. With nothing to begin (a rest day, or the plan
     /// not read yet on a cold launch) Today is showing, whose card has its own Start.
-    private func startTodaysWorkout() {
+    private func startTodaysWorkout(isShort: Bool) {
         guard activeSession == nil else {
             router.showWorkoutTrackerView()
             return
@@ -116,7 +116,7 @@ class TabBarPresenter {
         Task {
             defer { isStartingWorkout = false }
             do {
-                if try await interactor.startTodaysWorkout() { router.showWorkoutTrackerView() }
+                if try await interactor.startTodaysWorkout(isShort: isShort) { router.showWorkoutTrackerView() }
             } catch {
                 router.showAlert(error: error)
             }

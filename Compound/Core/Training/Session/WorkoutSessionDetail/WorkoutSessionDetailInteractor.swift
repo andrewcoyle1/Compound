@@ -15,6 +15,8 @@ protocol WorkoutSessionDetailInteractor: GlobalInteractor {
     /// The gyms, for the weights a set's ruler offers.
     var gymProfiles: [GymProfileModel] { get }
     var workoutGymProfile: GymProfileModel? { get }
+    /// Who they are becoming, for when the week is done.
+    var trainingHabit: TrainingHabit? { get }
     /// Doing it again.
     var allWorkoutTemplates: [WorkoutTemplateModel] { get }
     var activeSession: WorkoutSessionModel? { get }

@@ -19,6 +19,7 @@ import SwiftUI
 struct WorkoutSessionAuthorTests {
 
     private final class Interactor: SpyGlobalInteractor, WorkoutSessionDetailInteractor {
+        var trainingHabit: TrainingHabit?
 
         var workoutSessions: [WorkoutSessionModel] = []
 
@@ -61,6 +62,8 @@ struct WorkoutSessionAuthorTests {
     }
 
     private final class Router: WorkoutSessionDetailRouter {
+        private(set) var afterWorkouts: [AfterWorkout] = []
+        func showAfterWorkoutView(delegate: AfterWorkoutDelegate) { afterWorkouts.append(delegate.after) }
         private(set) var coachContexts: [CoachContext] = []
         func showCoach(context: CoachContext) { coachContexts.append(context) }
         let router: AnyRouter = TestRouting.anyRouter

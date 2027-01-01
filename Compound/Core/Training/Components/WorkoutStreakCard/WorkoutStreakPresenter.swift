@@ -43,13 +43,30 @@ class WorkoutStreakPresenter {
         String(localized: "of \(streak.goal) workouts")
     }
 
-    /// "6-week streak · Best 9 weeks · 214 workouts"
+    var plates: [WeekBar.Plate] { WeekBar.Plate.plates(of: interactor.workoutSessions, inWeekOf: Date()) }
+
+    /// What is left of the week, and never that it is late.
+    var leftText: String {
+        let streak = streak
+        switch streak.state {
+        case .met: return String(localized: "That's your week")
+        case .atRisk where streak.sessionsRemaining == streak.daysRemaining:
+            return String(localized: "\(streak.sessionsRemaining) still fit, one a day")
+        case .atRisk, .onTrack, .none:
+            guard streak.sessionsRemaining <= streak.daysRemaining else { return "" }
+            let last = Calendar.current.date(byAdding: .second, value: -1, to: streak.weekEndsAt) ?? streak.weekEndsAt
+            return String(localized: "\(streak.sessionsRemaining) more by \(last.formatted(.dateTime.weekday(.wide)))")
+        }
+    }
+
+    /// "6-week streak · 1 spare week · Best 9 weeks · 214 workouts"
     var recordText: String {
         [
             String(localized: "\(streak.weeks)-week streak"),
+            streak.spares > 0 ? String(localized: "\(streak.spares) spare weeks") : nil,
             String(localized: "Best \(bestText)"),
             String(localized: "\(totalWorkouts) workouts")
-        ].joined(separator: " · ")
+        ].compactMap { $0 }.joined(separator: " · ")
     }
 
     var totalWorkouts: Int {

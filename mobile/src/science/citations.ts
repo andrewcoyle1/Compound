@@ -522,4 +522,9 @@ export const citations = {
     reference: 'Westerterp KR (2004). Diet induced thermogenesis. Nutr Metab (Lond) 1:5.',
     doi: '10.1186/1743-7075-1-5',
   },
+  /** R124. */
+  sharif2021: {
+    reference: 'Sharif MA, Shu SB (2021). Nudging persistence after failure through emergency reserves. Organ Behav Hum Decis Process 163:17–29.',
+    doi: '10.1016/j.obhdp.2019.01.004',
+  },
 } as const satisfies Record<string, Citation>;

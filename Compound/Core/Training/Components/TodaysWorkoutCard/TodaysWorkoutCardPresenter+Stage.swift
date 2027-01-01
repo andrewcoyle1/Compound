@@ -37,6 +37,9 @@ extension TodaysWorkoutCardPresenter {
         return [Format.sets(Double(sets)), Self.aboutText(Double(sets) * Self.minutesPerWorkingSet * 60)].joined(separator: ", ")
     }
 
+    /// "4 sets, counts"
+    var tenMinutesText: String { String(localized: "\(Format.sets(Double(setCounts?.small ?? 0))), counts") }
+
     /// "15 sets, ~40 min"
     var wholeWorkoutText: String {
         [setCounts.map { Format.sets(Double($0.all)) }, estimatedDurationText].compactMap { $0 }.joined(separator: ", ")
@@ -48,10 +51,12 @@ extension TodaysWorkoutCardPresenter {
 
     // MARK: - The stage
 
-    /// "Week 3 of 5", "5 exercises", "~40 min", as many as are known.
+    /// "After work" on a day they picked, then "Week 3 of 5", "5 exercises", "~40 min", as many as are known.
     var stageLines: [String] {
         guard let template = todaysWorkoutTemplate else { return [] }
+        let agenda = agenda
         return [
+            agenda?.isToday == true ? agenda?.habit.cue : nil,
             weekText,
             String(localized: "\(template.exercises.count) exercises"),
             estimatedDurationText

@@ -86,7 +86,7 @@ extension WorkoutTrackerView {
             .buttonStyle(PlateCanvasStyle())
         case .allDone:
             // Stacked, they would take half the screen from what was done, so there they scroll after it.
-            if !dynamicTypeSize.isAccessibilitySize { allDoneButtons }
+            if !dynamicTypeSize.isAccessibilitySize, !presenter.isTenMinutesUp { allDoneButtons }
         case .holding:
             Button("Type It Instead", systemImage: Symbol.keypad, action: presenter.onTypeTimePressed)
                 .buttonStyle(PlateCanvasStyle())

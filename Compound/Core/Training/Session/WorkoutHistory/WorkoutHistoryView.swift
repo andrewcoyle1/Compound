@@ -232,6 +232,7 @@ struct WorkoutHistoryView: View {
                     Text(verbatim: presenter.detail(of: session)).plateFont(.note).foregroundStyle(.inkSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                if session.isShort == true { Chip("Short (workout)") }
                 Text(verbatim: presenter.figure(of: session)).plateFont(.figureSmall)
             }
             .padding(PlateMetrics.padding)

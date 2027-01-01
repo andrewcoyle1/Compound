@@ -23,8 +23,6 @@ enum MovedMoment: String, CaseIterable {
     case moreNutrients = "STARTSCREEN_MOVED_MORE_NUTRIENTS"
     case mealTime = "STARTSCREEN_MOVED_MEAL_TIME"
     // Training
-    case search = "STARTSCREEN_MOVED_SEARCH"
-    case searchNothing = "STARTSCREEN_MOVED_SEARCH_NOTHING"
     case editFinished = "STARTSCREEN_MOVED_EDIT_FINISHED"
     case setRest = "STARTSCREEN_MOVED_SET_REST"
     case startTime = "STARTSCREEN_MOVED_START_TIME"
@@ -120,8 +118,6 @@ private struct MovedPage: View {
         case .exerciseAnalytics: builder.exerciseAnalyticsView(router: router, delegate: ExerciseAnalyticsDelegate())
         case .ratio: builder.bodyRatioView(router: router, delegate: BodyRatioDelegate(kind: .waistToHeight))
         case .nutritionOverview: builder.nutritionOverviewView(router: router, delegate: NutritionOverviewDelegate())
-        case .search: MovedSearch(builder: builder, router: router, words: "press")
-        case .searchNothing: MovedSearch(builder: builder, router: router, words: "zzz")
         case .editFinished: MovedEditor(builder: builder, router: router)
         case .followers: builder.followersListView(router: router, delegate: FollowersListDelegate(followers: UserModel.mocks, canRemoveFollowers: true))
         case .about: builder.aboutView(router: router, delegate: AboutDelegate())
@@ -186,32 +182,6 @@ private struct MovedEntries: View {
                 )
                 await waist.onAppear()
                 presenter = waist
-            }
-        }
-    }
-}
-
-/// The Training tab with something typed in its search.
-private struct MovedSearch: View {
-    let builder: CoreBuilder
-    let router: AnyRouter
-    let words: String
-
-    @State private var training: TrainingPresenter?
-
-    var body: some View {
-        let coreRouter = CoreRouter(router: router, builder: builder)
-        if let training {
-            TrainingView(
-                presenter: training,
-                plan: ActiveMesocyclePresenter(interactor: builder.interactor, router: coreRouter),
-                delegate: TrainingDelegate()
-            )
-        } else {
-            Color.canvas.onAppear {
-                let presenter = TrainingPresenter(interactor: builder.interactor, router: coreRouter)
-                presenter.searchString = words
-                training = presenter
             }
         }
     }
@@ -324,11 +294,6 @@ private struct MovedSheet: View {
         default: builder.createGymProfileView(router: router, delegate: CreateGymProfileDelegate())
         }
     }
-}
-
-#Preview("Search") {
-    let builder = CoreBuilder(interactor: CoreInteractor(container: DevPreview.shared.container()))
-    return RouterView { router in MovedMomentScreen(builder: builder, router: router, moment: .search) }
 }
 
 #Preview("Gym") {

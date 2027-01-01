@@ -30,23 +30,46 @@ final class ProductionOpenFoodFactsService: OpenFoodFactsService {
     func searchFoods(query: String) async throws -> [FoodModel] {
         // The user's country and language, so their own shops' products come first: searching the
         // world put French apple turnovers at the top of "apple" in Ireland.
-        var payload: [String: Any] = ["query": query]
-        if let region = Locale.current.region?.identifier, let tag = Self.countryTag(regionCode: region) {
-            payload["country"] = tag
-        }
-        if let language = Locale.current.language.languageCode?.identifier {
-            payload["lang"] = language
-        }
-        let result = try await functions.httpsCallable("foodSearch").call(payload)
-        guard let dict = result.data as? [String: Any],
-              let rawProducts = dict["products"] as? [Any] else {
-            return []
-        }
+        let country = Locale.current.region.flatMap { Self.countryTag(regionCode: $0.identifier) }
+        let rawProducts = try await Self.orTheWorld(country) { try await self.products(query: query, country: $0) }
 
         let now = Date()
         return rawProducts
             .compactMap { $0 as? [String: Any] }
             .compactMap { foodModel(from: $0, now: now) }
+    }
+
+    /// What `foodSearch` answers, in the user's language.
+    private func products(query: String, country: String?) async throws -> [Any] {
+        var payload: [String: Any] = ["query": query]
+        if let country { payload["country"] = country }
+        if let language = Locale.current.language.languageCode?.identifier {
+            payload["lang"] = language
+        }
+        let result = try await functions.httpsCallable("foodSearch").call(payload)
+        return (result.data as? [String: Any])?["products"] as? [Any] ?? []
+    }
+
+    /// Searches the country, and the whole world when Open Food Facts refuses that. Filtering by country
+    /// depends on the name of a field in its index: when it was renamed every search was refused, though
+    /// the same words without a country were answered.
+    static func orTheWorld<Found>(_ country: String?, search: (String?) async throws -> Found) async throws -> Found {
+        do {
+            return try await search(country)
+        } catch let error as NSError where country != nil && !Task.isCancelled
+            && error.domain == FunctionsErrorDomain && error.code == FunctionsErrorCode.unavailable.rawValue {
+            return try await search(nil)
+        }
+    }
+
+    /// Brands as people read them. The search index names each as a tag with its language first
+    /// ("xx:Tayto"), and lists several with commas.
+    static func brandName(_ brands: String?) -> String? {
+        let names = (brands ?? "").split(separator: ",").map {
+            $0.trimmingCharacters(in: .whitespaces).replacing(/^[a-z]{2}:/, with: "")
+        }
+        let shown = names.filter { !$0.isEmpty }.joined(separator: ", ")
+        return shown.isEmpty ? nil : shown
     }
 
     /// A region as Open Food Facts tags countries: its English name, lowercased and hyphenated
@@ -68,7 +91,7 @@ final class ProductionOpenFoodFactsService: OpenFoodFactsService {
             ingredientId: code.map { FoodModel.openFoodFactsId(barcode: $0) } ?? UUID().uuidString,
             authorId: nil,
             name: name,
-            brandName: product["brandName"] as? String,
+            brandName: Self.brandName(product["brandName"] as? String),
             measurementMethod: .weight,
             nutrients: nutrientMap(from: product),
             barcode: code,

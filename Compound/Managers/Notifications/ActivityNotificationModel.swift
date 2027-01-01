@@ -83,9 +83,12 @@ extension ActivityNotificationModel {
         return String(localized: "\(actorDisplayName) added you to \"\(commentText)\"")
     }
 
-    var challengeInvitedTitle: String { String(localized: "\(actorDisplayName) asks you to join a challenge") }
-
-    var groupInvitedTitle: String { String(localized: "\(actorDisplayName) asks you to join a group") }
+    /// Asked into a group or a challenge.
+    var invitedTitle: String {
+        type == .groupInvited
+            ? String(localized: "\(actorDisplayName) asks you to join a group")
+            : String(localized: "\(actorDisplayName) asks you to join a challenge")
+    }
 
     var challengeCompleteTitle: String {
         guard let commentText else { return String(localized: "You finished a challenge") }

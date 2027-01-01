@@ -58,8 +58,7 @@ struct SocialMomentScreen: View {
         switch moment {
         case .workout, .quiet, .full, .newWeek, .alone, .waiting, .whoSees, .group: social(sample, router: coreRouter)
         case .findPeople: FindPeopleView(presenter: FindPeoplePresenter(interactor: sample, router: coreRouter))
-        case .inviteFriend: InviteFriendView(presenter: InviteFriendPresenter(interactor: sample, router: coreRouter))
-        case .inviteCode: InviteCodeView(presenter: InviteCodePresenter(interactor: sample, router: coreRouter))
+        case .inviteFriend, .inviteCode: invite(sample, router: coreRouter)
         case .people: CirclePeopleView(presenter: SocialPresenter(interactor: sample, router: coreRouter))
         case .onBar: BarPeopleView(presenter: BarPeoplePresenter(interactor: sample, router: coreRouter))
         case .personMore:
@@ -76,10 +75,26 @@ struct SocialMomentScreen: View {
             ))
         case .challenge, .challengeWon, .challengeAsked, .together, .togetherFilled: challenge(sample, router: coreRouter)
         case .newChallenge: CreateChallengeView(presenter: CreateChallengePresenter(interactor: sample, router: coreRouter))
-        case .newGroup: NewGroupView(presenter: NewGroupPresenter(interactor: sample, router: coreRouter, delegate: NewGroupDelegate()))
-        case .groupAsked:
+        case .newGroup, .groupAsked: groupSheet(sample, router: coreRouter)
+        }
+    }
+
+    @ViewBuilder
+    private func invite(_ sample: SocialSample, router: CoreRouter) -> some View {
+        if moment == .inviteFriend {
+            InviteFriendView(presenter: InviteFriendPresenter(interactor: sample, router: router))
+        } else {
+            InviteCodeView(presenter: InviteCodePresenter(interactor: sample, router: router))
+        }
+    }
+
+    @ViewBuilder
+    private func groupSheet(_ sample: SocialSample, router: CoreRouter) -> some View {
+        if moment == .newGroup {
+            NewGroupView(presenter: NewGroupPresenter(interactor: sample, router: router, delegate: NewGroupDelegate()))
+        } else {
             GroupInvitationView(presenter: GroupInvitationPresenter(
-                interactor: sample, router: coreRouter, delegate: GroupInvitationDelegate(group: SocialSample.group)
+                interactor: sample, router: router, delegate: GroupInvitationDelegate(group: SocialSample.group)
             ))
         }
     }

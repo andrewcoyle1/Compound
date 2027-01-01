@@ -49,7 +49,6 @@ struct SocialView: View {
         .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
         .navigationTitle(Text(verbatim: presenter.pageTitle))
-        .toolbarTitleDisplayMode(.inlineLarge)
         .modifier(GroupTitleMenu(presenter: presenter))
         .toolbar { toolbarContent(page) }
         .footCard(phase: group.map { "group-" + ($0.picked?.person.id ?? "") } ?? page?.phase, foldsBesideTab: true) {
@@ -369,15 +368,18 @@ struct SocialView: View {
     }
 }
 
-/// Nothing to switch to, and no menu, until there is a group.
+/// Nothing to switch to, and no menu, until there is a group. The large inline title never opens a menu,
+/// so with one the title is the plain inline kind, which draws its own chevron.
 private struct GroupTitleMenu: ViewModifier {
     let presenter: SocialPresenter
 
     func body(content: Content) -> some View {
         if presenter.groups.isEmpty {
-            content
+            content.toolbarTitleDisplayMode(.inlineLarge)
         } else {
-            content.toolbarTitleMenu { GroupMenu(presenter: presenter) }
+            content
+                .toolbarTitleDisplayMode(.inline)
+                .toolbarTitleMenu { GroupMenu(presenter: presenter) }
         }
     }
 }

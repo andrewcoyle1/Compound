@@ -19,7 +19,7 @@ extension ChallengeDetailPresenter {
         SharedBar.together(challenge, progress: progress, names: knownUsers.mapValues { Self.firstName($0) }, readerId: currentUserId)
     }
 
-    static func firstName(_ user: UserModel?) -> String {
+    nonisolated static func firstName(_ user: UserModel?) -> String {
         user?.firstNameCalculated ?? user?.commonNameCalculated ?? String(localized: "Someone")
     }
 

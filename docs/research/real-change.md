@@ -20,6 +20,8 @@ workout with the last is too weak for lifts, even with a published error.
 | Steps | This range's daily mean with the range before | The person's own scatter from week to week | For 8,000 a day: about 1,200 to 1,800 over 4 weeks, 650 to 950 over 3 months |
 | Shoulders, bust, body fat | Show the change | None found | No verdict |
 
+The step figures assume days that swing by 42 to 53% and are only slightly alike from one to the next.
+
 "Real" means bigger than normal wobble. It does not mean large, useful or caused by anything.
 
 ## How sure is sure enough
@@ -64,8 +66,11 @@ too high to use as the error, because they include real ups and downs over two y
 failure. They do show that a lab figure alone is too low. For scale, the same study's men gained about 12 to 15% in their
 first year.
 
-**No published error exists for what Compound shows:** the best estimated max of an ordinary workout, from sets not taken
-to failure. So the rule takes the published 4.2% as a floor and lets the person's own log raise it.
+**The nearest test of sets stopped short of failure agrees with the lab figure.** When 15 young novices twice worked up to a
+load that left one rep in reserve, the load varied by 2.7 to 5.7% for the deadlift and 3.8 to 6.2% for the bench
+([Lovegrove 2021](https://doi.org/10.1519/JSC.0000000000003952) (not read in full)).
+
+**No published error was found for exactly what Compound shows:** the best estimated max of an ordinary workout. So the rule takes the published 4.2% as a floor and lets the person's own log raise it.
 
 ### The rule
 
@@ -126,7 +131,7 @@ the two was 9 mm at the waist and hips, 7 mm at mid-thigh, and 3 mm at the arm a
 |---|---|---|---|---|
 | Waist | 1.2 | Barrios and Bradley O'Connor combined [derived] | 2.2 | 3.3 |
 | Hips | 1.1 | Same [derived] | 2.0 | 3.0 |
-| Neck | 0.6 | Barrios, at home | 1.1 | 1.7 |
+| Neck | 0.7 | Nácher-Fernández 0.72, which is above Barrios at home (0.6) | 1.3 | 1.9 |
 | Chest | 1.5 | Nácher-Fernández 0.99 × 1.5 | 2.7 | 4.1 |
 | Upper arm | 0.6 | 0.40 × 1.5 | 1.1 | 1.7 |
 | Forearm, wrist | 0.5 | 0.32 × 1.5 | 0.9 | 1.3 |
@@ -183,7 +188,7 @@ t     = two-sided 80% value on n_A + n_B − 2 degrees of freedom (1.44 for 4 + 
 
 Weeks are used instead of days because busy days cluster and weekends differ. In a simulation where nothing changed,
 counting days as independent called 30 to 40% of ranges moved once neighboring days were alike. Weekly means stayed at
-20 to 22%. Yao recommends four days as the least for judging a week from a phone.
+20 to 23%. Yao recommends four days as the least for judging a week from a phone.
 
 The means shown must come from the same weeks. Today the app asks only for a quarter of the days on each side.
 
@@ -204,7 +209,7 @@ None of these is a research finding, and the method note has to say so.
 - Using 4.2% as the floor for every lift. The review covers many lifts, but the deadlift's was not found in it.
 - Three workouts at each end, and six as the least.
 - Letting the person's own scatter raise the error but never lower it.
-- The × 1.5 for measuring yourself, and using the home figure for the neck.
+- The × 1.5 for measuring yourself, except at the waist, hips and neck.
 - 9% and 1 rep for bodyweight exercises.
 - Four weeks on each side for steps, and weekly means.
 
@@ -235,7 +240,7 @@ For `MethodInfo.realChange`, once the rule is chosen.
 
 The papers came as an automatic summary of their full text, not the text itself, so check an exact number against the
 paper before it goes into code. Nácher-Fernández and Barrios matter most, because the tape table rests on them. Nothing
-was found for deadlift repeatability within Grgic's review, self-measured limbs, shoulders, bust, or body fat by eye;
+was found for a true deadlift max, self-measured limbs, shoulders, bust, or body fat by eye;
 that is not proof that no study exists.
 
 Free in PubMed Central: [Grgic 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7367986/),

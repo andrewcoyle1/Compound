@@ -4227,7 +4227,7 @@
         }
       }
     },
-    "%lld runs and rides" : {
+    "%lld runs, rides and swims" : {
       "localizations" : {
         "en" : {
           "variations" : {
@@ -4235,13 +4235,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld run or ride"
+                  "value" : "%lld run, ride or swim"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld runs and rides"
+                  "value" : "%lld runs, rides and swims"
                 }
               }
             }
@@ -4253,13 +4253,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld carrera o salida"
+                  "value" : "%lld carrera, salida o sesión de natación"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld carreras y salidas"
+                  "value" : "%lld carreras, salidas y sesiones de natación"
                 }
               }
             }
@@ -7639,6 +7639,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carrera de la tarde"
+          }
+        }
+      }
+    },
+    "Afternoon Swim" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natación de la tarde"
           }
         }
       }
@@ -11610,6 +11620,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carrera de la noche"
+          }
+        }
+      }
+    },
+    "Evening Swim" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natación de la noche"
           }
         }
       }
@@ -21666,6 +21686,16 @@
         }
       }
     },
+    "Morning Swim" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natación de la mañana"
+          }
+        }
+      }
+    },
     "Most" : {
       "localizations" : {
         "es" : {
@@ -22766,22 +22796,22 @@
         }
       }
     },
-    "No runs or rides this month" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No hay carreras ni salidas en bici este mes"
-          }
-        }
-      }
-    },
     "No Runs Yet" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aún no hay carreras"
+          }
+        }
+      }
+    },
+    "No runs, rides or swims this month" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay carreras, salidas en bici ni natación este mes"
           }
         }
       }
@@ -33503,6 +33533,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son dos carreras"
+          }
+        }
+      }
+    },
+    "They’re Two Swims" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son dos sesiones de natación"
           }
         }
       }

@@ -2,15 +2,16 @@
 //  HealthActivity.swift
 //  Compound
 //
-//  A run, a ride or a lift that another app or a watch saved in Apple Health. It is read from Health each
-//  time and never stored or uploaded, so only the person holding this phone sees it.
+//  A run, a ride, a swim or a lift that another app or a watch saved in Apple Health. It is read from Health each
+//  time and never stored or uploaded, so only the person holding this phone sees it. Counting one toward a training plan
+//  (`PlanMatches`) saves a `CardioSession`, on a tap.
 //
 
 import Foundation
 
 struct HealthActivity: Identifiable, Equatable, Sendable {
     enum Kind: Equatable, Sendable {
-        case run, ride, lift
+        case run, ride, swim, lift
     }
 
     let id: UUID

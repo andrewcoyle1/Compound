@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// Runs and rides in Past Workouts, a month at a time. Each opens where it stands: there is nothing in it to edit.
+/// Runs, rides and swims in Past Workouts, a month at a time. Each opens where it stands: there is nothing in it to edit.
 struct PastRunsList: View {
     let presenter: PastRunsPresenter
     let month: Date
@@ -18,13 +18,13 @@ struct PastRunsList: View {
             row(entry)
         }
         if entries.isEmpty {
-            Text("No runs or rides this month")
+            Text("No runs, rides or swims this month")
                 .plateFont(.body)
                 .foregroundStyle(.inkSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Spacing.l)
         } else {
-            Text("\(presenter.count(of: entries)) runs and rides")
+            Text("\(presenter.count(of: entries)) runs, rides and swims")
                 .plateFont(.detail)
                 .foregroundStyle(.inkSecondary)
         }
@@ -69,7 +69,7 @@ struct PastRunsList: View {
             note(
                 String(localized: "Saved twice, shown once"),
                 detail: String(localized: "The same start, and nearly the same length."),
-                action: entry.activity.kind == .ride ? String(localized: "They’re Two Rides") : String(localized: "They’re Two Runs")
+                action: apartTitle(entry.activity.kind)
             ) { presenter.onApartPressed(entry) }
         }
         if entry.activity.kind == .lift {
@@ -86,6 +86,14 @@ struct PastRunsList: View {
                     action: String(localized: "Add It to Your Workouts")
                 ) { onAddLift(entry.activity.start) }
             }
+        }
+    }
+
+    private func apartTitle(_ kind: HealthActivity.Kind) -> String {
+        switch kind {
+        case .ride: String(localized: "They’re Two Rides")
+        case .swim: String(localized: "They’re Two Swims")
+        case .run, .lift: String(localized: "They’re Two Runs")
         }
     }
 

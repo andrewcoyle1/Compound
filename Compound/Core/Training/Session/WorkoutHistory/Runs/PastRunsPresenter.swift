@@ -17,7 +17,7 @@ protocol PastRunsInteractor: GlobalInteractor {
 
 extension CoreInteractor: PastRunsInteractor { }
 
-/// Runs and rides, read from Apple Health each time. Only the choice to read them, and which copies are
+/// Runs, rides and swims, read from Apple Health each time. Only the choice to read them, and which copies are
 /// really two runs, is kept, on this phone.
 @Observable
 @MainActor
@@ -109,6 +109,9 @@ final class PastRunsPresenter {
         case .ride:
             if hour < 12 { return String(localized: "Morning Ride") }
             return hour < 17 ? String(localized: "Afternoon Ride") : String(localized: "Evening Ride")
+        case .swim:
+            if hour < 12 { return String(localized: "Morning Swim") }
+            return hour < 17 ? String(localized: "Afternoon Swim") : String(localized: "Evening Swim")
         }
     }
 
@@ -116,9 +119,13 @@ final class PastRunsPresenter {
         activity.start.formatted(.dateTime.weekday(.wide).month(.abbreviated).day().locale(locale))
     }
 
-    /// "6.2 km", or how long it took where there is no distance.
+    /// "6.2 km", "1,850 m" for a swim, or how long it took where there is no distance.
     func figure(_ activity: HealthActivity) -> String {
         guard let meters = activity.distanceMeters, meters > 0 else { return length(activity) }
+        // A pool is counted in meters.
+        if activity.kind == .swim, distanceUnit == .kilometers {
+            return Format.distance(meters: meters, exerciseUnit: .meters, locale: locale)
+        }
         return Format.distance(meters: meters, unit: distanceUnit, locale: locale)
     }
 

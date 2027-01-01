@@ -93,7 +93,7 @@ struct TodayPlanWeekPlate: View {
         .frame(height: Self.bar)
     }
 
-    private static func color(_ state: TodayRacePlan.Bar.State) -> Color {
+    private static func color(_ state: TodayRacePlan.BarState) -> Color {
         switch state {
         case .done: .doneMark
         case .today: .accentColor
@@ -105,10 +105,10 @@ struct TodayPlanWeekPlate: View {
 #Preview {
     ScrollView {
         VStack(spacing: PlateMetrics.gap) {
-            if let plan = RacePlan(.mock), let week = plan.week(of: "2027-03-24") {
+            if let plan = RacePlan(.mock), let week = plan.week(of: "2027-03-10") {
                 let shown = RacePlanWeek(week, of: plan, record: nil, sessions: [])
                 let today = TodayRacePlan(
-                    shown, tomorrow: shown, today: "2027-03-24", thresholds: PlanThresholds(ftp: 200), wording: PlanWording(), hasProposal: false
+                    shown, tomorrow: shown, today: "2027-03-10", thresholds: PlanThresholds(ftp: 200), wording: PlanWording(), hasProposal: false
                 )
                 if let cardio = today.cardio.first { CardioStage(cardio: cardio) { } onNotToday: { } }
                 TodayPlanWeekPlate(content: today) { }

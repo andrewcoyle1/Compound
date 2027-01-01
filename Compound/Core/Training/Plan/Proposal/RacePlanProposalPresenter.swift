@@ -72,11 +72,13 @@ final class RacePlanProposalPresenter {
         return String(localized: "You did about \(wording.hours(done)) of each week’s \(wording.hours(planned)) hours.")
     }
 
-    /// The minutes done and planned in an average one of the last two finished weeks.
+    /// The minutes done and planned in an average one of the two weeks that say how training goes: an easier week, or one
+    /// with a race, doesn't.
     private var lastTwoWeeks: (done: Int, planned: Int)? {
         guard let plan else { return nil }
         let today = now().dayKey
-        let weeks = plan.weeks.filter { $0.week.sunday < today }.suffix(PlanProgressRules.weeks).map { interactor.shownWeek($0, of: plan) }
+        let weeks = plan.weeks.filter { $0.week.sunday < today && !$0.week.isEasier && $0.week.races.isEmpty }
+            .suffix(PlanProgressRules.weeks).map { interactor.shownWeek($0, of: plan) }
         guard !weeks.isEmpty else { return nil }
         return (
             PlanRounding.five(Double(weeks.reduce(0) { $0 + $1.matches.doneMinutes }) / Double(weeks.count)),
@@ -91,7 +93,7 @@ final class RacePlanProposalPresenter {
         guard let plan, let season, let first = season.weeks.first else { return ([], []) }
         let race = plan.nextRace(from: first.monday)?.day
         func upToRace(_ weeks: [PlanWeek]) -> [PlanWeek] {
-            weeks.filter { $0.monday >= first.monday && (race.map { race in $0.monday <= race } ?? true) }
+            weeks.filter { week in week.monday >= first.monday && (race.map { week.monday <= $0 } ?? true) }
         }
         return (upToRace(plan.season.weeks), upToRace(season.weeks))
     }

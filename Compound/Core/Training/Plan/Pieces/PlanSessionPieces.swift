@@ -206,7 +206,7 @@ struct WeekHoursTitle: View {
 #Preview {
     ScrollView {
         VStack {
-            if let plan = RacePlan(.mock), let week = plan.week(of: "2027-03-24") {
+            if let plan = RacePlan(.mock), let week = plan.week(of: "2027-03-10") {
                 let content = RacePlanWeek(week, of: plan, record: nil, sessions: [])
                 WeekHoursTitle(content: content, wording: PlanWording())
                 PlateRows {

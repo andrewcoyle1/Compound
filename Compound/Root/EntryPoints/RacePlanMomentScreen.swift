@@ -55,27 +55,25 @@ struct RacePlanMomentScreen: View {
             RacePlanView(presenter: RacePlanPresenter(interactor: interactor, router: core, now: now))
         case .races, .nowStep, .days, .you, .summary:
             MakeRacePlanView(presenter: answers(interactor, core))
-        case .week, .eased:
-            if let week = RacePlanSample.week(in: interactor) {
-                RacePlanWeekView(presenter: RacePlanWeekPresenter(interactor: interactor, router: core, weekId: week.id, now: now))
-            }
+        case .week, .eased, .health:
+            if let week = RacePlanSample.week(in: interactor) { whole(week, interactor, core) }
         case .session, .move, .swimTest, .rideTest:
             if let delegate = RacePlanSample.session(for: moment, in: interactor) { one(delegate, interactor, core) }
-        case .health:
-            if let week = RacePlanSample.week(in: interactor) {
-                RacePlanHealthView(presenter: health(RacePlanHealthPresenter(interactor: interactor, router: core, weekId: week.id)))
-            }
         case .proposal:
             RacePlanProposalView(presenter: RacePlanProposalPresenter(interactor: interactor, router: core, now: now))
         case .today, .todayDone:
-            TodayView(
-                presenter: TodayPresenter(interactor: interactor, router: core, now: now),
-                delegate: TodayDelegate(opensOn: { if case .cardio = $0 { true } else { false } }),
-                workoutStage: { builder.todaysWorkoutStage(router: router, delegate: $0) },
-                weekCard: { builder.workoutStreakCardView(router: router, delegate: $0) }
-            )
+            today(builder, TodayPresenter(interactor: interactor, router: core, now: now))
         case .training:
             builder.trainingView(delegate: TrainingDelegate(), router: router)
+        }
+    }
+
+    @ViewBuilder
+    private func whole(_ week: RacePlan.Week, _ interactor: CoreInteractor, _ core: CoreRouter) -> some View {
+        if moment == .health {
+            RacePlanHealthView(presenter: health(RacePlanHealthPresenter(interactor: interactor, router: core, weekId: week.id)))
+        } else {
+            RacePlanWeekView(presenter: RacePlanWeekPresenter(interactor: interactor, router: core, weekId: week.id, now: { RacePlanSample.now }))
         }
     }
 
@@ -87,6 +85,15 @@ struct RacePlanMomentScreen: View {
         case .session: RacePlanSessionView(presenter: RacePlanSessionPresenter(interactor: interactor, router: core, delegate: delegate, now: now))
         default: RacePlanTestView(presenter: RacePlanTestPresenter(interactor: interactor, router: core, delegate: delegate, now: now))
         }
+    }
+
+    private func today(_ builder: CoreBuilder, _ presenter: TodayPresenter) -> some View {
+        TodayView(
+            presenter: presenter,
+            delegate: TodayDelegate(opensOn: { if case .cardio = $0 { true } else { false } }),
+            workoutStage: { builder.todaysWorkoutStage(router: router, delegate: $0) },
+            weekCard: { builder.workoutStreakCardView(router: router, delegate: $0) }
+        )
     }
 
     private func answers(_ interactor: CoreInteractor, _ core: CoreRouter) -> MakeRacePlanPresenter {
@@ -106,8 +113,8 @@ struct RacePlanMomentScreen: View {
 
 @MainActor
 private enum RacePlanSample {
-    /// A Wednesday in the plan's twelfth week, with a hard ride on it.
-    static let today = "2027-03-24"
+    /// A Wednesday in the plan's tenth week, with a hard ride on it.
+    static let today = "2027-03-10"
     static var now: Date {
         Date(dayKey: today).flatMap { Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: $0) } ?? .now
     }
@@ -145,7 +152,7 @@ private enum RacePlanSample {
         let isBehind = moment == .proposal
         for week in plan.weeks where week.week.monday <= today {
             let content = interactor.shownWeek(week, of: plan)
-            let isLow = isBehind && week.week.sunday < today && week.week.monday >= PlanDay.adding(-21, to: today)
+            let isLow = isBehind && week.week.sunday < today && week.week.monday >= PlanDay.adding(-28, to: today)
             for planned in content.matches.planned where planned.session.day < today || (moment == .todayDone && planned.session.day == today) {
                 guard let sport = planned.session.kind.sport else { continue }
                 // Half of each of the last weeks, for a plan that no longer fits.

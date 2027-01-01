@@ -20,16 +20,16 @@ final class RacePlanWeekPresenter {
 
     /// A planned session, or a race on its day.
     struct Row: Identifiable, Equatable {
-        enum Content: Equatable {
-            case session(PlanMatches.Planned)
-            case race(SeasonRace)
-        }
-
         let id: String
         let day: String
-        let content: Content
+        let content: RowContent
         /// The first of its day, which is where the day is said.
         var showsDay = true
+    }
+
+    enum RowContent: Equatable {
+        case session(PlanMatches.Planned)
+        case race(SeasonRace)
     }
 
     private let interactor: RacePlanWeekInteractor

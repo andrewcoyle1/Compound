@@ -247,13 +247,13 @@ extension RaceDistance {
     /// After a number of weeks: "weeks to the 70.3".
     func toGo(weeks: Int) -> String {
         switch self {
-        case .sprint: weeks == 1 ? String(localized: "week to the sprint") : String(localized: "weeks to the sprint")
-        case .olympic: weeks == 1 ? String(localized: "week to the Olympic race") : String(localized: "weeks to the Olympic race")
-        case .half: weeks == 1 ? String(localized: "week to the 70.3") : String(localized: "weeks to the 70.3")
-        case .full: weeks == 1 ? String(localized: "week to the full distance") : String(localized: "weeks to the full distance")
-        case .tenK: weeks == 1 ? String(localized: "week to the 10K") : String(localized: "weeks to the 10K")
-        case .halfMarathon: weeks == 1 ? String(localized: "week to the half marathon") : String(localized: "weeks to the half marathon")
-        case .marathon: weeks == 1 ? String(localized: "week to the marathon") : String(localized: "weeks to the marathon")
+        case .sprint: return weeks == 1 ? String(localized: "week to the sprint") : String(localized: "weeks to the sprint")
+        case .olympic: return weeks == 1 ? String(localized: "week to the Olympic race") : String(localized: "weeks to the Olympic race")
+        case .half: return weeks == 1 ? String(localized: "week to the 70.3") : String(localized: "weeks to the 70.3")
+        case .full: return weeks == 1 ? String(localized: "week to the full distance") : String(localized: "weeks to the full distance")
+        case .tenK: return weeks == 1 ? String(localized: "week to the 10K") : String(localized: "weeks to the 10K")
+        case .halfMarathon: return weeks == 1 ? String(localized: "week to the half marathon") : String(localized: "weeks to the half marathon")
+        case .marathon: return weeks == 1 ? String(localized: "week to the marathon") : String(localized: "weeks to the marathon")
         }
     }
 }

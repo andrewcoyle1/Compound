@@ -8,7 +8,6 @@
 
 import Foundation
 
-// swiftlint:disable line_length
 extension Citation {
 
     /// R127
@@ -130,4 +129,3 @@ extension Citation {
         doi: "10.1152/jappl.1984.57.6.1857"
     )
 }
-// swiftlint:enable line_length

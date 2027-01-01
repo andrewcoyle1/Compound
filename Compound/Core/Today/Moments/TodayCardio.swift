@@ -25,12 +25,12 @@ struct TodayRacePlan: Equatable {
 
     /// One session of the week, as wide as it is long.
     struct Bar: Equatable, Identifiable {
-        enum State: Equatable { case done, today, toCome }
-
         let id: Int
         let minutes: Int
-        let state: State
+        let state: BarState
     }
+
+    enum BarState: Equatable { case done, today, toCome }
 
     struct Note: Equatable {
         let title: String

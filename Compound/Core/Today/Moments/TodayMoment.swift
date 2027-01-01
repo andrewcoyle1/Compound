@@ -254,8 +254,7 @@ struct TodayMoments: Equatable {
         if opensSetUp, let setUp = find([.setUp]) { return setUp }
         if let checkIn = find([.checkIn]) { return checkIn }
         // What the checklist counts can all be done with a ride still to go.
-        if isComplete, let cardio = all.first(where: { $0.isCardio && !$0.isDone }) { return cardio }
-        if isComplete { return find([.workout, .rest]) ?? (behind > 0 ? all[behind - 1] : all.first) }
+        if isComplete { return all.first { $0.isCardio && !$0.isDone } ?? find([.workout, .rest]) ?? (behind > 0 ? all[behind - 1] : all.first) }
 
         let isMorning = calendar.component(.hour, from: now) < Self.weighInUntilHour
         let next = all.first { moment in

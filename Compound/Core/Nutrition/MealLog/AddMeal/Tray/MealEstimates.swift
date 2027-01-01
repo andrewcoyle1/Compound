@@ -9,7 +9,7 @@ import SwiftUI
 
 @MainActor
 protocol MealEstimatesInteractor: GlobalInteractor {
-    func analyzeFood(imageData: Data) async throws -> String
+    func analyzeFood(imageData: Data, note: String?) async throws -> String
     func describeMeal(text: String) async throws -> String
 }
 
@@ -29,7 +29,8 @@ struct FoodAnalysisItem: Identifiable, Decodable {
 
     /// The estimate as a meal item, as is. The model's figures are absolute for the amount it
     /// estimated, so they go through unscaled; a nutrient it did not give stays absent.
-    var mealItem: MealItemModel {
+    /// - Parameter newId: for a food that isn't in the library.
+    func mealItem(newId: String) -> MealItemModel {
         var nutrients = NutrientMap()
         if let calories { nutrients[.calories] = calories }
         if let proteinGrams { nutrients[.protein] = proteinGrams }
@@ -38,13 +39,14 @@ struct FoodAnalysisItem: Identifiable, Decodable {
         return MealItemModel(
             itemId: UUID().uuidString,
             sourceType: .ingredient,
-            sourceId: ingredientId ?? UUID().uuidString,
+            sourceId: ingredientId ?? newId,
             displayName: name,
             amount: amountGrams,
             unit: "g",
             resolvedGrams: amountGrams,
             resolvedMilliliters: nil,
-            nutrients: nutrients
+            nutrients: nutrients,
+            isEstimate: true
         )
     }
 }
@@ -59,10 +61,11 @@ final class MealEstimates {
         case asking
         case found(Int)
         case offline
+        case refused(AIRequestError)
         case failed
     }
 
-    /// The longest description that is sent.
+    /// The longest description or note that is sent.
     static let longestDescription = 500
 
     private let interactor: MealEstimatesInteractor
@@ -73,18 +76,23 @@ final class MealEstimates {
         self.interactor = interactor
     }
 
-    /// What is on the plate in a photo, or nothing when it can't be told or another photo took its place.
-    func items(in photo: UIImage) async -> [MealItemModel] {
-        await ask { [interactor] in
-            guard let data = photo.jpegData(compressionQuality: 0.8) else { throw CocoaError(.fileReadCorruptFile) }
-            return try await interactor.analyzeFood(imageData: data)
+    /// What is on the plate in a photo, or `nil` when there was no answer or another question took its place.
+    func items(in photo: UIImage, note: String = "") async -> [MealItemModel]? {
+        let note = Self.trimmed(note)
+        return await ask { [interactor] in
+            guard let data = await CameraCrop.jpeg(of: photo) else { throw CocoaError(.fileReadCorruptFile) }
+            return try await interactor.analyzeFood(imageData: data, note: note.isEmpty ? nil : note)
         }
     }
 
-    func items(describedAs words: String) async -> [MealItemModel] {
-        let words = String(words.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.longestDescription))
-        guard !words.isEmpty else { return [] }
+    func items(describedAs words: String) async -> [MealItemModel]? {
+        let words = Self.trimmed(words)
+        guard !words.isEmpty else { return nil }
         return await ask { [interactor] in try await interactor.describeMeal(text: words) }
+    }
+
+    private static func trimmed(_ words: String) -> String {
+        String(words.trimmingCharacters(in: .whitespacesAndNewlines).prefix(longestDescription))
     }
 
     func startOver() {
@@ -92,25 +100,54 @@ final class MealEstimates {
         state = .idle
     }
 
-    private func ask(_ question: @MainActor () async throws -> String) async -> [MealItemModel] {
+    private func ask(_ question: @MainActor () async throws -> String) async -> [MealItemModel]? {
         latest += 1
         let asked = latest
         guard !interactor.isOffline else {
             state = .offline
-            return []
+            return nil
         }
         state = .asking
         do {
             let json = try await question()
             let found = try JSONDecoder().decode(FoodAnalysisResponse.self, from: Data(json.utf8)).items
             interactor.trackEvent(event: Event.success(count: found.count))
-            guard asked == latest else { return [] }
+            guard asked == latest else { return nil }
             state = .found(found.count)
-            return found.map(\.mealItem)
+            // Named twice, it is one food.
+            let ids = Dictionary(found.map { ($0.name.foodNameKey, UUID().uuidString) }, uniquingKeysWith: { first, _ in first })
+            return found.map { $0.mealItem(newId: ids[$0.name.foodNameKey] ?? UUID().uuidString) }
         } catch {
             interactor.trackEvent(event: Event.fail(error: error))
-            if asked == latest { state = interactor.isOffline ? .offline : .failed }
-            return []
+            guard asked == latest else { return nil }
+            if let refusal = error as? AIRequestError {
+                state = .refused(refusal)
+            } else {
+                state = interactor.isOffline ? .offline : .failed
+            }
+            return nil
+        }
+    }
+}
+
+extension MealEstimates.State {
+    /// Why there are no foods, or no new ones. `nil` when there is nothing to say.
+    func problem(isPhoto: Bool) -> LocalizedStringKey? {
+        switch self {
+        case .idle, .asking: return nil
+        case .found(let count):
+            guard count == 0 else { return nil }
+            return isPhoto
+                ? "No foods recognized. Retake the photo in good light, or use Search or Describe."
+                : "No foods recognized. Try naming each food and its amount."
+        case .offline:
+            return isPhoto
+                ? "You're offline. Connect to the internet to analyze this photo."
+                : "You're offline. Connect to the internet to estimate a meal."
+        case .refused(.dailyLimit): return "You’ve used today’s AI estimates. Search for the foods, or try again tomorrow."
+        case .refused(.tooManyAtOnce): return "That was a lot of estimates at once. Wait a minute and try again."
+        case .refused(.tookTooLong): return "The estimate took too long. Try again."
+        case .failed: return "Couldn't get an estimate right now. Try again, or add it another way below."
         }
     }
 }
@@ -137,7 +174,8 @@ extension MealEstimates {
         var type: LogType {
             switch self {
             case .success: return .analytic
-            case .fail: return .severe
+            // Nothing is broken: the server said no, or not yet.
+            case .fail(let error): return error is AIRequestError ? .warning : .severe
             }
         }
     }

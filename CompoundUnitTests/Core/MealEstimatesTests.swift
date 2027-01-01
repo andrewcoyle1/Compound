@@ -27,7 +27,9 @@ struct MealEstimatesTests {
             gate = nil
         }
 
-        func analyzeFood(imageData: Data) async throws -> String {
+        private(set) var sizes: [CGSize] = []
+        func analyzeFood(imageData: Data, note: String?) async throws -> String {
+            sizes.append(UIImage(data: imageData)?.size ?? .zero)
             photos.append(imageData.count)
             return try await answer()
         }
@@ -59,7 +61,7 @@ struct MealEstimatesTests {
         let estimates = MealEstimates(interactor: interactor)
         let photo = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { $0.fill(CGRect(x: 0, y: 0, width: 1, height: 1)) }
 
-        let item = try #require(await estimates.items(in: photo).first)
+        let item = try #require(await estimates.items(in: photo)?.first)
 
         #expect((interactor.photos.first ?? 0) > 0)
         #expect(estimates.state == .found(1))
@@ -75,7 +77,7 @@ struct MealEstimatesTests {
         let interactor = Interactor()
         interactor.json = json(#""calories": 220, "ingredientId": "eggs""#)
 
-        let item = try #require(await MealEstimates(interactor: interactor).items(describedAs: "eggs").first)
+        let item = try #require(await MealEstimates(interactor: interactor).items(describedAs: "eggs")?.first)
 
         #expect(item.nutrients[.protein] == nil)
         #expect(item.sourceId == "eggs")
@@ -87,7 +89,7 @@ struct MealEstimatesTests {
         interactor.json = json()
         let estimates = MealEstimates(interactor: interactor)
 
-        #expect(await estimates.items(describedAs: "  \n").isEmpty)
+        #expect(await estimates.items(describedAs: "  \n") == nil)
         #expect(estimates.state == .idle)
         _ = await estimates.items(describedAs: "  two eggs ")
         _ = await estimates.items(describedAs: String(repeating: "a", count: 900))
@@ -103,7 +105,7 @@ struct MealEstimatesTests {
         interactor.json = "I could not see the plate clearly."
         let estimates = MealEstimates(interactor: interactor)
 
-        #expect(await estimates.items(describedAs: "eggs").isEmpty)
+        #expect(await estimates.items(describedAs: "eggs") == nil)
         #expect(estimates.state == .failed)
         #expect(interactor.trackedEventNames == ["MealEstimate_Analyse_Fail"])
 
@@ -119,7 +121,7 @@ struct MealEstimatesTests {
         interactor.isOffline = true
         let estimates = MealEstimates(interactor: interactor)
 
-        #expect(await estimates.items(describedAs: "eggs").isEmpty)
+        #expect(await estimates.items(describedAs: "eggs") == nil)
         #expect(estimates.state == .offline)
         #expect(interactor.words.isEmpty)
     }
@@ -137,7 +139,34 @@ struct MealEstimatesTests {
         estimates.startOver()
         interactor.release()
 
-        #expect(await asked.value.isEmpty)
+        #expect(await asked.value == nil)
         #expect(estimates.state == .idle)
+    }
+
+    @Test("Test The Servers Refusals Are Told Apart, And Aren't Faults", arguments: [
+        AIRequestError.dailyLimit, .tooManyAtOnce, .tookTooLong
+    ])
+    func testRefusals(refusal: AIRequestError) async {
+        let interactor = Interactor()
+        interactor.error = refusal
+        let estimates = MealEstimates(interactor: interactor)
+        #expect(await estimates.items(describedAs: "eggs") == nil)
+        #expect(estimates.state == .refused(refusal))
+        #expect(estimates.state.problem(isPhoto: true) != MealEstimates.State.failed.problem(isPhoto: true))
+        #expect(MealEstimates.Event.fail(error: refusal).type == .warning)
+        #expect(MealEstimates.Event.fail(error: URLError(.unknown)).type == .severe)
+    }
+
+    /// The server takes 10 MB, which a photo from the library can pass.
+    @Test("Test A Large Photo Is Made Smaller")
+    func testALargePhotoIsMadeSmaller() async {
+        let interactor = Interactor()
+        interactor.json = json()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let size = CGSize(width: 4_096, height: 1_024)
+        let photo = UIGraphicsImageRenderer(size: size, format: format).image { $0.fill(CGRect(origin: .zero, size: size)) }
+        _ = await MealEstimates(interactor: interactor).items(in: photo)
+        #expect(interactor.sizes == [CGSize(width: 2_048, height: 512)])
     }
 }

@@ -2794,6 +2794,46 @@
         }
       }
     },
+    "%lld foods not added yet" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld food not added yet"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld foods not added yet"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alimento sin añadir"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld alimentos sin añadir"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld friends in common" : {
       "localizations" : {
         "en" : {
@@ -2840,46 +2880,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld ft de subida"
-          }
-        }
-      }
-    },
-    "%lld guesses to check" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld guess to check"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld guesses to check"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld estimación por revisar"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld estimaciones por revisar"
-                }
-              }
-            }
           }
         }
       }
@@ -4700,6 +4700,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "de %1$lld a %2$lld"
+          }
+        }
+      }
+    },
+    "%lld to check" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld to check"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld por revisar"
           }
         }
       }
@@ -6854,6 +6870,16 @@
         }
       }
     },
+    "Add a note: cooked in butter, 200 g of rice" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota: con mantequilla, 200 g de arroz"
+          }
+        }
+      }
+    },
     "Add a Picture" : {
       "localizations" : {
         "es" : {
@@ -6990,6 +7016,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Añadir un ejercicio"
+          }
+        }
+      }
+    },
+    "Add and Close" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir y cerrar"
+          }
+        }
+      }
+    },
+    "Add and Log" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir y registrar"
           }
         }
       }
@@ -7280,6 +7326,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "añadido a %@"
+          }
+        }
+      }
+    },
+    "Added, they’re kept with this meal until you log it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si los añades, se guardan con esta comida hasta que la registres."
           }
         }
       }
@@ -7810,6 +7866,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "siempre en este iPhone"
+          }
+        }
+      }
+    },
+    "An AI estimated them, and they aren’t in this meal." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los estimó una IA y no están en esta comida."
           }
         }
       }
@@ -10595,6 +10661,16 @@
         }
       }
     },
+    "Describe the meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Describe la comida"
+          }
+        }
+      }
+    },
     "Describe this step" : {
       "localizations" : {
         "es" : {
@@ -11375,6 +11451,16 @@
         }
       }
     },
+    "Estimate Again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimar de nuevo"
+          }
+        }
+      }
+    },
     "Estimate “%@”" : {
       "localizations" : {
         "es" : {
@@ -11391,6 +11477,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1RM estimado"
+          }
+        }
+      }
+    },
+    "Estimated by AI" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimado por IA"
           }
         }
       }
@@ -16509,6 +16605,16 @@
         }
       }
     },
+    "From Your Words" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tus palabras"
+          }
+        }
+      }
+    },
     "From Your Workouts" : {
       "localizations" : {
         "es" : {
@@ -19961,6 +20067,16 @@
         }
       }
     },
+    "Leave Without Them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir sin ellos"
+          }
+        }
+      }
+    },
     "Left after this" : {
       "localizations" : {
         "es" : {
@@ -20557,6 +20673,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Registrar calentamiento de %@"
+          }
+        }
+      }
+    },
+    "Log Without Them" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar sin ellos"
           }
         }
       }
@@ -25127,16 +25253,6 @@
         }
       }
     },
-    "Opens the foods seen in it" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Abre los alimentos vistos en ella"
-          }
-        }
-      }
-    },
     "Opens the keypad" : {
       "localizations" : {
         "es" : {
@@ -25153,6 +25269,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Abre el programa"
+          }
+        }
+      }
+    },
+    "Opens them to check and add" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los abre para revisarlos y añadirlos"
           }
         }
       }
@@ -31368,6 +31494,16 @@
         }
       }
     },
+    "That was a lot of estimates at once. Wait a minute and try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Han sido muchas estimaciones seguidas. Espera un minuto y vuelve a intentarlo."
+          }
+        }
+      }
+    },
     "That was everything" : {
       "localizations" : {
         "es" : {
@@ -31898,6 +32034,16 @@
         }
       }
     },
+    "The estimate took too long. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La estimación tardó demasiado. Inténtalo de nuevo."
+          }
+        }
+      }
+    },
     "the figure, here and in your plan" : {
       "localizations" : {
         "es" : {
@@ -31914,6 +32060,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "las cifras que ya aparecen puestas"
+          }
+        }
+      }
+    },
+    "The figures are your own food’s. The AI judged only how much." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las cifras son las de tu propio alimento. La IA solo estimó la cantidad."
           }
         }
       }
@@ -32948,12 +33104,12 @@
         }
       }
     },
-    "These are an AI’s guesses. Tap one to put it right, or log them as they are." : {
+    "These are an AI’s guesses, and none is in your meal yet. Tap one to put it right." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son estimaciones de una IA. Toca una para corregirla o regístralas tal cual."
+            "value" : "Son estimaciones de una IA y ninguna está aún en tu comida. Toca una para corregirla."
           }
         }
       }
@@ -39286,6 +39442,16 @@
         }
       }
     },
+    "Your Photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu foto"
+          }
+        }
+      }
+    },
     "Your Plan" : {
       "localizations" : {
         "es" : {
@@ -39916,6 +40082,16 @@
         }
       }
     },
+    "Your Words" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus palabras"
+          }
+        }
+      }
+    },
     "Your weights stay where they were" : {
       "localizations" : {
         "es" : {
@@ -40062,6 +40238,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te lo ofreceremos en los ejercicios que registres en %@."
+          }
+        }
+      }
+    },
+    "You’ve used today’s AI estimates. Search for the foods, or try again tomorrow." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has usado las estimaciones de IA de hoy. Busca los alimentos o inténtalo de nuevo mañana."
           }
         }
       }
@@ -47827,16 +48013,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudo leer esta foto. Vuelve a hacerla."
-          }
-        }
-      }
-    },
-    "Couldn't recognize the food in this photo. Retake it in good light, or use Search or Describe." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se pudo reconocer la comida de esta foto. Vuelve a hacerla con buena luz o usa Buscar o Describir."
           }
         }
       }

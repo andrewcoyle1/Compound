@@ -21,6 +21,8 @@ struct MealItemModel: DataSyncModelProtocol, Hashable {
     let resolvedMilliliters: Double?
     // Full nutrient snapshot at time of logging
     let nutrients: NutrientMap
+    /// An AI judged its figures or its amount, and nobody has put them right since. `nil` for every other food.
+    let isEstimate: Bool?
 
     // Backward-compat computed wrappers
     var calories: Double? { nutrients[.calories] }
@@ -37,7 +39,8 @@ struct MealItemModel: DataSyncModelProtocol, Hashable {
         unit: String,
         resolvedGrams: Double? = nil,
         resolvedMilliliters: Double? = nil,
-        nutrients: NutrientMap = NutrientMap()
+        nutrients: NutrientMap = NutrientMap(),
+        isEstimate: Bool? = nil
     ) {
         self.itemId = itemId
         self.sourceType = sourceType
@@ -48,6 +51,7 @@ struct MealItemModel: DataSyncModelProtocol, Hashable {
         self.resolvedGrams = resolvedGrams
         self.resolvedMilliliters = resolvedMilliliters
         self.nutrients = nutrients
+        self.isEstimate = isEstimate
     }
 }
 

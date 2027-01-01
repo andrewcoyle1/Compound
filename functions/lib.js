@@ -1107,7 +1107,7 @@ export const AI_BURST_LIMIT = 10;
 const AI_BURST_WINDOW_MS = 60_000;
 
 // The longest input each takes: characters of text, or of base64 for the photo (about 7.5 MB).
-export const AI_INPUT_LIMITS = { imageBase64: 10_000_000, description: 2_000, labelText: 10_000, prompt: 1_000 };
+export const AI_INPUT_LIMITS = { imageBase64: 10_000_000, description: 2_000, note: 500, labelText: 10_000, prompt: 1_000 };
 
 export function planAiUsage(usage, name, nowMs) {
     const day = new Date(nowMs).toISOString().slice(0, 10);
@@ -1125,6 +1125,18 @@ export function aiInput(data, key) {
     if (typeof value !== "string" || value.trim().length === 0) throw new HttpsError("invalid-argument", `${key} is required`);
     if (value.length > AI_INPUT_LIMITS[key]) throw new HttpsError("invalid-argument", `${key} is too long`);
     return value;
+}
+
+// As `aiInput`, for text that may be left out: undefined when it is missing or blank.
+export function optionalAiInput(data, key) {
+    const value = data?.[key];
+    return value == null || (typeof value === "string" && !value.trim()) ? undefined : aiInput(data, key).trim();
+}
+
+// The English name of a language code such as "es", for a prompt. Anything that isn't one is left out.
+export function languageName(code) {
+    if (typeof code !== "string" || !/^[a-z]{2,3}$/.test(code)) return undefined;
+    return new Intl.DisplayNames(["en"], { type: "language", fallback: "none" }).of(code);
 }
 
 // Guest accounts: who has not been back for a year

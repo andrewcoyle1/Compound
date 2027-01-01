@@ -31,6 +31,10 @@ const CASES = [
     meal("crisps", 80, 500),
     meal("Two eggs on toast", 180, 600),
     meal("Un bol de avena con plátano", 150, 700),
+    {
+        name: "named in Spanish", ask: () => describeMeal(ai, model, "two eggs on toast", { language: "Spanish" }),
+        good: (items) => items.some((item) => /huevo/i.test(item.name)),
+    },
     { name: "no food", ask: () => describeMeal(ai, model, "asdf qwerty"), good: (items) => items.length === 0 },
     label("label per 100 g", "Oat Biscuits. Nutrition per 100 g: Energy 1912 kJ / 456 kcal. Fat 18.2 g of which saturates 3.1 g. "
         + "Carbohydrate 62 g of which sugars 21 g. Fibre 6.4 g. Protein 8.1 g. Salt 0.5 g.",

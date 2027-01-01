@@ -545,7 +545,14 @@ so a connection belongs to the Compound account, not the device: signing out kee
 
 **Food calls** (`functions/food-ai.js`). `foodAnalyze`, `mealDescribe` and `nutritionLabelAnalyze` each pass an output
 schema: without one Gemini answers JSON of any shape, and genkit 1.45 broke all meal estimates that way (1 Jan 2027).
-After changing a prompt, a schema, the model or genkit's version, run `node scripts/food-ai-eval.js` as for the coach below.
+After changing a prompt or a schema, run `node scripts/food-ai-eval.js` as for the coach below.
+
+**Live check** (`functions/scripts/live-check.js`). Calls every function for real on `compound-development`, with its own
+temporary accounts and App Check debug token, and removes them. Run it on the owner's Mac mini, which has the credentials:
+without `--local` it tests what is deployed there, and with `--local` this checkout's AI code against the real models.
+- **After updating genkit or changing a model, run it with `--local`** and commit the `live-check.json` it writes. Until then
+  `npm test` fails (`ai-wire.test.js`), which also checks what the library really sends to Gemini.
+- A new function needs a check there; `npm test` fails without one.
 
 **AI coach** (`docs/specs/ai-coach.md`). `coachChat` (options `COACH_CALLABLE_OPTIONS`) answers
 read-only questions about the caller's own data with Gemini 3.5 Flash (3.8 Flash as the last try)

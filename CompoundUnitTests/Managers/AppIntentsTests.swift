@@ -87,6 +87,17 @@ struct AppIntentsTests {
         }
     }
 
+    /// Siri can't ask for the permission, so nothing is saved and nothing is read out without it.
+    @Test func nothingIsSavedOrReadWithoutPermission() async {
+        let stub = StubAppIntentsInteractor(user: Self.user())
+        stub.mayKeepData = false
+        await #expect(throws: AppIntentsError.needsPermission) { try await stub.startWorkoutFromIntent(templateId: "any") }
+        await #expect(throws: AppIntentsError.needsPermission) { try await stub.logWeightFromIntent(value: 80, unit: .kilograms) }
+        #expect(throws: AppIntentsError.needsPermission) { try stub.workoutsThisWeek() }
+        #expect(throws: AppIntentsError.needsPermission) { try stub.nextWorkout() }
+        #expect(stub.savedMeasurements.isEmpty)
+    }
+
     // MARK: - Log weight
 
     @Test func logWeightInKilogramsSavesEntryAndProfile() async throws {
@@ -207,6 +218,7 @@ struct AppIntentsTests {
 
 @MainActor
 private final class StubAppIntentsInteractor: AppIntentsInteractor {
+    var mayKeepData = true
     var currentUser: UserModel?
     var activeSession: WorkoutSessionModel?
     var workoutSessions: [WorkoutSessionModel]

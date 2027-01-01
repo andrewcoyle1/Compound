@@ -9,12 +9,18 @@
 
 import SwiftUI
 
+struct DeleteAccountDelegate {
+    /// Opened from the permission screen: the app is not behind it, and there is nothing loaded to copy.
+    var isBeforePermission = false
+}
+
 @Observable
 @MainActor
 class DeleteAccountPresenter {
 
     private let interactor: DeleteAccountInteractor
     private let router: DeleteAccountRouter
+    private let delegate: DeleteAccountDelegate
 
     private(set) var isDeleting: Bool = false
     /// Deletion finished: the screen says so, and Done leaves for onboarding.
@@ -28,9 +34,12 @@ class DeleteAccountPresenter {
         interactor.auth?.isAnonymous == false
     }
 
-    init(interactor: DeleteAccountInteractor, router: DeleteAccountRouter) {
+    var canTakeCopy: Bool { !delegate.isBeforePermission }
+
+    init(interactor: DeleteAccountInteractor, router: DeleteAccountRouter, delegate: DeleteAccountDelegate = DeleteAccountDelegate()) {
         self.interactor = interactor
         self.router = router
+        self.delegate = delegate
     }
 
     func onViewAppear() {
@@ -80,6 +89,12 @@ class DeleteAccountPresenter {
 
     /// Leaves the deleted account for onboarding, after the person has read that it is gone.
     func onDonePressed() {
+        interactor.askToKeepDataAgain()
+        guard !delegate.isBeforePermission else {
+            interactor.startOver()
+            router.dismissScreen()
+            return
+        }
         router.dismissEnvironment()
         Task {
             try? await Task.sleep(for: .seconds(1))

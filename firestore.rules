@@ -41,6 +41,20 @@ service cloud.firestore {
       return exists(user) && request.auth.uid in get(user).data.get('following_ids', []);
     }
 
+    // A workout its author keeps to themselves. It may only be stored in private_workouts.
+    function keptPrivate(workout) {
+      return workout.get('is_kept_private', false) == true;
+    }
+
+    // Whether the caller may read what is said under a workout: its author always, and anyone else who may
+    // see it for as long as it is there to be seen.
+    function canSeeWorkout(authorId, sessionId) {
+      return request.auth.uid == authorId || (
+        canSeeWorkoutsOf(authorId)
+        && exists(/databases/$(database)/documents/users/$(authorId)/workout_sessions/$(sessionId))
+      );
+    }
+
     // An update may not hand the document to someone else.
     function authorUnchanged() {
       return request.resource.data.author_id == resource.data.author_id;
@@ -171,12 +185,17 @@ service cloud.firestore {
       match /workout_sessions/{workout_session_id} {
         allow read: if isAuthed() && canSeeWorkoutsOf(user_id);
         // A session hidden by report moderation cannot come back by being deleted and saved again.
+        // Nor can one its author keeps to themselves come back through an older version's save, or one
+        // queued on another device: it has to leave private_workouts in the same write.
         allow create: if isAuthed() && request.auth.uid == user_id && request.resource.data.author_id == user_id
+                      && !keptPrivate(request.resource.data)
+                      && !existsAfter(/databases/$(database)/documents/users/$(user_id)/private_workouts/$(workout_session_id))
                       && (request.resource.data.get('hidden', false) == true
                           || !exists(/databases/$(database)/documents/moderation_queue/$(workout_session_id)));
         allow update: if isAuthed() && (
           // Owner can update any field but `hidden`, which only report moderation sets
           (request.auth.uid == user_id && resource.data.author_id == user_id && authorUnchanged()
+            && !keptPrivate(request.resource.data)
             && request.resource.data.get('hidden', false) == resource.data.get('hidden', false)) ||
           // Any authenticated user can toggle their own like (only their id in liked_by_user_ids
           // may change) on a session they may see.
@@ -187,6 +206,16 @@ service cloud.firestore {
         allow delete: if isAuthed() && request.auth.uid == user_id && resource.data.author_id == user_id;
       }
       
+      // Workouts their author keeps to themselves, in the shape of workout_sessions. A workout is in one
+      // collection or the other, never both, so moving one is a single batch.
+      match /private_workouts/{workout_session_id} {
+        allow read, delete: if isAuthed() && request.auth.uid == user_id;
+        allow create, update: if isAuthed() && request.auth.uid == user_id
+                              && request.resource.data.author_id == user_id
+                              && keptPrivate(request.resource.data)
+                              && !existsAfter(/databases/$(database)/documents/users/$(user_id)/workout_sessions/$(workout_session_id));
+      }
+
       // A workout's notes, apart from the workout because its readers would download them with it.
       match /workout_notes/{session_id} {
         allow read, delete: if isAuthed() && request.auth.uid == user_id;
@@ -546,7 +575,7 @@ service cloud.firestore {
     match /workout_session_comments/{comment_id} {
       // Read by whoever may see the workout. A query must name the workout's author as well as the
       // workout (session_author_id == ...), or the rules cannot tell whose comments it asks for.
-      allow read: if isAuthed() && canSeeWorkoutsOf(resource.data.session_author_id);
+      allow read: if isAuthed() && canSeeWorkout(resource.data.session_author_id, resource.data.session_id);
       // Author can create their own comment on a workout they may see. The workout must be the named
       // author's, so a false session_author_id cannot get round a block or a private account.
       // Its name and picture are put right by onCommentCreated. Likes and moderation are not the author's to set.
@@ -574,7 +603,7 @@ service cloud.firestore {
       allow update: if isAuthed()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['liked_by_user_ids'])
         && isOwnLikeToggle(resource.data.get('liked_by_user_ids', []), request.resource.data.liked_by_user_ids)
-        && canSeeWorkoutsOf(resource.data.session_author_id)
+        && canSeeWorkout(resource.data.session_author_id, resource.data.session_id)
         && !isBlockedBy(resource.data.author_id);
     }
 

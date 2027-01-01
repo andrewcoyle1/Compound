@@ -1093,6 +1093,61 @@ t("users/workout_notes: only their author reads or writes them, whoever may see 
     await assertSucceeds(deleteDoc(doc(db(ALICE), path)));
 });
 
+const KEPT = `users/${ALICE}/private_workouts/s1`;
+const kept = { author_id: ALICE, is_kept_private: true, date_created: now() };
+
+t("users/private_workouts: only their author reads or writes them, whoever may see the others", async () => {
+    await assertSucceeds(setDoc(doc(db(ALICE), KEPT), kept));
+    await assertSucceeds(updateDoc(doc(db(ALICE), KEPT), { strava_activity_id: 1 }));
+    await assertSucceeds(getDocs(query(collection(db(ALICE), `users/${ALICE}/private_workouts`), where("author_id", "==", ALICE))));
+    await seed(`users/${ALICE}/followers/${BOB}`, { date_created: now() });
+    await assertFails(getDoc(doc(db(BOB), KEPT)));
+    await assertFails(getDocs(collection(db(BOB), `users/${ALICE}/private_workouts`)));
+    await assertFails(getDocs(query(collectionGroup(db(BOB), "private_workouts"), where("author_id", "==", ALICE))));
+    await assertFails(updateDoc(doc(db(BOB), KEPT), { liked_by_user_ids: [BOB] }));
+    await assertFails(setDoc(doc(db(ALICE), `users/${ALICE}/private_workouts/s2`), { ...kept, author_id: BOB }));
+    await assertFails(setDoc(doc(db(ALICE), `users/${ALICE}/private_workouts/s2`), { author_id: ALICE }));
+    await assertSucceeds(deleteDoc(doc(db(ALICE), KEPT)));
+});
+
+t("users/private_workouts: a workout moves in one write, and is never in both places", async () => {
+    const shared = { author_id: ALICE, date_created: now() };
+    await assertFails(setDoc(doc(db(ALICE), SESSION), kept));
+    await seedSession();
+    await assertFails(updateDoc(doc(db(ALICE), SESSION), { is_kept_private: true }));
+    await assertFails(setDoc(doc(db(ALICE), KEPT), kept));
+    const store = db(ALICE);
+    const move = (add, data, remove) => writeBatch(store).set(doc(store, add), data).delete(doc(store, remove)).commit();
+    await assertSucceeds(move(KEPT, kept, SESSION));
+    // An older version's save, or one queued on another device.
+    await assertFails(setDoc(doc(db(ALICE), SESSION), shared, { merge: true }));
+    await assertSucceeds(move(SESSION, shared, KEPT));
+    await assertSucceeds(getDoc(doc(db(BOB), SESSION)));
+});
+
+t("users/private_workouts: one that reports hid cannot come back through here", async () => {
+    await seedSession({ hidden: true });
+    await seed("moderation_queue/s1", { target_author_id: ALICE });
+    const store = db(ALICE);
+    await assertSucceeds(writeBatch(store).set(doc(store, KEPT), kept).delete(doc(store, SESSION)).commit());
+    await assertFails(writeBatch(store).set(doc(store, SESSION), { author_id: ALICE }).delete(doc(store, KEPT)).commit());
+});
+
+t("workout_session_comments: those on a workout kept private since are its author's alone", async () => {
+    await seedSession();
+    await seed("workout_session_comments/c1", { author_id: BOB, session_id: "s1", session_author_id: ALICE, text: "nice", liked_by_user_ids: [] });
+    const thread = (as) => getDocs(query(collection(db(as), "workout_session_comments"),
+        where("session_id", "==", "s1"), where("session_author_id", "==", ALICE)));
+    await assertSucceeds(thread("carol"));
+    const store = db(ALICE);
+    await writeBatch(store).set(doc(store, KEPT), kept).delete(doc(store, SESSION)).commit();
+    await assertSucceeds(thread(ALICE));
+    await assertFails(thread("carol"));
+    await assertFails(getDoc(doc(db(BOB), "workout_session_comments/c1")));
+    await assertFails(updateDoc(doc(db("carol"), "workout_session_comments/c1"), { liked_by_user_ids: arrayUnion("carol") }));
+    await assertFails(setDoc(doc(db(BOB), "workout_session_comments/c2"), { author_id: BOB, session_id: "s1", session_author_id: ALICE, text: "hi" }));
+});
+
 t("users/workout_sessions: a blocked user cannot like", async () => {
     await seedSession();
     await assertFails(updateDoc(doc(db(MALLORY), SESSION), { liked_by_user_ids: arrayUnion(MALLORY) }));
@@ -1338,6 +1393,7 @@ t("workout_session_comments: read and liked only by people who may see the worko
     const thread = (as) => getDocs(query(collection(db(as), "workout_session_comments"),
         where("session_id", "==", "s1"), where("session_author_id", "==", ALICE)));
     await seed(`users/${ALICE}`, { user_id: ALICE, is_private: true });
+    await seedSession();
     await seed(`users/${ALICE}/followers/${BOB}`, {});
     await seed(COMMENT, comment(BOB));
     for (const may of [ALICE, BOB]) {
@@ -1373,6 +1429,7 @@ t("workout_session_comments: author soft-deletes only; no edits, no hard delete"
 });
 
 t("workout_session_comments likes: own id only, and not by someone the comment author blocked", async () => {
+    await seedSession();
     await seed(COMMENT, comment(ALICE, { liked_by_user_ids: [BOB] }));
     await assertSucceeds(updateDoc(doc(db("carol"), COMMENT), { liked_by_user_ids: arrayUnion("carol") }));
     await assertFails(updateDoc(doc(db("carol"), COMMENT), { liked_by_user_ids: arrayRemove(BOB) }));

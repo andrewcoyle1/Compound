@@ -624,6 +624,32 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             await finish();
             assert.equal(await exists("challenges/c1/progress/u"), false);
         });
+
+        test("one kept private before this runs is not counted", async () => {
+            await seed({ "challenges/c1": challenge, "users/u/workout_sessions/s1": { ended_at: new Date() } });
+            const after = await doc("users/u/workout_sessions/s1").get();
+            await doc("users/u/workout_sessions/s1").delete();
+            const before = await doc("users/u/workout_sessions/s1").get();
+            await run(fns.onWorkoutSessionEndedForChallenges, { data: fft.makeChange(before, after), params: { uid: "u", sessionId: "s1" } });
+            assert.equal(await exists("challenges/c1/progress/u"), false);
+        });
+
+        test("one kept private later is taken off a running challenge, and no other", async () => {
+            const counted = { sessions: 2, session_ids: ["s1", "s2"] };
+            await seed({
+                "challenges/c1": challenge, "challenges/c1/progress/u": counted,
+                "challenges/over": { ...challenge, ends_at: new Date(Date.now() - HOUR) }, "challenges/over/progress/u": counted,
+                "challenges/never": challenge,
+            });
+            const keep = () => created(fns.onWorkoutKeptPrivate, "users/u/private_workouts/s1", { ended_at: new Date() }, { uid: "u", sessionId: "s1" });
+            await keep();
+            await keep();
+            const left = await read("challenges/c1/progress/u");
+            assert.equal(left.sessions, 1);
+            assert.deepEqual(left.session_ids, ["s2"]);
+            assert.equal((await read("challenges/over/progress/u")).sessions, 2);
+            assert.equal(await exists("challenges/never/progress/u"), false);
+        });
     });
 
     describe("acceptInvite", () => {
@@ -705,7 +731,9 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
                 "users/u/private/settings": { fcm_token: "tok-u", timezone: "Etc/UTC" },
                 "users/u/workout_sessions/s1": { date_created: new Date(sunday.getTime() - day) },
                 "users/u/workout_sessions/old": { date_created: new Date(sunday.getTime() - 8 * day) },
+                "users/u/private_workouts/p1": { date_created: new Date(sunday.getTime() - day) },
                 "users/f/workout_sessions/s1": { date_created: new Date(sunday.getTime() - 2 * day) },
+                "users/f/private_workouts/p1": { date_created: new Date(sunday.getTime() - 2 * day) },
                 "users/f/workout_sessions/rest": { date_created: new Date(sunday.getTime() - 2 * day), is_rest_day: true },
                 "users/g/workout_sessions/s1": { date_created: new Date(sunday.getTime() - 3 * day) },
                 "users/lonely": {},
@@ -714,7 +742,7 @@ describe("Cloud Functions on the Firestore emulator", { skip: !HOST && "needs FI
             await run(fns.weeklyDigest, {});
             mock.timers.reset();
             assert.deepEqual(sent.map((m) => m.token), ["tok-u"]);
-            assert.equal(sent[0].notification.body, "Workouts this week: you 1, your circle 2.");
+            assert.equal(sent[0].notification.body, "Workouts this week: you 2, your circle 2.");
         });
     });
 

@@ -725,16 +725,19 @@ export const weeklyDigest = onSchedule(
         const now = new Date();
         const since = digestWindowStart(now);
         const users = getFirestore().collection("users");
-        const sessionsSince = async (uid) => countTrainingSessions(
-            (await users.doc(uid).collection("workout_sessions").where("date_created", ">=", since).get()).docs.map((d) => d.data())
+        const sessionsSince = async (uid, collection = "workout_sessions") => countTrainingSessions(
+            (await users.doc(uid).collection(collection).where("date_created", ">=", since).get()).docs.map((d) => d.data())
         );
         const due = (await allPrivateSettings()).filter(({ settings }) => isWeeklyDigestDue(settings, now));
         const messages = await Promise.all(due.map(async ({ uid, settings }) => {
             const following = ((await users.doc(uid).get()).data()?.following_ids ?? []).filter((id) => id !== uid);
             if (following.length === 0) return null;
-            const [mine, ...circle] = await Promise.all([uid, ...following].map(sessionsSince));
+            // A workout kept private counts for its author and is never in anyone's circle.
+            const [kept, mine, ...circle] = await Promise.all([
+                sessionsSince(uid, "private_workouts"), ...[uid, ...following].map((id) => sessionsSince(id)),
+            ]);
             return buildWeeklyDigestPush(settings, {
-                mine, circle: circle.reduce((a, b) => a + b, 0), followingCount: following.length,
+                mine: mine + kept, circle: circle.reduce((a, b) => a + b, 0), followingCount: following.length,
             });
         }));
         await sendAll("Weekly digest", messages.filter(Boolean));
@@ -941,7 +944,7 @@ export const onReportCreated = onDocumentCreated(
 // Challenges
 // ---------------------------------------------------------------------------
 
-import { sessionJustEnded, activeChallengesFor, planChallengeProgress, uninvitedMembers } from "./lib.js";
+import { sessionJustEnded, activeChallengesFor, planChallengeProgress, uninvitedMembers, withoutChallengeSession } from "./lib.js";
 
 // The app offers only people who follow the owner back, but the rules cannot look up fifty members.
 // So anyone else the owner adds is taken out here, before they have any progress to show.
@@ -979,6 +982,8 @@ export const onWorkoutSessionEndedForChallenges = onDocumentWritten(
             const progressRef = db.collection("challenges").doc(challenge.id).collection("progress").doc(uid);
             try {
                 await db.runTransaction(async (tx) => {
+                    // Kept to themselves since, or deleted: then it counts for nobody else to see.
+                    if (!(await tx.get(event.data.after.ref)).exists) return;
                     const plan = planChallengeProgress(challenge, uid, sessionId, (await tx.get(progressRef)).data(), user);
                     if (!plan) return;
                     tx.set(progressRef, plan.progress);
@@ -989,6 +994,24 @@ export const onWorkoutSessionEndedForChallenges = onDocumentWritten(
             } catch (error) {
                 console.error(`Challenge ${challenge.id} progress for user ${uid}: ${error.message}`);
             }
+        }
+    }
+);
+
+// A workout its author keeps to themselves counts toward no challenge, whose count others read. One made
+// private after it was counted is taken off again.
+export const onWorkoutKeptPrivate = onDocumentCreated(
+    { document: "users/{uid}/private_workouts/{sessionId}", region: REGION },
+    async (event) => {
+        const { uid, sessionId } = event.params;
+        const db = getFirestore();
+        const snap = await db.collection("challenges").where("member_ids", "array-contains", uid).get();
+        for (const challenge of snap.docs) {
+            const progressRef = challenge.ref.collection("progress").doc(uid);
+            await db.runTransaction(async (tx) => {
+                const progress = withoutChallengeSession(challenge.data(), sessionId, (await tx.get(progressRef)).data());
+                if (progress) tx.set(progressRef, progress);
+            });
         }
     }
 );

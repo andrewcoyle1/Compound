@@ -583,6 +583,18 @@ export function planChallengeProgress(challenge, uid, sessionId, progress, user,
     return plan;
 }
 
+// One member's progress without a workout they have since kept to themselves, or null when it was never
+// counted. A challenge that is over keeps its result.
+export function withoutChallengeSession(challenge, sessionId, progress, now = new Date()) {
+    const counted = progress?.session_ids ?? [];
+    const end = toDate(challenge.ends_at);
+    if (!counted.includes(sessionId) || !end || end <= now) return null;
+    return {
+        ...progress, sessions: Math.max((progress.sessions ?? 0) - 1, 0), updated_at: now,
+        session_ids: counted.filter((id) => id !== sessionId),
+    };
+}
+
 // ---------------------------------------------------------------------------
 // Invites: invites/{code} { code, inviter_id, date_created, uses, max_uses }
 // ---------------------------------------------------------------------------

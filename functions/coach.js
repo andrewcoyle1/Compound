@@ -242,9 +242,13 @@ export function firestoreSource(db, uid) {
         annotations: () => all(user.collection("nutrition_day_annotations")),
         loggingBreak: async () => (await all(user.collection("logging_break")))[0] ?? null,
         checkInRecord: async () => (await all(user.collection("check_in_record")))[0] ?? null,
-        sessions: async (from) => withNotes(...await Promise.all([
-            all(since("workout_sessions", "date_created", from)), all(user.collection("workout_notes")),
-        ])),
+        sessions: async (from) => {
+            const [shared, kept, notes] = await Promise.all([
+                all(since("workout_sessions", "date_created", from)), all(since("private_workouts", "date_created", from)),
+                all(user.collection("workout_notes")),
+            ]);
+            return withNotes([...shared, ...kept], notes);
+        },
         meals: async (from) => withoutDuplicateHealthImports(await all(since("meal_logs", "date", from))),
         measurements: (from) => all(since("body_measurements", "date", from)),
         steps: (from) => all(since("steps", "date", from)),

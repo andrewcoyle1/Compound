@@ -28,7 +28,7 @@ Approved by the owner as drawn, 1 Jan 2027. Training only: calories and weight a
 | After a workout: bar, week, spare, milestone | `Core/Training/TrainingHabit/AfterWorkout/` |
 | A short week, told once in the next | `Core/Training/TrainingHabit/WeekNote/` |
 | Ten minutes, tomorrow or skip | `Core/Training/TrainingHabit/Shorter/` |
-| The week as plates on a bar | `Components/DesignSystem/Plates/WeekBar.swift` |
+| The week as plates on a bar | `Components/DesignSystem/Plates/WeekPlateBar.swift` |
 | Screens for screenshots | `STARTSCREEN_HABIT_*` in `Root/EntryPoints/HabitMomentScreen.swift` |
 
 ## Stored

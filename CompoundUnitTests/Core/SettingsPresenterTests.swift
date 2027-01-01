@@ -64,6 +64,7 @@ struct SettingsPresenterTests {
         func showRestTimerSettingsView(delegate: RestTimerSettingsDelegate) { shown.append("restTimer") }
         func showWorkoutSettingsView(delegate: WorkoutSettingsDelegate) { shown.append("workoutSettings") }
         func showGymProfilesView() { shown.append("gymProfiles") }
+        func showFeedbackView(delegate: FeedbackDelegate) { shown.append("feedback") }
         func showAboutView(delegate: AboutDelegate) { shown.append("about") }
         func showIntegrationsView(delegate: IntegrationsDelegate) { shown.append("integrations") }
         func showSiriView(delegate: SiriDelegate) { shown.append("siri") }
@@ -240,8 +241,8 @@ struct SettingsPresenterTests {
     /// A place without a way to it is something the user cannot change.
     @Test("Test Every Place Opens Something", arguments: SettingPlace.allCases)
     func testEveryPlaceOpensSomething(place: SettingPlace) async {
-        // Mail and the review prompt are the phone's to open, not ours.
-        guard place != .help, place != .rate else { return }
+        // The review prompt is the phone's to open, not ours.
+        guard place != .rate else { return }
         let screen = makeScreen()
         screen.presenter.changer.set(.restSound, to: .flag(false))
         await screen.presenter.changer.finishSaving()

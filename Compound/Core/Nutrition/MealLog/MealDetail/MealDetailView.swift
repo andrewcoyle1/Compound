@@ -209,7 +209,7 @@ struct MealDetailView<Scanner: View>: View {
         if dynamicTypeSize.isAccessibilitySize {
             button.buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide, isOnCanvas: true))
         } else {
-            button.buttonStyle(PlateCanvasStyle())
+            button.buttonStyle(PlateCanvasStyle(height: PlateMetrics.actionWide))
         }
     }
 

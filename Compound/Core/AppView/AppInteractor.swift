@@ -9,6 +9,8 @@
 protocol AppInteractor: GlobalInteractor {
     var auth: UserAuthInfo? { get }
     var startingModuleId: String { get }
+    var mayKeepData: Bool { get }
+    var isAskingToKeepData: Bool { get }
     var coachIsOffered: Bool { get }
     var currentUser: UserModel? { get }
     

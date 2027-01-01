@@ -23,6 +23,11 @@ struct DeleteAccountPresenterTests {
             if let deleteAccountError { throw deleteAccountError }
             didDeleteAccount = true
         }
+
+        private(set) var asksAgain = 0
+        func askToKeepDataAgain() { asksAgain += 1 }
+        private(set) var startsOver = 0
+        func startOver() { startsOver += 1 }
     }
 
     private final class Router: DeleteAccountRouter {
@@ -42,11 +47,14 @@ struct DeleteAccountPresenterTests {
         let router: Router
     }
 
-    private func makeScreen(isAnonymous: Bool = false) -> Screen {
+    private func makeScreen(isAnonymous: Bool = false, isBeforePermission: Bool = false) -> Screen {
         let interactor = Interactor()
         interactor.auth = UserAuthInfo(uid: "user-1", isAnonymous: isAnonymous, authProviders: isAnonymous ? [] : [.apple])
         let router = Router()
-        return Screen(presenter: DeleteAccountPresenter(interactor: interactor, router: router), interactor: interactor, router: router)
+        let presenter = DeleteAccountPresenter(
+            interactor: interactor, router: router, delegate: DeleteAccountDelegate(isBeforePermission: isBeforePermission)
+        )
+        return Screen(presenter: presenter, interactor: interactor, router: router)
     }
 
     @Test("Test Opening The Screen Deletes Nothing")
@@ -75,8 +83,23 @@ struct DeleteAccountPresenterTests {
         #expect(screen.interactor.trackedEventNames == ["Settings_DeleteAccount_StartConfirm", "Settings_DeleteAccount_Success"])
         #expect(screen.interactor.playedHaptics.map { "\($0)" } == ["success"])
 
+        #expect(screen.interactor.asksAgain == 0)
         screen.presenter.onDonePressed()
+        #expect(screen.interactor.asksAgain == 1)
         #expect(await TestManagers.eventually { screen.router.didSwitchToOnboarding })
+    }
+
+    /// Nothing is loaded there, so there is no copy to take, and the app behind it has not been shown.
+    @Test("Test Deleting From The Permission Screen Starts Over Without The App Behind It")
+    func testDeletingFromThePermissionScreen() {
+        let screen = makeScreen(isBeforePermission: true)
+        #expect(!screen.presenter.canTakeCopy)
+
+        screen.presenter.onDonePressed()
+
+        #expect(screen.interactor.asksAgain == 1)
+        #expect(screen.interactor.startsOver == 1)
+        #expect(!screen.router.didSwitchToOnboarding)
     }
 
     /// Closing Apple's or Google's sign-in sheet keeps the account, and is not an error.

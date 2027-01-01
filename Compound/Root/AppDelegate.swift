@@ -52,16 +52,30 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         config.configure()
         
         // Must be called AFTER configuring Firebase
-        registerForRemotePushNotifications(application: application)
+        setNotificationDelegates()
 
         let dependencies = Dependencies(config: config)
         self.dependencies = dependencies
         self.builder = CoreBuilder(interactor: CoreInteractor(container: dependencies.container))
-        registerLiveActivityIntentHandler(container: dependencies.container)
-        restoreActiveWorkout(container: dependencies.container)
+        followDataPermission(application: application, container: dependencies.container)
         seedPushPayloadFromLaunchArguments()
         registerAppIntents()
         return true
+    }
+
+    /// No push address, no Apple Health session and no logging from the Lock Screen without the yes.
+    private func followDataPermission(application: UIApplication, container: DependencyContainer) {
+        container.resolve(DataPermissionManager.self)?.follow { [weak self] mayKeepData in
+            self?.setReceivesPush(mayKeepData, application: application)
+            if mayKeepData {
+                self?.registerLiveActivityIntentHandler(container: container)
+                self?.restoreActiveWorkout(container: container)
+            } else {
+                #if canImport(ActivityKit) && !targetEnvironment(macCatalyst)
+                self?.liveActivityIntentHandler = nil
+                #endif
+            }
+        }
     }
 
     /// Siri and Shortcuts reach the app through this interactor (see `AppIntentsBridge`). The
@@ -128,13 +142,24 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         #endif
     }
 
-    private func registerForRemotePushNotifications(application: UIApplication) {
+    private func setNotificationDelegates() {
         UNUserNotificationCenter.current().delegate = self
         #if !MOCK
         // Only need to set Firebase Messaging if Firebase is configured
         Messaging.messaging().delegate = self
         #endif
-        application.registerForRemoteNotifications()
+    }
+
+    /// Off in Info.plist too, because Firebase starts before this is read.
+    private func setReceivesPush(_ isOn: Bool, application: UIApplication) {
+        #if !MOCK
+        Messaging.messaging().isAutoInitEnabled = isOn
+        #endif
+        if isOn {
+            application.registerForRemoteNotifications()
+        } else {
+            application.unregisterForRemoteNotifications()
+        }
     }
 
 }
@@ -215,7 +240,7 @@ enum BuildConfiguration {
             #endif
             FirebaseApp.configure(options: options)
             Self.configureGoogleSignInAppCheck(apiKey: options.apiKey)
-            Analytics.setAnalyticsCollectionEnabled(true)
+            Analytics.setAnalyticsCollectionEnabled(DataPermissionManager.storedSharesStatistics)
             #if DEBUG
             if NetworkMonitor.isOfflineTesting {
                 Self.pointFirebaseAtUnreachableHost()
@@ -230,7 +255,7 @@ enum BuildConfiguration {
             AppCheck.setAppCheckProviderFactory(providerFactory)
             FirebaseApp.configure(options: options)
             Self.configureGoogleSignInAppCheck(apiKey: options.apiKey)
-            Analytics.setAnalyticsCollectionEnabled(true)
+            Analytics.setAnalyticsCollectionEnabled(DataPermissionManager.storedSharesStatistics)
         }
         // Started now so it has a path by the time anything asks.
         _ = NetworkMonitor.shared

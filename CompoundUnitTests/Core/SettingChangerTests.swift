@@ -22,6 +22,7 @@ struct SettingChangerTests {
         func switchToOnboardingModule() { record("onboarding") }
         func showAuthView() { record("auth") }
         func showTakeDataOutView() { record("takeOut") }
+        func showYourPermissionView() { record("permission") }
         func showDeleteAccountView() { record("delete") }
         func showWorkoutSettingsView(delegate: WorkoutSettingsDelegate) { record("workout") }
         func showGymProfilesView() { record("gyms") }

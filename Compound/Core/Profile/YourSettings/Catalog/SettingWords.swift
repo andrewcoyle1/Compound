@@ -96,6 +96,7 @@ extension SettingPlace {
         case .invite: String(localized: "share, link, add, buddy, partner, code", comment: "Search words for Invite a friend, separated by commas.")
         case .subscription: String(localized: "pay, cancel, billing, premium, price, refund", comment: "Search words for Subscription, separated by commas.")
         case .keepAccount: String(localized: "save, sign in, sign up, account, backup, new phone, lose", comment: "Search words for Keep what you logged, separated by commas.")
+        case .permission: String(localized: "consent, agree, privacy, analytics, statistics, tracking, gdpr, withdraw, health data", comment: "Search words for Your permission, separated by commas.")
         case .takeOut: String(localized: "export, download, csv, excel, spreadsheet, numbers, backup, copy, my data, gdpr", comment: "Search words for Take my data out, separated by commas.")
         case .signOut: String(localized: "log out, logout, leave, switch account", comment: "Search words for Sign out, separated by commas.")
         case .delete: String(localized: "remove, erase, close, cancel, gdpr, my data, wipe", comment: "Search words for Delete account, separated by commas.")

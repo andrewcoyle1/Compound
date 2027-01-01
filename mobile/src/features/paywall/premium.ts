@@ -31,7 +31,7 @@ export function useSubscription(purchases: Purchases, session: Session): Premium
   const [hasLeft, setHasLeft] = useState(false);
   if (launchUid !== user?.uid && launchUid !== undefined && !hasLeft) setHasLeft(true);
 
-  const { uid, email } = user ?? {};
+  const uid = user?.uid;
   const wasSignedIn = useRef(false);
   useEffect(() => {
     if (!uid) {
@@ -40,14 +40,14 @@ export function useSubscription(purchases: Purchases, session: Session): Premium
       return;
     }
     wasSignedIn.current = true;
-    const logIn = () => purchases.logIn(uid, email).catch((error: unknown) => reportError('Could not ask the store about the user', error));
+    const logIn = () => purchases.logIn(uid).catch((error: unknown) => reportError('Could not ask the store about the user', error));
     void logIn();
     // Offline when it asked, it asks again on coming back.
     const watching = AppState.addEventListener('change', (state) => {
       if (state === 'active' && !purchases.subscription().isKnown) void logIn();
     });
     return () => watching.remove();
-  }, [purchases, uid, email]);
+  }, [purchases, uid]);
 
   return { isPremium: isPremium(subscription), isActive: subscription.isActive && subscription.isKnown, hasJustSignedIn: uid !== undefined && (uid !== launchUid || hasLeft) };
 }

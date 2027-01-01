@@ -49,7 +49,7 @@ struct ActiveMesocycleView: View {
         return BigWorkoutPlate(
             label: presenter.label(of: item, in: items),
             name: item.workoutTemplate.name,
-            imageName: planned.artName,
+            picture: planned.picture,
             isRinged: item.id == presenter.next(in: items)?.id,
             isPast: item.isCompleted || item.isSkipped,
             marks: marks
@@ -69,7 +69,7 @@ struct ActiveMesocycleView: View {
             SmallWorkoutPlate(
                 number: presenter.number(of: item, in: items),
                 name: item.workoutTemplate.name,
-                imageName: item.workoutTemplate.artName,
+                picture: item.workoutTemplate.picture,
                 badge: item.isCompleted ? .done : item.isSkipped ? .skipped : nil,
                 hasRestAfter: presenter.restAfter(item, in: items) != nil,
                 isRinged: item.id == presenter.next(in: items)?.id

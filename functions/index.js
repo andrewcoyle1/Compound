@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue, Timestamp } from "firebase-admin/firestore";
-import { onDocumentCreated, onDocumentUpdated } from "firebase-functions/v2/firestore";
+import { onDocumentCreated, onDocumentUpdated, onDocumentWritten } from "firebase-functions/v2/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { defineSecret, defineString } from "firebase-functions/params";
 import { randomUUID } from "node:crypto";
@@ -16,6 +16,7 @@ import {
     stravaTokenForm, stravaTokenErrorCode, STRAVA_TOKEN_URL, STRAVA_API, STRAVA_REVOKE_URL, grantsUpload,
     stravaAthlete, parseStravaWebhook, isDeauthorization, basicAuthHeader,
     stravaTokenNeedsRefresh, planAiUsage, aiInput, actorCorrection, commentAuthorCorrection, shouldCheckStrava, userDisplayName,
+    keepsDeletedWords, commentNotificationPaths, isPlainId,
 } from "./lib.js";
 import { genkit } from "genkit";
 import { vertexAI } from "@genkit-ai/google-genai";
@@ -317,6 +318,50 @@ export const onCommentCreated = onDocumentCreated(
     }
 );
 
+// Takes the words out of a comment its author deleted, and deletes the notifications that quote it. The
+// comment itself stays, because replies and reports point at it, and `text` stays a string, because every
+// app drops a comment without one. Notifications go first: once the text is empty nothing looks again.
+async function clearDeletedComment(ref, comment) {
+    const parent = isPlainId(comment.parent_id) ? await ref.parent.doc(comment.parent_id).get() : null;
+    const quotes = commentNotificationPaths(ref.id, comment, parent?.data()?.author_id);
+    await writeAll(quotes.map((path) => (batch) => batch.delete(getFirestore().doc(path))));
+    try {
+        await ref.update({ text: "", mentioned_user_ids: [] });
+    } catch (error) {
+        if (error.code !== 5) throw error; // 5 = NOT_FOUND: the account went meanwhile, and its comments with it.
+    }
+}
+
+// The apps only set deleted_at. Written, not updated, because a comment can arrive already deleted.
+export const onCommentDeleted = onDocumentWritten(
+    { document: "workout_session_comments/{commentId}", region: REGION },
+    async (event) => {
+        const after = event.data?.after;
+        if (keepsDeletedWords(after?.data())) await clearDeletedComment(after.ref, after.data());
+    }
+);
+
+// Any that onCommentDeleted missed, older ones included: a trigger that retries by itself
+// would stop the release, which deploys without --force.
+// ponytail: reads every deleted comment once a day; mark the cleared ones and query on that if it gets slow.
+export const clearDeletedComments = onSchedule(
+    { schedule: "every day 03:30", timeZone: "Etc/UTC", region: REGION, timeoutSeconds: 540 },
+    async () => {
+        const deleted = await getFirestore().collection("workout_session_comments").where("deleted_at", ">", new Date(0)).get();
+        const left = deleted.docs.filter((doc) => keepsDeletedWords(doc.data()));
+        let failed = 0;
+        for (const doc of left) {
+            try {
+                await clearDeletedComment(doc.ref, doc.data());
+            } catch (error) {
+                failed += 1;
+                console.error(`Deleted comment ${doc.id} keeps its words: ${error.message}`);
+            }
+        }
+        console.log(`Deleted comments: cleared ${left.length - failed} of ${left.length}.`);
+    }
+);
+
 // The app writes users/{uid}/notifications for the in-app bell; this turns each new doc into a
 // push so it still arrives when the app is closed. The token and opt-outs are private to the owner,
 // in users/{uid}/private/settings; pushRecipientSettings falls back to the legacy user-doc fields.
@@ -579,7 +624,6 @@ export const onUserPrivacyChanged = onDocumentUpdated(
 // Usernames
 // ---------------------------------------------------------------------------
 
-import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import {
     planUsernameRelease, shouldReleaseReservation, publicProfile, publicProfileChanged, wentPrivate, initialFollowers,
 } from "./lib.js";
@@ -713,6 +757,9 @@ export const onUserDeleted = onDocumentDeleted(
         const db = getFirestore();
         const userRef = db.collection("users").doc(uid);
         const paths = (query) => query.select().get().then((snap) => snap.docs.map((doc) => doc.ref.path));
+        // First, so that a failure further down can't lose it: who to have erased by the services outside
+        // Firestore. Only the functions read it.
+        await db.collection("erasures").doc(uid).set({ requested_at: FieldValue.serverTimestamp() });
         const ids = (collection) => collection.listDocuments().then((refs) => refs.map((ref) => ref.id));
 
         // Everything is read before the recursive delete, which takes the recipe and food ids with it.

@@ -157,7 +157,8 @@ extension WorkoutTrackerView {
             Button(action: presenter.onNamePressed) {
                 HStack(spacing: Spacing.s) {
                     if isPartner {
-                        ExerciseArt(imageName: following.item.exercise.imageName).frame(width: PlateMetrics.target, height: PlateMetrics.target)
+                        LoggedExerciseArt(imageName: following.item.exercise.imageName, exerciseId: following.item.exercise.templateId)
+                            .frame(width: PlateMetrics.target, height: PlateMetrics.target)
                     }
                     Text(verbatim: following.rest.map { String(localized: "Rest \(Format.duration(TimeInterval($0)))") } ?? String(localized: "No rest"))
                         .plateFont(.detail)

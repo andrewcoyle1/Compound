@@ -19,10 +19,12 @@ struct FoodFigures {
     let item: MealItemModel
     /// The library's food, when it is the user's own to change. Without one only the meal changes.
     let food: FoodModel?
-    /// Grams or milliliters of it in the meal.
+    /// Grams or milliliters of it in the meal, or how many.
     let base: Double
     let isLiquid: Bool
-    /// In 100 g, or 100 ml.
+    /// The unit it is counted in when it has no weight, "serving": its figures are then of one.
+    let countedIn: String?
+    /// In 100 g, 100 ml, or one of what it is counted in.
     let original: NutrientMap
     private(set) var changed: [NutrientKey: Double] = [:]
     var reach: Reach = .mealToo
@@ -31,15 +33,26 @@ struct FoodFigures {
     /// How many figures the label changed.
     private(set) var fromLabel = 0
 
-    /// `nil` for what has no weight: a recipe, a quick add, or a count of something with no size known.
+    /// `nil` for a count of a food with no size known.
     init?(item: MealItemModel, foods: [FoodModel], userId: String?) {
-        guard item.sourceType == .ingredient else { return nil }
+        guard item.sourceType == .ingredient else {
+            // A quick add or a recipe, which has no food behind it to change: only the meal is put right.
+            guard item.amount > 0, item.unit != "g", item.unit != "ml" else { return nil }
+            self.item = item
+            base = item.amount
+            isLiquid = false
+            countedIn = item.unit
+            food = nil
+            original = item.nutrients.scaled(by: 1 / item.amount)
+            return
+        }
         let library = foods.first { $0.ingredientId == item.sourceId }
         let weight = item.resolvedGrams ?? item.resolvedMilliliters ?? 0
         guard weight > 0 else { return nil }
         self.item = item
         base = weight
         isLiquid = item.resolvedGrams == nil
+        countedIn = nil
         food = library.flatMap { userId != nil && $0.authorId == userId ? $0 : nil }
         original = food?.nutrients ?? item.nutrients.scaled(by: 100 / weight)
     }
@@ -77,6 +90,9 @@ struct FoodFigures {
 
     // MARK: - Read
 
+    /// A label says what is in 100 g or 100 ml, which nothing counted can be read from.
+    var hasLabel: Bool { countedIn == nil }
+
     /// A label measured in the other way, by weight for a drink, would be taken for the wrong amount.
     func canRead(_ label: FoodModel) -> Bool { (label.measurementMethod == .volume) == isLiquid }
 
@@ -109,6 +125,7 @@ struct FoodFigures {
     /// The food as a meal has it, at whatever amount.
     func fixed(_ item: MealItemModel) -> MealItemModel {
         let weight = item.resolvedGrams ?? item.resolvedMilliliters ?? 0
+        let share = countedIn == nil ? weight / 100 : item.amount
         return MealItemModel(
             itemId: item.itemId,
             sourceType: item.sourceType,
@@ -118,7 +135,7 @@ struct FoodFigures {
             unit: item.unit,
             resolvedGrams: item.resolvedGrams,
             resolvedMilliliters: item.resolvedMilliliters,
-            nutrients: fixed(item.nutrients, per: weight / 100)
+            nutrients: fixed(item.nutrients, per: share)
         )
     }
 

@@ -156,10 +156,11 @@ struct PlanTimeView: View {
                 }
             }
         }
-        .footCard(phase: presenter.picked) {
+        .footCard(phase: presenter.picked, foldsBesideTab: true) {
             VStack(spacing: Spacing.m) {
                 Figure(presenter.setsAfter.formatted(), unit: presenter.minutesAfter, font: .footFigure)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .leftOutWhenFolded()
                 Button(presenter.mainTitle, systemImage: presenter.picked.map(presenter.symbol) ?? Symbol.selected) { presenter.onMainPressed() }
                     .buttonStyle(.platePrimaryWide)
                     .disabled(presenter.picked == nil)

@@ -37,7 +37,7 @@ struct YourPlanView: View {
                 }
             }
         }
-        .footCard(phase: presenter.stage) { foot.disabled(presenter.isSaving) }
+        .footCard(phase: presenter.stage, foldsBesideTab: true, staysWhole: presenter.stage == .proposal) { foot.disabled(presenter.isSaving) }
         .reducedMotionAnimation(.plate, value: presenter.stage)
         .onAppear { presenter.onViewAppear() }
     }
@@ -293,12 +293,16 @@ struct YourPlanView: View {
             case .noWeight:
                 main("That's Me", Symbol.selected) { await presenter.onFirstWeightPressed() }
             case .first:
-                Button("Change the Goal", systemImage: Symbol.finish) { presenter.onPartPressed(.goal) }.buttonStyle(.plateQuietWide)
+                Button("Change the Goal", systemImage: Symbol.finish) { presenter.onPartPressed(.goal) }
+                    .buttonStyle(.plateQuietWide)
+                    .leftOutWhenFolded()
                 main("Start with This", Symbol.selected) { await presenter.onSavePressed() }
             case .proposal: proposal
             case .plan:
                 if presenter.isLearning {
-                    Button("Change the Goal", systemImage: Symbol.finish) { presenter.onPartPressed(.goal) }.buttonStyle(.plateQuietWide)
+                    Button("Change the Goal", systemImage: Symbol.finish) { presenter.onPartPressed(.goal) }
+                        .buttonStyle(.plateQuietWide)
+                        .leftOutWhenFolded()
                     main("Weigh In", Symbol.scaleWeight) { presenter.onWeighInPressed() }
                 } else {
                     main("Change the Goal", Symbol.finish) { presenter.onPartPressed(.goal) }
@@ -311,6 +315,7 @@ struct YourPlanView: View {
                     Button("Undo", systemImage: Symbol.undo) { Task { await presenter.onUndoPressed() } }
                         .buttonStyle(PickStyle(isPicked: false, isOnCanvas: false))
                 }
+                .leftOutWhenFolded()
                 main("Save, from Tomorrow", Symbol.selected) { await presenter.onSavePressed() }
             case .saved:
                 main("Done", Symbol.selected) { presenter.onDonePressed() }

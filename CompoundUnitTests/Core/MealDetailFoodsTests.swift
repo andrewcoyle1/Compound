@@ -204,6 +204,63 @@ extension MealDetailPresenterTests {
         #expect(screen.interactor.saved.first?.items.last?.calories == 165)
     }
 
+    /// A quick add has no food and no weight, so its figures are of one serving.
+    @Test("Test A Quick Adds Figures Are Put Right In The Meal")
+    func testQuickAddFigures() async throws {
+        let quick = MealItemModel(
+            itemId: "quick", sourceType: .quickAdd, sourceId: "", displayName: "Lunch",
+            amount: 2, unit: "serving", nutrients: [.calories: 1_300, .protein: 40]
+        )
+        let screen = makeScreen(items: [quick])
+        try open("quick", on: screen.presenter)
+        #expect(screen.presenter.canFixFigures)
+        screen.presenter.onFixFiguresPressed()
+        #expect(screen.presenter.figures?.value(of: .calories) == 650)
+        #expect(screen.presenter.figures?.hasLabel == false)
+        screen.presenter.onFigureTilePressed(.calories)
+        screen.presenter.figures?.type(KeypadEntry(560, fractionDigits: 0))
+
+        screen.presenter.onSaveFiguresPressed()
+        await TestManagers.eventually { !screen.interactor.saved.isEmpty && !screen.presenter.isSaving }
+
+        let saved = try #require(screen.interactor.saved.first?.items.first)
+        #expect(saved.calories == 1_120)
+        #expect(saved.proteinGrams == 40)
+        #expect(saved.amount == 2)
+        #expect(screen.interactor.savedFoods.isEmpty)
+    }
+
+    // MARK: - Edit
+
+    @Test("Test Edit Opens The First Food That Is Still There")
+    func testEditOpensTheFirstFood() throws {
+        let screen = makeScreen()
+        try open("Rice", on: screen.presenter)
+        screen.presenter.onTakeOffPressed()
+
+        screen.presenter.onEditPressed()
+
+        #expect(screen.presenter.moment == .food("Chicken"))
+        screen.presenter.onTakeOffPressed()
+        #expect(!screen.presenter.canEdit)
+    }
+
+    @Test("Test Add Food Stays Once Something Has Changed")
+    func testAddFoodStays() throws {
+        let screen = makeScreen()
+        // It is the main button itself.
+        #expect(!screen.presenter.offersAddFoodBesideMain)
+        try open("Rice", on: screen.presenter)
+        #expect(screen.presenter.offersAddFoodBesideMain)
+        screen.presenter.onAmountChanged { $0.show(150) }
+        screen.presenter.onMealPressed()
+        #expect(screen.presenter.hasChanges)
+        #expect(screen.presenter.offersAddFoodBesideMain)
+
+        screen.presenter.onPartPressed()
+        #expect(!screen.presenter.offersAddFoodBesideMain)
+    }
+
     @Test("Test Typing The Same Figure Is No Change")
     func testTheSameFigureIsNoChange() throws {
         var figures = try #require(FoodFigures(item: item("Rice", calories: 200), foods: [], userId: nil))

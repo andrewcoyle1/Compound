@@ -1524,6 +1524,16 @@
         }
       }
     },
+    "%@, in 1 %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, en 1 %2$@"
+          }
+        }
+      }
+    },
     "%@, in 100 g" : {
       "localizations" : {
         "es" : {
@@ -6824,6 +6834,16 @@
         }
       }
     },
+    "Add a Picture" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añadir una imagen"
+          }
+        }
+      }
+    },
     "Add a Reading" : {
       "localizations" : {
         "es" : {
@@ -9274,6 +9294,16 @@
         }
       }
     },
+    "Change Muscles" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar músculos"
+          }
+        }
+      }
+    },
     "Change Photos" : {
       "localizations" : {
         "es" : {
@@ -10205,6 +10235,16 @@
         }
       }
     },
+    "Date and Time" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fecha y hora"
+          }
+        }
+      }
+    },
     "Date selected: %@" : {
       "localizations" : {
         "es" : {
@@ -10471,6 +10511,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Describe este paso"
+          }
+        }
+      }
+    },
+    "Device" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo"
           }
         }
       }
@@ -11111,6 +11161,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Editar alimento"
+          }
+        }
+      }
+    },
+    "Edit Meal" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar comida"
           }
         }
       }
@@ -17745,6 +17805,16 @@
         }
       }
     },
+    "It goes by email to %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se envía por correo a %@"
+          }
+        }
+      }
+    },
     "It is in %lld recipes, which change with it." : {
       "localizations" : {
         "en" : {
@@ -17801,6 +17871,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Está en tu soporte"
+          }
+        }
+      }
+    },
+    "Its muscles then show here, and its sets count for them." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así sus músculos aparecen aquí y sus series cuentan para ellos."
           }
         }
       }
@@ -19451,6 +19531,16 @@
         }
       }
     },
+    "Language" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idioma"
+          }
+        }
+      }
+    },
     "language, spanish, english" : {
       "localizations" : {
         "es" : {
@@ -20693,6 +20783,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hechos en este teléfono"
+          }
+        }
+      }
+    },
+    "Mail isn't set up on this device, so you choose the app to send it from. Send it to %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail no está configurado en este dispositivo, así que eliges la app con la que enviarlo. Envíalo a %@."
           }
         }
       }
@@ -23337,6 +23437,16 @@
         }
       }
     },
+    "Nothing you logged is sent, apart from what the picture shows." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se envía nada de lo que registraste, salvo lo que muestre la imagen."
+          }
+        }
+      }
+    },
     "Notifications are off" : {
       "localizations" : {
         "es" : {
@@ -24587,6 +24697,16 @@
         }
       }
     },
+    "Only this meal changes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cambia esta comida."
+          }
+        }
+      }
+    },
     "Only this workout" : {
       "localizations" : {
         "es" : {
@@ -24953,6 +25073,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O elige alimentos"
+          }
+        }
+      }
+    },
+    "Or take a screenshot on any screen, and send it from there." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O haz una captura en cualquier pantalla y envíala desde ahí."
           }
         }
       }
@@ -25699,6 +25829,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vuelve a mostrar esa semana"
+          }
+        }
+      }
+    },
+    "Please try another one." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba con otra."
           }
         }
       }
@@ -27381,6 +27521,16 @@
         }
       }
     },
+    "Say What It Trains" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di qué trabaja"
+          }
+        }
+      }
+    },
     "Say what you log" : {
       "localizations" : {
         "es" : {
@@ -27477,6 +27627,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Busca o describe"
+          }
+        }
+      }
+    },
+    "Search pictures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Busca imágenes"
           }
         }
       }
@@ -27871,6 +28031,16 @@
         }
       }
     },
+    "Send Feedback" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar comentarios"
+          }
+        }
+      }
+    },
     "Send It First" : {
       "localizations" : {
         "es" : {
@@ -27911,6 +28081,16 @@
         }
       }
     },
+    "Send this screenshot as feedback" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar esta captura como comentario"
+          }
+        }
+      }
+    },
     "Send to %@" : {
       "localizations" : {
         "es" : {
@@ -27947,6 +28127,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lo envía"
+          }
+        }
+      }
+    },
+    "Sent With It" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se envía también"
           }
         }
       }
@@ -28984,6 +29174,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Algo ha fallado por nuestra parte."
+          }
+        }
+      }
+    },
+    "Something wrong?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Algo va mal?"
+          }
+        }
+      }
+    },
+    "Something wrong? Send this screenshot as feedback." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Algo va mal? Envía esta captura como comentario."
           }
         }
       }
@@ -30108,6 +30318,16 @@
         }
       }
     },
+    "System" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistema"
+          }
+        }
+      }
+    },
     "Tablespoons" : {
       "localizations" : {
         "es" : {
@@ -30438,6 +30658,16 @@
         }
       }
     },
+    "Tap a food to change it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un alimento para cambiarlo."
+          }
+        }
+      }
+    },
     "Tap a plate to see that round" : {
       "localizations" : {
         "es" : {
@@ -30594,6 +30824,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toca la estrella de un alimento o una receta para guardarlo aquí."
+          }
+        }
+      }
+    },
+    "tap to say what it trains" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toca para decir qué trabaja"
           }
         }
       }
@@ -30784,6 +31024,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "El tamaño del texto sigue al de tu iPhone. Cámbialo en Ajustes del iPhone, Accesibilidad."
+          }
+        }
+      }
+    },
+    "Thank you. Mail is sending it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gracias. Mail lo está enviando."
           }
         }
       }
@@ -31968,6 +32218,16 @@
         }
       }
     },
+    "The picture that will be sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La imagen que se enviará"
+          }
+        }
+      }
+    },
     "The rest" : {
       "localizations" : {
         "es" : {
@@ -32978,6 +33238,16 @@
         }
       }
     },
+    "This picture is sent too. Take it out if it shows something you'd rather keep to yourself." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta imagen también se envía. Quítala si muestra algo que prefieres no compartir."
+          }
+        }
+      }
+    },
     "This week stays under the line" : {
       "localizations" : {
         "es" : {
@@ -33974,6 +34244,16 @@
         }
       }
     },
+    "Unable to Open the Photo" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se puede abrir la foto"
+          }
+        }
+      }
+    },
     "Unable to Save" : {
       "localizations" : {
         "es" : {
@@ -34030,6 +34310,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "No se pudieron guardar tus ajustes"
+          }
+        }
+      }
+    },
+    "Unable to Send Feedback" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pueden enviar los comentarios"
           }
         }
       }
@@ -35514,6 +35804,16 @@
         }
       }
     },
+    "What happened?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué ha pasado?"
+          }
+        }
+      }
+    },
     "What is a usual day like?" : {
       "localizations" : {
         "es" : {
@@ -35770,6 +36070,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "lo que hiciste"
+          }
+        }
+      }
+    },
+    "What you did, and what you expected" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qué hiciste y qué esperabas"
           }
         }
       }

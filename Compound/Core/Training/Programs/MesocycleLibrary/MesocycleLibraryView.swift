@@ -43,7 +43,7 @@ struct MesocycleLibraryView: View {
             }
             .padding(.top, Spacing.s)
         }
-        .footCard { foot }
+        .footCard(foldsBesideTab: true) { foot }
         .onAppear { presenter.onViewAppear() }
         .onDisappear { presenter.onViewDisappear() }
     }
@@ -98,7 +98,7 @@ struct MesocycleLibraryView: View {
     private func plate(_ mesocycle: Mesocycle, action: @escaping () -> Void) -> some View {
         LibraryPlate(
             title: mesocycle.name,
-            images: presenter.artNames(of: mesocycle),
+            pictures: presenter.pictures(of: mesocycle),
             figure: presenter.workouts(of: mesocycle),
             detail: presenter.rounds(of: mesocycle),
             action: action
@@ -110,14 +110,16 @@ struct MesocycleLibraryView: View {
     @ViewBuilder
     private var foot: some View {
         if let following = presenter.following {
-            FootFigure(figure: following.left.formatted(), detail: String(localized: "workouts to the end")) {
+            FootFigure(figure: following.left.formatted(), detail: String(localized: "workouts to the end"), foldsToButton: true) {
                 if let mesocycle = presenter.activeMesocycle {
-                    Button("Edit Plan", systemImage: Symbol.edit) { presenter.onSavedMesocyclePressed(mesocycle) }.buttonStyle(.plateRound)
+                    Button("Edit Plan", systemImage: Symbol.edit) { presenter.onSavedMesocyclePressed(mesocycle) }
+                        .buttonStyle(.plateRound)
+                        .leftOutWhenFolded()
                 }
                 newBlock
             }
         } else {
-            FootFigure(figure: presenter.savedMesocycles.count.formatted(), detail: String(localized: "programs of your own")) { newBlock }
+            FootFigure(figure: presenter.savedMesocycles.count.formatted(), detail: String(localized: "programs of your own"), foldsToButton: true) { newBlock }
         }
     }
 

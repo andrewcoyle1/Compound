@@ -16,7 +16,7 @@ struct ExerciseModelDetailView: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private var exercise: ExerciseModel { delegate.exerciseModel }
+    private var exercise: ExerciseModel { presenter.current(delegate.exerciseModel) }
 
     var body: some View {
         PlanPage(title: "", subtitle: "") {
@@ -24,8 +24,19 @@ struct ExerciseModelDetailView: View {
                 title: exercise.name,
                 lines: [presenter.muscles(of: exercise)].filter { !$0.isEmpty },
                 imageName: Constants.exerciseImageName(for: exercise),
+                focus: MuscleFocus(exercise),
                 isMoving: true
             )
+            if exercise.muscleGroups.isEmpty, presenter.canChangeMuscles(of: exercise) {
+                Button { presenter.onMusclesPressed(exercise: exercise) } label: {
+                    ProgressNote(
+                        symbol: Symbol.add,
+                        title: String(localized: "Say What It Trains"),
+                        detail: String(localized: "Its muscles then show here, and its sets count for them.")
+                    )
+                }
+                .buttonStyle(.platePress)
+            }
             if presenter.stats.isEmpty {
                 notDoneYet
             } else {
@@ -36,7 +47,7 @@ struct ExerciseModelDetailView: View {
             about
         }
         .toolbar { toolbarContent }
-        .footCard { foot }
+        .footCard(foldsBesideTab: true) { foot }
         .task { await presenter.onNextTask(exercise: exercise) }
         .onAppear { presenter.onViewAppear(delegate: delegate) }
         .onDisappear { presenter.onViewDisappear(delegate: delegate) }
@@ -205,6 +216,7 @@ struct ExerciseModelDetailView: View {
             FootFigure(
                 figure: figure,
                 detail: next.change.map { String(localized: "to aim for next, \($0)") } ?? String(localized: "to aim for next"),
+                standsAlone: true,
                 method: workout.isDeloadCycle ? .mesocycleDeload : .smartProgression
             ) {
                 Button("See Workout") { presenter.onNextWorkoutPressed() }
@@ -225,6 +237,9 @@ struct ExerciseModelDetailView: View {
         if presenter.canDelete(exercise: delegate.exerciseModel) {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
+                    if presenter.canChangeMuscles(of: exercise) {
+                        Button("Change Muscles", systemImage: Symbol.edit) { presenter.onMusclesPressed(exercise: exercise) }
+                    }
                     Button(role: .destructive) {
                         presenter.showDeleteConfirmation(exercise: delegate.exerciseModel)
                     } label: {

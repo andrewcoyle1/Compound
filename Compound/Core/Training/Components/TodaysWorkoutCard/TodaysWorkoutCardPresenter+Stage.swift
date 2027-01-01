@@ -63,10 +63,7 @@ extension TodaysWorkoutCardPresenter {
         ].compactMap { $0 }
     }
 
-    /// The first exercise that has a picture.
-    var stageImageName: String? {
-        todaysWorkoutTemplate?.exercises.lazy.compactMap { Constants.exerciseImageName(for: $0.exercise) }.first
-    }
+    var stagePicture: ExercisePicture { todaysWorkoutTemplate?.picture ?? ExercisePicture() }
 
     /// "Bench Press opens at 102.5 kg × 8."
     var openingText: String? {

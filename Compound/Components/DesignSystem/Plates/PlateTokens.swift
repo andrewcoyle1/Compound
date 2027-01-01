@@ -75,6 +75,8 @@ enum PlateMetrics {
     static let foldedInset: CGFloat = 2
     /// More than the tab bar's accessory lifts the foot card, and less than a keyboard does.
     static let accessoryReach: CGFloat = 100
+    /// More than the tab bar and its accessory cover at the screen's foot, and less than a keyboard does.
+    static let leastKeyboard: CGFloat = 200
     /// About what the accessory lifts it. The card goes this far first, and the rest once it is there.
     static let accessoryLift: CGFloat = 56
     /// What a page should have to scroll while the foot card is folded, so that a scroll brings the tab
@@ -148,7 +150,7 @@ struct FootSurface: View {
     }
 }
 
-/// The same card on a tab's own screen, where it can fold into a capsule beside the collapsed tab.
+/// The same card on a screen with the tab bar under it, where it can fold into a capsule beside the collapsed tab.
 /// `reach` is how far it runs on below, behind the tab bar.
 struct FoldingFootSurface: View {
     let isFolded: Bool
@@ -171,6 +173,7 @@ struct FoldingFootSurface: View {
             .overlay { shape.fill(Color.surface.opacity(isFolded ? 0.7 : 1)) }
             .overlay { shape.stroke(Color.hairline, lineWidth: 0.5) }
             .shadow(color: .shade, radius: 14, y: isFolded ? 6 : -6)
+            .ignoresSafeArea(edges: .horizontal)
             .padding(.bottom, isFolded ? 0 : -reach)
     }
 }

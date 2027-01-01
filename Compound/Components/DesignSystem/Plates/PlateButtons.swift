@@ -34,7 +34,8 @@ struct PlatePrimaryStyle: ButtonStyle {
                 .minimumScaleFactor(0.7)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(isEnabled ? Color.onAction : .inkSecondary)
-                .padding(.horizontal, Spacing.xl)
+                // Beside a folded figure, which needs the room more.
+                .padding(.horizontal, foldedHeight != nil && !fillsFoot ? Spacing.m : Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                 .frame(maxWidth: isWide || foldedHeight != nil && fillsFoot ? .infinity : nil, minHeight: foldedHeight ?? height)
                 // Gray while it can't be pressed: faded orange loses its black words in the dark.
@@ -61,7 +62,8 @@ struct PlateQuietStyle: ButtonStyle {
                 .minimumScaleFactor(0.7)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
-                .padding(.horizontal, Spacing.xl)
+                // Beside a folded figure, which needs the room more.
+                .padding(.horizontal, foldedHeight != nil && !fillsFoot ? Spacing.m : Spacing.xl)
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
                 .frame(maxWidth: isWide || foldedHeight != nil && fillsFoot ? .infinity : nil, minHeight: foldedHeight ?? height)
                 .background(.quietFill, in: dynamicTypeSize.plateButtonShape)
@@ -100,9 +102,11 @@ struct PlateRoundStyle: ButtonStyle {
     var isPicked = false
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.foldedFootHeight) private var foldedHeight
 
     func makeBody(configuration: Configuration) -> some View {
-        PlateButtonBody(configuration: configuration) {
+        let size = min(size, foldedHeight ?? size)
+        return PlateButtonBody(configuration: configuration) {
             configuration.label
                 .labelStyle(.iconOnly)
                 .plateFont(.action)
@@ -199,7 +203,10 @@ struct SegmentPills<Option: Hashable>: View {
 
 /// White on the canvas, over or beside the orange button.
 struct PlateCanvasStyle: ButtonStyle {
+    var height: CGFloat = PlateMetrics.actionStage
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.foldedFootHeight) private var foldedHeight
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -211,7 +218,7 @@ struct PlateCanvasStyle: ButtonStyle {
             .foregroundStyle(configuration.role == .destructive ? Color.danger : .inkPrimary)
             .padding(.horizontal, Spacing.m)
             .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? Spacing.s : 0)
-            .frame(maxWidth: .infinity, minHeight: PlateMetrics.actionStage)
+            .frame(maxWidth: .infinity, minHeight: foldedHeight ?? height)
             .background(Color.surface, in: dynamicTypeSize.plateButtonShape)
             .contentShape(dynamicTypeSize.plateButtonShape)
             .opacity(configuration.isPressed ? 0.6 : 1)

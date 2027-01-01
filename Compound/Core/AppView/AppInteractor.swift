@@ -13,6 +13,7 @@ protocol AppInteractor: GlobalInteractor {
     var isAskingToKeepData: Bool { get }
     var coachIsOffered: Bool { get }
     var currentUser: UserModel? { get }
+    var userExercises: [ExerciseModel] { get }
     
     func logIn(user: UserAuthInfo, isNewUser: Bool) async throws
     func signInAnonymously() async throws -> (user: UserAuthInfo, isNewUser: Bool)

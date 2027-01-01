@@ -70,7 +70,7 @@ extension WorkoutTemplateExercise {
 
     /// The names of the alternatives the plan offers, in its order. Ids not in `library` are skipped.
     func alternativeNames(in library: [ExerciseModel]) -> [String] {
-        substituteExerciseIds.compactMap { id in library.first { $0.id == id }?.name }
+        alternativeIds.compactMap { id in library.first { $0.id == id }?.name }
     }
 
     private static func range(_ low: Int, _ high: Int) -> String {

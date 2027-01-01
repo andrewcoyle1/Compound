@@ -112,7 +112,7 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         }
         .foregroundStyle(.inkPrimary)
         .background(Color.canvas)
-        .footCard(phase: presenter.fixing.done == nil) { foot }
+        .footCard(phase: presenter.fixing.done == nil, foldsBesideTab: true, staysWhole: presenter.fixing.done != nil) { foot }
     }
 
     private var leftRunningCard: some View {
@@ -149,6 +149,7 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
         FinishedExercisePlate(
             name: exercise.name,
             imageName: presenter.imageName(for: exercise),
+            exerciseId: exercise.templateId,
             note: presenter.shownNote(exercise.notes, sessionAuthorId: session.authorId),
             rows: presenter.loggedSets(of: exercise).map { set in
                 FinishedExercisePlate.Row(
@@ -197,6 +198,7 @@ struct WorkoutSessionDetailView<AuthorHeader: View, ExerciseEditor: View>: View 
                     if isAuthor {
                         Button("Add a Forgotten Set", systemImage: Symbol.add) { presenter.onForgottenSetPressed(session: session) }
                             .buttonStyle(PlateRoundStyle(size: PlateMetrics.actionWide))
+                            .leftOutWhenFolded()
                     }
                 }
             }
